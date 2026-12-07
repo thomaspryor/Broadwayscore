@@ -124,7 +124,7 @@ function OutletLogo({ outlet, badge }: { outlet: string; badge?: OutletBadge | n
   if (badge?.known) {
     const abbrev = badge.known.abbrev || outlet.charAt(0).toUpperCase();
     const bgColor = badge.known.color || '#374151';
-    const textSize = abbrev.length > 1 ? 'text-[7px]' : 'text-[10px]';
+    const textSize = abbrev.length > 2 ? 'text-[7px]' : abbrev.length > 1 ? 'text-[8px]' : 'text-[10px]';
 
     return (
       <span
@@ -326,29 +326,53 @@ function ClampedQuote({ children, className }: { children: React.ReactNode; clas
   const ref = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
-  useLayoutEffect(() => {
+  // Measure after every render (cheap: two layout reads) so a content change
+  // that does not resize the box, such as a tour stop appearing in the byline,
+  // still shows or hides "more".
+  useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!el || expanded) return;
-    const check = () => setOverflowing(el.scrollHeight > el.clientHeight + 1);
-    check();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(check);
+    if (el && !expanded) setOverflowing(el.scrollHeight > el.clientHeight + 1);
+  });
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || expanded || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setOverflowing(el.scrollHeight > el.clientHeight + 1));
     ro.observe(el);
     return () => ro.disconnect();
   }, [expanded]);
   const clamped = overflowing && !expanded;
+  const toggle = overflowing || expanded;
   return (
     <div className="relative">
       <p
         ref={ref}
-        className={`${className} ${expanded ? '' : 'line-clamp-2'} ${clamped ? 'quote-fade cursor-pointer' : ''} ${expanded ? 'cursor-pointer' : ''}`}
+        className={`${className} ${expanded ? '' : 'line-clamp-2'} ${clamped ? 'quote-fade' : ''} ${toggle ? 'cursor-pointer' : ''}`}
         onClick={(e) => {
-          if ((e.target as HTMLElement).closest('a')) return;
-          if (overflowing || expanded) setExpanded((v) => !v);
+          if ((e.target as HTMLElement).closest('a, button')) return;
+          // Selecting text to copy it must not collapse the quote.
+          if (typeof window !== 'undefined' && window.getSelection()?.toString()) return;
+          if (toggle) setExpanded((v) => !v);
         }}
+        // A keyboard user tabbing onto a link hidden in the clipped lines
+        // (the critic's name) opens the quote so the focus is visible.
+        onFocusCapture={() => { if (clamped) setExpanded(true); }}
         data-testid="review-quote"
       >
         {children}
+        {expanded && (
+          <>
+            {' '}
+            <button
+              type="button"
+              onClick={() => setExpanded(false)}
+              aria-expanded={true}
+              className="inline text-xs sm:text-sm font-semibold text-brand hover:text-brand-hover min-h-0 min-w-0 align-baseline"
+              data-testid="review-quote-less"
+            >
+              less<span className="sr-only"> of this quote</span>
+            </button>
+          </>
+        )}
       </p>
       {clamped && (
         <button
@@ -580,6 +604,8 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
 
   return (
     <div className="space-y-2" role="feed" aria-label="Critic reviews" data-testid="reviews-list">
+      {/* Without JavaScript there is no "more" button, so show quotes whole. */}
+      <noscript hidden dangerouslySetInnerHTML={{ __html: '<style>[data-testid="review-quote"]{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}</style>' }} />
       {totalCount > 3 && (
         <div className="flex items-center gap-3 text-xs text-fg-muted mb-1">
           <span>Sort:</span>
