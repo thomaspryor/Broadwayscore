@@ -41,7 +41,7 @@ function main() {
   const drop = pathsToDiscard(dirty);
   const kept = dirty.length - drop.length;
   for (let i = 0; i < drop.length; i += 200) {
-    const c = git(['checkout', '--', ...drop.slice(i, i + 200)]);
+    const c = git(['--literal-pathspecs', 'checkout', '--', ...drop.slice(i, i + 200)]);
     if (c.status !== 0) console.log(`::warning::git checkout failed for a batch: ${(c.stderr || '').trim()}`);
   }
   console.log(`::notice::lane leftovers discarded: ${drop.length} dirty tracked file(s) reset, ${kept} kept for later steps to stage`);
