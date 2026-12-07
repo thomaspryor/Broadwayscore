@@ -159,9 +159,11 @@ async function fetchCallsFor(sinceAskedAt, settled = true, shallow = true) {
   return { calls: calls.filter((a) => a[0] === 'fetch'), facts };
 }
 
+// An ask older than the 16-hour cap but younger than two days (BRO-8863: older asks go to GitHub's compare instead).
+const thirtyHoursAgo = () => new Date(Date.now() - 30 * 3600 * 1000).toISOString();
+
 test('the hold is never fetched together with --shallow-since, and main gets the capped window', async () => {
-  const sixDaysAgo = new Date(Date.now() - 6 * 86400 * 1000).toISOString();
-  const { calls, facts } = await fetchCallsFor(sixDaysAgo);
+  const { calls, facts } = await fetchCallsFor(thirtyHoursAgo());
   assert.equal(facts.holdSettled, true);
   const withHold = calls.filter((a) => a.some((x) => String(x).includes('refs/heads/visual-hold')));
   assert.ok(withHold.length >= 1, 'the hold is fetched');
@@ -170,11 +172,11 @@ test('the hold is never fetched together with --shallow-since, and main gets the
   const mainFetch = calls.find((a) => a.includes('main') && a.some((x) => String(x).startsWith('--shallow-since')));
   assert.ok(mainFetch, 'main is deepened by --shallow-since');
   const since = Date.parse(String(mainFetch.find((x) => String(x).startsWith('--shallow-since'))).split('=')[1]);
-  assert.ok(Date.now() - since <= 16 * 3600 * 1000 + 60000, 'a six-day-old ask is capped at 16 hours');
+  assert.ok(Date.now() - since <= 16 * 3600 * 1000 + 60000, 'a 30-hour-old ask is capped at 16 hours');
 });
 
 test('an unsettled Void on an ask older than the window says the search was capped; a recent ask does not', async () => {
-  const old = await fetchCallsFor(new Date(Date.now() - 6 * 86400 * 1000).toISOString(), false);
+  const old = await fetchCallsFor(thirtyHoursAgo(), false);
   assert.equal(old.facts.holdSettled, false);
   assert.equal(old.facts.windowCapped, true);
   const recent = await fetchCallsFor(new Date(Date.now() - 3600 * 1000).toISOString(), false);
