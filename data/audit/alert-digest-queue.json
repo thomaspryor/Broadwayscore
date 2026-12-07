@@ -403,5 +403,36 @@
       }
     ],
     "queuedAt": "2026-12-07T22:56:38.130Z"
+  },
+  {
+    "conditionKey": "land:land/scraper-email-sd-total",
+    "title": "Landing blocked: unit-tests-node red on land/scraper-email-sd-total",
+    "description": "land.yml did not land land/scraper-email-sd-total: the unit-tests-node gate went red at c86da27c30. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47939843106",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/scraper-email-sd-total"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "c86da27c30b35e2e9d8e584d93f99d9f31d5e836"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47939843106"
+      }
+    ],
+    "queuedAt": "2026-12-07T23:05:28.006Z"
   }
 ]
