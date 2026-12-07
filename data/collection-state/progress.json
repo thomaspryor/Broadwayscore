@@ -106,7 +106,10 @@
     "little-shop-of-horrors-hope-mill-regional-2026/north-west-end--codie-wright.json",
     "slam-frank-off-broadway-2026/timeout--adam-feldman.json",
     "slam-frank-off-broadway-2026/theater-mirror--shelley-a-sackett.json",
-    "boop-tour-2026/rochesterfirst--sarah-zimmerman.json"
+    "boop-tour-2026/rochesterfirst--sarah-zimmerman.json",
+    "cinderella-buttons-undone-off-west-end-2026/redbuslondinium--unknown.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "_superseded-misattributed/ruthless-the-musical-off-broadway-2015--stagezine--scott-harrah--1791830284586.json",
@@ -242,7 +245,8 @@
       "little-shop-of-horrors-hope-mill-regional-2026/north-west-end--codie-wright.json",
       "slam-frank-off-broadway-2026/timeout--adam-feldman.json",
       "slam-frank-off-broadway-2026/theater-mirror--shelley-a-sackett.json",
-      "boop-tour-2026/rochesterfirst--sarah-zimmerman.json"
+      "boop-tour-2026/rochesterfirst--sarah-zimmerman.json",
+      "cinderella-buttons-undone-off-west-end-2026/redbuslondinium--unknown.json"
     ],
     "amp": [],
     "browserbase": [
@@ -281,11 +285,13 @@
       "1972-regional-2026/wbur--jacquinn-sinclair.json",
       "little-shop-of-horrors-biograph-regional-2026/nuvo--lisa-r-gauthier-mitchison.json",
       "derren-brown-only-human-off-west-end-2026/lbc--johnny-jenkins.json",
-      "twelfth-night-crucible-regional-2026/sheffield-star--kim-mogg.json"
+      "twelfth-night-crucible-regional-2026/sheffield-star--kim-mogg.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-06T23:05:40.141Z",
-  "lastProcessed": "boop-tour-2026/rochesterfirst--sarah-zimmerman.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-06T23:30:47.589Z",
@@ -301,6 +307,17 @@
     },
     {
       "t": "2026-12-06T23:32:09.533Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-07T00:15:32.993Z",
+      "event": "bb-session",
+      "session": "fa058be3",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-07T00:15:33.367Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
