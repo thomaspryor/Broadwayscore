@@ -69,7 +69,8 @@ test('moved advisories are named, advisory, bounded, and run only after a succes
     assert.ok(s, `${prefix} must exist after ${DEPLOY}`);
     assert.ok(isAdvisory(s), `${s.name} must stay advisory (continue-on-error)`);
     assert.ok(s['timeout-minutes'] > 0 && s['timeout-minutes'] <= 5, `${s.name} needs a short timeout`);
-    assert.match(s.if, /!cancelled\(\)/, `${s.name} must not run on cancellation`);
+    // No always()/!cancelled() && steps.build...: 3+ of those make `build` an anchor for workflow-anchored-jobs-fail-closed. The implicit success() skips on cancel and failure, which is wanted here.
+    assert.doesNotMatch(s.if, /always\(\)|cancelled\(\)/, `${s.name} must not use an anchor-shaped condition`);
     assert.match(s.if, /steps\.deploy\.outcome == 'success'/, `${s.name} must not delay a failed deploy's notification`);
     assert.match(s.if, /steps\.deploy\.outputs\.superseded != 'true'/, s.name);
   }

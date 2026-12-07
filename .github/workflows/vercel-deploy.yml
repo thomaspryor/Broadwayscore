@@ -898,7 +898,7 @@ jobs:
         # Advisory first (§19). Script + tests:
         # scripts/lib/check-function-bundle-size.js.
         continue-on-error: true
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        if: ${{ steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
         timeout-minutes: 5
         run: node scripts/lib/check-function-bundle-size.js .vercel/output
 
@@ -908,7 +908,7 @@ jobs:
         # static import of a held client module ships it regardless of flags,
         # which the source-reading unit tests cannot see. Advisory first (§19).
         continue-on-error: true
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        if: ${{ steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
         timeout-minutes: 5
         run: node scripts/lib/held-feature-leak.js .vercel/output/static
 
@@ -919,7 +919,7 @@ jobs:
         # the coverage floor silently fails open on every revalidation.
         # Advisory first (§19).
         continue-on-error: true
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        if: ${{ steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
         timeout-minutes: 5
         run: node scripts/lib/check-coverage-floor-trace.js .next
 
@@ -930,7 +930,7 @@ jobs:
         # starts reading one by path would lose it at runtime; this fails then.
         # Advisory first (§19).
         continue-on-error: true
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        if: ${{ steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
         timeout-minutes: 5
         run: node scripts/lib/check-trace-runtime-reads.js .next
 
