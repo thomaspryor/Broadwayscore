@@ -28,6 +28,14 @@ const WORKFLOW = 'vercel-deploy.yml';
 const SOURCE = 'lane-press-night';
 const CEILING_MS = 13 * 60 * 1000; // a Vercel build is ~9 minutes (vercel-deploy.yml)
 const MAX_OPEN = 3; // open dispatches per show; a burst beyond this queues for the trailing dispatch
+// BRO-8908: the same cap across ALL shows of the night. Every show's lane runs in its own process on its own runner, so
+// MAX_OPEN cannot see the others; on 2026-12-07 the duplicate deploy runs piled up to 20 at once and starved the runner
+// pool. The count comes from the Actions API (lane-press-night runs are titled LANE_RUN_TITLE_MARK, vercel-deploy.yml
+// run-name). Soft cap: two shows can read the same count at once, so it can overshoot by up to the number of shows.
+const NIGHT_MAX_OPEN = 6;
+const NIGHT_MAX_HOLD_MS = 15 * 60 * 1000; // a held review never waits longer than this: past it the dispatch goes ahead even over the cap
+const NIGHT_RECHECK_MS = 60 * 1000; // after the cap holds a dispatch, look again no sooner than this (bounds API calls)
+const LANE_RUN_TITLE_MARK = 'lane press-night';
 const MAX_DISPATCHES_PER_URL = 3; // a URL that is still not live after this many builds is not a deploy problem; the live-timeout page covers it
 const EXEC_TIMEOUT_MS = 30 * 1000; // execFileSync blocks the event loop (and the lease heartbeat); never let gh hang it
 const BACKOFF_MS = [5000, 15000, 45000]; // same shape as scripts/lib/dispatch-with-retry.sh (4 attempts)
@@ -53,10 +61,32 @@ function ghDispatcher({ exec = execFileSync, sleep = (ms) => new Promise((r) => 
 }
 
 /**
+ * BRO-8908: how many lane deploy runs are in flight (queued or running) across every show of the night. Returns null when
+ * the count cannot be read: the caller then dispatches anyway (never strand a review to save a build).
+ */
+function ghInFlightCounter({ exec = execFileSync, repo = process.env.GITHUB_REPOSITORY } = {}) {
+  return async () => {
+    if (!repo) return null;
+    let total = 0;
+    for (const status of ['queued', 'in_progress']) {
+      try {
+        const out = exec('gh', ['api', `repos/${repo}/actions/workflows/${WORKFLOW}/runs?status=${status}&per_page=100`,
+          '--jq', `[.workflow_runs[] | select((.display_title // "") | contains("${LANE_RUN_TITLE_MARK}"))] | length`],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: EXEC_TIMEOUT_MS });
+        const n = Number(String(out).trim());
+        if (!Number.isFinite(n)) return null;
+        total += n;
+      } catch { return null; }
+    }
+    return total;
+  };
+}
+
+/**
  * @param {{show:string, night?:string, dispatch:()=>Promise<{ok:boolean,error?:string}>, page?:(o:object)=>any,
  *          now?:()=>number, ceilingMs?:number, log?:(m:string)=>void}} o
  */
-function createDeployPort({ show, night, dispatch, page, now = () => Date.now(), ceilingMs = CEILING_MS, maxOpen = MAX_OPEN, log = (m) => console.warn(m) } = {}) {
+function createDeployPort({ show, night, dispatch, page, now = () => Date.now(), ceilingMs = CEILING_MS, maxOpen = MAX_OPEN, nightMaxOpen = NIGHT_MAX_OPEN, inFlight = null, log = (m) => console.warn(m) } = {}) {
   if (!show || typeof dispatch !== 'function') throw new Error('deploy-port: show and dispatch are required');
   let opens = []; // [{at, urls:Set, absent:Set, pending:boolean}]; pending = the dispatch call itself is still running
   let queuedAbsent = new Set(); // BRO-7958: URLs a take-down removed that still must be seen gone (the mirror of `queued`)
@@ -64,6 +94,9 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
   const attempts = new Map(); // url -> dispatches that covered it
   const dispatches = [];
   let running = Promise.resolve();
+  let nightHeldSince = 0; // when the current continuous hold began (0 = not held)
+  let nightHoldUntil = 0; // BRO-8908: the night-wide cap held a dispatch; no new dispatch is tried before this
+  const nightHeld = () => !!inFlight && now() < nightHoldUntil;
 
   const pageSafe = async (title, description) => {
     if (!page) return;
@@ -80,6 +113,22 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
     const slot = { at: now(), urls: cover, absent, pending: true };
     opens.push(slot);
     running = running.then(async () => {
+      // BRO-8908: the night-wide cap. The slot above is already open, so a batch arriving during this await rides it.
+      if (inFlight) {
+        let n = null;
+        try { n = await inFlight(); } catch { n = null; }
+        if (Number.isFinite(n) && n < nightMaxOpen) nightHeldSince = 0;
+        if (Number.isFinite(n) && n >= nightMaxOpen && !(nightHeldSince && now() - nightHeldSince >= NIGHT_MAX_HOLD_MS)) {
+          if (!nightHeldSince) nightHeldSince = now();
+          nightHoldUntil = now() + NIGHT_RECHECK_MS;
+          opens = opens.filter((o) => o !== slot);
+          for (const u of slot.urls) { queued.add(u); attempts.set(u, Math.max(0, (attempts.get(u) || 1) - 1)); }
+          for (const u of slot.absent || []) { queuedAbsent.add(u); attempts.set(`absent:${u}`, Math.max(0, (attempts.get(`absent:${u}`) || 1) - 1)); }
+          log(`deploy held: ${n} lane builds in flight across the night (cap ${nightMaxOpen}); queued for the trailing dispatch`);
+          return;
+        }
+      }
+      nightHeldSince = 0; // the hold ended (room, or the bound was reached): the next full night starts a fresh clock
       let res;
       try { res = await dispatch(); } catch (e) { res = { ok: false, error: String((e && e.message) || e) }; }
       dispatches.push({ at: now(), urls: [...cover], ...(absent.size ? { absent: [...absent] } : {}), ok: !!(res && res.ok) });
@@ -104,7 +153,7 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
       for (const u of slot.urls) if (!(liveSet && liveSet.has(u))) queued.add(u);
       for (const u of slot.absent || []) if (!liveSet || liveSet.has(u)) queuedAbsent.add(u);
     }
-    if (opens.some((o) => o.pending) || opens.length >= maxOpen) return null; // the trail waits for a slot
+    if (opens.some((o) => o.pending) || opens.length >= maxOpen || nightHeld()) return null; // the trail waits for a slot
     const rest = new Set([...queued].filter((u) => !(liveSet && liveSet.has(u))));
     const restAbsent = new Set([...queuedAbsent].filter((u) => !liveSet || liveSet.has(u))); // still live: the removal has not shipped
     queued = new Set(); queuedAbsent = new Set();
@@ -128,7 +177,7 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
         for (const u of gone) if (capOk(`absent:${u}`)) { attempts.set(`absent:${u}`, (attempts.get(`absent:${u}`) || 0) + 1); (riding.absent = riding.absent || new Set()).add(u); }
         return { dispatched: false, coalesced: true };
       }
-      if (opens.length >= maxOpen) { for (const u of urls) queued.add(u); for (const u of gone) queuedAbsent.add(u); return { dispatched: false, coalesced: true }; }
+      if (opens.length >= maxOpen || nightHeld()) { for (const u of urls) queued.add(u); for (const u of gone) queuedAbsent.add(u); return { dispatched: false, coalesced: true }; }
       const all = new Set([...urls, ...queued]); queued = new Set();
       const allGone = new Set([...gone, ...queuedAbsent]); queuedAbsent = new Set();
       return fire(all, allGone);
@@ -151,4 +200,4 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
   };
 }
 
-module.exports = { WORKFLOW, SOURCE, CEILING_MS, MAX_OPEN, MAX_DISPATCHES_PER_URL, ghDispatcher, createDeployPort };
+module.exports = { WORKFLOW, SOURCE, CEILING_MS, MAX_OPEN, NIGHT_MAX_OPEN, NIGHT_MAX_HOLD_MS, NIGHT_RECHECK_MS, LANE_RUN_TITLE_MARK, MAX_DISPATCHES_PER_URL, ghDispatcher, ghInFlightCounter, createDeployPort };
