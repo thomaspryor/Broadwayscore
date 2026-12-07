@@ -792,5 +792,19 @@
       }
     ],
     "queuedAt": "2026-12-07T19:41:31.377Z"
+  },
+  {
+    "conditionKey": "dispatch-launch-refusals",
+    "title": "Dispatch paused: the Mac keeps refusing new workers",
+    "description": "launch refusals: the last 3 launches were all refused by the runner (newest 2026-12-07T19:18:32.696Z: disk-pressure: disk free 14.6GB < floor 15GB after self-heal GC); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-07T19:18:55.650Z"
   }
 ]
