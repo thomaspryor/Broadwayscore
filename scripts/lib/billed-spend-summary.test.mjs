@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: asserts against the bot-written provider-spend ledger (real-ledger run-rate check)
 import { createRequire } from 'module';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
