@@ -126,18 +126,19 @@ test('hold refs: round trip, release, drain, stuck, prune', () => {
     `bbb refs/land-hold/${'102'}-${now - 30 * 60000}`,
     `ccc refs/land-hold/${'103'}-${now - 2 * H}`,
     `ddd refs/land-hold/${'104'}-${now - 5 * H}`,
+    `ggg refs/land-hold/${'105'}-${now - 7 * H}`,
     'eee refs/land-hold/garbage',
     'fff refs/land-mutex/lock',
   ].join('\n'));
-  assert.equal(refs.length, 4);
+  assert.equal(refs.length, 5);
   assert.equal(holdRefName('101', now + H), `refs/land-hold/101-${now + H}`);
   const st = holdState(refs, now);
   assert.equal(st.active, true);
   assert.deepEqual(sweepShouldSkip('101', st), { skip: true, untilMs: now + H });
   assert.equal(sweepShouldSkip('102', st).skip, false, 'a hold past its end is released');
   assert.equal(st.draining, true);
-  assert.deepEqual(st.stuck.map((r) => r.runId).sort(), ['103', '104'], 'past the grace and still listed = stuck');
-  assert.deepEqual(st.prune.map((r) => r.runId), ['104'], 'old refs are pruned');
+  assert.deepEqual(st.stuck.map((r) => r.runId).sort(), ['104', '105'], 'past drain + grace = stuck candidate (the sweep alerts only if the run is still parked)');
+  assert.deepEqual(st.prune.map((r) => r.runId), ['105'], 'old refs are pruned by the Land admit step');
   assert.equal(holdState([], now).active, false);
 });
 
@@ -159,4 +160,40 @@ test('CLI replays real inputs without mutating (dry run)', async () => {
     assert.equal(out(E + 7 * H).status, 'allow');
     assert.equal(out(E, ['--message', 'x\nPRESS-WINDOW-BYPASS: owner asked for it ASAP']).status, 'allow');
   } finally { fs.rmSync(tmp, { force: true }); }
+});
+
+// ---- workflow-shape audit: land.yml and the sweep actually call the decision ----
+const landYml = fs.readFileSync(new URL('../../.github/workflows/land.yml', import.meta.url), 'utf8');
+const sweepSrc = fs.readFileSync(new URL('../../scripts/land-retry-cancelled.js', import.meta.url), 'utf8');
+
+test('land.yml: the checks job calls the decision, advisory (continue-on-error), and exposes its outputs', () => {
+  const i = landYml.indexOf('name: Press-window landing hold (advisory)');
+  assert.ok(i > 0, 'press-window step present');
+  const block = landYml.slice(i, landYml.indexOf('- name: Generate gitignored manifests'));
+  assert.match(block, /continue-on-error: true/);
+  assert.match(block, /node scripts\/land-press-window-check\.js .*--github/);
+  assert.match(block, /LAND_PRESS_HOLD: \$\{\{ vars\.LAND_PRESS_HOLD \}\}/);
+  assert.match(landYml, /press_hold: \$\{\{ steps\.presshold\.outputs\.hold \}\}/);
+  assert.match(landYml, /press_hold_until_ms: \$\{\{ steps\.presshold\.outputs\.until_ms \}\}/);
+});
+
+test('land.yml: the admit step parks for the hold, fail-open, expiring, never for main-red, with the kill switch', () => {
+  const i = landYml.indexOf('name: Admit to the landing queue');
+  const block = landYml.slice(i, landYml.indexOf('- name: Checkout main', i));
+  assert.match(block, /PRESS_HOLD: \$\{\{ needs\.checks\.outputs\.press_hold \}\}/);
+  assert.match(block, /\[ "\$now_ms" -lt "\$PRESS_HOLD_UNTIL_MS" \]/, 'a hold expires: now is compared to the end on every attempt');
+  assert.match(block, /land\/\*main-red\*\) PRESS_HOLD=false/);
+  assert.match(block, /off\|0\|false\|disabled\) PRESS_HOLD=false/);
+  assert.match(block, /git\/refs" -f ref="\$hold_ref" -f sha="\$GITHUB_SHA"/, 'no checkout in this step: the hold ref is written through the API');
+  assert.match(block, /proceeding \(not holding\)/, 'fail open');
+  assert.ok(block.indexOf('hold_ref=') < block.indexOf('cap="${LAND_MUTEX_PARK_DEPTH'), 'the hold runs before the mutex park logic');
+  assert.match(block, /-gt 21600000/, 'old hold refs are pruned by this job (contents: write)');
+});
+
+test('the sweep honors the hold (before API calls), drains one at a time, and alerts only on a still-parked run', () => {
+  assert.match(sweepSrc, /require\('\.\/lib\/land-press-window'\)/);
+  assert.ok(sweepSrc.indexOf('sweepShouldSkip(run.id, hold)') < sweepSrc.indexOf('listedRunRefusal(run,'), 'hold checked before any per-run API call');
+  assert.match(sweepSrc, /hold\.draining && resumed >= 1/);
+  assert.match(sweepSrc, /hold\.stuck\.find\(\(x\) => x\.runId === String\(run\.id\)\)/);
+  assert.doesNotMatch(sweepSrc, /push[^\n]*--delete/, 'the sweep has contents: read only and must not delete refs');
 });

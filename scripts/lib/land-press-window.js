@@ -25,8 +25,9 @@ const HOLD_SCOPE = 'broadway';
 const MIN = 60000;
 const MAX_HOLD_MS = 10 * 3600000; // longer than protect (-3h..+6h = 9h) plus slack, so an overlapping night can extend a hold
 const UNKNOWN_HOLD_MS = 60 * MIN; // calendar unreadable: fail safe for one hour, then land (never hold forever)
-const STUCK_GRACE_MS = 90 * MIN; // a hold ref this far past its end that is still parked is stuck: alert
 const DRAIN_MS = 3 * 3600000; // after a hold ends, resume held landings one per sweep for this long (no burst at window end)
+const STUCK_GRACE_MS = DRAIN_MS + 90 * MIN; // a run still parked this far past its hold end was never released by the drain: alert
+const PRUNE_AGE_MS = 6 * 3600000; // the Land job's admit step deletes hold refs this far past their end (it has contents: write)
 const HOLD_REF_PREFIX = 'refs/land-hold/';
 
 // Branch lanes that are urgent by name (land/<name>): the main-red lane and the go-live lane.
@@ -122,7 +123,8 @@ function parseHoldRefs(text) {
  * The sweep's view of the holds.
  * @returns {{holdUntil: Map<string,number>, active:boolean, draining:boolean, stuck:object[], prune:object[]}}
  *   holdUntil: runId -> untilMs for holds still in force; draining: a hold ended recently, resume one run per sweep;
- *   stuck: refs far past their end (a held run that did not resume); prune: refs old enough to delete.
+ *   stuck: refs past STUCK_GRACE (the caller alerts only when that run is STILL parked); prune: refs old enough to delete
+ *   (done by the Land job's admit step, not the sweep).
  */
 function holdState(refs, nowMs = Date.now()) {
   const holdUntil = new Map();
@@ -132,7 +134,7 @@ function holdState(refs, nowMs = Date.now()) {
     if (r.untilMs > nowMs) { holdUntil.set(r.runId, r.untilMs); continue; }
     if (nowMs - r.untilMs <= DRAIN_MS) draining = true;
     if (nowMs - r.untilMs > STUCK_GRACE_MS) stuck.push(r);
-    if (nowMs - r.untilMs > DRAIN_MS) prune.push(r);
+    if (nowMs - r.untilMs > PRUNE_AGE_MS) prune.push(r);
   }
   return { holdUntil, active: holdUntil.size > 0, draining, stuck, prune };
 }
@@ -145,6 +147,6 @@ function sweepShouldSkip(runId, state) {
 
 module.exports = {
   decideLandHold, urgentReason, findBypass, normMode, holdRefName, parseHoldRefs, holdState, sweepShouldSkip,
-  BYPASS_RE, MIN_REASON, HOLD_WINDOW, HOLD_SCOPE, MAX_HOLD_MS, UNKNOWN_HOLD_MS, STUCK_GRACE_MS, DRAIN_MS, HOLD_REF_PREFIX,
+  BYPASS_RE, MIN_REASON, HOLD_WINDOW, HOLD_SCOPE, MAX_HOLD_MS, UNKNOWN_HOLD_MS, STUCK_GRACE_MS, DRAIN_MS, PRUNE_AGE_MS, HOLD_REF_PREFIX,
   URGENT_BRANCH_RE, PRESS_NIGHT_FILE_RE, INERT_RE, WINDOWS,
 };

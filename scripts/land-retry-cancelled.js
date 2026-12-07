@@ -129,20 +129,13 @@ function queueTickets() {
 
 /**
  * BRO-8903: the press-window holds under refs/land-hold on origin, as the sweep's view (holdState), or null when the remote is
- * unreadable (callers resume: a parked run is never held on a guess). Old refs are pruned here; a ref far past its end that is
- * still listed means a held run did not resume, which is the stuck-hold alert.
+ * unreadable (callers resume: a parked run is never held on a guess). Read-only: the Land job's admit step deletes old refs
+ * (the sweep has contents: read only). A stuck hold is a ref past STUCK_GRACE whose run is STILL parked (see runSweep).
  */
 function pressHoldState() {
   const r = spawnSync('git', ['ls-remote', process.env.LAND_MUTEX_REMOTE || 'origin', `${pressHold.HOLD_REF_PREFIX}*`], { encoding: 'utf8', timeout: 60000 });
   if (r.status !== 0) { console.log('could not read the press-window holds; not holding'); return null; }
-  const st = pressHold.holdState(pressHold.parseHoldRefs(r.stdout), Date.now());
-  for (const s of st.stuck) console.log(`::error::press-window hold ${s.ref} ended ${new Date(s.untilMs).toISOString()} and is still listed: a held landing did not resume`);
-  if (st.stuck.length) process.exitCode = 1;
-  for (const old of st.prune) {
-    if (dry) { console.log(`dry run: would prune ${old.ref}`); continue; }
-    spawnSync('git', ['push', process.env.LAND_MUTEX_REMOTE || 'origin', '--delete', old.ref], { encoding: 'utf8', timeout: 60000 });
-  }
-  return st;
+  return pressHold.holdState(pressHold.parseHoldRefs(r.stdout), Date.now());
 }
 
 /** Land runs re-run and still queued or running (they may not hold a ticket yet). */
@@ -185,8 +178,12 @@ function runSweep() {
   let slots;
   let resumed = 0;
   let evictionRerun = false;
-  let hold; // BRO-8903: read once, on the first parked candidate
+  let hold; // BRO-8903: press-window holds, read once on the first candidate
   for (const run of d.candidates) {
+    // BRO-8903: a held run is left alone first, before any API call (jobs read, latest-run lookup, resume room).
+    if (hold === undefined) hold = pressHoldState();
+    const held = hold ? pressHold.sweepShouldSkip(run.id, hold) : { skip: false };
+    if (held.skip) { console.log(`run ${run.id} ${run.head_branch}: held for the press window until ${new Date(held.untilMs).toISOString()}; not resumed`); continue; }
     // BRO-6276: only survivors of the one-call jobs check pay for the lookup below.
     const refusal = listedRunRefusal(run, { jobsOf, refs });
     if (refusal) { console.log(`run ${run.id} ${run.head_branch}: skip (${refusal})`); continue; }
@@ -208,9 +205,8 @@ function runSweep() {
     // each freed slot to a fresh push); one eviction re-run per sweep.
     if (r.parked && slots === undefined) slots = resumeSlotsNow();
     if (r.parked) {
-      if (hold === undefined) hold = pressHoldState();
-      const h = hold ? pressHold.sweepShouldSkip(run.id, hold) : { skip: false };
-      if (h.skip) { console.log(`run ${run.id} ${run.head_branch}: held for the press window until ${new Date(h.untilMs).toISOString()}; not resumed`); continue; }
+      const stuck = hold && hold.stuck.find((x) => x.runId === String(run.id));
+      if (stuck) { console.log(`::error::press-window hold ${stuck.ref} ended ${new Date(stuck.untilMs).toISOString()} and run ${run.id} is still parked: the drain never released it`); process.exitCode = 1; }
       // After a hold ends, release held landings one per sweep (every 20 min) so they do not all start Test Suite fan-outs at once.
       if (hold && hold.draining && resumed >= 1) { console.log(`run ${run.id} ${run.head_branch}: press-window drain, one resume per sweep; not resumed yet`); continue; }
     }
