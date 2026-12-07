@@ -15,7 +15,10 @@
     "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
     "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
     "now-you-see-me-live-2026/culturesauce--thom-geier.json",
-    "now-you-see-me-live-2026/culturesauce--unknown.json"
+    "now-you-see-me-live-2026/culturesauce--unknown.json",
+    "galileo-2026/deadline--greg-evans.json",
+    "galileo-2026/nydailynews--chris-jones--on-2026-12-06.json",
+    "galileo-2026/one-minute-critic--matthew-wexler--on-2026-12-06.json"
   ],
   "failed": [
     "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
@@ -35,10 +38,15 @@
       "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
       "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
       "now-you-see-me-live-2026/culturesauce--thom-geier.json",
-      "now-you-see-me-live-2026/culturesauce--unknown.json"
+      "now-you-see-me-live-2026/culturesauce--unknown.json",
+      "galileo-2026/nydailynews--chris-jones--on-2026-12-06.json",
+      "galileo-2026/one-minute-critic--matthew-wexler--on-2026-12-06.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/galileo-2026/deadline--greg-evans.json",
+      "galileo-2026/deadline--greg-evans.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
       "the-conversation-off-broadway-2026/smh--callum-godde.json",
@@ -53,6 +61,13 @@
     ]
   },
   "startTime": "2026-12-07T05:24:13.518Z",
-  "lastProcessed": "now-you-see-me-live-2026/culturesauce--unknown.json",
-  "log": []
+  "lastProcessed": "galileo-2026/one-minute-critic--matthew-wexler--on-2026-12-06.json",
+  "log": [
+    {
+      "t": "2026-12-07T07:25:07.618Z",
+      "event": "bb-session",
+      "session": "97e65495",
+      "url": "https://deadline.com/2026/11/raul-esparza-michael-park-broadway-galileo-12372266"
+    }
+  ]
 }

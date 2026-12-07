@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-07T06:09:51.266Z",
-  "processed": 16,
+  "updatedAt": "2026-12-07T07:25:44.670Z",
+  "processed": 19,
   "failed": 2,
-  "successRate": "88.9%",
+  "successRate": "90.5%",
   "tierBreakdown": {
-    "playwright": 12,
+    "playwright": 14,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
     "scrapingdog": 3,
     "scrapingbee": 0,
@@ -14,6 +14,13 @@
     "archiveToday": 0,
     "archive": 1
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-07T07:25:07.618Z",
+      "event": "bb-session",
+      "session": "97e65495",
+      "url": "https://deadline.com/2026/11/raul-esparza-michael-park-broadway-galileo-12372266"
+    }
+  ]
 }
