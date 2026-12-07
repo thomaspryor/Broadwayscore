@@ -747,11 +747,9 @@ function Inner({
         <a href="#critic-reviews" className="sm:hidden flex items-center gap-3 !mt-1.5" data-testid="hero-critic-row">
           <div className="flex-1 min-w-0">
             <p className="text-base font-bold text-white leading-tight">Critic Score</p>
-            <p className="text-[13px] mt-0.5 leading-snug">
-              {tier && <span className="font-semibold" style={{ color: tier.color }}>{tier.label}</span>}
-              {tier && <span className="text-fg-muted"> · </span>}
-              <span className="text-brand">{arrivalLine ?? <>Based on {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</>}</span>
-            </p>
+            {/* The verdict word gets its own large line, as on Metacritic (owner 2026-12-07: "lost, too small"). */}
+            {tier && <p className="text-lg font-extrabold leading-tight mt-0.5" style={{ color: tier.color }} data-testid="hero-critic-verdict">{tier.label}</p>}
+            <p className="text-[13px] mt-0.5 leading-snug text-brand">{arrivalLine ?? <>Based on {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</>}</p>
           </div>
           <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="md" showCrown />
         </a>
@@ -822,10 +820,8 @@ function Inner({
         <a href="#audience" className="sm:hidden flex items-center gap-3 !mt-3.5" data-testid="hero-audience-row">
           <div className="flex-1 min-w-0">
             <p className="text-base font-bold text-white leading-tight">Audience Grade</p>
-            <p className="text-[13px] mt-0.5 leading-snug">
-              <span className="font-semibold" style={{ color: audienceGrade!.color }}>{audienceGrade!.label}</span>
-              {audienceCount > 0 && <><span className="text-fg-muted"> · </span><span className="text-brand">{audienceCount.toLocaleString('en-US')} {audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? 'ratings (small sample)' : 'ratings'}</span></>}
-            </p>
+            <p className="text-lg font-extrabold leading-tight mt-0.5" style={{ color: audienceGrade!.color }} data-testid="hero-audience-verdict">{audienceGrade!.label}</p>
+            {audienceCount > 0 && <p className="text-[13px] mt-0.5 leading-snug text-brand">{audienceCount.toLocaleString('en-US')} {audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? 'ratings (small sample)' : 'ratings'}</p>}
           </div>
           <div
             className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 text-2xl font-extrabold"
@@ -841,7 +837,9 @@ function Inner({
           area feel busy; the breakdown bar + take read better as one
           continuous block. */}
       {hasEnoughCriticReviews && consensusText && (
-        <div className="mt-3">
+        // Its own shaded panel so the verdict reads apart from the scores above
+        // and the buttons below (owner 2026-12-07: the card "just runs on").
+        <div className="mt-3 rounded-lg bg-surface-overlay px-3.5 py-3" data-testid="hero-critics-take">
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-fg-muted mb-1.5">
             Critics&apos; Take
           </p>
