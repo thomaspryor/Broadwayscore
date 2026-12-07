@@ -89,7 +89,9 @@ test('workflow resets tracked leftovers after the lane and before any push step'
 function gitAddTargets(text) {
   const out = new Set();
   // Literal paths only: `git add "$f"` (push-review-texts) runs inside the nested data/review-texts repo, not this one.
-  for (const m of text.matchAll(/^\s*git add\s+([^\s;&|$"']+)/gm)) out.add(m[1]);
+  for (const m of text.matchAll(/^\s*git add\s+([^;&|\n]+)/gm)) {
+    for (const tok of m[1].trim().split(/\s+/)) if (!tok.startsWith('-') && !/^\d*[<>]/.test(tok) && !/[$"'`]/.test(tok)) out.add(tok);
+  }
   return out;
 }
 test('discard keep-list equals the paths the night job stages with git add (job steps + composite actions it uses)', () => {
@@ -100,6 +102,21 @@ test('discard keep-list equals the paths the night job stages with git add (job 
   }
   assert.ok(staged.size >= 6, `found only ${staged.size} git add targets: parser broke`);
   assert.deepEqual([...staged].sort(), [...D.KEEP_PATHS].sort());
+});
+
+test('night job never stages everything (that would stage the leftovers again)', () => {
+  const texts = [NIGHT_JOB];
+  for (const m of NIGHT_JOB.matchAll(/uses:\s*\.\/\.github\/actions\/([\w-]+)/g)) {
+    const f = path.join(ROOT, '.github/actions', m[1], 'action.yml');
+    if (fs.existsSync(f)) texts.push(fs.readFileSync(f, 'utf8'));
+  }
+  for (const t of texts) assert.doesNotMatch(t, /git add\s+(-\w*A\w*|--all|-u|\.)(\s|$)|git commit\s[^\n]*\s-\w*a\b/);
+});
+
+test('discard step runs even when the lane step was skipped', () => {
+  const m = NIGHT_JOB.match(/name: Discard the lane's local leftovers[^\n]*\n\s+if: ([^\n]+)/);
+  assert.ok(m, 'discard step not found');
+  assert.equal(m[1].trim(), 'always()');
 });
 
 test('discard resets any dirty tracked file that is not staged, including ones nobody listed', () => {

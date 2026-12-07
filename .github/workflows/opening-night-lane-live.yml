@@ -421,7 +421,7 @@ jobs:
       # fails if it drifts from this job's own `git add` lines. Later steps read only untracked data/shows.json and
       # data/reviews.json and the kept alert files, so nothing they need is reset.
       - name: Discard the lane's local leftovers on tracked files (BRO-8906)
-        if: always() && steps.lane.outcome != 'skipped'
+        if: always()
         continue-on-error: true
         timeout-minutes: 2
         run: node scripts/lib/opening-night-lane/lane-discard-leftovers.js
