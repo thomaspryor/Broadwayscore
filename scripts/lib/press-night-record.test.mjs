@@ -1118,3 +1118,34 @@ test('BRO-8878: a review found before +2h and live within 30 min is not "came ou
   assert.match(line, /Cititour came in at 11:49pm and went live at 12:07am, within 30 min, on time/);
   assert.doesNotMatch(line, /Cititour came out later/);
 });
+
+test('BRO-8878 review: every kind of earlier evidence refuses the recorded embargo', () => {
+  const show = galileoShow();
+  const night = (mut) => { const r = galileoRec(); mut(r); return lib.recordedEmbargoRecord(r, show).embargoSource; };
+  assert.equal(night(() => {}), 'override-recorded');
+  // A review already live at the first sample (baseline) was out by then.
+  assert.equal(night((r) => { r.perReview[0].baseline = true; r.perReview[0].firstLiveAt = '2026-12-07T04:00:00.000Z'; }), 'market-default');
+  // An outlet's own clock-time publish date in the file snapshot.
+  assert.equal(night((r) => { r.fileState.files.find((f) => f.includable).publishDate = '2026-12-07T04:10:00Z'; }), 'market-default');
+  // An exact publish time on a review row.
+  assert.equal(night((r) => { r.perReview[0].publishPrecision = 'exact'; r.perReview[0].publishAt = '2026-12-07T04:20:00Z'; }), 'market-default');
+});
+
+test('BRO-8878 review: an excluded outlet cannot veto, and no evidence at all refuses', () => {
+  const show = galileoShow();
+  const r = galileoRec();
+  // The excluded New York Daily News row (stability excuses its drop) live early must not block the correction.
+  const nydn = r.perReview.find((p) => p.outlet === 'New York Daily News');
+  nydn.firstLiveAt = '2026-12-07T04:00:00.000Z';
+  assert.ok(lib.evaluateCheck(r, { show }).gates.find((g) => g.name === 'stability').detail.includes('New York Daily News'));
+  assert.equal(lib.recordedEmbargoRecord(r, show).embargoSource, 'override-recorded');
+  const bare = galileoRec(); bare.perReview = []; bare.fileState = null; delete bare.laneShadow;
+  assert.equal(lib.recordedEmbargoRecord(bare, show), bare);
+});
+
+test('BRO-8878 review: only a later embargo, and only when the probe watched the moved window', () => {
+  const r = galileoRec();
+  assert.equal(lib.recordedEmbargoRecord(r, galileoShow({ reviewEmbargoAt: '2026-12-07T02:30:00Z' })), r, 'earlier: the +2h census cannot move back');
+  const short = galileoRec(); short.probe.lastOkSampleAt = '2026-12-07T07:30:00.000Z';
+  assert.equal(lib.recordedEmbargoRecord(short, galileoShow()), short, 'probe ended before +3h30 on the moved clock');
+});

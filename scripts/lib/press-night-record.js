@@ -833,7 +833,7 @@ function evaluateCheck(rec, opts = {}) {
   }
   const result = gradeNight(rec, { ...DEFAULT_GATES, ...opts });
   if (rec && rec.embargoSource === 'override-recorded') {
-    result.gates.unshift(gate('embargo', 'info', `graded from the embargo recorded on the show (${rec.embargoAt}), not the ${rec.embargoAssumedAt} market default the probe assumed; no review of the night was out before it`, false));
+    result.gates.unshift(gate('embargo', 'info', `graded from the embargo recorded on the show (${rec.embargoAt}), not the ${rec.embargoAssumedAt} market default the probe assumed; nothing in the record (lane discovery, live sighting, first-seen or exact publish time) shows a review of the night before it`, false));
   }
   const rel = rec ? observedRelease(rec) : null;
   if (!rel) return result;
@@ -1073,22 +1073,29 @@ function latePublishProven(rec, rel) {
 function recordedEmbargoEvidenceMs(rec) {
   const embMs = toMs(rec.embargoAt);
   const winStart = embMs == null ? null : embMs - DEFAULT_GATES.nightStartH * HOUR;
+  // Outlets the rebuild excludes (wrong production, syndicated copy) are not reviews of the night and cannot veto.
+  const excluded = excludedOutletSet(rec);
+  const counts = (outlet) => { const o = outletIdOf(outlet); return !o || !excluded.has(o); };
   const times = [];
   const ls = rec.laneShadow;
   if (ls) {
     times.push(toMs(ls.firstDiscoveredAt));
-    for (const v of Object.values(ls.publishedByOutlet || {})) times.push(toMs(v));
-    for (const r of ls.liveFirstSeen || []) if (!r.baseline) times.push(toMs(r.at));
+    for (const [oid, v] of Object.entries(ls.publishedByOutlet || {})) if (!excluded.has(oid)) times.push(toMs(v));
+    // A review already live at the first poll was out by then: baseline sightings count as evidence too.
+    for (const r of ls.liveFirstSeen || []) if (counts(r.outlet)) times.push(toMs(r.at));
   }
   for (const p of rec.perReview || []) {
-    if (!isNightReview(p, rec.night)) continue;
-    if (!p.baseline) times.push(toMs(p.firstLiveAt));
+    if (!isNightReview(p, rec.night) || !counts(p.outlet)) continue;
+    times.push(toMs(p.firstLiveAt));
     if (p.publishPrecision === 'exact') times.push(toMs(p.publishAt));
   }
   for (const f of ((rec.fileState && rec.fileState.files) || [])) {
     if (!f.includable) continue;
     const seen = toMs(f.firstSeenAt);
     if (seen != null && (winStart == null || seen >= winStart)) times.push(seen);
+    // The outlet's own clock-time publish date, as coverageAt reads it.
+    const pub = typeof f.publishDate === 'string' && f.publishDate.includes('T') ? toMs(f.publishDate) : null;
+    if (pub != null && (winStart == null || pub >= winStart)) times.push(pub);
   }
   const ok = times.filter((t) => t != null);
   return ok.length ? Math.min(...ok) : null;
@@ -1102,11 +1109,15 @@ function recordedEmbargoRecord(rec, show) {
   if (info.source !== 'override' || info.assumed || !info.at) return rec;
   const atMs = toMs(info.at);
   const recMs = toMs(rec.embargoAt);
-  if (atMs == null || recMs == null || atMs === recMs) return rec;
-  // The override must be about this night: within the same evening as the probe's own guess.
-  if (Math.abs(atMs - recMs) > 12 * HOUR) return rec;
+  // Later only, within the same evening. An earlier release is the observed-cluster path's job (BRO-7172), and the +2h
+  // census reference cannot be moved earlier than the moment it was judged at.
+  if (atMs == null || recMs == null || atMs <= recMs || atMs - recMs > 12 * HOUR) return rec;
+  // The probe must have watched every required gate on the moved clock: +sameNightEndH plus the late-live allowance.
+  const lastOk = toMs(rec.probe && rec.probe.lastOkSampleAt);
+  if (lastOk == null || lastOk < atMs + DEFAULT_GATES.sameNightEndH * HOUR + DEFAULT_GATES.lateLiveWithinMin * MIN) return rec;
+  // Positive evidence is required: something of the night was seen, and nothing before the recorded embargo.
   const earliest = recordedEmbargoEvidenceMs(rec);
-  if (earliest != null && earliest < atMs) return rec;
+  if (earliest == null || earliest < atMs) return rec;
   const rebased = observedRecord(rec, { observedAt: new Date(atMs).toISOString() });
   return { ...rebased, embargoSource: 'override-recorded', embargoAssumedAt: rec.embargoAt };
 }
