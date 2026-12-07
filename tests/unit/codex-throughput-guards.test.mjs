@@ -166,7 +166,11 @@ test('a REJECT the run had no time to fix does not start the 14-day wait, but st
   assert.equal(R.codexBouncedRecently([note('out-of-time', '2026-12-06T05:36:54Z')], now), false, 'out-of-time alone: Codex may retry now');
   assert.equal(R.codexBouncedRecently([note('genuine-failure', '2026-12-06T05:36:54Z')], now), true, 'a genuine failure still waits');
   assert.equal(R.codexBouncedRecently([note('out-of-time', '2026-12-05T05:00:00Z'), note('out-of-time', '2026-12-06T05:00:00Z')], now), true, 'two bounces hit the cap');
-  const src = runnerSrc();
-  assert.match(src, /rejectOutOfTime = check\.verdict === 'REJECT' && c\.hasDiff/, 'the runner flags a REJECT with a change that ran out of run time');
-  assert.match(src, /rejectOutOfTime && bounceClassRaw === 'genuine-failure' \? R\.OUT_OF_TIME_CLASS/, 'and labels only an otherwise-plain bounce out-of-time');
+  const f = (o) => R.outOfTimeBounceClass({ verdict: 'REJECT', hasDiff: true, rejectRunEnd: true, raw: 'genuine-failure', ...o });
+  assert.equal(f({}), 'out-of-time');
+  assert.equal(f({ hasDiff: false }), 'genuine-failure', 'no change: nothing was close');
+  assert.equal(f({ verdict: 'SHIP-WITH-FIXES' }), 'genuine-failure', 'SWF carries instead');
+  assert.equal(f({ rejectRunEnd: false }), 'genuine-failure', 'CODEX_REJECT_RUN_END=0: the per-card budget, not the run, ran out');
+  assert.equal(f({ raw: 'mac-or-private' }), 'mac-or-private', 'a specific blocker wins');
+  assert.match(runnerSrc(), /R\.outOfTimeBounceClass\(\{ \.\.\.rejectOutOfTime, raw: bounceClassRaw \}\)/, 'the runner labels bounces through the helper');
 });

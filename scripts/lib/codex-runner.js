@@ -46,6 +46,12 @@ const BOUNCE_CAP = 2;
 // what isPartial/isCrashNote match). A structural bounce keeps the card away from Codex for
 // STRUCTURAL_MEMORY_MS, or until a person comments on the card or a CODEX-OK line says go.
 const OUT_OF_TIME_CLASS = 'out-of-time';
+// BRO-8857: the REJECT fix round only misses for the run's end (fixRoundDeadline gives REJECT runEndMs
+// unless CODEX_REJECT_RUN_END=0), so a REJECT with a change that hits that wall is 'out-of-time', and
+// only when nothing more specific (owner, Mac, credential...) explains the bounce.
+function outOfTimeBounceClass({ verdict, hasDiff, rejectRunEnd = true, raw }) {
+  return verdict === 'REJECT' && hasDiff === true && rejectRunEnd && raw === 'genuine-failure' ? OUT_OF_TIME_CLASS : raw;
+}
 const BOUNCE_CLASS_RE = /^<!-- codex-bounce-class: ([a-z-]+) -->[ \t]*$/m;
 // BRO-7133: 'blocked-no-change' is a bounce where Codex changed nothing because something outside the code
 // blocks the card (a later date, another repo, the owner's Mac, telemetry or recordings that do not exist yet).
@@ -2232,6 +2238,7 @@ function buildFailureNote(tailText) {
 
 module.exports = {
   OUT_OF_TIME_CLASS,
+  outOfTimeBounceClass,
   LAND_BLOCKED_WHY,
   AUTOMATED_RETRY_NOTE_MARKERS,
   uiApprovalBlock,
