@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: compares the live skip config with the committed Scrapingdog parity audit file
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import fs from 'node:fs';
