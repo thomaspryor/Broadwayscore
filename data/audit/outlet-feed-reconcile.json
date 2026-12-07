@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T06:17:49.076Z",
+  "generatedAt": "2026-12-07T08:04:33.652Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -124,10 +124,6 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -148,19 +144,10 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1117,
-  "matchedGaps": 4,
+  "itemsScanned": 1122,
+  "matchedGaps": 3,
   "possibleGaps": 4,
   "gaps": [
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "chicagotribune",
-      "url": "https://www.chicagotribune.com/2026/12/06/review-galileo-broadway/",
-      "headline": "Review: Raúl Esparza plays the rockstar astronomer in the new Broadway musical ‘Galileo’",
-      "publishDate": "2026-12-06"
-    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
