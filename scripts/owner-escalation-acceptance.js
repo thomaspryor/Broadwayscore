@@ -16,7 +16,7 @@ const QUERY = `query($since: DateTimeOrDuration!, $after: String) {
   issues(first: 50, after: $after, filter: { createdAt: { gte: $since }, state: { type: { nin: ["completed", "canceled"] } } }) {
     pageInfo { hasNextPage endCursor }
     nodes { identifier title description createdAt priority state { name type } labels { nodes { name } }
-      comments(first: 50) { nodes { body createdAt } } }
+      comments(last: 100) { nodes { body createdAt } } }
   }
 }`;
 

@@ -69,7 +69,9 @@ function readCache(file) {
 function writeCache(file, cache) {
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify(cache));
+    const tmp = `${file}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(cache));
+    fs.renameSync(tmp, file); // atomic: a concurrent reader never sees half a file
   } catch { /* best effort */ }
 }
 
@@ -157,7 +159,7 @@ async function judgeOwnerAsk(ask, { env = process.env, callModel, callModel2, mi
     const text = askText(ask);
     if (!text.trim()) return null;
     const file = cacheFile(env);
-    const key = crypto.createHash('sha256').update(`${PROMPT_VERSION}\n${modelName(env)}\n${text}`).digest('hex').slice(0, 32);
+    const key = crypto.createHash('sha256').update(`${PROMPT_VERSION}\n${modelName(env)}\n${env.OWNER_ESCALATION_JUDGE_MODEL_2 || ''}\n${env.OWNER_ESCALATION_JUDGE_SINGLE === '1' ? 'single' : 'pair'}\n${text}`).digest('hex').slice(0, 32);
     const cache = readCache(file);
     let verdict = cache[key] ? { ...cache[key], cached: true } : null;
     if (!verdict) {

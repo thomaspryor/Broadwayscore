@@ -394,7 +394,7 @@ const OWNER_ANSWERED_COMMENT_RE = /^[ \t]*(?:\*\*|__)?owner decision(?:\*\*|__)?
 // BRO-8947: two more comments that close an ask (class C, docs/owner-escalation.md). Anchored to the START of the
 // body (no /m): a comment that merely quotes these words mid-body must never clear a live ask. "OWNER ANSWER" needs
 // a colon or dash; "Superseded by BRO-N" names the card that carries the question now.
-const OWNER_FIRST_LINE_CLEAR_RE = /^\s*(?:[-*]\s+)?(?:\*\*|__)?(?:OWNER[ -]ANSWER(?:ED)?(?:\*\*|__)?\s*[:\u2013-]|Superseded by BRO-\d+\b)/i;
+const OWNER_FIRST_LINE_CLEAR_RE = /^\s*(?:[-*]\s+)?(?:\*\*|__)?(?:OWNER[ -]ANSWER(?:ED)?(?:\*\*|__)?\s*[:\u2013-]\s*(?!(?:pending|needed|awaiting|waiting|none|tbd|n\/a|not yet)\b)\S{3}|Superseded by BRO-\d+\b)/i;
 
 /** True when the newest decisive comment (oldest-first array) clears the owner gate. */
 function commentClearsOwnerGate(comments, description = '') {

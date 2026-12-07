@@ -114,6 +114,8 @@ test('commentClearsOwnerGate: OWNER ANSWER and Superseded comments clear it; a q
   assert.equal(commentClearsOwnerGate(['Superseded by BRO-8000: the question lives there now.']), true);
   assert.equal(commentClearsOwnerGate(['Status note.\nOWNER ANSWER: pasted from the other card']), false);
   assert.equal(commentClearsOwnerGate(['Owner answer pending, nothing yet.']), false);
+  assert.equal(commentClearsOwnerGate(['OWNER ANSWER: pending']), false);
+  assert.equal(commentClearsOwnerGate(['Owner answer - awaiting the owner']), false);
   assert.equal(commentClearsOwnerGate(['OWNER ANSWERED NOTHING so far']), false);
   assert.equal(commentClearsOwnerGate(['we were not Superseded by BRO-1 at all, see below\nSuperseded by BRO-2 maybe']), false);
 });
