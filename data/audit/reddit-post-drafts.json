@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "ok",
-    "postedDetectionFailingSince": null,
+    "postedDetection": "skipped",
+    "postedDetectionFailingSince": "2026-12-07T16:44:05.385Z",
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-07T15:46:58.763Z"
+    "lastRun": "2026-12-07T16:44:39.602Z"
   },
   "drafts": {
     "rent-west-end-2026": {
@@ -4066,27 +4066,30 @@
       "notability": 40,
       "createdAt": "2026-12-05T16:09:16.976Z",
       "status": "ready",
-      "source": "claude-sonnet-5-5",
+      "source": "gpt-5.6-luna",
       "lintProblems": [],
-      "title": "Reviews are in for Lear at The Yard Theatre. 88/100 from 39 critics, with 24 raves and zero negative reviews",
-      "body": "Ian McKellen's Lear opened at The Yard Theatre, and I found 39 reviews: 24 raves, 12 positive, 3 mixed, zero negative.\n\nNo audience grade yet, since hardly any users have reviewed it on Show Score.\n\nhttps://westendscorecard.com/show/lear-off-west-end-2026\n\nNick Curtis at the Evening Standard called it \"an astonishing piece of theatrical alchemy from our greatest living actor\". Dominic Cavendish at The Telegraph wrote \"The result is wholly inspiring, and ineffably moving.\"\n\nThe cooler notes are pretty gentle. Keith Mckenna at British Theatre Guide said the show \"feels like an amiable farewell\", and a few reviews point out it's mostly McKellen on his own, with Taylor Russell only briefly turning up as Cordelia near the end.\n\nAnyone seen it?\n\nI haven't seen this one yet, and am desperate to.",
-      "why": "Leads with McKellen and a 39-review, zero-negative count, then lets two big raves and one gentle quibble carry it, with a plain question to the sub.",
-      "expectedPushback": "Someone will say a McKellen one-man-ish Lear was always going to get raves, and that critics go easy on a beloved legend's 'farewell'.",
-      "suggestedReply": "Ha, fair, there's definitely some goodwill in those reviews, and a few of them say as much. I'm still curious to see how it plays in the room.",
+      "title": "Lear is at 88/100 from 39 critics, and McKellen is getting near-universal raves",
+      "body": "Lear opened at The Yard Theatre, and I found 24 raves, 12 positive, 3 mixed, and zero negative reviews. Ian McKellen's performance is clearly the story here, with the reservations mostly around how loosely this follows Shakespeare.\n\nhttps://westendscorecard.com/show/lear-off-west-end-2026\n\nNick Curtis at the Evening Standard called it \"an astonishing piece of theatrical alchemy from our greatest living actor.\" Arifa Akbar at The Guardian wrote that the play \"looks into the face of death and raises existential questions that feel urgent, modern and momentous here, with McKellen asking them of himself.\"\n\nThere are a few reservations about McKellen having no-one else to play against, but even those reviews seem to find him watchable. Which I GET. No audience grade yet, since hardly any users have reviewed it on Show Score.\n\nI haven't seen this one yet, and am now desperate to.",
+      "why": "The hook is the unusually strong 88/100 from 39 critics, with the near-universal praise focused on McKellen's performance.",
+      "expectedPushback": "Someone may say that a one-person, loosely adapted Lear sounds more like a McKellen event than Shakespeare.",
+      "suggestedReply": "That's fair, and probably the main thing I'd want to know before booking. But those reviews make the performance sound pretty hard to resist.",
       "personalLines": [
-        "I haven't seen this one yet, and am desperate to.",
-        "I haven't seen it yet, but I'm leaning toward trying to get a ticket.",
-        "Haven't seen it yet, and still undecided on whether it's for me."
+        "I haven't seen this one yet, and am now desperate to.",
+        "Still undecided on this one, mostly because of the loose Shakespeare question.",
+        "I haven't seen it yet, but this has moved it very high up my list."
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Lear+at+The+Yard+Theatre.+88%2F100+from+39+critics%2C+with+24+raves+and+zero+negative+reviews&text=Ian+McKellen%27s+Lear+opened+at+The+Yard+Theatre%2C+and+I+found+39+reviews%3A+24+raves%2C+12+positive%2C+3+mixed%2C+zero+negative.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+Show+Score.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Flear-off-west-end-2026%0A%0ANick+Curtis+at+the+Evening+Standard+called+it+%22an+astonishing+piece+of+theatrical+alchemy+from+our+greatest+living+actor%22.+Dominic+Cavendish+at+The+Telegraph+wrote+%22The+result+is+wholly+inspiring%2C+and+ineffably+moving.%22%0A%0AThe+cooler+notes+are+pretty+gentle.+Keith+Mckenna+at+British+Theatre+Guide+said+the+show+%22feels+like+an+amiable+farewell%22%2C+and+a+few+reviews+point+out+it%27s+mostly+McKellen+on+his+own%2C+with+Taylor+Russell+only+briefly+turning+up+as+Cordelia+near+the+end.%0A%0AAnyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+desperate+to.",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Lear+at+The+Yard+Theatre.+88%2F100+from+39+critics%2C+with+24+raves+and+zero+negative+reviews&text=Ian+McKellen%27s+Lear+opened+at+The+Yard+Theatre%2C+and+I+found+39+reviews%3A+24+raves%2C+12+positive%2C+3+mixed%2C+zero+negative.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+Show+Score.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Flear-off-west-end-2026%0A%0ANick+Curtis+at+the+Evening+Standard+called+it+%22an+astonishing+piece+of+theatrical+alchemy+from+our+greatest+living+actor%22.+Dominic+Cavendish+at+The+Telegraph+wrote+%22The+result+is+wholly+inspiring%2C+and+ineffably+moving.%22%0A%0AThe+cooler+notes+are+pretty+gentle.+Keith+Mckenna+at+British+Theatre+Guide+said+the+show+%22feels+like+an+amiable+farewell%22%2C+and+a+few+reviews+point+out+it%27s+mostly+McKellen+on+his+own%2C+with+Taylor+Russell+only+briefly+turning+up+as+Cordelia+near+the+end.%0A%0AAnyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+desperate+to.",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Lear+is+at+88%2F100+from+39+critics%2C+and+McKellen+is+getting+near-universal+raves&text=Lear+opened+at+The+Yard+Theatre%2C+and+I+found+24+raves%2C+12+positive%2C+3+mixed%2C+and+zero+negative+reviews.+Ian+McKellen%27s+performance+is+clearly+the+story+here%2C+with+the+reservations+mostly+around+how+loosely+this+follows+Shakespeare.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Flear-off-west-end-2026%0A%0ANick+Curtis+at+the+Evening+Standard+called+it+%22an+astonishing+piece+of+theatrical+alchemy+from+our+greatest+living+actor.%22+Arifa+Akbar+at+The+Guardian+wrote+that+the+play+%22looks+into+the+face+of+death+and+raises+existential+questions+that+feel+urgent%2C+modern+and+momentous+here%2C+with+McKellen+asking+them+of+himself.%22%0A%0AThere+are+a+few+reservations+about+McKellen+having+no-one+else+to+play+against%2C+but+even+those+reviews+seem+to+find+him+watchable.+Which+I+GET.+No+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+Show+Score.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+now+desperate+to.",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Lear+is+at+88%2F100+from+39+critics%2C+and+McKellen+is+getting+near-universal+raves&text=Lear+opened+at+The+Yard+Theatre%2C+and+I+found+24+raves%2C+12+positive%2C+3+mixed%2C+and+zero+negative+reviews.+Ian+McKellen%27s+performance+is+clearly+the+story+here%2C+with+the+reservations+mostly+around+how+loosely+this+follows+Shakespeare.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Flear-off-west-end-2026%0A%0ANick+Curtis+at+the+Evening+Standard+called+it+%22an+astonishing+piece+of+theatrical+alchemy+from+our+greatest+living+actor.%22+Arifa+Akbar+at+The+Guardian+wrote+that+the+play+%22looks+into+the+face+of+death+and+raises+existential+questions+that+feel+urgent%2C+modern+and+momentous+here%2C+with+McKellen+asking+them+of+himself.%22%0A%0AThere+are+a+few+reservations+about+McKellen+having+no-one+else+to+play+against%2C+but+even+those+reviews+seem+to+find+him+watchable.+Which+I+GET.+No+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+Show+Score.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+now+desperate+to.",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
       "emailedAt": "2026-12-07T11:57:43.968Z",
       "reminderAt": "2026-12-07T11:57:43.968Z",
       "emailedScore": 88,
       "emailedReviewCount": 39,
-      "updateCount": 2
+      "updateCount": 2,
+      "refreshedAt": "2026-12-07T16:44:39.602Z",
+      "previousScore": 88,
+      "previousReviewCount": 39
     },
     "the-little-match-girl-off-west-end-2026": {
       "showId": "the-little-match-girl-off-west-end-2026",
