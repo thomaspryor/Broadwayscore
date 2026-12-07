@@ -4,7 +4,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { checkLinearDoneTransition } = createRequire(import.meta.url)('../../scripts/lib/linear-done-gate.js');
+const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
+// The gate's module graph reads data/shows.json at load; point it at a fixture so this runs in the blocking batch.
+process.on('exit', useShowsFixture([]));
+const { checkLinearDoneTransition } = require('../../scripts/lib/linear-done-gate.js');
 
 const CMD = 'node --test tests/unit/some-card.test.mjs';
 const description = `## Acceptance criteria\n\nVERIFY: ${CMD}\n\nVERIFY-PREPASSED: c5ea947bd421fe813426027b0d5362def5dcb54d \`${CMD}\` | filed after the fix landed\n`;
