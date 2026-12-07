@@ -453,5 +453,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-07T16:50:26.175Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8905-rehearsal",
+    "title": "Landing blocked: rebase red on land/bro-8905-rehearsal",
+    "description": "land.yml did not land land/bro-8905-rehearsal: the rebase gate went red at d3580a1da5. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47874368573",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8905-rehearsal"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "d3580a1da54f206f8d655b899709f4b5e78bb16c"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47874368573"
+      }
+    ],
+    "queuedAt": "2026-12-07T17:10:20.899Z"
   }
 ]
