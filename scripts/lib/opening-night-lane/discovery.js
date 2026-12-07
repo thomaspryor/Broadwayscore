@@ -375,6 +375,10 @@ function citedExcerpts(scopedHtml, pageUrl) {
       if (cited.size !== 1) continue;
       const copy = block.clone();
       copy.find('script, style, img').remove();
+      // A review card's header (DTLI: outlet logo/name, "<h2>critic</h2>", "<h3>date</h3>") is attribution, not the
+      // quote. Kept, it led the excerpt ("New York Daily News Chris Jones December 6, 2026 But sexing up...") and
+      // became the published pull quote (galileo-2026, 2026-12-06). A <p>/<li>/<blockquote> block (BWW) has no headings.
+      if (block.is('div')) copy.find('h1, h2, h3, h4, h5, h6, [class*="header" i], [class*="review_image" i]').remove();
       copy.find('br').replaceWith(' '); // DTLI writes the critic as "Helen<br />Shaw"
       copy.find('a[href]').each((__, a) => { if (keyOf(a)) $(a).remove(); else $(a).replaceWith($(a).text()); });
       const text = copy.text().replace(/\s+/g, ' ').trim();
