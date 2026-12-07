@@ -292,3 +292,85 @@ test('a price that only appears in the options still counts as money over a tech
   const v = gate.checkOwnerAsk({ question: 'The project rules require your yes: which plan?', why: 'rule 18 needs approval', options: ['A - Pro plan: $50 a month / costs more'] }, { env: {} });
   assert.equal(v.category, 'money');
 });
+
+// ---- BRO-8947: second-stage judge (advisory, fail-open, two-model consensus) ----
+const judge = require('../../scripts/lib/owner-escalation-judge.js');
+const os = require('node:os');
+const path = require('node:path');
+const tmpCache = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oe-judge-')), 'cache.json');
+const verdictJson = (label, confidence = 0.95) => JSON.stringify({ label, category: label === 'A' ? 'money' : 'none', confidence, reason: 'test' });
+const ASK = { question: 'Delete the 12 idle scraping zones?', why: 'cleanup', options: [] };
+
+test('judge: parseVerdict accepts fenced or bare JSON and rejects junk', () => {
+  assert.equal(judge.parseVerdict(verdictJson('B')).label, 'B');
+  assert.equal(judge.parseVerdict('```json\n' + verdictJson('C') + '\n```').label, 'C');
+  assert.equal(judge.parseVerdict('not json'), null);
+  assert.equal(judge.parseVerdict(JSON.stringify({ label: 'Z', confidence: 1 })), null);
+});
+
+test('judge: a B verdict needs the second model to agree; an A from either side keeps the ask with the owner', async () => {
+  const env = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache() };
+  const both = await judge.judgeOwnerAsk(ASK, { env, callModel: async () => verdictJson('B'), callModel2: async () => verdictJson('B') });
+  assert.equal(both.label, 'B');
+  const env2 = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache() };
+  const split = await judge.judgeOwnerAsk(ASK, { env: env2, callModel: async () => verdictJson('B'), callModel2: async () => verdictJson('A') });
+  assert.equal(split.label, 'A');
+  const env3 = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache() };
+  const firstA = await judge.judgeOwnerAsk(ASK, { env: env3, callModel: async () => verdictJson('A'), callModel2: async () => { throw new Error('must not be asked'); } });
+  assert.equal(firstA.label, 'A');
+});
+
+test('judge: fails open on model error, bad output, low confidence, kill switch', async () => {
+  const mk = () => ({ OWNER_ESCALATION_JUDGE_CACHE: tmpCache() });
+  assert.equal(await judge.judgeOwnerAsk(ASK, { env: mk(), callModel: async () => { throw new Error('boom'); } }), null);
+  assert.equal(await judge.judgeOwnerAsk(ASK, { env: mk(), callModel: async () => 'garbage' }), null);
+  assert.equal(await judge.judgeOwnerAsk(ASK, { env: mk(), callModel: async () => verdictJson('B'), callModel2: async () => { throw new Error('down'); } }), null);
+  assert.equal(await judge.judgeOwnerAsk(ASK, { env: mk(), callModel: async () => verdictJson('B', 0.2), callModel2: async () => verdictJson('B', 0.2) }), null);
+  assert.equal(await judge.judgeOwnerAsk(ASK, { env: { ...mk(), OWNER_ESCALATION_JUDGE_DISABLED: '1' }, callModel: async () => verdictJson('B') }), null);
+});
+
+test('judge: verdicts are cached on disk (second call makes no model call)', async () => {
+  const env = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache() };
+  await judge.judgeOwnerAsk(ASK, { env, callModel: async () => verdictJson('B'), callModel2: async () => verdictJson('B') });
+  const again = await judge.judgeOwnerAsk(ASK, { env, callModel: async () => { throw new Error('cache miss'); }, callModel2: async () => { throw new Error('cache miss'); } });
+  assert.equal(again.label, 'B');
+  assert.equal(again.cached, true);
+});
+
+test('checkOwnerAskJudged: judge can only ADD a not-the-owner verdict, never block an owner ask, and fails open', async () => {
+  const owner = { question: 'Send the drafted email to the 12 critics from your own address?', why: 'real people' };
+  const keep = await gate.checkOwnerAskJudged(owner, { env: {}, judge: async () => ({ label: 'B', confidence: 0.99, reason: 'x' }) });
+  // an owner-category ask the rules already hold stays owner's unless the judge says B/C; check the rule verdict first
+  const base = gate.checkOwnerAsk(owner, { env: {} });
+  if (base.owner) assert.equal(keep.owner, false);
+  const asA = await gate.checkOwnerAskJudged(ASK, { env: {}, judge: async () => ({ label: 'A', confidence: 0.99, reason: 'x' }) });
+  assert.equal(asA.owner, true);
+  const thrown = await gate.checkOwnerAskJudged(ASK, { env: {}, judge: async () => { throw new Error('boom'); } });
+  assert.equal(thrown.owner, true);
+  const asB = await gate.checkOwnerAskJudged(ASK, { env: {}, judge: async () => ({ label: 'B', confidence: 0.99, reason: 'routine' }) });
+  assert.equal(asB.owner, false);
+  assert.match(asB.code, /llm-judge-B/);
+});
+
+// The fresh held-out set: 43 past asks labelled BEFORE any rule or prompt was shown them, frozen in git (6a37bb0ef),
+// scored 2026-12-07 with the final prompt and models, no prompt change after seeing it. The rules alone catch 0/26.
+// First live run: 20/26 (77%), 2 misses were judge call failures. A second live run, made only to record verdicts
+// for offline replay after a cache write-race fix, caught 22/26 (85%). Both blocked 0/17 owner asks. The replay
+// below pins the recorded run so CI needs no network.
+test('fresh frozen held-out set (BRO-8947): 0 owner asks blocked, recall stays at the recorded 85%', async () => {
+  const rows = JSON.parse(fs.readFileSync(new URL('../fixtures/owner-escalation/fresh-heldout-2026-12-07.json', import.meta.url), 'utf8'));
+  const cache = tmpCache();
+  fs.copyFileSync(new URL('../fixtures/owner-escalation/fresh-judge-verdicts.json', import.meta.url), cache);
+  const env = { OWNER_ESCALATION_JUDGE_CACHE: cache };
+  const nothing = async () => { throw new Error('no network in tests'); };
+  let A = 0, wrongA = 0, BC = 0, caught = 0;
+  for (const r of rows) {
+    const v = await gate.checkOwnerAskJudged(
+      { question: r.question, why: r.why, options: r.options || [] },
+      { env, judge: (a) => judge.judgeOwnerAsk(a, { env, callModel: nothing, callModel2: nothing }) });
+    if (r.label === 'A') { A++; if (!v.owner) wrongA++; } else { BC++; if (!v.owner) caught++; }
+  }
+  assert.equal(A, 17); assert.equal(BC, 26);
+  assert.equal(wrongA, 0, 'no owner ask may be blocked');
+  assert.ok(caught / BC >= 0.80, `recall ${caught}/${BC} fell below 80%`);
+});

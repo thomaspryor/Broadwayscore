@@ -135,6 +135,26 @@ function checkOwnerAsk(ask, { env = process.env } = {}) {
     nudge: 'Name the owner category in the block ("Owner call: money|irreversible|email|public|product|owner-account").' };
 }
 
+/**
+ * Rules first, then the LLM judge (BRO-8947). Async twin of checkOwnerAsk. An ask that declares its category
+ * ("Owner call: money") is trusted without a model call. Everything else the rules let through goes to the judge,
+ * which only ever ADDS a not-the-owner's verdict; any judge failure returns the rule verdict (fail open).
+ * @returns {Promise<object>} same shape as checkOwnerAsk, plus judge:{label,category,confidence,reason} when it ran.
+ */
+async function checkOwnerAskJudged(ask, { env = process.env, judge } = {}) {
+  const base = checkOwnerAsk(ask, { env });
+  if (!base.owner || base.category === 'gate-disabled') return base;
+  const a = normalizeAsk(ask);
+  const declared = DECLARED_RE.exec(a.text);
+  if (declared && CATEGORIES.includes(declared[1].toLowerCase()) && base.category === declared[1].toLowerCase()) return base;
+  const judgeFn = judge || require('./owner-escalation-judge.js').judgeOwnerAsk;
+  let v = null;
+  try { v = await judgeFn(ask, { env }); } catch { v = null; }
+  if (!v) return base;
+  if (v.label === 'A') return { ...base, judge: v };
+  return { owner: false, category: null, code: `llm-judge-${v.label}`, explain: `a reviewer reading docs/owner-escalation.md judged it ${v.label === 'C' ? 'one that should not exist' : "Claude's to decide"}: ${v.reason}`, judge: v };
+}
+
 /** The message a refused session reads. Teaches the call instead of only saying no. */
 function refusalMessage(verdict, { advisory = true } = {}) {
   const head = advisory ? '[owner-escalation advisory, BRO-8930]' : 'REFUSED (owner-escalation gate, BRO-8930):';
@@ -196,4 +216,4 @@ function defaultLog(line) {
   fs.appendFileSync(path.join(dir, 'owner-escalation-advisory.log'), line);
 }
 
-module.exports = { gateText, OWNER_PARK_RE, checkOwnerAsk, checkDecisionText, refusalMessage, enforced, moneyVerdict, dollarAmounts, SPEND_FLOOR_USD, CATEGORIES, CLAUDE_REASONS };
+module.exports = { checkOwnerAskJudged, gateText, OWNER_PARK_RE, checkOwnerAsk, checkDecisionText, refusalMessage, enforced, moneyVerdict, dollarAmounts, SPEND_FLOOR_USD, CATEGORIES, CLAUDE_REASONS };
