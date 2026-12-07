@@ -1,4 +1,5 @@
 name: Audit Creative Team Data
+# never-run-ok: manual audit tool, scripts and tests still reference it (BRO-8728)
 
 on:
   workflow_dispatch:

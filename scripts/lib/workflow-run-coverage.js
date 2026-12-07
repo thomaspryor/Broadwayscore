@@ -27,16 +27,21 @@
  * @param {number} [opts.minAgeDays=30]
  *   A zero-run workflow younger than this is not flagged — it just hasn't
  *   had a realistic chance to fire yet.
+ * @param {Iterable<string>} [opts.exemptFiles]
+ *   Workflow filenames that opted out with a `# never-run-ok: <reason>` line
+ *   (manual tools meant to sit idle until pressed; BRO-8728). Never flagged.
  * @returns {string[]} filenames of workflows with zero lifetime runs that
  *   are older than minAgeDays. A workflow with a missing/unparseable
  *   createdAt is treated as infinitely old (flagged if it has zero runs) —
  *   missing registration data should never hide a real "never ran" case.
  */
-function findNeverRunWorkflows({ workflows, runCountsByFile, now, minAgeDays = 30 }) {
+function findNeverRunWorkflows({ workflows, runCountsByFile, now, minAgeDays = 30, exemptFiles }) {
   const nowMs = toMs(now);
   const offenders = [];
+  const exempt = new Set(exemptFiles || []);
 
   for (const wf of workflows || []) {
+    if (exempt.has(wf.file)) continue;
     const runCount = runCountsByFile?.[wf.file] ?? 0;
     if (runCount > 0) continue;
 
@@ -61,4 +66,16 @@ function toMs(value) {
   return null;
 }
 
-module.exports = { findNeverRunWorkflows };
+const NEVER_RUN_OK_RE = /^[ \t]*#[ \t]*never-run-ok:[ \t]*\S+/;
+const NEVER_RUN_OK_HEADER_LINES = 12;
+
+/**
+ * True when the workflow's header (first 12 lines, before any script body) carries a
+ * `# never-run-ok: <reason>` line (a reason is required). A copy of the text inside a
+ * run: block or heredoc further down must not exempt the whole workflow.
+ */
+function hasNeverRunOkMarker(raw) {
+  return String(raw || '').split('\n').slice(0, NEVER_RUN_OK_HEADER_LINES).some((l) => NEVER_RUN_OK_RE.test(l));
+}
+
+module.exports = { findNeverRunWorkflows, hasNeverRunOkMarker };
