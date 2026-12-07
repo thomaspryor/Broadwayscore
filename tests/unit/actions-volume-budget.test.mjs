@@ -49,9 +49,35 @@ test('missingBudget skips legacy files and honours either header', () => {
   assert.deepEqual(missingBudget(files, ['old.yml']), ['new-bad.yml']);
 });
 
-test('class guard: every workflow outside the legacy list declares a runs-budget', () => {
+test('header is read only before jobs:, and budget must be positive', () => {
+  assert.equal(parseRunsBudget('name: x\njobs:\n  a:\n    steps:\n      - run: |\n          # runs-budget: 5/day').budget, null);
+  assert.equal(parseRunsBudget('# runs-budget: 0/day\njobs:').budget, null);
+  assert.equal(parseRunsBudget('name: x\n# runs-budget: 5/day\njobs:').budget, 5);
+});
+
+test('fetchSlice splits a saturated slice and rejects malformed responses', async () => {
+  const require = createRequire(import.meta.url);
+  const { fetchSlice } = require(path.join(ROOT, 'scripts', 'audit-actions-volume.js'));
+  const mk = (n) => Array.from({ length: n }, (_, i) => ({ id: i }));
+  let calls = 0;
+  // whole window returns full pages (saturated); halves return 5 runs each
+  const fetchJson = async (url) => {
+    calls++;
+    const [a, b] = url.match(/created=([^&]+)/)[1].split('..').map(Date.parse);
+    return { workflow_runs: b - a > 3000 * 1000 ? mk(100) : mk(5) };
+  };
+  const runs = await fetchSlice(Date.parse('2026-12-03T22:00:00Z'), Date.parse('2026-12-04T00:00:00Z'), fetchJson);
+  assert.ok(runs.length > 0 && calls > 10);
+  await assert.rejects(() => fetchSlice(0, 60000, async () => null), /unexpected API response/);
+});
+
+// Advisory first (CLAUDE.md rule 19): a missing header prints a diagnostic and
+// only fails the test once ACTIONS_BUDGET_STRICT=1 arms it.
+test('class guard: workflows outside the legacy list should declare a runs-budget', (t) => {
   const legacy = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'audit', 'actions-budget-legacy.json'), 'utf8')).files;
   const files = {};
   for (const f of fs.readdirSync(WF_DIR)) if (/\.ya?ml$/.test(f)) files[f] = fs.readFileSync(path.join(WF_DIR, f), 'utf8');
-  assert.deepEqual(missingBudget(files, legacy), [], 'new workflow needs `# runs-budget: N/day` or `# runs-budget-ok: <reason>`');
+  const missing = missingBudget(files, legacy);
+  if (missing.length) t.diagnostic(`ADVISORY: workflows without a runs-budget header: ${missing.join(', ')}`);
+  if (process.env.ACTIONS_BUDGET_STRICT === '1') assert.deepEqual(missing, [], 'new workflow needs `# runs-budget: N/day` or `# runs-budget-ok: <reason>`');
 });

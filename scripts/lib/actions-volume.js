@@ -23,10 +23,18 @@ const NOOP_CONCLUSIONS = new Set(['skipped', 'cancelled', 'neutral', 'stale']);
 const BUDGET_RE = /^\s*#\s*runs-budget:\s*(\d+(?:\.\d+)?)\s*\/\s*day\b/im;
 const BUDGET_OK_RE = /^\s*#\s*runs-budget-ok:\s*(\S.*)$/im;
 
-function parseRunsBudget(text) {
+// Only the leading part of the file counts (before `jobs:`), so a commented
+// line inside a run script or heredoc cannot satisfy or override the header.
+function headerOf(text) {
   const src = String(text || '');
+  const i = src.search(/^jobs:/m);
+  return i < 0 ? src : src.slice(0, i);
+}
+
+function parseRunsBudget(text) {
+  const src = headerOf(text);
   const m = BUDGET_RE.exec(src);
-  if (m) return { budget: Number(m[1]), exempt: null };
+  if (m && Number(m[1]) > 0) return { budget: Number(m[1]), exempt: null };
   const ok = BUDGET_OK_RE.exec(src);
   if (ok) return { budget: null, exempt: ok[1].trim() };
   return { budget: null, exempt: null };

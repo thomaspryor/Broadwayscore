@@ -50,19 +50,33 @@ function readLegacy() {
   }
 }
 
-async function fetchRuns(fromMs, toMs, log) {
+// Lists runs created in [fromMs, toMs]. GitHub caps a query at ~1000 results, so a
+// slice that fills all 10 pages is split in half and re-read (down to 1 minute).
+async function fetchSlice(fromMs, toMs, fetchJson) {
+  const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z');
   const runs = [];
-  for (let t = fromMs; t < toMs; t += SLICE_MS) {
-    const a = new Date(t).toISOString().replace(/\.\d+Z$/, 'Z');
-    const b = new Date(Math.min(t + SLICE_MS - 1000, toMs)).toISOString().replace(/\.\d+Z$/, 'Z');
-    for (let page = 1; page <= 10; page++) {
-      if (hasLowHeadroom && hasLowHeadroom()) throw new Error('REST quota headroom low, stopping (rerun after reset)');
-      const url = `https://api.github.com/repos/${REPO}/actions/runs?created=${a}..${b}&per_page=100&page=${page}`;
-      const res = await fetchGitHubJSON(url, { caller: 'audit-actions-volume' });
-      const batch = (res && res.workflow_runs) || [];
-      runs.push(...batch);
-      if (batch.length < 100) break;
-    }
+  let full = false;
+  for (let page = 1; page <= 10; page++) {
+    if (hasLowHeadroom && hasLowHeadroom()) throw new Error('REST quota headroom low, stopping (rerun after reset)');
+    const url = `https://api.github.com/repos/${REPO}/actions/runs?created=${iso(fromMs)}..${iso(toMs)}&per_page=100&page=${page}`;
+    const res = await fetchJson(url, { caller: 'audit-actions-volume' });
+    if (!res || !Array.isArray(res.workflow_runs)) throw new Error(`unexpected API response for ${url}`);
+    runs.push(...res.workflow_runs);
+    if (res.workflow_runs.length < 100) break;
+    if (page === 10) full = true;
+  }
+  if (!full) return runs;
+  if (toMs - fromMs <= 60000) throw new Error(`more than 1000 runs in one minute at ${iso(fromMs)}, cannot count exactly`);
+  const mid = Math.floor((fromMs + toMs) / 2000) * 1000;
+  return [...(await fetchSlice(fromMs, mid - 1000, fetchJson)), ...(await fetchSlice(mid, toMs, fetchJson))];
+}
+
+async function fetchRuns(fromMs, toMs, log, fetchJson = fetchGitHubJSON) {
+  const runs = [];
+  const start = Math.ceil(fromMs / 1000) * 1000;
+  const end = Math.floor(toMs / 1000) * 1000;
+  for (let t = start; t < end; t += SLICE_MS) {
+    runs.push(...(await fetchSlice(t, Math.min(t + SLICE_MS - 1000, end), fetchJson)));
     log(`  ${new Date(t).toISOString().slice(0, 16)}Z  total so far ${runs.length}`);
   }
   return runs;
@@ -119,4 +133,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { fetchRuns };
+module.exports = { fetchRuns, fetchSlice };
