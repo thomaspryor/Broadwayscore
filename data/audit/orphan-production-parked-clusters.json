@@ -140,8 +140,8 @@
       "hosts": [
         "mexodus-off-broadway-2026"
       ],
-      "status": "pending-research",
-      "reason": "Sources not yet tried (venue page, Playbill, WET/theatrerecord). Host is a later same-title show; production for the review dates not yet identified."
+      "status": "c",
+      "reason": "Batch b5 (2026-12-07): only 1 in-window review (This Week in New York, Minetta Lane, 2025-10-07) plus a 2026 A.R.T. season news item; below the 3-review gate. Production confirmed (Audible Minetta Lane, 2025-09-09..2025-11-01); not added for a single review."
     },
     {
       "proposedId": "midnight-off-broadway-2026-2",
@@ -170,8 +170,8 @@
       "hosts": [
         "richard-ii-off-west-end-2026"
       ],
-      "status": "pending-research",
-      "reason": "Sources not yet tried (venue page, Playbill, WET/theatrerecord). Host is a later same-title show; production for the review dates not yet identified."
+      "status": "c",
+      "reason": "Batch b5 (2026-12-07): already covered by richard-ii-off-west-end-2025 (Bridge Theatre, 2025-02-19..2025-05-10); the 4 reviews are duplicates of live copies, no longer an orphan cluster."
     },
     {
       "proposedId": "romeo-and-juliet-west-end-2025",
@@ -190,8 +190,8 @@
       "hosts": [
         "some-woman-west-end-2026"
       ],
-      "status": "pending-research",
-      "reason": "Sources not yet tried (venue page, Playbill, WET/theatrerecord). Host is a later same-title show; production for the review dates not yet identified."
+      "status": "c",
+      "reason": "Batch b5 (2026-12-07): the 2026-05..08 items are casting announcements (WhatsOnStage, British Theatre, Theatre Weekly) for the host own National Theatre production (opens Sep 2026), not reviews of a separate run. Leave flagged."
     },
     {
       "proposedId": "spellbound-off-broadway-2024",
@@ -200,8 +200,8 @@
       "hosts": [
         "spellbound-off-broadway-2026"
       ],
-      "status": "pending-research",
-      "reason": "Sources not yet tried (venue page, Playbill, WET/theatrerecord). Host is a later same-title show; production for the review dates not yet identified."
+      "status": "c",
+      "reason": "Batch b5 (2026-12-07): reviews are of the 2024 Netflix animated film Spellbound (Collider, THR, IndieWire, NYT), not a stage production. Leave flagged."
     },
     {
       "proposedId": "stick-man-west-end-2025",
@@ -210,8 +210,9 @@
       "hosts": [
         "stick-man-off-west-end-2026"
       ],
-      "status": "pending-research",
-      "reason": "Sources not yet tried (venue page, Playbill, WET/theatrerecord). Host is a later same-title show; production for the review dates not yet identified."
+      "status": "a-planned",
+      "reason": "Batch b5 (2026-12-07): Bloomsbury Theatre Dec 2025 run, 2025-12-04..2026-01-04 (londonpubtheatres title + ATG listing; no press night found, opening = first performance). Added as stick-man-off-west-end-2025 via plan bro-7959-b5-a; 3 in-window reviews rehomed, the 2025-09-10 Time Out item is a listing page and stays flagged.",
+      "resolvedBy": "data/pending-fixes/bro-7959-b5-a.json"
     },
     {
       "proposedId": "the-bodyguard-west-end-2026",
