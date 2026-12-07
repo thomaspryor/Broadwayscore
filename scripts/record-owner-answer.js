@@ -119,11 +119,15 @@ async function voidFacts(issue, text, { git = require('./lib/visual-approval.js'
       const onMain = named.test(git(['log', 'origin/main', `--since=@${since}`, '--format=%s%n%b']));
       return { holdSettled: onMain, holdGone: !onMain, affirmative };
     }
-    git(['fetch', '--quiet', ...deepen, 'origin', 'main', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
-    // BRO-8849: a hold forked before the window arrives as a parentless commit; one parent more is cheap (depth 2)
-    // and lets changeOnMain read the hold's own change when it shares no history with main.
+    // BRO-8849: never fetch the hold WITH --shallow-since. A hold forked before the window drags its whole side of
+    // history in (probed: main + hold at 16 hours ran past 280 s; the hold alone at depth 2 takes 16 s), which is what
+    // cancelled three CI runs at the job's 5-minute limit. Main gets the window; the hold gets one parent (depth 2),
+    // enough for changeOnMain to read the hold's own change when it shares no history with main.
     if (deepen.length) {
-      try { git(['merge-base', 'origin/main', `origin/${hold}`]); } catch { git(['fetch', '--quiet', '--no-tags', '--depth=2', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]); }
+      git(['fetch', '--quiet', ...deepen, 'origin', 'main']);
+      git(['fetch', '--quiet', '--no-tags', '--depth=2', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
+    } else {
+      git(['fetch', '--quiet', 'origin', 'main', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
     }
   } catch (e) { return { error: first(e) }; }
   // Landed already (land.yml rebases, so the hold keeps its own commits): the change itself must be in main.

@@ -132,3 +132,9 @@ test('record-owner-answer deepens through shallowWindowStart, never an uncapped 
   assert.match(src, /shallowWindowStart\(since\)/);
   assert.doesNotMatch(src, /shallow-since=\$\{new Date\(\(since - 6 \* 3600\)/);
 });
+
+test('the hold is never fetched together with --shallow-since (that pull ran past the 5-minute CI limit)', () => {
+  const src = fs.readFileSync(new URL('../record-owner-answer.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /\.\.\.deepen, 'origin', 'main', `\+refs\/heads/);
+  assert.match(src, /'--depth=2', 'origin', `\+refs\/heads\/\$\{hold\}/);
+});
