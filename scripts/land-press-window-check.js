@@ -63,5 +63,5 @@ function finish(r) {
   return 0;
 }
 
-if (require.main === module) process.exit(main());
+if (require.main === module) require('./lib/exit-flushed.js').exitFlushed(main());
 module.exports = { main };
