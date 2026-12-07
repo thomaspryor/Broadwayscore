@@ -1155,6 +1155,16 @@ async function main() {
   if (sections.health && Array.isArray(sections.health.queued)) {
     const { filterForbiddenQueued } = require('./lib/autonomous-email-render.js');
     sections.health.queued = filterForbiddenQueued(sections.health.queued);
+    // BRO-7583: the snapshot can be hours old; a condition resolved since then
+    // (a land/** branch that landed) must not reach planAutofix and file a card.
+    try {
+      const { splitQueuedByLedger, currentLedgerConditions } = require('./lib/digest-queue-staleness.js');
+      const split = splitQueuedByLedger(sections.health.queued, currentLedgerConditions(), { hold: false });
+      if (split.resolved.length) console.log(`[digest] dropped ${split.resolved.length} queued line(s) whose condition already resolved: ${split.resolved.map(q => q.conditionKey).join(', ')}`);
+      sections.health.queued = split.surface;
+    } catch (err) {
+      console.error(`[digest] queued-line ledger re-check failed, keeping every line: ${err.message}`);
+    }
   }
 
   // Task #1648: health-check.js's own "Digest: content-invariant check" row
