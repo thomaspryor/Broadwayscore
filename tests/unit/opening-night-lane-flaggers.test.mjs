@@ -4,6 +4,7 @@
 // opening-night lane review and ONLY for it. Each family runs the REAL guard function twice, once with a lane review
 // (not flagged) and once with an ordinary review (flagged as today); a structural test fails when a script sets one of
 // the flags without referencing laneBypasses or being registered / commented as lane-exempt.
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

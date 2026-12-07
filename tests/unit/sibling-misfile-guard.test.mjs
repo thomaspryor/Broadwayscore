@@ -10,6 +10,7 @@
  * pins that the rejection rule itself is intended and has no false positives
  * for pages that match their own opening.
  */
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

@@ -1,4 +1,5 @@
 // LIVE-DATA-LANE: Checks current and upcoming shows for missing venue sources.
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

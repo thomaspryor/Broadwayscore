@@ -2,6 +2,7 @@
 // parity test — same shows.json fed to classifyMarketRouting and resolveWriteTarget; expects 0 diffs, no factual pins.
 // BRO-2110: resolveWriteTarget (the shared caller idiom) must decide exactly like
 // classifyMarketRouting when no bypass option is set, and bypass correctly when one is.
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

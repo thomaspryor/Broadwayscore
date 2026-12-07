@@ -14,6 +14,7 @@
  * Run with: node --test tests/unit/seat-notes-coverage.test.mjs
  */
 
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'module';

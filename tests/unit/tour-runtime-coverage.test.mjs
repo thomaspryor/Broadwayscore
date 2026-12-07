@@ -25,6 +25,7 @@
  * its parent's, only that the tour page has one.
  */
 // live coverage and source agreement, not pinned show facts; checks current tour pages against shows.json and reports closed documented gaps
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

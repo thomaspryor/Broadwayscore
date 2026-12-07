@@ -9,6 +9,7 @@
  * Jewel Box on the shared word "box"). Orphans are still gated at data-write
  * time by validate-data.js.
  */
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

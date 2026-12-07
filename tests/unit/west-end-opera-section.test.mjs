@@ -1,6 +1,7 @@
 // LIVE-DATA-LANE: reads data/shows.json and other untracked core data via data-core. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // Owner, 2026-11-08: "opera doesn't count as West End; give it its own section,
 // lower down, like Broadway." Mirrors off-broadway-opera-exclusion.test.mjs.
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

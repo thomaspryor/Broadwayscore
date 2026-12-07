@@ -4,6 +4,7 @@
  * his critic-registry knownOutlets. Requires the core-data checkout
  * (data/critic-registry.json); registered in the e2e (live-data) manifest.
  */
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

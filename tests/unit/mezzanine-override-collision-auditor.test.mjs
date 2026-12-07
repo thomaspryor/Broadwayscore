@@ -1,6 +1,7 @@
 // LIVE-DATA-LANE: reads data/shows.json (read by the test). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // structural check only (no title collides with
 // another show's title in shows.json) — never pins facts about specific shows.
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';

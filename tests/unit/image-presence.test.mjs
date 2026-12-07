@@ -20,6 +20,7 @@
  * loses its image past the threshold fails this test, not just Let's Love.
  */
 
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
