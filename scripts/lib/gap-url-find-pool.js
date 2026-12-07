@@ -268,7 +268,9 @@ const DEADLINE = Symbol('url-find-deadline');
 function raceDeadline(promise, msLeft) {
   if (!(msLeft > 0)) { Promise.resolve(promise).catch(() => {}); return Promise.resolve(DEADLINE); }
   let t;
-  const timer = new Promise((res) => { t = setTimeout(() => res(DEADLINE), msLeft); if (t.unref) t.unref(); });
+  // Not unref'd: the timer always fires or is cleared when the search settles, and an unref'd timer let the
+  // process (and node --test with isolation=none) exit with the race still pending (land run 47797676401).
+  const timer = new Promise((res) => { t = setTimeout(() => res(DEADLINE), msLeft); });
   return Promise.race([Promise.resolve(promise).finally(() => clearTimeout(t)), timer]);
 }
 

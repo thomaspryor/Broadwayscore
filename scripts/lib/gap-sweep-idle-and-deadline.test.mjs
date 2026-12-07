@@ -21,6 +21,13 @@ test('raceDeadline: a search that never settles yields DEADLINE after msLeft', a
   assert.ok(Date.now() - t0 < 1000);
 });
 
+test('raceDeadline keeps a bare process alive until DEADLINE (an unref timer let it exit unresolved; land run 47797676401)', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const lib = path.join(here, 'gap-url-find-pool.js');
+  const out = execFileSync(process.execPath, ['-e', `const U=require(${JSON.stringify(lib)});U.raceDeadline(new Promise(()=>{}),100).then(r=>process.stdout.write(r===U.DEADLINE?'deadline':'other'))`], { encoding: 'utf8', timeout: 10000 });
+  assert.equal(out, 'deadline');
+});
+
 test('raceDeadline: a fast search returns its value; no time left returns DEADLINE at once', async () => {
   assert.equal(await UFP.raceDeadline(Promise.resolve('got'), 1000), 'got');
   assert.equal(await UFP.raceDeadline(new Promise(() => {}), 0), UFP.DEADLINE);
