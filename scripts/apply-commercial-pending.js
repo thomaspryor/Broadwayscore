@@ -332,6 +332,9 @@ async function main() {
       // BRO-8137: a row with no figures has nothing to decide; archive it instead of holding it for a person.
       if (gate.carriesNoFigures(row)) {
         if (VERIFIED_ONLY && !DRY_RUN) rejectedIds.set(showId, { reason: 'the record carries a human-reviewed designation and this research row found no figures to add', archivedReason: 'no-new-figures', prefix: 'superseded' });
+      } else if (gate.addsNothingToReviewedRecord(row, existing)) {
+        // BRO-8946: only "did not recoup", no figures, and the reviewed record does not claim recouped.
+        if (VERIFIED_ONLY && !DRY_RUN) rejectedIds.set(showId, { reason: 'the record carries a human-reviewed designation and this research row only says "did not recoup", with no figures and no conflict with the record', archivedReason: 'duplicate', prefix: 'superseded' });
       } else {
         noteBlocked(showId, 'the record carries a human-reviewed designation: a person must decide');
       }
