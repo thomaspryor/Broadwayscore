@@ -4,354 +4,6 @@
   },
   "runs": [
     {
-      "runAt": "2026-07-30T09:22:14.355Z",
-      "script": "enrich-off-broadway-dates",
-      "mode": {
-        "dryRun": false,
-        "verify": false,
-        "force": false,
-        "fixUnconfirmed": true,
-        "initialBackfill": false,
-        "showFilter": null
-      },
-      "entries": [
-        {
-          "kind": "audit-only",
-          "showId": "los-soles-truncos-off-broadway-2025",
-          "title": "LOS SOLES TRUNCOS",
-          "confidence": "phase3-miss",
-          "sources": [
-            "playbill-production-page"
-          ],
-          "currentOpening": "2025-02-20",
-          "currentPreviews": "2025-02-20",
-          "currentSource": "ibdb",
-          "proposedOpening": null,
-          "proposedPreviews": null,
-          "reason": "no-playbill-production-url",
-          "raw": {
-            "miss": {
-              "showId": "los-soles-truncos-off-broadway-2025",
-              "reason": "no-playbill-production-url"
-            }
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "la-llamada-off-broadway-2024",
-          "title": "La Llamada",
-          "confidence": "phase3-miss",
-          "sources": [
-            "playbill-production-page"
-          ],
-          "currentOpening": "2024-05-01",
-          "currentPreviews": "2024-05-01",
-          "currentSource": "ibdb",
-          "proposedOpening": null,
-          "proposedPreviews": null,
-          "reason": "no-playbill-production-url",
-          "raw": {
-            "miss": {
-              "showId": "la-llamada-off-broadway-2024",
-              "reason": "no-playbill-production-url"
-            }
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "drunk-romeo-and-juliet-off-broadway-2025",
-          "title": "Drunk Romeo & Juliet",
-          "confidence": "phase3-miss",
-          "sources": [
-            "playbill-production-page"
-          ],
-          "currentOpening": "2025-05-29",
-          "currentPreviews": "2025-05-29",
-          "currentSource": "ibdb",
-          "proposedOpening": null,
-          "proposedPreviews": null,
-          "reason": "no-playbill-production-url",
-          "raw": {
-            "miss": {
-              "showId": "drunk-romeo-and-juliet-off-broadway-2025",
-              "reason": "no-playbill-production-url"
-            }
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024",
-          "title": "La Breve y Maravillosa Vida de Oscar Wao",
-          "confidence": "phase3-miss",
-          "sources": [
-            "playbill-production-page"
-          ],
-          "currentOpening": "2024-02-17",
-          "currentPreviews": "2024-02-17",
-          "currentSource": "ibdb",
-          "proposedOpening": null,
-          "proposedPreviews": null,
-          "reason": "no-playbill-production-url",
-          "raw": {
-            "miss": {
-              "showId": "la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024",
-              "reason": "no-playbill-production-url"
-            }
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "amaze-magic-off-broadway-2025",
-          "title": "AMAZE Magic",
-          "confidence": "phase3-miss",
-          "sources": [
-            "playbill-production-page"
-          ],
-          "currentOpening": "2025-07-20",
-          "currentPreviews": "2025-07-20",
-          "currentSource": "ibdb",
-          "proposedOpening": null,
-          "proposedPreviews": null,
-          "reason": "page-title-or-year-mismatch",
-          "raw": {
-            "miss": {
-              "showId": "amaze-magic-off-broadway-2025",
-              "reason": "page-title-or-year-mismatch",
-              "url": "https://playbill.com/production/jamie-allans-amaze-off-broadway-new-world-stages-stage-5-2025"
-            }
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "magic-mike-live-new-york-off-broadway-2026",
-          "title": "MAGIC MIKE LIVE New York",
-          "confidence": "phase3-miss",
-          "sources": [
-            "playbill-production-page"
-          ],
-          "currentOpening": "2026-10-08",
-          "currentPreviews": "2026-10-08",
-          "currentSource": "ibdb",
-          "proposedOpening": null,
-          "proposedPreviews": null,
-          "reason": "no-playbill-production-url",
-          "raw": {
-            "miss": {
-              "showId": "magic-mike-live-new-york-off-broadway-2026",
-              "reason": "no-playbill-production-url"
-            }
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "the-real-ivanov-off-broadway-2026",
-          "title": "The Real Ivanov",
-          "confidence": "single-source",
-          "sources": [
-            "playbill"
-          ],
-          "currentOpening": null,
-          "currentPreviews": "2026-08-17",
-          "currentSource": null,
-          "proposedOpening": "2026-08-25",
-          "proposedPreviews": "2026-08-17",
-          "shiftDays": 0,
-          "reason": "single-source-and-not-same-date-fix",
-          "raw": {
-            "playbill": {
-              "title": "THE REAL IVANOV",
-              "venue": "Lynn F. Angelson Theater",
-              "firstPreview": "2026-08-17",
-              "opening": "2026-08-25",
-              "source": "playbill"
-            },
-            "lortel": null
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "garry-starr-classic-penguins-off-broadway-2026",
-          "title": "Garry Starr: Classic Penguins",
-          "confidence": "single-source",
-          "sources": [
-            "playbill"
-          ],
-          "currentOpening": null,
-          "currentPreviews": "2026-09-03",
-          "currentSource": null,
-          "proposedOpening": "2026-09-08",
-          "proposedPreviews": "2026-09-03",
-          "shiftDays": 0,
-          "reason": "single-source-and-not-same-date-fix",
-          "raw": {
-            "playbill": {
-              "title": "GARRY STARR: CLASSIC PENGUINS",
-              "venue": "Studio Seaview",
-              "firstPreview": "2026-09-03",
-              "opening": "2026-09-08",
-              "source": "playbill"
-            },
-            "lortel": null
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "america-who-hurt-you-off-broadway-2026",
-          "title": "AMERICA, WHO HURT YOU?",
-          "confidence": "single-source",
-          "sources": [
-            "playbill"
-          ],
-          "currentOpening": "2026-09-11",
-          "currentPreviews": null,
-          "currentSource": null,
-          "proposedOpening": "2026-09-11",
-          "proposedPreviews": null,
-          "shiftDays": 0,
-          "reason": "single-source-and-not-same-date-fix",
-          "raw": {
-            "playbill": {
-              "title": "AMERICA, WHO HURT YOU?",
-              "venue": "Theatre for a New Audience/Polonsky Shakespeare Center",
-              "firstPreview": null,
-              "opening": "2026-09-11",
-              "source": "playbill"
-            },
-            "lortel": null
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "pre-existing-condition-off-broadway-2026",
-          "title": "Pre-Existing Condition",
-          "confidence": "single-source",
-          "sources": [
-            "playbill"
-          ],
-          "currentOpening": null,
-          "currentPreviews": "2026-09-01",
-          "currentSource": null,
-          "proposedOpening": "2026-09-14",
-          "proposedPreviews": "2026-09-01",
-          "shiftDays": 0,
-          "reason": "single-source-and-not-same-date-fix",
-          "raw": {
-            "playbill": {
-              "title": "PRE-EXISTING CONDITION",
-              "venue": "Greenwich House Theater",
-              "firstPreview": "2026-09-01",
-              "opening": "2026-09-14",
-              "source": "playbill"
-            },
-            "lortel": null
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "midnight-off-broadway-2026",
-          "title": "Midnight",
-          "confidence": "single-source",
-          "sources": [
-            "playbill"
-          ],
-          "currentOpening": null,
-          "currentPreviews": "2026-09-12",
-          "currentSource": null,
-          "proposedOpening": "2026-09-27",
-          "proposedPreviews": "2026-09-12",
-          "shiftDays": 0,
-          "reason": "single-source-and-not-same-date-fix",
-          "raw": {
-            "playbill": {
-              "title": "MIDNIGHT",
-              "venue": "Daryl Roth Theatre",
-              "firstPreview": "2026-09-12",
-              "opening": "2026-09-27",
-              "source": "playbill"
-            },
-            "lortel": null
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "the-curious-case-of-benjamin-button-off-broadway-2026",
-          "title": "The Curious Case of Benjamin Button",
-          "confidence": "single-source",
-          "sources": [
-            "playbill"
-          ],
-          "currentOpening": null,
-          "currentPreviews": null,
-          "currentSource": null,
-          "proposedOpening": "2026-10-21",
-          "proposedPreviews": "2026-10-08",
-          "shiftDays": 0,
-          "reason": "single-source-and-not-same-date-fix",
-          "raw": {
-            "playbill": {
-              "title": "THE CURIOUS CASE OF BENJAMIN BUTTON",
-              "venue": "The Public Theater/Newman Theater",
-              "firstPreview": "2026-10-08",
-              "opening": "2026-10-21",
-              "source": "playbill"
-            },
-            "lortel": null
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "imitation-of-life-off-broadway-2026",
-          "title": "Imitation of Life",
-          "confidence": "single-source",
-          "sources": [
-            "playbill"
-          ],
-          "currentOpening": null,
-          "currentPreviews": null,
-          "proposedOpening": "2026-11-21",
-          "proposedPreviews": null,
-          "shiftDays": 0,
-          "reason": "single-source-and-not-same-date-fix",
-          "raw": {
-            "playbill": {
-              "title": "IMITATION OF LIFE",
-              "venue": "The Shed",
-              "firstPreview": null,
-              "opening": "2026-11-21",
-              "source": "playbill"
-            },
-            "lortel": null
-          }
-        },
-        {
-          "kind": "audit-only",
-          "showId": "music-city-off-broadway-2026",
-          "title": "Music City",
-          "confidence": "single-source",
-          "sources": [
-            "playbill-production-page"
-          ],
-          "currentOpening": "2026-03-23",
-          "currentPreviews": "2026-03-23",
-          "currentSource": "ibdb",
-          "proposedOpening": "2026-06-24",
-          "proposedPreviews": "2026-06-15",
-          "shiftDays": 93,
-          "reason": "shift-too-large (93d > 60d cap) — likely cross-production",
-          "raw": {
-            "playbill-production-page": {
-              "title": "Music City",
-              "showId": "music-city-off-broadway-2026",
-              "firstPreview": "2026-06-15",
-              "opening": "2026-06-24",
-              "source": "playbill-production-page",
-              "url": "https://playbill.com/production/music-city-off-broadway-st-lukes-theatre-2026"
-            }
-          }
-        }
-      ]
-    },
-    {
       "runAt": "2026-08-03T08:24:40.572Z",
       "script": "enrich-off-broadway-dates",
       "mode": {
@@ -44453,6 +44105,1736 @@
               "reason": "vetoed: breaks date-integrity gates"
             }
           ]
+        }
+      ]
+    },
+    {
+      "runAt": "2026-12-07T20:49:10.251Z",
+      "script": "enrich-off-broadway-dates",
+      "mode": {
+        "dryRun": false,
+        "verify": false,
+        "force": false,
+        "fixUnconfirmed": true,
+        "initialBackfill": false,
+        "showFilter": null
+      },
+      "entries": [
+        {
+          "kind": "applied",
+          "id": "divine-beyond-the-flamingos-off-broadway-2026",
+          "title": "Divine Beyond The Flamingos",
+          "slug": "divine-beyond-the-flamingos-off-broadway",
+          "changes": [
+            {
+              "field": "openingDate",
+              "old": null,
+              "new": "2026-12-08"
+            },
+            {
+              "field": "openingDateSource",
+              "old": null,
+              "new": "playbill-production-page"
+            }
+          ]
+        },
+        {
+          "kind": "audit-only",
+          "showId": "los-soles-truncos-off-broadway-2025",
+          "title": "Los soles truncos",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2025-02-20",
+          "currentPreviews": "2025-02-20",
+          "currentSource": "ibdb",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "los-soles-truncos-off-broadway-2025",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "la-llamada-off-broadway-2024",
+          "title": "La Llamada",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2024-05-01",
+          "currentPreviews": "2024-05-01",
+          "currentSource": "ibdb",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "la-llamada-off-broadway-2024",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024",
+          "title": "La Breve y Maravillosa Vida de Oscar Wao",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2024-02-17",
+          "currentPreviews": "2024-02-17",
+          "currentSource": "ibdb",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "a-christmas-carol-off-broadway-2026",
+          "title": "A Christmas Carol",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-11-20",
+          "currentPreviews": "2026-11-20",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "a-christmas-carol-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "la-boheme-off-broadway-2026",
+          "title": "La Bohème",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-09-25",
+          "currentPreviews": "2026-09-25",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "la-boheme-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "maria-stuarda-off-broadway-2026",
+          "title": "Maria Stuarda",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-12-06",
+          "currentPreviews": "2026-12-06",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "maria-stuarda-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "otello-off-broadway-2027",
+          "title": "Otello",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2027-01-11",
+          "currentPreviews": "2027-01-11",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "otello-off-broadway-2027",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "samson-et-dalila-off-broadway-2026",
+          "title": "Samson et Dalila",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-11-27",
+          "currentPreviews": "2026-11-27",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "samson-et-dalila-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "tosca-off-broadway-2026",
+          "title": "Tosca",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-11-01",
+          "currentPreviews": "2026-11-01",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "tosca-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "saigon-off-broadway-2026",
+          "title": "Saigon",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-03",
+          "currentSource": null,
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "saigon-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "a-christmas-carol-the-musical-off-broadway-2026",
+          "title": "A Christmas Carol the Musical",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-11-29",
+          "currentPreviews": "2026-11-29",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "a-christmas-carol-the-musical-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "annie-off-broadway-2026",
+          "title": "Annie",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-11-29",
+          "currentPreviews": "2026-11-29",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "annie-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "schtick-a-pole-in-it-off-broadway-2026",
+          "title": "Schtick A Pole In It",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-08-21",
+          "currentPreviews": "2026-08-21",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "schtick-a-pole-in-it-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
+          "title": "Bigfoot Ripped My Dog In Half I Saw It",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-11-20",
+          "currentPreviews": "2026-11-20",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "toc-toc-off-broadway-2026",
+          "title": "Toc Toc",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-10-01",
+          "currentPreviews": "2026-10-01",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "toc-toc-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "la-gringa-off-broadway-2026",
+          "title": "La Gringa",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-08-24",
+          "currentPreviews": "2026-08-24",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "la-gringa-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "moonrise-a-theatrical-dinner-experience-at-paradise-club-off-broadway-2026",
+          "title": "MOONRISE: A Theatrical Dinner Experience at Paradise Club",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-09-26",
+          "currentPreviews": "2026-09-26",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "moonrise-a-theatrical-dinner-experience-at-paradise-club-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "we-are-happy-to-serve-you-off-broadway-2026",
+          "title": "We Are Happy to Serve You",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-03",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "we-are-happy-to-serve-you-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "miss-julie-off-broadway-2026",
+          "title": "Miss Julie",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-11-27",
+          "currentPreviews": "2026-11-27",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "miss-julie-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "tilt-an-80s-circus-thrill-ride-off-broadway-2026",
+          "title": "Tilt! An '80s Circus Thrill Ride",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-05",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "tilt-an-80s-circus-thrill-ride-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
+          "title": "Minor Music at the End of the World",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-04",
+          "currentSource": null,
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "page-title-or-year-mismatch",
+          "raw": {
+            "miss": {
+              "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
+              "reason": "page-title-or-year-mismatch",
+              "url": "https://playbill.com/production/minor-ity-off-broadway-wp-theater-2025"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "times-square-skywalk-off-broadway-2026",
+          "title": "Times Square Skywalk",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-10-30",
+          "currentPreviews": "2026-10-30",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "times-square-skywalk-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "jacob-mosley-one-night-off-broadway-2026",
+          "title": "Jacob Mosley: One Night",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-12-17",
+          "currentPreviews": "2026-12-17",
+          "currentSource": "theatermania",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "jacob-mosley-one-night-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "seven-in-one-blow-or-the-brave-little-kid-off-broadway-2026",
+          "title": "Seven in One Blow, or The Brave Little Kid",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-04",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "seven-in-one-blow-or-the-brave-little-kid-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "big-apple-circus-off-broadway-2026",
+          "title": "Big Apple Circus",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-11-27",
+          "currentPreviews": "2026-11-27",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "big-apple-circus-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "sacrifices-the-musical-off-broadway-2026",
+          "title": "SACRIFICES: The Musical",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-12-02",
+          "currentPreviews": "2026-12-02",
+          "currentSource": "theatermania",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "sacrifices-the-musical-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "saulo-garcia-parejas-disparejas-off-broadway-2026",
+          "title": "Saulo García: Parejas Disparejas",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-11-20",
+          "currentPreviews": "2026-11-20",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "saulo-garcia-parejas-disparejas-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "trilogies-triathlon-off-broadway-2026",
+          "title": "Trilogies: Triathlon",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2026-11-27",
+          "currentPreviews": "2026-11-27",
+          "currentSource": "theatermania",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "trilogies-triathlon-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "the-parlour-of-deceptions-off-broadway-2026",
+          "title": "The Parlour of Deceptions",
+          "confidence": "phase3-miss",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-06",
+          "currentSource": null,
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "no-playbill-production-url",
+          "raw": {
+            "miss": {
+              "showId": "the-parlour-of-deceptions-off-broadway-2026",
+              "reason": "no-playbill-production-url"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "los-soles-truncos-off-broadway-2025",
+          "title": "Los soles truncos",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2025-02-20",
+          "currentPreviews": "2025-02-20",
+          "currentSource": "ibdb",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "los-soles-truncos-off-broadway-2025",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "la-llamada-off-broadway-2024",
+          "title": "La Llamada",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2024-05-01",
+          "currentPreviews": "2024-05-01",
+          "currentSource": "ibdb",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "la-llamada-off-broadway-2024",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024",
+          "title": "La Breve y Maravillosa Vida de Oscar Wao",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2024-02-17",
+          "currentPreviews": "2024-02-17",
+          "currentSource": "ibdb",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "toc-toc-off-broadway-2026",
+          "title": "Toc Toc",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-10-01",
+          "currentPreviews": "2026-10-01",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "toc-toc-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "la-gringa-off-broadway-2026",
+          "title": "La Gringa",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-08-24",
+          "currentPreviews": "2026-08-24",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "la-gringa-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "saulo-garcia-parejas-disparejas-off-broadway-2026",
+          "title": "Saulo García: Parejas Disparejas",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-11-20",
+          "currentPreviews": "2026-11-20",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "saulo-garcia-parejas-disparejas-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "a-christmas-carol-off-broadway-2026",
+          "title": "A Christmas Carol",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-11-20",
+          "currentPreviews": "2026-11-20",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "a-christmas-carol-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "la-boheme-off-broadway-2026",
+          "title": "La Bohème",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-09-25",
+          "currentPreviews": "2026-09-25",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "la-boheme-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "maria-stuarda-off-broadway-2026",
+          "title": "Maria Stuarda",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-12-06",
+          "currentPreviews": "2026-12-06",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "maria-stuarda-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "otello-off-broadway-2027",
+          "title": "Otello",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2027-01-11",
+          "currentPreviews": "2027-01-11",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "otello-off-broadway-2027",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "samson-et-dalila-off-broadway-2026",
+          "title": "Samson et Dalila",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-11-27",
+          "currentPreviews": "2026-11-27",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "samson-et-dalila-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "tosca-off-broadway-2026",
+          "title": "Tosca",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-11-01",
+          "currentPreviews": "2026-11-01",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "tosca-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "saigon-off-broadway-2026",
+          "title": "Saigon",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-03",
+          "currentSource": null,
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "saigon-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "a-christmas-carol-the-musical-off-broadway-2026",
+          "title": "A Christmas Carol the Musical",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-11-29",
+          "currentPreviews": "2026-11-29",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "a-christmas-carol-the-musical-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "we-are-happy-to-serve-you-off-broadway-2026",
+          "title": "We Are Happy to Serve You",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-03",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "we-are-happy-to-serve-you-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "annie-off-broadway-2026",
+          "title": "Annie",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-11-29",
+          "currentPreviews": "2026-11-29",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "annie-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "schtick-a-pole-in-it-off-broadway-2026",
+          "title": "Schtick A Pole In It",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-08-21",
+          "currentPreviews": "2026-08-21",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "schtick-a-pole-in-it-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
+          "title": "Bigfoot Ripped My Dog In Half I Saw It",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-11-20",
+          "currentPreviews": "2026-11-20",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "moonrise-a-theatrical-dinner-experience-at-paradise-club-off-broadway-2026",
+          "title": "MOONRISE: A Theatrical Dinner Experience at Paradise Club",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-09-26",
+          "currentPreviews": "2026-09-26",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "moonrise-a-theatrical-dinner-experience-at-paradise-club-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "miss-julie-off-broadway-2026",
+          "title": "Miss Julie",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-11-27",
+          "currentPreviews": "2026-11-27",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "miss-julie-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "tilt-an-80s-circus-thrill-ride-off-broadway-2026",
+          "title": "Tilt! An '80s Circus Thrill Ride",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-05",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "tilt-an-80s-circus-thrill-ride-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
+          "title": "Minor Music at the End of the World",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-04",
+          "currentSource": null,
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-no-venue-page",
+          "raw": {
+            "miss": {
+              "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
+              "reason": "spectra-no-venue-page",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "times-square-skywalk-off-broadway-2026",
+          "title": "Times Square Skywalk",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-10-30",
+          "currentPreviews": "2026-10-30",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-deferred-cap",
+          "raw": {
+            "miss": {
+              "showId": "times-square-skywalk-off-broadway-2026",
+              "reason": "spectra-deferred-cap",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "jacob-mosley-one-night-off-broadway-2026",
+          "title": "Jacob Mosley: One Night",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-12-17",
+          "currentPreviews": "2026-12-17",
+          "currentSource": "theatermania",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-deferred-cap",
+          "raw": {
+            "miss": {
+              "showId": "jacob-mosley-one-night-off-broadway-2026",
+              "reason": "spectra-deferred-cap",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "seven-in-one-blow-or-the-brave-little-kid-off-broadway-2026",
+          "title": "Seven in One Blow, or The Brave Little Kid",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-04",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-deferred-cap",
+          "raw": {
+            "miss": {
+              "showId": "seven-in-one-blow-or-the-brave-little-kid-off-broadway-2026",
+              "reason": "spectra-deferred-cap",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "big-apple-circus-off-broadway-2026",
+          "title": "Big Apple Circus",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-11-27",
+          "currentPreviews": "2026-11-27",
+          "currentSource": "previews-fallback",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-deferred-cap",
+          "raw": {
+            "miss": {
+              "showId": "big-apple-circus-off-broadway-2026",
+              "reason": "spectra-deferred-cap",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "sacrifices-the-musical-off-broadway-2026",
+          "title": "SACRIFICES: The Musical",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-12-02",
+          "currentPreviews": "2026-12-02",
+          "currentSource": "theatermania",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-deferred-cap",
+          "raw": {
+            "miss": {
+              "showId": "sacrifices-the-musical-off-broadway-2026",
+              "reason": "spectra-deferred-cap",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "trilogies-triathlon-off-broadway-2026",
+          "title": "Trilogies: Triathlon",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": "2026-11-27",
+          "currentPreviews": "2026-11-27",
+          "currentSource": "theatermania",
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-deferred-cap",
+          "raw": {
+            "miss": {
+              "showId": "trilogies-triathlon-off-broadway-2026",
+              "reason": "spectra-deferred-cap",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "the-parlour-of-deceptions-off-broadway-2026",
+          "title": "The Parlour of Deceptions",
+          "confidence": "phase3-miss",
+          "sources": [
+            "spectra-iobdb"
+          ],
+          "currentOpening": null,
+          "currentPreviews": "2026-12-06",
+          "currentSource": null,
+          "proposedOpening": null,
+          "proposedPreviews": null,
+          "reason": "spectra-deferred-cap",
+          "raw": {
+            "miss": {
+              "showId": "the-parlour-of-deceptions-off-broadway-2026",
+              "reason": "spectra-deferred-cap",
+              "source": "spectra-iobdb"
+            }
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "imitation-of-life-off-broadway-2026",
+          "title": "Imitation of Life",
+          "confidence": "unverified",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-03",
+          "currentSource": "playbill",
+          "proposedOpening": null,
+          "reason": "independent-press-night-unavailable",
+          "raw": {
+            "playbill": {
+              "title": "IMITATION OF LIFE",
+              "venue": "The Shed",
+              "firstPreview": "2026-11-24",
+              "opening": "2026-12-03",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "imitation-of-life-off-broadway-2026",
+          "title": "Imitation of Life",
+          "confidence": "single-source",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-03",
+          "currentPreviews": "2026-11-21",
+          "currentSource": "playbill",
+          "proposedOpening": "2026-12-03",
+          "proposedPreviews": "2026-11-24",
+          "shiftDays": 3,
+          "reason": "single-source-and-not-same-date-fix",
+          "raw": {
+            "playbill": {
+              "title": "IMITATION OF LIFE",
+              "venue": "The Shed",
+              "firstPreview": "2026-11-24",
+              "opening": "2026-12-03",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "the-conversation-off-broadway-2026",
+          "title": "The Conversation",
+          "confidence": "unverified",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-07",
+          "currentSource": "playbill",
+          "proposedOpening": null,
+          "reason": "independent-press-night-unavailable",
+          "raw": {
+            "playbill": {
+              "title": "THE CONVERSATION",
+              "venue": "Astor Place Theatre",
+              "firstPreview": "2026-11-17",
+              "opening": "2026-12-07",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "the-conversation-off-broadway-2026",
+          "title": "The Conversation",
+          "confidence": "single-source",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-07",
+          "currentPreviews": "2026-11-17",
+          "currentSource": "playbill",
+          "proposedOpening": "2026-12-07",
+          "proposedPreviews": "2026-11-17",
+          "shiftDays": 0,
+          "reason": "single-source-and-not-same-date-fix",
+          "raw": {
+            "playbill": {
+              "title": "THE CONVERSATION",
+              "venue": "Astor Place Theatre",
+              "firstPreview": "2026-11-17",
+              "opening": "2026-12-07",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "hole-off-broadway-2026",
+          "title": "Hole!",
+          "confidence": "unverified",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-08",
+          "currentSource": "playbill",
+          "proposedOpening": null,
+          "reason": "independent-press-night-unavailable",
+          "raw": {
+            "playbill": {
+              "title": "HOLE!",
+              "venue": "Playwrights Horizons/Peter Jay Sharp Theater",
+              "firstPreview": "2026-11-28",
+              "opening": "2026-12-08",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "hole-off-broadway-2026",
+          "title": "Hole!",
+          "confidence": "single-source",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-08",
+          "currentPreviews": "2026-11-24",
+          "currentSource": "playbill",
+          "proposedOpening": "2026-12-08",
+          "proposedPreviews": "2026-11-28",
+          "shiftDays": 4,
+          "reason": "single-source-and-not-same-date-fix",
+          "raw": {
+            "playbill": {
+              "title": "HOLE!",
+              "venue": "Playwrights Horizons/Peter Jay Sharp Theater",
+              "firstPreview": "2026-11-28",
+              "opening": "2026-12-08",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "penelope-an-epic-new-musical-off-broadway-2026",
+          "title": "Penelope: An Epic New Musical",
+          "confidence": "unverified",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-11",
+          "currentSource": "playbill",
+          "proposedOpening": null,
+          "reason": "independent-press-night-unavailable",
+          "raw": {
+            "playbill": {
+              "title": "PENELOPE",
+              "venue": "Classic Stage Company/Lynn F. Angelson Theater",
+              "firstPreview": "2026-12-10",
+              "opening": "2026-12-11",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "penelope-an-epic-new-musical-off-broadway-2026",
+          "title": "Penelope: An Epic New Musical",
+          "confidence": "single-source",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-11",
+          "currentPreviews": "2026-12-10",
+          "currentSource": "playbill",
+          "proposedOpening": "2026-12-11",
+          "proposedPreviews": "2026-12-10",
+          "shiftDays": 0,
+          "reason": "single-source-and-not-same-date-fix",
+          "raw": {
+            "playbill": {
+              "title": "PENELOPE",
+              "venue": "Classic Stage Company/Lynn F. Angelson Theater",
+              "firstPreview": "2026-12-10",
+              "opening": "2026-12-11",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "a-view-from-the-bridge-off-broadway-2026",
+          "title": "A View from the Bridge",
+          "confidence": "unverified",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-13",
+          "currentSource": "playbill",
+          "proposedOpening": null,
+          "reason": "independent-press-night-unavailable",
+          "raw": {
+            "playbill": {
+              "title": "A VIEW FROM THE BRIDGE",
+              "venue": "La Mama/Ellen Stewart Theatre",
+              "firstPreview": "2026-11-27",
+              "opening": "2026-12-13",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "a-view-from-the-bridge-off-broadway-2026",
+          "title": "A View from the Bridge",
+          "confidence": "single-source",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-13",
+          "currentPreviews": "2026-11-27",
+          "currentSource": "playbill",
+          "proposedOpening": "2026-12-13",
+          "proposedPreviews": "2026-11-27",
+          "shiftDays": 0,
+          "reason": "single-source-and-not-same-date-fix",
+          "raw": {
+            "playbill": {
+              "title": "A VIEW FROM THE BRIDGE",
+              "venue": "La Mama/Ellen Stewart Theatre",
+              "firstPreview": "2026-11-27",
+              "opening": "2026-12-13",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "wild-rose-off-broadway-2026",
+          "title": "Wild Rose",
+          "confidence": "unverified",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-14",
+          "currentSource": "playbill",
+          "proposedOpening": null,
+          "reason": "independent-press-night-unavailable",
+          "raw": {
+            "playbill": {
+              "title": "WILD ROSE",
+              "venue": "New York Theatre Workshop",
+              "firstPreview": "2026-11-24",
+              "opening": "2026-12-14",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "wild-rose-off-broadway-2026",
+          "title": "Wild Rose",
+          "confidence": "single-source",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-14",
+          "currentPreviews": "2026-11-24",
+          "currentSource": "playbill",
+          "proposedOpening": "2026-12-14",
+          "proposedPreviews": "2026-11-24",
+          "shiftDays": 0,
+          "reason": "single-source-and-not-same-date-fix",
+          "raw": {
+            "playbill": {
+              "title": "WILD ROSE",
+              "venue": "New York Theatre Workshop",
+              "firstPreview": "2026-11-24",
+              "opening": "2026-12-14",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "spring-awakening-off-broadway-2026",
+          "title": "Spring Awakening",
+          "confidence": "unverified",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-17",
+          "currentSource": "playbill",
+          "proposedOpening": null,
+          "reason": "independent-press-night-unavailable",
+          "raw": {
+            "playbill": {
+              "title": "SPRING AWAKENING",
+              "venue": "Studio Seaview",
+              "firstPreview": "2026-11-27",
+              "opening": "2026-12-17",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "spring-awakening-off-broadway-2026",
+          "title": "Spring Awakening",
+          "confidence": "single-source",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2026-12-17",
+          "currentPreviews": "2026-11-27",
+          "currentSource": "playbill",
+          "proposedOpening": "2026-12-17",
+          "proposedPreviews": "2026-11-27",
+          "shiftDays": 0,
+          "reason": "single-source-and-not-same-date-fix",
+          "raw": {
+            "playbill": {
+              "title": "SPRING AWAKENING",
+              "venue": "Studio Seaview",
+              "firstPreview": "2026-11-27",
+              "opening": "2026-12-17",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "the-grief-eater-near-north-bender-off-broadway-2026",
+          "title": "The Grief Eater Near North Bender",
+          "confidence": "unverified",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2027-02-11",
+          "currentSource": "playbill",
+          "proposedOpening": null,
+          "reason": "independent-press-night-unavailable",
+          "raw": {
+            "playbill": {
+              "title": "THE GRIEF EATER NEAR NORTH BENDER",
+              "venue": "Roundabout Theatre Company - Laura Pels Theatre",
+              "firstPreview": "2027-01-21",
+              "opening": "2027-02-11",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "the-grief-eater-near-north-bender-off-broadway-2026",
+          "title": "The Grief Eater Near North Bender",
+          "confidence": "single-source",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2027-02-11",
+          "currentPreviews": "2027-01-21",
+          "currentSource": "playbill",
+          "proposedOpening": "2027-02-11",
+          "proposedPreviews": "2027-01-21",
+          "shiftDays": 0,
+          "reason": "single-source-and-not-same-date-fix",
+          "raw": {
+            "playbill": {
+              "title": "THE GRIEF EATER NEAR NORTH BENDER",
+              "venue": "Roundabout Theatre Company - Laura Pels Theatre",
+              "firstPreview": "2027-01-21",
+              "opening": "2027-02-11",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "faydra-off-broadway-2026",
+          "title": "Faydra",
+          "confidence": "unverified",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2027-02-25",
+          "currentSource": "playbill",
+          "proposedOpening": null,
+          "reason": "independent-press-night-unavailable",
+          "raw": {
+            "playbill": {
+              "title": "FAYDRA",
+              "venue": "New York City Center - Stage I",
+              "firstPreview": "2027-02-02",
+              "opening": "2027-02-25",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "faydra-off-broadway-2026",
+          "title": "Faydra",
+          "confidence": "single-source",
+          "sources": [
+            "playbill"
+          ],
+          "currentOpening": "2027-02-25",
+          "currentPreviews": "2027-02-02",
+          "currentSource": "playbill",
+          "proposedOpening": "2027-02-25",
+          "proposedPreviews": "2027-02-02",
+          "shiftDays": 0,
+          "reason": "single-source-and-not-same-date-fix",
+          "raw": {
+            "playbill": {
+              "title": "FAYDRA",
+              "venue": "New York City Center - Stage I",
+              "firstPreview": "2027-02-02",
+              "opening": "2027-02-25",
+              "source": "playbill"
+            },
+            "lortel": null
+          }
+        },
+        {
+          "kind": "audit-only",
+          "showId": "drunk-romeo-and-juliet-off-broadway-2025",
+          "title": "Drunk Romeo & Juliet",
+          "confidence": "single-source",
+          "sources": [
+            "playbill-production-page"
+          ],
+          "currentOpening": "2025-05-29",
+          "currentPreviews": "2025-05-29",
+          "currentSource": "ibdb",
+          "proposedOpening": "2026-01-04",
+          "proposedPreviews": null,
+          "shiftDays": 220,
+          "reason": "shift-too-large (220d > 60d cap) — likely cross-production",
+          "raw": {
+            "playbill-production-page": {
+              "title": "Drunk Romeo & Juliet",
+              "showId": "drunk-romeo-and-juliet-off-broadway-2025",
+              "firstPreview": null,
+              "opening": "2026-01-04",
+              "closing": "2026-04-04",
+              "source": "playbill-production-page",
+              "url": "https://playbill.com/production/drunk-romeo-juliet-off-broadway-ruby-theatre-2026"
+            }
+          }
         }
       ]
     }

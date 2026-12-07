@@ -244,7 +244,10 @@ function dropMarkerFromTitle(title) {
   return String(title || '').replace(/^\s*DECISION NEEDED\s*(?:\([^)]*\))?\s*:?\s*/i, '').trim() || String(title || '');
 }
 
-const OWNER_PARK_REASON_RE = /owner[- ](?:decision|call|judg(?:e)?ment)|decision needed|needs? (?:the )?owner/i;
+// BRO-8925: also the dead-end handler's own park texts (dead-end-card-handler.js PARK_TEXT 'decision' and
+// 'paid-spend') and "owner OK on spend": answered cards carrying those stayed parked, so the answer never
+// went back to the workers (BRO-6298, BRO-4315).
+const OWNER_PARK_REASON_RE = /owner[- ](?:decision|call|judg(?:e)?ment)|decision needed|needs? (?:the )?owner|waits on a written decision|paid spend beyond a worker budget|owner(?:'s)? (?:ok|okay|approval|go-ahead) (?:on|for) (?:the )?spend/i;
 
 /**
  * The description with the live DECISION NEEDED line turned into an ANSWERED line, the
@@ -388,7 +391,7 @@ async function planReplyJudged(issue, opts = {}) {
 }
 
 module.exports = {
-  AWAITING_OWNER_LABEL, TAG_HANDLED, TAG_UNCLEAR,
+  AWAITING_OWNER_LABEL, TAG_HANDLED, TAG_UNCLEAR, OWNER_PARK_REASON_RE,
   answeredComment, approvalComment, byOwner, clarifyComment, dispatchedNote, dropMarkerFromTitle, findReplyComment, looksHuman,
   needsSessionNote, ownerOnlyComment, ownerOnlyReason, parseApprovalReply, parseReply, planReply, planReplyJudged, rewriteDescription,
 };
