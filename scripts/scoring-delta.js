@@ -380,8 +380,11 @@ function isSignificant({ cannotAutoVerify = false, dataInputDrift = false, llmIn
 // skippedNoScore (BRO-925), and exact/prefix dedup skips log skippedDuplicate
 // (BRO-2453). A NEW silent branch is now caught by findSilentLoopReturns()
 // below (scripts/scoring-delta-silent-return.test.mjs): every `return;` in the
-// per-review loop must call logExclusion( in its own block, which puts it in
-// this detector's view, or carry a `// silent-return-ok: <reason>` note.
+// per-review loop must have a logExclusion( earlier in its enclosing block
+// (a heuristic, not control-flow analysis: a conditional or unrelated earlier
+// log can still cover it), or carry a `// silent-return-ok: <reason>` note.
+// It only sees bare `return;` (the loop's drop form); value returns come from
+// nested helper callbacks, which a regex cannot tell apart.
 // Removing the mirror itself means extracting the real per-file decision
 // chain into a pure function shared by rebuild-all-reviews.js and this
 // replay — a larger refactor, tracked separately. This detector's guarantee
