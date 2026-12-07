@@ -88,8 +88,8 @@ jobs:
     # check. Window 07:45 to 11:30 ET = 11:45 to 16:30 UTC, so hours 11 to 16 UTC cover both DST offsets, and hour
     # 10 is kept as margin for a wake that starts up to ~100 min after the run it follows ended.
     # Schedule and dispatch always run; an empty updated_at (odd payload) runs rather than skips. Pinned by
-    # tests/unit/workflow-run-window-prefilter.test.mjs.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.updated_at == '' || contains(fromJSON('["10","11","12","13","14","15","16"]'), substr(github.event.workflow_run.updated_at, 11, 2))
+    # tests/unit/workflow-run-window-prefilter.test.mjs. (Actions has no substr(): the hour is matched with contains(updated_at, 'THH:').)
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.updated_at == '' || contains(github.event.workflow_run.updated_at, 'T10:') || contains(github.event.workflow_run.updated_at, 'T11:') || contains(github.event.workflow_run.updated_at, 'T12:') || contains(github.event.workflow_run.updated_at, 'T13:') || contains(github.event.workflow_run.updated_at, 'T14:') || contains(github.event.workflow_run.updated_at, 'T15:') || contains(github.event.workflow_run.updated_at, 'T16:')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

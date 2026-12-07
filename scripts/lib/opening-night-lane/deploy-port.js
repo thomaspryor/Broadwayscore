@@ -33,6 +33,7 @@ const MAX_OPEN = 3; // open dispatches per show; a burst beyond this queues for 
 // pool. The count comes from the Actions API (lane-press-night runs are titled LANE_RUN_TITLE_MARK, vercel-deploy.yml
 // run-name). Soft cap: two shows can read the same count at once, so it can overshoot by up to the number of shows.
 const NIGHT_MAX_OPEN = 6;
+const NIGHT_MAX_HOLD_MS = 15 * 60 * 1000; // a held review never waits longer than this: past it the dispatch goes ahead even over the cap
 const NIGHT_RECHECK_MS = 60 * 1000; // after the cap holds a dispatch, look again no sooner than this (bounds API calls)
 const LANE_RUN_TITLE_MARK = 'lane press-night';
 const MAX_DISPATCHES_PER_URL = 3; // a URL that is still not live after this many builds is not a deploy problem; the live-timeout page covers it
@@ -93,6 +94,7 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
   const attempts = new Map(); // url -> dispatches that covered it
   const dispatches = [];
   let running = Promise.resolve();
+  let nightHeldSince = 0; // when the current continuous hold began (0 = not held)
   let nightHoldUntil = 0; // BRO-8908: the night-wide cap held a dispatch; no new dispatch is tried before this
   const nightHeld = () => !!inFlight && now() < nightHoldUntil;
 
@@ -115,7 +117,9 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
       if (inFlight) {
         let n = null;
         try { n = await inFlight(); } catch { n = null; }
-        if (Number.isFinite(n) && n >= nightMaxOpen) {
+        if (Number.isFinite(n) && n < nightMaxOpen) nightHeldSince = 0;
+        if (Number.isFinite(n) && n >= nightMaxOpen && !(nightHeldSince && now() - nightHeldSince >= NIGHT_MAX_HOLD_MS)) {
+          if (!nightHeldSince) nightHeldSince = now();
           nightHoldUntil = now() + NIGHT_RECHECK_MS;
           opens = opens.filter((o) => o !== slot);
           for (const u of slot.urls) { queued.add(u); attempts.set(u, Math.max(0, (attempts.get(u) || 1) - 1)); }
@@ -195,4 +199,4 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
   };
 }
 
-module.exports = { WORKFLOW, SOURCE, CEILING_MS, MAX_OPEN, NIGHT_MAX_OPEN, NIGHT_RECHECK_MS, LANE_RUN_TITLE_MARK, MAX_DISPATCHES_PER_URL, ghDispatcher, ghInFlightCounter, createDeployPort };
+module.exports = { WORKFLOW, SOURCE, CEILING_MS, MAX_OPEN, NIGHT_MAX_OPEN, NIGHT_MAX_HOLD_MS, NIGHT_RECHECK_MS, LANE_RUN_TITLE_MARK, MAX_DISPATCHES_PER_URL, ghDispatcher, ghInFlightCounter, createDeployPort };

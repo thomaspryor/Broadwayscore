@@ -109,3 +109,11 @@ test('real-ports wires the counter only for the real gh dispatcher', () => {
   assert.match(s, /const inFlight = dispatcher && !dispatchDeploy/);
   assert.match(s, /createDeployPort\(\{[^}]*inFlight[^}]*\}\)/);
 });
+
+test('a hold is bounded: a review held past NIGHT_MAX_HOLD_MS dispatches even while the night stays full', async () => {
+  const m = mk({ inFlightValue: 99 });
+  m.port.deploy({ expectedUrls: [U(1)] }); await m.port.idle();
+  assert.equal(m.calls.length, 0, 'held at first');
+  for (let i = 0; i < 20; i += 1) { m.tick(dp.NIGHT_RECHECK_MS + 1); m.port.observe(doc()); await m.port.idle(); }
+  assert.equal(m.calls.length, 1, '20 rechecks of a permanently full night (about 20 min) must still ship the review');
+});

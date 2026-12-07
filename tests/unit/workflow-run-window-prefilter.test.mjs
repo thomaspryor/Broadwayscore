@@ -26,13 +26,14 @@ function jobIf(file, job) {
   return m[1];
 }
 
-// Just enough of the Actions expression language for these two lines.
+// Just enough of the Actions expression language for these two lines. ONLY real Actions functions are defined here, so an
+// invented one (Codex caught `substr`, which Actions does not have and which makes GitHub reject the whole workflow) throws.
 function evaluator(expr) {
   const js = expr
     .replace(/github\.event_name/g, 'EN')
     .replace(/github\.event\.workflow_run\.updated_at/g, 'UP');
-  const fn = new Function('EN', 'UP', 'contains', 'fromJSON', 'substr', `return (${js});`);
-  return (eventName, updatedAt) => fn(eventName, updatedAt, (a, x) => a.includes(x), JSON.parse, (s, i, n) => s.substr(i, n));
+  const fn = new Function('EN', 'UP', 'contains', `return (${js});`);
+  return (eventName, updatedAt) => fn(eventName, updatedAt, (a, x) => String(a).toLowerCase().includes(String(x).toLowerCase()));
 }
 const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z');
 
@@ -70,3 +71,20 @@ for (const [file, job, label, gate] of [
     assert.equal(run('workflow_run', ''), true);
   });
 }
+
+// Class guard: every function used in a workflow `if:` must be a real Actions function. Actions rejects the whole workflow
+// file for an unknown one (BRO-8908: `substr` slipped through a hand-rolled test evaluator once).
+const ACTIONS_FUNCTIONS = new Set(['contains', 'startsWith', 'endsWith', 'format', 'join', 'toJSON', 'fromJSON', 'hashFiles', 'success', 'failure', 'always', 'cancelled']);
+test('every function in every workflow if: expression is a real GitHub Actions function', () => {
+  const dir = path.join(ROOT, '.github/workflows');
+  const bad = [];
+  for (const f of fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
+    fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((line, i) => {
+      const m = line.match(/^\s*(?:-\s+)?if:\s*(.*)$/);
+      if (!m) return;
+      const expr = m[1].replace(/'(?:[^']|'')*'/g, "''").replace(/\s+#.*$/, ''); // drop string literals and a trailing YAML comment
+      for (const fn of expr.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)) if (!ACTIONS_FUNCTIONS.has(fn[1])) bad.push(`${f}:${i + 1} ${fn[1]}()`);
+    });
+  }
+  assert.deepEqual(bad, []);
+});
