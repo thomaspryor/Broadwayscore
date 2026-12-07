@@ -18,7 +18,8 @@
  *     orlando-off-broadway-2026/guardian--unknown.json, which is scoreable
  *     via aggregatorStars with no fullText needed). This is the actual
  *     live-corruption exposure and is what --gate fails on.
- *   - protected: wrongProduction or wrongShow is already true — the swap
+ *   - protected: wrongProduction or wrongShow is already true, or a person
+ *     verified the file by hand with a written reason (BRO-8719) — the swap
  *     corrupted the url, but the file is correctly excluded from scoring.
  *     The #483 drain (audit-stale-flag-after-url-correction.js --fix) must
  *     never clear these; that misreading is exactly what card #1416 exists

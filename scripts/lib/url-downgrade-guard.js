@@ -133,20 +133,21 @@ function isUrlSwapRegression({ newUrl, show, outletId } = {}) {
 
 /**
  * Why a swap-regressed file is NOT live corruption (BRO-8719): the file is
- * already excluded (wrongProduction/wrongShow), or a human decided on it
- * (manual clear / override / human review of the wrong-production flag, e.g. a
- * Fringe review republished for the NYC transfer). The audit must not raise the
- * same alert again for a decision a human already made. An automatic
- * `wrongProduction: false` is not a decision, so it does not count.
- * @returns {'excluded'|'human-cleared'|null}
+ * already excluded (wrongProduction/wrongShow), or a person verified it by hand
+ * and wrote down why (a Fringe review republished for the NYC transfer).
+ * The wrongProductionOverride / ManualClear / humanReviewedWrongProduction flags
+ * are NOT enough: scripts stamp them too (backfill-outlet-from-sitemap,
+ * verify-existing-reviews auto-recovery, clearWrongProductionFlags), and a
+ * contaminated ingest carries them (BRO-8673). `manuallyVerified: true` plus a
+ * written reason is set by no script, so it is the marker of a real decision.
+ * @returns {'excluded'|'human-verified'|null}
  */
 function urlDowngradeProtection(data) {
   if (!data) return null;
   if (data.wrongProduction === true || data.wrongShow === true) return 'excluded';
-  if (typeof data.humanReviewedWrongProduction === 'boolean'
-    || data.wrongProductionManualClear === true
-    || data.wrongProductionOverride === true
-    || data.wrongProductionProvenance === 'manual') return 'human-cleared';
+  const reason = [data.manualClearReason, data.humanReviewNote, data.wrongProductionOverrideReason]
+    .some((r) => typeof r === 'string' && r.trim().length > 0);
+  if (data.manuallyVerified === true && reason) return 'human-verified';
   return null;
 }
 

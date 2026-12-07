@@ -134,13 +134,16 @@ test('a Talkin\' Broadway forum announcement thread is never an upgrade target',
 
 // BRO-8719: the gate kept firing "corpus-drift:url-downgrade" for a Fringe review a human had
 // already cleared (Rosie O'Donnell / New York Theater), because only wrongProduction/wrongShow counted as protected.
-test('urlDowngradeProtection: excluded and human-decided files are protected; automatic and unreviewed ones are not', () => {
+test('urlDowngradeProtection: excluded and hand-verified-with-a-reason files are protected; script-stamped flags are not', () => {
   assert.equal(urlDowngradeProtection({ wrongProduction: true }), 'excluded');
   assert.equal(urlDowngradeProtection({ wrongShow: true }), 'excluded');
-  assert.equal(urlDowngradeProtection({ wrongProductionOverride: true, humanReviewedWrongProduction: true, wrongProductionManualClear: true }), 'human-cleared');
-  assert.equal(urlDowngradeProtection({ humanReviewedWrongProduction: false }), 'human-cleared');
-  assert.equal(urlDowngradeProtection({ wrongProductionProvenance: 'manual' }), 'human-cleared');
-  assert.equal(urlDowngradeProtection({ wrongProduction: false }), null); // automatic clear is not a human decision
+  assert.equal(urlDowngradeProtection({ manuallyVerified: true, humanReviewNote: 'Republished Fringe review for the NYC transfer' }), 'human-verified');
+  assert.equal(urlDowngradeProtection({ manuallyVerified: true, manualClearReason: 'checked text' }), 'human-verified');
+  assert.equal(urlDowngradeProtection({ manuallyVerified: true }), null); // no written reason
+  // flags that backfill / auto-recovery / clearWrongProductionFlags stamp on their own
+  assert.equal(urlDowngradeProtection({ humanReviewedWrongProduction: false, wrongProductionManualClear: true }), null);
+  assert.equal(urlDowngradeProtection({ wrongProductionOverride: true, wrongProductionOverrideSetBy: 'verify-existing-reviews.js:recover' }), null);
+  assert.equal(urlDowngradeProtection({ wrongProduction: false }), null);
   assert.equal(urlDowngradeProtection({}), null);
   assert.equal(urlDowngradeProtection(null), null);
 });
