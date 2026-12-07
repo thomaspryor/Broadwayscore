@@ -35,3 +35,15 @@ test('BWW <p> entry keeps its inline attribution (cleanExcerpt strips it downstr
   const out = citedExcerpts(html, 'https://www.broadwayworld.com/article/Review-Roundup-GALILEO');
   assert.deepEqual([...out.values()], [`Helen Shaw, ${QUOTE}`]);
 });
+
+// Review prose that a non-DTLI card puts in a heading or a "*header*" class must survive the header strip, or the
+// excerpt is silently truncated to whatever prose is left (second-opinion review of the fix above).
+test('non-DTLI card: a long quote inside an <h3> is kept', () => {
+  const html = `<div class="review-card"><h3>${QUOTE}</h3><a href="https://www.nydailynews.com/2026/12/06/broadway-review-galileo/">Read</a></div>`;
+  assert.deepEqual([...citedExcerpts(html, PAGE).values()], [QUOTE]);
+});
+
+test('non-DTLI card: a "*header*" class wrapping <p> prose is kept', () => {
+  const html = `<div class="review-card"><div class="review-header-quote"><p>${QUOTE}</p></div><a href="https://www.nydailynews.com/2026/12/06/broadway-review-galileo/">Read</a></div>`;
+  assert.deepEqual([...citedExcerpts(html, PAGE).values()], [QUOTE]);
+});
