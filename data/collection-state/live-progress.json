@@ -1,26 +1,38 @@
 {
-  "updatedAt": "2026-12-07T22:48:54.506Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-07T22:58:28.143Z",
+  "processed": 47,
+  "failed": 43,
+  "successRate": "52.2%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 29,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 15,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 1,
+    "archive": 10
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 3,
   "recentActivity": [
     {
-      "t": "2026-12-07T22:48:32.182Z",
+      "t": "2026-12-07T22:27:08.551Z",
       "event": "bb-session",
-      "session": "81a655af",
-      "url": "https://www.theaterscene.net/plays/offbway-plays/seven-guitars/samuel-l-leiter/"
+      "session": "b5d8c1af",
+      "url": "http://www.amny.com/entertainment/the-way-we-get-by-theater-review-2-stars-1.104"
+    },
+    {
+      "t": "2026-12-07T22:27:16.528Z",
+      "event": "bb-session",
+      "session": "74063188",
+      "url": "http://www.amny.com/entertainment/the-way-we-get-by-theater-review-2-stars-1.104"
+    },
+    {
+      "t": "2026-12-07T22:27:34.217Z",
+      "event": "bb-session",
+      "session": "5f915509",
+      "url": "https://www.hollywoodreporter.com/tv/tv-features/harry-potter-john-lithgow-nick-"
     }
   ]
 }
