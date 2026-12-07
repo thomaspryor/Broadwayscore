@@ -287,3 +287,8 @@ test('the morning digest drops refused asks too, not only the email and Call She
   const src = fs.readFileSync(new URL('../../scripts/lib/owner-decision-notify.js', import.meta.url), 'utf8');
   assert.match(src, /openOwnerDecisions\(issues, \{ secret, now: now\.getTime\(\) \}\)\.filter\(\(d\) => !d\.notOwnersRefused\)/);
 });
+
+test('a price that only appears in the options still counts as money over a technical reason', () => {
+  const v = gate.checkOwnerAsk({ question: 'The project rules require your yes: which plan?', why: 'rule 18 needs approval', options: ['A - Pro plan: $50 a month / costs more'] }, { env: {} });
+  assert.equal(v.category, 'money');
+});

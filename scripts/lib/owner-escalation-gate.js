@@ -114,7 +114,7 @@ function checkOwnerAsk(ask, { env = process.env } = {}) {
   for (const cat of ['email', 'owner-account']) {
     if (OWNER_RES[cat].test(qw)) return { owner: true, category: cat, code: null, explain: null };
   }
-  const hardMoney = SUBSCRIPTION_RE.test(a.text) || NEW_VENDOR_RE.test(a.text) || (dollarAmounts(qw)[0] || 0) >= SPEND_FLOOR_USD;
+  const hardMoney = SUBSCRIPTION_RE.test(a.text) || NEW_VENDOR_RE.test(a.text) || (dollarAmounts(a.text)[0] || 0) >= SPEND_FLOOR_USD;
   if (hardMoney) return { owner: true, category: 'money', code: null, explain: null };
   for (const [code, re, explain] of CLAUDE_REASONS) {
     if (re.test(qw)) return { owner: false, category: null, code, explain };
