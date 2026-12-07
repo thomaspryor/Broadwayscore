@@ -47,7 +47,9 @@ const FRESH_GRACE_MS = 2 * DAY_MS; // a cell nobody has tried yet stays quiet th
 // BRO-8882: a missing cell the recovery has not registered yet (a newly expected
 // outlet, a corrected opening date) is only the owner's problem when the recovery
 // itself has stopped running. The daily cron is GitHub-delayed up to ~6h and the
-// health check reads the state before it, so a healthy gap reaches ~36h.
+// health check reads the state ~21h after a run, so 36h tolerates one late cron
+// but not a skipped day. The stamp shows the script ran; cells it registers then
+// fall under cellPhase/OVERDUE_GRACE_MS if searches keep failing.
 const RUN_STALE_MS = 36 * HOUR_MS;
 const ACK_SOURCE = 'expected-critics-recovery';
 
