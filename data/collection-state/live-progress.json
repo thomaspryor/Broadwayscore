@@ -1,21 +1,32 @@
 {
-  "updatedAt": "2026-12-07T04:30:51.790Z",
-  "processed": 388,
-  "failed": 204,
-  "successRate": "65.5%",
+  "updatedAt": "2026-12-07T04:42:27.758Z",
+  "processed": 417,
+  "failed": 215,
+  "successRate": "66.0%",
   "tierBreakdown": {
-    "playwright": 255,
+    "playwright": 266,
     "amp": 0,
     "browserbase": 1,
     "directCookies": 0,
-    "scrapingdog": 25,
+    "scrapingdog": 28,
     "scrapingbee": 0,
-    "brightdata": 13,
+    "brightdata": 16,
     "archiveToday": 30,
-    "archive": 113
+    "archive": 126
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 0,
   "recentActivity": [
+    {
+      "t": "2026-12-07T00:15:33.367Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-07T00:46:04.053Z",
+      "event": "bb-session",
+      "session": "56253fb7",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656600"
+    },
     {
       "t": "2026-12-07T00:46:04.392Z",
       "event": "bb-cookie-inject",
@@ -116,17 +127,6 @@
       "event": "bb-session",
       "session": "4670ca12",
       "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
-    },
-    {
-      "t": "2026-12-07T04:21:59.578Z",
-      "event": "bb-session",
-      "session": "73a130b2",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
-    },
-    {
-      "t": "2026-12-07T04:21:59.871Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
     }
   ]
 }
