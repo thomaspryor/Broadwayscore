@@ -333,7 +333,7 @@ function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate
   const lead = (x) => venuePhrase(x).replace(/^the\s+/, '').split(/\s+/)[0] || '';
   const sameHouse = (o) => shows.some((m) => sharesVenueForm(o, m)
     || (lead(o).length >= 4 && !HOUSE_LEAD_GENERIC.has(lead(o)) && lead(o) === lead(m)));
-  const pub = Date.parse(publishDate || '');
+  const pub = toDateMs(publishDate);
   const longClosed = (o) => o.status === 'closed' && Number.isFinite(pub)
     && Number.isFinite(Date.parse(o.closingDate || '')) && Date.parse(o.closingDate) < pub - RIVAL_CLOSED_GRACE_MS;
   // The other production's own title must be in the item too: "The Story ... Olivier Theatre" is not
