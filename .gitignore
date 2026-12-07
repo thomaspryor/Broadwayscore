@@ -809,6 +809,9 @@ traffic-analysis/
 /data/audit/worktree-gc.launchd.log
 /data/audit/verify-merge-landed.log
 /data/audit/untracked-sweep-state.json
+# BRO-8857: Mac-local sweep clocks; tracked copies were reset to stale values
+/data/audit/linear-zombie-sweep-state.json
+/data/audit/linear-orphaned-inflight-state.json
 
 # Python bytecode (BRO-4780: tracked .pyc was rewritten by every cookie-renewal test run)
 __pycache__/

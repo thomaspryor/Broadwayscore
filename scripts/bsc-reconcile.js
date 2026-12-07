@@ -833,6 +833,8 @@ function sweepUntrackedInProgress({ dryRun = false, deps = {} } = {}) {
 // LINEAR_ZOMBIE_MAX_VERIFIES_PER_TICK commands run, inside a wall-clock
 // budget, and the rest carry to the next tick — this runs inside the 5-minute
 // reconcile tick, which must never stall orphan detection behind it.
+// Gitignored (BRO-8857): while tracked, every `reset --hard origin/main` of the
+// main checkout put back the 2026-10-22 copy, so the 6h clock never advanced.
 const LINEAR_ZOMBIE_SWEEP_STATE_PATH = path.join(REPO, 'data', 'audit', 'linear-zombie-sweep-state.json');
 const LINEAR_ZOMBIE_LEDGER_PATH = path.join(REPO, 'data', 'audit', 'bsc-reconcile-linear-zombie-ledger.jsonl');
 const LINEAR_ZOMBIE_SWEEP_INTERVAL_MS = 6 * 3600 * 1000; // Linear fetches cost quota — no need for 5-min cadence
@@ -899,6 +901,15 @@ async function sweepLinearStartedZombies({ dryRun = false, deps = {} } = {}) {
   const {
     readLedgerEntriesFn = ledger.readEntries,
     getIssueFn = (identifier) => require('./lib/linear-client.js').getIssue(identifier),
+    // BRO-8857: ONE paginated read of the team's 'started' issues gates the
+    // per-card getIssue below. Candidates come from every job-done ledger row
+    // ever written (1,250 on 2026-12-06), almost all long since Done; reading
+    // each one individually was 1,300 requests per sweep and, with the state
+    // file below being reverted by checkout resets, a sweep every ~40 min:
+    // the whole 2,500/h Linear allowance for an evening.
+    listStartedIdentifiersFn = async () => new Set(
+      (await require('./lib/linear-client.js').listOpenIssuesWithDescriptions(undefined, { onlyStateTypes: ['started'] }))
+        .map((i) => i.identifier)),
     // Shared fresh origin/main checkout, created lazily on the first command
     // that actually needs to run and removed in `finally`.
     makeCheckoutFn = () => require('./lib/acceptance-check-core.js').makeFreshCheckout({ repo: REPO, prefix: 'zombie-verify-' }),
@@ -969,9 +980,18 @@ async function sweepLinearStartedZombies({ dryRun = false, deps = {} } = {}) {
   // must resume after them, not re-run the same head of the list forever.
   const cycleDone = new Set((state && Array.isArray(state.cycleDone)) ? state.cycleDone : []);
 
+  // A failed listing ends the tick without touching state, so the next tick
+  // retries with one request rather than falling back to a read per card.
+  let startedIds;
+  try { startedIds = await listStartedIdentifiersFn(); } catch (e) {
+    reportFn({ kind: 'linear-zombie-fetch-error', identifier: null, detail: `started-issue listing failed: ${e.message}` });
+    return result;
+  }
+
   try {
     for (const cand of candidates) {
       if (!dryRun && cycleDone.has(cand.identifier)) continue;
+      if (!startedIds.has(cand.identifier)) { cycleDone.add(cand.identifier); continue; } // not started (or gone): resolved, no read
       let issue;
       try { issue = await getIssueFn(cand.identifier); } catch (e) {
         if (isIssueMissingOnRead(e)) { // BRO-7276: deleted/never-existed issue is resolved, not an error
@@ -1115,6 +1135,7 @@ async function sweepLinearStartedZombies({ dryRun = false, deps = {} } = {}) {
 // Decisions are linear-orphaned-inflight.js's; this function only does I/O.
 // Trusts ledger rows only: sweepOrphanedJobs runs earlier in the same tick and
 // owns the debounced pid check. Kill switch LINEAR_ORPHANED_SWEEP_DISABLED=1.
+// Gitignored for the same reason as LINEAR_ZOMBIE_SWEEP_STATE_PATH (BRO-8857).
 const LINEAR_ORPHANED_STATE_PATH = path.join(REPO, 'data', 'audit', 'linear-orphaned-inflight-state.json');
 const LINEAR_ORPHANED_INTERVAL_MS = 3600 * 1000; // Linear fetches cost quota
 const LINEAR_ORPHANED_MAX_FETCH_PER_TICK = 25;
