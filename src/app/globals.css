@@ -841,3 +841,18 @@ body.btc-standalone > div > main {
     color: #e5e7eb;
   }
 }
+
+/* Score-rail review card (2026-12-07): a two-line-clamped quote fades out under
+   its "more" button. A mask, not a background gradient, so it works on any
+   surface the reviews list sits on. Top line stays solid; only the right end of
+   the last line fades. */
+.quote-fade {
+  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(to left, transparent 2.75rem, #000 5.5rem);
+  mask-image: linear-gradient(#000, #000), linear-gradient(to left, transparent 2.75rem, #000 5.5rem);
+  -webkit-mask-size: 100% calc(100% - 1.375em), 100% 1.375em;
+  mask-size: 100% calc(100% - 1.375em), 100% 1.375em;
+  -webkit-mask-position: top, bottom;
+  mask-position: top, bottom;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}

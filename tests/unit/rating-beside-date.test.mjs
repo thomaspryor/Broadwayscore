@@ -41,38 +41,39 @@ for (const raw of ['4/5', '3.5 out of 5', 'B+']) {
       assert.equal(badge.textContent, '80');
       assert.ok(badge.classList.contains('w-11'));
       assert.ok(badge.classList.contains('sm:w-12'));
-      // A wrapper under the badge was the original placement bug.
-      assert.equal(badge.parentElement, card.firstElementChild);
+      // A wrapper under the badge was the original placement bug: the badge
+      // is the card's own first child (score-rail layout, 2026-12-07).
+      assert.equal(badge, card.firstElementChild);
       const label = card.querySelector('[data-testid="review-original-rating"]');
       assert.equal(label.textContent, `Rated ${rating}`);
       assert.equal(label.parentElement.textContent, `Rated ${rating} · Nov 7, 2025`);
       assert.ok(label.parentElement.classList.contains('hidden'));
       assert.ok(label.parentElement.classList.contains('sm:inline'));
-      assert.equal(label.parentElement.parentElement, badge.parentElement);
+      // Rating + date sit on the header line beside the outlet name.
+      assert.ok(label.parentElement.parentElement.contains(card.querySelector('.truncate')));
     } finally { dom.window.close(); }
   });
 }
 
 for (const content of [{ quote: 'A review quote.' }, { summary: 'A review summary.' }, { pullQuote: 'A pull quote.' }, {}]) {
-  test(`phone byline keeps the rating beside its date with ${Object.keys(content)[0] || 'no quote'}`, () => {
+  test(`phone: short date on the header line, rating at the end of the byline, with ${Object.keys(content)[0] || 'no quote'}`, () => {
     const { dom, card } = render(content);
     try {
       const label = card.querySelector('[data-testid="review-original-rating-mobile"]');
-      assert.equal(label.textContent, ' · 4/5 stars');
-      assert.equal(label.parentElement.textContent, ', Nov 7, 2025 · 4/5 stars');
-      assert.ok(label.parentElement.classList.contains('sm:hidden'));
-      assert.match(label.closest('p').textContent, /Test Critic, Nov 7, 2025 · 4\/5 stars$/);
+      assert.equal(label.textContent, ', 4/5 stars');
+      assert.ok(label.classList.contains('sm:hidden'));
+      assert.match(label.closest('p').textContent, /Test Critic, 4\/5 stars$/);
+      const phoneDate = [...card.querySelectorAll('span.sm\\:hidden')].find((s) => s.textContent === 'Nov \u201925');
+      assert.ok(phoneDate, 'phone header shows the date');
     } finally { dom.window.close(); }
   });
 }
 
-test('tour phone date line retains both the stop and the published rating', () => {
+test('tour stop rides in the byline with the published rating', () => {
   const { dom, card } = render({ stopLabel: 'Chicago, IL' });
   try {
-    const label = card.querySelector('[data-testid="review-original-rating-mobile"]');
-    const line = label.parentElement;
-    assert.ok(line.classList.contains('sm:hidden'));
-    assert.equal(line.textContent, 'Nov 7, 2025 · Reviewed in Chicago, IL · 4/5 stars');
+    const p = card.querySelector('p');
+    assert.match(p.textContent, /Test Critic · Reviewed in Chicago, IL, 4\/5 stars$/);
     assert.equal(card.querySelectorAll('[data-testid="review-original-rating-mobile"]').length, 1);
   } finally { dom.window.close(); }
 });
@@ -92,7 +93,8 @@ test('unrated reviews keep their dates without a rating or dangling separator', 
   try {
     assert.equal(card.querySelector('[data-testid="review-original-rating"]'), null);
     assert.equal(card.querySelector('[data-testid="review-original-rating-mobile"]'), null);
-    assert.match(card.querySelector('p').textContent, /Test Critic, Nov 7, 2025$/);
+    assert.match(card.querySelector('p').textContent, /Test Critic$/);
+    assert.match(card.textContent, /Nov 7, 2025/);
     assert.doesNotMatch(card.textContent, /Rated|stars| · /);
   } finally { dom.window.close(); }
 });
