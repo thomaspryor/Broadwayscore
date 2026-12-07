@@ -1,17 +1,13 @@
 {
-  "generatedAt": "2026-12-07T09:20:14.262Z",
+  "generatedAt": "2026-12-07T21:48:15.185Z",
   "night": "2026-12-06",
   "counts": {
     "total": 3,
-    "passed": 0,
-    "failed": 1,
+    "passed": 1,
+    "failed": 0,
     "notGraded": 2
   },
   "lines": [
-    {
-      "verdict": "FAIL",
-      "line": "Galileo: published by the new lane; nydailynews fixed by hand at 1:32am; 14 of 19 reviews live by 12:00am; Cititour came out later and went live at 12:07am, on time; Entertainment Weekly came out later and went live at 12:07am, on time; New York Notebook came out later and went live at 12:27am, on time; New York Stage Review (David Finkle) came out later and went live at 12:07am, on time; Theatrely came out later and went live at 12:07am, on time; emails ready. Failed."
-    },
     {
       "verdict": "UNKNOWN",
       "line": "Maria Stuarda: not graded, no reviews were published overnight."
@@ -19,14 +15,16 @@
     {
       "verdict": "UNKNOWN",
       "line": "The Matter of the Disappearance of Michael Anthony Smith, Jr.: not graded, no reviews were published overnight."
+    },
+    {
+      "verdict": "PASS",
+      "line": "Galileo: published by the new lane; nydailynews fixed by hand at 1:32am; 20 of 20 reviews live by 1:30am; emails ready, passed."
     }
   ],
   "scoreboard": {
     "graded": 32,
-    "passed": 6,
+    "passed": 7,
     "passedOnOwn": 4
   },
-  "missFirstSeen": {
-    "galileo-2026|2026-12-06|review:other": "2026-12-07T09:20:14.262Z"
-  }
+  "missFirstSeen": {}
 }
