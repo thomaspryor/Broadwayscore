@@ -210,11 +210,11 @@ function runLaneGap(minutes, why, priority = 'normal') {
 
 /**
  * BRO-8898: after the last pass, keep draining the Wayback prefix queue (the nightly gives it 25 min a night) until it is
- * empty, SWEEP_DRAIN_H hours pass (default 24, 0 = off), or 6 lane runs in a row answer nothing. Chunks never run into the
+ * empty, SWEEP_DRAIN_H hours pass (default 336 = 14 days: measured 2026-12-07 at ~480 cached a day against 5860 queued, so 24h left ~5400 to the nightly; 0 = off), or 6 lane runs in a row answer nothing. Chunks never run into the
  * nightly's lock window; a chunk that stopped early (archive backoff) rests 15 min first.
  */
 async function finalDrain(cfg) {
-  const h = Number(process.env.SWEEP_DRAIN_H === undefined || process.env.SWEEP_DRAIN_H === '' ? 24 : process.env.SWEEP_DRAIN_H);
+  const h = Number(process.env.SWEEP_DRAIN_H === undefined || process.env.SWEEP_DRAIN_H === '' ? 336 : process.env.SWEEP_DRAIN_H);
   if (!(h > 0)) return;
   const deadlineMs = Date.now() + h * 3600e3;
   let queueLeft = require('./lib/wayback-query-plan').listQueue().length;
