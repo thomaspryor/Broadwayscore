@@ -268,6 +268,7 @@ const CATCH_UP_CAP = 20; // the account cap is 40 running jobs: a post-window fl
  * per release (the rest wait for their own next cron). runsSinceFrozen: Map file -> runs created at/after frozenAt;
  * cronsByFile: Map file -> cron expressions; fires(exprs, fromMs, toMs) -> fire times (cron-fire-rate.expectedFireTimes).
  */
+const CATCH_UP_NEVER = /broadcast|newsletter|email|social|digest|reddit|notify|push-notif/i;
 function catchUpTargets({ released, workflows, runsSinceFrozen, cronsByFile, fromMs, toMs, fires, cap = CATCH_UP_CAP }) {
   const byFile = new Map(workflows.map((w) => [w.file, w]));
   const out = [];
@@ -278,6 +279,7 @@ function catchUpTargets({ released, workflows, runsSinceFrozen, cronsByFile, fro
     if (!w.triggers.schedule) { skipped.push({ file: f, why: 'no-schedule' }); continue; }
     if (!w.triggers.dispatch) { skipped.push({ file: f, why: 'not-dispatchable' }); continue; }
     if (w.requiredInputs) { skipped.push({ file: f, why: 'required-inputs' }); continue; }
+    if (CATCH_UP_NEVER.test(f)) { skipped.push({ file: f, why: 'sends-to-people' }); continue; } // rule 17: a catch-up never fires email, broadcast or social sends
     if ((runsSinceFrozen.get(f) || 0) > 0) { skipped.push({ file: f, why: 'ran-during-freeze' }); continue; }
     if (cronsByFile && fires) {
       const exprs = cronsByFile.get(f) || [];
