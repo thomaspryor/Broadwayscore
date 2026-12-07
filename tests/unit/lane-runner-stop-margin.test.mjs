@@ -76,12 +76,13 @@ test('workflow discards public/data build output after the lane and before any p
   assert.ok(i > lane, 'after the lane step');
   assert.ok(i < WF.indexOf('- name: Push scored reviews to review-texts', lane), 'before the first push step');
   assert.ok(i < WF.indexOf('- name: Commit scraper-spend ledger', lane), 'before the spend ledger push');
-  assert.match(WF.slice(i, i + 700), /git checkout -- public\/data/);
+  assert.match(WF.slice(i, i + 1200), /git checkout -- public\/data data\/audience-reviews-lbo\.json/);
 });
 
 test('no push step in the lane job stages public/data', () => {
   const job = WF.split('night:\n')[1] || WF;
   assert.doesNotMatch(job, /git add[^\n]*public\/data/);
+  assert.doesNotMatch(job, /git add[^\n]*audience-reviews-lbo/, 'a staged file must not also be in the discard list');
 });
 
 test('drain does not start another publish after the hard stop (re-queued rows would loop past the cap)', () => {
