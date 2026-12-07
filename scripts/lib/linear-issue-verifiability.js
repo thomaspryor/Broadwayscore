@@ -34,6 +34,7 @@ function evaluateLinearIssue(issue) {
     category: null,
     tags: [],
     notes: issue.description || '',
+    createdAt: issue.createdAt || null,
     armed: gate.armed,
     ownerJudgment: gate.ownerJudgment,
     reason: gate.reason,

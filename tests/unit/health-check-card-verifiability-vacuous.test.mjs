@@ -63,3 +63,16 @@ test('all three new rows are classed internal, so the owner digest never reports
     assert.equal(classifyHealthCheck(n), 'internal', n);
   }
 });
+
+test('BRO-8915: a refused card filed under 72h ago does not trip the undispatchable row', () => {
+  const young = { id: 'BRO-9', name: 'new card', createdAt: '2026-10-06T20:00:00Z' };
+  const old = { id: 'BRO-8', name: 'old card', createdAt: '2026-09-01T00:00:00Z' };
+  const row = (refused) => cardVerifiabilityBacklogResults(null, { total: 9, refused, vacuousChecks: [], generatedAt: FRESH }, NOW)
+    .filter((x) => x.name === 'Data: undispatchable Linear backlog cards');
+  assert.deepEqual(row([young]).map((x) => x.status), ['pass']);
+  assert.match(row([young])[0].message, /1 newer card/);
+  assert.deepEqual(row([young, old]).map((x) => x.status), ['warn']);
+  assert.match(row([young, old])[0].message, /^1 of 9 .* BRO-8/);
+  // A row with no createdAt (older report shape) still counts.
+  assert.deepEqual(row([{ id: 'BRO-7', name: 'x' }]).map((x) => x.status), ['warn']);
+});

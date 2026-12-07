@@ -5042,7 +5042,7 @@ function coverageHolesResults(report, now = Date.now()) {
     out.push({
       name: 'Data: review coverage holes',
       status: 'warn',
-      message: `${t('A')} review(s) with no usable text, ${t('B')} rejected although verified as a review, ${t('C')} never scored, ${t('D')} with a blocked URL (${(c.D && c.D.published) || 0} published on the site), across ${report.shows != null ? report.shows : '?'} current shows`,
+      message: `${unexplained('A')} review(s) with no usable text, ${unexplained('B')} rejected although verified as a review, ${unexplained('C')} never scored (unexplained), ${t('D')} with a blocked URL (${(c.D && c.D.published) || 0} published on the site), across ${report.shows != null ? report.shows : '?'} current shows`,
       hint: 'node scripts/audit-coverage-holes.js --list=B (or A, C, D) prints the rows; fix them via data/pending-fixes (BRO-4838, BRO-4849).',
     });
   }
@@ -5145,6 +5145,7 @@ function earlyPublishDatesResults(report, now = Date.now()) {
   return out;
 }
 
+const REFUSED_CARD_GRACE_MS = 72 * 3600 * 1000;
 function cardVerifiabilityBacklogResults(drainMetric, linearReport, now = Date.now()) {
   const results = [];
   // BRO-5164: pass rows only from a fresh Linear report whose bucket was
@@ -5170,9 +5171,14 @@ function cardVerifiabilityBacklogResults(drainMetric, linearReport, now = Date.n
     });
   }
   if (linearReport && typeof linearReport === 'object') {
-    const refusedL = Array.isArray(linearReport.refused) ? linearReport.refused : [];
+    // BRO-8915: a card filed in the last 72h is still being written up; only older refused
+    // cards count, so new cards do not keep re-tripping the row (BRO-5457 looped on this).
+    const refusedAll = Array.isArray(linearReport.refused) ? linearReport.refused : [];
+    const refusedL = refusedAll.filter((c) => !(c && c.createdAt && now - Date.parse(c.createdAt) < REFUSED_CARD_GRACE_MS));
     if (refusedL.length === 0 && linearSwept && Array.isArray(linearReport.refused)) {
-      results.push({ name: 'Data: undispatchable Linear backlog cards', status: 'pass', message: `All ${linearReport.total != null ? linearReport.total : '?'} open Linear card(s) have a runnable acceptance-criteria command` });
+      results.push({ name: 'Data: undispatchable Linear backlog cards', status: 'pass', message: refusedAll.length
+        ? `No open Linear card older than 72h lacks a runnable acceptance-criteria command (${refusedAll.length} newer card(s) still in their write-up grace)`
+        : `All ${linearReport.total != null ? linearReport.total : '?'} open Linear card(s) have a runnable acceptance-criteria command` });
     }
     if (refusedL.length > 0) {
       const f = refusedL[0];
