@@ -644,7 +644,7 @@ async function _serpViaScrapingBee(query, apiKey, log, dateRange, page = 0) {
       });
       const data = response.data;
       _recordSerpResult(true);
-      recordSbCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.scrapingbee', fn: 'serp', success: true, status: 200, credits: SB_SERP_CREDITS_PER_CALL });
+      recordSbCall({ qh: serpQueryHash(query, undefined, page, !!dateRange), host: 'serp.scrapingbee', fn: 'serp', success: true, status: 200, credits: SB_SERP_CREDITS_PER_CALL });
       return (data.organic_results || data.results || []).map(r => ({
         url: r.url || r.link,
         title: r.title || '',
@@ -654,7 +654,7 @@ async function _serpViaScrapingBee(query, apiKey, log, dateRange, page = 0) {
       const status = error.response?.status;
       // credits: 0 — ScrapingBee does not bill failed (4xx/5xx/timeout) requests;
       // recording 25 here would inflate the cost report's attribution.
-      recordSbCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.scrapingbee', fn: 'serp', success: false, status: status || (error.message || 'error').slice(0, 80), credits: 0 });
+      recordSbCall({ qh: serpQueryHash(query, undefined, page, !!dateRange), host: 'serp.scrapingbee', fn: 'serp', success: false, status: status || (error.message || 'error').slice(0, 80), credits: 0 });
       if (status === 401 || status === 403 || status === 429) {
         _scrapingBeeSerpExhausted = true;
         log(`    ⚠ ScrapingBee SERP exhausted (${status}) — falling back to Bright Data`);
@@ -841,7 +841,7 @@ async function _serpViaBrightDataSerpApi(query, apiKey, log, geoOverride, page =
   } catch (error) {
     _noteBdFailure();
     log(`    ✗ BD SERP API error: ${error.message} — trying Web Unlocker`);
-    recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-api', success: false, status: error.message?.slice(0, 80) || 'error', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+    recordBdCall({ qh: serpQueryHash(query, undefined, page, false), host: 'serp.brightdata', fn: 'serp-api', success: false, status: error.message?.slice(0, 80) || 'error', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
     return null;
   }
 }
