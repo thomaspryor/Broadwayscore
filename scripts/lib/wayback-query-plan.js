@@ -281,8 +281,9 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
       // toward parking it. A 504 / timeout / prefix-scan 503 (BRO-8880: the query itself too heavy) is.
       const outage = !!(e && e.rateLimited);
       // BRO-8880: prefix-scan 503s no longer pause the host, so a real archive outage is caught here: stop after a run of them.
-      stats.consecutive503 = e && e.status === 503 ? (stats.consecutive503 || 0) + 1 : 0;
-      if (stats.consecutive503 >= LANE_MAX_CONSECUTIVE_503) { stats.stopped = 'archive_503_run'; log(`stop: ${stats.consecutive503} prefix scans in a row answered 503`); }
+      // Any failure counts (review: a real outage mixes 503, 504 and timeouts); any answer resets the run.
+      stats.consecutive503 = (stats.consecutive503 || 0) + 1;
+      if (stats.consecutive503 >= LANE_MAX_CONSECUTIVE_503) { stats.stopped = 'archive_503_run'; log(`stop: ${stats.consecutive503} prefix scans in a row failed`); }
       const attempts = (x.attempts || 0) + (outage ? 0 : 1);
       if (attempts >= MAX_LANE_ATTEMPTS) { writePrefixCache(x.q, { status: 'failed', lastError: String((e && e.message) || e).slice(0, 160) }, { dir, now: now() }); try { fs.unlinkSync(x.file); } catch { /* gone */ } stats.dropped++; } else writeAtomic(x.file, { ...x, file: undefined, attempts, lastError: String((e && e.message) || e).slice(0, 160), lastTriedAt: now() });
       log(`fail${outage ? ' (outage)' : ''} ${h} ${now() - t0}ms ${String((e && e.message) || e).slice(0, 80)}`);
