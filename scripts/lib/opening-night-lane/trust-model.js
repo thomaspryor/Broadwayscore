@@ -178,6 +178,41 @@ function roundupFallbackDate({ aggregatorDate, night } = {}) {
 }
 
 /**
+ * BRO-8910: the provisional roundup date for an UNDATED review of a show with an earlier run (transfer or revival).
+ * Galileo (2026-12-06): Cititour's review carries no date; the fallback above is off for such shows because the roundup
+ * also cites the earlier run's reviews, so it waited hours until a person added it by hand. Accept only with positive
+ * evidence the review is about THIS production:
+ *   1. the roundup is dated on or one day after the night (roundupFallbackDate, never before: a roundup dated before the
+ *      night is the earlier run's or a preview roundup),
+ *   2. the URL is not one of the earlier run's known reviews (absence is not proof, so this is only a veto), and
+ *   3. the page text names tonight's theatre, or says it is the Broadway opening.
+ * An earlier-run theatre named without tonight's is contradictory evidence. Critic names are never used: a critic may
+ * review both runs.
+ * @returns {{action:'accept', fields:{publishDate:string,dateSource:'roundup-article'}, evidence:string[]}
+ *         | {action:'reject', alert:false, reason:string}
+ *         | {action:'hold', alert:true, reason:string}}
+ */
+function earlierRunUndatedVerdict({ show = {}, night, aggregatorDate, url, fullText, priorRunUrls = [], priorRunVenues = [] } = {}) {
+  const fold = (t) => ' ' + String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&amp;/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const core = (v) => fold(v).replace(/ (theatre|theater|playhouse|hall|center|centre) /g, ' ').trim();
+  const canon = (u) => String(u || '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+  const prior = new Set((priorRunUrls instanceof Set ? [...priorRunUrls] : priorRunUrls || []).map(canon).filter(Boolean));
+  if (url && prior.has(canon(url))) return { action: 'reject', alert: false, reason: 'url is one of the earlier run\'s known reviews' };
+  const fb = roundupFallbackDate({ aggregatorDate, night });
+  if (!fb) return { action: 'hold', alert: true, reason: 'the roundup carries no date within a day of the night' };
+  if (aggregatorDate < night) return { action: 'hold', alert: true, reason: 'the roundup is dated before the night (an earlier run\'s or preview roundup)' };
+  const text = fold(fullText);
+  const venueCore = core(show.venue);
+  const namesTonight = venueCore.length >= 4 && text.includes(` ${venueCore} `);
+  const opening = /\b(opens? on broadway|broadway (opening|debut|premiere))\b/.test(text);
+  const earlierVenues = [...priorRunVenues, ...((Array.isArray(show.priorRuns) ? show.priorRuns : []).map((r) => r && r.venue))].map(core).filter((v) => v.length >= 4 && v !== venueCore);
+  const namesEarlier = earlierVenues.some((v) => text.includes(` ${v} `));
+  if (namesEarlier && !namesTonight) return { action: 'hold', alert: true, reason: 'the page names the earlier run\'s theatre and not tonight\'s' };
+  if (!namesTonight && !opening) return { action: 'hold', alert: true, reason: 'the page does not name tonight\'s theatre or the Broadway opening' };
+  return { action: 'accept', fields: fb, evidence: ['roundup-dated-on-night', 'url-not-in-earlier-run', namesTonight ? 'page-names-tonights-theatre' : 'page-names-broadway-opening'] };
+}
+
+/**
  * The file a lane review is written to. Never the plain `outlet--critic.json` slot (that file may be an older,
  * flagged review of another production): a slot collision creates a NEW file keyed by outlet + critic + night.
  * Re-running for the same URL reuses its file (idempotent); a different URL on the same name gets a URL-hash suffix.
@@ -262,5 +297,5 @@ function buildLaneReview({
 
 module.exports = {
   PROVENANCE_KEY, PRODUCTION_VERIFIED, SOURCES, MANUAL_SOURCE, LANE_BYPASSED_GUARDS, MIN_FULL_TEXT_CHARS, SEEN_BEFORE_DAYS, SEEN_AFTER_DAYS,
-  buildLaneProvenance, isLaneReview, isAggregatorVerifiedLaneReview, laneRowSource, laneBypasses, calendarDateIn, admitLaneCandidate, roundupFallbackDate, laneReviewFilename, paywallFallbackScore, buildLaneReview,
+  buildLaneProvenance, isLaneReview, isAggregatorVerifiedLaneReview, laneRowSource, laneBypasses, calendarDateIn, admitLaneCandidate, roundupFallbackDate, earlierRunUndatedVerdict, laneReviewFilename, paywallFallbackScore, buildLaneReview,
 };

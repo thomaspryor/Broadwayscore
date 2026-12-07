@@ -171,7 +171,7 @@ function loadDone(ledgerDir, show, night, onDiskUrls = []) {
  */
 async function runLaneNight({
   show, night, openingDate, timeZone, adapters, fetchText, ledgerDir, fetchReview, scoreReview, publishPorts, makePublishPorts, dryRun = false,
-  onDiskUrls = [], onDiskRows = [], maxInflight = 3, midPassPublishAfterMs = 3 * 60 * 1000 /* BRO-8669: was 5 min, see maybePublish */, midPassTickMs = Math.min(midPassPublishAfterMs, 30 * 1000), now, wait, forkClock, latency = {}, passIntervalMs = 2 * 60 * 1000, maxPasses = 1000, windowMs = 6 * 60 * 60 * 1000,
+  onDiskUrls = [], onDiskRows = [], priorRunUrls = [], priorRunVenues = [], maxInflight = 3, midPassPublishAfterMs = 3 * 60 * 1000 /* BRO-8669: was 5 min, see maybePublish */, midPassTickMs = Math.min(midPassPublishAfterMs, 30 * 1000), now, wait, forkClock, latency = {}, passIntervalMs = 2 * 60 * 1000, maxPasses = 1000, windowMs = 6 * 60 * 60 * 1000,
   startedAt, serpClockStartMs, onAdmitted, publishTimeoutMs, pollMs, reviewTextsDir, shouldStop = () => false, abandonPending = () => false, missingOutlets = [], settleComparative = null, settleMaxRuns = 25,
   onPressSignals = null, claimSourceAlarm = null, allShows = [], adaptersConfig = {},
   readInbox = null, markInbox = null,
@@ -685,6 +685,25 @@ async function runLaneNight({
         if (!row.publishDate && a.source === 'aggregator' && !hasEarlierRun) {
           const fb = trust.roundupFallbackDate({ aggregatorDate: a.aggregatorDate, night });
           if (fb) Object.assign(row, fb);
+        }
+        // BRO-8910: an earlier-run show (Galileo) dates it only with positive evidence it is about this production; missing
+        // or contradictory evidence holds it AND tells a person (once per review), instead of a silent hold for hours.
+        if (!row.publishDate && a.source === 'aggregator' && hasEarlierRun) {
+          const v = trust.earlierRunUndatedVerdict({ show, night, aggregatorDate: a.aggregatorDate, url: a.url, fullText: row.fullText, priorRunUrls, priorRunVenues });
+          if (v.action === 'accept') Object.assign(row, v.fields);
+          else if (v.action === 'reject') { seen.add(a.key); awaiting.delete(a.key); skipped.push({ key: a.key, reason: v.reason }); continue; }
+          else if (v.alert && onPressSignals) {
+            const item = { kind: 'held-undated', key: `held-undated|${a.key}`, url: a.url, outletId: row.outletId || a.outletId || null, reason: v.reason };
+            try {
+              const fresh = nearMiss.recordNew(ledgerDir, { showId: show.id, night, kind: 'source-health', items: [item], now: now() });
+              if (fresh.length) {
+                const p = Promise.resolve().then(() => onPressSignals({ show, night, nearMisses: [], gaps: [], sourceHealth: fresh }))
+                  .catch((e) => errors.push({ adapter: 'press-signals', error: String((e && e.message) || e).slice(0, 150) }))
+                  .finally(() => alerting.delete(p));
+                alerting.add(p);
+              }
+            } catch (e) { errors.push({ adapter: 'press-signals', error: String((e && e.message) || e).slice(0, 150) }); }
+          }
         }
         // The byline from the text when the page markup gave none (Talkin' Broadway's was null on Wanted).
         if (card.missingCardFields(row, { quote: false }).includes('criticName')) { const c = card.cardCriticName(row); if (c) row.criticName = c; }
