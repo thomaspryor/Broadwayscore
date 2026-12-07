@@ -320,7 +320,11 @@
     "equus-off-west-end-2026/londontheatrehub--peter-shaffer.json",
     "sherlock-holmes-off-west-end-2026/londontheatre1--cal-frankie.json",
     "1536-west-end-2026/sierz-co-uk--aleks-sierz.json",
-    "an-ideal-husband-off-west-end-2026/theatre-weekly--unknown.json"
+    "an-ideal-husband-off-west-end-2026/theatre-weekly--unknown.json",
+    "pinocchio-globe-off-west-end-2026/theatreandtonic--annie.json",
+    "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "galileo-2026/thewrap--robert-hofler.json",
@@ -747,7 +751,9 @@
       "the-maids-off-broadway-2026/one-minute-critic--matthew-wexler.json",
       "even-these-things-royal-exchange-regional-2026/observer--david-cote.json",
       "equus-off-west-end-2026/londontheatrehub--peter-shaffer.json",
-      "sherlock-holmes-off-west-end-2026/londontheatre1--cal-frankie.json"
+      "sherlock-holmes-off-west-end-2026/londontheatre1--cal-frankie.json",
+      "pinocchio-globe-off-west-end-2026/theatreandtonic--annie.json",
+      "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json"
     ],
     "amp": [
       "data/review-texts/ha-ha-ha-ha-ha-ha-ha-regional-2026/deadline--greg-evans.json"
@@ -894,11 +900,13 @@
       "antigone-regional-2026/chicago-reader--kelly-kleiman.json",
       "gees-bend-regional-2026/spotlightonlake--unknown.json",
       "1536-west-end-2026/sierz-co-uk--aleks-sierz.json",
-      "an-ideal-husband-off-west-end-2026/theatre-weekly--unknown.json"
+      "an-ideal-husband-off-west-end-2026/theatre-weekly--unknown.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-07T15:50:20.986Z",
-  "lastProcessed": "an-ideal-husband-off-west-end-2026/theatre-weekly--unknown.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-07T16:00:18.678Z",
@@ -1059,6 +1067,17 @@
       "event": "bb-session",
       "session": "8ed4738a",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-07T19:29:28.446Z",
+      "event": "bb-session",
+      "session": "2af2580e",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-07T19:29:28.823Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
