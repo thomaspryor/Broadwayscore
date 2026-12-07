@@ -981,7 +981,19 @@ function hasAdapterWait(tries, { loginReader = false, missing = [] } = {}) {
   return false;
 }
 
-function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginReader = false, gapClass = null } = {}) {
+/**
+ * BRO-8880: the latest URL_FIND pass left only Wayback prefix work open (WAYBACK_CDX pending_index, every other
+ * method answered with nothing). Re-running it before the slow lane answers those queries re-buys SERP for the
+ * same answer (12-07: 269 searches, 0 recovered, Wayback pending on 314/334 rows). Pure.
+ */
+function onlyWaybackLanePending(latest) {
+  const m = (latest && latest.detail && latest.detail.methods) || {};
+  const errs = (latest && latest.detail && latest.detail.methodErrors) || {};
+  if (m.WAYBACK_CDX !== 'pending_index' || errs.WAYBACK_CDX) return false;
+  return METHODS.every((k) => k === 'WAYBACK_CDX' || (METHOD_DONE.has(m[k]) && !errs[k]));
+}
+
+function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginReader = false, gapClass = null, waybackLaneWaiting = false } = {}) {
   const prog = urlFindProgress(tries);
   // BRO-8739: every method answering once is not enough. gap-terminal writes a review off only
   // when the route is exhausted (gap-route-exhaustion: K=3 clean passes); stopping at one
@@ -1000,6 +1012,8 @@ function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginRe
     const h = unreadable && cooldownH > 0 ? Math.max(cooldownH, UNREADABLE_COOLDOWN_H) : cooldownH; // 0 = manual override, no wait
     if (nowMs - Date.parse(latest.ts) < h * 3600000) return { ok: false, reason: unreadable ? 'url_find_unreadable_cooldown' : 'url_find_cooldown' };
   }
+  // BRO-8880: wait for the Wayback prefix lane (caller: the queue still holds a query this review waits on); eligible again once it answers.
+  if (waybackLaneWaiting && uf.length && onlyWaybackLanePending(uf.reduce((a, b) => (Date.parse(b.ts) >= Date.parse(a.ts) ? b : a)))) return { ok: false, reason: 'url_find_waiting_wayback_lane' };
   return { ok: true, reason: `url_find_missing:${prog.missing.join('+')}` };
 }
 
@@ -1282,7 +1296,7 @@ function recommendUrlFindBudget({ backlog, serpYield, minSample = 40, floor = 0.
   return { multiplier, why, slots: base.slots * multiplier, serpInvocations: base.serpInvocations * multiplier, serpQueries: base.serpQueries * multiplier };
 }
 
-module.exports = {
+module.exports = { onlyWaybackLanePending,
   stripDefaultPort, urlFindSerpYield, recommendUrlFindBudget, URL_FIND_BASE_BUDGET,
   urlFindPriority, serpQueryVariants,
   planUrlFindWork,

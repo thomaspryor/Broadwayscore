@@ -277,7 +277,14 @@ async function main() {
     nowUsed = true;
     if (at > Date.now()) {
       log(`next pass ${state.passes.length + 1} at ${new Date(at).toISOString()} (per-review backoff); the nightly runs normally meanwhile`);
-      while (Date.now() < at) await sleep(Math.min(at - Date.now(), 15 * 60e3));
+      // BRO-8880: the pass gap (hours, per-review backoff) drains the Wayback prefix queue instead of sleeping (12-07: 4h idle
+      // while 8688 prefix queries waited). Lane chunks stop before the nightly's lock window; an empty or failing lane falls back to sleep.
+      while (Date.now() < at && !STOPPING) {
+        const chunk = W.passGapLaneMin({ msLeft: at - Date.now(), windowMin: W.roundBudgetMin(cfg.roundMin), disabled: process.env.SWEEP_PASS_GAP_LANE === '0' });
+        const t0 = Date.now();
+        if (chunk > 0) runLaneGap(chunk, 'pass gap');
+        if (Date.now() - t0 < 60e3) await sleep(Math.min(at - Date.now(), 15 * 60e3));
+      }
     }
     const pass = state.passes.length + 1;
     const row = await runPass(state, sp, cfg, pass);

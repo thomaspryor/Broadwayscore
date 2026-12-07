@@ -257,4 +257,19 @@ function poolShouldStop({ elapsedMs, budgetMs, reserveMs = 10 * 60000 }) {
   return budgetMs - elapsedMs < Math.min(reserveMs, budgetMs / 3);
 }
 
-module.exports = { createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets, poolEligible, paidStepPlan, mergePaidCompletion, loopStep, poolShouldStop };
+/**
+ * BRO-8880: wait for `promise` at most `msLeft` ms. Resolves to its value, or
+ * to DEADLINE when the time runs out first (the promise keeps running; the
+ * caller stops the pool and leaves). A run's loop must never await a search
+ * past its time budget: on 12-07 two shards waited on pooled searches 30 min
+ * past budget and the sweep had to SIGTERM them (no summary written).
+ */
+const DEADLINE = Symbol('url-find-deadline');
+function raceDeadline(promise, msLeft) {
+  if (!(msLeft > 0)) { Promise.resolve(promise).catch(() => {}); return Promise.resolve(DEADLINE); }
+  let t;
+  const timer = new Promise((res) => { t = setTimeout(() => res(DEADLINE), msLeft); if (t.unref) t.unref(); });
+  return Promise.race([Promise.resolve(promise).finally(() => clearTimeout(t)), timer]);
+}
+
+module.exports = { DEADLINE, raceDeadline, createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets, poolEligible, paidStepPlan, mergePaidCompletion, loopStep, poolShouldStop };
