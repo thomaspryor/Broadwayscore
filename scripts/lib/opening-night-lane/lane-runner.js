@@ -704,6 +704,12 @@ async function runLaneNight({
               }
             } catch (e) { errors.push({ adapter: 'press-signals', error: String((e && e.message) || e).slice(0, 150) }); }
           }
+          // A hold is a control-flow exit: the card check below skips a missing date on a text-less (paywalled) row.
+          if (v.action === 'hold') {
+            const tries = (incomplete.get(a.key) || 0) + 1;
+            incomplete.set(a.key, tries);
+            throw Object.assign(new Error(`undated review of an earlier-run show held: ${v.reason}; attempt ${tries}/${INCOMPLETE_TRIES}`), { permanent: tries >= INCOMPLETE_TRIES });
+          }
         }
         // The byline from the text when the page markup gave none (Talkin' Broadway's was null on Wanted).
         if (card.missingCardFields(row, { quote: false }).includes('criticName')) { const c = card.cardCriticName(row); if (c) row.criticName = c; }

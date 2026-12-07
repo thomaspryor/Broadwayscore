@@ -195,7 +195,7 @@ function roundupFallbackDate({ aggregatorDate, night } = {}) {
 function earlierRunUndatedVerdict({ show = {}, night, aggregatorDate, url, fullText, priorRunUrls = [], priorRunVenues = [] } = {}) {
   const fold = (t) => ' ' + String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&amp;/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
   const core = (v) => fold(v).replace(/ (theatre|theater|playhouse|hall|center|centre) /g, ' ').trim();
-  const canon = (u) => String(u || '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+  const canon = (u) => String(u || '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/#.*$/, '').replace(/[?&]utm_[^&]*/g, '').replace(/\?$/, '').replace(/\/+$/, '');
   const prior = new Set((priorRunUrls instanceof Set ? [...priorRunUrls] : priorRunUrls || []).map(canon).filter(Boolean));
   if (url && prior.has(canon(url))) return { action: 'reject', alert: false, reason: 'url is one of the earlier run\'s known reviews' };
   const fb = roundupFallbackDate({ aggregatorDate, night });
@@ -207,7 +207,7 @@ function earlierRunUndatedVerdict({ show = {}, night, aggregatorDate, url, fullT
   const opening = /\b(opens? on broadway|broadway (opening|debut|premiere))\b/.test(text);
   const earlierVenues = [...priorRunVenues, ...((Array.isArray(show.priorRuns) ? show.priorRuns : []).map((r) => r && r.venue))].map(core).filter((v) => v.length >= 4 && v !== venueCore);
   const namesEarlier = earlierVenues.some((v) => text.includes(` ${v} `));
-  if (namesEarlier && !namesTonight) return { action: 'hold', alert: true, reason: 'the page names the earlier run\'s theatre and not tonight\'s' };
+  if (namesEarlier) return { action: 'hold', alert: true, reason: namesTonight ? 'the page names both the earlier run\'s theatre and tonight\'s' : 'the page names the earlier run\'s theatre and not tonight\'s' };
   if (!namesTonight && !opening) return { action: 'hold', alert: true, reason: 'the page does not name tonight\'s theatre or the Broadway opening' };
   return { action: 'accept', fields: fb, evidence: ['roundup-dated-on-night', 'url-not-in-earlier-run', namesTonight ? 'page-names-tonights-theatre' : 'page-names-broadway-opening'] };
 }

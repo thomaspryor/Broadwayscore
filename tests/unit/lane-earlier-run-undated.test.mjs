@@ -40,7 +40,7 @@ test('a prior-run review cited by a current roundup is rejected, however the pag
   const v = verdict({ url: BERK, fullText: TONIGHT_TEXT });
   assert.equal(v.action, 'reject');
   assert.equal(v.alert, false, 'a proven earlier-run review is the guard working, not an alarm');
-  assert.equal(verdict({ url: `${BERK}/?utm=x`, priorRunUrls: new Set([BERK]) }).action, 'reject');
+  assert.equal(verdict({ url: `${BERK}/?utm_source=x`, priorRunUrls: new Set([BERK]) }).action, 'reject');
 });
 
 test('missing evidence returns hold + alert: no theatre named, roundup undated, roundup dated before the night', () => {
@@ -52,11 +52,11 @@ test('missing evidence returns hold + alert: no theatre named, roundup undated, 
   }
 });
 
-test('contradictory evidence (page names the earlier theatre, not tonight\'s) holds + alerts; naming both is fine', () => {
+test('contradictory evidence (page names the earlier theatre, not tonight\'s) holds + alerts; naming both also holds', () => {
   const v = verdict({ fullText: EARLIER_TEXT });
   assert.equal(v.action, 'hold');
   assert.equal(v.alert, true);
-  assert.equal(verdict({ fullText: `${TONIGHT_TEXT} Earlier at Berkeley Repertory Theatre.` }).action, 'accept');
+  assert.equal(verdict({ fullText: `${TONIGHT_TEXT} Earlier at Berkeley Repertory Theatre.` }).action, 'hold');
 });
 
 test('a critic who reviewed both runs is not a reason to reject (critic is never evidence)', () => {
@@ -107,4 +107,14 @@ test('replay: no evidence the page is tonight\'s: held, and an alert reaches a p
   assert.match(msg.description, /REVIEW HELD, NEEDS A CHECK/);
   assert.match(msg.title, /1 review\(s\) held, needs a check/);
   assert.ok(!/source problem/.test(msg.title));
+});
+
+test('a query string that distinguishes two reviews is not collapsed onto the earlier run\'s URL', () => {
+  assert.equal(verdict({ url: `${CITI}?id=2`, priorRunUrls: [`${CITI}?id=1`] }).action, 'accept');
+});
+
+test('replay: a text-less (paywalled) undated review with no evidence is held, not published', async () => {
+  const { run, getDoc } = night({ text: '' });
+  await run;
+  assert.equal(getDoc().reviews.length, 0);
 });
