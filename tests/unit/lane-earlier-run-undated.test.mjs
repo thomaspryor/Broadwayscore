@@ -14,7 +14,8 @@ const trust = require('../../scripts/lib/opening-night-lane/trust-model.js');
 const { runLaneNight } = require('../../scripts/lib/opening-night-lane/lane-runner.js');
 const { formatPressSignals } = require('../../scripts/lib/opening-night-lane/near-miss.js');
 
-const NIGHT = '2026-12-06';
+const NIGHT = new Date().toISOString().slice(0, 10); // derived: the replay runs on the real clock (BRO-7424)
+const addDays = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const SHOW = { id: 'galileo-2026', title: 'Galileo', venue: 'Shubert Theatre', openingDate: NIGHT, transferOf: 'galileo-berkeley-rep-regional-2024', priorRuns: [{ venue: 'Berkeley Repertory Theatre' }] };
 const CITI = 'https://cititour.com/NYC_Broadway/Galileo/1500';
 const BERK = 'https://cititour.com/Berkeley/Galileo/900';
@@ -32,7 +33,7 @@ test('a Galileo-like transfer with a current-production page (theatre named) and
 });
 
 test('a roundup dated the day after the night also counts; "opens on Broadway" stands in for the theatre name', () => {
-  assert.equal(verdict({ aggregatorDate: '2026-12-07' }).action, 'accept');
+  assert.equal(verdict({ aggregatorDate: addDays(NIGHT, 1) }).action, 'accept');
   assert.equal(verdict({ fullText: `Galileo opens on Broadway tonight.${PAD}` }).action, 'accept');
 });
 
@@ -44,7 +45,7 @@ test('a prior-run review cited by a current roundup is rejected, however the pag
 });
 
 test('missing evidence returns hold + alert: no theatre named, roundup undated, roundup dated before the night', () => {
-  for (const o of [{ fullText: NEUTRAL_TEXT }, { aggregatorDate: null }, { aggregatorDate: '2026-12-05' }, { aggregatorDate: '2026-11-01' }]) {
+  for (const o of [{ fullText: NEUTRAL_TEXT }, { aggregatorDate: null }, { aggregatorDate: addDays(NIGHT, -1) }, { aggregatorDate: addDays(NIGHT, -30) }]) {
     const v = verdict(o);
     assert.equal(v.action, 'hold', JSON.stringify(o));
     assert.equal(v.alert, true, JSON.stringify(o));
