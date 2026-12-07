@@ -102,6 +102,7 @@ data/pending-fixes/*
 !data/pending-fixes/bro-8710-b.json
 !data/pending-fixes/bro-8710-c.json
 !data/pending-fixes/bro-8710-d.json
+!data/pending-fixes/bro-8710-recovery*.json
 !data/pending-fixes/bro-8554.json
 !data/pending-fixes/bro-8577.json
 !data/pending-fixes/bro-5751.json
@@ -418,6 +419,7 @@ BroadwayScorecard/data/theatr-refresh-token.tmp
 # PARENT directory is itself excluded, so a blanket `/docs/` would make
 # `!/docs/experiments/` a no-op (git never traverses into an excluded dir).
 /docs/*
+!/docs/bro-8710-publish-dates.md
 !/docs/bro-6751-cadence-recheck.md
 # BRO-7328: retain the approved prediction design reference on main.
 !/docs/designs/
