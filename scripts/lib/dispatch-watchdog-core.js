@@ -753,6 +753,31 @@ function watchdogClaimPending(entries, now) {
 // (ship-check P1). Comfortably past cmux-launch's own verify windows.
 const CLAIM_LABEL_GRACE_MS = 15 * 60 * 1000;
 
+// BRO-8846: a launch the runner refused before any work started (ledger
+// 'job-abandoned': disk budget, memory pressure, lease conflict, ...) is not
+// a dead-attempt strike, so nothing used to slow the next claim. On
+// 2026-12-07 two P1 cards were re-claimed and re-launched every 2-minute
+// sweep for 5+ hours while bsc-runner's storage budget refused each launch
+// ("Storage deferred: 17.3 GiB free, 21.0 GiB needed"): ~9 Linear requests
+// per launch, ~430 requests/hour, about a fifth of the shared 2500/hour key,
+// for zero work. The watchdog's own disk hold uses a static floor and never
+// fired. Any refusal reason now backs the card off for this window.
+const ABANDONED_BACKOFF_MS = 30 * 60 * 1000;
+
+/** PURE. The newest 'job-abandoned' row for taskId inside the backoff window, or null. */
+function recentAbandonment(taskId, entries, { now, windowMs = ABANDONED_BACKOFF_MS } = {}) {
+  const id = String(taskId);
+  const list = Array.isArray(entries) ? entries : [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const e = list[i];
+    if (!e || e.event !== 'job-abandoned' || String(e.taskId) !== id) continue;
+    const t = Date.parse(e.ts || '');
+    if (!Number.isFinite(t)) continue;
+    return now - t < windowMs ? e : null;
+  }
+  return null;
+}
+
 // The suppression above is per-card and deliberately quiet. But there is one
 // failure shape where quiet is dangerous: cmux-launch returns { ok:false }
 // with NO workspaceRef when the cmux CLI is missing, the auth preflight
@@ -1011,6 +1036,7 @@ function planSweep(entries, tasks, opts) {
     // actionable()'s filter entirely, so this is the only place to stop it.
     if (isExcludedCategory(task)) continue;
     if (hasNoFurtherDispatchWork(id, entries)) continue;   // BRO-4076: e.g. launch->dead->landed-acked
+    if (recentAbandonment(id, entries, { now })) continue;   // BRO-8846: runner refused it minutes ago
     const term = lastTerminalEventForTask(id, entries);
     if (!term || term.event !== 'dead') continue;  // vanished/prune-closed/remapped: not ours
     // Card #1233: substantive deaths only count toward the park threshold —
@@ -1091,6 +1117,7 @@ function planSweep(entries, tasks, opts) {
     if (blockedTaskIds.has(id)) continue;          // BRO-3442: about to be parked this sweep
     if (claimPending.has(id)) continue;            // #1564: same suppression as the retry path above
     if (dispatchCapDecision(id, entries).blocked) continue;
+    if (recentAbandonment(id, entries, { now })) continue;   // BRO-8846
     p01Queue.push({ taskId: id, subject: task.subject, priority: pri });
   }
   p01Queue.sort((a, b) => (a.priority < b.priority ? -1 : a.priority > b.priority ? 1 :
@@ -1418,6 +1445,7 @@ function renderNarrative(plan) {
 }
 
 module.exports = {
+  ABANDONED_BACKOFF_MS, recentAbandonment,
   NO_FURTHER_DISPATCH_EVENTS,
   WATCHDOG_SAFETY_NET_PREFIX,
   WATCHDOG_EVENTS, structuralGuardRefusal, CAPS, WATCHDOG_TAB_PREFIX, WATCHDOG_TAB_MARKER, LAUNCHER_LEAK_HOLD_PREFIX,
