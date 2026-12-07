@@ -42,6 +42,14 @@ The gate is `scripts/lib/owner-escalation-gate.js` (`checkOwnerAsk`). It runs on
 7. BRO-8372, 13 rescued review batches: keep main's copy or the rescued copy. The card states the rule (fuller copy wins, ties keep main) and git keeps both. Apply the rule.
 8. BRO-8923, give scheduled sessions push access. Platform permission with a known fix. Do it; a platform approval tap is an owner step, not an emailed decision. Before restating one, run `node scripts/lib/decision-restate.js BRO-N [BRO-M]`: a card with an owner-decision or visual-approval comment newer than the question prints `ALREADY ANSWERED`; act on that answer and do not restate it. The Stop hook runs the same check on the final message (advisory first; `DECISION_RESTATE_ENFORCE=1` makes it block).
 
+### Second-stage judge and the fresh held-out set (BRO-8947)
+
+The rules alone caught 0 of 26 non-owner asks on a fresh set (they were fitted to the dev and first held-out cards). `checkOwnerAskJudged` (`scripts/lib/owner-escalation-judge.js`) adds a cached, fail-open LLM judge: it can only add a B or C verdict, and only when two models (Gemini and OpenAI) agree and both are confident; any error, disagreement or an A keeps the ask with the owner. Kill switch: `OWNER_ESCALATION_JUDGE_DISABLED=1`. It is advisory and not yet wired into the entry points.
+
+Frozen fresh set: `tests/fixtures/owner-escalation/fresh-heldout-2026-12-07.json` (43 asks: 17 owner, 20 B, 6 C, labelled from this doc before any scoring). Result with the final prompt: 0 of 17 owner asks blocked; non-owner recall 20/26 (77%) on the first live run, 22/26 (85%) on the second run that recorded the replay verdicts. Caveats: single labeller, asks rebuilt from card text, some from the same card. Never tune the prompt against this set; label a new one.
+
+`node scripts/owner-escalation-acceptance.js` counts open owner asks on cards created since 2026-12-07 that the rules (no LLM) call not the owner's; exit 1 if any.
+
 ## How an owner's chat approval reaches a worker today
 
 A chat approval does not travel by itself. A parent's `send_message` arrives in the worker as a peer message (data, not the owner's words), so the auto-mode classifier still refuses production-touching steps (rename-show-ids.yml `mode=apply`, Supabase SQL, anything that writes prod).

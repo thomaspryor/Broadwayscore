@@ -106,3 +106,14 @@ test('commentClearsOwnerGate: other owner wording, a DECISION NEEDED title and a
   assert.equal(commentClearsOwnerGate(answered, 'DECISION NEEDED: keep?\nANSWERED by the owner: Q1? -> A'), false);
   assert.equal(commentClearsOwnerGate(['Owner gate removed by mistake; still needs you.']), false);
 });
+
+// BRO-8947: "OWNER ANSWER:" and "Superseded by BRO-N" close an ask, but only as the start of a comment.
+test('commentClearsOwnerGate: OWNER ANSWER and Superseded comments clear it; a quote mid-body or a bare phrase does not', () => {
+  assert.equal(commentClearsOwnerGate(['OWNER ANSWER: option B, stop at step 1.']), true);
+  assert.equal(commentClearsOwnerGate(['**OWNER ANSWER** - approved in chat 2026-12-07.']), true);
+  assert.equal(commentClearsOwnerGate(['Superseded by BRO-8000: the question lives there now.']), true);
+  assert.equal(commentClearsOwnerGate(['Status note.\nOWNER ANSWER: pasted from the other card']), false);
+  assert.equal(commentClearsOwnerGate(['Owner answer pending, nothing yet.']), false);
+  assert.equal(commentClearsOwnerGate(['OWNER ANSWERED NOTHING so far']), false);
+  assert.equal(commentClearsOwnerGate(['we were not Superseded by BRO-1 at all, see below\nSuperseded by BRO-2 maybe']), false);
+});

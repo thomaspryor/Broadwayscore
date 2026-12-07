@@ -391,6 +391,11 @@ const OWNER_CLEAR_COMMENT_RE = /^[ \t]*(?:[-*][ \t]+)?(?:\*\*|__)?(?:not an owne
 // DECISION NEEDED line is left in the description (another question may still be open).
 const OWNER_ANSWERED_COMMENT_RE = /^[ \t]*(?:\*\*|__)?owner decision(?:\*\*|__)?[ \t]*\(answered by the owner/im;
 
+// BRO-8947: two more comments that close an ask (class C, docs/owner-escalation.md). Anchored to the START of the
+// body (no /m): a comment that merely quotes these words mid-body must never clear a live ask. "OWNER ANSWER" needs
+// a colon or dash; "Superseded by BRO-N" names the card that carries the question now.
+const OWNER_FIRST_LINE_CLEAR_RE = /^\s*(?:[-*]\s+)?(?:\*\*|__)?(?:OWNER[ -]ANSWER(?:ED)?(?:\*\*|__)?\s*[:\u2013-]|Superseded by BRO-\d+\b)/i;
+
 /** True when the newest decisive comment (oldest-first array) clears the owner gate. */
 function commentClearsOwnerGate(comments, description = '') {
   // Any owner wording left in the card (not just a DECISION NEEDED line) means another hold is
@@ -402,7 +407,7 @@ function commentClearsOwnerGate(comments, description = '') {
     const body = String(list[i] || '');
     // A comment that both clears and re-asserts an owner pattern stays gated.
     if (OWNER_DECISION_RES.some((re) => re.test(body))) return false;
-    if (OWNER_CLEAR_COMMENT_RE.test(body)) return true;
+    if (OWNER_CLEAR_COMMENT_RE.test(body) || OWNER_FIRST_LINE_CLEAR_RE.test(body)) return true;
     if (!stillAsking && OWNER_ANSWERED_COMMENT_RE.test(body)) return true;
   }
   return false;
