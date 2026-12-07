@@ -12,11 +12,16 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const lib = require('./lib/automation-freeze.js');
 const store = require('./lib/freeze-ledger-store.js');
+const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').split('=').slice(1).join('=') || d;
 const ROOT = path.join(__dirname, '..');
 
 function main() {
+  if (hasHelpFlag(process.argv.slice(2))) {
+    console.log('usage: node scripts/audit-disabled-workflows.js [--strict] [--ledger=PATH] [--states=PATH]\nAdvisory audit: lists workflows that are disabled with no freeze ledger entry. Needs GH_TOKEN (or --states).');
+    return;
+  }
   const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
   let states;
   if (arg('states', '')) states = new Map(Object.entries(JSON.parse(fs.readFileSync(arg('states', ''), 'utf8'))));
