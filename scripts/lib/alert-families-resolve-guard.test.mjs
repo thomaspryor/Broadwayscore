@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { recoverStillThinAlerts } = require('./express-retry-alert-recovery');
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 
 test('rechecks open Express incidents and resolves only verified green coverage', () => {
   const calls = [];
