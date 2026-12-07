@@ -900,15 +900,14 @@ async function runAggregators(show) {
         // `|| /\b(19|20)\d{2}\b/.test(show.id)` clause matched EVERY show,
         // so isRevival was always true here regardless of show.isRevival,
         // wrongly tightening the TB date window (1 day vs 7) for non-revivals.
-        const isRevival = !!show.isRevival;
         // BRO-8920: each pass paid for ~5 guessed TB urls (61% failing on Cloudflare) while the review was unpublished.
         // After a few clean misses, attempts are spaced out (scripts/lib/tb-direct-backoff.js). An explicit URL or
         // --force-serp always attempts.
         const priorTb = loadBackoffState(show.id).tbDirect || { misses: 0, lastAttemptAt: null };
         const gate = shouldAttemptTb(priorTb, { inOpeningWindow: isInOpeningWindow(show), force: !!overrideUrl || FORCE_SERP });
         _tbDirectState = priorTb;
-        const tb = gate.attempt
-          ? await tryTbDirectUrl({
+        const isRevival = !!show.isRevival;
+        const tb = gate.attempt ? await tryTbDirectUrl({
             show,
             year,
             overrideUrl,
