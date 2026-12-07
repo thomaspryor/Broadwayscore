@@ -11,6 +11,13 @@ const SCRAPINGBEE_NEW_USAGE_CREDITS = 5000; // cancelled 2026-12; under this in 
 const SMALLER_PLAN_FRACTION = 0.5; // flag a prepaid plan when the projected cycle uses under half the cap
 const DAY_MS = 86400000;
 
+// Local helper: billed-spend-summary.js is spend-guard infra (CLAUDE.md rule 18), so credits are summed here.
+function credits(days, provider, n) {
+  let c = 0;
+  for (const d of days.slice(-n)) { const e = d.providers[provider]; if (e && e.status !== 'baseline' && typeof e.dayCredits === 'number') c += e.dayCredits; }
+  return c;
+}
+
 const usd = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 const num = (n) => Math.round(n).toLocaleString('en-US');
 const NAMES = { brightdata: 'Bright Data', browserbase: 'Browserbase', scrapingdog: 'Scrapingdog', scrapingbee: 'ScrapingBee' };
@@ -43,7 +50,7 @@ function prepaidLines(days, today) {
   const out = [];
   const sd = latestEntry(days, 'scrapingdog');
   if (sd) {
-    const credits30 = billed.windowCredits(days, 'scrapingdog', 30);
+    const credits30 = credits(days, 'scrapingdog', 30);
     const left = sd.renewalDate ? daysUntil(sd.renewalDate, today) : null;
     let line = `Scrapingdog: ${num(sd.cycleUsed)} of ${num(sd.cap)} credits used this cycle`;
     line += left !== null ? `, renews ${sd.renewalDate} (${left} days)` : '';
@@ -56,7 +63,7 @@ function prepaidLines(days, today) {
     }
     out.push(flag ? `${line} ${flag}` : line);
   }
-  const sb7 = billed.windowCredits(days, 'scrapingbee', 7);
+  const sb7 = credits(days, 'scrapingbee', 7);
   if (sb7 >= SCRAPINGBEE_NEW_USAGE_CREDITS) out.push(`ScrapingBee (cancelled) shows new usage: ${num(sb7)} credits in the last 7 days. Something is still calling it.`);
   return out;
 }
