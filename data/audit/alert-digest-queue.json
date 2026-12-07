@@ -613,5 +613,36 @@
       }
     ],
     "queuedAt": "2026-12-07T18:40:27.212Z"
+  },
+  {
+    "conditionKey": "land:land/reviews-in-timing",
+    "title": "Landing blocked: unit-tests-node red on land/reviews-in-timing",
+    "description": "land.yml did not land land/reviews-in-timing: the unit-tests-node gate went red at 7bd894905c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47889445683",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/reviews-in-timing"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "7bd894905c08cfe3631047c98b63981e9358fef7"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47889445683"
+      }
+    ],
+    "queuedAt": "2026-12-07T18:42:05.562Z"
   }
 ]
