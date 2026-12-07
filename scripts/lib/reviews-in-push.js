@@ -110,10 +110,20 @@ function recheckCandidates({ shows, sent, feedById, now = Date.now() }) {
  * the same flag the app uses for "score or TBD").
  * @param {object|undefined} liveShow one entry of the live https://broadwayscorecard.com/data/mobile-shows.json
  */
-function liveFeedShowsReviews(liveShow) {
+function liveFeedShowsReviews(liveShow, builtShow) {
   const cr = liveShow && liveShow.cr;
-  return !!(cr && cr.pq === 1 && typeof cr.rc === 'number' && cr.rc > 0
-    && typeof cr.s === 'number' && Number.isFinite(cr.s));
+  if (!(cr && cr.pq === 1 && typeof cr.rc === 'number' && cr.rc > 0
+    && typeof cr.s === 'number' && Number.isFinite(cr.s))) return false;
+  // An older deploy can carry a displayed score from far fewer reviews (an early-review score):
+  // when this run's own build is known, the live count must reach at least half of it.
+  const built = builtShow && builtShow.cr && builtShow.cr.rc;
+  return !(typeof built === 'number' && built > 0 && cr.rc < Math.ceil(built / 2));
+}
+
+/** BRO-8914: a recheck push names modes (Gold, 75+, ...) the live page must already show. */
+function liveFeedHasModes(liveShow, modes) {
+  const live = qualFlags(feedFacts(liveShow));
+  return (modes || []).every(m => live.includes(m));
 }
 
 /** The committed/built feed is trusted for facts only when it was built this recently (a retry can read an old committed file). */
@@ -139,4 +149,4 @@ function runOutcome(run) {
   return run.conclusion === 'success' ? 'sent' : 'failed';
 }
 
-module.exports = { liveFeedShowsReviews, recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor, MAX_AGE_DAYS };
+module.exports = { liveFeedShowsReviews, liveFeedHasModes, recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor, MAX_AGE_DAYS };

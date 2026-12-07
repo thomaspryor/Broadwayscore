@@ -33,7 +33,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { liveFeedShowsReviews, pushCandidates, recheckCandidates, feedFacts, qualFlags, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./lib/reviews-in-push');
+const { liveFeedShowsReviews, liveFeedHasModes, pushCandidates, recheckCandidates, feedFacts, qualFlags, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./lib/reviews-in-push');
 
 const APP_REPO = 'thomaspryor/BroadwayScorecard-app';
 const WORKFLOW = 'send-notifications.yml';
@@ -139,11 +139,17 @@ async function main() {
       console.log(`::warning::could not read the live mobile feed (${e.message}); holding every push until the next run (BRO-8914).`);
     }
   }
+  const showById = new Map(shows.map(s => [s.id, s]));
   for (const show of candidates) {
-    if (!live || !liveFeedShowsReviews(live.byId.get(show.id))) {
+    if (!live || !liveFeedShowsReviews(live.byId.get(show.id), feedById && feedById.get(show.id))) {
       if (live) {
         const cr = (live.byId.get(show.id) || {}).cr || {};
-        console.log(`Held ${show.id}: the live site does not show its reviews yet (feed ${live.ts}, rc=${cr.rc ?? 'none'}, pq=${cr.pq ?? 'none'}); the next run retries (BRO-8914).`);
+        const built = feedById && ((feedById.get(show.id) || {}).cr || {}).rc;
+        // The broadcast workflow only lists shows that opened in the last 2 days: a show still held
+        // a day after opening is about to lose its push, so say it loudly (the run summary shows it).
+        const opened = Date.parse(`${String((showById.get(show.id) || {}).openingDate || '').slice(0, 10)}T12:00:00Z`);
+        const late = !Number.isNaN(opened) && Date.now() - opened > 86_400_000;
+        console.log(`${late ? '::warning::' : ''}Held ${show.id}: the live site does not show its reviews yet (feed ${live.ts}, rc=${cr.rc ?? 'none'}${built ? ` of ${built} built` : ''}, pq=${cr.pq ?? 'none'}); the next run retries (BRO-8914).`);
       }
       continue;
     }
@@ -184,7 +190,17 @@ async function recheck(shows, deadline, dryRun) {
   if (!feed) return;
   const due = recheckCandidates({ shows, sent: readSent().shows || {}, feedById: feed });
   if (due.length === 0) { console.log('Recheck: no pushed show gained a threshold mode.'); return; }
+  // BRO-8914: a recheck must not announce a score the live site does not show yet either.
+  let live = null;
+  try { live = await fetchLiveFeed(); } catch (e) {
+    console.log(`::warning::could not read the live mobile feed for the recheck (${e.message}); holding until the next run (BRO-8914).`);
+    return;
+  }
   for (const show of due) {
+    if (!liveFeedHasModes(live.byId.get(show.id), show.gained)) {
+      console.log(`Recheck ${show.id}: held, the live site does not show ${show.gained.join(', ')} yet (feed ${live.ts}); the next run retries (BRO-8914).`);
+      continue;
+    }
     console.log(`Recheck ${show.id}: gained ${show.gained.join(', ')}.`);
     const f = feedFacts(feed.get(show.id));
     const dispatchArgs = ['workflow', 'run', WORKFLOW, '--repo', APP_REPO,

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { liveFeedShowsReviews, recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./reviews-in-push.js');
+const { liveFeedShowsReviews, liveFeedHasModes, recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./reviews-in-push.js');
 
 const NOW = Date.parse('2026-10-26T15:00:00Z');
 const shows = [
@@ -141,4 +141,23 @@ test('liveFeedShowsReviews: holds until the live feed shows a scored, displayed 
 
 test('liveFeedShowsReviews: a coverage-held score (pq=0) holds even with many reviews', () => {
   assert.equal(liveFeedShowsReviews({ cr: { s: 70, rc: 15, q: 1, pq: 0 } }), false);
+});
+
+test('liveFeedShowsReviews: an older deploy with far fewer reviews than this build is held', () => {
+  const live = (rc) => ({ cr: { s: 70, rc, pq: 1, q: 1 } });
+  const built = { cr: { s: 72, rc: 20, pq: 1, q: 1 } };
+  assert.equal(liveFeedShowsReviews(live(4), built), false, '4 live of 20 built');
+  assert.equal(liveFeedShowsReviews(live(9), built), false, '9 live of 20 built');
+  assert.equal(liveFeedShowsReviews(live(10), built), true, 'half is enough (later reviews keep landing)');
+  assert.equal(liveFeedShowsReviews(live(4), undefined), true, 'no build to compare: the live score decides');
+  assert.equal(liveFeedShowsReviews(live(4), { cr: {} }), true, 'build without a count');
+});
+
+test('liveFeedHasModes: a recheck waits until the live page shows every newly gained mode', () => {
+  const gold = { ty: 'musical', cr: { s: 88, rc: 20, pq: 1, q: 1, l: 'Critical Gold' }, ag: { g: 'A' } };
+  assert.equal(liveFeedHasModes(gold, ['critical-gold', 'audience-a']), true);
+  assert.equal(liveFeedHasModes({ ...gold, ag: { g: 'B' } }, ['audience-a']), false, 'grade not live yet');
+  assert.equal(liveFeedHasModes({ cr: { s: 88, rc: 20, pq: 1, q: 0, l: 'Critical Gold' } }, ['recommended-75']), false, 'score not displayable live');
+  assert.equal(liveFeedHasModes(undefined, ['new-musical']), false, 'show missing from the live feed');
+  assert.equal(liveFeedHasModes(undefined, []), true);
 });

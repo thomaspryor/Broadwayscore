@@ -1744,6 +1744,7 @@ _QUEUED_RE = re.compile(
     r"|\b(?:queued|left|parked)\b[^.!?\n]{0,40}\bfor (?:the |an? )?(?:board(?:['\u2019]s)? )?(?:automatic |background )?(?:workers?|later|next session)\b"
     r"|\b(?:it|the fix|this|that)(?:['\u2019]s| is) (?:queued|on the (?:project )?board)\b",
     re.IGNORECASE)
+_QUEUED_DONE_RE = re.compile(r"\b(?:fixed|landed|shipped|deployed|is (?:now )?live|went live)\b", re.IGNORECASE)
 _QUEUED_NEG_RE = re.compile(r"\b(?:no|not|never|without|nobody|instead|rather|stop(?:ped)?)\b|n['\u2019]t\b", re.IGNORECASE)
 
 def _queued_not_fixed(body):
@@ -1752,6 +1753,12 @@ def _queued_not_fixed(body):
     for m in _QUEUED_RE.finditer(body):
         clause = re.split(r'[.;:!?\n\u2014\u2013]', body[max(0, m.start() - 60):m.start()])[-1]
         if _QUEUED_NEG_RE.search(clause):
+            continue
+        # The card was only the record of a fix done here ("created the card, then fixed it"):
+        # the same sentence says the fix happened, so nothing was handed off.
+        _a = max(body.rfind(c, 0, m.start()) for c in '.!?\n') + 1
+        _z = min([i for i in (body.find(c, m.end()) for c in '.!?\n') if i >= 0] or [len(body)])
+        if _QUEUED_DONE_RE.search(body[_a:_z]):
             continue
         return m, body
     return None, body

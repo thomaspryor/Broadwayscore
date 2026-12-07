@@ -2987,6 +2987,9 @@ const QN_ALLOW = [
   "This needs the owner's Mac; I filed a card for the Mac worker.\nNO-VERIFY: needs the Mac simulator, which this cloud container lacks.\n\nSAFE TO ARCHIVE — card filed for the Mac.",
   // Ordinary board words that are not a handoff.
   "Landed and live. Closed the card as Done on the board.\n\nSAFE TO ARCHIVE — landed and verified.",
+  // The card only records a fix done in this session (ship-check reviewers, BRO-8914).
+  "Created the card on the board, then fixed the bug and landed it.\n\nSAFE TO ARCHIVE — landed and verified.",
+  "Filed a follow-up card for the board and fixed it here; it is live.\n\nSAFE TO ARCHIVE — landed and verified.",
 ];
 for (const [i, msg] of QN_ALLOW.entries()) {
   test(`QUEUEDNOTFIXED false-positive guard #${i + 1}`, skipNoRepoHook, () => {
