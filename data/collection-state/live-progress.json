@@ -1,27 +1,21 @@
 {
-  "updatedAt": "2026-12-07T01:13:51.359Z",
-  "processed": 180,
-  "failed": 135,
-  "successRate": "57.1%",
+  "updatedAt": "2026-12-07T01:45:39.468Z",
+  "processed": 249,
+  "failed": 156,
+  "successRate": "61.5%",
   "tierBreakdown": {
-    "playwright": 126,
+    "playwright": 173,
     "amp": 0,
     "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 12,
     "scrapingbee": 0,
-    "brightdata": 6,
-    "archiveToday": 12,
-    "archive": 38
+    "brightdata": 8,
+    "archiveToday": 19,
+    "archive": 54
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-06T23:30:47.589Z",
-      "event": "bb-session",
-      "session": "77060d66",
-      "url": "https://deadline.com/2026/11/raul-esparza-michael-park-broadway-galileo-12372266"
-    },
     {
       "t": "2026-12-06T23:32:09.367Z",
       "event": "bb-session",
@@ -34,13 +28,13 @@
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-07T00:08:04.685Z",
+      "t": "2026-12-07T00:15:32.993Z",
       "event": "bb-session",
-      "session": "c241a2df",
-      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
+      "session": "fa058be3",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
     },
     {
-      "t": "2026-12-07T00:08:04.848Z",
+      "t": "2026-12-07T00:15:33.367Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
@@ -127,6 +121,12 @@
       "t": "2026-12-07T01:09:19.451Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-07T01:21:12.350Z",
+      "event": "bb-session",
+      "session": "231f92bf",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     }
   ]
 }
