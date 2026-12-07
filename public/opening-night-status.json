@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T06:06:10.057Z",
+  "generatedAt": "2026-12-07T06:32:05.834Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -412,9 +412,9 @@
       "status": "open",
       "slug": "galileo",
       "thumbnail": "/images/shows/galileo-2026/thumbnail.webp",
-      "siteScore": 47.6,
+      "siteScore": 47.69,
       "liveScore": 48,
-      "scoreDrift": 0.3999999999999986,
+      "scoreDrift": 0.3100000000000023,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -422,13 +422,13 @@
       "t1": 4,
       "t2": 12,
       "t3": 3,
-      "positive": 5,
-      "mixed": 3,
+      "positive": 2,
+      "mixed": 6,
       "negative": 11,
       "readiness": {
         "ready": true,
         "reasons": [],
-        "highConfidence": 18,
+        "highConfidence": 19,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -441,18 +441,6 @@
         "detail": "Ready — awaiting send"
       },
       "missingT1": [
-        {
-          "name": "The New York Times",
-          "isDualMarket": true
-        },
-        {
-          "name": "Vulture",
-          "isDualMarket": false
-        },
-        {
-          "name": "Variety",
-          "isDualMarket": true
-        },
         {
           "name": "The Hollywood Reporter",
           "isDualMarket": false
@@ -471,10 +459,6 @@
         },
         {
           "name": "Associated Press",
-          "isDualMarket": false
-        },
-        {
-          "name": "Deadline",
           "isDualMarket": false
         },
         {
@@ -504,18 +488,6 @@
           "isDualMarket": false
         },
         {
-          "name": "Entertainment Weekly",
-          "isDualMarket": false
-        },
-        {
-          "name": "New York Post",
-          "isDualMarket": false
-        },
-        {
-          "name": "TheaterMania",
-          "isDualMarket": false
-        },
-        {
           "name": "BroadwayWorld",
           "isDualMarket": true
         },
@@ -524,19 +496,7 @@
           "isDualMarket": false
         },
         {
-          "name": "New York Stage Review",
-          "isDualMarket": false
-        },
-        {
-          "name": "Chicago Tribune",
-          "isDualMarket": false
-        },
-        {
           "name": "USA Today",
-          "isDualMarket": false
-        },
-        {
-          "name": "New York Daily News",
           "isDualMarket": false
         },
         {
@@ -556,35 +516,11 @@
           "isDualMarket": false
         },
         {
-          "name": "New York Theatre Guide",
-          "isDualMarket": true
-        },
-        {
-          "name": "New York Theater",
-          "isDualMarket": false
-        },
-        {
-          "name": "Theatrely",
-          "isDualMarket": false
-        },
-        {
           "name": "Talkin' Broadway",
           "isDualMarket": false
         },
         {
-          "name": "Cititour",
-          "isDualMarket": false
-        },
-        {
-          "name": "Slant Magazine",
-          "isDualMarket": false
-        },
-        {
           "name": "Lighting & Sound America",
-          "isDualMarket": false
-        },
-        {
-          "name": "The New York Sun",
           "isDualMarket": false
         },
         {
@@ -830,6 +766,18 @@
           "t3": 3,
           "p": 5,
           "m": 3,
+          "n": 11,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-07T06:32:05.834Z",
+          "rc": 19,
+          "s": 47.69,
+          "t1": 4,
+          "t2": 12,
+          "t3": 3,
+          "p": 2,
+          "m": 6,
           "n": 11,
           "bc": "waiting"
         }
