@@ -10,7 +10,7 @@
 
 'use strict';
 
-const { canonicalVenue } = require('./title-match');
+const { canonicalVenue, foldDiacritics } = require('./title-match');
 const { venuesMatch } = require('./deduplication');
 const { findCanonical, getVenueAliases, parentBuildingOf, stagesOfBuilding } = require('./venue-aliases');
 
@@ -384,7 +384,7 @@ function wrongProductionPage({ mismatches, venueCheck, category = null }) {
 const GENERIC_VENUE_WORDS = new Set(['the', 'and', 'of', 'at', 'theatre', 'theater', 'playhouse', 'company',
   'repertory', 'rep', 'stage', 'studio', 'hall', 'centre', 'center', 'arts', 'house', 'royal', 'new', 'city', 'opera']);
 function venueWords(s) {
-  return new Set(String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/)
+  return new Set(foldDiacritics(String(s || '')).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/)
     .filter(w => w.length > 2 && !GENERIC_VENUE_WORDS.has(w)));
 }
 function venueWordsDisjoint(a, b) {
