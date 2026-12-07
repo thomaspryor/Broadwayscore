@@ -24,8 +24,13 @@ test('rechecks open Express incidents and resolves only verified green coverage'
   assert.deepEqual(resolved, calls);
 });
 
-test('hourly Express caller runs the recovery sweep before looking for due retries', () => {
+test('sweep runs in dispatch-due before due retries, and in evaluate, and never throws', () => {
   const source = readFileSync(new URL('../express-retry-queue.js', import.meta.url), 'utf8');
-  assert.match(source, /recoverStillThinAlerts\(\{/);
-  assert.ok(source.indexOf('recoverStillThinAlerts({') < source.indexOf('const due = selectDueRetries'));
+  const body = (name) => source.slice(source.indexOf(`async function ${name}(`));
+  const due = body('cmdDispatchDue');
+  assert.ok(due.indexOf('sweepStillThinAlerts();') > -1);
+  assert.ok(due.indexOf('sweepStillThinAlerts();') < due.indexOf('selectDueRetries('));
+  assert.ok(body('cmdEvaluate').indexOf('sweepStillThinAlerts();') > -1);
+  const fn = source.slice(source.indexOf('function sweepStillThinAlerts'), source.indexOf('async function cmdEvaluate'));
+  assert.match(fn, /try \{[\s\S]*recoverStillThinAlerts\(\{[\s\S]*\} catch/);
 });

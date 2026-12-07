@@ -186,7 +186,26 @@ async function routeRefetchNeverFiredAlert(showId, lostEntries) {
   }
 }
 
+// Recheck open still-thin incidents and resolve the ones whose coverage is no
+// longer thin. Never throws: a ledger or require failure must not stop retries.
+// Runs from dispatch-due (hourly) and evaluate (its workflow has review texts).
+function sweepStillThinAlerts() {
+  try {
+    const router = require('./lib/owner-alert-router');
+    const resolved = recoverStillThinAlerts({
+      conditions: router.loadLedger().conditions,
+      loadShow,
+      loadReviews: (id) => loadReviewFiles(id, true),
+      resolveCondition: router.resolveCondition,
+    });
+    for (const key of resolved) console.log(`[express-retry-queue] resolved ${key}`);
+  } catch (err) {
+    console.error(`[express-retry-queue] still-thin alert sweep failed: ${err.message}`);
+  }
+}
+
 async function cmdEvaluate() {
+  sweepStillThinAlerts();
   const showId = arg('show');
   const market = arg('market', 'broadway');
   const isRetry = arg('is-retry', 'false') === 'true';
@@ -267,14 +286,7 @@ function laneHoldCheck() {
 async function cmdDispatchDue() {
   const nowIso = new Date().toISOString();
   // This hourly job revisits old incidents even after their retry left the queue.
-  const router = require('./lib/owner-alert-router');
-  const resolved = recoverStillThinAlerts({
-    conditions: router.loadLedger().conditions,
-    loadShow,
-    loadReviews: (id) => loadReviewFiles(id, true),
-    resolveCondition: router.resolveCondition,
-  });
-  for (const key of resolved) console.log(`[express-retry-queue] resolved ${key}`);
+  sweepStillThinAlerts();
   let entries = readQueueEntries();
 
   // BRO-4334: schedule +1h/+3h/+12h refetches for truncated T1 reviews of
