@@ -413,17 +413,18 @@ jobs:
           retention-days: 90
           overwrite: true
 
-      # BRO-8906: the lane's local rebuild leaves public/data (build output) modified in this workspace. Nothing pushes it
-      # (lane core publishing does that), but push-with-retry then sets it aside and warns on every later push step (the
-      # Galileo night "autostash" warning). Discard it so only the files a step meant to commit are ever dirty.
-      # data/audience-reviews-lbo.json is the same kind of leftover: a tracked public file the core-data checkout overwrites
-      # locally, never staged by any step here. Real-data check (2026-12-07): with only public/data discarded the push still
-      # warned about it, and a concurrent upstream change to it would hit the same autostash conflict.
-      - name: Discard the lane's local public/data build output (BRO-8906)
+      # BRO-8906: the core-data checkout and the lane's local rebuild leave tracked public files modified in this workspace
+      # (public/data, data/audience-reviews-lbo.json, data/awards.json ...). Nothing pushes them (lane core publishing does that,
+      # from its own clone), but push-with-retry then sets them aside (autostash) and conflicts when main moves: the Galileo night
+      # 2026-12-06 failure. Reset EVERY dirty tracked file except the ones a later step of this job stages, so a new leftover
+      # file can never bring it back. The keep-list is scripts/lib/opening-night-lane/lane-discard-leftovers.js; the unit test
+      # fails if it drifts from this job's own `git add` lines. Later steps read only untracked data/shows.json and
+      # data/reviews.json and the kept alert files, so nothing they need is reset.
+      - name: Discard the lane's local leftovers on tracked files (BRO-8906)
         if: always() && steps.lane.outcome != 'skipped'
         continue-on-error: true
         timeout-minutes: 2
-        run: git checkout -- public/data data/audience-reviews-lbo.json 2>&1 || echo "::notice::nothing to discard in public/data"
+        run: node scripts/lib/opening-night-lane/lane-discard-leftovers.js
 
       # BRO-6620: an explicit stood-down marker for LANE_ONLY_MARKETS. The old path (Express retry dispatch, poller
       # rebuild/deploy) reads data/opening-night/lane-stood-down/<show>__<night>.json, never this job's conclusion, and
