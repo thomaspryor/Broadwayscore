@@ -297,7 +297,8 @@ test('a price that only appears in the options still counts as money over a tech
 const judge = require('../../scripts/lib/owner-escalation-judge.js');
 const os = require('node:os');
 const path = require('node:path');
-const tmpCache = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oe-judge-')), 'cache.json');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+const tmpCache = (t) => path.join(makeTmpDir(t, 'oe-judge-'), 'cache.json');
 const verdictJson = (label, confidence = 0.95) => JSON.stringify({ label, category: label === 'A' ? 'money' : 'none', confidence, reason: 'test' });
 const ASK = { question: 'Delete the 12 idle scraping zones?', why: 'cleanup', options: [] };
 
@@ -308,20 +309,20 @@ test('judge: parseVerdict accepts fenced or bare JSON and rejects junk', () => {
   assert.equal(judge.parseVerdict(JSON.stringify({ label: 'Z', confidence: 1 })), null);
 });
 
-test('judge: a B verdict needs the second model to agree; an A from either side keeps the ask with the owner', async () => {
-  const env = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache() };
+test('judge: a B verdict needs the second model to agree; an A from either side keeps the ask with the owner', async (t) => {
+  const env = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache(t) };
   const both = await judge.judgeOwnerAsk(ASK, { env, callModel: async () => verdictJson('B'), callModel2: async () => verdictJson('B') });
   assert.equal(both.label, 'B');
-  const env2 = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache() };
+  const env2 = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache(t) };
   const split = await judge.judgeOwnerAsk(ASK, { env: env2, callModel: async () => verdictJson('B'), callModel2: async () => verdictJson('A') });
   assert.equal(split.label, 'A');
-  const env3 = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache() };
+  const env3 = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache(t) };
   const firstA = await judge.judgeOwnerAsk(ASK, { env: env3, callModel: async () => verdictJson('A'), callModel2: async () => { throw new Error('must not be asked'); } });
   assert.equal(firstA.label, 'A');
 });
 
-test('judge: fails open on model error, bad output, low confidence, kill switch', async () => {
-  const mk = () => ({ OWNER_ESCALATION_JUDGE_CACHE: tmpCache() });
+test('judge: fails open on model error, bad output, low confidence, kill switch', async (t) => {
+  const mk = () => ({ OWNER_ESCALATION_JUDGE_CACHE: tmpCache(t) });
   assert.equal(await judge.judgeOwnerAsk(ASK, { env: mk(), callModel: async () => { throw new Error('boom'); } }), null);
   assert.equal(await judge.judgeOwnerAsk(ASK, { env: mk(), callModel: async () => 'garbage' }), null);
   assert.equal(await judge.judgeOwnerAsk(ASK, { env: mk(), callModel: async () => verdictJson('B'), callModel2: async () => { throw new Error('down'); } }), null);
@@ -329,8 +330,8 @@ test('judge: fails open on model error, bad output, low confidence, kill switch'
   assert.equal(await judge.judgeOwnerAsk(ASK, { env: { ...mk(), OWNER_ESCALATION_JUDGE_DISABLED: '1' }, callModel: async () => verdictJson('B') }), null);
 });
 
-test('judge: verdicts are cached on disk (second call makes no model call)', async () => {
-  const env = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache() };
+test('judge: verdicts are cached on disk (second call makes no model call)', async (t) => {
+  const env = { OWNER_ESCALATION_JUDGE_CACHE: tmpCache(t) };
   await judge.judgeOwnerAsk(ASK, { env, callModel: async () => verdictJson('B'), callModel2: async () => verdictJson('B') });
   const again = await judge.judgeOwnerAsk(ASK, { env, callModel: async () => { throw new Error('cache miss'); }, callModel2: async () => { throw new Error('cache miss'); } });
   assert.equal(again.label, 'B');
@@ -357,9 +358,9 @@ test('checkOwnerAskJudged: judge can only ADD a not-the-owner verdict, never blo
 // First live run: 20/26 (77%), 2 misses were judge call failures. A second live run, made only to record verdicts
 // for offline replay after a cache write-race fix, caught 22/26 (85%). Both blocked 0/17 owner asks. The replay
 // below pins the recorded run so CI needs no network.
-test('fresh frozen held-out set (BRO-8947): 0 owner asks blocked, recall stays at the recorded 85%', async () => {
+test('fresh frozen held-out set (BRO-8947): 0 owner asks blocked, recall stays at the recorded 85%', async (t) => {
   const rows = JSON.parse(fs.readFileSync(new URL('../fixtures/owner-escalation/fresh-heldout-2026-12-07.json', import.meta.url), 'utf8'));
-  const cache = tmpCache();
+  const cache = tmpCache(t);
   fs.copyFileSync(new URL('../fixtures/owner-escalation/fresh-judge-verdicts.json', import.meta.url), cache);
   const env = { OWNER_ESCALATION_JUDGE_CACHE: cache };
   const nothing = async () => { throw new Error('no network in tests'); };
