@@ -62,7 +62,21 @@ const PROJECT_ROOT = path.join(__dirname, '..');
 const COOKIE_DIR = path.join(PROJECT_ROOT, 'data', 'cookies');
 const COOKIE_PATH = path.join(COOKIE_DIR, 'wsj.json');
 const META_PATH = path.join(COOKIE_DIR, '_extracted-at.json');
-const { isAlreadyLoggedIn } = require('./lib/wsj-login-state');
+const { isAlreadyLoggedIn, WSJ_WALLED_PROBE_URL, WSJ_WALLED_MIN_BODY } = require('./lib/wsj-login-state');
+const { loadProbe } = require('./lib/cookie-browser-probe');
+
+// Keep the jar being replaced in data/cookies/_prev/ (same rollback spot
+// renew-cookies.js backupJar uses; the extractor never bundles that dir).
+function backupPreviousJar() {
+  try {
+    if (!fs.existsSync(COOKIE_PATH)) return;
+    const dir = path.join(COOKIE_DIR, '_prev');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(COOKIE_PATH, path.join(dir, 'wsj.json'));
+  } catch (e) {
+    console.warn(`[backup] wsj: could not keep the previous jar (${e.message})`);
+  }
+}
 
 // BRO-7171 plan item 8: the outlet's shared persistent profile (outside /tmp,
 // shared with renew-cookies.js and the recover scripts). claimProfile() takes
@@ -210,6 +224,18 @@ async function main() {
       await requestAndSubmitOtp(page, email);
     }
 
+    // BRO-8869 review: a redirect plus a session cookie names a candidate
+    // session, not a subscriber one (revoked server-side, wrong account, no
+    // entitlement). Prove it by reading a walled review in this same context
+    // before anything is saved or pushed; same floor verify-cookie-login.js
+    // uses for wsj.
+    const probe = { url: WSJ_WALLED_PROBE_URL, minBody: WSJ_WALLED_MIN_BODY };
+    const check = await loadProbe(context, probe, { waitMs: 5000 });
+    if (check.body.length < probe.minBody) {
+      throw new Error(`walled WSJ review read only ${check.body.length} chars (floor ${probe.minBody}) after ${alreadyLoggedIn ? 'reusing the profile session' : 'OTP login'}; cookies NOT saved`);
+    }
+    console.log(`Walled probe: subscriber access confirmed (${check.body.length} chars).`);
+
     const allCookies = await context.cookies();
     const wsjCookies = allCookies.filter(
       c => c.domain.includes('wsj.com') || c.domain.includes('dowjones.com')
@@ -226,6 +252,7 @@ async function main() {
     }
 
     fs.mkdirSync(COOKIE_DIR, { recursive: true });
+    backupPreviousJar();
     fs.writeFileSync(COOKIE_PATH, JSON.stringify(wsjCookies, null, 2) + '\n');
 
     const nowIso = new Date().toISOString();

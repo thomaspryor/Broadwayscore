@@ -7,7 +7,11 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { isAlreadyLoggedIn } = require('./wsj-login-state.js');
 
-const session = [{ name: 'djcs_session', domain: '.wsj.com' }, { name: 'djcs_auto', domain: '.wsj.com' }];
+const session = [{ name: 'djcs_session', value: 'x', domain: '.wsj.com' }, { name: 'djcs_auto', value: 'y', domain: '.wsj.com' }];
+
+test('a session cookie with an empty value does not count', () => {
+  assert.equal(isAlreadyLoggedIn('https://www.wsj.com/', [{ name: 'djcs_session', value: '', domain: '.wsj.com' }]), false);
+});
 
 test('redirected to wsj.com home with a session cookie counts as logged in', () => {
   assert.equal(isAlreadyLoggedIn('https://www.wsj.com/', session), true);
@@ -23,7 +27,7 @@ test('wsj.com without a session cookie is not logged in', () => {
 });
 
 test('djcs_auto alone, on a dowjones.com cookie domain, still counts', () => {
-  assert.equal(isAlreadyLoggedIn('https://www.wsj.com/', [{ name: 'djcs_auto', domain: '.dowjones.com' }]), true);
+  assert.equal(isAlreadyLoggedIn('https://www.wsj.com/', [{ name: 'djcs_auto', value: 'y', domain: '.dowjones.com' }]), true);
 });
 
 test('missing or empty cookie list is not logged in', () => {

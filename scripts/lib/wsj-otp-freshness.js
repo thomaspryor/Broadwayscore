@@ -36,7 +36,9 @@ function checkWsjOtpFreshness(meta, nowUnix = Date.now() / 1000) {
     };
   }
 
-  if (meta.method !== 'otp-login') {
+  // 'reused-session' = wsj-otp-login.js exported a still-valid profile session
+  // after proving subscriber access on a walled review (BRO-8869).
+  if (meta.method !== 'otp-login' && meta.method !== 'reused-session') {
     return {
       status: 'warn',
       message: `wsj meta not sourced from OTP-login (method=${meta.method || 'unknown'}) — Safari extraction may have overwritten it; run node scripts/wsj-otp-login.js to confirm freshness`,

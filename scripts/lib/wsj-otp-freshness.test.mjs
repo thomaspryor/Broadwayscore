@@ -8,6 +8,11 @@ const { checkWsjOtpFreshness, WSJ_OTP_WARN_DAYS, WSJ_OTP_FAIL_DAYS } = require('
 const NOW = 1785700000; // fixed anchor, 2026-08-02-ish
 const otp = (overrides) => ({ method: 'otp-login', ...overrides });
 
+test('BRO-8869: reused-session meta (verified profile session) counts like otp-login', () => {
+  const r = checkWsjOtpFreshness({ method: 'reused-session', extractedAtUnix: NOW - 86400 }, NOW);
+  assert.equal(r.status, 'pass');
+});
+
 test('no meta at all -> fail (launchd job may have never run)', () => {
   const r = checkWsjOtpFreshness(null, NOW);
   assert.equal(r.status, 'fail');

@@ -9,8 +9,13 @@ function isAlreadyLoggedIn(url, cookies) {
   if (/(^|\.)accounts\.wsj\.com$|dowjones\.com$|^sso\./.test(host)) return false;
   if (!/(^|\.)wsj\.com$/.test(host)) return false;
   return (cookies || []).some(
-    (c) => /^djcs_(session|auto)$/.test(c.name) && /wsj\.com|dowjones\.com/.test(c.domain)
+    (c) => /^djcs_(session|auto)$/.test(c.name) && !!c.value && /wsj\.com|dowjones\.com/.test(c.domain)
   );
 }
 
-module.exports = { isAlreadyLoggedIn };
+// A WSJ review whose full text renders only for a subscriber (same probe as
+// verify-cookie-login.js). Anonymous browsers get a short preview.
+const WSJ_WALLED_PROBE_URL = 'https://www.wsj.com/articles/gypsy-review-audra-mcdonalds-turn-on-broadway-ff528df3';
+const WSJ_WALLED_MIN_BODY = 1500;
+
+module.exports = { isAlreadyLoggedIn, WSJ_WALLED_PROBE_URL, WSJ_WALLED_MIN_BODY };
