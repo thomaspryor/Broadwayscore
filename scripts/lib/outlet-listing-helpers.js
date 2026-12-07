@@ -1211,7 +1211,13 @@ function extractListingUrls(html, domain) {
     // BRO-8619: londontheatrereviews.co.uk wraps a whole card (title, date, summary) in one anchor; the
     // summary can name other shows, so use only the card's title element when it has one.
     const cardTitle = rawText.match(/class="post_add_link_title"[^>]*>([\s\S]*?)<\/div>/i);
-    const headline = decodeEntities((cardTitle ? cardTitle[1] : rawText).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+    let headline = decodeEntities((cardTitle ? cardTitle[1] : rawText).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+    // BRO-8945: cititour.com's home page links each story only through a thumbnail whose alt text is the
+    // headline ("Donna Vivino Kills It in Kilgallen"); with no text anchor, its reviews were never extracted.
+    if (!headline) {
+      const alt = rawText.match(/<img\b[^>]*\balt="([^"]+)"/i);
+      if (alt) headline = decodeEntities(alt[1]).replace(/\s+/g, ' ').trim();
+    }
     if (!headline || headline.length < 5) continue;
 
     // Dedup after headline check: image-only anchors (empty headline) must not

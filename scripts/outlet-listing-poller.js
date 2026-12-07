@@ -148,6 +148,7 @@ const THEATER_SCENE_URL_FILTER = /\/(plays|musicals|reviews)\//;
 // Squarespace feeds cap at 20 posts; ?page=N walks back (BRO-8828). Use for any busy Squarespace review feed.
 const squarespaceDeepPages = (feedUrl, pages = [2, 3, 4]) => pages.map(n => ({ url: `${feedUrl}${feedUrl.includes('?') ? '&' : '?'}page=${n}`, noPaid: true }));
 const WEBF_DEEP_PAGES = squarespaceDeepPages('https://www.westendbestfriend.co.uk/news?format=rss');
+const CITITOUR_URL_FILTER = /cititour\.com\/NYC_News\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
   guardian:            { strategy: 'rss', url: 'https://www.theguardian.com/stage/rss' },
@@ -234,6 +235,11 @@ const OUTLET_STRATEGY_CONFIG = {
   // The homepage card grid mixes "<Show> - Review - <Venue>" posts with Interview and News cards, so titleLedReviews
   // makes a match read as a review (itemReadsAsReview) before it is filed.
   'london-theatre-reviews': { strategy: 'listing-html', url: 'https://www.londontheatrereviews.co.uk/', urlFilter: /\/post\.cfm\?p=\d+$/, usePlainFetch: true, titleLedReviews: true },
+  // BRO-8945: Cititour (Brian Scott Lipton) has no feed and 403s plain fetch, so it was SERP-only and skipped in
+  // opening-window mode: Waiting for Lefty, Much Ado About Nothing and Kilgallen were all found later. Its home page
+  // (via fetchPage, not usePlainFetch) lists /NYC_News/<Slug>/<id> posts, mixing reviews (headlines carry no
+  // "review" word: "Donna Vivino Kills It in Kilgallen") with restaurant news. findMatchingShows guards the news.
+  cititour:            { strategy: 'listing-html', url: 'https://cititour.com/', urlFilter: CITITOUR_URL_FILTER },
   // Evening Standard UK theatre reviews topic page — SSR, reviews-only (avoids news/features on /culture/theatre)
   standard:          { strategy: 'listing-html', url: 'https://www.standard.co.uk/topic/theatre-reviews', usePlainFetch: true },
   // WhatsOnStage: /news/?categories=reviews is a React SPA — plain fetch returns only the shell.
@@ -1651,7 +1657,7 @@ if (require.main === module) {
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
   configFeedUrls, extraFeedConfig,
-  SKIP_OUTLETS, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, CITITOUR_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
