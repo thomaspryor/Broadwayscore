@@ -442,33 +442,6 @@
     "queuedAt": "2026-12-06T16:58:22.694Z"
   },
   {
-    "conditionKey": "test-yml:data-validation-red:audit-outlet-registry-gaps",
-    "title": "Data audit failing: Audit outlet-registry gaps — already tracked at BRO-8847",
-    "description": "This condition already has an open tracker (BRO-8847); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
-    "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47684081245",
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-8847",
-    "fields": [
-      {
-        "name": "Job",
-        "value": "Data Validation"
-      },
-      {
-        "name": "Step",
-        "value": "Audit outlet-registry gaps"
-      },
-      {
-        "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/47684081245)"
-      }
-    ],
-    "queuedAt": "2026-12-06T19:12:40.845Z"
-  },
-  {
     "conditionKey": "land:land/bro-8450-xregion-date",
     "title": "Landing blocked: rebase red on land/bro-8450-xregion-date",
     "description": "land.yml did not land land/bro-8450-xregion-date: the rebase gate went red at a48c119fa9. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47674906467",
@@ -718,6 +691,33 @@
     "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
     "fields": [],
     "queuedAt": "2026-12-07T00:00:27.670Z"
+  },
+  {
+    "conditionKey": "test-yml:data-validation-red:audit-outlet-registry-gaps",
+    "title": "Data audit failing: Audit outlet-registry gaps — already tracked at BRO-8847",
+    "description": "This condition already has an open tracker (BRO-8847); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47720031943",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8847",
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Audit outlet-registry gaps"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/47720031943)"
+      }
+    ],
+    "queuedAt": "2026-12-07T00:21:21.731Z"
   },
   {
     "conditionKey": "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::open hub shows are not past a sourced closing date [testCodeFailure]",

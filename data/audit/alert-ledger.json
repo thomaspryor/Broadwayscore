@@ -41729,20 +41729,18 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Data audit failing: Audit outlet-registry gaps",
       "firstSeen": "2026-11-10T15:36:09.494Z",
-      "incidentOpenedAt": "2026-12-06T19:12:40.599Z",
+      "incidentOpenedAt": "2026-12-07T00:21:21.492Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-06T19:12:40.599Z",
-      "lastNotifiedAt": "2026-12-06T19:12:40.599Z",
-      "lastSurfacedAt": "2026-12-06T19:12:40.599Z",
-      "notifyCount": 18,
+      "lastSeen": "2026-12-07T00:21:21.492Z",
+      "lastNotifiedAt": "2026-12-07T00:21:21.492Z",
+      "lastSurfacedAt": "2026-12-07T00:21:21.492Z",
+      "notifyCount": 19,
       "cardId": null,
-      "linearIdentifier": "BRO-8847",
-      "resolvedAt": "2026-12-06T19:37:20.197Z",
-      "resolveReason": "step passed"
+      "linearIdentifier": "BRO-8847"
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
