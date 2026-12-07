@@ -90,6 +90,24 @@ function trackMainWhenNothingLocal(repoDir, execFn = execFileSync) {
   } catch { return false; }
 }
 
+// Advance only an existing session branch whose current remote tip is contained
+// in the synced main commit. The lease also prevents recreating a deleted ref
+// or overwriting a concurrent push after the lookup. All failures are benign.
+function pushSyncedBranch(repoDir, branchRef, syncedHead, execFn = execFileSync, env = process.env) {
+  if (env.CODE_SYNC_PUSH_DISABLED === '1' || !branchRef || branchRef === 'refs/heads/main') return false;
+  try {
+    const opts = { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env, GIT_TERMINAL_PROMPT: '0' } };
+    const git = (args) => String(execFn('git', ['-C', repoDir, ...args], opts)).trim();
+    const line = git(['ls-remote', '--heads', 'origin', branchRef]);
+    const [remoteHead, remoteRef] = line.split(/\s+/);
+    if (!remoteHead || remoteRef !== branchRef) return false;
+    git(['merge-base', '--is-ancestor', remoteHead, syncedHead]);
+    git(['merge-base', '--is-ancestor', syncedHead, REMOTE_MAIN]);
+    git(['push', '-q', `--force-with-lease=${branchRef}:${remoteHead}`, 'origin', `${syncedHead}:${branchRef}`]);
+    return true;
+  } catch { return false; }
+}
+
 // BRO-3006: local main more than this many commits ahead of origin/main is an
 // unpushed backlog. A few is a session mid-push; 86 (BRO-2955) sat unnoticed.
 const UNPUSHED_BACKLOG_THRESHOLD = 5;
@@ -340,7 +358,8 @@ function reconcileInterruptedFastForward({ repoDir, execFn = execFileSync, timeo
 }
 
 /**
- * Sync repoDir to origin/main when nothing can be lost. Never pushes.
+ * Sync repoDir to origin/main when nothing can be lost. Best-effort advance of
+ * an existing remote session branch follows a successful sync.
  * Every precondition failure returns {synced:false, reason} and changes
  * nothing. Expects origin/main already fetched (runCodeCheckoutStalenessCheck).
  */
@@ -448,6 +467,7 @@ function trySyncCodeCheckout({ repoDir, behind, ahead, execFn = execFileSync, en
   } catch { /* informational only */ }
   if (!branch) { const rec = readHookRegistration(repoDir, git); if (rec.head) writeHookRegistration(repoDir, git, { ...rec, head: to }); }
   trackMainWhenNothingLocal(repoDir, execFn);
+  pushSyncedBranch(repoDir, branch, to, execFn, env);
   return { synced: true, reason: alreadyLanded ? 'already landed; reset with --keep' : 'fast-forwarded', ...(alreadyLanded ? { alreadyLanded: true } : {}), from, to, count: behind, changedWatched, reconciled: healed ? (healed.reverted || 0) + (healed.removed || 0) : 0 };
 }
 
