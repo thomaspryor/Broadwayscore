@@ -30,4 +30,13 @@ function findAskingSessionUrl(comments = []) {
   return withBlock || latest;
 }
 
-module.exports = { findAskingSessionUrl, sessionUrlOf };
+const SESSION_URL_STRICT = /^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9_-]+$/;
+/** True only for a plain claude.ai/code/session_* URL, so an email never links anywhere else. */
+function isSessionUrl(url) { return typeof url === 'string' && SESSION_URL_STRICT.test(url); }
+
+/** Session URL for an issue shaped like the digest's rows (comments.nodes), or null. */
+function askingSessionUrlOfIssue(issue) {
+  return findAskingSessionUrl(((issue && issue.comments && issue.comments.nodes) || []));
+}
+
+module.exports = { findAskingSessionUrl, sessionUrlOf, isSessionUrl, askingSessionUrlOfIssue };

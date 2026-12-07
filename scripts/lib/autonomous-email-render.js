@@ -1090,6 +1090,15 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
   </div>`;
 }
 
+// BRO-8921: link to the Claude session that asked, so the owner can ask it questions
+// (Linear cards do not answer). Only a plain claude.ai/code/session_* URL is ever linked.
+function talkLinkHtml(it, { compact = false } = {}) {
+  const { isSessionUrl } = require('./owner-decision-session-link.js');
+  if (!it || !isSessionUrl(it.sessionUrl)) return '';
+  const size = compact ? '12px' : '14px';
+  return `<div style="margin:${compact ? '4px' : '8px'} 0 0;font-size:${size};"><a href="${esc(it.sessionUrl)}" style="color:#1d4ed8;font-weight:600;">Ask Claude about this</a> <span style="color:#666;">(opens the chat that wrote it; type your question there)</span></div>`;
+}
+
 // One owner-action card (BRO-6131). A parsed DECISION NEEDED card (`it.decision`,
 // from decision-card-parse.js) shows the question, why it is the owner's call,
 // each option with its upside/downside, the recommended pick and what happens
@@ -1123,7 +1132,7 @@ function renderActionCard(it, safeUrl, { compact = false } = {}) {
     return `<div style="border-left:4px solid ${accent};background-color:${bg};border-radius:6px;padding:8px 12px;margin:0 0 8px;">
     <div style="font-size:14px;font-weight:700;color:#111;margin:0 0 2px;">${esc(title)}</div>
     <div style="font-size:11px;color:${it.stale ? '#b91c1c' : '#92400e'};margin:0 0 6px;">${[ref, it.ageDays >= 1 ? `waiting ${esc(it.ageDays)} days` : ''].filter(Boolean).join(' \u00b7 ')}</div>
-    ${openLabel}
+    ${openLabel}${talkLinkHtml(it, { compact: true })}
   </div>`;
   }
   const pick = d ? recommendedKey(d.recommendation, d.options) : null;
@@ -1152,11 +1161,11 @@ function renderActionCard(it, safeUrl, { compact = false } = {}) {
         : primary ? 'color:#ffffff;background-color:#1d4ed8;border:1px solid #1d4ed8;font-weight:700;'
           : 'color:#1d4ed8;background-color:#ffffff;border:2px solid #1d4ed8;font-weight:700;';
       return `<a href="${esc(b.url)}" style="display:block;text-align:center;text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px;margin:0 0 6px;${style}">${esc(cleanOwnerText(b.label))}</a>`;
-    }).join('')}${cardHref ? `<div style="margin:2px 0 0;"><a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;">see the full card</a></div>` : ''}</div>`
+    }).join('')}${cardHref ? `<div style="margin:2px 0 0;"><a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;">see the full card</a></div>` : ''}${talkLinkHtml(it)}</div>`
     : '';
   const button = answerHtml ? answerHtml : href
-    ? `<div style="margin:8px 0 0;"><a href="${esc(href)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:7px 16px;border-radius:8px;">${esc(label)}</a>${cardHref && cardHref !== href ? ` <a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;margin-left:10px;">see the full card</a>` : ''}</div>`
-    : '';
+    ? `<div style="margin:8px 0 0;"><a href="${esc(href)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:7px 16px;border-radius:8px;">${esc(label)}</a>${cardHref && cardHref !== href ? ` <a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;margin-left:10px;">see the full card</a>` : ''}${talkLinkHtml(it)}</div>`
+    : talkLinkHtml(it);
   return `<div style="border-left:4px solid ${accent};background-color:${bg};border-radius:6px;padding:10px 14px;margin:0 0 10px;">
     <div style="margin:0 0 3px;">${ref}${age}</div>
     <div style="font-size:15px;font-weight:700;color:#111;margin:0 0 6px;">${titleHtml}</div>

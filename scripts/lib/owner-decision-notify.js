@@ -198,6 +198,8 @@ function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = pro
         decision: d.card,
         // BRO-6715: signed one-tap answer buttons (confirm page, then recordAnswer).
         answerButtons: require('./digest-answer-buttons.js').answerButtonsFor(byId.get(d.identifier), { secret, now: now.getTime() }),
+        // BRO-8921: the Claude session that asked, so the owner can chat with it instead of using Linear.
+        sessionUrl: require('./owner-decision-session-link.js').askingSessionUrlOfIssue(byId.get(d.identifier)),
         ageDays: Number.isFinite(ageDays) && ageDays >= 0 ? ageDays : null,
         actionLabel: d.actionLink ? 'Tap to do this \u2192' : undefined,
       };
