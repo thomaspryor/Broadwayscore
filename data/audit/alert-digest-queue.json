@@ -393,6 +393,37 @@
     "queuedAt": "2026-12-07T16:12:30.878Z"
   },
   {
+    "conditionKey": "land:land/bro-8913-audit",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8913-audit",
+    "description": "land.yml did not land land/bro-8913-audit: the unit-tests-node gate went red at eb24dbca77. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47862970739",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8913-audit"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "eb24dbca77ef77db71939cdee6608c9dbdcb4ac2"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47862970739"
+      }
+    ],
+    "queuedAt": "2026-12-07T16:19:01.504Z"
+  },
+  {
     "conditionKey": "land:land/bro-8906-r2",
     "title": "Landing blocked: rebase red on land/bro-8906-r2",
     "description": "land.yml did not land land/bro-8906-r2: the rebase gate went red at c377666657. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-8906-r2 @ c377666657 (origin/land/bro-8906-r2) → origin/main @ 11b39b0434 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 11b39b0434: Rebasing (1/5) error: could not apply f959790b0fe... fix(lane): end the lane drain before the CI step cap (BRO-8906) hint: Resolve all conflicts manually, mark them as resolved with hint: \"git add/rm <conflicted_files>\", then run  Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47859751553",
