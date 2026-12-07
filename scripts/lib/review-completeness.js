@@ -20,18 +20,12 @@ const path = require('path');
 
 const CARD_FIELDS = Object.freeze(['outlet', 'criticName', 'publishDate', 'pullQuote']);
 
-// An outlet id, not a display name: lowercase letters/digits joined by hyphens ("chicagotribune", "one-minute-critic").
-const OUTLET_ID_SHAPE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 // Bylines that name nobody. Same family the rebuild's displayCriticName() drops.
 const PLACEHOLDER_CRITIC = /^(?:unknown|staff|null|undefined|n\/a|none|anonymous|archive|written by)$/i;
 const DATE_SHAPE = /^\d{4}-\d{2}-\d{2}/;
 
-function outletDisplayName(outletId) {
-  if (!outletId) return null;
-  const { getOutletDisplayName } = require('./review-normalization');
-  const name = getOutletDisplayName(outletId);
-  return name && !OUTLET_ID_SHAPE.test(name) ? name : null;
-}
+// BRO-8852: the rule lives in a leaf so trust-model.js (detect route) need not load this file and, through it, the rebuild.
+const { outletDisplayName, OUTLET_ID_SHAPE } = require('./outlet-display-name');
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 

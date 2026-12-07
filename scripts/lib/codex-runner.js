@@ -45,6 +45,13 @@ const BOUNCE_CAP = 2;
 // the class on the bounce note, on its own line AFTER the heading (the marker + heading prefix is
 // what isPartial/isCrashNote match). A structural bounce keeps the card away from Codex for
 // STRUCTURAL_MEMORY_MS, or until a person comments on the card or a CODEX-OK line says go.
+const OUT_OF_TIME_CLASS = 'out-of-time';
+// BRO-8857: the REJECT fix round only misses for the run's end (fixRoundDeadline gives REJECT runEndMs
+// unless CODEX_REJECT_RUN_END=0), so a REJECT with a change that hits that wall is 'out-of-time', and
+// only when nothing more specific (owner, Mac, credential...) explains the bounce.
+function outOfTimeBounceClass({ verdict, hasDiff, rejectRunEnd = true, raw }) {
+  return verdict === 'REJECT' && hasDiff === true && rejectRunEnd && raw === 'genuine-failure' ? OUT_OF_TIME_CLASS : raw;
+}
 const BOUNCE_CLASS_RE = /^<!-- codex-bounce-class: ([a-z-]+) -->[ \t]*$/m;
 // BRO-7133: 'blocked-no-change' is a bounce where Codex changed nothing because something outside the code
 // blocks the card (a later date, another repo, the owner's Mac, telemetry or recordings that do not exist yet).
@@ -546,9 +553,19 @@ function bounceClassOf(body) {
 }
 
 /** The comments after the newest retry note (all of them when there is none). */
+// BRO-8838: a CODEX-OK comment resets the bounce history too. Every bounce note says a CODEX-OK line sends the card
+// back, but the 14-day plain-bounce ban ignored it, so a re-queued card was skipped as "bounced recently" (live 2026-12-06).
 function sinceRetry(comments) {
-  const at = comments.reduce((m, c) => (String(c.body || '').startsWith(RETRY_MARKER) ? Math.max(m, Date.parse(c.createdAt)) : m), -Infinity);
+  const at = comments.reduce((m, c) => (String(c.body || '').startsWith(RETRY_MARKER) || CODEX_OK_RE.test(String(c.body || '')) ? Math.max(m, Date.parse(c.createdAt)) : m), -Infinity);
   return comments.filter((c) => Date.parse(c.createdAt) > at);
+}
+/** BRO-8838. True when the newest comment is a CODEX-OK line: someone just sent the card back to Codex, so the picker's
+ * 6 h recent-activity wait must not hold it (the go note itself was the only activity). */
+function codexOkIsNewest(comments) {
+  const list = (Array.isArray(comments) ? comments : (comments && comments.nodes) || []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt)));
+  if (!list.length) return false;
+  const newest = list.reduce((m, c) => (Date.parse(c.createdAt) > Date.parse(m.createdAt) ? c : m));
+  return CODEX_OK_RE.test(String(newest.body || ''));
 }
 /** The retry to run: the newest comment is a retry note (no Codex run has taken the card since). */
 function parseCodexRetry(comments) {
@@ -589,7 +606,10 @@ function codexBouncedRecently(comments, nowMs) {
   const unclaimed = (c) => c === newest && full.length === 1 && nowMs - Date.parse(c.createdAt) >= UNCLAIMED_RETRY_MS
     && !all.some((o) => Date.parse(o.createdAt) > Date.parse(c.createdAt));
   // A full disk is the machine's fault, so it never counts toward the card's two crashes (BRO-5384).
-  return recent.some((c) => isCodexBounce(c.body) && !isPartial(c) && !unclaimed(c))
+  // BRO-8857: a REJECT the run had no time to answer with a fix round ('out-of-time') is the runner's
+  // clock, not Codex failing the card, so it does not start the 14-day wait. It still counts toward
+  // BOUNCE_CAP (codexBounceCapped), so a card that keeps running out of time goes to the Claude lane.
+  return recent.some((c) => isCodexBounce(c.body) && !isPartial(c) && !unclaimed(c) && bounceClassOf(c.body) !== OUT_OF_TIME_CLASS)
     || partials.length >= PARTIAL_MAX_PER_MEMORY
     || partials.some((c) => nowMs - Date.parse(c.createdAt) < PARTIAL_MEMORY_MS)
     || raw.filter((c) => nowMs - Date.parse(c.createdAt) < BOUNCE_MEMORY_MS && isCrashNote(c.body) && !DISK_FULL_RE.test(String(c.body))).length >= 2;
@@ -2217,6 +2237,8 @@ function buildFailureNote(tailText) {
 }
 
 module.exports = {
+  OUT_OF_TIME_CLASS,
+  outOfTimeBounceClass,
   LAND_BLOCKED_WHY,
   AUTOMATED_RETRY_NOTE_MARKERS,
   uiApprovalBlock,
@@ -2268,6 +2290,7 @@ module.exports = {
   UNJUDGED_CARRY_MAX,
   parseSwfCarry,
   parseCodexRetry,
+  codexOkIsNewest,
   retryBody,
   RETRY_MARKER,
   UNCLAIMED_RETRY_MS,

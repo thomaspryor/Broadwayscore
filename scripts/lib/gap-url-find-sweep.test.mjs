@@ -251,3 +251,18 @@ test('sweep main loop keeps a cap-cut pass out of state.passes (source wiring)',
   const push = src.indexOf('state.passes.push(row)');
   assert.ok(cap > 0 && push > cap, 'the cap check must run before the pass is booked');
 });
+
+test('BRO-8856: --now starts the pass immediately; SWEEP_PASS_GAP_H=0 honoured, garbage rejected loudly', () => {
+  const state = { passes: [{ startedAt: new Date().toISOString(), endedAt: new Date().toISOString() }] };
+  assert.ok(W.nextPassAt(state, 12) > Date.now());
+  assert.ok(W.nextPassAt(state, 12, { now: true }) <= Date.now());
+  assert.equal(W.config({ SWEEP_PASS_GAP_H: '0' }).passGapBaseH, 0);
+  assert.equal(W.config({}).passGapBaseH, W.DEFAULTS.passGapBaseH);
+  assert.throws(() => W.config({ SWEEP_PASS_GAP_H: 'abc' }), /SWEEP_PASS_GAP_H/);
+  assert.throws(() => W.config({ SWEEP_PASS_GAP_H: '-1' }), /SWEEP_PASS_GAP_H/);
+});
+
+test('BRO-8856: pass gap 0 never zeroes the per-review backoff', () => {
+  assert.equal(W.backoffBaseH(0), W.DEFAULTS.passGapBaseH);
+  assert.equal(W.backoffBaseH(3), 3);
+});

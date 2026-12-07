@@ -292,7 +292,10 @@ function loadAlreadyPassesReport(now = Date.now(), reportPath = OPEN_BACKLOG_SWE
 const LINEAR_CACHE_TTL_MS = 10 * 60 * 1000;
 let linearTaskCache = { tasks: new Map(), started: new Map(), ts: 0, ok: false, reason: 'not-fetched', scanned: 0, alreadyPasses: [] };
 
-async function refreshLinearTasks() {
+async function refreshLinearTasks({ minIntervalMs = 0 } = {}) {
+  // BRO-8857: the dashboard loop passes a minimum interval; one-shot callers always fetch.
+  if (minIntervalMs > 0 && !require('./lib/linear-watchdog-source.js').linearRefreshDue(linearTaskCache, Date.now(), minIntervalMs)) return linearTaskCache;
+  linearTaskCache = { ...linearTaskCache, attemptTs: Date.now() };
   // BRO-3924 (R3): loaded independently of the Linear fetch below (it's a
   // local file, not a network call) so a Linear outage never hides an
   // already-known-passing card, and injected into fetchLinearWatchdogTasks
@@ -1124,7 +1127,7 @@ async function dashboardLoop() {
     // BRO-3390: refresh the Linear source before each sweep. Awaited inside
     // the try so a Linear failure takes the same guarded path as a plan-build
     // failure and can never kill the loop.
-    await refreshLinearTasks();
+    await refreshLinearTasks({ minIntervalMs: /^\d+$/.test(process.env.WATCHDOG_LINEAR_REFRESH_MS || '') ? Number(process.env.WATCHDOG_LINEAR_REFRESH_MS) : require('./lib/linear-watchdog-source.js').LINEAR_REFRESH_MIN_MS });
     const now = Date.now();
     let plan;
     try {

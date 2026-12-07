@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T23:26:32.747Z",
+  "generatedAt": "2026-12-07T01:10:38.622Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -17,11 +17,6 @@
       "id": "imitation-of-life-off-broadway-2026",
       "title": "Imitation of Life",
       "openingDate": "2026-12-03"
-    },
-    {
-      "id": "the-jungle-book-west-end-2026",
-      "title": "The Jungle Book",
-      "openingDate": "2026-11-30"
     },
     {
       "id": "inter-alia-2026",
@@ -74,19 +69,9 @@
       "openingDate": "2026-12-02"
     },
     {
-      "id": "a-kidman-carol-off-broadway-2026",
-      "title": "A Kidman Carol",
-      "openingDate": "2026-11-30"
-    },
-    {
       "id": "to-the-playground-off-broadway-2026",
       "title": "To The Playground",
       "openingDate": "2026-12-04"
-    },
-    {
-      "id": "a-masked-ball-off-west-end-2026",
-      "title": "A Masked Ball",
-      "openingDate": "2026-11-30"
     },
     {
       "id": "13-going-on-30-toronto-regional-2026",
@@ -115,6 +100,10 @@
     }
   ],
   "skipped": [
+    {
+      "showId": "hole-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
     {
       "showId": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
@@ -157,25 +146,12 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
   "itemsScanned": 1109,
-  "matchedGaps": 5,
+  "matchedGaps": 3,
   "possibleGaps": 4,
   "gaps": [
-    {
-      "showId": "a-kidman-carol-off-broadway-2026",
-      "title": "A Kidman Carol",
-      "level": "matched",
-      "outletId": "adriandimanlig",
-      "url": "https://www.adriandimanlig.com/viewpoints-christmas-carol-variations-the-old-vics-satisfying-a-christmas-carol-returns-a-kidman-carol-dials-up-the-parody-to-mixed-effect/",
-      "headline": "VIEWPOINTS – Christmas Carol Variations: The Old Vic’s satisfying A CHRISTMAS CAROL returns, A KIDMAN CAROL dials up the parody to mixed effect",
-      "publishDate": "2026-12-04"
-    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
@@ -201,15 +177,6 @@
       "outletId": "a-youngish-perspective",
       "url": "https://ayoungishperspective.co.uk/2026/12/06/in-conversation-with-katherine-mcalpine/",
       "headline": "IN CONVERSATION WITH: Katherine McAlpine",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "the-jungle-book-west-end-2026",
-      "title": "The Jungle Book",
-      "level": "matched",
-      "outletId": "liamodell",
-      "url": "https://liamodell.com/2026/12/06/the-jungle-book-review-national-theatre-olivier-theatre-bear-tiger-snake-panther-mowgli-rudyard-kipling/",
-      "headline": "‘The Jungle Book’ review – Puppets overshadow plot in this Kipling staging",
       "publishDate": "2026-12-06"
     },
     {

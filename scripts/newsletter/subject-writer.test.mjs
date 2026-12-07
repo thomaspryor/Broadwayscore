@@ -2,7 +2,7 @@
 // network calls stubbed. Requires the real module, no copied logic.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardDetailRepeats, receptionOf, receptionLine, buildPool, checkCandidate, writeSubject, aiSubjectDisabledReason, numbersIn, reusable, writerPrompt, firstSentence, closedFactLine, judgePrompt, roundupProblems, weekSubject } from './subject-writer.mjs';
+import { cardDetailRepeats, receptionOf, receptionLine, buildPool, checkCandidate, writeSubject, aiSubjectDisabledReason, numbersIn, reusable, writerPrompt, firstSentence, closedFactLine, judgePrompt, roundupProblems, weekSubject, repeatedPhrases, copiedReception } from './subject-writer.mjs';
 
 const facts = {
   edition: 'west-end',
@@ -319,8 +319,8 @@ const rxPool = buildPool(rxFacts);
 const rxGood = {
   angle: 'best-reviewed opening',
   subject: 'Eurotrash lands at a solid 77/100 from 26 critics',
-  preheader: 'Goblin also opened and sits at 70. Critics broadly liked both.',
-  lede: 'Eurotrash lands at a solid 77/100, and critics broadly liked it. Goblin (70) is the other London opening of the week.',
+  preheader: 'Goblin also opened and sits at 70. Critics were won over by both.',
+  lede: 'Eurotrash lands at a solid 77/100 on the back of warm reviews. Goblin (70) is the other London opening of the week.',
 };
 
 test('a well-liked show with one pan passes when written straight', () => {
@@ -408,7 +408,7 @@ test('ship-check cases (2026-11-22)', () => {
     leadTitles: ['Dud'],
   };
   const dp = buildPool(d);
-  const ok = { angle: 'a', subject: 'Dud stumbles to a weak 42/100 from 20 critics', preheader: 'Goblin fares better. Critics broadly liked it.', lede: 'Dud lands at a weak 42/100, and critics broadly disliked it. Goblin did better.' };
+  const ok = { angle: 'a', subject: 'Dud stumbles to a weak 42/100 from 20 critics', preheader: 'Goblin fares better. Critics were won over there.', lede: 'Dud lands at a weak 42/100, a cold reception all round. Goblin did better.' };
   assert.ok(!checkCandidate(ok, dp).some(x => /one review/.test(x)), checkCandidate(ok, dp).join());
   assert.match(checkCandidate({ ...ok, preheader: 'One critic scored Dud a perfect 100 anyway.' }, dp).join(), /one review's score \(100\)/);
 });
@@ -665,4 +665,76 @@ test('market scope rejects a mismatched show in a saved lede and accepts explici
   assert.equal(reusable(candidate, f), null);
   const good = { ...candidate, lede: 'Off-Broadway, Other Bodies (78) earned praise. On Broadway, It’s A Wonderful Life: A Live Radio Play (66) drew a different response.' };
   assert.doesNotMatch(checkCandidate(good, buildPool(f)).join(), /wrong market label/);
+});
+
+// BRO-8855 (owner, 2026-12-06): "critics broadly liked" in the subject and
+// twice per lede, two weeks running, in both editions. The writer copied the
+// Reception line. These are the real drafts.
+test('BRO-8855: the 2026-11-29 and 2026-12-06 ledes that parroted the Reception line are rejected', () => {
+  const jungle = { subject: 'Six London openings, five of them broadly liked', preheader: 'The odd one out is Fourteen Again, where critics had real reservations.', lede: "The Jungle Book lands at a middling 68/100, and critics broadly liked it. It's one of six London openings in a quieter week than usual, and critics broadly liked five of them. The odd one out is Fourteen Again (66), where critics leaned positive with real reservations." };
+  const jp = checkCandidate(jungle, rxPool).join(' | ');
+  assert.match(jp, /subject contains the fact sheet's stock phrase "broadly liked"/);
+  assert.match(jp, /lede contains the fact sheet's stock phrase "broadly liked"/);
+  assert.match(jp, /repeats a phrase \(.*"critics broadly liked"/);
+  const inter = "Inter Alia lands at a solid 74/100, and critics broadly liked it. They broadly liked A Kidman Carol (69) too, with more than half its reviews positive and a few negative.";
+  assert.match(checkCandidate({ ...rxGood, lede: inter }, rxPool).join(), /stock phrase "broadly liked"/);
+  const guitars = "Seven Guitars is the story of the week at 86/100, without a single negative review. Off-Broadway, critics also broadly liked Other Bodies (78), while It's A Wonderful Life (66) left them leaning positive with real reservations.";
+  assert.deepEqual(repeatedPhrases([guitars], ['Seven Guitars', 'Other Bodies', "It's A Wonderful Life"]), []);
+  // Copying the Reception line in other words it gives is caught too.
+  const leanPool = buildPool({ ...rxFacts, lines: [...rxFacts.lines.slice(0, 5), receptionLine('Eurotrash', [75, 80, 82, 85, 88, 90, 60, 62, 40, 45]), receptionLine('Goblin', [60, 65, 70, 72, 75, 78, 80, 82, 85])] });
+  assert.match(receptionLine('Eurotrash', [75, 80, 82, 85, 88, 90, 60, 62, 40, 45]), /leaned positive with real reservations/);
+  assert.deepEqual(copiedReception('Eurotrash lands at 77/100, and critics leaned positive with real reservations.', leanPool), ['critics leaned positive with', 'leaned positive with real', 'positive with real reservations']);
+  assert.deepEqual(copiedReception('Eurotrash lands at 77/100; critics warmed to it, with some doubts.', leanPool), []);
+});
+
+test('BRO-8855: a phrase about how critics felt may appear once; restating the subject is fine', () => {
+  assert.deepEqual(repeatedPhrases(['Seven London openings, with Eurotrash at 78/100', 'Eurotrash lands at a solid 78/100, the most reviewed of seven London openings.']), []);
+  assert.deepEqual(repeatedPhrases(['Critics were won over by Goblin.', 'Eurotrash at 77/100, and critics were won over again.']), ['critics were won', 'were won over']);
+  assert.deepEqual(repeatedPhrases(['Oh, Mary! returns. Oh, Mary! still sells.'], ['Oh, Mary!']), []);
+  assert.match(writerPrompt(rxPool), /never write "broadly liked"/);
+});
+
+test('BRO-8855: a lede may not open the way a recent one did ("lands at a" four weeks running)', () => {
+  const recentLedes = ['Inter Alia lands at a solid 74/100, and critics liked it.', 'The Jungle Book lands at a middling 68/100.'];
+  assert.match(checkCandidate(rxGood, rxPool, [], recentLedes).join(), /opening paragraph starts like a recent one \("lands at"/);
+  const fresh = { ...rxGood, lede: 'Eurotrash earns a solid 77/100 on the back of warm reviews. Goblin (70) is the other London opening of the week.' };
+  assert.deepEqual(checkCandidate(fresh, rxPool, [], recentLedes), []);
+  assert.match(writerPrompt(rxPool, { recentLedes }), /Recent opening paragraphs\. Do not open the same way[\s\S]*Inter Alia lands at/);
+});
+
+test('BRO-8855: share-of-reviews phrasing and place names are not flagged as copying or repetition', () => {
+  assert.deepEqual(copiedReception('More than half the reviews were positive for Eurotrash.', rxPool), []);
+  assert.deepEqual(copiedReception('Eurotrash at 77/100, and critics broadly liked it.', rxPool), ['critics broadly liked it']);
+  assert.deepEqual(repeatedPhrases(['Two Off West End openings led, and another Off West End opening trailed.']), []);
+});
+
+test('BRO-8855: a saved draft faces the opener check; titles the email does not show are still removed', () => {
+  const prev = { ...rxGood, alternates: [] };
+  assert.ok(reusable(prev, rxFacts));
+  assert.equal(reusable(prev, rxFacts, ['Inter Alia lands at a solid 74/100.']), null);
+  const pool = { ...rxPool, otherTitles: ['The Phantom of the Opera'] };
+  assert.match(checkCandidate(rxGood, pool, [], ['The Phantom of the Opera lands at a strong 85/100.']).join(), /starts like a recent one \("lands at"/);
+});
+
+test('BRO-8855: a writer reply cut off before its JSON costs one round, not the issue', async () => {
+  let calls = 0;
+  const r = await writeSubject(facts, { deps: {
+    writer: async () => { if (++calls === 1) throw new Error('Claude: no JSON in reply (stop_reason max_tokens)'); return { candidates: [good] }; },
+    checker: async () => ({ supported: true, problems: [] }),
+  } });
+  assert.equal(calls, 2);
+  assert.equal(r && r.subject, good.subject);
+  let n = 0;
+  assert.equal(await writeSubject(facts, { deps: { writer: async () => { n++; throw new Error('Claude: no JSON in reply (stop_reason max_tokens)'); } } }), null);
+  assert.equal(n, 3, 'gives up after MAX_ROUNDS');
+});
+
+test('BRO-8855: a writer call that times out also costs one round', async () => {
+  let calls = 0;
+  const r = await writeSubject(facts, { deps: {
+    writer: async () => { if (++calls === 1) throw new Error('The operation was aborted due to timeout'); return { candidates: [good] }; },
+    checker: async () => ({ supported: true, problems: [] }),
+  } });
+  assert.equal(calls, 2);
+  assert.equal(r && r.subject, good.subject);
 });

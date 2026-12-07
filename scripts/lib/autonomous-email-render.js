@@ -910,8 +910,13 @@ function renderVisitorItems(view) {
 // BRO-5481: plain FYI sentences for receipt rows (`info`). User-feedback
 // receipts collapse into one line (messages summed from their Submissions
 // field); any other info row is shown by its own title.
+// BRO-8859: monitor ids mean nothing to the owner; these receipts render in the technical report only.
+const REPORT_ONLY_INFO_KEYS = ['corpus-drift:monitor-only'];
+function isReportOnlyInfoRow(q) {
+  return REPORT_ONLY_INFO_KEYS.some((k) => String((q && q.conditionKey) || '').startsWith(k));
+}
 function infoLines(view) {
-  const rows = (view && Array.isArray(view.infoQueued)) ? view.infoQueued : [];
+  const rows = ((view && Array.isArray(view.infoQueued)) ? view.infoQueued : []).filter((q) => !isReportOnlyInfoRow(q));
   const lines = [];
   let feedback = 0;
   let feedbackRows = 0;
@@ -938,7 +943,7 @@ function infoLines(view) {
 // cards with their one-click links, Needs your decision, Waiting on your
 // approval, Review queue) so every existing block keeps its own markup and
 // mandates.
-function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = null, lastNightHtml = '' } = {}) {
+function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = null, lastNightHtml = '', decisionsUnknown = false } = {}) {
   const parts = [];
   if (view.siteState === 'affected' || view.siteState === 'minor') {
     const affected = view.siteState === 'affected';
@@ -976,7 +981,11 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
     parts.push(view.isMonday
       ? `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap a button to open the item. To answer a decision with lettered options, comment on it with just the letter (for example "A"). Twice a day your answer is read: the work is queued, or you get a short question back if it was unclear. Each one says what happens if you do nothing.</p>`
       : `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Open to read the options and answer.</p>`);
+    if (decisionsUnknown) parts.push(`<p style="font-size:12px;font-weight:700;color:#b45309;margin:0 0 8px;">Couldn't check every source this morning, so this list may be incomplete.</p>`);
     if (decisionBlocksHtml) parts.push(decisionBlocksHtml);
+  } else if (decisionsUnknown) {
+    // BRO-8859: a failed read (Linear 429) is not "none".
+    parts.push(`<p style="font-size:13px;font-weight:700;color:#b45309;margin:0 0 12px;">Couldn't check for decisions this morning, so none are shown here. Open the board to see what is waiting on you.</p>`);
   } else if (view.siteState !== 'affected') {
     // About the OWNER's attention only (no decisions waiting); the visitor
     // status above stays honest on its own.
@@ -1460,6 +1469,6 @@ module.exports = {
   buildPlainLanguageItemPrompt, sanitizePlainLanguageText,
   renderParkedCardsBlock,
   filterForbiddenQueued,
-  renderNeedsAttentionBlock, buildOwnerView, renderOwnerTopBlock, visitorProblemNames,
+  renderNeedsAttentionBlock, isReportOnlyInfoRow, buildOwnerView, renderOwnerTopBlock, visitorProblemNames,
   renderTechnicalDetailsHeading, TECHNICAL_DETAILS_HEADING, ownerFixStatus, OWNER_HANDLED_STATES, OWNER_FIX_STATUS,
 };

@@ -120,9 +120,14 @@ async function voidFacts(issue, text, { git = require('./lib/visual-approval.js'
       return { holdSettled: onMain, holdGone: !onMain, affirmative };
     }
     git(['fetch', '--quiet', ...deepen, 'origin', 'main', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
+    // BRO-8849: a hold forked before the window arrives as a parentless commit; one parent more is cheap (depth 2)
+    // and lets changeOnMain read the hold's own change when it shares no history with main.
+    if (deepen.length) {
+      try { git(['merge-base', 'origin/main', `origin/${hold}`]); } catch { git(['fetch', '--quiet', '--no-tags', '--depth=2', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]); }
+    }
   } catch (e) { return { error: first(e) }; }
   // Landed already (land.yml rebases, so the hold keeps its own commits): the change itself must be in main.
-  try { return { holdSettled: changeOnMain(`origin/${hold}`), affirmative }; } catch (e) { return { error: first(e) }; }
+  try { return { holdSettled: changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: true }), affirmative }; } catch (e) { return { error: first(e) }; }
 }
 
 /**

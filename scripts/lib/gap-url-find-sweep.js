@@ -155,10 +155,16 @@ function passGapHours(passesDone, baseH = DEFAULTS.passGapBaseH) {
 }
 
 /** When the next pass may start (ms). */
-function nextPassAt(state, baseH = DEFAULTS.passGapBaseH) {
+function nextPassAt(state, baseH = DEFAULTS.passGapBaseH, { now = false } = {}) {
+  if (now) return 0; // --now: start immediately; per-review backoff (baseH in shardEnv) is untouched
   const last = (state.passes || [])[state.passes.length - 1];
   if (!last) return 0;
   return Date.parse(last.endedAt || last.startedAt) + passGapHours(state.passes.length, baseH) * 3600e3;
+}
+
+/** Per-review backoff base: the pass gap, except 0 (meaning "no wait between passes") keeps the default backoff. */
+function backoffBaseH(passGapBaseH) {
+  return passGapBaseH > 0 ? passGapBaseH : DEFAULTS.passGapBaseH;
 }
 
 /** The driver env for one shard. Every cap the URL_FIND path reads gets the shard's slice. */
@@ -250,13 +256,21 @@ function envInt(env, k, d) {
   return Number.isFinite(n) && n > 0 ? n : d;
 }
 
+/** Non-negative int env reader where 0 is meaningful: unset -> default; garbage/negative THROWS (never a silent default). */
+function envInt0(env, k, d) {
+  const raw = env[k];
+  if (raw === undefined || raw === '') return d;
+  if (!/^\d+$/.test(String(raw).trim())) throw new Error(`${k}=${JSON.stringify(raw)} is not a non-negative integer`);
+  return parseInt(raw, 10);
+}
+
 function config(env = process.env) {
   return {
     concurrency: Math.min(LIMITS.concurrency, envInt(env, 'SWEEP_CONCURRENCY', DEFAULTS.concurrency)),
     caps: { serp: envInt(env, 'SWEEP_SERP_MAX', DEFAULTS.serpMax), bd: envInt(env, 'SWEEP_BD_MAX', DEFAULTS.bdMax) },
     limit: envInt(env, 'SWEEP_LIMIT', 0),
     maxPasses: envInt(env, 'SWEEP_MAX_PASSES', DEFAULTS.maxPasses),
-    passGapBaseH: envInt(env, 'SWEEP_PASS_GAP_H', DEFAULTS.passGapBaseH),
+    passGapBaseH: envInt0(env, 'SWEEP_PASS_GAP_H', DEFAULTS.passGapBaseH),
     roundMin: Math.max(10, envInt(env, 'SWEEP_ROUND_MIN', DEFAULTS.roundMin)),
     openingYieldMin: envInt(env, 'SWEEP_OPENING_YIELD_MIN', 20),
     acceptMax: envInt(env, 'SWEEP_ACCEPT_MAX', DEFAULTS.acceptMax),
@@ -278,6 +292,6 @@ function passOutcome(row) {
 
 module.exports = {
   DEFAULTS, LIMITS, MAX_FAILED_PUSHES, MAX_FAILED_ROUNDS, passOutcome, isCapStop,
-  shardOf, parseShard, inShard, shardBudgets, shardSpend, stopDecision, roundFailed, roundBudgetMin, reconcileInFlight, passGapHours, nextPassAt,
+  shardOf, parseShard, inShard, shardBudgets, shardSpend, stopDecision, roundFailed, roundBudgetMin, reconcileInFlight, passGapHours, nextPassAt, envInt0, backoffBaseH,
   shardEnv, shardArgs, progress, progressLine, emptyState, loadState, saveState, config,
 };

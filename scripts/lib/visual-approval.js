@@ -237,9 +237,19 @@ function changeSignature(base, head, cwd) {
  * main's tree (every line it adds is there, every line it removes is gone). Uses a throwaway index file, so the
  * working tree and the real index are untouched. Throws on a git error (callers fail closed).
  */
-function changeOnMain(holdRef, cwd, main = 'origin/main') {
+function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false } = {}) {
   // Raw output: git() trims, which would cut a trailing blank context line and corrupt the patch.
-  const diff = execFileSync('git', ['diff', '--binary', `${main}...${holdRef}`], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const run = (range) => execFileSync('git', ['diff', '--binary', ...range], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, LC_ALL: 'C' } });
+  let diff;
+  try { diff = run([`${main}...${holdRef}`]); } catch (e) {
+    // BRO-8849: a hold forked from a commit main no longer reaches (a shallow checkout, or a base older than the window)
+    // has no merge base, so the three-dot diff throws and the Void was refused forever. Only a caller that merely closes
+    // an owner question opts in (allowNoBase): it reads the hold's tip commit against its parent. That checks the tip
+    // only, so the lander's destructive delete (voidHoldSettled) never opts in and still fails closed here.
+    if (!allowNoBase || !/no merge base/i.test(String(e && (e.stderr || e.message)))) throw e;
+    diff = run([`${holdRef}~1`, holdRef]);
+    if (!diff.trim()) return false; // an empty tip proves nothing about main
+  }
   if (!diff.trim()) return true;
   const os = require('os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'va-onmain-'));

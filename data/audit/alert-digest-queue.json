@@ -442,33 +442,6 @@
     "queuedAt": "2026-12-06T16:58:22.694Z"
   },
   {
-    "conditionKey": "test-yml:data-validation-red:audit-outlet-registry-gaps",
-    "title": "Data audit failing: Audit outlet-registry gaps — already tracked at BRO-8847",
-    "description": "This condition already has an open tracker (BRO-8847); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
-    "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47684081245",
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-8847",
-    "fields": [
-      {
-        "name": "Job",
-        "value": "Data Validation"
-      },
-      {
-        "name": "Step",
-        "value": "Audit outlet-registry gaps"
-      },
-      {
-        "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/47684081245)"
-      }
-    ],
-    "queuedAt": "2026-12-06T19:12:40.845Z"
-  },
-  {
     "conditionKey": "land:land/bro-8450-xregion-date",
     "title": "Landing blocked: rebase red on land/bro-8450-xregion-date",
     "description": "land.yml did not land land/bro-8450-xregion-date: the rebase gate went red at a48c119fa9. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47674906467",
@@ -632,20 +605,6 @@
     "queuedAt": "2026-12-06T21:01:17.387Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-06.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-06T23:26:01.444Z"
-  },
-  {
     "conditionKey": "opening-night-publish-date-pre-opening:a-christmas-for-the-birds-regional-2026",
     "title": "Pre-opening publishDate on A Christmas for the Birds",
     "description": "boston-globe/Joanne Chang SHIPPED with publishDate 2026-11-30 (5d before openingDate 2026-12-05): https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds/",
@@ -658,5 +617,209 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-06T23:00:02.785Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8849-void",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8849-void",
+    "description": "land.yml did not land land/bro-8849-void: the unit-tests-node gate went red at 52e9f75d07. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47717758408",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8849-void"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "52e9f75d07125291c15d4bbd8632b98a44f96701"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47717758408"
+      }
+    ],
+    "queuedAt": "2026-12-06T23:46:37.225Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 25 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +19 more). Checked 2026-12-06.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-06T23:45:37.416Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
+    "title": "Live-data test failing: audit-sibling-title-misroute.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit-sibling-title-misroute.js: baseline holds no stale entries\" in tests/unit/audit-stale-baseline-detection.test.mjs is red against the live corpus.\n\naudit-sibling-title-misroute.js --check-stale exited 1; prune with: node scripts/audit-sibling-title-misroute.js --prune-stale\n⚠️  sibling-title-misroute: 1 stale baseline entry (no live violation behind them):\n- ambiguous:twelfth-night-off-west-end-2026:show-score--unknown.json:\nA stale entry would silently re-excuse the same regression later. Prune: node scripts/audit-sibling-title-misroute.js --prune-stale\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
+    "fields": [],
+    "queuedAt": "2026-12-07T00:00:27.670Z"
+  },
+  {
+    "conditionKey": "test-yml:data-validation-red:audit-outlet-registry-gaps",
+    "title": "Data audit failing: Audit outlet-registry gaps — already tracked at BRO-8847",
+    "description": "This condition already has an open tracker (BRO-8847); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47721406967",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8847",
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Audit outlet-registry gaps"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/47721406967)"
+      }
+    ],
+    "queuedAt": "2026-12-07T00:49:29.088Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::open hub shows are not past a sourced closing date [testCodeFailure]",
+    "title": "Test red on main: open hub shows are not past a sourced closing date [testCodeFailure]",
+    "description": "tests/unit/hub-closing-dates-live-data.test.mjs::open hub shows are not past a sourced closing date [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8859. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47718961708",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/hub-closing-dates-live-data.test.mjs::open hub shows are not past a sourced closing date [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47718961708"
+      }
+    ],
+    "queuedAt": "2026-12-07T00:17:46.596Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8858",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-8858",
+    "description": "land.yml did not land land/bro-8858: the scripts-lib-tests gate went red at e6ca4ea043. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47719406508",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8858"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "e6ca4ea0439e2e81c7b925fcfb06ec7ab70cdf20"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47719406508"
+      }
+    ],
+    "queuedAt": "2026-12-07T00:23:30.588Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-07.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-07T01:10:12.825Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8849-void2",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8849-void2",
+    "description": "land.yml did not land land/bro-8849-void2: the unit-tests-node gate went red at 9bb69247d5. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47724994961",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8849-void2"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "9bb69247d5d319d719a3c56172d24fe4146e32ea"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47724994961"
+      }
+    ],
+    "queuedAt": "2026-12-07T01:11:35.228Z"
+  },
+  {
+    "conditionKey": "cloud-parity-drift",
+    "title": "Cloud parity drift: 6 repo copies differ from ~/.claude (still open — BRO-8077)",
+    "description": "Still firing after 7 notifications since it was filed. Tracked at BRO-8077.\n\nThese repo files differ from their ~/.claude masters. Cloud sessions run only the repo copy:\n- .claude/hooks/infra-post-write-audit.sh\n- .claude/hooks/pre-merge-review-gate.sh\n- .claude/hooks/pre-push-review-gate.sh\n- .claude/hooks/session-start.sh\n- .claude/hooks/verify-edits.sh\n- .claude/hooks/worktree-enforce.sh\n\nMerge best-of-both, make both sides identical, commit the repo side and claude-sync push.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8077",
+    "fields": [],
+    "queuedAt": "2026-12-07T01:27:02.229Z"
   }
 ]

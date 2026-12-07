@@ -458,6 +458,17 @@ function detectWriteBackLeak(entries, startedIssues, now = Date.now(), graceMs =
   return leaked;
 }
 
+// BRO-8857: the --dashboard loop ticks every 90 s and refetched the whole open board (5-30 pages plus
+// comment batches) on every tick, success or failure: hundreds of requests an hour on the shared
+// 2,500/h key, which sat at 0 remaining for hours. A refetch is due only once the last attempt
+// (not the last success) is older than the interval, so a failing fetch is not retried each tick.
+// The interval stays under the 10-minute cache TTL, so one failed refresh never empties the queue.
+const LINEAR_REFRESH_MIN_MS = 5 * 60 * 1000;
+function linearRefreshDue(cache, nowMs, minIntervalMs = LINEAR_REFRESH_MIN_MS) {
+  const last = Math.max(Number(cache && cache.attemptTs) || 0, Number(cache && cache.ts) || 0);
+  return !last || nowMs - last >= minIntervalMs;
+}
+
 module.exports = {
   WRITEBACK_GRACE_MS,
   detectWriteBackLeak,
@@ -478,4 +489,6 @@ module.exports = {
   mapIssueToTask,
   mapStartedToTask,
   fetchLinearWatchdogTasks,
+  linearRefreshDue,
+  LINEAR_REFRESH_MIN_MS,
 };

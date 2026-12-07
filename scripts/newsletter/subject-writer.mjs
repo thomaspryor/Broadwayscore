@@ -33,9 +33,9 @@ const { marketScopeProblems } = require_('../lib/newsletter-market-scope.js');
 export const SUBJECT_MAX = 60;      // phones show about 40; hard stop at 60
 export const PREHEADER_MAX = 110;
 export const LEDE_MAX = 380;
-const CALL_MS = 90000;
+const CALL_MS = 150000;             // the West End writer call ran past 90s on 2026-11-30 (BRO-8855)
 const MAX_ROUNDS = 3;               // two rewrites with the problems listed (stricter lead and ranking checks, BRO-8064)
-const DEADLINE_MS = 4 * 60 * 1000;  // whole pass; the draft job has 25 minutes
+const DEADLINE_MS = 7 * 60 * 1000;  // whole pass; the draft job has 25 minutes
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -124,6 +124,10 @@ const BANNED = [
   // Titles are stripped before this runs, so a show called "Mixed Feelings" is safe.
   [/\b(?:Recommended|Critical Gold|Critical Miss|Worth Seeing)\b|\bMixed\s*\(?\d|\bmixed\s+\d{2,3}\b/, 'one of our tier labels (Recommended, Worth Seeing, Mixed, Critical Gold or Miss); state the Critic Score number instead'],
   [/\brecommend(?:s|ed|ing|ation|ations)?\b/i, 'the word "recommend" standing in for the score; state the Critic Score number instead'],
+  // The fact sheet's own reception wording ("critics broadly liked it") got
+  // copied into every issue, twice per lede and into the subject (owner,
+  // 2026-12-06, BRO-8855). The writer says it in its own words.
+  [/\bbroadly\b/i, 'the fact sheet\'s stock phrase "broadly liked" (say how critics felt in your own words)'],
   [/!/, 'an exclamation mark'],
   // The send day moves (late owner sends, recovery runs): name the weekday.
   [/\b(?:today|tonight|tomorrow|yesterday|this weekend|next weekend|this morning|this evening)\b/i, 'a relative date (name the weekday instead)'],
@@ -525,8 +529,77 @@ export function criticRepeats(text, critics = []) {
   return why;
 }
 
+// Words too common to make a repeated phrase stale on their own ("at a", "and the").
+const PHRASE_STOP = new Set('a an the and or but of to in on at for from with by as is are was were it its it\'s this that these those who which than then so also too both all one two each their there they he she his her be been has have had do does did not no very more most just still west end off broadway new york london town out'.split(' '));
+/**
+ * Three-word phrases a candidate says twice in one field, or twice about how
+ * critics felt anywhere across subject, preview and paragraph ("critics broadly liked" in the lede and again in the subject,
+ * BRO-8855). Titles are removed and numbers break a phrase, so "Oh, Mary!"
+ * twice or "77/100" twice never counts. Place words (Off West End) are filler. A phrase needs two non-filler words.
+ */
+// Across fields, only a phrase about how critics felt counts: a subject's
+// "seven London openings" restated in the paragraph is fine.
+const FEELING_WORD = /^(?:critics?|reviewers?|reviews?|liked?|loved?|disliked?|admired|praised|panned|embraced|warm(?:ly)?|cool(?:ly)?|cold|reception|received|won|positive|negative|mixed|middling|split)$/;
+export function repeatedPhrases(texts, titles = []) {
+  const out = new Set();
+  const across = new Map();
+  for (const text of texts) {
+    const seen = new Map();
+    for (const run of runsOf(text, titles)) {
+      for (let i = 0; i + 3 <= run.length; i++) {
+        const tri = run.slice(i, i + 3);
+        if (tri.filter(w => !PHRASE_STOP.has(w)).length < 2) continue;
+        const k = tri.join(' ');
+        seen.set(k, (seen.get(k) || 0) + 1);
+        if (seen.get(k) > 1) out.add(k);
+      }
+    }
+    for (const k of seen.keys()) if (k.split(' ').some(w => FEELING_WORD.test(w))) across.set(k, (across.get(k) || 0) + 1);
+  }
+  for (const [k, n] of across) if (n > 1) out.add(k);
+  return [...out];
+}
+
+const runsOf = (text, titles) => stripTitles(foldDiacritics(String(text || '')), titles.map(t => foldDiacritics(t)))
+  .toLowerCase().replace(/[’‘]/g, "'").split(/[^a-z' ]+/).map(r => r.split(/\s+/).filter(Boolean));
+/**
+ * Four-word stretches a text copies from the fact sheet's Reception lines
+ * ("leaning positive with real reservations", "critics broadly liked it"):
+ * the lines say what critics felt, the writer says it in its own words (BRO-8855).
+ */
+export function copiedReception(text, pool) {
+  const titles = pool.titleNames || (pool.titles || []).map(t => t.title);
+  const grams = new Set();
+  for (const line of String(pool.sheet || '').split('\n').filter(l => /^-?\s*Reception:/.test(l))) {
+    // The verdict words only: the (share of reviews) parenthetical is plain
+    // English a writer may say naturally ("more than half the reviews").
+    for (const run of runsOf(line.replace(/^-?\s*Reception:/, '').replace(/\([^)]*\)/g, ' '), titles)) {
+      for (let i = 0; i + 4 <= run.length; i++) {
+        const g = run.slice(i, i + 4);
+        if (g.filter(w => !PHRASE_STOP.has(w)).length >= 2) grams.add(g.join(' '));
+      }
+    }
+  }
+  const out = new Set();
+  for (const run of runsOf(text, titles)) {
+    for (let i = 0; i + 4 <= run.length; i++) { const k = run.slice(i, i + 4).join(' '); if (grams.has(k)) out.add(k); }
+  }
+  return [...out];
+}
+
 /** Everything code can check about one candidate. Empty means it passed. */
-export function checkCandidate(c, pool, recent = []) {
+// How a lede's first sentence opens once titles and numbers are gone ("lands at a").
+// Past ledes name shows this week's pool does not know, so the leading
+// capitalised words (the title) are skipped too: "The Jungle Book lands at" and
+// "Inter Alia lands at" both open "lands at".
+export function ledeOpener(lede, titles = []) {
+  const first = stripTitles(foldDiacritics(firstSentence(lede, titles)), titles.map(t => foldDiacritics(t))).replace(/[’‘]/g, "'");
+  const ws = first.split(/[^A-Za-z' ]+|\s+/).filter(Boolean);
+  const i = ws.findIndex(w => /^[a-z]/.test(w));
+  return i < 0 ? '' : ws.slice(i, i + 2).join(' ').toLowerCase();
+}
+
+export function checkCandidate(c, pool, recent = [], recentLedes = []) {
   const p = [];
   if (!c || typeof c.subject !== 'string' || typeof c.preheader !== 'string' || typeof c.lede !== 'string') return ['not {"angle", "subject", "preheader", "lede"}'];
   const subject = c.subject.trim(), pre = c.preheader.trim(), lede = c.lede.trim();
@@ -658,7 +731,18 @@ export function checkCandidate(c, pool, recent = []) {
       p.push("the opening paragraph's first sentence names a show, so it must give that show's Critic Score number");
     }
   }
+  const copied = copiedReception(`${subject}\n${pre}\n${lede}`.replace(/\n/g, '. '), pool);
+  if (copied.length) p.push(`copies the Reception line's wording (${copied.slice(0, 2).map(x => `"${x}"`).join(', ')}); say how critics felt in your own words`);
+  const again = repeatedPhrases([subject, pre, lede], pool.titleNames || pool.titles.map(t => t.title));
+  if (again.length) p.push(`repeats a phrase (${again.slice(0, 3).map(x => `"${x}"`).join(', ')}); vary the wording`);
   if (jaccard(subject, pre) > 0.5) p.push('preheader repeats the subject; it should add the next thing a reader wants to know');
+  // Every lede opened "X lands at a solid N/100" for weeks (BRO-8855).
+  // Every show title we know, so a past lede's title ("The Phantom of the
+  // Opera lands at") is removed instead of read as prose.
+  const allTitles = [...(pool.titleNames || []), ...(pool.otherTitles || [])];
+  const opener = ledeOpener(lede, allTitles);
+  const sameStart = opener && recentLedes.find(r => r && ledeOpener(r, allTitles) === opener);
+  if (sameStart) p.push(`the opening paragraph starts like a recent one ("${opener}" after the show name, as in "${firstSentence(sameStart).slice(0, 70)}"); open a different way`);
   for (const r of recent) {
     if (!r) continue;
     if (firstWords(subject) === firstWords(r)) p.push(`subject starts like a recent one ("${r}")`);
@@ -671,7 +755,7 @@ export function checkCandidate(c, pool, recent = []) {
 // (scripts/lib/newsletter-sent-edits.js ownerEditsPromptBlock, BRO-8561). The
 // code checks below still apply to every candidate, so an example can teach
 // tone but never smuggle in a banned phrase or a fact from another week.
-export function writerPrompt(pool, { recent = [], feedback = null, count = 6, ownerEdits = '' } = {}) {
+export function writerPrompt(pool, { recent = [], recentLedes = [], feedback = null, count = 6, ownerEdits = '' } = {}) {
   const brand = pool.edition === 'west-end' ? 'West End Scorecard (London theatre)' : 'Broadway Scorecard (New York theatre)';
   return `You write the subject line, inbox preview text and opening paragraph for this week's ${brand} email newsletter. Subscribers are theatregoers deciding what to see. Never say today, tonight, tomorrow or this weekend: the send day can move, so name the weekday the facts give.
 
@@ -684,15 +768,15 @@ Write ${count} candidates, each from a DIFFERENT angle on the week: how many ope
 Rules:
 1. Every claim, number, name and day must come from the facts below. Don't round, don't embellish, don't add context the facts don't give. Opinions belong to critics ("critics loved it"), never to us.
 2. Subject: 30 to 50 characters is best, never over ${SUBJECT_MAX}. One story. Sound like a friend who reads every review, not a database. Specific beats clever. Name a show when it helps.
-   THE CRITIC SCORE IS THE STAR. It is our own number, 0 to 100, built from every critic's review. Lead with it as "77/100 from 33 critics" (the critic count belongs in the subject only, never in the opening paragraph). Never use our tier labels (Recommended, Worth Seeing, Mixed, Critical Gold, Critical Miss) and never write "recommended" or "recommend": the label is not the news, the number is. You may add ONE plain word that fits the number (solid for the 70s, strong for the 80s, exceptional for 90+, middling for the 60s, weak below 55). A subject that names a show must carry that show's score. Good: "Cloud 9 lands at a solid 77/100 from 33 critics". "Hamlet Hail to the Thief hits 78/100 from 26 critics". Bad: "Critics recommend Cloud 9", "Dogstar gets a Mixed 64", "Cloud 9 (77) is Recommended from 33 reviews".
+   THE CRITIC SCORE IS THE STAR. It is our own number, 0 to 100, built from every critic's review. Lead with it as "77/100 from 33 critics" (the critic count belongs in the subject only, never in the opening paragraph). Never use our tier labels (Recommended, Worth Seeing, Mixed, Critical Gold, Critical Miss) and never write "recommended" or "recommend": the label is not the news, the number is. You may add ONE plain word that fits the number (for example solid or decent for the 70s, strong for the 80s, exceptional for 90+, middling for the 60s, weak below 55), and pick a different word and verb than recent issues used. A subject that names a show must carry that show's score. Good: "Cloud 9 lands at a solid 77/100 from 33 critics". "Hamlet Hail to the Thief hits 78/100 from 26 critics". Bad: "Critics recommend Cloud 9", "Dogstar gets a Mixed 64", "Cloud 9 (77) is Recommended from 33 reviews".
 3. Preview text (shown after the subject in the inbox): 40 to ${PREHEADER_MAX} characters. It adds the next thing a reader wants to know; never repeat the subject.
-4. Opening paragraph: the editorial voice, 2 or 3 short sentences, like a friend telling you what happened this week. It is EDITORIAL, not a recap of the cards below it (owner, 2026-11-23): never walk through the openings one by one with their scores. Pick the story of the week (what critics loved, what fell flat, what the week says as a whole) and give at most three scores. Lead with the Critic Score as a number out of 100, then say what it means or what stood out. Do NOT give the number of critics or reviews: the cards show it. ${pool.edition === 'west-end' ? 'Lead with a West End opening whenever one opened this week, never an Off West End show.' : 'Cover the week across ALL New York openings, Broadway and Off-Broadway alike: each Broadway opening already had its own email earlier in the week, so do not lead with Broadway alone. Good subject: "How NYC\'s six openings scored this week, from 48 to 82".'} Scores are OURS: never say a critic or reviewer "gave", "awarded" or "rated" a show a score. If a critic matters, name no critic: say the show "scores" or "lands at" a number. The show cards below it already show every theatre, opening date, score and critic count, so NEVER repeat venues, opening dates or days of the week for an opening ("opened at the Lyttelton Theatre on Tuesday"), and never name a critic or outlet or quote a critic's score. Use plain words and contractions; no stiff phrases like "the only Broadway opening this week" or "the most of any". Good: "Cloud 9 lands at a solid 77/100 in a quiet week. Dogstar comes in at 64." Bad: "Cloud 9 opened at the Lyttelton Theatre on Tuesday and scores 77/100 from 33 critics, the most of any London opening this week." Bad: "The pan of the week went to Nero, which a critic gave 13 out of 100." Later mentions can use parentheses, e.g. The Bridge (76). Do not describe a score with a tier label.
+4. Opening paragraph: the editorial voice, 2 or 3 short sentences, like a friend telling you what happened this week. It is EDITORIAL, not a recap of the cards below it (owner, 2026-11-23): never walk through the openings one by one with their scores. Pick the story of the week (what critics loved, what fell flat, what the week says as a whole) and give at most three scores. Lead with the Critic Score as a number out of 100, then say what it means or what stood out. Do NOT give the number of critics or reviews: the cards show it. ${pool.edition === 'west-end' ? 'Lead with a West End opening whenever one opened this week, never an Off West End show.' : 'Cover the week across ALL New York openings, Broadway and Off-Broadway alike: each Broadway opening already had its own email earlier in the week, so do not lead with Broadway alone. Good subject: "How NYC\'s six openings scored this week, from 48 to 82".'} Scores are OURS: never say a critic or reviewer "gave", "awarded" or "rated" a show a score. If a critic matters, name no critic: say the show scores, earns or comes in at a number (for example; vary it). The show cards below it already show every theatre, opening date, score and critic count, so NEVER repeat venues, opening dates or days of the week for an opening ("opened at the Lyttelton Theatre on Tuesday"), and never name a critic or outlet or quote a critic's score. Use plain words and contractions; no stiff phrases like "the only Broadway opening this week" or "the most of any". Good: "Cloud 9 earns a solid 77/100 in a quiet week. Dogstar comes in at 64." That is one shape among many; never open the same way as a recent paragraph listed below. Bad: "Cloud 9 opened at the Lyttelton Theatre on Tuesday and scores 77/100 from 33 critics, the most of any London opening this week." Bad: "The pan of the week went to Nero, which a critic gave 13 out of 100." Later mentions can use parentheses, e.g. The Bridge (76). Do not describe a score with a tier label.
 5. Never use: "opens to X reviews", "with critics", "big/busy/packed week", "scoring 75 or higher", "the reviews are in", dashes as punctuation, quotation marks, exclamation marks, emoji, clickbait, "not X, but Y".
-6. HOW CRITICS FELT comes only from the "Reception" lines. Describe a show's reception exactly as its Reception line does. Never call a show split, divided or polarizing, and never say not every critic liked it, unless its Reception line says critics were split. The rave and the pan of the week are ONE review each: they say nothing about the other critics, so never build the subject or preview text on one, and never quote the spread between a show's best and worst review.
+6. HOW CRITICS FELT comes only from the "Reception" lines. Match what a show's Reception line means, in your own words: never copy its wording (never write "broadly liked" or "broadly disliked"), describe each show's reception at most once, and never reuse the same phrase for two shows. Plain, varied words fit: warm reviews, critics were won over, a cool reception, few critics were taken with it. Never call a show split, divided or polarizing, and never say not every critic liked it, unless its Reception line says critics were split. The rave and the pan of the week are ONE review each: they say nothing about the other critics, so never build the subject or preview text on one, and never quote the spread between a show's best and worst review.
 7. RANKINGS: never call a show the top, best, highest, the leader or the high, or say it tops, leads or beats anything (nor lowest, trailing, the bottom), unless the facts' Highest (or Lowest) Critic Score line names it. Readers see every card's score; a show that "tops" the week with a higher number on the page below is a mistake. Give scores without ranking them.
 8. Every score and critic count you state must be that show's own, exactly as its Opening or Closing soon line gives it. Opening counts come only from the Openings this week line.
 9. Vary the shape between candidates: a statement, a verdict, a score-first line, a question only if it is specific.
-${recent.length ? `\nRecent subject lines. Do not resemble these in wording, shape or opening words:\n${recent.map(r => `- ${r}`).join('\n')}\n` : ''}${ownerEdits || ''}
+${recentLedes.length ? `\nRecent opening paragraphs. Do not open the same way or reuse their phrasing:\n${recentLedes.map(r => `- ${r}`).join('\n')}\n` : ''}${recent.length ? `\nRecent subject lines. Do not resemble these in wording, shape or opening words:\n${recent.map(r => `- ${r}`).join('\n')}\n` : ''}${ownerEdits || ''}
 FACTS:
 ${pool.sheet}
 ${feedback ? `\nYour previous candidates were rejected for these reasons. Fix every one:\n${feedback.map(f => `- ${f}`).join('\n')}\n` : ''}
@@ -700,7 +784,7 @@ Reply with only a JSON object: {"candidates": [{"angle": "<short angle name>", "
 }
 
 export function checkerPrompt(pool, c) {
-  return `You fact-check a newsletter's subject line, preview text and opening paragraph against the facts they were written from. The facts are correct by definition. Flag any claim, number, name, day, ranking or comparison the facts do not support, including small embellishments ("sold out", "every critic", "the best of the year", "closes tomorrow" when the facts give a weekday). Flag an opinion stated as the newsletter's own rather than the critics'. Flag any description of how critics felt as a group (split, divided, polarizing, not every critic on board, loved, panned) that the show's "Reception" line does not support; a single rave or pan never shows a split. One plain word describing a Critic Score is allowed (solid for the 70s, strong for the 80s, exceptional for 90+, middling for the 60s, weak below 55). "From N critics" is the same fact as "from N reviews". Do not flag style, tone or omissions.
+  return `You fact-check a newsletter's subject line, preview text and opening paragraph against the facts they were written from. The facts are correct by definition. Flag any claim, number, name, day, ranking or comparison the facts do not support, including small embellishments ("sold out", "every critic", "the best of the year", "closes tomorrow" when the facts give a weekday). Flag an opinion stated as the newsletter's own rather than the critics'. Flag any description of how critics felt as a group (split, divided, polarizing, not every critic on board, loved, panned) that the show's "Reception" line does not support; a single rave or pan never shows a split. A paraphrase that keeps the Reception line's meaning is fine (warm reviews for liked, a cool reception for disliked, real doubts for leaned positive with reservations). One plain word describing a Critic Score is allowed when it fits the number (such as solid or decent for the 70s, strong for the 80s, exceptional for 90+, middling for the 60s, weak below 55). "From N critics" is the same fact as "from N reviews". Do not flag style, tone or omissions.
 
 FACTS:
 ${pool.sheet}
@@ -734,7 +818,7 @@ async function postJson(url, body, headers, ms, label) {
 }
 
 async function claude(prompt, env = process.env) {
-  const j = await postJson('https://api.anthropic.com/v1/messages', { model: SOCIAL_WRITER, max_tokens: 8000, messages: [{ role: 'user', content: prompt }] },
+  const j = await postJson('https://api.anthropic.com/v1/messages', { model: SOCIAL_WRITER, max_tokens: 16000, messages: [{ role: 'user', content: prompt }] },
     { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, CALL_MS, 'Claude');
   const json = firstJsonObject(finalResponseText(j.content));
   if (!json) throw new Error(`Claude: no JSON in reply (stop_reason ${j.stop_reason})`);
@@ -771,11 +855,12 @@ export function showsNamed(text, pool) {
  * every code check against today's facts (the Sunday refresh must not
  * replace what the owner already previewed). Returns it, or null.
  */
-export function reusable(prev, facts) {
+export function reusable(prev, facts, recentLedes = []) {
   if (!prev || !prev.subject || !prev.lede) return null;
   try {
     const pool = buildPool(facts);
-    if (checkCandidate(prev, pool, []).length) return null;
+    // Recent ledes too (BRO-8855): a draft previewed before this rule must not keep "lands at" again.
+    if (checkCandidate(prev, pool, [], recentLedes).length) return null;
     // Saved alternates face today's checks too (with the kept lede), so a rule added
     // since they were written drops them from the owner's preview (BRO-8053).
     const alternates = (prev.alternates || []).filter(a => a && a.subject && !checkCandidate({ ...a, lede: prev.lede }, pool, []).length);
@@ -787,7 +872,7 @@ export function reusable(prev, facts) {
  * @returns {Promise<null | {subject, preheader, lede, angle, why, alternates: Array<{subject, preheader, angle}>, attempts, rejected: number}>}
  *   null on any failure or when nothing survives; never throws.
  */
-export async function writeSubject(facts, { recent = [], ownerEdits = '', deps = {}, log = () => {} } = {}) {
+export async function writeSubject(facts, { recent = [], recentLedes = [], ownerEdits = '', deps = {}, log = () => {} } = {}) {
   const write = deps.writer || claude, check = deps.checker || gptChecker, judge = deps.judge || claude;
   let pool;
   try { pool = buildPool(facts); } catch (e) { log(`[subject-writer] fact pool: ${e.message}`); return null; }
@@ -799,7 +884,15 @@ export async function writeSubject(facts, { recent = [], ownerEdits = '', deps =
     while (attempts < MAX_ROUNDS) {
       if (late()) { log('[subject-writer] out of time'); return null; }
       attempts++;
-      const reply = await write(writerPrompt(pool, { recent, feedback, ownerEdits }));
+      // A reply cut off before its JSON (stop_reason max_tokens: the West End
+      // dry run of 2026-11-30, BRO-8855) costs one round, not the whole issue.
+      let reply;
+      try { reply = await write(writerPrompt(pool, { recent, recentLedes, feedback, ownerEdits })); } catch (e) {
+        if (!/no JSON in reply|aborted due to timeout|timed? ?out/i.test(String(e.message || e))) throw e;
+        log(`[subject-writer] ${String(e.message || e).slice(0, 120)}; trying again`);
+        feedback = ['your last reply was cut off or took too long: think briefly, keep each candidate short and reply with only the JSON object'];
+        continue;
+      }
       const cands = (Array.isArray(reply && reply.candidates) ? reply.candidates : [])
         .map(c => ({ angle: String(c.angle || ''), subject: String(c.subject || '').trim(), preheader: String(c.preheader || '').trim(), lede: String(c.lede || '').trim() }));
       if (late()) { log('[subject-writer] out of time'); return null; }
@@ -808,7 +901,7 @@ export async function writeSubject(facts, { recent = [], ownerEdits = '', deps =
       // Code checks first, then GPT on the survivors in parallel. A checker
       // error rejects that candidate only.
       const results = await Promise.all(cands.map(async (c) => {
-        let problems = checkCandidate(c, pool, recent);
+        let problems = checkCandidate(c, pool, recent, recentLedes);
         if (!problems.length) {
           try {
             const v = await check(checkerPrompt(pool, c));

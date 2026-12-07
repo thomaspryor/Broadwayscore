@@ -46,7 +46,8 @@ const PAYWALL_PATTERNS = [
   /become\s+a\s+(member|subscriber)/i,
   /free\s+trial/i,
   /unlock\s+(this\s+)?(story|article|content)/i,
-  /exclusive\s+(content|access)/i,
+  // A standalone label can be a wall; the same words inside prose are ambiguous.
+  /^[\t ]*exclusive[\t ]+(content|access)[\t ]*[.!]?[\t ]*$/im,
   // \b prevents "paywalling"/"paywalled" prose-metaphor FPs (BRO-4124: Vulture's
   // "the paywalling of everything" mid-review) while still matching the bare
   // word, e.g. "...full text behind paywall.)" — same technique as

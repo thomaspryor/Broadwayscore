@@ -67,6 +67,7 @@ const {
   findMatchingShows,
   venueHeadlineMatches,
   preferNamedMarket,
+  preferNamedVenue,
   findPageConfirmCandidates,
   itemReadsAsReview,
   headlineLooksLikeNews,
@@ -1426,10 +1427,15 @@ async function main() {
       const urlSlug = (() => { try { return new URL(url).pathname; } catch { return url; } })();
       const outletCfg = WP_API_CONFIG[outletId] || OUTLET_STRATEGY_CONFIG[outletId] || {};
       const fromFeed = !viaSerp && !itemViaSerp;
-      let feedMatched = preferNamedMarket(findMatchingShows(headline, urlSlug, showPool, description, { publishDate }), headline, urlSlug).filter(censusOk);
+      // BRO-8640: an item naming one production's house belongs to that production only.
+      // The shows it drops stay out of the page-confirm and venue-headline paths below too.
+      const titleMatched = preferNamedMarket(findMatchingShows(headline, urlSlug, showPool, description, { publishDate }), headline, urlSlug);
+      const venueKept = preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate });
+      const venueDropped = new Set(titleMatched.filter((s) => !venueKept.includes(s)).map((s) => s.id));
+      let feedMatched = venueKept.filter(censusOk);
       // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
       // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
-      if (feedMatched.length === 0 && !viaCensus) {
+      if (feedMatched.length === 0 && !viaCensus && venueDropped.size === 0) {
         feedMatched = venueHeadlineMatches(headline, [...showPool, ...announcedShows], publishDate, { allShows }).filter(censusOk);
         if (feedMatched.length) console.log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
       }
@@ -1461,7 +1467,7 @@ async function main() {
       const candidates = [
         ...feedMatchCandidates(feedMatched, { confirmAll, publishDate }), // undated → page date must be in the run (BRO-7470)
         ...findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed }),
-      ].filter(c => censusOk(c.show))
+      ].filter(c => censusOk(c.show) && !venueDropped.has(c.show.id))
         .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
         .filter(c => !alreadyFiled(c.show.id, outletId, url) && !isRejectedCached(url, c.show.id)
           && !(!censusDry && isUnconfirmedCached(unconfirmedCache, url, c.show.id)));

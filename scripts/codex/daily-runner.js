@@ -1187,6 +1187,7 @@ async function workCard(pick, stats, inFlight) {
     // Set when the hard stop leaves no room for the land checks or the review: the work is
     // unjudged, so the card goes back without the bounce marker and outside the REJECT streak.
     let outOfTime = null;
+    let rejectOutOfTime = null; // BRO-8857: the verdict whose fix round did not fit before the run's end
     // One Codex exec, retried (from the same commit) when it failed for a provider reason such as
     // "Selected model is at capacity" (BRO-5287, 2026-10-13 06:55), at most twice, while it fits.
     // A provider error fails within seconds, so a retry needs only the time left, not a whole exec.
@@ -1295,7 +1296,7 @@ async function workCard(pick, stats, inFlight) {
       if (!execFits(deadline)) {
         // A SHIP-WITH-FIXES verdict always gets its fix round: in the next run if not in this one.
         if (swfRound) { carryOver = true; break; }
-        step = 'bounce'; check.text += check.verdict === 'REJECT' && process.env.CODEX_REJECT_RUN_END !== '0' ? '\n\n(The run had no time left for another round.)' : `\n\n(The runner's ${OPTS.cardMaxMinutes}-minute card budget ran out before another round.)`; break;
+        step = 'bounce'; rejectOutOfTime = { verdict: check.verdict, hasDiff: c.hasDiff, rejectRunEnd: process.env.CODEX_REJECT_RUN_END !== '0' }; check.text += check.verdict === 'REJECT' && process.env.CODEX_REJECT_RUN_END !== '0' ? '\n\n(The run had no time left for another round.)' : `\n\n(The runner's ${OPTS.cardMaxMinutes}-minute card budget ran out before another round.)`; break;
       }
       roundDeadline = deadline;
       if (swfRound) swfRoundUsed = true;
@@ -1420,7 +1421,8 @@ async function workCard(pick, stats, inFlight) {
     // BRO-6144: name why, so a card that needs the owner, the Mac, a credential or files Codex may not
     // edit (or is already fixed) is not offered to Codex again when a timer runs out. After the heading line.
     const blockedText = /^Blocked before review: /.test(check.text || '') ? check.text : null;
-    const bounceClass = R.bounceClassFor({ refusedClose, refusalOut, uiApproval: !!uiHeld, envBlocked, blocked: blockedText || (landBlocked ? check.text : null), remaining: [...remaining, ...R.parseRemaining(check.text)], report });
+    const bounceClassRaw = R.bounceClassFor({ refusedClose, refusalOut, uiApproval: !!uiHeld, envBlocked, blocked: blockedText || (landBlocked ? check.text : null), remaining: [...remaining, ...R.parseRemaining(check.text)], report });
+    const bounceClass = rejectOutOfTime ? R.outOfTimeBounceClass({ ...rejectOutOfTime, raw: bounceClassRaw }) : bounceClassRaw;
     log(`${id}: bounce class ${bounceClass}`);
     // BRO-7133: Codex changed nothing (a later date, another repo, the owner's Mac, missing telemetry): another
     // try changes nothing again, so the card is parked with Codex's reason instead of circling back after 14 days.

@@ -144,3 +144,33 @@ test('runner prompt tells Codex review records are not its job and partial work 
   assert.match(prompt, /Review records are not yours[^\n]*review-gate\.mjs[^\n]*never a reason to stop/);
   assert.match(prompt, /Partial beats nothing[^\n]*REMAINING:[^\n]*allowed path[^\n]*Stopping with no diff[^\n]*is a reject/);
 });
+
+// BRO-8838 live 2026-12-06 23:14: BRO-8801/8837 were re-queued with a CODEX-OK comment after a blocked bounce,
+// and the runner still skipped both as "Codex bounced it recently". The bounce note promises CODEX-OK sends it back.
+test('a CODEX-OK comment after a Codex bounce lifts the bounced-recently ban; a plain comment does not', () => {
+  const now = Date.parse('2026-12-06T23:14:52Z');
+  const bounce = { createdAt: '2026-12-06T21:00:00Z', body: `${R.BOUNCED_MARKER || '<!-- codex-runner-bounced -->'}\n## Codex runner: blocked, nothing changed (parked)\n<!-- codex-bounce-class: blocked-no-change -->\nBLOCKED: x` };
+  assert.equal(R.codexBouncedRecently([bounce], now), true);
+  const ok = { createdAt: '2026-12-06T23:12:00Z', body: 'CODEX-OK: retry. The 20:47 bounce was a runner-prompt gap.' };
+  assert.equal(R.codexBouncedRecently([bounce, ok], now), false);
+  const later = { createdAt: '2026-12-06T23:30:00Z', body: bounce.body };
+  assert.equal(R.codexBouncedRecently([bounce, ok, later], now + 3600e3), true, 'a new bounce after the CODEX-OK bans it again');
+  const mention = { createdAt: '2026-12-06T23:12:00Z', body: 'Outcome: a CODEX-OK line would send it back.' };
+  assert.equal(R.codexBouncedRecently([bounce, mention], now), true, 'CODEX-OK mid-sentence is not a go');
+});
+
+test('a REJECT the run had no time to fix does not start the 14-day wait, but still counts toward the cap (BRO-8857)', () => {
+  const now = Date.parse('2026-12-07T02:00:00Z');
+  const note = (cls, iso) => ({ createdAt: iso, body: `${R.BOUNCED_MARKER}\n## Codex runner: not landed, left for the Claude worker\n${R.bounceClassLine(cls)}\n\n1 Codex attempt(s) did not pass the checks.\n\n(The run had no time left for another round.)` });
+  assert.equal(R.OUT_OF_TIME_CLASS, 'out-of-time');
+  assert.equal(R.codexBouncedRecently([note('out-of-time', '2026-12-06T05:36:54Z')], now), false, 'out-of-time alone: Codex may retry now');
+  assert.equal(R.codexBouncedRecently([note('genuine-failure', '2026-12-06T05:36:54Z')], now), true, 'a genuine failure still waits');
+  assert.equal(R.codexBouncedRecently([note('out-of-time', '2026-12-05T05:00:00Z'), note('out-of-time', '2026-12-06T05:00:00Z')], now), true, 'two bounces hit the cap');
+  const f = (o) => R.outOfTimeBounceClass({ verdict: 'REJECT', hasDiff: true, rejectRunEnd: true, raw: 'genuine-failure', ...o });
+  assert.equal(f({}), 'out-of-time');
+  assert.equal(f({ hasDiff: false }), 'genuine-failure', 'no change: nothing was close');
+  assert.equal(f({ verdict: 'SHIP-WITH-FIXES' }), 'genuine-failure', 'SWF carries instead');
+  assert.equal(f({ rejectRunEnd: false }), 'genuine-failure', 'CODEX_REJECT_RUN_END=0: the per-card budget, not the run, ran out');
+  assert.equal(f({ raw: 'mac-or-private' }), 'mac-or-private', 'a specific blocker wins');
+  assert.match(runnerSrc(), /R\.outOfTimeBounceClass\(\{ \.\.\.rejectOutOfTime, raw: bounceClassRaw \}\)/, 'the runner labels bounces through the helper');
+});

@@ -103,10 +103,10 @@ test('cluster.idx cache: downloaded once under a lock, size-checked, atomic', as
     let calls = 0;
     const mk = (b, len) => async () => { calls++; await new Promise((r) => setTimeout(r, 80)); return new Response(b, { status: 200, headers: { 'content-length': String(len) } }); };
     // truncated download (content-length says more) is never promoted
-    assert.equal(await Z.ensureClusterIdx('CC-MAIN-2019-04', { idxDir: dir, fetchImpl: mk(body, body.length + 5), waitMs: 500, pollMs: 10 }), null);
+    assert.equal(await Z.ensureClusterIdx('CC-MAIN-2019-04', { idxDir: dir, minFreeBytes: 0, fetchImpl: mk(body, body.length + 5), waitMs: 500, pollMs: 10 }), null);
     assert.equal(existsSync(path.join(dir, 'CC-MAIN-2019-04.idx')), false);
     calls = 0;
-    const got = await Promise.all([1, 2, 3, 4].map(() => Z.ensureClusterIdx('CC-MAIN-2019-04', { idxDir: dir, fetchImpl: mk(body, body.length), pollMs: 10 })));
+    const got = await Promise.all([1, 2, 3, 4].map(() => Z.ensureClusterIdx('CC-MAIN-2019-04', { idxDir: dir, minFreeBytes: 0, fetchImpl: mk(body, body.length), pollMs: 10 })));
     assert.equal(new Set(got).size, 1);
     assert.equal(readFileSync(got[0]).length, body.length);
     assert.equal(calls, 1, '4 concurrent callers must download once');

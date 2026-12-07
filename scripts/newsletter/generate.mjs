@@ -3304,7 +3304,7 @@ try {
     // into the Resend draft themselves.
     const _prev = (_priorState.issues || []).find(i => i && i.weekStart === weekStartStr && _issueEdition(i) === EDITION);
     const _ownerSubject = await ownerEditedSubject(_prev);
-    _ai = reusable(_prev && _prev.ai, _facts);
+    _ai = reusable(_prev && _prev.ai, _facts, recentLedes());
     // writerSubject = what the writer itself produced, kept apart from any
     // subject the owner typed into the draft, so the draft-vs-sent pairs
     // (BRO-8561) compare the owner's edit with the writer's own words.
@@ -3317,7 +3317,7 @@ try {
       const _ownerEdits = process.env.NEWSLETTER_OWNER_EDITS_DISABLED === '1' ? ''
         : _sentEdits.ownerEditsPromptBlock(_sentEdits.ownerEditPairs(_priorState, EDITION));
       if (_ownerEdits) process.stderr.write(`[newsletter] subject writer sees the owner's recent edits\n`);
-      _ai = await writeSubject(_facts, { recent: await recentSubjects(), ownerEdits: _ownerEdits, log: (m) => process.stderr.write(m + '\n') });
+      _ai = await writeSubject(_facts, { recent: await recentSubjects(), recentLedes: recentLedes(), ownerEdits: _ownerEdits, log: (m) => process.stderr.write(m + '\n') });
       if (_ai) _ai = { ..._ai, writerSubject: _ai.subject };
       if (_ai && _ownerSubject) _ai = { ..._ai, subject: _ownerSubject, angle: 'owner edit' };
       if (_ai) process.stderr.write(`[newsletter] AI subject (${_ai.angle}): ${_ai.subject}\n`);
@@ -3475,6 +3475,18 @@ async function ownerEditedSubject(prev) {
   const { draftSubject } = await import('./resend-subject-history.mjs');
   const cur = await draftSubject(process.env.RESEND_API_KEY, `${IS_WE ? 'West End' : 'Scorecard'} Weekly — ${weekStartStr}`);
   return cur && cur !== prev.subject ? cur : null;
+}
+
+// Last four opening paragraphs, both editions, newest first: the writer must
+// not open the same way again (BRO-8855: "X lands at a solid N/100" every week).
+function recentLedes() {
+  return (_priorState.issues || [])
+    // Never a later week: a rerun of an old week must not dodge what came after.
+    .filter(i => i && String(i.weekStart || '') <= weekStartStr && !(i.weekStart === weekStartStr && _issueEdition(i) === EDITION))
+    .map(i => ({ w: String(i.weekStart || ''), l: i.sentLede || i.draftLede || (i.ai && i.ai.lede) || '' }))
+    .filter(x => x.l)
+    .sort((a, b) => b.w.localeCompare(a.w))
+    .slice(0, 4).map(x => x.l);
 }
 
 // Last subjects sent or drafted, both editions, newest first. From the issue

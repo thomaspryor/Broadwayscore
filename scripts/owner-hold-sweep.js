@@ -86,7 +86,18 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     show('model question rejected', model.rejected);
   }
 
-  const done = { released: [], asked: [], failed: [], changed: [] };
+  // BRO-8858: a closed card must not keep the awaiting-owner label.
+  const stale = require('./lib/stale-awaiting-owner.js');
+  let staleLabels = [];
+  if (!only) try { staleLabels = stale.planStaleLabelClears(await stale.fetchClosedWithLabel(deps.graphql || linear.graphql)); } catch (e) { console.error(`owner-hold-sweep: stale-label scan failed: ${e.message}`); process.exitCode = 1; }
+  show(apply ? 'clear awaiting-owner' : 'would clear awaiting-owner', staleLabels.map((r) => ({ ...r, priority: '-', state: 'closed', why: 'closed card still labelled' })));
+
+  const done = { released: [], asked: [], failed: [], changed: [], labelsCleared: [] };
+  if (apply) {
+    for (const r of staleLabels) {
+      try { await linear.updateIssue(r.id, { labelIds: r.labelIds }); done.labelsCleared.push(r.identifier); } catch (e) { console.error(`failed: ${r.identifier}: ${e.message}`); done.failed.push(r.identifier); }
+    }
+  }
   if (apply && (plan.releases.length || plan.questions.length || realBlock.questions.length)) {
     const team = await linear.getTeam();
     const todo = team.states.nodes.find((s) => s.type === 'unstarted' && /^todo$/i.test(s.name)) || team.states.nodes.find((s) => s.type === 'unstarted');
@@ -138,7 +149,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   const summary = {
     mode: apply ? 'apply' : 'dry-run', held: plan.held,
     release: plan.releases.length, ask: plan.questions.length, needsQuestion: plan.needsQuestion.length,
-    leave: plan.leave.length, deferred: plan.deferred.length, realBlockAsk: realBlock.questions.length, realBlockDeferred: realBlock.deferred.length, ...(apply ? { done } : {}),
+    staleLabels: staleLabels.length, leave: plan.leave.length, deferred: plan.deferred.length, realBlockAsk: realBlock.questions.length, realBlockDeferred: realBlock.deferred.length, ...(apply ? { done } : {}),
     ...(model ? { model: { wouldAsk: model.wouldAsk.length, rejected: model.rejected.length, notHeld: model.notHeld.length, parseError: model.parseError } } : {}),
   };
   console.log(args.json ? JSON.stringify(summary) : `owner-hold-sweep: ${JSON.stringify(summary)}`);
