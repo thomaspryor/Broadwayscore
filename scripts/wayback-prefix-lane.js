@@ -7,7 +7,7 @@
  * review under that prefix. Failed queries stay queued for the next pass.
  *
  *   node --env-file=.env scripts/wayback-prefix-lane.js [--budget-min=30] [--concurrency=3] [--status] [--migrate [--dry-run]] [--priority=low|normal]
- * Run by gap-recovery-nightly.js after the driver; safe to run by hand any time (one file per query, atomic).
+ * Run by gap-recovery-nightly.js after the driver; safe to run by hand any time (one file per prefix, atomic).
  */
 const WQ = require('./lib/wayback-query-plan');
 
@@ -22,7 +22,9 @@ async function main() {
   const q = WQ.listQueue({ dir });
   const oldest = q.reduce((m, x) => Math.min(m, x.queuedAt || Infinity), Infinity);
   const hosts = [...new Set(q.map((x) => x.host))];
-  console.log(`wayback-prefix-lane: ${q.length} queued on ${hosts.length} host(s); oldest ${Number.isFinite(oldest) ? `${((Date.now() - oldest) / 3600000).toFixed(1)}h` : '-'}; refused hosts: ${[...WQ.refusedHosts({ dir })].join(', ') || 'none'}`);
+  const memberQs = q.reduce((n, x) => n + WQ.memberQueries(WQ.membersOf(x)).length, 0);
+  const waiting = q.reduce((n, x) => n + WQ.waitingOf(x).length, 0);
+  console.log(`wayback-prefix-lane: ${q.length} queued prefix(es) (${memberQs} review queries, ${waiting} waiting reviews) on ${hosts.length} host(s); oldest ${Number.isFinite(oldest) ? `${((Date.now() - oldest) / 3600000).toFixed(1)}h` : '-'}; refused hosts: ${[...WQ.refusedHosts({ dir })].join(', ') || 'none'}`);
   if (process.argv.includes('--status') || !q.length) return 0;
   const budgetMs = Number(arg('budget-min', '30')) * 60000;
   const { defaultDeps } = require('./lib/gap-url-find');
@@ -33,7 +35,7 @@ async function main() {
   const fetchText = (u, o = {}) => baseFetch(u, { ...o, priority: prio });
   const verbose = process.argv.includes('--verbose');
   const stats = await WQ.drainPrefixQueue({ fetchText, dir, budgetMs, hostConcurrency: Number(arg('concurrency', '3')), log: verbose ? (m) => console.log(`  ${m}`) : () => {} });
-  console.log(`wayback-prefix-lane: ran ${stats.ran}, cached ${stats.ok}, host-refused ${stats.refused}, failed ${stats.failed} (dropped ${stats.dropped}), unblocked ${stats.unblocked} review(s), ${stats.left} left${stats.stopped ? `; stopped: ${stats.stopped}` : ''}`);
+  console.log(`wayback-prefix-lane: ran ${stats.ran}, cached ${stats.ok} (answering ${stats.answeredQueries || 0} review queries), host-refused ${stats.refused}, failed ${stats.failed} (dropped ${stats.dropped}), unblocked ${stats.unblocked} review(s), ${stats.left} left${stats.stopped ? `; stopped: ${stats.stopped}` : ''}`);
   return stats.stopped === 'archive_auth_required' ? 2 : 0;
 }
 
