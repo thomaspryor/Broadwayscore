@@ -319,7 +319,7 @@ function ExternalLinkIcon({ className }: { className?: string }) {
 
 // Compact "score rail" card (owner pick B, 2026-12-07, Metacritic-inspired but
 // shorter): score box on the left, one header line beside it (outlet, tier
-// chip, date, link to the article), then the quote clamped to two lines with
+// chip, date, link to the article), then the quote clamped to three lines (owner pick 2026-12-07) with
 // the byline run in at its end. A clamped quote shows a "more" button and
 // expands on tap; tapping it again collapses it.
 function ClampedQuote({ children, className }: { children: React.ReactNode; className: string }) {
@@ -346,7 +346,7 @@ function ClampedQuote({ children, className }: { children: React.ReactNode; clas
     <div className="relative">
       <p
         ref={ref}
-        className={`${className} ${expanded ? '' : 'line-clamp-2'} ${clamped ? 'quote-fade' : ''} ${toggle ? 'cursor-pointer' : ''}`}
+        className={`${className} ${expanded ? '' : 'line-clamp-3'} ${clamped ? 'quote-fade' : ''} ${toggle ? 'cursor-pointer' : ''}`}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest('a, button')) return;
           // Selecting text to copy it must not collapse the quote.
@@ -361,7 +361,7 @@ function ClampedQuote({ children, className }: { children: React.ReactNode; clas
         {children}
       </p>
       {/* One persistent toggle so keyboard focus stays on it when the state
-          flips. Collapsed it sits over the faded end of the second line;
+          flips. Collapsed it sits over the faded end of the last line;
           expanded it drops under the quote. It lives outside the <p> so the
           fade mask cannot hide it. */}
       {toggle && (
