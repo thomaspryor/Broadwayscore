@@ -136,5 +136,5 @@ test('record-owner-answer.yml: the step that runs the script exports GH_TOKEN', 
   const wf = yaml.load(fs.readFileSync(new URL('../../.github/workflows/record-owner-answer.yml', import.meta.url), 'utf8'));
   const steps = Object.values(wf.jobs).flatMap((j) => j.steps || []).filter((s) => /scripts\/record-owner-answer\.js/.test(s.run || ''));
   assert.ok(steps.length >= 1, 'no step runs scripts/record-owner-answer.js');
-  for (const s of steps) assert.match(String((s.env || {}).GH_TOKEN || ''), /\$\{\{\s*(github\.token|secrets\.GITHUB_TOKEN)\s*\}\}/, `step "${s.name}" lacks GH_TOKEN`);
+  for (const s of steps) assert.match(String((s.env || {}).GH_TOKEN || ''), /^\$\{\{\s*(github\.token|secrets\.GITHUB_TOKEN)\s*\}\}$/, `step "${s.name}" lacks GH_TOKEN`);
 });
