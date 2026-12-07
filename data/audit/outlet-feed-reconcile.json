@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T21:01:15.481Z",
+  "generatedAt": "2026-12-07T22:14:27.891Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -74,6 +74,11 @@
       "openingDate": "2026-12-05"
     },
     {
+      "id": "stick-man-off-west-end-2026",
+      "title": "Stick Man",
+      "openingDate": "2026-12-06"
+    },
+    {
       "id": "diana-the-untold-and-untrue-story-off-broadway-2026",
       "title": "Diana: The Untold and Untrue Story",
       "openingDate": "2026-12-02"
@@ -119,11 +124,19 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
+      "showId": "divine-beyond-the-flamingos-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
       "showId": "a-christmas-carol-a-musical-ghost-story-regional-2026",
       "reason": "no data/review-texts directory for this show"
     },
     {
       "showId": "sacrifices-the-musical-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "human-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
     {
@@ -134,35 +147,11 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
-    },
-    {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
-    },
-    {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "chicagotribune",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1103,
+  "itemsScanned": 1131,
   "matchedGaps": 5,
   "possibleGaps": 3,
   "gaps": [

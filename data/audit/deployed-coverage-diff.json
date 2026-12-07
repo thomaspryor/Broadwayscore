@@ -1,13 +1,48 @@
 {
-  "generatedAt": "2026-12-07T21:01:15.064Z",
+  "generatedAt": "2026-12-07T22:14:27.558Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 363,
+  "checked": 365,
   "clean": 363,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "defective": 2,
+  "byType": {
+    "score-drift": 2
+  },
+  "shows": [
+    {
+      "showId": "pinocchio-globe-off-west-end-2026",
+      "title": "Pinocchio - Globe",
+      "openingDate": "2026-12-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 67.79 vs local 68.25 (Δ0.46)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 8,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-07T22:14:18.810Z"
+    },
+    {
+      "showId": "seven-guitars-off-broadway-2026",
+      "title": "Seven Guitars",
+      "openingDate": "2026-11-23",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85 vs local 84.71 (Δ0.29)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 22,
+      "deployedCount": 22,
+      "firstDefectAt": "2026-12-07T22:14:18.810Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
