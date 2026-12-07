@@ -191,8 +191,8 @@ function memberBody(q, body) {
   return String(body || '').split('\n').filter((line) => {
     const [orig, ts] = line.trim().split(/\s+/);
     if (!orig || !ts) return false;
-    if (lo && padTs(ts, '0') < lo) return false;
-    if (hi && padTs(ts, '0') > hi) return false;
+    if (lo && padTs(ts, '00000000000000') < lo) return false;
+    if (hi && padTs(ts, '00000000000000') > hi) return false;
     return !re || re.test(orig);
   }).join('\n');
 }
