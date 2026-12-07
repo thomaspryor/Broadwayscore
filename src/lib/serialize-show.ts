@@ -1,4 +1,4 @@
-import { getAudienceBuzz, hasEnoughAudienceReviews, hasFullConfidenceAudienceReviews, getAudienceGrade } from '@/lib/data-audience';
+import { getAudienceBuzz, hasEnoughAudienceReviews, hasFullConfidenceAudienceReviews, getAudienceGrade, getTotalAudienceReviews } from '@/lib/data-audience';
 import { getClosingExtensionCount, type ClosingExtension } from '@/lib/closing-label';
 import type { ShowCardShow } from '@/components/show-cards/types';
 import { getTourNowNextForShow } from '@/lib/data-tour-schedule';
@@ -82,6 +82,7 @@ export function serializeShowForClient(
       ? overrides.audienceCombinedScore
       : (hasAudience ? buzz!.combinedScore : null),
     audienceSmallSample: hasAudience && !hasFullConfidenceAudienceReviews(buzz!) ? true : undefined,
+    audienceReviewCount: buzz ? (getTotalAudienceReviews(buzz) || undefined) : undefined,
     audienceGrade: overrides?.audienceGrade !== undefined
       ? overrides.audienceGrade
       : (hasAudience ? getAudienceGrade(buzz!.combinedScore) : null),

@@ -157,8 +157,10 @@ const archiveData = archiveShows.map(show => {
   const buzz = audienceBuzz[show.id];
   let audienceCombinedScore = null;
   let audienceGrade = null;
+  // Active audience reviews, for the list pages' "Most audience reviews" sort (BRO-8901).
+  const audienceReviewCount = buzz ? require('./lib/audience-review-count').countVisibleAudienceReviews(buzz.sources, show) : 0;
   if (buzz && buzz.combinedScore != null) {
-    const totalReviews = require('./lib/audience-review-count').countVisibleAudienceReviews(buzz.sources, show);
+    const totalReviews = audienceReviewCount;
     if (totalReviews >= MIN_AUDIENCE_REVIEWS) {
       audienceCombinedScore = buzz.combinedScore;
       audienceGrade = getAudienceGrade(buzz.combinedScore);
@@ -177,6 +179,7 @@ const archiveData = archiveShows.map(show => {
     audienceCombinedScore,
     audienceGrade,
   };
+  if (audienceReviewCount > 0) entry.audienceReviewCount = audienceReviewCount;
 
   if (show.closingDate) entry.closingDate = show.closingDate;
   if (show.isRevival) entry.isRevival = true;
