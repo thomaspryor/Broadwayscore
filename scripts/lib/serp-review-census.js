@@ -261,11 +261,14 @@ function shouldRunSerpCensus({ inWindow, lastRunAt, now = Date.now(), cooldownHo
 // 2026-12-07: 138 shows in the 21-day window, 121 of them older than 3 days,
 // so a flat 6h cooldown spent ~2,200 SD searches/day mostly on shows whose
 // reviews had already landed. A late review is still found, just up to 18h
-// later (latency, not coverage). SERP_CENSUS_COOLDOWN_HOURS (flat) overrides.
+// later (latency, not coverage), and the final 2 days of the window run at the old 6h cadence. SERP_CENSUS_COOLDOWN_HOURS (flat) overrides.
 const AGE_COOLDOWN_TIERS = [
   { maxAgeDays: 3, hours: DEFAULT_COOLDOWN_HOURS },
   { maxAgeDays: 7, hours: 12 },
-  { maxAgeDays: Infinity, hours: 24 },
+  { maxAgeDays: 19, hours: 24 },
+  // Final sweep (ship-check finding): the last days before the 21-day window closes keep the
+  // original cadence, so a review indexed late is never stranded behind a 24h wait.
+  { maxAgeDays: Infinity, hours: DEFAULT_COOLDOWN_HOURS },
 ];
 function censusCooldownHoursFor(show, now = Date.now()) {
   const anchor = show && (show.openingDate ||

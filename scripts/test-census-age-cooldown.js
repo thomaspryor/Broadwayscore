@@ -7,7 +7,8 @@ assert.strictEqual(censusCooldownHoursFor(open(1), now), 6);
 assert.strictEqual(censusCooldownHoursFor(open(2), now), 6);
 assert.strictEqual(censusCooldownHoursFor(open(5), now), 12);
 assert.strictEqual(censusCooldownHoursFor(open(10), now), 24);
-assert.strictEqual(censusCooldownHoursFor(open(20), now), 24);
+assert.strictEqual(censusCooldownHoursFor(open(18), now), 24);
+assert.strictEqual(censusCooldownHoursFor(open(20), now), 6); // final sweep before the window closes
 assert.strictEqual(censusCooldownHoursFor({}, now), 6);
 // an old show censused 10h ago must not run; a fresh show 10h ago must
 const last = new Date(now - 10 * 36e5).toISOString();
