@@ -893,5 +893,7 @@ describe('addsNothingToReviewedRecord (BRO-8946)', () => {
     assert.equal(gate.addsNothingToReviewedRecord({ ...row, _recoupedClaim: true }, reviewed), false);
     assert.equal(gate.addsNothingToReviewedRecord(row, { designation: 'Fizzle', recouped: null }), false);
     assert.equal(gate.addsNothingToReviewedRecord(row, null), false);
+    assert.equal(gate.addsNothingToReviewedRecord({ ...row, designation: 'Windfall' }, reviewed), false);
+    assert.equal(gate.addsNothingToReviewedRecord(row, { ...reviewed, designation: 'Windfall' }), false);
   });
 });

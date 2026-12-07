@@ -60,6 +60,9 @@ function addsNothingToReviewedRecord(row, existing) {
   if (!row || !existing || existing.humanReviewedDesignation !== true) return false;
   if (hasRecoupedClaim(row) || row.recouped !== false) return false;
   if (existing.recouped === true || existing._recoupedClaim === true) return false;
+  // A reviewed record that reads as a win contradicts "did not recoup"; a row asserting another designation is a claim.
+  if (!isUnrecoupedDesignation(existing.designation)) return false;
+  if (row.designation && canonicalDesignation(row.designation) !== canonicalDesignation(existing.designation)) return false;
   return carriesNoFigures({ ...row, recouped: null });
 }
 
