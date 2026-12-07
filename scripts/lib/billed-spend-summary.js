@@ -59,14 +59,14 @@ function summarize(days) {
 function formatSummary(summary) {
   const usd = (n) => `$${n.toFixed(2)}`;
   const lines = [`Billed spend (data/audit/provider-spend-daily.jsonl, newest day ${summary.newestDay || 'none'})`, ''];
-  lines.push('Provider      Last 7d    Last 30d   Run-rate/mo');
+  lines.push('Provider           Last 7d       Last 30d   Run-rate/mo');
   for (const p of PROVIDERS) {
     const s = summary.providers[p];
     if (s.prepaid) {
-      lines.push(`${p.padEnd(13)} ${(s.credits7.toLocaleString('en-US') + ' cr').padStart(8)}   ${(s.credits30.toLocaleString('en-US') + ' cr').padStart(8)}   prepaid plan, billed flat (no per-call cost)`);
+      lines.push(`${p.padEnd(13)} ${(s.credits7.toLocaleString('en-US') + ' cr').padStart(12)}   ${(s.credits30.toLocaleString('en-US') + ' cr').padStart(12)}   prepaid plan, billed flat (no per-call cost)`);
       continue;
     }
-    lines.push(`${p.padEnd(13)} ${usd(s.last7).padStart(8)}   ${usd(s.last30).padStart(8)}   ${usd(s.monthly).padStart(10)}`);
+    lines.push(`${p.padEnd(13)} ${usd(s.last7).padStart(12)}   ${usd(s.last30).padStart(12)}   ${usd(s.monthly).padStart(10)}`);
   }
   return lines.join('\n');
 }
