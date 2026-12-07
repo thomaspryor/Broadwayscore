@@ -46,7 +46,7 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { baselineKeySet, computeNewViolators, partitionAwaitingRebuild } = require('./lib/outlet-registry-baseline');
+const { baselineKeySet, computeNewViolators, partitionAwaitingRebuild, BASELINE_MAINTENANCE_GRACE_MS } = require('./lib/outlet-registry-baseline');
 const REVIEWS_JSON_PATH = path.join(__dirname, '../data/reviews.json');
 
 // When did the rebuild that produced data/reviews.json START scanning
@@ -1129,11 +1129,12 @@ async function main() {
     const { awaitingRebuild, actionable: newViolators } = partitionAwaitingRebuild(
       computeNewViolators(auditResult.findings.missingFromRegistry, baselineSet).filter((m) => !stagedSet.has(m.outletId)),
       lastRebuildMs(),
+      { nowMs: Date.now(), graceMs: BASELINE_MAINTENANCE_GRACE_MS },
     );
 
     if (auditResult.findings.missingFromRegistry.length > 0 && !JSON_OUTPUT && !UPDATE_MODE) {
       console.log('\n!!! Outlets missing from registry - add them to data/outlet-registry.json !!!');
-      console.log(`    (${auditResult.findings.missingFromRegistry.length - newViolators.length - stagedViolators.length - awaitingRebuild.length} baselined, ${stagedViolators.length} staged by the rebuild, ${awaitingRebuild.length} awaiting their first rebuild, ${newViolators.length} new)`);
+      console.log(`    (${auditResult.findings.missingFromRegistry.length - newViolators.length - stagedViolators.length - awaitingRebuild.length} baselined, ${stagedViolators.length} staged by the rebuild, ${awaitingRebuild.length} awaiting first rebuild / daily baseline run, ${newViolators.length} new)`);
       if (stagedViolators.length > 0) {
         console.log(`\n⏸  Staged by the rebuild (refused a domainless / critic-name / colliding registration — resolve in ${OUTLET_STAGING_PATH}):`);
         for (const v of stagedViolators) console.log(`  ${v.outletId} (${v.count} reviews)`);
