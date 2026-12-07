@@ -45,6 +45,7 @@ const BOUNCE_CAP = 2;
 // the class on the bounce note, on its own line AFTER the heading (the marker + heading prefix is
 // what isPartial/isCrashNote match). A structural bounce keeps the card away from Codex for
 // STRUCTURAL_MEMORY_MS, or until a person comments on the card or a CODEX-OK line says go.
+const OUT_OF_TIME_CLASS = 'out-of-time';
 const BOUNCE_CLASS_RE = /^<!-- codex-bounce-class: ([a-z-]+) -->[ \t]*$/m;
 // BRO-7133: 'blocked-no-change' is a bounce where Codex changed nothing because something outside the code
 // blocks the card (a later date, another repo, the owner's Mac, telemetry or recordings that do not exist yet).
@@ -599,7 +600,10 @@ function codexBouncedRecently(comments, nowMs) {
   const unclaimed = (c) => c === newest && full.length === 1 && nowMs - Date.parse(c.createdAt) >= UNCLAIMED_RETRY_MS
     && !all.some((o) => Date.parse(o.createdAt) > Date.parse(c.createdAt));
   // A full disk is the machine's fault, so it never counts toward the card's two crashes (BRO-5384).
-  return recent.some((c) => isCodexBounce(c.body) && !isPartial(c) && !unclaimed(c))
+  // BRO-8857: a REJECT the run had no time to answer with a fix round ('out-of-time') is the runner's
+  // clock, not Codex failing the card, so it does not start the 14-day wait. It still counts toward
+  // BOUNCE_CAP (codexBounceCapped), so a card that keeps running out of time goes to the Claude lane.
+  return recent.some((c) => isCodexBounce(c.body) && !isPartial(c) && !unclaimed(c) && bounceClassOf(c.body) !== OUT_OF_TIME_CLASS)
     || partials.length >= PARTIAL_MAX_PER_MEMORY
     || partials.some((c) => nowMs - Date.parse(c.createdAt) < PARTIAL_MEMORY_MS)
     || raw.filter((c) => nowMs - Date.parse(c.createdAt) < BOUNCE_MEMORY_MS && isCrashNote(c.body) && !DISK_FULL_RE.test(String(c.body))).length >= 2;
@@ -2227,6 +2231,7 @@ function buildFailureNote(tailText) {
 }
 
 module.exports = {
+  OUT_OF_TIME_CLASS,
   LAND_BLOCKED_WHY,
   AUTOMATED_RETRY_NOTE_MARKERS,
   uiApprovalBlock,

@@ -324,3 +324,14 @@ test('linearStartedTasksForPlan: a started Linear card is OPEN per isTaskOpen, s
   // Never fetched => empty, same contract as linearTasksForPlan's own test.
   assert.equal(wd.linearStartedTasksForPlan(Date.now()).size, 0);
 });
+
+test('linearRefreshDue: the dashboard refetches at most once per interval, failures included (BRO-8857)', () => {
+  const MIN = src.LINEAR_REFRESH_MIN_MS;
+  assert.ok(MIN >= 60_000 && MIN < 10 * 60_000, 'under the 10-minute cache TTL so one failed refresh never empties the queue');
+  const t = 1_000_000_000;
+  assert.equal(src.linearRefreshDue({ ts: 0 }, t), true, 'never fetched');
+  assert.equal(src.linearRefreshDue({ ts: t - 90_000 }, t), false, 'a 90 s tick after a success does not refetch');
+  assert.equal(src.linearRefreshDue({ ts: t - MIN }, t), true);
+  assert.equal(src.linearRefreshDue({ ts: t - 3_600_000, attemptTs: t - 90_000, ok: false }, t), false, 'a failed attempt 90 s ago is not retried every tick');
+  assert.equal(src.linearRefreshDue({ ts: 0, attemptTs: t - MIN - 1 }, t), true);
+});

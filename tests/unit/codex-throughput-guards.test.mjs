@@ -158,3 +158,15 @@ test('a CODEX-OK comment after a Codex bounce lifts the bounced-recently ban; a 
   const mention = { createdAt: '2026-12-06T23:12:00Z', body: 'Outcome: a CODEX-OK line would send it back.' };
   assert.equal(R.codexBouncedRecently([bounce, mention], now), true, 'CODEX-OK mid-sentence is not a go');
 });
+
+test('a REJECT the run had no time to fix does not start the 14-day wait, but still counts toward the cap (BRO-8857)', () => {
+  const now = Date.parse('2026-12-07T02:00:00Z');
+  const note = (cls, iso) => ({ createdAt: iso, body: `${R.BOUNCED_MARKER}\n## Codex runner: not landed, left for the Claude worker\n${R.bounceClassLine(cls)}\n\n1 Codex attempt(s) did not pass the checks.\n\n(The run had no time left for another round.)` });
+  assert.equal(R.OUT_OF_TIME_CLASS, 'out-of-time');
+  assert.equal(R.codexBouncedRecently([note('out-of-time', '2026-12-06T05:36:54Z')], now), false, 'out-of-time alone: Codex may retry now');
+  assert.equal(R.codexBouncedRecently([note('genuine-failure', '2026-12-06T05:36:54Z')], now), true, 'a genuine failure still waits');
+  assert.equal(R.codexBouncedRecently([note('out-of-time', '2026-12-05T05:00:00Z'), note('out-of-time', '2026-12-06T05:00:00Z')], now), true, 'two bounces hit the cap');
+  const src = runnerSrc();
+  assert.match(src, /rejectOutOfTime = check\.verdict === 'REJECT' && c\.hasDiff/, 'the runner flags a REJECT with a change that ran out of run time');
+  assert.match(src, /rejectOutOfTime && bounceClassRaw === 'genuine-failure' \? R\.OUT_OF_TIME_CLASS/, 'and labels only an otherwise-plain bounce out-of-time');
+});
