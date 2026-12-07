@@ -593,7 +593,8 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
     }
 
     // Sort - when filtering by closing_soon, default to sorting by closing date
-    if (statusFilter === 'closing_soon') {
+    // An explicit "Most reviews first" (BRO-8901) wins over the closing-date order.
+    if (statusFilter === 'closing_soon' && sort !== REVIEWS_SORT) {
       // ISO date strings are lexicographically sortable — avoids new Date() overhead
       result.sort((a, b) => {
         const aClose = a.closingDate || '\uffff';

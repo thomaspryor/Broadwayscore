@@ -14,9 +14,9 @@ describe('compareByReviewCount', () => {
     const list = [show('B', 4, 70), show('None', null), show('A', 31, 60), show('C', 12, 90)];
     assert.deepEqual(list.sort(compareByReviewCount).map((s) => s.title), ['A', 'C', 'B', 'None']);
   });
-  test('ties break by critic score, then title', () => {
-    const list = [show('Zed', 10, 80), show('Amy', 10, 80), show('Low', 10, 50), show('High', 10, 95)];
-    assert.deepEqual(list.sort(compareByReviewCount).map((s) => s.title), ['High', 'Amy', 'Zed', 'Low']);
+  test('ties break alphabetically, never by (possibly hidden) score', () => {
+    const list = [show('Zed', 10, 95), show('amy', 10, 40), show('Low', 10, 50)];
+    assert.deepEqual(list.sort(compareByReviewCount).map((s) => s.title), ['amy', 'Low', 'Zed']);
   });
 });
 
@@ -42,6 +42,11 @@ describe('every filter-panel page wires the reviews sort', () => {
       assert.match(src, /case 'reviews':\s*\n\s*return compareByReviewCount/, 'sorts by review count');
       assert.match(src, new RegExp(`'${REVIEWS_SORT}'\\]`), "accepts 'reviews' as a URL sort value");
       assert.match(src, /withReviewsSortChip\(panel\.chips/, 'shows the sort chip');
+      // A status-specific default order (e.g. Closing soon by date) must yield to it.
+      // Only branches that reorder (call .sort within a few lines), not the status filter itself.
+      for (const m of src.matchAll(/if \(statusFilter === 'closing_soon'[^)]*\) \{(?:[^\n]*\n){1,4}[^\n]*\.sort\(/g)) {
+        assert.match(m[0], /sort !== REVIEWS_SORT/, `closing-soon order overrides the reviews sort: ${m[0].split('\n')[0]}`);
+      }
     });
   }
 });
