@@ -420,6 +420,22 @@ function laneShadowFrom({ report = null, liveRows = [], ledgerRows = [], importe
   };
 }
 
+/** BRO-8905: a ledger/log import must not wipe what an earlier shadow import recorded (startedAt, site-live rows). */
+function mergeLaneShadow(prev, next) {
+  if (!prev) return next;
+  const minBy = (a = {}, b = {}) => { const o = { ...a }; for (const [k, v] of Object.entries(b)) if (!o[k] || toMs(v) < toMs(o[k])) o[k] = v; return o; };
+  const firsts = [prev.firstDiscoveredAt, next.firstDiscoveredAt].filter(Boolean).sort();
+  return {
+    ...prev, ...next,
+    startedAt: prev.startedAt || next.startedAt, pollFailures: prev.pollFailures != null ? prev.pollFailures : next.pollFailures,
+    liveFirstSeen: (prev.liveFirstSeen && prev.liveFirstSeen.length) ? prev.liveFirstSeen : next.liveFirstSeen,
+    firstDiscoveredAt: firsts[0] || null,
+    discoveredByOutlet: minBy(prev.discoveredByOutlet, next.discoveredByOutlet),
+    publishedByOutlet: minBy(prev.publishedByOutlet, next.publishedByOutlet),
+    bwwRoundupUrl: next.bwwRoundupUrl || prev.bwwRoundupUrl || null,
+  };
+}
+
 /**
  * BRO-8905: the published copy carries only the calendar day (publish.js toCalendarDay), so a lane-published night had
  * no clock-time publish for the grader and fell back to the assumed embargo. The lane ledger keeps each outlet page's own
@@ -439,7 +455,7 @@ function stampLanePublishInstants(rec) {
     const at = oid && by[oid];
     const atMs = toMs(at);
     const dayMs = p.publishAt ? toMs(String(p.publishAt).slice(0, 10)) : null;
-    if (atMs == null || dayMs == null || Math.abs(atMs - dayMs) > 36 * HOUR) continue;
+    if (atMs == null || dayMs == null || atMs < dayMs - 12 * HOUR || atMs > dayMs + 34 * HOUR) continue; // the site's own day, market-local evening included
     p.publishAt = new Date(atMs).toISOString();
     p.publishPrecision = 'exact';
     p.publishSource = 'lane-ledger-outlet-page';
@@ -805,6 +821,11 @@ function evaluateCheck(rec, opts = {}) {
     return { verdict: 'EMBARGO-LATER', gates: [{ name: 'embargo-later', status: 'info', required: false,
       detail: `Reviews are embargoed to ${later}; ${night} was the opening date. Grade the ${later} press-night record instead.` }] };
   }
+  // BRO-8905: stamped instants are re-applied to a copy, so a review first seen after the import still gets its exact time.
+  if (rec && rec.laneShadow && rec.laneShadow.publishedByOutlet && Object.keys(rec.laneShadow.publishedByOutlet).length) {
+    rec = JSON.parse(JSON.stringify(rec));
+    stampLanePublishInstants(rec);
+  }
   const result = gradeNight(rec, { ...DEFAULT_GATES, ...opts });
   const rel = rec ? observedRelease(rec) : null;
   if (!rel) return result;
@@ -1018,9 +1039,17 @@ function latePublishProven(rec, rel) {
   const ls = rec.laneShadow;
   const relMs = toMs(rel.observedAt);
   if (!ls || relMs == null || !ls.discoveredByOutlet) return false;
-  const exactOutlets = new Set(Object.keys(ls.publishedByOutlet || {}));
-  for (const p of rec.perReview || []) if (p.publishPrecision === 'exact' && isNightReview(p, rec.night)) exactOutlets.add(outletIdOf(p.outlet));
-  return Object.entries(ls.discoveredByOutlet).every(([oid, at]) => exactOutlets.has(oid) || toMs(at) >= relMs);
+  const nightRows = (rec.perReview || []).filter((p) => isNightReview(p, rec.night));
+  const exactRows = new Set(nightRows.filter((p) => p.publishPrecision === 'exact').map((p) => outletIdOf(p.outlet)));
+  // Any evidence of an earlier publish blocks the proof: a ledger instant before the start that never reached a review
+  // row, a review with no exact time that was live (or found by the lane) before the start.
+  for (const [oid, at] of Object.entries(ls.publishedByOutlet || {})) if (toMs(at) < relMs && !exactRows.has(oid)) return false;
+  for (const p of nightRows) {
+    if (p.publishPrecision === 'exact') continue;
+    const live = toMs(p.firstLiveAt);
+    if (live != null && live < relMs) return false;
+  }
+  return Object.entries(ls.discoveredByOutlet).every(([oid, at]) => exactRows.has(oid) || (ls.publishedByOutlet && toMs(ls.publishedByOutlet[oid]) >= relMs) || toMs(at) >= relMs);
 }
 
 /** What the observed release time was taken from, for the CLI and audit-note wording. */
@@ -1112,7 +1141,7 @@ module.exports = {
   SCHEMA_VERSION, OFFSET_HOURS, DEFAULT_GATES, EMBARGO_HOUR_LOCAL, PROBE_LEAD_MIN, LATE_RELEASE_MIN,
   defaultEmbargoAt, pressNightDate, marketEmbargoAt, embargoInfo, embargoAssumed, embargoOverrideProblem, embargoOverrideReachWarning, classifyEmbargo,
   observedRelease, releaseSourceLabel, observedRecord, observedCoverage2h, probeDue, probeEmbargo, recordPath, emptyRecord, reviewKey, applySample, firstOutletPublish,
-  runProbe, referenceFrom, evaluateCheck, isNightReview, firstNightLive, laneShadowFrom, stampLanePublishInstants, coverageAt,
+  runProbe, referenceFrom, evaluateCheck, isNightReview, firstNightLive, laneShadowFrom, mergeLaneShadow, stampLanePublishInstants, coverageAt,
   filterCensus, sameNightCheck, outletLiveMs,
   publishPath, stampPublishedBy, addManualAction, nightManualActions,
 };

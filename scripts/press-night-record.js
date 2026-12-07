@@ -362,7 +362,7 @@ async function main() {
     let parsed;
     try { parsed = readLaneShadow(path.resolve(dirArg), showId, night); } catch (e) { console.error(`[press-night] ${e.message}`); return 1; }
     if (!parsed) { console.log(`[press-night] no lane-shadow files under ${dirArg}; record unchanged`); return 0; }
-    rec.laneShadow = lib.laneShadowFrom({ ...parsed, importedAt: new Date().toISOString(), runId: arg('run-id') });
+    rec.laneShadow = lib.mergeLaneShadow(rec.laneShadow, lib.laneShadowFrom({ ...parsed, importedAt: new Date().toISOString(), runId: arg('run-id') }));
     const upgraded = lib.stampLanePublishInstants(rec);
     writeRecord(file, rec);
     const ls = rec.laneShadow;
@@ -378,7 +378,7 @@ async function main() {
     const { parseLedgerLog } = require('./lib/opening-night-lane/ledger');
     const ledgerRows = parseLedgerLog(fs.readFileSync(path.resolve(logArg), 'utf8'), { show: showId, night });
     if (!ledgerRows.length) { console.log(`[press-night] no lane-ledger lines in ${logArg}; record unchanged`); return 0; }
-    rec.laneShadow = lib.laneShadowFrom({ ledgerRows, importedAt: new Date().toISOString(), runId: arg('run-id') });
+    rec.laneShadow = lib.mergeLaneShadow(rec.laneShadow, lib.laneShadowFrom({ ledgerRows: ledgerRows.filter((e) => e.stage === 'discovered'), importedAt: new Date().toISOString(), runId: arg('run-id') }));
     const upgraded = lib.stampLanePublishInstants(rec);
     writeRecord(file, rec);
     console.log(`[press-night] lane log imported: ${ledgerRows.length} ledger lines, first discovery ${rec.laneShadow.firstDiscoveredAt || 'none'}, ${upgraded} review(s) given an exact outlet publish time`);

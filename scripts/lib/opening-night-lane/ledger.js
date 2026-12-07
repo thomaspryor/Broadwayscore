@@ -67,7 +67,9 @@ function echoSuffix(ev) {
 /** Rebuild ledger events from job-log text ("[lane-ledger] <at> <stage> <key> [publishedAt=..] [outlet=..]"). Pure. */
 function parseLedgerLog(text, { show, night } = {}) {
   const events = [];
-  const re = /\[lane-ledger\] (\d{4}-\d{2}-\d{2}T[\d:.]+Z) (\S+) (\S+)((?: publishedAt=\S+| outlet=\S+)*)\s*$/;
+  // The key is a URL (no spaces); the suffix is parsed from the end so a key containing "outlet=" cannot be misread.
+  // Only `discovered` lines carry instants, and only those are read back (a stray stdout line cannot inject later stages).
+  const re = /\[lane-ledger\] (\d{4}-\d{2}-\d{2}T[\d:.]+Z) (\S+) (\S+?)((?: publishedAt=\d{4}-\d{2}-\d{2}T[\d:.]+Z)?(?: outlet=[a-z0-9-]+)?)\s*$/;
   for (const line of String(text || '').split('\n')) {
     const m = re.exec(line.replace(/\r$/, ''));
     if (!m || !STAGES.includes(m[2])) continue;

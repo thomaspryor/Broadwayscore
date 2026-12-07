@@ -97,3 +97,56 @@ test('ledger: discovered line carries the instant through the job log and parses
   assert.equal(back.meta.outletId, 'variety');
   assert.equal(ledger.parseLedgerLog('[lane-ledger] 2026-12-07T04:30:06.148Z discovered https://a.b/c', {}).length, 1, 'old lines without a suffix still parse');
 });
+
+test('an earlier ledger instant that never reached a review row blocks the late start', () => {
+  const rec = night({ ledgerRows: [
+    disc(t('04:30'), 'https://variety.com/2026/legit/reviews/galileo', { outletId: 'variety', publishedAt: t('04:28') }),
+    disc(t('04:32'), 'https://chicagotribune.com/2026/12/06/galileo', { outletId: 'chicago-tribune', publishedAt: t('04:29') }),
+    disc(t('04:33'), 'https://nytimes.com/x', { outletId: 'nytimes', publishedAt: t('03:20') }), // not on the site: never stamped
+  ] });
+  const res = lib.evaluateCheck(rec);
+  assert.equal(res.release.verdictUses, 'assumed');
+});
+
+test('an earlier date-only review that was already live before the start blocks the late start', () => {
+  const rec = lib.emptyRecord({ showId: 'galileo-2026', night: '2026-12-06', market: 'broadway', embargoAt: EMB, embargoSource: 'market-default' });
+  lib.applySample(rec, { at: t('02:55'), reviews: [] });
+  lib.applySample(rec, { at: t('03:40'), reviews: [rv('Some Blog', 'Z', { tier: 3 })] }); // live at 03:40, date-only
+  lib.applySample(rec, { at: t('04:45'), reviews: [rv('Some Blog', 'Z', { tier: 3 }), rv('Variety', 'A')] });
+  rec.publishedBy = { path: 'lane', method: 'lane-only-decision', checks: [] };
+  rec.laneShadow = lib.laneShadowFrom({ ledgerRows: [disc(t('04:30'), 'https://variety.com/x', { outletId: 'variety', publishedAt: t('04:28') })] });
+  lib.stampLanePublishInstants(rec);
+  const res = lib.evaluateCheck(rec);
+  assert.notEqual(res.release && res.release.verdictUses, 'observed');
+});
+
+test('only a date read off the outlet page is written to the ledger (feed and aggregator dates are not)', () => {
+  const discovery = require('../../scripts/lib/opening-night-lane/discovery.js');
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8905-'));
+  discovery.recordDiscovered(dir, { show: 'galileo-2026', night: '2026-12-06', now: Date.parse(t('04:30')), admitted: [
+    { url: 'https://variety.com/a', key: 'https://variety.com/a', adapter: 'x', source: 'outlet-index', outletId: 'variety', publishDate: t('04:28'), publishDateFromPage: true },
+    { url: 'https://nypost.com/b', key: 'https://nypost.com/b', adapter: 'x', source: 'outlet-index', outletId: 'nypost', publishDate: t('06:00') }, // a feed/aggregator time
+  ] });
+  const { events } = ledger.readLedger(dir, 'galileo-2026', '2026-12-06');
+  assert.equal(events.find((e) => e.reviewKey.includes('variety')).meta.publishedAt, t('04:28'));
+  assert.equal(events.find((e) => e.reviewKey.includes('nypost')).meta.publishedAt, undefined);
+});
+
+test('a ledger or log import merges into an earlier shadow import instead of replacing it', () => {
+  const prev = { startedAt: t('01:00'), pollFailures: 0, liveFirstSeen: [{ outlet: 'V', at: t('04:40') }], firstDiscoveredAt: t('04:31'), discoveredByOutlet: { variety: t('04:31') }, publishedByOutlet: {} };
+  const next = lib.laneShadowFrom({ ledgerRows: [disc(t('04:30'), 'https://variety.com/x', { outletId: 'variety', publishedAt: t('04:28') })] });
+  const m = lib.mergeLaneShadow(prev, next);
+  assert.equal(m.startedAt, t('01:00'));
+  assert.equal(m.liveFirstSeen.length, 1);
+  assert.equal(m.firstDiscoveredAt, t('04:30'));
+  assert.equal(m.publishedByOutlet.variety, t('04:28'));
+});
+
+test('log parse: a URL containing "outlet=" is not misread and non-discovered lines carry no instants', () => {
+  const [a] = ledger.parseLedgerLog('x [lane-ledger] 2026-12-07T04:30:06.148Z discovered https://a.b/c?outlet=evil publishedAt=2026-12-07T04:28:00.000Z outlet=variety', {});
+  assert.equal(a.reviewKey, 'https://a.b/c?outlet=evil');
+  assert.equal(a.meta.outletId, 'variety');
+});

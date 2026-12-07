@@ -395,6 +395,20 @@ jobs:
           retention-days: 30
           overwrite: true
 
+      # BRO-8905: the night's lane ledger (each review's discovery time and the outlet page's own publish instant) for the
+      # press-night grader. A distinct name from the shadow job's lane-shadow-* artifact, which overwrite:true would replace.
+      # The grader's probe imports it (press-night-probe.yml); the same lines are also echoed to this job's log.
+      - name: Upload the lane ledger
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lane-ledger-${{ inputs.show }}-${{ inputs.night }}
+          path: data/opening-night/ledger
+          if-no-files-found: ignore
+          retention-days: 90
+          overwrite: true
+
       # BRO-6620: an explicit stood-down marker for LANE_ONLY_MARKETS. The old path (Express retry dispatch, poller
       # rebuild/deploy) reads data/opening-night/lane-stood-down/<show>__<night>.json, never this job's conclusion, and
       # comes back on when the marker's holder is the live lease's holder. Main only and continue-on-error: a failed write or
