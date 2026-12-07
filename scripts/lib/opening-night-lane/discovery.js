@@ -1863,10 +1863,24 @@ function loadSeen(ledgerDir, show, night, onDiskUrls = []) {
   return seen;
 }
 
+/**
+ * BRO-8905: the outlet's own publish instant, so the press-night grader can start its clock at the real drop instead of
+ * an assumed embargo. Only a full timestamp counts (a bare day says nothing about the hour), and it is the page's own
+ * text, never the lane's clock. The published copy stays date-only (publish.js toCalendarDay).
+ */
+function publishMeta(a) {
+  const d = a && a.publishDate;
+  const ms = typeof d === 'string' && /T\d{2}:\d{2}/.test(d) ? Date.parse(d) : NaN;
+  return {
+    ...(a && a.outletId ? { outletId: a.outletId } : {}),
+    ...(Number.isFinite(ms) ? { publishedAt: new Date(ms).toISOString() } : {}),
+  };
+}
+
 /** Log each admitted URL as `discovered`. Ledger keys are canonical URLs so loadSeen sees them next pass. */
 function recordDiscovered(ledgerDir, { show, night, admitted, now = Date.now() }) {
   for (const a of admitted) {
-    ledger.appendEvent(ledgerDir, { show, night, reviewKey: a.key || canonicalUrl(a.url), stage: 'discovered', at: now, meta: { adapter: a.adapter, via: a.via || null, source: a.source, url: a.url } });
+    ledger.appendEvent(ledgerDir, { show, night, reviewKey: a.key || canonicalUrl(a.url), stage: 'discovered', at: now, meta: { adapter: a.adapter, via: a.via || null, source: a.source, url: a.url, ...publishMeta(a) } });
   }
   return admitted.length;
 }

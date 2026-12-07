@@ -156,7 +156,7 @@ function readLaneShadow(dir, showId, night) {
   const report = findFiles(dir, (p) => path.basename(p) === 'shadow-report.json')[0];
   const live = findFiles(dir, (p) => path.basename(p) === 'live-first-seen.jsonl')[0];
   const ledger = findFiles(dir, (p) => path.basename(p) === `${showId}-${night}.jsonl`)[0];
-  if (!report && !live) return null;
+  if (!report && !live && !ledger) return null; // BRO-8905: a lane-only night has a ledger and no shadow report
   let rep = null;
   try { rep = report ? JSON.parse(fs.readFileSync(report, 'utf8')) : null; } catch (_) { rep = null; }
   if (rep && (rep.show !== showId || rep.night !== night)) throw new Error(`lane shadow is for ${rep.show} ${rep.night}, not ${showId} ${night}`);
@@ -363,9 +363,25 @@ async function main() {
     try { parsed = readLaneShadow(path.resolve(dirArg), showId, night); } catch (e) { console.error(`[press-night] ${e.message}`); return 1; }
     if (!parsed) { console.log(`[press-night] no lane-shadow files under ${dirArg}; record unchanged`); return 0; }
     rec.laneShadow = lib.laneShadowFrom({ ...parsed, importedAt: new Date().toISOString(), runId: arg('run-id') });
+    const upgraded = lib.stampLanePublishInstants(rec);
     writeRecord(file, rec);
     const ls = rec.laneShadow;
-    console.log(`[press-night] lane shadow imported: ${ls.liveFirstSeen.length} site-live rows, first discovery ${ls.firstDiscoveredAt || 'none'}, BWW roundup ${ls.bwwRoundupUrl || 'none'}`);
+    console.log(`[press-night] lane shadow imported: ${ls.liveFirstSeen.length} site-live rows, first discovery ${ls.firstDiscoveredAt || 'none'}, BWW roundup ${ls.bwwRoundupUrl || 'none'}, ${upgraded} review(s) given an exact outlet publish time`);
+    return 0;
+  }
+
+  // BRO-8905: the same import from the night job's log ("[lane-ledger] ..." lines), the one record that survives a runner
+  // dying mid-night and that exists before the end-of-job artifact does.
+  if (arg('import-lane-log') != null) {
+    const logArg = arg('import-lane-log');
+    if (!logArg) { console.error('[press-night] --import-lane-log=FILE required'); return 2; }
+    const { parseLedgerLog } = require('./lib/opening-night-lane/ledger');
+    const ledgerRows = parseLedgerLog(fs.readFileSync(path.resolve(logArg), 'utf8'), { show: showId, night });
+    if (!ledgerRows.length) { console.log(`[press-night] no lane-ledger lines in ${logArg}; record unchanged`); return 0; }
+    rec.laneShadow = lib.laneShadowFrom({ ledgerRows, importedAt: new Date().toISOString(), runId: arg('run-id') });
+    const upgraded = lib.stampLanePublishInstants(rec);
+    writeRecord(file, rec);
+    console.log(`[press-night] lane log imported: ${ledgerRows.length} ledger lines, first discovery ${rec.laneShadow.firstDiscoveredAt || 'none'}, ${upgraded} review(s) given an exact outlet publish time`);
     return 0;
   }
 
