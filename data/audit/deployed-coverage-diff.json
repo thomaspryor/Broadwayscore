@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-06T23:26:32.267Z",
+  "generatedAt": "2026-12-07T01:10:38.248Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 377,
-  "clean": 377,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "checked": 372,
+  "clean": 371,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "pinocchio-globe-off-west-end-2026",
+      "title": "Pinocchio - Globe",
+      "openingDate": "2026-11-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 71.5 vs local 72.93 (Δ1.43)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-07T01:10:28.867Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

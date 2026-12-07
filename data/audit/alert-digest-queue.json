@@ -605,20 +605,6 @@
     "queuedAt": "2026-12-06T21:01:17.387Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-06.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-06T23:26:01.444Z"
-  },
-  {
     "conditionKey": "opening-night-publish-date-pre-opening:a-christmas-for-the-birds-regional-2026",
     "title": "Pre-opening publishDate on A Christmas for the Birds",
     "description": "boston-globe/Joanne Chang SHIPPED with publishDate 2026-11-30 (5d before openingDate 2026-12-05): https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds/",
@@ -776,6 +762,20 @@
       }
     ],
     "queuedAt": "2026-12-07T00:23:30.588Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-07.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-07T01:10:12.825Z"
   },
   {
     "conditionKey": "land:land/bro-8849-void2",
