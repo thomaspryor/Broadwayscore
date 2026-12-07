@@ -377,5 +377,19 @@
       }
     ],
     "queuedAt": "2026-12-07T15:53:52.614Z"
+  },
+  {
+    "conditionKey": "pending-drain-growth",
+    "title": "_pending grew by 59 files over 4 sweeps",
+    "description": "The _pending backlog rose on every one of the last 4 sweeps (now 6205): intake is outrunning the drain, or a discovery path is writing junk.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-07T16:12:30.878Z"
   }
 ]
