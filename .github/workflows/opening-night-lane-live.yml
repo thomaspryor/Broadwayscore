@@ -305,6 +305,10 @@ jobs:
           OPENING_NIGHT_LANE_WINDOW_MIN: '270'
           # BRO-7280: with the pre-embargo window on, the lane starts up to 60 min earlier and runs this long instead.
           OPENING_NIGHT_LANE_WINDOW_PREEMBARGO_MIN: '275'
+          # BRO-8906: must equal this step's timeout-minutes (tests/unit/lane-runner-stop-margin.test.mjs checks). The lane ends
+          # discovery early enough, and caps its verified-live polling, so everything is over 10+ min before the step is killed.
+          # The effective discovery window is therefore min(window, cap - 10 - 15) = 260 min, shorter than the 270/275 above.
+          OPENING_NIGHT_LANE_STEP_CAP_MIN: '285'
           LANE_PREEMBARGO_DIRECT_ONLY: ${{ needs.night-wait.outputs.preembargo }}
           # BRO-7283: comparative settle kill switch (default off; opening-night-lane-switch.yml sets it to true).
           LANE_COMPARATIVE_SETTLE_ENABLED: ${{ vars.LANE_COMPARATIVE_SETTLE_ENABLED }}
@@ -394,6 +398,15 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
           overwrite: true
+
+      # BRO-8906: the lane's local rebuild leaves public/data (build output) modified in this workspace. Nothing pushes it
+      # (lane core publishing does that), but push-with-retry then sets it aside and warns on every later push step (the
+      # Galileo night "autostash" warning). Discard it so only the files a step meant to commit are ever dirty.
+      - name: Discard the lane's local public/data build output (BRO-8906)
+        if: always() && steps.lane.outcome != 'skipped'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: git checkout -- public/data 2>&1 || echo "::notice::nothing to discard in public/data"
 
       # BRO-6620: an explicit stood-down marker for LANE_ONLY_MARKETS. The old path (Express retry dispatch, poller
       # rebuild/deploy) reads data/opening-night/lane-stood-down/<show>__<night>.json, never this job's conclusion, and

@@ -37,6 +37,7 @@ const discovery = require('./discovery');
 const nearMiss = require('./near-miss');
 const trust = require('./trust-model');
 const publish = require('./publish');
+const { clampVerifyTimeoutMs } = require('./lane-stop-margin');
 const { createLaneReviewWriter } = require('./persist');
 const inbox = require('./manual-inbox');
 const { TAKEDOWN_FIELDS } = inbox;
@@ -171,7 +172,7 @@ function loadDone(ledgerDir, show, night, onDiskUrls = []) {
  */
 async function runLaneNight({
   show, night, openingDate, timeZone, adapters, fetchText, ledgerDir, fetchReview, scoreReview, publishPorts, makePublishPorts, dryRun = false,
-  onDiskUrls = [], onDiskRows = [], priorRunUrls = [], priorRunVenues = [], maxInflight = 3, midPassPublishAfterMs = 3 * 60 * 1000 /* BRO-8669: was 5 min, see maybePublish */, midPassTickMs = Math.min(midPassPublishAfterMs, 30 * 1000), now, wait, forkClock, latency = {}, passIntervalMs = 2 * 60 * 1000, maxPasses = 1000, windowMs = 6 * 60 * 60 * 1000,
+  onDiskUrls = [], onDiskRows = [], priorRunUrls = [], priorRunVenues = [], maxInflight = 3, midPassPublishAfterMs = 3 * 60 * 1000 /* BRO-8669: was 5 min, see maybePublish */, midPassTickMs = Math.min(midPassPublishAfterMs, 30 * 1000), now, wait, forkClock, latency = {}, passIntervalMs = 2 * 60 * 1000, maxPasses = 1000, windowMs = 6 * 60 * 60 * 1000, hardStopMs,
   startedAt, serpClockStartMs, onAdmitted, publishTimeoutMs, pollMs, reviewTextsDir, shouldStop = () => false, abandonPending = () => false, missingOutlets = [], settleComparative = null, settleMaxRuns = 25,
   onPressSignals = null, claimSourceAlarm = null, allShows = [], adaptersConfig = {},
   readInbox = null, markInbox = null,
@@ -447,7 +448,7 @@ async function runLaneNight({
     try {
       const res = await publish.publishLaneReviews({
         show: show.id, showRecord: show, night, rows: batch, ...(takedownArg.length ? { takedown: takedownArg } : {}), ...(remove.length ? { remove: remove.map(({ criticName, outletId, primaryOutlet }) => ({ criticName, outletId, primaryOutletId: primaryOutlet })) } : {}), ledgerDir, ports: makePublishPorts ? makePublishPorts(clock) : publishPorts, now: clock.now, sleep: clock.wait,
-        openingDate, dryRun, withdrawn: (k) => (withdrawing.get(k) || 0) > mySeq, ...(remove.length ? { onDataPushed: markWithdrawn } : {}), ...(onDeployed ? { onDeployed } : {}), ...(timeZone ? { timeZone } : {}), ...(pollMs ? { pollMs } : {}), ...(publishTimeoutMs ? { timeoutMs: publishTimeoutMs } : {}),
+        openingDate, dryRun, withdrawn: (k) => (withdrawing.get(k) || 0) > mySeq, ...(remove.length ? { onDataPushed: markWithdrawn } : {}), ...(onDeployed ? { onDeployed } : {}), ...(timeZone ? { timeZone } : {}), ...(pollMs ? { pollMs } : {}), ...(hardStopMs >= 0 ? { timeoutMs: clampVerifyTimeoutMs({ timeoutMs: publishTimeoutMs || publish.DEFAULT_TIMEOUT_MS, startMs: t0, hardStopMs, nowMs: clock.now() }) } : publishTimeoutMs ? { timeoutMs: publishTimeoutMs } : {}),
       });
       published.push(res);
       // BRO-7958: take-downs the merge did (and the live site stopped showing) or found nothing to remove: done. One the live
@@ -843,9 +844,12 @@ async function runLaneNight({
 
   // Window over: flush what is queued and let the in-flight batch finish, so nothing scored is left unpublished.
   // A stand-down skips the queue and only waits for in-flight batches, so the lease is released quickly.
+  // BRO-8906: past the hard stop no new publish starts (rows a timed-out poll re-queued stay unpublished and are reported),
+  // or each retry's push, deploy and poll would carry the drain past the step cap again.
+  const pastHardStop = () => hardStopMs >= 0 && now() - t0 >= hardStopMs;
   if (forkClock) {
     let guard = 0;
-    while ((pending.length || stagedTakedowns.length) && !abandonPending() && guard++ < 20) {
+    while ((pending.length || stagedTakedowns.length) && !abandonPending() && !pastHardStop() && guard++ < 20) {
       const clock = forkClock(now());
       await publishBatch(pending.splice(0), clock);
       busyUntil.push(clock.now());
@@ -856,7 +860,7 @@ async function runLaneNight({
     // try is a push and a deploy dispatch. What is left is reported unpublished and paged (BRO-7159 what-else).
     const publishErrors = () => errors.filter((e) => e.adapter === 'publish').length;
     const errorsBefore = publishErrors();
-    const publishable = () => (pending.length > 0 || stagedTakedowns.some((t) => !t.inflight)) && !abandonPending() && publishErrors() - errorsBefore < 3;
+    const publishable = () => (pending.length > 0 || stagedTakedowns.some((t) => !t.inflight)) && !abandonPending() && !pastHardStop() && publishErrors() - errorsBefore < 3;
     while ((inflight.size || publishable()) && guard++ < 40) {
       if (publishable() && pushing.size < Math.max(1, maxInflight)) await maybePublish();
       else await Promise.race(publishable() && pushing.size ? [...pushing].map((x) => x.done) : [...inflight]);
