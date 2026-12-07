@@ -83,14 +83,25 @@ function peakHour(rows) {
   return best;
 }
 
-/** PURE. Rows still active inside the last `hours` before nowMs; rows without a timestamp are kept. */
+/**
+ * PURE. Rows clipped to the last `hours` before nowMs: a row that ran across
+ * the cutoff keeps only the share of its requests that fell inside (spread
+ * evenly, as in hourlyBuckets). Rows without a timestamp are kept whole.
+ */
 function withinWindow(rows, hours, nowMs) {
   if (!hours) return rows;
   const cutoff = nowMs - hours * 3.6e6;
-  return rows.filter((r) => {
+  const out = [];
+  for (const r of rows) {
     const t = Date.parse(r.startedAt);
-    return !Number.isFinite(t) || t + Math.max(Number(r.durationMs) || 0, 0) >= cutoff;
-  });
+    if (!Number.isFinite(t)) { out.push(r); continue; }
+    const dur = Math.max(Number(r.durationMs) || 0, 0);
+    if (t + dur < cutoff) continue;
+    if (t >= cutoff || !dur) { out.push(r); continue; }
+    const share = (t + dur - cutoff) / dur;
+    out.push({ ...r, startedAt: new Date(cutoff).toISOString(), durationMs: t + dur - cutoff, requests: Math.round(r.requests * share * 10) / 10 });
+  }
+  return out;
 }
 
 /** Runs per hour for one 5-field cron expression (the shapes this repo uses). Pure. */
@@ -123,7 +134,7 @@ function main(argv) {
   if (argv.includes('--json')) return console.log(JSON.stringify(agg, null, 1));
   console.log(`Linear usage: ${agg.total} requests over ${agg.windowHours}h = ${agg.perHour}/hour (limit 2500/hour)`);
   console.log(agg.peak
-    ? `Peak hour: ${agg.peak.hour} = ${agg.peak.requests} requests (limit 2500/hour); 429s in window: ${agg.rateLimitedTotal}`
+    ? `Peak hour: ${agg.peak.hour} = ${agg.peak.requests} requests (limit 2500/hour; estimate: a long-running process's requests are spread evenly over its life); 429s in window: ${agg.rateLimitedTotal}`
     : `Peak hour: n/a (no timestamped rows); 429s in window: ${agg.rateLimitedTotal}`);
   for (const a of agg.ranked.slice(0, 10)) {
     console.log(`${String(a.perHour).padStart(7)}/h ${String(a.share).padStart(5)}%  runs=${a.runs} 429s=${a.rateLimited} min-remaining=${a.remainingMin ?? 'n/a'}  ${a.caller}`);

@@ -209,8 +209,9 @@ async function main(argv = process.argv.slice(2)) {
 
 // BRO-3431 Linear pass. BRO-8846: under --fix, one workspace comment search
 // for the DONE-GATE-BYPASS line gates the per-candidate live reads (~505
-// getIssue per run before). Search failure or truncation skips the live pass
-// for this run (it is retried 6 hours later); there is no per-card fallback.
+// getIssue per run before). Search failure skips the live pass for this run
+// (retried 6 hours later); there is no per-card fallback. A capped search
+// still checks the matches it returned.
 // opts.listComments / opts.correct / opts.log are test injection points.
 async function reconcileLinearDeadLaunches(entries, opts = {}) {
   const { fix = false, git } = opts;
@@ -223,6 +224,7 @@ async function reconcileLinearDeadLaunches(entries, opts = {}) {
     return { candidates: 0, checked: 0 };
   }
   const total = linearCandidates.length;
+  let truncated = false;
   if (fix) {
     const listComments = opts.listComments || require('./lib/linear-client.js').listRecentCommentsContaining;
     let comments;
@@ -233,10 +235,10 @@ async function reconcileLinearDeadLaunches(entries, opts = {}) {
       return { candidates: total, checked: 0, skipped: 'search-failed' };
     }
     const filtered = src.candidatesWithBypassComment(linearCandidates, comments);
-    if (!filtered.complete) {
-      warn(`  WARN bypass-comment search hit its ${src.BYPASS_LISTING_MAX}-row cap; skipping the live Linear pass this run`);
-      return { candidates: total, checked: 0, skipped: 'search-truncated' };
-    }
+    // A capped search is newest-first: the matches it did return are real,
+    // older ones may be missing. Check what it found and say so (review).
+    truncated = !filtered.complete;
+    if (truncated) warn(`  WARN bypass-comment search hit its ${src.BYPASS_LISTING_MAX}-row cap; older bypass comments were not seen this run`);
     linearCandidates = filtered.candidates;
     log(`\n${total} Linear dead-launch candidate(s); ${linearCandidates.length} carry a DONE-GATE-BYPASS comment and are checked live:`);
   } else {
@@ -268,7 +270,7 @@ async function reconcileLinearDeadLaunches(entries, opts = {}) {
       warn(`  WARN Linear correction failed for ${c.identifier}: ${e.message}`);
     }
   }
-  return { candidates: total, checked };
+  return { candidates: total, checked, ...(truncated ? { truncated } : {}) };
 }
 
 if (require.main === module) {

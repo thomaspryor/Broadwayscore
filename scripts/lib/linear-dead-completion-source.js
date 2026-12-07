@@ -133,18 +133,17 @@ function bypassSearchSinceIso(candidates, entries) {
 /**
  * PURE. Candidates whose issue has at least one bypass comment, from the
  * search result. complete=false when the search hit its cap (newest-first, so
- * older matches were cut): the caller must not trust the filter then.
+ * older matches may be missing); the matches returned are still real.
  */
 function candidatesWithBypassComment(candidates, comments, { max = BYPASS_LISTING_MAX } = {}) {
   const list = Array.isArray(comments) ? comments : [];
-  if (list.length >= max) return { complete: false, candidates: [] };
   const withBypass = new Set();
   for (const c of list) {
     if (!c || !BYPASS_LINE_RE.test(String(c.body || ''))) continue;
     const ident = c.issue && c.issue.identifier;
     if (ident) withBypass.add(String(ident));
   }
-  return { complete: true, candidates: (candidates || []).filter((c) => withBypass.has(String(c.identifier))) };
+  return { complete: list.length < max, candidates: (candidates || []).filter((c) => withBypass.has(String(c.identifier))) };
 }
 
 module.exports = {

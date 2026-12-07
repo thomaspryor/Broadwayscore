@@ -60,6 +60,9 @@ test('a run of refusals holds the whole sweep, so it cannot rotate onto the next
   // a successful spawn in between breaks the streak
   const healthy = [...entries.slice(0, 6), { event: 'job-spawned', taskId: 'linear:BRO-1', ts: iso(3 * MIN) }, ...entries.slice(6)];
   assert.equal(core.launchRefusalStreak(healthy, { now: NOW }), null);
+  // lease conflicts are one card's problem, not the machine's: no global hold
+  const lease = entries.map((e) => (e.event === 'job-abandoned' ? { ...e, reason: 'lease-held (held by linear:BRO-1-x)' } : e));
+  assert.equal(core.launchRefusalStreak(lease, { now: NOW }), null);
   // once the newest refusal is older than the window, one probe sweep may launch
   assert.equal(core.launchRefusalStreak(entries, { now: NOW + core.ABANDONED_BACKOFF_MS }), null);
 });
@@ -98,14 +101,14 @@ test('reconcile: one comment search, live reads only for candidates carrying a b
   assert.equal(res.candidates, 3);
 });
 
-test('reconcile: a failed or truncated search makes zero live reads (no per-card fallback)', async () => {
+test('reconcile: a failed search makes zero live reads (no per-card fallback); a capped one checks only its matches', async () => {
   const failed = await run(() => { throw new Error('rate limited'); });
   assert.deepEqual(failed.calls.correct, []);
   assert.equal(failed.res.skipped, 'search-failed');
   const full = Array.from({ length: src.BYPASS_LISTING_MAX }, () => ({ body: `${src.BYPASS_LINE_PREFIX} x`, issue: { identifier: 'BRO-1' } }));
   const truncated = await run(() => full);
-  assert.deepEqual(truncated.calls.correct, []);
-  assert.equal(truncated.res.skipped, 'search-truncated');
+  assert.deepEqual(truncated.calls.correct, ['BRO-1'], 'a capped search still checks the matches it returned');
+  assert.equal(truncated.res.truncated, true);
 });
 
 // ── 3: report peak hour ──────────────────────────────────────────────────────
@@ -117,4 +120,7 @@ test('peakHour spreads a long-running row across the hours it ran', () => {
   assert.deepEqual(report.peakHour(rows), { hour: '2026-12-07T12:00Z', requests: 600 });
   const old = { caller: 'x', requests: 5, startedAt: '2026-12-05T00:00:00.000Z', durationMs: 0 };
   assert.equal(report.withinWindow([...rows, old], 24, Date.parse('2026-12-07T18:00:00Z')).length, 2);
+  // a 10h process straddling a 1h window keeps one hour's share, not its lifetime total
+  const clipped = report.withinWindow([rows[0]], 1, Date.parse('2026-12-07T16:00:00Z'));
+  assert.equal(clipped[0].requests, 100);
 });
