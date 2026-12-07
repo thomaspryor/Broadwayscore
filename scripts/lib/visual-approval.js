@@ -267,9 +267,9 @@ function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false 
  * Used only to close an owner question; never to delete a hold. Throws on a git error (callers fail closed).
  */
 // BRO-8849: how far back a shallow (CI) checkout of main is deepened for a Void. Main takes ~1,700 commits a day and
-// the job's limit is 5 minutes (run 47736269714 was cancelled deepening 6 days). Older than the cap, a commit is
+// the whole job (checkout included, ~2.5 min) has 5 minutes: runs 47736269714 (6 days) and 47743407396 (30 hours) were both cancelled mid-fetch. Older than the cap, a commit is
 // simply not visible, so a Void that needs it is refused (fails closed), never wrongly accepted.
-const SHALLOW_WINDOW_MAX_SEC = 30 * 3600;
+const SHALLOW_WINDOW_MAX_SEC = 16 * 3600;
 function shallowWindowStart(sinceSec, nowSec = Math.floor(Date.now() / 1000)) {
   return Math.max(sinceSec - 6 * 3600, nowSec - SHALLOW_WINDOW_MAX_SEC);
 }

@@ -124,7 +124,7 @@ test('shallowWindowStart caps the deepening window so the 5-minute CI job can fi
   assert.equal(shallowWindowStart(now - 3600, now), now - 3600 - 6 * 3600);
   // a 6-day-old ask is capped at the maximum window instead of pulling ~10,000 commits
   assert.equal(shallowWindowStart(now - 6 * 86400, now), now - SHALLOW_WINDOW_MAX_SEC);
-  assert.ok(SHALLOW_WINDOW_MAX_SEC <= 36 * 3600);
+  assert.ok(SHALLOW_WINDOW_MAX_SEC <= 18 * 3600);
 });
 
 test('record-owner-answer deepens through shallowWindowStart, never an uncapped since-window', () => {
