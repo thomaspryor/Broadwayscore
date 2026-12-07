@@ -47,7 +47,12 @@ function checkHiddenOwnerQuestion({ status, summary, verification, description }
       // unclear block on the card stays, and the emailer would hold it with no time-out.
       const after = promotedDecisionDescription({ status, summary, verification, description }) || String(description || '');
       const left = hasRealBlock(after) ? unclearBlock(after) : [];
-      if (!left.length) return { hidden: false };
+      if (!left.length) {
+        // BRO-8930: a clear block must also be the owner's to answer.
+        const gate = require('./owner-escalation-gate.js').gateText(after, { source: 'linear-session-report' });
+        if (gate.refuse) return { hidden: true, notOwners: true, reason: gate.message };
+        return gate.message ? { hidden: false, advisory: gate.message } : { hidden: false };
+      }
       return {
         hidden: true,
         unclear: true,

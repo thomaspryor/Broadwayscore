@@ -115,7 +115,7 @@ function ownerDecisionClosedReason(issue, decision, { secret = process.env.APPRO
  * but it is not emailed and not on the Call Sheet until it is reworded (board row owner-question-unclear).
  * Use askableOwnerDecisions for the surfaces that ask the owner.
  */
-function openOwnerDecisions(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now() } = {}) {
+function openOwnerDecisions(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), env = process.env } = {}) {
   const nowMs = now instanceof Date ? now.getTime() : now;
   const byId = new Map((issues || []).filter((i) => i && i.identifier).map((i) => [i.identifier, i]));
   const { clarityHold } = require('./owner-decision-email.js');
@@ -123,14 +123,18 @@ function openOwnerDecisions(issues, { secret = process.env.APPROVAL_HMAC_SECRET,
   for (const d of findOwnerDecisions(issues)) {
     const issue = byId.get(d.identifier);
     if (ownerDecisionClosedReason(issue, d, { secret, now: nowMs })) continue;
-    out.push({ ...d, unclear: d.question ? clarityHold({ question: d.question, description: issue.description }) : null });
+    // BRO-8930: a question the owner-escalation gate says is Claude's (or should not exist). Advisory: kept and
+    // logged; OWNER_ESCALATION_ENFORCE=1 drops it from every asking surface (askableOwnerDecisions).
+    const gate = require('./owner-escalation-gate.js').gateText(issue.description || '', { env, source: `owner-surface:${d.identifier}`, log: () => {} });
+    out.push({ ...d, unclear: d.question ? clarityHold({ question: d.question, description: issue.description }) : null,
+      notOwners: gate.verdict && !gate.verdict.owner ? gate.verdict.code : null, notOwnersRefused: gate.refuse });
   }
   return out;
 }
 
 /** Open AND clear enough to ask: the Call Sheet rows and the board's waiting-owner row. */
 function askableOwnerDecisions(issues, opts = {}) {
-  return openOwnerDecisions(issues, opts).filter((d) => !d.unclear);
+  return openOwnerDecisions(issues, opts).filter((d) => !d.unclear && !d.notOwnersRefused);
 }
 
 // Which decisions to email about, and the notified set to store once the

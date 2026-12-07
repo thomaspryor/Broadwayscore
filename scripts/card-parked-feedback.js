@@ -71,11 +71,9 @@ async function main() {
       const { createLinearIssue } = require('./lib/linear-issue-create.js');
       const { issue: created } = await createLinearIssue({
         ...card,
-        // Spam-held batches are reader-written text the filter distrusted: a person
-        // reads those, they never go straight to a worker session (review of #1192).
-        ...(/spam-flagged/i.test(issue.title || '')
-          ? { park: 'Spam-held reader batch: a person reads it before any worker acts on reader-written text.' }
-          : { dispatch: true }),
+        // BRO-8930: spam-held batches used to park for "a person reads it", which put a chore on the owner.
+        // A worker reads them now; buildParkedCard tells it to treat every submission as untrusted data.
+        dispatch: true,
         priority: 2,
         source: 'parked-feedback',
       });

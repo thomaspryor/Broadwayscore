@@ -54,7 +54,7 @@ const OWNER_RES = {
   'owner-account': /\byour own (?:logins?|accounts?|e-?mail|address|card|device|phone|id)\b|\bphoto[- ]?id\b|\bidentity (?:check|verification)\b|\bfrom you personally\b|\bunder your (?:own )?(?:logins?|name|account)\b|\byour (?:payment|credit card|bank|tax)\b|\bonly (?:accepts?|takes?) [^.]{0,30}from you\b/i,
   irreversible: /\b(?:cannot|can't|can not) be undone\b|\birreversibl[ey]\b|\bpermanent(?:ly)?\b|\bfor good\b|\bno way back\b|\bdrop (?:the )?table\b|\bforce-?push\b/i,
 };
-const SUBSCRIPTION_RE = /\b(?:subscription|subscribe|recurring|per month|a month|\/mo\b|monthly|annual|plan upgrade|paid (?:plan|tier|upgrade|channel upgrade)|upgrade (?:the |our )?plan|cancel(?:s|ling|ing)? (?:a |the |our )?(?:paid )?(?:subscription|plan|premium))\b|\bpremium\b/i;
+const SUBSCRIPTION_RE = /\b(?:subscription|subscribe|recurring|per (?:day|week|month)|a (?:day|week|month)|\/(?:day|wk|week)\b|\/mo\b|monthly|annual|plan upgrade|paid (?:plan|tier|upgrade|channel upgrade)|upgrade (?:the |our )?plan|cancel(?:s|ling|ing)? (?:a |the |our )?(?:paid )?(?:subscription|plan|premium))\b|\bpremium\b/i;
 const MONEY_RE = /\$\s?\d|\b\d+(?:\.\d+)?\s?(?:dollars|usd)\b|\bmoney\b|\bspend(?:s|ing)?\b|\bcosts?\b|\bpaid\b|\bbudget\b|\bcredits?\b|\bcharges?\b|\bbilling\b/i;
 const CREDITS_ONLY_RE = /\b(?:search|serp|voice|scrape|scraping|api|llm|bright ?data|scrapingbee) credits?\b|\bcredits? (?:from|in|on) (?:a |the |our )?(?:plan|quota)\b|\balready[- ]paid\b|\bplan (?:you|we) already pay\b/i;
 
@@ -117,12 +117,11 @@ function checkOwnerAsk(ask, { env = process.env } = {}) {
     return { owner: false, category: null, code: 'below-spend-floor',
       explain: `the spend is under the $${SPEND_FLOOR_USD} floor inside a plan already paid for. Decide it and record the spend on the card` };
   }
-  if (!a.why.trim()) {
-    return { owner: false, category: null, code: 'no-owner-category',
-      explain: 'it has no "Why this is your call" line naming an owner category' };
-  }
-  return { owner: false, category: null, code: 'no-owner-category',
-    explain: 'its Why line names no owner category' };
+  // Design (BRO-8930 held-out run 1): block only on positive evidence that the call is Claude's. A question that
+  // names no category and gives no Claude reason passes, with a nudge to declare its category. Run 1 refused every
+  // uncategorised ask and wrongly blocked 26 of 36 real owner asks, whose Why lines used words no list can foresee.
+  return { owner: true, category: 'unstated', code: null, explain: null,
+    nudge: 'Name the owner category in the block ("Owner call: money|irreversible|email|public|product|owner-account").' };
 }
 
 /** The message a refused session reads. Teaches the call instead of only saying no. */
@@ -152,4 +151,31 @@ function checkDecisionText(text, opts = {}) {
   return checkOwnerAsk({ ...parsed, text: at >= 0 ? String(text).slice(at) : '' }, opts);
 }
 
-module.exports = { checkOwnerAsk, checkDecisionText, refusalMessage, enforced, moneyVerdict, dollarAmounts, SPEND_FLOOR_USD, CATEGORIES, CLAUDE_REASONS };
+// Park reasons that hand the card to the owner ("owner call: ...", "a person reads it ...").
+const OWNER_PARK_RE = /\bowner\b|\bthomas\b|\ba person (?:reads|decides|checks)\b|\byour (?:call|answer|yes)\b/i;
+
+/**
+ * One call for every entry point (BRO-8930). Checks the first DECISION NEEDED block in `text`, or, when
+ * there is none and `parkReason` hands the card to the owner, the park reason as the question.
+ * @returns {{verdict:?object, refuse:boolean, message:?string}} refuse is true only under
+ *   OWNER_ESCALATION_ENFORCE=1; otherwise message is the advisory the caller prints.
+ */
+function gateText(text, { env = process.env, parkReason = '', source = '', log = defaultLog } = {}) {
+  let verdict = checkDecisionText(text, { env });
+  if (!verdict && parkReason && OWNER_PARK_RE.test(parkReason)) verdict = checkOwnerAsk({ question: String(parkReason) }, { env });
+  if (!verdict || verdict.owner) return { verdict, refuse: false, message: null };
+  const enf = enforced(env);
+  const message = refusalMessage(verdict, { advisory: !enf });
+  try { log(`${new Date().toISOString()}\t${source || '-'}\t${verdict.code}\t${enf ? 'refused' : 'advisory'}\n`); } catch { /* best effort */ }
+  return { verdict, refuse: enf, message };
+}
+
+function defaultLog(line) {
+  const fs = require('fs');
+  const path = require('path');
+  const dir = path.join(__dirname, '../../.cache');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.appendFileSync(path.join(dir, 'owner-escalation-advisory.log'), line);
+}
+
+module.exports = { gateText, OWNER_PARK_RE, checkOwnerAsk, checkDecisionText, refusalMessage, enforced, moneyVerdict, dollarAmounts, SPEND_FLOOR_USD, CATEGORIES, CLAUDE_REASONS };

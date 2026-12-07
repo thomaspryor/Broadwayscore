@@ -356,6 +356,7 @@ async function cmdReport(args, deps = {}) {
   const hidden = deps.skipOwnerQuestionGuard ? { hidden: false } : checkHiddenOwnerQuestion({
     status: args.status, summary: args.summary, verification: args.verification, description: issue.description,
   });
+  if (hidden.advisory) console.error(`\n⚠️  ${hidden.advisory}\n`);
   if (hidden.hidden) {
     console.error(`\n❌ REFUSED (hidden-owner-question) — ${issue.identifier}: nothing was posted.\n\n${hidden.reason}\n`);
     process.exit(6);
