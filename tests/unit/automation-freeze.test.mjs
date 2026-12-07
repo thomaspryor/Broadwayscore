@@ -1,0 +1,213 @@
+// BRO-8902: the opening-night automation freeze is automatic and safe. Requires the real modules (CLAUDE.md rule 15).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const f = require('../../scripts/lib/automation-freeze.js');
+const store = require('../../scripts/lib/freeze-ledger-store.js');
+const { defaultEmbargoAt } = require('../../scripts/lib/press-night-record.js');
+
+const H = 3600000;
+const T0 = Date.parse('2026-12-07T00:00:00Z');
+const bw = (id, openingDate, extra = {}) => ({ id, category: 'broadway', openingDate, ...extra });
+const emb = (s) => Date.parse(defaultEmbargoAt(s));
+const wf = (file, o = {}) => ({ file, triggers: { schedule: true, workflowRun: [], dispatch: true, ...o } });
+
+test('extend while frozen keeps the later expiry and the original frozenAt', () => {
+  const a = f.beginFreeze(null, { targets: ['x.yml'], expiresAtMs: T0 + 9 * H, now: T0, by: 'clock', source: 'clock', showIds: ['a'] });
+  assert.equal(a.extended, false);
+  const b = f.beginFreeze(a.ledger, { targets: ['y.yml'], expiresAtMs: T0 + 12 * H, now: T0 + 2 * H, by: 'clock', source: 'clock', showIds: ['b'] });
+  assert.equal(b.extended, true);
+  assert.equal(b.ledger.frozenAt, a.ledger.frozenAt);
+  assert.equal(b.ledger.expiresAt, new Date(T0 + 12 * H).toISOString());
+  assert.deepEqual(b.ledger.showIds, ['a', 'b']);
+  // an earlier request never shortens it
+  const c = f.beginFreeze(b.ledger, { targets: [], expiresAtMs: T0 + 5 * H, now: T0 + 3 * H });
+  assert.equal(c.extended, false);
+  assert.equal(c.ledger.expiresAt, b.ledger.expiresAt);
+});
+
+test('a second night does not fail with "already frozen": it extends', () => {
+  const s1 = bw('a-2026', '2026-12-06');
+  const s2 = bw('b-2026', '2026-12-06');
+  const now = emb(s1) - 2 * H;
+  const first = f.planClockFreeze({ shows: [s1], ledger: null, nowMs: now });
+  assert.equal(first.action, 'freeze');
+  const l1 = f.beginFreeze(null, { targets: ['x.yml'], expiresAtMs: first.expiresAtMs, now, source: 'clock' }).ledger;
+  // a later show appears (embargo + 4h) while the first freeze is live
+  const s3 = bw('late-2026', '2026-12-06', { embargoAt: new Date(emb(s1) + 4 * H).toISOString() });
+  const second = f.planClockFreeze({ shows: [s1, s2, s3], ledger: l1, nowMs: now });
+  assert.ok(['extend', 'noop'].includes(second.action), second.action);
+});
+
+test('a killed run: the partial ledger re-enables exactly what it disabled or was about to', () => {
+  let l = f.beginFreeze(null, { targets: ['a.yml', 'b.yml', 'c.yml'], expiresAtMs: T0 + 8 * H, now: T0, source: 'clock' }).ledger;
+  assert.deepEqual(l.pending, ['a.yml', 'b.yml', 'c.yml']);
+  l = f.recordDisabled(l, 'a.yml'); // run killed here: b and c are still pending
+  assert.deepEqual(f.ledgerFiles(l), ['a.yml', 'b.yml', 'c.yml']);
+  const p = f.planUnfreeze(l, { now: T0 + 9 * H, auto: true });
+  assert.deepEqual(p.enable, ['a.yml', 'b.yml', 'c.yml']);
+  // never anything outside the ledger
+  assert.ok(!p.enable.includes('human-disabled.yml'));
+});
+
+test('a disable that failed leaves pending and a released ledger leaves nothing', () => {
+  let l = f.beginFreeze(null, { targets: ['a.yml', 'b.yml'], expiresAtMs: T0 + 8 * H, now: T0 }).ledger;
+  l = f.recordDisabled(l, 'a.yml');
+  l = f.recordFailedDisable(l, 'b.yml');
+  assert.deepEqual(f.ledgerFiles(l), ['a.yml']);
+  const rel = f.finishUnfreeze(l, { stillDisabled: [], now: T0 + 9 * H });
+  assert.equal(rel.status, 'released');
+  assert.deepEqual(f.ledgerFiles(rel), []);
+  const stuck = f.finishUnfreeze(l, { stillDisabled: ['a.yml'], now: T0 + 9 * H });
+  assert.equal(stuck.status, 'frozen');
+  assert.deepEqual(stuck.disabled, ['a.yml']);
+});
+
+test('expiry beyond MAX_FREEZE_HOURS clamps to frozenAt + max, even across extensions', () => {
+  const a = f.beginFreeze(null, { targets: [], expiresAtMs: T0 + 100 * H, now: T0 });
+  assert.equal(a.clamped, true);
+  assert.equal(a.ledger.expiresAt, new Date(T0 + f.MAX_FREEZE_HOURS * H).toISOString());
+  const b = f.beginFreeze(a.ledger, { targets: [], expiresAtMs: T0 + 40 * H, now: T0 + 20 * H });
+  assert.equal(b.ledger.expiresAt, a.ledger.expiresAt);
+  assert.throws(() => f.beginFreeze(null, { targets: [], expiresAtMs: T0 - 1, now: T0 }), /future/);
+});
+
+test('auto unfreeze waits for the absolute expiry; manual does not', () => {
+  const l = f.beginFreeze(null, { targets: ['a.yml'], expiresAtMs: T0 + 8 * H, now: T0 }).ledger;
+  l.disabled = ['a.yml']; l.pending = [];
+  assert.equal(f.planUnfreeze(l, { now: T0 + 7 * H, auto: true }).reason, 'not-expired');
+  assert.deepEqual(f.planUnfreeze(l, { now: T0 + 7 * H, auto: false }).enable, ['a.yml']);
+  assert.equal(f.planUnfreeze(null, { now: T0, auto: true }).reason, 'not-frozen');
+});
+
+test('CRITICAL_CRONS decision: allow-list freezes only on a Broadway-only press night; reddit and the pipeline never', () => {
+  const workflows = ['update-mezzanine.yml', 'update-theatr.yml', 'recover-explicit-ratings.yml', 'reddit-engagement-digest.yml', 'check-cron-health.yml', 'opening-night-new-thing.yml', 'ordinary.yml', 'other-critical.yml'].map((n) => wf(n));
+  const critical = new Set(['update-mezzanine.yml', 'update-theatr.yml', 'recover-explicit-ratings.yml', 'reddit-engagement-digest.yml', 'check-cron-health.yml', 'other-critical.yml']);
+  const active = new Map(workflows.map((w) => [w.file, 'active']));
+  // a manual freeze (no clock) never touches a critical cron: previous behavior
+  assert.deepEqual(f.planFreeze(workflows, critical, active).targets, ['ordinary.yml']);
+  // the clock on a Broadway-only night freezes exactly the allow-list
+  assert.deepEqual(f.planFreeze(workflows, critical, active, { pressNight: true }).targets.sort(), ['ordinary.yml', 'recover-explicit-ratings.yml', 'update-mezzanine.yml', 'update-theatr.yml']);
+  // a West End night keeps them running
+  assert.deepEqual(f.planFreeze(workflows, critical, active, { pressNight: true, westEndActive: true }).targets, ['ordinary.yml']);
+  assert.ok(f.NEVER_FREEZE.has('reddit-engagement-digest.yml'));
+  // every allow-listed workflow is a real critical cron in check-cron-health (else the list is dead config)
+  const ch = f.parseCriticalCrons(fs.readFileSync('.github/workflows/check-cron-health.yml', 'utf8'));
+  for (const file of f.PRESS_NIGHT_FREEZABLE_CRITICAL) assert.ok(ch.has(file), `${file} must be a CRITICAL_CRONS entry`);
+  assert.ok(!ch.has('reddit-engagement-digest.yml') || f.NEVER_FREEZE.has('reddit-engagement-digest.yml'));
+});
+
+test('planClockFreeze follows the shared window: freeze, extend, unfreeze', () => {
+  const s = bw('galileo-2026', '2026-12-06');
+  const e = emb(s);
+  assert.equal(f.planClockFreeze({ shows: [s], ledger: null, nowMs: e - 4 * H }).action, 'noop');
+  const fr = f.planClockFreeze({ shows: [s], ledger: null, nowMs: e - 2 * H });
+  assert.equal(fr.action, 'freeze');
+  assert.equal(fr.expiresAtMs, e + 6 * H);
+  const ledger = f.beginFreeze(null, { targets: ['a.yml'], expiresAtMs: fr.expiresAtMs, now: e - 2 * H, source: 'clock' }).ledger;
+  assert.equal(f.planClockFreeze({ shows: [s], ledger, nowMs: e + 3 * H }).action, 'noop');
+  // window over: a clock freeze releases
+  assert.equal(f.planClockFreeze({ shows: [s], ledger, nowMs: e + 6 * H + 60000 }).action, 'unfreeze');
+  // the show closed or moved: still released rather than waiting for the stale expiry
+  assert.equal(f.planClockFreeze({ shows: [{ ...s, status: 'closed' }], ledger, nowMs: e }).action, 'unfreeze');
+  // a manual freeze is not released early
+  const manual = f.beginFreeze(null, { targets: ['a.yml'], expiresAtMs: e + 20 * H, now: e - 2 * H, source: 'manual' }).ledger;
+  assert.equal(f.planClockFreeze({ shows: [], ledger: manual, nowMs: e }).action, 'noop');
+});
+
+test('unknown calendar: never starts a freeze and never releases a live one early', () => {
+  assert.equal(f.planClockFreeze({ shows: null, ledger: null, nowMs: T0 }).action, 'hold');
+  const ledger = f.beginFreeze(null, { targets: ['a.yml'], expiresAtMs: T0 + 5 * H, now: T0, source: 'clock' }).ledger;
+  assert.equal(f.planClockFreeze({ shows: null, ledger, nowMs: T0 + H }).action, 'hold');
+  // the absolute expiry still ends it
+  assert.equal(f.planUnfreeze(ledger, { now: T0 + 6 * H, auto: true }).reason, 'expired');
+});
+
+test('Off-Broadway-only nights never freeze; a West End night is flagged so critical crons stay on', () => {
+  const ob = { id: 'ob-2026', category: 'off-broadway', openingDate: '2026-12-06' };
+  assert.equal(f.planClockFreeze({ shows: [ob], ledger: null, nowMs: Date.parse('2026-12-07T01:00:00Z') }).action, 'noop');
+  const s = bw('galileo-2026', '2026-12-06');
+  const we = { id: 'we-2026', category: 'west-end', openingDate: '2026-12-06' };
+  const r = f.planClockFreeze({ shows: [s, we], ledger: null, nowMs: emb(s) - H });
+  assert.equal(r.action, 'freeze');
+  assert.equal(r.westEndActive, true);
+});
+
+test('stuckFreeze alerts once a frozen ledger is 60 min past expiry', () => {
+  const l = f.beginFreeze(null, { targets: ['a.yml'], expiresAtMs: T0 + 8 * H, now: T0 }).ledger;
+  l.disabled = ['a.yml']; l.pending = [];
+  assert.equal(f.stuckFreeze(l, T0 + 8 * H + 59 * 60000).stuck, false);
+  const s = f.stuckFreeze(l, T0 + 9 * H);
+  assert.equal(s.stuck, true);
+  assert.deepEqual(s.files, ['a.yml']);
+  assert.equal(f.stuckFreeze(null, T0).stuck, false);
+});
+
+test('catch-up: one dispatch per scheduled workflow that missed its run, none for those that ran or need inputs', () => {
+  const workflows = [wf('missed.yml'), wf('ran.yml'), wf('inputs.yml'), wf('chained.yml', { schedule: false, workflowRun: ['x'] }), wf('nodispatch.yml', { dispatch: false })];
+  workflows[2].requiredInputs = true;
+  const r = f.catchUpTargets({ released: ['missed.yml', 'ran.yml', 'inputs.yml', 'chained.yml', 'nodispatch.yml', 'gone.yml'], workflows, runsSinceFrozen: new Map([['ran.yml', 2]]) });
+  assert.deepEqual(r.targets, ['missed.yml']);
+  assert.equal(r.skipped.length, 5);
+});
+
+test('ledger store: file backend is atomic and a branch backend round-trips through git', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frz-'));
+  const fs1 = store.fileStore(path.join(dir, 'l.json'));
+  assert.equal(fs1.read(), null);
+  const l = f.beginFreeze(null, { targets: ['a.yml'], expiresAtMs: T0 + H, now: T0 }).ledger;
+  fs1.write(l);
+  assert.deepEqual(fs1.read(), l);
+  assert.deepEqual(fs.readdirSync(dir), ['l.json']); // no stray tmp file
+});
+
+test('ledger store: branch backend survives a lost push race and a re-read', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const g = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8' }).trim();
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frzgit-'));
+  const remote = path.join(root, 'remote.git');
+  g(root, 'init', '--bare', '-q', remote);
+  const clone = (n) => { const d = path.join(root, n); g(root, 'init', '-q', d); g(d, 'remote', 'add', 'origin', remote); return d; };
+  const a = clone('a'); const b = clone('b');
+  const sa = store.branchStore({ repoDir: a }); const sb = store.branchStore({ repoDir: b });
+  assert.equal(sa.read(), null);
+  const l1 = f.beginFreeze(null, { targets: ['a.yml'], expiresAtMs: T0 + H, now: T0 }).ledger;
+  sa.write(l1, 'first');
+  assert.deepEqual(sb.read(), l1);
+  const l2 = f.recordDisabled(l1, 'a.yml');
+  sb.write(l2, 'second'); // b read the tip, writes on top
+  const l3 = f.finishUnfreeze(l2, { stillDisabled: [], now: T0 + 2 * H });
+  sa.write(l3, 'third'); // a's cached tip is stale: the write re-reads and still lands
+  assert.equal(sb.read().status, 'released');
+  assert.ok(Number(g(remote, 'rev-list', '--count', store.BRANCH)) >= 3, 'every save is its own commit');
+});
+
+test('catch-up only for crons that actually fired inside the window, and never more than the cap', () => {
+  const { expectedFireTimes } = require('../../scripts/lib/cron-fire-rate.js');
+  const names = Array.from({ length: 30 }, (_, i) => `w${String(i).padStart(2, '0')}.yml`);
+  const workflows = [...names, 'monday-only.yml'].map((n) => wf(n));
+  const cronsByFile = new Map(names.map((n) => [n, ['*/30 * * * *']]));
+  cronsByFile.set('monday-only.yml', ['0 12 * * 1']); // 2026-12-07 is a Monday but 12:00Z is after the window
+  const base = { released: [...names, 'monday-only.yml'], workflows, runsSinceFrozen: new Map(), cronsByFile, fromMs: T0, toMs: T0 + 8 * H, fires: expectedFireTimes };
+  const r = f.catchUpTargets(base);
+  assert.equal(r.targets.length, f.CATCH_UP_CAP);
+  assert.ok(r.skipped.some((s) => s.file === 'monday-only.yml' && s.why === 'no-cron-fire-in-window'));
+  assert.equal(r.skipped.filter((s) => s.why === 'over-cap').length, 30 - f.CATCH_UP_CAP);
+});
+
+test('audit: a hand-disabled workflow with no ledger entry is flagged; ledger-held and exempt ones are explained', () => {
+  const states = new Map([['a.yml', 'disabled_manually'], ['b.yml', 'disabled_manually'], ['c.yml', 'disabled_manually'], ['d.yml', 'active']]);
+  const ledger = f.beginFreeze(null, { targets: ['a.yml'], expiresAtMs: T0 + H, now: T0 }).ledger; // a.yml is pending: still explained
+  const r = f.auditDisabled({ states, ledger, exempt: new Set(['c.yml']) });
+  assert.deepEqual(r.unexplained, ['b.yml']);
+  assert.deepEqual(r.explained, ['a.yml', 'c.yml']);
+  // a released ledger explains nothing, and an unreadable one concludes nothing
+  const released = f.finishUnfreeze({ ...ledger, disabled: ['a.yml'] }, { stillDisabled: [], now: T0 + H });
+  assert.deepEqual(f.auditDisabled({ states, ledger: released }).unexplained, ['a.yml', 'b.yml', 'c.yml']);
+  assert.equal(f.auditDisabled({ states, ledger: null, ledgerKnown: false }).unknown, true);
+});
