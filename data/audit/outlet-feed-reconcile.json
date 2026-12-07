@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T05:06:22.982Z",
+  "generatedAt": "2026-12-07T06:17:49.076Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -124,6 +124,10 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -142,70 +146,12 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1124,
-  "matchedGaps": 3,
+  "itemsScanned": 1117,
+  "matchedGaps": 4,
   "possibleGaps": 4,
   "gaps": [
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "one-minute-critic",
-      "url": "https://1minutecritic.com/galileo-broadway-raul-esparza-review/",
-      "headline": "‘Galileo’ insists the Earth moves, but even Raúl Esparza can’t budge this Broadway boulder",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "culturesauce",
-      "url": "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
-      "headline": "‘Galileo’ musical’s faults are not in its stars (Broadway review)",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "nyt-theater",
-      "url": "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
-      "headline": "Galileo Broadway Review",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "nypost",
-      "url": "https://nypost.com/2026/12/06/entertainment/galileo-review-one-of-the-worst-new-broadway-musicals-in-years/",
-      "headline": "‘Galileo’ review: One of the worst new Broadway musicals in years",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "nysr",
-      "url": "https://nystagereview.com/2026/12/06/galileo-raul-esparza-back-and-strong-as-ever-in-star-crossed-musical/",
-      "headline": "Galileo: Raúl Esparza Back and Strong as Ever in Star-Crossed Musical",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "nysr",
-      "url": "https://nystagereview.com/2026/12/06/galileo-trying-to-make-the-earth-move/",
-      "headline": "Galileo: Trying to Make the Earth Move",
-      "publishDate": "2026-12-06"
-    },
     {
       "showId": "galileo-2026",
       "title": "Galileo",
@@ -213,42 +159,6 @@
       "outletId": "chicagotribune",
       "url": "https://www.chicagotribune.com/2026/12/06/review-galileo-broadway/",
       "headline": "Review: Raúl Esparza plays the rockstar astronomer in the new Broadway musical ‘Galileo’",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "nytimes",
-      "url": "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza.html",
-      "headline": "‘Galileo’ Review: Frontman of the Universe, Heretic, or Both?",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "slantmagazine",
-      "url": "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
-      "headline": "‘Galileo’ Review: Raúl Esparza Sings Science’s Praises in a Stirring Rock Musical",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "theatermania",
-      "url": "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
-      "headline": "Review: Raúl Esparza Brings Sexy Back to Broadway in Galileo",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "matched",
-      "outletId": "vulture",
-      "url": "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
-      "headline": null,
       "publishDate": "2026-12-06"
     },
     {
@@ -277,15 +187,6 @@
       "url": "https://ayoungishperspective.co.uk/2026/12/06/in-conversation-with-katherine-mcalpine/",
       "headline": "IN CONVERSATION WITH: Katherine McAlpine",
       "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "level": "possible",
-      "outletId": "nytg",
-      "url": "https://newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
-      "headline": "'Galileo' Broadway review — Raúl Esparza and Joy Woods shoot for the stars",
-      "publishDate": null
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",

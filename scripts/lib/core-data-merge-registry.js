@@ -481,7 +481,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     status: 'single-writer',
     apiFallbackSafe: true,
     concurrencyGroup: 'data-health-check',
-    verifiedBy: '2026-10-16 (BRO-4861): sole writer scripts/audit-coverage-holes.js --counts, invoked only by data-health-check.yml\'s "Coverage holes on current shows" step and committed by its "Commit provider spend ledger (apiFallbackSafe)" step. Counts only (no file names or text), regenerated each run — nothing to union.',
+    verifiedBy: '2026-10-16 (BRO-4861): sole writer scripts/audit-coverage-holes.js --counts, invoked only by data-health-check.yml\'s "Coverage holes on current shows" step and committed by its "Commit digest + coverage snapshots (apiFallbackSafe)" step (BRO-8806: the audit now runs before the health check; the later provider-spend step still stages it as a no-op safety net). Counts only (no file names or text), regenerated each run — nothing to union.',
   },
   {
     file: 'audit/abandoned-review-rescue.json',
@@ -505,7 +505,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     status: 'single-writer',
     apiFallbackSafe: true,
     concurrencyGroup: 'data-health-check',
-    verifiedBy: '2026-11-28 (BRO-8449): sole writer scripts/audit-url-place-included.js --counts, invoked only by data-health-check.yml\'s "Included reviews whose url names another place" step and committed by its "Commit provider spend ledger (apiFallbackSafe)" step. Counts only (no file names or text), regenerated each run: nothing to union.',
+    verifiedBy: '2026-11-28 (BRO-8449): sole writer scripts/audit-url-place-included.js --counts, invoked only by data-health-check.yml\'s "Included reviews whose url names another place" step and committed by its "Commit digest + coverage snapshots (apiFallbackSafe)" step (BRO-8806: the audit now runs before the health check; the later provider-spend step still stages it as a no-op safety net). Counts only (no file names or text), regenerated each run: nothing to union.',
   },
   {
     file: 'audit/byline-fixture-drift.json',
@@ -521,7 +521,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     status: 'single-writer',
     apiFallbackSafe: true,
     concurrencyGroup: 'data-health-check',
-    verifiedBy: '2026-10-20 (BRO-5769): sole writer scripts/audit-early-unmarked-publish-dates.js --counts, invoked only by data-health-check.yml\'s "Early publish date audit" step and committed by its "Commit provider spend ledger (apiFallbackSafe)" step. Counts only (no file names or text), regenerated each run — nothing to union.',
+    verifiedBy: '2026-10-20 (BRO-5769): sole writer scripts/audit-early-unmarked-publish-dates.js --counts, invoked only by data-health-check.yml\'s "Early publish date audit" step and committed by its "Commit digest + coverage snapshots (apiFallbackSafe)" step (BRO-8806: the audit now runs before the health check; the later provider-spend step still stages it as a no-op safety net). Counts only (no file names or text), regenerated each run — nothing to union.',
   },
   {
     file: 'audit/guard-audit-snapshot.json',

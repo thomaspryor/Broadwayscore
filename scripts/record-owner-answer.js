@@ -72,10 +72,11 @@ function resolveDecision(issue, choice, facts = {}) {
   // facts.holdSettled comes from git in main(): false = the hold still differs from main. Unknown (CI) is not refused.
   if (choice === 'void' && visual && facts.holdSettled === false) {
     const hold = visual.hold || 'visual-hold/<card>';
+    const capNote = facts.windowCapped ? ' (This check only searches the last 16 hours of main, and this ask is older: if it shipped before that, confirm it by hand with git log on main and tell the owner it is closed.)' : '';
     if (facts.holdGone) return { error: `the owner's words read as a yes, but the held change on ${hold} is gone and nothing for ${issue.identifier} is on main since the ask, so Void ("shipped another way") would be false. Their yes in THIS chat is the approval: rebuild the change on a branch and land it yourself (land/${issue.identifier.toLowerCase()}-<slug>, follow the Land run to prod), then re-run with --choice void. Do not ask the owner again.` };
     return { error: facts.affirmative
-      ? `the owner's words read as a yes, but the held change on ${hold} is not on main yet, so Void ("shipped another way") would be false. Their yes in THIS chat is the approval: ship it yourself (git fetch origin ${hold} && git push origin FETCH_HEAD:refs/heads/land/${issue.identifier.toLowerCase()}-visual, follow the Land run to prod), then re-run with --choice void. Never record a yes as Void before it lands.`
-      : `the held change on ${hold} is not on main, so Void ("shipped another way") would be false. Land it first, or if it truly shipped as a different commit, delete the obsolete hold (git push origin :refs/heads/${hold}) and re-run.` };
+      ? `the owner's words read as a yes, but the held change on ${hold} is not on main yet, so Void ("shipped another way") would be false. Their yes in THIS chat is the approval: ship it yourself (git fetch origin ${hold} && git push origin FETCH_HEAD:refs/heads/land/${issue.identifier.toLowerCase()}-visual, follow the Land run to prod), then re-run with --choice void. Never record a yes as Void before it lands.${capNote}`
+      : `the held change on ${hold} is not on main, so Void ("shipped another way") would be false. Land it first, or if it truly shipped as a different commit, delete the obsolete hold (git push origin :refs/heads/${hold}) and re-run.${capNote}` };
   }
   if (visual && choice !== 'void') {
     return { error: 'this card holds a visual change on visual-hold/<card>. If the owner said yes/Approved in THIS chat, that is the approval: ship the held change yourself (git fetch origin visual-hold/<card> && git push origin FETCH_HEAD:refs/heads/land/<card>, follow the Land run), then re-run with --choice void. Never tell the owner to tap anything. No owner in the chat: wait for their tap on the email.' };
@@ -135,7 +136,9 @@ async function voidFacts(issue, text, { git = require('./lib/visual-approval.js'
     let settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: true });
     // Shipped as its own commit and edited since: the reverse-apply above cannot say so, an identical named commit can.
     if (!settled) { try { settled = landedSameChange(`origin/${hold}`, issue.identifier, since); } catch { /* a second proof only: its failure leaves the Void refused, as before */ } }
-    return { holdSettled: settled, affirmative };
+    // windowCapped: the search of main was cut at the CI window, so "not found" may only mean "older than the window".
+    const windowCapped = !settled && deepen.length > 0 && require('./lib/visual-approval.js').shallowWindowStart(since) > since - 6 * 3600;
+    return windowCapped ? { holdSettled: settled, affirmative, windowCapped } : { holdSettled: settled, affirmative };
   } catch (e) { return { error: first(e) }; }
 }
 

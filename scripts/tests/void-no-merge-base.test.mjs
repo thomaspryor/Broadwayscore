@@ -99,6 +99,19 @@ test('landedSameChange: a commit naming the card with the same change counts, ev
   assert.equal(landedSameChange('hold', 'BRO-1', 0, dir, 'main'), true);
 });
 
+test('landedSameChange: a commit that was later reverted does not count, even when the revert message omits the card', (t) => {
+  const { dir, g, write } = repo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  write('f.txt', 'old\n'); g('add', '.'); g('commit', '-qm', 'base');
+  g('checkout', '-q', '-b', 'hold'); write('f.txt', 'new\n'); g('commit', '-qam', 'the held change');
+  g('checkout', '-q', 'main'); write('f.txt', 'new\n'); g('commit', '-qam', 'fix(BRO-1): ships it');
+  assert.equal(landedSameChange('hold', 'BRO-1', 0, dir, 'main'), true);
+  const sha = g('rev-parse', 'HEAD').trim();
+  // a hand-edited revert message that no longer names BRO-1 still quotes the sha
+  write('f.txt', 'old\n'); g('commit', '-qam', 'undo it\n\nThis reverts commit ' + sha + '.');
+  assert.equal(landedSameChange('hold', 'BRO-1', 0, dir, 'main'), false);
+});
+
 test('landedSameChange: not when the commit names another card, or changes something else', (t) => {
   const named = shippedThenEdited('fix(BRO-2): other card', 'new\n');
   const other = shippedThenEdited('fix(BRO-1): different change', 'different\n');
@@ -127,14 +140,45 @@ test('shallowWindowStart caps the deepening window so the 5-minute CI job can fi
   assert.ok(SHALLOW_WINDOW_MAX_SEC <= 18 * 3600);
 });
 
-test('record-owner-answer deepens through shallowWindowStart, never an uncapped since-window', () => {
-  const src = fs.readFileSync(new URL('../record-owner-answer.js', import.meta.url), 'utf8');
-  assert.match(src, /shallowWindowStart\(since\)/);
-  assert.doesNotMatch(src, /shallow-since=\$\{new Date\(\(since - 6 \* 3600\)/);
+// Behavioural guard (REVIEW.md rule 3): run the real voidFacts with a recording git stub and read the fetch calls.
+async function fetchCallsFor(sinceAskedAt, settled = true, shallow = true) {
+  const { voidFacts } = require('../record-owner-answer.js');
+  const calls = [];
+  const git = (args) => {
+    calls.push(args);
+    if (args[0] === 'rev-parse') return shallow ? 'true' : 'false';
+    if (args[0] === 'ls-remote') return 'deadbeef\trefs/heads/visual-hold/bro-1';
+    if (args[0] === 'merge-base') throw new Error('no merge base');
+    return '';
+  };
+  const issue = {
+    identifier: 'BRO-1', createdAt: sinceAskedAt, comments: { nodes: [] },
+    description: 'VISUAL-APPROVAL: patch=0123456789abcdef0123456789abcdef01234567 verdict=0123456789abcdef hold=visual-hold/bro-1',
+  };
+  const facts = await voidFacts(issue, 'yes', { git, changeOnMain: () => settled, landedSameChange: () => false });
+  return { calls: calls.filter((a) => a[0] === 'fetch'), facts };
+}
+
+test('the hold is never fetched together with --shallow-since, and main gets the capped window', async () => {
+  const sixDaysAgo = new Date(Date.now() - 6 * 86400 * 1000).toISOString();
+  const { calls, facts } = await fetchCallsFor(sixDaysAgo);
+  assert.equal(facts.holdSettled, true);
+  const withHold = calls.filter((a) => a.some((x) => String(x).includes('refs/heads/visual-hold')));
+  assert.ok(withHold.length >= 1, 'the hold is fetched');
+  for (const a of withHold) assert.ok(!a.some((x) => String(x).startsWith('--shallow-since')), 'hold fetch has no --shallow-since: ' + a.join(' '));
+  assert.ok(withHold.every((a) => a.includes('--depth=2')), 'hold fetch is depth 2');
+  const mainFetch = calls.find((a) => a.includes('main') && a.some((x) => String(x).startsWith('--shallow-since')));
+  assert.ok(mainFetch, 'main is deepened by --shallow-since');
+  const since = Date.parse(String(mainFetch.find((x) => String(x).startsWith('--shallow-since'))).split('=')[1]);
+  assert.ok(Date.now() - since <= 16 * 3600 * 1000 + 60000, 'a six-day-old ask is capped at 16 hours');
 });
 
-test('the hold is never fetched together with --shallow-since (that pull ran past the 5-minute CI limit)', () => {
-  const src = fs.readFileSync(new URL('../record-owner-answer.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /\.\.\.deepen, 'origin', 'main', `\+refs\/heads/);
-  assert.match(src, /'--depth=2', 'origin', `\+refs\/heads\/\$\{hold\}/);
+test('an unsettled Void on an ask older than the window says the search was capped; a recent ask does not', async () => {
+  const old = await fetchCallsFor(new Date(Date.now() - 6 * 86400 * 1000).toISOString(), false);
+  assert.equal(old.facts.holdSettled, false);
+  assert.equal(old.facts.windowCapped, true);
+  const recent = await fetchCallsFor(new Date(Date.now() - 3600 * 1000).toISOString(), false);
+  assert.ok(!recent.facts.windowCapped);
+  const full = await fetchCallsFor(new Date(Date.now() - 6 * 86400 * 1000).toISOString(), false, false);
+  assert.ok(!full.facts.windowCapped, 'a full clone searched everything, so no cap note');
 });

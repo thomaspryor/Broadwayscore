@@ -55,7 +55,8 @@ test('the excerpt an aggregator prints beside each link is kept, from BWW and DT
   const dtli = d.extractCitedLinks(DTLI_PAGE, 'https://didtheylikeit.com/shows/the-imaginary-invalid/');
   const nyt = dtli.find((l) => l.url.includes('nytimes.com'));
   assert.match(nyt.excerpt, /exquisite production/);
-  assert.ok(nyt.excerpt.startsWith('Helen Shaw '), nyt.excerpt);
+  // The card header (critic, date) is attribution, not the quote: it once led a published pull quote (galileo-2026).
+  assert.ok(nyt.excerpt.startsWith("Dirden's exquisite production"), nyt.excerpt);
   assert.ok(!/READ THE REVIEW/.test(nyt.excerpt));
   assert.equal(dtli.find((l) => l.url.includes('vulture.com')).excerpt, null, 'a date alone is not an excerpt');
 });

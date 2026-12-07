@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-07T05:05:42.565Z",
+  "generatedAt": "2026-12-07T06:17:18.668Z",
   "windowDays": 21,
-  "targets": 11,
-  "auditedThisRun": 11,
-  "carriedForward": 3059,
+  "targets": 10,
+  "auditedThisRun": 10,
+  "carriedForward": 3060,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 682,
-    "missingCurrentRun": 1775,
+    "withGap": 681,
+    "missingCurrentRun": 1777,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 847,
+    "totalFlaggedMisses": 846,
     "totalRecoverable": 45,
     "totalRecovered": 117,
     "humanExcluded": 70,
     "automatedExcluded": 909,
-    "automatedExcludedListed": 662,
-    "priorProductionCitations": 10472
+    "automatedExcludedListed": 661,
+    "priorProductionCitations": 10468
   },
   "results": [
     {
@@ -58133,13 +58133,84 @@
       "openingDate": "2026-05-19",
       "status": "closed",
       "category": "regional",
-      "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
-      "dirClean": 0,
-      "inReviewsJson": 0,
-      "missing": [],
-      "dirOnly": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-reviews-for-satoshi-miyagis-antigone-at-the-park-avenue-armory"
+      ],
+      "aggregatorListedUrls": [
+        "http://www.vulture.com/2019/09/theater-review-sophocles-antigone-at-the-park-avenue-armory.html",
+        "http://www.nytimes.com/2019/09/26/theater/antigone-review-park-avenue-armory.html",
+        "http://www.thewrap.com/antigone-theater-review-japan-park-avenue-armory/"
+      ],
+      "dirFiles": 6,
+      "dirClean": 6,
+      "inReviewsJson": 6,
+      "missing": [
+        {
+          "url": "http://www.vulture.com/2019/09/theater-review-sophocles-antigone-at-the-park-avenue-armory.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-satoshi-miyagis-antigone-at-the-park-avenue-armory"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nytimes.com/2019/09/26/theater/antigone-review-park-avenue-armory.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-satoshi-miyagis-antigone-at-the-park-avenue-armory"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.thewrap.com/antigone-theater-review-japan-park-avenue-armory/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-satoshi-miyagis-antigone-at-the-park-avenue-armory"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "broadwayworld.com",
+          "count": 1
+        },
+        {
+          "host": "larchmontbuzz.com",
+          "count": 1
+        },
+        {
+          "host": "thenerdsofcolor.org",
+          "count": 1
+        },
+        {
+          "host": "stageraw.com",
+          "count": 1
+        },
+        {
+          "host": "stageandcinema.com",
+          "count": 1
+        },
+        {
+          "host": "stagescenela.com",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
@@ -58148,11 +58219,51 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 108,
+        "byReason": {
+          "aggregator-internal-nav": 59,
+          "not-http-url": 6,
+          "production-database-listing": 10,
+          "aggregator-section-root": 4,
+          "non-review-host": 24,
+          "non-stage-review": 3,
+          "roundup-page": 2
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-satoshi-miyagis-antigone-at-the-park-avenue-armory",
+          "publishDate": "2019-09-27"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://www.vulture.com/2019/09/theater-review-sophocles-antigone-at-the-park-avenue-armory.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nytimes.com/2019/09/26/theater/antigone-review-park-avenue-armory.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thewrap.com/antigone-theater-review-japan-park-avenue-armory/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -58163,7 +58274,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T05:05:42.565Z"
+      "computedAt": "2026-12-07T06:17:18.668Z"
     },
     {
       "showId": "antigone-this-play-i-read-in-high-school-off-broadway-2026",
@@ -80852,7 +80963,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T05:05:42.565Z"
+      "computedAt": "2026-12-07T06:17:18.668Z"
     },
     {
       "showId": "bent-through-glass-off-broadway-2026",
@@ -254872,7 +254983,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T05:05:42.565Z"
+      "computedAt": "2026-12-07T06:17:18.668Z"
     },
     {
       "showId": "how-the-hell-did-i-get-here-off-broadway-2022",
@@ -265027,7 +265138,8 @@
       "aggregatorArticles": [
         "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway",
         "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418",
-        "https://www.broadwayworld.com/article/Review-Roundup-INDECENT-at-Ahmanson-Theatre-What-Did-The-Critics-Think-20190612"
+        "https://www.broadwayworld.com/article/Review-Roundup-INDECENT-at-Ahmanson-Theatre-What-Did-The-Critics-Think-20190612",
+        "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-at-Vineyard-Theatre-20160517"
       ],
       "aggregatorListedUrls": [
         "http://www.chicagotribune.com/entertainment/theater/broadway/sc-indecent-broadway-review-ent-0418-20170418-column.html",
@@ -265048,7 +265160,15 @@
         "https://www.latimes.com/entertainment/arts/la-et-cm-indecent-la-jolla-review-20151201-column.html",
         "https://www.dailynews.com/2019/06/11/theater-review-indecent-shines-a-subtle-piercing-light-on-dark-times/",
         "https://onstageandscreen.com/2019/06/11/theater-review-indecent-at-the-ahmanson-theatre/",
-        "https://www.ocregister.com/2019/06/11/theater-review-indecent-shines-a-subtle-piercing-light-on-dark-times/"
+        "https://www.ocregister.com/2019/06/11/theater-review-indecent-shines-a-subtle-piercing-light-on-dark-times/",
+        "http://www.nytimes.com/2016/05/18/theater/review-indecent-revisits-a-play-colliding-with-broadway-mores-and-more.html",
+        "http://chippewa.com/entertainment/review-vogel-s-indecent-adds-humor-and-insight-to-past/article_286a81a3-50ee-5919-9b22-9437d0c70267.html",
+        "http://variety.com/2016/legit/reviews/indecent-review-play-1201777035/",
+        "http://www.timeout.com/newyork/theater/indecent",
+        "http://www.newsday.com/entertainment/theater/indecent-review-daring-1923-yiddish-drama-revived-with-wit-1.11805340",
+        "http://www.amny.com/entertainment/indecent-review-a-sprawling-drama-about-god-of-vengeance-1.11810166",
+        "http://www.ew.com/article/2016/05/17/indecent-ew-stage-review",
+        "https://www.theguardian.com/stage/2016/may/17/indecent-broadway-review-lesbian-kiss"
       ],
       "dirFiles": 2,
       "dirClean": 2,
@@ -265236,6 +265356,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-at-Vineyard-Theatre-20160517"
             }
           ],
           "priorRun": true,
@@ -265344,6 +265468,110 @@
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nytimes.com/2016/05/18/theater/review-indecent-revisits-a-play-colliding-with-broadway-mores-and-more.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-at-Vineyard-Theatre-20160517"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://chippewa.com/entertainment/review-vogel-s-indecent-adds-humor-and-insight-to-past/article_286a81a3-50ee-5919-9b22-9437d0c70267.html",
+          "host": "chippewa.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-at-Vineyard-Theatre-20160517"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/2016/legit/reviews/indecent-review-play-1201777035/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-at-Vineyard-Theatre-20160517"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/indecent",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-at-Vineyard-Theatre-20160517"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/indecent-review-daring-1923-yiddish-drama-revived-with-wit-1.11805340",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-at-Vineyard-Theatre-20160517"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.amny.com/entertainment/indecent-review-a-sprawling-drama-about-god-of-vengeance-1.11810166",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-at-Vineyard-Theatre-20160517"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.ew.com/article/2016/05/17/indecent-ew-stage-review",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-at-Vineyard-Theatre-20160517"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2016/may/17/indecent-broadway-review-lesbian-kiss",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-at-Vineyard-Theatre-20160517"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
         }
       ],
       "dirOnly": [
@@ -265364,16 +265592,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 713,
+        "count": 998,
         "byReason": {
-          "aggregator-internal-nav": 484,
-          "not-http-url": 125,
+          "aggregator-internal-nav": 670,
+          "not-http-url": 182,
           "production-database-listing": 11,
-          "aggregator-section-root": 12,
-          "non-review-host": 78,
-          "non-stage-review": 1,
-          "roundup-page": 1,
-          "write-path-blocked": 1
+          "aggregator-section-root": 16,
+          "non-review-host": 106,
+          "non-stage-review": 5,
+          "write-path-blocked": 1,
+          "roundup-page": 7
         }
       },
       "dedupedVariants": [],
@@ -265389,6 +265617,10 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-INDECENT-at-Ahmanson-Theatre-What-Did-The-Critics-Think-20190612",
           "publishDate": "2019-06-12"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-at-Vineyard-Theatre-20160517",
+          "publishDate": "2016-05-17"
         }
       ],
       "automatedExcludedListed": 0,
@@ -265526,6 +265758,62 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
+        },
+        {
+          "url": "http://www.nytimes.com/2016/05/18/theater/review-indecent-revisits-a-play-colliding-with-broadway-mores-and-more.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://chippewa.com/entertainment/review-vogel-s-indecent-adds-humor-and-insight-to-past/article_286a81a3-50ee-5919-9b22-9437d0c70267.html",
+          "host": "chippewa.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2016/legit/reviews/indecent-review-play-1201777035/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/indecent",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/indecent-review-daring-1923-yiddish-drama-revived-with-wit-1.11805340",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.amny.com/entertainment/indecent-review-a-sprawling-drama-about-god-of-vengeance-1.11810166",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.ew.com/article/2016/05/17/indecent-ew-stage-review",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2016/may/17/indecent-broadway-review-lesbian-kiss",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
         }
       ],
       "ingestResults": [],
@@ -265540,7 +265828,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T05:05:42.565Z"
+      "computedAt": "2026-12-07T06:17:18.668Z"
     },
     {
       "showId": "indian-ink-off-west-end-2025",
@@ -386821,64 +387109,13 @@
       "openingDate": "2026-06-01",
       "status": "closed",
       "category": "regional",
-      "aggregatorArticles": [
-        "https://playbill.com/article/reviews-read-what-critics-think-of-the-world-premiere-of-once-upon-a-korean-time"
-      ],
-      "aggregatorListedUrls": [
-        "https://newyorktheater.me/2022/08/31/once-upon-a-korean-time-review/",
-        "https://www.nytimes.com/2022/08/31/theater/review-once-upon-a-korean-time.html",
-        "https://www.theatrely.com/post/daniel-k-isaacs-once-upon-a-korean-time-is-a-heroic-debut-and-a-sea-of-spectacle-review"
-      ],
-      "dirFiles": 1,
-      "dirClean": 1,
-      "inReviewsJson": 1,
-      "missing": [
-        {
-          "url": "https://newyorktheater.me/2022/08/31/once-upon-a-korean-time-review/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-think-of-the-world-premiere-of-once-upon-a-korean-time"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2022/08/31/theater/review-once-upon-a-korean-time.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-think-of-the-world-premiere-of-once-upon-a-korean-time"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatrely.com/post/daniel-k-isaacs-once-upon-a-korean-time-is-a-heroic-debut-and-a-sea-of-spectacle-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-think-of-the-world-premiere-of-once-upon-a-korean-time"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        }
-      ],
-      "dirOnly": [
-        {
-          "host": "mdtheatreguide.com",
-          "count": 1
-        }
-      ],
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
@@ -386887,51 +387124,11 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 143,
-        "byReason": {
-          "aggregator-internal-nav": 47,
-          "not-http-url": 8,
-          "production-database-listing": 10,
-          "aggregator-section-root": 4,
-          "non-review-host": 25,
-          "non-stage-review": 1,
-          "roundup-page": 48
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/reviews-read-what-critics-think-of-the-world-premiere-of-once-upon-a-korean-time",
-          "publishDate": "2022-09-01"
-        }
-      ],
-      "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://newyorktheater.me/2022/08/31/once-upon-a-korean-time-review/",
-          "host": "newyorktheater.me",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2022/08/31/theater/review-once-upon-a-korean-time.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatrely.com/post/daniel-k-isaacs-once-upon-a-korean-time-is-a-heroic-debut-and-a-sea-of-spectacle-review",
-          "host": "theatrely.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -386942,7 +387139,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T05:05:42.565Z"
+      "computedAt": "2026-12-07T06:17:18.668Z"
     },
     {
       "showId": "once-upon-a-mattress-2024",
@@ -414009,13 +414206,51 @@
       "category": "west-end",
       "previewsStartDate": "2026-12-06",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://www.londontheatredirect.com/pantomime/potted-panto-london-tickets",
+        "https://www.timeout.com/london/theatre/potted-panto",
+        "https://www.allthatdazzles.co.uk/post/review-potted-panto-apollo-theatre"
+      ],
+      "dirFiles": 1,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.londontheatredirect.com/pantomime/potted-panto-london-tickets",
+          "host": "londontheatredirect.com",
+          "knownOutletId": "londontheatredirect",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "londontheatredirect--london-theatre-direct-limited.json",
+              "flag": "clean",
+              "urlInDir": "https://www.londontheatredirect.com/pantomime/potted-panto-london-tickets"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 0,
@@ -414057,17 +414292,103 @@
             "passive": true
           }
         },
-        "allSourcesFailed": false
+        "allSourcesFailed": false,
+        "currentRunRows": 0,
+        "corroborated": 0,
+        "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Potted Panto\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Potted Panto\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Potted Panto\" review apollo",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Potted Panto Apollo Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Potted Panto Apollo Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Potted Panto Apollo Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 14,
+        "byReason": {
+          "non-review-host": 6,
+          "write-path-blocked": 1,
+          "non-review-path": 3,
+          "ticketing-listing": 2,
+          "show-hub": 1,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/london/theatre/potted-panto",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-10-21"
+        },
+        {
+          "url": "https://www.allthatdazzles.co.uk/post/review-potted-panto-apollo-theatre",
+          "host": "allthatdazzles.co.uk",
+          "knownOutletId": "all-that-dazzles-uk",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2022-12-20"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
         "verdict": "no-census-yet",
@@ -414075,11 +414396,27 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/london/theatre/potted-panto",
+            "host": "timeout.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.allthatdazzles.co.uk/post/review-potted-panto-apollo-theatre",
+            "host": "allthatdazzles.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.londontheatredirect.com/pantomime/potted-panto-london-tickets",
+            "host": "londontheatredirect.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T03:52:05.423Z"
+      "computedAt": "2026-12-07T06:17:18.668Z"
     },
     {
       "showId": "potus-off-broadway-2026",
@@ -416034,8 +416371,8 @@
         "https://pagesonstages.com/2026/09/14/pre-existing-condition/"
       ],
       "dirFiles": 44,
-      "dirClean": 24,
-      "inReviewsJson": 24,
+      "dirClean": 25,
+      "inReviewsJson": 25,
       "missing": [
         {
           "url": "https://nystagereview.com/2024/06/18/pre-existing-condition-confessional-challenging-and-curative/",
@@ -416196,40 +416533,6 @@
           "priorRun": true,
           "priorRunSource": "aggregator-article-date",
           "reverify": false
-        },
-        {
-          "url": "https://pagesonstages.com/2026/09/14/pre-existing-condition/",
-          "host": "pagesonstages.com",
-          "knownOutletId": "pages-on-stages",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "pages-on-stages--mason-pilevsky.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://pagesonstages.com/2026/09/14/pre-existing-condition/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/pre-existing-condition"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "listingDate": "2026-09-10",
-          "listingSource": "show-score",
-          "reverify": true
         }
       ],
       "citedNoUrl": [],
@@ -416239,16 +416542,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 502,
+        "count": 509,
         "byReason": {
-          "aggregator-internal-nav": 301,
-          "not-http-url": 83,
+          "aggregator-internal-nav": 311,
+          "not-http-url": 79,
           "production-database-listing": 19,
           "aggregator-section-root": 13,
           "non-review-host": 77,
           "non-stage-review": 2,
+          "roundup-page": 3,
           "bare-host": 3,
-          "roundup-page": 2,
           "podcast-episode": 2
         }
       },
@@ -416259,7 +416562,7 @@
           "publishDate": "2024-06-20"
         }
       ],
-      "automatedExcludedListed": 1,
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -416273,16 +416576,8 @@
       "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "pages-on-stages",
-            "outlet": "pages-on-stages",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://pagesonstages.com/2026/09/14/pre-existing-condition/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -416377,18 +416672,17 @@
           },
           {
             "url": "https://pagesonstages.com/2026/09/14/pre-existing-condition/",
-            "outletId": "pages-on-stages",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "pagesonstages.com",
+            "state": "live",
             "firstSeenAt": "2026-09-15T14:11:27.909Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 14,
+        "liveCount": 15,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-07T05:05:42.565Z"
+      "computedAt": "2026-12-07T06:17:18.668Z"
     },
     {
       "showId": "precarious-regional-2026",
@@ -551750,12 +552044,63 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Matter of the Disappearance of Michael Anthony Smith, Jr.\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Matter of the Disappearance of Michael Anthony Smith, Jr.\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 4,
+        "byReason": {
+          "aggregator-internal-nav": 1,
+          "non-review-host": 2,
+          "ticketing-reseller": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -551769,7 +552114,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T03:52:05.423Z"
+      "computedAt": "2026-12-07T06:17:18.668Z"
     },
     {
       "showId": "the-meeting-the-interpreter-off-broadway-2024",
@@ -560141,12 +560486,72 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Parlour of Deceptions\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Parlour of Deceptions\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Parlour of Deceptions\" review salmagundi",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Parlour of Deceptions The Salmagundi Club review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Parlour of Deceptions The Salmagundi Club review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Parlour of Deceptions The Salmagundi Club review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 4,
+          "non-review-path": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -560218,7 +560623,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-07T03:52:05.423Z"
+      "computedAt": "2026-12-07T06:17:18.668Z"
     },
     {
       "showId": "the-pass-off-broadway-2026",
@@ -635532,7 +635937,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T05:05:42.565Z"
+      "computedAt": "2026-12-07T06:17:18.668Z"
     },
     {
       "showId": "when-we-were-young-and-unafraid-regional-2026",
