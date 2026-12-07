@@ -64,7 +64,7 @@ function readFeedById() {
 
 const LIVE_FEED_URL = 'https://broadwayscorecard.com/data/mobile-shows.json';
 
-/** The live feed the app reads: { ts, byId } or throws. Cache-busted so the CDN cannot hand back a pre-deploy copy. */
+/** The live feed the app reads: { ts, byId } or throws. The query string is a best-effort cache-buster; the gate holds either way. */
 async function fetchLiveFeed() {
   const res = await fetch(`${LIVE_FEED_URL}?push=${Date.now()}`, { signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -141,7 +141,10 @@ async function main() {
   }
   for (const show of candidates) {
     if (!live || !liveFeedShowsReviews(live.byId.get(show.id))) {
-      if (live) console.log(`Held ${show.id}: the live site does not show its reviews yet (feed ${live.ts}); the next run retries (BRO-8914).`);
+      if (live) {
+        const cr = (live.byId.get(show.id) || {}).cr || {};
+        console.log(`Held ${show.id}: the live site does not show its reviews yet (feed ${live.ts}, rc=${cr.rc ?? 'none'}, pq=${cr.pq ?? 'none'}); the next run retries (BRO-8914).`);
+      }
       continue;
     }
     if (!show.title) { console.log(`::warning::${show.id} has no title; not pushing`); continue; }

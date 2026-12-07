@@ -138,3 +138,7 @@ test('liveFeedShowsReviews: holds until the live feed shows a scored, displayed 
   assert.equal(liveFeedShowsReviews({ cr: { s: null, rc: 9, q: 1, pq: 1 } }), false, 'no score number');
   assert.equal(liveFeedShowsReviews({ cr: { s: 46.18, rc: 20, t1: 6, t2: 11, l: 'Critical Miss', q: 1, pq: 1 } }), true, 'Galileo as live now');
 });
+
+test('liveFeedShowsReviews: a coverage-held score (pq=0) holds even with many reviews', () => {
+  assert.equal(liveFeedShowsReviews({ cr: { s: 70, rc: 15, q: 1, pq: 0 } }), false);
+});
