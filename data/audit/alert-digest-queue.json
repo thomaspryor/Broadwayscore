@@ -60,5 +60,59 @@
       }
     ],
     "queuedAt": "2026-12-07T11:52:01.392Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure]",
+    "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
+    "description": "tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8881-mxd73701. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47812998319",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47812998319"
+      }
+    ],
+    "queuedAt": "2026-12-07T12:04:41.046Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)",
+    "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
+    "description": "tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json) fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8881-mxd73701. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47812998319",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47812998319"
+      }
+    ],
+    "queuedAt": "2026-12-07T12:04:41.083Z"
   }
 ]
