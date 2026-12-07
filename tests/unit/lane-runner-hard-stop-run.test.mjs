@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: lane-runner loads data/shows.json and data/critic-registry.json (untracked core data) via the syndication check; runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101). The unit logic is also covered by tests/unit/lane-runner-stop-margin.test.mjs (blocking).
 // BRO-8906: drives the real runLaneNight on a virtual clock. The live site never shows the row, so every verified-live
 // poll times out. Before the fix each timed-out batch was re-queued and re-published up to 40 times; now the poll is cut
 // at the hard stop and nothing publishes after it, the row is reported unpublished, and the run ends.
