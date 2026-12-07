@@ -1,14 +1,14 @@
 {
   "processed": [
-    "sophies-surprise-christmas-party-off-west-end-2026/londonpubtheatres--albertine-sins.json",
-    "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json"
+    "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json"
   ],
-  "failed": [],
+  "failed": [
+    "kilgallen-off-broadway-2026/talkinbroadway--unknown.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "sophies-surprise-christmas-party-off-west-end-2026/londonpubtheatres--albertine-sins.json",
-      "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json"
+      "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -16,10 +16,24 @@
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/kilgallen-off-broadway-2026/talkinbroadway--unknown.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-07T09:50:51.540Z",
-  "lastProcessed": "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json",
-  "log": []
+  "startTime": "2026-12-07T09:50:54.274Z",
+  "lastProcessed": "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+  "log": [
+    {
+      "t": "2026-12-07T09:51:46.330Z",
+      "event": "bb-session",
+      "session": "d18ddf61",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656600"
+    },
+    {
+      "t": "2026-12-07T09:51:46.681Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    }
+  ]
 }
