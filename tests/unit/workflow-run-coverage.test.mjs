@@ -149,7 +149,7 @@ describe('never-run-ok exemption (BRO-8728)', () => {
   });
   test('the four kept manual tools carry the marker', async () => {
     const fs = await import('node:fs');
-    for (const f of ['llm-evaluate', 'get-gpt-plan-review', 'audit-creative-team', 'backfill-playwright-credits']) {
+    for (const f of ['llm-evaluate', 'get-gpt-plan-review', 'audit-creative-team', 'backfill-playwright-credits', 'collect-soft-paywall']) {
       assert.equal(hasNeverRunOkMarker(fs.readFileSync(`.github/workflows/${f}.yml`, 'utf8')), true, f);
     }
   });
