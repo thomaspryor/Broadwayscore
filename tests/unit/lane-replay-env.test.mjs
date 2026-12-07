@@ -17,3 +17,8 @@ test('a source 404 (normal before reviews drop) is not an environment problem', 
   const run = { errors: [{ adapter: 'dtli', error: '404 not found: https://didtheylikeit.com/' }] };
   assert.equal(assertReplayEnvironment(run), run);
 });
+
+test('an ESM package-not-found message and a result with no errors list are both caught', () => {
+  assert.equal(moduleLoadProblems([{ adapter: 'x', error: "Cannot find package 'cheerio' imported from /a/b.mjs" }]).length, 1);
+  assert.throws(() => assertReplayEnvironment({}), /no errors list/);
+});
