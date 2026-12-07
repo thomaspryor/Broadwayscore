@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "showId": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+  "night": "2026-12-06",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-07T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-07T02:30:06.046Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-07T04:55:29.583Z",
+    "lastOkSampleAt": "2026-12-07T04:55:29.583Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-07T04:00:21.285Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-07T05:00:29.322Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-47718374633",
+    "stoodDownSeenAt": "2026-12-07T05:00:29.403Z",
+    "checks": [
+      {
+        "at": "2026-12-07T05:00:29.403Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-47718374633 holds the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026 2026-12-06",
+        "holder": "gha-47718374633"
+      }
+    ]
+  }
+}
