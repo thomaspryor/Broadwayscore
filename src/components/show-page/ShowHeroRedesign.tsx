@@ -1094,7 +1094,8 @@ function DateLine({ show, tourReviewYears }: { show: ComputedShowWithReviews<Pic
       {segments.map((seg, i) => (
         <React.Fragment key={i}>
           {i > 0 ? ' · ' : ''}
-          {seg.emphasize ? <span className="text-amber-400">{seg.text}</span> : seg.text}
+          {/* Each segment stays on one line so a date never splits ("Closes Jan 3," / "2027"). */}
+          <span className={`whitespace-nowrap${seg.emphasize ? ' text-amber-400' : ''}`}>{seg.text}</span>
         </React.Fragment>
       ))}
     </p>
