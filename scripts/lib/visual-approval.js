@@ -247,8 +247,21 @@ function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false 
     // an owner question opts in (allowNoBase): it reads the hold's tip commit against its parent. That checks the tip
     // only, so the lander's destructive delete (voidHoldSettled) never opts in and still fails closed here.
     if (!allowNoBase || !/no merge base/i.test(String(e && (e.stderr || e.message)))) throw e;
-    diff = run([`${holdRef}~1`, holdRef]);
-    if (!diff.trim()) return false; // an empty tip proves nothing about main
+    // Without a known branch point, the tip is safe to use only when its parent is a root commit.
+    // Inspect the raw commit, not rev-list: shallow boundaries can hide real parents from rev-list.
+    const parents = (ref) => git(['cat-file', '-p', ref], { cwd }).split('\n').filter((line) => line.startsWith('parent '));
+    if (parents(holdRef).length !== 1) throw new Error('hold must have exactly one parent');
+    const parent = `${holdRef}^`;
+    if (parents(parent).length !== 0) return false;
+    const names = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z', parent, holdRef], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }).split('\0').filter(Boolean);
+    if (!names.length) return false;
+    try {
+      execFileSync('git', ['--literal-pathspecs', 'diff', '--quiet', '--no-ext-diff', holdRef, main, '--', ...names], { cwd, stdio: ['ignore', 'ignore', 'pipe'] });
+      return true;
+    } catch (err) {
+      if (err.status === 1) return false;
+      throw err;
+    }
   }
   if (!diff.trim()) return true;
   const os = require('os');
