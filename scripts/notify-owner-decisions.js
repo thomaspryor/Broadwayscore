@@ -57,7 +57,7 @@ async function fetchOpenIssues() {
 
 // BRO-6266: comments for the decision cards only (a handful), so the digest can
 // apply the emailer's already-answered test without pulling every card's comments.
-const COMMENTS_QUERY = 'query($id: String!) { issue(id: $id) { comments(first: 100) { nodes { id body createdAt } } } }';
+const COMMENTS_QUERY = 'query($id: String!) { issue(id: $id) { comments(first: 100, orderBy: createdAt) { nodes { id body createdAt } } } }';
 async function attachDecisionComments(issues) {
   const ids = new Set(findOwnerDecisions(issues).map((d) => d.identifier));
   await Promise.all((issues || []).filter((i) => ids.has(i.identifier)).map(async (i) => {

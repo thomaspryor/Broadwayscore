@@ -73,3 +73,39 @@ test('an item with a session but no card URL and no answer buttons still shows t
   }, { actionCards: true });
   assert.ok(html.includes(`href="${SESSION}"`));
 });
+
+test('session choice: the comment that carries the DECISION NEEDED block wins, then the latest session comment', () => {
+  const A = 'https://claude.ai/code/session_AAAA';
+  const B = 'https://claude.ai/code/session_BBBB';
+  const C = 'https://claude.ai/code/session_CCCC';
+  const asked = { body: `<!-- session: ${A} -->\nDECISION NEEDED: Keep the rule?`, createdAt: '2026-12-01T00:00:00Z' };
+  const laterWorker = { body: `Claimed by ${B}`, createdAt: '2026-12-05T00:00:00Z' };
+  assert.equal(askingSessionUrlOfIssue(card('BRO-20', [laterWorker, asked])), A, 'asking comment beats a later worker claim, whatever the order Linear returned');
+  assert.equal(askingSessionUrlOfIssue(card('BRO-21', [{ body: `Claimed by ${A}`, createdAt: '2026-12-01T00:00:00Z' }, { body: `Claimed by ${C}`, createdAt: '2026-12-04T00:00:00Z' }])), C, 'no block: latest session comment');
+});
+
+test('batch and robot comments never supply the link, even when they contain a session URL', () => {
+  const batch = [
+    { body: `Emailed the owner about this. Claimed by ${SESSION}`, createdAt: '2026-12-02T00:00:00Z' },
+    { body: `<!-- decision-email --> Claimed by ${SESSION}`, createdAt: '2026-12-03T00:00:00Z' },
+    { body: `Dispatched\nClaimed by ${SESSION}`, createdAt: '2026-12-04T00:00:00Z' },
+  ];
+  assert.equal(askingSessionUrlOfIssue(card('BRO-22', batch)), null);
+});
+
+test('a malformed comments shape yields no link instead of throwing', () => {
+  assert.equal(askingSessionUrlOfIssue({ comments: { nodes: [null, { body: 42 }, { body: null }] } }), null);
+  assert.equal(askingSessionUrlOfIssue({ comments: 'nope' }), null);
+});
+
+test('rows with no comments still build', () => {
+  const issue = { ...card('BRO-23', []), labels: { nodes: [{ name: 'awaiting-owner' }] } };
+  delete issue.comments;
+  assert.equal(buildAwaitingOwnerRows([issue], { now: NOW, secret: '' })[0].sessionUrl, null);
+});
+
+test('link text tells the owner how a chat answer is saved', () => {
+  const html = renderNamedDigestBlock('Decisions waiting on you', { bannerText: '1', items: [{ title: 'Q?', sessionUrl: SESSION }] }, { actionCards: true });
+  assert.match(html, /record my answer/);
+  assert.doesNotMatch(html, /\u2014|&mdash;/);
+});

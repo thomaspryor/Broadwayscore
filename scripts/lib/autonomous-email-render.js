@@ -1093,10 +1093,11 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
 // BRO-8921: link to the Claude session that asked, so the owner can ask it questions
 // (Linear cards do not answer). Only a plain claude.ai/code/session_* URL is ever linked.
 function talkLinkHtml(it, { compact = false } = {}) {
-  const { isSessionUrl } = require('./owner-decision-session-link.js');
-  if (!it || !isSessionUrl(it.sessionUrl)) return '';
+  let ok = false;
+  try { ok = Boolean(it) && require('./owner-decision-session-link.js').isSessionUrl(it.sessionUrl); } catch { ok = false; }
+  if (!ok) return '';
   const size = compact ? '12px' : '14px';
-  return `<div style="margin:${compact ? '4px' : '8px'} 0 0;font-size:${size};"><a href="${esc(it.sessionUrl)}" style="color:#1d4ed8;font-weight:600;">Ask Claude about this</a> <span style="color:#666;">(opens the chat that wrote it; type your question there)</span></div>`;
+  return `<div style="margin:${compact ? '4px' : '8px'} 0 0;font-size:${size};"><a href="${esc(it.sessionUrl)}" style="color:#1d4ed8;font-weight:600;">Ask Claude about this</a> <span style="color:#666;">(opens a Claude chat that worked on this card; ask your question there, and say 'record my answer' to save one)</span></div>`;
 }
 
 // One owner-action card (BRO-6131). A parsed DECISION NEEDED card (`it.decision`,

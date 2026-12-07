@@ -36,7 +36,8 @@ function isSessionUrl(url) { return typeof url === 'string' && SESSION_URL_STRIC
 
 /** Session URL for an issue shaped like the digest's rows (comments.nodes), or null. */
 function askingSessionUrlOfIssue(issue) {
-  return findAskingSessionUrl(((issue && issue.comments && issue.comments.nodes) || []));
+  // Fail soft: a bad comment shape must cost the owner one link, never the whole digest section.
+  try { return findAskingSessionUrl(((issue && issue.comments && issue.comments.nodes) || [])); } catch { return null; }
 }
 
 module.exports = { findAskingSessionUrl, sessionUrlOf, isSessionUrl, askingSessionUrlOfIssue };
