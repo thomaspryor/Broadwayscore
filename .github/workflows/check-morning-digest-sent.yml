@@ -51,7 +51,23 @@ jobs:
     # the ET day at 04:00 to 05:00 UTC, so hours 15 to 23 and 00 to 04 UTC cover both DST offsets (hour 14 is margin for a late-starting wake). Schedule
     # and dispatch always run; an empty updated_at runs rather than skips. Pinned by
     # tests/unit/workflow-run-window-prefilter.test.mjs.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.updated_at == '' || contains(github.event.workflow_run.updated_at, 'T14:') || contains(github.event.workflow_run.updated_at, 'T15:') || contains(github.event.workflow_run.updated_at, 'T16:') || contains(github.event.workflow_run.updated_at, 'T17:') || contains(github.event.workflow_run.updated_at, 'T18:') || contains(github.event.workflow_run.updated_at, 'T19:') || contains(github.event.workflow_run.updated_at, 'T20:') || contains(github.event.workflow_run.updated_at, 'T21:') || contains(github.event.workflow_run.updated_at, 'T22:') || contains(github.event.workflow_run.updated_at, 'T23:') || contains(github.event.workflow_run.updated_at, 'T00:') || contains(github.event.workflow_run.updated_at, 'T01:') || contains(github.event.workflow_run.updated_at, 'T02:') || contains(github.event.workflow_run.updated_at, 'T03:') || contains(github.event.workflow_run.updated_at, 'T04:')
+    if: >-
+      github.event_name != 'workflow_run' || github.event.workflow_run.updated_at == ''
+      || contains(github.event.workflow_run.updated_at, 'T14:')
+      || contains(github.event.workflow_run.updated_at, 'T15:')
+      || contains(github.event.workflow_run.updated_at, 'T16:')
+      || contains(github.event.workflow_run.updated_at, 'T17:')
+      || contains(github.event.workflow_run.updated_at, 'T18:')
+      || contains(github.event.workflow_run.updated_at, 'T19:')
+      || contains(github.event.workflow_run.updated_at, 'T20:')
+      || contains(github.event.workflow_run.updated_at, 'T21:')
+      || contains(github.event.workflow_run.updated_at, 'T22:')
+      || contains(github.event.workflow_run.updated_at, 'T23:')
+      || contains(github.event.workflow_run.updated_at, 'T00:')
+      || contains(github.event.workflow_run.updated_at, 'T01:')
+      || contains(github.event.workflow_run.updated_at, 'T02:')
+      || contains(github.event.workflow_run.updated_at, 'T03:')
+      || contains(github.event.workflow_run.updated_at, 'T04:')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

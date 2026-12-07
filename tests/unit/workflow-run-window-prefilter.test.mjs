@@ -23,6 +23,12 @@ function jobIf(file, job) {
   const m = header.match(/^ {4}if: (.*)$/m);
   assert.ok(m, `${file}: job ${job} needs a job-level if:`);
   assert.ok(header.indexOf(m[0]) < header.indexOf('runs-on:'), 'the job-level if: sits before runs-on');
+  if (/^>-?$/.test(m[1].trim())) { // folded scalar: the expression continues on the more-indented lines below
+    const rest = header.slice(header.indexOf(m[0]) + m[0].length + 1).split('\n');
+    const lines = [];
+    for (const l of rest) { if (/^ {6}\S/.test(l)) lines.push(l.trim()); else break; }
+    return lines.join(' ');
+  }
   return m[1];
 }
 
@@ -79,10 +85,14 @@ test('every function in every workflow if: expression is a real GitHub Actions f
   const dir = path.join(ROOT, '.github/workflows');
   const bad = [];
   for (const f of fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
-    fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((line, i) => {
+    fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((line, i, arr) => {
       const m = line.match(/^\s*(?:-\s+)?if:\s*(.*)$/);
       if (!m) return;
-      const expr = m[1].replace(/'(?:[^']|'')*'/g, "''").replace(/\s+#.*$/, ''); // drop string literals and a trailing YAML comment
+      const ind = line.match(/^\s*/)[0].length;
+      const cont = [];
+      if (/^>-?$/.test(m[1].trim())) for (const l of arr.slice(i + 1)) { if (l.match(/^\s*/)[0].length <= ind || /^\s*[A-Za-z_-]+:(\s|$)/.test(l)) break; cont.push(l.trim()); }
+      const folded = cont.join(' ');
+      const expr = (folded || m[1]).replace(/'(?:[^']|'')*'/g, "''").replace(/\s+#.*$/, ''); // drop string literals and a trailing YAML comment
       for (const fn of expr.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)) if (!ACTIONS_FUNCTIONS.has(fn[1])) bad.push(`${f}:${i + 1} ${fn[1]}()`);
     });
   }
