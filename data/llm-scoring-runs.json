@@ -492904,47 +492904,52 @@
     "logKeepsSince": "2026-12-06T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-07T03:45:40.552Z",
-    "completedAt": "2026-12-07T03:49:30.770Z",
-    "totalReviews": 87796,
-    "processed": 38,
-    "skipped": 87749,
-    "errors": 1,
+    "startedAt": "2026-12-07T03:57:21.815Z",
+    "completedAt": "2026-12-07T03:57:26.277Z",
+    "totalReviews": 7,
+    "processed": 0,
+    "skipped": 6,
+    "errors": 40,
     "tokensUsed": {
-      "input": 254965,
-      "output": 13897,
-      "cacheRead": 152010,
-      "cacheWrite": 22611,
-      "total": 660493
+      "input": 37167,
+      "output": 1116,
+      "cacheRead": 22842,
+      "cacheWrite": 3807,
+      "total": 96854
     },
-    "costUsd": 0.26808462499999997,
-    "runId": "47744104197",
+    "costUsd": 0.06986285,
+    "runId": "47745318971",
     "source": "index",
     "errorDetails": [
       {
-        "showId": "yellow-face-2024",
-        "outletId": "aaartsalliance",
-        "error": "Review text too short or missing"
+        "showId": "little-shop-of-horrors-biograph-regional-2026",
+        "outletId": "nuvo",
+        "error": "resume_prep_failed:input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "wicked-tour-2021",
+        "outletId": "cbsnews",
+        "error": "resume_input_hash_mismatch"
       }
     ],
     "logKeepsSince": "2026-12-06T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-07T03:49:48.099Z",
-    "completedAt": "2026-12-07T03:53:19.976Z",
-    "totalReviews": 15,
-    "processed": 15,
+    "startedAt": "2026-12-07T04:02:25.753Z",
+    "completedAt": "2026-12-07T04:02:25.755Z",
+    "totalReviews": 0,
+    "processed": 0,
     "skipped": 0,
     "errors": 0,
     "tokensUsed": {
-      "input": 26693,
-      "output": 3459,
+      "input": 0,
+      "output": 0,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 30152
+      "total": 0
     },
-    "costUsd": 0.02928625,
-    "runId": "47744104197",
+    "costUsd": 0,
+    "runId": "47745318971",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-06T00:00:00.000Z"
