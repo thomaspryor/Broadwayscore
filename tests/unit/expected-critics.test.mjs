@@ -417,3 +417,20 @@ test('the daily cap serves the most overdue cell first, not the oldest opening',
   const plans = R.planRecovery(state, now, { maxSearches: 1 });
   assert.deepEqual(plans, [{ showId: 'new', outletIds: ['o'] }]);
 });
+
+// BRO-8882 class guard: "expected critics missing" kept coming back (BRO-7404, 7824, 8706) because a
+// cell the recovery had not registered yet (newly expected outlet, corrected opening date) went
+// owner-visible the moment its 72h+2d grace passed, though the next daily run would have tracked it.
+test('an untracked cell stays quiet while the recovery ran recently and surfaces only when it stopped', () => {
+  const gap = { showId: 's', outletId: 'timesuk', openingDate: '2026-11-06', status: 'missing' };
+  const now = Date.parse('2026-12-05T12:00:00Z');
+  const ran = (hAgo) => ({ cells: {}, lastSyncAt: new Date(now - hAgo * 3600000).toISOString() });
+  assert.equal(R.ownerVisibility(gap, ran(20), now).visible, false); // BRO-8706: new since the last daily run
+  assert.equal(R.ownerVisibility(gap, ran(35), now).visible, false); // cron delayed a few hours
+  const stalled = R.ownerVisibility(gap, ran(40), now);
+  assert.equal(stalled.visible, true);
+  assert.equal(stalled.reason, 'recovery-not-running');
+  assert.equal(R.ownerVisibility(gap, { cells: {} }, now).visible, true); // no run ever recorded
+  // syncState stamps the run, so every recovery run (even one with nothing due) refreshes it
+  assert.equal(R.syncState({ cells: {} }, [], now).lastSyncAt, new Date(now).toISOString());
+});

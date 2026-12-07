@@ -44,6 +44,11 @@ const EXISTING_FILE_DEAD_MS = 14 * DAY_MS; // a file on disk that never goes liv
 const MAX_TOTAL_ATTEMPTS = 8; // searches that keep breaking (SERP down, errors)
 const OVERDUE_GRACE_MS = 2 * DAY_MS; // owner sees a recovering cell only once the schedule slips this far
 const FRESH_GRACE_MS = 2 * DAY_MS; // a cell nobody has tried yet stays quiet this long after it became missing
+// BRO-8882: a missing cell the recovery has not registered yet (a newly expected
+// outlet, a corrected opening date) is only the owner's problem when the recovery
+// itself has stopped running. The daily cron is GitHub-delayed up to ~6h and the
+// health check reads the state before it, so a healthy gap reaches ~36h.
+const RUN_STALE_MS = 36 * HOUR_MS;
 const ACK_SOURCE = 'expected-critics-recovery';
 
 const EVIDENCE = new Set(['no_evidence', 'rejected']);
@@ -162,7 +167,7 @@ function lastFindReason(evidence) {
  * @param {object[]} gaps findExpectedCriticGaps rows
  */
 function syncState(state, gaps, nowMs) {
-  const next = { ...state, cells: {} };
+  const next = { ...state, cells: {}, lastSyncAt: new Date(nowMs).toISOString() };
   const missing = new Map();
   for (const g of gaps || []) if (g.status === 'missing') missing.set(cellKey(g.showId, g.outletId), g);
   for (const [key, cell] of Object.entries(state.cells || {})) {
@@ -380,9 +385,14 @@ function ownerVisibility(gap, state, nowMs) {
   const cell = state && state.cells && state.cells[cellKey(gap.showId, gap.outletId)];
   if (!cell) {
     const missingSince = openedMs(gap.openingDate) + 72 * HOUR_MS;
-    return nowMs - missingSince < FRESH_GRACE_MS
-      ? { visible: false, phase: 'recovering', reason: 'first-search' }
-      : { visible: true, phase: 'not-tracked', reason: 'recovery-not-running' };
+    if (nowMs - missingSince < FRESH_GRACE_MS) return { visible: false, phase: 'recovering', reason: 'first-search' };
+    // Untracked past the grace: the next daily run registers it. Quiet while
+    // the recovery ran recently; loud only when it stopped (or never recorded a run).
+    const lastSync = state && Date.parse(state.lastSyncAt);
+    if (Number.isFinite(lastSync) && nowMs - lastSync < RUN_STALE_MS) {
+      return { visible: false, phase: 'recovering', reason: 'awaiting-next-run' };
+    }
+    return { visible: true, phase: 'not-tracked', reason: 'recovery-not-running' };
   }
   const p = cellPhase(cell, nowMs);
   if (p.phase === 'dead-end') return { visible: true, ...p };
@@ -432,7 +442,7 @@ function ownerLine(g) {
 
 module.exports = {
   attemptFromRow,
-  STATE_PATH, SCHEDULE_DAYS, ATTEMPTS_FOR_ACK, ACK_SOURCE,
+  STATE_PATH, RUN_STALE_MS, SCHEDULE_DAYS, ATTEMPTS_FOR_ACK, ACK_SOURCE,
   emptyState, loadRecoveryState,
   cellPhase, syncState, planRecovery, collectorArgs, applyResults,
   isEmptyFindReason, isNotThisProduction, isRuledNonReview, sameUrl, reclassifyFileFinds,
