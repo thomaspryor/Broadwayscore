@@ -348,8 +348,8 @@ jobs:
     # BRO-8449: 382->385 for the 3-min url-place included-review audit step (job-timeout-margin gate).
     # BRO-8395: 385->389 for the 3-min land-timing invariants step (job-timeout-margin gate).
     # BRO-8498: 389->392 for the 3-min dead-end card handler step (job-timeout-margin gate).
-    # BRO-8933: 392->395 for the 3-min weekly scraper cost email step (job-timeout-margin gate).
-    timeout-minutes: 395
+    # BRO-8933: 392->396 for the 3-min weekly scraper cost email step (job-timeout-margin gate).
+    timeout-minutes: 396
     permissions:
       contents: write
       issues: write
