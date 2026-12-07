@@ -106,6 +106,8 @@ const EXEMPT_NEVER_CI = {
   'tests/unit/tour-runtime-source-agreement.test.mjs': 'BRO-4776',
   // BRO-6134 RECHECK-AFTER probe: reads live git/Linear/GitHub signals, red while a Codex lane is down.
   'tests/live/codex-lane-alarm-clean.test.mjs': 'BRO-6134',
+  // BRO-8798 RECHECK-AFTER probe: reads the committed board-targets ledger, red on a slow Codex week or a stale nightly row.
+  'tests/live/codex-picks-per-day.test.mjs': 'BRO-8798',
   // BRO-7636 opt-in live acceptance (CODEX_PARITY_LIVE=1): real commits, the real keyless sandbox and three real `next build`s; never CI.
   'tests/live/codex-parity-live.test.mjs': 'BRO-7636',
   // BRO-3490 RECHECK-AFTER probe: live data, red until Saturday's deep-research run researches the six stuck closures.
