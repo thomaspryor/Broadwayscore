@@ -1022,21 +1022,20 @@
       "resolvedAt": "2026-10-13T16:45:36.950Z"
     },
     "bd-circuit-breaker-web_unlocker2": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "requestedDisposition": "human",
-      "title": "Bright Data daily breaker keeps tripping: web_unlocker2 (9 of last 14 days)",
+      "title": "Bright Data daily breaker keeps tripping: web_unlocker2 (8 of last 14 days)",
       "firstSeen": "2026-08-12T18:43:27.704Z",
-      "incidentOpenedAt": "2026-12-05T20:48:10.506Z",
-      "lastSeen": "2026-12-05T20:48:10.506Z",
-      "lastNotifiedAt": "2026-12-05T20:48:10.506Z",
-      "lastSurfacedAt": "2026-12-05T20:48:10.506Z",
-      "notifyCount": 60,
+      "incidentOpenedAt": "2026-12-07T09:09:20.503Z",
+      "lastSeen": "2026-12-07T09:09:20.503Z",
+      "lastNotifiedAt": "2026-12-07T09:09:20.503Z",
+      "lastSurfacedAt": "2026-12-07T09:09:20.503Z",
+      "notifyCount": 61,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 60,
-      "sweptTracker": "BRO-8817",
-      "resolvedAt": "2026-12-06T02:01:56.276Z"
+      "sweptTracker": "BRO-8817"
     },
     "bd-circuit-breaker-serp_api1": {
       "status": "resolved",
