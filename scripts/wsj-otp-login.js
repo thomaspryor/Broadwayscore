@@ -62,11 +62,11 @@ const PROJECT_ROOT = path.join(__dirname, '..');
 const COOKIE_DIR = path.join(PROJECT_ROOT, 'data', 'cookies');
 const COOKIE_PATH = path.join(COOKIE_DIR, 'wsj.json');
 const META_PATH = path.join(COOKIE_DIR, '_extracted-at.json');
+const { isAlreadyLoggedIn } = require('./lib/wsj-login-state');
 
 // BRO-7171 plan item 8: the outlet's shared persistent profile (outside /tmp,
 // shared with renew-cookies.js and the recover scripts). claimProfile() takes
 // the renew lock and migrates the old /tmp profile once.
-const { isAlreadyLoggedIn } = require('./lib/wsj-login-state');
 const PROFILE_DIR = require('./lib/cookie-renew').profileDir('wsj');
 const claimProfile = () => require('./lib/cookie-renew').claimOutletProfile('wsj', { legacy: ['/tmp/wsj-otp-browser-profile', '/tmp/wsj-recovery-browser-profile', '/tmp/wsj-browser-profile'] }).dir;
 
@@ -189,7 +189,14 @@ async function main() {
   try {
     console.log('Navigating to WSJ login...');
     await page.goto('https://accounts.wsj.com/login', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(2000);
+    // Let the page settle into one of its two end states before deciding:
+    // the email box (logged out) or a redirect to wsj.com (logged in). A
+    // fixed sleep raced slow client-side redirects (BRO-8869 review).
+    await Promise.race([
+      page.getByRole('textbox', { name: /email or username/i }).waitFor({ state: 'visible', timeout: 20000 }),
+      page.waitForURL((u) => /(^|\.)wsj\.com$/.test(u.hostname) && !/^accounts\./.test(u.hostname), { timeout: 20000 }),
+    ]).catch(() => { /* neither: fall through, OTP path reports the real error */ });
+    await page.waitForTimeout(1000);
 
     // BRO-8869: when the persistent profile is still logged in, WSJ redirects
     // /login straight to www.wsj.com and the email box never renders. The old
@@ -229,7 +236,7 @@ async function main() {
     meta.wsj = {
       extractedAt: nowIso,
       extractedAtUnix: Math.floor(Date.now() / 1000),
-      method: 'otp-login',
+      method: alreadyLoggedIn ? 'reused-session' : 'otp-login',
     };
     fs.writeFileSync(META_PATH, JSON.stringify(meta, null, 2) + '\n');
 

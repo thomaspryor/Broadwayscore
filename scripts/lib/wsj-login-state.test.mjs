@@ -22,6 +22,15 @@ test('wsj.com without a session cookie is not logged in', () => {
   assert.equal(isAlreadyLoggedIn('https://www.wsj.com/', [{ name: 'djcs_route', domain: '.wsj.com' }]), false);
 });
 
+test('djcs_auto alone, on a dowjones.com cookie domain, still counts', () => {
+  assert.equal(isAlreadyLoggedIn('https://www.wsj.com/', [{ name: 'djcs_auto', domain: '.dowjones.com' }]), true);
+});
+
+test('missing or empty cookie list is not logged in', () => {
+  assert.equal(isAlreadyLoggedIn('https://www.wsj.com/', []), false);
+  assert.equal(isAlreadyLoggedIn('https://www.wsj.com/', undefined), false);
+});
+
 test('a non-WSJ host (bot wall, captcha) is not logged in', () => {
   assert.equal(isAlreadyLoggedIn('https://geo.captcha-delivery.com/captcha/', session), false);
   assert.equal(isAlreadyLoggedIn('not a url', session), false);
