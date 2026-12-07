@@ -5715,7 +5715,10 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
   let digestQueueSplit = { surface: peekedDigestItems, resolved: [], held: [] };
   try {
     const { splitQueuedByLedger, currentLedgerConditions } = require('./lib/digest-queue-staleness.js');
-    digestQueueSplit = splitQueuedByLedger(peekedDigestItems, currentLedgerConditions());
+    // Holding needs removal by key; a keyless line could not be removed and
+    // would surface twice, so a peek containing one holds nothing this run.
+    const allKeyed = peekedDigestItems.every(q => q && q.conditionKey);
+    digestQueueSplit = splitQueuedByLedger(peekedDigestItems, currentLedgerConditions(), { hold: allKeyed });
     if (digestQueueSplit.resolved.length || digestQueueSplit.held.length) {
       console.log(`[Alert Router] digest queue: ${digestQueueSplit.resolved.length} line(s) dropped (condition already resolved), ${digestQueueSplit.held.length} land line(s) held for the grace window`);
     }
@@ -6225,8 +6228,6 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
     const heldKeys = new Set(digestQueueSplit.held.map(q => q.conditionKey));
     const doneKeys = [...new Set([...digestQueueSplit.surface, ...digestQueueSplit.resolved]
       .map(q => q && q.conditionKey).filter(k => k && !heldKeys.has(k)))];
-    const keyless = [...digestQueueSplit.surface, ...digestQueueSplit.resolved].some(q => q && !q.conditionKey);
-    if (keyless) console.warn('[Alert Router] digest queue: keyless line(s) cannot be removed selectively; they stay queued');
     if (doneKeys.length) removeDigestLines(doneKeys);
   } else if (peekedDigestItems.length > 0) {
     clearDigestQueue();

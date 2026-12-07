@@ -1159,9 +1159,15 @@ async function main() {
     // (a land/** branch that landed) must not reach planAutofix and file a card.
     try {
       const { splitQueuedByLedger, currentLedgerConditions } = require('./lib/digest-queue-staleness.js');
-      const split = splitQueuedByLedger(sections.health.queued, currentLedgerConditions(), { hold: false });
+      // Snapshot rows carry no queuedAt; every line was queued before the
+      // snapshot was written, so its generatedAt is a safe upper bound (a
+      // resolve before it was already applied by health-check.js).
+      const snapAt = sections.health.generatedAt || null;
+      const rows = sections.health.queued.map(q => (q && !q.queuedAt && snapAt ? { ...q, queuedAt: snapAt } : q));
+      const split = splitQueuedByLedger(rows, currentLedgerConditions(), { hold: false });
       if (split.resolved.length) console.log(`[digest] dropped ${split.resolved.length} queued line(s) whose condition already resolved: ${split.resolved.map(q => q.conditionKey).join(', ')}`);
-      sections.health.queued = split.surface;
+      const dropped = new Set(split.resolved.map(q => rows.indexOf(q)));
+      sections.health.queued = sections.health.queued.filter((_, i) => !dropped.has(i));
     } catch (err) {
       console.error(`[digest] queued-line ledger re-check failed, keeping every line: ${err.message}`);
     }

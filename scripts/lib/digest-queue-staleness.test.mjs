@@ -79,9 +79,11 @@ test('mergeLedgerConditions keeps the newer entry per key (tracked resolve beats
 
 test('wiring: health-check snapshot and morning digest both re-check the ledger', () => {
   const hc = fs.readFileSync(path.join(ROOT, 'scripts/health-check.js'), 'utf8');
-  assert.match(hc, /splitQueuedByLedger\(peekedDigestItems, currentLedgerConditions\(\)\)/);
+  assert.match(hc, /splitQueuedByLedger\(peekedDigestItems, currentLedgerConditions\(\), \{ hold: allKeyed \}\)/);
+  assert.match(hc, /const allKeyed = peekedDigestItems\.every\(q => q && q\.conditionKey\)/, 'a keyless line must disable holding (it cannot be removed by key)');
   assert.match(hc, /const queuedDigestItems = digestQueueSplit\.surface;/);
   assert.match(hc, /removeDigestLines\(doneKeys\)/, 'held land lines must stay queued, not be cleared');
   const md = fs.readFileSync(path.join(ROOT, 'scripts/send-morning-digest.js'), 'utf8');
-  assert.match(md, /splitQueuedByLedger\(sections\.health\.queued, currentLedgerConditions\(\), \{ hold: false \}\)/);
+  assert.match(md, /splitQueuedByLedger\(rows, currentLedgerConditions\(\), \{ hold: false \}\)/);
+  assert.match(md, /queuedAt: snapAt/, 'snapshot rows lack queuedAt; the snapshot generatedAt stands in');
 });
