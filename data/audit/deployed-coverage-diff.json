@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-07T19:34:55.282Z",
+  "generatedAt": "2026-12-07T21:01:15.064Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 363,
-  "clean": 362,
-  "defective": 1,
-  "byType": {
-    "unreachable": 1
-  },
-  "shows": [
-    {
-      "showId": "the-extraordinary-nutcracker-regional-2026",
-      "title": "The Extraordinary Nutcracker",
-      "openingDate": "2026-12-05",
-      "ok": false,
-      "defects": [
-        {
-          "type": "unreachable",
-          "detail": "HTTP 404"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 0,
-      "deployedCount": null,
-      "firstDefectAt": "2026-12-07T19:34:45.750Z"
-    }
-  ],
+  "clean": 363,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T19:34:55.581Z",
+  "generatedAt": "2026-12-07T21:01:15.481Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -156,9 +156,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "chicagotribune",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1111,
+  "itemsScanned": 1103,
   "matchedGaps": 5,
   "possibleGaps": 3,
   "gaps": [
