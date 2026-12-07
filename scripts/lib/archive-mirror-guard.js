@@ -9,9 +9,9 @@
  * triage re-credited or removed the file, and the next Show Score gather wrote
  * it again, so the audit went red once more.
  *
- * The mirror's own outlet may only carry the mirror's own critic. A reprint
- * bylined to anyone else is the real outlet's review (filed there already, or
- * to be recovered under it), never a record of the mirror outlet.
+ * The mirror outlet carries no original reviews: every page on it is a reprint
+ * of another paper's review (filed there already, or to be recovered under it).
+ * Such a page is never filed as a record of the mirror outlet.
  *
  * Pure function: tests require() it (CLAUDE.md section 15).
  */
@@ -28,8 +28,13 @@ function hostOf(url) {
 }
 
 function isArchiveMirrorUrl(url) {
-  const host = hostOf(url);
+  let host = hostOf(url);
   if (!host) return false;
+  // A Wayback snapshot of the mirror: web.archive.org/web/<ts>/http://www.jasonraize.net/...
+  if (host === 'web.archive.org' || host === 'archive.org') {
+    const m = String(url).match(/\/web\/\d+[a-z_]*\/(https?:\/\/[^/]+)/i);
+    if (m) host = hostOf(m[1]);
+  }
   return [...ARCHIVE_MIRROR_HOSTS].some((h) => host === h || host.endsWith('.' + h));
 }
 
@@ -46,14 +51,11 @@ function archiveMirrorForeignCritic(review, outletRegistry) {
   // and the review's URL must sit on that host.
   if (!isArchiveMirrorUrl(`https://${entry.domain}/`)) return { refuse: false };
   if (!isArchiveMirrorUrl(review.url)) return { refuse: false };
-  const critic = String(review.criticName || '').trim().toLowerCase();
-  const own = String(entry.defaultCritic || '').trim().toLowerCase();
-  // Blank/placeholder bylines are promoted to the outlet's own critic later (gather-reviews), so not foreign.
-  if (!critic || critic === 'unknown' || critic === 'unnamed') return { refuse: false };
-  if (own && critic === own) return { refuse: false };
+  // Every record on the mirror outlet is a reprint (BRO-4204 marks the registry's own
+  // defaultCritic record isNotReview), so no byline, placeholder or not, is the mirror's own.
   return {
     refuse: true,
-    reason: `archive mirror ${entry.domain} reprints other outlets' reviews; "${review.criticName || 'Unknown'}" is not its own critic`,
+    reason: `archive mirror ${entry.domain} only reprints other outlets' reviews; not filed under the mirror outlet`,
   };
 }
 

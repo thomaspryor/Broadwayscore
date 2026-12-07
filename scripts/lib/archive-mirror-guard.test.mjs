@@ -19,8 +19,8 @@ test('a foreign critic on the mirror outlet is refused', () => {
   assert.equal(r.refuse, true);
 });
 
-test("the mirror's own critic is kept", () => {
-  assert.equal(archiveMirrorForeignCritic({ outletId: 'jasonraize', criticName: 'Nelson Pressley', url: URL_ }, REG).refuse, false);
+test("the mirror's registry default critic is a reprint too (refused)", () => {
+  assert.equal(archiveMirrorForeignCritic({ outletId: 'jasonraize', criticName: 'Nelson Pressley', url: URL_ }, REG).refuse, true);
 });
 
 test('the real outlet with a mirror URL is kept', () => {
@@ -31,10 +31,17 @@ test('mirror outlet with a non-mirror URL is kept', () => {
   assert.equal(archiveMirrorForeignCritic({ outletId: 'jasonraize', criticName: 'Frank Scheck', url: 'https://example.com/a' }, REG).refuse, false);
 });
 
-test('placeholder byline is not foreign (promoted to the own critic later)', () => {
-  for (const c of ['', 'Unknown', 'unnamed', undefined]) {
-    assert.equal(archiveMirrorForeignCritic({ outletId: 'jasonraize', criticName: c, url: URL_ }, REG).refuse, false);
+test('placeholder bylines are refused too (no default-critic promotion bypass)', () => {
+  for (const c of ['', 'Unknown', undefined]) {
+    assert.equal(archiveMirrorForeignCritic({ outletId: 'jasonraize', criticName: c, url: URL_ }, REG).refuse, true);
   }
+});
+
+test('a Wayback snapshot of the mirror is still the mirror', () => {
+  const w = 'https://web.archive.org/web/20190611211054/http://www.jasonraize.net:80/pr_tlk_spt112197.html';
+  assert.equal(isArchiveMirrorUrl(w), true);
+  assert.equal(archiveMirrorForeignCritic({ outletId: 'jasonraize', criticName: 'Frank Scheck', url: w }, REG).refuse, true);
+  assert.equal(isArchiveMirrorUrl('https://web.archive.org/web/2019/http://example.com/a'), false);
 });
 
 test('bad input never throws', () => {
