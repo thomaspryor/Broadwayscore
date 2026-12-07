@@ -116,3 +116,19 @@ test('landedSameChange: BRO-1 does not match BRO-10, an empty id never matches, 
   assert.equal(landedSameChange('hold', 'BRO-10', 0, dir, 'main'), true);
   assert.equal(landedSameChange('hold', 'BRO-10', Math.floor(Date.now() / 1000) + 3600, dir, 'main'), false);
 });
+
+test('shallowWindowStart caps the deepening window so the 5-minute CI job can finish', async () => {
+  const { shallowWindowStart, SHALLOW_WINDOW_MAX_SEC } = (await import('node:module')).createRequire(import.meta.url)('../lib/visual-approval.js');
+  const now = 2_000_000_000;
+  // a recent ask keeps the 6-hours-before window
+  assert.equal(shallowWindowStart(now - 3600, now), now - 3600 - 6 * 3600);
+  // a 6-day-old ask is capped at the maximum window instead of pulling ~10,000 commits
+  assert.equal(shallowWindowStart(now - 6 * 86400, now), now - SHALLOW_WINDOW_MAX_SEC);
+  assert.ok(SHALLOW_WINDOW_MAX_SEC <= 36 * 3600);
+});
+
+test('record-owner-answer deepens through shallowWindowStart, never an uncapped since-window', () => {
+  const src = fs.readFileSync(new URL('../record-owner-answer.js', import.meta.url), 'utf8');
+  assert.match(src, /shallowWindowStart\(since\)/);
+  assert.doesNotMatch(src, /shallow-since=\$\{new Date\(\(since - 6 \* 3600\)/);
+});
