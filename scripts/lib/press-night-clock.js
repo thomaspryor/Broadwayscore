@@ -144,9 +144,13 @@ const WINDOWS = {
   priority: { beforeMin: 60, afterMin: 360, scope: 'broadway' },
 };
 
+// Intentionally NOT isBroadwayCategory: its permissive form treats a null category as Broadway, and an unclassified show must
+// never switch a press-night protection on or make the window read unknown. Strict match only (BRO-8907).
+const isStrictBroadway = (show) => show.category === 'broadway';
+
 function inScope(show, scope, sameNightCount) {
   if (scope === 'all') return true;
-  if (show.category === 'broadway') return true; // strict: an unclassified (null) show is never Broadway
+  if (isStrictBroadway(show)) return true;
   if (scope === 'protect') return sameNightCount >= 2;
   return false;
 }
@@ -187,7 +191,7 @@ function pressNightWindow(shows, nowMs, { window = 'protect', scope, includeClos
     const at = info && info.at ? Date.parse(info.at) : NaN;
     // Only a Broadway show (or scope 'all' on a lane market) with no usable embargo makes the result unknown; a show the
     // clock cannot time at all (tour, regional) is not a press night and is ignored.
-    if (!Number.isFinite(at)) { if (s.category === 'broadway' || (useScope === 'all' && MARKET_FOR[s.category])) skipped.push(s.id || s.slug); continue; }
+    if (!Number.isFinite(at)) { if (isStrictBroadway(s) || (useScope === 'all' && MARKET_FOR[s.category])) skipped.push(s.id || s.slug); continue; }
     const startMs = at - w.beforeMin * MIN; const endMs = at + w.afterMin * MIN;
     if (nowMs < startMs || nowMs > endMs) continue;
     nights.push({ showId: s.id || s.slug, category: s.category, openingDate: s.openingDate, night, embargoAt: new Date(at).toISOString(), embargoMs: at, assumed: !!info.assumed, startMs, endMs, hoursToEmbargo: Math.round(((at - nowMs) / 3600000) * 10) / 10 });
