@@ -226,6 +226,9 @@ jobs:
       # BRO-7324: the land job refuses a sharded run whose part 2 was never merged.
       node_shard: ${{ steps.node_shard.outputs.node_shard || steps.node_shard.outputs.source }}
       skip_gauntlet: ${{ steps.plan.outputs.skip_gauntlet }}
+      # BRO-8903: press-window landing hold, read by the Land job's admit step.
+      press_hold: ${{ steps.presshold.outputs.hold }}
+      press_hold_until_ms: ${{ steps.presshold.outputs.until_ms }}
     steps:
       - name: Checkout the land branch
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -481,6 +484,25 @@ jobs:
         run: |
           [ -f scripts/lane-code-freeze-check.js ] || { echo "freeze check not on this tree yet; skipping"; exit 0; }
           node scripts/lane-code-freeze-check.js --base "$BASE" --head "$TIP" --github
+
+      - name: Press-window landing hold (advisory)
+        id: presshold
+        if: steps.plan.outputs.skip_gauntlet != 'true'
+        # BRO-8903: each landing starts ~18 test jobs on main; 15 landings in 2h on Galileo night queued 83 jobs behind the
+        # opening-night work. During a Broadway press-night window (press-night-clock WINDOWS.protect: embargo -3h to +6h)
+        # a NON-URGENT code landing is parked by the Land job's admit step and released by the land-retry sweep after the
+        # window (scripts/lib/land-press-window.js). Advisory first (CLAUDE.md §19): LAND_PRESS_HOLD unset = report only;
+        # LAND_PRESS_HOLD=enforce holds; =off skips. Urgent landings never hold: a PRESS-WINDOW-BYPASS: <reason, 15+ chars>
+        # commit line, a LANE-FREEZE-BYPASS line, main-red/go-live branches, data/docs-only diffs, opening-night file fixes.
+        # The script always exits 0 and a failed step holds nothing (the output stays empty = no hold).
+        continue-on-error: true
+        env:
+          TIP: ${{ steps.rebase.outputs.tip }}
+          BASE: ${{ steps.rebase.outputs.base }}
+          LAND_PRESS_HOLD: ${{ vars.LAND_PRESS_HOLD }}
+        run: |
+          [ -f scripts/land-press-window-check.js ] || { echo "press-window check not on this tree yet; skipping"; exit 0; }
+          node scripts/land-press-window-check.js --base "$BASE" --head "$TIP" --branch "$BRANCH" --github
 
       - name: Generate gitignored manifests
         if: steps.plan.outputs.skip_gauntlet != 'true'
@@ -1256,9 +1278,54 @@ jobs:
           LAND_MUTEX_DISABLED: ${{ vars.LAND_MUTEX_DISABLED }}
           LAND_MUTEX_PARK_DEPTH: ${{ vars.LAND_MUTEX_PARK_DEPTH }}
           LAND_MUTEX_RESUME_HEADROOM: ${{ vars.LAND_MUTEX_RESUME_HEADROOM }}
+          # BRO-8903: the hold decision comes from the Checks job (first attempt's value on a re-run; the step compares now to the end).
+          PRESS_HOLD: ${{ needs.checks.outputs.press_hold }}
+          PRESS_HOLD_UNTIL_MS: ${{ needs.checks.outputs.press_hold_until_ms }}
+          LAND_PRESS_HOLD: ${{ vars.LAND_PRESS_HOLD }}
         run: |
           # BRO-6276: the Land step sizes its deadman from the job's real start.
           if [ -n "${GITHUB_ENV:-}" ]; then echo "LAND_JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"; fi
+          # BRO-8903 press-window hold. Runs before the mutex-park logic and is independent of it. Order matters:
+          # (1) read every hold ref (paginated); (2) decide: park only when LAND_PRESS_HOLD is enforce, the Checks job said
+          # hold, and the hold has not expired (a resumed run reads the first attempt's stale output, so now is compared to
+          # the end; a stale output can only fail toward landing); (3) when parking, write the new ref BEFORE removing this
+          # run's older ones, so there is never a gap for the sweep to read; when not parking, delete this run's refs;
+          # (4) delete refs more than 6h past their end (this job has contents: write; the retry sweep only reads).
+          # Fail-open everywhere: any error proceeds. The step name must stay the park marker (land-mutex.js isParkedLandJob):
+          # the hold parks by cancelling this run exactly like the deep-queue park below.
+          now_ms=$(( $(date +%s) * 1000 ))
+          hold_mode="$(printf '%s' "${LAND_PRESS_HOLD:-}" | tr '[:upper:]' '[:lower:]')"
+          case "$hold_mode" in enforce|1|true) ;; *) PRESS_HOLD=false ;; esac
+          case "${BRANCH,,}" in land/*main-red*) PRESS_HOLD=false ;; esac
+          case "${PRESS_HOLD_UNTIL_MS:-}" in ''|*[!0-9]*) PRESS_HOLD=false ;; esac
+          [ "${PRESS_HOLD:-}" = "true" ] && [ "$now_ms" -lt "${PRESS_HOLD_UNTIL_MS:-0}" ] || PRESS_HOLD=false
+          hold_ref="refs/land-hold/${GITHUB_RUN_ID}-${PRESS_HOLD_UNTIL_MS:-0}"
+          parked_ref=""
+          if [ "$PRESS_HOLD" = "true" ]; then
+            if gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="$hold_ref" -f sha="$GITHUB_SHA" > /dev/null 2> "${RUNNER_TEMP:-/tmp}/hold-err" || grep -q "already exists" "${RUNNER_TEMP:-/tmp}/hold-err"; then
+              parked_ref="$hold_ref"
+            else
+              echo "::warning::could not record the press-window hold; proceeding (not holding)"
+              PRESS_HOLD=false
+            fi
+          fi
+          for r in $(gh api --paginate "repos/${GITHUB_REPOSITORY}/git/matching-refs/land-hold/" --jq '.[].ref' 2>/dev/null || true); do
+            name="${r#refs/land-hold/}"; rid="${name%%-*}"; end="${name##*-}"
+            case "$end" in ''|*[!0-9]*) continue ;; esac
+            if { [ "$rid" = "$GITHUB_RUN_ID" ] && [ "$r" != "$parked_ref" ]; } || [ $(( now_ms - end )) -gt 21600000 ]; then
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/${r}" > /dev/null 2>&1 || true
+            fi
+          done
+          if [ "$PRESS_HOLD" = "true" ]; then
+            echo "::notice::Broadway press-night window: this non-urgent landing is held until $(date -u -d "@$(( PRESS_HOLD_UNTIL_MS / 1000 ))" +%FT%TZ); the Land retry sweep resumes it after. Urgent fix? Re-push with a PRESS-WINDOW-BYPASS: <reason> commit line."
+            if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/cancel" > /dev/null; then
+              sleep 600
+              echo "::warning::cancel was accepted but this job is still running; proceeding"
+            else
+              echo "::warning::could not cancel this run to hold it; proceeding (not holding)"
+            fi
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/${hold_ref}" > /dev/null 2>&1 || true
+          fi
           cap="${LAND_MUTEX_PARK_DEPTH:-4}"
           if [ "$LAND_MUTEX_DISABLED" = "true" ] || [ "$cap" = "0" ]; then echo "parking disabled; proceeding"; exit 0; fi
           lower="${BRANCH,,}"
