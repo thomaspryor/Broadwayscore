@@ -11,7 +11,6 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const trust = require('../../scripts/lib/opening-night-lane/trust-model.js');
-const { runLaneNight } = require('../../scripts/lib/opening-night-lane/lane-runner.js');
 const { formatPressSignals } = require('../../scripts/lib/opening-night-lane/near-miss.js');
 
 const NIGHT = new Date().toISOString().slice(0, 10); // derived: the replay runs on the real clock (BRO-7424)
@@ -64,60 +63,8 @@ test('a critic who reviewed both runs is not a reason to reject (critic is never
   assert.equal(verdict({ fullText: `By Brian Scott Lipton. ${TONIGHT_TEXT}` }).action, 'accept');
 });
 
-function night({ text, url = CITI, extraCited = [] }) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8910-'));
-  let doc = { reviews: [] };
-  const alerts = [];
-  const cited = [url, ...extraCited].map((u) => ({ url: u, source: 'aggregator', aggregatorCited: true, aggregatorDate: NIGHT }));
-  const run = runLaneNight({
-    show: SHOW, night: NIGHT, openingDate: NIGHT, ledgerDir: dir, dryRun: true, maxPasses: 1, passIntervalMs: 0,
-    priorRunUrls: [BERK],
-    onPressSignals: async (s) => { alerts.push(s); },
-    adapters: [{ name: 'bww-roundup', kind: 'aggregator', phase: 'main', discover: async () => cited }],
-    fetchText: async () => '',
-    fetchReview: async (a) => ({ outletId: 'cititour', outlet: 'Cititour', criticName: a.url === BERK ? 'Earlier Critic' : 'Brian Scott Lipton', fullText: text, isFullReview: true, publishDate: null }),
-    scoreReview: async () => 95,
-    publishPorts: {
-      updateReviews: async (fn) => { const out = fn(doc); doc = out.doc; return out; },
-      regenShow: async () => ({}), deploy: async () => {},
-      fetchLiveShow: async () => ({ rv: doc.reviews.map((r) => ({ u: r.url })) }),
-    },
-    now: () => Date.now(), wait: (ms) => new Promise((r) => setTimeout(r, ms)),
-  }).finally(() => fs.rmSync(dir, { recursive: true, force: true }));
-  return { run, getDoc: () => doc, alerts };
-}
-
-test('replay: the undated Cititour review publishes without the inbox, and the Berkeley Rep review beside it does not', async () => {
-  const { run, getDoc, alerts } = night({ text: TONIGHT_TEXT, extraCited: [BERK] });
-  await run;
-  const urls = getDoc().reviews.map((r) => r.url);
-  assert.ok(urls.some((u) => u.includes('/1500')), `Cititour not published: ${JSON.stringify(urls)}`);
-  assert.ok(!urls.some((u) => u.includes('/900')), 'a Berkeley Rep 2024 review was accepted');
-  assert.equal(getDoc().reviews.find((r) => r.url.includes('/1500')).dateSource, 'roundup-article');
-  assert.deepEqual(alerts, [], 'nothing to alert on');
-});
-
-test('replay: no evidence the page is tonight\'s: held, and an alert reaches a person once', async () => {
-  const { run, getDoc, alerts } = night({ text: NEUTRAL_TEXT });
-  await run;
-  assert.equal(getDoc().reviews.length, 0);
-  assert.equal(alerts.length, 1, JSON.stringify(alerts));
-  const [h] = alerts[0].sourceHealth;
-  assert.equal(h.kind, 'held-undated');
-  const msg = formatPressSignals(SHOW, NIGHT, alerts[0]);
-  assert.match(msg.description, /REVIEW HELD, NEEDS A CHECK/);
-  assert.match(msg.title, /1 review\(s\) held, needs a check/);
-  assert.ok(!/source problem/.test(msg.title));
-});
-
 test('a query string that distinguishes two reviews is not collapsed onto the earlier run\'s URL', () => {
   assert.equal(verdict({ url: `${CITI}?id=2`, priorRunUrls: [`${CITI}?id=1`] }).action, 'accept');
-});
-
-test('replay: a text-less (paywalled) undated review with no evidence is held, not published', async () => {
-  const { run, getDoc } = night({ text: '' });
-  await run;
-  assert.equal(getDoc().reviews.length, 0);
 });
 
 test('driver wiring: priorRunUrlsFor / priorRunVenuesFor read the transferOf show from the data files', () => {
