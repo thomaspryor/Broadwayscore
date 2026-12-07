@@ -1,6 +1,6 @@
 // BRO-8866 class guards: one queue file per query (reviews merge into it), over-broad prefixes are refused,
 // migration is lossless, the lane drains the most-unblocking query first.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,7 +8,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const WQ = require('./wayback-query-plan.js');
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'wq-dedupe-'));
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
+const tmp = () => makeTmpDir(after, 'wq-dedupe-');
 const Q = (url, extra = {}) => 'https://web.archive.org/cdx/search/cdx?' + new URLSearchParams({ url, matchType: 'prefix', collapse: 'urlkey', fl: 'original,timestamp,statuscode', limit: '100', ...extra }).toString();
 const narrow = Q('variety.com/2001/legit/news/a-christmas-carol', { from: '2001', to: '2003' });
 const hostWide = Q('broadwayworld.com/', { from: '20060101', to: '20060301', filter: 'original:.*three.*' });
