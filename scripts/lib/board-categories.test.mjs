@@ -40,6 +40,7 @@ const FIXTURES = {
   'dated-future': () => withDesc('RECHECK-AFTER: 2026-11-05', { state: { name: 'Paused', type: 'backlog' } }),
   'dated-past-failed': () => { const c = withDesc('RECHECK-AFTER: 2026-10-20', { state: { name: 'Paused', type: 'backlog' } }); STATUS.set(c.identifier, 'fail'); return c; },
   'dated-past': () => withDesc('RECHECK-AFTER: 2026-10-20', { state: { name: 'Paused', type: 'backlog' } }),
+  'mac-lane': () => withDesc('MAC-ONLY: needs the Mac Studio (launchd job)'),
   'parked-real-block': () => withDesc('PARKED: needs an API key from the vendor'),
   'parked-automatic': () => card({ title: 'BSC Daily estimate check failed', description: `${VERIFY}\nPARKED: estimate drift` }),
   'parked-owner-wording': () => withDesc('PARKED: needs owner decision'),

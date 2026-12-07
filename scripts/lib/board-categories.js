@@ -45,6 +45,8 @@ const CATEGORIES = [
   // BRO-6853: split by the recheck ledger's last verdict. Without a ledger every past-dated card is "waiting".
   { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: [] }, // the recheck only reports a failure
   { key: 'dated-past', label: 'Date passed, waiting for its check', handlers: ['autonomous-acceptance-recheck'] },
+  // BRO-8925: a MAC-ONLY card (line or label) waits for the Mac Studio, not for the owner or a worker.
+  { key: 'mac-lane', label: 'Waiting for the Mac Studio', handlers: [] }, // the Mac drain: KNOWN_GAPS
   { key: 'parked-real-block', label: 'Needs a password, money or your own accounts', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
   { key: 'parked-automatic', label: 'Automatic alert or estimate', handlers: ['sweep-resolved-alert-cards', 'sweep-recovered-alert-cards'] },
   { key: 'parked-owner-wording', label: 'Says it needs you, but asks nothing', handlers: ['owner-hold-sweep'] },
@@ -71,7 +73,7 @@ const GROUPS = [
   { key: 'stuck', title: 'Stuck, the system is handling it', blurb: 'A daily job reclaims, rechecks or asks again. Nothing to do unless one is Urgent.',
     keys: ['started-idle', 'dated-past', 'dated-past-failed', 'needs-safe-check', 'codex-bounced', 'owner-question-unclear', 'owner-gated-no-question', 'parked-owner-wording', 'parked-no-reason', 'parked-prose-wait'] },
   { key: 'parked', title: 'Parked on purpose', blurb: 'Held until the block clears. Nothing to do.',
-    keys: ['parked-real-block', 'parked-automatic', 'parked-other', 'paused', 'other'] },
+    keys: ['mac-lane', 'parked-real-block', 'parked-automatic', 'parked-other', 'paused', 'other'] },
 ];
 
 /**
@@ -197,6 +199,7 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
     else if (!pastDateHold(mapIssueToCard(issue), nowMs)) traits.add('dated-past');
   }
 
+  if (stateType !== 'started' && require('./mac-only-marker.js').isMacOnlyCard(issue)) traits.add('mac-lane');
   const reasons = parkReasons(description);
   const parked = reasons.length > 0 || stateName === 'Backlog';
   if (reasons.some((r) => REAL_BLOCK_RE.test(r))) traits.add('parked-real-block');

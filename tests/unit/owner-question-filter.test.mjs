@@ -123,6 +123,15 @@ test('Mac words are not an owner block: REAL_BLOCK_RE and the board row', () => 
   assert.notEqual(cat.category, 'parked-real-block');
 });
 
+test('a MAC-ONLY card sits in its own Mac row, never the owner row or a stuck row', () => {
+  const backlog = card('MAC-ONLY: needs the Mac Studio (launchd job)', { state: { name: 'Backlog', type: 'backlog' } });
+  const labelled = card('Fix the Mac hook.', { labels: ['mac-only'], state: { name: 'Todo', type: 'unstarted' } });
+  const out = bc.categorizeBoard([backlog, labelled], { now: NOW, secret: SECRET }).cards;
+  assert.deepEqual(out.map((c) => c.category), ['mac-lane', 'mac-lane']);
+  const group = bc.GROUPS.find((g) => g.keys.includes('mac-lane'));
+  assert.equal(group.key, 'parked');
+});
+
 test('linear-brain --park refuses Mac-only reasons from sessions and points to --mac-only', () => {
   assert.equal(mac.macParkRefused({ park: 'needs the Mac Studio launchd agent', env: {} }), true);
   assert.equal(mac.macParkRefused({ park: 'needs an iPhone simulator run', env: {} }), true);
