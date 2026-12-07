@@ -53728,13 +53728,13 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-07T18:53:04.215Z",
+      "lastSeen": "2026-12-07T18:55:39.698Z",
       "lastNotifiedAt": "2026-12-07T12:04:41.045Z",
       "lastSurfacedAt": "2026-12-07T12:04:41.045Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 26
+      "silentRefires": 27
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53742,13 +53742,13 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-07T18:53:04.240Z",
+      "lastSeen": "2026-12-07T18:55:39.725Z",
       "lastNotifiedAt": "2026-12-07T12:04:41.082Z",
       "lastSurfacedAt": "2026-12-07T12:04:41.082Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 26
+      "silentRefires": 27
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -54786,13 +54786,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-07T18:53:04.263Z",
+      "lastSeen": "2026-12-07T18:55:39.745Z",
       "lastNotifiedAt": "2026-12-07T09:07:48.663Z",
       "lastSurfacedAt": "2026-12-07T09:07:48.663Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 36
+      "silentRefires": 37
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -56361,6 +56361,19 @@
       "lastSeen": "2026-12-07T18:42:05.561Z",
       "lastNotifiedAt": "2026-12-07T18:42:05.561Z",
       "lastSurfacedAt": "2026-12-07T18:42:05.561Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-8921-digest-session-link": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: scripts-lib-tests red on land/bro-8921-digest-session-link",
+      "firstSeen": "2026-12-07T18:55:39.504Z",
+      "incidentOpenedAt": "2026-12-07T18:55:39.504Z",
+      "lastSeen": "2026-12-07T18:55:39.504Z",
+      "lastNotifiedAt": "2026-12-07T18:55:39.504Z",
+      "lastSurfacedAt": "2026-12-07T18:55:39.504Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
