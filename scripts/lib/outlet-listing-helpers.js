@@ -1179,7 +1179,7 @@ function buildSerpQuery(domain) {
  * @param {string} domain
  * @returns {Array<{url: string, headline: string}>}
  */
-function extractListingUrls(html, domain) {
+function extractListingUrls(html, domain, { altHeadline = false } = {}) {
   const seen = new Set();
   const items = [];
   const altItems = new Map();
@@ -1217,7 +1217,7 @@ function extractListingUrls(html, domain) {
     // headline ("Donna Vivino Kills It in Kilgallen"); with no text anchor, its reviews were never extracted.
     // The alt is only a fallback: a text anchor for the same URL later in the page wins (altOnly, resolved below).
     let altOnly = false;
-    if (!headline) {
+    if (!headline && altHeadline) {
       const alt = rawText.match(/<img\b[^>]*\balt="([^"]+)"/i);
       if (alt) { headline = decodeEntities(alt[1]).replace(/\s+/g, ' ').trim(); altOnly = true; }
     }

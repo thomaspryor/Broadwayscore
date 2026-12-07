@@ -33,6 +33,20 @@ test('image-only story anchors yield their alt text as headline (cititour home p
   const helpers = require('./outlet-listing-helpers.js');
   const html = '<a href="https://cititour.com/NYC_News/Donna-Vivino-Kills-It-in-Kilgallen/11258"><img src="https://cititour.com/NYC_News/photos/x.jpg" alt="Donna Vivino Kills It in Kilgallen"></a>'
     + '<a href="https://cititour.com/NYC_News/The-Stars-Cant-Save-Galileo/11265"><img src="x.jpg" alt="The Stars Can’t Save Galileo"></a>';
-  const items = helpers.extractListingUrls(html, 'cititour.com');
+  const items = helpers.extractListingUrls(html, 'cititour.com', { altHeadline: true });
   assert.deepEqual(items.map((i) => i.headline), ['Donna Vivino Kills It in Kilgallen', 'The Stars Can’t Save Galileo']);
+});
+
+test('alt fallback is opt-in and a text anchor wins in either order; cititour page-confirms every match', () => {
+  const helpers = require('./outlet-listing-helpers.js');
+  const img = '<a href="https://cititour.com/NYC_News/A-Story-Here/1"><img alt="Alt Headline Text"></a>';
+  const txt = '<a href="https://cititour.com/NYC_News/A-Story-Here/1">Text Headline Wins</a>';
+  assert.equal(helpers.extractListingUrls(img, 'cititour.com').length, 0);
+  for (const html of [img + txt, txt + img]) {
+    const items = helpers.extractListingUrls(html, 'cititour.com', { altHeadline: true });
+    assert.deepEqual(items.map((i) => i.headline), ['Text Headline Wins']);
+  }
+  const c = poller.OUTLET_STRATEGY_CONFIG.cititour;
+  assert.equal(c.pageConfirmAll, true);
+  assert.equal(c.altHeadline, true);
 });

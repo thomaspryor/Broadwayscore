@@ -238,8 +238,9 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-8945: Cititour (Brian Scott Lipton) has no feed and 403s plain fetch, so it was SERP-only and skipped in
   // opening-window mode: Waiting for Lefty, Much Ado About Nothing and Kilgallen were all found later. Its home page
   // (via fetchPage, not usePlainFetch) lists /NYC_News/<Slug>/<id> posts, mixing reviews (headlines carry no
-  // "review" word: "Donna Vivino Kills It in Kilgallen") with restaurant news. findMatchingShows guards the news.
-  cititour:            { strategy: 'listing-html', url: 'https://cititour.com/', urlFilter: CITITOUR_URL_FILTER },
+  // "review" word: "Donna Vivino Kills It in Kilgallen") with restaurant news, so every title match is page-confirmed
+  // (pageConfirmAll: the page must carry the show's cast/director). altHeadline: stories are image-only links.
+  cititour:            { strategy: 'listing-html', url: 'https://cititour.com/', urlFilter: CITITOUR_URL_FILTER, pageConfirmAll: true, altHeadline: true },
   // Evening Standard UK theatre reviews topic page — SSR, reviews-only (avoids news/features on /culture/theatre)
   standard:          { strategy: 'listing-html', url: 'https://www.standard.co.uk/topic/theatre-reviews', usePlainFetch: true },
   // WhatsOnStage: /news/?categories=reviews is a React SPA — plain fetch returns only the shell.
@@ -938,7 +939,7 @@ function recordSitemapHealth(health, xml, urlFilter) {
   health.filteredCount = (health.filteredCount || 0) + matching.length;
 }
 
-async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetch, { plainFetch = fetchFreshPlain } = {}) {
+async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetch, { plainFetch = fetchFreshPlain, altHeadline = false } = {}) {
   console.log(`  [listing-html] Fetching ${listingUrl}`);
   let html;
   if (usePlainFetch) {
@@ -956,7 +957,7 @@ async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetc
     return [];
   }
   const domain = new URL(listingUrl).hostname.replace(/^www\./, '');
-  let items = extractListingUrls(html, domain);
+  let items = extractListingUrls(html, domain, { altHeadline });
   if (urlFilter) items = items.filter(i => urlFilter.test(i.url));
   console.log(`  [listing-html] ${items.length} links extracted`);
   return items;
@@ -965,11 +966,11 @@ async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetc
 // A listing-html config: its main url, then any extraUrls (deduped). The main
 // url's errors propagate (SERP fallback); an extra list failing only warns.
 async function fetchViaListingConfig(outletId, sc) {
-  const articles = await fetchViaListingHtml(outletId, sc.url, sc.urlFilter, sc.usePlainFetch);
+  const articles = await fetchViaListingHtml(outletId, sc.url, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline });
   const seen = new Set(articles.map(a => a.url));
   for (const extra of sc.extraUrls || []) {
     try {
-      for (const a of await fetchViaListingHtml(outletId, extra, sc.urlFilter, sc.usePlainFetch)) {
+      for (const a of await fetchViaListingHtml(outletId, extra, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline })) {
         if (!seen.has(a.url)) { seen.add(a.url); articles.push(a); }
       }
     } catch (err) { console.warn(`  ⚠ extra listing ${extra} failed: ${err.message}`); }
