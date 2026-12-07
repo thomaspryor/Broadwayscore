@@ -15,7 +15,9 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const d = require('../../scripts/lib/opening-night-lane/discovery.js');
-const { EXPECTED, E, DTLI_PAGE, PV_ART, replayNight } = require('../../scripts/lib/lane-recorded-nights/the-imaginary-invalid-2026.js');
+const { EXPECTED, E, DTLI_PAGE, PV_ART, replayNight: rawReplayNight } = require('../../scripts/lib/lane-recorded-nights/the-imaginary-invalid-2026.js');
+const { assertReplayEnvironment } = require('../../scripts/lib/lane-replay-env.js'); // BRO-8864
+const replayNight = async (o) => assertReplayEnvironment(await rawReplayNight(o));
 
 test('replay of 2026-10-22: the lane discovers at least 18 of the 19 published reviews', async () => {
   const r = await replayNight();
