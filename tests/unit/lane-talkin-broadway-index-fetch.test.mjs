@@ -23,3 +23,8 @@ test('lane Browserbase allowance covers three parallel press nights', () => {
   assert.ok(callerAllowance('opening-night-lane', { now: new Date('2026-12-07T00:00:00Z') }) >= 16);
   assert.ok(CALLER_ALLOWANCES['opening-night-lane']);
 });
+
+test('one deferred index plus one real failure is not "every index failed" (the deferred one is retried next pass)', async () => {
+  const fetchText = async (u) => { if (u.includes('/ob/')) { const e = new Error('deferred'); e.laneDeferred = true; throw e; } throw new Error('Direct fetch failed: 403'); };
+  assert.deepEqual(await mk().discover({ show, fetchText }), []);
+});
