@@ -53,7 +53,6 @@ const GATED = [
   'drain-unknown-outlets-live-data.test.mjs',
   'dtli-ingest-guards.test.mjs',
   'feedback-proposal-email.test.mjs',
-  'hub-closing-dates-live-data.test.mjs',
   'image-presence.test.mjs',
   'london-venue-source-coverage.test.mjs',
   'market-routing-parity.test.mjs',
