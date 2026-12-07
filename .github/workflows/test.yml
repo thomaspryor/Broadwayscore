@@ -3960,6 +3960,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/audit-workflow-hygiene.js
 
+      - name: Audit — new workflows declare a runs-budget (advisory, BRO-8913)
+        if: always() && steps.deps.outcome == 'success'
+        # Advisory by exit code: without --strict the script exits 0 (rule 19).
+        run: node scripts/audit-actions-volume.js --budget-only
+
       - name: Audit — opening-night-broadcast node install runs before checklist_gate
         if: always() && steps.deps.outcome == 'success'
         # #1407: checklist_gate used to run opening-night-checklist.js before
