@@ -266,6 +266,13 @@ function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false 
  * on `main` since `sinceSec` names the card and changes exactly the lines the hold changes (same signature, -U0).
  * Used only to close an owner question; never to delete a hold. Throws on a git error (callers fail closed).
  */
+// BRO-8849: how far back a shallow (CI) checkout of main is deepened for a Void. Main takes ~1,700 commits a day and
+// the job's limit is 5 minutes (run 47736269714 was cancelled deepening 6 days). Older than the cap, a commit is
+// simply not visible, so a Void that needs it is refused (fails closed), never wrongly accepted.
+const SHALLOW_WINDOW_MAX_SEC = 30 * 3600;
+function shallowWindowStart(sinceSec, nowSec = Math.floor(Date.now() / 1000)) {
+  return Math.max(sinceSec - 6 * 3600, nowSec - SHALLOW_WINDOW_MAX_SEC);
+}
 function landedSameChange(holdRef, issueId, sinceSec, cwd, main = 'origin/main') {
   const id = String(issueId || '').replace(/[^A-Za-z0-9-]/g, '');
   if (!id) return false;
@@ -435,4 +442,4 @@ function landCheckGate({ status, sha = '', env = {}, okReason = '' }) {
   return { action: 'warn', message: `WARNING: ${text} ${fix}`, reason: String(okReason).trim() || null };
 }
 
-module.exports = { reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, landedSameChange, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, holdSettled, holdBranch, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };
+module.exports = { reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, landedSameChange, shallowWindowStart, SHALLOW_WINDOW_MAX_SEC, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, holdSettled, holdBranch, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };
