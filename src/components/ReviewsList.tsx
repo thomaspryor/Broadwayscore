@@ -416,7 +416,7 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
   // Phones: the critic's name leads the quote so the two-line clamp can never
   // hide it (owner report 2026-12-07: the Times Square Chronicles byline was cut).
   const leadIn = hasCritic ? (
-    <span className="sm:hidden font-semibold text-white" data-testid="review-lead-in">
+    <span className="sm:hidden font-semibold text-brand" data-testid="review-lead-in">
       {featureFlags.criticPages && review.criticSlug ? (
         <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link>
       ) : review.criticName}
