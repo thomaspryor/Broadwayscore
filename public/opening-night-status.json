@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T22:53:51.476Z",
+  "generatedAt": "2026-12-07T23:11:24.614Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1227,9 +1227,9 @@
       "status": "open",
       "slug": "pinocchio-globe-off-west-end",
       "thumbnail": "/images/shows/pinocchio-globe-off-west-end-2026/thumbnail.webp",
-      "siteScore": 69.55,
-      "liveScore": 70,
-      "scoreDrift": 0.45000000000000284,
+      "siteScore": 69.38,
+      "liveScore": 69,
+      "scoreDrift": -0.37999999999999545,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -1245,7 +1245,7 @@
         "reasons": [
           "T1:0/3"
         ],
-        "highConfidence": 9,
+        "highConfidence": 10,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -1438,6 +1438,18 @@
           "t": "2026-12-07T22:53:51.476Z",
           "rc": 10,
           "s": 69.55,
+          "t1": 0,
+          "t2": 4,
+          "t3": 6,
+          "p": 6,
+          "m": 4,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-07T23:11:24.614Z",
+          "rc": 10,
+          "s": 69.38,
           "t1": 0,
           "t2": 4,
           "t3": 6,
