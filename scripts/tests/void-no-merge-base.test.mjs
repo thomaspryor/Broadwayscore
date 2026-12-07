@@ -99,6 +99,19 @@ test('landedSameChange: a commit naming the card with the same change counts, ev
   assert.equal(landedSameChange('hold', 'BRO-1', 0, dir, 'main'), true);
 });
 
+test('landedSameChange: a commit that was later reverted does not count, even when the revert message omits the card', (t) => {
+  const { dir, g, write } = repo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  write('f.txt', 'old\n'); g('add', '.'); g('commit', '-qm', 'base');
+  g('checkout', '-q', '-b', 'hold'); write('f.txt', 'new\n'); g('commit', '-qam', 'the held change');
+  g('checkout', '-q', 'main'); write('f.txt', 'new\n'); g('commit', '-qam', 'fix(BRO-1): ships it');
+  assert.equal(landedSameChange('hold', 'BRO-1', 0, dir, 'main'), true);
+  const sha = g('rev-parse', 'HEAD').trim();
+  // a hand-edited revert message that no longer names BRO-1 still quotes the sha
+  write('f.txt', 'old\n'); g('commit', '-qam', 'undo it\n\nThis reverts commit ' + sha + '.');
+  assert.equal(landedSameChange('hold', 'BRO-1', 0, dir, 'main'), false);
+});
+
 test('landedSameChange: not when the commit names another card, or changes something else', (t) => {
   const named = shippedThenEdited('fix(BRO-2): other card', 'new\n');
   const other = shippedThenEdited('fix(BRO-1): different change', 'different\n');
@@ -128,12 +141,12 @@ test('shallowWindowStart caps the deepening window so the 5-minute CI job can fi
 });
 
 // Behavioural guard (REVIEW.md rule 3): run the real voidFacts with a recording git stub and read the fetch calls.
-async function fetchCallsFor(sinceAskedAt, settled = true) {
+async function fetchCallsFor(sinceAskedAt, settled = true, shallow = true) {
   const { voidFacts } = require('../record-owner-answer.js');
   const calls = [];
   const git = (args) => {
     calls.push(args);
-    if (args[0] === 'rev-parse') return 'true';
+    if (args[0] === 'rev-parse') return shallow ? 'true' : 'false';
     if (args[0] === 'ls-remote') return 'deadbeef\trefs/heads/visual-hold/bro-1';
     if (args[0] === 'merge-base') throw new Error('no merge base');
     return '';
@@ -166,4 +179,6 @@ test('an unsettled Void on an ask older than the window says the search was capp
   assert.equal(old.facts.windowCapped, true);
   const recent = await fetchCallsFor(new Date(Date.now() - 3600 * 1000).toISOString(), false);
   assert.ok(!recent.facts.windowCapped);
+  const full = await fetchCallsFor(new Date(Date.now() - 6 * 86400 * 1000).toISOString(), false, false);
+  assert.ok(!full.facts.windowCapped, 'a full clone searched everything, so no cap note');
 });

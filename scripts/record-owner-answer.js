@@ -137,7 +137,7 @@ async function voidFacts(issue, text, { git = require('./lib/visual-approval.js'
     // Shipped as its own commit and edited since: the reverse-apply above cannot say so, an identical named commit can.
     if (!settled) { try { settled = landedSameChange(`origin/${hold}`, issue.identifier, since); } catch { /* a second proof only: its failure leaves the Void refused, as before */ } }
     // windowCapped: the search of main was cut at the CI window, so "not found" may only mean "older than the window".
-    const windowCapped = !settled && require('./lib/visual-approval.js').shallowWindowStart(since) > since - 6 * 3600;
+    const windowCapped = !settled && deepen.length > 0 && require('./lib/visual-approval.js').shallowWindowStart(since) > since - 6 * 3600;
     return windowCapped ? { holdSettled: settled, affirmative, windowCapped } : { holdSettled: settled, affirmative };
   } catch (e) { return { error: first(e) }; }
 }

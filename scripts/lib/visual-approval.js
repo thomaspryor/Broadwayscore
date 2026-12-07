@@ -285,7 +285,9 @@ function landedSameChange(holdRef, issueId, sinceSec, cwd, main = 'origin/main')
   const recs = log.split('\x1e').map((rec) => { const [sha, msg] = rec.trim().split('\x00'); return { sha, msg: msg || '' }; }).filter((r) => r.sha);
   // A later `git revert` of the shipping commit (its message names the card and quotes the sha) means the change is NOT
   // on main: that commit must not prove it. A hand-written "Revert ..." subject naming the card counts the same way.
-  const reverted = recs.flatMap((r) => [...r.msg.matchAll(/This reverts commit ([0-9a-f]{7,40})/gi)].map((m) => m[1].toLowerCase()));
+  // The revert may not name the card (a hand edit of the message), so its commits come from their own log call.
+  const revLog = git(['log', main, `--since=@${Math.max(1, Math.floor(Number(sinceSec)) || 1)}`, '--grep=This reverts commit', '--format=%B%x1e'], { cwd });
+  const reverted = [...revLog.matchAll(/This reverts commit ([0-9a-f]{7,40})/gi)].map((m) => m[1].toLowerCase());
   for (const { sha, msg } of recs) {
     if (!named.test(msg)) continue;
     if (/^revert\b/i.test(msg) || reverted.some((r) => sha.toLowerCase().startsWith(r))) continue;
