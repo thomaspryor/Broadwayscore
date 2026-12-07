@@ -3,22 +3,36 @@
 /**
  * Weekly scraper cost email (BRO-8933). Usage:
  *   node scripts/send-weekly-scraper-cost-email.js --dry-run   # print the email, send nothing
- *   node scripts/send-weekly-scraper-cost-email.js             # one transactional send to OWNER_EMAIL (RESEND_API_KEY)
+ *   node scripts/send-weekly-scraper-cost-email.js             # one transactional send to OWNER_EMAIL
+ * Sends through owner-email-send.js (the allowlisted transactional sender, never a broadcast: CLAUDE.md rule 17).
+ * One send per ISO week: an earlier non-bounced copy in Resend's list skips the send.
  */
 const billed = require('./lib/billed-spend-summary');
 const { buildWeeklyScraperCostEmail } = require('./lib/weekly-scraper-cost-email');
-const { postJSON } = require('./lib/email-templates');
+const { sendOwnerEmail, findEarlierSend } = require('./lib/owner-email-send');
 const { enforceTypeFloor } = require('./lib/email-type-floor');
+
+function weekKey(d = new Date()) {
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const dow = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dow);
+  const y = t.getUTCFullYear();
+  return `${y}-W${String(Math.ceil(((t - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7)).padStart(2, '0')}`;
+}
 
 (async () => {
   const dryRun = process.argv.includes('--dry-run');
+  const force = process.argv.includes('--force');
   const email = buildWeeklyScraperCostEmail(billed.readDays());
   if (!email) { console.error('No ledger rows in data/audit/provider-spend-daily.jsonl; nothing to send.'); process.exit(1); }
   if (dryRun) { console.log(`Subject: ${email.subject}\n\n${email.text}\n\n(${email.text.split(/\s+/).length} words)`); return; }
-  const { RESEND_API_KEY, OWNER_EMAIL } = process.env;
-  if (!RESEND_API_KEY || !OWNER_EMAIL) { console.error('RESEND_API_KEY or OWNER_EMAIL not set'); process.exit(1); }
-  const res = await postJSON('https://api.resend.com/emails',
-    { from: 'BWSC Cost Watch <updates@broadwayscorecard.com>', to: [OWNER_EMAIL], subject: email.subject, html: enforceTypeFloor(email.html), text: email.text },
-    { Authorization: `Bearer ${RESEND_API_KEY}` });
-  console.log(`Sent "${email.subject}" (id ${res && res.id})`);
+  const to = process.env.OWNER_EMAIL;
+  if (!process.env.RESEND_API_KEY || !to) { console.error('RESEND_API_KEY or OWNER_EMAIL not set'); process.exit(1); }
+  const wk = weekKey();
+  const subject = `${email.subject} (${wk})`;
+  if (!force) {
+    const earlier = await findEarlierSend({ subjectNeedle: `(${wk})`, to });
+    if (earlier && subject.includes('Scraper cost')) { console.log(`Already sent this week (${earlier.id}); skipping.`); return; }
+  }
+  const r = await sendOwnerEmail({ subject, html: enforceTypeFloor(email.html), to, keyPrefix: 'scraper-cost', weekKey: wk, payloadHash: String(Math.round(email.totalMonthly)) });
+  console.log(`Sent "${subject}" (id ${r.id})`);
 })().catch((e) => { console.error(`Send failed: ${e.message}`); process.exit(1); });
