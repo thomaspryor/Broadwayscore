@@ -845,7 +845,7 @@
     "title": "Data audit failing: Audit outlet-registry gaps — already tracked at BRO-8847",
     "description": "This condition already has an open tracker (BRO-8847); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47743222917",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47743964485",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -862,9 +862,9 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/47743222917)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/47743964485)"
       }
     ],
-    "queuedAt": "2026-12-07T04:08:50.282Z"
+    "queuedAt": "2026-12-07T04:19:16.057Z"
   }
 ]
