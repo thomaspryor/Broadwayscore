@@ -10,6 +10,9 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { duplicateOfExclusion } = require('../../scripts/lib/duplicate-of-exclusion.js');
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
+const SHOW_ROW = { id: 'chain-show-2026', title: 'Chain Show', category: 'broadway', openingDate: '2026-11-01' };
+process.on('exit', useShowsFixture([SHOW_ROW]));
 const g = require('../../scripts/lib/review-guards.js');
 
 const SHOW = { id: 'chain-show-2026', title: 'Chain Show', category: 'broadway', openingDate: '2026-11-01' };
