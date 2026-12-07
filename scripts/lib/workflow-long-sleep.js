@@ -29,8 +29,10 @@ function findLongSleeps(text) {
     const m = line.match(/(?:^|[;&|(]\s*|\bdo\s+|\bthen\s+|\brun:\s+)sleep\s+(\S+)/);
     if (!m) return;
     const arg = m[1].replace(/["';)]+$/g, '');
-    if (/^\d+$/.test(arg)) {
-      if (Number(arg) > MAX_LITERAL_SEC) out.push({ line: i + 1, kind: 'literal', text: line.trim() });
+    const lit = arg.match(/^(\d+(?:\.\d+)?)([smhd]?)$/);
+    if (lit) {
+      const sec = Number(lit[1]) * ({ '': 1, s: 1, m: 60, h: 3600, d: 86400 })[lit[2]];
+      if (sec > MAX_LITERAL_SEC) out.push({ line: i + 1, kind: 'literal', text: line.trim() });
       return;
     }
     if (LONG_VAR.test(m[1] + ' ' + line)) out.push({ line: i + 1, kind: 'variable', text: line.trim() });

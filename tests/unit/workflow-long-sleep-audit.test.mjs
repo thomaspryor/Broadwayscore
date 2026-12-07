@@ -37,3 +37,12 @@ test('vercel-deploy.yml holds no long sleep and no sleeper retry job', () => {
   assert.deepEqual(findLongSleeps(y), []);
   assert.doesNotMatch(y, /^ {2}deferred-retry:/m);
 });
+
+test('unit-suffixed sleeps are measured too (sleep 15m, sleep 1h flagged; sleep 5m, sleep 30s not)', async () => {
+  const { findLongSleeps } = await import('../../scripts/lib/workflow-long-sleep.js');
+  const wf = (a) => `    steps:\n      - run: sleep ${a}\n`;
+  assert.equal(findLongSleeps(wf('15m')).length, 1);
+  assert.equal(findLongSleeps(wf('1h')).length, 1);
+  assert.equal(findLongSleeps(wf('5m')).length, 0);
+  assert.equal(findLongSleeps(wf('30s')).length, 0);
+});

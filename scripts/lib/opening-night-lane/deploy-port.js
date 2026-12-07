@@ -128,6 +128,7 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
           return;
         }
       }
+      nightHeldSince = 0; // the hold ended (room, or the bound was reached): the next full night starts a fresh clock
       let res;
       try { res = await dispatch(); } catch (e) { res = { ok: false, error: String((e && e.message) || e) }; }
       dispatches.push({ at: now(), urls: [...cover], ...(absent.size ? { absent: [...absent] } : {}), ok: !!(res && res.ok) });

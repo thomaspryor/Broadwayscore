@@ -117,3 +117,12 @@ test('a hold is bounded: a review held past NIGHT_MAX_HOLD_MS dispatches even wh
   for (let i = 0; i < 20; i += 1) { m.tick(dp.NIGHT_RECHECK_MS + 1); m.port.observe(doc()); await m.port.idle(); }
   assert.equal(m.calls.length, 1, '20 rechecks of a permanently full night (about 20 min) must still ship the review');
 });
+
+test('the bound is per hold: after a bounded dispatch a later full night holds again', async () => {
+  const m = mk({ inFlightValue: 99 });
+  m.port.deploy({ expectedUrls: [U(1)] }); await m.port.idle();
+  for (let i = 0; i < 20; i += 1) { m.tick(dp.NIGHT_RECHECK_MS + 1); m.port.observe(doc()); await m.port.idle(); }
+  assert.equal(m.calls.length, 1);
+  m.port.deploy({ expectedUrls: [U(2)] }); await m.port.idle();
+  assert.equal(m.calls.length, 1, 'a fresh batch on a still-full night is held again, not waved through');
+});
