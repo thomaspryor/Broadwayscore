@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./reviews-in-push.js');
+const { liveFeedShowsReviews, recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./reviews-in-push.js');
 
 const NOW = Date.parse('2026-10-26T15:00:00Z');
 const shows = [
@@ -127,4 +127,14 @@ test('recheck: no baseline (pushed before this existed), no marker, old, or off-
   const d = entry({ id: 'd-2026', ag: { g: 'A' } });
   assert.deepEqual(recheckCandidates({ shows, sent: { 'push:d-2026': {}, 'pushfacts:d-2026': { quals: [] } }, feedById: feedOf(d), now: NOW }), []);
   assert.deepEqual(recheckCandidates({ ...base(e, []), feedById: new Map() }), []);
+});
+
+// BRO-8914: Galileo's push went out before the deploy carrying its reviews was live.
+test('liveFeedShowsReviews: holds until the live feed shows a scored, displayed critic score', () => {
+  assert.equal(liveFeedShowsReviews(undefined), false, 'show missing from the live feed');
+  assert.equal(liveFeedShowsReviews({ id: 'g' }), false, 'no critic block yet (Galileo at 04:42Z)');
+  assert.equal(liveFeedShowsReviews({ cr: { s: 48, rc: 8, q: 0, pq: 0 } }), false, 'page still shows TBD');
+  assert.equal(liveFeedShowsReviews({ cr: { s: 48, rc: 0, q: 1, pq: 1 } }), false, 'no scored reviews');
+  assert.equal(liveFeedShowsReviews({ cr: { s: null, rc: 9, q: 1, pq: 1 } }), false, 'no score number');
+  assert.equal(liveFeedShowsReviews({ cr: { s: 46.18, rc: 20, t1: 6, t2: 11, l: 'Critical Miss', q: 1, pq: 1 } }), true, 'Galileo as live now');
 });

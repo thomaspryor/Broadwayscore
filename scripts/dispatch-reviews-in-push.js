@@ -21,6 +21,10 @@
  * recheck=true. The baseline here is only a trigger hint: the app's push_log (a first-push
  * sentinel plus one row per covered mode) decides who gets what, once per mode. 'all', saved and earlier matches are never pushed twice.
  *
+ * Live-site gate (BRO-8914): a show is pushed only once the LIVE mobile feed (what the app
+ * reads) shows its score. Before that the push is held with no marker and the next run, about
+ * every 10 minutes on opening night, retries. If the live feed cannot be read, every push waits.
+ *
  * Usage: node scripts/dispatch-reviews-in-push.js [--ready=id1,id2] [--budget-sec=180] [--dry-run] [--no-recheck]
  * Env: GH_TOKEN (a token that can dispatch in the app repo)
  */
@@ -29,7 +33,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { pushCandidates, recheckCandidates, feedFacts, qualFlags, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./lib/reviews-in-push');
+const { liveFeedShowsReviews, pushCandidates, recheckCandidates, feedFacts, qualFlags, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./lib/reviews-in-push');
 
 const APP_REPO = 'thomaspryor/BroadwayScorecard-app';
 const WORKFLOW = 'send-notifications.yml';
@@ -58,17 +62,25 @@ function readFeedById() {
   } catch { return null; }
 }
 
+const LIVE_FEED_URL = 'https://broadwayscorecard.com/data/mobile-shows.json';
+
+/** The live feed the app reads: { ts, byId } or throws. Cache-busted so the CDN cannot hand back a pre-deploy copy. */
+async function fetchLiveFeed() {
+  const res = await fetch(`${LIVE_FEED_URL}?push=${Date.now()}`, { signal: AbortSignal.timeout(30_000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const feed = await res.json();
+  return { ts: feed._ts, byId: new Map((feed.shows || []).map(s => [s.id, s])) };
+}
+
 /** Local feed when fresh, else the live one (the app reads the live feed too). id -> entry, or null. */
 async function readRecheckFeed() {
   const local = readFeedById();
   if (local) return local;
   try {
-    const res = await fetch('https://broadwayscorecard.com/data/mobile-shows.json', { signal: AbortSignal.timeout(30_000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const feed = await res.json();
-    const t = Date.parse(String(feed._ts || ''));
-    if (Number.isNaN(t) || Date.now() - t > 24 * 3_600_000) { console.log(`Live mobile feed is stale (${feed._ts}); no recheck.`); return null; }
-    return new Map((feed.shows || []).map(s => [s.id, s]));
+    const feed = await fetchLiveFeed();
+    const t = Date.parse(String(feed.ts || ''));
+    if (Number.isNaN(t) || Date.now() - t > 24 * 3_600_000) { console.log(`Live mobile feed is stale (${feed.ts}); no recheck.`); return null; }
+    return feed.byId;
   } catch (e) { console.log(`Could not read the live feed for the recheck (${e.message}); no recheck.`); return null; }
 }
 
@@ -121,7 +133,17 @@ async function main() {
     const f = feedFacts(feedById.get(id));
     return { quals: qualFlags(f) };
   };
+  let live = null;
+  if (candidates.length) {
+    try { live = await fetchLiveFeed(); } catch (e) {
+      console.log(`::warning::could not read the live mobile feed (${e.message}); holding every push until the next run (BRO-8914).`);
+    }
+  }
   for (const show of candidates) {
+    if (!live || !liveFeedShowsReviews(live.byId.get(show.id))) {
+      if (live) console.log(`Held ${show.id}: the live site does not show its reviews yet (feed ${live.ts}); the next run retries (BRO-8914).`);
+      continue;
+    }
     if (!show.title) { console.log(`::warning::${show.id} has no title; not pushing`); continue; }
     const dispatchArgs = ['workflow', 'run', WORKFLOW, '--repo', APP_REPO,
       '-f', 'type=reviews-in', '-f', `show_id=${show.id}`, '-f', `show=${show.slug}`,
