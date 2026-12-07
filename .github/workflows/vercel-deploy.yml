@@ -898,7 +898,8 @@ jobs:
         # Advisory first (§19). Script + tests:
         # scripts/lib/check-function-bundle-size.js.
         continue-on-error: true
-        if: always() && steps.build.outcome == 'success' && steps.deploy.outputs.superseded != 'true'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        timeout-minutes: 5
         run: node scripts/lib/check-function-bundle-size.js .vercel/output
 
       - name: Guard — held-feature copy absent from the build (advisory)
@@ -907,7 +908,8 @@ jobs:
         # static import of a held client module ships it regardless of flags,
         # which the source-reading unit tests cannot see. Advisory first (§19).
         continue-on-error: true
-        if: always() && steps.build.outcome == 'success' && steps.deploy.outputs.superseded != 'true'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        timeout-minutes: 5
         run: node scripts/lib/held-feature-leak.js .vercel/output/static
 
       - name: Guard — coverage-floor snapshot traced into runtime show routes (advisory)
@@ -917,7 +919,8 @@ jobs:
         # the coverage floor silently fails open on every revalidation.
         # Advisory first (§19).
         continue-on-error: true
-        if: always() && steps.build.outcome == 'success' && steps.deploy.outputs.superseded != 'true'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        timeout-minutes: 5
         run: node scripts/lib/check-coverage-floor-trace.js .next
 
       - name: Guard — no route fs-reads a data file its trace dropped (advisory)
@@ -927,7 +930,8 @@ jobs:
         # starts reading one by path would lose it at runtime; this fails then.
         # Advisory first (§19).
         continue-on-error: true
-        if: always() && steps.build.outcome == 'success' && steps.deploy.outputs.superseded != 'true'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        timeout-minutes: 5
         run: node scripts/lib/check-trace-runtime-reads.js .next
 
       - name: Dispatch async watermark + stage-latency update

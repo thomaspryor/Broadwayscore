@@ -59,12 +59,18 @@ test('the armed size guards still gate the deploy (before it, not advisory)', ()
   }
 });
 
-test('moved advisories still run after a failed deploy or smoke test, never on a superseded run', () => {
+const MOVED_GUARDS = ['Guard — serverless function size early warning', 'Guard — held-feature copy absent', 'Guard — coverage-floor snapshot traced', 'Guard — no route fs-reads'];
+
+test('moved advisories are named, advisory, bounded, and run only after a successful, non-superseded deploy', () => {
   const steps = loadSteps();
   const d = steps.findIndex((s) => s.name === DEPLOY);
-  for (const s of steps.slice(d + 1).filter((x) => isAdvisory(x) && /^Guard — /.test(x.name))) {
-    assert.match(s.if, /^always\(\)/, `${s.name} needs always()`);
-    assert.match(s.if, /steps\.build\.outcome == 'success'/, s.name);
+  for (const prefix of MOVED_GUARDS) {
+    const s = steps.slice(d + 1).find((x) => x.name.startsWith(prefix));
+    assert.ok(s, `${prefix} must exist after ${DEPLOY}`);
+    assert.ok(isAdvisory(s), `${s.name} must stay advisory (continue-on-error)`);
+    assert.ok(s['timeout-minutes'] > 0 && s['timeout-minutes'] <= 5, `${s.name} needs a short timeout`);
+    assert.match(s.if, /!cancelled\(\)/, `${s.name} must not run on cancellation`);
+    assert.match(s.if, /steps\.deploy\.outcome == 'success'/, `${s.name} must not delay a failed deploy's notification`);
     assert.match(s.if, /steps\.deploy\.outputs\.superseded != 'true'/, s.name);
   }
 });

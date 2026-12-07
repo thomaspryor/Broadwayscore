@@ -15,7 +15,9 @@
 const MIN = 60 * 1000;
 const FALLBACK_MS = 13 * MIN; // same value as deploy-port.js CEILING_MS
 const FLOOR_MS = FALLBACK_MS;
-const CEILING_MS = 25 * MIN;
+// 20 min, not 25: the lane's whole publish budget is 30 min (publish.js DEFAULT_TIMEOUT_MS) and starts BEFORE the merge, push and
+// regeneration, so a longer first limit would leave no room to retry and verify (Codex review, BRO-8909).
+const CEILING_MS = 20 * MIN;
 const MARGIN_MS = 2 * MIN;
 const PERCENTILE = 0.95;
 const MIN_SAMPLES = 8;
@@ -29,13 +31,13 @@ function percentile(sorted, p) {
 }
 
 /** Durations (ms) of well-formed samples, newest MAX_SAMPLES. A sample is {dispatchedAt, liveAt} (ISO or ms), live after dispatch. */
-function durationsOf(file) {
+function durationsOf(file, now = Date.now()) {
   if (!file || typeof file !== 'object' || !Array.isArray(file.samples)) return null;
   const rows = [];
   for (const s of file.samples) {
     const a = Date.parse(s && s.dispatchedAt);
     const b = Date.parse(s && s.liveAt);
-    if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a || b - a > 3 * 60 * MIN) continue;
+    if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a || b - a > 3 * 60 * MIN || b > now + 5 * MIN) continue; // a future liveAt is clock skew or a bad write
     rows.push({ a, d: b - a });
   }
   rows.sort((x, y) => y.a - x.a);
@@ -49,7 +51,7 @@ function durationsOf(file) {
  */
 function computeDeployLimit(file, { now = Date.now(), fallbackMs = FALLBACK_MS } = {}) {
   const fb = (reason, n = 0) => ({ ms: fallbackMs, source: 'fallback', reason, n });
-  const ds = durationsOf(file);
+  const ds = durationsOf(file, now);
   if (!ds) return fb('missing or malformed');
   const stamp = Date.parse(file.updatedAt);
   if (!Number.isFinite(stamp)) return fb('no updatedAt');

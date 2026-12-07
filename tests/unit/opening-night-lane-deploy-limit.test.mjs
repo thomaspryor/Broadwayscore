@@ -37,8 +37,8 @@ test('fast runs never shorten it below the old 13 minutes (duplicate dispatches 
   const r = L.computeDeployLimit(mk(Array(10).fill(7)), { now: NOW });
   assert.equal(r.ms, 13 * MIN);
 });
-test('capped at 25 minutes; outliers over 3h and inverted samples are ignored', () => {
-  assert.equal(L.computeDeployLimit(mk(Array(10).fill(40)), { now: NOW }).ms, 25 * MIN);
+test('capped at 20 minutes; outliers over 3h and inverted samples are ignored', () => {
+  assert.equal(L.computeDeployLimit(mk(Array(10).fill(40)), { now: NOW }).ms, 20 * MIN);
   const f = mk(Array(10).fill(14));
   f.samples.push({ dispatchedAt: 'x', liveAt: 'y' }, { dispatchedAt: '2026-12-09T00:00:00Z', liveAt: '2026-12-08T00:00:00Z' }, { dispatchedAt: '2026-12-09T00:00:00Z', liveAt: '2026-12-09T05:00:00Z' });
   assert.equal(L.computeDeployLimit(f, { now: NOW }).n, 10);
