@@ -130,7 +130,7 @@ async function voidFacts(issue, text, { git = require('./lib/visual-approval.js'
   try {
     let settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: true });
     // Shipped as its own commit and edited since: the reverse-apply above cannot say so, an identical named commit can.
-    if (!settled) settled = landedSameChange(`origin/${hold}`, issue.identifier, since);
+    if (!settled) { try { settled = landedSameChange(`origin/${hold}`, issue.identifier, since); } catch { /* a second proof only: its failure leaves the Void refused, as before */ } }
     return { holdSettled: settled, affirmative };
   } catch (e) { return { error: first(e) }; }
 }
