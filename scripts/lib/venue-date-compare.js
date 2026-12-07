@@ -371,8 +371,27 @@ function wrongProductionPage({ mismatches, venueCheck, category = null }) {
   // production, not a wrong venue in shows.json: escaped-alone-tron-regional-2024 (Tron
   // Theatre, Glasgow) drew Yale Repertory Theatre's 2024 run. It is still surfaced as a
   // rejected page (validate-show-venue's "confirm venue and year by hand" warning).
-  if (category === 'regional') return 'venue';
+  // Corroboration (BRO-8915 review): the two houses must share no distinctive word, so a typo or
+  // an alias of our own house ("Tron Theatr", "Royal Exchange" vs "Royal Exchange Theatre,
+  // Manchester") stays a mismatch.
+  if (category === 'regional') {
+    const v = mismatches.find(m => m.field === 'venue');
+    if (v && venueWordsDisjoint(v.playbill, v.shows)) return 'venue';
+  }
   return null;
+}
+
+const GENERIC_VENUE_WORDS = new Set(['the', 'and', 'of', 'at', 'theatre', 'theater', 'playhouse', 'company',
+  'repertory', 'rep', 'stage', 'studio', 'hall', 'centre', 'center', 'arts', 'house', 'royal', 'new', 'city', 'opera']);
+function venueWords(s) {
+  return new Set(String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/)
+    .filter(w => w.length > 2 && !GENERIC_VENUE_WORDS.has(w)));
+}
+function venueWordsDisjoint(a, b) {
+  const wa = venueWords(a); const wb = venueWords(b);
+  if (wa.size === 0 || wb.size === 0) return false;
+  for (const w of wa) if (wb.has(w)) return false;
+  return true;
 }
 
 /**

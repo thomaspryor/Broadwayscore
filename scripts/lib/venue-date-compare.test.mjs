@@ -1072,6 +1072,11 @@ test('BRO-8915: wrongProductionPage rejects a far closing date and a different r
     { titleParse: { venue: 'Tron Theatre, Glasgow', market: 'Regional', year: 2024 }, dates: { openingDate: '2024-06-01' }, tagLine: { revivalStatus: 'unknown' } },
     'https://playbill.com/production/escaped-alone-regional-tron-theatre-2024');
   assert.equal(wrongProductionPage({ ...same, category: 'regional' }), null);
+  // A typo or alias of our own house shares a distinctive word: still a mismatch, not another production.
+  const typo = compareShow(escShow,
+    { titleParse: { venue: 'Tron Theater', market: 'Regional', year: 2024 }, dates: {}, tagLine: { revivalStatus: 'unknown' } },
+    'https://playbill.com/production/escaped-alone-regional-tron-theater-2024');
+  assert.equal(wrongProductionPage({ ...typo, category: 'regional' }), null);
 });
 
 test('BRO-7737: wrongProductionPage flags another run, not a wrong date on the right page', async () => {
