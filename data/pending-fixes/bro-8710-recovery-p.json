@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8710-recovery-p",
   "planId": "2642c2fc-fd64-48d2-bdcd-75d57bc30b94",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-07T05:02:46.839Z",
   "submitter": {
     "name": null,
@@ -239,5 +239,134 @@
         "description": "BRO-8710: WordPress post 47643, date 2025-12-17T21:31:12; matching link https://aroundthetownchicago.com/theatre-reviews/sherlock-holmes-and-the-christmas-clowns-reviewed-by-julia-w-rath/"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-07T07:39:41.804Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ring-of-fire-the-music-of-johnny-cash-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-09-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rock-of-ages-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-07-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rosencrantz-and-guildenstern-are-dead-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-04-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rosencrantz-and-guildenstern-are-dead-regional-2024/buzznews--lauren-katz.json publishDate: null -> \"2024-04-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rosencrantz-and-guildenstern-are-dead-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-04-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "routes-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-10-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ruined-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-02-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ruthless-the-musical-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-04-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "scandalous-boy-regional-2025/around-the-town-chicago--mark-reinecke.json publishDate: null -> \"2025-05-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "scaramouche-a-musical-in-two-acts-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2026-05-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "scary-town-regional-2025/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2025-04-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "school-girls-or-the-african-mean-girls-play-regional-2021/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2021-08-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "school-of-rock-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-04-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "selling-kabul-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-02-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sentinels-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-08-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "seven-days-at-sea-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-05-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "seven-guitars-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-11-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "shakespeares-r-and-j-regional-2024/buzznews--sarz-maxwell.json publishDate: null -> \"2024-02-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "shakespeares-r-and-j-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-02-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "shane-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2026-09-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "shaw-vs-tunney-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-05-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "she-loves-me-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-03-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "she-loves-me-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-11-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "she-loves-me-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-11-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sherlock-holmes-and-the-christmas-clowns-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-12-17\""
+    }
+  ],
+  "executedIn": "ci"
 }
