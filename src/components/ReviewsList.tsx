@@ -506,7 +506,7 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
             {review.priorRunLabel}
           </span>
         )}
-        <div className="mt-0.5">
+        <div className="mt-0.5" data-testid="review-body">
           {review.quote ? (
             <ClampedQuote className={`${quoteClass} text-gray-300`}>
               {leadIn}&ldquo;{nestQuotes(review.quote)}&rdquo;{attribution}

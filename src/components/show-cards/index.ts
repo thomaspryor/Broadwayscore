@@ -25,3 +25,4 @@ export type { DataStalenessBannerProps } from './DataStalenessBanner';
 export { default as WindowedShowCardList } from './WindowedShowCardList';
 export type { WindowedShowCardListProps } from './WindowedShowCardList';
 export { AddShowCard } from './AddShowCard';
+export { ShowMoreButton } from './ShowMoreButton';
