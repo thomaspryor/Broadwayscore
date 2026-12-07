@@ -66,3 +66,10 @@ test('a non-session URL on an item is never linked', () => {
   assert.doesNotMatch(html, /evil\.example/);
   assert.doesNotMatch(html, /Ask Claude about this/);
 });
+
+test('an item with a session but no card URL and no answer buttons still shows the link', () => {
+  const html = renderNamedDigestBlock('Decisions waiting on you', {
+    bannerText: '1', items: [{ title: 'Q?', sessionUrl: SESSION }],
+  }, { actionCards: true });
+  assert.ok(html.includes(`href="${SESSION}"`));
+});

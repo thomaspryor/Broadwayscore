@@ -77,7 +77,8 @@ ${button(answerUrl(token, 'own', baseUrl), 'Reply in my own words', false)}
 }
 
 // BRO-8282: how the owner can talk to the session that asked, plus a plain line on the answer paths.
-const SESSION_URL_OK = /^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9_-]+$/;
+// One definition of a valid session URL, shared with the digest cards (BRO-8921).
+const SESSION_URL_OK = { test: (url) => require('./owner-decision-session-link.js').isSessionUrl(url) };
 function talkHtml(sessionUrl) {
   const ok = Boolean(sessionUrl) && SESSION_URL_OK.test(sessionUrl);
   const link = ok
