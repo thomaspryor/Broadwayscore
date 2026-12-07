@@ -9995,13 +9995,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 7 P0 older than 24h, 24 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 6 P0 older than 24h, 21 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-06T10:30:53.093Z",
-      "lastNotifiedAt": "2026-12-06T10:30:53.093Z",
+      "lastSeen": "2026-12-07T11:40:15.502Z",
+      "lastNotifiedAt": "2026-12-07T11:40:15.502Z",
       "lastSurfacedAt": "2026-12-01T15:55:54.942Z",
-      "notifyCount": 63,
+      "notifyCount": 64,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -40389,13 +40389,13 @@
     "syndicated-critic-pairs:unexplained": {
       "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 5 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 6 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-11-09T09:57:37.244Z",
-      "lastSeen": "2026-12-06T10:31:43.643Z",
-      "lastNotifiedAt": "2026-12-06T10:31:43.643Z",
+      "lastSeen": "2026-12-07T11:40:27.336Z",
+      "lastNotifiedAt": "2026-12-07T11:40:27.336Z",
       "lastSurfacedAt": null,
-      "notifyCount": 27,
+      "notifyCount": 28,
       "cardId": null,
       "linearIdentifier": "BRO-7207"
     },
@@ -40416,21 +40416,19 @@
       "resolveReason": "every multi-critic defaultCritic outlet is marked multiAuthor"
     },
     "approved-fix-drift:unexplained": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Approved-fix drift: 1 approved exclusion verdict silently undone",
       "firstSeen": "2026-11-09T09:58:29.714Z",
-      "incidentOpenedAt": "2026-11-29T10:30:07.716Z",
-      "lastSeen": "2026-11-29T10:30:07.716Z",
-      "lastNotifiedAt": "2026-11-29T10:30:07.716Z",
+      "incidentOpenedAt": "2026-12-07T11:41:36.350Z",
+      "lastSeen": "2026-12-07T11:41:36.350Z",
+      "lastNotifiedAt": "2026-12-07T11:41:36.350Z",
       "lastSurfacedAt": null,
-      "notifyCount": 8,
+      "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": null,
+      "linearIdentifier": "BRO-8888",
       "notifyCountAtRelease": 8,
-      "sweptTracker": "BRO-8485",
-      "resolvedAt": "2026-11-29T15:04:26.273Z",
-      "resolveReason": "no unexplained approved-fix drift"
+      "sweptTracker": "BRO-8485"
     },
     "express-retry-still-thin:violets-magic-glasses-off-broadway-2026": {
       "status": "resolved",
@@ -41735,9 +41733,11 @@
       "lastSurfacedAt": "2026-12-07T04:26:46.328Z",
       "notifyCount": 20,
       "cardId": null,
-      "linearIdentifier": "BRO-8847",
+      "linearIdentifier": null,
       "resolvedAt": "2026-12-07T04:34:30.250Z",
-      "resolveReason": "step passed"
+      "resolveReason": "step passed",
+      "sweptTracker": "BRO-8847",
+      "notifyCountAtRelease": 20
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
@@ -55753,9 +55753,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8836",
+      "linearIdentifier": null,
       "silentRefires": 2,
-      "resolvedAt": "2026-12-06T23:00:04.438Z"
+      "resolvedAt": "2026-12-06T23:00:04.438Z",
+      "sweptTracker": "BRO-8836",
+      "notifyCountAtRelease": 1
     },
     "land:land/ss-prev-production": {
       "status": "resolved",
