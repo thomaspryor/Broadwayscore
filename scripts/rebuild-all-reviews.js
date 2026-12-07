@@ -5161,6 +5161,7 @@ const processShowBody = (showId) => {
           // Skip processing this file in the current rebuild — it now lives at
           // the sibling directory and will be picked up next rebuild (or this one,
           // if the sibling sorts later alphabetically).
+          // silent-return-ok: relocation, not an exclusion. On success the file now belongs to the sibling show ([REROUTE] + stats.reroutedToSibling); the collision and failure paths log skippedUrlYearMismatch. Guard: scoring-delta-silent-return.test.mjs (BRO-2453).
           return;
         }
       }
