@@ -1,15 +1,15 @@
 // BRO-8917 class guard: a duplicateOf copy whose reference is itself a copy of a live review, on the same URL, is excluded
 // (downstate-2026: totaltheater1--unknown.json -> totaltheater1--totaltheater.json -> theater-life--david-sheward.json
 // shipped the Sheward review twice). Synthetic files only, no review text.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { duplicateOfExclusion } = require('../../scripts/lib/duplicate-of-exclusion.js');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
 const SHOW_ROW = { id: 'chain-show-2026', title: 'Chain Show', category: 'broadway', openingDate: '2026-11-01' };
 process.on('exit', useShowsFixture([SHOW_ROW]));
@@ -19,7 +19,7 @@ const SHOW = { id: 'chain-show-2026', title: 'Chain Show', category: 'broadway',
 const base = (o) => ({ showId: SHOW.id, contentTier: 'complete', fullText: 'x '.repeat(400), publishDate: '2026-11-10', ...o });
 
 function judge(files, name) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chain-'));
+  const dir = makeTmpDir(after, 'chain-');
   for (const [f, d] of Object.entries(files)) fs.writeFileSync(path.join(dir, f), JSON.stringify(d));
   const fp = path.join(dir, name);
   const data = JSON.parse(fs.readFileSync(fp, 'utf8'));
