@@ -1,21 +1,33 @@
 {
-  "updatedAt": "2026-12-07T18:46:46.510Z",
-  "processed": 279,
-  "failed": 167,
-  "successRate": "62.6%",
+  "updatedAt": "2026-12-07T19:12:48.953Z",
+  "processed": 321,
+  "failed": 195,
+  "successRate": "62.2%",
   "tierBreakdown": {
-    "playwright": 199,
-    "amp": 0,
+    "playwright": 226,
+    "amp": 1,
     "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 29,
+    "scrapingdog": 34,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 27,
-    "archive": 53
+    "archiveToday": 33,
+    "archive": 63
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 10,
   "recentActivity": [
+    {
+      "t": "2026-12-07T16:59:41.178Z",
+      "event": "bb-session",
+      "session": "6f179bc6",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-07T17:05:30.764Z",
+      "event": "bb-session",
+      "session": "171a1af4",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
     {
       "t": "2026-12-07T17:10:10.308Z",
       "event": "bb-session",
@@ -118,17 +130,6 @@
       "event": "bb-session",
       "session": "8ed4738a",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
-    },
-    {
-      "t": "2026-12-07T18:33:33.634Z",
-      "event": "bb-session",
-      "session": "0ab5f990",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
-    },
-    {
-      "t": "2026-12-07T18:33:34.364Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
     }
   ]
 }
