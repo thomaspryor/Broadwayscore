@@ -120,12 +120,10 @@ test('an earlier date-only review that was already live before the start blocks 
   assert.notEqual(res.release && res.release.verdictUses, 'observed');
 });
 
-test('only a date read off the outlet page is written to the ledger (feed and aggregator dates are not)', () => {
+test('only a date read off the outlet page is written to the ledger (feed and aggregator dates are not)', (tc) => {
   const discovery = require('../../scripts/lib/opening-night-lane/discovery.js');
-  const fs = require('node:fs');
-  const os = require('node:os');
-  const path = require('node:path');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8905-'));
+  const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+  const dir = makeTmpDir(tc, 'bro8905-');
   discovery.recordDiscovered(dir, { show: 'galileo-2026', night: '2026-12-06', now: Date.parse(t('04:30')), admitted: [
     { url: 'https://variety.com/a', key: 'https://variety.com/a', adapter: 'x', source: 'outlet-index', outletId: 'variety', publishDate: t('04:28'), publishDateFromPage: true },
     { url: 'https://nypost.com/b', key: 'https://nypost.com/b', adapter: 'x', source: 'outlet-index', outletId: 'nypost', publishDate: t('06:00') }, // a feed/aggregator time
