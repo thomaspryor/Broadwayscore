@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-06T11:26:28.896Z",
+  "generatedAt": "2026-12-07T12:02:55.346Z",
   "staleDaysThreshold": 30,
   "reviewTextsAvailable": true,
-  "flaggedCount": 4,
+  "flaggedCount": 3,
   "flagged": [
     {
       "id": "saigon-off-broadway-2026",
@@ -17,20 +17,6 @@
         "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
       ],
       "firstFlaggedAt": "2026-12-04T03:56:20.195Z"
-    },
-    {
-      "id": "annie-off-broadway-2026",
-      "title": "Annie",
-      "venue": "92NY Buttenwieser Hall",
-      "category": "off-broadway",
-      "status": "previews",
-      "previewsStartDate": "2026-11-29",
-      "openingDate": null,
-      "todaytixId": 47602,
-      "reasons": [
-        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
-      ],
-      "firstFlaggedAt": "2026-12-02T22:07:20.948Z"
     },
     {
       "id": "stick-man-off-west-end-2026",
@@ -62,10 +48,6 @@
     }
   ],
   "firstFlaggedHistory": {
-    "a-christmas-carol-regional-2026": {
-      "firstFlaggedAt": "2026-11-29T11:01:58.544Z",
-      "lastSeenAt": "2026-11-29T15:27:03.154Z"
-    },
     "sophies-surprise-christmas-party-off-west-end-2026": {
       "firstFlaggedAt": "2026-12-01T16:36:15.514Z",
       "lastSeenAt": "2026-12-01T20:24:58.169Z"
@@ -89,6 +71,10 @@
     "quartet-in-autumn-off-west-end-2026": {
       "firstFlaggedAt": "2026-12-05T11:41:28.124Z",
       "lastSeenAt": "2026-12-05T13:07:20.158Z"
+    },
+    "annie-off-broadway-2026": {
+      "firstFlaggedAt": "2026-12-02T22:07:20.948Z",
+      "lastSeenAt": "2026-12-06T11:26:28.896Z"
     }
   },
   "postponedCount": 0,
