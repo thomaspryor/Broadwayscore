@@ -149,9 +149,9 @@ for (const [label, response] of [
   test(`DTLI ${label} falls through to the existing provider chain`, async () => {
     global.fetch = async () => response();
     const result = await scraper.fetchPage('https://didtheylikeit.com/shows/hamilton/');
-    assert.equal(result.source, 'brightdata');
+    assert.equal(result.source, 'scrapingdog');
     assert.equal(result.content, paidHtml);
-    assert.deepEqual(calls.map(call => call.hostname), ['api.brightdata.com'], 'retain the DTLI Scrapingdog skip');
+    assert.ok(calls.every(call => call.hostname !== 'api.brightdata.com'), 'BRO-8920: DTLI tries Scrapingdog first, Bright Data only when it fails');
   });
 }
 
@@ -173,13 +173,13 @@ test('DTLI_DIRECT_404_PAID=1 restores the paid chain after a direct 404', async 
   t.after(() => { delete process.env.DTLI_DIRECT_404_PAID; });
   global.fetch = async () => new Response(dtli404, { status: 404 });
   const result = await scraper.fetchPage('https://didtheylikeit.com/shows/hamilton/');
-  assert.equal(result.source, 'brightdata');
+  assert.equal(result.source, 'scrapingdog');
 });
 
 test('wrong canonical falls back even when direct HTML contains reviews', async () => {
   global.fetch = async () => new Response(page('wicked', 'Wicked'));
   const result = await scraper.fetchPage('https://didtheylikeit.com/shows/hamilton/');
-  assert.equal(result.source, 'brightdata');
+  assert.equal(result.source, 'scrapingdog');
   assert.equal(result.content, paidHtml);
 });
 
@@ -193,7 +193,7 @@ test('explicit preferPlaywright retains the caller-selected route', async () => 
   global.fetch = async () => assert.fail('explicit browser preference must skip direct fetch');
   // No real browser launch: fail the first tier and verify the usual fallback.
   scraper.__setChromiumForTest({ launch: async () => { throw new Error('test browser unavailable'); } });
-  assert.equal((await scraper.fetchPage('https://didtheylikeit.com/shows/hamilton/', { preferPlaywright: true })).source, 'brightdata');
+  assert.equal((await scraper.fetchPage('https://didtheylikeit.com/shows/hamilton/', { preferPlaywright: true })).source, 'scrapingdog');
 });
 
 for (const url of [
@@ -208,7 +208,7 @@ for (const url of [
     global.fetch = async () => assert.fail('direct route must be limited to HTTPS DTLI show pages');
     paidHtml = paidHtml.replace('https://didtheylikeit.com/shows/hamilton/', url);
     assert.equal((await scraper.fetchPage(url)).source,
-      new URL(url).hostname.replace(/^www\./, '') === 'didtheylikeit.com' ? 'brightdata' : 'scrapingdog');
+      'scrapingdog'); // BRO-8920: DTLI is no longer skip-listed for Scrapingdog, so it routes like every other host
   });
 }
 
@@ -253,4 +253,25 @@ test('theatre.reviews round-up redirected to another path falls through to the p
   const result = await scraper.fetchPage(trUrl, { skipVerify: true });
   assert.notEqual(result.source, 'direct');
   assert.ok(calls.length > 0);
+});
+
+// BRO-8920: DTLI went back to Scrapingdog first (prepaid). A Scrapingdog failure must still reach Bright Data.
+test('DTLI falls back to Bright Data when Scrapingdog fails', async () => {
+  const okGet = https.get;
+  https.get = (apiUrl, options, callback) => {
+    const api = new URL(apiUrl);
+    if (api.hostname !== 'app.scrapingdog.com' && api.hostname !== 'api.scrapingdog.com') return okGet(apiUrl, options, callback);
+    calls.push(api);
+    const req = new EventEmitter();
+    req.destroy = () => {};
+    const res = new EventEmitter();
+    res.statusCode = 500;
+    res.headers = {};
+    process.nextTick(() => { callback(res); res.emit('data', '{"success":false}'); res.emit('end'); });
+    return req;
+  };
+  global.fetch = async () => new Response('Forbidden', { status: 403 });
+  const result = await scraper.fetchPage('https://didtheylikeit.com/shows/hamilton/');
+  assert.equal(result.source, 'brightdata');
+  assert.equal(result.content, paidHtml);
 });
