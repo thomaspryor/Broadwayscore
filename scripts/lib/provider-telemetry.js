@@ -284,8 +284,8 @@ function _ledgerUrl(u) {
 }
 
 /** BRO-8932: stable 10-char hash of a SERP query (case/space-folded) + geo + page + dated flag. */
-function serpQueryHash(query, geo, page, dated) {
-  const k = [String(query || '').trim().toLowerCase().replace(/\s+/g, ' '), geo || '', page || 0, dated ? 'd' : ''].join('|');
+function serpQueryHash(query, geo, page, dated, kind) {
+  const k = [String(query || '').trim().toLowerCase().replace(/\s+/g, ' '), geo || '', page || 0, dated ? 'd' : '', kind || ''].join('|');
   return require('crypto').createHash('sha1').update(k).digest('hex').slice(0, 10);
 }
 
