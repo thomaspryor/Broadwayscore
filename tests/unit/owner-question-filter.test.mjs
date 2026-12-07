@@ -132,6 +132,17 @@ test('a MAC-ONLY card sits in its own Mac row, never the owner row or a stuck ro
   assert.equal(group.key, 'parked');
 });
 
+test('the Mac row never hides a real owner block, an open question or a missing question', () => {
+  const backlog = { state: { name: 'Backlog', type: 'backlog' } };
+  const keyBlock = card('MAC-ONLY: needs the Mac Studio\nPARKED: needs an API key from the vendor', backlog);
+  const asked = card(`MAC-ONLY: needs the Mac Studio\n${full('Renew the Mac cookie or drop the source?')}`, backlog);
+  const gated = card('MAC-ONLY: needs the Mac Studio', { labels: ['mac-only', 'awaiting-owner'], state: { name: 'Todo', type: 'unstarted' } });
+  const out = bc.categorizeBoard([keyBlock, asked, gated], { now: NOW, secret: SECRET }).cards.map((c) => c.category);
+  assert.equal(out[0], 'parked-real-block');
+  assert.equal(out[1], 'waiting-owner');
+  assert.notEqual(out[2], 'mac-lane');
+});
+
 test('linear-brain --park refuses Mac-only reasons from sessions and points to --mac-only', () => {
   assert.equal(mac.macParkRefused({ park: 'needs the Mac Studio launchd agent', env: {} }), true);
   assert.equal(mac.macParkRefused({ park: 'needs an iPhone simulator run', env: {} }), true);

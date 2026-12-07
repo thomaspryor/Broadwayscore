@@ -45,11 +45,12 @@ const CATEGORIES = [
   // BRO-6853: split by the recheck ledger's last verdict. Without a ledger every past-dated card is "waiting".
   { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: [] }, // the recheck only reports a failure
   { key: 'dated-past', label: 'Date passed, waiting for its check', handlers: ['autonomous-acceptance-recheck'] },
-  // BRO-8925: a MAC-ONLY card (line or label) waits for the Mac Studio, not for the owner or a worker.
-  { key: 'mac-lane', label: 'Waiting for the Mac Studio', handlers: [] }, // the Mac drain: KNOWN_GAPS
   { key: 'parked-real-block', label: 'Needs a password, money or your own accounts', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
   { key: 'parked-automatic', label: 'Automatic alert or estimate', handlers: ['sweep-resolved-alert-cards', 'sweep-recovered-alert-cards'] },
   { key: 'parked-owner-wording', label: 'Says it needs you, but asks nothing', handlers: ['owner-hold-sweep'] },
+  // BRO-8925: a MAC-ONLY card (line or label) waits for the Mac Studio, not for the owner or a worker. Below the
+  // rows that still need someone (a real owner block, an alert, owner wording), above "no reason written": MAC-ONLY is the reason.
+  { key: 'mac-lane', label: 'Waiting for the Mac Studio', handlers: [] }, // the Mac drain: KNOWN_GAPS
   { key: 'parked-no-reason', label: 'Parked with no reason written', handlers: ['llm-triage', 'board-hygiene-sweep'] },
   { key: 'parked-prose-wait', label: 'Waits on a time written in words, so never restarts', handlers: ['llm-triage', 'board-hygiene-sweep'] },
   { key: 'parked-other', label: 'Parked for another reason', handlers: ['llm-triage'] },
@@ -104,7 +105,7 @@ const TIER_BY_PRIORITY = { 1: 'p0p1', 2: 'p0p1', 3: 'p2', 4: 'p3' };
 const PARKED_REASON_RE = /^\s*PARKED\s*:(.*)$/gim;
 // A park only the owner can lift (key, credential, money, the owner's own accounts). One list, shared with
 // linear-brain's Mac-park refusal so the two never disagree: see mac-only-marker.js (BRO-8925).
-const { REAL_BLOCK_RE } = require('./mac-only-marker.js');
+const { REAL_BLOCK_RE, isMacOnlyCard } = require('./mac-only-marker.js');
 const MACHINE_FILED_RE = /notify-pending-commercial/i;
 const MACHINE_TITLE_RE = /^\s*BSC (?:Daily|Rebuild)\b/i;
 // Skip reasons meaning the dispatcher holds the card for the owner (BRO-6443).
@@ -199,7 +200,6 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
     else if (!pastDateHold(mapIssueToCard(issue), nowMs)) traits.add('dated-past');
   }
 
-  if (stateType !== 'started' && require('./mac-only-marker.js').isMacOnlyCard(issue)) traits.add('mac-lane');
   const reasons = parkReasons(description);
   const parked = reasons.length > 0 || stateName === 'Backlog';
   if (reasons.some((r) => REAL_BLOCK_RE.test(r))) traits.add('parked-real-block');
@@ -227,6 +227,9 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
   const why = skip || history;
   if (skip === 'not-before') traits.add('scheduled');
   if (NEEDS_SAFE_CHECK_REASONS.has(why)) traits.add('needs-safe-check');
+  // BRO-8925: last, so a Mac card that still needs a question written or a safe check keeps that stuck row
+  // (the Mac drain cannot take it either way).
+  if (stateType !== 'started' && !traits.has('owner-gated-no-question') && !traits.has('needs-safe-check') && isMacOnlyCard(issue)) traits.add('mac-lane');
 
   const reason = skip || history || (bounced ? 'codex-bounced' : null) || `state-${stateType || 'unknown'}`;
   return { traits, reason };
