@@ -413,9 +413,16 @@ function verifyPrepassCloseCheck({ description = '', commentText = '', existingC
     if (!result || result.allowed === false || !result.cmdExecution || !result.cmd) return null;
     const texts = [description, ...(Array.isArray(existingComments) ? existingComments : []), commentText];
     if (!require('./verify-prepass-guard.js').isPrepassed(result.cmd, texts)) return null;
+    // BRO-8879: when PR-EVIDENCE WAS cited but did not verify, say why instead of telling the operator
+    // to cite PR-EVIDENCE again (the usual cause: the landed commit does not name this card).
+    const v = result.verification;
+    const cited = v && v.verified !== true
+      ? `PR-EVIDENCE was cited but not accepted (${v.reason || 'unverified'}); fix that evidence (the landed commit or its PR must name this card and be on origin/main) or post a newer VERIFY: line. `
+      : '';
     return {
       blocking: env.VERIFY_PREPASS_DONE_GATE !== 'advisory',
       message: `This card's VERIFY (\`${result.cmd}\`) was recorded as already passing before the work (VERIFY-PREPASSED), so its green result is not proof the card's problem is fixed. ` +
+        cited +
         'Cite PR-EVIDENCE: merged deployed checked (<commit url>) for the landed fix, or post a newer VERIFY: line with a check that failed before the work.',
     };
   } catch {
