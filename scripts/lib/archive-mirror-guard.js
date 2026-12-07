@@ -48,6 +48,8 @@ function archiveMirrorForeignCritic(review, outletRegistry) {
   if (!isArchiveMirrorUrl(review.url)) return { refuse: false };
   const critic = String(review.criticName || '').trim().toLowerCase();
   const own = String(entry.defaultCritic || '').trim().toLowerCase();
+  // Blank/placeholder bylines are promoted to the outlet's own critic later (gather-reviews), so not foreign.
+  if (!critic || critic === 'unknown' || critic === 'unnamed') return { refuse: false };
   if (own && critic === own) return { refuse: false };
   return {
     refuse: true,

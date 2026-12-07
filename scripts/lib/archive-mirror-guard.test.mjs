@@ -31,6 +31,12 @@ test('mirror outlet with a non-mirror URL is kept', () => {
   assert.equal(archiveMirrorForeignCritic({ outletId: 'jasonraize', criticName: 'Frank Scheck', url: 'https://example.com/a' }, REG).refuse, false);
 });
 
+test('placeholder byline is not foreign (promoted to the own critic later)', () => {
+  for (const c of ['', 'Unknown', 'unnamed', undefined]) {
+    assert.equal(archiveMirrorForeignCritic({ outletId: 'jasonraize', criticName: c, url: URL_ }, REG).refuse, false);
+  }
+});
+
 test('bad input never throws', () => {
   assert.equal(archiveMirrorForeignCritic(null, REG).refuse, false);
   assert.equal(isArchiveMirrorUrl('not a url'), false);
