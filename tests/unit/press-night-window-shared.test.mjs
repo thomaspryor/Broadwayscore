@@ -131,7 +131,7 @@ test('callers import the shared module and carry no offset of their own', () => 
 });
 
 test('audit: no press-night window constant outside the owner beyond the known baseline', () => {
-  const { scan } = require('../../scripts/audit-press-night-window-offsets.js');
+  const { scan } = require('../../scripts/lib/audit-press-night-window-offsets.js');
   assert.deepEqual(scan().fresh, [], 'a new file defines its own press-night window: import WINDOWS from press-night-clock.js');
 });
 

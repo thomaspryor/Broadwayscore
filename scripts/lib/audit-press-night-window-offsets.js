@@ -4,11 +4,11 @@
 // any other file under scripts/ that defines its own press-night window constant, so a new one shows up in review.
 // Existing definitions are the baseline (each is a different question than "protect tonight", tracked for BRO-8902/8903
 // to fold in where they should). Advisory: exit 0 unless --strict, and --strict fails only on NEW files vs the baseline.
-//   node scripts/audit-press-night-window-offsets.js [--strict] [--json]
+//   node scripts/lib/audit-press-night-window-offsets.js [--strict] [--json]
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '../..');
 const OWNER = 'scripts/lib/press-night-clock.js';
 // A named window edge, or a literal hour/ms offset next to an embargo reference on the same line.
 const DEF_RE = /\b(?:const|let|var)\s+(?:WINDOW_(?:BEFORE|AFTER)_(?:MIN|MS)|PROTECT_(?:BEFORE|AFTER)_(?:MIN|MS)|FREEZE_(?:BEFORE|AFTER)_(?:MIN|MS)|EMBARGO_(?:BEFORE|AFTER)_(?:MIN|MS))\b/;
@@ -35,7 +35,7 @@ function scan(files = walk(path.join(ROOT, 'scripts'))) {
   const hits = [];
   for (const f of files) {
     const rel = path.relative(ROOT, f).split(path.sep).join('/');
-    if (rel === OWNER || rel === 'scripts/audit-press-night-window-offsets.js') continue;
+    if (rel === OWNER || rel === 'scripts/lib/audit-press-night-window-offsets.js') continue;
     const lines = fs.readFileSync(f, 'utf8').split('\n');
     lines.forEach((l, i) => { if (!/^\s*(\/\/|\*)/.test(l) && !/\bWINDOWS\./.test(l) && (DEF_RE.test(l) || LITERAL_RE.test(l))) hits.push({ file: rel, line: i + 1, text: l.trim().slice(0, 120) }); });
   }
