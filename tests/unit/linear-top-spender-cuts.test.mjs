@@ -123,4 +123,14 @@ test('peakHour spreads a long-running row across the hours it ran', () => {
   // a 10h process straddling a 1h window keeps one hour's share, not its lifetime total
   const clipped = report.withinWindow([rows[0]], 1, Date.parse('2026-12-07T16:00:00Z'));
   assert.equal(clipped[0].requests, 100);
+  // compares unrounded counts; midnight-crossing, zero-duration and bad rows
+  assert.deepEqual(report.peakHour([
+    { requests: 50.4, startedAt: '2026-12-07T01:10:00.000Z', durationMs: 0 },
+    { requests: 50.1, startedAt: '2026-12-07T02:10:00.000Z', durationMs: 0 },
+  ]), { hour: '2026-12-07T01:00Z', requests: 50 });
+  const b = report.hourlyBuckets([
+    { requests: 60, startedAt: '2026-12-06T23:30:00.000Z', durationMs: 3.6e6 },
+    { requests: 7, startedAt: 'not a date', durationMs: 10 },
+  ]);
+  assert.deepEqual([...b.values()].map(Math.round), [30, 30]);
 });

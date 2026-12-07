@@ -76,11 +76,10 @@ function hourlyBuckets(rows) {
 }
 
 function peakHour(rows) {
-  let best = null;
-  for (const [h, n] of hourlyBuckets(rows)) {
-    if (!best || n > best.requests) best = { hour: new Date(h * 3.6e6).toISOString().slice(0, 13) + ':00Z', requests: Math.round(n) };
-  }
-  return best;
+  let bestH = null;
+  let bestN = -Infinity;
+  for (const [h, n] of hourlyBuckets(rows)) if (n > bestN) { bestN = n; bestH = h; }
+  return bestH === null ? null : { hour: new Date(bestH * 3.6e6).toISOString().slice(0, 13) + ':00Z', requests: Math.round(bestN) };
 }
 
 /**

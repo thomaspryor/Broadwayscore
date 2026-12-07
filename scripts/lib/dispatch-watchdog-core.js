@@ -773,7 +773,7 @@ const REFUSAL_STREAK_N = 3;
 const MACHINE_REFUSAL_RE = /^(disk-pressure|memory-pressure):/;
 
 /** PURE. {reason, ts} when the last n launch outcomes were all refusals inside the window, else null. */
-function launchRefusalStreak(entries, { now, n = REFUSAL_STREAK_N, windowMs = ABANDONED_BACKOFF_MS } = {}) {
+function launchRefusalStreak(entries, { now = Date.now(), n = REFUSAL_STREAK_N, windowMs = ABANDONED_BACKOFF_MS } = {}) {
   const list = Array.isArray(entries) ? entries : [];
   const seen = [];
   for (let i = list.length - 1; i >= 0 && seen.length < n; i--) {
@@ -793,7 +793,7 @@ function launchRefusalStreak(entries, { now, n = REFUSAL_STREAK_N, windowMs = AB
 }
 
 /** PURE. The newest 'job-abandoned' row for taskId inside the backoff window, or null. */
-function recentAbandonment(taskId, entries, { now, windowMs = ABANDONED_BACKOFF_MS } = {}) {
+function recentAbandonment(taskId, entries, { now = Date.now(), windowMs = ABANDONED_BACKOFF_MS } = {}) {
   const id = String(taskId);
   const list = Array.isArray(entries) ? entries : [];
   for (let i = list.length - 1; i >= 0; i--) {
