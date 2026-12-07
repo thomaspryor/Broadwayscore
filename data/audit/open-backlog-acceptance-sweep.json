@@ -1,21 +1,33 @@
 {
-  "generatedAt": "2026-12-07T11:51:11.127Z",
+  "generatedAt": "2026-12-07T22:36:09.830Z",
   "shadow": true,
-  "checkoutSha": "24449914966027e15154045e36844f06965c58f3",
-  "totalCandidates": 451,
-  "eligibleCandidates": 182,
-  "checked": 30,
+  "checkoutSha": "ab839af2cb3ae7cfbb36ce2315dd82c8c2644fde",
+  "totalCandidates": 417,
+  "eligibleCandidates": 209,
+  "checked": 29,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 11,
-    "fail": 14,
-    "unverifiable": 5,
-    "generic": 0,
-    "prepassed": 7
+    "pass": 10,
+    "fail": 10,
+    "unverifiable": 9,
+    "generic": 1,
+    "prepassed": 4
   },
-  "genericVerify": [],
+  "genericVerify": [
+    {
+      "id": "BRO-8872",
+      "name": "Main has 8 pre-existing unit-tests-node failures seen by Codex land checks",
+      "verifyCmd": "node scripts/run-unit-tests.js",
+      "status": "unverifiable"
+    }
+  ],
   "prepassed": [
+    {
+      "id": "BRO-8897",
+      "name": "record-owner-answer.yml: pass GH_TOKEN to the Record step so stale-hold compare calls are authenticated",
+      "verifyCmd": "node scripts/audit-workflow-hygiene.js"
+    },
     {
       "id": "BRO-8877",
       "name": "Opening-night lane: DTLI header strip must not truncate review prose",
@@ -30,29 +42,33 @@
       "id": "BRO-8870",
       "name": "Cookie infra follow-ups from BRO-8869: WSJ lock fallback races renewal, stale-extraction warning fires on healthy profile logins",
       "verifyCmd": "node scripts/check-cookie-health.js"
-    },
-    {
-      "id": "BRO-8864",
-      "name": "P1: Inter Alia lane replay test regressed (4 of 6 fail on main); fix after Galileo press night",
-      "verifyCmd": "node --test tests/unit/lane-replay-inter-alia.test.mjs"
-    },
-    {
-      "id": "BRO-8851",
-      "name": "Recheck BRO-7766: rebuild-fast replays ~5000 shows on production",
-      "verifyCmd": "node --test tests/unit/rebuild-settled-pullquote.test.mjs"
-    },
-    {
-      "id": "BRO-8772",
-      "name": "Opening night: one-shot scheduled run at review embargo time",
-      "verifyCmd": "node --test tests/unit/embargo-shot.test.mjs"
-    },
-    {
-      "id": "BRO-8712",
-      "name": "Check the first scheduled Monday growth brief run (BRO-8688 follow-up)",
-      "verifyCmd": "node --test tests/unit/growth-brief-commits.test.mjs"
     }
   ],
   "alreadyDone": [
+    {
+      "id": "BRO-8917",
+      "name": "Rebuild keeps both Sheward copies on downstate-2026 (theater-life and totaltheater1); lane says totaltheater1 is the copy",
+      "verifyCmd": "node scripts/lane-rebuild-primary-parity-check.js --strict --show=downstate-2026",
+      "detail": null
+    },
+    {
+      "id": "BRO-8913",
+      "name": "Cut everyday GitHub Actions volume: chain reactions, do-nothing deploy runs, run budgets",
+      "verifyCmd": "node --test tests/unit/actions-volume-budget.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-8898",
+      "name": "P1: web.archive.org refuses this Mac's connections during the sweep; shared limiter keeps no refusal history",
+      "verifyCmd": "node --test scripts/lib/archive-rate-events.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-8897",
+      "name": "record-owner-answer.yml: pass GH_TOKEN to the Record step so stale-hold compare calls are authenticated",
+      "verifyCmd": "node scripts/audit-workflow-hygiene.js",
+      "detail": null
+    },
     {
       "id": "BRO-8877",
       "name": "Opening-night lane: DTLI header strip must not truncate review prose",
@@ -72,15 +88,9 @@
       "detail": null
     },
     {
-      "id": "BRO-8864",
-      "name": "P1: Inter Alia lane replay test regressed (4 of 6 fail on main); fix after Galileo press night",
-      "verifyCmd": "node --test tests/unit/lane-replay-inter-alia.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8851",
-      "name": "Recheck BRO-7766: rebuild-fast replays ~5000 shows on production",
-      "verifyCmd": "node --test tests/unit/rebuild-settled-pullquote.test.mjs",
+      "id": "BRO-8846",
+      "name": "Cut the real Linear API spenders the new usage ledger names",
+      "verifyCmd": "node --test tests/unit/linear-top-spender-cuts.test.mjs",
       "detail": null
     },
     {
@@ -94,44 +104,38 @@
       "name": "P1: Wayback CDX prefix queries take ~40s even with IA auth, so 12/20 historic reviews hit WAYBACK_CDX method_time_budget (answered 1/20 live)",
       "verifyCmd": "node --test scripts/lib/wayback-query-plan.test.mjs scripts/lib/archive-cdx.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-8789",
-      "name": "Recheck 2026-12-05: 3 done claims no longer hold on main",
-      "verifyCmd": "node --test scripts/tests/verify-edits-cloud-session-gates.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8772",
-      "name": "Opening night: one-shot scheduled run at review embargo time",
-      "verifyCmd": "node --test tests/unit/embargo-shot.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8712",
-      "name": "Check the first scheduled Monday growth brief run (BRO-8688 follow-up)",
-      "verifyCmd": "node --test tests/unit/growth-brief-commits.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8704",
-      "name": "Recurring session friction: hook:pre:Bash",
-      "verifyCmd": "node scripts/recurrence-detector.js --check",
-      "detail": null
     }
   ],
   "failing": [
     {
-      "id": "BRO-8883",
-      "name": "Root cause: \"Live-data test failing: no unreviewed cross-outlet attribution suspects remain\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class unreviewed-cross-outlet-attribution-suspects-remain --quiet",
-      "detail": "FAIL: last case 5d ago, needs 21\n"
+      "id": "BRO-8946",
+      "name": "Root cause: \"Commercial: rows held for a person\" keeps coming back (4 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class rows-held-person --quiet",
+      "detail": "FAIL: last case 0d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-8945",
+      "name": "Root cause: first pass keeps missing cititour reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-cititour --quiet",
+      "detail": "FAIL: last case 3d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-8944",
+      "name": "Root cause: first pass keeps missing plays-international reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-plays-international --quiet",
+      "detail": "FAIL: last case 6d ago, needs 28\n"
     },
     {
       "id": "BRO-8882",
       "name": "Root cause: \"Quality: expected critics missing\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class expected-critics-missing --quiet",
       "detail": "FAIL: last case 4d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-8881",
+      "name": "Root cause: \"Data audit failing: Audit outlet-registry gaps\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class audit-outlet-registry-gaps --quiet",
+      "detail": "FAIL: last case 1d ago, needs 21\n"
     },
     {
       "id": "BRO-8830",
@@ -143,102 +147,112 @@
       "id": "BRO-8829",
       "name": "Root cause: \"Coverage: SERP census recall\" keeps coming back (4 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class serp-census-recall --quiet",
-      "detail": "FAIL: last case 2d ago, needs 21\n"
+      "detail": "FAIL: last case 3d ago, needs 21\n"
     },
     {
       "id": "BRO-8828",
       "name": "Root cause: first pass keeps missing west-end-best-friend reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-west-end-best-friend --quiet",
-      "detail": "FAIL: last case 5d ago, needs 28\n"
+      "detail": "FAIL: last case 6d ago, needs 28\n"
     },
     {
       "id": "BRO-8820",
       "name": "Root cause: first pass keeps missing the-spy-in-the-stalls reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-the-spy-in-the-stalls --quiet",
-      "detail": "FAIL: last case 3d ago, needs 28\n"
+      "detail": "FAIL: last case 4d ago, needs 28\n"
     },
     {
-      "id": "BRO-8751",
-      "name": "Root cause: \"Tour candidate: A Christmas Carol national tour\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class christmas-carol-national-tour --quiet",
-      "detail": "FAIL: last case 3d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8750",
-      "name": "Root cause: \"Two review files carry both a duplicateOf pointer and a stale _duplicateOfCleared note\" keeps coming back (5 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class approved-plans-cannot-flag-locked-review-non --quiet",
-      "detail": "FAIL: last case 20d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8749",
-      "name": "Root cause: first pass keeps missing front-row-center reviews (Broadway, 3 shows in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-broadway-front-row-center --quiet",
-      "detail": "FAIL: last case 13d ago, needs 28\n"
-    },
-    {
-      "id": "BRO-8748",
-      "name": "Recheck 2026-12-04: 1 done claim no longer hold on main",
-      "verifyCmd": "node scripts/check-workflow-run-status.js --workflow=eas-build.yml --expect=success",
-      "detail": "eas-build.yml is not a workflow in thomaspryor/Broadwayscore (.github/workflows has no such file). This check only reads this repo, token-free; a workflow in another repo (eas-build.yml is in the private app repo) cannot be verified here. Use a check that runs in this repo, or prove it in the other repo."
-    },
-    {
-      "id": "BRO-8744",
-      "name": "Root cause: \"Data quality: missed opening-night broadcasts\" keeps coming back (4 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-opening-night-broadcasts --quiet",
-      "detail": "FAIL: last case 2d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8743",
-      "name": "Root cause: first pass keeps missing the-recs reviews (Off-West End, 3 shows in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-the-recs --quiet",
-      "detail": "FAIL: last case 8d ago, needs 28\n"
-    },
-    {
-      "id": "BRO-8731",
-      "name": "Opening-window subscriber recovery covers every paywalled outlet, not one per market (Times UK lag on Fourteen Again)",
-      "verifyCmd": "node scripts/press-night-record.js --show=the-rise-and-fall-of-little-voice-west-end-2026 --night=2026-12-10 --check",
-      "detail": "[press-night] no record: UNKNOWN\n  UNKNOWN record: no record for this show and night (probe did not run, or the file is not committed yet)\n"
-    },
-    {
-      "id": "BRO-8710",
-      "name": "US local reviews: backfill missing publishDate (BRO-8455 item 9)",
-      "verifyCmd": "node scripts/lib/verify-data-backfill.js --show=around-the-town-chicago,talkinbroadway,chicago-theatre-review,buzznews --reviews=1",
-      "detail": "--show takes explicit show ids; \"around-the-town-chicago\" is an outlet, not a show (check scored review contentTier for that outlet in data/reviews.json; for local publication dates use --outlet=ID[,ID] --publish-dates --category=regional,tour)"
+      "id": "BRO-8789",
+      "name": "Recheck 2026-12-05: 3 done claims no longer hold on main",
+      "verifyCmd": "node --test scripts/tests/verify-edits-cloud-session-gates.test.mjs",
+      "detail": "TAP version 13\n"
     }
   ],
   "unverifiable": [
     {
-      "id": "BRO-8853",
-      "name": "Deploy gate: show-refresh skip only reaches scheduled runs, but data deploys arrive as dispatches",
-      "verifyCmd": "node --test scripts/lib/should-deploy-gate.test.js",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/should-deploy-gate.test.js"
+      "id": "BRO-8947",
+      "name": "Owner-escalation follow-ups: OWNER ANSWER/Superseded comments clear the owner gate; record-owner-answer fallback",
+      "verifyCmd": "node --test tests/unit/owner-escalation-gate.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/owner-escalation-gate.test.mjs"
     },
     {
-      "id": "BRO-8846",
-      "name": "Cut the real Linear API spenders the new usage ledger names",
-      "verifyCmd": "node --test tests/unit/linear-top-spender-cuts.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/linear-top-spender-cuts.test.mjs"
+      "id": "BRO-8941",
+      "name": "Merge the three repo-variable toggle workflows into one allowlisted toggle",
+      "verifyCmd": "node --test tests/unit/repo-variable-toggle.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/repo-variable-toggle.test.mjs"
+    },
+    {
+      "id": "BRO-8931",
+      "name": "Digest 'Talk to the Claude session' link: skip or flag session URLs that are archived or are 2-hourly board-worker runs",
+      "verifyCmd": "node --test scripts/lib/digest-session-link-liveness.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/digest-session-link-liveness.test.mjs"
+    },
+    {
+      "id": "BRO-8924",
+      "name": "BRO-7139 acceptance recheck 2026-12-22: land audit-fairness patch, rerun judge",
+      "verifyCmd": "node --test scripts/lib/llm-triage-audit-fairness.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/llm-triage-audit-fairness.test.mjs"
+    },
+    {
+      "id": "BRO-8919",
+      "name": "Cut deploy no-op runs: land.yml skips source=land deploy dispatch when landed files are outside SITE_PATHS (BRO-8913 cut 2)",
+      "verifyCmd": "node --test tests/unit/land-deploy-dispatch-skip.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/land-deploy-dispatch-skip.test.mjs"
+    },
+    {
+      "id": "BRO-8902",
+      "name": "Make the existing opening-night automation freeze automatic and safe (no more pausing jobs by hand)",
+      "verifyCmd": "node scripts/audit-disabled-workflows.js",
+      "detail": "the check is not read-only (sandbox denied it): Error: read-only check sandbox refused: execFileSync(gh api repos/thomaspryor/Broadwayscore/actions/workflows --paginate)"
+    },
+    {
+      "id": "BRO-8872",
+      "name": "Main has 8 pre-existing unit-tests-node failures seen by Codex land checks",
+      "verifyCmd": "node scripts/run-unit-tests.js",
+      "detail": "check killed by SIGTERM after 132092ms (timeout — no verdict)"
     },
     {
       "id": "BRO-8805",
       "name": "Missing-show candidates: verify and add or close the open 'Missing show:' cards in one pass",
       "verifyCmd": "node scripts/check-missing-show-cards.js",
-      "detail": "could not run here (credential-withheld): (node:50655) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.\n(Use `node --trace-warnings ...` to show where the warning was created)\nCould not check missing-show cards: LINEAR_API_KEY not set in .env or environment"
+      "detail": "could not run here (credential-withheld): (node:33688) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.\n(Use `node --trace-warnings ...` to show where the warning was created)\nCould not check missing-show cards: LINEAR_API_KEY not set in .env or environment"
     },
     {
       "id": "BRO-8801",
       "name": "record-owner-answer: accept a visual hold that shipped as rebased commits (content on main), not only by ancestry",
       "verifyCmd": "node --test scripts/record-owner-answer.test.mjs",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/record-owner-answer.test.mjs"
-    },
-    {
-      "id": "BRO-8774",
-      "name": "Board stays ~500 open: plan to fix recheck loop, alert pileup, never-touched cards, Codex mis-routing (with proof it holds)",
-      "verifyCmd": "node scripts/board-targets-check.js --strict",
-      "detail": "check exited 3 (cannot verify — evidence unavailable): (node:79381) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.\n(Use `node --trace-warnings ...` to show where the warning was"
     }
   ],
   "landedButOpen": [
+    {
+      "id": "BRO-8917",
+      "name": "Rebuild keeps both Sheward copies on downstate-2026 (theater-life and totaltheater1); lane says totaltheater1 is the copy",
+      "branch": "land/bro-8917-chain",
+      "sha": "713dfb1a609e95f1a45cd98e55528420a115e186",
+      "landedAt": "2026-12-07T18:33:31.065Z"
+    },
+    {
+      "id": "BRO-8913",
+      "name": "Cut everyday GitHub Actions volume: chain reactions, do-nothing deploy runs, run budgets",
+      "branch": "land/bro-8913-cost",
+      "sha": "9035011acfc8f075ae2d0961a1012f8d97c18725",
+      "landedAt": "2026-12-07T18:36:38.541Z"
+    },
+    {
+      "id": "BRO-8898",
+      "name": "P1: web.archive.org refuses this Mac's connections during the sweep; shared limiter keeps no refusal history",
+      "branch": "land/bro-8898-final-drain",
+      "sha": "115a11ac3c89895145ec2bddf2c1d9d473e574da",
+      "landedAt": "2026-12-07T19:37:20.964Z"
+    },
+    {
+      "id": "BRO-8846",
+      "name": "Cut the real Linear API spenders the new usage ledger names",
+      "branch": "land/job/linear-BRO-8846-mxdlkt79",
+      "sha": "649da46c7e919ac6e60480089f5a4e17352dfcd4",
+      "landedAt": "2026-12-07T19:14:45.676Z"
+    },
     {
       "id": "BRO-8841",
       "name": "Gap recovery digest: recovered text overwritten by shorter refetch (truncation-only isValid:false bypass), deleted wrong-production files counted as lost, stale/mislabeled link-route alert",
@@ -252,20 +266,6 @@
       "branch": "land/job/linear-BRO-8827-mxcaeupt",
       "sha": "5c49e248f9e33c3c698c8e81a05618d6ac4210e1",
       "landedAt": "2026-12-06T21:34:20.514Z"
-    },
-    {
-      "id": "BRO-8789",
-      "name": "Recheck 2026-12-05: 3 done claims no longer hold on main",
-      "branch": "land/bro-8789-probe-hardening",
-      "sha": "f31164866167499b36d9e4e23ca1e2ea3587a504",
-      "landedAt": "2026-12-06T05:10:12.099Z"
-    },
-    {
-      "id": "BRO-8704",
-      "name": "Recurring session friction: hook:pre:Bash",
-      "branch": "land/codex-bro-8704",
-      "sha": "fe824fc786f46a70c29e3454ef02deb78ccf3c86",
-      "landedAt": "2026-12-05T21:46:38.704Z"
     }
   ]
 }
