@@ -1,5 +1,24 @@
 # BRO-8857: Linear allowance investigation
 
+## Attributed (2026-12-07, from the Mac's `.linear-usage-ledger.jsonl`)
+
+`node scripts/linear-usage-report.js --file=.linear-usage-ledger.jsonl --hours=10` on the Mac main checkout:
+
+| Caller | Requests/hour | Share | 429s |
+| --- | ---: | ---: | ---: |
+| bsc-reconcile.js (launchd, 5-min tick) | 1188 | 78.5% | 291 |
+| dispatch-watchdog.js | 208 | 13.8% | 59 |
+| reconcile-dead-completions.js (6h) | 101 | 6.7% | 5 |
+| everything else | <15 | <1% | 2 |
+
+Every ~40 min from 18:14Z to 01:39Z, one bsc-reconcile run made 1,304-1,327 requests (`query issue` = 1,299-1,322) over 28-46 minutes, about 35/min. Runs in between made 7.
+
+Cause: `sweepLinearStartedZombies` called `getIssue` once for each of 1,250 job-done ledger candidates; only 5 were still started. Its 6h interval and carried `cycleDone` live in `data/audit/linear-zombie-sweep-state.json`, which was git-tracked and frozen at the 2026-10-22 commit. Each `reset --hard origin/main` of the Mac main checkout restored that copy, so every tick after a reset started a full sweep.
+
+Fix: one paginated listing of started issues gates the per-card reads (1,300 → 1 + about 5 per sweep). A failed listing ends the tick with no fallback. Both sweep state files are now gitignored. `tests/unit/linear-request-accounting.test.mjs` pins the sweep's request count through the real client and shared ledger. The dispatch-watchdog share was cut separately on `land/bro-8857-linear-refresh-gate`.
+
+## Earlier notes (before attribution)
+
 The sustained drain is **not yet attributed**. The evidence below identifies some callers and rules out specific runs, but does not establish the caller spending roughly 40 requests/minute. No speculative throttling or alert suppression was added.
 
 ## Observed requests
