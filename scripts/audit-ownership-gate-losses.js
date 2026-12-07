@@ -75,7 +75,7 @@ function currentIndex() {
 
 function main() {
   if (!fs.existsSync(DIR)) { console.error('data/review-texts missing'); process.exit(3); }
-  try { execFileSync('git', ['-C', DIR, 'fetch', '--quiet', `--shallow-since=${days + 2} days ago`, 'origin'], { stdio: 'ignore' }); } catch { /* full clone or offline */ }
+  try { execFileSync('git', ['-C', DIR, 'fetch', '--quiet', `--shallow-since=${days + 2} days ago`, 'origin'], { stdio: 'ignore', timeout: 120000, killSignal: 'SIGTERM' }); } catch { /* full clone or offline */ }
   const commits = git(['log', `--since=${days} days ago`, '--format=%H %P %cI %s', '--grep=^ownership-gate: drop'])
     .split('\n').filter(Boolean).map((l) => { const [sha, parent, at] = l.split(' '); return { sha, parent, at }; });
   const idx = currentIndex();
