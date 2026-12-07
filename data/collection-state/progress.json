@@ -181,7 +181,10 @@
     "i-became-we-off-broadway-2026/theater-life--paulanne-simmons.json",
     "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json",
     "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
-    "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json"
+    "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
+    "pinocchio-globe-off-west-end-2026/theatreandtonic--annie.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "galileo-2026/thewrap--robert-hofler.json",
@@ -438,7 +441,8 @@
       "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
       "i-became-we-off-broadway-2026/theater-life--paulanne-simmons.json",
       "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
-      "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json"
+      "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
+      "pinocchio-globe-off-west-end-2026/theatreandtonic--annie.json"
     ],
     "amp": [],
     "browserbase": [
@@ -519,11 +523,13 @@
       "perfect-crime-off-broadway-1987/times-square-chronicles--suzanna-bowling.json",
       "entre-dos-sombras-regional-2026/broadwayworld--emily-berger.json",
       "the-royale-regional-2026/chicago-sun-times--mike-davis.json",
-      "the-getaway-driver-central-regional-2026/wbur--jacquinn-sinclair.json"
+      "the-getaway-driver-central-regional-2026/wbur--jacquinn-sinclair.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-07T15:50:20.986Z",
-  "lastProcessed": "phyl-off-broadway-2026/phusionpassenger--unknown.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-07T16:00:18.678Z",
@@ -609,6 +615,17 @@
       "event": "bb-session",
       "session": "bdb2bb8a",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-07T17:43:47.486Z",
+      "event": "bb-session",
+      "session": "f8f8f140",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-07T17:43:48.460Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }

@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-07T17:26:46.819Z",
-  "processed": 182,
+  "updatedAt": "2026-12-07T17:44:50.123Z",
+  "processed": 185,
   "failed": 121,
-  "successRate": "60.1%",
+  "successRate": "60.5%",
   "tierBreakdown": {
-    "playwright": 130,
+    "playwright": 131,
     "amp": 0,
     "browserbase": 2,
     "directCookies": 0,
@@ -12,9 +12,9 @@
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 18,
-    "archive": 34
+    "archive": 36
   },
-  "browserbaseSessions": 10,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-12-07T16:00:18.678Z",
@@ -100,6 +100,17 @@
       "event": "bb-session",
       "session": "bdb2bb8a",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-07T17:43:47.486Z",
+      "event": "bb-session",
+      "session": "f8f8f140",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-07T17:43:48.460Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
