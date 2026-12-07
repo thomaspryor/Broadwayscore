@@ -55,6 +55,7 @@ test('the Chicago Tribune copy never coexists with the Daily News original, in p
   assert.deepEqual(r.coexist, []);
   assert.ok(r.firstLive.has(canon(night.U.dailynews)), 'the original went live');
   assert.ok(r.versions && r.versions.length, 'replay returns the pushed data versions');
+  assert.ok(r.pushedAt.has(canon(night.U.tribune)), 'the Tribune copy was ingested at some point (else the coexistence check proves nothing)');
   assert.ok(!r.versions.at(-1).rows.some((x) => canon(x.url) === canon(night.U.tribune)), 'the Tribune copy is gone from the final push');
 });
 
@@ -62,7 +63,7 @@ test('publish-to-live is within one modelled build (~12 min) for every review', 
   const r = await replay();
   for (const [u, pushed] of r.pushedAt) {
     const live = r.firstLive.get(u);
-    if (!live) { assert.equal(u, canon(night.U.tribune), `${u} pushed ${hm(pushed)}, never live`); continue; }
+    if (!live) { assert.fail(`${u} pushed ${hm(pushed)}, never live`); }
     assert.ok(live.at - pushed <= 12.5 * MIN, `${u}: pushed ${hm(pushed)}, live ${hm(live.at)}`);
   }
   assert.ok(r.tenthLiveAt && r.tenthLiveAt <= Date.parse(`${DAY}T04:50:00Z`), `10th review live at ${hm(r.tenthLiveAt)}`);
