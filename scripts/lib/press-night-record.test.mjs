@@ -1059,3 +1059,62 @@ test('BRO-8308: a night census snapshot listing only outlets a later rebuild exc
   rec.reference.end = { status: 'incomplete', count: 1, covered: 0, coverage: 0, missing: ['nytimes'], excluded: [{ outletId: 'theater-scene', reason: 'x' }] };
   assert.equal(lib.evaluateCheck(rec).gates.find((g) => g.name === 'first-live').status, 'fail');
 });
+
+// BRO-8878: Galileo's probe assumed the 10pm market default; reviews were released at 11:30pm and the real embargo
+// was recorded on the show afterwards. The record must be graded against the recorded embargo, never refused for it.
+const galileoRec = () => JSON.parse(JSON.stringify(require('./__fixtures__/press-night/galileo-2026-2026-12-06.json')));
+const galileoShow = (over = {}) => ({ id: 'galileo-2026', title: 'Galileo', category: 'broadway', status: 'open', openingDate: '2026-12-06', reviewEmbargoAt: '2026-12-07T04:30:00Z', ...over });
+
+test('BRO-8878: an exact embargo recorded on the show after the night replaces the assumed market default', () => {
+  const rec = galileoRec();
+  assert.equal(rec.embargoSource, 'market-default');
+  assert.equal(lib.evaluateCheck(rec, { show: galileoShow({ reviewEmbargoAt: null }) }).verdict, 'FAIL', 'graded on the assumed 10pm the night fails');
+  const res = lib.evaluateCheck(rec, { show: galileoShow(), night: rec.night });
+  assert.equal(res.verdict, 'PASS', JSON.stringify(res.gates));
+  const emb = res.gates.find((g) => g.name === 'embargo');
+  assert.ok(emb && emb.status === 'info' && !emb.required && /2026-12-07T04:30:00.000Z/.test(emb.detail));
+  assert.equal(res.gates.find((g) => g.name === 'coverage-2h').status, 'pass');
+});
+
+test('BRO-8878: a recorded embargo later than a review of the night already out is refused', () => {
+  const rec = galileoRec();
+  // First file seen 04:30:06Z: an embargo at 04:40 would move the start line past our own delay.
+  const late = lib.recordedEmbargoRecord(rec, galileoShow({ reviewEmbargoAt: '2026-12-07T04:40:00Z' }));
+  assert.equal(late, rec);
+  assert.equal(lib.evaluateCheck(rec, { show: galileoShow({ reviewEmbargoAt: '2026-12-07T04:40:00Z' }) }).verdict, 'FAIL');
+});
+
+test('BRO-8878: only an assumed record embargo, an exact override, this show and night', () => {
+  const rec = galileoRec();
+  assert.equal(lib.recordedEmbargoRecord({ ...rec, embargoSource: 'override' }, galileoShow()).embargoAt, rec.embargoAt);
+  assert.equal(lib.recordedEmbargoRecord({ ...rec, embargoSource: 'manual' }, galileoShow()).embargoAt, rec.embargoAt);
+  assert.equal(lib.recordedEmbargoRecord(rec, galileoShow({ reviewEmbargoAt: '2026-12-06' })), rec, 'a date-only override knows the night, not the hour');
+  assert.equal(lib.recordedEmbargoRecord(rec, galileoShow({ id: 'other-show' })), rec);
+  assert.equal(lib.recordedEmbargoRecord(rec, null), rec);
+  assert.equal(lib.recordedEmbargoRecord(rec, galileoShow({ reviewEmbargoAt: '2026-12-09T04:30:00Z' })), rec, 'more than 12h away is another night');
+  const legacy = { ...rec }; delete legacy.embargoSource;
+  assert.equal(lib.recordedEmbargoRecord(legacy, galileoShow()).embargoAt, '2026-12-07T04:30:00.000Z');
+});
+
+test('BRO-8878: a ledger-only lane import has an unknown start, never 1970', () => {
+  const ls = lib.laneShadowFrom({ ledgerRows: [{ stage: 'discovered', at: '2026-12-07T04:30:06.148Z', reviewKey: 'https://nytimes.com/2026/12/06/theater/x.html' }] });
+  assert.equal(ls.startedAt, null);
+  assert.equal(lib.mergeLaneShadow(null, ls).startedAt, null);
+});
+
+test('BRO-8878: the morning email grades the same recorded embargo as --check', () => {
+  const { gradeReviews, buildShowLine } = require('./press-night-digest.js');
+  const g = gradeReviews(galileoRec(), Date.parse('2026-12-07T15:00:00Z'), { show: galileoShow(), night: '2026-12-06' });
+  assert.equal(g.verdict, 'PASS');
+  assert.equal(g.embargoAt, '2026-12-07T04:30:00.000Z');
+  const line = buildShowLine({ title: 'Galileo', reviews: g }).line;
+  assert.ok(!/Failed/.test(line), line);
+});
+
+test('BRO-8878: a review found before +2h and live within 30 min is not "came out later"', () => {
+  const { gradeReviews, buildShowLine } = require('./press-night-digest.js');
+  const g = gradeReviews(galileoRec(), Date.parse('2026-12-07T15:00:00Z'), { show: galileoShow({ reviewEmbargoAt: null }), night: '2026-12-06' });
+  const line = buildShowLine({ title: 'Galileo', reviews: g }).line;
+  assert.match(line, /Cititour came in at 11:49pm and went live at 12:07am, within 30 min, on time/);
+  assert.doesNotMatch(line, /Cititour came out later/);
+});

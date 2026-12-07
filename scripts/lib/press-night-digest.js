@@ -18,7 +18,7 @@
  * its Linear calls injected and finds earlier cards by their key line, so a re-run never files twice (fileFixCards).
  */
 
-const { evaluateCheck, pressNightDate, observedRecord, sameNightCheck, firstNightLive, DEFAULT_GATES, publishPath, nightManualActions } = require('./press-night-record');
+const { evaluateCheck, pressNightDate, observedRecord, recordedEmbargoRecord, sameNightCheck, firstNightLive, DEFAULT_GATES, publishPath, nightManualActions } = require('./press-night-record');
 const { draftBaseline, draftChanged } = require('./broadcast-refresh');
 const { draftDeadlineAt } = require('./broadcast-deadline');
 const { SUBREDDIT_BY_MARKET, MIN_REVIEWS, emailedNumbers } = require('./reddit-opening-post');
@@ -59,9 +59,12 @@ function gradeReviews(rec, nowMs = Date.now(), { show, night } = {}) {
     if (abandoned) return { verdict: 'UNKNOWN', finalized: false, why: 'the overnight check stopped before it finished', items: [] };
     return { verdict: 'PENDING', finalized: false, why: 'still being checked', items: [] };
   }
-  const result = evaluateCheck(rec);
+  // BRO-8878: grade against an exact embargo recorded on the show after the night, the same as --check does.
+  const showForRec = show && (show.id || show.slug) === rec.showId ? show : null;
+  const result = evaluateCheck(rec, { show: showForRec });
+  const base = recordedEmbargoRecord(rec, showForRec);
   const rel = result.release || null;
-  const graded = rel ? observedRecord(rec, rel) : rec;
+  const graded = rel ? observedRecord(base, rel) : base;
   const gates = rel ? rel.observed.gates : result.gates;
   const rawVerdict = rel ? rel.observed.verdict : result.verdict;
   const sn = sameNightCheck(graded, DEFAULT_GATES);
@@ -299,6 +302,9 @@ function buildShowLine({ title, reviews, emails = [] }) {
       misses.push({ key: `review:${i.outletId}:${i.critic || ''}`, kind: 'review', text: `${name(i)} was not live${until} ET${i.seenAt ? ` (we had the review at ${etTime(i.seenAt)})` : ' (listed by the aggregators)'}` });
     } else if (i.status === 'pending') {
       parts.push(`${name(i)} not checked yet`);
+    } else if (!liveBy(i) && i.seenAt && Date.parse(i.seenAt) <= byMs) {
+      // BRO-8878: found before the mark and live within 30 min of it; "came out later" was not true.
+      parts.push(`${name(i)} came in at ${etTime(i.seenAt)} and went live at ${etTime(i.liveAt)}, within 30 min, on time`);
     } else if (!liveBy(i)) {
       parts.push(`${name(i)} came out later and went live at ${etTime(i.liveAt)}, on time`);
     }

@@ -118,6 +118,9 @@ function publishPrecision(d) {
 }
 
 function toMs(iso) {
+  // BRO-8878: new Date(null) is the 1970 epoch, not invalid. A missing time is unknown, never "1970" (a ledger-only lane
+  // import stamped startedAt 1970, which made the shadow look like it had polled since before any embargo).
+  if (iso == null || iso === '') return null;
   const ms = new Date(iso).getTime();
   return Number.isFinite(ms) ? ms : null;
 }
@@ -821,12 +824,17 @@ function evaluateCheck(rec, opts = {}) {
     return { verdict: 'EMBARGO-LATER', gates: [{ name: 'embargo-later', status: 'info', required: false,
       detail: `Reviews are embargoed to ${later}; ${night} was the opening date. Grade the ${later} press-night record instead.` }] };
   }
+  // BRO-8878: an exact embargo recorded on the show after the night replaces the market default the probe assumed.
+  rec = recordedEmbargoRecord(rec, show);
   // BRO-8905: stamped instants are re-applied to a copy, so a review first seen after the import still gets its exact time.
   if (rec && rec.laneShadow && rec.laneShadow.publishedByOutlet && Object.keys(rec.laneShadow.publishedByOutlet).length) {
     rec = JSON.parse(JSON.stringify(rec));
     stampLanePublishInstants(rec);
   }
   const result = gradeNight(rec, { ...DEFAULT_GATES, ...opts });
+  if (rec && rec.embargoSource === 'override-recorded') {
+    result.gates.unshift(gate('embargo', 'info', `graded from the embargo recorded on the show (${rec.embargoAt}), not the ${rec.embargoAssumedAt} market default the probe assumed; no review of the night was out before it`, false));
+  }
   const rel = rec ? observedRelease(rec) : null;
   if (!rel) return result;
   const observed = gradeNight(observedRecord(rec, rel), { ...DEFAULT_GATES, ...opts });
@@ -972,7 +980,7 @@ function gradeNight(rec, g) {
  * Returns {assumedAt, observedAt, lateMin, observedFrom} or null.
  */
 function observedRelease(rec) {
-  if (!rec || rec.embargoSource === 'override' || rec.embargoSource === 'manual') return null;
+  if (!rec || rec.embargoSource === 'override' || rec.embargoSource === 'override-recorded' || rec.embargoSource === 'manual') return null;
   // BRO-6652: on a night the lane published, its first discovery is the thing being graded, so it cannot
   // also set the release. Only an outlet's own clock-time publish date can (first live only lowers it); with
   // none the assumed embargo stands.
@@ -1051,6 +1059,56 @@ function latePublishProven(rec, rel) {
     if (live != null && live < relMs) return false;
   }
   return Object.entries(ls.discoveredByOutlet).every(([oid, at]) => exactRows.has(oid) || (ls.publishedByOutlet && toMs(ls.publishedByOutlet[oid]) >= relMs) || toMs(at) >= relMs);
+}
+
+/**
+ * BRO-8878: the probe fixes its embargo when it starts. When nobody had recorded the real press embargo by then, the
+ * record holds the market default (Galileo: 10pm assumed, reviews released 11:30pm, so every review was graded 90 min
+ * late). An exact reviewEmbargoAt recorded on the show afterwards is the night's real start line: grade against it.
+ * Only for an assumed record embargo (market default, or a legacy record with no source), only an exact-time override
+ * for this show's press night, and refused when anything in the record shows a review of the night out before it
+ * (a lane discovery, a review first seen or live, an outlet's exact publish time): an embargo set after a review was
+ * already out would move the start line past our own delay. Returns the record unchanged when it does not apply.
+ */
+function recordedEmbargoEvidenceMs(rec) {
+  const embMs = toMs(rec.embargoAt);
+  const winStart = embMs == null ? null : embMs - DEFAULT_GATES.nightStartH * HOUR;
+  const times = [];
+  const ls = rec.laneShadow;
+  if (ls) {
+    times.push(toMs(ls.firstDiscoveredAt));
+    for (const v of Object.values(ls.publishedByOutlet || {})) times.push(toMs(v));
+    for (const r of ls.liveFirstSeen || []) if (!r.baseline) times.push(toMs(r.at));
+  }
+  for (const p of rec.perReview || []) {
+    if (!isNightReview(p, rec.night)) continue;
+    if (!p.baseline) times.push(toMs(p.firstLiveAt));
+    if (p.publishPrecision === 'exact') times.push(toMs(p.publishAt));
+  }
+  for (const f of ((rec.fileState && rec.fileState.files) || [])) {
+    if (!f.includable) continue;
+    const seen = toMs(f.firstSeenAt);
+    if (seen != null && (winStart == null || seen >= winStart)) times.push(seen);
+  }
+  const ok = times.filter((t) => t != null);
+  return ok.length ? Math.min(...ok) : null;
+}
+
+function recordedEmbargoRecord(rec, show) {
+  if (!rec || !show || (show.id || show.slug) !== rec.showId) return rec;
+  if (rec.embargoSource && rec.embargoSource !== 'market-default') return rec;
+  if (pressNightDate(show) !== rec.night) return rec;
+  const info = embargoInfo(show);
+  if (info.source !== 'override' || info.assumed || !info.at) return rec;
+  const atMs = toMs(info.at);
+  const recMs = toMs(rec.embargoAt);
+  if (atMs == null || recMs == null || atMs === recMs) return rec;
+  // The override must be about this night: within the same evening as the probe's own guess.
+  if (Math.abs(atMs - recMs) > 12 * HOUR) return rec;
+  const earliest = recordedEmbargoEvidenceMs(rec);
+  if (earliest != null && earliest < atMs) return rec;
+  const rebased = observedRecord(rec, { observedAt: new Date(atMs).toISOString() });
+  return { ...rebased, embargoSource: 'override-recorded', embargoAssumedAt: rec.embargoAt };
 }
 
 /** What the observed release time was taken from, for the CLI and audit-note wording. */
@@ -1141,7 +1199,7 @@ module.exports = {
   probeIncompleteReason, PROBE_FULL_WINDOW_SLACK_MIN,
   SCHEMA_VERSION, OFFSET_HOURS, DEFAULT_GATES, EMBARGO_HOUR_LOCAL, PROBE_LEAD_MIN, LATE_RELEASE_MIN,
   defaultEmbargoAt, pressNightDate, marketEmbargoAt, embargoInfo, embargoAssumed, embargoOverrideProblem, embargoOverrideReachWarning, classifyEmbargo,
-  observedRelease, releaseSourceLabel, observedRecord, observedCoverage2h, probeDue, probeEmbargo, recordPath, emptyRecord, reviewKey, applySample, firstOutletPublish,
+  observedRelease, releaseSourceLabel, observedRecord, recordedEmbargoRecord, observedCoverage2h, probeDue, probeEmbargo, recordPath, emptyRecord, reviewKey, applySample, firstOutletPublish,
   runProbe, referenceFrom, evaluateCheck, isNightReview, firstNightLive, laneShadowFrom, mergeLaneShadow, stampLanePublishInstants, latePublishProven, coverageAt,
   filterCensus, sameNightCheck, outletLiveMs,
   publishPath, stampPublishedBy, addManualAction, nightManualActions,
