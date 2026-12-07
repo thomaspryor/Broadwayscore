@@ -12,6 +12,8 @@
 // Why not `cloud-worker-pick.js --list=15 --codex`: that is a snapshot of what is pickable right now. The
 // Codex lanes run all day and take every fit card as it appears, so the snapshot reads 0 even on a day
 // Codex worked 20 cards (2026-12-07: snapshot 0, ledger 21.9/day).
+//
+// RECHECK-GREEN-TODAY: the 2026-12-07 nightly row says codex-picks 21.9, so this passes the day it lands.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
