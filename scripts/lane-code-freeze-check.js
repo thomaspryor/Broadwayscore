@@ -11,7 +11,11 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const arg = (k, d = '') => { const i = process.argv.indexOf(`--${k}`); return i > -1 ? process.argv[i + 1] : d; };
+const arg = (k, d = '') => {
+  const eq = process.argv.find((x) => x.startsWith(`--${k}=`)); // --k=v and --k v both work: a silently ignored --shows=path read as "shows.json unavailable"
+  if (eq) return eq.slice(k.length + 3);
+  const i = process.argv.indexOf(`--${k}`); return i > -1 ? process.argv[i + 1] : d;
+};
 const git = (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
 
 function main() {
