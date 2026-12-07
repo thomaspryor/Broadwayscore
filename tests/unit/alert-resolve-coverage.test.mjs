@@ -35,7 +35,10 @@ function walk(dir, out = []) {
 // Line comments only: block comments in these scripts are prose headers and
 // a rough strip is enough to stop a comment that quotes `disposition:'auto'`
 // (scripts/lib/plan-ready.js does) from counting as a call.
-const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+// A block comment must start at a word boundary: `land/**` inside a line
+// comment is a glob, not an opener (BRO-7583 tripped this and the stripper ate
+// health-check.js up to the next `*/`, hiding its resolveQuietConditions call).
+const stripComments = (src) => src.replace(/(^|[\s;,(){}])\/\*[\s\S]*?\*\//g, '$1').replace(/^\s*\/\/.*$/gm, '');
 
 function offenders() {
   const out = [];
