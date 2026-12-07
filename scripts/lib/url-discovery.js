@@ -789,14 +789,14 @@ async function _serpViaBrightDataSerpApi(query, apiKey, log, geoOverride, page =
     if (!submitRes.ok) {
       _noteBdFailure();
       log(`    ✗ BD SERP API submit ${submitRes.status} (${_brightDataConsecutiveFailures}/${MAX_CONSECUTIVE_FAILURES}) — trying Web Unlocker`);
-      recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.brightdata', fn: 'serp-api', success: false, status: submitRes.status, breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+      recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-api', success: false, status: submitRes.status, breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
       return null; // Fall through to Web Unlocker
     }
     const submitData = await submitRes.json();
     const responseId = submitData.response_id;
     if (!responseId) {
       _noteBdFailure();
-      recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.brightdata', fn: 'serp-api', success: false, status: 'no_response_id', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+      recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-api', success: false, status: 'no_response_id', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
       return null;
     }
 
@@ -813,7 +813,7 @@ async function _serpViaBrightDataSerpApi(query, apiKey, log, geoOverride, page =
       if (pollRes.status === 202) continue;
       if (!pollRes.ok) {
         _noteBdFailure();
-        recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.brightdata', fn: 'serp-api', success: false, status: pollRes.status, breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+        recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-api', success: false, status: pollRes.status, breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
         return null;
       }
       const data = await pollRes.json();
@@ -822,7 +822,7 @@ async function _serpViaBrightDataSerpApi(query, apiKey, log, geoOverride, page =
         // reply that counts as "really answered" (see shouldAskOtherSecondOpinion).
         if (attempt) attempt.structured = isParsedSerpAnswer(data);
         _noteBdSuccess();
-        recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.brightdata', fn: 'serp-api', success: true, status: 200, breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+        recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-api', success: true, status: 200, breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
         return data.organic.slice(0, 10).map(r => ({
           url: r.link || r.url || '',
           title: r.title || '',
@@ -831,17 +831,17 @@ async function _serpViaBrightDataSerpApi(query, apiKey, log, geoOverride, page =
       }
       if (data.response_id) continue;
       _noteBdSuccess();
-      recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.brightdata', fn: 'serp-api', success: true, status: 'empty', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+      recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-api', success: true, status: 'empty', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
       return [];
     }
     _noteBdFailure();
     log('    ⚠ BD SERP API timeout (20s) — trying Web Unlocker');
-    recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.brightdata', fn: 'serp-api', success: false, status: 'timeout', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+    recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-api', success: false, status: 'timeout', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
     return null;
   } catch (error) {
     _noteBdFailure();
     log(`    ✗ BD SERP API error: ${error.message} — trying Web Unlocker`);
-    recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.brightdata', fn: 'serp-api', success: false, status: error.message?.slice(0, 80) || 'error', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+    recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-api', success: false, status: error.message?.slice(0, 80) || 'error', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
     return null;
   }
 }
@@ -872,7 +872,7 @@ async function _serpViaBrightDataWebUnlocker(query, apiKey, log, geoOverride, pa
     if (data && typeof data === 'object' && Array.isArray(data.organic)) {
       if (attempt) attempt.structured = isParsedSerpAnswer(data); // BRO-7531, see shouldAskOtherSecondOpinion
       _noteBdSuccess();
-      recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.brightdata', fn: 'serp-unlocker', success: true, status: 200, fallbackFrom: 'serp-api', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+      recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-unlocker', success: true, status: 200, fallbackFrom: 'serp-api', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
       return data.organic.slice(0, 10).map(r => ({
         url: r.link || r.url || '',
         title: r.title || '',
@@ -883,7 +883,7 @@ async function _serpViaBrightDataWebUnlocker(query, apiKey, log, geoOverride, pa
     // Raw HTML — parse with regex
     const html = typeof data === 'string' ? data : '';
     if (!html || html.length < 500) {
-      recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.brightdata', fn: 'serp-unlocker', success: false, status: 'short_html', fallbackFrom: 'serp-api', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+      recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-unlocker', success: false, status: 'short_html', fallbackFrom: 'serp-api', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
       return [];
     }
 
@@ -912,7 +912,7 @@ async function _serpViaBrightDataWebUnlocker(query, apiKey, log, geoOverride, pa
     }
 
     _noteBdSuccess();
-    recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.brightdata', fn: 'serp-unlocker', success: true, status: 200, fallbackFrom: 'serp-api', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+    recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-unlocker', success: true, status: 200, fallbackFrom: 'serp-api', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
     return results.slice(0, 10);
   } catch (error) {
     _noteBdFailure();
@@ -920,7 +920,7 @@ async function _serpViaBrightDataWebUnlocker(query, apiKey, log, geoOverride, pa
     if (_brightDataConsecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
       log(`    ⚠ Bright Data SERP breaker open after ${MAX_CONSECUTIVE_FAILURES} consecutive failures — cooling down ${Math.round(SERP_BREAKER_COOLDOWN_MS / 60000)}min before the next probe`);
     }
-    recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, !!dateRange), host: 'serp.brightdata', fn: 'serp-unlocker', success: false, status: error.message?.slice(0, 80) || 'error', fallbackFrom: 'serp-api', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
+    recordBdCall({ qh: serpQueryHash(query, typeof geo !== 'undefined' ? geo : undefined, page, false), host: 'serp.brightdata', fn: 'serp-unlocker', success: false, status: error.message?.slice(0, 80) || 'error', fallbackFrom: 'serp-api', breaker: _serpBreakerSnapshot(_brightDataConsecutiveFailures, _brightDataBreakerOpenedAt, isProbe) });
     return null;
   }
 }
