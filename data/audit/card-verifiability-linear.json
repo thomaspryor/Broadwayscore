@@ -1,11 +1,10 @@
 {
-  "generatedAt": "2026-12-07T16:50:50.233Z",
-  "total": 445,
-  "armedCount": 435,
-  "refusedCount": 10,
+  "generatedAt": "2026-12-07T17:23:38.520Z",
+  "total": 442,
+  "armedCount": 434,
+  "refusedCount": 8,
   "byKind": {
-    "shape": 8,
-    "no-section": 1,
+    "shape": 7,
     "no-command": 1
   },
   "refused": [
@@ -24,22 +23,6 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8899/compact-critic-review-cards-option-b-score-rail-show-page-top-options",
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/check-prod-deploy.js HEAD)",
       "kind": "shape"
-    },
-    {
-      "id": "BRO-8897",
-      "name": "record-owner-answer.yml: pass GH_TOKEN to the Record step so stale-hold compare calls are authenticated",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8897/record-owner-answeryml-pass-gh-token-to-the-record-step-so-stale-hold",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: grep -q 'GH_TOKEN' .github/workflows/record-owner-answer.yml)",
-      "kind": "shape"
-    },
-    {
-      "id": "BRO-8889",
-      "name": "Opening-night audit 2026-12-07",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8889/opening-night-audit-2026-12-07",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section"
     },
     {
       "id": "BRO-8835",
@@ -91,8 +74,8 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 269,
-    "checked": 269,
+    "total": 265,
+    "checked": 265,
     "complete": true,
     "cards": [
       {
@@ -105,15 +88,6 @@
     ]
   },
   "missingCheckPaths": [
-    {
-      "id": "BRO-8913",
-      "name": "Cut everyday GitHub Actions volume: chain reactions, do-nothing deploy runs, run budgets",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8913/cut-everyday-github-actions-volume-chain-reactions-do-nothing-deploy",
-      "cmd": "node --test tests/unit/actions-volume-budget.test.mjs",
-      "missingPaths": [
-        "tests/unit/actions-volume-budget.test.mjs"
-      ]
-    },
     {
       "id": "BRO-8909",
       "name": "Cut press-night publish time from 12-16 min to under 5 (reviews found -> live on the site)",
@@ -130,15 +104,6 @@
       "cmd": "node --test tests/unit/lane-deploy-night-cap.test.mjs",
       "missingPaths": [
         "tests/unit/lane-deploy-night-cap.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8906",
-      "name": "Find and fix why the lane night job ran out its 285-minute limit with a push conflict on Galileo night",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8906/find-and-fix-why-the-lane-night-job-ran-out-its-285-minute-limit-with",
-      "cmd": "node --test tests/unit/lane-runner-stop-margin.test.mjs",
-      "missingPaths": [
-        "tests/unit/lane-runner-stop-margin.test.mjs"
       ]
     },
     {
@@ -403,15 +368,6 @@
       ]
     },
     {
-      "id": "BRO-7466",
-      "name": "Recheck: nightly forecast sync step after lo50/hi50 RPC change (BRO-7430)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7466/recheck-nightly-forecast-sync-step-after-lo50hi50-rpc-change-bro-7430",
-      "cmd": "node --test scripts/lib/score-call-forecasts.test.mjs",
-      "missingPaths": [
-        "scripts/lib/score-call-forecasts.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-7464",
       "name": "Owner step from BRO-7276: Root cause: \"Stuck pipeline items\" keeps coming back (5 cards in 30 da",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-7464/owner-step-from-bro-7276-root-cause-stuck-pipeline-items-keeps-coming",
@@ -508,15 +464,6 @@
       "cmd": "node --test tests/unit/lane-rehearsal-recorded.test.mjs",
       "missingPaths": [
         "tests/unit/lane-rehearsal-recorded.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-6571",
-      "name": "UK regional phase 3: Birmingham + Liverpool hubs and second-outlet SERP pass toward 450 rows / 60% scoreable",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6571/uk-regional-phase-3-birmingham-liverpool-hubs-and-second-outlet-serp",
-      "cmd": "node --test tests/unit/uk-regional-coverage-floor-live-data.test.mjs",
-      "missingPaths": [
-        "tests/unit/uk-regional-coverage-floor-live-data.test.mjs"
       ]
     },
     {
