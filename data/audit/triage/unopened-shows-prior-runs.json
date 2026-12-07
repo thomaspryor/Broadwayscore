@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-07T12:00:32.990Z",
+  "generatedAt": "2026-12-07T22:46:59.753Z",
   "linearIssue": "BRO-80",
-  "scannedShows": 6325,
-  "flaggedShows": 37,
-  "flaggedFiles": 109,
+  "scannedShows": 6329,
+  "flaggedShows": 36,
+  "flaggedFiles": 103,
   "readmissionRiskFiles": 4,
   "readmissionRisks": [
     {
@@ -35,7 +35,7 @@
   "unevaluated": [],
   "unreadableFiles": 0,
   "byVerdict": {
-    "likely-contamination": 18,
+    "likely-contamination": 17,
     "needs-human-review": 18,
     "likely-single-prior-run": 1
   },
@@ -840,110 +840,6 @@
           "criticName": "Dominic Cavendish",
           "publishDate": "2024-06-04",
           "url": null,
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
-      "showId": "stick-man-off-west-end-2026",
-      "title": "Stick Man",
-      "market": "west-end",
-      "status": "previews",
-      "venue": "Bloomsbury Theatre",
-      "previewsStartDate": "2026-12-03",
-      "openingDate": null,
-      "verdict": "likely-contamination",
-      "reasoning": "6/6 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
-      "stats": {
-        "count": 6,
-        "distinctYears": [
-          2011,
-          2016,
-          2017,
-          2025
-        ],
-        "spanDays": 5237,
-        "flaggedCount": 6,
-        "venueMentionCount": 2
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "hampstead-highgate-express--bridget-galton.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "hampstead-highgate-express",
-          "criticName": "Bridget Galton",
-          "publishDate": "2016-11-24",
-          "url": "https://www.hamhigh.co.uk/things-to-do/21364219.stick-man-leicester-square-theatre-review-kept-five-year-old-companions-enchanted-delighted/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "londonpubtheatres--paula-david.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "londonpubtheatres",
-          "criticName": "Paula David",
-          "publishDate": "2025-12-07",
-          "url": "https://www.londonpubtheatres.com/review-stick-man-at-bloomsbury-theatre-4-dec-2025-4-jan-2026",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "londontheatre1--laura-jane-foley.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "londontheatre1",
-          "criticName": "Laura-Jane Foley",
-          "publishDate": "2017-10-29",
-          "url": "https://www.londontheatre1.com/reviews/review-stick-man-leicester-square-theatre/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "musicaltheatremusings--sarah-mcpartlan.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "musicaltheatremusings",
-          "criticName": "Sarah McPartlan",
-          "publishDate": "2025-12-07",
-          "url": "https://musicaltheatremusings.co.uk/stick-man-bloomsbury-theatre/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "plays-to-see--rivka-jacobson.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "plays-to-see",
-          "criticName": "Rivka Jacobson",
-          "publishDate": "2025-12-08",
-          "url": "https://playstosee.com/reviews/stick-man-children-theatre/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "whatsonstage--michael-coveney.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "whatsonstage",
-          "criticName": "Michael Coveney",
-          "publishDate": "2011-08-07",
-          "url": "https://www.whatsonstage.com/news/stick-man-live-on-stage_7898/",
           "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null

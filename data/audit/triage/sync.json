@@ -1,7 +1,7 @@
 {
   "system": "sync",
   "status": "pass",
-  "lastChecked": "2026-12-07T11:37:01.198Z",
+  "lastChecked": "2026-12-07T22:16:38.686Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Sync: review-texts vs reviews.json",
       "status": "pass",
-      "message": "87792 files, 55037 reviews (surplus: 32755)"
+      "message": "87879 files, 55256 reviews (surplus: 32623)"
     },
     {
       "name": "Sync: open show coverage",
@@ -24,12 +24,12 @@
     {
       "name": "Sync: cast coverage",
       "status": "pass",
-      "message": "36 active Broadway shows all have cast data"
+      "message": "37 active Broadway shows all have cast data"
     },
     {
       "name": "Sync: baseline drift",
       "status": "pass",
-      "message": "6325 shows, 358 open, 55235 reviews (all at or above baseline; 1 scheduled closing(s) since the baseline)"
+      "message": "6329 shows, 345 open, 55256 reviews (all at or above baseline)"
     },
     {
       "name": "Sync: grosses weekEnding",
