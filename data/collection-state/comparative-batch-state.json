@@ -2,27 +2,63 @@
   "openai": {
     "model": "gpt-5.6-luna",
     "answers": {
-      "b251af77da2aa32110fc": {
-        "text": "[{\"id\":\"timeout-london--anya-ryan.json\",\"score\":86,\"warmthRank\":1},{\"id\":\"thestage--holly-o.json\",\"score\":78,\"warmthRank\":2}]",
-        "at": "2026-12-06T18:57:11.507Z"
+      "c27f6f9bc49e1bdf856c": {
+        "text": "[{\"id\":\"i-paper--fiona-mountford.json\",\"score\":54,\"warmthRank\":5},{\"id\":\"independent--tim-bano.json\",\"score\":60,\"warmthRank\":3},{\"id\":\"london-box-office--stuart-king.json\",\"score\":57,\"warmthRank\":4},{\"id\":\"standard--nick-curtis.json\",\"score\":53,\"warmthRank\":6},{\"id\":\"timeout-london--andrzej-lukowski.json\",\"score\":63,\"warmthRank\":1}]",
+        "at": "2026-12-07T03:52:04.044Z"
+      },
+      "d9dde25eb5345ff1ad9b": {
+        "text": "[{\"id\":\"thestage--sam-marlowe.json\",\"score\":34,\"warmthRank\":2},{\"id\":\"times-uk--clive-davis.json\",\"score\":38,\"warmthRank\":1}]",
+        "at": "2026-12-07T03:52:04.044Z"
+      },
+      "7e13a6b254ad66f4c445": {
+        "text": "[{\"id\":\"whatsonstage--sarah-crompton.json\",\"score\":90,\"warmthRank\":1},{\"id\":\"london-theatre--aliya-al-hassan.json\",\"score\":82,\"warmthRank\":2},{\"id\":\"london-box-office--stuart-king.json\",\"score\":78,\"warmthRank\":3},{\"id\":\"i-paper--fiona-mountford.json\",\"score\":74,\"warmthRank\":4}]",
+        "at": "2026-12-07T03:52:04.044Z"
+      },
+      "ce14f4bc58c79d02bb73": {
+        "text": "[{\"id\":\"all-that-dazzles-uk--daz-gale.json\",\"score\":86,\"warmthRank\":1},{\"id\":\"financialtimes--sarah-hemming.json\",\"score\":82,\"warmthRank\":2},{\"id\":\"thestage--paul-vale.json\",\"score\":81,\"warmthRank\":3},{\"id\":\"london-box-office--stuart-king.json\",\"score\":74,\"warmthRank\":4}]",
+        "at": "2026-12-07T03:52:04.044Z"
       }
     }
   },
   "gemini": {
     "model": "gemini-3.5-flash-lite",
     "answers": {
-      "b251af77da2aa32110fc": {
-        "text": "[{\"id\":\"timeout-london--anya-ryan.json\",\"score\":78,\"warmthRank\":1},{\"id\":\"thestage--holly-o.json\",\"score\":75,\"warmthRank\":2}]",
-        "at": "2026-12-06T18:58:12.136Z"
+      "c27f6f9bc49e1bdf856c": {
+        "text": "[{\"id\":\"timeout-london--andrzej-lukowski.json\",\"score\":60,\"warmthRank\":1},{\"id\":\"independent--tim-bano.json\",\"score\":58,\"warmthRank\":2},{\"id\":\"london-box-office--stuart-king.json\",\"score\":56,\"warmthRank\":3},{\"id\":\"i-paper--fiona-mountford.json\",\"score\":54,\"warmthRank\":4},{\"id\":\"standard--nick-curtis.json\",\"score\":52,\"warmthRank\":5}]",
+        "at": "2026-12-07T03:53:05.651Z"
+      },
+      "d9dde25eb5345ff1ad9b": {
+        "text": "[{\"id\":\"times-uk--clive-davis.json\",\"score\":38,\"warmthRank\":1},{\"id\":\"thestage--sam-marlowe.json\",\"score\":35,\"warmthRank\":2}]",
+        "at": "2026-12-07T03:53:05.651Z"
+      },
+      "7e13a6b254ad66f4c445": {
+        "text": "[{\"id\":\"whatsonstage--sarah-crompton.json\",\"score\":85,\"warmthRank\":1},{\"id\":\"london-theatre--aliya-al-hassan.json\",\"score\":81,\"warmthRank\":2},{\"id\":\"london-box-office--stuart-king.json\",\"score\":77,\"warmthRank\":3},{\"id\":\"i-paper--fiona-mountford.json\",\"score\":74,\"warmthRank\":4}]",
+        "at": "2026-12-07T03:53:05.651Z"
+      },
+      "ce14f4bc58c79d02bb73": {
+        "text": "[{\"id\":\"financialtimes--sarah-hemming.json\",\"score\":82,\"warmthRank\":2},{\"id\":\"london-box-office--stuart-king.json\",\"score\":75,\"warmthRank\":4},{\"id\":\"thestage--paul-vale.json\",\"score\":85,\"warmthRank\":1},{\"id\":\"all-that-dazzles-uk--daz-gale.json\",\"score\":80,\"warmthRank\":3}]",
+        "at": "2026-12-07T03:53:05.651Z"
       }
     }
   },
   "claude": {
     "model": "claude-sonnet-4-6",
     "answers": {
-      "b251af77da2aa32110fc": {
-        "text": "[{\"id\":\"timeout-london--anya-ryan.json\",\"score\":83,\"warmthRank\":1},{\"id\":\"thestage--holly-o.json\",\"score\":76,\"warmthRank\":2}]",
-        "at": "2026-12-06T18:57:10.494Z"
+      "c27f6f9bc49e1bdf856c": {
+        "text": "[{\"id\":\"timeout-london--andrzej-lukowski.json\",\"score\":63,\"warmthRank\":1},{\"id\":\"london-box-office--stuart-king.json\",\"score\":60,\"warmthRank\":2},{\"id\":\"independent--tim-bano.json\",\"score\":57,\"warmthRank\":3},{\"id\":\"standard--nick-curtis.json\",\"score\":55,\"warmthRank\":4},{\"id\":\"i-paper--fiona-mountford.json\",\"score\":53,\"warmthRank\":5}]",
+        "at": "2026-12-07T03:52:04.103Z"
+      },
+      "d9dde25eb5345ff1ad9b": {
+        "text": "[{\"id\":\"thestage--sam-marlowe.json\",\"score\":31,\"warmthRank\":2},{\"id\":\"times-uk--clive-davis.json\",\"score\":37,\"warmthRank\":1}]",
+        "at": "2026-12-07T03:52:04.103Z"
+      },
+      "7e13a6b254ad66f4c445": {
+        "text": "[{\"id\":\"whatsonstage--sarah-crompton.json\",\"score\":88,\"warmthRank\":1},{\"id\":\"london-theatre--aliya-al-hassan.json\",\"score\":80,\"warmthRank\":2},{\"id\":\"london-box-office--stuart-king.json\",\"score\":77,\"warmthRank\":3},{\"id\":\"i-paper--fiona-mountford.json\",\"score\":74,\"warmthRank\":4}]",
+        "at": "2026-12-07T03:52:04.103Z"
+      },
+      "ce14f4bc58c79d02bb73": {
+        "text": "[{\"id\":\"all-that-dazzles-uk--daz-gale.json\",\"score\":85,\"warmthRank\":2},{\"id\":\"financialtimes--sarah-hemming.json\",\"score\":88,\"warmthRank\":1},{\"id\":\"london-box-office--stuart-king.json\",\"score\":73,\"warmthRank\":4},{\"id\":\"thestage--paul-vale.json\",\"score\":80,\"warmthRank\":3}]",
+        "at": "2026-12-07T03:52:04.103Z"
       }
     }
   }
