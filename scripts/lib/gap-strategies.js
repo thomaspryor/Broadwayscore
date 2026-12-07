@@ -451,7 +451,12 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
         // BRO-7962: a link behind a paywall or bot check is found, not refused:
         // keep it (the driver hands it to the logged-in browser when the outlet has one).
         if (walled) { foundUnreadable.push({ url: cand.url, code: walled, method: m }); walledSeen = true; continue; }
-        if (UF.fetchRefusedOnEvidence(got.tried)) refusedCandidates.push(cand.url); else if (st !== 'found_unreadable') st = 'error';
+        if (UF.fetchRefusedOnEvidence(got.tried)) refusedCandidates.push(cand.url);
+        else if (st !== 'found_unreadable') {
+          st = 'error';
+          // BRO-8880: an 'error' status always carries its reason (138 SLUG_GUESS errors in one round had none).
+          if (!methodErrors[m]) methodErrors[m] = UF.candidateFetchOpenReason(m, got.tried);
+        }
         continue;
       }
       const d = await ((ufDeps && ufDeps.gate) || recoverReviewTextVerified)({

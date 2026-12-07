@@ -487,6 +487,9 @@ test('urlFind freeOnly: no paid SERP, no Bright Data, SERP left open', async () 
     try {
       const r = await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { dir: tmp, rootDir: root, methods: ['SLUG_GUESS', 'SERP', 'WAYBACK_CDX'], serpKeys: { x: 1 } }, { gate: async () => ({ ok: false, code: 'too_short' }) });
       _a62.ok(r.foundUnreadable.every((u) => u.method), 'every unreadable link carries its method');
+      // BRO-8880 class guard: an 'error' status always carries its reason (a round had 138 SLUG_GUESS errors with none).
+      for (const [m, st] of Object.entries(r.methods)) if (st === 'error') _a62.ok(r.methodErrors && r.methodErrors[m], `${m} error has no methodErrors reason`);
+      if (r.methods.SLUG_GUESS === 'error') _a62.match(r.methodErrors.SLUG_GUESS, /SLUG_GUESS candidate fetch open: .*free:error\/timeout/);
       let g = r;
       for (const w of r.foundUnreadable.filter((u) => /\/w\d$/.test(u.url))) g = UF.applyWalledBrowserResult(g, w, { outcome: 'no_evidence', reason: 'url_not_found_404' });
       _a62.equal(g.methods.SLUG_GUESS, 'error');
@@ -497,6 +500,25 @@ test('urlFind freeOnly: no paid SERP, no Bright Data, SERP left open', async () 
       // a fold without the record never guesses done
       const bare = UF.applyWalledBrowserResult({ ...r, methodsIfWalledRefused: undefined }, r.foundUnreadable[0], { outcome: 'no_evidence', reason: 'url_not_found_404' });
       _a62.equal(bare.methods[r.foundUnreadable[0].method], 'found_unreadable');
+    } finally { Object.assign(UF, orig); fs.rmSync(tmp, { recursive: true, force: true }); }
+  });
+
+  _t62('urlFind review: a method left error by a candidate fetch with no evidence records why (BRO-8880: 138 SLUG_GUESS errors had no reason)', async () => {
+    const req = createRequire(import.meta.url);
+    const fs = req('fs'); const os = req('os'); const path = req('path');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'urlfind8880-'));
+    fs.mkdirSync(path.join(tmp, 'julie-west-end-2018'));
+    const fp = path.join(tmp, 'julie-west-end-2018', 'times-uk--x.json');
+    fs.writeFileSync(fp, JSON.stringify({ showId: 'julie-west-end-2018', outletId: 'times-uk', criticName: 'X Y', url: null, fullText: 'short' }));
+    const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+    const orig = { runMethod: UF.runMethod, fetchCandidateText: UF.fetchCandidateText };
+    UF.runMethod = async (m) => ({ candidates: m === 'SLUG_GUESS' ? [{ url: 'https://www.thetimes.com/slow' }] : [], tried: [], error: null });
+    UF.fetchCandidateText = async () => ({ ok: false, tried: ['free:error/timeout', 'brightdata:skipped/budget_capped'] });
+    try {
+      const r = await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { dir: tmp, rootDir: root, methods: ['SLUG_GUESS'], serpKeys: { x: 1 } }, { gate: async () => ({ ok: false, code: 'too_short' }) });
+      _a62.equal(r.methods.SLUG_GUESS, 'error');
+      for (const [m, st] of Object.entries(r.methods)) if (st === 'error') _a62.ok(r.methodErrors && r.methodErrors[m], `${m} error has no methodErrors reason`);
+      _a62.match(r.methodErrors.SLUG_GUESS, /^SLUG_GUESS candidate fetch open: free:error\/timeout; brightdata:skipped\/budget_capped$/);
     } finally { Object.assign(UF, orig); fs.rmSync(tmp, { recursive: true, force: true }); }
   });
 
