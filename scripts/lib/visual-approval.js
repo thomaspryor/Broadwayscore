@@ -267,12 +267,17 @@ function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false 
  * Used only to close an owner question; never to delete a hold. Throws on a git error (callers fail closed).
  */
 function landedSameChange(holdRef, issueId, sinceSec, cwd, main = 'origin/main') {
+  const id = String(issueId || '').replace(/[^A-Za-z0-9-]/g, '');
+  if (!id) return false;
   const want = changeSignature(`${holdRef}~1`, holdRef, cwd);
   if (!want) return false;
-  const named = new RegExp(`\\b${String(issueId).replace(/[^A-Za-z0-9-]/g, '')}(?![0-9])`, 'i');
-  const shas = git(['log', main, `--since=@${sinceSec}`, '--no-merges', '--format=%H'], { cwd }).split('\n').filter(Boolean);
-  for (const sha of shas) {
-    if (!named.test(git(['log', '-1', '--format=%s%n%b', sha], { cwd }))) continue;
+  const named = new RegExp(`\\b${id}(?![0-9])`, 'i');
+  // (git reads --since=@0 as unset, intermittently: never pass 0.)
+  // One log call, filtered here: main takes ~1,400 commits a day, so a process per commit would blow the job limit.
+  const log = git(['log', main, `--since=@${Math.max(1, Math.floor(Number(sinceSec)) || 1)}`, '--no-merges', `--grep=${id}`, '-i', '--format=%H%x00%s%n%b%x1e'], { cwd });
+  for (const rec of log.split('\x1e')) {
+    const [sha, msg] = rec.trim().split('\x00');
+    if (!sha || !named.test(msg || '')) continue;
     let sig = null;
     try { sig = changeSignature(`${sha}~1`, sha, cwd); } catch { continue; }
     if (sig && sig === want) return true;
