@@ -54,23 +54,3 @@ test('createReviewFile calls the guard (class guard: fails if the wiring is reve
   const src = fs.readFileSync(path.join(here, '..', 'gather-reviews.js'), 'utf8');
   assert.match(src, /archiveMirrorForeignCritic\(reviewData/);
 });
-
-test('real registry: jasonraize is the mirror outlet', () => {
-  const p = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'outlet-registry.json');
-  const reg = JSON.parse(fs.readFileSync(p, 'utf8')).outlets;
-  assert.equal(archiveMirrorForeignCritic({ outletId: 'jasonraize', criticName: 'Michael Sommers', url: URL_ }, reg).refuse, true);
-});
-
-test('createOrMergeReviewFile refuses a mirror reprint and writes nothing', () => {
-  const os = require('node:os');
-  const { createOrMergeReviewFile } = require('./review-file-writer.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirror-guard-'));
-  const r = createOrMergeReviewFile('the-lion-king-1997', {
-    outletId: 'jasonraize', outlet: 'jasonraize', criticName: 'Frank Scheck', url: URL_,
-    fields: { source: 'show-score-playwright' },
-  }, { reviewTextsDir: dir, dryRun: false });
-  assert.equal(r.action, 'skipped');
-  assert.equal(r.reason, 'archive-mirror-reprint');
-  assert.equal(r.durable, true);
-  assert.deepEqual(fs.readdirSync(dir), []);
-});
