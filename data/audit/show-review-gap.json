@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-07T04:54:34.293Z",
-  "windowDays": 1095,
-  "targets": 277,
-  "auditedThisRun": 27,
-  "carriedForward": 3036,
+  "generatedAt": "2026-12-07T05:05:42.565Z",
+  "windowDays": 21,
+  "targets": 11,
+  "auditedThisRun": 11,
+  "carriedForward": 3059,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 681,
-    "missingCurrentRun": 1773,
+    "withGap": 682,
+    "missingCurrentRun": 1775,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 847,
     "totalRecoverable": 45,
@@ -16,7 +16,7 @@
     "humanExcluded": 70,
     "automatedExcluded": 909,
     "automatedExcludedListed": 662,
-    "priorProductionCitations": 10381
+    "priorProductionCitations": 10472
   },
   "results": [
     {
@@ -58128,6 +58128,44 @@
       "computedAt": "2026-10-31T22:05:43.219Z"
     },
     {
+      "showId": "antigone-regional-2026-antaeus-theater",
+      "title": "Antigone",
+      "openingDate": "2026-05-19",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-07T05:05:42.565Z"
+    },
+    {
       "showId": "antigone-this-play-i-read-in-high-school-off-broadway-2026",
       "title": "Antigone (This Play I Read in High School)",
       "openingDate": "2026-03-11",
@@ -80776,6 +80814,45 @@
         "candidateCount": 8
       },
       "computedAt": "2026-11-08T15:50:05.139Z"
+    },
+    {
+      "showId": "bengal-tiger-at-the-baghdad-zoo-off-west-end-2025",
+      "title": "Bengal Tiger at the Baghdad Zoo",
+      "openingDate": "2025-12-09",
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2025-12-02",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-07T05:05:42.565Z"
     },
     {
       "showId": "bent-through-glass-off-broadway-2026",
@@ -251502,7 +251579,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T04:54:34.293Z"
+      "computedAt": "2026-12-07T05:05:42.565Z"
     },
     {
       "showId": "hole-off-west-end-2026",
@@ -254576,6 +254653,226 @@
         "candidateCount": 12
       },
       "computedAt": "2026-11-09T13:45:24.394Z"
+    },
+    {
+      "showId": "how-shakespeare-saved-my-life-regional-2026",
+      "title": "How Shakespeare Saved My Life",
+      "openingDate": "2026-06-18",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [
+        "https://playbill.com/article/what-are-the-reviews-for-jacob-ming-trents-how-shakespeare-saved-my-life"
+      ],
+      "aggregatorListedUrls": [
+        "https://newyorktheater.me/2026/09/27/how-shakespeare-saved-my-life-review/",
+        "https://culturesauce.com/how-shakespeare-saved-my-life-off-broadway-review/",
+        "https://nystagereview.com/2026/09/27/how-shakespeare-saved-my-life-theater-as-testimony/",
+        "https://www.newyorktheatreguide.com/reviews/how-shakespeare-saved-my-life-off-broadway-review-jacob-ming-trent",
+        "https://www.nytimes.com/2026/09/29/theater/how-shakespeare-saved-my-life-review.html",
+        "https://www.timeout.com/newyork/theater/how-shakespeare-saved-my-life-jacob-ming-trent-review",
+        "https://www.vulture.com/article/reviews-how-shakespeare-saved-my-life-arias-with-a-twist.html"
+      ],
+      "dirFiles": 3,
+      "dirClean": 3,
+      "inReviewsJson": 3,
+      "missing": [
+        {
+          "url": "https://newyorktheater.me/2026/09/27/how-shakespeare-saved-my-life-review/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-jacob-ming-trents-how-shakespeare-saved-my-life"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://culturesauce.com/how-shakespeare-saved-my-life-off-broadway-review/",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-jacob-ming-trents-how-shakespeare-saved-my-life"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nystagereview.com/2026/09/27/how-shakespeare-saved-my-life-theater-as-testimony/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-jacob-ming-trents-how-shakespeare-saved-my-life"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/how-shakespeare-saved-my-life-off-broadway-review-jacob-ming-trent",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-jacob-ming-trents-how-shakespeare-saved-my-life"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2026/09/29/theater/how-shakespeare-saved-my-life-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-jacob-ming-trents-how-shakespeare-saved-my-life"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/how-shakespeare-saved-my-life-jacob-ming-trent-review",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-jacob-ming-trents-how-shakespeare-saved-my-life"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vulture.com/article/reviews-how-shakespeare-saved-my-life-arias-with-a-twist.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-jacob-ming-trents-how-shakespeare-saved-my-life"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "theatregoerthoughts.blogspot.com",
+          "count": 1
+        },
+        {
+          "host": "mdtheatreguide.com",
+          "count": 1
+        },
+        {
+          "host": "washingtoncitypaper.com",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 98,
+        "byReason": {
+          "aggregator-internal-nav": 41,
+          "not-http-url": 21,
+          "production-database-listing": 6,
+          "aggregator-section-root": 5,
+          "non-review-host": 24,
+          "non-stage-review": 1
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/what-are-the-reviews-for-jacob-ming-trents-how-shakespeare-saved-my-life",
+          "publishDate": "2026-09-28"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://newyorktheater.me/2026/09/27/how-shakespeare-saved-my-life-review/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://culturesauce.com/how-shakespeare-saved-my-life-off-broadway-review/",
+          "host": "culturesauce.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2026/09/27/how-shakespeare-saved-my-life-theater-as-testimony/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/how-shakespeare-saved-my-life-off-broadway-review-jacob-ming-trent",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2026/09/29/theater/how-shakespeare-saved-my-life-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/how-shakespeare-saved-my-life-jacob-ming-trent-review",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/article/reviews-how-shakespeare-saved-my-life-arias-with-a-twist.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-07T05:05:42.565Z"
     },
     {
       "showId": "how-the-hell-did-i-get-here-off-broadway-2022",
@@ -264720,6 +265017,530 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-05T09:01:46.901Z"
+    },
+    {
+      "showId": "indecent-regional-2026",
+      "title": "Indecent",
+      "openingDate": "2026-06-07",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [
+        "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway",
+        "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418",
+        "https://www.broadwayworld.com/article/Review-Roundup-INDECENT-at-Ahmanson-Theatre-What-Did-The-Critics-Think-20190612"
+      ],
+      "aggregatorListedUrls": [
+        "http://www.chicagotribune.com/entertainment/theater/broadway/sc-indecent-broadway-review-ent-0418-20170418-column.html",
+        "http://www.thedailybeast.com/articles/2017/04/18/the-lesbian-love-that-survived-the-nazis-review-of-indecent-on-broadway.html",
+        "http://deadline.com/2017/04/broadway-review-indecent-1202071471/",
+        "http://ew.com/theater/2017/04/18/indecent-broadway-review/",
+        "http://www.nydailynews.com/entertainment/theater-arts/paula-vogel-indecent-broadway-theater-review-article-1.3070037",
+        "http://www.newsday.com/entertainment/theater/indecent-review-gripping-extraordinary-play-about-a-play-1.13483344",
+        "https://www.nytimes.com/2017/04/18/theater/indecent-review-paula-vogel-broadway.html",
+        "https://www.timeout.com/newyork/theater/indecent-1",
+        "http://variety.com/2017/legit/reviews/indecent-review-play-broadway-1202033530/",
+        "http://www.vulture.com/2017/04/theater-a-holocaust-meta-history-in-paula-vogels-indecent.html",
+        "http://www.thewrap.com/indecent-theater-review-who-knew-yiddish-theater-was-so-gay-friendly/",
+        "http://www.nbcnewyork.com/entertainment/entertainment-news/Indecent-Broadway-Review.html",
+        "http://www.nj.com/entertainment/index.ssf/2017/04/indecent_broadway_review_paula_vogel_play.html",
+        "http://broadway.news/2017/04/18/review/indecent-review/",
+        "https://www.latimes.com/entertainment/arts/la-et-cm-indecent-play-review-20190611-story.html",
+        "https://www.latimes.com/entertainment/arts/la-et-cm-indecent-la-jolla-review-20151201-column.html",
+        "https://www.dailynews.com/2019/06/11/theater-review-indecent-shines-a-subtle-piercing-light-on-dark-times/",
+        "https://onstageandscreen.com/2019/06/11/theater-review-indecent-at-the-ahmanson-theatre/",
+        "https://www.ocregister.com/2019/06/11/theater-review-indecent-shines-a-subtle-piercing-light-on-dark-times/"
+      ],
+      "dirFiles": 2,
+      "dirClean": 2,
+      "inReviewsJson": 2,
+      "missing": [
+        {
+          "url": "http://www.chicagotribune.com/entertainment/theater/broadway/sc-indecent-broadway-review-ent-0418-20170418-column.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "http://www.thedailybeast.com/articles/2017/04/18/the-lesbian-love-that-survived-the-nazis-review-of-indecent-on-broadway.html",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "http://deadline.com/2017/04/broadway-review-indecent-1202071471/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "http://ew.com/theater/2017/04/18/indecent-broadway-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/paula-vogel-indecent-broadway-theater-review-article-1.3070037",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/indecent-review-gripping-extraordinary-play-about-a-play-1.13483344",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nytimes.com/2017/04/18/theater/indecent-review-paula-vogel-broadway.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/indecent-1",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "http://variety.com/2017/legit/reviews/indecent-review-play-broadway-1202033530/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.vulture.com/2017/04/theater-a-holocaust-meta-history-in-paula-vogels-indecent.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "http://www.thewrap.com/indecent-theater-review-who-knew-yiddish-theater-was-so-gay-friendly/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nbcnewyork.com/entertainment/entertainment-news/Indecent-Broadway-Review.html",
+          "host": "nbcnewyork.com",
+          "knownOutletId": "nbcny",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "http://www.nj.com/entertainment/index.ssf/2017/04/indecent_broadway_review_paula_vogel_play.html",
+          "host": "nj.com",
+          "knownOutletId": "njcom",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "http://broadway.news/2017/04/18/review/indecent-review/",
+          "host": "broadway.news",
+          "knownOutletId": "broadwaynews",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418"
+            }
+          ]
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/arts/la-et-cm-indecent-play-review-20190611-story.html",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-INDECENT-at-Ahmanson-Theatre-What-Did-The-Critics-Think-20190612"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/arts/la-et-cm-indecent-la-jolla-review-20151201-column.html",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-INDECENT-at-Ahmanson-Theatre-What-Did-The-Critics-Think-20190612"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.dailynews.com/2019/06/11/theater-review-indecent-shines-a-subtle-piercing-light-on-dark-times/",
+          "host": "dailynews.com",
+          "knownOutletId": "los-angeles-daily-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-INDECENT-at-Ahmanson-Theatre-What-Did-The-Critics-Think-20190612"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://onstageandscreen.com/2019/06/11/theater-review-indecent-at-the-ahmanson-theatre/",
+          "host": "onstageandscreen.com",
+          "knownOutletId": "on-stage-and-screen",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-INDECENT-at-Ahmanson-Theatre-What-Did-The-Critics-Think-20190612"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.ocregister.com/2019/06/11/theater-review-indecent-shines-a-subtle-piercing-light-on-dark-times/",
+          "host": "ocregister.com",
+          "knownOutletId": "oc-register",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-INDECENT-at-Ahmanson-Theatre-What-Did-The-Critics-Think-20190612"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "broadwayworld.com",
+          "count": 1
+        },
+        {
+          "host": "mdtheatreguide.com",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 713,
+        "byReason": {
+          "aggregator-internal-nav": 484,
+          "not-http-url": 125,
+          "production-database-listing": 11,
+          "aggregator-section-root": 12,
+          "non-review-host": 78,
+          "non-stage-review": 1,
+          "roundup-page": 1,
+          "write-path-blocked": 1
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/what-did-critics-think-of-indecent-on-broadway",
+          "publishDate": "2017-04-18"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Paula-Vogels-INDECENT-Opens-on-Broadway-Updating-Live-20170418",
+          "publishDate": "2017-04-18"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-INDECENT-at-Ahmanson-Theatre-What-Did-The-Critics-Think-20190612",
+          "publishDate": "2019-06-12"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://www.chicagotribune.com/entertainment/theater/broadway/sc-indecent-broadway-review-ent-0418-20170418-column.html",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thedailybeast.com/articles/2017/04/18/the-lesbian-love-that-survived-the-nazis-review-of-indecent-on-broadway.html",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2017/04/broadway-review-indecent-1202071471/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://ew.com/theater/2017/04/18/indecent-broadway-review/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/paula-vogel-indecent-broadway-theater-review-article-1.3070037",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/indecent-review-gripping-extraordinary-play-about-a-play-1.13483344",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2017/04/18/theater/indecent-review-paula-vogel-broadway.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/indecent-1",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2017/legit/reviews/indecent-review-play-broadway-1202033530/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.vulture.com/2017/04/theater-a-holocaust-meta-history-in-paula-vogels-indecent.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thewrap.com/indecent-theater-review-who-knew-yiddish-theater-was-so-gay-friendly/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nbcnewyork.com/entertainment/entertainment-news/Indecent-Broadway-Review.html",
+          "host": "nbcnewyork.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nj.com/entertainment/index.ssf/2017/04/indecent_broadway_review_paula_vogel_play.html",
+          "host": "nj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://broadway.news/2017/04/18/review/indecent-review/",
+          "host": "broadway.news",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/arts/la-et-cm-indecent-play-review-20190611-story.html",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/arts/la-et-cm-indecent-la-jolla-review-20151201-column.html",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.dailynews.com/2019/06/11/theater-review-indecent-shines-a-subtle-piercing-light-on-dark-times/",
+          "host": "dailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://onstageandscreen.com/2019/06/11/theater-review-indecent-at-the-ahmanson-theatre/",
+          "host": "onstageandscreen.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.ocregister.com/2019/06/11/theater-review-indecent-shines-a-subtle-piercing-light-on-dark-times/",
+          "host": "ocregister.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-07T05:05:42.565Z"
     },
     {
       "showId": "indian-ink-off-west-end-2025",
@@ -290064,7 +290885,8 @@
       "status": "open",
       "category": "off-broadway",
       "aggregatorArticles": [
-        "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+        "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow",
+        "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
       ],
       "aggregatorListedUrls": [
         "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
@@ -290072,6 +290894,20 @@
         "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
         "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
         "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
+        "https://www.nytimes.com/2017/04/05/theater/review-kevin-kline-serves-ham-in-soignee-silk-in-present-laughter.html",
+        "http://www.thewrap.com/present-laughter-broadway-review-kevin-klines-divine-kate-burton/",
+        "http://www.amny.com/entertainment/present-laughter-review-kevin-kline-shines-bright-on-stage-1.13368085",
+        "http://www.nbcnewyork.com/entertainment/the-scene/Review-Kevin-Kline-Present-Laughter-417884933.html",
+        "http://deadline.com/2017/04/present-laughter-kevin-kline-broadway-review-1202061549/",
+        "https://dctheatrescene.com/2017/04/05/review-present-laughter-kevin-klines-back-cowards-comedy-feels-bit-musty/",
+        "https://www.theguardian.com/stage/2017/apr/05/present-laughter-review-kevin-kline-noel-coward",
+        "https://www.theguardian.com/film/2014/jan/02/last-vegas-kevin-kline-hollywood-obsession-with-youth",
+        "http://variety.com/2017/legit/reviews/present-laughter-review-kevin-kline-broadway-1202023306/",
+        "http://www.nydailynews.com/entertainment/theater-arts/kevin-kline-preens-perfection-present-laughter-review-article-1.3021106",
+        "http://www.thedailybeast.com/articles/2017/04/05/kevin-kline-does-his-best-noel-coward-review-of-present-laughter.html",
+        "http://www.newsday.com/entertainment/theater/present-laughter-review-kevin-kline-back-on-broadway-1.13367937",
+        "https://www.thestage.co.uk/reviews/2017/present-laughter-review-st-james-theatre-new-york-kevin-kline/",
+        "http://www.ny1.com/nyc/all-boroughs/theater-reviews/2017/04/5/present-laughter-kevin-kline-broadway-return.html",
         "https://stagebuddy.com/theater/theater-review/review-kevin"
       ],
       "dirFiles": 5,
@@ -290144,6 +290980,188 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
+          "url": "https://www.nytimes.com/2017/04/05/theater/review-kevin-kline-serves-ham-in-soignee-silk-in-present-laughter.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.thewrap.com/present-laughter-broadway-review-kevin-klines-divine-kate-burton/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.amny.com/entertainment/present-laughter-review-kevin-kline-shines-bright-on-stage-1.13368085",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nbcnewyork.com/entertainment/the-scene/Review-Kevin-Kline-Present-Laughter-417884933.html",
+          "host": "nbcnewyork.com",
+          "knownOutletId": "nbcny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://deadline.com/2017/04/present-laughter-kevin-kline-broadway-review-1202061549/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://dctheatrescene.com/2017/04/05/review-present-laughter-kevin-klines-back-cowards-comedy-feels-bit-musty/",
+          "host": "dctheatrescene.com",
+          "knownOutletId": "dctheatrescene",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2017/apr/05/present-laughter-review-kevin-kline-noel-coward",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/film/2014/jan/02/last-vegas-kevin-kline-hollywood-obsession-with-youth",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/2017/legit/reviews/present-laughter-review-kevin-kline-broadway-1202023306/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/kevin-kline-preens-perfection-present-laughter-review-article-1.3021106",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.thedailybeast.com/articles/2017/04/05/kevin-kline-does-his-best-noel-coward-review-of-present-laughter.html",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/present-laughter-review-kevin-kline-back-on-broadway-1.13367937",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/2017/present-laughter-review-st-james-theatre-new-york-kevin-kline/",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.ny1.com/nyc/all-boroughs/theater-reviews/2017/04/5/present-laughter-kevin-kline-broadway-return.html",
+          "host": "ny1.com",
+          "knownOutletId": "ny1",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
           "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
           "host": "stagebuddy.com",
           "knownOutletId": "stagebuddy",
@@ -290161,18 +291179,91 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"KEVIN!!!!!\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"KEVIN!!!!!\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"KEVIN!!!!!\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"KEVIN!!!!!\" Cutbacks review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 111,
+        "count": 417,
         "byReason": {
-          "not-http-url": 6,
-          "non-review-host": 20,
-          "aggregator-internal-nav": 69,
-          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 274,
+          "not-http-url": 61,
           "production-database-listing": 11,
-          "non-stage-review": 1
+          "aggregator-section-root": 8,
+          "non-review-host": 55,
+          "non-stage-review": 1,
+          "roundup-page": 2,
+          "write-path-blocked": 1,
+          "venue-production-page": 1,
+          "merch-store": 1,
+          "event-listing": 1,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -290180,6 +291271,10 @@
         {
           "url": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow",
           "publishDate": "2017-06-16"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Kevin-Kline-Returns-to-Broadway-in-PRESENT-LAUGHTER-Tonight--Updating-Live-20170405",
+          "publishDate": "2017-04-05"
         }
       ],
       "automatedExcludedListed": 0,
@@ -290216,6 +291311,104 @@
         {
           "url": "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
           "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2017/04/05/theater/review-kevin-kline-serves-ham-in-soignee-silk-in-present-laughter.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thewrap.com/present-laughter-broadway-review-kevin-klines-divine-kate-burton/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.amny.com/entertainment/present-laughter-review-kevin-kline-shines-bright-on-stage-1.13368085",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nbcnewyork.com/entertainment/the-scene/Review-Kevin-Kline-Present-Laughter-417884933.html",
+          "host": "nbcnewyork.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2017/04/present-laughter-kevin-kline-broadway-review-1202061549/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://dctheatrescene.com/2017/04/05/review-present-laughter-kevin-klines-back-cowards-comedy-feels-bit-musty/",
+          "host": "dctheatrescene.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2017/apr/05/present-laughter-review-kevin-kline-noel-coward",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/film/2014/jan/02/last-vegas-kevin-kline-hollywood-obsession-with-youth",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2017/legit/reviews/present-laughter-review-kevin-kline-broadway-1202023306/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/kevin-kline-preens-perfection-present-laughter-review-article-1.3021106",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thedailybeast.com/articles/2017/04/05/kevin-kline-does-his-best-noel-coward-review-of-present-laughter.html",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/present-laughter-review-kevin-kline-back-on-broadway-1.13367937",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/2017/present-laughter-review-st-james-theatre-new-york-kevin-kline/",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.ny1.com/nyc/all-boroughs/theater-reviews/2017/04/5/present-laughter-kevin-kline-broadway-return.html",
+          "host": "ny1.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -290265,7 +291458,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-07T04:54:34.293Z"
+      "computedAt": "2026-12-07T05:05:42.565Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -385623,6 +386816,135 @@
       "computedAt": "2026-10-31T20:08:59.197Z"
     },
     {
+      "showId": "once-regional-2026",
+      "title": "Once",
+      "openingDate": "2026-06-01",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-read-what-critics-think-of-the-world-premiere-of-once-upon-a-korean-time"
+      ],
+      "aggregatorListedUrls": [
+        "https://newyorktheater.me/2022/08/31/once-upon-a-korean-time-review/",
+        "https://www.nytimes.com/2022/08/31/theater/review-once-upon-a-korean-time.html",
+        "https://www.theatrely.com/post/daniel-k-isaacs-once-upon-a-korean-time-is-a-heroic-debut-and-a-sea-of-spectacle-review"
+      ],
+      "dirFiles": 1,
+      "dirClean": 1,
+      "inReviewsJson": 1,
+      "missing": [
+        {
+          "url": "https://newyorktheater.me/2022/08/31/once-upon-a-korean-time-review/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-think-of-the-world-premiere-of-once-upon-a-korean-time"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2022/08/31/theater/review-once-upon-a-korean-time.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-think-of-the-world-premiere-of-once-upon-a-korean-time"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatrely.com/post/daniel-k-isaacs-once-upon-a-korean-time-is-a-heroic-debut-and-a-sea-of-spectacle-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-think-of-the-world-premiere-of-once-upon-a-korean-time"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "mdtheatreguide.com",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 143,
+        "byReason": {
+          "aggregator-internal-nav": 47,
+          "not-http-url": 8,
+          "production-database-listing": 10,
+          "aggregator-section-root": 4,
+          "non-review-host": 25,
+          "non-stage-review": 1,
+          "roundup-page": 48
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-read-what-critics-think-of-the-world-premiere-of-once-upon-a-korean-time",
+          "publishDate": "2022-09-01"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://newyorktheater.me/2022/08/31/once-upon-a-korean-time-review/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2022/08/31/theater/review-once-upon-a-korean-time.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/daniel-k-isaacs-once-upon-a-korean-time-is-a-heroic-debut-and-a-sea-of-spectacle-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-07T05:05:42.565Z"
+    },
+    {
       "showId": "once-upon-a-mattress-2024",
       "title": "Once Upon a Mattress",
       "openingDate": "2024-08-12",
@@ -394178,6 +395500,1044 @@
         "candidateCount": 2
       },
       "computedAt": "2026-10-31T17:07:08.919Z"
+    },
+    {
+      "showId": "othello-regional-2026",
+      "title": "Othello",
+      "openingDate": "2026-05-29",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal",
+        "https://playbill.com/article/what-are-the-reviews-for-bedlams-4-person-version-of-shakespeares-othello",
+        "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.cbsnews.com/newyork/news/othello-on-broadway-denzel-washington-jake-gyllenhaal-barrymore-theatre/",
+        "https://www.chicagotribune.com/2025/03/23/review-othello-on-broadway-stars-a-muted-denzel-and-a-gyllenhaal-on-fire/",
+        "https://cititour.com/NYC_Broadway/Othello/1288",
+        "https://culturesauce.com/2025/04/03/othello-denzel-washington-jake-gyllenhaal-broadway-review/",
+        "https://www.thedailybeast.com/othello-on-broadway-denzel-washington-and-jake-gyllenhaals-tragic-misfire/",
+        "https://deadline.com/2025/03/othello-broadway-denzel-washington-jake-gyllenhaal-1236346453/",
+        "https://www.digitaljournal.com/entertainment/review-denzel-washington-and-jake-gyllenhaal-in-othello-on-broadway/article",
+        "https://ew.com/othello-review-denzel-washington-jake-gyllenhaal-do-battle-on-broadway-11701734",
+        "https://www.theguardian.com/stage/2025/mar/24/othello-review-denzel-washington-jake-gyllenhaal",
+        "https://www.hollywoodreporter.com/lifestyle/arts/othello-theater-review-denzel-washington-jake-gyllenhaal-shakespeare-broadway-1236170552/",
+        "https://www.vulture.com/article/theater-review-denzel-washington-in-othello.html",
+        "https://nystagereview.com/2025/03/23/othello-gyllenhaal-slays-in-the-great-tragedy/",
+        "https://nystagereview.com/2025/03/23/othello-for-this-revival-the-stars-are-the-thing/",
+        "https://www.newyorktheatreguide.com/reviews/othello-broadway-review-denzel-washington-jake-gyllenhaal",
+        "https://www.newyorker.com/magazine/2025/04/07/othello-theatre-review-broadway",
+        "https://www.nytimes.com/2025/03/23/theater/othello-broadway-review-washington-gyllenhaal.html",
+        "https://observer.com/2025/03/review-denzel-washingtons-othello-has-star-wattage-but-no-illumination/",
+        "https://www.theatermania.com/news/review-is-othello-starring-denzel-washington-and-jake-gyllenhaal-worth-921-a-ticket_1768318/",
+        "https://www.theatrely.com/post/an-aimless-othello-review",
+        "https://www.timeout.com/newyork/theater/othello-broadway-review-denzel-washington-jake-gyllenhaal",
+        "https://www.thetimes.com/culture/theatre-dance/article/othello-review-denzel-washington-sprinkles-box-office-magic-on-the-bard-hl97ckxgt",
+        "https://www.usatoday.com/story/entertainment/music/2025/03/24/othello-denzel-washington-jake-gyllenhaal-review/82490987007/",
+        "https://variety.com/2025/legit/reviews/othello-review-denzel-washington-jake-gyllenhaal-broadway-1236345962/",
+        "https://www.wsj.com/articles/othello-review-denzel-washingtons-dismal-revival-1d83de8a",
+        "https://www.washingtonpost.com/entertainment/theater/2025/03/24/othello-denzel-washington-jake-gyllenhaal/",
+        "https://www.thewrap.com/othello-broadway-review-denzel-washington-jake-gyllenhaal/",
+        "https://exeuntnyc.com/reviews/review-othello-at-west-end-theatre/",
+        "https://thefrontrowcenter.com/2026/05/othello-2/",
+        "https://nystagereview.com/2026/05/07/othello-bedlams-four-actor-version-a-palpable-hit/",
+        "https://www.theatermania.com/news/review-bedlam-gives-its-trademark-innovative-touch-to-a-top-notch-othello_1835344/",
+        "http://www.amny.com/entertainment/othello-review-shakespeare-in-the-park-1.19286522",
+        "http://www.thedailybeast.com/the-must-see-othello-at-shakespeare-in-the-park-racism-and-power-in-pass-over",
+        "http://deadline.com/2018/06/othello-review-chukwudi-iwuji-corey-stoll-shakespeare-in-the-park-1202412953/",
+        "http://ew.com/theater/2018/06/18/othello-public-theater-review/",
+        "http://www.hollywoodreporter.com/review/othello-review-1120759",
+        "http://www.newsday.com/entertainment/theater/othello-central-park-1.19272693",
+        "http://www.nydailynews.com/entertainment/theater-arts/ny-ent-othello-review-20180618-story.html",
+        "http://www.vulture.com/2018/06/in-central-park-an-othello-in-which-love-conquers-little.html",
+        "http://www.nytimes.com/2018/06/18/theater/othello-shakespeare-in-the-park-review.html",
+        "http://www.thewrap.com/othello-theater-review-corey-stoll-iago-shakespeare-park-chukwudi-iwuji/"
+      ],
+      "dirFiles": 9,
+      "dirClean": 8,
+      "inReviewsJson": 8,
+      "missing": [
+        {
+          "url": "https://www.cbsnews.com/newyork/news/othello-on-broadway-denzel-washington-jake-gyllenhaal-barrymore-theatre/",
+          "host": "cbsnews.com",
+          "knownOutletId": "cbsnews",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.chicagotribune.com/2025/03/23/review-othello-on-broadway-stars-a-muted-denzel-and-a-gyllenhaal-on-fire/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://cititour.com/NYC_Broadway/Othello/1288",
+          "host": "cititour.com",
+          "knownOutletId": "cititour",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://culturesauce.com/2025/04/03/othello-denzel-washington-jake-gyllenhaal-broadway-review/",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thedailybeast.com/othello-on-broadway-denzel-washington-and-jake-gyllenhaals-tragic-misfire/",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://deadline.com/2025/03/othello-broadway-denzel-washington-jake-gyllenhaal-1236346453/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.digitaljournal.com/entertainment/review-denzel-washington-and-jake-gyllenhaal-in-othello-on-broadway/article",
+          "host": "digitaljournal.com",
+          "knownOutletId": "digital-journal",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://ew.com/othello-review-denzel-washington-jake-gyllenhaal-do-battle-on-broadway-11701734",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2025/mar/24/othello-review-denzel-washington-jake-gyllenhaal",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/arts/othello-theater-review-denzel-washington-jake-gyllenhaal-shakespeare-broadway-1236170552/",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vulture.com/article/theater-review-denzel-washington-in-othello.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2025/03/23/othello-gyllenhaal-slays-in-the-great-tragedy/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2025/03/23/othello-for-this-revival-the-stars-are-the-thing/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/othello-broadway-review-denzel-washington-jake-gyllenhaal",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.newyorker.com/magazine/2025/04/07/othello-theatre-review-broadway",
+          "host": "newyorker.com",
+          "knownOutletId": "newyorker",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nytimes.com/2025/03/23/theater/othello-broadway-review-washington-gyllenhaal.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://observer.com/2025/03/review-denzel-washingtons-othello-has-star-wattage-but-no-illumination/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-is-othello-starring-denzel-washington-and-jake-gyllenhaal-worth-921-a-ticket_1768318/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatrely.com/post/an-aimless-othello-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/othello-broadway-review-denzel-washington-jake-gyllenhaal",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/othello-review-denzel-washington-sprinkles-box-office-magic-on-the-bard-hl97ckxgt",
+          "host": "thetimes.com",
+          "knownOutletId": "sunday-times",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/music/2025/03/24/othello-denzel-washington-jake-gyllenhaal-review/82490987007/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://variety.com/2025/legit/reviews/othello-review-denzel-washington-jake-gyllenhaal-broadway-1236345962/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.wsj.com/articles/othello-review-denzel-washingtons-dismal-revival-1d83de8a",
+          "host": "wsj.com",
+          "knownOutletId": "wsj",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.washingtonpost.com/entertainment/theater/2025/03/24/othello-denzel-washington-jake-gyllenhaal/",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/othello-broadway-review-denzel-washington-jake-gyllenhaal/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            }
+          ]
+        },
+        {
+          "url": "https://exeuntnyc.com/reviews/review-othello-at-west-end-theatre/",
+          "host": "exeuntnyc.com",
+          "knownOutletId": "exeunt-magazine",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-bedlams-4-person-version-of-shakespeares-othello"
+            }
+          ]
+        },
+        {
+          "url": "https://thefrontrowcenter.com/2026/05/othello-2/",
+          "host": "thefrontrowcenter.com",
+          "knownOutletId": "front-row-center",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-bedlams-4-person-version-of-shakespeares-othello"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2026/05/07/othello-bedlams-four-actor-version-a-palpable-hit/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-bedlams-4-person-version-of-shakespeares-othello"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-bedlam-gives-its-trademark-innovative-touch-to-a-top-notch-othello_1835344/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-bedlams-4-person-version-of-shakespeares-othello"
+            }
+          ]
+        },
+        {
+          "url": "http://www.amny.com/entertainment/othello-review-shakespeare-in-the-park-1.19286522",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.thedailybeast.com/the-must-see-othello-at-shakespeare-in-the-park-racism-and-power-in-pass-over",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://deadline.com/2018/06/othello-review-chukwudi-iwuji-corey-stoll-shakespeare-in-the-park-1202412953/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://ew.com/theater/2018/06/18/othello-public-theater-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/othello-review-1120759",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/othello-central-park-1.19272693",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/ny-ent-othello-review-20180618-story.html",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.vulture.com/2018/06/in-central-park-an-othello-in-which-love-conquers-little.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nytimes.com/2018/06/18/theater/othello-shakespeare-in-the-park-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.thewrap.com/othello-theater-review-corey-stoll-iago-shakespeare-park-chukwudi-iwuji/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "theatregoerthoughts.blogspot.com",
+          "count": 1
+        },
+        {
+          "host": "broadwayworld.com",
+          "count": 1
+        },
+        {
+          "host": "hillrag.com",
+          "count": 1
+        },
+        {
+          "host": "mdtheatreguide.com",
+          "count": 1
+        },
+        {
+          "host": "metroweekly.com",
+          "count": 1
+        },
+        {
+          "host": "stageandcinema.com",
+          "count": 1
+        },
+        {
+          "host": "thegeorgetowndish.com",
+          "count": 1
+        },
+        {
+          "host": "washingtoncitypaper.com",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 327,
+        "byReason": {
+          "aggregator-internal-nav": 171,
+          "not-http-url": 35,
+          "production-database-listing": 27,
+          "aggregator-section-root": 13,
+          "non-review-host": 75,
+          "non-stage-review": 3,
+          "bare-host": 1,
+          "roundup-page": 2
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal",
+          "publishDate": "2025-03-24"
+        },
+        {
+          "url": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2",
+          "publishDate": "2018-06-19"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.cbsnews.com/newyork/news/othello-on-broadway-denzel-washington-jake-gyllenhaal-barrymore-theatre/",
+          "host": "cbsnews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.chicagotribune.com/2025/03/23/review-othello-on-broadway-stars-a-muted-denzel-and-a-gyllenhaal-on-fire/",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://cititour.com/NYC_Broadway/Othello/1288",
+          "host": "cititour.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://culturesauce.com/2025/04/03/othello-denzel-washington-jake-gyllenhaal-broadway-review/",
+          "host": "culturesauce.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thedailybeast.com/othello-on-broadway-denzel-washington-and-jake-gyllenhaals-tragic-misfire/",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://deadline.com/2025/03/othello-broadway-denzel-washington-jake-gyllenhaal-1236346453/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.digitaljournal.com/entertainment/review-denzel-washington-and-jake-gyllenhaal-in-othello-on-broadway/article",
+          "host": "digitaljournal.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/othello-review-denzel-washington-jake-gyllenhaal-do-battle-on-broadway-11701734",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2025/mar/24/othello-review-denzel-washington-jake-gyllenhaal",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/arts/othello-theater-review-denzel-washington-jake-gyllenhaal-shakespeare-broadway-1236170552/",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/article/theater-review-denzel-washington-in-othello.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2025/03/23/othello-gyllenhaal-slays-in-the-great-tragedy/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2025/03/23/othello-for-this-revival-the-stars-are-the-thing/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/othello-broadway-review-denzel-washington-jake-gyllenhaal",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorker.com/magazine/2025/04/07/othello-theatre-review-broadway",
+          "host": "newyorker.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2025/03/23/theater/othello-broadway-review-washington-gyllenhaal.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://observer.com/2025/03/review-denzel-washingtons-othello-has-star-wattage-but-no-illumination/",
+          "host": "observer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-is-othello-starring-denzel-washington-and-jake-gyllenhaal-worth-921-a-ticket_1768318/",
+          "host": "theatermania.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/an-aimless-othello-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/othello-broadway-review-denzel-washington-jake-gyllenhaal",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/othello-review-denzel-washington-sprinkles-box-office-magic-on-the-bard-hl97ckxgt",
+          "host": "thetimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/music/2025/03/24/othello-denzel-washington-jake-gyllenhaal-review/82490987007/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2025/legit/reviews/othello-review-denzel-washington-jake-gyllenhaal-broadway-1236345962/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.wsj.com/articles/othello-review-denzel-washingtons-dismal-revival-1d83de8a",
+          "host": "wsj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.washingtonpost.com/entertainment/theater/2025/03/24/othello-denzel-washington-jake-gyllenhaal/",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/othello-broadway-review-denzel-washington-jake-gyllenhaal/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.amny.com/entertainment/othello-review-shakespeare-in-the-park-1.19286522",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thedailybeast.com/the-must-see-othello-at-shakespeare-in-the-park-racism-and-power-in-pass-over",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2018/06/othello-review-chukwudi-iwuji-corey-stoll-shakespeare-in-the-park-1202412953/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://ew.com/theater/2018/06/18/othello-public-theater-review/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/othello-review-1120759",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/othello-central-park-1.19272693",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/ny-ent-othello-review-20180618-story.html",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.vulture.com/2018/06/in-central-park-an-othello-in-which-love-conquers-little.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nytimes.com/2018/06/18/theater/othello-shakespeare-in-the-park-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thewrap.com/othello-theater-review-corey-stoll-iago-shakespeare-park-chukwudi-iwuji/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [
+        {
+          "url": "https://exeuntnyc.com/reviews/review-othello-at-west-end-theatre/",
+          "host": "exeuntnyc.com",
+          "outletId": "exeunt-magazine",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://thefrontrowcenter.com/2026/05/othello-2/",
+          "host": "thefrontrowcenter.com",
+          "outletId": "front-row-center",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "othello-regional-2026: https://thefrontrowcenter.com/2026/05/othello-2/ is already owned by bedlams-othello-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/bedlams-othello-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        },
+        {
+          "url": "https://nystagereview.com/2026/05/07/othello-bedlams-four-actor-version-a-palpable-hit/",
+          "host": "nystagereview.com",
+          "outletId": "nysr",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "othello-regional-2026: https://nystagereview.com/2026/05/07/othello-bedlams-four-actor-version-a-palpable-hit/ is already owned by bedlams-othello-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/bedlams-othello-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-bedlam-gives-its-trademark-innovative-touch-to-a-top-notch-othello_1835344/",
+          "host": "theatermania.com",
+          "outletId": "theatermania",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "othello-regional-2026: https://www.theatermania.com/news/review-bedlam-gives-its-trademark-innovative-touch-to-a-top-notch-othello_1835344/ is already owned by bedlams-othello-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/bedlams-othello-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        }
+      ],
+      "ingestSkippedByCap": [],
+      "recoveryResults": [
+        {
+          "url": "https://morristheatredc.com/theatre/review-othello-shakespeare-theatre-company-harman",
+          "host": "morristheatredc.com",
+          "file": "morris-theatre-dc--drew-morris.json",
+          "recovered": false,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture",
+          "recoveryCount": 1,
+          "uncited": true
+        }
+      ],
+      "censusVerdict": {
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "exeunt-magazine",
+            "outlet": "exeunt-magazine",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://exeuntnyc.com/reviews/review-othello-at-west-end-theatre/"
+          },
+          {
+            "outletId": "front-row-center",
+            "outlet": "front-row-center",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://thefrontrowcenter.com/2026/05/othello-2/"
+          },
+          {
+            "outletId": "nysr",
+            "outlet": "nysr",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://nystagereview.com/2026/05/07/othello-bedlams-four-actor-version-a-palpable-hit/"
+          },
+          {
+            "outletId": "theatermania",
+            "outlet": "theatermania",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theatermania.com/news/review-bedlam-gives-its-trademark-innovative-touch-to-a-top-notch-othello_1835344/"
+          }
+        ],
+        "suppressedMissing": [],
+        "candidates": [
+          {
+            "url": "https://exeuntnyc.com/reviews/review-othello-at-west-end-theatre/",
+            "outletId": "exeunt-magazine",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-07T05:05:42.565Z"
+          },
+          {
+            "url": "https://thefrontrowcenter.com/2026/05/othello-2/",
+            "outletId": "front-row-center",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-07T05:05:42.565Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/05/07/othello-bedlams-four-actor-version-a-palpable-hit/",
+            "outletId": "nysr",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-07T05:05:42.565Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-bedlam-gives-its-trademark-innovative-touch-to-a-top-notch-othello_1835344/",
+            "outletId": "theatermania",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-07T05:05:42.565Z"
+          }
+        ],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 4
+      },
+      "computedAt": "2026-12-07T05:05:42.565Z"
     },
     {
       "showId": "othello-royal-shakespeare-regional-2024",
@@ -413673,7 +416033,7 @@
         "https://www.theaterscene.net/plays/offbway-plays/pre-existing-condition/victor-gluck/",
         "https://pagesonstages.com/2026/09/14/pre-existing-condition/"
       ],
-      "dirFiles": 43,
+      "dirFiles": 44,
       "dirClean": 24,
       "inReviewsJson": 24,
       "missing": [
@@ -413879,15 +416239,17 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 486,
+        "count": 502,
         "byReason": {
-          "aggregator-internal-nav": 303,
-          "not-http-url": 79,
+          "aggregator-internal-nav": 301,
+          "not-http-url": 83,
           "production-database-listing": 19,
           "aggregator-section-root": 13,
-          "non-review-host": 67,
+          "non-review-host": 77,
           "non-stage-review": 2,
-          "bare-host": 3
+          "bare-host": 3,
+          "roundup-page": 2,
+          "podcast-episode": 2
         }
       },
       "dedupedVariants": [],
@@ -414026,7 +416388,7 @@
         "liveCount": 14,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-05T05:27:12.726Z"
+      "computedAt": "2026-12-07T05:05:42.565Z"
     },
     {
       "showId": "precarious-regional-2026",
@@ -439740,12 +442102,72 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Sacrilegious\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Sacrilegious\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Sacrilegious\" review riverside",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Sacrilegious Riverside Studios review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Sacrilegious Riverside Studios review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Sacrilegious Riverside Studios review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 3,
+        "byReason": {
+          "non-review-host": 2,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -439759,7 +442181,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T04:54:34.293Z"
+      "computedAt": "2026-12-07T05:05:42.565Z"
     },
     {
       "showId": "safe-haven-off-west-end-2026",
@@ -633072,6 +635494,45 @@
         "candidateCount": 0
       },
       "computedAt": "2026-12-06T13:00:03.429Z"
+    },
+    {
+      "showId": "when-we-are-married-off-west-end-2025",
+      "title": "When We Are Married",
+      "openingDate": "2025-12-17",
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2025-12-06",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-07T05:05:42.565Z"
     },
     {
       "showId": "when-we-were-young-and-unafraid-regional-2026",
