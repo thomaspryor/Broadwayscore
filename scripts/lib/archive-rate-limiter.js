@@ -23,9 +23,17 @@ const CC_DATA = 'data.commoncrawl.org';
 const CC_INDEX = 'index.commoncrawl.org';
 const HOSTS = Object.freeze([WAYBACK, CC_DATA, CC_INDEX]);
 // Minimum ms between two requests to the host, across every process on this machine.
-const DEFAULT_GAP_MS = Object.freeze({ [WAYBACK]: 3000, [CC_DATA]: 150, [CC_INDEX]: 1000 });
+// BRO-8862: CC_DATA 150 -> 250ms. The 16-shard sweep (2026-12-06 23:40Z) drew 25 HTTP 403s from data.commoncrawl.org's
+// CDN in ten minutes at 150ms; one process at a time never sees them.
+const DEFAULT_GAP_MS = Object.freeze({ [WAYBACK]: 3000, [CC_DATA]: 250, [CC_INDEX]: 1000 });
 const BACKOFF_BASE_MS = 60000;
 const BACKOFF_MAX_MS = 15 * 60000;
+// BRO-8862: data.commoncrawl.org sheds load in short bursts; a 15-min pause would fail every Common Crawl lookup
+// as out of time. Its shared backoff starts at 15s and stops doubling at 2 min.
+const HOST_BACKOFF = Object.freeze({ [CC_DATA]: Object.freeze({ base: 15000, max: 120000 }) });
+// BRO-8862: a low-priority caller (the Wayback prefix lane) only takes a slot when no one is queued ahead of it; it
+// polls instead of reserving, so the drivers' exact lookups (high priority, the default) always go first.
+const LOW_PRIORITY_POLL_MS = 1000;
 const LOCK_STALE_MS = 5000;
 const LOCK_WAIT_MS = 15000;
 
@@ -46,8 +54,8 @@ function gapMsFor(host, env = process.env) {
   const n = Number(env[key]);
   return Number.isFinite(n) && n >= 0 && env[key] !== undefined && env[key] !== '' ? n : (DEFAULT_GAP_MS[host] || 1000);
 }
-const backoffBaseMs = (env = process.env) => { const n = Number(env.ARCHIVE_RATE_BACKOFF_BASE_MS); return Number.isFinite(n) && n > 0 ? n : BACKOFF_BASE_MS; };
-const backoffMaxMs = (env = process.env) => { const n = Number(env.ARCHIVE_RATE_BACKOFF_MAX_MS); return Number.isFinite(n) && n > 0 ? n : BACKOFF_MAX_MS; };
+const backoffBaseMs = (env = process.env, host = null) => { const n = Number(env.ARCHIVE_RATE_BACKOFF_BASE_MS); return Number.isFinite(n) && n > 0 ? n : ((HOST_BACKOFF[host] || {}).base || BACKOFF_BASE_MS); };
+const backoffMaxMs = (env = process.env, host = null) => { const n = Number(env.ARCHIVE_RATE_BACKOFF_MAX_MS); return Number.isFinite(n) && n > 0 ? n : ((HOST_BACKOFF[host] || {}).max || BACKOFF_MAX_MS); };
 
 const defaultSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -86,8 +94,28 @@ function rateLimitedError(host, detail, extra = {}) {
  * Resolves {slotMs, waitedMs}. When the wait (queue or shared backoff) would exceed maxWaitMs nothing is
  * reserved and a rate_limited error with .waitTooLong is thrown.
  */
-async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now = Date.now, sleep = defaultSleep, dir = stateDir(), env = process.env } = {}) {
+async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now = Date.now, sleep = defaultSleep, dir = stateDir(), env = process.env, priority = 'high' } = {}) {
   if (disabled(env) || !host) return { slotMs: now(), waitedMs: 0 };
+  if (priority === 'low') {
+    // BRO-8862: wait for an idle queue (next slot within one gap of now, no backoff), then reserve like everyone else.
+    // Time spent polling is reported as waited time (queueing), never as the caller's own work.
+    const t0 = now();
+    for (;;) {
+      const st = await withState(host, (s) => {
+        const t = now();
+        const slot = Math.max(t, s.nextSlotMs, s.backoffUntilMs);
+        if (slot - t <= gapMs && s.backoffUntilMs <= t) return [{ ...s, nextSlotMs: slot + gapMs }, { slot, wait: slot - t }];
+        return [null, { busyFor: slot - t }];
+      }, { dir, sleep, now });
+      if (st.slot !== undefined) {
+        if (st.wait > 0) await sleep(st.wait);
+        return { slotMs: st.slot, waitedMs: now() - t0 };
+      }
+      const waited = now() - t0;
+      if (waited + Math.min(st.busyFor, LOW_PRIORITY_POLL_MS) > maxWaitMs) throw rateLimitedError(host, `low-priority queue, ${Math.ceil(st.busyFor / 1000)}s busy`, { waitTooLong: true, waitMs: st.busyFor });
+      await sleep(Math.min(st.busyFor, LOW_PRIORITY_POLL_MS) + Math.floor(Math.random() * 200));
+    }
+  }
   const res = await withState(host, (s) => {
     const t = now();
     const slot = Math.max(t, s.nextSlotMs, s.backoffUntilMs);
@@ -119,7 +147,7 @@ async function reportFailure(host, { now = Date.now, dir = stateDir(), env = pro
   return withState(host, (s) => {
     const t = now();
     if (t < s.backoffUntilMs) return [null, { backoffMs: s.backoffMs, untilMs: s.backoffUntilMs }];
-    const backoffMs = s.backoffMs ? Math.min(s.backoffMs * 2, backoffMaxMs(env)) : backoffBaseMs(env);
+    const backoffMs = s.backoffMs ? Math.min(s.backoffMs * 2, backoffMaxMs(env, host)) : backoffBaseMs(env, host);
     const untilMs = t + backoffMs;
     return [{ ...s, backoffMs, backoffUntilMs: untilMs, nextSlotMs: Math.max(s.nextSlotMs, untilMs) }, { backoffMs, untilMs }];
   }, { dir, now });
@@ -136,19 +164,22 @@ async function reportSuccess(host, { now = Date.now, dir = stateDir(), env = pro
   await withState(host, (s) => (s.backoffMs && now() >= s.backoffUntilMs ? [{ ...s, backoffMs: 0, backoffUntilMs: 0 }, null] : [null, null]), { dir, now });
 }
 
-const LOAD_CODES = /ECONNREFUSED|ECONNRESET/;
+// BRO-8862: a socket the server dropped or a connect that timed out under load is the same "slow down" as a refusal
+// (the sweep's 85 '[index_down_this_run] COMMON_CRAWL fetch failed' breaker openers were these): shared backoff, never the breaker.
+const LOAD_CODES = /ECONNREFUSED|ECONNRESET|UND_ERR_SOCKET|UND_ERR_CONNECT_TIMEOUT|ETIMEDOUT|EPIPE|EAI_AGAIN|other side closed/;
 /** True for a fetch() failure that is a refused/reset connect (cause chain included). Pure. */
 function isConnectLoadFailure(e) {
   for (let x = e, i = 0; x && i < 4; x = x.cause, i++) if (LOAD_CODES.test(String(x.code || '')) || LOAD_CODES.test(String(x.message || ''))) return true;
   return false;
 }
-/** True for the statuses that mean "slow down" from an archive host. Pure. */
-const isLoadStatus = (status) => status === 503 || status === 429;
+/** True for the statuses that mean "slow down" from an archive host. Pure.
+ * BRO-8862: data.commoncrawl.org's CDN answers 403 when a burst is too fast (the same file read answers a moment later). */
+const isLoadStatus = (status, host = null) => status === 503 || status === 429 || (host === CC_DATA && status === 403);
 
 /**
  * fetch() through the shared limiter. Archive hosts only; any other url is a plain fetch.
  * A refused/reset connect or a 503/429 reports the shared backoff and throws a typed rate_limited error.
- * opts: {fetchImpl, maxWaitMs, onWait(ms), timeoutMs (signal created AFTER the slot is taken), limiter overrides for tests}.
+ * opts: {fetchImpl, maxWaitMs, onWait(ms), timeoutMs (signal created AFTER the slot is taken), priority ('low' = prefix lane), limiter overrides for tests}.
  */
 async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, maxWaitMs = Infinity, onWait = null, timeoutMs = null, ...lim } = {}) {
   const host = governedHost(url);
@@ -168,7 +199,7 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
     }
     throw e;
   }
-  if (pausable && isLoadStatus(r.status)) {
+  if (pausable && isLoadStatus(r.status, host)) {
     const b = await reportFailure(host, lim).catch(() => ({ backoffMs: 0 }));
     throw rateLimitedError(host, `HTTP ${r.status} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { upstreamStatus: r.status });
   }
@@ -176,4 +207,4 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
   return r;
 }
 
-module.exports = { WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, rateLimitedFetch, stateDir, disabled };
+module.exports = { HOST_BACKOFF, LOW_PRIORITY_POLL_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, rateLimitedFetch, stateDir, disabled };

@@ -25,7 +25,9 @@ async function main() {
   if (process.argv.includes('--status') || !q.length) return 0;
   const budgetMs = Number(arg('budget-min', '30')) * 60000;
   const { defaultDeps } = require('./lib/gap-url-find');
-  const fetchText = defaultDeps().fetchText;
+  // BRO-8862: the lane's prefix scans take Wayback slots only when no driver's exact lookup is queued (priority 'low').
+  const baseFetch = defaultDeps().fetchText;
+  const fetchText = (u, o = {}) => baseFetch(u, { ...o, priority: 'low' });
   const verbose = process.argv.includes('--verbose');
   const stats = await WQ.drainPrefixQueue({ fetchText, dir, budgetMs, hostConcurrency: Number(arg('concurrency', '3')), log: verbose ? (m) => console.log(`  ${m}`) : () => {} });
   console.log(`wayback-prefix-lane: ran ${stats.ran}, cached ${stats.ok}, host-refused ${stats.refused}, failed ${stats.failed} (dropped ${stats.dropped}), ${stats.left} left${stats.stopped ? `; stopped: ${stats.stopped}` : ''}`);

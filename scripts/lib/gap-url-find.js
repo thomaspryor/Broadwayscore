@@ -341,10 +341,12 @@ let ccDirectRefused = false;
 const CC_FILE_GAP_MS = Number(process.env.CC_FILE_GAP_MS || 1000);
 function resetCcRoute() { ccDirectRefused = false; }
 /** Answer an index.commoncrawl.org url (query or collinfo.json) from data.commoncrawl.org. */
-async function ccViaFiles(url, timeoutMs = 90000) {
+// BRO-8862: onWait/maxWaitMs reach the range reads, so time queued behind the shared data.commoncrawl.org limiter
+// extends the lookup's deadline and the method clock (it is not the method's own time).
+async function ccViaFiles(url, timeoutMs = 90000, { onWait = null, maxWaitMs = undefined } = {}) {
   const Z = require('./cc-zipnum-index');
-  const route = defaultDeps.ccFileRoute || ((u) => (Z.isCollinfoUrl(u) ? Z.collinfoFromDataSite() : Z.answerIndexQuery(u, { timeoutMs })));
-  try { return await route(url, { timeoutMs }); } catch (e) {
+  const route = defaultDeps.ccFileRoute || ((u, o) => (Z.isCollinfoUrl(u) ? Z.collinfoFromDataSite() : Z.answerIndexQuery(u, o)));
+  try { return await route(url, { timeoutMs, onWait, maxWaitMs }); } catch (e) {
     e.ccFileRoute = true;
     if (e.status === 404) e.status = 502; // a missing index file is never "no captures" (runMethod reads a CC 404 as empty)
     throw e;
@@ -355,24 +357,26 @@ const isIndexOutage = (e) => !!e && (e.status >= 500 || (!e.status && /fetch fai
 function defaultDeps() {
   return {
     proxyProbe: UFC.makeProxyProbe({ fetchViaProxy: (u, o) => require('./scraper').fetchWithScrapingBee(u, o) }), // BRO-8810: the one second-IP confirmation before a method is called down
-    fetchText: async (url, { timeoutMs = 90000, onWait = null, maxWaitMs = Infinity } = {}) => {
+    fetchText: async (url, { timeoutMs = 90000, onWait = null, maxWaitMs = Infinity, priority = 'high' } = {}) => {
       const AC = require('./archive-cdx');
       const RL = require('./archive-rate-limiter');
       const headers = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) BroadwayScorecard/1.0' };
       const reqHeaders = AC.archiveRequestHeaders(url, headers);
       // BRO-8822: once Common Crawl's index server has refused this IP, read its index files for the rest of the process.
       const cc = AC.isCcIndexUrl(url);
-      if (cc && ccDirectRefused) return ccViaFiles(url, timeoutMs);
+      const viaFiles = () => ccViaFiles(url, timeoutMs, { onWait, maxWaitMs });
+      if (cc && ccDirectRefused) return viaFiles();
       let r;
       // BRO-8826: every archive request (retries and confirmations included) takes a slot from the shared cross-process limiter;
       // a refused/reset connect or 503 from web.archive.org starts the shared backoff and throws a typed rate_limited error.
       // index.commoncrawl.org refusals stay the BRO-8822 file-route fallback (they never reach the Wayback backoff).
-      try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders }, { maxWaitMs, onWait, timeoutMs }); } catch (e) {
-        if (cc && (AC.isConnectRefused(e) || (e.cause && AC.isConnectRefused(e.cause)))) { ccDirectRefused = true; return ccViaFiles(url, timeoutMs); }
-        if (cc && (e.rateLimited || isIndexOutage(e))) return ccViaFiles(url, timeoutMs);
+      // BRO-8862: priority 'low' = the Wayback prefix lane; the drivers' exact lookups (default 'high') go first.
+      try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders }, { maxWaitMs, onWait, timeoutMs, priority }); } catch (e) {
+        if (cc && (AC.isConnectRefused(e) || (e.cause && AC.isConnectRefused(e.cause)))) { ccDirectRefused = true; return viaFiles(); }
+        if (cc && (e.rateLimited || isIndexOutage(e))) return viaFiles();
         throw e;
       }
-      if (cc && r.status >= 500) return ccViaFiles(url, timeoutMs); // overloaded index server: the files answer the same query
+      if (cc && r.status >= 500) return viaFiles(); // overloaded index server: the files answer the same query
       // BRO-8000: the Internet Archive's CDX 403s without auth (also as a 200 upstream_error envelope): a typed blocked route, not an outage or "no capture".
       const body = await r.text(); // a body read that times out is a failed query (transient), never an empty answer
       if (AC.isArchiveIndexUrl(url) && AC.classifyArchiveResponse(r.status, body)) throw AC.authRequiredError(url);
@@ -631,6 +635,20 @@ function indexBreakerOpen(method, { breaker = defaultIndexBreaker, now = Date.no
 // Eight consecutive failed tries (a dead index reaches it in two queries) is
 // ~1 in 250 at a 50% try failure rate.
 const INDEX_BREAKER_LIMIT = 8;
+// BRO-8862: consecutive failures alone latched Common Crawl "down" in all 16 sweep processes (1,266 of 2,491 rows
+// skipped as index_down_this_run) while most of each process's lookups had answered. The breaker now also needs a
+// sustained failure ratio over the method's last INDEX_BREAKER_WINDOW tries: a dead index (no answers in the window)
+// still opens at INDEX_BREAKER_LIMIT, a busy one keeps trying until 3 of every 4 recent tries fail.
+const INDEX_BREAKER_WINDOW = 20;
+const INDEX_BREAKER_MIN_RATIO = 0.75;
+/** Record one try's outcome in the method's sliding window; returns the window's failure ratio. */
+function breakerWindow(breaker, method, failed) {
+  const k = `${method}:win`;
+  const w = Array.isArray(breaker[k]) ? breaker[k] : (breaker[k] = []);
+  w.push(failed ? 1 : 0);
+  while (w.length > INDEX_BREAKER_WINDOW) w.shift();
+  return w.reduce((a, b) => a + b, 0) / w.length;
+}
 const INDEX_BREAKER_COOLDOWN_MS = 10 * 60000;
 const INDEX_BREAKER_MAX_COOLDOWN_MS = 60 * 60000;
 const defaultIndexBreaker = {};
@@ -703,9 +721,13 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
     try {
       // BRO-8826: time spent queued behind the shared cross-process limiter is not the method's own time (as with the pacing wait above);
       // a wait that cannot fit the budget (a shared backoff) is skipped, not slept.
-      const maxWaitMs = clock.deadlineMs != null ? Math.max(0, clock.deadlineMs - Date.now() - 3000) : Infinity;
+      // BRO-8862: the wait is bounded by the 3x cap (where onWait stops extending the clock), not the current deadline:
+      // under 16 drivers an exact lookup's fair share (~40s) was shorter than the Wayback queue, so 1,079 of 2,491 sweep
+      // rows failed 'method_time_budget' in under 15s without sending one query.
+      const capMs = clock.maxDeadlineMs != null ? clock.maxDeadlineMs : clock.deadlineMs;
+      const maxWaitMs = capMs != null ? Math.max(0, capMs - Date.now() - 3000) : Infinity;
       const out = await deps.fetchText(q, { timeoutMs: tmo, maxWaitMs, onWait: (w) => { if (clock.deadlineMs != null) clock.deadlineMs = clock.maxDeadlineMs != null ? Math.min(clock.deadlineMs + w, clock.maxDeadlineMs) : clock.deadlineMs + w; } });
-      if (method) { breaker[method] = 0; delete breaker[openKey]; delete breaker[coolKey]; }
+      if (method) { breaker[method] = 0; delete breaker[openKey]; delete breaker[coolKey]; breakerWindow(breaker, method, false); }
       return out;
     } catch (e) {
       last = e;
@@ -725,6 +747,10 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
       if (openedMeanwhile()) { last.indexDown = true; throw last; }
       const heavy = isHeavyFailure(e);
       if (method) breaker[method] = (breaker[method] || 0) + (heavy ? HEAVY_FAILURE_WEIGHT : 1);
+      const ratio = method ? breakerWindow(breaker, method, true) : 1;
+      // BRO-8862: enough in a row but not sustained (the window still holds answers): stay closed, just under the limit,
+      // so the next failure re-checks (a counter left at the limit would read as an expired breaker and probe).
+      if (method && !probing && breaker[method] >= INDEX_BREAKER_LIMIT && ratio < INDEX_BREAKER_MIN_RATIO) breaker[method] = INDEX_BREAKER_LIMIT - HEAVY_FAILURE_WEIGHT;
       if (method && breaker[method] >= INDEX_BREAKER_LIMIT) {
         const cool = breaker[coolKey] ? Math.min(breaker[coolKey] * 2, maxCooldownMs) : cooldownMs;
         breaker[coolKey] = cool;
@@ -1260,7 +1286,7 @@ module.exports = {
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
+  CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, INDEX_BREAKER_WINDOW, INDEX_BREAKER_MIN_RATIO, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
   resetFailureClassCache, resetCcRoute, ccViaFiles, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,

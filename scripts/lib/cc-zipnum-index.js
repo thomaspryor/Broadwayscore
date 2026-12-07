@@ -183,9 +183,10 @@ function collectionsFromCrawlIds(text) {
 // ------------------------------------------------------------------ IO parts
 
 /** HTTP range read -> {buf, total}. Errors carry .status (5xx/429 retry upstream). */
-async function defaultFetchRange(url, start, end, { timeoutMs = 60000 } = {}) {
+async function defaultFetchRange(url, start, end, { timeoutMs = 60000, maxWaitMs = timeoutMs, onWait = null } = {}) {
   // BRO-8826: every data.commoncrawl.org read takes a slot from the shared cross-process limiter.
-  const r = await require('./archive-rate-limiter').rateLimitedFetch(url, { headers: { Range: `bytes=${start}-${end}`, 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)' } }, { timeoutMs, maxWaitMs: timeoutMs });
+  // BRO-8862: the queue wait is reported (onWait) so the caller's deadline is extended by it, not spent on it.
+  const r = await require('./archive-rate-limiter').rateLimitedFetch(url, { headers: { Range: `bytes=${start}-${end}`, 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)' } }, { timeoutMs, maxWaitMs, onWait });
   if (r.status !== 206 && r.status !== 200) {
     // A missing index FILE is never "no captures" (gap-url-find reads a Common Crawl 404 that way): report it as a 502.
     const st = r.status === 404 ? 502 : r.status;
@@ -342,17 +343,19 @@ function makeChunkReader({ collection, fetchRange = defaultFetchRange, cacheDir 
  * prefix spans more than maxBlocks blocks (an unsearched query, not "nothing").
  */
 async function lookup({ collection, url, prefix = /\*$/.test(url), filterRe = null, statusRe = null, limit = 0 },
-  { fetchRange = defaultFetchRange, cacheDir = DEFAULT_CACHE_DIR, maxBlocks = DEFAULT_MAX_BLOCKS, timeoutMs = 60000, chunkSize = CHUNK, idxDir = DEFAULT_IDX_DIR, ensureIdx = null } = {}) {
+  { fetchRange = defaultFetchRange, cacheDir = DEFAULT_CACHE_DIR, maxBlocks = DEFAULT_MAX_BLOCKS, timeoutMs = 60000, chunkSize = CHUNK, idxDir = DEFAULT_IDX_DIR, ensureIdx = null, onWait = null, maxWaitMs = undefined } = {}) {
   // BRO-8826: the whole cluster.idx on local disk (first lookup per crawl downloads it once, outside this lookup's deadline,
   // so a cached lookup fits the method budget). Only on the real network route: injected fetchers (tests) keep range reads.
   const ensure = ensureIdx || (fetchRange === defaultFetchRange ? ensureClusterIdx : null);
   const localFile = ensure ? await ensure(collection, { idxDir }) : null;
   // One deadline for the whole lookup (the caller's per-query budget), not a fresh timeout per range read.
-  const deadline = Date.now() + timeoutMs;
+  // BRO-8862: time queued behind the shared limiter extends it (and is reported up through onWait); maxWaitMs bounds that queue.
+  let deadline = Date.now() + timeoutMs;
+  const waited = (w) => { deadline += w; if (onWait) onWait(w); };
   const timed = (fn) => (u, a, b) => {
     const left = deadline - Date.now();
     if (left < 500) throw Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
-    return fn(u, a, b, { timeoutMs: Math.min(60000, left) });
+    return fn(u, a, b, { timeoutMs: Math.min(60000, left), maxWaitMs: maxWaitMs != null ? maxWaitMs : left, onWait: waited });
   };
   fetchRange = timed(fetchRange);
   const target = toSurt(url);
