@@ -42501,7 +42501,7 @@
       "resolveReason": "BRO-6082: no automated path left; reported on the digest FYI line"
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199) (tests/unit/opening-night-lane-sources.test.mjs)",
       "firstSeen": "2026-11-11T15:05:44.026Z",
@@ -42513,7 +42513,9 @@
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-07T18:50:07.998Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -45568,7 +45570,7 @@
       "linearIdentifier": null
     },
     "live-data-test:tests/unit/hub-closing-dates-live-data.test.mjs::open hub shows are not past a sourced closing date": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: open hub shows are not past a sourced closing date (tests/unit/hub-closing-dates-live-data.test.mjs)",
       "firstSeen": "2026-11-18T03:32:27.712Z",
@@ -45580,7 +45582,9 @@
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-07T18:50:08.025Z",
+      "resolveReason": "live-data test green"
     },
     "pending-unrecoverable:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -47035,7 +47039,7 @@
       "resolveReason": "absent"
     },
     "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-aggregator-archive-integrity.js: baseline holds no stale entries": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: audit-aggregator-archive-integrity.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
       "firstSeen": "2026-11-20T13:18:47.633Z",
@@ -47047,7 +47051,9 @@
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-07T18:50:08.051Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -53477,7 +53483,7 @@
       "resolvedAt": "2026-11-30T21:14:24.594Z"
     },
     "cron-health-failed:Card Verifiability Audit (undispatchable-backlog drain)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Card Verifiability Audit (undispatchable-backlog drain)",
       "firstSeen": "2026-11-30T20:44:46.994Z",
@@ -53487,9 +53493,7 @@
       "lastSurfacedAt": "2026-12-03T14:18:36.650Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-07T18:40:45.886Z",
-      "resolveReason": "latest run no longer failing"
+      "linearIdentifier": null
     },
     "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source": {
       "status": "resolved",
@@ -53766,13 +53770,12 @@
       "firstSeen": "2026-12-01T11:13:53.851Z",
       "incidentOpenedAt": "2026-12-01T11:13:53.851Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-07T15:18:49.415Z",
-      "lastNotifiedAt": "2026-12-06T17:57:55.782Z",
+      "lastSeen": "2026-12-07T18:50:07.563Z",
+      "lastNotifiedAt": "2026-12-07T18:50:07.563Z",
       "lastSurfacedAt": "2026-12-04T17:33:49.301Z",
-      "notifyCount": 5,
+      "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": "BRO-8777",
-      "silentRefires": 3
+      "linearIdentifier": "BRO-8777"
     },
     "pending-unrecoverable:the-jungle-book-west-end-2026": {
       "status": "resolved",
@@ -54770,13 +54773,12 @@
       "firstSeen": "2026-12-03T04:10:31.087Z",
       "incidentOpenedAt": "2026-12-03T04:10:31.087Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-07T15:18:49.815Z",
-      "lastNotifiedAt": "2026-12-06T17:57:56.230Z",
+      "lastSeen": "2026-12-07T18:50:07.853Z",
+      "lastNotifiedAt": "2026-12-07T18:50:07.853Z",
       "lastSurfacedAt": "2026-12-05T16:20:25.997Z",
-      "notifyCount": 4,
+      "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-8807",
-      "silentRefires": 3
+      "linearIdentifier": "BRO-8807"
     },
     "land-preexisting:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps#3449a5b695": {
       "status": "open",
@@ -55944,7 +55946,7 @@
       "linearIdentifier": null
     },
     "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: audit-sibling-title-misroute.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
       "firstSeen": "2026-12-07T00:00:27.669Z",
@@ -55956,7 +55958,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-07T18:50:08.078Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -56297,7 +56301,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-8917-chain": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-8917-chain",
       "firstSeen": "2026-12-07T18:00:35.137Z",
@@ -56307,8 +56311,7 @@
       "lastSurfacedAt": "2026-12-07T18:00:35.137Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-07T18:33:33.093Z"
+      "linearIdentifier": null
     },
     "land:land/bro-8906-class": {
       "status": "open",
