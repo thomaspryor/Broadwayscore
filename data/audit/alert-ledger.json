@@ -49129,7 +49129,7 @@
       "title": "Test red on main: open hub shows are not past a sourced closing date [testCodeFailure]",
       "firstSeen": "2026-11-23T00:31:00.296Z",
       "incidentOpenedAt": "2026-12-07T00:17:46.595Z",
-      "lastSeen": "2026-12-07T01:52:40.441Z",
+      "lastSeen": "2026-12-07T01:57:06.603Z",
       "lastNotifiedAt": "2026-12-07T00:17:46.595Z",
       "lastSurfacedAt": "2026-12-07T00:17:46.595Z",
       "notifyCount": 3,
@@ -51037,7 +51037,7 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-07T01:52:40.471Z",
+      "lastSeen": "2026-12-07T01:57:06.481Z",
       "lastNotifiedAt": "2026-12-06T20:40:59.277Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 8,
@@ -53707,7 +53707,7 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-07T01:52:40.373Z",
+      "lastSeen": "2026-12-07T01:57:06.549Z",
       "lastNotifiedAt": "2026-12-06T11:56:46.037Z",
       "lastSurfacedAt": "2026-12-06T11:56:46.037Z",
       "notifyCount": 6,
@@ -53721,7 +53721,7 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-07T01:52:40.408Z",
+      "lastSeen": "2026-12-07T01:57:06.575Z",
       "lastNotifiedAt": "2026-12-06T11:56:46.068Z",
       "lastSurfacedAt": "2026-12-06T11:56:46.068Z",
       "notifyCount": 6,
@@ -54763,7 +54763,7 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-07T01:52:40.500Z",
+      "lastSeen": "2026-12-07T01:57:06.515Z",
       "lastNotifiedAt": "2026-12-06T08:16:18.746Z",
       "lastSurfacedAt": "2026-12-06T08:16:18.746Z",
       "notifyCount": 4,
@@ -55963,7 +55963,7 @@
       "resolvedAt": "2026-12-07T01:00:53.035Z"
     },
     "land:land/bro-8849-void2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-8849-void2",
       "firstSeen": "2026-12-07T01:11:35.227Z",
@@ -55973,7 +55973,8 @@
       "lastSurfacedAt": "2026-12-07T01:11:35.227Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-07T01:57:06.345Z"
     }
   }
 }
