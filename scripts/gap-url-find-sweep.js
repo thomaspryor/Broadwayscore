@@ -181,6 +181,14 @@ function openingWindowActive() {
   } catch { return false; }
 }
 
+/** BRO-8866: drain the Wayback prefix queue in a gap (lock released, no driver running) at normal priority. Never fails the sweep. */
+function runLaneGap(minutes, why, priority = 'normal') {
+  if (!(minutes >= 1)) return;
+  log(`wayback prefix lane (${why}): ${minutes} min`);
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'wayback-prefix-lane.js'), `--budget-min=${minutes}`, `--priority=${priority}`], { cwd: ROOT, env: process.env, encoding: 'utf8', timeout: (minutes + 3) * 60e3, killSignal: 'SIGTERM' });
+  log(`wayback prefix lane: exit ${r.status === null ? 'killed' : r.status}; ${String(r.stdout || '').trim().split('\n').slice(-1)[0]}`);
+}
+
 /** One pass = rounds until a round attempts nothing (every due review of this pass searched). */
 async function runPass(state, sp, cfg, pass) {
   const row = { pass, startedAt: new Date().toISOString(), endedAt: null, attempted: 0, rounds: [] };
@@ -201,7 +209,9 @@ async function runPass(state, sp, cfg, pass) {
     if (r.interrupted) { row.interrupted = r.interrupted; break; }
     if (r.failed) continue; // stopDecision ends the pass after MAX_FAILED_ROUNDS in a row
     if (r.attempted === 0 || cfg.limit) break; // nothing due is left in this pass (or one bounded round)
-    if (openingWindowActive()) { log(`a show is in its opening window: yielding the run lock ${cfg.openingYieldMin} min`); await sleep(cfg.openingYieldMin * 60e3); }
+    // BRO-8866: the lane starves while drivers run (low priority); give it the gap between rounds, and the opening-window yield.
+    if (openingWindowActive()) { log(`a show is in its opening window: yielding the run lock ${cfg.openingYieldMin} min`); runLaneGap(cfg.openingYieldMin - 1, 'opening-window yield', 'low'); /* low: opening-night pollers keep the archive */ }
+    else runLaneGap(Number(process.env.SWEEP_LANE_GAP_MIN || 10), 'between rounds');
   }
   row.endedAt = new Date().toISOString();
   return row;

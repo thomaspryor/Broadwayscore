@@ -122,7 +122,7 @@ test('a host that refuses prefix queries (403) is exact-only: never queued, meth
 
 test('slow lane: 2xx cached + dequeued; 403 refuses the host (rest of host dropped); 503 stays queued; auth refusal stops', async () => {
   const dir = freshLane();
-  const q = (host, p) => WQ.boundPrefixQuery(`https://web.archive.org/cdx/search/cdx?url=${host}/${p}/&matchType=prefix`, { from: '2018', to: '2019' });
+  const q = (host, p) => WQ.boundPrefixQuery(`https://web.archive.org/cdx/search/cdx?url=${host}/${p}/2018/&matchType=prefix`, { from: '2018', to: '2019' });
   const a1 = q('variety.com', 'a'); const n1 = q('nytimes.com', 'a'); const n2 = q('nytimes.com', 'b'); const t1 = q('theatermania.com', 'a');
   for (const x of [a1, n1, n2, t1]) WQ.enqueuePrefix(x, {}, { dir });
   const timeouts = [];
@@ -182,7 +182,7 @@ test('the per-review caps reach runMethod: at most LANE_QUERIES_PER_REVIEW queue
 
 test('lane: one drainer at a time; refused hosts expire; a query failing every pass is parked (not re-queued) until its cooldown', async () => {
   const dir = freshLane();
-  const q1 = WQ.boundPrefixQuery('https://web.archive.org/cdx/search/cdx?url=variety.com/a/&matchType=prefix', { from: '2018', to: '2019' });
+  const q1 = WQ.boundPrefixQuery('https://web.archive.org/cdx/search/cdx?url=variety.com/a/2018/&matchType=prefix', { from: '2018', to: '2019' });
   WQ.enqueuePrefix(q1, {}, { dir });
   let release;
   const slow = WQ.drainPrefixQueue({ dir, fetchText: () => new Promise((r) => { release = () => r(''); }) });
@@ -232,7 +232,7 @@ test('pending_index hides only lane waits: failed exact lookups still count in h
 test('cache expiry is status-aware: refused/failed entries expire at their cooldown for planner AND drainer', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wqp-ttl-'));
   try {
-    const q = WQ.boundPrefixQuery('https://web.archive.org/cdx/search/cdx?url=variety.com/x/&matchType=prefix', { from: '2018', to: '2019' });
+    const q = WQ.boundPrefixQuery('https://web.archive.org/cdx/search/cdx?url=variety.com/x/2018/&matchType=prefix', { from: '2018', to: '2019' });
     const t0 = Date.parse('2026-12-01T00:00:00Z');
     const later = t0 + WQ.FAILED_COOLDOWN_MS + 3600000;
     for (const status of ['failed', 'refused']) {
@@ -253,7 +253,7 @@ test('cache expiry is status-aware: refused/failed entries expire at their coold
 test('the lane round-robins hosts (a long failing host cannot starve the rest) and bounds the limiter wait', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wqp-rr-'));
   try {
-    const q = (host, p) => WQ.boundPrefixQuery(`https://web.archive.org/cdx/search/cdx?url=${host}/${p}/&matchType=prefix`, { from: '2018', to: '2019' });
+    const q = (host, p) => WQ.boundPrefixQuery(`https://web.archive.org/cdx/search/cdx?url=${host}/${p}/2018/&matchType=prefix`, { from: '2018', to: '2019' });
     let t = Date.parse('2026-12-06T00:00:00Z');
     for (let i = 0; i < 5; i++) WQ.enqueuePrefix(q('bad.com', `p${i}`), {}, { dir, now: t + i });
     WQ.enqueuePrefix(q('good.com', 'a'), {}, { dir, now: t + 10 });
@@ -273,7 +273,7 @@ test('the lane round-robins hosts (a long failing host cannot starve the rest) a
 test('the lane stops (does not spin through the queue) once the shared backoff outlasts its budget', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wqp-bo-'));
   try {
-    const q = (host, p) => WQ.boundPrefixQuery(`https://web.archive.org/cdx/search/cdx?url=${host}/${p}/&matchType=prefix`, { from: '2018', to: '2019' });
+    const q = (host, p) => WQ.boundPrefixQuery(`https://web.archive.org/cdx/search/cdx?url=${host}/${p}/2018/&matchType=prefix`, { from: '2018', to: '2019' });
     for (let i = 0; i < 6; i++) WQ.enqueuePrefix(q(`h${i}.com`, 'a'), {}, { dir });
     let calls = 0;
     const fetchText = async () => { calls++; throw Object.assign(new Error('rate_limited: web.archive.org shared backoff, 120s to wait'), { rateLimited: true, kind: 'rate_limited', status: 429, waitTooLong: true }); };

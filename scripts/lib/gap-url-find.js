@@ -496,6 +496,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
         }
       }
       for (const q of plan.pending) lane.enqueuePrefix(q, { showId: review.showId, outletId: review.outletId });
+      if (plan.notApplicable.length) res.tried.push(`${plan.notApplicable.length} prefix quer${plan.notApplicable.length === 1 ? 'y' : 'ies'} not applicable (host-wide or section-wide scan too broad to answer): exact lookups only`);
       if (plan.parked.length) { res.pending = 'prefix_parked'; res.tried.push(`${plan.parked.length} prefix quer${plan.parked.length === 1 ? 'y' : 'ies'} the lane gave up on for now (re-queued after a cooldown)`); }
       if (plan.pending.length) { res.pending = 'prefix_queued'; res.tried.push(`${plan.pending.length} prefix quer${plan.pending.length === 1 ? 'y' : 'ies'} queued for the slow lane`); }
       if (plan.refused.length) { res.pending = res.pending || 'prefix_refused'; res.tried.push(`prefix refused for ${plan.refused.join(', ')}: exact lookups only`); }

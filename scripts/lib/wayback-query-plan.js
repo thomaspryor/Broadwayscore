@@ -22,6 +22,27 @@ function queryTarget(q) { try { return new URL(q).searchParams.get('url') || '';
 /** Host of a CDX query's url= target ("www." dropped). */
 function queryHost(q) { return queryTarget(q).replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].toLowerCase(); }
 
+/**
+ * BRO-8866: a prefix too broad to ever answer inside the lane's limit. A host-wide scan (no path) or a one-level
+ * section scan over more than ~6 months with only a regex filter on the whole archive of that section; probed live
+ * these time out or burn the shared IA budget without finding a review. A dated or title-stem path
+ * (variety.com/2001/legit/news/a-christmas-carol, theguardian.com/stage/ for a 2-month window) stays allowed.
+ */
+const OVER_BROAD_SPAN_DAYS = 190;
+function isOverBroadPrefix(q) {
+  if (!isPrefixQuery(q)) return false;
+  let u; try { u = new URL(q); } catch { return false; }
+  const target = (u.searchParams.get('url') || '').replace(/^https?:\/\//, '').replace(/^www\./, '');
+  const segs = target.split('/').slice(1).filter(Boolean); // path segments after the host
+  if (segs.some((s) => /^(?:19|20)\d\d$/.test(s))) return false; // a year segment narrows the scan
+  if (!target.endsWith('/') && segs.length) return false; // a path stem (title start) is a narrow scan
+  if (segs.length === 0) return true; // host-wide
+  if (segs.length > 1) return false;
+  const ts = (v) => { const m = /^(\d{4})(\d{2})?(\d{2})?/.exec(v || ''); return m ? Date.UTC(+m[1], m[2] ? +m[2] - 1 : 0, m[3] ? +m[3] : 1) : null; };
+  const a = ts(u.searchParams.get('from')); const b = ts(u.searchParams.get('to'));
+  return a == null || b == null || (b - a) / 86400000 > OVER_BROAD_SPAN_DAYS;
+}
+
 /** Ensure a prefix query carries from/to/limit (adds the review year window and limit=200 when missing). Pure. */
 function boundPrefixQuery(q, { from, to, limit = 200 } = {}) {
   if (!isPrefixQuery(q)) return q;
@@ -118,13 +139,60 @@ function addRefusedHost(host, { dir = laneDir(), now = Date.now() } = {}) {
   const cur = readJson(p) || {};
   cur[host] = new Date(now).toISOString(); writeAtomic(p, cur);
 }
-/** Queue a prefix query for the slow lane (idempotent; one file per query, safe across processes). */
+/** The reviews waiting on a queued query: [{showId, outletId}] (legacy files carry one as showId/outletId). */
+function waitingOf(x) {
+  const w = Array.isArray(x.waiting) ? x.waiting.slice() : [];
+  if (x.showId && !w.some((r) => r.showId === x.showId && r.outletId === x.outletId)) w.unshift({ showId: x.showId, outletId: x.outletId });
+  return w;
+}
+/**
+ * Queue a prefix query for the slow lane: ONE file per query (keyed by the CDX URL), carrying the list of reviews
+ * waiting on it (BRO-8866). Safe across processes (atomic rename; a race loses at most one waiting entry, never the query).
+ * @returns {boolean} true when this created the file.
+ */
 function enqueuePrefix(q, meta = {}, { dir = laneDir(), now = Date.now() } = {}) {
   const p = path.join(dir, 'queue', `${keyOf(q)}.json`);
   const cur = readJson(p);
-  if (cur && cur.q === q) return false;
-  writeAtomic(p, { q, host: queryHost(q), queuedAt: now, attempts: 0, ...meta });
+  const { showId, outletId, ...rest } = meta;
+  if (cur && cur.q === q) {
+    const w = waitingOf(cur);
+    if (showId && !w.some((r) => r.showId === showId && r.outletId === outletId)) { writeAtomic(p, { ...cur, file: undefined, waiting: [...w, { showId, outletId }] }); }
+    return false;
+  }
+  writeAtomic(p, { q, host: queryHost(q), queuedAt: now, attempts: 0, ...rest, ...(showId ? { showId, outletId, waiting: [{ showId, outletId }] } : {}) });
   return true;
+}
+/**
+ * One-off, idempotent in-place migration of an existing queue (BRO-8866): every file gets its waiting list, files with an
+ * over-broad prefix are removed (their reviews get 'not_applicable' for that query from planReview on the next pass,
+ * with exact lookups as the fallback), and files for queries already answered in the cache are removed.
+ * @returns {{files, kept, droppedOverBroad, droppedCached, mergedDuplicates, waitingReviews}}
+ */
+function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}) {
+  const st = { files: 0, kept: 0, droppedOverBroad: 0, droppedCached: 0, mergedDuplicates: 0, waitingReviews: 0 };
+  const seen = new Map(); // q -> kept file path (a stray second file for one q folds into the first)
+  for (const x of listQueue({ dir })) {
+    st.files++;
+    const rm = () => { if (!dryRun) { try { fs.unlinkSync(x.file); } catch { /* gone */ } } };
+    if (isOverBroadPrefix(x.q)) { st.droppedOverBroad++; rm(); continue; }
+    if (readPrefixCache(x.q, { dir, now })) { st.droppedCached++; rm(); continue; }
+    const first = seen.get(x.q);
+    if (first) {
+      st.mergedDuplicates++;
+      const keep = first.rec; const w = waitingOf(keep);
+      for (const r of waitingOf(x)) if (!w.some((y) => y.showId === r.showId && y.outletId === r.outletId)) w.push(r);
+      first.rec = { ...keep, waiting: w };
+      if (!dryRun) writeAtomic(first.file, { ...first.rec, file: undefined });
+      rm(); continue;
+    }
+    const w = waitingOf(x);
+    const rec = { ...x, waiting: w };
+    seen.set(x.q, { file: x.file, rec });
+    if (!dryRun && (!Array.isArray(x.waiting) || x.waiting.length !== w.length)) writeAtomic(x.file, { ...rec, file: undefined });
+    st.kept++;
+  }
+  for (const v of seen.values()) st.waitingReviews += v.rec.waiting.length;
+  return st;
 }
 function listQueue({ dir = laneDir() } = {}) {
   const qd = path.join(dir, 'queue');
@@ -134,13 +202,14 @@ function listQueue({ dir = laneDir() } = {}) {
 
 /**
  * Plan one review's Wayback lookups (pure apart from the cache/queue reads it is handed).
- * @returns {{exact: Array<{host,url,q}>, cached: string[], pending: string[], parked: string[], refused: string[]}}
+ * @returns {{exact: Array<{host,url,q}>, cached: string[], pending: string[], parked: string[], refused: string[], notApplicable: string[]}}
  *   cached = bodies of answered prefix queries; pending = prefix queries not answered yet; refused = hosts that 403 prefix.
  */
 function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead }) {
-  const out = { exact: exactLookupQueries(priorCandidates, hosts), cached: [], pending: [], parked: [], refused: [] };
+  const out = { exact: exactLookupQueries(priorCandidates, hosts), cached: [], pending: [], parked: [], refused: [], notApplicable: [] };
   for (const q of prefixQueries || []) {
     const h = queryHost(q);
+    if (isOverBroadPrefix(q)) { out.notApplicable.push(q); continue; } // BRO-8866: never queued; exact lookups cover it
     if (refused.has(h)) { if (!out.refused.includes(h)) out.refused.push(h); continue; }
     const c = cacheRead(q);
     if (c && c.status === 'refused' && Date.now() - (c.ts || 0) < REFUSED_HOST_TTL_MS) { if (!out.refused.includes(h)) out.refused.push(h); continue; }
@@ -159,7 +228,7 @@ function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead 
  */
 async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60000, hostConcurrency = 3, queryMs = LANE_QUERY_MS, now = Date.now, log = () => {}, env = process.env } = {}) {
   const started = now();
-  const stats = { ran: 0, ok: 0, refused: 0, failed: 0, dropped: 0, left: 0, stopped: null };
+  const stats = { ran: 0, ok: 0, refused: 0, failed: 0, dropped: 0, left: 0, unblocked: 0, stopped: null };
   // One drainer at a time (nightly + a hand run would fetch the same queries and resurrect finished entries).
   fs.mkdirSync(dir, { recursive: true });
   const release = require('./file-lock').tryAcquireFileLock(path.join(dir, 'lane.lock'), { staleMs: 0, abandonedMs: LANE_LOCK_STALE_MS });
@@ -169,9 +238,12 @@ async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60
 }
 async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats, env }) {
   const byHost = new Map();
-  // Least-tried first, then least recently tried (an outage retry goes behind fresh work).
-  const order = (x) => [x.attempts || 0, x.lastTriedAt || x.queuedAt || 0];
-  for (const x of listQueue({ dir }).sort((a, b) => order(a)[0] - order(b)[0] || order(a)[1] - order(b)[1])) {
+  // BRO-8866: most reviews unblocked first (a query that keeps failing, 3+ attempts, goes behind the rest), then
+  // least-tried, then least recently tried (an outage retry goes behind fresh work).
+  const order = (x) => [(x.attempts || 0) >= 3 ? 1 : 0, -waitingOf(x).length, x.attempts || 0, x.lastTriedAt || x.queuedAt || 0];
+  const cmp = (a, b) => { const oa = order(a); const ob = order(b); for (let i = 0; i < oa.length; i++) if (oa[i] !== ob[i]) return oa[i] - ob[i]; return 0; };
+  for (const x of listQueue({ dir }).sort(cmp)) {
+    if (isOverBroadPrefix(x.q)) { try { fs.unlinkSync(x.file); } catch { /* gone */ } stats.dropped++; continue; }
     if (!byHost.has(x.host)) byHost.set(x.host, []);
     byHost.get(x.host).push(x);
   }
@@ -190,7 +262,7 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
       const body = await fetchText(x.q, { timeoutMs: Math.min(queryMs, remaining), maxWaitMs: remaining });
       writePrefixCache(x.q, { status: 'ok', body: String(body || '') }, { dir, now: now() });
       try { fs.unlinkSync(x.file); } catch { /* gone */ }
-      stats.ok++; log(`ok ${h} ${now() - t0}ms ${x.q}`);
+      stats.ok++; stats.unblocked += waitingOf(x).length; log(`ok ${h} ${now() - t0}ms ${x.q}`);
     } catch (e) {
       // No IA keys: every query would be refused, stop. With keys sent, an auth-style 403 is this host's prefix
       // refusal (live 2026-12-06: the lane stopped on two hosts while others answered), never a lane-wide stop.
@@ -230,4 +302,4 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
 }
 
 module.exports = {
-  EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, listQueue, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };
+  EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, migrateQueue, waitingOf, isOverBroadPrefix, OVER_BROAD_SPAN_DAYS, listQueue, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };
