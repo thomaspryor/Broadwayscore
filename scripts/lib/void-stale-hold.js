@@ -80,11 +80,12 @@ async function staleHoldSettled(hold, { githubApi: api = githubApi, netGit, git 
 /** Old ask, hold gone, owner said yes: is a commit naming the card on main since the ask? GitHub search, not a deepen. */
 async function cardOnMainSince(issueId, sinceSec, { githubApi: api = githubApi } = {}) {
   const id = String(issueId || '').replace(/[^A-Za-z0-9-]/g, '');
-  const day = new Date(sinceSec * 1000).toISOString().slice(0, 19);
+  const day = new Date(sinceSec * 1000).toISOString().slice(0, 19) + 'Z';
   const res = await api(`search/commits?q=${encodeURIComponent(`repo:${REPO} ${id} committer-date:>=${day}`)}&per_page=100`);
   if (!res || !Array.isArray(res.items)) throw new Error('GitHub commit search returned no usable answer');
   const named = new RegExp(`\\b${id}(?![0-9])`, 'i');
-  return res.items.some((it) => named.test(String(it && it.commit && it.commit.message || '')));
+  // A revert naming the card is not proof it shipped (the local landedSameChange proof skips them the same way).
+  return res.items.some((it) => { const msg = String(it && it.commit && it.commit.message || ''); return named.test(msg) && !/^revert\b/i.test(msg) && !/This reverts commit/i.test(msg); });
 }
 
 module.exports = { STALE_ASK_SEC, COMPARE_FILES_CAP, isStaleAsk, compareExpectations, mainMatches, parseLsTree, githubApi, staleHoldSettled, cardOnMainSince };

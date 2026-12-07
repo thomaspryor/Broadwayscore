@@ -111,7 +111,7 @@ async function voidFacts(issue, text, deps = {}) {
   // fetch can neither hang the Void for 25+ minutes nor leave an orphan holding .git/shallow.lock. A test's git stub
   // (deps.git) stands in for the network calls too.
   const netGit = deps.netGit || (deps.git ? async (a) => deps.git(a) : (a) => require('./lib/bounded-git.js').gitBounded(a, {
-    timeoutMs: 240 * 1000, // under the CI job's 5-minute limit; a 16-hour window took up to ~280 s once (BRO-8849)
+    timeoutMs: /^ls-remote$/.test(a[0]) ? 30 * 1000 : 110 * 1000, // ls-remote + 2 fetches stay inside the CI job's 5-minute limit
     timeoutMessage: `the git fetch for the hold (asked ${askedOn}) is too slow to check locally; nothing was recorded. Check it on GitHub (compare main...${hold}) by hand`,
   }));
   // A depth-1 CI checkout has no history to search or merge-base with: deepen to 6 hours before the ask (request

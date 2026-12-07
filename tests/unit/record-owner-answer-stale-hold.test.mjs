@@ -116,3 +116,13 @@ test('runBounded resolves stdout and rejects a non-zero exit', async () => {
   assert.equal(await runBounded('sh', ['-c', 'echo hi']), 'hi');
   await assert.rejects(runBounded('sh', ['-c', 'echo bad >&2; exit 3']), /exit 3.*bad/);
 });
+
+test('cardOnMainSince: full UTC timestamp, and a revert commit is not proof', async () => {
+  const { cardOnMainSince } = await import('../../scripts/lib/void-stale-hold.js').then((m) => m.default || m);
+  let q = '';
+  const api = async (p) => { q = decodeURIComponent(p); return { items: [{ commit: { message: 'Revert "BRO-9 fix"\n\nThis reverts commit abc1234' } }] }; };
+  assert.equal(await cardOnMainSince('BRO-9', 1700000000, { githubApi: api }), false);
+  assert.match(q, /committer-date:>=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ/);
+  const ok = async () => ({ items: [{ commit: { message: 'BRO-9: real fix' } }] });
+  assert.equal(await cardOnMainSince('BRO-9', 1700000000, { githubApi: ok }), true);
+});
