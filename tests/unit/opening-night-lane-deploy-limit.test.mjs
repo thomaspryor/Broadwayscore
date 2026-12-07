@@ -24,7 +24,7 @@ test('missing, malformed, empty and too-few-sample files fall back', () => {
   }
 });
 test('a stale file or one with no updatedAt falls back', () => {
-  assert.equal(L.computeDeployLimit(mk(Array(10).fill(16), '2026-11-01T00:00:00Z'), { now: NOW }).source, 'fallback');
+  assert.equal(L.computeDeployLimit(mk(Array(10).fill(16), '2026-10-01T00:00:00Z'), { now: NOW }).source, 'fallback');
   const f = mk(Array(10).fill(16)); delete f.updatedAt;
   assert.equal(L.computeDeployLimit(f, { now: NOW }).source, 'fallback');
 });

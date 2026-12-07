@@ -19,7 +19,7 @@ const CEILING_MS = 25 * MIN;
 const MARGIN_MS = 2 * MIN;
 const PERCENTILE = 0.95;
 const MIN_SAMPLES = 8;
-const MAX_FILE_AGE_MS = 21 * 24 * 60 * MIN;
+const MAX_FILE_AGE_MS = 45 * 24 * 60 * MIN;
 const MAX_SAMPLES = 60; // newest N, so one bad week ages out
 
 function percentile(sorted, p) {
@@ -53,7 +53,7 @@ function computeDeployLimit(file, { now = Date.now(), fallbackMs = FALLBACK_MS }
   if (!ds) return fb('missing or malformed');
   const stamp = Date.parse(file.updatedAt);
   if (!Number.isFinite(stamp)) return fb('no updatedAt');
-  if (now - stamp > MAX_FILE_AGE_MS) return fb('file older than 21 days');
+  if (now - stamp > MAX_FILE_AGE_MS) return fb('file older than 45 days');
   if (ds.length < MIN_SAMPLES) return fb(`only ${ds.length} usable samples`, ds.length);
   const p = percentile([...ds].sort((x, y) => x - y), PERCENTILE);
   const ms = Math.min(CEILING_MS, Math.max(FLOOR_MS, Math.round(p + MARGIN_MS)));

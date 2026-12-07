@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * BRO-8909 W2c: measure dispatch-to-live for lane press-night deploys from real vercel-deploy.yml runs, show what the
+ * deploy port's limit (scripts/lib/opening-night-lane/deploy-limit.js) would have been against them, and optionally
+ * write data/audit/lane-deploy-durations.json (--write).
+ *
+ * A sample is one SUCCESSFUL workflow_dispatch run whose gate log says source=lane-press-night: dispatchedAt is the run's
+ * created_at, liveAt is when its "Deploy to Production" step finished (the deployment is READY then). Cancelled runs are
+ * counted but not sampled (a newer run carried their data).
+ *
+ *   node scripts/replay-lane-deploy-durations.js --from=2026-12-06T22:00:00Z --to=2026-12-07T08:00:00Z [--write] [--runs=ID,ID]
+ * Read-only against GitHub (gh api). Needs gh auth. Never dispatches anything.
+ */
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const { computeDeployLimit } = require('./lib/opening-night-lane/deploy-limit.js');
+
+const REPO = 'thomaspryor/broadwayscore';
+const OUT = path.join(__dirname, '..', 'data', 'audit', 'lane-deploy-durations.json');
+const arg = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').slice(k.length + 3);
+const gh = (args) => execFileSync('gh', ['api', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+
+function listRuns(from, to) {
+  const out = [];
+  for (let page = 1; page <= 10; page++) {
+    const r = JSON.parse(gh([`repos/${REPO}/actions/workflows/vercel-deploy.yml/runs?event=workflow_dispatch&per_page=100&page=${page}&created=${from}..${to}`]));
+    out.push(...r.workflow_runs);
+    if (r.workflow_runs.length < 100) break;
+  }
+  return out;
+}
+
+/** {source, liveAt} for one run, or null. */
+function measure(run) {
+  const jobs = JSON.parse(gh([`repos/${REPO}/actions/runs/${run.id}/jobs?per_page=100`])).jobs;
+  const gate = jobs.find((j) => j.name === 'should-deploy');
+  const deploy = jobs.find((j) => j.name === 'deploy');
+  if (!gate || !deploy) return null;
+  let source = '';
+  try { const m = gh([`repos/${REPO}/actions/jobs/${gate.id}/logs`]).match(/GATE_SOURCE: (\S*)/); source = m ? m[1] : ''; } catch { /* logs expired */ }
+  const step = (deploy.steps || []).find((s) => s.name === 'Deploy to Production');
+  return { source, liveAt: step && step.conclusion === 'success' ? step.completed_at : null };
+}
+
+function main() {
+  const from = arg('from') || '2026-12-06T22:00:00Z';
+  const to = arg('to') || new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  const only = arg('runs') ? new Set(arg('runs').split(',')) : null;
+  const runs = listRuns(from, to).filter((r) => !only || only.has(String(r.id)));
+  const samples = []; let cancelled = 0, other = 0;
+  for (const r of runs) {
+    if (r.conclusion === 'cancelled') { cancelled++; continue; }
+    if (r.conclusion !== 'success') { other++; continue; }
+    const m = measure(r);
+    if (!m || m.source !== 'lane-press-night' || !m.liveAt) continue;
+    samples.push({ runId: r.id, dispatchedAt: r.created_at, liveAt: m.liveAt });
+  }
+  samples.sort((a, b) => Date.parse(b.dispatchedAt) - Date.parse(a.dispatchedAt));
+  const file = { updatedAt: new Date().toISOString(), method: 'workflow_dispatch created_at -> Deploy to Production step completed_at, source=lane-press-night, successful runs only', window: { from, to }, samples };
+  const mins = samples.map((s) => (Date.parse(s.liveAt) - Date.parse(s.dispatchedAt)) / 60000);
+  console.log(`runs in window ${runs.length} (cancelled ${cancelled}, other ${other}); lane-press-night successful samples ${samples.length}`);
+  for (const s of samples) console.log(`  ${s.runId} dispatched ${s.dispatchedAt} live ${s.liveAt} = ${((Date.parse(s.liveAt) - Date.parse(s.dispatchedAt)) / 60000).toFixed(1)} min`);
+  if (mins.length) console.log(`actual: min ${Math.min(...mins).toFixed(1)} max ${Math.max(...mins).toFixed(1)} median ${[...mins].sort((a, b) => a - b)[Math.floor(mins.length / 2)].toFixed(1)} min; over the old 13 min: ${mins.filter((m) => m > 13).length}/${mins.length}`);
+  const lim = computeDeployLimit(file);
+  console.log(`computed limit: ${(lim.ms / 60000).toFixed(1)} min (${lim.source}: ${lim.reason}, n=${lim.n}); the fixed constant was 13.0 min`);
+  if (mins.length) console.log(`dispatches the old 13 min limit would have expired early: ${mins.filter((m) => m * 60000 > 13 * 60000).length}; the computed limit: ${mins.filter((m) => m * 60000 > lim.ms).length}`);
+  if (process.argv.includes('--write')) { fs.writeFileSync(OUT, JSON.stringify(file, null, 2) + '\n'); console.log(`wrote ${path.relative(process.cwd(), OUT)}`); }
+}
+if (require.main === module) main();
+module.exports = { measure, listRuns };
