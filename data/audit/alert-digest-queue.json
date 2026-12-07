@@ -675,5 +675,33 @@
       }
     ],
     "queuedAt": "2026-12-07T18:55:39.505Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8875",
+    "title": "Watchdog parked #linear:BRO-8875 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Pull quotes led by byline/date headers pass every guard; LA Drama Critics Circle + SoundCloud roundup pages scored as reviews\" was claimed for redispatch at 2026-12-07T18:28:32.855Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8875), then re-arm with node scripts/linear-next.js --id BRO-8875 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-07T18:44:41.490Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8890",
+    "title": "Watchdog parked #linear:BRO-8890 — redispatch never produced a launch",
+    "description": "Watchdog: card \"tests/unit: remaining bare-worktree failures after BRO-8824 (static data/*.json imports and extensionless src imports)\" was claimed for redispatch at 2026-12-07T18:30:31.423Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8890), then re-arm with node scripts/linear-next.js --id BRO-8890 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-07T18:46:30.536Z"
   }
 ]
