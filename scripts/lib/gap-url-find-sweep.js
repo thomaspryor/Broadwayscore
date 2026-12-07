@@ -300,7 +300,12 @@ function passGapLaneMin({ msLeft, windowMin, disabled = false, maxChunkMin = 30 
   return m >= 2 ? m : 0;
 }
 
-module.exports = { passGapLaneMin,
+/** BRO-8880: after a pass-gap lane chunk (null = none ran), rest instead of re-running when it ran under a minute or stopped early. Pure. */
+function passGapShouldRest(lane) {
+  return !lane || lane.ms < 60e3 || !!lane.stopped;
+}
+
+module.exports = { passGapShouldRest, passGapLaneMin,
   DEFAULTS, LIMITS, MAX_FAILED_PUSHES, MAX_FAILED_ROUNDS, passOutcome, isCapStop,
   shardOf, parseShard, inShard, shardBudgets, shardSpend, stopDecision, roundFailed, roundBudgetMin, reconcileInFlight, passGapHours, nextPassAt, envInt0, backoffBaseH,
   shardEnv, shardArgs, progress, progressLine, emptyState, loadState, saveState, config,

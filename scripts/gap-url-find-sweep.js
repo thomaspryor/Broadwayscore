@@ -181,12 +181,31 @@ function openingWindowActive() {
   } catch { return false; }
 }
 
-/** BRO-8866: drain the Wayback prefix queue in a gap (lock released, no driver running) at normal priority. Never fails the sweep. */
+/**
+ * BRO-8866: drain the Wayback prefix queue in a gap (lock released, no driver running) at normal priority. Never fails the sweep.
+ * BRO-8880: async (was spawnSync, which held SIGTERM for up to 33 min); the lane child is in LIVE so a stop kills it, then the sweep exits.
+ * Resolves { ms, stopped } (stopped = the lane's own stop reason, e.g. backoff_exceeds_budget).
+ */
 function runLaneGap(minutes, why, priority = 'normal') {
-  if (!(minutes >= 1)) return;
+  if (!(minutes >= 1) || STOPPING) return Promise.resolve({ ms: 0, stopped: 'skipped' });
   log(`wayback prefix lane (${why}): ${minutes} min`);
-  const r = spawnSync(process.execPath, [path.join(__dirname, 'wayback-prefix-lane.js'), `--budget-min=${minutes}`, `--priority=${priority}`], { cwd: ROOT, env: process.env, encoding: 'utf8', timeout: (minutes + 3) * 60e3, killSignal: 'SIGTERM' });
-  log(`wayback prefix lane: exit ${r.status === null ? 'killed' : r.status}; ${String(r.stdout || '').trim().split('\n').slice(-1)[0]}`);
+  const t0 = Date.now();
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join(__dirname, 'wayback-prefix-lane.js'), `--budget-min=${minutes}`, `--priority=${priority}`], { cwd: ROOT, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
+    LIVE.add(child);
+    let out = '';
+    child.stdout.on('data', (d) => { out = (out + d).slice(-4000); });
+    child.stderr.on('data', () => {});
+    const killer = setTimeout(() => { try { child.kill('SIGTERM'); } catch { /* gone */ } }, (minutes + 3) * 60e3);
+    child.on('close', (code) => {
+      clearTimeout(killer); LIVE.delete(child);
+      const last = out.trim().split('\n').slice(-1)[0] || '';
+      log(`wayback prefix lane: exit ${code === null ? 'killed' : code}; ${last}`);
+      if (STOPPING) process.exit(143);
+      const m = last.match(/stopped: (\S+)/);
+      resolve({ ms: Date.now() - t0, stopped: m ? m[1] : null });
+    });
+  });
 }
 
 /** One pass = rounds until a round attempts nothing (every due review of this pass searched). */
@@ -210,8 +229,8 @@ async function runPass(state, sp, cfg, pass) {
     if (r.failed) continue; // stopDecision ends the pass after MAX_FAILED_ROUNDS in a row
     if (r.attempted === 0 || cfg.limit) break; // nothing due is left in this pass (or one bounded round)
     // BRO-8866: the lane starves while drivers run (low priority); give it the gap between rounds, and the opening-window yield.
-    if (openingWindowActive()) { log(`a show is in its opening window: yielding the run lock ${cfg.openingYieldMin} min`); if (cfg.openingYieldMin >= 2) runLaneGap(cfg.openingYieldMin - 1, 'opening-window yield', 'low'); /* low: opening-night pollers keep the archive */ else await sleep(cfg.openingYieldMin * 60e3); }
-    else runLaneGap(Number(process.env.SWEEP_LANE_GAP_MIN || 10), 'between rounds');
+    if (openingWindowActive()) { log(`a show is in its opening window: yielding the run lock ${cfg.openingYieldMin} min`); if (cfg.openingYieldMin >= 2) await runLaneGap(cfg.openingYieldMin - 1, 'opening-window yield', 'low'); /* low: opening-night pollers keep the archive */ else await sleep(cfg.openingYieldMin * 60e3); }
+    else await runLaneGap(Number(process.env.SWEEP_LANE_GAP_MIN || 10), 'between rounds');
   }
   row.endedAt = new Date().toISOString();
   return row;
@@ -281,9 +300,9 @@ async function main() {
       // while 8688 prefix queries waited). Lane chunks stop before the nightly's lock window; an empty or failing lane falls back to sleep.
       while (Date.now() < at && !STOPPING) {
         const chunk = W.passGapLaneMin({ msLeft: at - Date.now(), windowMin: W.roundBudgetMin(cfg.roundMin), disabled: process.env.SWEEP_PASS_GAP_LANE === '0' });
-        const t0 = Date.now();
-        if (chunk > 0) runLaneGap(chunk, 'pass gap');
-        if (Date.now() - t0 < 60e3) await sleep(Math.min(at - Date.now(), 15 * 60e3));
+        const lane = chunk > 0 ? await runLaneGap(chunk, 'pass gap') : null;
+        // Rest 15 min when the lane had nothing to do, or stopped early (archive backoff, empty queue): never re-run it back to back.
+        if (W.passGapShouldRest(lane)) await sleep(Math.max(0, Math.min(at - Date.now(), 15 * 60e3)));
       }
     }
     const pass = state.passes.length + 1;

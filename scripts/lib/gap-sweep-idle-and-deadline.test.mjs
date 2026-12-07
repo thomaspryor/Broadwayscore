@@ -72,3 +72,18 @@ test('urlFindEligibility: waits for the lane while the queue holds its query, el
   assert.equal(GUF.urlFindEligibility(tries, { nowMs, waybackLaneWaiting: false }).ok, true);
   assert.equal(GUF.urlFindEligibility([row({ ...waitingOnly, COMMON_CRAWL: 'error' })], { nowMs, waybackLaneWaiting: true }).ok, true);
 });
+
+test('passGapShouldRest: rest after no lane, a sub-minute lane, or an early stop; not after a full chunk', () => {
+  assert.equal(W.passGapShouldRest(null), true);
+  assert.equal(W.passGapShouldRest({ ms: 5e3, stopped: null }), true);
+  assert.equal(W.passGapShouldRest({ ms: 20 * 60e3, stopped: 'backoff_exceeds_budget' }), true);
+  assert.equal(W.passGapShouldRest({ ms: 30 * 60e3, stopped: null }), false);
+});
+
+test('sweep: the lane runs async and is in LIVE, so SIGTERM is never held by a blocking spawnSync', () => {
+  const src = fs.readFileSync(path.join(here, '..', 'gap-url-find-sweep.js'), 'utf8');
+  const fn = src.slice(src.indexOf('function runLaneGap('), src.indexOf('/** One pass = rounds until'));
+  assert.doesNotMatch(fn, /spawnSync\(/);
+  assert.match(fn, /LIVE\.add\(child\)/);
+  for (const m of src.matchAll(/[^\n]*runLaneGap\([^)]*\)[^\n]*/g)) if (!/function runLaneGap/.test(m[0])) assert.match(m[0], /await runLaneGap\(/, m[0].trim());
+});
