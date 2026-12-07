@@ -35,4 +35,20 @@ function isMacOnlyCard(issue) {
   return require('./linear-dispatch.js').hasMacOnlyLabel(issue) || hasMacOnlyLine(issue.description);
 }
 
-module.exports = { MAC_ONLY_LINE_RE, hasMacOnlyLine, isMacOnlyCard };
+// BRO-8925: the Mac words the board used to count as the owner's block. A session park that names only
+// these (no key, credential or money) is Mac work, which has its own lane: --dispatch --mac-only.
+const MAC_WORK_RE = /\b(?:mac(?:\s+studio)?|launchd|iphone|simulator|xcode)\b/i;
+const NON_MAC_BLOCK_RE = /\b(?:api[- ]?keys?|tokens?|credentials?|creds|passwords?|log[- ]?ins?|spend|credits?|budget|money|paid|\$\d)/i;
+
+/**
+ * True when a session's `linear-brain create --park "<reason>"` should be refused and sent to the Mac
+ * lane. Session filers only (same scope as prose-date-wait.parkRefusedForProse): cron filers keep their own paths.
+ */
+function macParkRefused({ park, source, env } = {}) {
+  if (typeof park !== 'string' || typeof source === 'string' || (env && env.GITHUB_WORKFLOW)) return false;
+  return MAC_WORK_RE.test(park) && !NON_MAC_BLOCK_RE.test(park);
+}
+
+const MAC_PARK_REFUSAL = 'PARK-REFUSED: this reason is Mac work, not something only the owner can do. File it with --dispatch --mac-only "<what needs the Mac and why>" so the Mac lane takes it (BRO-8925). A key, password or money block can still --park.';
+
+module.exports = { MAC_ONLY_LINE_RE, hasMacOnlyLine, isMacOnlyCard, MAC_WORK_RE, macParkRefused, MAC_PARK_REFUSAL };

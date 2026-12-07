@@ -1392,7 +1392,7 @@ async function main() {
   // for you"). Started now, awaited after the awaiting-owner fetch below so
   // the two Linear round trips overlap; fail-soft and time-boxed like it.
   const linearDecisionsPromise = (async () => {
-    const { fetchOpenIssues, attachDecisionComments } = require('./notify-owner-decisions.js');
+    const { fetchOpenIssues, attachDecisionComments } = require('./lib/owner-decision-fetch.js');
     const { buildDecisionsSection } = require('./lib/owner-decision-notify.js');
     // BRO-6266: comments for the decision cards only, so the digest applies the
     // same already-answered test as the decision email.

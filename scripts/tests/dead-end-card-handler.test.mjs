@@ -42,7 +42,9 @@ test('decidePaused: an unclassified blocker is re-scoped once', () => {
 test('decidePaused: a named blocker parks with the matching kind (a fresh DECISION NEEDED is the picker\'s awaiting-owner state, not this one)', () => {
   const cases = [
     ['DECISION NEEDED: approve the paid spend for the next WE tranche?', 'decision'],
-    ['The scraper keys absent in the cloud lane, needs the Mac.', 'cloud-cannot'],
+    // BRO-8925: Mac work is its own kind (MAC-ONLY line, the Mac lane), not an owner block.
+    ['The scraper keys absent in the cloud lane, needs the Mac.', 'mac'],
+    ['The cloud session has no scraper credentials for this source.', 'cloud-cannot'],
     ['Needs a bulk paid scrape of hundreds of dollars.', 'paid-spend'],
   ];
   for (const [text, kind] of cases) {
@@ -78,6 +80,18 @@ test('decidePaused: idempotent and respects other holds', () => {
   assert.equal(H.decidePaused({ issue: held, comments: held.comments, nowMs: NOW }).reason, 'has-park-hold');
   const fresh = card({ comments: [pause('one', 5)] });
   assert.equal(H.decidePaused({ issue: fresh, comments: fresh.comments, nowMs: NOW }).action, 'leave');
+});
+
+test('BRO-8925: a mac park is a MAC-ONLY Todo card, never the owner\'s row', () => {
+  assert.equal(H.parkGoesToMacLane('mac'), true);
+  for (const k of ['decision', 'cloud-cannot', 'paid-spend', 'no-progress']) assert.equal(H.parkGoesToMacLane(k), false, k);
+  const desc = H.parkedDescription('Body.\n## Acceptance criteria\nVERIFY: node --test x.test.mjs', 'mac');
+  assert.ok(!/\bowner\b/i.test(H.parkLine('mac')));
+  assert.equal(hd.isAutomationParked(desc), false);
+  // As the handler leaves it: Todo with the mac-only label.
+  const issue = card({ description: desc, state: { name: 'Todo', type: 'unstarted' }, labels: { nodes: [{ name: 'mac-only' }] } });
+  const row = categorizeBoard([issue], { now: new Date(NOW) }).cards[0].category;
+  assert.ok(!['parked-real-block', 'parked-owner-wording', 'waiting-owner', 'paused'].includes(row), row);
 });
 
 test('park text: never mistaken for a machine park line, never says owner, files under the intended row', () => {
@@ -164,7 +178,7 @@ test('planCloseOut: the verify cap applies to the remaining budget', () => {
 test('park text: owner-hold-sweep never releases a handler park back to the picker (that would loop)', () => {
   const sweep = require('../lib/owner-hold-sweep.js');
   const old = NOW - 40 * 86400000;
-  for (const kind of ['decision', 'cloud-cannot', 'paid-spend', 'no-progress']) {
+  for (const kind of ['decision', 'mac', 'cloud-cannot', 'paid-spend', 'no-progress']) {
     const issue = { identifier: 'BRO-9601', title: 't', priority: 3, description: H.parkedDescription('Body.', kind),
       updatedAt: new Date(old).toISOString(), createdAt: new Date(old - 1e9).toISOString(), state: { name: 'Paused', type: 'backlog' }, comments: { nodes: [] } };
     assert.notEqual(sweep.classifyHold(issue, { now: new Date(NOW) }).action, 'release', kind);
@@ -187,7 +201,7 @@ test('classifyBlocker on live pause bodies: owner calls park, a technical or rec
   assert.equal(H.classifyBlocker(LIVE['BRO-518']), 'decision', 'irreversible public rewrite');
   assert.equal(H.classifyBlocker(LIVE['BRO-6380']), 'decision', 'service key');
   assert.equal(H.classifyBlocker(LIVE['BRO-5075']), null, 'recoverable data cleanup is a worker slice');
-  assert.equal(H.classifyBlocker(LIVE['BRO-4081']), 'cloud-cannot', 'the negated "no owner decision" is not a decision');
+  assert.equal(H.classifyBlocker(LIVE['BRO-4081']), 'mac', 'the negated "no owner decision" is not a decision (and Mac-local work is the Mac lane, BRO-8925)');
   const c = card({ comments: livePauses('BRO-5075') });
   assert.equal(H.decidePaused({ issue: c, comments: c.comments, nowMs: NOW }).action, 'rescope');
 });

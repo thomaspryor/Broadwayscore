@@ -19,9 +19,8 @@
  * graphql (linear-client.js graphql) like board-summary.js fetchDailyFlow.
  */
 
-const { findOwnerDecisions } = require('./owner-decision-notify.js');
-const { holdReason } = require('./owner-decision-quiet-period.js');
-const { isAutomationParked, OWNER_HOLD_PARK_RE, visualAskOpen, commentClearsOwnerGate } = require('./headless-dispatchability.js');
+const { findOwnerDecisions, ownerDecisionClosedReason } = require('./owner-decision-notify.js');
+const { isAutomationParked, OWNER_HOLD_PARK_RE, visualAskOpen } = require('./headless-dispatchability.js');
 const { parseRecheckAfterFromCard } = require('./recheck-stamp.js');
 const { TERMINAL_STATE_TYPES_GQL } = require('./linear-state-types.js');
 const { recheckVerdict } = require('./check-env-cause.js');
@@ -46,7 +45,7 @@ const CATEGORIES = [
   // BRO-6853: split by the recheck ledger's last verdict. Without a ledger every past-dated card is "waiting".
   { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: [] }, // the recheck only reports a failure
   { key: 'dated-past', label: 'Date passed, waiting for its check', handlers: ['autonomous-acceptance-recheck'] },
-  { key: 'parked-real-block', label: 'Needs a password, money or your devices', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
+  { key: 'parked-real-block', label: 'Needs a password, money or your own accounts', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
   { key: 'parked-automatic', label: 'Automatic alert or estimate', handlers: ['sweep-resolved-alert-cards', 'sweep-recovered-alert-cards'] },
   { key: 'parked-owner-wording', label: 'Says it needs you, but asks nothing', handlers: ['owner-hold-sweep'] },
   { key: 'parked-no-reason', label: 'Parked with no reason written', handlers: ['llm-triage', 'board-hygiene-sweep'] },
@@ -101,11 +100,15 @@ const PRIORITY_KEYS = { 1: 'urgent', 2: 'high', 3: 'medium', 4: 'low', 0: 'none'
 // Same priority-to-lane map as check-linear-drain-health.js tierOf.
 const TIER_BY_PRIORITY = { 1: 'p0p1', 2: 'p0p1', 3: 'p2', 4: 'p3' };
 const PARKED_REASON_RE = /^\s*PARKED\s*:(.*)$/gim;
-// A park only something outside the fleet can lift: a key or credential, money, or the owner's devices.
+// A park only the owner can lift: a key or credential, money, or the owner's own accounts.
+// BRO-8925: Mac words (mac, launchd, iphone, simulator) are gone: 27 Mac-only jobs sat in the owner's
+// row though no decision was asked. Mac work carries a MAC-ONLY line instead (mac-only-marker.js).
+// Money and the owner's own logins are named directly, since they used to match only through "mac"
+// (BRO-8011 "money tradeoff on Mac E2E", BRO-6150 "App Store Connect access (owner Mac)").
 // "key" alone, but not "key decision/question/point" (owner wording, not a credential).
 // "spend" is money, but not "spend(ing) a worker session / time / effort" (BRO-8915: two low-frequency
 // Sentry cards parked "before spending a worker session" were counted as needing the owner's money).
-const REAL_BLOCK_RE = /\b(?:api[- ]?keys?|keys?(?!\s+(?:decisions?|questions?|points?|calls?|choices?)\b)|tokens?|credentials?|creds|spend(?:ing)?(?!\s+(?:(?:a|an|the|another|more)\s+)?(?:worker|sessions?|time|effort)\b)|credits?|budget|mac|launchd|iphone|simulator)\b/i;
+const REAL_BLOCK_RE = /\b(?:api[- ]?keys?|keys?(?!\s+(?:decisions?|questions?|points?|calls?|choices?)\b)|tokens?|credentials?|creds|spend(?:ing)?(?!\s+(?:(?:a|an|the|another|more)\s+)?(?:worker|sessions?|time|effort)\b)|credits?|budget|money|subscriptions?|app store connect|apple id|search console|developer account)\b/i;
 const MACHINE_FILED_RE = /notify-pending-commercial/i;
 const MACHINE_TITLE_RE = /^\s*BSC (?:Daily|Rebuild)\b/i;
 // Skip reasons meaning the dispatcher holds the card for the owner (BRO-6443).
@@ -135,12 +138,8 @@ function waitsOnOwner(issue, bodies, { secret, nowMs }) {
   if (visualAskOpen(issue.description, bodies)) return true;
   const d = findOwnerDecisions([issue])[0];
   if (!d) return false;
-  if (commentClearsOwnerGate(bodies, issue.description)) return false;
-  if (d.question) {
-    const hold = holdReason(issue, d, { secret, now: nowMs });
-    if (hold && hold.reason === 'answered') return false;
-  }
-  return true;
+  // BRO-8925: the same open/closed rule as the Call Sheet, the emails and the digest.
+  return !ownerDecisionClosedReason(issue, d, { secret, now: nowMs });
 }
 
 /**

@@ -21,7 +21,7 @@
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { TERMINAL_STATE_TYPES } = require('./lib/linear-state-types.js');
-const { findOwnerDecisions } = require('./lib/owner-decision-notify.js');
+const { findOwnerDecisions, askableOwnerDecisions } = require('./lib/owner-decision-notify.js');
 const { findAskingSessionUrl } = require('./lib/owner-decision-session-link.js');
 const { exitFlushed } = require('./lib/exit-flushed.js');
 const { holdReason } = require('./lib/owner-decision-quiet-period.js');
@@ -55,16 +55,16 @@ function revisionOf(d) {
 
 /**
  * Open issues (with comments) → Call Sheet rows, most urgent first. Pure.
- * Same hold rule as the morning digest: a decision already recorded as answered
- * is dropped, and one with a comment that may answer it is kept but flagged.
+ * BRO-8925: the shared askableOwnerDecisions list (same as the board's waiting-owner row): a
+ * decision already answered, cleared by an OWNER-CLEARED comment, or held as unclear is dropped;
+ * one with a comment that may answer it is kept but flagged.
  */
 function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now() } = {}) {
   const byId = new Map((issues || []).filter((i) => i && i.identifier).map((i) => [i.identifier, i]));
   const rows = [];
-  for (const d of findOwnerDecisions(issues)) {
+  for (const d of askableOwnerDecisions(issues, { secret, now })) {
     const issue = byId.get(d.identifier) || {};
     const hold = holdReason(issue, d, { secret, now });
-    if (hold && hold.reason === 'answered') continue;
     const comments = (issue.comments && issue.comments.nodes) || [];
     const card = d.card || {};
     rows.push({
