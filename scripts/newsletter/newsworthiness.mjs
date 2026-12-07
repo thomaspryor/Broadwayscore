@@ -112,7 +112,7 @@ export function reviewVerdictTier(score, category) {
 export const VERDICT_VARIANTS = {
   rave:   ['rave reviews', 'near-universal praise', 'glowing notices'],
   strong: ['strong reviews', 'enthusiastic notices', 'warm critical reception'],
-  decent: ['decent reviews', 'a mostly-positive reception', 'broadly favorable notices'],
+  decent: ['decent reviews', 'a mostly-positive reception', 'favorable notices overall'],
   mixed:  ['mixed reviews', 'a divided reception', 'split notices'],
   rough:  ['rough reviews', 'mostly-pans', 'a chilly reception'],
 };

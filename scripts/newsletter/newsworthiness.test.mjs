@@ -9,7 +9,7 @@
 // Per CLAUDE.md §15 these import the real functions; no logic is copied here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSubjectFromCandidates, buildLedeSentences, trimToWordBoundary, scoreCandidates, formatClosingDay } from './newsworthiness.mjs';
+import { buildSubjectFromCandidates, buildLedeSentences, trimToWordBoundary, scoreCandidates, formatClosingDay, VERDICT_VARIANTS } from './newsworthiness.mjs';
 
 const show = (id) => ({ id, slug: id, title: id });
 const cand = (kind, headline, id = kind) => ({ kind, headline, show: show(id) });
@@ -460,4 +460,12 @@ test('catch-up in a 3+ WE opening run is never folded as opening alongside this 
   });
   const lede = JSON.stringify(buildLedeSentences(candidates, 4));
   assert.doesNotMatch(lede, /Show late[^"]*\b(opens|alongside)\b/, lede);
+});
+
+// BRO-8855: the owner banned "broadly" from the newsletter; the AI writer rejects it,
+// so the template fallback must never say it either.
+test('template verdict phrases never use "broadly"', () => {
+  for (const [tier, phrases] of Object.entries(VERDICT_VARIANTS)) {
+    for (const p of phrases) assert.doesNotMatch(p, /\bbroadly\b/i, `${tier}: ${p}`);
+  }
 });
