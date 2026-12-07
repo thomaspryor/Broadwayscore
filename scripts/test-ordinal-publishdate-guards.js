@@ -59,7 +59,7 @@ t('no raw new Date(<publishDate>) left in scripts/lib or top-level scripts/*.js'
     .concat(fs.readdirSync(__dirname).filter(f => f.endsWith('.js')).map(f => [f, path.join(__dirname, f)]));
   for (const [f, fp] of files) {
     fs.readFileSync(fp, 'utf8').split('\n').forEach((l, i) => {
-      if (/(new Date|Date\.parse)\([\w.]*publishDate\b/.test(l) && !/^\s*(\/\/|\*)/.test(l) && !/BRO-2836-ok/.test(l)) bad.push(`${f}:${i + 1}`);
+      if (/(new Date|Date\.parse)\((String\()?[\w.?]*publishDate\b/.test(l) && !/^\s*(\/\/|\*)/.test(l) && !/BRO-2836-ok/.test(l)) bad.push(`${f}:${i + 1}`);
     });
   }
   assert.deepStrictEqual(bad, [], 'use toDateMs from date-utils: ' + bad.join(', '));

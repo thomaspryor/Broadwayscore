@@ -218,7 +218,7 @@ function dailyMailArticleId(url) {
  */
 function dailyMailUrlPredatesReview(url, publishDate, anchors = DM_ID_ANCHORS) {
   const id = dailyMailArticleId(url);
-  const pub = Date.parse(String(publishDate || '').slice(0, 10));
+  const pub = require('./date-utils').toUtcDayMs(publishDate); // BRO-8865: ordinal-safe
   if (!id || Number.isNaN(pub)) return null;
   const anchor = anchors.find(([, anchorId]) => id <= anchorId);
   if (!anchor) return null;

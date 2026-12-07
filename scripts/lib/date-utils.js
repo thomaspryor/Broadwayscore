@@ -220,6 +220,17 @@ function toDateMs(value) {
 }
 
 /**
+ * BRO-8865: UTC midnight (ms) of a publishDate's calendar day, for callers that compare whole
+ * days in UTC. ISO-prefixed values keep their leading YYYY-MM-DD; ordinal/written dates
+ * ("April 11th, 2024") go through normalizeDate instead of a .slice(0, 10) that turns them into NaN.
+ */
+function toUtcDayMs(value) {
+  const s = value == null ? '' : String(value).trim();
+  const day = /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : normalizeDate(s);
+  return day ? Date.parse(day + 'T00:00:00Z') : NaN;
+}
+
+/**
  * BRO-7890: the shape of a stored review publishDate. 'day' = YYYY-MM-DD, 'month' = YYYY-MM (a deliberate
  * month-only date), 'other' = anything else (a raw timestamp, a written date): never valid in reviews.json.
  */
@@ -230,4 +241,4 @@ function classifyPublishDateFormat(value) {
   return 'other';
 }
 
-module.exports = { classifyPublishDateFormat, maxPlausibleYear, normalizeDate, parseDate, parseHistoricalDate, stripOrdinals, validateCalendarDate, toDateMs };
+module.exports = { classifyPublishDateFormat, maxPlausibleYear, normalizeDate, parseDate, parseHistoricalDate, stripOrdinals, validateCalendarDate, toDateMs, toUtcDayMs };

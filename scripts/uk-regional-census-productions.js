@@ -114,7 +114,7 @@ function groupProductions(items) {
     if (!btg && RECEIVING_HOUSES.has(p.alias.v.venue)) continue;
     const k = `${p.key}|${p.alias.v.venue}`;
     const list = byKey.get(k) || [];
-    const near = (x) => Math.abs(toDateMs(it.publishDate) - Date.parse(x.first)) / 86400000 <= REVIEW_SPAN_DAYS;
+    const near = (x) => Math.abs(toDateMs(it.publishDate) - toDateMs(x.first)) / 86400000 <= REVIEW_SPAN_DAYS;
     let g = btg
       ? groups.find((x) => x.venue === p.alias.v.venue && near(x) && btgJoins(x.key, p.key))
       : list.find(near);
@@ -127,7 +127,7 @@ function groupProductions(items) {
   }
   // A BTG review published before the full-title review it belongs to.
   for (const { it, p } of pendingBtg) {
-    const g = groups.find((x) => x.venue === p.alias.v.venue && Math.abs(toDateMs(it.publishDate) - Date.parse(x.first)) / 86400000 <= REVIEW_SPAN_DAYS
+    const g = groups.find((x) => x.venue === p.alias.v.venue && Math.abs(toDateMs(it.publishDate) - toDateMs(x.first)) / 86400000 <= REVIEW_SPAN_DAYS
       && btgJoins(x.key, p.key));
     if (g && !g.items.some((x) => x.outletId === it.outletId)) g.items.push(it);
   }
@@ -153,7 +153,7 @@ function mergeNearTitles(groups) {
   const bare = (k) => k.replace(/^the /, '');
   const out = [];
   for (const g of [...groups].sort((a, b) => bare(a.key).length - bare(b.key).length)) {
-    const into = out.find((x) => x.venue === g.venue && Math.abs(Date.parse(x.first) - Date.parse(g.first)) / 86400000 <= REVIEW_SPAN_DAYS
+    const into = out.find((x) => x.venue === g.venue && Math.abs(toDateMs(x.first) - Date.parse(g.first)) / 86400000 <= REVIEW_SPAN_DAYS
       && (bare(g.key) === bare(x.key) || (bare(g.key).startsWith(`${bare(x.key)} `) && TITLE_SUFFIX.test(bare(g.key).slice(bare(x.key).length + 1)))));
     if (!into) { out.push(g); continue; }
     if (/^the /.test(g.key) && !/^the /.test(into.key)) into.title = `The ${into.title}`;

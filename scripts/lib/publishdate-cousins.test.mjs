@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const SCRIPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RAW = /(new Date|Date\.parse)\([\w.]*publishDate\b/;
+const RAW = /(new Date|Date\.parse)\((String\()?[\w.?]*publishDate\b/;
 
 function rawHits(file) {
   return fs.readFileSync(path.join(SCRIPTS, file), 'utf8').split('\n')
@@ -37,4 +37,11 @@ test('publishWindowVerdict: ordinal publishDate inside the window is accepted li
   assert.equal(publishWindowVerdict('2024-04-11', window), null);
   assert.equal(publishWindowVerdict('April 11th, 2024', window), null);
   assert.notEqual(publishWindowVerdict('April 11th, 2019', window), null);
+});
+
+test('toUtcDayMs: ISO, ISO timestamp and ordinal land on the same UTC midnight; junk is NaN', () => {
+  const { toUtcDayMs } = require('./date-utils.js');
+  const want = Date.parse('2024-04-11T00:00:00Z');
+  for (const v of ['2024-04-11', '2024-04-11T23:30:00Z', 'April 11th, 2024', '11th April 2024']) assert.equal(toUtcDayMs(v), want, v);
+  for (const v of [null, undefined, '', 'garbage', 'For a previous production']) assert.ok(Number.isNaN(toUtcDayMs(v)), String(v));
 });

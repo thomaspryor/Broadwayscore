@@ -97,7 +97,7 @@ function evaluateRepublishedReview({ fullText, show, publishDate }) {
   // year typo on the page (Beautiful, Theater Life), not a republish: the stated day and
   // month land within a week of the review's own date once the year matches.
   const dm = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b|\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.exec(marker.snippet);
-  const pubMs = Date.parse(String(publishDate || '').slice(0, 10) + 'T00:00:00Z');
+  const pubMs = require('./date-utils').toUtcDayMs(publishDate); // BRO-8865: ordinal-safe
   if (dm && !Number.isNaN(pubMs)) {
     const mo = MONTHS.indexOf((dm[1] || dm[4]).toLowerCase()) + 1;
     const day = parseInt(dm[2] || dm[3], 10);

@@ -23,7 +23,7 @@
  */
 
 const fs = require('fs');
-const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
+const { toDateMs, normalizeDate } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 const zlib = require('zlib');
 const { SOURCES, LONDON_SOURCES, sourceFromJson } = require('./lib/outlet-census-sources');
@@ -551,7 +551,10 @@ async function runOutlet(outletId, o, shared) {
   const sinceMs = Date.parse(o.since);
   const dated = items.filter((i) => !i.publishDate || toDateMs(i.publishDate) >= sinceMs);
   const undated = dated.filter((i) => !i.publishDate).length;
-  items = dated;
+  // BRO-8865: an ordinal/written date now passes the filter above; store it as YYYY-MM-DD so
+  // seasonOf() and the regional grouping (both read the leading YYYY-MM[-DD]) see it. Raw kept.
+  items = dated.map((i) => (i.publishDate && !/^\d{4}-\d{2}/.test(String(i.publishDate)) && normalizeDate(String(i.publishDate))
+    ? { ...i, publishDate: normalizeDate(String(i.publishDate)), publishDateRaw: i.publishDate } : i));
 
   const ctx = shared.ctx;
   const corpusIds = new Set([outletId, ...(src.corpusOutletIds || [])]);

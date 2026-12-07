@@ -327,7 +327,7 @@ function judge(rec) {
   const ms = [rec.gemini, rec.openai].filter(Boolean);
   const vote = (fn, have) => { if (!have) return 'missing'; const v = ms.map(fn).filter((x) => x !== null); if (!v.length) return null; if (v.every((x) => x === false)) return v.length > 1 ? 'wrong' : 'single'; return v.some((x) => x === false) ? 'disputed' : 'ok'; };
   const ym = (d) => String(d || '').slice(0, 7);
-  out.date = vote((m) => (m.publishDate ? (String(rec.ours.date).length <= 7 || String(m.publishDate).length <= 7 ? ym(m.publishDate) === ym(rec.ours.date) : Math.abs((toDateMs(m.publishDate) - Date.parse(rec.ours.date)) / 864e5) <= 1) : null), !!rec.ours.date);
+  out.date = vote((m) => (m.publishDate ? (String(rec.ours.date).length <= 7 || String(m.publishDate).length <= 7 ? ym(m.publishDate) === ym(rec.ours.date) : Math.abs((toDateMs(m.publishDate) - toDateMs(rec.ours.date)) / 864e5) <= 1) : null), !!rec.ours.date);
   out.critic = vote((m) => (m.critic ? sameCritic(m.critic, rec.ours.critic) : null), !!rec.ours.critic);
   out.outlet = vote((m) => (m.outlet ? sameOutlet(m.outlet, rec.ours.outlet) : null), !!rec.ours.outlet);
   out.belongs = vote((m) => (m.reviewsProduction === 'yes' ? true : m.reviewsProduction === 'no' ? false : null), true);

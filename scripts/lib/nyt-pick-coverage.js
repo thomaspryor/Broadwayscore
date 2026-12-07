@@ -94,7 +94,7 @@ function sameDay(publishDate, isoDay) {
   if (!publishDate || !isoDay) return false;
   const iso = String(publishDate).match(/^\d{4}-\d{2}-\d{2}/);
   if (iso) return iso[0] === isoDay;
-  const t = Date.parse(String(publishDate).replace(/(\d+)(st|nd|rd|th)/, '$1') + ' UTC');
+  const t = Date.parse(String(publishDate).replace(/(\d+)(st|nd|rd|th)/, '$1') + ' UTC'); // BRO-2836-ok: ordinals stripped above
   return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === isoDay;
 }
 
