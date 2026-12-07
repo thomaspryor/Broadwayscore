@@ -58,7 +58,8 @@ test('one data.commoncrawl.org 403 is a short shared backoff, not a refusal, and
     assert.equal(r.status, 206);
     // A socket the server dropped under load is the same "slow down", never a breaker failure.
     const drop = Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('other side closed'), { code: 'UND_ERR_SOCKET' }) });
-    assert.equal(RL.isConnectLoadFailure(drop), true);
+    assert.equal(RL.isConnectLoadFailure(drop, RL.CC_DATA), true);
+    assert.equal(RL.isConnectLoadFailure(drop, RL.WAYBACK), false, 'Wayback keeps its breaker for real outages');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -115,4 +116,44 @@ test('the low-priority prefix lane never takes a Wayback slot ahead of a queued 
     assert.ok(hi, 'the exact lookup queued while the lane waited');
     assert.ok(lo.slotMs > hi.slotMs, `lane slot ${lo.slotMs} must come after the exact lookup's ${hi.slotMs}`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ship-check follow-ups (Codex + Claude reviewers, 2026-12-07)
+test('low priority honors maxWaitMs and ages into the normal queue instead of starving', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'bro8862-'));
+  try {
+    let t = 7_000_000;
+    const gap = 3000;
+    const now = () => t;
+    const file = path.join(dir, `${RL.WAYBACK}.json`);
+    writeFileSync(file, JSON.stringify({ nextSlotMs: t + 3 * gap, backoffUntilMs: 0, backoffMs: 0 }));
+    await assert.rejects(RL.acquire(RL.WAYBACK, { gapMs: gap, dir, now, sleep: async (m) => { t += m; }, priority: 'low', maxWaitMs: 0 }), (e) => e.waitTooLong === true);
+    // A queue that never drains (every poll a driver reserves again): the lane still gets a slot after the defer limit.
+    const sleep = async (m) => { t += m; const s = JSON.parse(require('fs').readFileSync(file, 'utf8')); s.nextSlotMs = t + 3 * gap; writeFileSync(file, JSON.stringify(s)); };
+    const got = await RL.acquire(RL.WAYBACK, { gapMs: gap, dir, now, sleep, priority: 'low' });
+    assert.ok(got.waitedMs >= RL.LOW_PRIORITY_MAX_DEFER_MS, `aged after ${got.waitedMs}ms`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a breaker that already opened is not closed by the not-sustained clamp', async () => {
+  const q = 'https://index.commoncrawl.org/CC-MAIN-2024-10-index?url=x';
+  const b = { COMMON_CRAWL: UF.INDEX_BREAKER_LIMIT, 'COMMON_CRAWL:openUntil': 1, 'COMMON_CRAWL:cooldownMs': 600000, 'COMMON_CRAWL:win': Array(19).fill(0) };
+  // cool-down expired: this caller probes; its failure must re-open (never clamp shut)
+  const deps = { indexBreaker: b, fetchText: async () => { const e = new Error('HTTP 503'); e.status = 503; throw e; } };
+  await assert.rejects(UF.fetchIndexWithRetry(q, deps, { method: 'COMMON_CRAWL', sleep: async () => {}, baseMs: 0 }));
+  assert.equal(UF.indexBreakerOpen('COMMON_CRAWL', { breaker: b }), true);
+});
+
+test('a Common Crawl file lookup has ONE queue allowance, not one per range read', async () => {
+  const Z = require('./cc-zipnum-index.js');
+  const seen = [];
+  // First read returns a tiny cluster.idx (one block), second read is that block: each waits 4s in the queue.
+  const line = 'com,example)/ 20240101000000\tcdx-00000.gz\t0\t100\t1\n';
+  const fetchRange = async (_u, _a, _b, o) => { seen.push(o.maxWaitMs); o.onWait(4000); if (seen.length === 1) return { buf: Buffer.from(line.repeat(3)), total: 1000 }; const e = new Error('HTTP 503'); e.status = 503; throw e; };
+  await assert.rejects(Z.lookup({ collection: 'CC-MAIN-2024-10', url: 'example.com/x' }, { fetchRange, maxWaitMs: 10000, timeoutMs: 30000, cacheDir: mkdtempSync(path.join(tmpdir(), 'bro8862-cc-')) }));
+  assert.deepEqual(seen, [10000, 6000]);
+});
+
+test('the exhaustion policy version moved, so v6 terminal records are re-judged under the stricter rule', () => {
+  assert.ok(RE.ROUTE_EXHAUSTION_VERSION >= 7);
 });

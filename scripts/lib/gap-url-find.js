@@ -750,7 +750,8 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
       const ratio = method ? breakerWindow(breaker, method, true) : 1;
       // BRO-8862: enough in a row but not sustained (the window still holds answers): stay closed, just under the limit,
       // so the next failure re-checks (a counter left at the limit would read as an expired breaker and probe).
-      if (method && !probing && breaker[method] >= INDEX_BREAKER_LIMIT && ratio < INDEX_BREAKER_MIN_RATIO) breaker[method] = INDEX_BREAKER_LIMIT - HEAVY_FAILURE_WEIGHT;
+      // Never for a breaker that already opened this episode (openKey set until a success): that one only closes by answering.
+      if (method && !probing && !breaker[openKey] && breaker[method] >= INDEX_BREAKER_LIMIT && ratio < INDEX_BREAKER_MIN_RATIO) breaker[method] = INDEX_BREAKER_LIMIT - HEAVY_FAILURE_WEIGHT;
       if (method && breaker[method] >= INDEX_BREAKER_LIMIT) {
         const cool = breaker[coolKey] ? Math.min(breaker[coolKey] * 2, maxCooldownMs) : cooldownMs;
         breaker[coolKey] = cool;

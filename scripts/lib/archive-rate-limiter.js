@@ -34,6 +34,9 @@ const HOST_BACKOFF = Object.freeze({ [CC_DATA]: Object.freeze({ base: 15000, max
 // BRO-8862: a low-priority caller (the Wayback prefix lane) only takes a slot when no one is queued ahead of it; it
 // polls instead of reserving, so the drivers' exact lookups (high priority, the default) always go first.
 const LOW_PRIORITY_POLL_MS = 1000;
+// ...but never forever: after this long deferring, the lane queues like everyone else (ship-check: a busy sweep keeps the
+// queue full, and a lane that never runs leaves Wayback 'pending_index' on every review).
+const LOW_PRIORITY_MAX_DEFER_MS = 60000;
 const LOCK_STALE_MS = 5000;
 const LOCK_WAIT_MS = 15000;
 
@@ -97,24 +100,25 @@ function rateLimitedError(host, detail, extra = {}) {
 async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now = Date.now, sleep = defaultSleep, dir = stateDir(), env = process.env, priority = 'high' } = {}) {
   if (disabled(env) || !host) return { slotMs: now(), waitedMs: 0 };
   if (priority === 'low') {
-    // BRO-8862: wait for an idle queue (next slot within one gap of now, no backoff), then reserve like everyone else.
-    // Time spent polling is reported as waited time (queueing), never as the caller's own work.
+    // BRO-8862: wait for an idle queue (next slot within one gap of now, no backoff), then take the slot through the normal
+    // (high) path below, which honors maxWaitMs and re-checks a backoff started while sleeping. Polling counts as waited time.
     const t0 = now();
     for (;;) {
+      const waited = now() - t0;
+      const left = maxWaitMs - waited;
+      if (waited >= LOW_PRIORITY_MAX_DEFER_MS) break; // aged: queue normally
       const st = await withState(host, (s) => {
         const t = now();
-        const slot = Math.max(t, s.nextSlotMs, s.backoffUntilMs);
-        if (slot - t <= gapMs && s.backoffUntilMs <= t) return [{ ...s, nextSlotMs: slot + gapMs }, { slot, wait: slot - t }];
-        return [null, { busyFor: slot - t }];
+        return [null, { busyFor: Math.max(t, s.nextSlotMs, s.backoffUntilMs) - t, backoff: s.backoffUntilMs > t }];
       }, { dir, sleep, now });
-      if (st.slot !== undefined) {
-        if (st.wait > 0) await sleep(st.wait);
-        return { slotMs: st.slot, waitedMs: now() - t0 };
-      }
-      const waited = now() - t0;
-      if (waited + Math.min(st.busyFor, LOW_PRIORITY_POLL_MS) > maxWaitMs) throw rateLimitedError(host, `low-priority queue, ${Math.ceil(st.busyFor / 1000)}s busy`, { waitTooLong: true, waitMs: st.busyFor });
-      await sleep(Math.min(st.busyFor, LOW_PRIORITY_POLL_MS) + Math.floor(Math.random() * 200));
+      if (st.busyFor <= gapMs && !st.backoff) break; // idle: admit now
+      const nap = Math.min(st.busyFor, LOW_PRIORITY_POLL_MS) + Math.floor(Math.random() * 200);
+      if (nap > left) throw rateLimitedError(host, `low-priority queue, ${Math.ceil(st.busyFor / 1000)}s busy`, { waitTooLong: true, waitMs: st.busyFor });
+      await sleep(nap);
     }
+    const polled = now() - t0;
+    const got = await acquire(host, { gapMs, maxWaitMs: maxWaitMs - polled, now, sleep, dir, env, priority: 'high' });
+    return { slotMs: got.slotMs, waitedMs: polled + got.waitedMs };
   }
   const res = await withState(host, (s) => {
     const t = now();
@@ -164,12 +168,15 @@ async function reportSuccess(host, { now = Date.now, dir = stateDir(), env = pro
   await withState(host, (s) => (s.backoffMs && now() >= s.backoffUntilMs ? [{ ...s, backoffMs: 0, backoffUntilMs: 0 }, null] : [null, null]), { dir, now });
 }
 
-// BRO-8862: a socket the server dropped or a connect that timed out under load is the same "slow down" as a refusal
-// (the sweep's 85 '[index_down_this_run] COMMON_CRAWL fetch failed' breaker openers were these): shared backoff, never the breaker.
-const LOAD_CODES = /ECONNREFUSED|ECONNRESET|UND_ERR_SOCKET|UND_ERR_CONNECT_TIMEOUT|ETIMEDOUT|EPIPE|EAI_AGAIN|other side closed/;
-/** True for a fetch() failure that is a refused/reset connect (cause chain included). Pure. */
-function isConnectLoadFailure(e) {
-  for (let x = e, i = 0; x && i < 4; x = x.cause, i++) if (LOAD_CODES.test(String(x.code || '')) || LOAD_CODES.test(String(x.message || ''))) return true;
+const LOAD_CODES = /ECONNREFUSED|ECONNRESET/;
+// BRO-8862: on data.commoncrawl.org a dropped socket or a connect that timed out under load is the same "slow down"
+// (the sweep's 85 '[index_down_this_run] COMMON_CRAWL fetch failed' breaker openers were these): shared backoff, not the
+// breaker. Wayback keeps the narrower set, so a real archive.org outage still reaches its breaker (ship-check).
+const CC_DATA_LOAD_CODES = /ECONNREFUSED|ECONNRESET|UND_ERR_SOCKET|UND_ERR_CONNECT_TIMEOUT|ETIMEDOUT|EPIPE|EAI_AGAIN|other side closed/;
+/** True for a fetch() failure that is a refused/reset connect (cause chain included); host widens the set for CC_DATA. Pure. */
+function isConnectLoadFailure(e, host = null) {
+  const re = host === CC_DATA ? CC_DATA_LOAD_CODES : LOAD_CODES;
+  for (let x = e, i = 0; x && i < 4; x = x.cause, i++) if (re.test(String(x.code || '')) || re.test(String(x.message || ''))) return true;
   return false;
 }
 /** True for the statuses that mean "slow down" from an archive host. Pure.
@@ -193,7 +200,7 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
   const pausable = host !== CC_INDEX;
   let r;
   try { r = await fetchImpl(url, init); } catch (e) {
-    if (pausable && isConnectLoadFailure(e)) {
+    if (pausable && isConnectLoadFailure(e, host)) {
       const b = await reportFailure(host, lim).catch(() => ({ backoffMs: 0 }));
       throw rateLimitedError(host, `${e.cause && e.cause.code ? e.cause.code : 'connect refused/reset'} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { cause: e });
     }
@@ -207,4 +214,4 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
   return r;
 }
 
-module.exports = { HOST_BACKOFF, LOW_PRIORITY_POLL_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, rateLimitedFetch, stateDir, disabled };
+module.exports = { HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, rateLimitedFetch, stateDir, disabled };

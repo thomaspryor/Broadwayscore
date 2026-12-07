@@ -350,12 +350,14 @@ async function lookup({ collection, url, prefix = /\*$/.test(url), filterRe = nu
   const localFile = ensure ? await ensure(collection, { idxDir }) : null;
   // One deadline for the whole lookup (the caller's per-query budget), not a fresh timeout per range read.
   // BRO-8862: time queued behind the shared limiter extends it (and is reported up through onWait); maxWaitMs bounds that queue.
+  // The queue allowance is one total for the whole lookup (ship-check: per read it let many waits add up past the caller's cap).
   let deadline = Date.now() + timeoutMs;
-  const waited = (w) => { deadline += w; if (onWait) onWait(w); };
+  let waitLeft = maxWaitMs != null ? maxWaitMs : timeoutMs;
+  const waited = (w) => { deadline += w; waitLeft = Math.max(0, waitLeft - w); if (onWait) onWait(w); };
   const timed = (fn) => (u, a, b) => {
     const left = deadline - Date.now();
     if (left < 500) throw Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
-    return fn(u, a, b, { timeoutMs: Math.min(60000, left), maxWaitMs: maxWaitMs != null ? maxWaitMs : left, onWait: waited });
+    return fn(u, a, b, { timeoutMs: Math.min(60000, left), maxWaitMs: waitLeft, onWait: waited });
   };
   fetchRange = timed(fetchRange);
   const target = toSurt(url);
