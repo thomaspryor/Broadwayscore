@@ -12,7 +12,7 @@
  *      workflow files that carry no budget line.
  *
  * Advisory by design (CLAUDE.md rule 19): the CLI exits 0 unless --strict.
- * The legacy list (data/audit/actions-budget-legacy.json) holds the files that
+ * The legacy list (scripts/lib/actions-budget-legacy.json) holds the files that
  * existed before the rule; only a file NOT on it needs a budget line, so the
  * audit flags every new workflow without growing a 340-file migration.
  */

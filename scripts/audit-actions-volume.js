@@ -24,7 +24,7 @@ const { parseRunsBudget, summarizeRuns, overBudget, missingBudget, perDay } = re
 
 const ROOT = path.join(__dirname, '..');
 const WF_DIR = path.join(ROOT, '.github', 'workflows');
-const LEGACY_FILE = path.join(ROOT, 'data', 'audit', 'actions-budget-legacy.json');
+const LEGACY_FILE = path.join(ROOT, 'scripts', 'lib', 'actions-budget-legacy.json');
 const REPO = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
 const SLICE_MS = 2 * 3600 * 1000;
 

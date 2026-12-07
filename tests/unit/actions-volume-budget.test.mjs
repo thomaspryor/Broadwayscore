@@ -74,7 +74,7 @@ test('fetchSlice splits a saturated slice and rejects malformed responses', asyn
 // Advisory first (CLAUDE.md rule 19): a missing header prints a diagnostic and
 // only fails the test once ACTIONS_BUDGET_STRICT=1 arms it.
 test('class guard: workflows outside the legacy list should declare a runs-budget', (t) => {
-  const legacy = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'audit', 'actions-budget-legacy.json'), 'utf8')).files;
+  const legacy = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'lib', 'actions-budget-legacy.json'), 'utf8')).files;
   const files = {};
   for (const f of fs.readdirSync(WF_DIR)) if (/\.ya?ml$/.test(f)) files[f] = fs.readFileSync(path.join(WF_DIR, f), 'utf8');
   const missing = missingBudget(files, legacy);
