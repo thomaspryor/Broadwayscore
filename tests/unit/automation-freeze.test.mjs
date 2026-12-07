@@ -307,3 +307,37 @@ test('catch-up never dispatches a send-path workflow (rule 17), and an ambiguous
   const src = fs.readFileSync(new URL('../../scripts/automation-freeze.js', import.meta.url), 'utf8');
   assert.match(src, /HTTP 4\\d\\d/, 'only a clear 4xx may drop a file from pending');
 });
+
+test('restrictToOnly keeps only named targets and rejects never-freeze, critical and unknown files (smoke-test subset)', () => {
+  const workflows = [wf('a.yml'), wf('b.yml'), wf('c.yml'), wf('landing.yml')];
+  const planned = f.planFreeze(workflows, new Set(['c.yml']), null, {}).targets;
+  assert.deepEqual(f.restrictToOnly(planned, ['a.yml', 'b.yml']), { targets: ['a.yml', 'b.yml'], rejected: [] });
+  assert.deepEqual(f.restrictToOnly(planned, []).targets, planned, 'empty subset means the full set');
+  assert.deepEqual(f.restrictToOnly(planned, ['c.yml', 'nope.yml']).rejected, ['c.yml', 'nope.yml']);
+  const nf = [...f.NEVER_FREEZE][0];
+  assert.deepEqual(f.restrictToOnly(f.planFreeze([wf(nf)], new Set(), null, {}).targets, [nf]).rejected, [nf]);
+});
+
+test('restrictToOnly: a blank supplied subset is refused, never widened to the full set', () => {
+  assert.deepEqual(f.restrictToOnly(['a.yml', 'b.yml'], [' ']).targets, []);
+  assert.equal(f.restrictToOnly(['a.yml'], [' ', '']).rejected.length, 1);
+  assert.deepEqual(f.restrictToOnly(['a.yml'], undefined).targets, ['a.yml']);
+});
+
+test('CLI: --only rejects unknown/never-freeze/blank names and refuses while a freeze is live (exit 2, no ledger written)', (t) => {
+  const { spawnSync } = require('node:child_process');
+  const dir = makeTmpDir(t, 'freeze-only-');
+  const ledger = path.join(dir, 'ledger.json');
+  const run = (...a) => spawnSync('node', ['scripts/automation-freeze.js', 'freeze', '--dry-run', `--ledger=${ledger}`, ...a], { encoding: 'utf8' });
+  const nf = [...f.NEVER_FREEZE][0];
+  for (const only of [nf, 'zzz-unknown.yml', ' ', ',,']) {
+    const r = run(`--only=${only}`);
+    assert.equal(r.status, 2, `only=${JSON.stringify(only)}: ${r.stderr}`);
+  }
+  assert.equal(fs.existsSync(ledger), false);
+  const ok = run('--only=audit-time-bomb-tests.yml');
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /1 workflows to disable/);
+  fs.writeFileSync(ledger, JSON.stringify({ status: 'frozen', frozenAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 3600e3).toISOString(), disabled: ['x.yml'], pending: [] }));
+  assert.equal(run('--only=audit-time-bomb-tests.yml').status, 2);
+});

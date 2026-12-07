@@ -23,6 +23,9 @@ on:
       hours:
         description: 'freeze only: length in hours (auto re-enable after this, max 24)'
         default: '8'
+      only:
+        description: 'freeze only: comma-separated workflow files to freeze instead of the whole set (smoke test)'
+        default: ''
       dry_run:
         description: 'Print the plan, change nothing'
         type: boolean
@@ -60,12 +63,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTION: ${{ github.event.inputs.action || 'clock' }}
           HOURS: ${{ github.event.inputs.hours || '8' }}
+          ONLY: ${{ github.event.inputs.only || '' }}
           DRY: ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
           FREEZE_CLOCK_LIVE: ${{ vars.FREEZE_CLOCK_LIVE }}
         run: |
           git config user.name "automation-freeze"
           git config user.email "freeze@broadwayscorecard.com"
-          node scripts/automation-freeze.js "$ACTION" --hours="$HOURS" $DRY 2>&1 | tee /tmp/freeze.log
+          node scripts/automation-freeze.js "$ACTION" --hours="$HOURS" --only="$ONLY" $DRY 2>&1 | tee /tmp/freeze.log
           exit "${PIPESTATUS[0]}"
 
       - name: Plan summary

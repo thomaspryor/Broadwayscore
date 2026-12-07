@@ -3,7 +3,7 @@
  * Opening-night automation freeze (BRO-934, reworked BRO-8902). Logic: scripts/lib/automation-freeze.js.
  *
  *   node scripts/automation-freeze.js clock    [--dry-run] [--shows=PATH] [--now=ISO]   press-night clock decision
- *   node scripts/automation-freeze.js freeze   [--hours=8] [--dry-run]                  manual freeze (extends a live one)
+ *   node scripts/automation-freeze.js freeze   [--hours=8] [--only=a.yml,b.yml] [--dry-run]                  manual freeze (extends a live one)
  *   node scripts/automation-freeze.js unfreeze [--dry-run]                              re-enable now
  *   node scripts/automation-freeze.js auto     [--dry-run]                              backstop: unfreeze once expired
  *
@@ -164,12 +164,12 @@ function readShows(p) {
 
 function main() {
   if (hasHelpFlag(process.argv.slice(2))) {
-    console.log('usage: automation-freeze.js clock|freeze|unfreeze|auto [--hours=N] [--dry-run] [--ledger=PATH] [--shows=PATH] [--now=ISO]');
+    console.log('usage: automation-freeze.js clock|freeze|unfreeze|auto [--hours=N] [--only=a.yml,b.yml] [--dry-run] [--ledger=PATH] [--shows=PATH] [--now=ISO]');
     return;
   }
   const mode = process.argv[2];
   if (!['clock', 'freeze', 'unfreeze', 'auto'].includes(mode)) {
-    console.error('usage: automation-freeze.js clock|freeze|unfreeze|auto [--hours=N] [--dry-run] [--ledger=PATH] [--shows=PATH] [--now=ISO]');
+    console.error('usage: automation-freeze.js clock|freeze|unfreeze|auto [--hours=N] [--only=a.yml,b.yml] [--dry-run] [--ledger=PATH] [--shows=PATH] [--now=ISO]');
     process.exit(2);
   }
   const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
@@ -234,7 +234,17 @@ function main() {
     if (mode === 'freeze') expiresAtMs = nowMs + lib.clampHours(arg('hours', 8)) * 3600e3;
     const critical = lib.parseCriticalCrons(fs.readFileSync(path.join(wfDir, 'check-cron-health.yml'), 'utf8'));
     const states = inActions ? workflowStates(repo) : null;
-    const { targets, skipped } = lib.planFreeze(workflows, critical, states, { pressNight: mode === 'clock', westEndActive: !!(clockPlan && clockPlan.westEndActive) });
+    const plan = lib.planFreeze(workflows, critical, states, { pressNight: mode === 'clock', westEndActive: !!(clockPlan && clockPlan.westEndActive) });
+    const { skipped } = plan;
+    let { targets } = plan;
+    const onlyRaw = mode === 'freeze' ? arg('only', '') : '';
+    const only = onlyRaw ? onlyRaw.split(',') : []; // smoke-test subset, manual freeze only
+    if (only.length) {
+      if (prev && prev.status === 'frozen') { console.error('::error::--only (smoke test) refused: a freeze is already live; it would merge into and re-own that ledger. Unfreeze first.'); process.exit(2); }
+      const r = lib.restrictToOnly(targets, only);
+      if (r.rejected.length) { console.error(`::error::--only names workflows that cannot be frozen (never-freeze, critical, not active, or unknown): ${r.rejected.join(', ')}`); process.exit(2); }
+      targets = r.targets;
+    }
     const note = skipped.reduce((m, s) => { m[s.why] = (m[s.why] || 0) + 1; return m; }, {});
     log(`${action}: ${targets.length} workflows to disable until ${new Date(expiresAtMs).toISOString()}, skipped ${JSON.stringify(note)}${dry ? ' (DRY RUN)' : ''}`);
     const res = applyFreeze({ prev, targets, expiresAtMs, io });

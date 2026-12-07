@@ -109,6 +109,18 @@ function planFreeze(workflows, criticalCrons, stateByFile, opts = {}) {
   return { targets, skipped };
 }
 
+// BRO-8902 smoke-test subset: a manual freeze may name the exact workflows (`only`). Every name must already be a
+// planned target, so NEVER_FREEZE, CRITICAL_CRONS, non-active and unknown files are rejected, never frozen.
+function restrictToOnly(targets, only) {
+  const want = [...new Set((only || []).map((s) => String(s).trim()).filter(Boolean))];
+  if (!want.length) {
+    // A subset was supplied (e.g. " " or ",,") but names nothing: refuse, never widen to the full set.
+    return only && only.length ? { targets: [], rejected: ['(subset names no workflow)'] } : { targets, rejected: [] };
+  }
+  const have = new Set(targets);
+  return { targets: want.filter((f) => have.has(f)), rejected: want.filter((f) => !have.has(f)) };
+}
+
 function clampHours(h) {
   const n = Number(h);
   if (!Number.isFinite(n) || n <= 0) return 8;
@@ -311,6 +323,6 @@ function auditDisabled({ states, ledger, exempt = new Set(), ledgerKnown = true 
 module.exports = {
   auditDisabled, releaseSome,
   NEVER_FREEZE, NEVER_FREEZE_PATTERN, PRESS_NIGHT_FREEZABLE_CRITICAL, MAX_FREEZE_HOURS, STUCK_GRACE_MIN,
-  parseCriticalCrons, planFreeze, clampHours, buildLedger, beginFreeze, recordDisabled, recordFailedDisable, ledgerFiles,
+  parseCriticalCrons, planFreeze, restrictToOnly, clampHours, buildLedger, beginFreeze, recordDisabled, recordFailedDisable, ledgerFiles,
   planUnfreeze, finishUnfreeze, stuckFreeze, planClockFreeze, catchUpTargets, CATCH_UP_CAP,
 };
