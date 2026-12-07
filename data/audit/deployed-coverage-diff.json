@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T22:14:27.558Z",
+  "generatedAt": "2026-12-07T23:36:47.712Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,9 +7,36 @@
   "clean": 363,
   "defective": 2,
   "byType": {
-    "score-drift": 2
+    "score-drift": 1,
+    "missing-from-prod": 1
   },
   "shows": [
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "openingDate": "2026-11-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "9 scored outlet(s) absent from the deployed payload: culturesauce, ew, independent, nydailynews, nysr, nytg, theatermania, thewrap, timeout"
+        }
+      ],
+      "missingFromProd": [
+        "culturesauce",
+        "ew",
+        "independent",
+        "nydailynews",
+        "nysr",
+        "nytg",
+        "theatermania",
+        "thewrap",
+        "timeout"
+      ],
+      "localCount": 9,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-07T23:36:39.502Z"
+    },
     {
       "showId": "pinocchio-globe-off-west-end-2026",
       "title": "Pinocchio - Globe",
@@ -18,28 +45,12 @@
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 67.79 vs local 68.25 (Δ0.46)"
+          "detail": "deployed cs 69.38 vs local 69.55 (Δ0.17)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 8,
-      "deployedCount": 8,
-      "firstDefectAt": "2026-12-07T22:14:18.810Z"
-    },
-    {
-      "showId": "seven-guitars-off-broadway-2026",
-      "title": "Seven Guitars",
-      "openingDate": "2026-11-23",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 85 vs local 84.71 (Δ0.29)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 22,
-      "deployedCount": 22,
+      "localCount": 10,
+      "deployedCount": 10,
       "firstDefectAt": "2026-12-07T22:14:18.810Z"
     }
   ],

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T22:14:27.891Z",
+  "generatedAt": "2026-12-07T23:36:48.171Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -107,11 +107,6 @@
       "id": "lear-off-west-end-2026",
       "title": "Lear",
       "openingDate": "2026-12-01"
-    },
-    {
-      "id": "a-christmas-for-the-birds-regional-2026",
-      "title": "A Christmas for the Birds",
-      "openingDate": "2026-12-05"
     }
   ],
   "skipped": [
@@ -147,11 +142,35 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
+    },
+    {
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1131,
+  "itemsScanned": 1099,
   "matchedGaps": 5,
   "possibleGaps": 3,
   "gaps": [

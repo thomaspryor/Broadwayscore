@@ -19538,7 +19538,7 @@
       "title": "Roundup gaps: 3 listed review(s) not captured across 3 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-07T22:13:45.576Z",
+      "lastSeen": "2026-12-07T23:36:04.373Z",
       "lastNotifiedAt": "2026-12-07T21:00:33.444Z",
       "lastSurfacedAt": null,
       "notifyCount": 94,
@@ -19568,7 +19568,7 @@
         "a-christmas-carol-off-broadway-2026",
         "a-christmas-carol-the-musical-off-broadway-2026"
       ],
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -55622,13 +55622,13 @@
       "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
       "firstSeen": "2026-12-05T19:11:45.300Z",
       "incidentOpenedAt": "2026-12-05T19:11:45.300Z",
-      "lastSeen": "2026-12-07T22:13:45.480Z",
+      "lastSeen": "2026-12-07T23:36:04.270Z",
       "lastNotifiedAt": "2026-12-07T12:46:34.123Z",
       "lastSurfacedAt": "2026-12-07T12:46:34.123Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "land:land/job/linear-BRO-8815-mxatfmcq": {
       "status": "resolved",
@@ -56550,7 +56550,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-8909-publish-speed": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-8909-publish-speed",
       "firstSeen": "2026-12-07T22:36:04.715Z",
@@ -56560,8 +56560,7 @@
       "lastSurfacedAt": "2026-12-07T22:36:04.715Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-07T23:17:21.718Z"
+      "linearIdentifier": null
     },
     "land:land/bro-8908-slots": {
       "status": "open",
@@ -56577,6 +56576,19 @@
       "linearIdentifier": null,
       "silentRefires": 1
     },
+    "land:land/scraper-email-sd-total": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/scraper-email-sd-total",
+      "firstSeen": "2026-12-07T23:05:28.005Z",
+      "incidentOpenedAt": "2026-12-07T23:05:28.005Z",
+      "lastSeen": "2026-12-07T23:05:28.005Z",
+      "lastNotifiedAt": "2026-12-07T23:05:28.005Z",
+      "lastSurfacedAt": "2026-12-07T23:05:28.005Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
     "land-preexisting:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its ra#fde783d6bd": {
       "status": "open",
       "disposition": "digest",
@@ -56590,19 +56602,6 @@
       "cardId": null,
       "linearIdentifier": null,
       "silentRefires": 3
-    },
-    "land:land/scraper-email-sd-total": {
-      "status": "open",
-      "disposition": "digest",
-      "title": "Landing blocked: unit-tests-node red on land/scraper-email-sd-total",
-      "firstSeen": "2026-12-07T23:05:28.005Z",
-      "incidentOpenedAt": "2026-12-07T23:05:28.005Z",
-      "lastSeen": "2026-12-07T23:05:28.005Z",
-      "lastNotifiedAt": "2026-12-07T23:05:28.005Z",
-      "lastSurfacedAt": "2026-12-07T23:05:28.005Z",
-      "notifyCount": 1,
-      "cardId": null,
-      "linearIdentifier": null
     },
     "land:land/bro-8947": {
       "status": "open",
