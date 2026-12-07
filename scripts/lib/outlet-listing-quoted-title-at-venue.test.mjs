@@ -36,3 +36,15 @@ test('headlineIsTitleAtVenue accepts the quoted form and keeps rejecting the bar
   assert.equal(helpers.headlineIsTitleAtVenue('“Lear” at the Yard Theatre', lear), true);
   assert.equal(helpers.headlineIsTitleAtVenue('Lear at the Yard Theatre', lear), false);
 });
+
+test('a trailing city after a dash does not hide the quoted form, and news tails are refused', () => {
+  assert.equal(helpers.headlineIsTitleAtVenue('“Lear” at the Yard Theatre – London', lear), true);
+  for (const tail of ['cancelled', 'postponed', 'on sale', 'sold out']) {
+    assert.equal(helpers.headlineIsTitleAtVenue(`“Lear” at the Yard Theatre ${tail}`, lear), false, tail);
+  }
+});
+
+test('an apostrophe inside a quoted title is kept', () => {
+  const show = { id: 'x', title: 'Don’t Look Up', venue: 'Almeida Theatre', status: 'open', openingDate: '2026-12-01' };
+  assert.equal(helpers.headlineIsTitleAtVenue('“Don’t Look Up” at the Almeida Theatre', show), true);
+});
