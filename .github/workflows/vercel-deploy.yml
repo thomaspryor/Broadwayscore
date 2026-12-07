@@ -38,7 +38,9 @@ on:
         default: ''
 
 # BRO-7766: rebuild-fast.yml finds its pre-warm run by this title.
-run-name: ${{ inputs.wait_for_run && format('Deploy to Vercel (pre-warm for run {0})', inputs.wait_for_run) || 'Deploy to Vercel' }}
+# BRO-8908: lane dispatches carry their source in the title so the lane can count its own in-flight builds across
+# shows (scripts/lib/opening-night-lane/deploy-port.js ghInFlightCounter). Every title consumer matches 'pre-warm'.
+run-name: ${{ inputs.wait_for_run && format('Deploy to Vercel (pre-warm for run {0})', inputs.wait_for_run) || (inputs.source == 'lane-press-night' && 'Deploy to Vercel (lane press-night)') || 'Deploy to Vercel' }}
 
 permissions:
   contents: write
