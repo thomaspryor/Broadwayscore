@@ -169,6 +169,7 @@ const { titleWordsMatchWithConfidence, buildSiblingCategoriesFromShows, pageTitl
 const { isArchiveIdentityMismatch: isStagedoorArchiveMismatch } = require('./lib/stagedoor-identity');
 const { checkArchiveCategory } = require('./lib/archive-cache-guard');
 const { loadBlocklist, findBlockedEntry } = require('./lib/poller-blocklist');
+const { archiveMirrorForeignCritic } = require('./lib/archive-mirror-guard');
 const {
   isBroadwayLocalRegion, isWestEndLocalRegion, UK_SERP_REGIONS, US_SERP_REGIONS,
 } = require('./lib/outlet-region-map');
@@ -364,6 +365,12 @@ let _globalUrlIndex = null;
 let _skipCrossShowDupeIds = null;
 // Lazy-loaded outlet registry cache for domain validation in saveReview()
 let _outletRegistryCache = null;
+function outletRegistryOutlets() {
+  if (!_outletRegistryCache) {
+    try { _outletRegistryCache = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')).outlets || {}; } catch { return {}; }
+  }
+  return _outletRegistryCache;
+}
 // Lazy-loaded cross-market sibling index for createReviewFile market guard
 let _siblingIndexCache = null;
 function getSiblingIndex() {
@@ -3265,6 +3272,15 @@ function createReviewFile(showId, reviewData, options = {}) {
     } else if (editionMismatch) {
       console.log(`    ✗ Skipping: ${editionMismatch.reason}`);
       return 'timeoutEditionMismatch';
+    }
+  }
+  // BRO-8883: a fan-archive mirror (jasonraize.net) reprints other papers' reviews;
+  // filing one under the mirror's own outlet re-created the audit's suspect every gather.
+  {
+    const mirror = archiveMirrorForeignCritic(reviewData, outletRegistryOutlets());
+    if (mirror.refuse) {
+      console.log(`    ✗ Skipping ${reviewData.url}: ${mirror.reason}`);
+      return 'archiveMirrorForeignCritic';
     }
   }
   applyGuardianPublication(reviewData);
