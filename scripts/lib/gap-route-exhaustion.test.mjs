@@ -48,8 +48,9 @@ test('URL_FIND: an index that was down on every pass keeps the route open (repla
   const ex = RE.routeExhaustion([uf(9, cdxDown), uf(5, cdxDown), uf(1, cdxDown)], 'URL_FIND');
   assert.equal(ex.exhausted, false);
   assert.deepEqual(ex.unanswered, ['WAYBACK_CDX']);
-  // answered once is enough
-  assert.equal(RE.routeExhaustion([uf(9, cdxDown), uf(5), uf(1, cdxDown)], 'URL_FIND').exhausted, true);
+  // BRO-8862: answered once is NOT enough any more: a pass whose archive errored is not clean, so 1 clean < K=3
+  assert.equal(RE.routeExhaustion([uf(9, cdxDown), uf(5), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([uf(9), uf(5), uf(1)], 'URL_FIND').exhausted, true);
 });
 
 test('URL_FIND: an archive index that failed on 4+ nights over 14+ days is unavailable, not unanswered (2026-12-03 IA refusals/outages)', () => {

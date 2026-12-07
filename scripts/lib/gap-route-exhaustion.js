@@ -120,12 +120,22 @@ const ms = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t
 
 function urlFindLib() { return require('./gap-url-find'); }
 
+// BRO-8862: the archive indexes a clean URL_FIND pass needs an answer from, and what counts as one.
+const ARCHIVE_METHODS = Object.freeze(['WAYBACK_CDX', 'COMMON_CRAWL']);
+const ARCHIVE_ANSWERS = new Set(['no_candidates', 'candidates_refused', 'not_applicable']);
+/** Did every archive method answer on this pass (no error, nothing pending)? Pure. */
+function archivesAnswered(methods, exempt = []) {
+  const m = methods || {};
+  return ARCHIVE_METHODS.every((k) => exempt.includes(k) || ARCHIVE_ANSWERS.has(m[k]));
+}
+
 /**
  * Did this one ledger row run its route cleanly and find nothing? Pure.
  * @param {object} row ledger row
+ * @param {{exempt?: string[]}} [o] archive methods proven unavailable for this review (routeExhaustion): not required to answer
  * @returns {{clean:boolean, current:boolean}} current = also counts under today's config
  */
-function cleanAttempt(row) {
+function cleanAttempt(row, { exempt = [] } = {}) {
   const r = row || {};
   const no = { clean: false, current: false };
   const cfg = ROUTE_EXHAUSTION[r.strategy];
@@ -142,6 +152,10 @@ function cleanAttempt(row) {
     if (Object.values(m).includes('candidates_refused') && !UF.refusalTrusted(r)) return no;
     const freeAnswered = UF.METHODS.some((k) => k !== 'SERP' && (m[k] === 'no_candidates' || m[k] === 'candidates_refused'));
     if (!freeAnswered) return no;
+    // BRO-8862: every archive index must have answered too. The 16-shard sweep wrote 2,491 rows with COMMON_CRAWL
+    // 'error' on 1,865 and WAYBACK_CDX out of time on 1,079, and an AGG_LINK no_candidates was enough to count them
+    // clean: K such passes closed reviews the archives never searched. 'error' / 'pending_index' / missing are not answers.
+    if (!archivesAnswered(m, exempt)) return no;
     // A search answered under an older SERP_POLICY (before the BRO-8721 fix) still counts toward K,
     // but only a pass under today's search code makes the verdict current: one more pass after a fix.
     return { clean: true, current: sinceOk && UF.serpEvidenceTrusted(r) && UF.METHODS.every((k) => k in m) };
@@ -181,8 +195,8 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   const failedDays = new Map(); // URL_FIND: index method -> UTC days its lookup was really sent and failed
   const sentDays = new Map(); // URL_FIND: index method -> UTC days its own lookup was really sent and refused (down nights need 2 of these)
   const answeredAny = new Set(); // URL_FIND: methods that answered on ANY pass (clean or not): never "unavailable"
-  for (const r of mine.slice(start)) {
-    if (changed(r.url)) continue; // attempts on a url the review no longer carries prove nothing about this one
+  const live = mine.slice(start).filter((r) => !changed(r.url)); // attempts on a url the review no longer carries prove nothing about this one
+  for (const r of live) {
     if (strategy === 'URL_FIND') {
       const errs = (r.detail && r.detail.methodErrors) || {};
       for (const [m, st] of Object.entries((r.detail && r.detail.methods) || {})) {
@@ -194,28 +208,35 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
         if (how === 'sent') { if (!sentDays.has(m)) sentDays.set(m, new Set()); sentDays.get(m).add(new Date(ms(r.ts)).toISOString().slice(0, 10)); }
       }
     }
-    const a = cleanAttempt(r);
+  }
+  // URL_FIND: an index whose lookup failed for weeks (refused here on 2+ nights) is unavailable: it is
+  // neither required to have answered on some pass nor (BRO-8862) on each clean pass.
+  const unavailable = [];
+  const unavailableEvidence = [];
+  if (strategy === 'URL_FIND') {
+    for (const m of urlFindLib().METHODS) {
+      const days = [...(failedDays.get(m) || [])].sort();
+      if (answeredAny.has(m) || (sentDays.get(m) || new Set()).size < INDEX_MIN_SENT_NIGHTS || days.length < INDEX_UNAVAILABLE_MIN_NIGHTS) continue;
+      if (ms(days[days.length - 1]) - ms(days[0]) < INDEX_UNAVAILABLE_SPAN_DAYS * 864e5) continue;
+      unavailable.push(m);
+      unavailableEvidence.push(`${m}: unavailable, its lookup failed on ${days.length} nights from ${days[0]} to ${days[days.length - 1]} (refused on ${sentDays.get(m).size}, archive down on the rest)`);
+    }
+  }
+  for (const r of live) {
+    // `answered` (which methods ever answered on an otherwise-clean pass) keeps its pre-BRO-8862 meaning, so
+    // `unanswered` still names the index that never answered rather than every method.
+    if (strategy === 'URL_FIND' && cleanAttempt(r, { exempt: ARCHIVE_METHODS }).clean) for (const [m, st] of Object.entries((r.detail && r.detail.methods) || {})) if (urlFindLib().METHOD_DONE.has(st)) answered.add(m);
+    const a = cleanAttempt(r, { exempt: unavailable });
     if (!a.clean) continue;
     clean++;
-    if (strategy === 'URL_FIND') for (const [m, st] of Object.entries((r.detail && r.detail.methods) || {})) if (urlFindLib().METHOD_DONE.has(st)) answered.add(m);
     if (a.current) current++;
     if (!lastCleanTs || ms(r.ts) > ms(lastCleanTs)) lastCleanTs = r.ts;
     evidence.push(`${strategy}: ${r.outcome} (${r.reason || '?'}) ${String(r.ts || '').slice(0, 10)} run ${r.runId || '?'}`);
   }
   // URL_FIND: every method must have answered on at least one of the passes. Replay of the
   // ledger (2026-12-03): every link found after an earlier failed search came on a night the
-  // Wayback / Common Crawl index had errored on the earlier passes.
-  const unavailable = [];
-  const unavailableEvidence = [];
-  if (strategy === 'URL_FIND') {
-    for (const m of urlFindLib().METHODS) {
-      const days = [...(failedDays.get(m) || [])].sort();
-      if (answered.has(m) || answeredAny.has(m) || (sentDays.get(m) || new Set()).size < INDEX_MIN_SENT_NIGHTS || days.length < INDEX_UNAVAILABLE_MIN_NIGHTS) continue;
-      if (ms(days[days.length - 1]) - ms(days[0]) < INDEX_UNAVAILABLE_SPAN_DAYS * 864e5) continue;
-      unavailable.push(m);
-      unavailableEvidence.push(`${m}: unavailable, its lookup failed on ${days.length} nights from ${days[0]} to ${days[days.length - 1]} (refused on ${sentDays.get(m).size}, archive down on the rest)`);
-    }
-  }
+  // Wayback / Common Crawl index had errored on the earlier passes. (answered is a subset of answeredAny,
+  // so `unavailable`, computed above from answeredAny, never names an answered method.)
   const unanswered = strategy === 'URL_FIND' ? urlFindLib().METHODS.filter((m) => !answered.has(m) && !unavailable.includes(m)) : [];
   const exhausted = clean >= cfg.k && current >= 1 && !unanswered.length;
   return { tracked: true, exhausted, clean, k: cfg.k, lastCleanTs, unanswered, unavailable, evidence: [...evidence.slice(-cfg.k), ...unavailableEvidence] };
@@ -238,4 +259,4 @@ function exhaustionGate(liveRows, strategy, { recency = null, reviewUrl = null, 
   return { ok: false, reason: RECHECK_REASON };
 }
 
-module.exports = { indexLookupFailed, ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_CLASSES, isAccessBlockedLookup, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
+module.exports = { ARCHIVE_METHODS, ARCHIVE_ANSWERS, archivesAnswered, indexLookupFailed, ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_CLASSES, isAccessBlockedLookup, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
