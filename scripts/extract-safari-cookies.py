@@ -449,7 +449,7 @@ TRACKER_COOKIE_RE = re.compile(
     r"^(_ga|_gid|_gcl_|_fbp|_fbc|_hp5_|_hj|cto_|_rdt_|_parsely_|QSI_|"
     r"DotmetricsDomainFPH|AMZN-Token|_unifiedId|FPLC|FPID|_uetsid|_uetvid|"
     r"_tt_|_pin_|__gads|__gpi|__eoi|permutive-|_lr_|_au_|_cc_id|ga4_custom|"
-    r"_nuk_sp_|_sp_|optimizely|_clck|_clsk)"
+    r"_nuk_sp_|_sp_id|_sp_ses|_sp_su|optimizely|_clck|_clsk)"
 )
 
 
