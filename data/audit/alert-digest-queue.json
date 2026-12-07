@@ -405,6 +405,33 @@
     "queuedAt": "2026-12-07T22:56:38.130Z"
   },
   {
+    "conditionKey": "land-preexisting:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its ra#fde783d6bd",
+    "title": "Test red on main: plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure]",
+    "description": "tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8728-never-run-3. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47935845691",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47935845691"
+      }
+    ],
+    "queuedAt": "2026-12-07T23:08:49.861Z"
+  },
+  {
     "conditionKey": "land:land/scraper-email-sd-total",
     "title": "Landing blocked: unit-tests-node red on land/scraper-email-sd-total",
     "description": "land.yml did not land land/scraper-email-sd-total: the unit-tests-node gate went red at c86da27c30. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47939843106",
