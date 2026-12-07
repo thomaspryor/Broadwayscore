@@ -250,6 +250,8 @@ function harness({ entries = [], issues = {}, worktrees = {}, live = new Set(), 
   const deps = {
     readLedgerEntriesFn: () => entries,
     getIssueFn: async (identifier) => issues[identifier] || null,
+    // Every candidate counts as started in the listing; getIssueFn still decides.
+    listStartedIdentifiersFn: async () => new Set(entries.map((e) => String(e.taskId).replace(/^linear:/, ''))),
     makeCheckoutFn: () => ({ wt: '/tmp/fake-checkout', sha: 'abcdef1234567', prepared: true }),
     removeCheckoutFn: () => {},
     cleanCheckoutFn: () => {},

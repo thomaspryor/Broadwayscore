@@ -100,3 +100,42 @@ test('logging failure cannot change the transport response or hide accounting', 
   assert.deepEqual(await linear.graphql('query { viewer { id } }'), { ok: true });
   assert.equal(ledger.getSharedLedger().snapshot().requests, 1);
 });
+
+// BRO-8857 incident caller: bsc-reconcile.js's started-zombie sweep read every
+// job-done card one by one (1,300 requests per sweep, ~35/min for an evening).
+// Pinned through the real client and the shared ledger: one listing page plus
+// one read per card that is actually started, however long the ledger grows.
+test('the started-zombie sweep costs one listing plus one read per started card', async (t) => {
+  setup(t);
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { sweepLinearStartedZombies } = require('../../scripts/bsc-reconcile.js');
+  const { JOB_EVENTS } = require('../../scripts/lib/dispatch-ledger.js');
+  const entries = [];
+  for (let n = 1; n <= 200; n++) {
+    entries.push({ event: JOB_EVENTS.SPAWNED, taskId: `linear:BRO-${n}`, jobId: `j${n}`, cwd: `/nonexistent/wt${n}`, ts: '2026-09-01T00:00:00.000Z' });
+    entries.push({ event: JOB_EVENTS.DONE, taskId: `linear:BRO-${n}`, jobId: `j${n}`, ts: '2026-09-01T01:00:00.000Z' });
+  }
+  const seen = [];
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    const { query } = JSON.parse(init.body);
+    seen.push(query);
+    if (/\bissues\s*\(/.test(query)) {
+      return response(200, 2000, { data: { issues: { nodes: [{ identifier: 'BRO-7' }], pageInfo: { hasNextPage: false } } } });
+    }
+    // The one listed card has since closed: stale, no further reads or writes.
+    return response(200, 1999, { data: { issue: { identifier: 'BRO-7', title: 'x', description: '', state: { type: 'completed' }, comments: { nodes: [] } } } });
+  });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-8857-sweep-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const out = await sweepLinearStartedZombies({ dryRun: false, deps: {
+    readLedgerEntriesFn: () => entries, reportFn: () => {},
+    statePath: path.join(dir, 'state.json'), ledgerPath: path.join(dir, 'ledger.jsonl'),
+  } });
+  assert.equal(out.ran, true);
+  assert.equal(seen.length, 2, `expected 1 listing + 1 issue read for 200 candidates, got ${seen.length}`);
+  assert.equal(ledger.getSharedLedger().snapshot().requests, 2);
+  const state = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8'));
+  assert.ok(state.lastRunTs, 'a finished sweep starts the 6h clock');
+});

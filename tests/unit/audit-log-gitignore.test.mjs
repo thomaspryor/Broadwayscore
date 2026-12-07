@@ -18,6 +18,10 @@ const LOCAL_ONLY = [
   'data/audit/worktree-gc.launchd.log',
   'data/audit/verify-merge-landed.log',
   'data/audit/untracked-sweep-state.json',
+  // BRO-8857: tracked copies were restored by checkout resets, re-running a
+  // 1,300-request Linear sweep every ~40 min.
+  'data/audit/linear-zombie-sweep-state.json',
+  'data/audit/linear-orphaned-inflight-state.json',
 ];
 
 for (const f of LOCAL_ONLY) {
