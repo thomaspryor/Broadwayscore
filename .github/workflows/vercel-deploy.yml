@@ -79,7 +79,6 @@ jobs:
     outputs:
       proceed: ${{ steps.check.outputs.proceed || steps.prewarm-gate.outputs.proceed }}
       reason: ${{ steps.check.outputs.reason }}
-      retry_after_sec: ${{ steps.check.outputs.retry_after_sec }}
       # BRO-8236: read by the deploy job's pre-upload redundancy check.
       urgent: ${{ steps.check.outputs.urgent }}
       baseline_url: ${{ steps.check.outputs.baseline_url }}
@@ -143,28 +142,14 @@ jobs:
           node scripts/lib/should-deploy-gate.js
           grep -q '^proceed=' "$GITHUB_OUTPUT" || { echo "::error::[content-gate] gate exited without setting proceed"; exit 1; }
 
-  # BRO-8028: a routine trigger held by the min-interval throttle must not strand
-  # its change until some later (unreliable) trigger. Wait out the interval, then
-  # dispatch one routine run; its gate decides afresh (clean => skip, so no loop).
-  # The group queues at most one waiting retry; a newer one replaces a pending one.
-  deferred-retry:
-    needs: should-deploy
-    if: needs.should-deploy.outputs.reason == 'min-interval'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    concurrency:
-      group: vercel-deploy-deferred-retry
-      cancel-in-progress: false
-    steps:
-      - name: Wait out the interval, then re-dispatch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RETRY_AFTER: ${{ needs.should-deploy.outputs.retry_after_sec }}
-        run: |
-          case "$RETRY_AFTER" in ''|*[!0-9]*) RETRY_AFTER=1800 ;; esac
-          [ "$RETRY_AFTER" -gt 3000 ] && RETRY_AFTER=3000
-          sleep "$RETRY_AFTER"
-          gh workflow run vercel-deploy.yml --repo "$GITHUB_REPOSITORY" --ref main -f source=deferred
+  # BRO-8908: the BRO-8028 `deferred-retry` job is gone. It slept up to 50 minutes on a hosted runner (30 such
+  # jobs held 1100 runner-minutes on 2026-12-07, at the peak of a night when the 40 slots ran out) just to
+  # dispatch one routine run later. A change the min-interval throttle holds now waits for the next trigger
+  # instead: the 5-minute cron, a Rebuild/Test workflow_run, an urgent or lane dispatch (a deploy always builds
+  # main's HEAD, so any deploy ships everything held), and the 3h staleness backstop (DEPLOY_BACKSTOP_MIN).
+  # Replay of 2026-12-07: from the start of each of those 30 sleeps to the next deploy that no sleeper had
+  # caused, median 9 min, p90 57 min, max 111 min (under the 180 min backstop).
+  # Do NOT put a long `sleep` back in a job here: tests/unit/workflow-long-sleep-audit.test.mjs flags it.
 
   deploy:
     needs: should-deploy
@@ -415,7 +400,7 @@ jobs:
           # "Already live" seconds after the push may be a stale Contents API read of
           # the core-data blob; a normal deploy re-asks the gate a minute later.
           # BRO-8236: the gate can also hold a no-reveal rebuild (min-interval); the
-          # hand-off run's gate job then schedules its deferred retry.
+          # hand-off run's gate job holds it too, and it ships on the next trigger (BRO-8908: no deferred-retry job).
           if grep -q '^proceed=false' "$GATE_OUT"; then handoff "deploy gate held it ($(sed -n 's/^reason=//p' "$GATE_OUT" | head -1))"; fi
           echo "go=true" >> "$GITHUB_OUTPUT"
       - name: Checkout core data
