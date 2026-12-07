@@ -10,9 +10,10 @@ import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('../../src/components/ReviewsList.tsx', import.meta.url), 'utf8');
 
 test('byline is a muted, smaller run-in span', () => {
-  const m = src.match(/const attribution = \(\s*<span className="([^"]+)">/);
+  const m = src.match(/const attribution = \(\s*<span className=\{?[`"]([^`"]+)[`"]\}?>/);
   assert.ok(m, 'attribution span exists');
-  assert.match(m[1], /text-xs/, 'smaller than the quote (text-sm)');
+  assert.match(m[1], /(^|\s)text-xs(\s|$)/, 'smaller than the quote on phones');
+  assert.match(m[1], /sm:text-sm/, 'smaller than the quote (text-base) on sm+');
   assert.match(m[1], /text-fg-muted/, 'muted color, not the quote color');
 });
 

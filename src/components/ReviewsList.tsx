@@ -359,30 +359,20 @@ function ClampedQuote({ children, className }: { children: React.ReactNode; clas
         data-testid="review-quote"
       >
         {children}
-        {expanded && (
-          <>
-            {' '}
-            <button
-              type="button"
-              onClick={() => setExpanded(false)}
-              aria-expanded={true}
-              className="inline text-xs sm:text-sm font-semibold text-brand hover:text-brand-hover min-h-0 min-w-0 align-baseline"
-              data-testid="review-quote-less"
-            >
-              less<span className="sr-only"> of this quote</span>
-            </button>
-          </>
-        )}
       </p>
-      {clamped && (
+      {/* One persistent toggle so keyboard focus stays on it when the state
+          flips. Collapsed it sits over the faded end of the second line;
+          expanded it drops under the quote. It lives outside the <p> so the
+          fade mask cannot hide it. */}
+      {toggle && (
         <button
           type="button"
-          onClick={() => setExpanded(true)}
-          aria-expanded={false}
-          className="absolute right-0 bottom-0 inline-flex items-end text-xs sm:text-sm font-semibold text-brand hover:text-brand-hover leading-snug pl-2"
-          data-testid="review-quote-more"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className={`${expanded ? 'flex items-center justify-start -mt-2 -mb-2.5' : 'absolute right-0 bottom-0 inline-flex items-end justify-end pl-2'} leading-snug text-xs sm:text-sm font-semibold text-brand hover:text-brand-hover`}
+          data-testid="review-quote-toggle"
         >
-          more<span className="sr-only"> of this quote</span>
+          {expanded ? 'less' : 'more'}<span className="sr-only"> of this quote</span>
         </button>
       )}
     </div>
@@ -458,7 +448,7 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
         <span aria-hidden="true">{review.reviewScore}</span>
       </div>
       {/* Phones: the date sits under the score box, freeing the header for the outlet's full name. */}
-      {shortDate && <span className="sm:hidden text-[11px] leading-none text-fg-muted whitespace-nowrap" data-testid="review-date-mobile">{shortDate}</span>}
+      {shortDate && <span className="sm:hidden text-[11px] leading-none text-fg-muted whitespace-nowrap" title={dateLabel} data-testid="review-date-mobile">{shortDate}</span>}
       </div>
       <div className="flex-1 min-w-0">
         {/* CRITICAL: flex children here must be <span>s. A Next.js <Link>
@@ -530,7 +520,7 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
               {leadIn}&ldquo;{withEndPunctuation(nestQuotes(review.pullQuote))}&rdquo;{attribution}
             </ClampedQuote>
           ) : (
-            <p className="leading-snug">{hasCritic && <span className="sm:hidden text-xs text-fg-muted">&mdash; {review.criticName}</span>}{attribution}</p>
+            <p className="leading-snug">{hasCritic && <span className="sm:hidden text-xs text-fg-muted" data-testid="review-byline-mobile">&mdash; {featureFlags.criticPages && review.criticSlug ? <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link> : review.criticName}{stop && <> ({stop})</>}{rating && <> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></>}</span>}{attribution}</p>
           )}
         </div>
       </div>
