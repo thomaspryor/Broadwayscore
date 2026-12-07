@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7959-b5-b",
   "planId": "bf306f7f-5f76-4ecf-ab21-668f2c69bcc4",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-07T18:37:00.465Z",
   "submitter": {
     "name": null,
@@ -53,5 +53,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-07T18:54:18.081Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added stick-man-off-west-end-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
