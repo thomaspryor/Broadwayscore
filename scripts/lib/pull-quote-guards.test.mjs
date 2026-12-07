@@ -43,3 +43,8 @@ test('LA Drama Critics Circle and SoundCloud pages are roundups, other outlets a
   assert.equal(isRoundupPageAsReview({ url: 'https://soundcloud.com/latheatrebites/funny-girl', outletId: 'soundcloud' }), true);
   assert.equal(isRoundupPageAsReview({ url: 'https://www.nytimes.com/2024/05/06/theater/x.html', outletId: 'nytimes' }), false);
 });
+
+test('an Author name never swallows the first word of the real text', () => {
+  assert.equal(stripBylineDatelineHeader('Long Title Date: May 5, 2020 Author: Bob Smith. Real text follows here.'), 'Real text follows here.');
+  assert.equal(stripBylineDatelineHeader('Review Date: March 26, 2023. Author: Jane Q. Smith. A thrilling night.'), 'A thrilling night.');
+});

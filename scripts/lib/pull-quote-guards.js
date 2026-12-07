@@ -721,7 +721,10 @@ function isMidWordTruncation(excerpt, sourceTexts) {
 // date inside the sentence ("...opened on May 6, 2024") is never touched.
 const BYLINE_MONTH = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
 const BYLINE_DATE = `${BYLINE_MONTH}\\.? \\d{1,2},? \\d{4}`;
-const BYLINE_NAME = "[A-Z][\\w.'’-]+(?:\\s+[A-Z][\\w.'’-]+){0,3}";
+// A name token never ends in a sentence period (initials like "Q." excepted), so
+// "Author: Bob Smith. Real text" stops after Smith instead of eating "Real".
+const BYLINE_TOKEN = "(?:[A-Z]\\.|[A-Z][\\w'\u2019-]+)";
+const BYLINE_NAME = `${BYLINE_TOKEN}(?:\\s+${BYLINE_TOKEN}){0,3}`;
 const BYLINE_HEADER_RES = [
   // "Date: March 26, 2023. Author: Name " (a title/section may precede it)
   new RegExp(`^[^.!?]{0,120}?\\bDate:\\s*${BYLINE_DATE}\\.?\\s*(?:Author:\\s*${BYLINE_NAME}\\.?\\s*)?`),
