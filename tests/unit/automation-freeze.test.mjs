@@ -211,3 +211,89 @@ test('audit: a hand-disabled workflow with no ledger entry is flagged; ledger-he
   assert.deepEqual(f.auditDisabled({ states, ledger: released }).unexplained, ['a.yml', 'b.yml', 'c.yml']);
   assert.equal(f.auditDisabled({ states, ledger: null, ledgerKnown: false }).unknown, true);
 });
+
+const cli = require('../../scripts/automation-freeze.js');
+const memStore = () => { const writes = []; return { writes, read: () => writes.at(-1)?.l ?? null, write: (l, m) => writes.push({ l: JSON.parse(JSON.stringify(l)), m }) }; };
+
+test('CLI applyFreeze: write-ahead lists every target before the first disable, and a kill mid-run leaves them all recoverable', () => {
+  const store = memStore();
+  const targets = Array.from({ length: 45 }, (_, i) => `w${i}.yml`);
+  let disabledCalls = 0;
+  const io = { store, dry: false, now: T0, by: 't', source: 'clock', showIds: [], disable: () => { disabledCalls += 1; if (disabledCalls === 25) throw Object.assign(new Error('killed'), { fatalKill: true }); } };
+  // a failing disable is recorded and skipped; simulate the process dying instead by reading the last durable write
+  cli.applyFreeze({ prev: null, targets, expiresAtMs: T0 + 8 * H, io });
+  assert.equal(store.writes[0].l.pending.length, 45, 'first save is the write-ahead with every target pending');
+  const mid = store.writes.find((w) => w.l.disabled.length > 0 && w.l.pending.length > 0).l; // a batched save mid-run
+  assert.deepEqual(f.ledgerFiles(mid), targets.slice().sort(), 'a batch save mid-run still lists everything it may have disabled');
+  assert.ok(store.writes.length < 10, `ledger writes are batched (${store.writes.length})`);
+});
+
+test('CLI applyPartialRelease: releases only what was enabled, keeps the freeze live and everything else recorded', () => {
+  const store = memStore();
+  let l = f.beginFreeze(null, { targets: ['update-theatr.yml', 'update-mezzanine.yml', 'x.yml'], expiresAtMs: T0 + 8 * H, now: T0 }).ledger;
+  for (const t of ['update-theatr.yml', 'update-mezzanine.yml', 'x.yml']) l = f.recordDisabled(l, t);
+  const io = { store, dry: false, now: T0 + H, enable: (file) => { if (file === 'update-mezzanine.yml') throw new Error('boom'); } };
+  const next = cli.applyPartialRelease({ ledger: l, files: ['update-theatr.yml', 'update-mezzanine.yml'], io });
+  assert.equal(next.status, 'frozen');
+  assert.deepEqual(next.disabled, ['update-mezzanine.yml', 'x.yml']); // the failed enable stays recorded
+});
+
+test('CLI applyUnfreeze: a workflow deleted while frozen (404) is dropped, a real failure stays frozen', () => {
+  const store = memStore();
+  let l = f.beginFreeze(null, { targets: ['gone.yml', 'bad.yml'], expiresAtMs: T0 + H, now: T0 }).ledger;
+  l = f.recordDisabled(f.recordDisabled(l, 'gone.yml'), 'bad.yml');
+  const io = { store, dry: false, now: T0 + 2 * H, enable: (file) => { throw new Error(file === 'gone.yml' ? 'HTTP 404: Not Found' : 'HTTP 500'); } };
+  const r = cli.applyUnfreeze({ ledger: l, plan: f.planUnfreeze(l, { now: T0 + 2 * H, auto: true }), io });
+  assert.deepEqual(r.stillDisabled, ['bad.yml']);
+  assert.equal(r.ledger.status, 'frozen');
+});
+
+test('stale live ledger: extending gets a fresh cap instead of an expiry in the past', () => {
+  const old = f.beginFreeze(null, { targets: ['a.yml'], expiresAtMs: T0 + H, now: T0 }).ledger;
+  const later = T0 + 40 * H;
+  const r = f.beginFreeze(old, { targets: ['b.yml'], expiresAtMs: later + 6 * H, now: later });
+  assert.equal(r.ledger.expiresAt, new Date(later + 6 * H).toISOString());
+  assert.deepEqual([...r.ledger.pending].sort(), ['a.yml', 'b.yml']);
+});
+
+test('unknown calendar + expired live freeze releases; an unreadable West End embargo counts as a West End night', () => {
+  const l = f.beginFreeze(null, { targets: ['a.yml'], expiresAtMs: T0 + H, now: T0, source: 'clock' }).ledger;
+  assert.equal(f.planClockFreeze({ shows: null, ledger: l, nowMs: T0 + 2 * H }).action, 'unfreeze');
+  const s = bw('galileo-2026', '2026-12-06');
+  const brokenWE = { id: 'we-2026', category: 'west-end', openingDate: '2026-12-06', embargoAt: 'not-a-date' };
+  const r = f.planClockFreeze({ shows: [s, brokenWE], ledger: null, nowMs: emb(s) - H });
+  if (r.action === 'freeze') assert.equal(r.westEndActive, true);
+});
+
+test('infrastructure the weekly freeze must not touch stays in NEVER_FREEZE', () => {
+  for (const n of ['cron-redispatch.yml', 'daily-digest.yml', 'landed-change-proof.yml', 'land-ref-prune.yml', 'linear-decision-reply-drain.yml', 'linear-unpark-drain.yml', 'lane-recording-import.yml', 'lane-rehearsal-recorded.yml', 'demo-alias-watchdog.yml']) {
+    assert.ok(f.NEVER_FREEZE.has(n), n);
+    assert.ok(fs.existsSync(`.github/workflows/${n}`), `${n} must exist (else the entry is dead)`);
+  }
+});
+
+test('workflow wiring: clock dispatches at pf3 and the last sweeps, the freeze job can write the ledger and sees FREEZE_CLOCK_LIVE', () => {
+  const clockYml = fs.readFileSync('.github/workflows/press-night-clock.yml', 'utf8');
+  assert.match(clockYml, /"\$KIND" = "pf3" \]; then\s+retry gh workflow run automation-freeze\.yml -f action=clock/);
+  assert.match(clockYml, /sw3\|swv\) retry gh workflow run automation-freeze\.yml -f action=clock/);
+  const frz = fs.readFileSync('.github/workflows/automation-freeze.yml', 'utf8');
+  assert.match(frz, /contents: write/);
+  assert.match(frz, /FREEZE_CLOCK_LIVE: \$\{\{ vars\.FREEZE_CLOCK_LIVE \}\}/);
+  assert.ok(!/already frozen/.test(frz), 'a second freeze extends, it must never fail with "already frozen"');
+  assert.match(frz, /cron: '17 \*\/2 \* \* \*'/); // backstop kept
+  const { KINDS } = require('../../scripts/lib/press-night-clock.js');
+  assert.ok(KINDS.pf3 && KINDS.sw3 && KINDS.swv, 'the kinds the clock hooks into still exist');
+});
+
+test('cron-health honors the ledger only while frozen and within 1h of expiry (the jq the workflow runs)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  if (spawnSync('jq', ['--version']).status !== 0) return; // jq ships on ubuntu-latest, where CI runs this
+  const yml = fs.readFileSync('.github/workflows/check-cron-health.yml', 'utf8');
+  const m = yml.match(/jq -r '(select\(\.status == "frozen"\)[^']*)'/);
+  assert.ok(m, 'the ledger filter must exist in check-cron-health.yml');
+  const run = (ledger) => spawnSync('jq', ['-r', m[1]], { input: JSON.stringify(ledger), encoding: 'utf8' }).stdout.trim().split('\n').filter(Boolean);
+  const l = f.beginFreeze(null, { targets: ['a.yml', 'b.yml'], expiresAtMs: Date.now() + H, now: Date.now() }).ledger; // ISO with milliseconds
+  assert.deepEqual(run(l), ['a.yml', 'b.yml']);
+  assert.deepEqual(run({ ...l, status: 'released' }), []);
+  assert.deepEqual(run({ ...l, expiresAt: new Date(Date.now() - 2 * H).toISOString() }), [], 'a stuck ledger must not hide a real disable');
+});

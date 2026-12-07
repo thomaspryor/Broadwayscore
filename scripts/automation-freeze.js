@@ -51,7 +51,9 @@ function setState(repo, file, verb) {
   gh(['api', '-X', 'PUT', `repos/${repo}/actions/workflows/${file}/${verb}`]);
 }
 
+const SAVE_EVERY = 20;
 const log = (s) => console.log(s);
+const isGone = (e) => /HTTP 404|Not Found/i.test(String((e && (e.stderr || e.message)) || e)); // workflow deleted while frozen
 const first = (e) => String((e && e.message) || e).split('\n')[0];
 
 /**
@@ -64,19 +66,23 @@ function applyFreeze({ prev, targets, expiresAtMs, io }) {
   const toDisable = ledger.pending.slice();
   if (!io.dry) io.store.write(ledger, `freeze: ${toDisable.length} pending, expires ${ledger.expiresAt}`); // write-ahead
   const failed = [];
+  let sinceSave = 0;
   for (const f of toDisable) {
     try {
       if (!io.dry) io.disable(f);
       ledger = lib.recordDisabled(ledger, f);
-      if (!io.dry) io.store.write(ledger, `disabled ${f}`);
+      sinceSave += 1;
+      // Batched saves (each is ls-remote + fetch + push, ~3s): write-ahead already lists every target as pending, so a
+      // kill between saves still re-enables all of them.
+      if (!io.dry && sinceSave >= SAVE_EVERY) { io.store.write(ledger, `disabled ${sinceSave} workflows`); sinceSave = 0; }
       log(`  disable ${f}`);
     } catch (e) {
       failed.push(f);
       ledger = lib.recordFailedDisable(ledger, f); // gh said no: it was not disabled (a kill mid-call keeps it pending, which is safe)
       console.error(`  FAILED to disable ${f}: ${first(e)}`);
-      if (!io.dry) { try { io.store.write(ledger, `failed ${f}`); } catch (e2) { console.error(`  ledger save failed: ${first(e2)}`); } }
     }
   }
+  if (!io.dry) io.store.write(ledger, `freeze done: ${ledger.disabled.length} disabled, ${failed.length} failed`);
   return { ledger, extended: begun.extended, clamped: begun.clamped, failed };
 }
 
@@ -90,6 +96,7 @@ function applyUnfreeze({ ledger, plan, io }) {
       enabled.push(f);
       log(`  enable ${f}`);
     } catch (e) {
+      if (isGone(e)) { enabled.push(f); log(`  ${f} no longer exists; dropped from the ledger`); continue; }
       stillDisabled.push(f);
       console.error(`  FAILED to enable ${f}: ${first(e)}`);
     }
@@ -97,6 +104,20 @@ function applyUnfreeze({ ledger, plan, io }) {
   const next = lib.finishUnfreeze(ledger, { stillDisabled, now: io.now });
   if (!io.dry) io.store.write(next, stillDisabled.length ? `unfreeze incomplete: ${stillDisabled.length} still disabled` : 'released');
   return { ledger: next, enabled, stillDisabled };
+}
+
+/** West End night began mid-freeze: re-enable only the critical crons it needs and drop exactly those from the ledger. */
+function applyPartialRelease({ ledger, files, io }) {
+  const enabled = [];
+  for (const f of files) {
+    try { if (!io.dry) io.enable(f); enabled.push(f); log(`  release ${f} (West End night)`); } catch (e) {
+      if (isGone(e)) { enabled.push(f); continue; }
+      console.error(`  FAILED to release ${f}: ${first(e)}`);
+    }
+  }
+  const next = lib.releaseSome(ledger, enabled, io.now);
+  if (!io.dry && enabled.length) io.store.write(next, `released ${enabled.length} West End critical cron(s)`);
+  return next;
 }
 
 /** requiredInputs: conservative text check (any `required: true` input makes a bare dispatch unsafe). */
@@ -199,6 +220,7 @@ function main() {
     reason = clockPlan.reason;
     io.showIds = clockPlan.showIds || [];
     log(`clock: ${action} (${reason}); shows=${(clockPlan.showIds || []).join(',') || '-'} westEndActive=${clockPlan.westEndActive}${expiresAtMs ? ` expires=${new Date(expiresAtMs).toISOString()}` : ''}${dry ? ' (DRY RUN)' : ''}`);
+    if (clockPlan.releaseCritical.length && prev) prev = applyPartialRelease({ ledger: prev, files: clockPlan.releaseCritical, io });
     if (['noop', 'hold'].includes(action)) {
       if (action === 'hold' && prev && prev.status === 'frozen') log('clock: calendar unknown, live freeze kept until its absolute expiry');
       return;
@@ -214,12 +236,6 @@ function main() {
     const { targets, skipped } = lib.planFreeze(workflows, critical, states, { pressNight: mode === 'clock', westEndActive: !!(clockPlan && clockPlan.westEndActive) });
     const note = skipped.reduce((m, s) => { m[s.why] = (m[s.why] || 0) + 1; return m; }, {});
     log(`${action}: ${targets.length} workflows to disable until ${new Date(expiresAtMs).toISOString()}, skipped ${JSON.stringify(note)}${dry ? ' (DRY RUN)' : ''}`);
-    // A West End night began after a freeze: put the West-End-fed critical crons back right away.
-    if (clockPlan && clockPlan.releaseCritical.length && prev) {
-      const rel = applyUnfreeze({ ledger: prev, plan: { enable: clockPlan.releaseCritical }, io: { ...io } });
-      prev = lib.ledgerFiles(rel.ledger).length ? { ...rel.ledger, status: 'frozen', disabled: (prev.disabled || []).filter((f) => !clockPlan.releaseCritical.includes(f)), pending: [] } : prev;
-      if (!dry) store.write(prev, 'released West End critical crons');
-    }
     const res = applyFreeze({ prev, targets, expiresAtMs, io });
     log(`${res.extended ? 'extended' : 'froze'}: expires ${res.ledger.expiresAt}${res.clamped ? ' (clamped to the 24h maximum)' : ''}; disabled=${res.ledger.disabled.length} failed=${res.failed.length}`);
     if (dry) log(`dry-run ledger would be: ${JSON.stringify({ frozenAt: res.ledger.frozenAt, expiresAt: res.ledger.expiresAt, files: lib.ledgerFiles(res.ledger) })}`);
@@ -233,6 +249,7 @@ function main() {
     if (!plan.enable.length) return;
     const res = applyUnfreeze({ ledger: prev, plan, io });
     if (res.stillDisabled.length) { process.exitCode = 1; return; }
+    if (process.exitCode === 3) process.exitCode = 0; // the stuck freeze was just released
     const missed = catchUp({ repo, released: res.enabled, frozenAt: prev.frozenAt, workflows: withRequiredInputs(workflows, wfDir), dry, wfDir, toMs: nowMs });
     log(`released ${res.enabled.length}; catch-up dispatched ${missed.targets.length}`);
     return;
@@ -241,4 +258,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { applyFreeze, applyUnfreeze, catchUp, withRequiredInputs, readShows };
+module.exports = { applyFreeze, applyUnfreeze, applyPartialRelease, catchUp, withRequiredInputs, readShows };

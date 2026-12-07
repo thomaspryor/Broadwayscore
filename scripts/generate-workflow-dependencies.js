@@ -162,9 +162,11 @@ function render(workflows) {
 
   L.push('## Freeze (manual-intervention nights)');
   L.push('');
-  L.push('Run the **Automation Freeze** workflow (`automation-freeze.yml`, action=freeze, hours=8): disables non-critical cron and');
-  L.push('`workflow_run` workflows, never `CRITICAL_CRONS` or the opening-night pipeline, and re-enables exactly what it disabled');
-  L.push('(manually or automatically at expiry). Runbook: `memory/opening-night-freeze-runbook.md`.');
+  L.push('The **Automation Freeze** (`automation-freeze.yml`) is driven by the press-night clock (BRO-8902): at embargo -3h the clock');
+  L.push('dispatches `action=clock`, which disables non-critical cron and `workflow_run` workflows for the shared press-night window and');
+  L.push('re-enables exactly what it disabled when the window ends (2-hourly backstop). Never `CRITICAL_CRONS` (except a short allow list on a');
+  L.push('Broadway-only night) or the opening-night pipeline. Manual: action=freeze (hours=8) / unfreeze. The ledger is the');
+  L.push('`automation-freeze-ledger` branch; recovery steps are in the header of `scripts/automation-freeze.js`.');
   L.push('');
   return L.join('\n');
 }
