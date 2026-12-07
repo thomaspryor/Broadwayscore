@@ -1734,6 +1734,7 @@ async function pollCycle() {
 }
 
 async function pollShow(show) {
+  _tbDirectState = null; // BRO-8920: per-show back-off state never carries over from a previous show in this process
   const market = isLondonMarket(show.category) ? 'west-end' : (show.category === 'regional' ? 'regional' : 'broadway');
   const isOffBroadway = show.category === 'off-broadway';
   const isWestEnd = isLondonMarket(show.category);
