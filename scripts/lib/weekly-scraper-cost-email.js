@@ -41,9 +41,10 @@ function paidLine(days, provider) {
   const w30 = billed.windowTotal(days, provider, 30);
   const monthly = w30.counted ? (w30.total / w30.counted) * 30 : 0;
   const delta = w7.total - prior.total;
-  const dir = !prior.counted || Math.abs(delta) < 0.5 ? 'flat' : delta > 0 ? `up ${usd(delta)}` : `down ${usd(-delta)}`;
-  return { provider, last7: w7.total, prior7: prior.total, priorCounted: prior.counted, delta, last30: w30.total, monthly,
-    text: `${NAMES[provider]}: ${usd(w7.total)} last 7 days (${prior.counted ? `${usd(prior.total)} the week before, ${dir}` : 'no prior week on record'}), ${usd(w30.total)} over 30 days, about ${usd(monthly)} a month.` };
+  const full = prior.counted === 7 && w7.counted === 7;
+  const dir = !full || Math.abs(delta) < 0.5 ? 'flat' : delta > 0 ? `up ${usd(delta)}` : `down ${usd(-delta)}`;
+  return { provider, last7: w7.total, prior7: prior.total, priorCounted: full ? prior.counted : 0, delta, last30: w30.total, monthly,
+    text: `${NAMES[provider]}: ${usd(w7.total)} last 7 days (${full ? `${usd(prior.total)} the week before, ${dir}` : 'no full prior week on record'}), ${usd(w30.total)} over 30 days, about ${usd(monthly)} a month.` };
 }
 
 function prepaidLines(days, today) {
