@@ -77,7 +77,7 @@ import { saveLocalRating } from '@/lib/local-ratings';
 import { useLocalRatings } from '@/hooks/useLocalRatings';
 import { LOCAL_RATINGS_MIGRATED_EVENT } from '@/components/user/LocalRatingsMigrator';
 import { supabaseRestInsert, supabaseRestUpdate } from '@/lib/supabase-rest';
-import { newPhotoId } from '@/lib/review-photo-model';
+import { uploadStagedReviewPhotos } from '@/lib/staged-review-photos';
 import { featureFlags } from '@/config/feature-flags';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { getCurrencySymbol, getRegionalLabel, getTierMarket } from '@/lib/market-utils';
@@ -489,24 +489,8 @@ function Inner({
       });
       if (error) throw new Error(error.message);
       showToast?.(<>Added to <a href="/my-shows" className="underline hover:text-white/90">My Ratings &amp; Reviews</a></>, 'success');
-      // Photos staged on a brand-new rating (BRO-6963, app parity): the review
-      // exists now, so upload them. The rating is already saved, so a failed
-      // photo is a toast, never a failed save.
-      if (data.photos?.length) {
-        const newReviewId = inserted?.id;
-        let failed = 0;
-        // Loaded only when a photo was staged, so the upload pipeline stays out of first-load JS (BRO-7486).
-        // The review row already exists, so a failed chunk load must not throw out of the save
-        // (the editor would show "Could not save" and a second tap would insert a duplicate).
-        let photos: typeof import('@/lib/review-photos') | null = null;
-        try { photos = await import('@/lib/review-photos'); } catch { photos = null; }
-        for (const file of data.photos) {
-          if (!newReviewId || !photos) { failed++; continue; }
-          try { await photos.uploadReviewPhoto({ userId: user.id, reviewId: newReviewId, photoId: newPhotoId(), file }); } catch { failed++; }
-        }
-        if (newReviewId && photos) photos.emitReviewPhotosChanged(newReviewId);
-        if (failed) showToast?.(`${failed === 1 ? 'A photo' : `${failed} photos`} didn’t upload. Add ${failed === 1 ? 'it' : 'them'} from your entry in My Ratings & Reviews.`, 'error');
-      }
+      const photoError = await uploadStagedReviewPhotos(data.photos, user.id, inserted?.id);
+      if (photoError) showToast?.(photoError, 'error');
       // Watchlist = shows you WANT to see. Rating a show means you've seen it,
       // so drop any watchlist entry (owner rule 2026-07-12 — replaces the old
       // "watchlist and rating are independent" decision). Non-fatal: the rating

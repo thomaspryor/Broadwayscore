@@ -13,6 +13,7 @@ import { useToastSafe } from '@/components/ui/Toast';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { invalidateRatingsCache } from '@/hooks/useMyRating';
 import type { RatingEditorSaveData } from '@/components/user/RatingEditor';
+import { uploadStagedReviewPhotos } from '@/lib/staged-review-photos';
 import StarRating from '@/components/user/StarRating';
 import ShowImage from '@/components/ShowImage';
 import type { UserReview } from '@/types/user';
@@ -166,7 +167,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
       if (!updated) throw new Error('This rating no longer exists. It may have been deleted elsewhere.');
       showToast?.('Rating updated.', 'success');
     } else {
-      const { error } = await supabaseRestInsert('reviews', {
+      const { data: inserted, error } = await supabaseRestInsert<{ id?: string }>('reviews', {
         user_id: user.id,
         show_id: show.id,
         rating: data.rating,
@@ -176,6 +177,8 @@ function Inner({ show }: { show: DiaryShowDetail }) {
       });
       if (error) throw new Error(error.message);
       showToast?.(<>Added to <a href="/my-shows" className="underline hover:text-white/90">My Ratings &amp; Reviews</a></>, 'success');
+      const photoError = await uploadStagedReviewPhotos(data.photos, user.id, inserted?.id);
+      if (photoError) showToast?.(photoError, 'error');
     }
     await getReviewsForShow(show.id);
   }, [user, authLoading, show.id, getReviewsForShow, showSignIn, showToast]);
@@ -334,6 +337,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
           initialCurtainTime={editingReview ? editingReview.curtain_time ?? null : pendingDraft?.curtainTime ?? null}
           initialSeat={editingReview ? editingReview.seat ?? null : pendingDraft?.seat ?? null}
           presentation="modal"
+          stagePhotos={!!user}
           onSave={handleSaveReview}
           onSaved={handleRateSaved}
           onCancel={handleCancelRate}

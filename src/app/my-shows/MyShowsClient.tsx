@@ -10,6 +10,7 @@ import { useWatchlist } from '@/hooks/useWatchlist';
 import { invalidateRatingsCache } from '@/hooks/useMyRating';
 import StarRating from '@/components/user/StarRating';
 import type { RatingEditorSaveData } from '@/components/user/RatingEditor';
+import { uploadStagedReviewPhotos } from '@/lib/staged-review-photos';
 import { supabaseRestDelete, supabaseRestInsert, supabaseRestSelect, supabaseRestUpdate } from '@/lib/supabase-rest';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { diaryDetailText } from '@/lib/review-showtime';
@@ -361,7 +362,7 @@ export default function MyShowsClient() {
       if (error) throw new Error(error.message);
       if (!updated) throw new Error('This rating no longer exists. It may have been deleted elsewhere.');
     } else {
-      const { error } = await supabaseRestInsert('reviews', {
+      const { data: inserted, error } = await supabaseRestInsert<{ id?: string }>('reviews', {
         user_id: user.id,
         show_id: ratingTarget.id,
         rating: data.rating,
@@ -370,13 +371,15 @@ export default function MyShowsClient() {
         ...data.showtimeSeat,
       });
       if (error) throw new Error(error.message);
+      const photoError = await uploadStagedReviewPhotos(data.photos, user.id, inserted?.id);
+      if (photoError) showToast?.(photoError, 'error');
       // Rating a show means you've seen it — drop any watchlist entry (parity
       // with ShowHeroRedesign.handleSaveReview). Best-effort: rating already saved.
       try { await effectiveRemoveFromWatchlist(ratingTarget.id); } catch { /* non-fatal */ }
     }
     await getAllReviews();
     invalidateRatingsCache();
-  }, [isMockMode, user, ratingTarget, effectiveRemoveFromWatchlist, getAllReviews]);
+  }, [isMockMode, user, ratingTarget, effectiveRemoveFromWatchlist, getAllReviews, showToast]);
 
   // Load show lookup data (abort if mock mode activates mid-flight)
   useEffect(() => {
@@ -873,6 +876,7 @@ export default function MyShowsClient() {
           initialSeat={ratingTarget.initialSeat}
           suggestedShowtime={ratingTarget.suggestedShowtime}
           presentation="modal"
+          stagePhotos={!!user}
           onSave={handleInlineRatingSave}
           onSaved={() => setRatingTarget(null)}
           onCancel={() => setRatingTarget(null)}
