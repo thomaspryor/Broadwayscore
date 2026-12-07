@@ -1064,5 +1064,36 @@
       }
     ],
     "queuedAt": "2026-12-07T10:42:45.173Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8880-sweep-gaps",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-8880-sweep-gaps",
+    "description": "land.yml did not land land/bro-8880-sweep-gaps: the scripts-lib-tests gate went red at 9e18c244e6. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47797676401",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8880-sweep-gaps"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "9e18c244e6e7ecf929ffcc2e6446ae8f9269b73d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47797676401"
+      }
+    ],
+    "queuedAt": "2026-12-07T10:44:00.162Z"
   }
 ]
