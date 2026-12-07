@@ -7,6 +7,6 @@ import { readFileSync } from 'node:fs';
 test('every phone rating span labels its rating for screen readers', () => {
   const src = readFileSync(new URL('../../src/components/ReviewsList.tsx', import.meta.url), 'utf8');
   const lines = src.split('\n').filter((l) => l.includes('review-original-rating-mobile'));
-  assert.ok(lines.length >= 2, 'expected the byline and the no-date variants');
+  assert.ok(lines.length >= 1, 'expected the phone byline rating span');
   for (const l of lines) assert.match(l, /aria-label=\{`Rated \$\{rating\}`\}/);
 });

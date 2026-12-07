@@ -22,7 +22,8 @@ test('the dash is decorative and the name keeps a screen-reader "By"', () => {
 });
 
 test('every quote paragraph carries the byline inline', () => {
-  const paras = [...src.matchAll(/<p className="text-sm sm:text-base [^"]*">([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+  // Score-rail card (2026-12-07): each quote renders through ClampedQuote.
+  const paras = [...src.matchAll(/<ClampedQuote className=[^>]*>([\s\S]*?)<\/ClampedQuote>/g)].map((m) => m[1]);
   assert.ok(paras.length >= 3, 'quote, summary and pullQuote paragraphs');
   for (const body of paras) assert.match(body, /\{attribution\}/);
 });
