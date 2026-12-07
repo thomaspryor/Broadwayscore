@@ -234,7 +234,7 @@ function realBlockQuestion(issue, { env = process.env } = {}) {
   const gate = require('./owner-escalation-gate.js');
   const owns = gate.checkOwnerAsk({ question: reason }, { env });
   const category = owns.owner && gate.CATEGORIES.includes(owns.category) ? owns.category : null;
-  if (!category && gate.enforced(env)) return null;
+  if (!category && gate.enforced(env) && env.OWNER_ESCALATION_GATE_DISABLED !== '1') return null;
   const title = String(issue.title || issue.identifier).replace(/["\n]/g, ' ').trim().slice(0, 90);
   const text = [
     `DECISION NEEDED: Keep "${title}" waiting for you, or close it?`,

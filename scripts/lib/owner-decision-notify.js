@@ -242,7 +242,7 @@ function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = pro
   const byId = new Map((issues || []).filter(Boolean).map((i) => [i.identifier, i]));
   const holds = new Map();
   // BRO-8925: the shared open list (drops OWNER-CLEARED and answered cards, as the board does).
-  const decisions = openOwnerDecisions(issues, { secret, now: now.getTime() }).filter((d) => {
+  const decisions = openOwnerDecisions(issues, { secret, now: now.getTime() }).filter((d) => !d.notOwnersRefused).filter((d) => {
     if (!d.question || labelled.has(d.identifier)) return false;
     const hold = holdReason(byId.get(d.identifier), d, { secret, now: now.getTime() });
     if (hold) holds.set(d.identifier, hold);

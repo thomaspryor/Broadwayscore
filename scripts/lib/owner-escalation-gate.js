@@ -58,6 +58,9 @@ const SUBSCRIPTION_RE = /\b(?:subscription|subscribe|recurring|per (?:day|week|m
 const MONEY_RE = /\$\s?\d|\b\d+(?:\.\d+)?\s?(?:dollars|usd)\b|\bmoney\b|\bspend(?:s|ing)?\b|\bcosts?\b|\bpaid\b|\bbudget\b|\bcredits?\b|\bcharges?\b|\bbilling\b/i;
 const CREDITS_ONLY_RE = /\b(?:search|serp|voice|scrape|scraping|api|llm|bright ?data|scrapingbee) credits?\b|\bcredits? (?:from|in|on) (?:a |the |our )?(?:plan|quota)\b|\balready[- ]paid\b|\bplan (?:you|we) already pay\b/i;
 
+// A new service or vendor is the owner's at any price: the floor covers spend inside a plan already paid for.
+const NEW_VENDOR_RE = /\b(?:sign(?:ing)? up (?:for|with)|new (?:service|vendor|provider|tool subscription)|(?:open|create) (?:a |an )?(?:new )?(?:paid )?account (?:with|on|at))\b/i;
+
 /** Dollar amounts mentioned, largest first. "$1", "$ 400", "40 dollars", "$1.5k". */
 function dollarAmounts(text) {
   const out = [];
@@ -70,7 +73,7 @@ function dollarAmounts(text) {
 
 /** 'money' | 'below-floor' | null for a text. */
 function moneyVerdict(text) {
-  if (SUBSCRIPTION_RE.test(text)) return 'money';
+  if (SUBSCRIPTION_RE.test(text) || NEW_VENDOR_RE.test(text)) return 'money';
   if (!MONEY_RE.test(text)) return null;
   const amounts = dollarAmounts(text);
   if (amounts.length) return amounts[0] >= SPEND_FLOOR_USD ? 'money' : 'below-floor';
@@ -104,11 +107,19 @@ function checkOwnerAsk(ask, { env = process.env } = {}) {
     // A declared money call still has to clear the floor.
     if (cat !== 'money' || moneyVerdict(a.text) !== 'below-floor') return { owner: true, category: cat, code: null, explain: null };
   }
+  // Hard owner categories outrank Claude reasons (ship-check BRO-8930): "send this email to subscribers? a worker
+  // cannot send it" is an email ask, and a priced plan stays money whatever technical words sit next to it. Softer
+  // signals (a bare money word, product, irreversible, public) stay behind the Claude reasons: moving them ahead cut
+  // dev recall from 84% to 64%.
+  for (const cat of ['email', 'owner-account']) {
+    if (OWNER_RES[cat].test(qw)) return { owner: true, category: cat, code: null, explain: null };
+  }
+  const hardMoney = SUBSCRIPTION_RE.test(a.text) || NEW_VENDOR_RE.test(a.text) || (dollarAmounts(qw)[0] || 0) >= SPEND_FLOOR_USD;
+  if (hardMoney) return { owner: true, category: 'money', code: null, explain: null };
   for (const [code, re, explain] of CLAUDE_REASONS) {
     if (re.test(qw)) return { owner: false, category: null, code, explain };
   }
-  // Owner categories that do not depend on money.
-  for (const cat of ['email', 'owner-account', 'public', 'product', 'irreversible']) {
+  for (const cat of ['public', 'product', 'irreversible']) {
     if (OWNER_RES[cat].test(qw)) return { owner: true, category: cat, code: null, explain: null };
   }
   const money = moneyVerdict(qw) || moneyVerdict(a.text);
@@ -160,7 +171,14 @@ const OWNER_PARK_RE = /\bowner\b|\bthomas\b|\ba person (?:reads|decides|checks)\
  * @returns {{verdict:?object, refuse:boolean, message:?string}} refuse is true only under
  *   OWNER_ESCALATION_ENFORCE=1; otherwise message is the advisory the caller prints.
  */
-function gateText(text, { env = process.env, parkReason = '', source = '', log = defaultLog } = {}) {
+function gateText(text, opts = {}) {
+  // Fail open: a gate bug must never stop a card, a report, a Stop hook or an email (ship-check BRO-8930).
+  try { return gateTextUnsafe(text, opts); } catch (e) {
+    return { verdict: null, refuse: false, message: `[owner-escalation] gate error, passed: ${e && e.message}` };
+  }
+}
+
+function gateTextUnsafe(text, { env = process.env, parkReason = '', source = '', log = defaultLog } = {}) {
   let verdict = checkDecisionText(text, { env });
   if (!verdict && parkReason && OWNER_PARK_RE.test(parkReason)) verdict = checkOwnerAsk({ question: String(parkReason) }, { env });
   if (!verdict || verdict.owner) return { verdict, refuse: false, message: null };

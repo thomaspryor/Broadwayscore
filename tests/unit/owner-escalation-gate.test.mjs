@@ -253,3 +253,37 @@ test('entry point: send-owner-decision-emails.js and the Call Sheet drop refused
   const emailer = fs.readFileSync(new URL('../../scripts/send-owner-decision-emails.js', import.meta.url), 'utf8');
   assert.match(emailer, /emailableOwnerDecisions\(decisions/);
 });
+
+// ---------------------------------------------------------------- ship-check regressions (BRO-8930)
+
+test('an owner category outranks incidental technical words (email that a worker cannot send, a plan bought because a key ran out)', () => {
+  const c = (q, why = '') => gate.checkOwnerAsk({ question: q, why }, { env: {} });
+  assert.equal(c('May we send this email to subscribers? A worker cannot send it.').category, 'email');
+  assert.equal(c('Pay $99 a month for the ScrapingBee plan? The API key quota ran out.').category, 'money');
+  assert.equal(c('Sign up for a new service at $10 to host images?').category, 'money', 'a new vendor is money at any price');
+});
+
+test('gateText fails open: a gate bug never blocks a card, report, hook or email', () => {
+  const r = gate.gateText(TECH, { env: ENFORCE, log: () => {}, get parkReason() { throw new Error('boom'); } });
+  assert.equal(r.refuse, false);
+  assert.match(r.message, /gate error, passed/);
+});
+
+test('kill switch with enforce still on: the hold sweep keeps asking (rollback is one switch)', () => {
+  const sweep = require('../../scripts/lib/owner-hold-sweep.js');
+  const mac = { identifier: 'BRO-1', title: 'Some card', description: 'PARKED: needs the Mac to run the iOS build' };
+  assert.ok(sweep.realBlockQuestion(mac, { env: { ...ENFORCE, OWNER_ESCALATION_GATE_DISABLED: '1' } }));
+});
+
+test('the rescue card is pickable by a worker and keeps mixed cases out of the length rule', () => {
+  const wf = fs.readFileSync(new URL('../../.github/workflows/replay-push-rescue.yml', import.meta.url), 'utf8');
+  const step = wf.slice(wf.indexOf('Report branches waiting for a pick')).split('- name:')[0];
+  assert.match(step, /VERIFY: node --test tests\/unit\/push-rescue-waiting-not-failing\.test\.mjs/);
+  assert.match(step, /Mixed case/);
+  assert.match(step, /broadway-review-texts repo/);
+});
+
+test('the morning digest drops refused asks too, not only the email and Call Sheet', () => {
+  const src = fs.readFileSync(new URL('../../scripts/lib/owner-decision-notify.js', import.meta.url), 'utf8');
+  assert.match(src, /openOwnerDecisions\(issues, \{ secret, now: now\.getTime\(\) \}\)\.filter\(\(d\) => !d\.notOwnersRefused\)/);
+});
