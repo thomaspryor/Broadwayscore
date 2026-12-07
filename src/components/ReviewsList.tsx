@@ -153,7 +153,9 @@ function CriticsPickBadge() {
       <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
       </svg>
-      {/* Phones keep the star only, so the outlet name keeps its room. */}
+      {/* Phones show the short word so the outlet name keeps its room; a
+          bare star read as decoration (UX review 2026-12-07). */}
+      <span className="sm:hidden" aria-hidden="true">Pick</span>
       <span className="sr-only sm:not-sr-only">Critics Pick</span>
     </span>
   );
