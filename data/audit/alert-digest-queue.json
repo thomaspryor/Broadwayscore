@@ -882,5 +882,36 @@
       }
     ],
     "queuedAt": "2026-12-07T21:16:45.703Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8933",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-8933",
+    "description": "land.yml did not land land/bro-8933: the scripts-lib-tests gate went red at bdce65b3cb. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47917673924",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8933"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "bdce65b3cb89e29365c364040307a110a1f6ef5d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47917673924"
+      }
+    ],
+    "queuedAt": "2026-12-07T21:23:44.347Z"
   }
 ]
