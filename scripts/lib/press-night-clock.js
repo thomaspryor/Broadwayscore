@@ -120,6 +120,83 @@ function planKicks(shows, nowMs, { categories = DEFAULT_CATEGORIES, fired = [], 
   return out.sort((a, b) => a.kickAtMs - b.kickAtMs || a.showId.localeCompare(b.showId) || a.kind.localeCompare(b.kind));
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// BRO-8907: THE press-night window. One owner of "which press nights are tonight and when is each protection window".
+// lane-code-freeze.js, press-night-priority.js and every later protection (automatic freeze, landing hold) import this
+// block; none may carry its own offset (tests/unit/press-night-window-shared.test.mjs + audit-press-night-window-offsets.js).
+//
+// Named windows, in minutes around the show's embargo (press-night-record defaultEmbargoAt: the show's reviewEmbargoAt,
+// else the market hour). The after-edge is generous on purpose: Galileo had no reviewEmbargoAt, the market default was
+// 03:00Z and reviews dropped 04:28Z, so a window that ends at the guessed hour would switch protection off mid-drop.
+//   laneFreeze  -48h .. +6h   lane code must not land (the lane rehearsal re-passes about 20 min after a land)
+//   protect     -3h  .. +6h   runs for a show on its press night are never cancelled (the lane's own window)
+//   priority    -1h  .. +6h   opening-night work jumps the runner queue (press-night-priority.js)
+// Market scope (decided here, once):
+//   broadway      category broadway only. laneFreeze and priority use it: Off-Broadway opens nearly nightly, so counting
+//                 it would make a freeze a permanent freeze (ship-check measured 93% of hours of a month).
+//   protect       broadway always; any other category only when 2+ shows (any category) share the same press night.
+//   all           every category the clock plans; used only where the effect is "keep this run" (fail safe).
+// Unknown embargo data: a Broadway show with an unusable date or embargo makes the result state 'unknown'. Callers treat
+// unknown as PROTECT for Broadway (fail safe), never as off.
+const WINDOWS = {
+  laneFreeze: { beforeMin: 48 * 60, afterMin: 360, scope: 'broadway' },
+  protect: { beforeMin: 180, afterMin: 360, scope: 'protect' },
+  priority: { beforeMin: 60, afterMin: 360, scope: 'broadway' },
+};
+
+function inScope(show, scope, sameNightCount) {
+  if (scope === 'all') return true;
+  if (show.category === 'broadway') return true; // strict: an unclassified (null) show is never Broadway
+  if (scope === 'protect') return sameNightCount >= 2;
+  return false;
+}
+
+/**
+ * Press nights whose named window contains nowMs.
+ * @param {object[]} shows  data/shows.json entries
+ * @param {number} nowMs
+ * @param {{window?:keyof WINDOWS, scope?:string, includeClosed?:boolean}} [opts]
+ * @returns {{state:'active'|'clear'|'unknown', window:string, nights:object[], skipped:string[], spans:object[]}}
+ *   nights: [{showId, category, openingDate, night, embargoAt, embargoMs, assumed, startMs, endMs, hoursToEmbargo}]
+ *   spans:  overlapping nights merged: [{startMs, endMs, showIds}]
+ *   state:  'active' (>=1 night in window), 'unknown' (none active but a Broadway show's embargo was unusable),
+ *           'clear' otherwise. An 'active' result may still list `skipped`.
+ */
+function pressNightWindow(shows, nowMs, { window = 'protect', scope, includeClosed = false } = {}) {
+  const w = WINDOWS[window];
+  if (!w) throw new Error(`unknown press-night window "${window}"`);
+  const useScope = scope || w.scope;
+  const empty = { state: 'unknown', window, nights: [], skipped: [], spans: [] };
+  if (!Number.isFinite(nowMs)) return empty;
+  const list = (shows || []).filter((s) => s && s.openingDate && (includeClosed || s.status !== 'closed'));
+  const { embargoInfo } = require('./press-night-record');
+  const byNight = new Map();
+  const rows = [];
+  for (const s of list) {
+    let info = null; let night = null;
+    try { info = embargoInfo(s); night = pressNightDate(s); } catch { info = null; }
+    rows.push({ s, info, night });
+    if (night) byNight.set(night, (byNight.get(night) || 0) + 1);
+  }
+  const nights = []; const skipped = [];
+  for (const { s, info, night } of rows) {
+    if (!inScope(s, useScope, byNight.get(night) || 0)) continue;
+    const at = info && info.at ? Date.parse(info.at) : NaN;
+    if (!Number.isFinite(at)) { skipped.push(s.id || s.slug); continue; }
+    const startMs = at - w.beforeMin * MIN; const endMs = at + w.afterMin * MIN;
+    if (nowMs < startMs || nowMs > endMs) continue;
+    nights.push({ showId: s.id || s.slug, category: s.category, openingDate: s.openingDate, night, embargoAt: new Date(at).toISOString(), embargoMs: at, assumed: !!info.assumed, startMs, endMs, hoursToEmbargo: Math.round(((at - nowMs) / 3600000) * 10) / 10 });
+  }
+  nights.sort((a, b) => a.embargoMs - b.embargoMs || String(a.showId).localeCompare(String(b.showId)));
+  const spans = [];
+  for (const n of nights) {
+    const last = spans[spans.length - 1];
+    if (last && n.startMs <= last.endMs) { last.endMs = Math.max(last.endMs, n.endMs); last.showIds.push(n.showId); } else spans.push({ startMs: n.startMs, endMs: n.endMs, showIds: [n.showId] });
+  }
+  const state = nights.length ? 'active' : skipped.length ? 'unknown' : 'clear';
+  return { state, window, nights, skipped, spans };
+}
+
 function nextKick(shows, nowMs, opts) {
   return planKicks(shows, nowMs, opts)[0] || null;
 }
@@ -145,7 +222,7 @@ function confirmKick(shows, nowMs, planned, opts) {
   return next.kickAtMs <= nowMs ? 'kick' : 'replan';
 }
 
-module.exports = { runMinutes, dedupedBy, kindAction, MARKET_FOR, ORCH_RUN_MIN, planKicks, nextKick, sleepPlan, confirmKick, kickKey, KINDS, KICK_LEAD_MIN, KICK_LATE_MIN, HORIZON_DAYS, DEFAULT_CATEGORIES };
+module.exports = { WINDOWS, pressNightWindow, runMinutes, dedupedBy, kindAction, MARKET_FOR, ORCH_RUN_MIN, planKicks, nextKick, sleepPlan, confirmKick, kickKey, KINDS, KICK_LEAD_MIN, KICK_LATE_MIN, HORIZON_DAYS, DEFAULT_CATEGORIES };
 
 if (require.main === module) {
   const arg = (k) => {

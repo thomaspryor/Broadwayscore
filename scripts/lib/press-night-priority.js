@@ -13,10 +13,12 @@
  * minus 1 hour to plus 6 hours. Pure apart from the lazy require of press-night-record.
  */
 
+// BRO-8907: the windows (priority -1h..+6h, protect -3h..+6h) and their market scope live in press-night-clock.js WINDOWS.
+const { WINDOWS, pressNightWindow } = require('./press-night-clock');
+
 const MIN = 60 * 1000;
-const WINDOW_BEFORE_MIN = 60;
-const WINDOW_AFTER_MIN = 360;
-const PROTECT_BEFORE_MIN = 180;
+const WINDOW_BEFORE_MIN = WINDOWS.priority.beforeMin;
+const WINDOW_AFTER_MIN = WINDOWS.priority.afterMin;
 const ACTIVE_STATUSES = new Set(['queued', 'in_progress', 'waiting', 'requested', 'pending']);
 
 /**
@@ -99,36 +101,22 @@ const NEVER = new Set([
   '.github/workflows/press-night-clock.yml',
 ]);
 
-function embargoMs(show) {
-  const { defaultEmbargoAt } = require('./press-night-record');
-  try { return Date.parse(defaultEmbargoAt(show) || ''); } catch { return NaN; }
-}
+const toRow = (n) => ({ id: n.showId, category: n.category, embargoAt: n.embargoAt });
 
-/** Shows whose window [embargo - beforeMin, embargo + 6h] contains nowMs, with their embargo. */
-function showsInWindow(shows, nowMs, beforeMin, accept) {
-  const out = [];
-  for (const s of shows || []) {
-    if (!s || !s.id || !s.openingDate || !accept(s)) continue;
-    const at = embargoMs(s);
-    if (!Number.isFinite(at)) continue;
-    if (nowMs >= at - beforeMin * MIN && nowMs <= at + WINDOW_AFTER_MIN * MIN) out.push({ id: s.id, category: s.category, embargoAt: new Date(at).toISOString() });
-  }
-  return out;
-}
-
-/** Broadway (category) shows in their press-night window [embargo - 1h, embargo + 6h]: these switch priority on. */
+/** Broadway (strict category) shows in their priority window [embargo - 1h, embargo + 6h]: these switch priority on. */
 function tonightShows(shows, nowMs) {
-  // Intentionally NOT isBroadwayCategory: its permissive form treats a null category as Broadway, and an unclassified
-  // show must never switch cancelling on. Strict match only; protectedShows() still covers every category.
-  return showsInWindow(shows, nowMs, WINDOW_BEFORE_MIN, (s) => s.category === 'broadway');
+  // An unclassified (null category) show never switches cancelling on: the shared window's broadway scope is strict.
+  // An unusable embargo reads as "not tonight" here, which is the safe side for a cancelling step (nothing is cancelled).
+  return pressNightWindow(shows, nowMs, { window: 'priority', includeClosed: true }).nights.map(toRow);
 }
 
 /**
  * Every show, any category or market, whose own press night is near (embargo - 3h, the lane's window start, to + 6h).
  * Their runs are never cancelled: an Off-Broadway or West End show opening the same night is opening-night work too.
+ * Scope 'all' on purpose: the effect here is only "keep this run", so over-covering is the fail-safe side.
  */
 function protectedShows(shows, nowMs) {
-  return showsInWindow(shows, nowMs, PROTECT_BEFORE_MIN, () => true);
+  return pressNightWindow(shows, nowMs, { window: 'protect', scope: 'all', includeClosed: true }).nights.map(toRow);
 }
 
 const titleOf = (run) => String(run.display_title || run.name || '');

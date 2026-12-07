@@ -44,11 +44,7 @@ function main() {
     const raw = JSON.parse(fs.readFileSync(path.resolve(ROOT, arg('shows', 'data/shows.json')), 'utf8'));
     shows = Array.isArray(raw) ? raw : raw.shows;
   } catch { shows = null; }
-  let defaultEmbargoAt;
-  try { ({ defaultEmbargoAt } = require('./lib/press-night-record')); } catch (e) {
-    return finish({ status: 'unknown', reason: `press-night-record failed: ${String(e.message).split('\n')[0]}`, files: [], nights: [], skipped: [] });
-  }
-  return finish(evaluateFreeze({ changedFiles, deletedFiles, laneFiles, shows, nowMs, commitMessages, disabled: ['1', 'true'].includes(String(process.env.LANE_FREEZE_DISABLED || '').toLowerCase()), embargoAtFn: defaultEmbargoAt }));
+  return finish(evaluateFreeze({ changedFiles, deletedFiles, laneFiles, shows, nowMs, commitMessages, disabled: ['1', 'true'].includes(String(process.env.LANE_FREEZE_DISABLED || '').toLowerCase()) }));
 }
 
 function finish(r) {
