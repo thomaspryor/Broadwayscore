@@ -2,6 +2,7 @@
 
 import { useState, type JSX } from 'react';
 import Link from 'next/link';
+import { ShowMoreButton } from '@/components/show-cards';
 import type { TheaterVenueScores, TheaterAccessibility, TheaterExternalLinks } from '@/lib/data-types';
 import { featureFlags } from '@/config/feature-flags';
 import AccessibilityBadges from './AccessibilityBadges';
@@ -157,21 +158,10 @@ export default function TheaterScorecardCard({
         </Link>
       </div>
 
-      {/* Summary */}
+      {/* Summary: three lines until the reader asks for more (owner, 2026-12-07) */}
       {venueScores.summary && (
-        <p className="text-sm text-gray-300 leading-relaxed mb-3">{venueScores.summary}</p>
+        <p className={`text-sm text-gray-300 leading-relaxed mb-3 ${expanded ? '' : 'line-clamp-3'}`} data-testid="theater-summary">{venueScores.summary}</p>
       )}
-
-      {/* Expand toggle */}
-      <button
-        type="button"
-        onClick={() => setExpanded((v) => !v)}
-        className="text-xs text-gray-400 hover:text-brand underline decoration-dotted underline-offset-2 transition-colors"
-        aria-expanded={expanded}
-      >
-        {expanded ? 'Hide full breakdown' : 'View full breakdown'}
-        <span aria-hidden="true"> {expanded ? '▴' : '▾'}</span>
-      </button>
 
       {expanded && (
         <>
@@ -196,6 +186,14 @@ export default function TheaterScorecardCard({
           </p>
         </>
       )}
+
+      <ShowMoreButton
+        expanded={expanded}
+        onToggle={() => setExpanded((v) => !v)}
+        moreLabel="Show more"
+        className="mt-1 mb-3"
+        testId="theater-scorecard-toggle"
+      />
 
       {/* Footer link to the cross-show theater leaderboard */}
       <div className="mt-1.5 -mb-1 sm:-mb-2">
