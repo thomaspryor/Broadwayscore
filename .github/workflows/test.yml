@@ -57,6 +57,7 @@ on:
       # impossible and removes the merge-conflict-magnet property of a single
       # shared list every parallel worktree session had to edit.
       - 'scripts/lib/**'
+      - 'scripts/owner-escalation-acceptance.js'
       # BRO-7268: scripts/lib/e2e-visual-baseline-scope.test.mjs pins the push-E2E
       # skip of visual-regression.spec.ts in both of these files.
       - 'playwright.config.ts'
