@@ -24,6 +24,7 @@ import { useHydrationSafeNow } from '@/hooks/useHydrationSafeNow';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import type { HomepageExtra } from '@/lib/homepage-extra';
 import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
+import { REVIEWS_SORT, REVIEWS_SORT_CHIP_KEY, compareByReviewCount, withReviewsSortChip } from '@/lib/review-count-sort';
 
 // Lazy-load below-fold email capture to reduce initial hydration cost
 const FooterEmailCapture = lazy(() => import('@/components/FooterEmailCapture'));
@@ -90,7 +91,7 @@ interface HomePageClientProps {
 
 // URL parameter values
 type StatusParam = 'now_playing' | 'closed' | 'upcoming' | 'closing_soon' | 'all';
-type SortParam = 'recent' | 'recent_asc' | 'score_desc' | 'score_asc' | 'alpha' | 'alpha_desc' | 'audience_buzz' | 'audience_asc';
+type SortParam = 'recent' | 'recent_asc' | 'score_desc' | 'score_asc' | 'alpha' | 'alpha_desc' | 'audience_buzz' | 'audience_asc' | 'reviews';
 type TypeParam = 'all' | 'musical' | 'play' | 'opera';
 // Internal filter values
 type StatusFilter = 'all' | 'open' | 'closed' | 'previews' | 'closing_soon';
@@ -267,7 +268,7 @@ function filtersFromParams(initialSearchParams: URLSearchParams) {
   return {
       status: (['now_playing', 'closed', 'upcoming', 'closing_soon', 'all'].includes(initialSearchParams.get('status') as string)
         ? initialSearchParams.get('status') as StatusParam : DEFAULT_STATUS),
-      sort: (['recent', 'recent_asc', 'score_desc', 'score_asc', 'alpha', 'alpha_desc', 'audience_buzz', 'audience_asc'].includes(initialSearchParams.get('sort') as string)
+      sort: (['recent', 'recent_asc', 'score_desc', 'score_asc', 'alpha', 'alpha_desc', 'audience_buzz', 'audience_asc', 'reviews'].includes(initialSearchParams.get('sort') as string)
         ? initialSearchParams.get('sort') as SortParam : DEFAULT_SORT),
       type: (['all', 'musical', 'play', 'opera'].includes(initialSearchParams.get('type') as string)
         ? initialSearchParams.get('type') as TypeParam : DEFAULT_TYPE),
@@ -636,6 +637,8 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
           }
           case 'alpha':
             return a.title.toLowerCase().localeCompare(b.title.toLowerCase());
+          case 'reviews':
+            return compareByReviewCount(a, b);
           case 'alpha_desc':
             return b.title.toLowerCase().localeCompare(a.title.toLowerCase());
           case 'recent_asc':
@@ -702,9 +705,12 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
       ...prev,
       type: DEFAULT_TYPE,
       status: DEFAULT_STATUS,
+      // The panel's own sort (BRO-8901) resets with the rest of the panel.
+      sort: prev.sort === REVIEWS_SORT ? DEFAULT_SORT : prev.sort,
     }));
     const live = new URLSearchParams(window.location.search);
     Array.from(PANEL_PARAM_KEYS).forEach((k) => live.delete(k));
+    if (live.get('sort') === REVIEWS_SORT) live.delete('sort');
     const qs = live.toString();
     replaceLocationSearch(qs ? `/?${qs}` : '/');
   }, []);
@@ -771,7 +777,7 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
         />
         <div className="absolute inset-y-0 right-2 flex items-center">
           <FilterButton
-            activeCount={panel.activeCount}
+            activeCount={panel.activeCount + (sort === REVIEWS_SORT ? 1 : 0)}
             isOpen={isPanelOpen}
             onClick={() => setIsPanelOpen((v) => !v)}
             controlsId="advanced-filter-panel"
@@ -782,8 +788,8 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
       {/* Active panel-filter chips */}
       <div className="mb-2 sm:mb-4">
         <ActiveFilterChips
-          chips={panel.chips}
-          onRemove={panel.removeChip}
+          chips={withReviewsSortChip(panel.chips, sort === REVIEWS_SORT)}
+          onRemove={(key) => (key === REVIEWS_SORT_CHIP_KEY ? updateParams({ sort: null }) : panel.removeChip(key))}
           onClearAll={handlePanelClearAll}
         />
       </div>
@@ -801,6 +807,10 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
         onDateRangesChange={panel.setDateRanges}
         onClearAll={handlePanelClearAll}
         resultCount={panel.filteredShows.length}
+        sortByReviews={{
+          active: sort === REVIEWS_SORT,
+          onToggle: () => updateParams({ sort: sort === REVIEWS_SORT ? null : REVIEWS_SORT }),
+        }}
       />
 
       {/* Market + Type Filter Row — Broadway+ / Bway only split replaces the old
