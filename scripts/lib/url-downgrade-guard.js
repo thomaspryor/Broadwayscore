@@ -131,4 +131,23 @@ function isUrlSwapRegression({ newUrl, show, outletId } = {}) {
   };
 }
 
-module.exports = { isUrlSwapRegression };
+/**
+ * Why a swap-regressed file is NOT live corruption (BRO-8719): the file is
+ * already excluded (wrongProduction/wrongShow), or a human decided on it
+ * (manual clear / override / human review of the wrong-production flag, e.g. a
+ * Fringe review republished for the NYC transfer). The audit must not raise the
+ * same alert again for a decision a human already made. An automatic
+ * `wrongProduction: false` is not a decision, so it does not count.
+ * @returns {'excluded'|'human-cleared'|null}
+ */
+function urlDowngradeProtection(data) {
+  if (!data) return null;
+  if (data.wrongProduction === true || data.wrongShow === true) return 'excluded';
+  if (typeof data.humanReviewedWrongProduction === 'boolean'
+    || data.wrongProductionManualClear === true
+    || data.wrongProductionOverride === true
+    || data.wrongProductionProvenance === 'manual') return 'human-cleared';
+  return null;
+}
+
+module.exports = { isUrlSwapRegression, urlDowngradeProtection };

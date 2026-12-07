@@ -38,7 +38,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs.js');
-const { isUrlSwapRegression } = require('./lib/url-downgrade-guard.js');
+const { isUrlSwapRegression, urlDowngradeProtection } = require('./lib/url-downgrade-guard.js');
 const { assertCorpusScanned, exitIfCorpusNotScanned } = require('./lib/corpus-scan-guard.js');
 
 const USAGE = `audit-url-downgrade.js — historical URL-swap-regression sweep (#1416)
@@ -131,7 +131,8 @@ function main() {
         diffDays: verdict.diffDays,
         wrongProduction: !!data.wrongProduction,
         wrongShow: !!data.wrongShow,
-        protected: data.wrongProduction === true || data.wrongShow === true,
+        protected: urlDowngradeProtection(data) !== null,
+        protection: urlDowngradeProtection(data),
       });
     }
   }
@@ -144,7 +145,7 @@ function main() {
   } else {
     console.log(`URL-downgrade sweep (#1416): ${showDirs.length} shows scanned, ${hits.length} regressed url(s) — ${live.length} LIVE (unprotected), ${protectedHits.length} protected.`);
     for (const h of hits) {
-      console.log(`  [${h.protected ? 'protected' : 'LIVE'}] ${h.showId}/${h.file} — url dated ${h.urlDate} (${h.issue}, ${h.diffDays}d)`);
+      console.log(`  [${h.protection || 'LIVE'}] ${h.showId}/${h.file} — url dated ${h.urlDate} (${h.issue}, ${h.diffDays}d)`);
     }
   }
 

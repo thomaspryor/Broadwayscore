@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { isUrlSwapRegression } = require('./url-downgrade-guard.js');
+const { isUrlSwapRegression, urlDowngradeProtection } = require('./url-downgrade-guard.js');
 
 const EQUUS_2026 = {
   id: 'equus-west-end-2026',
@@ -130,4 +130,17 @@ test('a Talkin\' Broadway forum announcement thread is never an upgrade target',
   assert.equal(r.issue, 'forum-thread-url');
   // the real review page shape is fine
   assert.equal(isUrlSwapRegression({ newUrl: 'https://www.talkinbroadway.com/page/ob/10_09_26.html', show: {}, outletId: 'talkinbroadway' }).regression, false);
+});
+
+// BRO-8719: the gate kept firing "corpus-drift:url-downgrade" for a Fringe review a human had
+// already cleared (Rosie O'Donnell / New York Theater), because only wrongProduction/wrongShow counted as protected.
+test('urlDowngradeProtection: excluded and human-decided files are protected; automatic and unreviewed ones are not', () => {
+  assert.equal(urlDowngradeProtection({ wrongProduction: true }), 'excluded');
+  assert.equal(urlDowngradeProtection({ wrongShow: true }), 'excluded');
+  assert.equal(urlDowngradeProtection({ wrongProductionOverride: true, humanReviewedWrongProduction: true, wrongProductionManualClear: true }), 'human-cleared');
+  assert.equal(urlDowngradeProtection({ humanReviewedWrongProduction: false }), 'human-cleared');
+  assert.equal(urlDowngradeProtection({ wrongProductionProvenance: 'manual' }), 'human-cleared');
+  assert.equal(urlDowngradeProtection({ wrongProduction: false }), null); // automatic clear is not a human decision
+  assert.equal(urlDowngradeProtection({}), null);
+  assert.equal(urlDowngradeProtection(null), null);
 });
