@@ -1,7 +1,7 @@
 {
   "system": "workflow coverage",
   "status": "warn",
-  "lastChecked": "2026-12-06T10:28:03.090Z",
+  "lastChecked": "2026-12-07T11:37:01.204Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -14,7 +14,7 @@
     {
       "name": "Workflow coverage: never-run",
       "status": "warn",
-      "message": "9 workflow(s) registered on GitHub Actions with ZERO lifetime runs (>30d old): audit-creative-team.yml, backfill-playwright-credits.yml, get-gpt-plan-review.yml, llm-evaluate.yml, review-sprint-plan.yml, test-model-consistency.yml, test-paywalled-access.yml, test-review-validation.yml, verify-reviews.yml"
+      "message": "10 workflow(s) registered on GitHub Actions with ZERO lifetime runs (>30d old): audit-creative-team.yml, backfill-playwright-credits.yml, collect-soft-paywall.yml, get-gpt-plan-review.yml, llm-evaluate.yml, review-sprint-plan.yml, test-model-consistency.yml, test-paywalled-access.yml, test-review-validation.yml, verify-reviews.yml"
     }
   ]
 }

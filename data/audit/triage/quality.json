@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-06T10:28:03.084Z",
+  "lastChecked": "2026-12-07T11:37:01.198Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,23 +13,23 @@
     },
     {
       "name": "Quality: star-vs-score mismatch",
-      "status": "pass",
-      "message": "No new star/score contradictions (31 known/baselined); 50 ack(s) expire within 7d (a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+, allegiance-2015/nytg--jane-dentinger.json#D, anastasia-2017/thestage--mark-shenton.json#2/5 stars, be-more-chill-2019/dctheatrescene--deb-miller.json#D, blackbird-2016/guardian--alexis-soloski.json#5/5 stars, …) — re-triage, then `node scripts/audit-star-score-mismatch.js --renew-baseline=<key>` per key (bare flag renews all)"
+      "status": "warn",
+      "message": "4 NEW review(s) whose explicit rating contradicts the score (worst: julius-caesar-globe-off-west-end-2026 The Reviews Hub 80%→80 vs LLM 22, gap 58); 50 ack(s) expire within 7d (a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+, allegiance-2015/nytg--jane-dentinger.json#D, anastasia-2017/thestage--mark-shenton.json#2/5 stars, be-more-chill-2019/dctheatrescene--deb-miller.json#D, blackbird-2016/guardian--alexis-soloski.json#5/5 stars, …) — re-triage, then `node scripts/audit-star-score-mismatch.js --renew-baseline=<key>` per key (bare flag renews all)"
     },
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.0% scored (55121/55671)"
+      "message": "99.0% scored (55037/55579)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "33 audit(s) drifting, each reported on its own card or the digest FYI line (3h ago)"
+      "message": "33 audit(s) drifting, each reported on its own card or the digest FYI line (9h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "30531 messages, 7 auth failures (p=reject)"
+      "message": "30558 messages, 7 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -39,22 +39,22 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 494 unregistered host(s)"
+      "message": "No probable domain moves in 502 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
       "status": "warn",
-      "message": "1 opened show(s) have a cached Show Score URL but no Show Score audience score (la-boheme-off-broadway-2026)"
+      "message": "1 opened show(s) have a cached Show Score URL but no Show Score audience score (jest-to-impress-off-broadway-2026)"
     },
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1950 outlet(s), 87177 review(s)"
+      "message": "No broken-extractor signature in 1953 outlet(s), 87362 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1950 outlet(s), 87177 review(s)"
+      "message": "No broken-extractor signature in 1953 outlet(s), 87362 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -63,8 +63,8 @@
     },
     {
       "name": "Quality: expected critics missing",
-      "status": "warn",
-      "message": "1 usual-critic review(s) the automatic search could not settle (13 more still being searched for automatically): TheaterMania on Samson et Dalila: no review on the site, and the automatic search has not looked for it yet."
+      "status": "pass",
+      "message": "Every usual critic has reviewed (or is acked) for openings 4-42 days old (14 more still being searched for automatically)"
     },
     {
       "name": "Quality: coverageExpectation drift",
@@ -74,12 +74,12 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (15 known/baselined, 31 dormant 1y+, 6d ago)"
+      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (15 known/baselined, 31 dormant 1y+, 7d ago); 22 ack(s) expire within 7d (ap::broadway, backstage::broadway, bloomberg::broadway, broadwaynews::broadway, curtainup::broadway, …) — re-triage, then `node scripts/monitor-outlet-recency.js --renew-baseline=<key>` per key (bare flag renews all)"
     },
     {
       "name": "Quality: outlet feed staleness",
       "status": "pass",
-      "message": "98 feed(s) checked, none stale or failing"
+      "message": "97 feed(s) checked, none stale or failing"
     }
   ]
 }

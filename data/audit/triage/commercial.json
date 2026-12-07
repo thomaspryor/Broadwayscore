@@ -1,15 +1,15 @@
 {
   "system": "commercial",
-  "status": "pass",
-  "lastChecked": "2026-12-06T10:28:03.086Z",
+  "status": "warn",
+  "lastChecked": "2026-12-07T11:37:01.200Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Commercial: rows held for a person",
-      "status": "pass",
-      "message": "1 row(s) held for a person, none past 7 days."
+      "status": "warn",
+      "message": "1 row(s) in data/commercial-pending-review.json held for a person past 7 days: death-of-a-salesman (8 days): the record carries a human-reviewed designation: a person must decide."
     },
     {
       "name": "Commercial: season share cards",
