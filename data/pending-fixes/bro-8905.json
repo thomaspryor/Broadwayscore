@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8905",
   "planId": "6d1f4fc0-ec6f-44fa-be79-73699b702f12",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-07T17:15:36.947Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,14 @@
         "description": "shows.json: galileo-2026.reviewEmbargoAt"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-07T17:29:33.212Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: reviewEmbargoAt updated for galileo-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
