@@ -59,3 +59,27 @@ test('a partial prior week is not compared against a full week', () => {
   assert.match(e.text, /no full prior week on record/);
   assert.doesNotMatch(e.text, /the week before/);
 });
+
+test('sparse and malformed rows do not crash or invent numbers', () => {
+  assert.equal(buildWeeklyScraperCostEmail([]), null);
+  assert.equal(buildWeeklyScraperCostEmail(null), null);
+  const days = [
+    { day: '2026-12-01', providers: {} },
+    { day: '2026-12-02', providers: { brightdata: { status: 'ok' }, scrapingdog: { status: 'baseline', cycleUsed: 5 } } },
+    { day: '2026-12-03', providers: { brightdata: { status: 'ok', cost: 'n/a' }, browserbase: { status: 'ok', cost: 2 }, scrapingdog: { status: 'ok' } } },
+  ];
+  const e = buildWeeklyScraperCostEmail(days);
+  assert.ok(e && !/NaN|undefined|Infinity/.test(e.text));
+  assert.match(e.text, /Browserbase: \$2 last 7 days/);
+});
+
+test('weekly dedupe finds only this week\'s scraper cost email to the owner', async () => {
+  const { findEarlierSend } = require('../../scripts/lib/owner-email-send.js');
+  const list = { data: [
+    { id: 'a', subject: '[BWSC] Morning digest (2026-W50)', to: ['o@x.com'], last_event: 'delivered' },
+    { id: 'b', subject: '[BWSC] Scraper cost (2026-W50): $134 a month', to: ['o@x.com'], last_event: 'delivered' } ] };
+  const fetchFn = async () => ({ ok: true, json: async () => list });
+  const hit = await findEarlierSend({ subjectNeedle: 'Scraper cost (2026-W50)', to: 'O@x.com', apiKey: 'k', fetchFn });
+  assert.equal(hit.id, 'b');
+  assert.equal(await findEarlierSend({ subjectNeedle: 'Scraper cost (2026-W51)', to: 'o@x.com', apiKey: 'k', fetchFn }), null);
+});
