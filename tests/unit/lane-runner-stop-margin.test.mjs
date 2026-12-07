@@ -90,3 +90,9 @@ test('drain does not start another publish after the hard stop (re-queued rows w
   assert.match(run, /!abandonPending\(\) && !pastHardStop\(\) && guard\+\+ < 20/);
   assert.match(run, /!abandonPending\(\) && !pastHardStop\(\) && publishErrors\(\)/);
 });
+
+test('maybePublish itself refuses past the hard stop, and pastHardStop is defined before first use', () => {
+  const run = fs.readFileSync(path.join(ROOT, 'scripts/lib/opening-night-lane/lane-runner.js'), 'utf8');
+  assert.match(run, /abandonPending\(\) \|\| pastHardStop\(\)\) return;/);
+  assert.ok(run.indexOf('const pastHardStop') < run.indexOf('const maybePublish'));
+});
