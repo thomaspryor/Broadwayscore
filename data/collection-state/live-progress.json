@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-07T17:02:55.855Z",
-  "processed": 133,
-  "failed": 80,
-  "successRate": "62.4%",
+  "updatedAt": "2026-12-07T17:26:46.819Z",
+  "processed": 182,
+  "failed": 121,
+  "successRate": "60.1%",
   "tierBreakdown": {
-    "playwright": 95,
+    "playwright": 130,
     "amp": 0,
     "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 12,
+    "scrapingdog": 15,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 13,
-    "archive": 25
+    "archiveToday": 18,
+    "archive": 34
   },
-  "browserbaseSessions": 6,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
       "t": "2026-12-07T16:00:18.678Z",
@@ -66,6 +66,40 @@
       "event": "bb-session",
       "session": "6f179bc6",
       "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-07T17:05:30.764Z",
+      "event": "bb-session",
+      "session": "171a1af4",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-07T17:10:10.308Z",
+      "event": "bb-session",
+      "session": "70b2aafe",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-07T17:10:10.961Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-07T17:10:27.744Z",
+      "event": "bb-session",
+      "session": "a63cea6f",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-07T17:10:28.516Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-07T17:23:47.966Z",
+      "event": "bb-session",
+      "session": "bdb2bb8a",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     }
   ]
 }
