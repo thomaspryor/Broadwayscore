@@ -5867,6 +5867,10 @@ const DUPLICATE_OF_COPY_REF_REASONS = new Set([
   'isSyndicatedDuplicate',
   'knownSyndicationSecondary',
   'duplicateOfCircularTiebreak',
+  // BRO-8917: a copy of a copy. explainExclusion returns 'duplicateOf' for a reference whose original exists and is not
+  // itself a copy, so a copy pointing at an excluded copy of the same article is the same review twice. Without this, a stale
+  // totaltheater1--unknown.json pointing at the excluded totaltheater1--totaltheater.json shipped the same Sheward review twice.
+  'duplicateOf',
 ]);
 
 /**
@@ -6217,6 +6221,18 @@ function explainExclusion(data, show, filePath, opts) {
         if (refData.duplicateOf) {
           // Reference also a dupe but pointing elsewhere (not back at us) —
           // rebuild's `refAlsoDupe` branch lets this through. Fall through.
+          // BRO-8917 (census mirror of duplicate-of-exclusion.js): except a same-URL copy of a copy, which the rebuild
+          // now excludes when the reference is excluded as a copy.
+          if (opts && opts.alignDuplicateOfWithRebuild && data.url && refData.url && data.url === refData.url
+              && refData.duplicateOf !== require('path').basename(filePath)
+              && duplicateOfCopyRefVerdict(explainExclusion(refData, show, refPath), data, refData)) {
+            // ... and only when the chain ends at a live original (the rebuild keeps the copy otherwise).
+            try {
+              const endPath = require('path').join(require('path').dirname(refPath), refData.duplicateOf);
+              const end = JSON.parse(require('fs').readFileSync(endPath, 'utf8'));
+              if (explainExclusion(end, show, endPath) === null) return 'duplicateOf';
+            } catch { /* unreadable end: stay recovered */ }
+          }
         } else if (opts && opts.alignDuplicateOfWithRebuild) {
           // BRO-5129, census path only (set by the opts.rebuildExclusions
           // wrapper): model the rebuild's refExcluded recovery. Every other

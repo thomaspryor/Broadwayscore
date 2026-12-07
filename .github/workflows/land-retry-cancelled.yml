@@ -83,6 +83,8 @@ jobs:
           # BRO-6015: resumed runs join up to park depth + this headroom.
           LAND_MUTEX_RESUME_HEADROOM: ${{ vars.LAND_MUTEX_RESUME_HEADROOM }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          # BRO-8903: the emergency release. Anything but "enforce" makes the sweep ignore every press-window hold.
+          LAND_PRESS_HOLD: ${{ vars.LAND_PRESS_HOLD }}
         run: node scripts/land-retry-cancelled.js --sweep
 
       - name: Notify on failure

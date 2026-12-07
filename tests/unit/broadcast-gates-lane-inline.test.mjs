@@ -19,6 +19,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const night = require('../../scripts/lib/lane-recorded-nights/a-few-good-men-2026.js');
+const { assertReplayEnvironment } = require('../../scripts/lib/lane-replay-env.js'); // BRO-8864
 const inline = require('../../scripts/lib/opening-night-lane/inline-score.js');
 const tm = require('../../scripts/lib/opening-night-lane/trust-model.js');
 const { evaluateBroadcastReadiness, isLaneAggregatorRow, BROADWAY_MIN } = require('../../scripts/lib/broadcast-readiness.js');
@@ -67,7 +68,7 @@ function rebuiltRow(d, show) {
 
 let night$;
 test.before(async () => {
-  night$ = await night.replay({
+  night$ = assertReplayEnvironment(await night.replay({
     site: true,
     scoreText: inline.ensembleScoreText(stubScorer()),
     inspect: async ({ reviewTextsDir, show, live }) => {
@@ -75,7 +76,7 @@ test.before(async () => {
       const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => ({ f, p: path.join(dir, f), d: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }));
       return { show, files, liveRows: live.map((x) => x.row), consensusInputs: loadReviewTexts(show.id, null, { reviewTextsDir }) };
     },
-  });
+  }));
 });
 
 test('the replay is lane-only: every published row is a lane row with an inline ensemble score and no DTLI/BWW thumb', () => {

@@ -19,9 +19,8 @@
  * graphql (linear-client.js graphql) like board-summary.js fetchDailyFlow.
  */
 
-const { findOwnerDecisions } = require('./owner-decision-notify.js');
-const { holdReason } = require('./owner-decision-quiet-period.js');
-const { isAutomationParked, OWNER_HOLD_PARK_RE, visualAskOpen, commentClearsOwnerGate } = require('./headless-dispatchability.js');
+const { findOwnerDecisions, ownerDecisionClosedReason } = require('./owner-decision-notify.js');
+const { isAutomationParked, OWNER_HOLD_PARK_RE, visualAskOpen } = require('./headless-dispatchability.js');
 const { parseRecheckAfterFromCard } = require('./recheck-stamp.js');
 const { TERMINAL_STATE_TYPES_GQL } = require('./linear-state-types.js');
 const { recheckVerdict } = require('./check-env-cause.js');
@@ -46,7 +45,7 @@ const CATEGORIES = [
   // BRO-6853: split by the recheck ledger's last verdict. Without a ledger every past-dated card is "waiting".
   { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: [] }, // the recheck only reports a failure
   { key: 'dated-past', label: 'Date passed, waiting for its check', handlers: ['autonomous-acceptance-recheck'] },
-  { key: 'parked-real-block', label: 'Needs a password, money or your devices', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
+  { key: 'parked-real-block', label: 'Needs a password, money or your own accounts', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
   { key: 'parked-automatic', label: 'Automatic alert or estimate', handlers: ['sweep-resolved-alert-cards', 'sweep-recovered-alert-cards'] },
   { key: 'parked-owner-wording', label: 'Says it needs you, but asks nothing', handlers: ['owner-hold-sweep'] },
   { key: 'parked-no-reason', label: 'Parked with no reason written', handlers: ['llm-triage', 'board-hygiene-sweep'] },
@@ -101,9 +100,9 @@ const PRIORITY_KEYS = { 1: 'urgent', 2: 'high', 3: 'medium', 4: 'low', 0: 'none'
 // Same priority-to-lane map as check-linear-drain-health.js tierOf.
 const TIER_BY_PRIORITY = { 1: 'p0p1', 2: 'p0p1', 3: 'p2', 4: 'p3' };
 const PARKED_REASON_RE = /^\s*PARKED\s*:(.*)$/gim;
-// A park only something outside the fleet can lift: a key or credential, money, or the owner's devices.
-// "key" alone, but not "key decision/question/point" (owner wording, not a credential).
-const REAL_BLOCK_RE = /\b(?:api[- ]?keys?|keys?(?!\s+(?:decisions?|questions?|points?|calls?|choices?)\b)|tokens?|credentials?|creds|spend(?:ing)?|credits?|budget|mac|launchd|iphone|simulator)\b/i;
+// A park only the owner can lift (key, credential, money, the owner's own accounts). One list, shared with
+// linear-brain's Mac-park refusal so the two never disagree: see mac-only-marker.js (BRO-8925).
+const { REAL_BLOCK_RE } = require('./mac-only-marker.js');
 const MACHINE_FILED_RE = /notify-pending-commercial/i;
 const MACHINE_TITLE_RE = /^\s*BSC (?:Daily|Rebuild)\b/i;
 // Skip reasons meaning the dispatcher holds the card for the owner (BRO-6443).
@@ -133,12 +132,8 @@ function waitsOnOwner(issue, bodies, { secret, nowMs }) {
   if (visualAskOpen(issue.description, bodies)) return true;
   const d = findOwnerDecisions([issue])[0];
   if (!d) return false;
-  if (commentClearsOwnerGate(bodies, issue.description)) return false;
-  if (d.question) {
-    const hold = holdReason(issue, d, { secret, now: nowMs });
-    if (hold && hold.reason === 'answered') return false;
-  }
-  return true;
+  // BRO-8925: the same open/closed rule as the Call Sheet, the emails and the digest.
+  return !ownerDecisionClosedReason(issue, d, { secret, now: nowMs });
 }
 
 /**

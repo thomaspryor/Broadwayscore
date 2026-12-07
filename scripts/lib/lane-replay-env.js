@@ -9,12 +9,13 @@
 /** Adapter errors that mean the environment is broken, not the lane: a dependency that did not load. */
 function moduleLoadProblems(errors) {
   return (errors || [])
-    .filter((e) => e && /Cannot find module|MODULE_NOT_FOUND|ERR_MODULE_NOT_FOUND/.test(String(e.error || e.message || e)))
+    .filter((e) => e && /Cannot find module|Cannot find package|MODULE_NOT_FOUND|ERR_MODULE_NOT_FOUND/.test(String(e.error || e.message || e)))
     .map((e) => `${e.adapter || 'unknown'}: ${String(e.error || e.message || e).split('\n')[0]}`);
 }
 
 /** Returns the replay result when every adapter loaded; throws a message that names the fix when one did not. */
 function assertReplayEnvironment(run) {
+  if (!run || !Array.isArray(run.errors)) throw new Error('replay result has no errors list, so the environment guard cannot see adapter load failures (BRO-8864)');
   const problems = [...new Set(moduleLoadProblems(run && run.errors))];
   if (problems.length) {
     throw new Error(`replay environment is broken, not the lane: ${problems.join('; ')}. Run \`npm ci\` in this checkout and rerun (BRO-8864).`);

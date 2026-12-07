@@ -15,7 +15,7 @@ const { mergeShowRows } = require('../../scripts/lib/opening-night-lane/publish.
 // The lane stamps seenAt from the real clock and trusts it only within a few days of the night (trust-model.js
 // SEEN_AFTER_DAYS), so a fixed night goes red once the calendar passes it (BRO-7424). Always use today.
 const NIGHT = new Date().toISOString().slice(0, 10);
-const SHOW = { id: 'test-show-2026', title: 'Test Show', openingDate: NIGHT };
+const SHOW = { id: 'test-show-2026', title: 'Test Show', category: 'west-end', openingDate: NIGHT }; // BRO-8904: a market, so the Tribune stays primary (a market-less show is not judged)
 const COPY = 'https://www.nydailynews.com/2026/11/09/test-show-review/';
 const ORIG = 'https://www.chicagotribune.com/2026/11/09/test-show-review/';
 const OTHER = 'https://variety.com/2026/legit/reviews/test-show-review-1236000000/';

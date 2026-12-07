@@ -53,6 +53,56 @@ function aggregate(rows, { hours } = {}) {
   return { windowHours: Math.round(spanH * 10) / 10, total, perHour: Math.round((total / spanH) * 10) / 10, ranked };
 }
 
+/**
+ * PURE. Busiest clock hour (UTC) and its request count (BRO-8846). A row's
+ * requests are spread evenly over [startedAt, startedAt+durationMs], so a
+ * 10-hour dashboard process does not land all its requests in its first hour.
+ * Rows without a parseable startedAt (CI log lines) are left out.
+ */
+function hourlyBuckets(rows) {
+  const by = new Map();
+  for (const r of rows) {
+    const start = Date.parse(r.startedAt);
+    if (!Number.isFinite(start) || !(r.requests > 0)) continue;
+    const dur = Math.max(Number(r.durationMs) || 0, 0);
+    const end = start + dur;
+    if (!dur) { const h = Math.floor(start / 3.6e6); by.set(h, (by.get(h) || 0) + r.requests); continue; }
+    for (let h = Math.floor(start / 3.6e6); h * 3.6e6 < end; h++) {
+      const overlap = Math.min(end, (h + 1) * 3.6e6) - Math.max(start, h * 3.6e6);
+      if (overlap > 0) by.set(h, (by.get(h) || 0) + r.requests * (overlap / dur));
+    }
+  }
+  return by;
+}
+
+function peakHour(rows) {
+  let bestH = null;
+  let bestN = -Infinity;
+  for (const [h, n] of hourlyBuckets(rows)) if (n > bestN) { bestN = n; bestH = h; }
+  return bestH === null ? null : { hour: new Date(bestH * 3.6e6).toISOString().slice(0, 13) + ':00Z', requests: Math.round(bestN) };
+}
+
+/**
+ * PURE. Rows clipped to the last `hours` before nowMs: a row that ran across
+ * the cutoff keeps only the share of its requests that fell inside (spread
+ * evenly, as in hourlyBuckets). Rows without a timestamp are kept whole.
+ */
+function withinWindow(rows, hours, nowMs) {
+  if (!hours) return rows;
+  const cutoff = nowMs - hours * 3.6e6;
+  const out = [];
+  for (const r of rows) {
+    const t = Date.parse(r.startedAt);
+    if (!Number.isFinite(t)) { out.push(r); continue; }
+    const dur = Math.max(Number(r.durationMs) || 0, 0);
+    if (t + dur < cutoff) continue;
+    if (t >= cutoff || !dur) { out.push(r); continue; }
+    const share = (t + dur - cutoff) / dur;
+    out.push({ ...r, startedAt: new Date(cutoff).toISOString(), durationMs: t + dur - cutoff, requests: Math.round(r.requests * share * 10) / 10 });
+  }
+  return out;
+}
+
 /** Runs per hour for one 5-field cron expression (the shapes this repo uses). Pure. */
 function cronRunsPerHour(expr) {
   const [min, hour, , , dow] = String(expr).trim().split(/\s+/);
@@ -76,13 +126,19 @@ function main(argv) {
   for (const f of [...files, ...logs]) {
     try { rows.push(...parseLedgerLines(fs.readFileSync(f, 'utf8'))); } catch (e) { console.error(`cannot read ${f}: ${e.message}`); }
   }
-  const agg = aggregate(rows, { hours });
+  const windowRows = withinWindow(rows, hours, Date.now());
+  const agg = aggregate(windowRows, { hours });
+  agg.peak = peakHour(windowRows);
+  agg.rateLimitedTotal = windowRows.reduce((n, r) => n + (r.rateLimited || 0), 0);
   if (argv.includes('--json')) return console.log(JSON.stringify(agg, null, 1));
   console.log(`Linear usage: ${agg.total} requests over ${agg.windowHours}h = ${agg.perHour}/hour (limit 2500/hour)`);
+  console.log(agg.peak
+    ? `Peak hour: ${agg.peak.hour} = ${agg.peak.requests} requests (limit 2500/hour; estimate: a long-running process's requests are spread evenly over its life); 429s in window: ${agg.rateLimitedTotal}`
+    : `Peak hour: n/a (no timestamped rows); 429s in window: ${agg.rateLimitedTotal}`);
   for (const a of agg.ranked.slice(0, 10)) {
     console.log(`${String(a.perHour).padStart(7)}/h ${String(a.share).padStart(5)}%  runs=${a.runs} 429s=${a.rateLimited} min-remaining=${a.remainingMin ?? 'n/a'}  ${a.caller}`);
   }
 }
 
 if (require.main === module) main(process.argv.slice(2));
-module.exports = { parseLedgerLines, aggregate, cronRunsPerHour };
+module.exports = { parseLedgerLines, aggregate, cronRunsPerHour, hourlyBuckets, peakHour, withinWindow };

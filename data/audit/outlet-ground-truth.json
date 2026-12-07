@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-07T11:23:07.061Z",
+  "generatedAt": "2026-12-07T18:27:17.936Z",
   "phase": "done",
   "days": 21,
-  "shows": 77,
+  "shows": 78,
   "sources": {
     "theatermania": {
       "queries": 35,
@@ -10,8 +10,8 @@
       "errors": 0
     },
     "whatsonstage": {
-      "queries": 42,
-      "listed": 12,
+      "queries": 43,
+      "listed": 13,
       "errors": 0
     },
     "nysr": {
@@ -21,7 +21,7 @@
     },
     "newyorktheater": {
       "queries": 35,
-      "listed": 5,
+      "listed": 6,
       "errors": 0
     },
     "nytimes": {
@@ -30,17 +30,22 @@
       "errors": 0
     },
     "theatre-reviews": {
-      "queries": 42,
+      "queries": 43,
       "listed": 28,
       "errors": 0
     }
   },
   "listingTruncated": false,
-  "listed": 72,
+  "listed": 74,
   "ingested": [
     {
       "showId": "kevin-off-broadway-2026",
       "url": "https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
+      "ok": true
+    },
+    {
+      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
+      "url": "https://www.whatsonstage.com/news/cinderella-at-citizens-theatre-review_1739067/",
       "ok": true
     },
     {

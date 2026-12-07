@@ -12,6 +12,7 @@
  * Usage:
  *   node scripts/measure-scraper-usage.js                 # last 5 runs per workflow
  *   node scripts/measure-scraper-usage.js --runs=10       # deeper history
+ *   node scripts/measure-scraper-usage.js --billed-only   # just the billed-spend table (no gh calls)
  *   node scripts/measure-scraper-usage.js --logfile=x.log # parse a local log instead of gh
  *
  * Note (S0-T8): the workflow list is derived from .github/workflows/*.yml
@@ -111,11 +112,17 @@ function gatherLines() {
 }
 
 const { parse } = require('./lib/scraper-usage-parse'); // BRO-6898: memo-skips are not calls
+const billed = require('./lib/billed-spend-summary'); // BRO-8920: the bill comes first, the log sample is only traffic
 
 function pct(ok, n) { return n ? `${(ok / n * 100).toFixed(1)}%` : '—'; }
 function usd(n) { return `$${n.toFixed(2)}`; }
 
 (function main() {
+  // BRO-8920: billed spend from the daily ledger leads. The sample below is a handful of recent runs, so its dollar
+  // column is NOT a monthly cost (it reported Bright Data at ~$1.50/mo while billing was ~$105/mo).
+  console.log(billed.formatSummary(billed.summarize(billed.readDays())));
+  if (process.argv.includes('--billed-only')) return;
+  console.log('\n--- Traffic sample (recent workflow logs): request mix and success rates only, NOT a cost estimate ---');
   const lines = gatherLines();
   if (!lines.length) {
     console.log('No telemetry lines found. Has SCRAPER_USE_SCRAPINGDOG run yet, and are these the right workflows?');
@@ -125,7 +132,7 @@ function usd(n) { return `$${n.toFixed(2)}`; }
   const sd = p.scrapingdog, bd = p.brightdata, sb = p.scrapingbee;
   const totalEvents = sd.reqs + bd.reqs + sb.reqs;
 
-  console.log(`\nScraper usage — ${totalEvents} telemetry events (last ${RUNS} runs/workflow)\n`);
+  console.log(`\nTraffic sample — ${totalEvents} telemetry events (last ${RUNS} runs/workflow); dollar figures are for this sample only\n`);
   console.log('Provider      Reqs   Success   Credits   Cost');
   console.log(`Scrapingdog  ${String(sd.reqs).padStart(5)}   ${pct(sd.ok, sd.reqs).padStart(6)}   ${String(sd.credits).padStart(7)}   PAYG ${usd(usdFor('scrapingdog', sd.credits, undefined, { billing: 'payg' }))} / plan ${usd(usdFor('scrapingdog', sd.credits))}`);
   console.log(`Bright Data  ${String(bd.reqs).padStart(5)}   ${pct(bd.ok, bd.reqs).padStart(6)}         —   ${usd(usdFor('brightdata', bd.reqs))}`);
@@ -152,5 +159,5 @@ function usd(n) { return `$${n.toFixed(2)}`; }
     console.log(`\nIf the ${bd.reqs} remaining BD reqs moved to Scrapingdog (plan rate, ~${sdAvgCr.toFixed(1)}cr/req):`);
     console.log(`  BD ${usd(bdCost)} → SD ${usd(ifMoved)}  (this window)`);
   }
-  console.log('\nExtrapolate to monthly by your window length; pick a plan once steady-state credits/mo is clear.');
+  console.log('\nSample dollars above cover only these runs. For monthly cost use the Billed spend table at the top.');
 })();

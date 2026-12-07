@@ -150,6 +150,8 @@ jobs:
                 echo "::warning::post-lane sweep $KIND for $SHOW $NIGHT exited $RC (attempt ${SWEEP_TRIES[$KEY]})"
               fi
               # Fail open: a broken helper must spend the slot, never abort the hop (set -e) or sleep on empty input.
+              # BRO-8902: after the last sweeps let the freeze release as soon as the window is over (fail open, backstop covers it).
+              case "$KIND" in sw3|swv) retry gh workflow run automation-freeze.yml -f action=clock || echo "::warning::could not dispatch the automation freeze release check" ;; esac
               SWEEP_FIRED=1; SWEEP_SLEEP=0
               read -r SWEEP_FIRED SWEEP_SLEEP <<< "$(node scripts/lib/post-lane-sweep.js retry-decision --attempts="${SWEEP_TRIES[$KEY]:-0}" --exit="$RC" 2>/dev/null || echo "1 0")"
               [[ "$SWEEP_FIRED" =~ ^[01]$ && "$SWEEP_SLEEP" =~ ^[0-9]+$ ]] || { SWEEP_FIRED=1; SWEEP_SLEEP=0; }
@@ -187,6 +189,12 @@ jobs:
                 echo "Preflight $KIND for $SHOW"
                 retry gh workflow run press-night-preflight.yml -f show_id="$SHOW" -f night="$NIGHT" -f label="$KIND" \
                   || { echo "::error::could not dispatch the preflight for $SHOW"; exit 1; }
+              fi
+              # BRO-8902: the protect window opens at -3h, the same moment as the pf3 preflight. Ask the freeze to decide now
+              # (it reads the shared window; shadow mode unless FREEZE_CLOCK_LIVE). Fail open: the 2-hourly backstop retries.
+              if [ "$KIND" = "pf3" ]; then
+                retry gh workflow run automation-freeze.yml -f action=clock \
+                  || echo "::warning::could not dispatch the automation freeze for $SHOW (the 2-hourly backstop covers it)"
               fi
               FIRED="${FIRED:+$FIRED,}$KEY"
               continue

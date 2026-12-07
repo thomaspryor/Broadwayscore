@@ -17,6 +17,7 @@ const driver = require('../../scripts/lib/opening-night-lane/driver.js');
 const store = require('../../scripts/lib/opening-night-lane/lease-store.js');
 const rehearsal = require('../../scripts/lib/opening-night-lane/rehearsal.js');
 const afgm = require('../../scripts/lib/lane-recorded-nights/a-few-good-men-2026.js');
+const { assertReplayEnvironment } = require('../../scripts/lib/lane-replay-env.js'); // BRO-8864
 
 const SHOW = { id: 'disarmed-show-2026', title: 'Disarmed Show', openingDate: '2026-11-08', category: 'broadway' };
 const NIGHT = '2026-11-08';
@@ -62,7 +63,7 @@ test('disarmed: a passing synthetic rehearsal never arms a real night (no-record
 
 test('zero links: a BWW roundup with only deal and podcast cards is a named source error, and the grade shows what it cost', async () => {
   const cardsOnly = afgm.bwwPage.replace(/<div class="disnep-area">[\s\S]*?<\/div>/, '');
-  const r = await afgm.replay({ site: true, bwwLayout: cardsOnly });
+  const r = assertReplayEnvironment(await afgm.replay({ site: true, bwwLayout: cardsOnly }));
   const bww = r.errors.filter((e) => e.adapter === 'bww-roundup');
   assert.ok(bww.length > 0, `errors: ${JSON.stringify(r.errors)}`);
   // The runner keeps the first 200 characters of an adapter error, which still names the page and the link count.

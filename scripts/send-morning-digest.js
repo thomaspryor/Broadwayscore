@@ -1155,6 +1155,22 @@ async function main() {
   if (sections.health && Array.isArray(sections.health.queued)) {
     const { filterForbiddenQueued } = require('./lib/autonomous-email-render.js');
     sections.health.queued = filterForbiddenQueued(sections.health.queued);
+    // BRO-7583: the snapshot can be hours old; a condition resolved since then
+    // (a land/** branch that landed) must not reach planAutofix and file a card.
+    try {
+      const { splitQueuedByLedger, currentLedgerConditions } = require('./lib/digest-queue-staleness.js');
+      // Snapshot rows carry queuedAt (toSnapshotQueuedRow). Rows from an older
+      // snapshot do not; every line was queued before the snapshot was written,
+      // so its generatedAt stands in as an upper bound.
+      const snapAt = sections.health.generatedAt || null;
+      const rows = sections.health.queued.map(q => (q && !q.queuedAt && snapAt ? { ...q, queuedAt: snapAt } : q));
+      const split = splitQueuedByLedger(rows, currentLedgerConditions(), { hold: false });
+      if (split.resolved.length) console.log(`[digest] dropped ${split.resolved.length} queued line(s) whose condition already resolved: ${split.resolved.map(q => q.conditionKey).join(', ')}`);
+      const dropped = new Set(split.resolved.map(q => rows.indexOf(q)));
+      sections.health.queued = sections.health.queued.filter((_, i) => !dropped.has(i));
+    } catch (err) {
+      console.error(`[digest] queued-line ledger re-check failed, keeping every line: ${err.message}`);
+    }
   }
 
   // Task #1648: health-check.js's own "Digest: content-invariant check" row
@@ -1376,7 +1392,7 @@ async function main() {
   // for you"). Started now, awaited after the awaiting-owner fetch below so
   // the two Linear round trips overlap; fail-soft and time-boxed like it.
   const linearDecisionsPromise = (async () => {
-    const { fetchOpenIssues, attachDecisionComments } = require('./notify-owner-decisions.js');
+    const { fetchOpenIssues, attachDecisionComments } = require('./lib/owner-decision-fetch.js');
     const { buildDecisionsSection } = require('./lib/owner-decision-notify.js');
     // BRO-6266: comments for the decision cards only, so the digest applies the
     // same already-answered test as the decision email.

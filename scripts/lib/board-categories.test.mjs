@@ -201,6 +201,13 @@ test('real block: "key" means a credential, not a "key decision"', () => {
   assert.equal(categoryOf(withDesc('PARKED: needs the vendor key')), 'parked-real-block');
 });
 
+test('real block: "spend" means money, not "spending a worker session" (BRO-8915)', () => {
+  assert.notEqual(categoryOf(withDesc('PARKED: Low-frequency Sentry error (1-2 events, 1 user): wait for it to recur before spending a worker session')), 'parked-real-block');
+  assert.equal(categoryOf(withDesc('PARKED: needs owner approval to spend $40 on Bright Data')), 'parked-real-block');
+  assert.equal(categoryOf(withDesc('PARKED: spend cap reached for this month')), 'parked-real-block');
+  assert.equal(categoryOf(withDesc('PARKED: spending runs on the paid scraper needs approval')), 'parked-real-block');
+});
+
 test('the Other fixture lands there for its own reason, not a categorize error', () => {
   const r = bc.categorizeBoard([FIXTURES.other()], { now: NOW });
   assert.equal(r.cards[0].reason, 'no-priority');

@@ -1657,10 +1657,10 @@ async function runDiscoveryPass({
   const { checks: inFlight, pending, timeouts, limit: limitDateCheck } = memo[DATE_CHECKS_IN_FLIGHT];
   const adapterCaps = new Map(adapters.filter((a) => a.fetchTimeoutMs).map((a) => [a.name, a.fetchTimeoutMs]));
   const checks = [];
-  const judge = (c, key, publishDate, page = c[PREFETCHED_PAGE]) => {
+  const judge = (c, key, publishDate, page = c[PREFETCHED_PAGE], dateFromPage = false) => {
     pending.delete(key);
     const verdict = admitLaneCandidate({ source: c.source, aggregatorCited: c.aggregatorCited === true, publishDate, night, ...(timeZone ? { timeZone } : {}) });
-    if (verdict.admit) admitted.push({ url: c.fetchUrl || c.url, key, source: c.source, adapter: c.adapter, via: c.via, publishDate, outletId: c.outletId || (resolveOutletFromUrl(c.url) || {}).outletId || null, reason: verdict.reason, ...(c.aggregatorDate ? { aggregatorDate: c.aggregatorDate } : {}), ...(c.excerpts ? { excerpts: c.excerpts } : {}), ...(typeof page === 'string' && page ? { [PREFETCHED_PAGE]: page } : {}) });
+    if (verdict.admit) admitted.push({ url: c.fetchUrl || c.url, key, source: c.source, adapter: c.adapter, via: c.via, publishDate, outletId: c.outletId || (resolveOutletFromUrl(c.url) || {}).outletId || null, reason: verdict.reason, ...(dateFromPage === true && typeof page === 'string' && page && publishDate ? { publishDateFromPage: true } : {}), ...(c.aggregatorDate ? { aggregatorDate: c.aggregatorDate } : {}), ...(c.excerpts ? { excerpts: c.excerpts } : {}), ...(typeof page === 'string' && page ? { [PREFETCHED_PAGE]: page } : {}) });
     // BRO-7779 item 6: how many days off tonight an outside-window find is dated, so near-miss.js can tell a wrong
     // openingDate (a review dated days off the night) from an old production's review.
     else reject(c, key, verdict.reason, verdict.reason === 'outside-night-window' ? nightDayOffset(publishDate, night, timeZone) : null);
@@ -1810,7 +1810,7 @@ async function runDiscoveryPass({
           }
           // Only a page that dates itself is carried for scoring: one dated by the index's fallback day may be a challenge
           // or interstitial page (BRO-6872 review).
-          judge(c, key, publishDate, pageDated ? html : undefined);
+          judge(c, key, publishDate, pageDated ? html : undefined, pageDated === true);
         }
       } finally { cancelDeadline(); }
     }
@@ -1863,10 +1863,25 @@ function loadSeen(ledgerDir, show, night, onDiskUrls = []) {
   return seen;
 }
 
+/**
+ * BRO-8905: the outlet's own publish instant, so the press-night grader can start its clock at the real drop instead of
+ * an assumed embargo. Only a full timestamp counts (a bare day says nothing about the hour), and it is the page's own
+ * text, never the lane's clock. The published copy stays date-only (publish.js toCalendarDay).
+ */
+function publishMeta(a) {
+  // Only a date read off the outlet's own page counts: feed, aggregator and merged dates may be edit or listing times.
+  const d = a && a.publishDateFromPage === true ? a.publishDate : null;
+  const ms = typeof d === 'string' && /T\d{2}:\d{2}/.test(d) ? Date.parse(d) : NaN;
+  return {
+    ...(a && a.outletId ? { outletId: a.outletId } : {}),
+    ...(Number.isFinite(ms) ? { publishedAt: new Date(ms).toISOString() } : {}),
+  };
+}
+
 /** Log each admitted URL as `discovered`. Ledger keys are canonical URLs so loadSeen sees them next pass. */
 function recordDiscovered(ledgerDir, { show, night, admitted, now = Date.now() }) {
   for (const a of admitted) {
-    ledger.appendEvent(ledgerDir, { show, night, reviewKey: a.key || canonicalUrl(a.url), stage: 'discovered', at: now, meta: { adapter: a.adapter, via: a.via || null, source: a.source, url: a.url } });
+    ledger.appendEvent(ledgerDir, { show, night, reviewKey: a.key || canonicalUrl(a.url), stage: 'discovered', at: now, meta: { adapter: a.adapter, via: a.via || null, source: a.source, url: a.url, ...publishMeta(a) } });
   }
   return admitted.length;
 }

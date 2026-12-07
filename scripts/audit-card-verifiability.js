@@ -170,6 +170,7 @@ function buildReport(evaluated, now = new Date()) {
     // card-enrichment-log.jsonl).
     refused: refused.map(c => ({
       id: c.id, name: redactEmails(c.name || ''), priority: c.priority, url: c.url, reason: c.reason, kind: c.kind || 'unknown',
+      ...(c.createdAt ? { createdAt: c.createdAt } : {}),
     })),
   };
 }

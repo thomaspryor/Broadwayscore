@@ -80,6 +80,9 @@ const { discoverLboRoundupHtml } = require('./lib/lbo-roundup-discover');
 const { discoverTrRoundupHtml } = require('./lib/tr-roundup-discover');
 const { discoverWetRoundupRows } = require('./lib/wet-roundup-discover');
 const { tryTbDirectUrl, tbFileHoldsReview } = require('./lib/tb-direct-url');
+const { shouldAttemptTb, nextTbState } = require('./lib/tb-direct-backoff'); // BRO-8920
+// Talkin' Broadway direct-discovery state for this run ({ misses, lastAttemptAt }); null until the TB step decides.
+let _tbDirectState = null;
 const { isInOpeningWindow, nextPollDelayMs } = require('./lib/opening-window-backoff');
 const { getLondonSupplementalOutlets, rotateMissingOutlets, advanceSerpOutletOffset, warnStalledReviewStubs } = require('./lib/opening-night-discovery-policy');
 const {
@@ -897,15 +900,23 @@ async function runAggregators(show) {
         // `|| /\b(19|20)\d{2}\b/.test(show.id)` clause matched EVERY show,
         // so isRevival was always true here regardless of show.isRevival,
         // wrongly tightening the TB date window (1 day vs 7) for non-revivals.
+        // BRO-8920: each pass paid for ~5 guessed TB urls (61% failing on Cloudflare) while the review was unpublished.
+        // After a few clean misses, attempts are spaced out (scripts/lib/tb-direct-backoff.js). An explicit URL or
+        // --force-serp always attempts.
+        const priorTb = loadBackoffState(show.id).tbDirect || { misses: 0, lastAttemptAt: null };
+        const gate = shouldAttemptTb(priorTb, { inOpeningWindow: isInOpeningWindow(show), force: !!overrideUrl || FORCE_SERP });
+        _tbDirectState = priorTb;
         const isRevival = !!show.isRevival;
-        const tb = await tryTbDirectUrl({
-          show,
-          year,
-          overrideUrl,
-          fetchPage,
-          isRevival,
-          offBroadway: isOffBroadway,
-        });
+        const tb = gate.attempt ? await tryTbDirectUrl({
+            show,
+            year,
+            overrideUrl,
+            fetchPage,
+            isRevival,
+            offBroadway: isOffBroadway,
+          })
+          : { found: false, skipped: true, reason: `backed off after ${priorTb.misses} misses; next attempt in ${Math.ceil(gate.waitMs / 60000)}m` };
+        if (gate.attempt) _tbDirectState = nextTbState(priorTb, tb);
         if (tb.found) {
           results.push({
             showId: show.id,
@@ -1722,6 +1733,7 @@ async function pollCycle() {
 }
 
 async function pollShow(show) {
+  _tbDirectState = null; // BRO-8920: per-show back-off state never carries over from a previous show in this process
   const market = isLondonMarket(show.category) ? 'west-end' : (show.category === 'regional' ? 'regional' : 'broadway');
   const isOffBroadway = show.category === 'off-broadway';
   const isWestEnd = isLondonMarket(show.category);
@@ -2263,6 +2275,7 @@ async function pollShow(show) {
       lastRunAt: new Date().toISOString(),
       nextRunAfter: 0,
       jsOutletMisses,
+      ...((_tbDirectState || backoff.tbDirect) ? { tbDirect: _tbDirectState || backoff.tbDirect } : {}),
       ...(show.category === 'off-west-end' ? { serpOutletOffset: nextSerpOutletOffset } : {}),
     };
     // BRO-5861: outside the opening window, also wait at least 6h between full polls.

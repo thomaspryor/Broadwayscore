@@ -61,12 +61,12 @@ test('provenance needs the exact link: a longer URL it prefixes, or the URL as p
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('both real nights replay and grade same-night PASS when the fixtures match the archive', async () => {
+test('the real nights (including Galileo, BRO-8912) replay and grade same-night PASS when the fixtures match the archive', async () => {
   const dir = archive();
   try {
     const r = await recorded.runRecordedRehearsal({ archiveDir: dir });
     assert.equal(r.pass, true, JSON.stringify(r.verdict.failures));
-    assert.deepEqual(r.nights.map((n) => [n.show, n.sameNight]), [['a-few-good-men-2026', 'pass'], ['the-imaginary-invalid-2026', 'pass']]);
+    assert.deepEqual(r.nights.map((n) => [n.show, n.sameNight]), [['a-few-good-men-2026', 'pass'], ['the-imaginary-invalid-2026', 'pass'], ['galileo-2026', 'pass']]);
     assert.ok(r.verdict.checked >= 40, `checked ${r.verdict.checked}`);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

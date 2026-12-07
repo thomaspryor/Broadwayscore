@@ -20,7 +20,7 @@ async function linearIssue(identifier) {
   return { linear, issue: data.issue };
 }
 
-// A closed card is not emailed (notify-owner-decisions skips terminal
+// A closed card is not emailed (send-owner-decision-emails skips terminal
 // states), so a later ask reopens the card to Todo.
 async function reopenInput(linear, issue) {
   const { isTerminalStateType } = require('./linear-state-types');

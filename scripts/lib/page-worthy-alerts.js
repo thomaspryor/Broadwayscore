@@ -141,9 +141,11 @@ const PAGE_WORTHY_CONDITION_KEYS = new Set([
 
   // Owner request 2026-10-05 (BRO-4719): "How will I ever know that they're
   // waiting on me for a decision? I didn't even know they existed!" and "don't
-  // rely on the Mac Studio". scripts/notify-owner-decisions.js (CI, daily)
-  // emails only when a card NEWLY carries a "DECISION NEEDED:" line or the
-  // awaiting-owner label; each card is announced once, max one email per 20h.
+  // rely on the Mac Studio". The daily batched notifier that routed this key
+  // (notify-owner-decisions.js) was retired in BRO-8925; decisions are now
+  // emailed one per card by send-owner-decision-emails.js (owner-decision-emails.yml,
+  // every 20 min), which still reads this condition's old told-set. Kept page-worthy
+  // so any remaining route of the key is never demoted to the digest.
   'owner-decisions:new',
 
   // Production feature down for real users (BRO-4603): signed-in users cannot

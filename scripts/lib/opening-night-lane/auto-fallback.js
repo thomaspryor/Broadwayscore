@@ -45,7 +45,8 @@ const OBSERVATION_FRESH_MIN = 10;   // a live/census reading older than this is 
 const nightRunTitle = (show, night) => `Opening-night lane night ${show} ${night}`;
 const watchdogRunTitle = (show, night) => `Opening-night lane watchdog ${show} ${night}`;
 const leaseKey = (show, night) => `${show}|${night}`;
-const toMs = (t) => (t === undefined ? Date.now() : new Date(t).getTime());
+// BRO-8878: null is "no time given" (now), never new Date(null) = 1970.
+const toMs = (t) => (t == null ? Date.now() : new Date(t).getTime());
 
 /** Lane start and the watchdog's window for one show-night, or null when the embargo is unknown. Pure. */
 function nightTimes(show, night, { preembargo = false, dropProfiles } = {}) {

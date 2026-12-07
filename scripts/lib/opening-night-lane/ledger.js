@@ -51,8 +51,33 @@ function appendEvent(dir, input) {
   fs.appendFileSync(ledgerPath(dir, ev.show, ev.night), `${JSON.stringify(ev)}\n`);
   // BRO-8657: the ledger file lives on the runner and is gone after the night, so on Inter Alia nobody could tell where
   // 18 minutes between "found" and "deployed" went. Every stage also goes to the job log, one line each.
-  if (echoEnabled()) console.log(`[lane-ledger] ${ev.at} ${ev.stage} ${ev.reviewKey}`);
+  if (echoEnabled()) console.log(`[lane-ledger] ${ev.at} ${ev.stage} ${ev.reviewKey}${echoSuffix(ev)}`);
   return ev;
+}
+
+/**
+ * BRO-8905: the job log is the one record that survives a runner dying mid-night, so the outlet's publish instant and
+ * outlet id ride the discovered line (the grader's importer reads them back: parseLedgerLog).
+ */
+function echoSuffix(ev) {
+  const m = ev.meta || {};
+  return `${m.publishedAt ? ` publishedAt=${m.publishedAt}` : ''}${m.outletId ? ` outlet=${m.outletId}` : ''}`;
+}
+
+/** Rebuild ledger events from job-log text ("[lane-ledger] <at> <stage> <key> [publishedAt=..] [outlet=..]"). Pure. */
+function parseLedgerLog(text, { show, night } = {}) {
+  const events = [];
+  // The key is a URL (no spaces); the suffix is parsed from the end so a key containing "outlet=" cannot be misread.
+  // Only `discovered` lines carry instants, and only those are read back (a stray stdout line cannot inject later stages).
+  const re = /\[lane-ledger\] (\d{4}-\d{2}-\d{2}T[\d:.]+Z) (\S+) (\S+?)((?: publishedAt=\d{4}-\d{2}-\d{2}T[\d:.]+Z)?(?: outlet=[a-z0-9-]+)?)\s*$/;
+  for (const line of String(text || '').split('\n')) {
+    const m = re.exec(line.replace(/\r$/, ''));
+    if (!m || !STAGES.includes(m[2])) continue;
+    const meta = {};
+    for (const kv of m[4].split(' ').filter(Boolean)) { const [k, v] = kv.split('='); meta[k === 'outlet' ? 'outletId' : k] = v; }
+    events.push({ show, night, reviewKey: m[3], stage: m[2], at: m[1], ...(Object.keys(meta).length ? { meta } : {}) });
+  }
+  return events;
 }
 
 /** In CI (the night job, the rehearsals), never under node --test, and LANE_LEDGER_ECHO=0 turns it off. */
@@ -160,4 +185,4 @@ function rehearsalVerdict(events, { expectedKeys, maxMs = DEFAULT_MAX_MS, corrup
   return { pass: failures.length === 0, failures, checked: expectedKeys.length };
 }
 
-module.exports = { STAGES, DEFAULT_MAX_MS, ledgerPath, buildEvent, appendEvent, echoEnabled, parseLedger, readLedger, reviewStates, summarize, rehearsalVerdict };
+module.exports = { STAGES, DEFAULT_MAX_MS, ledgerPath, buildEvent, appendEvent, echoEnabled, echoSuffix, parseLedgerLog, parseLedger, readLedger, reviewStates, summarize, rehearsalVerdict };

@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const afgm = require('./a-few-good-men-2026');
 const ii = require('./the-imaginary-invalid-2026');
+const ga = require('./galileo-2026');
 
 const AGGREGATORS = ['show-score', 'playbill-verdict', 'dtli', 'bww-reviews', 'bww-roundups'];
 
@@ -31,6 +32,14 @@ const NIGHTS = [
     urls: () => Object.values(ii.EXPECTED),
     offAggregator: [ii.E.vulture, ii.E.talkinbroadway, ii.EXPECTED.singleticket],
     replay: () => ii.replayNight({ site: true }),
+  },
+  {
+    // BRO-8912: Galileo's press night (2026-12-06). The Chicago Tribune copy, the Sun and the Notebook reach the lane from
+    // feeds, sections and Google News, not from an aggregator page; the Daily News original is on DTLI.
+    show: ga.SHOW.id,
+    urls: () => Object.values(ga.U),
+    offAggregator: [ga.U.tribune, ga.U.nysun, ga.U.notebook],
+    replay: () => ga.replay(),
   },
 ];
 

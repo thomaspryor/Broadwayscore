@@ -22,7 +22,7 @@ test('the id-ends-in-a-year regex is gone from the TB isRevival predicate', () =
 });
 
 test('isRevival passed to tryTbDirectUrl depends only on show.isRevival', () => {
-  const m = src.match(/const isRevival = ([^\n;]+);\s*\n\s*const tb = await tryTbDirectUrl/);
+  const m = src.match(/const isRevival = ([^\n;]+);\s*\n\s*const tb = (?:gate\.attempt \? )?await tryTbDirectUrl/);
   assert.ok(m, 'expected an `const isRevival = ...` assignment directly above the tryTbDirectUrl call');
   assert.equal(m[1].trim(), '!!show.isRevival');
 });

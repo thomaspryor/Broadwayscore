@@ -203,9 +203,33 @@ function runLaneGap(minutes, why, priority = 'normal') {
       log(`wayback prefix lane: exit ${code === null ? 'killed' : code}; ${last}`);
       if (STOPPING) process.exit(143);
       const m = last.match(/stopped: (\S+)/);
-      resolve({ ms: Date.now() - t0, stopped: m ? m[1] : null });
+      resolve({ ms: Date.now() - t0, stopped: m ? m[1] : null, ...W.parseLaneTail(last) });
     });
   });
+}
+
+/**
+ * BRO-8898: after the last pass, keep draining the Wayback prefix queue (the nightly gives it 25 min a night) until it is
+ * empty, SWEEP_DRAIN_H hours pass (default 24, 0 = off), or 6 lane runs in a row answer nothing. Chunks never run into the
+ * nightly's lock window; a chunk that stopped early (archive backoff) rests 15 min first.
+ */
+async function finalDrain(cfg) {
+  const h = Number(process.env.SWEEP_DRAIN_H === undefined || process.env.SWEEP_DRAIN_H === '' ? 24 : process.env.SWEEP_DRAIN_H);
+  if (!(h > 0)) return;
+  const deadlineMs = Date.now() + h * 3600e3;
+  let queueLeft = require('./lib/wayback-query-plan').listQueue().length;
+  let idleStreak = 0;
+  log(`final drain: ${queueLeft} prefix queries queued; up to ${h}h`);
+  for (;;) {
+    const next = W.finalDrainNext({ queueLeft, deadlineMs, now: Date.now(), idleStreak });
+    if (next !== 'run' || STOPPING) { log(`final drain ${STOPPING ? 'stopped' : next}: ${queueLeft} left`); return; }
+    const chunk = W.passGapLaneMin({ msLeft: deadlineMs - Date.now(), windowMin: W.roundBudgetMin(cfg.roundMin) });
+    if (!chunk) { await sleep(15 * 60e3); continue; }
+    const lane = await runLaneGap(chunk, 'final drain', 'normal');
+    idleStreak = lane.cached > 0 ? 0 : idleStreak + 1;
+    queueLeft = lane.left !== null && lane.left !== undefined ? lane.left : require('./lib/wayback-query-plan').listQueue().length;
+    if (W.passGapShouldRest(lane)) await sleep(Math.max(0, Math.min(deadlineMs - Date.now(), 15 * 60e3)));
+  }
 }
 
 /** One pass = rounds until a round attempts nothing (every due review of this pass searched). */
@@ -273,6 +297,8 @@ async function main() {
   const releaseSweep = tryAcquireFileLock(sweepLock, { body: () => lockBody, holderAlive: (c, m) => holderAlive(c, m) });
   if (!releaseSweep) { log(`another sweep holds ${sweepLock}; not running`); return 3; }
   process.once('exit', () => { try { releaseSweep(); } catch { /* gone */ } });
+  // BRO-8898: --drain-only runs just the final Wayback prefix drain (under the sweep lock, so never beside a live sweep).
+  if (flag('drain-only')) { await finalDrain(cfg); return 0; }
 
   let state = cfg.limit ? null : W.loadState(sp); // loaded under the sweep lock; a bounded run always starts fresh
   const capStop = (st) => W.isCapStop(st.stopWhy);
@@ -322,6 +348,7 @@ async function main() {
   W.saveState(sp, state);
   log(`sweep ${state.sweepId} stopped${d.failure ? ' ON A FAILURE' : ''}: ${state.stopWhy}; ${state.passes.length} passes, spent serp ${state.spent.serp} bd ${state.spent.bd}`);
   if (d.failure) return 1;
+  await finalDrain(cfg);
   const t = terminalReport({ ownerBatch: !cfg.limit });
   return t ? 0 : 1;
 }

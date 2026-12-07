@@ -50,7 +50,7 @@ const { untrackedPersistentRowsResult, ROW_NAME: UNTRACKED_ROWS_ROW_NAME } = req
 const { uncardedDigestRowsResult, ROW_NAME: UNCARDED_DIGEST_ROW_NAME } = require('./lib/uncarded-digest-rows.js');
 // BRO-5168: card filings per run for failing rows with no playbook route.
 const MAX_UNROUTED_FILINGS_PER_RUN = 4;
-const { routeAlert, resolveQuietConditions, resolveAbsentConditions, readDispatchAttempts, peekDigestQueue, clearDigestQueue, toSnapshotQueuedRow } = require('./lib/owner-alert-router.js');
+const { routeAlert, resolveQuietConditions, resolveAbsentConditions, readDispatchAttempts, peekDigestQueue, clearDigestQueue, removeExactDigestLines, digestSpoolMode, toSnapshotQueuedRow } = require('./lib/owner-alert-router.js');
 const { clearedHealthCheckKeys } = require('./lib/health-row-check-cmd.js');
 const { summarizeFailureStreak, deadmanShouldPage } = require('./lib/alert-dispatch-streak.js');
 const { readOwnerEmailLog } = require('./lib/discord-notify.js');
@@ -5042,7 +5042,7 @@ function coverageHolesResults(report, now = Date.now()) {
     out.push({
       name: 'Data: review coverage holes',
       status: 'warn',
-      message: `${t('A')} review(s) with no usable text, ${t('B')} rejected although verified as a review, ${t('C')} never scored, ${t('D')} with a blocked URL (${(c.D && c.D.published) || 0} published on the site), across ${report.shows != null ? report.shows : '?'} current shows`,
+      message: `Unexplained: ${unexplained('A')} review(s) with no usable text, ${unexplained('B')} rejected although verified as a review, ${unexplained('C')} never scored; ${t('D')} with a blocked URL (${(c.D && c.D.published) || 0} published on the site), across ${report.shows != null ? report.shows : '?'} current shows`,
       hint: 'node scripts/audit-coverage-holes.js --list=B (or A, C, D) prints the rows; fix them via data/pending-fixes (BRO-4838, BRO-4849).',
     });
   }
@@ -5145,6 +5145,7 @@ function earlyPublishDatesResults(report, now = Date.now()) {
   return out;
 }
 
+const REFUSED_CARD_GRACE_MS = 72 * 3600 * 1000;
 function cardVerifiabilityBacklogResults(drainMetric, linearReport, now = Date.now()) {
   const results = [];
   // BRO-5164: pass rows only from a fresh Linear report whose bucket was
@@ -5170,9 +5171,15 @@ function cardVerifiabilityBacklogResults(drainMetric, linearReport, now = Date.n
     });
   }
   if (linearReport && typeof linearReport === 'object') {
-    const refusedL = Array.isArray(linearReport.refused) ? linearReport.refused : [];
+    // BRO-8915: a card filed in the last 72h is still being written up; only older refused
+    // cards count, so new cards do not keep re-tripping the row (BRO-5457 looped on this).
+    const refusedAll = Array.isArray(linearReport.refused) ? linearReport.refused : [];
+    const ageMs = (c) => now - Date.parse(c && c.createdAt);
+    const refusedL = refusedAll.filter((c) => !(ageMs(c) >= 0 && ageMs(c) < REFUSED_CARD_GRACE_MS));
     if (refusedL.length === 0 && linearSwept && Array.isArray(linearReport.refused)) {
-      results.push({ name: 'Data: undispatchable Linear backlog cards', status: 'pass', message: `All ${linearReport.total != null ? linearReport.total : '?'} open Linear card(s) have a runnable acceptance-criteria command` });
+      results.push({ name: 'Data: undispatchable Linear backlog cards', status: 'pass', message: refusedAll.length
+        ? `No open Linear card older than 72h lacks a runnable acceptance-criteria command (${refusedAll.length} newer card(s) still in their write-up grace)`
+        : `All ${linearReport.total != null ? linearReport.total : '?'} open Linear card(s) have a runnable acceptance-criteria command` });
     }
     if (refusedL.length > 0) {
       const f = refusedL[0];
@@ -5707,7 +5714,25 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
   // if any of that throws (the ledger already marked those conditions
   // notified, so they are never re-queued). Cleared only after the snapshot
   // file is on disk.
-  const queuedDigestItems = peekDigestQueue();
+  const peekedDigestItems = peekDigestQueue();
+  // BRO-7583: re-read the ledger. A line whose condition resolved after it was
+  // queued is dropped (it filed cards for land branches that had already
+  // landed), and a land-branch refusal younger than LAND_GRACE_HOURS stays queued
+  // for the next digest (the pushing session usually fixes it within hours).
+  let digestQueueSplit = { surface: peekedDigestItems, resolved: [], held: [] };
+  try {
+    const { splitQueuedByLedger, currentLedgerConditions } = require('./lib/digest-queue-staleness.js');
+    // Holding needs exact-line removal (removeExactDigestLines): impossible
+    // for a keyless line or in spool mode, so either case holds nothing.
+    const canHold = !digestSpoolMode() && peekedDigestItems.every(q => q && q.conditionKey);
+    digestQueueSplit = splitQueuedByLedger(peekedDigestItems, currentLedgerConditions(), { hold: canHold });
+    if (digestQueueSplit.resolved.length || digestQueueSplit.held.length) {
+      console.log(`[Alert Router] digest queue: dropped ${digestQueueSplit.resolved.length} line(s) whose condition already resolved [${digestQueueSplit.resolved.map(q => q.conditionKey).join(', ')}]; held ${digestQueueSplit.held.length} land line(s) for the grace window [${digestQueueSplit.held.map(q => q.conditionKey).join(', ')}]`);
+    }
+  } catch (err) {
+    console.error(`[Alert Router] digest queue ledger re-check failed, surfacing every line: ${err.message}`);
+  }
+  const queuedDigestItems = digestQueueSplit.surface;
   const escapeHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   const subject = getDigestSubject(results, history, autoFixResults);
@@ -6204,7 +6229,14 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
   // the morning email reads from. Clearing any earlier (as the old
   // drainDigestQueue() call did) meant a throw anywhere above lost them for
   // good, since the ledger had already marked those conditions notified.
-  if (queuedDigestItems.length > 0) clearDigestQueue();
+  // BRO-7583: held land lines stay queued for the next digest; everything else
+  // peeked (surfaced or already resolved) leaves the queue.
+  if (digestQueueSplit.held.length > 0) {
+    const { linesToConsume } = require('./lib/digest-queue-staleness.js');
+    removeExactDigestLines(linesToConsume(digestQueueSplit));
+  } else if (peekedDigestItems.length > 0) {
+    clearDigestQueue();
+  }
   console.log(`[Health Digest] Snapshot written (${snapshot.errors.length} error(s), ${snapshot.warns.length} warning(s), ${snapshot.queued.length} queued) — folds into the morning email, not sent separately`);
   return true;
 }

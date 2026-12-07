@@ -198,6 +198,7 @@ on:
       - 'scripts/audit-approved-fix-drift.js'
       - 'scripts/audit-aggregator-health.js' # BRO-6098: audit-aggregator-health.test.mjs
       - 'scripts/audit-provider-retirements.js' # BRO-7342: provider-deprecations.test.mjs
+      - 'scripts/audit-actions-volume.js' # BRO-8913: actions-volume-budget.test.mjs
       - 'scripts/audit-artsdesk-banner.js'
       - 'scripts/audit-url-critic-slug-filenames.js'
       - 'scripts/export-cookies.js'
@@ -1249,6 +1250,9 @@ on:
       - 'scripts/automation-freeze.js'
       - 'scripts/lib/workflow-dependency-graph.js'
       - 'scripts/lib/automation-freeze.js'
+      - 'scripts/lib/freeze-ledger-store.js'
+      - 'scripts/audit-disabled-workflows.js'
+      - 'tests/unit/automation-freeze.test.mjs'
       - '.github/workflows/DEPENDENCIES.md'
       - '.github/workflows/vercel-deploy.yml'
       - 'scripts/vercel-wait-deployment.js'
@@ -3958,6 +3962,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/audit-workflow-hygiene.js
+
+      - name: Audit — new workflows declare a runs-budget (advisory, BRO-8913)
+        if: always() && steps.deps.outcome == 'success'
+        # Advisory by exit code: without --strict the script exits 0 (rule 19).
+        run: node scripts/audit-actions-volume.js --budget-only
 
       - name: Audit — opening-night-broadcast node install runs before checklist_gate
         if: always() && steps.deps.outcome == 'success'

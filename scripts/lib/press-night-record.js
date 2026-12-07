@@ -118,6 +118,9 @@ function publishPrecision(d) {
 }
 
 function toMs(iso) {
+  // BRO-8878: new Date(null) is the 1970 epoch, not invalid. A missing time is unknown, never "1970" (a ledger-only lane
+  // import stamped startedAt 1970, which made the shadow look like it had polled since before any embargo).
+  if (iso == null || iso === '') return null;
   const ms = new Date(iso).getTime();
   return Number.isFinite(ms) ? ms : null;
 }
@@ -391,6 +394,7 @@ function laneShadowFrom({ report = null, liveRows = [], ledgerRows = [], importe
   const discovered = ledgerRows.filter((r) => r && r.stage === 'discovered' && toMs(r.at) != null);
   const firstDiscoveredAt = discovered.length ? discovered.map((r) => r.at).sort()[0] : null;
   const discoveredByOutlet = {};
+  const publishedByOutlet = {};
   const roundups = new Set();
   for (const r of discovered) {
     const url = (r.meta && r.meta.url) || r.reviewKey;
@@ -398,6 +402,13 @@ function laneShadowFrom({ report = null, liveRows = [], ledgerRows = [], importe
     try { const { resolveOutletFromUrl } = require('./review-normalization'); const x = resolveOutletFromUrl(url); oid = x && x.outletId; } catch (_) { oid = null; }
     if (oid && (!discoveredByOutlet[oid] || r.at < discoveredByOutlet[oid])) discoveredByOutlet[oid] = r.at;
     if (r.meta && r.meta.adapter === 'bww-roundup' && /^https?:\/\//.test(r.meta.via || '')) roundups.add(r.meta.via);
+    // BRO-8905: the outlet page's own publish instant. Kept only when it is a real instant that is not after the lane's
+    // own discovery of it (a page cannot be found before it is published), so a bad parse cannot invent a late start.
+    const pubMs = toMs(r.meta && r.meta.publishedAt);
+    const outletKey = (r.meta && r.meta.outletId) || oid;
+    if (outletKey && pubMs != null && /T\d{2}:\d{2}/.test(String(r.meta.publishedAt)) && pubMs <= toMs(r.at) && (!publishedByOutlet[outletKey] || pubMs < toMs(publishedByOutlet[outletKey]))) {
+      publishedByOutlet[outletKey] = new Date(pubMs).toISOString();
+    }
   }
   return {
     importedAt, runId,
@@ -406,9 +417,55 @@ function laneShadowFrom({ report = null, liveRows = [], ledgerRows = [], importe
     pollFailures: report && Number.isFinite(Number(report.livePollFailures)) ? Number(report.livePollFailures) : null,
     firstDiscoveredAt,
     discoveredByOutlet,
+    publishedByOutlet,
     bwwRoundupUrl: [...roundups][0] || null,
     liveFirstSeen,
   };
+}
+
+/** BRO-8905: a ledger/log import must not wipe what an earlier shadow import recorded (startedAt, site-live rows). */
+function mergeLaneShadow(prev, next) {
+  if (!prev) return next;
+  const minBy = (a = {}, b = {}) => { const o = { ...a }; for (const [k, v] of Object.entries(b)) if (!o[k] || toMs(v) < toMs(o[k])) o[k] = v; return o; };
+  const firsts = [prev.firstDiscoveredAt, next.firstDiscoveredAt].filter(Boolean).sort();
+  return {
+    ...prev, ...next,
+    startedAt: prev.startedAt || next.startedAt, pollFailures: prev.pollFailures != null ? prev.pollFailures : next.pollFailures,
+    liveFirstSeen: (prev.liveFirstSeen && prev.liveFirstSeen.length) ? prev.liveFirstSeen : next.liveFirstSeen,
+    firstDiscoveredAt: firsts[0] || null,
+    discoveredByOutlet: minBy(prev.discoveredByOutlet, next.discoveredByOutlet),
+    publishedByOutlet: minBy(prev.publishedByOutlet, next.publishedByOutlet),
+    bwwRoundupUrl: next.bwwRoundupUrl || prev.bwwRoundupUrl || null,
+  };
+}
+
+/**
+ * BRO-8905: the published copy carries only the calendar day (publish.js toCalendarDay), so a lane-published night had
+ * no clock-time publish for the grader and fell back to the assumed embargo. The lane ledger keeps each outlet page's own
+ * publish instant (meta.publishedAt); fold those onto the matching reviews as 'exact'. Independence (the graded system
+ * must not move its own start line): only the OUTLET's timestamp is used, never a lane discovery time; an instant is
+ * ignored unless it lies within a day of the date the site itself shows for that review; and it never replaces an
+ * exact time the site already had. Returns how many reviews were upgraded.
+ */
+function stampLanePublishInstants(rec) {
+  const ls = rec && rec.laneShadow;
+  const by = ls && ls.publishedByOutlet;
+  if (!by || !Array.isArray(rec.perReview)) return 0;
+  let n = 0;
+  for (const p of rec.perReview) {
+    if (p.publishPrecision === 'exact') continue;
+    const oid = outletIdOf(p.outlet);
+    const at = oid && by[oid];
+    const atMs = toMs(at);
+    const dayMs = p.publishAt ? toMs(String(p.publishAt).slice(0, 10)) : null;
+    if (atMs == null || dayMs == null || atMs < dayMs - 12 * HOUR || atMs > dayMs + 34 * HOUR) continue; // the site's own day, market-local evening included
+    p.publishAt = new Date(atMs).toISOString();
+    p.publishPrecision = 'exact';
+    p.publishSource = 'lane-ledger-outlet-page';
+    n++;
+  }
+  if (n) rec.firstOutletPublishAt = firstOutletPublish(rec);
+  return n;
 }
 
 /**
@@ -767,14 +824,26 @@ function evaluateCheck(rec, opts = {}) {
     return { verdict: 'EMBARGO-LATER', gates: [{ name: 'embargo-later', status: 'info', required: false,
       detail: `Reviews are embargoed to ${later}; ${night} was the opening date. Grade the ${later} press-night record instead.` }] };
   }
+  // BRO-8878: an exact embargo recorded on the show after the night replaces the market default the probe assumed.
+  rec = recordedEmbargoRecord(rec, show);
+  // BRO-8905: stamped instants are re-applied to a copy, so a review first seen after the import still gets its exact time.
+  if (rec && rec.laneShadow && rec.laneShadow.publishedByOutlet && Object.keys(rec.laneShadow.publishedByOutlet).length) {
+    rec = JSON.parse(JSON.stringify(rec));
+    stampLanePublishInstants(rec);
+  }
   const result = gradeNight(rec, { ...DEFAULT_GATES, ...opts });
+  if (rec && rec.embargoSource === 'override-recorded') {
+    result.gates.unshift(gate('embargo', 'info', `graded from the embargo recorded on the show (${rec.embargoAt}), not the ${rec.embargoAssumedAt} market default the probe assumed; nothing in the record (lane discovery, live sighting, first-seen or exact publish time) shows a review of the night before it`, false));
+  }
   const rel = rec ? observedRelease(rec) : null;
   if (!rel) return result;
   const observed = gradeNight(observedRecord(rec, rel), { ...DEFAULT_GATES, ...opts });
   // BRO-7172: an early lift must not grade against a clock that starts after reviews appeared.
   // Preserve the existing assumed/observed comparison for late releases.
-  const early = rel.lateMin < 0;
-  return { ...(early ? observed : result), release: { ...rel, verdictUses: early ? 'observed' : 'assumed', observed } };
+  // BRO-8905: a late release measured from an OUTLET's own publish instant (never the lane's discovery) grades from that
+  // instant when the ledger leaves no earlier review unaccounted for (latePublishProven); otherwise the assumed clock stays.
+  const useObserved = rel.lateMin < 0 || latePublishProven(rec, rel);
+  return { ...(useObserved ? observed : result), release: { ...rel, verdictUses: useObserved ? 'observed' : 'assumed', observed } };
 }
 
 function gradeNight(rec, g) {
@@ -911,7 +980,7 @@ function gradeNight(rec, g) {
  * Returns {assumedAt, observedAt, lateMin, observedFrom} or null.
  */
 function observedRelease(rec) {
-  if (!rec || rec.embargoSource === 'override' || rec.embargoSource === 'manual') return null;
+  if (!rec || rec.embargoSource === 'override' || rec.embargoSource === 'override-recorded' || rec.embargoSource === 'manual') return null;
   // BRO-6652: on a night the lane published, its first discovery is the thing being graded, so it cannot
   // also set the release. Only an outlet's own clock-time publish date can (first live only lowers it); with
   // none the assumed embargo stands.
@@ -965,6 +1034,92 @@ function observedReleaseFromPublish(rec) {
     assumedAt: new Date(embMs).toISOString(), observedAt: new Date(relMs).toISOString(), lateMin: Math.round((relMs - embMs) / MIN),
     observedFrom: relMs === pubMs ? 'outlet-publish' : 'first-live',
   };
+}
+
+/**
+ * BRO-8905: may a LATE release (reviews published after the assumed embargo) start the clock? Only when the start is an
+ * outlet's own exact publish instant on a lane-published night whose ledger accounts for every discovery: a review the
+ * lane found before that instant with no exact publish time of its own could have published earlier, so the start would be
+ * a guess. Unproven stays on the assumed clock, never a PASS from missing evidence.
+ */
+function latePublishProven(rec, rel) {
+  if (!rel || rel.observedFrom !== 'outlet-publish' || publishPath(rec) !== 'lane') return false;
+  const ls = rec.laneShadow;
+  const relMs = toMs(rel.observedAt);
+  // No ledger evidence at all (empty or missing discoveries) is UNKNOWN, never proof that nothing earlier existed.
+  if (!ls || relMs == null || !ls.discoveredByOutlet || Object.keys(ls.discoveredByOutlet).length === 0) return false;
+  const nightRows = (rec.perReview || []).filter((p) => isNightReview(p, rec.night));
+  const exactRows = new Set(nightRows.filter((p) => p.publishPrecision === 'exact').map((p) => outletIdOf(p.outlet)));
+  // Any evidence of an earlier publish blocks the proof: a ledger instant before the start that never reached a review
+  // row, a review with no exact time that was live (or found by the lane) before the start.
+  for (const [oid, at] of Object.entries(ls.publishedByOutlet || {})) if (toMs(at) < relMs && !exactRows.has(oid)) return false;
+  for (const p of nightRows) {
+    if (p.publishPrecision === 'exact') continue;
+    const live = toMs(p.firstLiveAt);
+    if (live != null && live < relMs) return false;
+  }
+  return Object.entries(ls.discoveredByOutlet).every(([oid, at]) => exactRows.has(oid) || (ls.publishedByOutlet && toMs(ls.publishedByOutlet[oid]) >= relMs) || toMs(at) >= relMs);
+}
+
+/**
+ * BRO-8878: the probe fixes its embargo when it starts. When nobody had recorded the real press embargo by then, the
+ * record holds the market default (Galileo: 10pm assumed, reviews released 11:30pm, so every review was graded 90 min
+ * late). An exact reviewEmbargoAt recorded on the show afterwards is the night's real start line: grade against it.
+ * Only for an assumed record embargo (market default, or a legacy record with no source), only an exact-time override
+ * for this show's press night, and refused when anything in the record shows a review of the night out before it
+ * (a lane discovery, a review first seen or live, an outlet's exact publish time): an embargo set after a review was
+ * already out would move the start line past our own delay. Returns the record unchanged when it does not apply.
+ */
+function recordedEmbargoEvidenceMs(rec) {
+  const embMs = toMs(rec.embargoAt);
+  const winStart = embMs == null ? null : embMs - DEFAULT_GATES.nightStartH * HOUR;
+  // Outlets the rebuild excludes (wrong production, syndicated copy) are not reviews of the night and cannot veto.
+  const excluded = excludedOutletSet(rec);
+  const counts = (outlet) => { const o = outletIdOf(outlet); return !o || !excluded.has(o); };
+  const times = [];
+  const ls = rec.laneShadow;
+  if (ls) {
+    times.push(toMs(ls.firstDiscoveredAt));
+    for (const [oid, v] of Object.entries(ls.publishedByOutlet || {})) if (!excluded.has(oid)) times.push(toMs(v));
+    // A review already live at the first poll was out by then: baseline sightings count as evidence too.
+    for (const r of ls.liveFirstSeen || []) if (counts(r.outlet)) times.push(toMs(r.at));
+  }
+  for (const p of rec.perReview || []) {
+    if (!isNightReview(p, rec.night) || !counts(p.outlet)) continue;
+    times.push(toMs(p.firstLiveAt));
+    if (p.publishPrecision === 'exact') times.push(toMs(p.publishAt));
+  }
+  for (const f of ((rec.fileState && rec.fileState.files) || [])) {
+    if (!f.includable) continue;
+    const seen = toMs(f.firstSeenAt);
+    if (seen != null && (winStart == null || seen >= winStart)) times.push(seen);
+    // The outlet's own clock-time publish date, as coverageAt reads it.
+    const pub = typeof f.publishDate === 'string' && f.publishDate.includes('T') ? toMs(f.publishDate) : null;
+    if (pub != null && (winStart == null || pub >= winStart)) times.push(pub);
+  }
+  const ok = times.filter((t) => t != null);
+  return ok.length ? Math.min(...ok) : null;
+}
+
+function recordedEmbargoRecord(rec, show) {
+  if (!rec || !show || (show.id || show.slug) !== rec.showId) return rec;
+  if (rec.embargoSource && rec.embargoSource !== 'market-default') return rec;
+  if (pressNightDate(show) !== rec.night) return rec;
+  const info = embargoInfo(show);
+  if (info.source !== 'override' || info.assumed || !info.at) return rec;
+  const atMs = toMs(info.at);
+  const recMs = toMs(rec.embargoAt);
+  // Later only, within the same evening. An earlier release is the observed-cluster path's job (BRO-7172), and the +2h
+  // census reference cannot be moved earlier than the moment it was judged at.
+  if (atMs == null || recMs == null || atMs <= recMs || atMs - recMs > 12 * HOUR) return rec;
+  // The probe must have watched every required gate on the moved clock: +sameNightEndH plus the late-live allowance.
+  const lastOk = toMs(rec.probe && rec.probe.lastOkSampleAt);
+  if (lastOk == null || lastOk < atMs + DEFAULT_GATES.sameNightEndH * HOUR + DEFAULT_GATES.lateLiveWithinMin * MIN) return rec;
+  // Positive evidence is required: something of the night was seen, and nothing before the recorded embargo.
+  const earliest = recordedEmbargoEvidenceMs(rec);
+  if (earliest == null || earliest < atMs) return rec;
+  const rebased = observedRecord(rec, { observedAt: new Date(atMs).toISOString() });
+  return { ...rebased, embargoSource: 'override-recorded', embargoAssumedAt: rec.embargoAt };
 }
 
 /** What the observed release time was taken from, for the CLI and audit-note wording. */
@@ -1055,8 +1210,8 @@ module.exports = {
   probeIncompleteReason, PROBE_FULL_WINDOW_SLACK_MIN,
   SCHEMA_VERSION, OFFSET_HOURS, DEFAULT_GATES, EMBARGO_HOUR_LOCAL, PROBE_LEAD_MIN, LATE_RELEASE_MIN,
   defaultEmbargoAt, pressNightDate, marketEmbargoAt, embargoInfo, embargoAssumed, embargoOverrideProblem, embargoOverrideReachWarning, classifyEmbargo,
-  observedRelease, releaseSourceLabel, observedRecord, observedCoverage2h, probeDue, probeEmbargo, recordPath, emptyRecord, reviewKey, applySample, firstOutletPublish,
-  runProbe, referenceFrom, evaluateCheck, isNightReview, firstNightLive, laneShadowFrom, coverageAt,
+  observedRelease, releaseSourceLabel, observedRecord, recordedEmbargoRecord, observedCoverage2h, probeDue, probeEmbargo, recordPath, emptyRecord, reviewKey, applySample, firstOutletPublish,
+  runProbe, referenceFrom, evaluateCheck, isNightReview, firstNightLive, laneShadowFrom, mergeLaneShadow, stampLanePublishInstants, latePublishProven, coverageAt,
   filterCensus, sameNightCheck, outletLiveMs,
   publishPath, stampPublishedBy, addManualAction, nightManualActions,
 };

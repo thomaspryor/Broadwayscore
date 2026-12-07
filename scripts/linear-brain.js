@@ -953,6 +953,12 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       console.error(pw.PROSE_WAIT_REFUSAL);
       process.exit(2);
     }
+    // BRO-8925: Mac work parked as an owner block sat in the owner's row with no question asked.
+    const mac = require('./lib/mac-only-marker.js');
+    if (mac.macParkRefused({ park: args.park, source: args.source, env: process.env })) {
+      console.error(mac.MAC_PARK_REFUSAL);
+      process.exit(2);
+    }
   }
   try {
     const result = await createLinearIssueFn({
