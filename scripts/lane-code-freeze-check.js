@@ -9,7 +9,6 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { evaluateFreeze } = require('./lib/lane-code-freeze');
 
 const ROOT = path.resolve(__dirname, '..');
 const arg = (k, d = '') => { const i = process.argv.indexOf(`--${k}`); return i > -1 ? process.argv[i + 1] : d; };
@@ -44,6 +43,10 @@ function main() {
     const raw = JSON.parse(fs.readFileSync(path.resolve(ROOT, arg('shows', 'data/shows.json')), 'utf8'));
     shows = Array.isArray(raw) ? raw : raw.shows;
   } catch { shows = null; }
+  let evaluateFreeze;
+  try { ({ evaluateFreeze } = require('./lib/lane-code-freeze')); } catch (e) {
+    return finish({ status: 'unknown', reason: `lane-code-freeze failed to load: ${String(e.message).split('\n')[0]}`, files: [], nights: [], skipped: [] });
+  }
   return finish(evaluateFreeze({ changedFiles, deletedFiles, laneFiles, shows, nowMs, commitMessages, disabled: ['1', 'true'].includes(String(process.env.LANE_FREEZE_DISABLED || '').toLowerCase()) }));
 }
 

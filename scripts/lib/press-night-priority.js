@@ -183,9 +183,13 @@ function planPriority({ shows, runs, nowMs }) {
   const byId = new Map((shows || []).filter((s) => s && s.id).map((s) => [s.id, s]));
   const { pressNightDate } = require('./press-night-embargo');
   const nights = prot.map((t) => Date.parse(`${pressNightDate(byId.get(t.id))}T00:00:00Z`)).filter(Number.isFinite);
+  // Fail safe (BRO-8907): when the protected calendar is incomplete (a lane-market show with an unusable embargo, or a
+  // null calendar), cancelling is held: every would-be cancel is reported for a person instead.
+  const incomplete = pressNightWindow(shows, nowMs, { window: 'protect', scope: 'all', includeClosed: true }).skipped.length > 0;
   const ctx = { tonightIds: prot.map((t) => t.id), knownIds: [...byId.keys()], nights };
   for (const run of runs || []) {
-    const d = classifyRun(run, ctx);
+    let d = classifyRun(run, ctx);
+    if (incomplete && d.action === 'cancel') d = { action: 'manual', reason: `${d.reason} (held: a press-night embargo is unusable, so the protected set is incomplete)` };
     plan[d.action].push({ run, reason: d.reason });
   }
   return plan;

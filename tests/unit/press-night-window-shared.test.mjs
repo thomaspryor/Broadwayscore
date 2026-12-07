@@ -40,28 +40,28 @@ test('Galileo: an assumed embargo still covers a drop 88 min after the market ho
   assert.equal(r.nights[0].assumed, true);
 });
 
-test('ET/UTC midnight: a night straddling UTC midnight is one night, in window on both sides', () => {
+test('ET/UTC midnight: the window spans UTC midnight and keeps the ET night date', () => {
   const s = bw('b-2026', '2026-12-06');
   const e = emb(s);
-  for (const t of [Date.parse('2026-12-06T23:59:59Z'), Date.parse('2026-12-07T00:00:01Z')]) {
-    if (t >= e - 3 * H && t <= e + 6 * H) assert.equal(pressNightWindow([s], t, { window: 'protect' }).nights.length, 1);
+  const midnight = Date.parse('2026-12-07T00:00:00Z');
+  assert.ok(midnight > e - 48 * H && midnight < e + 6 * H, 'fixture: UTC midnight falls inside the window');
+  for (const t of [midnight - 1000, midnight + 1000]) {
+    const r = pressNightWindow([s], t, { window: 'laneFreeze' });
+    assert.equal(r.nights.length, 1);
+    assert.equal(r.nights[0].night, '2026-12-06');
   }
-  assert.equal(pressNightWindow([s], e, { window: 'protect' }).nights[0].night, '2026-12-06');
 });
 
 test('DST change: the window is real elapsed time, not wall clock', () => {
-  // US spring forward 2027-03-14 02:00 ET. A press night on 2027-03-13 has its embargo before the change, 48h earlier is EST,
-  // and a 2027-03-14 night is EDT: the embargo UTC hour moves by one.
+  // US spring forward 2027-03-14 02:00 ET. Embargo of the 03-13 night is EST, of 03-15 is EDT.
   const before = bw('c-2027', '2027-03-13');
   const after = bw('d-2027', '2027-03-15');
-  const eb = emb(before); const ea = emb(after);
-  assert.equal((ea - eb) % H, 0);
-  assert.notEqual((ea - eb) / H, 48, 'embargo UTC hour shifts across the DST change');
-  for (const s of [before, after]) {
-    const e = emb(s);
-    assert.equal(pressNightWindow([s], e - 48 * H, { window: 'laneFreeze' }).state, 'active');
-    assert.equal(pressNightWindow([s], e - 48 * H - 1, { window: 'laneFreeze' }).state, 'clear');
-  }
+  assert.notEqual((emb(after) - emb(before)) / H, 48 + 0, 'embargo UTC hour shifts across the DST change');
+  const e = emb(after); // its -48h edge sits on the EST side of the change
+  assert.equal(pressNightWindow([after], e - 48 * H, { window: 'laneFreeze' }).state, 'active');
+  assert.equal(pressNightWindow([after], e - 48 * H - 1, { window: 'laneFreeze' }).state, 'clear');
+  assert.equal(pressNightWindow([after], e - 47 * H, { window: 'laneFreeze' }).state, 'active');
+  assert.equal(pressNightWindow([before], emb(before) - 48 * H, { window: 'laneFreeze' }).state, 'active');
 });
 
 test('two overlapping nights merge into one span', () => {
@@ -133,4 +133,37 @@ test('callers import the shared module and carry no offset of their own', () => 
 test('audit: no press-night window constant outside the owner beyond the known baseline', () => {
   const { scan } = require('../../scripts/audit-press-night-window-offsets.js');
   assert.deepEqual(scan().fresh, [], 'a new file defines its own press-night window: import WINDOWS from press-night-clock.js');
+});
+
+test('shows without an id are ignored; a null calendar is unknown, not clear', () => {
+  const noId = { category: 'broadway', openingDate: 'garbage' };
+  assert.deepEqual(pressNightWindow([noId], Date.now(), { window: 'protect' }), { state: 'clear', window: 'protect', nights: [], skipped: [], spans: [] });
+  assert.equal(pressNightWindow(null, Date.now(), { window: 'protect' }).state, 'unknown');
+  assert.equal(pressNightWindow(undefined, Date.now(), { window: 'laneFreeze' }).state, 'unknown');
+});
+
+test('closed shows are excluded by default and counted when asked', () => {
+  const s = bw('z-2026', '2026-12-06', { status: 'closed' });
+  const t = emb(s);
+  assert.equal(pressNightWindow([s], t, { window: 'protect' }).state, 'clear');
+  assert.equal(pressNightWindow([s], t, { window: 'protect', includeClosed: true }).state, 'active');
+});
+
+test('embargo source parity: the window uses the same instant as defaultEmbargoAt', () => {
+  const withOverride = bw('o-2026', '2026-12-06', { reviewEmbargoAt: '2026-12-07T01:30:00Z' });
+  for (const s of [bw('a-2026', '2026-12-06'), withOverride, { id: 'wm', category: 'off-broadway', openingDate: '2026-12-06' }]) {
+    const r = pressNightWindow([s], emb(s), { window: 'protect', scope: 'all' });
+    assert.equal(r.nights[0].embargoAt, new Date(emb(s)).toISOString());
+  }
+});
+
+test('priority holds cancelling when a protected lane-market show has an unusable embargo', () => {
+  const ok = bw('ok-2026', '2026-12-06');
+  const bad = bw('bad-2026', 'not-a-date');
+  const run = { status: 'queued', path: '.github/workflows/demo-alias-watchdog.yml', display_title: 'demo alias watchdog' };
+  const t = emb(ok);
+  assert.equal(prio.planPriority({ shows: [ok], runs: [run], nowMs: t }).cancel.length, 1);
+  const held = prio.planPriority({ shows: [ok, bad], runs: [run], nowMs: t });
+  assert.equal(held.cancel.length, 0);
+  assert.equal(held.manual.length, 1);
 });

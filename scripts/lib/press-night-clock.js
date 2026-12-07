@@ -17,7 +17,7 @@
 // press-night-preflight.yml. Each kind has its own key (the kick keeps the bare show:night key so a chain started
 // before this change carries over) and its own late bound, so a re-seed at -2h never runs the stale -24h check.
 
-const { defaultEmbargoAt, pressNightDate } = require('./press-night-record.js');
+const { defaultEmbargoAt, pressNightDate, embargoInfo } = require('./press-night-record.js');
 
 const MIN = 60000;
 const KICK_LEAD_MIN = 120; // kick at embargo -2h: the probe window opens at -2.5h and the lane night run sleeps to -30 min itself
@@ -167,22 +167,27 @@ function pressNightWindow(shows, nowMs, { window = 'protect', scope, includeClos
   if (!w) throw new Error(`unknown press-night window "${window}"`);
   const useScope = scope || w.scope;
   const empty = { state: 'unknown', window, nights: [], skipped: [], spans: [] };
-  if (!Number.isFinite(nowMs)) return empty;
-  const list = (shows || []).filter((s) => s && s.openingDate && (includeClosed || s.status !== 'closed'));
-  const { embargoInfo } = require('./press-night-record');
+  // An unreadable calendar (null, not an array) is unknown, never clear: clear means a successfully read calendar.
+  if (!Number.isFinite(nowMs) || !Array.isArray(shows)) return empty;
+  const list = shows.filter((s) => s && (s.id || s.slug) && s.openingDate && (includeClosed || s.status !== 'closed'));
   const byNight = new Map();
   const rows = [];
   for (const s of list) {
     let info = null; let night = null;
-    try { info = embargoInfo(s); night = pressNightDate(s); } catch { info = null; }
+    try { info = embargoInfo(s); } catch { info = null; }
+    try { night = pressNightDate(s); } catch { night = null; } // only the protect scope needs the night
     rows.push({ s, info, night });
-    if (night) byNight.set(night, (byNight.get(night) || 0) + 1);
+    // Only categories the clock can time (a market embargo hour) count toward "2+ shows the same night": tour and regional
+    // shows have no embargo and would otherwise make an Off-Broadway night look shared.
+    if (night && MARKET_FOR[s.category]) byNight.set(night, (byNight.get(night) || 0) + 1);
   }
   const nights = []; const skipped = [];
   for (const { s, info, night } of rows) {
     if (!inScope(s, useScope, byNight.get(night) || 0)) continue;
     const at = info && info.at ? Date.parse(info.at) : NaN;
-    if (!Number.isFinite(at)) { skipped.push(s.id || s.slug); continue; }
+    // Only a Broadway show (or scope 'all' on a lane market) with no usable embargo makes the result unknown; a show the
+    // clock cannot time at all (tour, regional) is not a press night and is ignored.
+    if (!Number.isFinite(at)) { if (s.category === 'broadway' || (useScope === 'all' && MARKET_FOR[s.category])) skipped.push(s.id || s.slug); continue; }
     const startMs = at - w.beforeMin * MIN; const endMs = at + w.afterMin * MIN;
     if (nowMs < startMs || nowMs > endMs) continue;
     nights.push({ showId: s.id || s.slug, category: s.category, openingDate: s.openingDate, night, embargoAt: new Date(at).toISOString(), embargoMs: at, assumed: !!info.assumed, startMs, endMs, hoursToEmbargo: Math.round(((at - nowMs) / 3600000) * 10) / 10 });
