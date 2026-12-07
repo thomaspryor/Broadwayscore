@@ -10,10 +10,12 @@
  */
 'use strict';
 
+const { TERMINAL_STATE_TYPES } = require('./lib/linear-state-types.js');
+
 const SINCE_DEFAULT = '2026-12-07';
 
 const QUERY = `query($since: DateTimeOrDuration!, $after: String) {
-  issues(first: 50, after: $after, filter: { createdAt: { gte: $since }, state: { type: { nin: ["completed", "canceled"] } } }) {
+  issues(first: 50, after: $after, filter: { createdAt: { gte: $since }, state: { type: { nin: ${JSON.stringify(TERMINAL_STATE_TYPES)} } } }) {
     pageInfo { hasNextPage endCursor }
     nodes { identifier title description createdAt priority state { name type } labels { nodes { name } }
       comments(last: 100) { nodes { body createdAt } } }
