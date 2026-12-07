@@ -500,3 +500,18 @@ test('readLinearZombieLedger: exact-duplicate lines are dropped (merge=union saf
   const park = isZombieResetParked('BRO-1', { ledgerEntries: entries, contentHash: 'abc' });
   assert.equal(park.parked, false, 'one real failure (however many times its line is duplicated on disk) must never park at maxFailures=2');
 });
+
+test('BRO-8857: a failed started-issue listing ends the tick with no per-card reads and no state write', async () => {
+  const h = harness({ entries: [...candidateEntries('BRO-1', 'j1', '/wt/a'), ...candidateEntries('BRO-2', 'j2', '/wt/b')] });
+  let reads = 0;
+  h.deps.getIssueFn = async () => { reads++; return null; };
+  h.deps.listStartedIdentifiersFn = async () => { throw new Error('Linear API HTTP 429'); };
+  try {
+    await sweepLinearStartedZombies({ dryRun: false, deps: h.deps });
+    assert.equal(reads, 0, 'must never fall back to one read per candidate');
+    assert.equal(fs.existsSync(h.statePath), false, 'next tick must retry');
+    assert.deepEqual(h.reported.map((r) => r.kind), ['linear-zombie-fetch-error']);
+  } finally {
+    fs.rmSync(path.dirname(h.statePath), { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});
