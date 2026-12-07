@@ -884,6 +884,36 @@
     "queuedAt": "2026-12-07T21:16:45.703Z"
   },
   {
+    "conditionKey": "live-data-test:tests/unit/nytimes-first-pass-bro8125-live.test.mjs::real data/shows.json: Lefty review matches, Grinch sequel news does not",
+    "title": "Live-data test failing: real data/shows.json: Lefty review matches, Grinch sequel news does not (tests/unit/nytimes-first-pass-bro8125-live.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"real data/shows.json: Lefty review matches, Grinch sequel news does not\" in tests/unit/nytimes-first-pass-bro8125-live.test.mjs is red against the live corpus.\n\nExpected values to be strictly equal:\n\nfalse !== true\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/nytimes-first-pass-bro8125-live.test.mjs::real data/shows.json: Lefty review matches, Grinch sequel news does not",
+    "fields": [],
+    "queuedAt": "2026-12-07T21:34:27.143Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199)",
+    "title": "Live-data test failing: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199) (tests/unit/opening-night-lane-sources.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199)\" in tests/unit/opening-night-lane-sources.test.mjs is red against the live corpus.\n\non-time outlets with no lane source:\n2026-12-06  galileo-2026                                      20 outlets   16 polled   3 gaps   1 missing: adriandimanlig (ON TIME)\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199)",
+    "fields": [],
+    "queuedAt": "2026-12-07T21:34:27.163Z"
+  },
+  {
     "conditionKey": "land:land/bro-8933",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-8933",
     "description": "land.yml did not land land/bro-8933: the scripts-lib-tests gate went red at bdce65b3cb. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47917673924",

@@ -42505,21 +42505,18 @@
       "resolveReason": "BRO-6082: no automated path left; reported on the digest FYI line"
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199) (tests/unit/opening-night-lane-sources.test.mjs)",
       "firstSeen": "2026-11-11T15:05:44.026Z",
-      "incidentOpenedAt": "2026-12-06T01:31:45.579Z",
+      "incidentOpenedAt": "2026-12-07T21:34:27.163Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-07T15:18:49.798Z",
-      "lastNotifiedAt": "2026-12-07T02:56:15.426Z",
-      "lastSurfacedAt": "2026-12-07T02:56:15.426Z",
-      "notifyCount": 10,
+      "lastSeen": "2026-12-07T21:34:27.163Z",
+      "lastNotifiedAt": "2026-12-07T21:34:27.163Z",
+      "lastSurfacedAt": "2026-12-07T21:34:27.163Z",
+      "notifyCount": 11,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-07T18:50:07.998Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -53775,12 +53772,13 @@
       "firstSeen": "2026-12-01T11:13:53.851Z",
       "incidentOpenedAt": "2026-12-01T11:13:53.851Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-07T18:50:07.563Z",
+      "lastSeen": "2026-12-07T21:34:26.925Z",
       "lastNotifiedAt": "2026-12-07T18:50:07.563Z",
       "lastSurfacedAt": "2026-12-04T17:33:49.301Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": "BRO-8777"
+      "linearIdentifier": "BRO-8777",
+      "silentRefires": 1
     },
     "pending-unrecoverable:the-jungle-book-west-end-2026": {
       "status": "resolved",
@@ -54778,12 +54776,13 @@
       "firstSeen": "2026-12-03T04:10:31.087Z",
       "incidentOpenedAt": "2026-12-03T04:10:31.087Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-07T18:50:07.853Z",
+      "lastSeen": "2026-12-07T21:34:27.182Z",
       "lastNotifiedAt": "2026-12-07T18:50:07.853Z",
       "lastSurfacedAt": "2026-12-05T16:20:25.997Z",
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-8807"
+      "linearIdentifier": "BRO-8807",
+      "silentRefires": 1
     },
     "land-preexisting:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps#3449a5b695": {
       "status": "open",
@@ -56450,6 +56449,20 @@
       "lastSeen": "2026-12-07T21:16:45.702Z",
       "lastNotifiedAt": "2026-12-07T21:16:45.702Z",
       "lastSurfacedAt": "2026-12-07T21:16:45.702Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:tests/unit/nytimes-first-pass-bro8125-live.test.mjs::real data/shows.json: Lefty review matches, Grinch sequel news does not": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: real data/shows.json: Lefty review matches, Grinch sequel news does not (tests/unit/nytimes-first-pass-bro8125-live.test.mjs)",
+      "firstSeen": "2026-12-07T21:34:27.142Z",
+      "incidentOpenedAt": "2026-12-07T21:34:27.142Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-07T21:34:27.142Z",
+      "lastNotifiedAt": "2026-12-07T21:34:27.142Z",
+      "lastSurfacedAt": "2026-12-07T21:34:27.142Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
