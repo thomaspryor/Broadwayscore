@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  PANEL_SORTS, PANEL_SORT_DEFS, PANEL_SORT_CHIP_KEY, isPanelSort, comparePanelSort, withPanelSortChip,
+  PANEL_SORTS, PANEL_SORT_DEFS, PANEL_SORT_CHIP_KEY, isPanelSort, panelSortChipLabel, comparePanelSort, withPanelSortChip,
 } from '../../src/lib/panel-sorts.ts';
 
 const show = (title, reviewCount, score, tier1Count, audienceReviewCount) => ({
@@ -38,14 +38,21 @@ describe('isPanelSort / withPanelSortChip', () => {
   });
   test('every sort has a label and chip label', () => {
     assert.deepEqual(PANEL_SORT_DEFS.map((d) => d.value), [...PANEL_SORTS]);
-    for (const d of PANEL_SORT_DEFS) assert.ok(d.label && d.chipLabel, d.value);
+    for (const d of PANEL_SORT_DEFS) assert.ok(d.label, d.value);
+  });
+  test('chip reads like the other panel chips: "Group: Option" with the option capitalized as on its pill', () => {
+    for (const d of PANEL_SORT_DEFS) {
+      const chip = panelSortChipLabel(d.value);
+      assert.equal(chip, `Sorted: ${d.label}`);
+      assert.match(chip, /^[A-Z][^:]*: [A-Z]/, chip);
+    }
   });
   test('adds a removable chip only while a panel sort is on', () => {
     const chips = [{ key: 'genre:comedy', label: 'Comedy' }];
     assert.equal(withPanelSortChip(chips, 'score'), chips);
     const on = withPanelSortChip(chips, 'top_reviews');
     assert.deepEqual(on.map((c) => c.key), [PANEL_SORT_CHIP_KEY, 'genre:comedy']);
-    assert.equal(on[0].label, 'Sorted: most top-critic reviews');
+    assert.equal(on[0].label, 'Sorted: Most top-critic reviews');
   });
 });
 

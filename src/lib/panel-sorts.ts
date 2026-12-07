@@ -24,16 +24,14 @@ interface PanelSortDef {
   value: PanelSort;
   /** Pill label in the panel. */
   label: string;
-  /** Chip label under the search bar. */
-  chipLabel: string;
   count: (show: PanelSortable) => number;
 }
 
 /** "Top critics" is the reader-facing name for Tier 1 outlets (NYT, Vulture, Variety, ...). */
 export const PANEL_SORT_DEFS: readonly PanelSortDef[] = [
-  { value: 'reviews', label: 'Most reviews', chipLabel: 'Sorted: most reviews', count: (s) => s.criticScore?.reviewCount ?? 0 },
-  { value: 'top_reviews', label: 'Most top-critic reviews', chipLabel: 'Sorted: most top-critic reviews', count: (s) => s.criticScore?.tier1Count ?? 0 },
-  { value: 'audience_reviews', label: 'Most audience reviews', chipLabel: 'Sorted: most audience reviews', count: (s) => s.audienceReviewCount ?? 0 },
+  { value: 'reviews', label: 'Most reviews', count: (s) => s.criticScore?.reviewCount ?? 0 },
+  { value: 'top_reviews', label: 'Most top-critic reviews', count: (s) => s.criticScore?.tier1Count ?? 0 },
+  { value: 'audience_reviews', label: 'Most audience reviews', count: (s) => s.audienceReviewCount ?? 0 },
 ];
 
 export function isPanelSort(sort: string | null | undefined): sort is PanelSort {
@@ -57,9 +55,15 @@ export function comparePanelSort(sort: PanelSort, a: PanelSortable, b: PanelSort
 }
 
 /** Prepend the sort chip to the panel's filter chips while a panel sort is on. */
+/** Chip text under the search bar, built like the other panel chips
+ *  ("Group: Option", option keeps its own casing), so it cannot drift from the pill. */
+export function panelSortChipLabel(sort: PanelSort): string {
+  return `Sorted: ${defOf(sort).label}`;
+}
+
 export function withPanelSortChip<C extends { key: string; label: string }>(
   chips: C[],
   sort: string,
 ): Array<C | { key: string; label: string }> {
-  return isPanelSort(sort) ? [{ key: PANEL_SORT_CHIP_KEY, label: defOf(sort).chipLabel }, ...chips] : chips;
+  return isPanelSort(sort) ? [{ key: PANEL_SORT_CHIP_KEY, label: panelSortChipLabel(sort) }, ...chips] : chips;
 }
