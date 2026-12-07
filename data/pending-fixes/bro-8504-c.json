@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8504-c",
   "planId": "f044aade-1fbc-4c1c-898b-e4949cb4b7b5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-07T05:10:10.357Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,19 @@
         "description": "pre-existing-condition-off-broadway-2026/pages-on-stages--mason-pilevsky.json: wrongProductionManualClear"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-07T05:20:33.930Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pre-existing-condition-off-broadway-2026/pages-on-stages--mason-pilevsky.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pre-existing-condition-off-broadway-2026/pages-on-stages--mason-pilevsky.json wrongProductionManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
