@@ -1092,7 +1092,7 @@
     "at": "2026-10-10T13:18:44.970Z"
   },
   "after-life-west-end-2021/standard--nick-curtis.json": {
-    "hash": "d67faab17bf3",
+    "hash": "cd1df800929b",
     "verdict": "same-show",
     "flags": {
       "isValid": true,
@@ -1103,7 +1103,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-10T13:18:48.761Z"
+    "at": "2026-12-07T12:01:24.067Z"
   },
   "after-life-west-end-2021/the-jewish-chronicle--john-nathan.json": {
     "hash": "e10903a3a1b6",
@@ -1163,17 +1163,17 @@
   },
   "all-of-us-west-end-2022/londontheatre1--chris-omaweng.json": {
     "hash": "3691d25e946b",
-    "verdict": "unsure",
+    "verdict": "same-show",
     "flags": {
-      "isValid": false,
+      "isValid": true,
       "truncated": false,
       "wrongArticle": false,
-      "wrongProduction": true,
+      "wrongProduction": false,
       "isFilmTv": false,
-      "confidence": "low"
+      "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-10T13:19:07.793Z"
+    "at": "2026-12-07T12:01:30.817Z"
   },
   "all-of-us-west-end-2022/observer--susannah-clapp.json": {
     "hash": "8246e9787a11",
@@ -1666,7 +1666,7 @@
     "at": "2026-10-12T03:31:05.644Z"
   },
   "a-very-expensive-poison-west-end-2019/artsdesk--rachel-halliburton.json": {
-    "hash": "64338abffa2c",
+    "hash": "66077749e2c1",
     "verdict": "same-show",
     "flags": {
       "isValid": true,
@@ -1677,7 +1677,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-12T03:31:09.797Z"
+    "at": "2026-12-07T12:01:17.605Z"
   },
   "a-very-expensive-poison-west-end-2019/daily-mail--patrick-marmion.json": {
     "hash": "4ec020bf5c5f",
@@ -1933,23 +1933,9 @@
   },
   "boys-from-the-blackstuff-west-end-2024/london-box-office--stuart-king.json": {
     "hash": "ce81892bc669",
-    "verdict": "unsure",
+    "verdict": "same-show",
     "flags": {
-      "isValid": false,
-      "truncated": false,
-      "wrongArticle": true,
-      "wrongProduction": false,
-      "isFilmTv": false,
-      "confidence": "medium"
-    },
-    "model": "claude-opus-4-7",
-    "at": "2026-10-12T05:23:55.937Z"
-  },
-  "brace-brace-west-end-2024/timeout-london--tom-wicker.json": {
-    "hash": "b1c2061a2d47",
-    "verdict": "unsure",
-    "flags": {
-      "isValid": false,
+      "isValid": true,
       "truncated": false,
       "wrongArticle": false,
       "wrongProduction": false,
@@ -1957,7 +1943,21 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-12T05:23:59.399Z"
+    "at": "2026-12-07T12:01:50.052Z"
+  },
+  "brace-brace-west-end-2024/timeout-london--tom-wicker.json": {
+    "hash": "b1c2061a2d47",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-07T12:01:54.067Z"
   },
   "brokeback-mountain-west-end-2023/guardian--arifa-akbar.json": {
     "hash": "72fe4b6ad9b0",
@@ -1988,7 +1988,7 @@
     "at": "2026-10-12T05:24:07.166Z"
   },
   "captain-corellis-mandolin-west-end-2019/standard--nick-curtis.json": {
-    "hash": "8f8761a6956b",
+    "hash": "a7629cc877c4",
     "verdict": "same-show",
     "flags": {
       "isValid": true,
@@ -1999,7 +1999,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-12T05:24:11.696Z"
+    "at": "2026-12-07T12:01:58.024Z"
   },
   "christmas-carol-goes-wrong-apollo-west-end-2025/everything-theatre--lily-middleton.json": {
     "hash": "70e7f8490b00",
@@ -2115,9 +2115,9 @@
   },
   "death-of-england-closing-time-west-end-2023/british-theatre--howard-loxton.json": {
     "hash": "f859308dc963",
-    "verdict": "unsure",
+    "verdict": "same-show",
     "flags": {
-      "isValid": false,
+      "isValid": true,
       "truncated": false,
       "wrongArticle": false,
       "wrongProduction": false,
@@ -2125,7 +2125,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-12T09:30:49.079Z"
+    "at": "2026-12-07T12:02:12.480Z"
   },
   "death-of-england-closing-time-west-end-2023/financialtimes--sarah-hemming.json": {
     "hash": "08c9ee08ad1f",
@@ -4957,9 +4957,9 @@
   },
   "angels-bone-west-end-2026/theatrereviewsnorth--robert-beale.json": {
     "hash": "b81f953ca9da",
-    "verdict": "unsure",
+    "verdict": "same-show",
     "flags": {
-      "isValid": false,
+      "isValid": true,
       "truncated": false,
       "wrongArticle": false,
       "wrongProduction": false,
@@ -4967,7 +4967,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-20T07:49:20.309Z"
+    "at": "2026-12-07T12:01:41.237Z"
   },
   "between-the-river-and-the-sea-west-end-2026/financialtimes--sarah-hemming.json": {
     "hash": "a63ddba5f052",
@@ -4999,17 +4999,17 @@
   },
   "choir-boy-off-west-end-2026/timeout-london--tim-bano.json": {
     "hash": "e04ce99baced",
-    "verdict": "unsure",
+    "verdict": "same-show",
     "flags": {
-      "isValid": false,
+      "isValid": true,
       "truncated": false,
       "wrongArticle": false,
-      "wrongProduction": true,
+      "wrongProduction": false,
       "isFilmTv": false,
-      "confidence": "low"
+      "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-20T07:49:31.873Z"
+    "at": "2026-12-07T12:02:02.444Z"
   },
   "faith-hope-and-charity-west-end-2019/whatsonstage--sarah-crompton.json": {
     "hash": "b6c5393b47a8",
@@ -6846,7 +6846,7 @@
     "at": "2026-10-23T07:57:56.061Z"
   },
   "dance-is-not-for-us-off-west-end-2026/guardian--lyndsey-winship.json": {
-    "hash": "17f4b387cd51",
+    "hash": "686389e5d830",
     "verdict": "same-show",
     "flags": {
       "isValid": true,
@@ -6857,7 +6857,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-24T07:39:13.481Z"
+    "at": "2026-12-07T12:02:09.240Z"
   },
   "dance-is-not-for-us-off-west-end-2026/thereviewshub--scott-matthewman.json": {
     "hash": "dce520f8cdd7",
@@ -7239,17 +7239,17 @@
   },
   "bat-out-of-hell-west-end-2017/telegraph--dominic-cavendish.json": {
     "hash": "db0a1be29dab",
-    "verdict": "unsure",
+    "verdict": "wrong-article",
     "flags": {
       "isValid": false,
       "truncated": false,
-      "wrongArticle": false,
+      "wrongArticle": true,
       "wrongProduction": false,
       "isFilmTv": false,
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-25T08:13:23.625Z"
+    "at": "2026-12-07T12:01:45.666Z"
   },
   "bitter-wheat-west-end-2019/the-jewish-chronicle--john-nathan.json": {
     "hash": "c79d03884f1e",
@@ -8316,7 +8316,7 @@
     "at": "2026-10-27T08:09:57.404Z"
   },
   "a-view-from-islington-north-west-end-2016/timeout-london--tom-wicker.json": {
-    "hash": "53d3deaa7256",
+    "hash": "8929d5160e7f",
     "verdict": "same-show",
     "flags": {
       "isValid": true,
@@ -8327,7 +8327,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-27T08:10:00.885Z"
+    "at": "2026-12-07T12:01:21.271Z"
   },
   "a-view-from-islington-north-west-end-2016/times-uk--ann-treneman.json": {
     "hash": "c9500ab8518e",
@@ -8358,7 +8358,7 @@
     "at": "2026-10-27T08:10:07.711Z"
   },
   "all-the-worlds-a-stage-off-broadway-2025/nytimes--juan-a-ramirez.json": {
-    "hash": "d1735754f816",
+    "hash": "73beb22fe81f",
     "verdict": "same-show",
     "flags": {
       "isValid": true,
@@ -8369,7 +8369,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-27T08:10:10.485Z"
+    "at": "2026-12-07T12:01:34.407Z"
   },
   "bandstand-2017/artsfuse--iris-fanger.json": {
     "hash": "4b1f36e4297b",
@@ -8582,18 +8582,18 @@
     "at": "2026-10-28T08:46:38.839Z"
   },
   "alan-bennetts-untold-stories-west-end-2013/telegraph--dominic-cavendish.json": {
-    "hash": "04e439d2da40",
+    "hash": "f525ffcde248",
     "verdict": "same-show",
     "flags": {
       "isValid": true,
-      "truncated": true,
+      "truncated": false,
       "wrongArticle": false,
       "wrongProduction": false,
       "isFilmTv": false,
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-28T08:46:45.637Z"
+    "at": "2026-12-07T12:01:27.740Z"
   },
   "an-american-in-paris-west-end-2017/timeout-london--siobhan-murphy.json": {
     "hash": "22707c537c79",
@@ -9475,7 +9475,7 @@
       "confidence": "low"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-31T08:54:02.823Z"
+    "at": "2026-12-07T12:02:06.014Z"
   },
   "cool-hand-luke-west-end-2011/whatsonstage--theo-bosanquet.json": {
     "hash": "ff24eca5f1be",
@@ -11326,7 +11326,7 @@
     "at": "2026-11-04T02:15:11.283Z"
   },
   "alvin-ailey-american-dance-theater-new-works-off-west-end-2026/jazzwise--kevin-le-gendre.json": {
-    "hash": "9efc9c00a5ed",
+    "hash": "f722a5e06386",
     "verdict": "same-show",
     "flags": {
       "isValid": true,
@@ -11337,7 +11337,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-11-04T09:43:23.800Z"
+    "at": "2026-12-07T12:01:37.841Z"
   },
   "anansi-the-spider-off-west-end-2026/thestage--anna-james.json": {
     "hash": "09dda3cde5e3",
@@ -24708,5 +24708,61 @@
     },
     "model": "claude-opus-4-7",
     "at": "2026-12-06T11:25:13.835Z"
+  },
+  "christmas-carol-goes-wrong-west-end-2026/thestage--holly-o.json": {
+    "hash": "ccd63365a7db",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-07T12:01:04.299Z"
+  },
+  "fourteen-again-off-west-end-2026/thereviewshub--richard-maguire.json": {
+    "hash": "f992d6d95962",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-07T12:01:08.250Z"
+  },
+  "ghosts-off-west-end-2025/whatsonstage--sarah-crompton.json": {
+    "hash": "6578f1f56e6e",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-07T12:01:11.202Z"
+  },
+  "the-real-ones-off-west-end-2024/whatsonstage--sarah-crompton.json": {
+    "hash": "2fe374f3ce9c",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-07T12:01:14.211Z"
   }
 }

@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-06T11:23:43.951Z",
-  "scanned": 5097,
-  "showsWithViolations": 506,
-  "totalViolations": 688,
+  "updatedAt": "2026-12-07T12:00:37.310Z",
+  "scanned": 5102,
+  "showsWithViolations": 505,
+  "totalViolations": 685,
   "newSinceLastRun": 1,
   "newViolationKeys": [
-    "the-real-ones-off-west-end-2024::whatsonstage--sarah-crompton.json"
+    "husbands-and-sons-west-end-2015::independent--paul-taylor.json"
   ],
   "actionableViolations": 10,
   "newActionableSinceLastRun": 0,
@@ -99,7 +99,6 @@
     "les-miserables-2014::stagezine--david-nounou.json",
     "no-mans-land-2013::northjerseycom--robert-feldberg.json",
     "waiting-for-godot-2013::newsday--linda-winer.json",
-    "macbeth-2013::northjerseycom--robert-feldberg.json",
     "a-gentlemans-guide-to-love-and-murder-2013::ap--jennifer-farrar.json",
     "a-gentlemans-guide-to-love-and-murder-2013::bobs-theater-blog--robert-sholiton.json",
     "betrayal-2013::ap--mark-kennedy.json",
@@ -109,7 +108,6 @@
     "first-date-2013::northjerseycom--robert-feldberg.json",
     "jekyll-and-hyde-2013::bloomberg--philip-boroff.json",
     "jekyll-and-hyde-2013::northjerseycom--robert-feldberg.json",
-    "orphans-2013::nydailynews--joe-dziemianowicz.json",
     "orphans-2013::theater-life--eric-march.json",
     "breakfast-at-tiffanys-2013::ap--mark-kennedy.json",
     "ann-2013::ny1--roma-torre.json",
@@ -128,7 +126,6 @@
     "nice-work-if-you-can-get-it-2012::ap--mark-kennedy.json",
     "one-man-two-guvnors-2012::ap--jennifer-farrar.json",
     "one-man-two-guvnors-2012::ap--mark-kennedy.json",
-    "one-man-two-guvnors-2012::backstage--david-sheward.json",
     "wit-2012::ap--mark-kennedy.json",
     "wit-2012::backstage--david-sheward.json",
     "the-road-to-mecca-2012::northjerseycom--robert-feldberg.json",
@@ -582,6 +579,7 @@
     "how-to-hold-your-breath-west-end-2015::guardian--michael-billington.json",
     "light-shining-in-buckinghamshire-west-end-2015::guardian--michael-billington.json",
     "the-elephant-man-west-end-2015::guardian--michael-billington.json",
+    "husbands-and-sons-west-end-2015::independent--paul-taylor.json",
     "roosevelvis-west-end-2015::guardian--lyn-gardner.json",
     "the-father-west-end-2015::guardian--michael-billington.json",
     "mr-footes-other-leg-west-end-2015::sunday-times--dominic-maxwell.json",
@@ -711,8 +709,7 @@
     "marriage-material-off-west-end-2025::times-uk--clive-davis.json",
     "maiden-voyage-off-west-end-2025::guardian--unknown.json",
     "juniper-blood-off-west-end-2025::guardian--arifa-akbar.json",
-    "interview-off-west-end-2025::thestage--dave-fargnoli.json",
-    "the-way-we-get-by-off-broadway-2015::nypost--elisabeth-vincentelli.json"
+    "interview-off-west-end-2025::thestage--dave-fargnoli.json"
   ],
   "hits": [
     {
@@ -2412,30 +2409,6 @@
       ]
     },
     {
-      "showId": "macbeth-2013",
-      "title": "Macbeth",
-      "openingDate": "2013-11-21",
-      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'Macbeth' (211 chars): http://www.northjersey.com/arts_entertainment/theater/232960531_Theater_review___Macbeth__with_Ethan_Hawke_at_its_center__little_fury_.html?page=all",
-      "violations": [
-        {
-          "filename": "northjerseycom--robert-feldberg.json",
-          "url": "http://www.northjersey.com/arts_entertainment/theater/232960531_Theater_review___Macbeth__with_Ethan_Hawke_at_its_center__little_fury_.html?page=all",
-          "outletId": "northjerseycom",
-          "criticName": "Robert Feldberg",
-          "haystackLength": 211,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "a-gentlemans-guide-to-love-and-murder-2013",
       "title": "A Gentleman's Guide to Love & Murder",
       "openingDate": "2013-11-17",
@@ -2639,24 +2612,8 @@
       "showId": "orphans-2013",
       "title": "Orphans",
       "openingDate": "2013-04-18",
-      "message": "nydailynews/Joe Dziemianowicz (nydailynews--joe-dziemianowicz.json) SHIPPED but fullText never mentions 'Orphans' (125 chars): https://www.nydailynews.com/entertainment/music-arts/orphans-theater-review-article-1.1320819?localLinksEnabled=false\ntheater-life/David Sheward (theater-life--eric-march.json) SHIPPED but fullText never mentions 'Orphans' (3105 chars): https://theaterlife.com/orphans/",
+      "message": "theater-life/David Sheward (theater-life--eric-march.json) SHIPPED but fullText never mentions 'Orphans' (3105 chars): https://theaterlife.com/orphans/",
       "violations": [
-        {
-          "filename": "nydailynews--joe-dziemianowicz.json",
-          "url": "https://www.nydailynews.com/entertainment/music-arts/orphans-theater-review-article-1.1320819?localLinksEnabled=false",
-          "outletId": "nydailynews",
-          "criticName": "Joe Dziemianowicz",
-          "haystackLength": 125,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        },
         {
           "filename": "theater-life--eric-march.json",
           "url": "https://theaterlife.com/orphans/",
@@ -3023,7 +2980,7 @@
       "showId": "one-man-two-guvnors-2012",
       "title": "One Man, Two Guvnors",
       "openingDate": "2012-04-18",
-      "message": "ap/Jennifer Farrar (ap--jennifer-farrar.json) SHIPPED but fullText never mentions 'One Man, Two Guvnors' (889 chars): https://www.washingtonpost.com/entertainment/theater_dance/review-gleeful-comedy-in-joyously-slapstick-british-export-one-man-two-guvnors/2012/04/18/gIQAfv1jRT_story.html\nap/Mark Kennedy (ap--mark-kennedy.json) SHIPPED but fullText never mentions 'One Man, Two Guvnors' (889 chars): https://www.washingtonpost.com/entertainment/theater_dance/review-gleeful-comedy-in-joyously-slapstick-british-export-one-man-two-guvnors/2012/04/18/gIQAfv1jRT_story.html\nbackstage/David Sheward (backstage--david-sheward.json) SHIPPED but fullText never mentions 'One Man, Two Guvnors' (686 chars): https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-one-man-two-guvnors-1006806572.story",
+      "message": "ap/Jennifer Farrar (ap--jennifer-farrar.json) SHIPPED but fullText never mentions 'One Man, Two Guvnors' (889 chars): https://www.washingtonpost.com/entertainment/theater_dance/review-gleeful-comedy-in-joyously-slapstick-british-export-one-man-two-guvnors/2012/04/18/gIQAfv1jRT_story.html\nap/Mark Kennedy (ap--mark-kennedy.json) SHIPPED but fullText never mentions 'One Man, Two Guvnors' (889 chars): https://www.washingtonpost.com/entertainment/theater_dance/review-gleeful-comedy-in-joyously-slapstick-british-export-one-man-two-guvnors/2012/04/18/gIQAfv1jRT_story.html",
       "violations": [
         {
           "filename": "ap--jennifer-farrar.json",
@@ -3047,22 +3004,6 @@
           "outletId": "ap",
           "criticName": "Mark Kennedy",
           "haystackLength": 889,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        },
-        {
-          "filename": "backstage--david-sheward.json",
-          "url": "https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-one-man-two-guvnors-1006806572.story",
-          "outletId": "backstage",
-          "criticName": "David Sheward",
-          "haystackLength": 686,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "excerpt",
@@ -12804,6 +12745,30 @@
       ]
     },
     {
+      "showId": "husbands-and-sons-west-end-2015",
+      "title": "Husbands and Sons",
+      "openingDate": "2015-10-27",
+      "message": "independent/Paul Taylor (independent--paul-taylor.json) SHIPPED but fullText never mentions 'Husbands and Sons' (3361 chars, textIssues flag set): https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/husbands-and-sons-dorfman-national-theatre-review-a-magnificent-evening-of-revelatory-marvels-a6712056.html",
+      "violations": [
+        {
+          "filename": "independent--paul-taylor.json",
+          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/husbands-and-sons-dorfman-national-theatre-review-a-magnificent-evening-of-revelatory-marvels-a6712056.html",
+          "outletId": "independent",
+          "criticName": "Paul Taylor",
+          "haystackLength": 3361,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "roosevelvis-west-end-2015",
       "title": "Roosevelvis",
       "openingDate": "2015-10-26",
@@ -15494,7 +15459,7 @@
     {
       "showId": "the-double-act-off-west-end-2025",
       "title": "The Double Act",
-      "openingDate": "2025-01-23",
+      "openingDate": "2025-01-28",
       "message": "whatsonstage/Lucinda Everett (whatsonstage--lucinda-everett.json) SHIPPED but fullText never mentions 'The Double Act' (3539 chars, textIssues flag set): https://www.whatsonstage.com/news/the-double-act-at-arcola-theatre-review_1662436/",
       "violations": [
         {
@@ -15518,7 +15483,7 @@
     {
       "showId": "second-best-off-west-end-2025",
       "title": "Second Best",
-      "openingDate": "2025-01-24",
+      "openingDate": "2025-02-04",
       "message": "times-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'Second Best' (2702 chars): https://www.thetimes.com/culture/theatre-dance/article/second-best-review-asa-butterfield-harry-potter-tvqcqf2hz",
       "violations": [
         {
@@ -15622,7 +15587,7 @@
     {
       "showId": "marriage-material-off-west-end-2025",
       "title": "Marriage Material",
-      "openingDate": "2025-05-22",
+      "openingDate": "2025-05-29",
       "message": "standard/Nick Curtis (standard--nick-curtis.json) SHIPPED but fullText never mentions 'Marriage Material' (3841 chars): https://www.standard.co.uk/culture/theatre/marriage-material-lyric-hammersmith-review-b1230231.html\nsunday-times/Clive Davis (sunday-times--clive-davis.json) SHIPPED but fullText never mentions 'Marriage Material' (3545 chars, textIssues flag set): https://www.thetimes.com/culture/theatre-dance/article/marriage-material-play-review-sathnam-sanghera-6xbkqqsdz\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'Marriage Material' (3607 chars, textIssues flag set): https://www.thetimes.com/culture/theatre-dance/article/marriage-material-play-review-sathnam-sanghera-6xbkqqsdz",
       "violations": [
         {
@@ -15746,38 +15711,14 @@
           }
         }
       ]
-    },
-    {
-      "showId": "the-way-we-get-by-off-broadway-2015",
-      "title": "The Way We Get By",
-      "openingDate": "2015-05-19",
-      "message": "nypost/Elisabeth Vincentelli (nypost--elisabeth-vincentelli.json) SHIPPED but fullText never mentions 'The Way We Get By' (303 chars): https://nypost.com/2015/05/19/amanda-seyfried-makes-a-winning-and-briefly-topless-new-york-stage-debut/",
-      "violations": [
-        {
-          "filename": "nypost--elisabeth-vincentelli.json",
-          "url": "https://nypost.com/2015/05/19/amanda-seyfried-makes-a-winning-and-briefly-topless-new-york-stage-debut/",
-          "outletId": "nypost",
-          "criticName": "Elisabeth Vincentelli",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
     }
   ],
   "triage": {
-    "total": 688,
+    "total": 685,
     "counts": {
-      "excerpt": 123,
+      "excerpt": 119,
       "wrong-production": 10,
-      "unresolved": 524,
+      "unresolved": 525,
       "truncated": 31
     },
     "outletPlans": [
@@ -16216,9 +16157,9 @@
       },
       {
         "outletId": "backstage",
-        "total": 8,
+        "total": 7,
         "counts": {
-          "excerpt": 8
+          "excerpt": 7
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -16269,15 +16210,6 @@
           },
           {
             "file": "good-people-2011/backstage--erik-haagensen.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "one-man-two-guvnors-2012/backstage--david-sheward.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -18736,12 +18668,21 @@
       },
       {
         "outletId": "independent",
-        "total": 1,
+        "total": 2,
         "counts": {
-          "unresolved": 1
+          "unresolved": 2
         },
         "requiresArticleReview": true,
         "candidates": [
+          {
+            "file": "husbands-and-sons-west-end-2015/independent--paul-taylor.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
           {
             "file": "translations-west-end-2018/independent--paul-taylor.json",
             "bucket": "unresolved",
@@ -19169,9 +19110,9 @@
       },
       {
         "outletId": "northjerseycom",
-        "total": 16,
+        "total": 15,
         "counts": {
-          "excerpt": 16
+          "excerpt": 15
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -19222,15 +19163,6 @@
           },
           {
             "file": "jekyll-and-hyde-2013/northjerseycom--robert-feldberg.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "macbeth-2013/northjerseycom--robert-feldberg.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -19397,9 +19329,9 @@
       },
       {
         "outletId": "nydailynews",
-        "total": 5,
+        "total": 4,
         "counts": {
-          "excerpt": 4,
+          "excerpt": 3,
           "unresolved": 1
         },
         "requiresArticleReview": true,
@@ -19415,15 +19347,6 @@
           },
           {
             "file": "merrily-we-roll-along-1981/nydailynews--joe-dzieminaowicz.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "orphans-2013/nydailynews--joe-dziemianowicz.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -19453,9 +19376,9 @@
       },
       {
         "outletId": "nypost",
-        "total": 3,
+        "total": 2,
         "counts": {
-          "excerpt": 3
+          "excerpt": 2
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -19470,15 +19393,6 @@
           },
           {
             "file": "death-of-a-salesman-2026/nypost--elisabeth-vincentelli.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "the-way-we-get-by-off-broadway-2015/nypost--elisabeth-vincentelli.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"

@@ -1,16 +1,47 @@
 {
-  "updatedAt": "2026-12-06T11:26:18.838Z",
-  "scanned": 5097,
-  "showsWithViolations": 0,
-  "totalViolations": 0,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-07T12:02:45.935Z",
+  "scanned": 5102,
+  "showsWithViolations": 2,
+  "totalViolations": 2,
+  "newSinceLastRun": 2,
+  "newViolationKeys": [
+    "galileo-2026",
+    "a-midsummer-nights-dream-jentes-regional-2026"
+  ],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
   "openActionableCount": 0,
   "actionableOpen": {},
   "actionableKeys": [],
-  "violationKeys": [],
-  "hits": []
+  "violationKeys": [
+    "galileo-2026",
+    "a-midsummer-nights-dream-jentes-regional-2026"
+  ],
+  "hits": [
+    {
+      "showId": "galileo-2026",
+      "title": "Galileo",
+      "openingDate": "2026-12-06",
+      "message": "galileo-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 4
+        }
+      ]
+    },
+    {
+      "showId": "a-midsummer-nights-dream-jentes-regional-2026",
+      "title": "A Midsummer Night's Dream",
+      "openingDate": "2026-11-17",
+      "message": "a-midsummer-nights-dream-jentes-regional-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 4
+        }
+      ]
+    }
+  ]
 }
