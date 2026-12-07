@@ -23,6 +23,7 @@
  */
 
 const fs = require('fs');
+const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 const zlib = require('zlib');
 const { SOURCES, LONDON_SOURCES, sourceFromJson } = require('./lib/outlet-census-sources');
@@ -548,7 +549,7 @@ async function runOutlet(outletId, o, shared) {
   // (BRO-6503). Filtered here so --from-cache and --items-in runs saved earlier drop them too.
   if (src.kind === 'guardian-api') items = items.filter((i) => !/\/theatreblog\//.test(i.url || '') && !/\b(round ?up|readers?'? reviews?)\b/i.test(i.headline || ''));
   const sinceMs = Date.parse(o.since);
-  const dated = items.filter((i) => !i.publishDate || Date.parse(i.publishDate) >= sinceMs);
+  const dated = items.filter((i) => !i.publishDate || toDateMs(i.publishDate) >= sinceMs);
   const undated = dated.filter((i) => !i.publishDate).length;
   items = dated;
 
@@ -579,7 +580,7 @@ async function runOutlet(outletId, o, shared) {
       KEEP.forEach((k) => delete r[k]);
       Object.assign(r, census.bucketItem(r, ctx));
       // A page date older than the census period leaves the period, like any dated item.
-      if (r.publishDate && !r.dateSoft && Date.parse(r.publishDate) < sinceMs) { r.dropped = true; outOfPeriod++; continue; }
+      if (r.publishDate && !r.dateSoft && toDateMs(r.publishDate) < sinceMs) { r.dropped = true; outOfPeriod++; continue; }
       if (r.bucket !== 'ambiguous') resolved++;
     }
     for (let i = results.length - 1; i >= 0; i--) if (results[i].dropped) results.splice(i, 1);

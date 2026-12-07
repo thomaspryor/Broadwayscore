@@ -36,6 +36,7 @@
 
 const { execFileSync } = require('child_process');
 const fs = require('fs');
+const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const os = require('os');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -68,7 +69,7 @@ function newestFile(showId) {
     try {
       const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
       if (!d.fullText || d.fullText.length < 300 || d.wrongShow || d.wrongProduction) continue;
-      const t = Date.parse(d.publishDate || '');
+      const t = toDateMs(d.publishDate);
       if (Number.isFinite(t) && (!best || t > best.t)) best = { file: f, t };
     } catch { /* skip unreadable */ }
   }
@@ -80,7 +81,7 @@ function pickShows() {
   const rows = JSON.parse(fs.readFileSync(REVIEWS, 'utf8')).reviews || [];
   const latest = new Map();
   for (const r of rows) {
-    const t = Date.parse(r.publishDate || '');
+    const t = toDateMs(r.publishDate);
     if (!Number.isFinite(t) || !r.showId) continue;
     if (!latest.has(r.showId) || t > latest.get(r.showId)) latest.set(r.showId, t);
   }

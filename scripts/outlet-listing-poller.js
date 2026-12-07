@@ -42,7 +42,9 @@
 
 'use strict';
 
+require('./lib/cli-help').exitOnHelp(module); // BRO-8865: --help ran a real paid poll + wrote review stubs
 const fs = require('fs');
+const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 const https = require('https');
 
@@ -1123,7 +1125,7 @@ async function confirmOnPage(url, candidates, stats, { fetcher = fetchArticleHtm
   if (!candidates.some(({ show }) => pageNamesTitle(text, show))) return markUnreadable();
   // Undated (listing) items: the page's own date stands in, and must be in the run.
   const pageDate = publishDate ? null : extractPublishDate(html, url);
-  const nowMs = Date.parse(publishDate || pageDate || '') || Date.now();
+  const nowMs = toDateMs(publishDate || pageDate) || Date.now();
   const out = [];
   out.pageDate = pageDate;
   for (const { show, needsPageDate } of candidates) {
