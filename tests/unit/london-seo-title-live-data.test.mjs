@@ -3,12 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { skipUnlessData } from '../../scripts/lib/core-data-present.mjs';
 import { londonTitleNeedsSuffix } from '../../src/lib/market-utils';
-import { getAllShows } from '../../src/lib/data-core';
 
 const run = code => execFileSync(process.execPath, ['--import', 'tsx', '-e', code], { encoding: 'utf8', cwd: new URL('../..', import.meta.url).pathname }).trim();
 
-test('real data: every London title ends up naming London once; other markets untouched', (t) => {
+test('real data: every London title ends up naming London once; other markets untouched', { skip: skipUnlessData('data/shows.json', 'data/reviews.json', 'data/commercial.json') }, async (t) => {
+  const { getAllShows } = await import('../../src/lib/data-core');
   const shows = getAllShows();
   const london = shows.filter(s => s.category === 'west-end' || s.category === 'off-west-end');
   if (!london.length) return t.skip('no London rows (cloud stub data)');
@@ -23,7 +24,7 @@ test('real data: every London title ends up naming London once; other markets un
   }
 });
 
-test('final page titles: London added once, year before London, opera and Broadway unchanged', () => {
+test('final page titles: London added once, year before London, opera and Broadway unchanged', { skip: skipUnlessData('data/shows.json', 'data/reviews.json', 'data/commercial.json') }, () => {
   const out = JSON.parse(run(`
     const Module = require('node:module');
     let show, year = null;
