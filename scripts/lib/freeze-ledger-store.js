@@ -16,6 +16,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const gitGuard = require('./git-proc-guard.js'); // BRO-7458: network git timeouts kill orphaned helpers
+const { writeAtomic } = require('./opening-night-lane/lease-store.js'); // shared tmp+rename writer (read-only use; lane code untouched)
 
 const BRANCH = 'automation-freeze-ledger';
 const FILE = 'ledger.json';
@@ -94,10 +95,7 @@ function fileStore(filePath) {
     kind: 'file',
     read: () => (fs.existsSync(filePath) && fs.statSync(filePath).size ? JSON.parse(fs.readFileSync(filePath, 'utf8')) : null),
     write: (ledger) => {
-      fs.mkdirSync(path.dirname(filePath), { recursive: true });
-      const tmp = `${filePath}.${process.pid}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify(ledger, null, 2) + '\n'); // tmp + rename: a killed write never leaves half a ledger
-      fs.renameSync(tmp, filePath);
+      writeAtomic(filePath, JSON.stringify(ledger, null, 2) + '\n'); // tmp + rename: a killed write never leaves half a ledger
     },
   };
 }

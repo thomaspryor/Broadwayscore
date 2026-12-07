@@ -80,8 +80,4 @@ jobs:
         with:
           title: 'Automation Freeze Failed or Stuck (some workflows may still be disabled: see the freeze ledger branch)'
           description: 'BRO-8902. A freeze or unfreeze did not finish, or a frozen workflow was still disabled an hour after the window. Dispatch automation-freeze.yml with action=unfreeze, or see the recovery note in scripts/automation-freeze.js.'
-          severity: 'critical'
-          email: 'true'
-          resend_api_key: ${{ secrets.RESEND_API_KEY }}
-          owner_email: ${{ secrets.OWNER_EMAIL }}
-          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
+          severity: 'warning'  # agent-fixable (re-run unfreeze), so the morning digest, not an owner page (BRO-4603)
