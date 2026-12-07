@@ -24,13 +24,26 @@ test('rechecks open Express incidents and resolves only verified green coverage'
   assert.deepEqual(resolved, calls);
 });
 
-test('sweep runs in dispatch-due before due retries, and in evaluate, and never throws', () => {
+test('evaluate sweeps only its own show after the --show check; hourly dispatch-due has no review texts and does not sweep', () => {
   const source = readFileSync(new URL('../express-retry-queue.js', import.meta.url), 'utf8');
   const body = (name) => source.slice(source.indexOf(`async function ${name}(`));
+  const evaluate = body('cmdEvaluate');
+  assert.ok(evaluate.indexOf('sweepStillThinAlerts(showId);') > evaluate.indexOf('--show is required'));
   const due = body('cmdDispatchDue');
-  assert.ok(due.indexOf('sweepStillThinAlerts();') > -1);
-  assert.ok(due.indexOf('sweepStillThinAlerts();') < due.indexOf('selectDueRetries('));
-  assert.ok(body('cmdEvaluate').indexOf('sweepStillThinAlerts();') > -1);
+  assert.ok(!due.slice(0, due.indexOf('\nasync function ') > 0 ? due.indexOf('\nasync function ') : undefined).includes('sweepStillThinAlerts'));
   const fn = source.slice(source.indexOf('function sweepStillThinAlerts'), source.indexOf('async function cmdEvaluate'));
   assert.match(fn, /try \{[\s\S]*recoverStillThinAlerts\(\{[\s\S]*\} catch/);
+  assert.match(fn, /express-retry-still-thin:\$\{showId\}/);
+});
+
+test('a show whose review directory is missing is never resolved', () => {
+  const calls = [];
+  const resolved = recoverStillThinAlerts({
+    conditions: { 'express-retry-still-thin:x': { status: 'open' } },
+    loadShow: id => ({ id }),
+    loadReviews: () => null,
+    resolveCondition: key => { calls.push(key); return true; },
+  });
+  assert.deepEqual(resolved, []);
+  assert.deepEqual(calls, []);
 });

@@ -186,26 +186,29 @@ async function routeRefetchNeverFiredAlert(showId, lostEntries) {
   }
 }
 
-// Recheck open still-thin incidents and resolve the ones whose coverage is no
-// longer thin. Never throws: a ledger or require failure must not stop retries.
-// Runs from dispatch-due (hourly) and evaluate (its workflow has review texts).
-function sweepStillThinAlerts() {
+// Recheck THIS show's open still-thin incident and resolve it when its coverage
+// is no longer thin. Scoped to one show on purpose: the evaluate run has this
+// show's fresh review texts, while other shows' texts may be stale in this run
+// and the hourly dispatch-due job has no review texts at all (BRO-8738 review).
+// Never throws: a ledger or require failure must not stop the evaluation.
+function sweepStillThinAlerts(showId) {
   try {
     const router = require('./lib/owner-alert-router');
+    const key = `express-retry-still-thin:${showId}`;
+    const mine = router.loadLedger().conditions || {};
     const resolved = recoverStillThinAlerts({
-      conditions: router.loadLedger().conditions,
+      conditions: mine[key] ? { [key]: mine[key] } : {},
       loadShow,
       loadReviews: (id) => loadReviewFiles(id, true),
       resolveCondition: router.resolveCondition,
     });
-    for (const key of resolved) console.log(`[express-retry-queue] resolved ${key}`);
+    for (const k of resolved) console.log(`[express-retry-queue] resolved ${k}`);
   } catch (err) {
     console.error(`[express-retry-queue] still-thin alert sweep failed: ${err.message}`);
   }
 }
 
 async function cmdEvaluate() {
-  sweepStillThinAlerts();
   const showId = arg('show');
   const market = arg('market', 'broadway');
   const isRetry = arg('is-retry', 'false') === 'true';
@@ -215,6 +218,7 @@ async function cmdEvaluate() {
     process.exit(1);
   }
 
+  sweepStillThinAlerts(showId);
   const show = loadShow(showId);
   const nowIso = new Date().toISOString();
   // Ran before press night: reviews have not dropped yet, so queue the retry for
@@ -286,7 +290,6 @@ function laneHoldCheck() {
 async function cmdDispatchDue() {
   const nowIso = new Date().toISOString();
   // This hourly job revisits old incidents even after their retry left the queue.
-  sweepStillThinAlerts();
   let entries = readQueueEntries();
 
   // BRO-4334: schedule +1h/+3h/+12h refetches for truncated T1 reviews of
