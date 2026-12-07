@@ -20,8 +20,10 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  d, inline, SHOW, NIGHT, T0, SITE, U, a, BWW_RR, PODCAST, quote, bwwPage, NYT_FEED, ALL_FEEDS, TEASER, FULL, nightFetch, replay,
+  d, inline, SHOW, NIGHT, T0, SITE, U, a, BWW_RR, PODCAST, quote, bwwPage, NYT_FEED, ALL_FEEDS, TEASER, FULL, nightFetch, replay: rawReplay,
 } = require('../../scripts/lib/lane-recorded-nights/a-few-good-men-2026.js');
+const { assertReplayEnvironment } = require('../../scripts/lib/lane-replay-env.js'); // BRO-8864
+const replay = async (o) => assertReplayEnvironment(await rawReplay(o));
 const { LANE_FEEDS } = require('../../scripts/lib/opening-night-lane/lane-sources.js');
 const has = (r, k) => r.scored.has(d.canonicalUrl(U[k]));
 

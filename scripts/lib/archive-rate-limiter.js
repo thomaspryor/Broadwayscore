@@ -25,7 +25,9 @@ const HOSTS = Object.freeze([WAYBACK, CC_DATA, CC_INDEX]);
 // Minimum ms between two requests to the host, across every process on this machine.
 // BRO-8862: CC_DATA 150 -> 250ms. The 16-shard sweep (2026-12-06 23:40Z) drew 25 HTTP 403s from data.commoncrawl.org's
 // CDN in ten minutes at 150ms; one process at a time never sees them.
-const DEFAULT_GAP_MS = Object.freeze({ [WAYBACK]: 3000, [CC_DATA]: 250, [CC_INDEX]: 1000 });
+// BRO-8898: Wayback 3000 -> 6000 (10/min across every process). At 20/min the 16-shard sweep kept web.archive.org
+// refusing this Mac's connections: a 15-min watch 2026-12-07 13:37-13:52Z saw 10 refusals and 900/900s in backoff.
+const DEFAULT_GAP_MS = Object.freeze({ [WAYBACK]: 6000, [CC_DATA]: 250, [CC_INDEX]: 1000 });
 const BACKOFF_BASE_MS = 60000;
 const EVENTS_FILE = 'events.jsonl'; // BRO-8898: one line per refusal, in the state dir
 const BACKOFF_MAX_MS = 15 * 60000;

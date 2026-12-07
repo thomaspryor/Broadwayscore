@@ -11,12 +11,13 @@ const require = createRequire(import.meta.url);
 const night = require('../../scripts/lib/lane-recorded-nights/inter-alia-2026.js');
 const d = require('../../scripts/lib/opening-night-lane/discovery.js');
 const { BROADWAY_MIN } = require('../../scripts/lib/broadcast-readiness.js');
+const { assertReplayEnvironment } = require('../../scripts/lib/lane-replay-env.js'); // BRO-8864: a missing dependency fails here, not as four lane failures
 
 const canon = (u) => d.canonicalUrl(u);
 const hm = (t) => (t ? new Date(t).toISOString().slice(11, 19) : 'never');
 const MIN = 60000;
 let run;
-const replay = async () => (run ||= night.replay());
+const replay = async () => (run ||= night.replay().then(assertReplayEnvironment));
 
 test('every review released by 04:35Z is published by the lane, with no manual inbox input', async () => {
   const r = await replay();
@@ -72,7 +73,7 @@ test('the Tribune section page is read at its current address and the old one is
 // above. With 30 s fetches and 20 s scores every review the grade missed (out 04:31:30-04:34:30) must still be live by
 // 05:00Z, the morning grade's mark (embargo 03:00Z market default + 2h). Before the fix: 04:57:15 with 5-minute holds.
 test('slow passes: the seven reviews the morning grade missed are live by 05:00Z, with a margin', async () => {
-  const r = await night.replay({ latency: { fetchMs: 30000, scoreMs: 20000 } });
+  const r = assertReplayEnvironment(await night.replay({ latency: { fetchMs: 30000, scoreMs: 20000 } }));
   for (const k of ['culturesauce', 'deadline', 'exeunt', 'nypost', 'nytg', 'oneMinute', 'theatermania']) {
     const live = r.firstLive.get(canon(night.U[k]));
     assert.ok(live, `${k} never live`);

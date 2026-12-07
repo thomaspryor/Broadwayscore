@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T13:56:28.561Z",
+  "generatedAt": "2026-12-07T15:11:02.736Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -134,26 +134,43 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "times-square-chronicles",
-      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
     {
-      "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1080,
-  "matchedGaps": 5,
+  "itemsScanned": 1117,
+  "matchedGaps": 6,
   "possibleGaps": 3,
   "gaps": [
+    {
+      "showId": "galileo-2026",
+      "title": "Galileo",
+      "level": "matched",
+      "outletId": "thewrap",
+      "url": "https://www.thewrap.com/creative-content/theater/galileo-broadway-review-raul-esparza-joy-woods/",
+      "headline": "‘Galileo’ Broadway Review: Raúl Esparza Reaches for the Stars, Ends Up Stuck on Earth",
+      "publishDate": "2026-12-07"
+    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",

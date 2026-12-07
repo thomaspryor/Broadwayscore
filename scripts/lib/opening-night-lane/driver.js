@@ -148,6 +148,19 @@ function onDiskUrlsFor(reviewsFile, showId) {
   try { return JSON.parse(fs.readFileSync(reviewsFile, 'utf8')).reviews.filter((r) => r && r.showId === showId && r.url).map((r) => r.url); } catch { return []; }
 }
 
+/** BRO-8910: URLs of the earlier run's reviews (the transferOf show, and priorRuns that carry a showId): a veto for undated roundup-cited reviews. */
+function priorRunUrlsFor(reviewsFile, show) {
+  const ids = new Set([show.transferOf, ...((Array.isArray(show.priorRuns) ? show.priorRuns : []).map((r) => r && r.showId))].filter(Boolean));
+  if (!ids.size) return [];
+  try { return JSON.parse(fs.readFileSync(reviewsFile, 'utf8')).reviews.filter((r) => r && ids.has(r.showId) && r.url).map((r) => r.url); } catch { return []; }
+}
+
+/** BRO-8910: the venue of the transferOf show (shows.json), so a page naming only the earlier theatre is contradictory evidence. */
+function priorRunVenuesFor(repoDir, show) {
+  if (!show.transferOf) return [];
+  try { const all = JSON.parse(fs.readFileSync(path.join(repoDir, 'data', 'shows.json'), 'utf8')); const o = (Array.isArray(all) ? all : all.shows || []).find((x) => x && x.id === show.transferOf); return o && o.venue ? [o.venue] : []; } catch { return []; }
+}
+
 /** {criticName, outletId} of this show's rows in reviews.json, so the lane's syndication check sees published primaries. */
 function onDiskRowsFor(reviewsFile, showId) {
   try { return JSON.parse(fs.readFileSync(reviewsFile, 'utf8')).reviews.filter((r) => r && r.showId === showId).map((r) => ({ criticName: r.criticName, outletId: r.outletId })); } catch { return []; }
@@ -294,7 +307,7 @@ function buildRealLaneDeps({
         onPressSignals: notifyPressSignals,
         claimSourceAlarm: (url) => store.casTransition({ repoDir, branch: 'opening-night-source-alarms', message: `source health ${night}` },
           (state) => require('./source-health').claimSource(state, { night, url, now: Date.now() })),
-        onDiskUrls: onDiskUrlsFor(reviewsFile, show.id), onDiskRows: onDiskRowsFor(reviewsFile, show.id),
+        onDiskUrls: onDiskUrlsFor(reviewsFile, show.id), priorRunUrls: priorRunUrlsFor(reviewsFile, show), priorRunVenues: priorRunVenuesFor(repoDir, show), onDiskRows: onDiskRowsFor(reviewsFile, show.id),
         showScoreGuards: showScoreGuards(repoDir),
         // BRO-7280: opt-in pre-embargo direct-only window (off unless LANE_PREEMBARGO_DIRECT_ONLY is on).
         preembargo,
@@ -328,7 +341,7 @@ const TUNING_KEYS = ['passIntervalMs', 'maxPasses', 'startedAt', 'latency', 'pol
  */
 function wireLaneNight({
   show, night, openingDate, timeZone, ledgerDir, adaptersConfig = {}, laneFetch, recorder = null, scoreText, fetchPorts, publishPorts, makePublishPorts, forkClock,
-  now, wait, reviewTextsDir, onDiskUrls, onDiskRows, showScoreGuards: guards, search: rawSearch, decodeImpl, windowMs, tuning = {}, preembargo = null, settleComparative = null,
+  now, wait, reviewTextsDir, onDiskUrls, onDiskRows, priorRunUrls = [], priorRunVenues = [], showScoreGuards: guards, search: rawSearch, decodeImpl, windowMs, tuning = {}, preembargo = null, settleComparative = null,
   onPressSignals = null, claimSourceAlarm = null,
   manualInbox = null,
 } = {}) {
@@ -378,9 +391,9 @@ function wireLaneNight({
       missingOutlets: ({ seen }) => discovery.laneMissingOutlets({ show, seen, adaptersConfig }),
       fetchReview: scoring.fetchReview, scoreReview: scoring.scoreReview,
       ...(publishPorts ? { publishPorts } : { makePublishPorts, forkClock }),
-      onDiskUrls, onDiskRows, now, wait,
+      onDiskUrls, onDiskRows, priorRunUrls, priorRunVenues, now, wait,
     })).finally(() => laneFetch.close());
   };
 }
 
-module.exports = { realManualInbox, inboxAlertRoute, recorderFromEnv, HEARTBEAT_MS, LEASE_TTL_MS, TUNING_KEYS, runProductionLane, buildRealLaneDeps, wireLaneNight, onDiskUrlsFor, onDiskRowsFor };
+module.exports = { realManualInbox, inboxAlertRoute, recorderFromEnv, HEARTBEAT_MS, LEASE_TTL_MS, TUNING_KEYS, runProductionLane, buildRealLaneDeps, wireLaneNight, priorRunUrlsFor, priorRunVenuesFor, onDiskUrlsFor, onDiskRowsFor };
