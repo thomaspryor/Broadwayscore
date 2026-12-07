@@ -72,8 +72,9 @@ async function staleHoldSettled(hold, { githubApi: api = githubApi, netGit, git 
   const exp = compareExpectations(compare);
   if (exp.settled) return true;
   // The tip tree of main is all this needs: depth 1, never a by-date deepen.
-  await netGit(['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
-  const mainBlobs = parseLsTree(git(['--literal-pathspecs', 'ls-tree', '-z', 'origin/main', '--', ...exp.want.map((w) => w.path)]));
+  // depth1-fetch-ok: read-only ls-tree of main's tip into its own ref; origin/main is never grafted (BRO-7789)
+  await netGit(['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', '+refs/heads/main:refs/remotes/void-check/main']);
+  const mainBlobs = parseLsTree(git(['--literal-pathspecs', 'ls-tree', '-z', 'refs/remotes/void-check/main', '--', ...exp.want.map((w) => w.path)]));
   return mainMatches(exp.want, mainBlobs);
 }
 
