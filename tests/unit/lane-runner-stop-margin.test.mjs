@@ -70,19 +70,54 @@ test('driver and runner wire the hard stop (a revert of the wiring fails here)',
   assert.match(run, /clampVerifyTimeoutMs/);
 });
 
-test('workflow discards public/data build output after the lane and before any push step', () => {
+const D = require('../../scripts/lib/opening-night-lane/lane-discard-leftovers.js');
+const NIGHT_JOB = WF.slice(WF.indexOf('\n  night:\n'), WF.indexOf('\n  shadow:\n'));
+
+test('workflow resets tracked leftovers after the lane and before any push step', () => {
   const lane = WF.indexOf('- name: Run the lane');
-  const i = WF.indexOf('Discard the lane\'s local public/data build output');
-  assert.ok(i > lane, 'after the lane step');
+  const i = WF.indexOf("- name: Discard the lane's local leftovers on tracked files");
+  assert.ok(lane > 0 && i > lane, 'after the lane step');
   assert.ok(i < WF.indexOf('- name: Push scored reviews to review-texts', lane), 'before the first push step');
+  assert.ok(i < WF.indexOf('- name: Record lane stood down', lane), 'before the stood-down push');
+  assert.ok(i < WF.indexOf('- name: Commit alert ledger', lane), 'before the alert ledger push');
   assert.ok(i < WF.indexOf('- name: Commit scraper-spend ledger', lane), 'before the spend ledger push');
-  assert.match(WF.slice(i, i + 1200), /git checkout -- public\/data data\/audience-reviews-lbo\.json/);
+  assert.match(WF.slice(i, i + 2200), /run: node scripts\/lib\/opening-night-lane\/lane-discard-leftovers\.js/);
 });
 
-test('no push step in the lane job stages public/data', () => {
-  const job = WF.split('night:\n')[1] || WF;
-  assert.doesNotMatch(job, /git add[^\n]*public\/data/);
-  assert.doesNotMatch(job, /git add[^\n]*audience-reviews-lbo/, 'a staged file must not also be in the discard list');
+// The keep-list must be exactly what the job stages: a staged file that was reset loses the lane's work, a missing keep
+// entry brings the autostash conflict back. Derived from the job's own `git add` lines, not copied (BRO-8906).
+function gitAddTargets(text) {
+  const out = new Set();
+  // Literal paths only: `git add "$f"` (push-review-texts) runs inside the nested data/review-texts repo, not this one.
+  for (const m of text.matchAll(/^\s*git add\s+([^\s;&|$"']+)/gm)) out.add(m[1]);
+  return out;
+}
+test('discard keep-list equals the paths the night job stages with git add (job steps + composite actions it uses)', () => {
+  const staged = gitAddTargets(NIGHT_JOB);
+  for (const m of NIGHT_JOB.matchAll(/uses:\s*\.\/\.github\/actions\/([\w-]+)/g)) {
+    const f = path.join(ROOT, '.github/actions', m[1], 'action.yml');
+    if (fs.existsSync(f)) for (const t of gitAddTargets(fs.readFileSync(f, 'utf8'))) staged.add(t);
+  }
+  assert.ok(staged.size >= 6, `found only ${staged.size} git add targets: parser broke`);
+  assert.deepEqual([...staged].sort(), [...D.KEEP_PATHS].sort());
+});
+
+test('discard resets any dirty tracked file that is not staged, including ones nobody listed', () => {
+  const dirty = [
+    'public/data/shows/galileo-2026.json', 'data/audience-reviews-lbo.json', 'data/awards.json',
+    'data/some-future-core-file.json', // a leftover no one has seen yet
+    'data/audit/alert-ledger.json', 'data/audit/scraper-spend-ledger.jsonl',
+    'data/opening-night/lane-stood-down/galileo-2026__2026-12-06.json',
+  ];
+  assert.deepEqual(D.pathsToDiscard(dirty), [
+    'public/data/shows/galileo-2026.json', 'data/audience-reviews-lbo.json', 'data/awards.json', 'data/some-future-core-file.json',
+  ]);
+  assert.deepEqual(D.pathsToDiscard([]), []);
+});
+
+test('nothing the job stages is a leftover path, and the old hard-coded list is gone', () => {
+  assert.doesNotMatch(NIGHT_JOB, /git checkout -- public\/data/);
+  for (const k of D.KEEP_PATHS) assert.ok(!k.startsWith('public/data'), k);
 });
 
 test('drain does not start another publish after the hard stop (re-queued rows would loop past the cap)', () => {
