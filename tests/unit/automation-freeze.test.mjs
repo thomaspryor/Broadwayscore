@@ -297,3 +297,12 @@ test('cron-health honors the ledger only while frozen and within 1h of expiry (t
   assert.deepEqual(run({ ...l, status: 'released' }), []);
   assert.deepEqual(run({ ...l, expiresAt: new Date(Date.now() - 2 * H).toISOString() }), [], 'a stuck ledger must not hide a real disable');
 });
+
+test('catch-up never dispatches a send-path workflow (rule 17), and an ambiguous disable error stays pending', () => {
+  const wf = (file) => ({ file, triggers: { schedule: true, dispatch: true }, requiredInputs: false });
+  const r = f.catchUpTargets({ released: ['opening-night-broadcast.yml', 'update-x.yml'], workflows: [wf('opening-night-broadcast.yml'), wf('update-x.yml')], runsSinceFrozen: new Map() });
+  assert.deepEqual(r.targets, ['update-x.yml']);
+  assert.equal(r.skipped[0].why, 'sends-to-people');
+  const src = fs.readFileSync(new URL('../../scripts/automation-freeze.js', import.meta.url), 'utf8');
+  assert.match(src, /HTTP 4\\d\\d/, 'only a clear 4xx may drop a file from pending');
+});

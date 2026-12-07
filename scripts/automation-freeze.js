@@ -78,7 +78,8 @@ function applyFreeze({ prev, targets, expiresAtMs, io }) {
       log(`  disable ${f}`);
     } catch (e) {
       failed.push(f);
-      ledger = lib.recordFailedDisable(ledger, f); // gh said no: it was not disabled (a kill mid-call keeps it pending, which is safe)
+      // Only a clear HTTP 4xx proves gh refused. A timeout or 5xx may have disabled it anyway, so it stays pending and unfreeze enables it (harmless if it never was disabled).
+      if (/HTTP 4\d\d/.test(String((e && (e.stderr || e.message)) || e))) ledger = lib.recordFailedDisable(ledger, f);
       console.error(`  FAILED to disable ${f}: ${first(e)}`);
     }
   }
@@ -246,7 +247,10 @@ function main() {
   if (action === 'unfreeze' || action === 'auto') {
     const plan = lib.planUnfreeze(prev, { now: nowMs, auto: action === 'auto' });
     log(`${action}: ${plan.enable.length} to re-enable (${plan.reason})${dry ? ' (DRY RUN)' : ''}`);
-    if (!plan.enable.length) return;
+    if (!plan.enable.length) {
+      if (prev && prev.status === 'frozen' && !lib.ledgerFiles(prev).length && (plan.reason === 'expired' || plan.reason === 'manual') && !dry) io.store.write(lib.finishUnfreeze(prev, { stillDisabled: [], now: nowMs }), 'released (empty freeze)');
+      return;
+    }
     const res = applyUnfreeze({ ledger: prev, plan, io });
     if (res.stillDisabled.length) { process.exitCode = 1; return; }
     if (process.exitCode === 3) process.exitCode = 0; // the stuck freeze was just released
