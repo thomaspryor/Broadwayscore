@@ -45,6 +45,13 @@ permissions:
 
 jobs:
   check:
+    # BRO-8908: job-level prefilter so a workflow_run wake before the pager window takes no runner at all
+    # (on 2026-12-07 82 of 150 wakes landed outside it). Only a prefilter: digest-pager-gate.js stays the exact
+    # check. The pager acts from 11:45 ET (15:45 UTC EDT, 16:45 UTC EST) and its once-per-ET-day marker ends
+    # the ET day at 04:00 to 05:00 UTC, so hours 15 to 23 and 00 to 04 UTC cover both DST offsets (hour 14 is margin for a late-starting wake). Schedule
+    # and dispatch always run; an empty updated_at runs rather than skips. Pinned by
+    # tests/unit/workflow-run-window-prefilter.test.mjs.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.updated_at == '' || contains(fromJSON('["14","15","16","17","18","19","20","21","22","23","00","01","02","03","04"]'), substr(github.event.workflow_run.updated_at, 11, 2))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
