@@ -31,7 +31,7 @@ after(() => {
 test('a clamped quote has one toggle that keeps focus and flips more/less', async () => {
   // Fake an overflowing paragraph while it is clamped.
   const P = dom.window.HTMLParagraphElement.prototype;
-  Object.defineProperty(P, 'scrollHeight', { configurable: true, get() { return this.classList.contains('line-clamp-2') ? 80 : 40; } });
+  Object.defineProperty(P, 'scrollHeight', { configurable: true, get() { return this.classList.contains('line-clamp-3') ? 80 : 40; } });
   Object.defineProperty(P, 'clientHeight', { configurable: true, get() { return 40; } });
   const review = { outletId: 'o', outlet: 'Test Outlet', criticName: 'Test Critic', url: null, publishDate: '2025-11-07', reviewScore: 80, quote: 'A long quote.' };
   const root = createRoot(document.getElementById('root'));
@@ -41,7 +41,7 @@ test('a clamped quote has one toggle that keeps focus and flips more/less', asyn
   assert.ok(btn, 'overflowing quote shows a toggle');
   assert.equal(btn.textContent, 'more of this quote');
   assert.equal(btn.getAttribute('aria-expanded'), 'false');
-  assert.ok(q().classList.contains('line-clamp-2'));
+  assert.ok(q().classList.contains('line-clamp-3'));
   assert.ok(q().classList.contains('quote-fade'));
   assert.ok(!q().contains(btn), 'toggle sits outside the faded paragraph');
   btn.focus();
@@ -51,10 +51,10 @@ test('a clamped quote has one toggle that keeps focus and flips more/less', asyn
   assert.equal(document.activeElement, btn);
   assert.equal(btn.getAttribute('aria-expanded'), 'true');
   assert.equal(btn.textContent, 'less of this quote');
-  assert.ok(!q().classList.contains('line-clamp-2'));
+  assert.ok(!q().classList.contains('line-clamp-3'));
   await act(async () => { btn.click(); });
   assert.equal(btn.getAttribute('aria-expanded'), 'false');
-  assert.ok(q().classList.contains('line-clamp-2'));
+  assert.ok(q().classList.contains('line-clamp-3'));
   await act(async () => { root.unmount(); });
   delete P.scrollHeight; delete P.clientHeight;
 });
