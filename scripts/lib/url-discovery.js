@@ -2205,11 +2205,11 @@ async function _serpTypedViaScrapingBee(query, apiKey, searchType, nbResults, lo
         params,
         timeout: 30000,
       });
-      recordSbCall({ host: `serp.scrapingbee.${searchType}`, fn: 'serp', success: true, status: 200, credits: SB_SERP_CREDITS_PER_CALL });
+      recordSbCall({ qh: serpQueryHash(query, undefined, 0, false, searchType), host: `serp.scrapingbee.${searchType}`, fn: 'serp', success: true, status: 200, credits: SB_SERP_CREDITS_PER_CALL });
       return { ok: true, exhausted: false, data: response.data };
     } catch (error) {
       const status = error.response?.status;
-      recordSbCall({ host: `serp.scrapingbee.${searchType}`, fn: 'serp', success: false, status: status || (error.message || 'error').slice(0, 80), credits: 0 });
+      recordSbCall({ qh: serpQueryHash(query, undefined, 0, false, searchType), host: `serp.scrapingbee.${searchType}`, fn: 'serp', success: false, status: status || (error.message || 'error').slice(0, 80), credits: 0 });
       if (status === 401 || status === 403 || status === 429) {
         log(`    ⚠ ScrapingBee ${searchType} SERP exhausted (${status})`);
         return { ok: false, exhausted: true, failed: true, data: null };
@@ -2338,13 +2338,13 @@ async function _serpImagesViaScrapingdog(query, sdKey, nbResults, log, attempt =
     }
     _sdImagesFailures = 0;
     _sdImagesBreakerOpenedAt = null;
-    recordSdCall({ host: 'serp.scrapingdog.images', fn: 'serp', success: true, status: 200, credits: SD_SERP_IMAGES_CREDITS_PER_CALL, breaker: _serpBreakerSnapshot(_sdImagesFailures, _sdImagesBreakerOpenedAt, verdict.halfOpen) });
+    recordSdCall({ qh: serpQueryHash(query, undefined, 0, false, 'images'), host: 'serp.scrapingdog.images', fn: 'serp', success: true, status: 200, credits: SD_SERP_IMAGES_CREDITS_PER_CALL, breaker: _serpBreakerSnapshot(_sdImagesFailures, _sdImagesBreakerOpenedAt, verdict.halfOpen) });
     return normalizeScrapingdogImageResults(response.data).slice(0, nbResults);
   } catch (error) {
     _sdImagesFailures++;
     if (verdict.halfOpen) _sdImagesBreakerOpenedAt = Date.now();
     const status = error.response?.status;
-    recordSdCall({ host: 'serp.scrapingdog.images', fn: 'serp', success: false, status: status || (error.message || 'error').slice(0, 80), credits: sdBilledCredits(false, SD_SERP_IMAGES_CREDITS_PER_CALL), breaker: _serpBreakerSnapshot(_sdImagesFailures, _sdImagesBreakerOpenedAt, verdict.halfOpen) });
+    recordSdCall({ qh: serpQueryHash(query, undefined, 0, false, 'images'), host: 'serp.scrapingdog.images', fn: 'serp', success: false, status: status || (error.message || 'error').slice(0, 80), credits: sdBilledCredits(false, SD_SERP_IMAGES_CREDITS_PER_CALL), breaker: _serpBreakerSnapshot(_sdImagesFailures, _sdImagesBreakerOpenedAt, verdict.halfOpen) });
     log(`    ✗ Scrapingdog images SERP error (${_sdImagesFailures}/${MAX_CONSECUTIVE_FAILURES}): ${error.message} — trying the next images tier`);
     return null;
   }
