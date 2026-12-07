@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-07T00:16:34.005Z",
-  "processed": 110,
-  "failed": 45,
-  "successRate": "71.0%",
+  "updatedAt": "2026-12-07T00:31:27.142Z",
+  "processed": 192,
+  "failed": 110,
+  "successRate": "63.6%",
   "tierBreakdown": {
-    "playwright": 86,
+    "playwright": 138,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 6,
     "directCookies": 0,
-    "scrapingdog": 3,
+    "scrapingdog": 7,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 4,
-    "archive": 15
+    "brightdata": 6,
+    "archiveToday": 11,
+    "archive": 35
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
       "t": "2026-12-06T23:30:47.589Z",
@@ -34,15 +34,72 @@
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-07T00:15:32.993Z",
+      "t": "2026-12-07T00:08:04.685Z",
       "event": "bb-session",
-      "session": "fa058be3",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+      "session": "c241a2df",
+      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
     },
     {
-      "t": "2026-12-07T00:15:33.367Z",
+      "t": "2026-12-07T00:08:04.848Z",
       "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "domain": "bloomberg.com"
+    },
+    {
+      "t": "2026-12-07T00:13:54.799Z",
+      "event": "bb-session",
+      "session": "59975e06",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-07T00:13:54.970Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-07T00:14:24.202Z",
+      "event": "bb-session",
+      "session": "aa67bcc2",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-07T00:14:45.668Z",
+      "event": "bb-session",
+      "session": "6c113814",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-07T00:15:07.831Z",
+      "event": "bb-session",
+      "session": "be21d0f8",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-07T00:17:06.241Z",
+      "event": "bb-session",
+      "session": "ba18f0c8",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-07T00:17:06.369Z",
+      "event": "bb-cookie-inject",
+      "domain": "variety.com"
+    },
+    {
+      "t": "2026-12-07T00:21:47.614Z",
+      "event": "bb-session",
+      "session": "1b1235c5",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-07T00:21:47.797Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-07T00:30:51.914Z",
+      "event": "bb-session",
+      "session": "1fdc9acf",
+      "url": "https://broadwaybaby.com/shows/pulman-and-stilgoe-hooray-for-hollywood/839240"
     }
   ]
 }
