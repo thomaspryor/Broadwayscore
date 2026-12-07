@@ -283,6 +283,12 @@ function _ledgerUrl(u) {
   }
 }
 
+/** BRO-8932: stable 10-char hash of a SERP query (case/space-folded) + geo + page + dated flag. */
+function serpQueryHash(query, geo, page, dated) {
+  const k = [String(query || '').trim().toLowerCase().replace(/\s+/g, ' '), geo || '', page || 0, dated ? 'd' : ''].join('|');
+  return require('crypto').createHash('sha1').update(k).digest('hex').slice(0, 10);
+}
+
 function recordProviderCall(opts) {
   if (process.env.BD_TELEMETRY_DISABLED === '1') return;
   try {
@@ -310,6 +316,8 @@ function recordProviderCall(opts) {
       // BRO-6867: browserbase only (row-size budget, BRO-6990). Query and
       // fragment dropped: NYT gift tokens live there and the ledger is committed.
       ...(provider === 'browserbase' && typeof opts.url === 'string' && opts.url ? { url: _ledgerUrl(opts.url) } : {}),
+      // BRO-8932: short query hash on SERP rows so repeat rate per script is measurable (no query text in the committed ledger).
+      ...(opts.qh ? { qh: String(opts.qh).slice(0, 12) } : {}),
       ...(opts.breaker ? { breaker: opts.breaker } : {}),
       // Optional small diagnostic object (BRO-3344: why a SERP call failed).
       ...(opts.detail ? { detail: opts.detail } : {}),
@@ -546,6 +554,7 @@ function computeAttributedPct(ledgerCounts, billingRecord, ledgerCredits) {
 }
 
 module.exports = {
+  serpQueryHash,
   resolveLedgerPath: _ledgerPath,
   recordProviderCall,
   withSpendShow,

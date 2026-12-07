@@ -62,7 +62,7 @@ const { execSync, execFileSync } = require('child_process');
 
 const { fetchPage, cleanup: scraperCleanup } = require('./lib/scraper');
 const { serpQuery, calculateDateWindow, getShowInfo, isGenericShowTitle, hasDisambiguator, canDisambiguateGenericTitle } = require('./lib/url-discovery');
-const { buildCensusPlan, isCensusPassComplete, shouldRunSerpCensus, DEFAULT_COOLDOWN_HOURS: SERP_CENSUS_DEFAULT_COOLDOWN_HOURS } = require('./lib/serp-review-census');
+const { buildCensusPlan, isCensusPassComplete, shouldRunSerpCensus, censusCooldownHoursFor } = require('./lib/serp-review-census');
 const { showRecencyKey, NO_DATE_SENTINEL } = require('./lib/collection-priority');
 const { parseShowFilter, selectShowsById } = require('./lib/gap-audit-show-filter');
 const {
@@ -1405,7 +1405,7 @@ async function auditShow(show, opts = {}) {
       ? inOpeningWindow(show, Date.now(), censusWindowDays)
       : inOpeningWindow(show);
     const cooldownRaw = parseInt(process.env.SERP_CENSUS_COOLDOWN_HOURS || '', 10);
-    const cooldownHours = Number.isFinite(cooldownRaw) ? cooldownRaw : SERP_CENSUS_DEFAULT_COOLDOWN_HOURS;
+    const cooldownHours = Number.isFinite(cooldownRaw) ? cooldownRaw : censusCooldownHoursFor(show);
     if (shouldRunSerpCensus({ inWindow: inWindowNow, lastRunAt: opts.lastCensusAt || null, cooldownHours })) {
       const showInfo = getShowInfo(show.id);
       // Every show gets whatever scoped follow-up queries its metadata
