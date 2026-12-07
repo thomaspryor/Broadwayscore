@@ -1,0 +1,34 @@
+name: Land press hold flag
+# BRO-8903/8902. Sets ONE repo variable, LAND_PRESS_HOLD (enforce|off), read by land.yml. Cloud
+# sessions cannot reach the variables API, so this is the path. Same token as freeze-clock-flag.yml.
+# hygiene-notify-ok: manual one-shot toggle; the run's own red X is the signal.
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: 'enforce = hold non-urgent landings in press windows; off = release all holds'
+        type: choice
+        options: ['enforce', 'off']
+        required: true
+        default: 'off'
+permissions:
+  contents: read
+concurrency:
+  group: land-press-hold-flag
+  cancel-in-progress: false
+jobs:
+  toggle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set the variable and read it back
+        env:
+          GH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          WANT: ${{ inputs.state }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh variable set LAND_PRESS_HOLD --repo "$REPO" --body "$WANT"
+          NOW=$(gh variable list --repo "$REPO" --json name,value | jq -r '.[] | select(.name=="LAND_PRESS_HOLD") | .value')
+          echo "LAND_PRESS_HOLD now: '${NOW}'" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$NOW" = "$WANT" ] || { echo "::error::LAND_PRESS_HOLD is '$NOW', wanted '$WANT'"; exit 1; }
