@@ -36,3 +36,20 @@ test('downgrade hint compares against the next plan down, not the rolled-over ca
   const mid = days(30, { perDay: 60000, used: (i) => 60000 * (i + 1) }); // ~1.8M: under half the 5.18M cap, still too big for $90
   assert.doesNotMatch(buildWeeklyScraperCostEmail(mid).text, /would fit/);
 });
+
+test('a stale Scrapingdog reading (over 35 days old) stops adding the flat fee', () => {
+  const d = days(30, { perDay: 97000, used: (i) => 97000 * (i + 1) });
+  for (const x of d.slice(1)) delete x.providers.scrapingdog; // only day 1 has a reading
+  const fresh = buildWeeklyScraperCostEmail(d);
+  assert.equal(Math.round(fresh.totalMonthly), 120 + SCRAPINGDOG_PLAN.usd); // 29 days old: still counts
+  const stale = buildWeeklyScraperCostEmail(d, { today: '2026-12-20' }); // 49 days old
+  assert.equal(Math.round(stale.totalMonthly), 120);
+  assert.doesNotMatch(stale.text, /Scrapingdog/);
+});
+
+test('projection counts days from the real cycle start, not a flat 30-day guess', () => {
+  // Cycle starts 2026-11-03 (renewal 2026-12-03). By 11-30 that is 28 days; 900K used -> ~964K, fits the 1M plan.
+  // The old 30-minus-days-left math said 27 elapsed days -> 1,000,000, which did not fit.
+  const d = days(30, { perDay: 0, used: () => 900000 });
+  assert.match(buildWeeklyScraperCostEmail(d).text, /cycle ends near 964,286 credits/);
+});

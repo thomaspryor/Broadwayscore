@@ -26,12 +26,26 @@ const usd = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 const num = (n) => Math.round(n).toLocaleString('en-US');
 const NAMES = { brightdata: 'Bright Data', browserbase: 'Browserbase', scrapingdog: 'Scrapingdog', scrapingbee: 'ScrapingBee' };
 
-function latestEntry(days, provider) {
+// Newest real reading. With maxAgeDays, a reading older than that (provider cancelled, reader broken) does not count,
+// so a dead plan stops adding its flat fee to the total.
+function latestEntry(days, provider, today, maxAgeDays) {
   for (let i = days.length - 1; i >= 0; i--) {
     const e = days[i].providers[provider];
-    if (e && e.status !== 'baseline' && typeof e.cycleUsed === 'number') return e;
+    if (e && e.status !== 'baseline' && typeof e.cycleUsed === 'number') {
+      if (maxAgeDays != null && daysUntil(today, days[i].day) > maxAgeDays) return null;
+      return e;
+    }
   }
   return null;
+}
+const SD_MAX_AGE_DAYS = 35;
+
+// Cycle start = renewal date minus one calendar month (Scrapingdog bills monthly on the same day).
+function cycleStart(renewalDate) {
+  const t = new Date(`${renewalDate}T00:00:00Z`);
+  if (!Number.isFinite(t.getTime())) return null;
+  const s = new Date(t); s.setUTCMonth(s.getUTCMonth() - 1);
+  return s.toISOString().slice(0, 10);
 }
 
 function daysUntil(dateStr, fromDay) {
@@ -53,7 +67,7 @@ function paidLine(days, provider) {
 
 function prepaidLines(days, today) {
   const out = [];
-  const sd = latestEntry(days, 'scrapingdog');
+  const sd = latestEntry(days, 'scrapingdog', today, SD_MAX_AGE_DAYS);
   if (sd) {
     const credits30 = credits(days, 'scrapingdog', 30);
     const left = sd.renewalDate ? daysUntil(sd.renewalDate, today) : null;
@@ -61,9 +75,11 @@ function prepaidLines(days, today) {
     line += left !== null ? `, renews ${sd.renewalDate} (${left} days)` : '';
     line += `, ${num(credits30)} credits over 30 days.`;
     let flag = null;
-    if (left !== null && left >= 0 && left < 30) {
-      const elapsed = Math.max(1, 30 - left);
-      const projected = (sd.cycleUsed / elapsed) * 30;
+    const start = sd.renewalDate ? cycleStart(sd.renewalDate) : null;
+    if (left !== null && left >= 0 && start) {
+      const length = daysUntil(sd.renewalDate, start);
+      const elapsed = Math.max(1, daysUntil(today, start) + 1); // today's reading counts today
+      const projected = (sd.cycleUsed / elapsed) * length;
       if (projected < SCRAPINGDOG_NEXT_DOWN.credits) flag = `At this pace the cycle ends near ${num(projected)} credits, so the ${usd(SCRAPINGDOG_NEXT_DOWN.usd)} plan (${num(SCRAPINGDOG_NEXT_DOWN.credits)} credits) would fit.`;
     }
     out.push(flag ? `${line} ${flag}` : line);
@@ -77,7 +93,7 @@ function buildWeeklyScraperCostEmail(days, opts = {}) {
   if (!days || !days.length) return null;
   const today = opts.today || days[days.length - 1].day;
   const bd = paidLine(days, 'brightdata'); const bb = paidLine(days, 'browserbase');
-  const hasSd = !!latestEntry(days, 'scrapingdog');
+  const hasSd = !!latestEntry(days, 'scrapingdog', today, SD_MAX_AGE_DAYS);
   const total = bd.monthly + bb.monthly + (hasSd ? SCRAPINGDOG_PLAN.usd : 0);
   const movers = [bd, bb].filter((p) => p.priorCounted).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   const top = movers[0];
