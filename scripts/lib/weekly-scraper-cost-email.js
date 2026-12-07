@@ -8,7 +8,11 @@
 const billed = require('./billed-spend-summary');
 
 const SCRAPINGBEE_NEW_USAGE_CREDITS = 5000; // cancelled 2026-12; under this in 7 days is retry noise, not usage
-const SMALLER_PLAN_FRACTION = 0.5; // flag a prepaid plan when the projected cycle uses under half the cap
+// Scrapingdog is a flat prepaid plan, so the ledger has no dollars for it. Pro plan $200/month for 3M credits
+// (Stripe receipts 2026-11-03 and 2026-12-03; scrapingdog.com/pricing 2026-12-07). The cycle cap reads higher
+// (5.18M) because unused credits roll over, so the downgrade check compares with the next plan down, not the cap.
+const SCRAPINGDOG_PLAN = { usd: 200, credits: 3000000 };
+const SCRAPINGDOG_NEXT_DOWN = { usd: 90, credits: 1000000 };
 const DAY_MS = 86400000;
 
 // Local helper: billed-spend-summary.js is spend-guard infra (CLAUDE.md rule 18), so credits are summed here.
@@ -53,14 +57,14 @@ function prepaidLines(days, today) {
   if (sd) {
     const credits30 = credits(days, 'scrapingdog', 30);
     const left = sd.renewalDate ? daysUntil(sd.renewalDate, today) : null;
-    let line = `Scrapingdog: ${num(sd.cycleUsed)} of ${num(sd.cap)} credits used this cycle`;
+    let line = `Scrapingdog: ${usd(SCRAPINGDOG_PLAN.usd)} a month flat for ${num(SCRAPINGDOG_PLAN.credits)} credits. ${num(sd.cycleUsed)} of ${num(sd.cap)} credits used this cycle`;
     line += left !== null ? `, renews ${sd.renewalDate} (${left} days)` : '';
     line += `, ${num(credits30)} credits over 30 days.`;
     let flag = null;
     if (left !== null && left >= 0 && left < 30) {
       const elapsed = Math.max(1, 30 - left);
       const projected = (sd.cycleUsed / elapsed) * 30;
-      if (projected < sd.cap * SMALLER_PLAN_FRACTION) flag = `At this pace the cycle ends near ${num(projected)} credits, so a smaller plan would fit.`;
+      if (projected < SCRAPINGDOG_NEXT_DOWN.credits) flag = `At this pace the cycle ends near ${num(projected)} credits, so the ${usd(SCRAPINGDOG_NEXT_DOWN.usd)} plan (${num(SCRAPINGDOG_NEXT_DOWN.credits)} credits) would fit.`;
     }
     out.push(flag ? `${line} ${flag}` : line);
   }
@@ -73,13 +77,14 @@ function buildWeeklyScraperCostEmail(days, opts = {}) {
   if (!days || !days.length) return null;
   const today = opts.today || days[days.length - 1].day;
   const bd = paidLine(days, 'brightdata'); const bb = paidLine(days, 'browserbase');
-  const total = bd.monthly + bb.monthly;
+  const hasSd = !!latestEntry(days, 'scrapingdog');
+  const total = bd.monthly + bb.monthly + (hasSd ? SCRAPINGDOG_PLAN.usd : 0);
   const movers = [bd, bb].filter((p) => p.priorCounted).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   const top = movers[0];
   const change = top && Math.abs(top.delta) >= 0.5
     ? `The biggest weekly change is ${NAMES[top.provider]}, ${top.delta > 0 ? 'up' : 'down'} ${usd(Math.abs(top.delta))}.`
     : 'Neither paid provider moved much week over week.';
-  const headline = `Scraper spend runs about ${usd(total)} a month across Bright Data and Browserbase. ${change}`;
+  const headline = `Scraper spend runs about ${usd(total)} a month across ${hasSd ? 'Scrapingdog, Bright Data and Browserbase' : 'Bright Data and Browserbase'}. ${change}`;
   const lines = [headline, bd.text, bb.text, ...prepaidLines(days, today)];
   const text = lines.join('\n\n');
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -87,4 +92,4 @@ function buildWeeklyScraperCostEmail(days, opts = {}) {
   return { subject: `[BWSC] Scraper cost: ${usd(total)} a month`, text, html, totalMonthly: total };
 }
 
-module.exports = { buildWeeklyScraperCostEmail, SCRAPINGBEE_NEW_USAGE_CREDITS };
+module.exports = { buildWeeklyScraperCostEmail, SCRAPINGBEE_NEW_USAGE_CREDITS, SCRAPINGDOG_PLAN, SCRAPINGDOG_NEXT_DOWN };
