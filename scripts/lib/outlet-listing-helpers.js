@@ -235,7 +235,12 @@ function titleTokensLooselyEqual(a, b) {
   return x.every((w, i) => w === y[i] || stem(w) === stem(y[i]));
 }
 function headlineIsTitleAtVenue(headline, show, { loose = false } = {}) {
-  const m = String(headline || '').trim().match(/^(.+?)\s+[-‐‑‒–—]\s+(.+)$/);
+  // BRO-8944: Plays International headlines a review `“Lear” at the Yard Theatre`: the title in quotes, then
+  // " at <house>". No dash and no "review" word, so a 4-letter credit-less title (Lear) never matched. The
+  // quotes are what mark the title as the whole title; the rest keeps the dash form's rules.
+  const text = String(headline || '').trim();
+  const m = text.match(/^(.+?)\s+[-‐‑‒–—]\s+(.+)$/)
+    || text.match(/^[“"‘]([^”"’]+)[”"’]\s+at\s+(.+)$/i);
   if (!m) return false;
   const norm = hyphenSpaced(show && show.title);
   const lead = hyphenSpaced(m[1].replace(/[_/]+/g, ' '));
