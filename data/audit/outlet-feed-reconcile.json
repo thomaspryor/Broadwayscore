@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T12:47:02.144Z",
+  "generatedAt": "2026-12-07T13:56:28.561Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -134,40 +134,12 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "thereviewshub",
-      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
-    },
-    {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "theater-pizzazz",
-      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
-    },
-    {
-      "outletId": "london-theatre-reviews",
-      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
-    },
-    {
-      "outletId": "seeing-dance",
-      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
-    },
-    {
       "outletId": "sierz-co-uk",
       "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
-    },
-    {
-      "outletId": "exeunt-magazine",
-      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
-    },
-    {
-      "outletId": "fringereview",
-      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
     },
     {
       "outletId": "times-square-chronicles",
@@ -176,15 +148,11 @@
     {
       "outletId": "londontheatre1",
       "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
-    },
-    {
-      "outletId": "theatre-weekly",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 911,
+  "itemsScanned": 1080,
   "matchedGaps": 5,
-  "possibleGaps": 2,
+  "possibleGaps": 3,
   "gaps": [
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -199,19 +167,19 @@
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
       "level": "matched",
-      "outletId": "all-that-dazzles-uk",
-      "url": "https://www.allthatdazzles.co.uk/post/panto-review-jack-and-the-beanstalk-grand-theatre-blackpool",
-      "headline": "Panto Review: Jack and the Beanstalk (Grand Theatre Blackpool)",
+      "outletId": "harry-theatre-life",
+      "url": "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-jack-and-the-beanstalk-the-all-drag-panto-star-ophelia-lo",
+      "headline": "The Pantoland Diaries: An Interview with Jack and the Beanstalk - The All-Drag Panto star Ophelia Love (London)",
       "publishDate": "2026-12-07"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
       "level": "matched",
-      "outletId": "harry-theatre-life",
-      "url": "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-jack-and-the-beanstalk-the-all-drag-panto-star-ophelia-lo",
-      "headline": "The Pantoland Diaries: An Interview with Jack and the Beanstalk - The All-Drag Panto star Ophelia Love (London)",
-      "publishDate": "2026-12-07"
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/jack-and-the-beanstalk-greenwich-theatre-london/",
+      "headline": "Jack and the Beanstalk – Greenwich Theatre, London",
+      "publishDate": "2026-12-05"
     },
     {
       "showId": "the-conversation-off-broadway-2026",
@@ -239,6 +207,15 @@
       "url": "https://standard.co.uk/culture/theatre/global-majority-review-bush-theatre-b1307654.html",
       "headline": "Global Majority at Bush Theatre: Polished, hectic and provoking",
       "publishDate": null
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "possible",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/rapunzel-city-varieties-leeds/",
+      "headline": "Rapunzel: The Rock ‘n’ Roll Panto – City Varieties Music Hall, Leeds",
+      "publishDate": "2026-12-04"
     },
     {
       "showId": "lear-off-west-end-2026",
