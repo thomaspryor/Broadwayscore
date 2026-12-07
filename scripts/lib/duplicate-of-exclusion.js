@@ -43,7 +43,19 @@ function duplicateOfExclusion(data, filePath, { readSibling, fileCount, referenc
     // BRO-5909: a reference excluded as a copy of another review (syndicated,
     // cross-outlet, personal repost) must not recover this copy, or the
     // original ships twice. A circular pair keeps its own tiebreak.
-    if (refExcluded && !refAlsoDupe && !isCircular && referenceIsCopy) refIsCopy = !!referenceIsCopy(ref, refPath, data);
+    // BRO-8917: also when the reference is itself a duplicateOf copy of the same article (copy -> copy -> original):
+    // the verdict asks explainExclusion(ref), which says 'duplicateOf' when the ref's original exists and is not itself a copy.
+    // Only for the same article (same URL): a different-URL pointer into a copy stays recovered (BRO-2317).
+    // The chain must also end at a live original: if the end is excluded for wrong content, the copy stays recovered
+    // (it may be the only live row for the article).
+    let chainEndLive = true;
+    if (refAlsoDupe && sameUrl && refExcluded && !isCircular) {
+      try {
+        const endPath = path.join(showDir, ref.duplicateOf);
+        chainEndLive = !referenceExcluded(JSON.parse(fs.readFileSync(endPath, 'utf8')), endPath);
+      } catch { chainEndLive = false; }
+    }
+    if (refExcluded && (!refAlsoDupe || (sameUrl && chainEndLive)) && !isCircular && referenceIsCopy) refIsCopy = !!referenceIsCopy(ref, refPath, data);
   } catch {
     refAlsoDupe = true; // Missing/corrupt reference: recover the stale pointer.
   }
