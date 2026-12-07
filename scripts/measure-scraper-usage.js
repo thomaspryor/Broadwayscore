@@ -121,8 +121,8 @@ function usd(n) { return `$${n.toFixed(2)}`; }
   // BRO-8920: billed spend from the daily ledger leads. The sample below is a handful of recent runs, so its dollar
   // column is NOT a monthly cost (it reported Bright Data at ~$1.50/mo while billing was ~$105/mo).
   console.log(billed.formatSummary(billed.summarize(billed.readDays())));
-  console.log('\n--- Traffic sample (recent workflow logs): request mix and success rates only, NOT a cost estimate ---');
   if (process.argv.includes('--billed-only')) return;
+  console.log('\n--- Traffic sample (recent workflow logs): request mix and success rates only, NOT a cost estimate ---');
   const lines = gatherLines();
   if (!lines.length) {
     console.log('No telemetry lines found. Has SCRAPER_USE_SCRAPINGDOG run yet, and are these the right workflows?');
