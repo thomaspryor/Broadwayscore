@@ -712,6 +712,38 @@ function isMidWordTruncation(excerpt, sourceTexts) {
   return false;
 }
 
+// BRO-8875: a pull quote led by byline/dateline header text ("May 6, 2024:
+// Bawdy...", "End of the Rainbow By Thom Geier April 4, 2012 4:00 a.m. ET Add
+// Us On You have to hit...", "Theater ... Date: March 26, 2023. Author: X ...")
+// passed every chrome check because the header is prose-shaped. Strips ONE such
+// header from the front of an excerpt and returns the rest (unchanged when no
+// header leads). Anchored at the start and requires a full calendar date, so a
+// date inside the sentence ("...opened on May 6, 2024") is never touched.
+const BYLINE_MONTH = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+const BYLINE_DATE = `${BYLINE_MONTH}\\.? \\d{1,2},? \\d{4}`;
+const BYLINE_NAME = "[A-Z][\\w.'’-]+(?:\\s+[A-Z][\\w.'’-]+){0,3}";
+const BYLINE_HEADER_RES = [
+  // "Date: March 26, 2023. Author: Name " (a title/section may precede it)
+  new RegExp(`^[^.!?]{0,120}?\\bDate:\\s*${BYLINE_DATE}\\.?\\s*(?:Author:\\s*${BYLINE_NAME}\\.?\\s*)?`),
+  // "<headline> By Name Month D, YYYY [4:00 a.m. ET] [Add Us On Google] "
+  new RegExp(`^[^.!?]{0,120}?\\bBy\\s+${BYLINE_NAME}\\s+(?:(?:Updated|Published)\\s+)?${BYLINE_DATE}(?:,?\\s+\\d{1,2}:\\d{2}\\s*[ap]\\.?m\\.?(?:\\s+[A-Z]{2,4})?)?\\s*(?:Add Us On(?: Google)?\\s*)?`),
+  // "May 6, 2024: Bawdy..." / "May 6, 2024 - ..." / "May 6, 2024 By Name "
+  new RegExp(`^(?:(?:Updated|Published|Posted)\\s+(?:on\\s+)?)?${BYLINE_DATE}\\s*(?::|\\u2014|\\u2013|-)\\s*`),
+  new RegExp(`^${BYLINE_DATE}\\s+By\\s+${BYLINE_NAME}\\s*`),
+];
+function stripBylineDatelineHeader(text) {
+  if (typeof text !== 'string') return text;
+  const t = text.trimStart();
+  for (const re of BYLINE_HEADER_RES) {
+    const m = t.match(re);
+    if (m && m[0].length < t.length) return t.slice(m[0].length).trimStart();
+  }
+  return text;
+}
+function hasBylineDatelineHeader(text) {
+  return typeof text === 'string' && stripBylineDatelineHeader(text) !== text;
+}
+
 /**
  * Write-time hard guard for a freshly extracted llmPullQuote (BRO-5789).
  * audit-pull-quotes.js flags these classes on shipped quotes; extract-pull-quotes
@@ -723,6 +755,7 @@ function llmQuoteHardRejectReason(quote, fullText) {
   if (isMidWordTruncation(quote, fullText ? [fullText] : [])) return 'mid-word-truncation';
   if (typeof quote === 'string' && PUNCT_FRAGMENT_START_RE.test(quote)) return 'punctuation-start-fragment';
   if (typeof quote === 'string' && PAREN_ASIDE_START_RE.test(quote)) return 'parenthetical-start';
+  if (hasBylineDatelineHeader(quote)) return 'byline-dateline-header';
   return null;
 }
 
@@ -1585,6 +1618,8 @@ module.exports = {
   isNarrativeLine,
   stripLeadingChrome,
   stripCaptionChrome,
+  stripBylineDatelineHeader,
+  hasBylineDatelineHeader,
   // Listing / credits chrome
   LISTING_CHROME_PATTERNS,
   LISTING_TERMINATOR_RE,

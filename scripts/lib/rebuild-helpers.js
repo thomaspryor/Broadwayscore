@@ -535,6 +535,7 @@ function cleanExcerpt(text) {
   cleaned = cleaned.replace(/^\*?CRITIC[''\u2019]?S PICK\*?\s*/i, '');
   cleaned = cleaned.replace(/^[A-Z][a-z]+(?:\s+[A-Z]\.?)?\s+[A-Z][a-zA-Z'-]+,\s+[A-Z][\w\s&.'-]{2,40}:\s*/, '');
   cleaned = cleaned.replace(/^[,\s]*:\s*/, '');
+  cleaned = require('./pull-quote-guards').stripBylineDatelineHeader(cleaned); // BRO-8875
   cleaned = cleaned.replace(/[\u0080-\u009F]/g, '');
   cleaned = cleaned.replace(/â\s/g, '\u2014 ');
   cleaned = cleaned.replace(/â$/, '\u2014');
