@@ -49,10 +49,9 @@ export function skipReasonFor(relPaths, { root, env }) {
   return `private core data absent in this checkout (${missing.join(', ')}); run scripts/setup-local-data.sh`;
 }
 
-
 /** Files whose absence means "bare worktree" for the file-level gate (skip-file-unless-core-data.mjs, BRO-8824). */
 export const CORE_DATA_FILES = ['data/shows.json', 'data/reviews.json', 'data/commercial.json'];
 
-export function fileSkipReason(opts = { root: REPO_ROOT, env: process.env }) {
-  return skipReasonFor(CORE_DATA_FILES, opts);
+export function fileSkipReason({ root = REPO_ROOT, env = process.env } = {}) {
+  return skipReasonFor(CORE_DATA_FILES, { root, env });
 }

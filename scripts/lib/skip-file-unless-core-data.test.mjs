@@ -1,6 +1,6 @@
 // BRO-8824: contract for the file-level skip gate, plus a class guard: any tests/unit file that
-// statically imports private core data (data/<name>.json) must import the gate first, otherwise
-// it dies at link time in a bare worktree.
+// BRO-8824: contract for the file-level skip gate, plus a pin that the measured data-dependent tests/unit files keep it.
+// at link time in a bare worktree.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,18 +20,29 @@ test('fileSkipReason: absent data skips, present data or CI runs', () => {
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
-test('a test file that imports the gate first exits 0 before a later import that reads absent data', () => {
-  const dir = fs.mkdtempSync(path.join(REPO_ROOT, 'scripts', 'lib', '.bro8824-'));
+test('gate in a fake repo root: no data exits 0 before a later data read; CI or present data runs it', () => {
+  const root = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'bro8824-repo-'));
   try {
-    const f = path.join(dir, 'probe.mjs');
-    fs.writeFileSync(path.join(dir, 'reads-data.mjs'), `throw new Error('RAN: read absent data at import time');\n`);
-    fs.writeFileSync(f, `import '../skip-file-unless-core-data.mjs';\nimport './reads-data.mjs';\n`);
-    const env = { ...process.env }; delete env.CI;
-    const r = spawnSync(process.execPath, [f], { env, encoding: 'utf8' });
-    if (CORE_DATA_FILES.every((p) => fs.existsSync(path.join(REPO_ROOT, p)))) return; // data present: gate is a no-op by design
-    assert.equal(r.status, 0, r.stderr);
-    assert.doesNotMatch(r.stderr, /RAN/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+    fs.mkdirSync(path.join(root, 'scripts', 'lib'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'tests'), { recursive: true });
+    const here = path.dirname(new URL(import.meta.url).pathname);
+    for (const f of ['core-data-present.mjs', 'skip-file-unless-core-data.mjs']) {
+      fs.copyFileSync(path.join(here, f), path.join(root, 'scripts', 'lib', f));
+    }
+    fs.writeFileSync(path.join(root, 'tests', 'reads-data.mjs'), `throw new Error('RAN: read absent data at import time');\n`);
+    fs.writeFileSync(path.join(root, 'tests', 'probe.mjs'), `import '../scripts/lib/skip-file-unless-core-data.mjs';\nimport './reads-data.mjs';\n`);
+    const run = (extra) => {
+      const env = { ...process.env, ...extra }; if (!extra.CI) delete env.CI;
+      return spawnSync(process.execPath, [path.join(root, 'tests', 'probe.mjs')], { env, encoding: 'utf8' });
+    };
+    const bare = run({});
+    assert.equal(bare.status, 0, bare.stderr);
+    assert.match(bare.stdout, /SKIP whole file/);
+    assert.match(run({ CI: 'true' }).stderr, /RAN/, 'under CI the gate must not skip');
+    fs.mkdirSync(path.join(root, 'data'));
+    for (const f of CORE_DATA_FILES) fs.writeFileSync(path.join(root, f), '{}');
+    assert.match(run({}).stderr, /RAN/, 'with data present the gate is a no-op');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
 // Measured 2026-12-07 (BRO-8824): these tests/unit files failed in a bare worktree and pass with core data.
