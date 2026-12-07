@@ -413,8 +413,20 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
   ) : null;
 
   const hasCritic = !!review.criticName && review.criticName !== 'Unknown';
+  // Phones: the critic's name leads the quote so the two-line clamp can never
+  // hide it (owner report 2026-12-07: the Times Square Chronicles byline was cut).
+  const leadIn = hasCritic ? (
+    <span className="sm:hidden font-semibold text-white" data-testid="review-lead-in">
+      {featureFlags.criticPages && review.criticSlug ? (
+        <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link>
+      ) : review.criticName}
+      {stop && <span className="font-normal text-fg-muted"> ({stop})</span>}
+      {rating && <span className="font-normal text-fg-muted"> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></span>}
+      <span aria-hidden="true">: </span>
+    </span>
+  ) : null;
   const attribution = (
-    <span className="text-xs sm:text-sm text-fg-muted">
+    <span className={`text-xs sm:text-sm text-fg-muted ${hasCritic ? 'hidden sm:inline' : ''}`}>
       {' '}
       <span className="whitespace-nowrap">
         <span aria-hidden="true">&mdash; </span>
@@ -434,6 +446,7 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
 
   return (
     <article className={`${isLast ? '' : 'border-b border-white/5 pb-2.5'} group flex items-start gap-3`} data-testid="review-card" aria-label={`Review from ${review.outlet}`}>
+      <div className="flex-shrink-0 flex flex-col items-center gap-1">
       <div
         className={`flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-base sm:text-lg font-bold ${getScoreColorClass(colorScore ?? review.reviewScore, category)}`}
         role="meter"
@@ -444,6 +457,9 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
       >
         <span aria-hidden="true">{review.reviewScore}</span>
       </div>
+      {/* Phones: the date sits under the score box, freeing the header for the outlet's full name. */}
+      {shortDate && <span className="sm:hidden text-[11px] leading-none text-fg-muted whitespace-nowrap" data-testid="review-date-mobile">{shortDate}</span>}
+      </div>
       <div className="flex-1 min-w-0">
         {/* CRITICAL: flex children here must be <span>s. A Next.js <Link>
            renders an <a> that stretches to the row height in flex and breaks
@@ -451,7 +467,7 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
         <div className="flex items-center gap-1.5 sm:gap-2 min-h-[20px]">
           {/* Logo is sm+ only: on a phone its 26px goes to the outlet name. */}
           <span className="hidden sm:inline-flex flex-shrink-0"><OutletLogo outlet={review.outlet} badge={review.outletBadge} /></span>
-          <span className="min-w-0 truncate font-bold text-white text-sm sm:text-base">
+          <span className="min-w-0 leading-tight sm:leading-normal sm:truncate font-bold text-white text-sm sm:text-base" data-testid="review-outlet">
             {featureFlags.criticPages && review.outletSlug ? (
               <Link href={`/critics/outlets/${review.outletSlug}`} className="hover:text-brand transition-colors">{review.outlet}</Link>
             ) : review.outlet}
@@ -466,9 +482,6 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
             </span>
           )}
           <span className="flex-1" aria-hidden="true" />
-          {shortDate && (
-            <span className="sm:hidden text-xs text-fg-muted flex-shrink-0 whitespace-nowrap">{shortDate}</span>
-          )}
           {(rating || dateLabel) && (
             <span className="hidden sm:inline text-xs text-fg-muted flex-shrink-0 whitespace-nowrap">
               {rating && (
@@ -506,18 +519,18 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
         <div className="mt-0.5">
           {review.quote ? (
             <ClampedQuote className={`${quoteClass} text-gray-300`}>
-              &ldquo;{nestQuotes(review.quote)}&rdquo;{attribution}
+              {leadIn}&ldquo;{nestQuotes(review.quote)}&rdquo;{attribution}
             </ClampedQuote>
           ) : review.summary ? (
             <ClampedQuote className={`${quoteClass} text-gray-400`}>
-              {review.summary}{/[.!?'‘’"“”’]$/.test(review.summary.trim()) ? '' : '.'}{attribution}
+              {leadIn}{review.summary}{/[.!?'‘’"“”’]$/.test(review.summary.trim()) ? '' : '.'}{attribution}
             </ClampedQuote>
           ) : review.pullQuote ? (
             <ClampedQuote className={`${quoteClass} text-gray-300`}>
-              &ldquo;{withEndPunctuation(nestQuotes(review.pullQuote))}&rdquo;{attribution}
+              {leadIn}&ldquo;{withEndPunctuation(nestQuotes(review.pullQuote))}&rdquo;{attribution}
             </ClampedQuote>
           ) : (
-            <p className="leading-snug">{attribution}</p>
+            <p className="leading-snug">{hasCritic && <span className="sm:hidden text-xs text-fg-muted">&mdash; {review.criticName}</span>}{attribution}</p>
           )}
         </div>
       </div>

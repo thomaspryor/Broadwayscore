@@ -92,6 +92,7 @@ import type { ComputedShowWithReviews, ComputedReview } from '@/lib/engine';
 // diacritic fold in one place for both).
 import { slugify } from '../../../scripts/lib/url-slug';
 import type { AudienceGrade } from '@/components/show-cards';
+import { resolveShowFormat } from '@/lib/show-format';
 import type { TicketLinkData } from '@/lib/ticket-utils';
 import type { UserReview, PendingAction } from '@/types/user';
 import type { ShowRanks } from '@/lib/data-show-ranks';
@@ -622,8 +623,8 @@ function Inner({
           Pre-opening at lg the header dissolves (lg:contents) and the poster is
           pinned top-left, so the synopsis and buttons stack beside it instead of
           below it. (A grid with a row-spanning poster pushed the column down.) */}
-      <div className={`flex gap-4 lg:gap-6 ${preOpening ? 'lg:contents' : ''}`}>
-        <div className={`flex-shrink-0 w-28 sm:w-36 lg:w-44 ${preOpening ? 'lg:absolute lg:left-5 lg:top-5' : ''}`}>
+      <div className={`flex flex-row-reverse sm:flex-row gap-3.5 sm:gap-4 lg:gap-6 ${preOpening ? 'lg:contents' : ''}`}>
+        <div className={`flex-shrink-0 w-20 sm:w-36 lg:w-44 ${preOpening ? 'lg:absolute lg:left-5 lg:top-5' : ''}`}>
           <div className="group relative aspect-[2/3] rounded-xl overflow-visible shadow-2xl border border-white/10 bg-surface-raised">
             {userFeaturesEnabled && <ShowPageBookmark showId={show.id} size="compact" />}
             <div className="absolute inset-0 rounded-xl overflow-hidden" {...(userFeaturesEnabled ? preloadHandlers : {})}>
@@ -653,14 +654,21 @@ function Inner({
           </div>
         </div>
         <div className={`flex-1 min-w-0 space-y-1.5`}>
+          {/* Phones (hero A, owner pick 2026-12-07): one line of facts in
+              place of the pill row; the status pill stays. */}
+          <p className="sm:hidden text-[11px] font-bold uppercase tracking-[0.08em] text-brand" data-testid="hero-facts-line">
+            {[resolveShowFormat(show.type).label, show.isRevival ? 'Revival' : null, show.limitedRun ? 'Limited Run' : null].filter(Boolean).join(' · ')}
+          </p>
           <div className="flex flex-wrap items-center gap-1.5">
-            <FormatPill type={show.type} />
-            {show.isRevival && <ProductionPill isRevival />}
-            {show.limitedRun && <LimitedRunBadge />}
-            <CategoryBadge category={show.category} isOpera={isOperaShow(show)} />
+            <span className="hidden sm:contents">
+              <FormatPill type={show.type} />
+              {show.isRevival && <ProductionPill isRevival />}
+              {show.limitedRun && <LimitedRunBadge />}
+              <CategoryBadge category={show.category} isOpera={isOperaShow(show)} />
+            </span>
             <StatusBadge status={show.status} />
           </div>
-          <h1 className="text-2xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">
+          <h1 className="text-[28px] leading-[1.08] sm:text-2xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">
             {show.title}
             {/* A tour shares its Broadway parent's title and poster; say which one
                 this is, inside the H1 so the heading reads "<show> National Tour". */}
@@ -742,7 +750,20 @@ function Inner({
       {preOpening ? null : !hasEnoughCriticReviews ? (
         <AwaitingCard show={show} reviewCount={reviewCount} reviewsRemaining={reviewsRemaining} noReviewsExpected={noReviewsExpected} arrivalLine={arrivalLineCentered} />
       ) : (
-        <div className={`lg:hidden grid gap-2.5 ${dualScoreCards ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        <>
+        {/* Phones (hero A): label on the left, score box on the right. */}
+        <a href="#critic-reviews" className="sm:hidden flex items-center gap-3 pt-3.5 border-t border-white/10" data-testid="hero-critic-row">
+          <div className="flex-1 min-w-0">
+            <p className="text-base font-bold text-white leading-tight">Critic Score</p>
+            <p className="text-[13px] mt-0.5 leading-snug">
+              {tier && <span className="font-semibold" style={{ color: tier.color }}>{tier.label}</span>}
+              {tier && <span className="text-fg-muted"> · </span>}
+              <span className="text-brand">{arrivalLine ?? <>Based on {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</>}</span>
+            </p>
+          </div>
+          <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="md" showCrown />
+        </a>
+        <div className={`hidden sm:grid lg:hidden gap-2.5 ${dualScoreCards ? 'grid-cols-2' : 'grid-cols-1'}`}>
           <a href="#critic-reviews" className={`card p-3 sm:p-4 flex ${scoreCardLayout} hover:bg-surface-overlay transition-colors`}>
             <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="lg" showCrown />
             <div className={scoreCardTextClass}>
@@ -782,6 +803,7 @@ function Inner({
             </a>
           )}
         </div>
+        </>
       )}
 
       {/* Mobile-only rank line — sits below the dual score cards and above the
@@ -803,6 +825,23 @@ function Inner({
       {/* Distribution bar — both modes; spans full width under the header. */}
       {hasEnoughCriticReviews && criticReviewsForBar.length > 0 && (
         <ScoreBreakdownBar reviews={criticReviewsForBar} category={getTierMarket(show)} />
+      )}
+      {!preOpening && hasEnoughCriticReviews && dualScoreCards && (
+        <a href="#audience" className="sm:hidden flex items-center gap-3 pt-3.5 border-t border-white/10" data-testid="hero-audience-row">
+          <div className="flex-1 min-w-0">
+            <p className="text-base font-bold text-white leading-tight">Audience Grade</p>
+            <p className="text-[13px] mt-0.5 leading-snug">
+              <span className="font-semibold" style={{ color: audienceGrade!.color }}>{audienceGrade!.label}</span>
+              {audienceCount > 0 && <><span className="text-fg-muted"> · </span><span className="text-brand">{audienceCount.toLocaleString('en-US')} {audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? 'ratings (small sample)' : 'ratings'}</span></>}
+            </p>
+          </div>
+          <div
+            className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 text-2xl font-extrabold"
+            style={{ background: audienceGrade!.color, color: audienceGrade!.textColor }}
+          >
+            {audienceGrade!.grade}
+          </div>
+        </a>
       )}
 
       {/* Critics' Take — inline directly below the breakdown bar with NO
