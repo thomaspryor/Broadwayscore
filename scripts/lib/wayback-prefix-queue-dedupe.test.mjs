@@ -74,37 +74,52 @@ test('lane drains the query with the most waiting reviews first and counts unblo
   assert.equal(stats.ok, 2); assert.equal(stats.unblocked, 4); assert.equal(stats.left, 0);
 });
 
-test('same prefix, different review windows and filters: ONE file, one merged query, each member answered as its own query', async () => {
+const yearC = Q('newyorktheater.me/2016/', { from: '20161004', to: '20170117', filter: 'original:.*lazarus.*', limit: '2' }); // yearA's window
+
+test('same prefix: ONE file; same window -> one merged call answering each member as its own query; other window -> its own call', async () => {
   const dir = tmp();
   WQ.enqueuePrefix(yearA, { showId: 'sweat-2017', outletId: 'nyt-me' }, { dir });
   WQ.enqueuePrefix(yearB, { showId: 'hamlet-2016', outletId: 'nyt-me' }, { dir });
+  WQ.enqueuePrefix(yearC, { showId: 'lazarus-2016', outletId: 'nyt-me' }, { dir });
   const q = WQ.listQueue({ dir });
   assert.equal(q.length, 1);
-  assert.equal(WQ.waitingOf(q[0]).length, 2);
+  assert.equal(WQ.waitingOf(q[0]).length, 3);
+  assert.equal(q[0].q, yearA); // the file's q is a real member query (an older lane reading q stays correct)
   const asked = [];
-  const body = 'http://newyorktheater.me/2016/11/03/sweat-review/ 20161106143500 301\nhttp://newyorktheater.me/2016/04/hamlet/ 20160410000000 200\nhttp://newyorktheater.me/2016/12/hamlet-late/ 20161210000000 200';
-  const stats = await WQ.drainPrefixQueue({ dir, hostConcurrency: 1, fetchText: async (u) => { asked.push(u); return body; }, env: {} });
-  assert.equal(asked.length, 1);
+  const body = 'http://newyorktheater.me/2016/11/03/sweat-review/ 20161106143500 301\nhttp://newyorktheater.me/2016/12/lazarus/ 20161210000000 200';
+  const stats = await WQ.drainPrefixQueue({ dir, hostConcurrency: 1, fetchText: async (u) => { asked.push(u); return u === yearB ? 'http://newyorktheater.me/2016/04/hamlet/ 20160410000000 200' : body; }, env: {} });
+  assert.equal(asked.length, 2);
   const p = new URL(asked[0]).searchParams;
-  assert.equal(p.get('from'), '20160301'); assert.equal(p.get('to'), '20170117'); assert.equal(p.get('filter'), 'original:.*(sweat|hamlet).*');
-  assert.match(WQ.readPrefixCache(yearA, { dir }).body, /sweat-review/);
-  assert.doesNotMatch(WQ.readPrefixCache(yearA, { dir }).body, /hamlet/);
-  assert.equal(WQ.readPrefixCache(yearB, { dir }).body, 'http://newyorktheater.me/2016/04/hamlet/ 20160410000000 200'); // hamlet-late is outside its window
-  assert.equal(stats.unblocked, 2); assert.equal(stats.left, 0);
+  assert.equal(p.get('from'), '20161004'); assert.equal(p.get('to'), '20170117'); assert.equal(p.get('filter'), 'original:.*(sweat|lazarus).*'); assert.equal(p.get('collapse'), 'urlkey');
+  assert.equal(asked[1], yearB); // a different window is never widened into the merge (collapse=urlkey keeps the first capture per URL in the window)
+  assert.equal(WQ.readPrefixCache(yearA, { dir }).body, 'http://newyorktheater.me/2016/11/03/sweat-review/ 20161106143500 301');
+  assert.equal(WQ.readPrefixCache(yearC, { dir }).body, 'http://newyorktheater.me/2016/12/lazarus/ 20161210000000 200');
+  assert.match(WQ.readPrefixCache(yearB, { dir }).body, /hamlet/);
+  assert.equal(stats.unblocked, 3); assert.equal(stats.left, 0);
 });
 
-test('a merged answer that hits its limit answers only members with rows; the rest are asked one by one', async () => {
+test('a merged answer that hits its limit answers NO member; each is then asked alone', async () => {
   const dir = tmp();
   WQ.enqueuePrefix(yearA, { showId: 'sweat-2017', outletId: 'nyt-me' }, { dir });
-  WQ.enqueuePrefix(yearB, { showId: 'hamlet-2016', outletId: 'nyt-me' }, { dir });
-  const full = 'http://newyorktheater.me/2016/11/sweat-a/ 20161106143500 200\nhttp://newyorktheater.me/2016/11/sweat-b/ 20161107143500 200\nhttp://newyorktheater.me/2016/11/sweat-c/ 20161108143500 200\nhttp://newyorktheater.me/2016/11/sweat-d/ 20161109143500 200';
+  WQ.enqueuePrefix(yearC, { showId: 'lazarus-2016', outletId: 'nyt-me' }, { dir });
+  const full = ['a', 'b', 'c', 'd'].map((k, i) => `http://newyorktheater.me/2016/11/sweat-${k}/ 2016110${6 + i}143500 200`).join('\n');
   const asked = [];
-  await WQ.drainPrefixQueue({ dir, hostConcurrency: 1, fetchText: async (u) => { asked.push(u); return asked.length === 1 ? full : ''; }, env: {} });
-  assert.equal(asked.length, 2);
-  assert.equal(asked[1], yearB); // the split member, asked with its own query
-  assert.ok(WQ.readPrefixCache(yearA, { dir }));
-  assert.equal(WQ.readPrefixCache(yearB, { dir }).body, '');
+  await WQ.drainPrefixQueue({ dir, hostConcurrency: 1, fetchText: async (u) => { asked.push(u); return asked.length === 1 ? full : `${u === yearA ? 'http://newyorktheater.me/2016/11/sweat-a/' : 'http://newyorktheater.me/2016/11/lazarus/'} 20161106143500 200`; }, env: {} });
+  assert.deepEqual(asked.slice(1), [yearA, yearC]);
+  assert.match(WQ.readPrefixCache(yearC, { dir }).body, /lazarus/); // not an empty 'ok' from the truncated merge
   assert.equal(WQ.listQueue({ dir }).length, 0);
+});
+
+test('a merged call that fails splits the group without counting an attempt; a lone query is parked only after its own failures', async () => {
+  const dir = tmp();
+  WQ.enqueuePrefix(yearA, { showId: 'sweat-2017', outletId: 'nyt-me' }, { dir });
+  WQ.enqueuePrefix(yearC, { showId: 'lazarus-2016', outletId: 'nyt-me' }, { dir });
+  const fail = async () => { const e = new Error('HTTP 504'); e.status = 504; throw e; };
+  await WQ.drainPrefixQueue({ dir, hostConcurrency: 1, budgetMs: 60000, fetchText: fail, env: {} });
+  const q = WQ.listQueue({ dir });
+  assert.equal(q.length, 1); assert.equal(q[0].split, true);
+  assert.equal(WQ.membersOf(q[0]).length, 2); // no member parked or lost
+  assert.equal(WQ.readPrefixCache(yearC, { dir }), null);
 });
 
 test('migration folds per-review files of one prefix into one file without losing a review', () => {

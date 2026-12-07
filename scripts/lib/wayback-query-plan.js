@@ -196,9 +196,43 @@ function memberBody(q, body) {
     return !re || re.test(orig);
   }).join('\n');
 }
+// `q` is always a real member query (never the synthetic merged one), so an older lane reading `q` still caches
+// a correct answer for that member (ship-check 2026-12-07).
 function writeGroup(file, rec) {
   const members = rec.members;
-  writeAtomic(file, { ...rec, file: undefined, showId: undefined, outletId: undefined, waiting: undefined, q: rec.split ? members[0].q : mergedQuery(memberQueries(members)), members });
+  writeAtomic(file, { ...rec, file: undefined, showId: undefined, outletId: undefined, waiting: undefined, q: members[0].q, members });
+}
+/**
+ * Member queries that one CDX call may answer exactly: identical in every parameter but the title filter. A wider
+ * window would change what collapse=urlkey keeps (the first capture per URL in the WINDOW), so members with different
+ * windows share the file but are asked separately (ship-check 2026-12-07). Pure.
+ */
+function mergeKeyOf(q) {
+  let u; try { u = new URL(q); } catch { return String(q); }
+  const P = new URLSearchParams(u.searchParams); P.delete('filter'); P.sort();
+  return `${u.origin}${u.pathname}?${P}`;
+}
+/** The member queries the next call asks: the head's mergeable set (only the head when split). Pure. */
+function headQueries(members, split) {
+  const qs = memberQueries(members);
+  if (split || qs.length === 1) return [qs[0]];
+  const k = mergeKeyOf(qs[0]);
+  return qs.filter((q) => mergeKeyOf(q) === k);
+}
+/**
+ * Write back after a call: re-read the file (a driver may have added members while the call ran), drop the answered
+ * queries, unlink when none is left. A race between this read and the rename can still lose one member; its review
+ * re-queues it on its next pass. @returns remaining members
+ */
+function commitGroup(x, answered, patch = {}) {
+  const cur = readJson(x.file);
+  const base = cur && cur.q ? membersOf(cur) : x.members;
+  const left = base.filter((m) => !answered.has(m.q));
+  if (!left.length) { try { fs.unlinkSync(x.file); } catch { /* gone */ } return left; }
+  const tries = { ...((cur && cur.tries) || x.tries || {}), ...(patch.tries || {}) };
+  for (const q of answered) delete tries[q];
+  writeGroup(x.file, { ...(cur && cur.q ? cur : x), ...patch, tries, attempts: Math.max(0, ...left.map((m) => tries[m.q] || 0)), members: left });
+  return left;
 }
 /**
  * Queue a prefix query for the slow lane: ONE file per prefix (BRO-8866), the query and its review added as a member.
@@ -321,8 +355,9 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
     if (!members.length) { try { fs.unlinkSync(x.file); } catch { /* gone */ } return 'next'; }
     x = { ...fresh, file: x.file, members };
     const qs = memberQueries(members);
-    x.q = x.split ? members[0].q : mergedQuery(qs);
-    const cacheAll = (entry) => { for (const mq of (x.split ? [x.q] : qs)) writePrefixCache(mq, entry, { dir, now: now() }); };
+    const asked = headQueries(members, x.split);
+    x.q = mergedQuery(asked);
+    const err = (e) => String((e && e.message) || e).slice(0, 160);
     stats.ran++;
     const t0 = now();
     try {
@@ -330,28 +365,24 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
       const remaining = Math.max(5000, budgetMs - (now() - started));
       const body = await fetchText(x.q, { timeoutMs: Math.min(queryMs, remaining), maxWaitMs: remaining });
       const text = String(body || '');
-      // A merged answer that hit its limit may have cut off a member's rows: only members that got rows are answered,
-      // the rest are asked one by one (split) from then on. Unmerged (one member query, or split): the body as is.
-      const asked = x.split || qs.length === 1 ? [x.q] : qs;
+      // A merged answer that hit its limit may have cut off ANY member's rows: none is answered from it, and the
+      // members are asked one by one from then on. One query asked: the body as is.
       const limit = Number(new URL(x.q).searchParams.get('limit')) || Infinity;
       const truncated = asked.length > 1 && text.split('\n').filter((l) => l.trim()).length >= limit;
       const answered = new Set();
-      for (const mq of asked) {
-        const mb = asked.length === 1 ? text : memberBody(mq, text);
-        if (truncated && !mb.trim()) continue;
-        writePrefixCache(mq, { status: 'ok', body: mb }, { dir, now: now() }); answered.add(mq);
-      }
-      const left = members.filter((m) => !answered.has(m.q));
+      if (!truncated) for (const mq of asked) { writePrefixCache(mq, { status: 'ok', body: asked.length === 1 ? text : memberBody(mq, text) }, { dir, now: now() }); answered.add(mq); }
       stats.unblocked += waitingOf({ members: members.filter((m) => answered.has(m.q)) }).length;
-      if (left.length) { writeGroup(x.file, { ...x, members: left, split: true }); byHost.get(h).push({ ...x, members: left, split: true }); } else { try { fs.unlinkSync(x.file); } catch { /* gone */ } }
+      const left = commitGroup(x, answered, truncated ? { split: true } : {});
+      if (left.length) byHost.get(h).push({ ...x, members: left, split: x.split || truncated });
       stats.ok++; stats.answeredQueries = (stats.answeredQueries || 0) + answered.size; stats.consecutive503 = 0;
-      log(`ok ${h} ${now() - t0}ms ${answered.size}/${qs.length} member quer${qs.length === 1 ? 'y' : 'ies'}${truncated ? ' (truncated: rest split)' : ''} ${x.q}`);
+      log(`ok ${h} ${now() - t0}ms ${answered.size}/${asked.length} asked (${qs.length} queued) ${truncated ? '(truncated: asking one by one) ' : ''}${x.q}`);
     } catch (e) {
       // No IA keys: every query would be refused, stop. With keys sent, an auth-style 403 is this host's prefix
       // refusal (live 2026-12-06: the lane stopped on two hosts while others answered), never a lane-wide stop.
       if (e && e.kind === 'archive_auth_required' && !Object.keys(AC.iaAuthHeaders(env)).length) { stats.stopped = 'archive_auth_required'; log(`stop: archive_auth_required (no IA keys) at ${h}`); return 'stop'; }
       if (e && (e.status === 403 || e.kind === 'archive_auth_required')) {
-        addRefusedHost(h, { dir, now: now() }); cacheAll({ status: 'refused' });
+        addRefusedHost(h, { dir, now: now() });
+        for (const mq of qs) writePrefixCache(mq, { status: 'refused' }, { dir, now: now() }); // the whole host refuses prefix scans
         try { fs.unlinkSync(x.file); } catch { /* gone */ }
         stats.refused++; log(`${e.kind === 'archive_auth_required' ? 'auth-403' : '403'} ${h}: exact lookups only for a week`); return 'host_done';
       }
@@ -366,8 +397,15 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
       // Any failure counts (review: a real outage mixes 503, 504 and timeouts); any answer resets the run.
       stats.consecutive503 = (stats.consecutive503 || 0) + 1;
       if (stats.consecutive503 >= LANE_MAX_CONSECUTIVE_503) { stats.stopped = 'archive_503_run'; log(`stop: ${stats.consecutive503} prefix scans in a row failed`); }
-      const attempts = (x.attempts || 0) + (outage ? 0 : 1);
-      if (attempts >= MAX_LANE_ATTEMPTS) { cacheAll({ status: 'failed', lastError: String((e && e.message) || e).slice(0, 160) }); try { fs.unlinkSync(x.file); } catch { /* gone */ } stats.dropped++; } else writeGroup(x.file, { ...x, attempts, lastError: String((e && e.message) || e).slice(0, 160), lastTriedAt: now() });
+      // A merged call that failed says nothing about each member alone: ask them one by one, count no attempt.
+      // Attempts are per query; only a query that failed alone MAX_LANE_ATTEMPTS times is parked (ship-check 2026-12-07).
+      if (asked.length > 1) commitGroup(x, new Set(), { split: true, lastError: err(e), lastTriedAt: now() });
+      else {
+        const q1 = asked[0];
+        const n = ((x.tries || {})[q1] || (Array.isArray(x.members) && x.tries ? 0 : x.attempts) || 0) + (outage ? 0 : 1);
+        if (n >= MAX_LANE_ATTEMPTS) { writePrefixCache(q1, { status: 'failed', lastError: err(e) }, { dir, now: now() }); commitGroup(x, new Set([q1]), { lastError: err(e), lastTriedAt: now() }); stats.dropped++; }
+        else commitGroup(x, new Set(), { tries: { [q1]: n }, lastError: err(e), lastTriedAt: now() });
+      }
       log(`fail${outage ? ' (outage)' : ''} ${h} ${now() - t0}ms ${String((e && e.message) || e).slice(0, 80)}`);
       // the shared limiter's backoff paces the next request (acquire waits it out): carry on with the next query
     }
@@ -389,4 +427,4 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
 }
 
 module.exports = {
-  EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, LANE_MAX_CONSECUTIVE_503, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, migrateQueue, waitingOf, membersOf, memberQueries, mergedQuery, memberBody, groupKeyOf, isOverBroadPrefix, listQueue, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };
+  EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, LANE_MAX_CONSECUTIVE_503, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, migrateQueue, waitingOf, membersOf, memberQueries, mergedQuery, memberBody, groupKeyOf, mergeKeyOf, headQueries, isOverBroadPrefix, listQueue, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };
