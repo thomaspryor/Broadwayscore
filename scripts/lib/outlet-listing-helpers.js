@@ -1182,6 +1182,7 @@ function buildSerpQuery(domain) {
 function extractListingUrls(html, domain) {
   const seen = new Set();
   const items = [];
+  const altItems = new Map();
 
   // Match all anchor tags with href
   const aMatches = [...html.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
@@ -1214,11 +1215,14 @@ function extractListingUrls(html, domain) {
     let headline = decodeEntities((cardTitle ? cardTitle[1] : rawText).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
     // BRO-8945: cititour.com's home page links each story only through a thumbnail whose alt text is the
     // headline ("Donna Vivino Kills It in Kilgallen"); with no text anchor, its reviews were never extracted.
+    // The alt is only a fallback: a text anchor for the same URL later in the page wins (altOnly, resolved below).
+    let altOnly = false;
     if (!headline) {
       const alt = rawText.match(/<img\b[^>]*\balt="([^"]+)"/i);
-      if (alt) headline = decodeEntities(alt[1]).replace(/\s+/g, ' ').trim();
+      if (alt) { headline = decodeEntities(alt[1]).replace(/\s+/g, ' ').trim(); altOnly = true; }
     }
     if (!headline || headline.length < 5) continue;
+    if (altOnly) { if (!altItems.has(url)) altItems.set(url, headline); continue; }
 
     // Dedup after headline check: image-only anchors (empty headline) must not
     // poison the seen set and block the subsequent text anchor for the same URL.
@@ -1227,6 +1231,7 @@ function extractListingUrls(html, domain) {
 
     items.push({ url, headline });
   }
+  for (const [url, headline] of altItems) if (!seen.has(url)) items.push({ url, headline });
 
   return items;
 }
