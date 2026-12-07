@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+const { recoverStillThinAlerts } = require('./express-retry-alert-recovery');
+
+test('rechecks open Express incidents and resolves only verified green coverage', () => {
+  const calls = [];
+  const conditions = Object.fromEntries(['green', 'thin', 'missing', 'broken'].map(id => [`express-retry-still-thin:${id}`, { status: 'open' }]));
+  conditions['other:green'] = { status: 'open' };
+  conditions['express-retry-still-thin:closed'] = { status: 'resolved' };
+  const resolved = recoverStillThinAlerts({
+    conditions,
+    loadShow: id => id === 'missing' ? null : { id },
+    loadReviews: id => {
+      if (id === 'broken') throw new Error('unreadable');
+      return id === 'green' ? [{ contentTier: 'complete', fullText: 'x'.repeat(300) }] : [];
+    },
+    resolveCondition: key => { calls.push(key); return true; },
+  });
+  assert.deepEqual(calls, ['express-retry-still-thin:green']);
+  assert.deepEqual(resolved, calls);
+});
+
+test('hourly Express caller runs the recovery sweep before looking for due retries', () => {
+  const source = readFileSync(new URL('../express-retry-queue.js', import.meta.url), 'utf8');
+  assert.match(source, /recoverStillThinAlerts\(\{/);
+  assert.ok(source.indexOf('recoverStillThinAlerts({') < source.indexOf('const due = selectDueRetries'));
+});

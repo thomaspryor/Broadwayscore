@@ -66,6 +66,7 @@ const { shouldRetryForThinPressNight, PRESS_NIGHT_RETRY_DELAY_HOURS } = require(
 const { computeWindow } = require('./lib/opening-night-windows');
 const { isIncludableForRebuild } = require('./lib/review-guards');
 const { dispatchExpressRetry } = require('./lib/dispatch-express-retry');
+const { recoverStillThinAlerts } = require('./lib/express-retry-alert-recovery');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const QUEUE_PATH = path.join(REPO_ROOT, 'data', 'audit', 'express-retry-queue.json');
@@ -99,9 +100,9 @@ function loadShow(showId) {
   }
 }
 
-function loadReviewFiles(showId) {
+function loadReviewFiles(showId, strict = false) {
   const dir = path.join(REVIEW_TEXTS_DIR, showId);
-  if (!fs.existsSync(dir)) return [];
+  if (!fs.existsSync(dir)) return strict ? null : [];
   return fs
     .readdirSync(dir)
     .filter((f) => f.endsWith('.json'))
@@ -112,7 +113,8 @@ function loadReviewFiles(showId) {
         // predicate needs the path for syndication-secondary/duplicateOf).
         Object.defineProperty(d, '__filePath', { value: path.join(dir, f), enumerable: false });
         return d;
-      } catch {
+      } catch (err) {
+        if (strict) throw err;
         return null;
       }
     })
@@ -264,6 +266,15 @@ function laneHoldCheck() {
 
 async function cmdDispatchDue() {
   const nowIso = new Date().toISOString();
+  // This hourly job revisits old incidents even after their retry left the queue.
+  const router = require('./lib/owner-alert-router');
+  const resolved = recoverStillThinAlerts({
+    conditions: router.loadLedger().conditions,
+    loadShow,
+    loadReviews: (id) => loadReviewFiles(id, true),
+    resolveCondition: router.resolveCondition,
+  });
+  for (const key of resolved) console.log(`[express-retry-queue] resolved ${key}`);
   let entries = readQueueEntries();
 
   // BRO-4334: schedule +1h/+3h/+12h refetches for truncated T1 reviews of
