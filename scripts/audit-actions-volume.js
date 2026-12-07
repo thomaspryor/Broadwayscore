@@ -118,7 +118,7 @@ async function main() {
     console.log(`Total runs: ${runs.length} (${Math.round(perDay(runs.length, windowHours))}/day)  by event: ${JSON.stringify(events)}`);
     console.log('runs  noop  fail  min   workflow  [events]');
     for (const s of rows.slice(0, top)) {
-      console.log(`${String(s.total).padStart(4)} ${String(s.noop).padStart(5)} ${String(s.failed).padStart(5)} ${String(Math.round(s.runnerMinutes)).padStart(5)}  ${s.name}  ${JSON.stringify(s.byEvent)}`);
+      console.log(`${String(s.total).padStart(4)} ${String(s.noop).padStart(5)} ${String(s.failed).padStart(5)} ${String(Math.round(s.runnerMinutes)).padStart(5)}  ${s.key}  ${JSON.stringify(s.byEvent)}`);
     }
     if (over.length) console.log(`\nOver budget by 2x or more: ${over.map((o) => `${o.key} ${o.runsPerDay}/day vs ${o.budget}`).join('; ')}`);
     if (missing.length) console.log(`\nNew workflows without a runs-budget line: ${missing.join(', ')}`);

@@ -17,6 +17,14 @@ test('parseRunsBudget reads budget, exemption, or neither', () => {
   assert.deepEqual(parseRunsBudget('name: X\non: push\n'), { budget: null, exempt: null });
 });
 
+test('report rows are labelled by workflow file, never by the first run title', () => {
+  // BRO-8913: a row named after one run title ("... much-ado-about-nothing") read as a
+  // 1000-run loop for one show when it was every run of llm-ensemble-score.yml.
+  const src = fs.readFileSync(path.join(ROOT, 'scripts', 'audit-actions-volume.js'), 'utf8');
+  assert.ok(src.includes('${s.key}  ${JSON.stringify(s.byEvent)}'));
+  assert.ok(!src.includes('${s.name}  ${JSON.stringify(s.byEvent)}'));
+});
+
 test('summarizeRuns keys by file name, strips @ref, counts no-ops by event', () => {
   const runs = [
     { path: '.github/workflows/a.yml', event: 'push', conclusion: 'success', run_started_at: '2026-12-04T00:00:00Z', updated_at: '2026-12-04T00:02:00Z' },
