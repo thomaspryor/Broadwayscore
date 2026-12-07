@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:23:31.550Z",
+  "generatedAt": "2026-12-07T12:47:02.144Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -39,6 +39,11 @@
       "openingDate": "2026-12-03"
     },
     {
+      "id": "global-majority-off-west-end-2026",
+      "title": "Global Majority",
+      "openingDate": "2026-12-03"
+    },
+    {
       "id": "cinderella-buttons-undone-off-west-end-2026",
       "title": "Cinderella: Buttons Undone!",
       "openingDate": "2026-12-02"
@@ -52,6 +57,11 @@
       "id": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
       "openingDate": "2026-12-07"
+    },
+    {
+      "id": "pinocchio-globe-off-west-end-2026",
+      "title": "Pinocchio - Globe",
+      "openingDate": "2026-12-06"
     },
     {
       "id": "fourteen-again-off-west-end-2026",
@@ -124,29 +134,57 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
+    },
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "london-theatre-reviews",
+      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+      "outletId": "seeing-dance",
+      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
     },
     {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+    },
+    {
+      "outletId": "exeunt-magazine",
+      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1122,
-  "matchedGaps": 3,
-  "possibleGaps": 3,
+  "itemsScanned": 911,
+  "matchedGaps": 5,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -161,10 +199,19 @@
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
       "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/jack-and-the-beanstalk-greenwich-theatre-london/",
-      "headline": "Jack and the Beanstalk – Greenwich Theatre, London",
-      "publishDate": "2026-12-05"
+      "outletId": "all-that-dazzles-uk",
+      "url": "https://www.allthatdazzles.co.uk/post/panto-review-jack-and-the-beanstalk-grand-theatre-blackpool",
+      "headline": "Panto Review: Jack and the Beanstalk (Grand Theatre Blackpool)",
+      "publishDate": "2026-12-07"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "matched",
+      "outletId": "harry-theatre-life",
+      "url": "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-jack-and-the-beanstalk-the-all-drag-panto-star-ophelia-lo",
+      "headline": "The Pantoland Diaries: An Interview with Jack and the Beanstalk - The All-Drag Panto star Ophelia Love (London)",
+      "publishDate": "2026-12-07"
     },
     {
       "showId": "the-conversation-off-broadway-2026",
@@ -176,22 +223,22 @@
       "publishDate": "2026-12-06"
     },
     {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "level": "possible",
-      "outletId": "guardian",
-      "url": "https://www.theguardian.com/stage/2026/dec/03/pantomime-cows-jack-beanstalk-hackney-empire-mercury-theatre-colchester",
-      "headline": "‘Have you ever been inside a cow before?’: my crash course in becoming a pantomime animal",
-      "publishDate": "2026-12-03"
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/07/in-conversation-with-liv-morris/",
+      "headline": "IN CONVERSATION WITH: Liv Morris",
+      "publishDate": "2026-12-07"
     },
     {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
+      "showId": "global-majority-off-west-end-2026",
+      "title": "Global Majority",
       "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/rapunzel-city-varieties-leeds/",
-      "headline": "Rapunzel: The Rock ‘n’ Roll Panto – City Varieties Music Hall, Leeds",
-      "publishDate": "2026-12-04"
+      "outletId": "standard",
+      "url": "https://standard.co.uk/culture/theatre/global-majority-review-bush-theatre-b1307654.html",
+      "headline": "Global Majority at Bush Theatre: Polished, hectic and provoking",
+      "publishDate": null
     },
     {
       "showId": "lear-off-west-end-2026",
