@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-6130-pq-byline-2",
   "planId": "a819e363-12d2-4d3e-9bf8-79d4a84bbdcd",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-07T08:04:29.994Z",
   "submitter": {
     "name": null,
@@ -41,5 +41,24 @@
         "description": "Follow-up to bro-6130-pq-byline: the first replacement was dropped by the rebuild cleanExcerpt (too short / lowercase start / It-opener), so the byline-led quote stayed. This sentence passes selectBestExcerpt."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-07T08:13:57.532Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-2024/theater-life--isa-goldberg.json llmPullQuote: \"It’s a timeless show, wickedly entertaining.\" -> \"While imbibing and digging hot bodies in bacchanalian fashion, it’s fabulous entertainment.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "end-of-the-rainbow-2012/ew--unknown.json llmPullQuote: \"It’s a brave, bravura performance without a single false note.\" -> \"And Bennett brings an astonishing sense of control to a character who is increasingly unhinged.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "benevolent-off-broadway-2026/lavenderafterdark--jed-ryan.json llmPullQuote: \"benevolent fearlessly explores issues of same-sex intimacy, racism, abortion, and sex work, with superb production values and fine acting by a hard-working cast of four.\" -> \"The acting by all four players is excellent.\""
+    }
+  ],
+  "executedIn": "ci"
 }
