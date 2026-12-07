@@ -415,10 +415,16 @@ function verifyPrepassCloseCheck({ description = '', commentText = '', existingC
     if (!require('./verify-prepass-guard.js').isPrepassed(result.cmd, texts)) return null;
     // BRO-8879: when PR-EVIDENCE WAS cited but did not verify, say why instead of telling the operator
     // to cite PR-EVIDENCE again (the usual cause: the landed commit does not name this card).
-    const v = result.verification;
-    const cited = v && v.verified !== true
-      ? `PR-EVIDENCE was cited but not accepted (${v.reason || 'unverified'}); fix that evidence (the landed commit or its PR must name this card and be on origin/main) or post a newer VERIFY: line. `
-      : '';
+    let cited = '';
+    try {
+      if ('verification' in result && !(result.verification && result.verification.verified === true)) {
+        const v = result.verification;
+        const why = String((v && v.reason) || (v ? 'unverified' : 'verifier returned nothing')).slice(0, 300);
+        cited = v && v.verified === false
+          ? `PR-EVIDENCE was cited but not accepted (${why}); fix that evidence or post a newer VERIFY: line. `
+          : `PR-EVIDENCE was cited but could not be checked (${why}); retry once the verifier works or post a newer VERIFY: line. `;
+      }
+    } catch { cited = ''; } // message detail only: never let it disable the refusal
     return {
       blocking: env.VERIFY_PREPASS_DONE_GATE !== 'advisory',
       message: `This card's VERIFY (\`${result.cmd}\`) was recorded as already passing before the work (VERIFY-PREPASSED), so its green result is not proof the card's problem is fixed. ` +

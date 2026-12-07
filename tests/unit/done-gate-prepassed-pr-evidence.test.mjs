@@ -38,3 +38,19 @@ test('unaccepted PR-EVIDENCE: still refused, and the refusal names why the evide
   assert.equal(r.verdict, 'verify-prepassed');
   assert.match(r.reason, /PR-EVIDENCE was cited but not accepted \(commit c5ea947 does not name BRO-8877\)/);
 });
+
+test('verified:null and an absent verifier result say the evidence could not be checked, still refused', () => {
+  const a = run({ commentText: PR, verifyEvidence: () => ({ verified: null, reason: 'gh unavailable', checked: [] }) });
+  assert.equal(a.allowed, false);
+  assert.match(a.reason, /could not be checked \(gh unavailable\)/);
+  const b = run({ commentText: PR, verifyEvidence: () => null });
+  assert.equal(b.allowed, false);
+  assert.match(b.reason, /could not be checked \(verifier returned nothing\)/);
+});
+
+test('no PR-EVIDENCE cited: no evidence sentence in the refusal; advisory mode downgrades to a warning', () => {
+  assert.doesNotMatch(run({}).reason, /PR-EVIDENCE was cited/);
+  const prev = process.env.VERIFY_PREPASS_DONE_GATE;
+  process.env.VERIFY_PREPASS_DONE_GATE = 'advisory';
+  try { assert.equal(run({}).allowed, true); } finally { if (prev === undefined) delete process.env.VERIFY_PREPASS_DONE_GATE; else process.env.VERIFY_PREPASS_DONE_GATE = prev; }
+});
