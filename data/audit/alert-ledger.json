@@ -53477,7 +53477,7 @@
       "resolvedAt": "2026-11-30T21:14:24.594Z"
     },
     "cron-health-failed:Card Verifiability Audit (undispatchable-backlog drain)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Card Verifiability Audit (undispatchable-backlog drain)",
       "firstSeen": "2026-11-30T20:44:46.994Z",
@@ -53487,7 +53487,9 @@
       "lastSurfacedAt": "2026-12-03T14:18:36.650Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-07T18:40:45.886Z",
+      "resolveReason": "latest run no longer failing"
     },
     "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source": {
       "status": "resolved",
@@ -56317,6 +56319,19 @@
       "lastSeen": "2026-12-07T18:09:05.151Z",
       "lastNotifiedAt": "2026-12-07T18:09:05.151Z",
       "lastSurfacedAt": "2026-12-07T18:09:05.151Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-health-failed:NYT Critics Picks": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): NYT Critics Picks",
+      "firstSeen": "2026-12-07T18:40:45.849Z",
+      "incidentOpenedAt": "2026-12-07T18:40:45.849Z",
+      "lastSeen": "2026-12-07T18:40:45.849Z",
+      "lastNotifiedAt": "2026-12-07T18:40:45.849Z",
+      "lastSurfacedAt": "2026-12-07T18:40:45.849Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
