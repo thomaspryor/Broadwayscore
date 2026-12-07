@@ -112,7 +112,18 @@ function main() {
     inputs = inputsFromDumps({ summaries: JSON.parse(fs.readFileSync(arg('summaries'), 'utf8')), runsRaw: JSON.parse(fs.readFileSync(arg('runs'), 'utf8')), landedTsv: fs.readFileSync(arg('landed'), 'utf8') });
     if (arg('write-fixture')) { fs.writeFileSync(arg('write-fixture'), `${JSON.stringify(compactFixture(inputs))}\n`); console.error(`wrote ${arg('write-fixture')}`); }
   }
-  console.log(report(replay(inputs)));
+  const r = replay(inputs);
+  console.log(report(r));
+  // --strict (BRO-6134 acceptance, BRO-8915): fail unless every known episode alarms and the
+  // healthy window raises zero confirmed alarms, so the card's check can tell done from not done.
+  if (process.argv.includes('--strict')) {
+    const missed = r.episodes.filter((e) => e.hitMs == null).map((e) => e.id);
+    if (missed.length || r.healthy.falseAlarms > 0) {
+      console.error(`backtest --strict: FAIL (${r.healthy.falseAlarms} healthy-window false alarm(s)${missed.length ? `, missed episodes ${missed.join(', ')}` : ''})`);
+      process.exit(1);
+    }
+    console.error('backtest --strict: PASS');
+  }
 }
 if (require.main === module) main();
 module.exports = { EPISODES, HEALTHY, replay, report, inputsFromDumps, compactFixture, fromFixture };
