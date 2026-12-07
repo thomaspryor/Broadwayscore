@@ -51,7 +51,7 @@ jobs:
           skip=false
           if [ "${{ github.event_name }}" = "schedule" ]; then
             since=$(date -u -d '5 days ago' +%Y-%m-%dT%H:%M:%SZ)
-            n=$(gh api "repos/${{ github.repository }}/actions/workflows/weekly-growth-brief.yml/runs?status=success&created=>=${since}&per_page=5" --jq '.total_count' || echo 0)
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/weekly-growth-brief.yml/runs?event=schedule&status=success&created=>=${since}&per_page=5" --jq '.total_count' || echo 0)
             [ "${n:-0}" -gt 0 ] && skip=true
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
