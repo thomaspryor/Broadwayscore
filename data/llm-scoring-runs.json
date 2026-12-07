@@ -1,85 +1,5 @@
 [
   {
-    "startedAt": "2026-12-05T20:16:41.488Z",
-    "completedAt": "2026-12-05T20:16:50.708Z",
-    "totalReviews": 35,
-    "processed": 2,
-    "skipped": 33,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 12243,
-      "output": 637,
-      "cacheRead": 3807,
-      "cacheWrite": 3762,
-      "total": 30455
-    },
-    "costUsd": 0.035000199999999995,
-    "runId": "47564108822",
-    "source": "index",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-04T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-05T20:21:48.218Z",
-    "completedAt": "2026-12-05T20:22:00.522Z",
-    "totalReviews": 6,
-    "processed": 6,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 16361,
-      "output": 1442,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 17803
-    },
-    "costUsd": 0.030474799999999996,
-    "runId": "47564108822",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-04T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-05T20:16:36.119Z",
-    "completedAt": "2026-12-05T20:16:41.292Z",
-    "totalReviews": 20,
-    "processed": 1,
-    "skipped": 19,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 6143,
-      "output": 353,
-      "cacheRead": 3807,
-      "cacheWrite": 0,
-      "total": 15294
-    },
-    "costUsd": 0.011515599999999999,
-    "runId": "47564125908",
-    "source": "index",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-04T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-05T20:21:38.380Z",
-    "completedAt": "2026-12-05T20:21:38.419Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "47564125908",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-04T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-05T20:19:39.518Z",
     "completedAt": "2026-12-05T20:19:44.562Z",
     "totalReviews": 27,
@@ -656949,6 +656869,78 @@
     },
     "costUsd": 0,
     "runId": "47835730060",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-07T16:01:47.995Z",
+    "completedAt": "2026-12-07T16:05:11.166Z",
+    "totalReviews": 87845,
+    "processed": 12,
+    "skipped": 87830,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 85344,
+      "output": 4401,
+      "cacheRead": 38070,
+      "cacheWrite": 15091,
+      "total": 212904
+    },
+    "costUsd": 0.104151225,
+    "runId": "47860307180",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-07T16:05:41.917Z",
+    "completedAt": "2026-12-07T16:11:33.665Z",
+    "totalReviews": 87845,
+    "processed": 141,
+    "skipped": 87699,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 779920,
+      "output": 47246,
+      "cacheRead": 479123,
+      "cacheWrite": 67724,
+      "total": 2044271
+    },
+    "costUsd": 0.9465595,
+    "runId": "47860307180",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-07T16:11:40.252Z",
+    "completedAt": "2026-12-07T16:14:51.157Z",
+    "totalReviews": 112,
+    "processed": 112,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 300267,
+      "output": 25698,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 325965
+    },
+    "costUsd": 0.2813947,
+    "runId": "47860307180",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-06T00:00:00.000Z"
