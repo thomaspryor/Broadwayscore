@@ -295,9 +295,13 @@ function landedSameChange(holdRef, issueId, sinceSec, cwd, main = 'origin/main')
   // (git reads --since=@0 as unset, intermittently: never pass 0.)
   // One log call, filtered here: main takes ~1,400 commits a day, so a process per commit would blow the job limit.
   const log = git(['log', main, `--since=@${Math.max(1, Math.floor(Number(sinceSec)) || 1)}`, '--no-merges', `--grep=${id}`, '-i', '--format=%H%x00%s%n%b%x1e'], { cwd });
-  for (const rec of log.split('\x1e')) {
-    const [sha, msg] = rec.trim().split('\x00');
-    if (!sha || !named.test(msg || '')) continue;
+  const recs = log.split('\x1e').map((rec) => { const [sha, msg] = rec.trim().split('\x00'); return { sha, msg: msg || '' }; }).filter((r) => r.sha);
+  // A later `git revert` of the shipping commit (its message names the card and quotes the sha) means the change is NOT
+  // on main: that commit must not prove it. A hand-written "Revert ..." subject naming the card counts the same way.
+  const reverted = recs.flatMap((r) => [...r.msg.matchAll(/This reverts commit ([0-9a-f]{7,40})/gi)].map((m) => m[1].toLowerCase()));
+  for (const { sha, msg } of recs) {
+    if (!named.test(msg)) continue;
+    if (/^revert\b/i.test(msg) || reverted.some((r) => sha.toLowerCase().startsWith(r))) continue;
     let sig = null;
     try { sig = changeSignature(`${sha}~1`, sha, cwd); } catch { continue; }
     if (sig && sig === want) return true;

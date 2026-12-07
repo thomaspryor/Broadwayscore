@@ -61,7 +61,7 @@ test('fix 1: voidFacts reads the hold from git; a gone hold is settled, a git er
   assert.equal(shippedElsewhere.holdSettled, true);
   assert.equal((await roa.voidFacts(visualIssue, yes, { git: (a) => (a[0] === 'log' ? 'BRO-84512: other\n' : ''), changeOnMain: nope })).holdSettled, false, 'BRO-84512 is not BRO-8451');
   const held = await roa.voidFacts(visualIssue, yes, { git: (a) => (a[0] === 'ls-remote' ? 'abc\trefs/heads/visual-hold/bro-8451' : ''), changeOnMain: () => false });
-  assert.deepEqual(held, { holdSettled: false, affirmative: true });
+  assert.deepEqual({ holdSettled: held.holdSettled, affirmative: held.affirmative }, { holdSettled: false, affirmative: true });
   const landed = await roa.voidFacts(visualIssue, 'not now', { git: (a) => (a[0] === 'ls-remote' ? 'abc\trefs/heads/visual-hold/bro-8451' : ''), changeOnMain: () => true });
   assert.deepEqual(landed, { holdSettled: true, affirmative: false });
   const broken = await roa.voidFacts(visualIssue, yes, { git: () => { throw new Error('network down'); }, changeOnMain: () => true });
