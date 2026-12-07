@@ -259,9 +259,8 @@ export function getDurationSuffix(category?: string, venue?: string, hubProducti
 // Phone header date: "Nov 4" this year, "Aug '15" for older years, so the
 // date never takes the outlet name's room. Month-only dates ("Mar 2016")
 // become "Mar '16".
-export function phoneDate(label: string): string {
+export function phoneDate(label: string, year: number = new Date().getFullYear()): string {
   if (!label) return '';
-  const year = new Date().getFullYear();
   const m = label.match(/^(.*?)(?:,)?\s+(\d{4})$/);
   if (!m) return label;
   if (Number(m[2]) === year) return m[1];
