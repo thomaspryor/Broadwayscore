@@ -83,3 +83,13 @@ test('a rival whose title is not in the item never voids it (The Story at the Ol
   const wss = { id: 'west-side-story-nt', title: 'West Side Story', venue: 'Olivier Theatre', status: 'upcoming', category: 'west-end' };
   assert.deepEqual(ids(preferNamedVenue([story], 'The Story – Olivier Theatre', '/reviews/the-story-olivier-theatre-25983', { allShows: [story, wss], publishDate: '2026-09-04' })), [story.id]);
 });
+
+test('missing or malformed publishDate never throws and never exempts a rival (BRO-8640 toDateMs)', () => {
+  const now = { id: 'play-transfer', title: 'The Play', venue: 'Harold Pinter Theatre', status: 'open', category: 'west-end' };
+  const origin = { id: 'play-origin', title: 'The Play', venue: 'Donmar Warehouse', status: 'closed', closingDate: '2025-03-01', category: 'off-west-end' };
+  const run = (publishDate) => preferNamedVenue([now], 'The Play review: the Donmar Warehouse hit transfers', '/the-play-review/', { allShows: [now, origin], publishDate });
+  // No usable date: the closed rival cannot be called long closed, so it still voids the match.
+  for (const bad of [undefined, null, '', 'not a date']) assert.deepEqual(run(bad), [], String(bad));
+  assert.deepEqual(ids(run('2026-12-02')), [now.id]);
+  assert.deepEqual(ids(run('December 2nd, 2026')), [now.id]);
+});
