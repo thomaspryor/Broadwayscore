@@ -5709,8 +5709,8 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
   // file is on disk.
   const peekedDigestItems = peekDigestQueue();
   // BRO-7583: re-read the ledger. A line whose condition resolved after it was
-  // queued is dropped (it filed cards for land/** branches that had already
-  // landed), and a land/** refusal younger than LAND_GRACE_HOURS stays queued
+  // queued is dropped (it filed cards for land branches that had already
+  // landed), and a land-branch refusal younger than LAND_GRACE_HOURS stays queued
   // for the next digest (the pushing session usually fixes it within hours).
   let digestQueueSplit = { surface: peekedDigestItems, resolved: [], held: [] };
   try {
