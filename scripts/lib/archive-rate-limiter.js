@@ -127,7 +127,8 @@ async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now
     const t = now();
     const slot = Math.max(t, s.nextSlotMs, s.backoffUntilMs);
     if (slot - t > maxWaitMs) return [null, { tooLong: slot - t, backoff: s.backoffUntilMs > t }];
-    return [{ ...s, nextSlotMs: slot + gapMs }, { slot, wait: slot - t }];
+    // BRO-8898: the learned gap (raised by refusals, eased by clean streaks) wins over the configured floor.
+    return [{ ...s, nextSlotMs: slot + Math.max(gapMs, s.gapMs || 0) }, { slot, wait: slot - t }];
   }, { dir, sleep, now });
   if (res.tooLong !== undefined) {
     throw rateLimitedError(host, res.backoff ? `shared backoff, ${Math.ceil(res.tooLong / 1000)}s to wait` : `queue, ${Math.ceil(res.tooLong / 1000)}s to wait`, { waitTooLong: true, waitMs: res.tooLong });
@@ -149,30 +150,50 @@ async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now
  * came after the previous backoff ended (a failure from a request issued before it began is the same incident).
  * Resolves {backoffMs, untilMs}.
  */
-async function reportFailure(host, { now = Date.now, dir = stateDir(), env = process.env, reason = null } = {}) {
+async function reportFailure(host, { now = Date.now, dir = stateDir(), env = process.env, reason = null, gapMs = gapMsFor(host, env) } = {}) {
   if (disabled(env) || !host) return { backoffMs: 0, untilMs: 0 };
   const out = await withState(host, (s) => {
     const t = now();
     if (t < s.backoffUntilMs) return [null, { backoffMs: s.backoffMs, untilMs: s.backoffUntilMs, started: false }];
     const backoffMs = s.backoffMs ? Math.min(s.backoffMs * 2, backoffMaxMs(env, host)) : backoffBaseMs(env, host);
     const untilMs = t + backoffMs;
-    return [{ ...s, backoffMs, backoffUntilMs: untilMs, nextSlotMs: Math.max(s.nextSlotMs, untilMs) }, { backoffMs, untilMs, started: true }];
+    // BRO-8898: a fixed pace is a guess (10/min still drew a refusal every ~4 min from the 16-shard sweep, 2026-12-07
+    // 15:28-15:58Z: 17 refusals, 1320/1800s paused). Each new refusal doubles the shared gap, capped at maxGapMs.
+    const learnedGapMs = Math.min(Math.max(gapMs, s.gapMs || 0) * 2, maxGapMs(host, gapMs));
+    return [{ ...s, backoffMs, backoffUntilMs: untilMs, nextSlotMs: Math.max(s.nextSlotMs, untilMs), gapMs: learnedGapMs, okStreak: 0 }, { backoffMs, untilMs, started: true, gapMs: learnedGapMs }];
   }, { dir, now });
   // BRO-8898: every refusal is on record (one that starts a backoff, or one absorbed by a running backoff), so the
   // refusal rate is measurable, not only the current state. Best effort: a log fault never fails the request.
-  try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host, reason, started: out.started, backoffMs: out.backoffMs, pid: process.pid }) + '\n'); } catch { /* best effort */ }
+  try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host, reason, started: out.started, backoffMs: out.backoffMs, gapMs: out.gapMs, pid: process.pid }) + '\n'); } catch { /* best effort */ }
   return { backoffMs: out.backoffMs, untilMs: out.untilMs };
 }
 
-/** A request answered: once the backoff window has passed, forget the doubling. */
-async function reportSuccess(host, { now = Date.now, dir = stateDir(), env = process.env } = {}) {
+// BRO-8898: the learned gap never exceeds one request a minute (Wayback) or 8x the configured floor (other hosts),
+// and eases back by a quarter after EASE_AFTER_OK answered requests in a row.
+const MAX_LEARNED_GAP_MS = Object.freeze({ [WAYBACK]: 60000 });
+const maxGapMs = (host, floorMs) => Math.max(floorMs, MAX_LEARNED_GAP_MS[host] || floorMs * 8);
+const EASE_AFTER_OK = 30;
+
+/** A request answered: once the backoff window has passed, forget the doubling; a long clean streak eases the learned gap. */
+async function reportSuccess(host, { now = Date.now, dir = stateDir(), env = process.env, gapMs = gapMsFor(host, env) } = {}) {
   if (disabled(env) || !host) return;
   try {
     const f = path.join(dir, `${host}.json`);
     const s = JSON.parse(fs.readFileSync(f, 'utf8'));
-    if (!s.backoffMs || now() < s.backoffUntilMs) return; // cheap unlocked pre-check: the common case writes nothing
+    // cheap unlocked pre-check: the common case (no backoff, no learned gap above the floor) writes nothing
+    if (!(s.gapMs > gapMs) && (!s.backoffMs || now() < s.backoffUntilMs)) return;
   } catch { return; }
-  await withState(host, (s) => (s.backoffMs && now() >= s.backoffUntilMs ? [{ ...s, backoffMs: 0, backoffUntilMs: 0 }, null] : [null, null]), { dir, now });
+  await withState(host, (s) => {
+    const t = now();
+    let next = null;
+    if (s.backoffMs && t >= s.backoffUntilMs) next = { ...s, backoffMs: 0, backoffUntilMs: 0 };
+    if (s.gapMs > gapMs && t >= s.backoffUntilMs) {
+      const base = next || s;
+      const okStreak = (s.okStreak || 0) + 1;
+      next = okStreak >= EASE_AFTER_OK ? { ...base, gapMs: Math.max(gapMs, Math.round(s.gapMs * 0.75)), okStreak: 0 } : { ...base, okStreak };
+    }
+    return [next, null];
+  }, { dir, now });
 }
 
 const LOAD_CODES = /ECONNREFUSED|ECONNRESET/;
