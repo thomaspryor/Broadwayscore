@@ -51037,13 +51037,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-07T00:06:35.933Z",
+      "lastSeen": "2026-12-07T00:15:20.861Z",
       "lastNotifiedAt": "2026-12-06T20:40:59.277Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": "BRO-8776",
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -53707,13 +53707,13 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-07T00:06:35.882Z",
+      "lastSeen": "2026-12-07T00:15:20.918Z",
       "lastNotifiedAt": "2026-12-06T11:56:46.037Z",
       "lastSurfacedAt": "2026-12-06T11:56:46.037Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 38
+      "silentRefires": 39
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53721,13 +53721,13 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-07T00:06:35.909Z",
+      "lastSeen": "2026-12-07T00:15:20.940Z",
       "lastNotifiedAt": "2026-12-06T11:56:46.068Z",
       "lastSurfacedAt": "2026-12-06T11:56:46.068Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 38
+      "silentRefires": 39
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -54763,13 +54763,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-07T00:06:35.952Z",
+      "lastSeen": "2026-12-07T00:15:20.891Z",
       "lastNotifiedAt": "2026-12-06T08:16:18.746Z",
       "lastSurfacedAt": "2026-12-06T08:16:18.746Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 40
+      "silentRefires": 41
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -55934,7 +55934,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-8849-void": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-8849-void",
       "firstSeen": "2026-12-06T23:46:37.224Z",
@@ -55944,7 +55944,8 @@
       "lastSurfacedAt": "2026-12-06T23:46:37.224Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-07T00:15:20.736Z"
     }
   }
 }
