@@ -685,6 +685,53 @@ test('BRO-8236 wiring: code_changed flows from the gate to the coalesce step', a
     const src = fs.readFileSync(new URL('./should-deploy-gate.js', import.meta.url), 'utf8');
     assert.match(src, /skipEnabled: process\.env\.GATE_SHOW_REFRESH_SKIP_ENABLED === 'true'/);
   });
+
+  // BRO-8853: a dispatch (source=land / none) is judged as a schedule tick, but its site diff holds
+  // public/data/shows/<slug>.json, so it logs content-changed. Per-show-data-only + covered => skip.
+  test('BRO-8853: per-show-data-only dispatch with coverage skips; a code dispatch builds', () => {
+    const perShow = ['public/data/shows/hamilton-broadway-2015.json', 'public/data/shows/wicked-broadway-2003.json'];
+    const dispatchData = { ...dataOnly, diffResult: 'dirty' }; // eventName stays 'schedule' for non-urgent dispatches
+    const before = decide(dispatchData);
+    assert.deepEqual(before, { proceed: true, reason: 'content-changed' });
+    const dec = { proceed: true, reason: 'content-changed' };
+    const gateIn = { skipEnabled: true, eventName: 'schedule', decision: dec, diffResult: 'dirty' };
+    assert.equal(gate.wantsPerShowDataReclassify(gateIn), true);
+    assert.equal(gate.isPerShowDataOnly(perShow), true);
+    assert.equal(evalWith().covered, true);
+    // the reclassified decision: diff treated as clean + covered
+    assert.deepEqual(decide({ ...dispatchData, diffResult: 'clean', showRefreshCovered: true }), { proceed: false, reason: gate.SHOW_REFRESH_COVERED });
+    // not covered: the original content-changed build stands (decide never sees showRefreshCovered)
+    assert.deepEqual(decide({ ...dispatchData, showRefreshCovered: false }), { proceed: true, reason: 'content-changed' });
+    // code in the range => not data-only, so it is never reclassified
+    for (const code of ['src/app/page.tsx', 'package.json', 'next.config.js', 'public/robots.txt', 'scripts/foo.js', 'data/show-schedules.json', 'public/data/shows/x.social.json', 'public/data/shows/sub/x.json', 'public/data/shows/x.json.bak']) {
+      assert.equal(gate.isPerShowDataOnly([...perShow, code]), false, code);
+    }
+    // an empty or missing file list (diff truncated/failed) never counts as data-only
+    assert.equal(gate.isPerShowDataOnly([]), false);
+    assert.equal(gate.isPerShowDataOnly(null), false);
+  });
+
+  test('BRO-8853: reclassify only for opt-in, non-disabled, routine content-changed with a dirty diff', () => {
+    const ok = { skipEnabled: true, eventName: 'schedule', decision: { proceed: true, reason: 'content-changed' }, diffResult: 'dirty' };
+    assert.equal(gate.wantsPerShowDataReclassify(ok), true);
+    assert.equal(gate.wantsPerShowDataReclassify({ ...ok, skipEnabled: false }), false, 'opt-in flag off');
+    assert.equal(gate.wantsPerShowDataReclassify({ ...ok, skipEnabled: undefined }), false);
+    assert.equal(gate.wantsPerShowDataReclassify({ ...ok, skipDisabled: true }), false, 'off switch');
+    assert.equal(gate.wantsPerShowDataReclassify({ ...ok, gateDisabled: true }), false, 'kill switch');
+    assert.equal(gate.wantsPerShowDataReclassify({ ...ok, eventName: 'workflow_dispatch' }), false, 'urgent explicit-ship keeps its semantics');
+    assert.equal(gate.wantsPerShowDataReclassify({ ...ok, diffResult: 'error' }), false);
+    for (const reason of ['code-changed', 'data-changed', 'staleness-backstop', 'explicit-ship']) {
+      assert.equal(gate.wantsPerShowDataReclassify({ ...ok, decision: { proceed: true, reason } }), false, reason);
+    }
+    assert.equal(gate.wantsPerShowDataReclassify({ ...ok, decision: { proceed: false, reason: 'min-interval' } }), false);
+  });
+
+  test('BRO-8853: main() wires the per-show reclassify after the coverage lookup', async () => {
+    const fs = await import('node:fs');
+    const src = fs.readFileSync(new URL('./should-deploy-gate.js', import.meta.url), 'utf8');
+    assert.match(src, /wantsPerShowDataReclassify\(\{ gateDisabled, skipDisabled: process\.env\.GATE_SHOW_REFRESH_SKIP_DISABLED === 'true', skipEnabled: process\.env\.GATE_SHOW_REFRESH_SKIP_ENABLED === 'true'/);
+    assert.match(src, /diffResult: 'clean', showRefreshCovered: true/);
+  });
 }
 
 test('BRO-8397: the gate pins the same Vercel project id as sync-vercel-env.js', async () => {

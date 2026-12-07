@@ -259,6 +259,27 @@ function wantsShowRefreshCheck({ gateDisabled, skipDisabled, skipEnabled = false
   return skipEnabled === true && !gateDisabled && !skipDisabled && eventName === 'schedule' && !!decision && decision.proceed === true && decision.reason === 'data-changed';
 }
 
+// BRO-8853: per-show data files the show-refresh store serves (a slug json, never a
+// sibling such as <slug>.social.json, which the store does not carry).
+const PER_SHOW_DATA_RE = /^public\/data\/shows\/[^/.]+\.json$/;
+
+/**
+ * Pure: is the whole site diff made of per-show data files only? Non-urgent
+ * dispatches (source=land / none) are judged like a schedule tick, but their
+ * range always holds public/data/shows/<slug>.json (a SITE_PATHS entry), so
+ * decide() says 'content-changed' and wantsShowRefreshCheck never fires. When
+ * this is true AND the store covers the change, the diff is treated as clean.
+ * An empty list (truncated or unlisted diff) is never data-only: fail safe.
+ */
+function isPerShowDataOnly(files) {
+  return Array.isArray(files) && files.length > 0 && files.every((f) => PER_SHOW_DATA_RE.test(f));
+}
+
+/** Pure: should main() re-judge a 'content-changed' decision as per-show data only? */
+function wantsPerShowDataReclassify({ gateDisabled, skipDisabled, skipEnabled = false, eventName, decision, diffResult }) {
+  return skipEnabled === true && !gateDisabled && !skipDisabled && eventName === 'schedule' && diffResult === 'dirty' && !!decision && decision.proceed === true && decision.reason === 'content-changed';
+}
+
 // git diff --quiet exit codes: 0 = no diff, 1 = diff, anything else = error.
 function classifyDiffExit(code) {
   if (code === 0) return 'clean';
@@ -655,6 +676,14 @@ function runDiff(baselineSha, headSha, paths = SITE_PATHS) {
   return { result, files };
 }
 
+/** Full changed-file list of baseline..head over SITE_PATHS ([] on any error: never data-only). */
+function listDiffFiles(baselineSha, headSha) {
+  try {
+    return git(['diff', '--name-only', '--no-renames', baselineSha, headSha, '--', ...SITE_PATHS], { maxBuffer: 64 * 1024 * 1024 })
+      .trim().split('\n').filter(Boolean);
+  } catch { return []; }
+}
+
 /**
  * Pure: the GITHUB_OUTPUT lines. BRO-8236: urgent + the live baseline (url, created ms)
  * feed the deploy job's pre-upload redundancy check (scripts/deploy-coalesce-gate.js).
@@ -770,6 +799,16 @@ async function main() {
     refresh = await showRefreshCoverage({ baseline, nowShas, deployCreatedMs });
     if (refresh.covered) decision = decide({ ...decideInput, showRefreshCovered: true });
   }
+  // BRO-8853: a 'content-changed' whose whole site diff is per-show data files is
+  // the same data-only change; ask the store, and treat the diff as clean if covered.
+  if (wantsPerShowDataReclassify({ gateDisabled, skipDisabled: process.env.GATE_SHOW_REFRESH_SKIP_DISABLED === 'true', skipEnabled: process.env.GATE_SHOW_REFRESH_SKIP_ENABLED === 'true', eventName, decision, diffResult: diff.result })) {
+    const all = listDiffFiles(baseline.sha, headSha);
+    if (isPerShowDataOnly(all)) {
+      const deployCreatedMs = baseline.ageSec != null ? baselineFetchedAtMs - Number(baseline.ageSec) * 1000 : null;
+      refresh = await showRefreshCoverage({ baseline, nowShas, deployCreatedMs });
+      if (refresh.covered) decision = decide({ ...decideInput, diffResult: 'clean', showRefreshCovered: true });
+    }
+  }
   const { proceed, reason } = decision;
 
   // BRO-8236: the pre-upload redundancy check may only stop a run whose live..HEAD range
@@ -800,7 +839,7 @@ async function main() {
 
 module.exports = {
   // Back-compat alias (pre-BRO-8198 name); the live value comes from resolveGateTiming().
-  STALENESS_BACKSTOP_SEC: DEFAULT_STALENESS_BACKSTOP_SEC, decide, isUrgent, isAlwaysShip, CODE_PATHS, URGENT_SOURCES, ALWAYS_SHIP_SOURCES, DEFAULT_MIN_INTERVAL_MIN, classifyDiffExit, compareDataShas, SITE_PATHS, SITE_DATA_FILES, DEFAULT_STALENESS_BACKSTOP_SEC, DATA_TRACKED_FILES, resolveEnvNumber, resolveGateTiming, diffWindowOpen, freshnessAlertHours, gateOutputLines, codeChangedFlag, SHOW_REFRESH_COVERED, wantsShowRefreshCheck, showRefreshCoverage, fetchReaderOn, runDiff };
+  STALENESS_BACKSTOP_SEC: DEFAULT_STALENESS_BACKSTOP_SEC, decide, isUrgent, isAlwaysShip, CODE_PATHS, URGENT_SOURCES, ALWAYS_SHIP_SOURCES, DEFAULT_MIN_INTERVAL_MIN, classifyDiffExit, compareDataShas, SITE_PATHS, SITE_DATA_FILES, DEFAULT_STALENESS_BACKSTOP_SEC, DATA_TRACKED_FILES, resolveEnvNumber, resolveGateTiming, diffWindowOpen, freshnessAlertHours, gateOutputLines, codeChangedFlag, SHOW_REFRESH_COVERED, wantsShowRefreshCheck, isPerShowDataOnly, wantsPerShowDataReclassify, PER_SHOW_DATA_RE, showRefreshCoverage, fetchReaderOn, runDiff };
 
 // `--meta-args`: print `<name>BlobSha=<git blob sha>` for each tracked file
 // present in data/, one per line, for vercel-deploy.yml to stamp onto the
