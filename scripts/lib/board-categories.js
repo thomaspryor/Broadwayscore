@@ -103,7 +103,9 @@ const TIER_BY_PRIORITY = { 1: 'p0p1', 2: 'p0p1', 3: 'p2', 4: 'p3' };
 const PARKED_REASON_RE = /^\s*PARKED\s*:(.*)$/gim;
 // A park only something outside the fleet can lift: a key or credential, money, or the owner's devices.
 // "key" alone, but not "key decision/question/point" (owner wording, not a credential).
-const REAL_BLOCK_RE = /\b(?:api[- ]?keys?|keys?(?!\s+(?:decisions?|questions?|points?|calls?|choices?)\b)|tokens?|credentials?|creds|spend(?:ing)?|credits?|budget|mac|launchd|iphone|simulator)\b/i;
+// "spend" is money, but not "spend(ing) a worker session / time / effort" (BRO-8915: two low-frequency
+// Sentry cards parked "before spending a worker session" were counted as needing the owner's money).
+const REAL_BLOCK_RE = /\b(?:api[- ]?keys?|keys?(?!\s+(?:decisions?|questions?|points?|calls?|choices?)\b)|tokens?|credentials?|creds|spend(?:ing)?(?!\s+(?:(?:a|an|the|another|more)\s+)?(?:worker|sessions?|time|effort|cycles?|runs?)\b)|credits?|budget|mac|launchd|iphone|simulator)\b/i;
 const MACHINE_FILED_RE = /notify-pending-commercial/i;
 const MACHINE_TITLE_RE = /^\s*BSC (?:Daily|Rebuild)\b/i;
 // Skip reasons meaning the dispatcher holds the card for the owner (BRO-6443).
