@@ -198,9 +198,10 @@ function memberBody(q, body) {
 }
 // `q` is always a real member query (never the synthetic merged one), so an older lane reading `q` still caches
 // a correct answer for that member (ship-check 2026-12-07).
-function writeGroup(file, rec) {
+function writeGroup(queuePath, rec) {
   const members = rec.members;
-  writeAtomic(file, { ...rec, file: undefined, showId: undefined, outletId: undefined, waiting: undefined, q: members[0].q, members });
+  const { queuePath: _omit, file: _legacy, ...body } = rec; // the in-memory path is not stored
+  writeAtomic(queuePath, { ...body, showId: undefined, outletId: undefined, waiting: undefined, q: members[0].q, members });
 }
 /**
  * Member queries that one CDX call may answer exactly: identical in every parameter but the title filter. A wider
@@ -225,13 +226,13 @@ function headQueries(members, split) {
  * re-queues it on its next pass. @returns remaining members
  */
 function commitGroup(x, answered, patch = {}) {
-  const cur = readJson(x.file);
+  const cur = readJson(x.queuePath);
   const base = cur && cur.q ? membersOf(cur) : x.members;
   const left = base.filter((m) => !answered.has(m.q));
-  if (!left.length) { try { fs.unlinkSync(x.file); } catch { /* gone */ } return left; }
+  if (!left.length) { try { fs.unlinkSync(x.queuePath); } catch { /* gone */ } return left; }
   const tries = { ...((cur && cur.tries) || x.tries || {}), ...(patch.tries || {}) };
   for (const q of answered) delete tries[q];
-  writeGroup(x.file, { ...(cur && cur.q ? cur : x), ...patch, tries, attempts: Math.max(0, ...left.map((m) => tries[m.q] || 0)), members: left });
+  writeGroup(x.queuePath, { ...(cur && cur.q ? cur : x), ...patch, tries, attempts: Math.max(0, ...left.map((m) => tries[m.q] || 0)), members: left });
   return left;
 }
 /**
@@ -273,7 +274,7 @@ function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}
     const target = groupFileOf(x.q, dir);
     let g = groups.get(target);
     if (!g) { g = { rec: null, sources: new Set() }; groups.set(target, g); } else st.mergedFiles++;
-    g.sources.add(x.file);
+    g.sources.add(x.queuePath);
     if (!live.length) continue;
     if (!g.rec) g.rec = { host: x.host || queryHost(x.q), queuedAt: x.queuedAt || now, attempts: x.attempts || 0, ...(x.lastTriedAt ? { lastTriedAt: x.lastTriedAt } : {}), ...(x.lastError ? { lastError: x.lastError } : {}), ...(x.split ? { split: true } : {}), group: groupKeyOf(x.q), members: [] };
     else { g.rec.queuedAt = Math.min(g.rec.queuedAt, x.queuedAt || now); g.rec.attempts = Math.min(g.rec.attempts, x.attempts || 0); }
@@ -291,7 +292,7 @@ function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}
 function listQueue({ dir = laneDir() } = {}) {
   const qd = path.join(dir, 'queue');
   let names = []; try { names = fs.readdirSync(qd).filter((n) => n.endsWith('.json')); } catch { return []; }
-  return names.map((n) => ({ ...(readJson(path.join(qd, n)) || {}), file: path.join(qd, n) })).filter((x) => x.q);
+  return names.map((n) => ({ ...(readJson(path.join(qd, n)) || {}), queuePath: path.join(qd, n) })).filter((x) => x.q);
 }
 
 /**
@@ -339,7 +340,7 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
   for (const x of listQueue({ dir }).sort(cmp)) {
     const ms = membersOf(x);
     const keep = ms.filter((m) => !isOverBroadPrefix(m.q));
-    if (keep.length < ms.length) { stats.dropped += memberQueries(ms).length - memberQueries(keep).length; if (keep.length) writeGroup(x.file, { ...x, members: keep }); else { try { fs.unlinkSync(x.file); } catch { /* gone */ } continue; } }
+    if (keep.length < ms.length) { stats.dropped += memberQueries(ms).length - memberQueries(keep).length; if (keep.length) writeGroup(x.queuePath, { ...x, members: keep }); else { try { fs.unlinkSync(x.queuePath); } catch { /* gone */ } continue; } }
     if (!byHost.has(x.host)) byHost.set(x.host, []);
     byHost.get(x.host).push(x);
   }
@@ -348,12 +349,12 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
   // One queued query: 'next' (carry on with this host), 'host_done' (host refused prefix queries), 'stop' (lane out of budget / no keys).
   const runOne = async (h, x) => {
     if (stats.stopped || now() - started > budgetMs - 5000) return 'stop';
-    if (refusedHosts({ dir, now: now() }).has(h)) { try { fs.unlinkSync(x.file); } catch { /* gone */ } return 'next'; }
+    if (refusedHosts({ dir, now: now() }).has(h)) { try { fs.unlinkSync(x.queuePath); } catch { /* gone */ } return 'next'; }
     // Members another pass already answered drop out; the file goes when none is left.
-    const fresh = (readJson(x.file) || x);
+    const fresh = (readJson(x.queuePath) || x);
     const members = membersOf(fresh).filter((m) => !readPrefixCache(m.q, { dir, now: now() }));
-    if (!members.length) { try { fs.unlinkSync(x.file); } catch { /* gone */ } return 'next'; }
-    x = { ...fresh, file: x.file, members };
+    if (!members.length) { try { fs.unlinkSync(x.queuePath); } catch { /* gone */ } return 'next'; }
+    x = { ...fresh, queuePath: x.queuePath, members };
     const qs = memberQueries(members);
     const asked = headQueries(members, x.split);
     x.q = mergedQuery(asked);
@@ -383,7 +384,7 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
       if (e && (e.status === 403 || e.kind === 'archive_auth_required')) {
         addRefusedHost(h, { dir, now: now() });
         for (const mq of qs) writePrefixCache(mq, { status: 'refused' }, { dir, now: now() }); // the whole host refuses prefix scans
-        try { fs.unlinkSync(x.file); } catch { /* gone */ }
+        try { fs.unlinkSync(x.queuePath); } catch { /* gone */ }
         stats.refused++; log(`${e.kind === 'archive_auth_required' ? 'auth-403' : '403'} ${h}: exact lookups only for a week`); return 'host_done';
       }
       // The shared limiter refused admission without a request (its backoff outlasts the lane budget): every
