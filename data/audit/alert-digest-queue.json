@@ -943,5 +943,36 @@
       }
     ],
     "queuedAt": "2026-12-07T21:23:44.347Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8883-archive-mirror",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-8883-archive-mirror",
+    "description": "land.yml did not land land/bro-8883-archive-mirror: the scripts-lib-tests gate went red at ffd0adfae1. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47924739257",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8883-archive-mirror"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "ffd0adfae1818e3633d184403c337a4bcfee5186"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47924739257"
+      }
+    ],
+    "queuedAt": "2026-12-07T21:43:55.202Z"
   }
 ]
