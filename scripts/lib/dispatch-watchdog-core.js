@@ -594,7 +594,7 @@ function stallDetectionDepth(plan, { now, staleSlotMs } = {}) {
   // A global hold this function does not know about (added to planSweep
   // without a flag here) must read as a policy pause, never as a failure:
   // an unknown hold can cost a missed page, never a false one.
-  const knownHolds = ['killSwitch', 'dayBudget', 'hourly', 'concurrency', 'claimOutage', 'spendHalt', 'diskPressure', 'memoryPressure'].filter(k => f[k]).length;
+  const knownHolds = ['killSwitch', 'dayBudget', 'hourly', 'concurrency', 'claimOutage', 'spendHalt', 'diskPressure', 'memoryPressure', 'refusalStreak'].filter(k => f[k]).length;
   const unknownHold = Array.isArray(b.globalHolds) && b.globalHolds.length > knownHolds;
   // The spend breaker (BRO-3924 R5) reserves liveNow x median job cost for
   // open slots, so the same never-closed slots that make the concurrency cap
@@ -610,7 +610,7 @@ function stallDetectionDepth(plan, { now, staleSlotMs } = {}) {
   // diskPressure (BRO-6430) is a known, deliberate hold: executeSweep raises
   // bsc-runner's disk-pressure digest alert for it, so it must not ALSO read
   // as a wedged dispatch flow.
-  const policyBlocking = !!(unknownHold || f.killSwitch || f.dayBudget || f.hourly || f.diskPressure || f.memoryPressure ||
+  const policyBlocking = !!(unknownHold || f.killSwitch || f.dayBudget || f.hourly || f.diskPressure || f.memoryPressure || f.refusalStreak ||
     (f.spendHalt && !spendFromStaleSlots) || (f.concurrency && !staleConcurrency));
   if (policyBlocking) return toDispatch;
   // Claims that never produced a launch are unfinished work the queue no
@@ -763,6 +763,29 @@ const CLAIM_LABEL_GRACE_MS = 15 * 60 * 1000;
 // for zero work. The watchdog's own disk hold uses a static floor and never
 // fired. Any refusal reason now backs the card off for this window.
 const ABANDONED_BACKOFF_MS = 30 * 60 * 1000;
+
+// BRO-8846: the per-card backoff alone still lets a sweep rotate through
+// the next queued P1s, each refused in turn (129 of the last 132 launches on
+// 2026-12-07 were 'job-abandoned'). When the newest REFUSAL_STREAK_N launch
+// outcomes are all refusals and the newest is inside the backoff window, hold
+// the whole sweep: one probe launch per window, not one per card per sweep.
+const REFUSAL_STREAK_N = 3;
+
+/** PURE. {reason, ts} when the last n launch outcomes were all refusals inside the window, else null. */
+function launchRefusalStreak(entries, { now, n = REFUSAL_STREAK_N, windowMs = ABANDONED_BACKOFF_MS } = {}) {
+  const list = Array.isArray(entries) ? entries : [];
+  const seen = [];
+  for (let i = list.length - 1; i >= 0 && seen.length < n; i--) {
+    const e = list[i];
+    if (!e || (e.event !== 'job-abandoned' && e.event !== 'job-spawned')) continue;
+    if (e.event !== 'job-abandoned') return null;
+    seen.push(e);
+  }
+  if (seen.length < n) return null;
+  const t = Date.parse(seen[0].ts || '');
+  if (!Number.isFinite(t) || now - t >= windowMs) return null;
+  return { reason: String(seen[0].reason || 'no reason recorded').slice(0, 160), ts: seen[0].ts };
+}
 
 /** PURE. The newest 'job-abandoned' row for taskId inside the backoff window, or null. */
 function recentAbandonment(taskId, entries, { now, windowMs = ABANDONED_BACKOFF_MS } = {}) {
@@ -1257,6 +1280,8 @@ function planSweep(entries, tasks, opts) {
   // BRO-8167: bsc-runner refuses every launch (ABANDONED 'memory-pressure:')
   // while the kernel's pressure verdict is not normal; hold like disk.
   if (memoryPressure) globalHolds.push('memory pressure (kernel vm pressure not normal) on this Mac — every launch would be refused until it recovers');
+  const refusalStreak = launchRefusalStreak(entries, { now });
+  if (refusalStreak) globalHolds.push(`launch refusals: the last ${REFUSAL_STREAK_N} launches were all refused by the runner (newest ${refusalStreak.ts}: ${refusalStreak.reason}); next probe after ${Math.round(ABANDONED_BACKOFF_MS / 60000)} min`);
   // Union — a NEW array, never an alias of globalHolds (an alias made every
   // cmux hold a global one again, which is the exact bug this split removes).
   // The narrative and every existing reader see the same list they always did;
@@ -1280,7 +1305,8 @@ function planSweep(entries, tasks, opts) {
     (autoTabs !== null && autoTabs >= CAPS.globalAutoTabs) ||
     spendBreaker.halt ||
     diskPressure ||
-    memoryPressure;
+    memoryPressure ||
+    !!refusalStreak;
 
   let budget = 0;
   if (!globalHolds.length) {
@@ -1351,6 +1377,7 @@ function planSweep(entries, tasks, opts) {
         spendHalt: !!spendBreaker.halt,
         diskPressure,
         memoryPressure: !!memoryPressure,
+        refusalStreak: !!refusalStreak,
       },
       awaitingClaimCount: awaitingClaim.length,
       laneEligible: eligibleForLane.length,
@@ -1445,7 +1472,7 @@ function renderNarrative(plan) {
 }
 
 module.exports = {
-  ABANDONED_BACKOFF_MS, recentAbandonment,
+  ABANDONED_BACKOFF_MS, recentAbandonment, REFUSAL_STREAK_N, launchRefusalStreak,
   NO_FURTHER_DISPATCH_EVENTS,
   WATCHDOG_SAFETY_NET_PREFIX,
   WATCHDOG_EVENTS, structuralGuardRefusal, CAPS, WATCHDOG_TAB_PREFIX, WATCHDOG_TAB_MARKER, LAUNCHER_LEAK_HOLD_PREFIX,
