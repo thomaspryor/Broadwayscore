@@ -1,0 +1,92 @@
+// BRO-8906: the lane must be over, drain included, at least 10 min before its CI step is killed (Galileo night 2026-12-06:
+// 285 min cap, 270 window, the verified-live poll for the last batch ran into the cap).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const M = require('../../scripts/lib/opening-night-lane/lane-stop-margin.js');
+const MIN = 60000;
+const WF = fs.readFileSync(path.join(ROOT, '.github/workflows/opening-night-lane-live.yml'), 'utf8');
+
+test('hard stop leaves at least the margin before the step cap', () => {
+  for (const cap of [285, 120, 60]) {
+    const t = M.laneStopTimes({ stepCapMin: cap, windowMin: 270 });
+    assert.ok(cap * MIN - t.hardStopMs >= M.MIN_MARGIN_MIN * MIN, `cap ${cap}`);
+  }
+});
+
+test('a margin below 10 min is raised to 10', () => {
+  assert.equal(M.laneStopTimes({ stepCapMin: 285, windowMin: 270, marginMin: 1 }).hardStopMs, 275 * MIN);
+});
+
+test('the window ends early enough that a batch at the edge still gets the drain', () => {
+  const t = M.laneStopTimes({ stepCapMin: 285, windowMin: 275 });
+  assert.equal(t.windowMs, (285 - 10 - M.DEFAULT_DRAIN_MIN) * MIN);
+  assert.ok(t.hardStopMs - t.windowMs >= M.DEFAULT_DRAIN_MIN * MIN);
+});
+
+test('a window shorter than the cap allows is kept as is', () => {
+  assert.equal(M.laneStopTimes({ stepCapMin: 285, windowMin: 120 }).windowMs, 120 * MIN);
+});
+
+test('no step cap (replay, rehearsal, local run): window unchanged, no hard stop', () => {
+  assert.deepEqual(M.laneStopTimes({ windowMin: 270 }), { windowMs: 270 * MIN, hardStopMs: undefined });
+  assert.deepEqual(M.laneStopTimes({}), { windowMs: undefined, hardStopMs: undefined });
+});
+
+test('verify timeout is cut to the hard stop, never raised, never below one poll', () => {
+  const start = 1000000; const hard = 275 * MIN; const full = 30 * MIN;
+  assert.equal(M.clampVerifyTimeoutMs({ timeoutMs: full, startMs: start, hardStopMs: hard, nowMs: start + 270 * MIN + 30000 }), 5 * MIN - 30000);
+  assert.equal(M.clampVerifyTimeoutMs({ timeoutMs: full, startMs: start, hardStopMs: hard, nowMs: start + 10 * MIN }), full);
+  assert.equal(M.clampVerifyTimeoutMs({ timeoutMs: full, startMs: start, hardStopMs: hard, nowMs: start + 300 * MIN }), M.MIN_VERIFY_MS);
+  assert.equal(M.clampVerifyTimeoutMs({ timeoutMs: full, startMs: start, hardStopMs: undefined, nowMs: start }), full);
+});
+
+test('the Galileo case: last batch at the window edge cannot poll past the hard stop', () => {
+  const t = M.laneStopTimes({ stepCapMin: 285, windowMin: 270 });
+  const start = 0;
+  const publishedAt = t.windowMs + 3 * MIN; // a batch dispatched just after the window edge
+  const timeout = M.clampVerifyTimeoutMs({ timeoutMs: 30 * MIN, startMs: start, hardStopMs: t.hardStopMs, nowMs: publishedAt });
+  assert.ok(publishedAt + timeout <= t.hardStopMs);
+  assert.ok(285 * MIN - (publishedAt + timeout) >= 10 * MIN);
+});
+
+test('workflow: the lane step cap env equals the step timeout-minutes (they cannot drift)', () => {
+  const step = WF.split('- name: Run the lane')[1].split('- name:')[0];
+  const cap = step.match(/timeout-minutes:\s*(\d+)/)[1];
+  const env = step.match(/OPENING_NIGHT_LANE_STEP_CAP_MIN:\s*'(\d+)'/)[1];
+  assert.equal(env, cap);
+});
+
+test('driver and runner wire the hard stop (a revert of the wiring fails here)', () => {
+  const drv = fs.readFileSync(path.join(ROOT, 'scripts/lib/opening-night-lane/driver.js'), 'utf8');
+  const run = fs.readFileSync(path.join(ROOT, 'scripts/lib/opening-night-lane/lane-runner.js'), 'utf8');
+  assert.match(drv, /OPENING_NIGHT_LANE_STEP_CAP_MIN/);
+  assert.match(drv, /hardStopMs/);
+  assert.match(run, /clampVerifyTimeoutMs/);
+});
+
+test('workflow discards public/data build output after the lane and before any push step', () => {
+  const lane = WF.indexOf('- name: Run the lane');
+  const i = WF.indexOf('Discard the lane\'s local public/data build output');
+  assert.ok(i > lane, 'after the lane step');
+  assert.ok(i < WF.indexOf('- name: Push scored reviews to review-texts', lane), 'before the first push step');
+  assert.ok(i < WF.indexOf('- name: Commit scraper-spend ledger', lane), 'before the spend ledger push');
+  assert.match(WF.slice(i, i + 700), /git checkout -- public\/data/);
+});
+
+test('no push step in the lane job stages public/data', () => {
+  const job = WF.split('night:\n')[1] || WF;
+  assert.doesNotMatch(job, /git add[^\n]*public\/data/);
+});
+
+test('drain does not start another publish after the hard stop (re-queued rows would loop past the cap)', () => {
+  const run = fs.readFileSync(path.join(ROOT, 'scripts/lib/opening-night-lane/lane-runner.js'), 'utf8');
+  assert.match(run, /const pastHardStop = \(\) => hardStopMs >= 0 && now\(\) - t0 >= hardStopMs/);
+  assert.match(run, /!abandonPending\(\) && !pastHardStop\(\) && guard\+\+ < 20/);
+  assert.match(run, /!abandonPending\(\) && !pastHardStop\(\) && publishErrors\(\)/);
+});
