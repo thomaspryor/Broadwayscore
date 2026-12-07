@@ -161,9 +161,9 @@ function priorRunVenuesFor(repoDir, show) {
   try { const all = JSON.parse(fs.readFileSync(path.join(repoDir, 'data', 'shows.json'), 'utf8')); const o = (Array.isArray(all) ? all : all.shows || []).find((x) => x && x.id === show.transferOf); return o && o.venue ? [o.venue] : []; } catch { return []; }
 }
 
-/** {criticName, outletId} of this show's rows in reviews.json, so the lane's syndication check sees published primaries. */
+/** {criticName, outletId, contentTier, assignedScore} (BRO-8904: the tier and score, so a teaser already on the site is seen as one) of this show's rows in reviews.json, so the lane's syndication check sees published primaries. */
 function onDiskRowsFor(reviewsFile, showId) {
-  try { return JSON.parse(fs.readFileSync(reviewsFile, 'utf8')).reviews.filter((r) => r && r.showId === showId).map((r) => ({ criticName: r.criticName, outletId: r.outletId })); } catch { return []; }
+  try { return JSON.parse(fs.readFileSync(reviewsFile, 'utf8')).reviews.filter((r) => r && r.showId === showId).map((r) => ({ criticName: r.criticName, outletId: r.outletId, contentTier: r.contentTier, manualContentTier: r.manualContentTier, assignedScore: r.assignedScore })); } catch { return []; }
 }
 
 /** Show Score's same-title guards need the curated URL map and every show; without them the adapter refuses to run. */

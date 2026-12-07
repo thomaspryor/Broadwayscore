@@ -466,7 +466,7 @@ function hasFullerSecondary(showDir, primaryFileName, primaryData, { fileNames, 
  * forScoring checks eligibility before a score exists; publishing callers keep
  * requiring a valid score so a failed scoring attempt cannot drop the primary.
  */
-function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNames, forScoring = false, show } = {}) {
+function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNames, forScoring = false, show, readSecondary } = {}) {
   if (!primaryData || !STUB_PRIMARY_TIERS.has(primaryData.contentTier) || primaryData.manualContentTier) return null;
   const critic = primaryData.criticName;
   const ovr = marketPrimacyOverride(critic, show); // BRO-7957: the Daily News is the primary on a NYC-era show
@@ -475,6 +475,8 @@ function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNa
   const fs = require('fs');
   const path = require('path');
   let names;
+  // BRO-8904: `readSecondary(name)` lets the lane ask the same question of reviews.json rows (no files): the rows are
+  // already past the include gates and scored, so the file-only exclusion chain is replaced by "live and scored".
   try { names = fileNames || fs.readdirSync(showDir); } catch { return null; }
   // Conservative on purpose (BRO-7327 review): exactly ONE secondary file for this critic may exist
   // (two complete secondaries would both ship once the primary stands aside = double count), and it
@@ -488,9 +490,11 @@ function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNa
   if (_fullerInFlight.has(secPath)) return null; // explainExclusion(sec) -> hasLive... -> back here
   _fullerInFlight.add(secPath);
   try {
-    const sec = JSON.parse(fs.readFileSync(secPath, 'utf8'));
+    const sec = readSecondary ? readSecondary(secFiles[0]) : JSON.parse(fs.readFileSync(secPath, 'utf8'));
+    if (!sec) return null;
     if (sec.criticName && criticFileSlug(sec.criticName) !== criticFileSlug(critic)) return null;
     if (!(sec.contentTier === 'complete' && isLiveSyndicationPrimary(sec, secPath))) return null;
+    if (readSecondary) return typeof sec.assignedScore === 'number' ? secFiles[0] : null;
     const guards = require('./review-guards');
     if (!forScoring && !(typeof sec.assignedScore === 'number' && guards.hasValidScore(sec))) return null;
     return guards.explainExclusion(sec, _showFor(sec.showId), secPath, { ignoreKnownSyndication: true, forScoring }) === null ? secFiles[0] : null;
