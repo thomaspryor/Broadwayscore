@@ -118,3 +118,23 @@ test('replay: a text-less (paywalled) undated review with no evidence is held, n
   await run;
   assert.equal(getDoc().reviews.length, 0);
 });
+
+test('driver wiring: priorRunUrlsFor / priorRunVenuesFor read the transferOf show from the data files', () => {
+  const { priorRunUrlsFor, priorRunVenuesFor } = require('../../scripts/lib/opening-night-lane/driver.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8910-drv-'));
+  fs.mkdirSync(path.join(dir, 'data'));
+  const rf = path.join(dir, 'reviews.json');
+  fs.writeFileSync(rf, JSON.stringify({ reviews: [{ showId: SHOW.transferOf, url: BERK }, { showId: 'other', url: 'https://x.test/a' }] }));
+  fs.writeFileSync(path.join(dir, 'data', 'shows.json'), JSON.stringify([{ id: SHOW.transferOf, venue: 'Berkeley Repertory Theatre' }]));
+  try {
+    assert.deepEqual(priorRunUrlsFor(rf, SHOW), [BERK]);
+    assert.deepEqual(priorRunVenuesFor(dir, SHOW), ['Berkeley Repertory Theatre']);
+    assert.deepEqual(priorRunUrlsFor(rf, { id: 'new-show' }), []);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('driver passes priorRunUrls and priorRunVenues on to runLaneNight (source check on the real wiring)', () => {
+  const src = fs.readFileSync(new URL('../../scripts/lib/opening-night-lane/driver.js', import.meta.url), 'utf8');
+  assert.match(src, /priorRunUrls: priorRunUrlsFor\(reviewsFile, show\), priorRunVenues: priorRunVenuesFor\(repoDir, show\)/);
+  assert.match(src, /onDiskUrls, onDiskRows, priorRunUrls, priorRunVenues, now, wait,/);
+});
