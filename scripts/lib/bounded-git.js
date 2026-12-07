@@ -12,8 +12,8 @@ const { spawn } = require('child_process');
 const DEFAULT_TIMEOUT_MS = 120 * 1000;
 const live = new Set();
 
-function killGroup(pid) {
-  try { process.kill(-pid, 'SIGKILL'); } catch { /* already gone */ }
+function killGroup(pid, sig = 'SIGKILL') {
+  try { process.kill(-pid, sig); } catch { /* already gone */ }
 }
 
 let hooked = false;
@@ -47,12 +47,18 @@ function runBounded(cmd, args, { timeoutMs = DEFAULT_TIMEOUT_MS, cwd, timeoutMes
     let timedOut = false;
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { if (err.length < 64 * 1024) err += d; });
-    const timer = setTimeout(() => { timedOut = true; killGroup(child.pid); }, timeoutMs);
-    const done = (fn) => { clearTimeout(timer); live.delete(child.pid); fn(); };
+    // SIGTERM first: git removes its lock files (shallow.lock) on a catchable signal, SIGKILL leaves them behind.
+    let hardKill = null;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      killGroup(child.pid, 'SIGTERM');
+      hardKill = setTimeout(() => killGroup(child.pid), 3000);
+    }, timeoutMs);
+    const done = (fn) => { clearTimeout(timer); if (hardKill) clearTimeout(hardKill); live.delete(child.pid); fn(); };
     child.on('error', (e) => done(() => reject(e)));
     child.on('close', (code, signal) => done(() => {
-      // Also clear any grandchild that outlived git itself.
-      killGroup(child.pid);
+      // Also clear any grandchild that outlived git itself (only while the group may still exist).
+      if (timedOut || signal) killGroup(child.pid);
       if (timedOut) {
         const e = new Error(`${cmd} ${args[0]} timed out after ${Math.round(timeoutMs / 1000)}s and was stopped${timeoutMessage ? `: ${timeoutMessage}` : ''}`);
         e.timedOut = true;
