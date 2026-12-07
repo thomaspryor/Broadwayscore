@@ -31,7 +31,7 @@ test('run-rate divides by days present, not a flat 30', () => {
 
 test('no prior week on record is stated, not invented', () => {
   const e = buildWeeklyScraperCostEmail(ledger(5));
-  assert.match(e.text, /no prior week on record/);
+  assert.match(e.text, /no full prior week on record/);
 });
 
 test('ScrapingBee appears only with real new usage', () => {
@@ -52,4 +52,10 @@ test('plain English: no em dashes, under 200 words, empty ledger returns null', 
   assert.ok(!/—/.test(e.text + e.html + e.subject));
   assert.ok(e.text.split(/\s+/).length < 200);
   assert.equal(buildWeeklyScraperCostEmail([]), null);
+});
+
+test('a partial prior week is not compared against a full week', () => {
+  const e = buildWeeklyScraperCostEmail(ledger(10)); // only 3 days precede the last 7
+  assert.match(e.text, /no full prior week on record/);
+  assert.doesNotMatch(e.text, /the week before/);
 });

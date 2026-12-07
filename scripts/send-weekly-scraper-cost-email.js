@@ -28,11 +28,12 @@ function weekKey(d = new Date()) {
   const to = process.env.OWNER_EMAIL;
   if (!process.env.RESEND_API_KEY || !to) { console.error('RESEND_API_KEY or OWNER_EMAIL not set'); process.exit(1); }
   const wk = weekKey();
-  const subject = `${email.subject} (${wk})`;
+  const needle = `Scraper cost (${wk})`;
+  const subject = email.subject.replace('Scraper cost', needle);
   if (!force) {
-    const earlier = await findEarlierSend({ subjectNeedle: `(${wk})`, to });
-    if (earlier && subject.includes('Scraper cost')) { console.log(`Already sent this week (${earlier.id}); skipping.`); return; }
+    const earlier = await findEarlierSend({ subjectNeedle: needle, to });
+    if (earlier) { console.log(`Already sent this week (${earlier.id}); skipping.`); return; }
   }
   const r = await sendOwnerEmail({ subject, html: enforceTypeFloor(email.html), to, keyPrefix: 'scraper-cost', weekKey: wk, payloadHash: String(Math.round(email.totalMonthly)) });
-  console.log(`Sent "${subject}" (id ${r.id})`);
+  console.log(`Sent weekly scraper cost email for ${wk} (id ${r.id})`);
 })().catch((e) => { console.error(`Send failed: ${e.message}`); process.exit(1); });
