@@ -4,11 +4,13 @@
  * Pure planning plus one query; scripts/owner-hold-sweep.js does the writes.
  */
 
+const { TERMINAL_STATE_TYPES, TERMINAL_STATE_TYPES_GQL } = require('./linear-state-types.js');
+
 const LABEL = 'awaiting-owner';
-const CLOSED_TYPES = ['completed', 'canceled'];
+const CLOSED_TYPES = TERMINAL_STATE_TYPES;
 
 const QUERY = `query($after: String) {
-  issues(first: 100, after: $after, filter: { labels: { name: { eqIgnoreCase: "${LABEL}" } }, state: { type: { in: ["completed", "canceled"] } } }) {
+  issues(first: 100, after: $after, filter: { labels: { name: { eqIgnoreCase: "${LABEL}" } }, state: { type: { in: ${TERMINAL_STATE_TYPES_GQL} } } }) {
     nodes { id identifier title state { name type } labels(first: 50) { nodes { id name } } }
     pageInfo { hasNextPage endCursor }
   }
