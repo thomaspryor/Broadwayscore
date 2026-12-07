@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-6130-galileo-dn",
   "planId": "4eb1d55d-3034-40a2-ae9c-32728298436b",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-07T06:43:30.812Z",
   "submitter": {
     "name": null,
@@ -41,5 +41,24 @@
         "description": "galileo-2026/nydailynews--chris-jones--on-2026-12-06.json: llmPullQuote"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-07T06:52:11.595Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "galileo-2026/nydailynews--chris-jones--on-2026-12-06.json humanReviewScore: null -> 66"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "galileo-2026/nydailynews--chris-jones--on-2026-12-06.json humanReviewNote: null -> \"Same Chris Jones review as the full-text Chicago Tribune copy (5.8k chars), which the ensemble scored 66; the DN page was a 628-char paywall teaser scored 70 at low confidence. Opening-night watch 2026-12-06.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "galileo-2026/nydailynews--chris-jones--on-2026-12-06.json llmPullQuote: null -> \"'Galileo' delivers dazzling visuals and virtuosic pop-rock performances by a cast led by Raul Esparza and Jeremy Kushnier, but a clunky book drags the show down from the heavens.\""
+    }
+  ],
+  "executedIn": "ci"
 }
