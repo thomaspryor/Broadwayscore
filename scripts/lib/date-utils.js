@@ -156,6 +156,9 @@ function normalizeDate(dateStr, opts = {}) {
       if (utcWritten && parsed.getUTCHours() === 0 && parsed.getUTCMinutes() === 0 && parsed.getUTCSeconds() === 0) return parsed.toISOString().slice(0, 10);
       return localDateString(parsed, zoneFor(opts) || tzForUrl(opts && opts.url));
     }
+    // BRO-8865: an ISO partial ('2026', '2026-10') is parsed as UTC midnight, so local getters slipped it
+    // to the previous day west of UTC (Mac: 2026-09-30; CI on UTC: 2026-10-01). Read it in UTC everywhere.
+    if (/^\d{4}(-\d{2})?$/.test(cleaned)) return validateCalendarDate(parsed.getUTCFullYear(), parsed.getUTCMonth() + 1, parsed.getUTCDate());
     return validateCalendarDate(parsed.getFullYear(), parsed.getMonth() + 1, parsed.getDate());
   }
 
@@ -226,7 +229,9 @@ function toDateMs(value) {
  */
 function toUtcDayMs(value) {
   const s = value == null ? '' : String(value).trim();
-  const day = /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : normalizeDate(s);
+  // Month-only 'YYYY-MM' (a deliberate stored shape, BRO-7890) is the 1st, as the old slice parse
+  // read it; normalizeDate would slip it to the previous day west of UTC.
+  const day = /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : /^\d{4}-\d{2}$/.test(s) ? `${s}-01` : normalizeDate(s);
   return day ? Date.parse(day + 'T00:00:00Z') : NaN;
 }
 

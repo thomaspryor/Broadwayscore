@@ -44,4 +44,12 @@ test('toUtcDayMs: ISO, ISO timestamp and ordinal land on the same UTC midnight; 
   const want = Date.parse('2024-04-11T00:00:00Z');
   for (const v of ['2024-04-11', '2024-04-11T23:30:00Z', 'April 11th, 2024', '11th April 2024']) assert.equal(toUtcDayMs(v), want, v);
   for (const v of [null, undefined, '', 'garbage', 'For a previous production']) assert.ok(Number.isNaN(toUtcDayMs(v)), String(v));
+  assert.equal(toUtcDayMs('2026-10'), Date.parse('2026-10-01T00:00:00Z'), 'month-only stays the 1st (UTC)');
+});
+
+test('normalizeDate: ISO partials keep their own day in every time zone (UTC read, like CI)', () => {
+  const { normalizeDate } = require('./date-utils.js');
+  assert.equal(normalizeDate('2026-10'), '2026-10-01');
+  assert.equal(normalizeDate('2026'), '2026-01-01');
+  assert.equal(normalizeDate('Oct 2026'), '2026-10-01');
 });
