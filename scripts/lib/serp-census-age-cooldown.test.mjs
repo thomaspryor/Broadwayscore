@@ -1,6 +1,8 @@
 // BRO-8932: age-tiered census cooldown. Requires the real function.
-const assert = require('assert');
-const { censusCooldownHoursFor, shouldRunSerpCensus } = require('./lib/serp-review-census');
+import assert from 'node:assert';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { censusCooldownHoursFor, shouldRunSerpCensus } = require('./serp-review-census');
 const now = Date.parse('2026-12-07T12:00:00Z');
 const open = (d) => ({ openingDate: new Date(now - d * 864e5).toISOString().slice(0, 10), status: 'open' });
 assert.strictEqual(censusCooldownHoursFor(open(1), now), 6);
