@@ -1,31 +1,21 @@
 {
-  "generatedAt": "2026-12-06T11:07:53.254Z",
-  "bannerText": "90/97 Done(14d) verified on main · 1 FAILED · 0 vacuous · 10 stuck-but-done · 2 mis-armed, needs re-arming (BRO-7721, BRO-6219)",
+  "generatedAt": "2026-12-07T11:51:41.870Z",
+  "bannerText": "132/148 Done(14d) verified on main · 3 FAILED · 0 vacuous · 13 stuck-but-done · 4 mis-armed, needs re-arming (BRO-7754, BRO-7721, BRO-6219, +1 more)",
   "items": [
     {
-      "title": "FAILED BRO-7389 — Root cause: first pass keeps getting no full text from nytimes (Off-Broadway, 3 shows in 30 days)",
-      "detail": "TAP version 13 # Subtest: the three BRO-7389 shows are in the window on their opening night + 1 day ok 1 - the three BRO-7389 shows are in the window on their opening night + 1 da…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7389/root-cause-first-pass-keeps-getting-no-full-text-from-nytimes-off"
+      "title": "FAILED BRO-8773 — Stop sessions carding work they could do now (BACKLOG-OK must name a blocker)",
+      "detail": "TAP version 13",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8773/stop-sessions-carding-work-they-could-do-now-backlog-ok-must-name-a"
     },
     {
-      "title": "STUCK BRO-8739 — P1: review-text backlog needs a full link-search sweep (2,123 of 2,685 older reviews never searched; nightly pace = 30+ nights before any can be closed)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8739/p1-review-text-backlog-needs-a-full-link-search-sweep-2123-of-2685"
+      "title": "FAILED BRO-8615 — Sibling misroute: 56 un-baselined hits left after priorRuns fix (JCS Drury Lane first)",
+      "detail": "✗ review-texts not found at <checkout>/data/review-texts (worktree without data symlinks?)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8615/sibling-misroute-56-un-baselined-hits-left-after-priorruns-fix-jcs"
     },
     {
-      "title": "STUCK BRO-8727 — BSC Daily: Data quality: missed opening-night broadcasts",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8727/bsc-daily-data-quality-missed-opening-night-broadcasts"
-    },
-    {
-      "title": "STUCK BRO-8565 — Data audit failing: Run autoclear-vs-ensemble corpus test (needs review-texts)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8565/data-audit-failing-run-autoclear-vs-ensemble-corpus-test-needs-review"
-    },
-    {
-      "title": "STUCK BRO-8465 — commercial-pending-moulin-rouge — recoupment claim needs review",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8465/commercial-pending-moulin-rouge-recoupment-claim-needs-review"
+      "title": "FAILED BRO-8559 — BSC Daily: Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
+      "detail": "[check-health-row-absent] FAIL: \"Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)\" still listed in the 2026-12-07T11:37:05.360…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8559/bsc-daily-corpus-drift-wrongproduction-reviews-of-a-production-missing"
     },
     {
       "title": "STUCK BRO-8241 — P1: Opening night miss: Seven Guitars (2026-11-23)",
@@ -38,10 +28,20 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8237/land-push-with-skip-ci-in-the-commit-message-never-starts-landyml-wait"
     },
     {
-      "title": "STUCK BRO-7102 — Main stays red too long: escalation that dispatches, auto-revert of breaking landings, per-spec E2E signatures, deduped filing, cause tags",
+      "title": "STUCK BRO-8880 — P1: gap sweep: shards overrun budget by 30 min since BRO-8862, 4h idle between passes, paid SERP re-spent on Wayback-only-pending reviews",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7102/main-stays-red-too-long-escalation-that-dispatches-auto-revert-of"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8880/p1-gap-sweep-shards-overrun-budget-by-30-min-since-bro-8862-4h-idle"
+    },
+    {
+      "title": "STUCK BRO-8876 — Opening-night lane: Talkin Broadway source failing on 2026-12-06 press nights",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8876/opening-night-lane-talkin-broadway-source-failing-on-2026-12-06-press"
+    },
+    {
+      "title": "STUCK BRO-8866 — P1: Wayback prefix queue cannot drain: 8975 queued (3126 duplicates, ~500 over-broad), lane answered 15 in 3h while the sweep ran; reviews cannot close until it drains",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8866/p1-wayback-prefix-queue-cannot-drain-8975-queued-3126-duplicates-500"
     }
   ],
-  "moreCount": 3
+  "moreCount": 8
 }
