@@ -23,6 +23,7 @@ import ScrollRow from '@/components/ScrollRow';
 import { SHELF_MAX_ITEMS } from '@/lib/market-list-window';
 import { creativeTeamSearchText } from '@/lib/creative-team-search';
 import { useHydrationSafeNow } from '@/hooks/useHydrationSafeNow';
+import { REVIEWS_SORT, REVIEWS_SORT_CHIP_KEY, compareByReviewCount, withReviewsSortChip } from '@/lib/review-count-sort';
 
 // Serialized show data passed from server component
 export interface OffWestEndShow {
@@ -64,8 +65,8 @@ interface OffWestEndPageClientProps {
 
 // URL parameter values
 type StatusParam = 'now_playing' | 'previews' | 'closed' | 'all';
-type SortParam = 'recent' | 'recent_asc' | 'score_desc' | 'score_asc' | 'alpha' | 'alpha_desc' | 'audience_buzz' | 'audience_asc';
-const SORT_PARAMS: SortParam[] = ['recent', 'recent_asc', 'score_desc', 'score_asc', 'alpha', 'alpha_desc', 'audience_buzz', 'audience_asc'];
+type SortParam = 'recent' | 'recent_asc' | 'score_desc' | 'score_asc' | 'alpha' | 'alpha_desc' | 'audience_buzz' | 'audience_asc' | 'reviews';
+const SORT_PARAMS: SortParam[] = ['recent', 'recent_asc', 'score_desc', 'score_asc', 'alpha', 'alpha_desc', 'audience_buzz', 'audience_asc', 'reviews'];
 type TypeParam = 'all' | 'musical' | 'play' | 'opera';
 // Internal filter values
 type StatusFilter = 'all' | 'open' | 'previews' | 'closed';
@@ -397,6 +398,8 @@ function OffWestEndPageInner({ shows, archiveHash, totalShows, totalReviews, mar
         }
         case 'alpha':
           return a.title.toLowerCase().localeCompare(b.title.toLowerCase());
+        case 'reviews':
+          return compareByReviewCount(a, b);
         case 'alpha_desc':
           return b.title.toLowerCase().localeCompare(a.title.toLowerCase());
         case 'recent_asc':
@@ -459,9 +462,12 @@ function OffWestEndPageInner({ shows, archiveHash, totalShows, totalReviews, mar
       ...prev,
       type: DEFAULT_TYPE,
       status: DEFAULT_STATUS,
+      // The panel's own sort (BRO-8901) resets with the rest of the panel.
+      sort: prev.sort === REVIEWS_SORT ? DEFAULT_SORT : prev.sort,
     }));
     const live = new URLSearchParams(window.location.search);
     Array.from(PANEL_PARAM_KEYS).forEach((k) => live.delete(k));
+    if (live.get('sort') === REVIEWS_SORT) live.delete('sort');
     const qs = live.toString();
     replaceLocationSearch(qs ? `/off-west-end?${qs}` : '/off-west-end');
   }, []);
@@ -518,7 +524,7 @@ function OffWestEndPageInner({ shows, archiveHash, totalShows, totalReviews, mar
         />
         <div className="absolute inset-y-0 right-2 flex items-center">
           <FilterButton
-            activeCount={panel.activeCount}
+            activeCount={panel.activeCount + (sort === REVIEWS_SORT ? 1 : 0)}
             isOpen={isPanelOpen}
             onClick={() => setIsPanelOpen((v) => !v)}
             controlsId="advanced-filter-panel"
@@ -528,8 +534,8 @@ function OffWestEndPageInner({ shows, archiveHash, totalShows, totalReviews, mar
 
       <div className="mb-2 sm:mb-4">
         <ActiveFilterChips
-          chips={panel.chips}
-          onRemove={panel.removeChip}
+          chips={withReviewsSortChip(panel.chips, sort === REVIEWS_SORT)}
+          onRemove={(key) => (key === REVIEWS_SORT_CHIP_KEY ? updateParams({ sort: null }) : panel.removeChip(key))}
           onClearAll={handlePanelClearAll}
         />
       </div>
@@ -546,6 +552,10 @@ function OffWestEndPageInner({ shows, archiveHash, totalShows, totalReviews, mar
         onDateRangesChange={panel.setDateRanges}
         onClearAll={handlePanelClearAll}
         resultCount={panel.filteredShows.length}
+        sortByReviews={{
+          active: sort === REVIEWS_SORT,
+          onToggle: () => updateParams({ sort: sort === REVIEWS_SORT ? null : REVIEWS_SORT }),
+        }}
         groups={panel.filterGroups}
       />
 
