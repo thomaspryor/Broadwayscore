@@ -830,7 +830,7 @@ async function validatePlaybillShow(show, log) {
   // BRO-7737: the nearest same-titled page was another run (other market, years away). That is
   // "no page for this show", not a list of mismatches: no-playbill-url is the existing
   // definitive, non-blocking outcome, and it can never clear a recorded mismatch.
-  const wrongPage = wrongProductionPage({ mismatches, venueCheck });
+  const wrongPage = wrongProductionPage({ mismatches, venueCheck, category: show.category });
   if (wrongPage) {
     log(`  ⚠ page rejected: describes a different production (${wrongPage} far off): ${urlResult.url}`);
     return {

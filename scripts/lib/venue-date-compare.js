@@ -352,13 +352,26 @@ function compareShow(show, parsed, playbillUrl) {
  */
 const WRONG_PAGE_YEAR_GAP = 2;
 const WRONG_PAGE_DATE_DAYS = 365;
-function wrongProductionPage({ mismatches, venueCheck }) {
-  if (venueCheck !== 'different' || !mismatches || !mismatches.some(m => m.field === 'venue')) return null;
+function wrongProductionPage({ mismatches, venueCheck, category = null }) {
+  if (!mismatches || !mismatches.some(m => m.field === 'venue')) return null;
+  // compareShow downgrades a recorded venue difference to 'unverified' when an undated upcoming
+  // show's page describes a run that already closed (BRO-5975). The venue row still stands, so
+  // that case is read as different here too (BRO-8915).
+  if (venueCheck !== 'different' && venueCheck !== 'unverified') return null;
   if (mismatches.some(m => m.field === 'market')) return 'market';
   const yr = mismatches.find(m => m.field === 'opening-year');
   if (yr && Math.abs(Number(yr.playbill) - Number(yr.shows)) >= WRONG_PAGE_YEAR_GAP) return 'year';
-  const od = mismatches.find(m => m.field === 'openingDate');
-  if (od && od.deltaDays > WRONG_PAGE_DATE_DAYS) return 'date';
+  // BRO-8915: a closing date a year or more away is another run too. ally-off-broadway-2027 (an
+  // undated upcoming show, so no opening-year row) drew "The Ally" 2024 at the Public, closing
+  // 1015 days earlier, and failed audit-provisional-venues every night on it.
+  const od = mismatches.find(m => (m.field === 'openingDate' || m.field === 'closingDate') && m.deltaDays > WRONG_PAGE_DATE_DAYS);
+  if (od) return 'date';
+  // BRO-8915: a regional production IS its house. Playbill's "Regional" pages are other
+  // companies' stagings of the title, so a different house in the same year is another
+  // production, not a wrong venue in shows.json: escaped-alone-tron-regional-2024 (Tron
+  // Theatre, Glasgow) drew Yale Repertory Theatre's 2024 run. It is still surfaced as a
+  // rejected page (validate-show-venue's "confirm venue and year by hand" warning).
+  if (category === 'regional') return 'venue';
   return null;
 }
 

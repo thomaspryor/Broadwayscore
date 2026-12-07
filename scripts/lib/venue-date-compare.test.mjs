@@ -1050,6 +1050,30 @@ test('BRO-7737: venueVariantMatch handles complex/room, "at house", Y/YMCA, rena
   assert.ok(!venueVariantMatch('Almeida Theatre', 'The Maria Theatre', 'off-west-end'));
 });
 
+test('BRO-8915: wrongProductionPage rejects a far closing date and a different regional house', async () => {
+  const { wrongProductionPage, compareShow } = await import('./venue-date-compare.js');
+  // Undated upcoming show, page is a 2024 run that closed: no opening-year row, only venue + closingDate.
+  const allyShow = { id: 'ally-off-broadway-2027', category: 'off-broadway', venue: 'East Village Basement', status: 'upcoming', openingDate: null, closingDate: '2027-01-17' };
+  const ally = compareShow(allyShow,
+    { titleParse: { venue: 'Public Theater/Anspacher Theater', market: 'Off-Broadway', year: 2024 }, dates: { closingDate: '2024-04-07' }, tagLine: { revivalStatus: 'unknown' } },
+    'https://playbill.com/production/the-ally-off-broadway-public-theater-anspacher-theater-2024');
+  assert.ok(ally.mismatches.some(m => m.field === 'closingDate'));
+  assert.equal(wrongProductionPage({ ...ally, category: allyShow.category }), 'date');
+  // Regional show, same year, another company's house: another production.
+  const escShow = { id: 'escaped-alone-tron-regional-2024', category: 'regional', venue: 'Tron Theatre, Glasgow', status: 'closed', openingDate: null };
+  const esc = compareShow(escShow,
+    { titleParse: { venue: 'Yale Repertory Theatre', market: 'Regional', year: 2024 }, dates: {}, tagLine: { revivalStatus: 'unknown' } },
+    'https://playbill.com/production/escaped-alone-regional-yale-repertory-theatre-2024');
+  assert.equal(wrongProductionPage({ ...esc, category: 'regional' }), 'venue');
+  // Same page facts for an off-Broadway show keep the mismatch: venue data there is checkable.
+  assert.equal(wrongProductionPage({ ...esc, category: 'off-broadway' }), null);
+  // A regional show whose venue AGREES is never rejected, whatever else differs.
+  const same = compareShow({ ...escShow, openingDate: '2024-03-01' },
+    { titleParse: { venue: 'Tron Theatre, Glasgow', market: 'Regional', year: 2024 }, dates: { openingDate: '2024-06-01' }, tagLine: { revivalStatus: 'unknown' } },
+    'https://playbill.com/production/escaped-alone-regional-tron-theatre-2024');
+  assert.equal(wrongProductionPage({ ...same, category: 'regional' }), null);
+});
+
 test('BRO-7737: wrongProductionPage flags another run, not a wrong date on the right page', async () => {
   const { wrongProductionPage, compareShow } = await import('./venue-date-compare.js');
   const cinderella = compareShow(
