@@ -62,10 +62,16 @@ function partitionAwaitingRebuild(violators, rebuiltAtMs, opts = {}) {
   const actionable = [];
   const cutoff = Number.isFinite(rebuiltAtMs) ? rebuiltAtMs : null;
   const graceFloor = Number.isFinite(opts.graceMs) && Number.isFinite(opts.nowMs) ? opts.nowMs - opts.graceMs : null;
+  const futureCeiling = graceFloor !== null ? opts.nowMs + 10 * 60 * 1000 : null; // 10 min clock skew
   for (const v of violators || []) {
     const seen = v && v.earliestSeenAt ? Date.parse(v.earliestSeenAt) : NaN;
-    if (cutoff !== null && Number.isFinite(seen) && seen > cutoff) awaitingRebuild.push(v);
-    else if (graceFloor !== null && Number.isFinite(seen) && seen > graceFloor) awaitingRebuild.push(v);
+    // Grace mode (BRO-8881): a future-dated stamp, or one older than the grace,
+    // is never deferred — a hard age ceiling over BOTH deferral branches, so a
+    // stalled rebuild or bad stamp cannot hide a gap indefinitely.
+    const inWindow = graceFloor === null || (seen > graceFloor && seen <= futureCeiling);
+    if (!inWindow) actionable.push(v);
+    else if (cutoff !== null && Number.isFinite(seen) && seen > cutoff) awaitingRebuild.push(v);
+    else if (graceFloor !== null && Number.isFinite(seen)) awaitingRebuild.push(v);
     else actionable.push(v);
   }
   return { awaitingRebuild, actionable };

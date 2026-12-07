@@ -413,6 +413,7 @@ function auditOutletRegistry() {
           files: [],
           urls: [],
           shows: new Set(),
+          hasUndatedFile: false, // any file without firstSeenAt => fail closed (BRO-8881)
           earliestSeenAt: null, // oldest firstSeenAt/textFetchedAt across this outlet's files (BRO-4401 awaiting-rebuild rule)
         });
       }
@@ -424,7 +425,8 @@ function auditOutletRegistry() {
         // a file the rebuild never registers be deferred on every cycle forever
         // (review finding). A file with no firstSeenAt is simply never deferred.
         const seenAt = review.firstSeenAt || null;
-        if (seenAt && (!outletData.earliestSeenAt || seenAt < outletData.earliestSeenAt)) outletData.earliestSeenAt = seenAt;
+        if (!seenAt) outletData.hasUndatedFile = true;
+        else if (!outletData.earliestSeenAt || Date.parse(seenAt) < Date.parse(outletData.earliestSeenAt)) outletData.earliestSeenAt = seenAt;
       }
       if (reviewOutlet) outletData.displayNames.push(reviewOutlet);
       outletData.files.push(reviewFile.fullPath);
@@ -516,7 +518,7 @@ function auditOutletRegistry() {
           exampleFile: data.files[0],
           displayNames: [...new Set(data.displayNames)], // Unique display names
           urls: data.urls,
-          earliestSeenAt: data.earliestSeenAt || null,
+          earliestSeenAt: data.hasUndatedFile ? null : (data.earliestSeenAt || null), // undated file => never deferred
         });
       }
     }
