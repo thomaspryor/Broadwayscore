@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "skipped",
-    "postedDetectionFailingSince": "2026-12-07T21:27:59.143Z",
+    "postedDetection": "ok",
+    "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-07T21:28:12.252Z"
+    "lastRun": "2026-12-07T22:37:39.307Z"
   },
   "drafts": {
     "rent-west-end-2026": {
@@ -3999,26 +3999,26 @@
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for Kilgallen. 57/100 from 10 critics, and most of the pushback is about the musical form",
-      "body": "I found 10 reviews: 0 raves, 2 positive, 4 mixed, 4 negative. Audiences are at a C- (across Show Score, Theatr, and Mezzanine), though only 11 users have rated it so far.\n\nhttps://broadwayscorecard.com/show/kilgallen-off-broadway\n\nA lot of the complaints are about the format more than the story. David Barbour at Lighting & Sound America wrote \"Why its creators saw this murky tale of intrigue in musical theatre terms is anyone's guess.\" Zachary Stewart at TheaterMania said the effort can't overcome the feeling that \"the musical form is the wrong fit for Kilgallen’s story.\"\n\nMeanwhile Brian Scott Lipton at Cititour was one of the positive ones, saying it \"unquestionably succeeds in reviving her memory and leading audiences to learn more about her.\" Donna Vivino also earns praise in the reviews.\n\nI haven't seen this one yet, and I remain undecided on going. Anyone seen it?",
-      "why": "It leads with the show and the number, then gives the one thing the critics keep circling (is a musical the wrong format for this story?), with a positive voice in the mix so it reads as curious instead of piling on.",
-      "expectedPushback": "\"Ten reviews and a C- from 11 people isn't enough to say anything, and a number can't tell me whether a show is worth seeing.\"",
-      "suggestedReply": "Fair, ten reviews is a small pile, and I mostly wanted to share what people actually wrote. Curious whether it plays differently in the room than on the page.",
+      "title": "Reviews are in for Kilgallen. 57/100 from 10 critics, and the complaints are mostly about the musical form, not the story",
+      "body": "It opened at Theater at St. Jean's, and I found 10 reviews: 0 raves, 2 positive, 4 mixed, 4 negative. Audiences are harsher, at an F (across Show Score, Theatr, and Mezzanine, 17 ratings so far).\n\nhttps://broadwayscorecard.com/show/kilgallen-off-broadway\n\nBrian Scott Lipton at Cititour was one of the positive ones, writing that it \"unquestionably succeeds in reviving her memory and leading audiences to learn more about her.\" Meanwhile Zachary Stewart at TheaterMania wrote \"Unfortunately, all that palpable effort cannot quite overcome the feeling that the musical form is the wrong fit for Kilgallen’s story.\" David Barbour at Lighting & Sound America went further: \"the format proves inadequate, even unsuitable to their goals.\" Donna Vivino gets praise.\n\nIt's the lowest critic score of the 27 shows currently running Off-Broadway on the site, but the pile is mixed more than uniformly pan.\n\nI haven't seen this one yet, and I'm undecided on going. Anyone seen it?",
+      "why": "The hook is that critics keep separating an interesting story from the choice to make it a musical, which gives the 57 some meaning without treating it as a verdict, and it ends with a real question for people who've seen it.",
+      "expectedPushback": "Who cares about the score, it's art, and ranking it last out of 27 feels harsh for a small show.",
+      "suggestedReply": "Fair, and I'm not telling anyone to skip it. I mostly wanted to pass along what the critics actually wrote, and the audience grade is a real outlier, so I'm curious what people who've seen it think.",
       "personalLines": [
-        "I haven't seen this one yet, and I remain undecided on going.",
-        "I haven't seen this one yet. The format complaints have me curious, but I'm not rushing.",
-        "I haven't seen this one yet. Not sure it's for me, but I'd like to hear from someone who's been."
+        "I haven't seen this one yet, and I'm undecided on going.",
+        "I haven't seen this one yet. The reviews have me curious about the story more than the musical, so I'm still undecided.",
+        "I haven't seen this one yet, and I'm in no rush. Would you go?"
       ],
-      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+Kilgallen.+57%2F100+from+10+critics%2C+and+most+of+the+pushback+is+about+the+musical+form&text=I+found+10+reviews%3A+0+raves%2C+2+positive%2C+4+mixed%2C+4+negative.+Audiences+are+at+a+C-+%28across+Show+Score%2C+Theatr%2C+and+Mezzanine%29%2C+though+only+11+users+have+rated+it+so+far.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fkilgallen-off-broadway%0A%0AA+lot+of+the+complaints+are+about+the+format+more+than+the+story.+David+Barbour+at+Lighting+%26+Sound+America+wrote+%22Why+its+creators+saw+this+murky+tale+of+intrigue+in+musical+theatre+terms+is+anyone%27s+guess.%22+Zachary+Stewart+at+TheaterMania+said+the+effort+can%27t+overcome+the+feeling+that+%22the+musical+form+is+the+wrong+fit+for+Kilgallen%E2%80%99s+story.%22%0A%0AMeanwhile+Brian+Scott+Lipton+at+Cititour+was+one+of+the+positive+ones%2C+saying+it+%22unquestionably+succeeds+in+reviving+her+memory+and+leading+audiences+to+learn+more+about+her.%22+Donna+Vivino+also+earns+praise+in+the+reviews.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Kilgallen.+57%2F100+from+10+critics%2C+and+most+of+the+pushback+is+about+the+musical+form&text=I+found+10+reviews%3A+0+raves%2C+2+positive%2C+4+mixed%2C+4+negative.+Audiences+are+at+a+C-+%28across+Show+Score%2C+Theatr%2C+and+Mezzanine%29%2C+though+only+11+users+have+rated+it+so+far.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fkilgallen-off-broadway%0A%0AA+lot+of+the+complaints+are+about+the+format+more+than+the+story.+David+Barbour+at+Lighting+%26+Sound+America+wrote+%22Why+its+creators+saw+this+murky+tale+of+intrigue+in+musical+theatre+terms+is+anyone%27s+guess.%22+Zachary+Stewart+at+TheaterMania+said+the+effort+can%27t+overcome+the+feeling+that+%22the+musical+form+is+the+wrong+fit+for+Kilgallen%E2%80%99s+story.%22%0A%0AMeanwhile+Brian+Scott+Lipton+at+Cititour+was+one+of+the+positive+ones%2C+saying+it+%22unquestionably+succeeds+in+reviving+her+memory+and+leading+audiences+to+learn+more+about+her.%22+Donna+Vivino+also+earns+praise+in+the+reviews.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
+      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+Kilgallen.+57%2F100+from+10+critics%2C+and+the+complaints+are+mostly+about+the+musical+form%2C+not+the+story&text=It+opened+at+Theater+at+St.+Jean%27s%2C+and+I+found+10+reviews%3A+0+raves%2C+2+positive%2C+4+mixed%2C+4+negative.+Audiences+are+harsher%2C+at+an+F+%28across+Show+Score%2C+Theatr%2C+and+Mezzanine%2C+17+ratings+so+far%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fkilgallen-off-broadway%0A%0ABrian+Scott+Lipton+at+Cititour+was+one+of+the+positive+ones%2C+writing+that+it+%22unquestionably+succeeds+in+reviving+her+memory+and+leading+audiences+to+learn+more+about+her.%22+Meanwhile+Zachary+Stewart+at+TheaterMania+wrote+%22Unfortunately%2C+all+that+palpable+effort+cannot+quite+overcome+the+feeling+that+the+musical+form+is+the+wrong+fit+for+Kilgallen%E2%80%99s+story.%22+David+Barbour+at+Lighting+%26+Sound+America+went+further%3A+%22the+format+proves+inadequate%2C+even+unsuitable+to+their+goals.%22+Donna+Vivino+gets+praise.%0A%0AIt%27s+the+lowest+critic+score+of+the+27+shows+currently+running+Off-Broadway+on+the+site%2C+but+the+pile+is+mixed+more+than+uniformly+pan.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+undecided+on+going.+Anyone+seen+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Kilgallen.+57%2F100+from+10+critics%2C+and+the+complaints+are+mostly+about+the+musical+form%2C+not+the+story&text=It+opened+at+Theater+at+St.+Jean%27s%2C+and+I+found+10+reviews%3A+0+raves%2C+2+positive%2C+4+mixed%2C+4+negative.+Audiences+are+harsher%2C+at+an+F+%28across+Show+Score%2C+Theatr%2C+and+Mezzanine%2C+17+ratings+so+far%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fkilgallen-off-broadway%0A%0ABrian+Scott+Lipton+at+Cititour+was+one+of+the+positive+ones%2C+writing+that+it+%22unquestionably+succeeds+in+reviving+her+memory+and+leading+audiences+to+learn+more+about+her.%22+Meanwhile+Zachary+Stewart+at+TheaterMania+wrote+%22Unfortunately%2C+all+that+palpable+effort+cannot+quite+overcome+the+feeling+that+the+musical+form+is+the+wrong+fit+for+Kilgallen%E2%80%99s+story.%22+David+Barbour+at+Lighting+%26+Sound+America+went+further%3A+%22the+format+proves+inadequate%2C+even+unsuitable+to+their+goals.%22+Donna+Vivino+gets+praise.%0A%0AIt%27s+the+lowest+critic+score+of+the+27+shows+currently+running+Off-Broadway+on+the+site%2C+but+the+pile+is+mixed+more+than+uniformly+pan.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+undecided+on+going.+Anyone+seen+it%3F",
       "crosspostSubreddit": "Broadway",
-      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Kilgallen.+57%2F100+from+10+critics%2C+and+most+of+the+pushback+is+about+the+musical+form&text=I+found+10+reviews%3A+0+raves%2C+2+positive%2C+4+mixed%2C+4+negative.+Audiences+are+at+a+C-+%28across+Show+Score%2C+Theatr%2C+and+Mezzanine%29%2C+though+only+11+users+have+rated+it+so+far.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fkilgallen-off-broadway%0A%0AA+lot+of+the+complaints+are+about+the+format+more+than+the+story.+David+Barbour+at+Lighting+%26+Sound+America+wrote+%22Why+its+creators+saw+this+murky+tale+of+intrigue+in+musical+theatre+terms+is+anyone%27s+guess.%22+Zachary+Stewart+at+TheaterMania+said+the+effort+can%27t+overcome+the+feeling+that+%22the+musical+form+is+the+wrong+fit+for+Kilgallen%E2%80%99s+story.%22%0A%0AMeanwhile+Brian+Scott+Lipton+at+Cititour+was+one+of+the+positive+ones%2C+saying+it+%22unquestionably+succeeds+in+reviving+her+memory+and+leading+audiences+to+learn+more+about+her.%22+Donna+Vivino+also+earns+praise+in+the+reviews.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
+      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Kilgallen.+57%2F100+from+10+critics%2C+and+the+complaints+are+mostly+about+the+musical+form%2C+not+the+story&text=It+opened+at+Theater+at+St.+Jean%27s%2C+and+I+found+10+reviews%3A+0+raves%2C+2+positive%2C+4+mixed%2C+4+negative.+Audiences+are+harsher%2C+at+an+F+%28across+Show+Score%2C+Theatr%2C+and+Mezzanine%2C+17+ratings+so+far%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fkilgallen-off-broadway%0A%0ABrian+Scott+Lipton+at+Cititour+was+one+of+the+positive+ones%2C+writing+that+it+%22unquestionably+succeeds+in+reviving+her+memory+and+leading+audiences+to+learn+more+about+her.%22+Meanwhile+Zachary+Stewart+at+TheaterMania+wrote+%22Unfortunately%2C+all+that+palpable+effort+cannot+quite+overcome+the+feeling+that+the+musical+form+is+the+wrong+fit+for+Kilgallen%E2%80%99s+story.%22+David+Barbour+at+Lighting+%26+Sound+America+went+further%3A+%22the+format+proves+inadequate%2C+even+unsuitable+to+their+goals.%22+Donna+Vivino+gets+praise.%0A%0AIt%27s+the+lowest+critic+score+of+the+27+shows+currently+running+Off-Broadway+on+the+site%2C+but+the+pile+is+mixed+more+than+uniformly+pan.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+undecided+on+going.+Anyone+seen+it%3F",
       "emailedAt": "2026-12-07T11:57:53.837Z",
       "reminderAt": "2026-12-07T11:57:53.837Z",
       "emailedScore": 57,
       "emailedReviewCount": 10,
       "updateCount": 4,
-      "refreshedAt": "2026-12-07T21:19:18.451Z",
+      "refreshedAt": "2026-12-07T22:37:39.307Z",
       "previousScore": 57,
       "previousReviewCount": 10
     },
@@ -4189,14 +4189,11 @@
       "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=22+reviews+are+in+for+Global+Majority+at+the+Bush.+57%2F100%2C+with+a+lot+of+critics+liking+the+premise+more+than+the+follow-through&text=I+found+22+reviews%3A+2+raves%2C+6+positive%2C+7+mixed%2C+7+negative.+It+opened+at+the+Bush+Theatre%2C+and+audiences+are+at+a+B+%28across+Show+Score+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fglobal-majority-off-west-end%0A%0AHolly+O%27Mahony+at+Time+Out+London+wrote+%22as+a+grisly+race+drama%2C+it+leaves+plenty+to+chew+over.%22+Meanwhile+Anya+Ryan+at+London+Theatre+found+it+%22an+overlong+drama+that+fails+to+bite.%22+Sarah+Hemming+at+the+FT+said+%22The+power+struggle+we+watch+takes+place+in+a+vacuum%22+and+wanted+it+to+touch+the+real+world+more.%0A%0ASo+plenty+of+people+liked+the+setup+and+the+performances%2C+and+wanted+more+from+the+play+around+them.+Which+I+GET%2C+when+the+idea+is+this+big.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
-      "emailedAt": "2026-12-07T21:21:53.944Z",
-      "reminderAt": "2026-12-07T21:21:53.944Z",
-      "emailedScore": 56,
-      "emailedReviewCount": 21,
-      "updateCount": 1,
-      "refreshedAt": "2026-12-07T21:28:12.252Z",
-      "previousScore": 56,
-      "previousReviewCount": 21
+      "emailedAt": "2026-12-07T22:38:59.528Z",
+      "reminderAt": "2026-12-07T22:38:59.528Z",
+      "emailedScore": 57,
+      "emailedReviewCount": 22,
+      "updateCount": 2
     }
   }
 }
