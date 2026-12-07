@@ -16,6 +16,12 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { computeDeployLimit } = require('./lib/opening-night-lane/deploy-limit.js');
+const { hasHelpFlag } = require('./lib/cli-help.js');
+
+if (hasHelpFlag(process.argv.slice(2))) {
+  console.log('Usage: node scripts/replay-lane-deploy-durations.js --from=ISO --to=ISO [--write] [--runs=ID,ID]\nReads real vercel-deploy.yml runs through gh api (read-only) and prints the computed lane deploy limit; --write saves data/audit/lane-deploy-durations.json (refused if any problem is reported).');
+  process.exit(0);
+}
 
 const REPO = 'thomaspryor/broadwayscore';
 const OUT = path.join(__dirname, '..', 'data', 'audit', 'lane-deploy-durations.json');
