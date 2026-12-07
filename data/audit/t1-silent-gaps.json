@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T16:50:26.174Z",
+  "generatedAt": "2026-12-07T18:23:00.061Z",
   "windowDays": 45,
   "showsScanned": 281,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 681.8044927777778,
+      "fileAgeHours": 683.3443544444444,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 659.2560761111112,
+      "nonTerminalAgeHours": 660.7988225,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 260.62393388888887,
+      "fileAgeHours": 262.1638077777778,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 190.43567027777777,
+      "nonTerminalAgeHours": 191.97841666666667,
       "needsManualRecovery": true
     },
     {
@@ -58,10 +58,34 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 651.0363111111111,
+      "fileAgeHours": 652.5761961111111,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 649.8916311111111,
+      "nonTerminalAgeHours": 651.4343775,
       "needsManualRecovery": true
+    },
+    {
+      "showId": "the-little-match-girl-off-west-end-2026",
+      "title": "The Little Match Girl",
+      "openingDate": "2026-12-05",
+      "file": "thestage--unknown.json",
+      "outletId": "thestage",
+      "tier": 1,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://thestage.co.uk/reviews/ballo-arthur-pita-the-little-match-girl-review",
+      "recovery": {
+        "attempted": true,
+        "ok": false,
+        "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+      },
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/ingest-review-from-url.js --show=the-little-match-girl-off-west-end-2026 --url=https://thestage.co.uk/reviews/ballo-arthur-pita-the-little-match-girl-review --outlet=thestage   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2026-12-07T17:58:05.014Z",
+      "fileAgeHours": 0.415085,
+      "gapSeenAt": "2026-12-07T18:23:00.061Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
     }
   ],
   "contradictions": []
