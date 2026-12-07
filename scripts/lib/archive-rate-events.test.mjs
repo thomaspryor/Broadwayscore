@@ -41,6 +41,10 @@ test('a prefix-scan 503 (per-query overload) is not a refusal event', async () =
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('the default shared Wayback pace stays at or below 10 requests a minute (20/min kept this Mac refused)', () => {
+  assert.ok(L.gapMsFor(L.WAYBACK, {}) >= 6000, `gap ${L.gapMsFor(L.WAYBACK, {})}ms`);
+});
+
 test('an unwritable event log never fails the request path', async () => {
   const dir = tmp();
   fs.mkdirSync(path.join(dir, L.EVENTS_FILE)); // a directory where the file should be: append throws

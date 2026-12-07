@@ -28,8 +28,9 @@ function defaultDeps() {
     isNotFoundHtml: (html) => require('./soft-404-body').isNotFoundHtml(html),
     listCaptureTimestamps: (url, opts) => require('./fetch-archive-fallback').listCaptureTimestamps(url, opts),
     archiveSnapshotFetchUrl: (url, ts) => require('./archive-snapshot-url').archiveSnapshotFetchUrl(url, ts),
+    // BRO-8898: Wayback snapshot reads share the archive limiter (they ran unpaced beside the paced lookups).
     fetchText: async (url) => {
-      const r = await fetch(url, { headers: { 'User-Agent': 'BroadwayScorecard/1.0' }, signal: AbortSignal.timeout(30000) });
+      const r = await require('./fetch-archive-fallback').archiveFetch(url, { timeoutMs: 30000, headers: { 'User-Agent': 'BroadwayScorecard/1.0' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.text();
     },

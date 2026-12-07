@@ -278,7 +278,7 @@ function fallbackShareNow(issues, nowMs) {
     // broken record reaches nightsInWindow's skipped list and holds the share off.
     const near = (s) => !(Date.parse(s.openingDate) < nowMs - 30 * 86400000);
     const shows = (Array.isArray(raw) ? raw : raw.shows).filter((s) => s && require('./lib/venue-classification').isBroadwayCategory(s) && near(s));
-    nights = require('./lib/lane-code-freeze.js').nightsInWindow(shows, nowMs, require('./lib/press-night-record').defaultEmbargoAt);
+    nights = require('./lib/lane-code-freeze.js').nightsInWindow(shows, nowMs);
   } catch { nights = null; }
   const turn = fallbackShareTurn({ nowMs, p0Open, nights });
   if (turn.why !== 'not-this-turn') console.error(`[cloud-worker-pick] P2/P3 share: ${turn.why}`);

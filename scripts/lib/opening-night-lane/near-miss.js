@@ -273,6 +273,10 @@ function formatPressSignals(show, night, { nearMisses = [], gaps = [], sourceHea
       else if (inboxShown === MAX_INBOX_LINES + 1) lines.push(`...and ${inboxTotal - MAX_INBOX_LINES} more inbox URL(s) (opening-night-lane-inbox.js list --show=${show.id})`);
       continue;
     }
+    if (h.kind === 'held-undated') { // BRO-8910: an undated review of a transferred/revival show the lane cannot prove is tonight's
+      lines.push(`REVIEW HELD, NEEDS A CHECK (${h.outletId || 'outlet'}): ${h.url}`, `  ${h.reason || 'no proof it is about this production'}. Open it; if it is tonight's review, add it: \`node scripts/opening-night-lane-inbox.js add --show=${show.id} --url=${h.url}\``);
+      continue;
+    }
     if (h.kind === 'aggregator-parity') {
       lines.push(`AGGREGATORS AHEAD: aggregators cite ${h.aggregatorCount} review(s) of this show for 15+ min; ${h.ours} of them are live on the site`,
         ...(h.missing || []).slice(0, 8).map((m) => `  not live (${m.outletId || 'outlet?'}${m.via ? `, cited by ${m.via}` : ''}, ${m.ageMin} min): ${m.url}\n    ${ingestCommand(show.id, m).primary ? `add it: \`${ingestCommand(show.id, m).primary}\`` : 'open the Google link, then add the outlet\'s own article URL with opening-night-lane-inbox.js add'}`));
@@ -283,8 +287,9 @@ function formatPressSignals(show, night, { nearMisses = [], gaps = [], sourceHea
   }
   const parity = sourceHealth.filter((h) => h.kind === 'aggregator-parity');
   const inboxProblems = sourceHealth.filter((h) => h.kind === 'inbox-problem');
-  const problems = sourceHealth.length - parity.length - inboxProblems.length;
-  const title = `Press night ${show.id} ${night}: ${nearMisses.length} near-miss, ${gaps.length} found-not-live${problems ? `, ${problems} source problem(s)` : ''}${parity.length ? `, aggregators ahead (${parity[0].ours}/${parity[0].aggregatorCount} live)` : ''}${inboxProblems.length ? `, ${inboxProblems.length} inbox URL(s) not published` : ''}`;
+  const held = sourceHealth.filter((h) => h.kind === 'held-undated');
+  const problems = sourceHealth.length - parity.length - inboxProblems.length - held.length;
+  const title = `Press night ${show.id} ${night}: ${nearMisses.length} near-miss, ${gaps.length} found-not-live${problems ? `, ${problems} source problem(s)` : ''}${parity.length ? `, aggregators ahead (${parity[0].ours}/${parity[0].aggregatorCount} live)` : ''}${inboxProblems.length ? `, ${inboxProblems.length} inbox URL(s) not published` : ''}${held.length ? `, ${held.length} review(s) held, needs a check` : ''}`;
   return { title, description: lines.join('\n') };
 }
 
