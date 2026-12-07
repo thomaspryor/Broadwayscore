@@ -342,7 +342,7 @@ const TUNING_KEYS = ['passIntervalMs', 'maxPasses', 'startedAt', 'latency', 'pol
  */
 function wireLaneNight({
   show, night, openingDate, timeZone, ledgerDir, adaptersConfig = {}, laneFetch, recorder = null, scoreText, fetchPorts, publishPorts, makePublishPorts, forkClock,
-  now, wait, reviewTextsDir, onDiskUrls, onDiskRows, priorRunUrls = [], priorRunVenues = [], showScoreGuards: guards, search: rawSearch, decodeImpl, windowMs, hardStopMs, tuning = {} , preembargo = null, settleComparative = null,
+  now, wait, reviewTextsDir, onDiskUrls, onDiskRows, priorRunUrls = [], priorRunVenues = [], showScoreGuards: guards, search: rawSearch, decodeImpl, windowMs, hardStopMs, tuning = {}, preembargo = null, settleComparative = null,
   onPressSignals = null, claimSourceAlarm = null,
   manualInbox = null,
 } = {}) {
