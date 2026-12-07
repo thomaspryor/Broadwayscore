@@ -21,7 +21,7 @@ const card = (extra, over = {}) => {
   };
 };
 const traitsOf = (c) => bc.cardTraits(c, { nowMs: NOW.getTime() }).traits;
-const ASK = 'DECISION NEEDED: Ship the new homepage or keep the old one?\nWhy this is your call: it is a taste call.';
+const ASK = 'DECISION NEEDED: Ship the new homepage or keep the old one?\nWhy this is your call: it is a taste call.\nOption A - Ship: new look live / old look gone.\nOption B - Keep: no change / new work waits.\nMy recommendation: A because it tests better.\nDefault: nothing ships.';
 
 test('a gated card with no question carries the trait', () => {
   const t = traitsOf(card('Owner must decide whether to keep this.'));

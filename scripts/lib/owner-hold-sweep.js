@@ -233,8 +233,8 @@ function realBlockQuestion(issue) {
   const text = [
     `DECISION NEEDED: Keep "${title}" waiting for you, or close it?`,
     `Why this is your call: it waits on something only you can give${reason ? ` (${reason})` : ''}.`,
-    'Option A, keep it: it stays parked until you do that step / it keeps sitting on the board.',
-    'Option B, close it: the board gets lighter / the work is dropped (you can reopen it in Linear).',
+    'Option A - keep it: it stays parked until you do that step / it keeps sitting on the board.',
+    'Option B - close it: the board gets lighter / the work is dropped (you can reopen it in Linear).',
     'My recommendation: A if you plan to do the step this month, otherwise B.',
     'Default: it stays parked.',
   ].join('\n');

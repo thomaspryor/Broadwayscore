@@ -36,6 +36,10 @@ const { mapIssueToCard } = require('./linear-recheck-source.js');
 // board-handlers.test.mjs pins every such gap in KNOWN_GAPS).
 const CATEGORIES = [
   { key: 'waiting-owner', label: 'Waiting on your answer', handlers: ['owner-decision-emails'] },
+  // BRO-8861: a card whose DECISION NEEDED block the owner emailer refuses to send (clarityHold: no options, no
+  // "why this is your call", no recommendation) is held for the owner but nothing reaches them. It must not
+  // count as "waiting on your answer" until the question is rewritten.
+  { key: 'owner-question-unclear', label: 'Held for you, but the question needs rewording', handlers: ['owner-decision-emails'] },
   { key: 'being-worked', label: 'Being worked on now', handlers: ['linear-reclaim-abandoned'] },
   { key: 'started-idle', label: 'Started, but no update for 2+ days', handlers: ['linear-reclaim-abandoned', 'close-stuck-verified-cards'] },
   { key: 'dated-future', label: 'Waiting for a date in the future', handlers: ['autonomous-acceptance-recheck'] },
@@ -66,7 +70,7 @@ const GROUPS = [
   { key: 'moving', title: 'Moving', blurb: 'Nothing to do. Workers pick these up and dated ones restart on their own.',
     keys: ['being-worked', 'ready', 'cooling-off', 'scheduled', 'dated-future'] },
   { key: 'stuck', title: 'Stuck, the system is handling it', blurb: 'A daily job reclaims, rechecks or asks again. Nothing to do unless one is Urgent.',
-    keys: ['started-idle', 'dated-past', 'dated-past-failed', 'needs-safe-check', 'codex-bounced', 'owner-gated-no-question', 'parked-owner-wording', 'parked-no-reason', 'parked-prose-wait'] },
+    keys: ['started-idle', 'dated-past', 'dated-past-failed', 'needs-safe-check', 'codex-bounced', 'owner-question-unclear', 'owner-gated-no-question', 'parked-owner-wording', 'parked-no-reason', 'parked-prose-wait'] },
   { key: 'parked', title: 'Parked on purpose', blurb: 'Held until the block clears. Nothing to do.',
     keys: ['parked-real-block', 'parked-automatic', 'parked-other', 'paused', 'other'] },
 ];
@@ -137,6 +141,17 @@ function waitsOnOwner(issue, bodies, { secret, nowMs }) {
   return true;
 }
 
+/**
+ * BRO-8861: why the owner emailer would refuse this card's DECISION NEEDED block, or null. Null when there is
+ * no written question (label-only cards) or an open visual ask (that has its own answer path).
+ */
+function unclearOwnerQuestion(issue, bodies) {
+  if (visualAskOpen(issue.description, bodies)) return null;
+  const d = findOwnerDecisions([issue])[0];
+  if (!d || !d.question) return null;
+  return require('./owner-decision-email.js').clarityHold({ question: d.question, description: issue.description });
+}
+
 /** BRO-8499: a started (In Review/In Progress) card whose newest RECHECK-AFTER stamp is still in the future. */
 function startedWaitsOnRecheck(comments, nowMs) {
   return pausedHistorySkipReason(comments, nowMs) === 'recheck-pending';
@@ -154,7 +169,12 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
   const stateName = String(issue.state && issue.state.name || '');
   const stateType = String(issue.state && issue.state.type || '');
 
-  if (waitsOnOwner(issue, bodies, { secret, nowMs })) traits.add('waiting-owner');
+  if (waitsOnOwner(issue, bodies, { secret, nowMs })) {
+    // BRO-8861: waiting on the owner means a question the owner can actually receive. A written-but-unclear
+    // block (the emailer's own clarityHold) is its own row, whatever parked/paused trait the card also has.
+    if (unclearOwnerQuestion(issue, bodies)) traits.add('owner-question-unclear');
+    else traits.add('waiting-owner');
+  }
   if (stateType === 'started') {
     // Newest touch = card edit or newest comment. A full comment page may hide a newer one: count it active.
     const touched = Math.max(Date.parse(issue.updatedAt) || 0, ...comments.map((c) => Date.parse(c.createdAt) || 0));
@@ -499,7 +519,7 @@ function parseReportArgs(argv) {
 module.exports = {
   sortedComments,
   CATEGORIES, GROUPS, groupBoard, REAL_BLOCK_RE, lastRecheckStatuses, readRecheckLedgerStatuses, readDoneHeldLine,
-  cardTraits, categorizeBoard, importantAndStuck, ownerGatedNoQuestion, flowFromInflow, snapshotOf, compareReports,
+  cardTraits, unclearOwnerQuestion, categorizeBoard, importantAndStuck, ownerGatedNoQuestion, flowFromInflow, snapshotOf, compareReports,
   countUncategorizable, flowLine, formatMarkdown, formatCompareMarkdown, parseReportArgs,
   fetchOpenBoard, fetchFlow24h,
 };

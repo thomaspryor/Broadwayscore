@@ -26,12 +26,15 @@ function card(over = {}) {
   };
 }
 const withDesc = (extra, over = {}) => card({ description: `${VERIFY}\n${extra}`, ...over });
+// BRO-8861: "waiting on your answer" means the owner emailer would send the block, so fixtures carry the full template.
+const full = (q) => `DECISION NEEDED: ${q}\nWhy this is your call: it is a taste call.\nOption A - Yes: it changes / nothing breaks.\nOption B - No: nothing changes / the work waits.\nMy recommendation: A because it is cheap.\nDefault: nothing changes.`;
 const STATUS = new Map();
 const categoryOf = (issue) => bc.categorizeBoard([issue], { now: NOW, lastRecheckStatusById: STATUS }).cards[0].category;
 
 // One fixture per category, in table order.
 const FIXTURES = {
-  'waiting-owner': () => withDesc('DECISION NEEDED: Ship the new homepage or keep the old one?'),
+  'waiting-owner': () => withDesc(full('Ship the new homepage or keep the old one?')),
+  'owner-question-unclear': () => withDesc('DECISION NEEDED: Ship the new homepage or keep the old one?'),
   'being-worked': () => card({ state: { name: 'In Progress', type: 'started' }, updatedAt: '2026-10-27T10:00:00Z' }),
   'started-idle': () => card({ state: { name: 'In Progress', type: 'started' } }),
   'dated-future': () => withDesc('RECHECK-AFTER: 2026-11-05', { state: { name: 'Paused', type: 'backlog' } }),
@@ -90,7 +93,7 @@ test('an answered question does not count as waiting on the owner', () => {
 });
 
 test('an OWNER-CLEARED comment lifts the wait', () => {
-  const issue = withDesc('DECISION NEEDED: Ship the new homepage or keep the old one?', {
+  const issue = withDesc(full('Ship the new homepage or keep the old one?'), {
     comments: { nodes: [{ body: 'OWNER-CLEARED: go with the new one', createdAt: '2026-10-26T00:00:00Z' }] },
   });
   assert.notEqual(categoryOf(issue), 'waiting-owner');
@@ -211,7 +214,7 @@ test('a card that could not be read is named in the markdown', () => {
 
 test('an open question becomes not-waiting once the answer path rewrites it', () => {
   const q = 'Ship the new homepage or keep the old one?';
-  assert.equal(categoryOf(withDesc(`DECISION NEEDED: ${q}`)), 'waiting-owner');
+  assert.equal(categoryOf(withDesc(full(q))), 'waiting-owner');
   assert.notEqual(categoryOf(withDesc(`ANSWERED by the owner: ${q} -> ship it`)), 'waiting-owner');
 });
 
@@ -222,7 +225,7 @@ test('a card the dispatcher holds for the owner with no question gets its own ro
   assert.equal(bc.ownerGatedNoQuestion(r), 1);
   assert.match(bc.formatMarkdown(r), /Held for you, but no question written/);
   // Writing the real question moves it to Waiting on your answer.
-  assert.equal(categoryOf(withDesc('DECISION NEEDED: Keep this or drop it?\n\nOwner must decide.')), 'waiting-owner');
+  assert.equal(categoryOf(withDesc(`${full('Keep this or drop it?')}\n\nOwner must decide.`)), 'waiting-owner');
 });
 
 test('owner-gated cards without a question are named under the table', () => {
@@ -284,7 +287,7 @@ test('a recent comment keeps a started card in Being worked; a full comment page
 
 test('digest tile: waiting falls back to the board table count, n/a only when the table is missing', () => {
   const { boardWaitingFallback } = require('../send-morning-digest.js');
-  const r = bc.categorizeBoard([withDesc('DECISION NEEDED: Ship the new homepage or keep the old one?')], { now: NOW });
+  const r = bc.categorizeBoard([withDesc(full('Ship the new homepage or keep the old one?'))], { now: NOW });
   assert.equal(boardWaitingFallback(r), 1);
   assert.equal(boardWaitingFallback(r, 3), 3);
   assert.equal(boardWaitingFallback(null), null);
@@ -301,7 +304,7 @@ const withComment = (issue, body) => ({ ...issue, comments: { nodes: [...issue.c
 test('sweep selects only the two hold rows', () => {
   const held = heldCard('needs owner judgment on the wording');
   const machine = heldCard('alert-router parked', { description: `PARKED: BSC Daily alert\n\n${VERIFY}\nFiled by: autofix` });
-  const asked = withDesc('DECISION NEEDED: Which colour should the header use?');
+  const asked = withDesc(full('Which colour should the header use?'));
   const plain = card();
   const ids = sweep.selectHolds([held, machine, asked, plain], { now: NOW }).map((h) => h.issue.identifier);
   assert.ok(ids.includes(held.identifier));

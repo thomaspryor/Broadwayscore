@@ -202,7 +202,10 @@ test('a decision park writes the question into the description, so it shows unde
     assert.equal(hd.isAutomationParked(parked.description), false, id);
     assert.equal(findOwnerDecisions([parked]).length, 1, `${id}: question not found in description`);
     const row = categorizeBoard([parked], { now: new Date(NOW) }).cards[0].category;
-    assert.equal(row, 'waiting-owner', `${id} filed under ${row}`);
+    // BRO-8861: "waiting on your answer" needs a block the owner emailer would send. A thin pause-report
+    // question lands in "question needs rewording" instead, so the pile never claims the owner was asked.
+    const thin = require('../lib/owner-decision-email.js').clarityHold({ question: findOwnerDecisions([parked])[0].question, description: parked.description });
+    assert.equal(row, thin ? 'owner-question-unclear' : 'waiting-owner', `${id} filed under ${row}`);
   }
   const bare = card({ description: H.parkedDescription('Body.', 'decision') });
   assert.equal(findOwnerDecisions([bare]).length, 0, 'premise: the old park (no block) never reached the list');
