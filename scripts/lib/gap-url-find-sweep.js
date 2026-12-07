@@ -290,7 +290,17 @@ function passOutcome(row) {
   return 'pass';
 }
 
-module.exports = {
+/**
+ * BRO-8880: minutes of Wayback prefix lane to run in one chunk of the pass gap: up to 30, never past the
+ * next pass (msLeft) or into the nightly's lock window (windowMin = roundBudgetMin), 0 = sleep instead. Pure.
+ */
+function passGapLaneMin({ msLeft, windowMin, disabled = false, maxChunkMin = 30 }) {
+  if (disabled) return 0;
+  const m = Math.floor(Math.min(maxChunkMin, msLeft / 60e3, windowMin));
+  return m >= 2 ? m : 0;
+}
+
+module.exports = { passGapLaneMin,
   DEFAULTS, LIMITS, MAX_FAILED_PUSHES, MAX_FAILED_ROUNDS, passOutcome, isCapStop,
   shardOf, parseShard, inShard, shardBudgets, shardSpend, stopDecision, roundFailed, roundBudgetMin, reconcileInFlight, passGapHours, nextPassAt, envInt0, backoffBaseH,
   shardEnv, shardArgs, progress, progressLine, emptyState, loadState, saveState, config,
