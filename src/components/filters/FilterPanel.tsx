@@ -111,21 +111,6 @@ export function FilterPanel({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-5 py-2">
-          {/* Extra sort that is too niche for the inline SORT bar (BRO-8901). */}
-          {sortByReviews && (
-            <div className="py-3 border-b border-white/5">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-fg-muted mb-2.5">
-                Sort
-              </h3>
-              <FilterPillGroup
-                options={[{ value: 'reviews', label: 'Most reviews first' }]}
-                selected={sortByReviews.active ? new Set(['reviews']) : new Set<string>()}
-                onToggle={() => sortByReviews.onToggle()}
-                ariaLabel="Extra sort options"
-              />
-            </div>
-          )}
-
           {/* Single-select groups (Type, Status) — render at top.
               advancedOnly options (e.g. Opera) are hidden everywhere by default
               and only shown on the matching brand domain (operascorecard.com).
@@ -175,6 +160,21 @@ export function FilterPanel({
               )}
             </div>
           ))}
+
+          {/* Extra sort that is too niche for the inline SORT bar (BRO-8901); last, below the filters. */}
+          {sortByReviews && (
+            <div className="py-3">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-fg-muted mb-2.5">
+                Sort
+              </h3>
+              <FilterPillGroup
+                options={[{ value: 'reviews', label: 'Most reviews first' }]}
+                selected={sortByReviews.active ? new Set(['reviews']) : new Set<string>()}
+                onToggle={() => sortByReviews.onToggle()}
+                ariaLabel="Extra sort options"
+              />
+            </div>
+          )}
         </div>
 
         {/* Footer */}
