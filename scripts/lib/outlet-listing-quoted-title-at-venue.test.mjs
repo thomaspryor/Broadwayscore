@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const helpers = require('./outlet-listing-helpers.js');
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const NOW = Date.parse('2026-12-07T12:00:00Z');
 const find = (h, u, shows, publishDate = '2026-12-04') => helpers.findMatchingShows(h, u, shows, '', { nowMs: NOW, publishDate });
 
