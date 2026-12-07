@@ -260,6 +260,26 @@ function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false 
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
+/**
+ * BRO-8849: the held change shipped as its own commit on main (land.yml rebases it) and later work then edited the same
+ * lines, so reverse-applying the hold to main's tree no longer works even though the change is live. True when a commit
+ * on `main` since `sinceSec` names the card and changes exactly the lines the hold changes (same signature, -U0).
+ * Used only to close an owner question; never to delete a hold. Throws on a git error (callers fail closed).
+ */
+function landedSameChange(holdRef, issueId, sinceSec, cwd, main = 'origin/main') {
+  const want = changeSignature(`${holdRef}~1`, holdRef, cwd);
+  if (!want) return false;
+  const named = new RegExp(`\\b${String(issueId).replace(/[^A-Za-z0-9-]/g, '')}(?![0-9])`, 'i');
+  const shas = git(['log', main, `--since=@${sinceSec}`, '--no-merges', '--format=%H'], { cwd }).split('\n').filter(Boolean);
+  for (const sha of shas) {
+    if (!named.test(git(['log', '-1', '--format=%s%n%b', sha], { cwd }))) continue;
+    let sig = null;
+    try { sig = changeSignature(`${sha}~1`, sha, cwd); } catch { continue; }
+    if (sig && sig === want) return true;
+  }
+  return false;
+}
+
 /** BRO-8462: what an "Owner decision" Chose: label means. approve | reject | void | own. */
 function answerKind(chose) {
   const c = String(chose || '').trim();
@@ -410,4 +430,4 @@ function landCheckGate({ status, sha = '', env = {}, okReason = '' }) {
   return { action: 'warn', message: `WARNING: ${text} ${fix}`, reason: String(okReason).trim() || null };
 }
 
-module.exports = { reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, holdSettled, holdBranch, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };
+module.exports = { reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, landedSameChange, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, holdSettled, holdBranch, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };

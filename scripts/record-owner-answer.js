@@ -94,7 +94,7 @@ function resolveDecision(issue, choice, facts = {}) {
 }
 
 /** BRO-8462: git facts for a Void: is the held change already on main (or gone)? Does the owner's quote read as a yes? */
-async function voidFacts(issue, text, { git = require('./lib/visual-approval.js').git, changeOnMain = require('./lib/visual-approval.js').changeOnMain } = {}) {
+async function voidFacts(issue, text, { git = require('./lib/visual-approval.js').git, changeOnMain = require('./lib/visual-approval.js').changeOnMain, landedSameChange = require('./lib/visual-approval.js').landedSameChange } = {}) {
   const visual = link.parseVisualApproval(issue.description);
   const hold = visual.hold;
   if (!/^visual-hold\/[a-z0-9][a-z0-9-]{0,60}$/.test(String(hold || ''))) return { error: `the card names no valid hold branch (${hold})` };
@@ -127,7 +127,12 @@ async function voidFacts(issue, text, { git = require('./lib/visual-approval.js'
     }
   } catch (e) { return { error: first(e) }; }
   // Landed already (land.yml rebases, so the hold keeps its own commits): the change itself must be in main.
-  try { return { holdSettled: changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: true }), affirmative }; } catch (e) { return { error: first(e) }; }
+  try {
+    let settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: true });
+    // Shipped as its own commit and edited since: the reverse-apply above cannot say so, an identical named commit can.
+    if (!settled) settled = landedSameChange(`origin/${hold}`, issue.identifier, since);
+    return { holdSettled: settled, affirmative };
+  } catch (e) { return { error: first(e) }; }
 }
 
 /**

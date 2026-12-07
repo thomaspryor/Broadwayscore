@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { changeOnMain } = require('../lib/visual-approval.js');
+const { changeOnMain, landedSameChange } = require('../lib/visual-approval.js');
 
 const OPT = { allowNoBase: true };
 
@@ -80,4 +80,29 @@ test('a parentless hold (nothing to compare against) throws, so the Void is refu
   g('checkout', '-q', '--orphan', 'hold'); write('f.txt', 'new\n'); g('add', '.'); g('commit', '-qm', 'root only');
   g('checkout', '-q', 'main');
   assert.throws(() => changeOnMain('hold', dir, 'main', OPT));
+});
+
+// The change shipped as a commit naming the card, then later work edited the same line: reverse-apply cannot say so.
+function shippedThenEdited(commitMsg, shippedText) {
+  const { dir, g, write } = repo();
+  write('f.txt', 'old\n'); g('add', '.'); g('commit', '-qm', 'base');
+  g('checkout', '-q', '-b', 'hold'); write('f.txt', 'new\n'); g('commit', '-qam', 'the held change');
+  g('checkout', '-q', 'main'); write('f.txt', shippedText); g('commit', '-qam', commitMsg);
+  write('f.txt', 'newer\n'); g('commit', '-qam', 'BRO-9: later edit of the same line');
+  return dir;
+}
+
+test('landedSameChange: a commit naming the card with the same change counts, even after later edits', (t) => {
+  const dir = shippedThenEdited('fix(BRO-1): ships it', 'new\n');
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  assert.equal(changeOnMain('hold', dir, 'main', OPT), false);
+  assert.equal(landedSameChange('hold', 'BRO-1', 0, dir, 'main'), true);
+});
+
+test('landedSameChange: not when the commit names another card, or changes something else', (t) => {
+  const named = shippedThenEdited('fix(BRO-2): other card', 'new\n');
+  const other = shippedThenEdited('fix(BRO-1): different change', 'different\n');
+  t.after(() => { for (const d of [named, other]) fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); });
+  assert.equal(landedSameChange('hold', 'BRO-1', 0, named, 'main'), false);
+  assert.equal(landedSameChange('hold', 'BRO-1', 0, other, 'main'), false);
 });
