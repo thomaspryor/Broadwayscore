@@ -464,6 +464,54 @@ jobs:
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
         run: node scripts/audit-star-band-drift.js --strict --alert --counts=data/audit/star-band-drift.json
 
+      # BRO-4838 / BRO-4849: found reviews that never reach the site correctly
+      # (no text, rejected although verified as a review, never scored, blocked
+      # URL, printed star never stored, published score outside the critic's
+      # band) across current shows, in the step summary. For shows opened in
+      # the last 14 days, the rows a person must decide (rejected-but-verified,
+      # out-of-band with no re-score queued) go to the digest, one line per
+      # show, cleared when that show is clean. BRO-4861: --counts writes the
+      # counts-only data/audit/coverage-holes.json (classes A-D, no review text)
+      # that health-check.js's "Data: review coverage holes" row reads. Advisory: never fails the job.
+      # BRO-8806: runs BEFORE "Run health check" (like the star-band audit above) so the digest row reads
+      # same-day counts; it used to run ~200 lines later, a day stale. "Commit digest + coverage snapshots"
+      # stages the counts file and the alert ledger files this writes.
+      # tests/unit/data-health-check-counts-before-digest.test.mjs keeps every --counts= writer here.
+      - name: Coverage holes on current shows
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: node scripts/audit-coverage-holes.js --recent-days=14 --alert --counts=data/audit/coverage-holes.json
+
+      # BRO-8449: included reviews whose url names another place (tour or regional) with no fresh
+      # "another production" verdict. Advisory first (CLAUDE.md rule 19): --strict is red on any unjudged
+      # file, continue-on-error keeps the job green until the weekly re-verify has cleared the backlog.
+      # --alert files one worker card per condition (scripts/lib/audit-alert.js, disposition auto,
+      # warning, 20h cooldown) and clears it when clean; missing input never clears. Hygiene rule (ad) keeps it so.
+      # BRO-8806: runs before "Run health check" with the other --counts= writers; counts staged by the digest commit.
+      - name: Included reviews whose url names another place
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: node scripts/audit-url-place-included.js --strict --alert --counts=data/audit/url-place-included.json
+
+      # BRO-5769: early or carried publish dates no page read has confirmed (counts only, digest row).
+      # Advisory: exit 1 means the daily backfill-review-dates recheck is behind; continue-on-error keeps the job green.
+      # BRO-8806: runs before "Run health check" so the digest row is same-day; counts staged by the digest commit.
+      - name: Early publish date audit
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node scripts/audit-early-unmarked-publish-dates.js --counts=data/audit/early-publish-dates.json
+
       - name: Run health check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -603,6 +651,10 @@ jobs:
           git add data/audit/alert-router-attempts.jsonl 2>/dev/null || true
           # BRO-8793: star-band audit now runs before the health check; stage its counts here, not 200 lines later.
           git add data/audit/star-band-drift.json 2>/dev/null || true
+          # BRO-8806: the other --counts= audits also run before the health check now; stage their counts here.
+          git add data/audit/coverage-holes.json 2>/dev/null || true
+          git add data/audit/url-place-included.json 2>/dev/null || true
+          git add data/audit/early-publish-dates.json 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "No digest/coverage snapshot changes"
           else
@@ -644,28 +696,6 @@ jobs:
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
         run: node scripts/check-priority-queue-health.js --alert
 
-      # BRO-4838 / BRO-4849: found reviews that never reach the site correctly
-      # (no text, rejected although verified as a review, never scored, blocked
-      # URL, printed star never stored, published score outside the critic's
-      # band) across current shows, in the step summary. For shows opened in
-      # the last 14 days, the rows a person must decide (rejected-but-verified,
-      # out-of-band with no re-score queued) go to the digest, one line per
-      # show, cleared when that show is clean. BRO-4861: --counts writes the
-      # counts-only data/audit/coverage-holes.json (classes A-D, no review text)
-      # that health-check.js's "Data: review coverage holes" row reads on the
-      # next daily run. Advisory: never fails the job.
-      # Must run before "Commit provider spend ledger", which stages the
-      # alert ledger files this writes.
-      - name: Coverage holes on current shows
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 5
-        env:
-          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-        run: node scripts/audit-coverage-holes.js --recent-days=14 --alert --counts=data/audit/coverage-holes.json
-
       # BRO-7131: class-A rows (fetch abandoned) never healed on their own. Retry recent tier 3+ ones whose URL names
       # the show through ingest-urls.yml (max 4 shows a run, its in-flight cap), then file a dispatch-at-filing card for
       # a worker outside GitHub. Writes data/audit/abandoned-review-rescue.json (ids, file names, URLs; no text),
@@ -681,21 +711,6 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
         run: node scripts/rescue-abandoned-reviews.js --apply --alert
-
-      # BRO-8449: included reviews whose url names another place (tour or regional) with no fresh
-      # "another production" verdict. Advisory first (CLAUDE.md rule 19): --strict is red on any unjudged
-      # file, continue-on-error keeps the job green until the weekly re-verify has cleared the backlog.
-      # --alert files one worker card per condition (scripts/lib/audit-alert.js, disposition auto,
-      # warning, 20h cooldown) and clears it when clean; missing input never clears. Hygiene rule (ad) keeps it so.
-      - name: Included reviews whose url names another place
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 3
-        env:
-          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-        run: node scripts/audit-url-place-included.js --strict --alert --counts=data/audit/url-place-included.json
 
       # BRO-6046: one critic's review of a show shipped at an outlet AND its syndication primary
       # (e.g. an Observer column also filed as "guardian"), plus BRO-6054: one critic at two outlets
@@ -813,14 +828,6 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: node scripts/audit-printed-byline-conflicts.js --tier=known --limit=40 --cache-out=data/audit/outlet-corpus-critics.json
-
-      # BRO-5769: early or carried publish dates no page read has confirmed (counts only, digest row).
-      # Advisory: exit 1 means the daily backfill-review-dates recheck is behind; continue-on-error keeps the job green.
-      - name: Early publish date audit
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 1
-        run: node scripts/audit-early-unmarked-publish-dates.js --counts=data/audit/early-publish-dates.json
 
       # BRO-6682: WET roundup archives filed under a non-London show or a pre-run post (e.g. the 2015 London
       # In the Heights roundup on the 2026 NYC production). Advisory first (CLAUDE.md rule 19).
@@ -1009,14 +1016,15 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/audit/provider-spend-daily.jsonl 2>/dev/null || true
           git add data/audit/provider-spend-snapshot.json 2>/dev/null || true
-          # BRO-4861: counts-only coverage-holes snapshot written by the step above.
+          # BRO-4861/BRO-8806: coverage-holes, url-place-included and early-publish-dates counts are now written
+          # before the health check and committed by the digest step; these adds are kept as no-op safety nets.
           git add data/audit/coverage-holes.json 2>/dev/null || true
           # BRO-7131: abandoned-review rescue ledger (attempts per show/file).
           git add data/audit/abandoned-review-rescue.json 2>/dev/null || true
           # BRO-4840: counts-only published-score audit (BRO-8793: now written earlier and committed by the digest step; kept as a no-op safety net).
           git add data/audit/star-band-drift.json 2>/dev/null || true
           git add data/audit/url-place-included.json 2>/dev/null || true
-          # BRO-5769: counts-only early-publish-date audit written by the step above.
+          # BRO-5769: counts-only early-publish-date audit (BRO-8806: no-op safety net, see above).
           git add data/audit/early-publish-dates.json 2>/dev/null || true
           # BRO-3011: the spend-guard audit snapshot written just above.
           git add data/audit/guard-audit-snapshot.json 2>/dev/null || true
