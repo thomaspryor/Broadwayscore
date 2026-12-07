@@ -41,7 +41,7 @@ Use shared components from `src/components/show-cards/` — never create custom 
 
 ### 6. Board = Linear, not the Notion Brain (MANDATORY — every session)
 **Linear is the source of truth.** Notion is retired (froze 2026-08-20). Flow: `memory/linear-board-workflow.md`.
-- **Session start:** `linear-brain.js create "<title>" --self|--dispatch|--park "<reason>" --notes "..."`; output the URL. `--self` = you do it now (In Progress); technical `--park` refused. **End:** comment the Outcome (what/why) + Key Files, then `linear-brain.js update BRO-N --state Done`. Paused/refused: `linear-session.js report --status=paused`.
+- **Session start:** `linear-brain.js create "<title>" --self|--dispatch|--park "<reason>" --notes "..."`; output the URL. `--self` = you do it now (In Progress); technical `--park` refused. **Owner reports a problem → `--self` and fix it in this session; a card is never the fix** (BRO-8914). **End:** comment the Outcome (what/why) + Key Files, then `linear-brain.js update BRO-N --state Done`. Paused/refused: `linear-session.js report --status=paused`.
 - **Done is gated (exit 5):** needs `PR-EVIDENCE: merged deployed checked (<url>)`, or a safe-form command in `## Acceptance criteria` / a `VERIFY: <cmd>` line.
 - **P0/P1 dispatch at creation (owner rule 2026-07-24):** `--dispatch` does NOT launch yet — run `linear-next.js --id BRO-N`, report `DISPATCHED:`. Cap ~8/session.
 - **Owner answered? `record-owner-answer.js` that turn. Read the card before asking or claiming owner waits (BRO-6411).**

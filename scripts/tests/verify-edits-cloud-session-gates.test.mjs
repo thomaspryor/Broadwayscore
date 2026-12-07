@@ -164,7 +164,7 @@ function runHook(transcriptPath, lastAssistantMessage, env = {}, stopHookActive 
       // bare Skill calls and must not depend on whether the host session sets CLAUDE_CODE_REMOTE.
       // BRO-5881/BRO-5910: LOOSEENDS, WAKELESS and CLEARCLOSE read every closing message, so the older fixtures (written for
       // other gates) run with them off; their own section below switches them back on.
-      env: { ...HOST_ENV, CLAUDE_PROJECT_DIR: STUB_ROOT, BOARD_GATE_DISABLED: '0', SHIP_CHECK_COVERAGE_DISABLE: '1', LOOSEENDS_GATE_DISABLE: '1', PASSIVEOFFER_GATE_DISABLE: '1', WAKELESS_GATE_DISABLE: '1', CHILDWAIT_GATE_DISABLE: '1', CHILDJOBS_GATE_DISABLE: '1', CHILDWATCH_GATE_DISABLE: '1', DEADWAIT_GATE_DISABLE: '1', NEWSESSIONASK_GATE_DISABLE: '1', CLEARCLOSE_GATE_DISABLE: '1', ROOT_CAUSE_STOP_DISABLE: '1', LANDREFUSED_GATE_MODE: 'off', LANDUNCHECKED_REMOTE_CHECK: '0', ...env, HOME: fakeHomeDir },
+      env: { ...HOST_ENV, CLAUDE_PROJECT_DIR: STUB_ROOT, BOARD_GATE_DISABLED: '0', SHIP_CHECK_COVERAGE_DISABLE: '1', LOOSEENDS_GATE_DISABLE: '1', PASSIVEOFFER_GATE_DISABLE: '1', QUEUEDNOTFIXED_GATE_DISABLE: '1', WAKELESS_GATE_DISABLE: '1', CHILDWAIT_GATE_DISABLE: '1', CHILDJOBS_GATE_DISABLE: '1', CHILDWATCH_GATE_DISABLE: '1', DEADWAIT_GATE_DISABLE: '1', NEWSESSIONASK_GATE_DISABLE: '1', CLEARCLOSE_GATE_DISABLE: '1', ROOT_CAUSE_STOP_DISABLE: '1', LANDREFUSED_GATE_MODE: 'off', LANDUNCHECKED_REMOTE_CHECK: '0', ...env, HOME: fakeHomeDir },
       timeout: HOOK_TIMEOUT_MS,
       killSignal: 'SIGKILL',
     });
@@ -2955,4 +2955,52 @@ test('NEWSESSIONASK: telling the owner to start a new session is blocked; rules 
     assertAllowed(runHook(t, 'Nothing is still running.\nNothing needed from you. Never ask the owner to start a new session.\n\nSAFE TO ARCHIVE — all done.', NS_ON), 'negated rule');
     assertAllowed(runHook(t, 'Nothing is still running.\nNothing needed from you. The gate now blocks "start a fresh session" in closings.\n\nSAFE TO ARCHIVE — all done.', NS_ON), 'quoted');
   } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+// ─────────── QUEUEDNOTFIXED: a card is never the fix (BRO-8914, 2026-12-07) ───────────
+// The incident closing (verbatim shape): the owner reported a bad push, the
+// session diagnosed it and queued the fix for the board worker.
+const QN_ON = { QUEUEDNOTFIXED_GATE_DISABLE: '0' };
+const QN_BLOCK = [
+  "I've added a task to the project board for two fixes. It's queued for the board's automatic worker.\n\nNothing is still running.\nNothing needed from you.\n\nSAFE TO ARCHIVE — the cause is confirmed and the fix is queued on the board.",
+  "Found the cause. Filed a card in the backlog for it.\n\nSAFE TO ARCHIVE — diagnosed.",
+  "The fix is on the board now.\n\nKEEP OPEN — waiting on the worker.",
+  "Diagnosed it and left it for the next session to build.\n\nSAFE TO ARCHIVE — diagnosed.",
+];
+for (const [i, msg] of QN_BLOCK.entries()) {
+  test(`QUEUEDNOTFIXED blocks a queued-not-fixed closing #${i + 1}`, skipNoRepoHook, () => {
+    const dir = makeTmpDir(`qn-block-${i}`);
+    const r = runHook(writeTranscript(dir, []), msg, QN_ON);
+    assertBlocked(r, 'putting the fix on the board instead of doing it must block');
+    assert.match(r.stderr, /never the fix/i, `got: ${r.stderr.slice(0, 300)}`);
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  });
+}
+
+const QN_ALLOW = [
+  // Describing the rule, negated, quoted.
+  "Fixed and landed. Sessions no longer put a fix on the board instead of doing it.\n\nSAFE TO ARCHIVE — landed and verified.",
+  'The old closing said "it\'s queued for the board\'s automatic worker"; the Stop hook now blocks that.\n\nSAFE TO ARCHIVE — landed and verified.',
+  // A real owner call.
+  "DECISION NEEDED: spend $40 on a scraper plan.\nWhy this is your call: money.\nI filed a card for it on the board meanwhile.\n\nACTION NEEDED FROM YOU — pick a plan.",
+  // Stated inability.
+  "This needs the owner's Mac; I filed a card for the Mac worker.\nNO-VERIFY: needs the Mac simulator, which this cloud container lacks.\n\nSAFE TO ARCHIVE — card filed for the Mac.",
+  // Ordinary board words that are not a handoff.
+  "Landed and live. Closed the card as Done on the board.\n\nSAFE TO ARCHIVE — landed and verified.",
+];
+for (const [i, msg] of QN_ALLOW.entries()) {
+  test(`QUEUEDNOTFIXED false-positive guard #${i + 1}`, skipNoRepoHook, () => {
+    const dir = makeTmpDir(`qn-allow-${i}`);
+    const r = runHook(writeTranscript(dir, []), msg, QN_ON);
+    assert.doesNotMatch(r.stderr, /QUEUEDNOTFIXED|never the fix/i, `must not fire. stderr: ${r.stderr.slice(0, 400)}`);
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  });
+}
+
+test('NOCARD tells the session to file a --self card, never --dispatch', skipNoRepoHook, () => {
+  const hook = fs.readFileSync(REPO_HOOK, 'utf8');
+  const line = hook.split('\n').find((l) => l.includes('never filed or claimed its Linear card'));
+  assert.ok(line, 'NOCARD message present');
+  assert.match(line, /create '<title>' --self/);
+  assert.doesNotMatch(line, /create '<title>' --dispatch/);
 });

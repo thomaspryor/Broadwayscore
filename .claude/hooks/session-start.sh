@@ -665,7 +665,7 @@ CRITICAL SESSION RULES (full text: CLAUDE.md, .claude/CLOUD.md):
 1. LINEAR CARD FIRST, before any edit: `node scripts/linear-brain.js create "<title>" --self --notes "...## Acceptance criteria..."`. Dispatched onto an existing issue: `node scripts/linear-session.js claim --issue=BRO-N`. Never notion-brain.js.
 2. VERIFY: run the command and show its output before claiming done. `node --check` is not a test.
 3. ASYNC = WAIT: started is not done. Verify it succeeded; fix it if it failed.
-4. FIX, DON'T REPORT, and KEEP GOING: no lists for later, no handoffs to "a new session".
+4. FIX, DON'T REPORT, and KEEP GOING: the owner reporting a problem IS the order to fix it, in this session. A card tracks the fix, never replaces it: no "added it to the board", no queueing it for the board worker, no lists for later, no handoffs to "a new session" (BRO-8914; Stop hook QUEUEDNOTFIXED).
 5. CONTEXT IS THE COST: pipe long output to a file and print head/tail, send sweeps and log reads to the repo-sweeper subagent, keep replies terse.
 6. LAND IT YOURSELF: `git push origin HEAD:refs/heads/land/<name>`, then follow the Land run. Never a PR: the owner never reviews or merges.
 7. NO OFFERS: never end on "shall I" or "want me to"; do it, then report. A real owner call (money, irreversible, real-person email, taste) is a DECISION NEEDED block; a design choice is shown (screenshots or an Artifact), never only described.
