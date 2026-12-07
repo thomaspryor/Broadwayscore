@@ -49123,13 +49123,13 @@
       "title": "Test red on main: open hub shows are not past a sourced closing date [testCodeFailure]",
       "firstSeen": "2026-11-23T00:31:00.296Z",
       "incidentOpenedAt": "2026-12-07T00:17:46.595Z",
-      "lastSeen": "2026-12-07T06:07:25.475Z",
+      "lastSeen": "2026-12-07T06:12:21.522Z",
       "lastNotifiedAt": "2026-12-07T00:17:46.595Z",
       "lastSurfacedAt": "2026-12-07T00:17:46.595Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 21
     },
     "land:land/bro-8065-takeover": {
       "status": "resolved",
@@ -51033,13 +51033,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-07T06:07:25.498Z",
+      "lastSeen": "2026-12-07T06:12:21.605Z",
       "lastNotifiedAt": "2026-12-06T20:40:59.277Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": "BRO-8776",
-      "silentRefires": 29
+      "silentRefires": 30
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -52045,14 +52045,13 @@
       "disposition": "digest",
       "title": "Test red on main: ingestion-year stamp (BRO-2829)",
       "firstSeen": "2026-11-27T12:14:42.921Z",
-      "incidentOpenedAt": "2026-11-27T12:14:42.921Z",
-      "lastSeen": "2026-12-03T03:25:44.211Z",
-      "lastNotifiedAt": "2026-12-02T13:59:49.815Z",
-      "lastSurfacedAt": "2026-12-02T13:59:49.815Z",
-      "notifyCount": 6,
+      "incidentOpenedAt": "2026-12-07T06:12:21.577Z",
+      "lastSeen": "2026-12-07T06:12:21.577Z",
+      "lastNotifiedAt": "2026-12-07T06:12:21.577Z",
+      "lastSurfacedAt": "2026-12-07T06:12:21.577Z",
+      "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 47
+      "linearIdentifier": null
     },
     "broadcast:never-sent:a-christmas-carol-west-end-2026": {
       "status": "resolved",
@@ -53702,13 +53701,13 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-07T06:07:25.418Z",
+      "lastSeen": "2026-12-07T06:12:21.454Z",
       "lastNotifiedAt": "2026-12-06T11:56:46.037Z",
       "lastSurfacedAt": "2026-12-06T11:56:46.037Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 59
+      "silentRefires": 60
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53716,13 +53715,13 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-07T06:07:25.448Z",
+      "lastSeen": "2026-12-07T06:12:21.490Z",
       "lastNotifiedAt": "2026-12-06T11:56:46.068Z",
       "lastSurfacedAt": "2026-12-06T11:56:46.068Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 59
+      "silentRefires": 60
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -54760,13 +54759,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-07T06:07:25.520Z",
+      "lastSeen": "2026-12-07T06:12:21.631Z",
       "lastNotifiedAt": "2026-12-06T08:16:18.746Z",
       "lastSurfacedAt": "2026-12-06T08:16:18.746Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 61
+      "silentRefires": 62
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -55998,6 +55997,19 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-8871"
+    },
+    "land-preexisting:tests/unit/id-year-drift.test.mjs::real shows.json: every accepted id still exists (a healed entry o#5dde11a064": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: real shows.json: every accepted id still exists (a healed entry only warns) [testCodeFailure]",
+      "firstSeen": "2026-12-07T06:12:21.549Z",
+      "incidentOpenedAt": "2026-12-07T06:12:21.549Z",
+      "lastSeen": "2026-12-07T06:12:21.549Z",
+      "lastNotifiedAt": "2026-12-07T06:12:21.549Z",
+      "lastSurfacedAt": "2026-12-07T06:12:21.549Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
