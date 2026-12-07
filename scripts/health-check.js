@@ -50,7 +50,7 @@ const { untrackedPersistentRowsResult, ROW_NAME: UNTRACKED_ROWS_ROW_NAME } = req
 const { uncardedDigestRowsResult, ROW_NAME: UNCARDED_DIGEST_ROW_NAME } = require('./lib/uncarded-digest-rows.js');
 // BRO-5168: card filings per run for failing rows with no playbook route.
 const MAX_UNROUTED_FILINGS_PER_RUN = 4;
-const { routeAlert, resolveQuietConditions, resolveAbsentConditions, readDispatchAttempts, peekDigestQueue, clearDigestQueue, removeDigestLines, toSnapshotQueuedRow } = require('./lib/owner-alert-router.js');
+const { routeAlert, resolveQuietConditions, resolveAbsentConditions, readDispatchAttempts, peekDigestQueue, clearDigestQueue, removeExactDigestLines, digestSpoolMode, toSnapshotQueuedRow } = require('./lib/owner-alert-router.js');
 const { clearedHealthCheckKeys } = require('./lib/health-row-check-cmd.js');
 const { summarizeFailureStreak, deadmanShouldPage } = require('./lib/alert-dispatch-streak.js');
 const { readOwnerEmailLog } = require('./lib/discord-notify.js');
@@ -5715,12 +5715,12 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
   let digestQueueSplit = { surface: peekedDigestItems, resolved: [], held: [] };
   try {
     const { splitQueuedByLedger, currentLedgerConditions } = require('./lib/digest-queue-staleness.js');
-    // Holding needs removal by key; a keyless line could not be removed and
-    // would surface twice, so a peek containing one holds nothing this run.
-    const allKeyed = peekedDigestItems.every(q => q && q.conditionKey);
-    digestQueueSplit = splitQueuedByLedger(peekedDigestItems, currentLedgerConditions(), { hold: allKeyed });
+    // Holding needs exact-line removal (removeExactDigestLines): impossible
+    // for a keyless line or in spool mode, so either case holds nothing.
+    const canHold = !digestSpoolMode() && peekedDigestItems.every(q => q && q.conditionKey);
+    digestQueueSplit = splitQueuedByLedger(peekedDigestItems, currentLedgerConditions(), { hold: canHold });
     if (digestQueueSplit.resolved.length || digestQueueSplit.held.length) {
-      console.log(`[Alert Router] digest queue: ${digestQueueSplit.resolved.length} line(s) dropped (condition already resolved), ${digestQueueSplit.held.length} land line(s) held for the grace window`);
+      console.log(`[Alert Router] digest queue: dropped ${digestQueueSplit.resolved.length} line(s) whose condition already resolved [${digestQueueSplit.resolved.map(q => q.conditionKey).join(', ')}]; held ${digestQueueSplit.held.length} land line(s) for the grace window [${digestQueueSplit.held.map(q => q.conditionKey).join(', ')}]`);
     }
   } catch (err) {
     console.error(`[Alert Router] digest queue ledger re-check failed, surfacing every line: ${err.message}`);
@@ -6225,10 +6225,8 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
   // BRO-7583: held land lines stay queued for the next digest; everything else
   // peeked (surfaced or already resolved) leaves the queue.
   if (digestQueueSplit.held.length > 0) {
-    const heldKeys = new Set(digestQueueSplit.held.map(q => q.conditionKey));
-    const doneKeys = [...new Set([...digestQueueSplit.surface, ...digestQueueSplit.resolved]
-      .map(q => q && q.conditionKey).filter(k => k && !heldKeys.has(k)))];
-    if (doneKeys.length) removeDigestLines(doneKeys);
+    const { linesToConsume } = require('./lib/digest-queue-staleness.js');
+    removeExactDigestLines(linesToConsume(digestQueueSplit));
   } else if (peekedDigestItems.length > 0) {
     clearDigestQueue();
   }

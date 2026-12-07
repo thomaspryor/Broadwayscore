@@ -7,9 +7,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
-const { splitQueuedByLedger, mergeLedgerConditions, LAND_GRACE_HOURS } = require('./digest-queue-staleness.js');
+const { splitQueuedByLedger, mergeLedgerConditions, currentLedgerConditions, linesToConsume, LAND_GRACE_HOURS } = require('./digest-queue-staleness.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const NOW = Date.parse('2026-12-07T11:39:00Z');
@@ -79,11 +81,60 @@ test('mergeLedgerConditions keeps the newer entry per key (tracked resolve beats
 
 test('wiring: health-check snapshot and morning digest both re-check the ledger', () => {
   const hc = fs.readFileSync(path.join(ROOT, 'scripts/health-check.js'), 'utf8');
-  assert.match(hc, /splitQueuedByLedger\(peekedDigestItems, currentLedgerConditions\(\), \{ hold: allKeyed \}\)/);
-  assert.match(hc, /const allKeyed = peekedDigestItems\.every\(q => q && q\.conditionKey\)/, 'a keyless line must disable holding (it cannot be removed by key)');
+  assert.match(hc, /splitQueuedByLedger\(peekedDigestItems, currentLedgerConditions\(\), \{ hold: canHold \}\)/);
+  assert.match(hc, /const canHold = !digestSpoolMode\(\) && peekedDigestItems\.every\(q => q && q\.conditionKey\)/, 'spool mode and keyless lines must disable holding');
   assert.match(hc, /const queuedDigestItems = digestQueueSplit\.surface;/);
-  assert.match(hc, /removeDigestLines\(doneKeys\)/, 'held land lines must stay queued, not be cleared');
+  assert.match(hc, /removeExactDigestLines\(linesToConsume\(digestQueueSplit\)\)/, 'held land lines must stay queued, not be cleared');
   const md = fs.readFileSync(path.join(ROOT, 'scripts/send-morning-digest.js'), 'utf8');
   assert.match(md, /splitQueuedByLedger\(rows, currentLedgerConditions\(\), \{ hold: false \}\)/);
   assert.match(md, /queuedAt: snapAt/, 'snapshot rows lack queuedAt; the snapshot generatedAt stands in');
+});
+
+test('a resolved EARLIER incident does not age a new refusal: it is held from its own queuedAt', () => {
+  const q = line('land:land/x', new Date(NOW - 3600e3).toISOString());
+  const s = splitQueuedByLedger([q], { 'land:land/x': { status: 'resolved', incidentOpenedAt: '2026-11-01T00:00:00Z', resolvedAt: '2026-11-01T02:00:00Z' } }, { nowMs: NOW });
+  assert.deepEqual(s.held.map(x => x.conditionKey), ['land:land/x']);
+});
+
+test('a start far in the future (clock skew) surfaces instead of being held forever', () => {
+  const s = splitQueuedByLedger([line('land:land/x', new Date(NOW + 5 * 3600e3).toISOString())], {}, { nowMs: NOW });
+  assert.equal(s.surface.length, 1);
+});
+
+test('mergeLedgerConditions: on a tie the resolve wins', () => {
+  const t = '2026-12-06T16:00:00Z';
+  const m = mergeLedgerConditions({ k: { status: 'open', lastSeen: t } }, { k: { status: 'resolved', resolvedAt: t } });
+  assert.equal(m.k.status, 'resolved');
+});
+
+test('currentLedgerConditions honors ALERT_LEDGER_PATH isolation (no tracked ledger mixed in)', () => {
+  const own = { conditions: { 'land:land/a': { status: 'open', incidentOpenedAt: '2026-12-07T00:00:00Z' } } };
+  const c = currentLedgerConditions({ loadLedger: () => own, env: { ALERT_LEDGER_PATH: '/x' } });
+  assert.deepEqual(Object.keys(c), ['land:land/a']);
+});
+
+test('linesToConsume never removes a sibling line of a held key', () => {
+  const held = line('land:land/h', '2026-12-07T10:00:00Z');
+  const sibling = line('land:land/h', '2026-12-07T09:00:00Z');
+  const out = linesToConsume({ surface: [line('a', '1'), sibling], resolved: [line('b', '2')], held: [held] });
+  assert.deepEqual(out.map(q => q.conditionKey), ['a', 'b']);
+});
+
+test('removeExactDigestLines (real router) keeps held lines and a same-key line re-queued after the peek', (t) => {
+  const dir = makeTmpDir(t, 'bro7583-queue-');
+  const qp = path.join(dir, 'queue.json');
+  const rows = [line('land:land/surfaced', '2026-12-07T01:00:00Z'), line('land:land/held', '2026-12-07T11:00:00Z'), line('land:land/surfaced', '2026-12-07T11:30:00Z')];
+  fs.writeFileSync(qp, JSON.stringify(rows));
+  const script = `const r=require(${JSON.stringify(path.join(ROOT, 'scripts/lib/owner-alert-router.js'))});
+    const n=r.removeExactDigestLines([${JSON.stringify(rows[0])}]);
+    process.stdout.write(JSON.stringify({n, spool:r.digestSpoolMode(), q:r.peekDigestQueue()}));`;
+  const out = JSON.parse(execFileSync(process.execPath, ['-e', script], { env: { ...process.env, ALERT_DIGEST_QUEUE_PATH: qp, ALERT_LEDGER_PATH: path.join(dir, 'ledger.json') }, encoding: 'utf8' }));
+  assert.equal(out.spool, false);
+  assert.equal(out.n, 1);
+  assert.deepEqual(out.q.map(q => q.queuedAt), ['2026-12-07T11:00:00Z', '2026-12-07T11:30:00Z']);
+});
+
+test('toSnapshotQueuedRow carries queuedAt so the morning digest compares against the real queue time', () => {
+  const { toSnapshotQueuedRow } = require('./owner-alert-router.js');
+  assert.equal(toSnapshotQueuedRow({ conditionKey: 'k', title: 't', queuedAt: '2026-12-07T01:00:00Z' }).queuedAt, '2026-12-07T01:00:00Z');
 });

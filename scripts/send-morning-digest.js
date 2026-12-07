@@ -1159,9 +1159,9 @@ async function main() {
     // (a land/** branch that landed) must not reach planAutofix and file a card.
     try {
       const { splitQueuedByLedger, currentLedgerConditions } = require('./lib/digest-queue-staleness.js');
-      // Snapshot rows carry no queuedAt; every line was queued before the
-      // snapshot was written, so its generatedAt is a safe upper bound (a
-      // resolve before it was already applied by health-check.js).
+      // Snapshot rows carry queuedAt (toSnapshotQueuedRow). Rows from an older
+      // snapshot do not; every line was queued before the snapshot was written,
+      // so its generatedAt stands in as an upper bound.
       const snapAt = sections.health.generatedAt || null;
       const rows = sections.health.queued.map(q => (q && !q.queuedAt && snapAt ? { ...q, queuedAt: snapAt } : q));
       const split = splitQueuedByLedger(rows, currentLedgerConditions(), { hold: false });

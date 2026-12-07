@@ -59,9 +59,14 @@ function splitQueuedByLedger(queued, conditions, { nowMs = Date.now(), landGrace
       }
     }
     if (hold && key.startsWith(LAND_PREFIX)) {
-      const opened = ms(c && (c.incidentOpenedAt || c.firstSeen));
+      // Age from the open incident's start; a resolved entry here belongs to an
+      // EARLIER incident (this line was queued after it), so use queuedAt.
+      const opened = c && c.status !== 'resolved' ? ms(c.incidentOpenedAt || c.firstSeen) : NaN;
       const start = Number.isFinite(opened) ? opened : ms(q.queuedAt);
-      if (Number.isFinite(start) && nowMs - start < landGraceHours * 3600e3) {
+      const age = nowMs - start;
+      // A start more than an hour in the future is clock skew or a bad write;
+      // surface it rather than hold it indefinitely.
+      if (Number.isFinite(age) && age > -3600e3 && age < landGraceHours * 3600e3) {
         out.held.push(q);
         continue;
       }
@@ -84,7 +89,10 @@ function mergeLedgerConditions(...maps) {
   for (const m of maps) {
     if (!m || typeof m !== 'object') continue;
     for (const [k, v] of Object.entries(m)) {
-      if (!(k in out) || entryStamp(v) > entryStamp(out[k])) out[k] = v;
+      if (!(k in out)) { out[k] = v; continue; }
+      const a = entryStamp(v), b = entryStamp(out[k]);
+      // Newer wins; on a tie a resolve wins (it is the later event in practice).
+      if (a > b || (a === b && v && v.status === 'resolved')) out[k] = v;
     }
   }
   return out;
@@ -92,13 +100,24 @@ function mergeLedgerConditions(...maps) {
 
 // IO wrapper: the tracked ledger (repo data/audit/alert-ledger.json) merged
 // with whatever loadLedger() returns in this environment. Never throws.
-function currentLedgerConditions({ repoRoot = require('path').join(__dirname, '..', '..'), loadLedger } = {}) {
+function currentLedgerConditions({ repoRoot = require('path').join(__dirname, '..', '..'), loadLedger, env = process.env } = {}) {
   const fs = require('fs');
-  let tracked = {};
-  try { tracked = JSON.parse(fs.readFileSync(require('path').join(repoRoot, 'data', 'audit', 'alert-ledger.json'), 'utf8')).conditions || {}; } catch { tracked = {}; }
   let own = {};
   try { own = ((loadLedger || require('./owner-alert-router.js').loadLedger)() || {}).conditions || {}; } catch { own = {}; }
+  // An explicit ALERT_LEDGER_PATH is a fixture or purpose-built ledger: never
+  // mix the live tracked ledger into it (same rule as loadLedger, BRO-8118).
+  if (env.ALERT_LEDGER_PATH) return own;
+  let tracked = {};
+  try { tracked = JSON.parse(fs.readFileSync(require('path').join(repoRoot, 'data', 'audit', 'alert-ledger.json'), 'utf8')).conditions || {}; } catch { tracked = {}; }
   return mergeLedgerConditions(tracked, own);
 }
 
-module.exports = { splitQueuedByLedger, mergeLedgerConditions, currentLedgerConditions, LAND_GRACE_HOURS, LAND_PREFIX };
+// The peeked lines a digest run consumes (removes from the queue): everything
+// surfaced or dropped as resolved, minus any line whose key is held, so a held
+// key never loses a sibling line.
+function linesToConsume(split) {
+  const heldKeys = new Set((split.held || []).map(q => q && q.conditionKey));
+  return [...(split.surface || []), ...(split.resolved || [])].filter(q => q && !heldKeys.has(q.conditionKey));
+}
+
+module.exports = { splitQueuedByLedger, linesToConsume, mergeLedgerConditions, currentLedgerConditions, LAND_GRACE_HOURS, LAND_PREFIX };
