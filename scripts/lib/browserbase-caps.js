@@ -243,8 +243,10 @@ const CALLER_ALLOWANCES = Object.freeze({
   // collector is refused for the rest of the day.
   'collect-talkinbroadway-index.js': Object.freeze({ sessionsPerDay: 8, until: '2027-01-19T00:00:00Z' }),
   // The opening-night lane reads TB through one session at a time, rotated hourly: a 5 h night is ~6 (BRO-6073).
+  // Raised 8 -> 16 2026-12-07 (BRO-8876): three parallel press-night runs on 12-06 used 7 sessions by 04:23Z, the allowance
+  // (trailing 24h, shared by every lane run) hit 8/8, TB went to Bright Data (timeouts) and SOURCE FAILING fired.
   // Extended 2026-11-04 (BRO-6872): 2 on 10-30, 2 on 11-02, 6 on 11-03; the old 11-19 date was Much Ado's opening night.
-  'opening-night-lane': Object.freeze({ sessionsPerDay: 8, until: '2027-01-19T00:00:00Z' }),
+  'opening-night-lane': Object.freeze({ sessionsPerDay: 16, until: '2027-01-19T00:00:00Z' }),
   // probe-talkinbroadway-browserbase.js (3/day) retired 2026-11-04: unused since 10-22.
 });
 

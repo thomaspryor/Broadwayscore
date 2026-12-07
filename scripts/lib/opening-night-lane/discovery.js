@@ -1340,7 +1340,12 @@ function talkinBroadwayAdapter({
       let failures = 0;
       // Index pages and named-page probes are independent; neither waits on the other.
       const [indexResults, named] = await Promise.all([
-        Promise.all(indexUrls.slice(0, MAX_SOURCES_PER_ADAPTER).map((u) => fetchText(u).then((html) => ({ u, html }), () => { failures++; return null; }))),
+        Promise.all(indexUrls.slice(0, MAX_SOURCES_PER_ADAPTER).map((u) => fetchText(u).then((html) => ({ u, html }), (err) => {
+          // BRO-8876: a pre-embargo deferral (the browser tier withheld on purpose) is not a failed read; counting it
+          // made 3 passes in a row raise SOURCE FAILING before any press night read was even tried.
+          if (!(err && err.laneDeferred)) failures++;
+          return null;
+        }))),
         probeNamedPages(show, fetchText).catch(() => []),
       ]);
       const budget = nearMissBudget();

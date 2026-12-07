@@ -27,7 +27,7 @@ test('an allowance that has ended but is still listed keeps being reported', () 
 
 test('the real allowances do not end within 14 days of this change', () => {
   assert.deepEqual(caps.expiringCallerAllowances({ now: new Date('2026-11-04T12:00:00Z') }), []);
-  assert.equal(caps.callerAllowance('opening-night-lane', { now: new Date('2026-11-19T23:00:00Z'), env: {} }), 8, "Much Ado's opening night is covered");
+  assert.equal(caps.callerAllowance('opening-night-lane', { now: new Date('2026-11-19T23:00:00Z'), env: {} }), 16, "Much Ado's opening night is covered");
 });
 
 function router(open = {}) {
