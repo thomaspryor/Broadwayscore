@@ -48,3 +48,7 @@ test('an Author name never swallows the first word of the real text', () => {
   assert.equal(stripBylineDatelineHeader('Long Title Date: May 5, 2020 Author: Bob Smith. Real text follows here.'), 'Real text follows here.');
   assert.equal(stripBylineDatelineHeader('Review Date: March 26, 2023. Author: Jane Q. Smith. A thrilling night.'), 'A thrilling night.');
 });
+
+test('an Author name with no closing period is left alone rather than guessing where prose starts', () => {
+  assert.equal(stripBylineDatelineHeader('Review Date: May 5, 2020 Author: Bob Smith Brilliant performances follow.'), 'Author: Bob Smith Brilliant performances follow.');
+});

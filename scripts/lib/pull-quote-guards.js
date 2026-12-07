@@ -727,7 +727,7 @@ const BYLINE_TOKEN = "(?:[A-Z]\\.|[A-Z][\\w'\u2019-]+)";
 const BYLINE_NAME = `${BYLINE_TOKEN}(?:\\s+${BYLINE_TOKEN}){0,3}`;
 const BYLINE_HEADER_RES = [
   // "Date: March 26, 2023. Author: Name " (a title/section may precede it)
-  new RegExp(`^[^.!?]{0,120}?\\bDate:\\s*${BYLINE_DATE}\\.?\\s*(?:Author:\\s*${BYLINE_NAME}\\.?\\s*)?`),
+  new RegExp(`^[^.!?]{0,120}?\\bDate:\\s*${BYLINE_DATE}\\.?\\s*(?:Author:\\s*${BYLINE_NAME}\\.\\s*)?`),
   // "<headline> By Name Month D, YYYY [4:00 a.m. ET] [Add Us On Google] "
   new RegExp(`^[^.!?]{0,120}?\\bBy\\s+${BYLINE_NAME}\\s+(?:(?:Updated|Published)\\s+)?${BYLINE_DATE}(?:,?\\s+\\d{1,2}:\\d{2}\\s*[ap]\\.?m\\.?(?:\\s+[A-Z]{2,4})?)?\\s*(?:Add Us On(?: Google)?\\s*)?`),
   // "May 6, 2024: Bawdy..." / "May 6, 2024 - ..." / "May 6, 2024 By Name "

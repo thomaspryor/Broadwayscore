@@ -3918,8 +3918,8 @@ const ROUNDUP_HOST_OUTLETS = {
   // BRO-6685, with its isRoundupUrl pattern.
   'goldderby.com': ['goldderby', 'gold-derby'],
   // BRO-8875, with their isRoundupUrl patterns.
-  'ladramacriticscircle.com': ['la-drama-critics-circle', 'ladramacriticscircle', 'ladcc'],
-  'soundcloud.com': ['soundcloud'],
+  'ladramacriticscircle.com': ['la-drama-critics-circle', 'ladramacriticscircle', 'ladramacriticscircle.com', 'ladcc'],
+  'soundcloud.com': ['soundcloud', 'soundcloud.com'],
   // BRO-6580, with their isRoundupUrl patterns.
   'standard.co.uk': ['standard', 'evening-standard'],
   'dailymail.co.uk': ['daily-mail', 'mail-on-sunday', 'dailymail'],

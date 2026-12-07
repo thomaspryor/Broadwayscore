@@ -941,6 +941,7 @@ test('reviews.json: no new included review stores an aggregator-page url', () =>
   const { isRoundupPageAsReview } = require('./review-guards.js');
   const PENDING_REBUILD_EXCLUSION_HOSTS = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:ladramacriticscircle|soundcloud)\.com\//i;
   const all = (Array.isArray(data) ? data : data.reviews).filter(r => r.url && isAggregatorPageUrl(r.url));
+  assert.ok(all.filter(r => PENDING_REBUILD_EXCLUSION_HOSTS.test(r.url)).length <= 15, 'the pending-rebuild allowance only ever shrinks (15 rows at BRO-8875)');
   const rows = all.filter(r => !(PENDING_REBUILD_EXCLUSION_HOSTS.test(r.url) && isRoundupPageAsReview(r)));
   assert.equal(rows.length, 0, `aggregator-page urls on live reviews: ${rows.map(r => `${r.showId}/${r.outletId} ${r.url}`).join('; ')}`);
 });
