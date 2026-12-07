@@ -42512,13 +42512,13 @@
       "firstSeen": "2026-11-11T15:05:44.026Z",
       "incidentOpenedAt": "2026-12-06T01:31:45.579Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-06T17:57:56.201Z",
+      "lastSeen": "2026-12-07T00:00:28.058Z",
       "lastNotifiedAt": "2026-12-06T01:31:45.579Z",
       "lastSurfacedAt": "2026-12-06T01:31:45.579Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -49604,12 +49604,13 @@
       "firstSeen": "2026-11-23T14:53:31.566Z",
       "incidentOpenedAt": "2026-11-23T14:53:31.566Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-06T17:57:56.468Z",
+      "lastSeen": "2026-12-07T00:00:28.469Z",
       "lastNotifiedAt": "2026-12-06T17:57:56.468Z",
       "lastSurfacedAt": "2026-12-06T17:57:56.468Z",
       "notifyCount": 13,
       "cardId": null,
-      "linearIdentifier": "BRO-8344"
+      "linearIdentifier": "BRO-8344",
+      "silentRefires": 1
     },
     "land:land/bro-8150-fn-size-guard": {
       "status": "resolved",
@@ -53748,12 +53749,13 @@
       "firstSeen": "2026-12-01T11:13:53.851Z",
       "incidentOpenedAt": "2026-12-01T11:13:53.851Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-06T17:57:55.782Z",
+      "lastSeen": "2026-12-07T00:00:27.693Z",
       "lastNotifiedAt": "2026-12-06T17:57:55.782Z",
       "lastSurfacedAt": "2026-12-04T17:33:49.301Z",
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-8777"
+      "linearIdentifier": "BRO-8777",
+      "silentRefires": 1
     },
     "pending-unrecoverable:the-jungle-book-west-end-2026": {
       "status": "resolved",
@@ -54747,12 +54749,13 @@
       "firstSeen": "2026-12-03T04:10:31.087Z",
       "incidentOpenedAt": "2026-12-03T04:10:31.087Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-06T17:57:56.230Z",
+      "lastSeen": "2026-12-07T00:00:28.078Z",
       "lastNotifiedAt": "2026-12-06T17:57:56.230Z",
       "lastSurfacedAt": "2026-12-05T16:20:25.997Z",
       "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": "BRO-8807"
+      "linearIdentifier": "BRO-8807",
+      "silentRefires": 1
     },
     "land-preexisting:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps#3449a5b695": {
       "status": "open",
@@ -55912,6 +55915,20 @@
       "lastSeen": "2026-12-06T23:00:02.785Z",
       "lastNotifiedAt": "2026-12-06T23:00:02.785Z",
       "lastSurfacedAt": "2026-12-06T23:00:02.785Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: audit-sibling-title-misroute.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
+      "firstSeen": "2026-12-07T00:00:27.669Z",
+      "incidentOpenedAt": "2026-12-07T00:00:27.669Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-07T00:00:27.669Z",
+      "lastNotifiedAt": "2026-12-07T00:00:27.669Z",
+      "lastSurfacedAt": "2026-12-07T00:00:27.669Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

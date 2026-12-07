@@ -703,5 +703,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-06T23:45:37.416Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
+    "title": "Live-data test failing: audit-sibling-title-misroute.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit-sibling-title-misroute.js: baseline holds no stale entries\" in tests/unit/audit-stale-baseline-detection.test.mjs is red against the live corpus.\n\naudit-sibling-title-misroute.js --check-stale exited 1; prune with: node scripts/audit-sibling-title-misroute.js --prune-stale\n⚠️  sibling-title-misroute: 1 stale baseline entry (no live violation behind them):\n- ambiguous:twelfth-night-off-west-end-2026:show-score--unknown.json:\nA stale entry would silently re-excuse the same regression later. Prune: node scripts/audit-sibling-title-misroute.js --prune-stale\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
+    "fields": [],
+    "queuedAt": "2026-12-07T00:00:27.670Z"
   }
 ]
