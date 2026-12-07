@@ -10,7 +10,7 @@
  * Pure. Used by publish.js mergeShowRows (refuse an incoming copy) and rebuild-all-reviews.js (lease carry-over and the
  * lane-row floor, which is how the Opening Night Express and poller rebuilds write lane rows).
  */
-const { getSyndicationPrimaries, criticFileSlug, SYNDICATION_PORTAL_OUTLETS, MARKET_PRIMACY_OVERRIDES } = require('../syndication-pairs');
+const { getSyndicationPrimaries, findFullerSecondaryFile, criticFileSlug, SYNDICATION_PORTAL_OUTLETS, MARKET_PRIMACY_OVERRIDES } = require('../syndication-pairs');
 
 const hasScore = (r) => r && r.assignedScore != null;
 
@@ -34,6 +34,19 @@ function presentPrimaryOf(row, rows, { show } = {}) {
   if (MARKET_PRIMACY_OVERRIDES[String(row.criticName).toLowerCase().trim()] && !(show && (show.category || show.market) && show.openingDate)) return null;
   const same = (rows || []).filter((r) => r && r !== row && r.showId === row.showId && r.criticName && criticFileSlug(r.criticName) === slug && r.outletId && hasScore(r));
   if (!same.length) return null;
+  // BRO-8904: the rebuild's stub rule (BRO-7327). A teaser primary yields to the one complete, scored secondary copy, so
+  // the lane agrees with the rebuild about which copy counts. Same function the rebuild calls (findFullerSecondaryFile,
+  // exactly one other copy, manual tiers honoured); the rows stand in for the show folder.
+  const stubOf = (r, others) => {
+    const byName = new Map(others.map((o) => [`${o.outletId}--${slug}.json`, o]));
+    const own = `${r.outletId}--${slug}.json`;
+    const hit = findFullerSecondaryFile('', own, r, { fileNames: [own, ...byName.keys()], show, readSecondary: (n) => byName.get(n) });
+    return hit ? byName.get(hit).outletId : null;
+  };
+  const fuller = stubOf(row, same.filter((r) => r.outletId !== row.outletId));
+  if (fuller) return fuller; // this row is the teaser: its complete copy is the review
+  // The reverse: a complete secondary does not defer to a teaser original (the teaser itself comes down).
+  for (const r of same) if (r.outletId !== row.outletId && stubOf(r, [row, ...same.filter((x) => x !== r && x.outletId !== r.outletId)]) === row.outletId) return null;
   const sameCriticOutlets = same.map((r) => r.outletId).filter((o) => !SYNDICATION_PORTAL_OUTLETS.includes(o));
   const primaries = getSyndicationPrimaries(row.criticName, row.outletId, { show, sameCriticOutlets });
   if (!primaries.length) return null;

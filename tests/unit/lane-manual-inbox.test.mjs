@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: drives the lane runner / review-guards, which load data/shows.json and data/critic-registry.json (untracked core data) at module load. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-8107).
 // BRO-7741: a review missing on an opening night is added through the lane's manual inbox, which the running lane
 // reads every pass, instead of a full lane rollback. These tests fail with the change reverted.
 import test from 'node:test';
@@ -17,7 +18,7 @@ const trust = require('../../scripts/lib/opening-night-lane/trust-model.js');
 const { strandedCorrections, drainPlan, drainAllowed, liveLease, sweepPlan, STALE_OPEN_MS, RECHECK_MS, MAX_DRAINS } = require('../../scripts/opening-night-lane-inbox.js');
 
 const NIGHT = new Date().toISOString().slice(0, 10);
-const SHOW = { id: 'test-show-2026', title: 'Test Show', openingDate: NIGHT };
+const SHOW = { id: 'test-show-2026', title: 'Test Show', category: 'west-end', openingDate: NIGHT };
 const URL1 = 'https://www.theatermania.com/news/reviews/blue-review_99999/';
 const T0 = Date.parse(`${NIGHT}T12:00:00Z`);
 

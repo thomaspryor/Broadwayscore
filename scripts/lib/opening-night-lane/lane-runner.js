@@ -41,6 +41,7 @@ const { createLaneReviewWriter } = require('./persist');
 const inbox = require('./manual-inbox');
 const { TAKEDOWN_FIELDS } = inbox;
 const { getSyndicationPrimaries, criticFileSlug } = require('../syndication-pairs');
+const { presentPrimaryOf } = require('./lane-copy-guard');
 const card = require('../review-completeness');
 const { resolveOutletFromUrl } = require('../review-normalization');
 
@@ -226,6 +227,13 @@ async function runLaneNight({
   // `stagedRemovals` = copies to take down with the batch that carries their original, kept until that publish succeeds.
   const livePublished = new Map();
   const stagedRemovals = [];
+  // BRO-8904: every row of this show the lane knows (on the site, published tonight, queued), so the copy checks below ask
+  // lane-copy-guard.presentPrimaryOf, the rule the merge and the rebuild apply, including the stub rule (a teaser yields to
+  // the one complete copy). A row without a score or tier (the seed from reviews.json) is judged as before.
+  const STUB_TIERS = new Set(['truncated', 'excerpt', 'stub']);
+  const knownRows = () => [...onDiskRows.filter((r) => r && r.criticName && r.outletId).map((r) => ({ showId: show.id, ...r, assignedScore: r.assignedScore == null ? 1 : r.assignedScore })),
+    ...[...livePublished.values()].map((v) => v.row), ...pending.map((q) => q.row)].filter((r) => r && r.showId === show.id);
+  const isStubRow = (r) => STUB_TIERS.has(r.contentTier) && !r.manualContentTier;
 
   // BRO-7741: the manual-URL inbox. readInbox() -> the show's inbox entries (manual-inbox.js), read once a pass;
   // markInbox(updates) writes each entry's outcome back. Both null (replays, rehearsals): no inbox.
@@ -697,8 +705,8 @@ async function runLaneNight({
         // A syndicated copy (Chris Jones's Chicago Tribune review in the NY Daily News) is the rebuild's to drop only
         // when the primary is present (syndication-pairs.js). Mirror that: skip a copy whose primary is already
         // scored, and pull a queued copy when its primary arrives. The Oct 22 shadow run would have published one.
-        const copyOf = getSyndicationPrimaries(row.criticName, row.outletId, { show }).find((o) => taken.has(`${criticKey(row.criticName)}|${o}`));
-        if (copyOf) {
+        // BRO-8904: a primary that is only a teaser does not shield this copy yet: its tier decides once this row is scored.
+        const skipAsCopy = (copyOf) => {
           seen.add(a.key);
           awaiting.delete(a.key);
           skipped.push({ key: a.key, reason: `syndicated copy of the ${copyOf} review by ${row.criticName}` });
@@ -707,8 +715,10 @@ async function runLaneNight({
           // BRO-7891: not 'already-in' (the sweep would re-send a copy URL that never reaches the site, and the original
           // may only be queued): held against its original until that is live.
           if (entry) { manualByKey.delete(a.key); holdCopy(entry, takenKey, copyOf, row.criticName); }
-          continue;
-        }
+        };
+        const onlyStub = (o) => { const rs = knownRows().filter((r) => r.outletId === o && criticKey(r.criticName) === criticKey(row.criticName)); return rs.length > 0 && rs.every(isStubRow); };
+        const copyOf = getSyndicationPrimaries(row.criticName, row.outletId, { show }).find((o) => taken.has(`${criticKey(row.criticName)}|${o}`) && !onlyStub(o));
+        if (copyOf) { skipAsCopy(copyOf); continue; }
         if (row.assignedScore == null) { await wait(latency.scoreMs || 0); const scored = await scoreReview(row, fetched);
           if (scored && typeof scored === 'object') { Object.assign(row, scored.extra || {}); row.assignedScore = scored.score; } else row.assignedScore = scored;
         }
@@ -719,6 +729,9 @@ async function runLaneNight({
         // The old path's fields for a paywall partial copy, so the rebuild keeps it truncated until it is re-collected.
         if (fetched.sourceMethod) row.sourceMethod = fetched.sourceMethod;
         if (row.contentTier === 'truncated' && fetched.paywallTruncation) Object.assign(row, fetched.paywallTruncation);
+        // BRO-8904: the same verdict the merge and the rebuild reach, now that the tier and score are known (a teaser yields to
+        // the complete copy; a complete copy is never skipped for a teaser).
+        { const present = presentPrimaryOf(row, knownRows(), { show }); if (present) { skipAsCopy(present); continue; } }
         // BRO-7884: the review file gets the market's calendar day too. The rebuild's normaliser takes the UTC day of a
         // timestamp, so a Nov 19 press-night review saved as 2026-11-20T03:00Z would flip to Nov 20 on the next rebuild.
         row = publish.toCalendarDay(row, timeZone);
@@ -761,7 +774,7 @@ async function runLaneNight({
         ledger.appendEvent(ledgerDir, { show: show.id, night, reviewKey: a.key, stage: 'scored', at: now() });
         for (let i = pending.length - 1; i >= 0; i--) {
           const q = pending.at(i).row;
-          if (criticKey(q.criticName) !== criticKey(row.criticName) || !getSyndicationPrimaries(q.criticName, q.outletId, { show }).includes(row.outletId)) continue;
+          if (criticKey(q.criticName) !== criticKey(row.criticName) || presentPrimaryOf(q, [row, ...knownRows().filter((x) => x !== q)], { show }) !== row.outletId) continue;
           const pulled = pending.at(i);
           skipped.push({ key: pulled.key, reason: `syndicated copy of the ${row.outletId} review by ${row.criticName}` });
           pending.splice(i, 1);
@@ -771,7 +784,7 @@ async function runLaneNight({
         }
         for (const [k, live] of livePublished) {
           const q = live.row;
-          if (criticKey(q.criticName) !== criticKey(row.criticName) || !getSyndicationPrimaries(q.criticName, q.outletId, { show }).includes(row.outletId)) continue;
+          if (criticKey(q.criticName) !== criticKey(row.criticName) || presentPrimaryOf(q, [row, ...knownRows().filter((x) => x !== q)], { show }) !== row.outletId) continue;
           if (!stagedRemovals.some((x) => x.key === live.key)) stagedRemovals.push({ key: live.key, criticName: q.criticName, outletId: q.outletId, primaryKey: a.key, primaryOutlet: row.outletId });
         }
         pending.push({ key: a.key, row, scoredAt: now() });
