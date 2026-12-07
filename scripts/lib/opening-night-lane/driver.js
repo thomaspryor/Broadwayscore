@@ -303,7 +303,8 @@ function buildRealLaneDeps({
         // BRO-7891: a failed/rejected inbox URL alerts through the CLI's router (kept out of laneCodeHash, see above).
         manualInbox: realManualInbox({ repoDir, show, env, alert: inboxAlertRoute({ show, night, notifyPressSignals, routeAlert }) }),
         // A CI job caps the lane step below the 6 h default window; without this it is always killed mid-run (BRO-4835).
-        windowMs: (() => { const m = Number(preembargo && env.OPENING_NIGHT_LANE_WINDOW_PREEMBARGO_MIN) || Number(env.OPENING_NIGHT_LANE_WINDOW_MIN); return m > 0 ? m * 60 * 1000 : undefined; })(),
+        // BRO-8906: stop times come from the step cap (OPENING_NIGHT_LANE_STEP_CAP_MIN), so the drain never outlives the CI step.
+        ...(() => { const m = Number(preembargo && env.OPENING_NIGHT_LANE_WINDOW_PREEMBARGO_MIN) || Number(env.OPENING_NIGHT_LANE_WINDOW_MIN); const t = require('./lane-stop-margin').laneStopTimes({ stepCapMin: env.OPENING_NIGHT_LANE_STEP_CAP_MIN, windowMin: m }); return { windowMs: t.windowMs, hardStopMs: t.hardStopMs }; })(),
       })({ shouldStop, abandonPending });
     },
   };
@@ -328,7 +329,7 @@ const TUNING_KEYS = ['passIntervalMs', 'maxPasses', 'startedAt', 'latency', 'pol
  */
 function wireLaneNight({
   show, night, openingDate, timeZone, ledgerDir, adaptersConfig = {}, laneFetch, recorder = null, scoreText, fetchPorts, publishPorts, makePublishPorts, forkClock,
-  now, wait, reviewTextsDir, onDiskUrls, onDiskRows, showScoreGuards: guards, search: rawSearch, decodeImpl, windowMs, tuning = {}, preembargo = null, settleComparative = null,
+  now, wait, reviewTextsDir, onDiskUrls, onDiskRows, showScoreGuards: guards, search: rawSearch, decodeImpl, windowMs, hardStopMs, tuning = {}, preembargo = null, settleComparative = null,
   onPressSignals = null, claimSourceAlarm = null,
   manualInbox = null,
 } = {}) {
@@ -366,6 +367,7 @@ function wireLaneNight({
     return Promise.resolve().then(() => runLaneNight({
       show, night, openingDate, timeZone, ledgerDir, fetchText: recorder ? recorder.wrapFetchText(discovery.fetchTextFrom(guardedFetch.fetchPage)) : discovery.fetchTextFrom(guardedFetch.fetchPage), shouldStop, abandonPending,
       ...(windowMs > 0 ? { windowMs } : {}),
+      ...(hardStopMs >= 0 ? { hardStopMs } : {}),
       ...(pe ? { serpClockStartMs: pe.embargoMs - pw.LANE_LEAD_MIN * 60 * 1000, onAdmitted } : {}),
       ...tuning,
       reviewTextsDir,
