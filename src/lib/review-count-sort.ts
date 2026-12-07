@@ -15,19 +15,21 @@ export const REVIEWS_SORT_CHIP_LABEL = 'Sorted: most reviews';
 
 interface ReviewCountSortable {
   title: string;
-  criticScore?: { score?: number | null; reviewCount?: number | null } | null;
+  criticScore?: { reviewCount?: number | null } | null;
 }
 
 export function criticReviewCount(show: ReviewCountSortable): number {
   return show.criticScore?.reviewCount ?? 0;
 }
 
-/** Most critic reviews first; ties by critic score (higher first), then title. */
+/**
+ * Most critic reviews first; ties alphabetical. Ties deliberately do not use
+ * the critic score: some pages hide scores below a review threshold, and a
+ * hidden score must not decide visible order.
+ */
 export function compareByReviewCount(a: ReviewCountSortable, b: ReviewCountSortable): number {
   const diff = criticReviewCount(b) - criticReviewCount(a);
   if (diff !== 0) return diff;
-  const scoreDiff = (b.criticScore?.score ?? -1) - (a.criticScore?.score ?? -1);
-  if (scoreDiff !== 0) return scoreDiff;
   return a.title.toLowerCase().localeCompare(b.title.toLowerCase());
 }
 
