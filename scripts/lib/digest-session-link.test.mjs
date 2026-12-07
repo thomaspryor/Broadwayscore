@@ -39,7 +39,7 @@ test('the decisions section carries sessionUrl and the full card links to it', (
   assert.equal(a.sessionUrl, SESSION);
   assert.equal(b.sessionUrl, null);
   const html = renderNamedDigestBlock('Decisions waiting on you', section, { actionCards: true });
-  assert.equal((html.match(/Ask Claude about this/g) || []).length, 1, 'only the card with a session gets the link');
+  assert.equal((html.match(/Talk to the Claude session on this card/g) || []).length, 1, 'only the card with a session gets the link');
   assert.ok(html.includes(`href="${SESSION}"`));
 });
 
@@ -64,7 +64,7 @@ test('a non-session URL on an item is never linked', () => {
     bannerText: '1', items: [{ title: 'Q?', identifier: 'BRO-14', url: 'https://linear.app/x/issue/BRO-14', sessionUrl: 'https://evil.example/x' }],
   }, { actionCards: true });
   assert.doesNotMatch(html, /evil\.example/);
-  assert.doesNotMatch(html, /Ask Claude about this/);
+  assert.doesNotMatch(html, /Talk to the Claude session on this card/);
 });
 
 test('an item with a session but no card URL and no answer buttons still shows the link', () => {

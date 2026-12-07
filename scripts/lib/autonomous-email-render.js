@@ -1097,7 +1097,7 @@ function talkLinkHtml(it, { compact = false } = {}) {
   try { ok = Boolean(it) && require('./owner-decision-session-link.js').isSessionUrl(it.sessionUrl); } catch { ok = false; }
   if (!ok) return '';
   const size = compact ? '12px' : '14px';
-  return `<div style="margin:${compact ? '4px' : '8px'} 0 0;font-size:${size};"><a href="${esc(it.sessionUrl)}" style="color:#1d4ed8;font-weight:600;">Ask Claude about this</a> <span style="color:#666;">(opens a Claude chat that worked on this card; ask your question there, and say 'record my answer' to save one)</span></div>`;
+  return `<div style="margin:${compact ? '4px' : '8px'} 0 0;font-size:${size};"><a href="${esc(it.sessionUrl)}" style="color:#1d4ed8;font-weight:600;">Talk to the Claude session on this card</a> <span style="color:#666;">(opens the chat; type your question there, and say 'record my answer' to save one)</span></div>`;
 }
 
 // One owner-action card (BRO-6131). A parsed DECISION NEEDED card (`it.decision`,
