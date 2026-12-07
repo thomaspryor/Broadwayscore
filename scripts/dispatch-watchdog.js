@@ -1127,7 +1127,7 @@ async function dashboardLoop() {
     // BRO-3390: refresh the Linear source before each sweep. Awaited inside
     // the try so a Linear failure takes the same guarded path as a plan-build
     // failure and can never kill the loop.
-    await refreshLinearTasks({ minIntervalMs: /^\d+$/.test(process.env.WATCHDOG_LINEAR_REFRESH_MS || '') ? Number(process.env.WATCHDOG_LINEAR_REFRESH_MS) : require('./lib/linear-watchdog-source.js').LINEAR_REFRESH_MIN_MS });
+    await refreshLinearTasks({ minIntervalMs: /^\d+$/.test(process.env.WATCHDOG_LINEAR_REFRESH_MS || '') ? Math.min(Number(process.env.WATCHDOG_LINEAR_REFRESH_MS), 8 * 60 * 1000) /* stays under the 10-min cache TTL */ : require('./lib/linear-watchdog-source.js').LINEAR_REFRESH_MIN_MS });
     const now = Date.now();
     let plan;
     try {
