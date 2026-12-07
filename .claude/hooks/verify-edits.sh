@@ -1728,14 +1728,8 @@ if os.environ.get('PASSIVEOFFER_GATE_DISABLE', '0') != '1':
         pass  # fail-open — never let this gate crash the rest of the script
 
 # ─── Queued-not-fixed gate (QUEUEDNOTFIXED, BRO-8914, 2026-12-07) ───────────
-# Owner 2026-12-07, after a session answered "the push said reviews were in but
-# they weren't" with "I've added a task to the project board ... it's queued for
-# the automatic worker": the owner reporting a problem IS the order to fix it,
-# in this session. A card tracks the fix; it is never the fix. Fires on any final
-# message whose prose (quotes and code dropped) says the fix or a found problem
-# was put on the board / in a queue / left for a worker, unless the owner must act
-# (DECISION NEEDED / You need to:) or NO-VERIFY: names why this session cannot
-# do it (e.g. it needs the owner's Mac). Once per chain.
+# Owner 2026-12-07: a reported problem is fixed in this session; a card is never the fix.
+# Blocks a closing that puts the fix on the board / in a queue, unless the owner must act or NO-VERIFY:.
 # Kill switch: QUEUEDNOTFIXED_GATE_DISABLE=1.
 _QUEUED_RE = re.compile(
     r"\b(?:added|filed|queued|put|created|logged|opened|left|parked)\b[^.!?\n]{0,60}"
