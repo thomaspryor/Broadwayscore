@@ -88,6 +88,24 @@ test('ECONNREFUSED / ECONNRESET / 503 from web.archive.org are rate_limited: nev
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('BRO-8880: a 503 on a Wayback prefix scan is that query (no shared backoff); exact-lookup 503 and prefix 429 still back off', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  try {
+    const lim = { dir, env: { ARCHIVE_RATE_WAYBACK_GAP_MS: '0', ARCHIVE_RATE_BACKOFF_BASE_MS: '60000' }, sleep: async () => {} };
+    const state = () => (existsSync(path.join(dir, 'web.archive.org.json')) ? JSON.parse(readFileSync(path.join(dir, 'web.archive.org.json'), 'utf8')) : {});
+    const prefix = 'https://web.archive.org/cdx/search/cdx?url=variety.com/2018/&matchType=prefix&from=2018&to=2019&limit=50';
+    const r = await RL.rateLimitedFetch(prefix, {}, { fetchImpl: async () => ({ status: 503, ok: false }), ...lim });
+    assert.equal(r.status, 503, 'returned to the caller as a plain failed query');
+    assert.ok(!(state().backoffUntilMs > Date.now()), 'no shared backoff');
+    assert.equal(RL.isPerQueryOverload(prefix, 503, RL.WAYBACK), true);
+    assert.equal(RL.isPerQueryOverload(prefix, 429, RL.WAYBACK), false);
+    assert.equal(RL.isPerQueryOverload('https://web.archive.org/cdx/search/cdx?url=variety.com/x&limit=1', 503, RL.WAYBACK), false);
+    assert.equal(RL.isPerQueryOverload(prefix.replace('web.archive.org', 'data.commoncrawl.org'), 503, RL.CC_DATA), false);
+    await assert.rejects(RL.rateLimitedFetch(prefix, {}, { fetchImpl: async () => ({ status: 429, ok: false }), ...lim }), (e) => e.rateLimited);
+    assert.ok(state().backoffUntilMs > Date.now(), 'a 429 still starts the shared backoff');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('governedHost covers the three archive hosts only', () => {
   assert.equal(RL.governedHost('https://web.archive.org/cdx/search/cdx?x=1'), 'web.archive.org');
   assert.equal(RL.governedHost('https://data.commoncrawl.org/cc-index/x'), 'data.commoncrawl.org');

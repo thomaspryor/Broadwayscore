@@ -94,6 +94,7 @@ const path = require('path');
 const crypto = require('crypto');
 const LANE_QUERY_MS = 120000;
 const CACHE_TTL_MS = 30 * 24 * 3600000; // a dated historic prefix's captures rarely change
+const LANE_MAX_CONSECUTIVE_503 = 8; // BRO-8880: this many prefix-scan 503s in a row = the archive is down, stop the lane
 const MAX_LANE_ATTEMPTS = 6; // after this many failed passes the query is parked (cached 'failed') for FAILED_COOLDOWN_MS, then re-queued
 const FAILED_COOLDOWN_MS = 7 * 24 * 3600000;
 // A 403 may be a passing block rather than policy: a refused host is re-tried after a week (ship-check 2026-12-06).
@@ -262,7 +263,7 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
       const body = await fetchText(x.q, { timeoutMs: Math.min(queryMs, remaining), maxWaitMs: remaining });
       writePrefixCache(x.q, { status: 'ok', body: String(body || '') }, { dir, now: now() });
       try { fs.unlinkSync(x.file); } catch { /* gone */ }
-      stats.ok++; stats.unblocked += waitingOf(x).length; log(`ok ${h} ${now() - t0}ms ${x.q}`);
+      stats.ok++; stats.consecutive503 = 0; stats.unblocked += waitingOf(x).length; log(`ok ${h} ${now() - t0}ms ${x.q}`);
     } catch (e) {
       // No IA keys: every query would be refused, stop. With keys sent, an auth-style 403 is this host's prefix
       // refusal (live 2026-12-06: the lane stopped on two hosts while others answered), never a lane-wide stop.
@@ -276,9 +277,12 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
       // further query would fail the same way, so stop instead of spinning through the queue (live 2026-12-06).
       if (e && e.rateLimited && e.waitTooLong) { stats.ran--; stats.stopped = 'backoff_exceeds_budget'; log(`stop: shared backoff outlasts the lane budget at ${h}`); return 'stop'; }
       stats.failed++;
-      // An archive-wide outage (refused connect, 503 'Temporarily Offline') says nothing about this query: it is not
-      // counted toward parking it. A 504 / timeout (the query itself too heavy) is.
-      const outage = !!(e && (e.rateLimited || e.status === 503));
+      // An archive-wide slowdown (refused connect, 429, shared backoff) says nothing about this query: it is not counted
+      // toward parking it. A 504 / timeout / prefix-scan 503 (BRO-8880: the query itself too heavy) is.
+      const outage = !!(e && e.rateLimited);
+      // BRO-8880: prefix-scan 503s no longer pause the host, so a real archive outage is caught here: stop after a run of them.
+      stats.consecutive503 = e && e.status === 503 ? (stats.consecutive503 || 0) + 1 : 0;
+      if (stats.consecutive503 >= LANE_MAX_CONSECUTIVE_503) { stats.stopped = 'archive_503_run'; log(`stop: ${stats.consecutive503} prefix scans in a row answered 503`); }
       const attempts = (x.attempts || 0) + (outage ? 0 : 1);
       if (attempts >= MAX_LANE_ATTEMPTS) { writePrefixCache(x.q, { status: 'failed', lastError: String((e && e.message) || e).slice(0, 160) }, { dir, now: now() }); try { fs.unlinkSync(x.file); } catch { /* gone */ } stats.dropped++; } else writeAtomic(x.file, { ...x, file: undefined, attempts, lastError: String((e && e.message) || e).slice(0, 160), lastTriedAt: now() });
       log(`fail${outage ? ' (outage)' : ''} ${h} ${now() - t0}ms ${String((e && e.message) || e).slice(0, 80)}`);
@@ -302,4 +306,4 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
 }
 
 module.exports = {
-  EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, migrateQueue, waitingOf, isOverBroadPrefix, OVER_BROAD_SPAN_DAYS, listQueue, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };
+  EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, LANE_MAX_CONSECUTIVE_503, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, migrateQueue, waitingOf, isOverBroadPrefix, OVER_BROAD_SPAN_DAYS, listQueue, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };

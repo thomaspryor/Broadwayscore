@@ -182,6 +182,13 @@ function isConnectLoadFailure(e, host = null) {
 /** True for the statuses that mean "slow down" from an archive host. Pure.
  * BRO-8862: data.commoncrawl.org's CDN answers 403 when a burst is too fast (the same file read answers a moment later). */
 const isLoadStatus = (status, host = null) => status === 503 || status === 429 || (host === CC_DATA && status === 403);
+/**
+ * BRO-8880: a 503 "Temporarily Offline" on a Wayback matchType=prefix scan is that one heavy query timing out, not the
+ * host shedding load: live 2026-12-07 an exact lookup answered in 0.3s at the same moment, and the same scan answered
+ * 200 on a retry. Pausing every archive request for up to 15 min on it held the solo lane to 7 queries in 30 min.
+ * Pure.
+ */
+const isPerQueryOverload = (url, status, host) => host === WAYBACK && status === 503 && /[?&]matchType=prefix(?:&|$)/.test(String(url));
 
 /**
  * fetch() through the shared limiter. Archive hosts only; any other url is a plain fetch.
@@ -206,7 +213,7 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
     }
     throw e;
   }
-  if (pausable && isLoadStatus(r.status, host)) {
+  if (pausable && isLoadStatus(r.status, host) && !isPerQueryOverload(url, r.status, host)) {
     const b = await reportFailure(host, lim).catch(() => ({ backoffMs: 0 }));
     throw rateLimitedError(host, `HTTP ${r.status} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { upstreamStatus: r.status });
   }
@@ -214,4 +221,4 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
   return r;
 }
 
-module.exports = { HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, rateLimitedFetch, stateDir, disabled };
+module.exports = { HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled };
