@@ -23,7 +23,7 @@ import ScrollRow from '@/components/ScrollRow';
 import { SHELF_MAX_ITEMS } from '@/lib/market-list-window';
 import { creativeTeamSearchText } from '@/lib/creative-team-search';
 import { useHydrationSafeNow } from '@/hooks/useHydrationSafeNow';
-import { REVIEWS_SORT, REVIEWS_SORT_CHIP_KEY, compareByReviewCount, withReviewsSortChip } from '@/lib/review-count-sort';
+import { PANEL_SORT_CHIP_KEY, comparePanelSort, isPanelSort, withPanelSortChip } from '@/lib/panel-sorts';
 
 // Serialized show data passed from server component
 export interface OffBroadwayShow {
@@ -43,6 +43,8 @@ export interface OffBroadwayShow {
   criticScore?: { score?: number; reviewCount?: number; tier1Count?: number; tier2Count?: number };
   audienceCombinedScore: number | null;
   audienceSmallSample?: boolean;
+  /** Active audience reviews across platforms, for the panel's "Most audience reviews" sort (BRO-8901). */
+  audienceReviewCount?: number;
   audienceGrade: { grade: string; label: string; color: string; textColor: string; tooltip: string } | null;
   /** Comma-joined creative team names (search only); the full team is not shipped to market list pages (BRO-5991). */
   creativeTeamNames?: string;
@@ -74,8 +76,8 @@ interface OffBroadwayPageClientProps {
 
 // URL parameter values
 type StatusParam = 'now_playing' | 'previews' | 'closed' | 'all';
-type SortParam = 'recent' | 'recent_asc' | 'score_desc' | 'score_asc' | 'alpha' | 'alpha_desc' | 'audience_buzz' | 'audience_asc' | 'reviews';
-const SORT_PARAMS: SortParam[] = ['recent', 'recent_asc', 'score_desc', 'score_asc', 'alpha', 'alpha_desc', 'audience_buzz', 'audience_asc', 'reviews'];
+type SortParam = 'recent' | 'recent_asc' | 'score_desc' | 'score_asc' | 'alpha' | 'alpha_desc' | 'audience_buzz' | 'audience_asc' | 'reviews' | 'top_reviews' | 'audience_reviews';
+const SORT_PARAMS: SortParam[] = ['recent', 'recent_asc', 'score_desc', 'score_asc', 'alpha', 'alpha_desc', 'audience_buzz', 'audience_asc', 'reviews', 'top_reviews', 'audience_reviews'];
 type TypeParam = 'all' | 'musical' | 'play';
 // Internal filter values
 type StatusFilter = 'all' | 'open' | 'previews' | 'closed';
@@ -424,7 +426,9 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
         case 'alpha':
           return a.title.toLowerCase().localeCompare(b.title.toLowerCase());
         case 'reviews':
-          return compareByReviewCount(a, b);
+        case 'top_reviews':
+        case 'audience_reviews':
+          return comparePanelSort(sort, a, b);
         case 'alpha_desc':
           return b.title.toLowerCase().localeCompare(a.title.toLowerCase());
         case 'recent_asc':
@@ -487,11 +491,11 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
       type: DEFAULT_TYPE,
       status: DEFAULT_STATUS,
       // The panel's own sort (BRO-8901) resets with the rest of the panel.
-      sort: prev.sort === REVIEWS_SORT ? DEFAULT_SORT : prev.sort,
+      sort: isPanelSort(prev.sort) ? DEFAULT_SORT : prev.sort,
     }));
     const live = new URLSearchParams(window.location.search);
     Array.from(PANEL_PARAM_KEYS).forEach((k) => live.delete(k));
-    if (live.get('sort') === REVIEWS_SORT) live.delete('sort');
+    if (isPanelSort(live.get('sort'))) live.delete('sort');
     const qs = live.toString();
     replaceLocationSearch(qs ? `/off-broadway?${qs}` : '/off-broadway');
   }, []);
@@ -552,7 +556,7 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
         />
         <div className="absolute inset-y-0 right-2 flex items-center">
           <FilterButton
-            activeCount={panel.activeCount + (sort === REVIEWS_SORT ? 1 : 0)}
+            activeCount={panel.activeCount + (isPanelSort(sort) ? 1 : 0)}
             isOpen={isPanelOpen}
             onClick={() => setIsPanelOpen((v) => !v)}
             controlsId="advanced-filter-panel"
@@ -562,8 +566,8 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
 
       <div className="mb-2 sm:mb-4">
         <ActiveFilterChips
-          chips={withReviewsSortChip(panel.chips, sort === REVIEWS_SORT)}
-          onRemove={(key) => (key === REVIEWS_SORT_CHIP_KEY ? updateParams({ sort: null }) : panel.removeChip(key))}
+          chips={withPanelSortChip(panel.chips, sort)}
+          onRemove={(key) => (key === PANEL_SORT_CHIP_KEY ? updateParams({ sort: null }) : panel.removeChip(key))}
           onClearAll={handlePanelClearAll}
         />
       </div>
@@ -580,10 +584,7 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
         onDateRangesChange={panel.setDateRanges}
         onClearAll={handlePanelClearAll}
         resultCount={panel.filteredShows.length}
-        sortByReviews={{
-          active: sort === REVIEWS_SORT,
-          onToggle: () => updateParams({ sort: sort === REVIEWS_SORT ? null : REVIEWS_SORT }),
-        }}
+        panelSort={{ value: sort, onChange: (next) => updateParams({ sort: next }) }}
       />
 
       {/* Market + Type Filter Row */}

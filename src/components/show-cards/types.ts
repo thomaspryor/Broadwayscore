@@ -36,6 +36,8 @@ export interface ShowCardShow {
   audienceCombinedScore: number | null;
   /** Graded on fewer reviews than the full-confidence bar: excluded from audience sort order. */
   audienceSmallSample?: boolean;
+  /** Active audience reviews across platforms, for the panel's "Most audience reviews" sort (BRO-8901). */
+  audienceReviewCount?: number;
   audienceGrade: AudienceGrade | null;
   category?: string; // undefined for legacy Broadway shows — defaults to 'broadway'
   genre?: string; // dance/magic/comedy/cabaret/concert/circus — drives GenrePill + OWE routing (see src/lib/genre.ts)
