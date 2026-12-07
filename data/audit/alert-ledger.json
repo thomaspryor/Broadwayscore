@@ -55700,13 +55700,13 @@
       "title": "Auto-remediation gave up on hole-off-broadway-2026",
       "firstSeen": "2026-12-06T10:31:17.363Z",
       "incidentOpenedAt": "2026-12-06T10:31:17.363Z",
-      "lastSeen": "2026-12-06T23:00:01.167Z",
+      "lastSeen": "2026-12-07T05:17:49.861Z",
       "lastNotifiedAt": "2026-12-06T10:31:17.363Z",
       "lastSurfacedAt": "2026-12-06T10:31:17.363Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/job/linear-BRO-8827-mxbon3d8": {
       "status": "resolved",
@@ -55973,6 +55973,19 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-07T01:57:06.345Z"
+    },
+    "opening-night-sla:pages-stuck:the-conversation-off-broadway-2026": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Opening-night reviews stuck ≥60 min: the-conversation-off-broadway-2026 (1)",
+      "firstSeen": "2026-12-07T05:17:50.840Z",
+      "incidentOpenedAt": "2026-12-07T05:17:50.840Z",
+      "lastSeen": "2026-12-07T05:17:50.840Z",
+      "lastNotifiedAt": "2026-12-07T05:17:50.840Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-8871"
     }
   }
 }
