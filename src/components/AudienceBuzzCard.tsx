@@ -168,7 +168,6 @@ export default function AudienceBuzzCard({
 
   return (
     <section
-      id="audience"
       className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8"
       aria-labelledby="audience-scorecard-heading"
     >
