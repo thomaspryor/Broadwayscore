@@ -39,11 +39,13 @@ test('ScrapingBee appears only with real new usage', () => {
   assert.match(buildWeeklyScraperCostEmail(ledger(14, () => ({ sbCredits: 1000 }))).text, /ScrapingBee \(cancelled\) shows new usage/);
 });
 
-test('Scrapingdog flags a smaller plan only when the projected cycle is under half the cap', () => {
+test('Scrapingdog flags the next plan down only when the projected cycle fits its 1M credits (not half the rolled-over cap)', () => {
   const small = buildWeeklyScraperCostEmail(ledger(14, () => ({ cycleUsed: 300000 })));
-  assert.match(small.text, /smaller plan would fit/);
+  assert.match(small.text, /\$90 plan \(1,000,000 credits\) would fit/); // 300K in 10 days -> ~900K
+  const mid = buildWeeklyScraperCostEmail(ledger(14, () => ({ cycleUsed: 800000 }))); // ~2.4M: under half the 5.18M cap, too big for $90
+  assert.doesNotMatch(mid.text, /would fit/);
   const full = buildWeeklyScraperCostEmail(ledger(14, () => ({ cycleUsed: 5000000 })));
-  assert.doesNotMatch(full.text, /smaller plan/);
+  assert.doesNotMatch(full.text, /would fit/);
   assert.match(full.text, /renews 2027-01-03/);
 });
 
