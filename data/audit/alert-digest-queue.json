@@ -172,6 +172,37 @@
     "queuedAt": "2026-12-07T14:35:42.958Z"
   },
   {
+    "conditionKey": "land:land/job/linear-BRO-8798-mxdcq296",
+    "title": "Landing blocked: lint-workflows red on land/job/linear-BRO-8798-mxdcq296",
+    "description": "land.yml did not land land/job/linear-BRO-8798-mxdcq296: the lint-workflows gate went red at c73c1abac8. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47841065097",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-8798-mxdcq296"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "c73c1abac87c20cca1eb6f41b7d77dd7266dbe8f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47841065097"
+      }
+    ],
+    "queuedAt": "2026-12-07T14:46:43.836Z"
+  },
+  {
     "conditionKey": "opening-night-remediation-exhausted-explicit-ratings:galileo-2026:nypost",
     "title": "Auto-remediation gave up on galileo-2026",
     "description": "unparsed-explicit-ratings keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: recover-explicit-ratings.yml {\"show\":\"galileo-2026\",\"outlet\":\"nypost\",\"phases\":\"0,1,2,3\"}",
