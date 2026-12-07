@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-07T03:09:20.670Z",
-  "processed": 401,
-  "failed": 192,
-  "successRate": "67.6%",
+  "updatedAt": "2026-12-07T03:23:46.061Z",
+  "processed": 341,
+  "failed": 164,
+  "successRate": "67.5%",
   "tierBreakdown": {
-    "playwright": 255,
+    "playwright": 249,
     "amp": 0,
     "browserbase": 1,
     "directCookies": 0,
@@ -12,10 +12,77 @@
     "scrapingbee": 0,
     "brightdata": 13,
     "archiveToday": 26,
-    "archive": 112
+    "archive": 100
   },
-  "browserbaseSessions": 10,
+  "browserbaseSessions": 0,
   "recentActivity": [
+    {
+      "t": "2026-12-07T00:15:33.367Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-07T00:46:04.053Z",
+      "event": "bb-session",
+      "session": "56253fb7",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656600"
+    },
+    {
+      "t": "2026-12-07T00:46:04.392Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-07T00:54:19.353Z",
+      "event": "bb-session",
+      "session": "255eebe7",
+      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
+    },
+    {
+      "t": "2026-12-07T00:54:19.694Z",
+      "event": "bb-cookie-inject",
+      "domain": "bloomberg.com"
+    },
+    {
+      "t": "2026-12-07T01:01:46.303Z",
+      "event": "bb-session",
+      "session": "1d21dabe",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-07T01:01:46.438Z",
+      "event": "bb-session",
+      "session": "96bce99b",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-07T01:01:46.683Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-07T01:02:07.838Z",
+      "event": "bb-session",
+      "session": "7790a8c3",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-07T01:02:28.806Z",
+      "event": "bb-session",
+      "session": "7c7ff366",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-07T01:04:42.562Z",
+      "event": "bb-session",
+      "session": "ac207049",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-07T01:04:42.890Z",
+      "event": "bb-cookie-inject",
+      "domain": "variety.com"
+    },
     {
       "t": "2026-12-07T01:09:02.572Z",
       "event": "bb-session",
