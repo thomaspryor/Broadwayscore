@@ -1005,5 +1005,19 @@
       }
     ],
     "queuedAt": "2026-12-07T09:07:48.664Z"
+  },
+  {
+    "conditionKey": "opening-night-revival-unverified-galileo-2026",
+    "title": "Unverified revival on Galileo",
+    "description": "galileo-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-07T09:19:52.206Z"
   }
 ]
