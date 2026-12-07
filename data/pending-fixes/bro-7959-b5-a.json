@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7959-b5-a",
   "planId": "b0e5b8ca-937d-4c63-93b6-0c54fdb6b523",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-07T16:55:50.806Z",
   "submitter": {
     "name": null,
@@ -104,5 +104,47 @@
         "description": "BRO-7959: review dated 2025-12-08 of the Bloomsbury Theatre run (url https://playstosee.com/reviews/stick-man-children-theatre/); falls inside stick-man-off-west-end-2025 (2025-12-04..2026-01-04), not stick-man-off-west-end-2026."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-07T18:34:37.537Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": false,
+      "reason": "add-show: slug \"stick-man-off-west-end\" already exists"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stick-man-off-west-end-2026/londonpubtheatres--paula-david.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved stick-man-off-west-end-2026/londonpubtheatres--paula-david.json → stick-man-off-west-end-2025/londonpubtheatres--paula-david.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stick-man-off-west-end-2026/musicaltheatremusings--sarah-mcpartlan.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved stick-man-off-west-end-2026/musicaltheatremusings--sarah-mcpartlan.json → stick-man-off-west-end-2025/musicaltheatremusings--sarah-mcpartlan.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stick-man-off-west-end-2026/plays-to-see--rivka-jacobson.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved stick-man-off-west-end-2026/plays-to-see--rivka-jacobson.json → stick-man-off-west-end-2025/plays-to-see--rivka-jacobson.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
