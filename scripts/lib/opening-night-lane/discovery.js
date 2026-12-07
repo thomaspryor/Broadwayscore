@@ -1657,10 +1657,10 @@ async function runDiscoveryPass({
   const { checks: inFlight, pending, timeouts, limit: limitDateCheck } = memo[DATE_CHECKS_IN_FLIGHT];
   const adapterCaps = new Map(adapters.filter((a) => a.fetchTimeoutMs).map((a) => [a.name, a.fetchTimeoutMs]));
   const checks = [];
-  const judge = (c, key, publishDate, page = c[PREFETCHED_PAGE]) => {
+  const judge = (c, key, publishDate, page = c[PREFETCHED_PAGE], dateFromPage = false) => {
     pending.delete(key);
     const verdict = admitLaneCandidate({ source: c.source, aggregatorCited: c.aggregatorCited === true, publishDate, night, ...(timeZone ? { timeZone } : {}) });
-    if (verdict.admit) admitted.push({ url: c.fetchUrl || c.url, key, source: c.source, adapter: c.adapter, via: c.via, publishDate, outletId: c.outletId || (resolveOutletFromUrl(c.url) || {}).outletId || null, reason: verdict.reason, ...(typeof page === 'string' && page && publishDate ? { publishDateFromPage: true } : {}), ...(c.aggregatorDate ? { aggregatorDate: c.aggregatorDate } : {}), ...(c.excerpts ? { excerpts: c.excerpts } : {}), ...(typeof page === 'string' && page ? { [PREFETCHED_PAGE]: page } : {}) });
+    if (verdict.admit) admitted.push({ url: c.fetchUrl || c.url, key, source: c.source, adapter: c.adapter, via: c.via, publishDate, outletId: c.outletId || (resolveOutletFromUrl(c.url) || {}).outletId || null, reason: verdict.reason, ...(dateFromPage === true && typeof page === 'string' && page && publishDate ? { publishDateFromPage: true } : {}), ...(c.aggregatorDate ? { aggregatorDate: c.aggregatorDate } : {}), ...(c.excerpts ? { excerpts: c.excerpts } : {}), ...(typeof page === 'string' && page ? { [PREFETCHED_PAGE]: page } : {}) });
     // BRO-7779 item 6: how many days off tonight an outside-window find is dated, so near-miss.js can tell a wrong
     // openingDate (a review dated days off the night) from an old production's review.
     else reject(c, key, verdict.reason, verdict.reason === 'outside-night-window' ? nightDayOffset(publishDate, night, timeZone) : null);
@@ -1810,7 +1810,7 @@ async function runDiscoveryPass({
           }
           // Only a page that dates itself is carried for scoring: one dated by the index's fallback day may be a challenge
           // or interstitial page (BRO-6872 review).
-          judge(c, key, publishDate, pageDated ? html : undefined);
+          judge(c, key, publishDate, pageDated ? html : undefined, pageDated === true);
         }
       } finally { cancelDeadline(); }
     }

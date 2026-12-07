@@ -1038,7 +1038,8 @@ function latePublishProven(rec, rel) {
   if (!rel || rel.observedFrom !== 'outlet-publish' || publishPath(rec) !== 'lane') return false;
   const ls = rec.laneShadow;
   const relMs = toMs(rel.observedAt);
-  if (!ls || relMs == null || !ls.discoveredByOutlet) return false;
+  // No ledger evidence at all (empty or missing discoveries) is UNKNOWN, never proof that nothing earlier existed.
+  if (!ls || relMs == null || !ls.discoveredByOutlet || Object.keys(ls.discoveredByOutlet).length === 0) return false;
   const nightRows = (rec.perReview || []).filter((p) => isNightReview(p, rec.night));
   const exactRows = new Set(nightRows.filter((p) => p.publishPrecision === 'exact').map((p) => outletIdOf(p.outlet)));
   // Any evidence of an earlier publish blocks the proof: a ledger instant before the start that never reached a review
@@ -1141,7 +1142,7 @@ module.exports = {
   SCHEMA_VERSION, OFFSET_HOURS, DEFAULT_GATES, EMBARGO_HOUR_LOCAL, PROBE_LEAD_MIN, LATE_RELEASE_MIN,
   defaultEmbargoAt, pressNightDate, marketEmbargoAt, embargoInfo, embargoAssumed, embargoOverrideProblem, embargoOverrideReachWarning, classifyEmbargo,
   observedRelease, releaseSourceLabel, observedRecord, observedCoverage2h, probeDue, probeEmbargo, recordPath, emptyRecord, reviewKey, applySample, firstOutletPublish,
-  runProbe, referenceFrom, evaluateCheck, isNightReview, firstNightLive, laneShadowFrom, mergeLaneShadow, stampLanePublishInstants, coverageAt,
+  runProbe, referenceFrom, evaluateCheck, isNightReview, firstNightLive, laneShadowFrom, mergeLaneShadow, stampLanePublishInstants, latePublishProven, coverageAt,
   filterCensus, sameNightCheck, outletLiveMs,
   publishPath, stampPublishedBy, addManualAction, nightManualActions,
 };

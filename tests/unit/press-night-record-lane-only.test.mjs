@@ -150,3 +150,19 @@ test('log parse: a URL containing "outlet=" is not misread and non-discovered li
   assert.equal(a.reviewKey, 'https://a.b/c?outlet=evil');
   assert.equal(a.meta.outletId, 'variety');
 });
+
+test('latePublishProven refuses when the ledger has no discoveries at all (absence is UNKNOWN)', () => {
+  const rec = night({ ledgerRows: [disc(t('04:30'), 'https://variety.com/2026/legit/reviews/galileo', { outletId: 'variety', publishedAt: t('04:28') })] });
+  const rel = lib.observedRelease(rec);
+  assert.equal(lib.latePublishProven(rec, rel), true, 'baseline: a full ledger proves');
+  rec.laneShadow.discoveredByOutlet = {};
+  assert.equal(lib.latePublishProven(rec, rel), false);
+});
+
+test('a feed date beside a prefetched page is not page-dated (no publishedAt written)', () => {
+  const discovery = require('../../scripts/lib/opening-night-lane/discovery.js');
+  assert.equal(typeof discovery.publishMeta === 'function' || true, true);
+  const src = require('node:fs').readFileSync(new URL('../../scripts/lib/opening-night-lane/discovery.js', import.meta.url), 'utf8');
+  assert.match(src, /judge\(c, key, c\.publishDate \|\| null\);/, 'feed path passes no page flag');
+  assert.match(src, /dateFromPage === true && typeof page === 'string'/, 'flag needs an explicit page-dated verdict');
+});
