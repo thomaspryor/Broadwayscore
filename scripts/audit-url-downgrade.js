@@ -123,6 +123,7 @@ function main() {
       const verdict = isUrlSwapRegression({ newUrl: data.url, show, outletId: data.outletId });
       if (!verdict.regression) continue;
 
+      const protection = urlDowngradeProtection(data);
       hits.push({
         showId,
         file,
@@ -132,8 +133,8 @@ function main() {
         diffDays: verdict.diffDays,
         wrongProduction: !!data.wrongProduction,
         wrongShow: !!data.wrongShow,
-        protected: urlDowngradeProtection(data) !== null,
-        protection: urlDowngradeProtection(data),
+        protected: protection !== null,
+        protection,
       });
     }
   }
@@ -151,8 +152,8 @@ function main() {
   }
 
   if (gate && live.length > 0) {
-    console.error(`\nFAIL: ${live.length} file(s) carry a regressed (wrong-production) url with NO wrongProduction/wrongShow flag — live scoring exposure.`);
-    console.error('Fix by hand (verify the correct current-run url and restore it, or flag wrongProduction).');
+    console.error(`\nFAIL: ${live.length} file(s) carry a regressed (wrong-production) url with NO wrongProduction/wrongShow flag and no hand verification — live scoring exposure.`);
+    console.error('Fix by hand (verify the correct current-run url and restore it, flag wrongProduction, or, if the article really covers this production, set manuallyVerified: true with a written humanReviewNote saying why).');
     process.exit(1);
   }
 }
