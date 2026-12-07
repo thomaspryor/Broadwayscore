@@ -370,7 +370,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `COOKIES_BUNDLE_7` | 18 cross-repo writers (of 21 workflows using it) |
 | `COOKIES_BUNDLE_8` | 18 cross-repo writers (of 21 workflows using it) |
 | `COOKIES_BUNDLE_9` | 18 cross-repo writers (of 21 workflows using it) |
-| `DISCORD_WEBHOOK_ALERTS` | 110 cross-repo writers (of 203 workflows using it) |
+| `DISCORD_WEBHOOK_ALERTS` | 110 cross-repo writers (of 202 workflows using it) |
 | `FORMSPREE_FOLLOW_API_KEY` | 3 cross-repo writers (of 4 workflows using it): `opening-night-broadcast.yml`, `send-follow-notifications.yml`, `sync-followers.yml` |
 | `FORMSPREE_FOLLOW_FORM_ID` | 3 cross-repo writers (of 4 workflows using it): `opening-night-broadcast.yml`, `send-follow-notifications.yml`, `sync-followers.yml` |
 | `FORMSPREE_SUBSCRIBER_API_KEY` | 3 cross-repo writers (of 6 workflows using it): `opening-night-broadcast.yml`, `send-follow-notifications.yml`, `sync-followers.yml` |
@@ -411,12 +411,12 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `NYT_PASSWORD` | 1 cross-repo writers (of 1 workflows using it): `process-review-submission.yml` |
 | `OPENAI_API_KEY` | 36 cross-repo writers (of 58 workflows using it) |
 | `OPENROUTER_API_KEY` | 12 cross-repo writers (of 16 workflows using it) |
-| `OWNER_EMAIL` | 73 cross-repo writers (of 164 workflows using it) |
+| `OWNER_EMAIL` | 73 cross-repo writers (of 163 workflows using it) |
 | `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 18 workflows using it): `data-health-check.yml` |
 | `POSTHOG_PROJECT_ID` | 1 cross-repo writers (of 7 workflows using it): `data-health-check.yml` |
 | `REDDIT_CLIENT_ID` | 4 cross-repo writers (of 5 workflows using it) |
 | `REDDIT_CLIENT_SECRET` | 4 cross-repo writers (of 5 workflows using it) |
-| `RESEND_API_KEY` | 76 cross-repo writers (of 169 workflows using it) |
+| `RESEND_API_KEY` | 76 cross-repo writers (of 168 workflows using it) |
 | `RESEND_WE_AUDIENCE_ID` | 2 cross-repo writers (of 2 workflows using it): `opening-night-broadcast.yml`, `recreate-broadcast-draft.yml` |
 | `REVIEW_TEXTS_TOKEN` | 143 cross-repo writers (of 267 workflows using it) |
 | `SCRAPINGBEE_API_KEY` | 82 cross-repo writers (of 111 workflows using it) |

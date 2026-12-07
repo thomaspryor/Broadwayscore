@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const f = require('../../scripts/lib/automation-freeze.js');
 const store = require('../../scripts/lib/freeze-ledger-store.js');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const { defaultEmbargoAt } = require('../../scripts/lib/press-night-record.js');
 
 const H = 3600000;
@@ -156,8 +157,8 @@ test('catch-up: one dispatch per scheduled workflow that missed its run, none fo
   assert.equal(r.skipped.length, 5);
 });
 
-test('ledger store: file backend is atomic and a branch backend round-trips through git', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frz-'));
+test('ledger store: file backend is atomic and a branch backend round-trips through git', (t) => {
+  const dir = makeTmpDir(t, 'frz-');
   const fs1 = store.fileStore(path.join(dir, 'l.json'));
   assert.equal(fs1.read(), null);
   const l = f.beginFreeze(null, { targets: ['a.yml'], expiresAtMs: T0 + H, now: T0 }).ledger;
@@ -166,10 +167,10 @@ test('ledger store: file backend is atomic and a branch backend round-trips thro
   assert.deepEqual(fs.readdirSync(dir), ['l.json']); // no stray tmp file
 });
 
-test('ledger store: branch backend survives a lost push race and a re-read', async () => {
+test('ledger store: branch backend survives a lost push race and a re-read', async (t) => {
   const { execFileSync } = await import('node:child_process');
   const g = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8' }).trim();
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frzgit-'));
+  const root = makeTmpDir(t, 'frzgit-');
   const remote = path.join(root, 'remote.git');
   g(root, 'init', '--bare', '-q', remote);
   const clone = (n) => { const d = path.join(root, n); g(root, 'init', '-q', d); g(d, 'remote', 'add', 'origin', remote); return d; };
