@@ -11,6 +11,9 @@ name: Weekly Growth Brief
 on:
   schedule:
     - cron: '30 15 * * 1'
+    # Backup: GitHub dropped the first 15:30 fire (2026-12-07, BRO-8712). The gate job skips this
+    # one when a run already succeeded in the last 5 days, so it never double-sends.
+    - cron: '30 18 * * 1'
   workflow_dispatch:
     inputs:
       send:
@@ -35,7 +38,27 @@ permissions:
   actions: read
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.g.outputs.skip }}
+    steps:
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip=false
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            since=$(date -u -d '5 days ago' +%Y-%m-%dT%H:%M:%SZ)
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/weekly-growth-brief.yml/runs?status=success&created=>=${since}&per_page=5" --jq '.total_count' || echo 0)
+            [ "${n:-0}" -gt 0 ] && skip=true
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "skip=$skip"
   brief:
+    needs: gate
+    if: needs.gate.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
