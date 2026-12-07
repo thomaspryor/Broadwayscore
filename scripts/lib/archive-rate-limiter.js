@@ -27,6 +27,7 @@ const HOSTS = Object.freeze([WAYBACK, CC_DATA, CC_INDEX]);
 // CDN in ten minutes at 150ms; one process at a time never sees them.
 const DEFAULT_GAP_MS = Object.freeze({ [WAYBACK]: 3000, [CC_DATA]: 250, [CC_INDEX]: 1000 });
 const BACKOFF_BASE_MS = 60000;
+const EVENTS_FILE = 'events.jsonl'; // BRO-8898: one line per refusal, in the state dir
 const BACKOFF_MAX_MS = 15 * 60000;
 // BRO-8862: data.commoncrawl.org sheds load in short bursts; a 15-min pause would fail every Common Crawl lookup
 // as out of time. Its shared backoff starts at 15s and stops doubling at 2 min.
@@ -146,15 +147,19 @@ async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now
  * came after the previous backoff ended (a failure from a request issued before it began is the same incident).
  * Resolves {backoffMs, untilMs}.
  */
-async function reportFailure(host, { now = Date.now, dir = stateDir(), env = process.env } = {}) {
+async function reportFailure(host, { now = Date.now, dir = stateDir(), env = process.env, reason = null } = {}) {
   if (disabled(env) || !host) return { backoffMs: 0, untilMs: 0 };
-  return withState(host, (s) => {
+  const out = await withState(host, (s) => {
     const t = now();
-    if (t < s.backoffUntilMs) return [null, { backoffMs: s.backoffMs, untilMs: s.backoffUntilMs }];
+    if (t < s.backoffUntilMs) return [null, { backoffMs: s.backoffMs, untilMs: s.backoffUntilMs, started: false }];
     const backoffMs = s.backoffMs ? Math.min(s.backoffMs * 2, backoffMaxMs(env, host)) : backoffBaseMs(env, host);
     const untilMs = t + backoffMs;
-    return [{ ...s, backoffMs, backoffUntilMs: untilMs, nextSlotMs: Math.max(s.nextSlotMs, untilMs) }, { backoffMs, untilMs }];
+    return [{ ...s, backoffMs, backoffUntilMs: untilMs, nextSlotMs: Math.max(s.nextSlotMs, untilMs) }, { backoffMs, untilMs, started: true }];
   }, { dir, now });
+  // BRO-8898: every refusal is on record (one that starts a backoff, or one absorbed by a running backoff), so the
+  // refusal rate is measurable, not only the current state. Best effort: a log fault never fails the request.
+  try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host, reason, started: out.started, backoffMs: out.backoffMs, pid: process.pid }) + '\n'); } catch { /* best effort */ }
+  return { backoffMs: out.backoffMs, untilMs: out.untilMs };
 }
 
 /** A request answered: once the backoff window has passed, forget the doubling. */
@@ -208,17 +213,18 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
   let r;
   try { r = await fetchImpl(url, init); } catch (e) {
     if (pausable && isConnectLoadFailure(e, host)) {
-      const b = await reportFailure(host, lim).catch(() => ({ backoffMs: 0 }));
-      throw rateLimitedError(host, `${e.cause && e.cause.code ? e.cause.code : 'connect refused/reset'} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { cause: e });
+      const code = e.cause && e.cause.code ? e.cause.code : 'connect refused/reset';
+      const b = await reportFailure(host, { ...lim, reason: code }).catch(() => ({ backoffMs: 0 }));
+      throw rateLimitedError(host, `${code} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { cause: e });
     }
     throw e;
   }
   if (pausable && isLoadStatus(r.status, host) && !isPerQueryOverload(url, r.status, host)) {
-    const b = await reportFailure(host, lim).catch(() => ({ backoffMs: 0 }));
+    const b = await reportFailure(host, { ...lim, reason: `HTTP ${r.status}` }).catch(() => ({ backoffMs: 0 }));
     throw rateLimitedError(host, `HTTP ${r.status} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { upstreamStatus: r.status });
   }
   if (r.status < 400) await reportSuccess(host, lim).catch(() => {});
   return r;
 }
 
-module.exports = { HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled };
+module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled };
