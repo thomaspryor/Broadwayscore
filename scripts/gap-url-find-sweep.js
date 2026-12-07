@@ -210,7 +210,7 @@ async function runPass(state, sp, cfg, pass) {
     if (r.failed) continue; // stopDecision ends the pass after MAX_FAILED_ROUNDS in a row
     if (r.attempted === 0 || cfg.limit) break; // nothing due is left in this pass (or one bounded round)
     // BRO-8866: the lane starves while drivers run (low priority); give it the gap between rounds, and the opening-window yield.
-    if (openingWindowActive()) { log(`a show is in its opening window: yielding the run lock ${cfg.openingYieldMin} min`); runLaneGap(cfg.openingYieldMin - 1, 'opening-window yield', 'low'); /* low: opening-night pollers keep the archive */ }
+    if (openingWindowActive()) { log(`a show is in its opening window: yielding the run lock ${cfg.openingYieldMin} min`); if (cfg.openingYieldMin >= 2) runLaneGap(cfg.openingYieldMin - 1, 'opening-window yield', 'low'); /* low: opening-night pollers keep the archive */ else await sleep(cfg.openingYieldMin * 60e3); }
     else runLaneGap(Number(process.env.SWEEP_LANE_GAP_MIN || 10), 'between rounds');
   }
   row.endedAt = new Date().toISOString();
