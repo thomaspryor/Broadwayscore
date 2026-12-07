@@ -715,3 +715,16 @@ test('BRO-8855: a saved draft faces the opener check; titles the email does not 
   const pool = { ...rxPool, otherTitles: ['The Phantom of the Opera'] };
   assert.match(checkCandidate(rxGood, pool, [], ['The Phantom of the Opera lands at a strong 85/100.']).join(), /starts like a recent one \("lands at"/);
 });
+
+test('BRO-8855: a writer reply cut off before its JSON costs one round, not the issue', async () => {
+  let calls = 0;
+  const r = await writeSubject(facts, { deps: {
+    writer: async () => { if (++calls === 1) throw new Error('Claude: no JSON in reply (stop_reason max_tokens)'); return { candidates: [good] }; },
+    checker: async () => ({ supported: true, problems: [] }),
+  } });
+  assert.equal(calls, 2);
+  assert.equal(r && r.subject, good.subject);
+  let n = 0;
+  assert.equal(await writeSubject(facts, { deps: { writer: async () => { n++; throw new Error('Claude: no JSON in reply (stop_reason max_tokens)'); } } }), null);
+  assert.equal(n, 3, 'gives up after MAX_ROUNDS');
+});

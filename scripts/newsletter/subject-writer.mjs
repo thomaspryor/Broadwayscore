@@ -818,7 +818,7 @@ async function postJson(url, body, headers, ms, label) {
 }
 
 async function claude(prompt, env = process.env) {
-  const j = await postJson('https://api.anthropic.com/v1/messages', { model: SOCIAL_WRITER, max_tokens: 8000, messages: [{ role: 'user', content: prompt }] },
+  const j = await postJson('https://api.anthropic.com/v1/messages', { model: SOCIAL_WRITER, max_tokens: 16000, messages: [{ role: 'user', content: prompt }] },
     { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, CALL_MS, 'Claude');
   const json = firstJsonObject(finalResponseText(j.content));
   if (!json) throw new Error(`Claude: no JSON in reply (stop_reason ${j.stop_reason})`);
@@ -884,7 +884,15 @@ export async function writeSubject(facts, { recent = [], recentLedes = [], owner
     while (attempts < MAX_ROUNDS) {
       if (late()) { log('[subject-writer] out of time'); return null; }
       attempts++;
-      const reply = await write(writerPrompt(pool, { recent, recentLedes, feedback, ownerEdits }));
+      // A reply cut off before its JSON (stop_reason max_tokens: the West End
+      // dry run of 2026-11-30, BRO-8855) costs one round, not the whole issue.
+      let reply;
+      try { reply = await write(writerPrompt(pool, { recent, recentLedes, feedback, ownerEdits })); } catch (e) {
+        if (!/no JSON in reply/.test(String(e.message || e))) throw e;
+        log(`[subject-writer] ${String(e.message || e).slice(0, 120)}; trying again`);
+        feedback = ['your last reply was cut off before the JSON: keep each candidate short and reply with only the JSON object'];
+        continue;
+      }
       const cands = (Array.isArray(reply && reply.candidates) ? reply.candidates : [])
         .map(c => ({ angle: String(c.angle || ''), subject: String(c.subject || '').trim(), preheader: String(c.preheader || '').trim(), lede: String(c.lede || '').trim() }));
       if (late()) { log('[subject-writer] out of time'); return null; }
