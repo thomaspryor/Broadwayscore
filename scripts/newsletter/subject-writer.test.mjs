@@ -728,3 +728,13 @@ test('BRO-8855: a writer reply cut off before its JSON costs one round, not the 
   assert.equal(await writeSubject(facts, { deps: { writer: async () => { n++; throw new Error('Claude: no JSON in reply (stop_reason max_tokens)'); } } }), null);
   assert.equal(n, 3, 'gives up after MAX_ROUNDS');
 });
+
+test('BRO-8855: a writer call that times out also costs one round', async () => {
+  let calls = 0;
+  const r = await writeSubject(facts, { deps: {
+    writer: async () => { if (++calls === 1) throw new Error('The operation was aborted due to timeout'); return { candidates: [good] }; },
+    checker: async () => ({ supported: true, problems: [] }),
+  } });
+  assert.equal(calls, 2);
+  assert.equal(r && r.subject, good.subject);
+});

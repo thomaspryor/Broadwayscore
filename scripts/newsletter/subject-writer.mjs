@@ -33,9 +33,9 @@ const { marketScopeProblems } = require_('../lib/newsletter-market-scope.js');
 export const SUBJECT_MAX = 60;      // phones show about 40; hard stop at 60
 export const PREHEADER_MAX = 110;
 export const LEDE_MAX = 380;
-const CALL_MS = 90000;
+const CALL_MS = 150000;             // the West End writer call ran past 90s on 2026-11-30 (BRO-8855)
 const MAX_ROUNDS = 3;               // two rewrites with the problems listed (stricter lead and ranking checks, BRO-8064)
-const DEADLINE_MS = 4 * 60 * 1000;  // whole pass; the draft job has 25 minutes
+const DEADLINE_MS = 7 * 60 * 1000;  // whole pass; the draft job has 25 minutes
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -888,9 +888,9 @@ export async function writeSubject(facts, { recent = [], recentLedes = [], owner
       // dry run of 2026-11-30, BRO-8855) costs one round, not the whole issue.
       let reply;
       try { reply = await write(writerPrompt(pool, { recent, recentLedes, feedback, ownerEdits })); } catch (e) {
-        if (!/no JSON in reply/.test(String(e.message || e))) throw e;
+        if (!/no JSON in reply|aborted due to timeout|timed? ?out/i.test(String(e.message || e))) throw e;
         log(`[subject-writer] ${String(e.message || e).slice(0, 120)}; trying again`);
-        feedback = ['your last reply was cut off before the JSON: keep each candidate short and reply with only the JSON object'];
+        feedback = ['your last reply was cut off or took too long: think briefly, keep each candidate short and reply with only the JSON object'];
         continue;
       }
       const cands = (Array.isArray(reply && reply.candidates) ? reply.candidates : [])
