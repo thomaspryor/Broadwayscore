@@ -1,19 +1,37 @@
 {
-  "updatedAt": "2026-12-07T21:44:59.609Z",
-  "processed": 48,
-  "failed": 42,
-  "successRate": "53.3%",
+  "updatedAt": "2026-12-07T22:05:23.564Z",
+  "processed": 30,
+  "failed": 4,
+  "successRate": "88.2%",
   "tierBreakdown": {
     "playwright": 32,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 15,
+    "scrapingdog": 3,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 1,
     "archive": 9
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-07T20:50:14.914Z",
+      "event": "bb-session",
+      "session": "4bd9d2cc",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-07T20:50:15.636Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-07T22:04:31.855Z",
+      "event": "bb-session",
+      "session": "9dd44bad",
+      "url": "https://www.hollywoodreporter.com/tv/tv-features/harry-potter-john-lithgow-nick-"
+    }
+  ]
 }
