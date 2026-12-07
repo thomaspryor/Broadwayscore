@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T21:02:18.399Z",
+  "generatedAt": "2026-12-07T21:21:22.438Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -3234,6 +3234,45 @@
       "status": "previews",
       "slug": "hole-off-broadway",
       "thumbnail": "/images/shows/hole-off-broadway-2026/thumbnail.jpg",
+      "daysUntil": 1,
+      "readinessChecks": {
+        "wrongProduction": {
+          "pass": true,
+          "detail": "No pre-existing score files"
+        },
+        "dtliSlug": {
+          "pass": false,
+          "detail": "No DTLI slug mapped — run discover-dtli-slugs.js"
+        },
+        "bwwRoundup": {
+          "pass": null,
+          "detail": "Not yet archived — bww-rr-discover.js will auto-fetch within minutes of publication",
+          "warn": true
+        },
+        "talkingBroadway": {
+          "pass": null,
+          "detail": "Not yet archived — tb-direct-url.js will discover at poll time",
+          "warn": true
+        }
+      },
+      "readinessSummary": {
+        "failures": 2,
+        "warnings": 2,
+        "unknowns": 4,
+        "total": 7
+      },
+      "preflight": false
+    },
+    {
+      "id": "divine-beyond-the-flamingos-off-broadway-2026",
+      "title": "Divine Beyond The Flamingos",
+      "market": "broadway",
+      "category": "off-broadway",
+      "type": "play",
+      "openingDate": "2026-12-08",
+      "status": "previews",
+      "slug": "divine-beyond-the-flamingos-off-broadway",
+      "thumbnail": "/images/shows/divine-beyond-the-flamingos-off-broadway-2026/thumbnail.jpg",
       "daysUntil": 1,
       "readinessChecks": {
         "wrongProduction": {
