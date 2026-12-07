@@ -106,3 +106,13 @@ test('landedSameChange: not when the commit names another card, or changes somet
   assert.equal(landedSameChange('hold', 'BRO-1', 0, named, 'main'), false);
   assert.equal(landedSameChange('hold', 'BRO-1', 0, other, 'main'), false);
 });
+
+test('landedSameChange: BRO-1 does not match BRO-10, an empty id never matches, and commits before sinceSec are ignored', (t) => {
+  const dir = shippedThenEdited('fix(BRO-10): ships it', 'new\n');
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  assert.equal(landedSameChange('hold', 'BRO-1', 0, dir, 'main'), false);
+  assert.equal(landedSameChange('hold', '', 0, dir, 'main'), false);
+  assert.equal(landedSameChange('hold', undefined, 0, dir, 'main'), false);
+  assert.equal(landedSameChange('hold', 'BRO-10', 0, dir, 'main'), true);
+  assert.equal(landedSameChange('hold', 'BRO-10', Math.floor(Date.now() / 1000) + 3600, dir, 'main'), false);
+});
