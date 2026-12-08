@@ -884,6 +884,37 @@
     "queuedAt": "2026-12-08T17:06:27.752Z"
   },
   {
+    "conditionKey": "land:land/bro-7877-ava-rescore",
+    "title": "Landing blocked: unit-tests-node red on land/bro-7877-ava-rescore",
+    "description": "land.yml did not land land/bro-7877-ava-rescore: the unit-tests-node gate went red at 0b35340ed8. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48108957829",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-7877-ava-rescore"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "0b35340ed87521a1a000ddd23cf39f3e21019d2a"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48108957829"
+      }
+    ],
+    "queuedAt": "2026-12-08T17:16:46.736Z"
+  },
+  {
     "conditionKey": "opening-night-fulltext-mentions-show:short:the-conversation-off-broadway-2026",
     "title": "Shipped review too short to verify on The Conversation",
     "description": "the-recs/Unknown (the-recs--unknown.json) SHIPPED with fullText too short to assess title mention (0 chars — paywall stub?): https://therecs.co.uk/the-conversation-astor-place-theatre/",
