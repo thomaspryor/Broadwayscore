@@ -32,7 +32,7 @@
  * own: orphaned = bsc-reconcile's orphan path, non-timeout failures) are omitted.
  */
 
-const { JOB_EVENTS, TERMINAL_JOB_EVENTS } = require('./dispatch-ledger.js');
+const { JOB_EVENTS, TERMINAL_JOB_EVENTS, LANDED_ACK_EVENTS } = require('./dispatch-ledger.js');
 
 // Same 24h window as before: stalled-session-sweep.js LOCAL_LEDGER_QUIET_MS
 // (26h) is sized against it, so a card is never requeued to a second worker
@@ -90,6 +90,16 @@ function planContinuations(entries, {
 } = {}) {
   if (!Number.isFinite(nowMs)) throw new Error('planContinuations requires nowMs');
   const byTask = new Map();
+  // ack-landed.js and the landing reconcilers write landed-acked (and its
+  // siblings) once a job's work is verified on origin/main: resolved, never
+  // continued (BRO-8862 was acked on 2026-12-07 and still read as stranded).
+  const ackedAt = new Map();
+  for (const e of entries || []) {
+    if (e && e.taskId && LANDED_ACK_EVENTS.has(e.event)) {
+      const k = String(e.taskId);
+      ackedAt.set(k, Math.max(ackedAt.get(k) || 0, ms(e)));
+    }
+  }
   for (const e of entries || []) {
     if (!e || !e.taskId || !e.jobId || !String(e.event || '').startsWith('job-')) continue;
     const k = String(e.taskId);
@@ -142,6 +152,7 @@ function planContinuations(entries, {
     // Window first (cheap): history past the report window is not a decision
     // at all, so a tick never re-walks (git checks, card reads) old ledger rows.
     const age = nowMs - ms(cause);
+    if ((ackedAt.get(taskId) || 0) >= ms(cause)) continue;
     if (age > reportWindowMs) continue;
     // A continuation handed out this many times that never started (refused
     // at disk/lease/memory each time) stops spending the shared retry budget.

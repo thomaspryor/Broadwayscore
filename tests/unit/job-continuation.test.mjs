@@ -142,3 +142,10 @@ test('ship-check: a continuation refused 3 times stops being handed out (no budg
   assert.equal(d.action, 'exhausted');
   assert.match(d.reason, /handed out 3 times and never started/);
 });
+
+test('live-ledger check: a job acked as landed (landed-acked) is resolved, never continued', () => {
+  const stranded = { ts: at(60), event: 'job-stranded', taskId: T, jobId: 'j1', sessionId: 's-j1', sha: 'a'.repeat(40) };
+  assert.equal(only([spawned('j1', 120), stranded]).action, 'continue');
+  const acked = { ts: at(30), event: 'landed-acked', taskId: T, jobId: 'j1' };
+  assert.equal(plan([spawned('j1', 120), stranded, acked]).length, 0);
+});
