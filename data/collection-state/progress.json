@@ -95,9 +95,17 @@
     "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
     "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json",
     "potted-panto-west-end-2026/all-that-dazzles-uk--sam-waite.json",
-    "potted-panto-west-end-2026/standard--unknown.json"
+    "potted-panto-west-end-2026/standard--unknown.json",
+    "the-jungle-book-west-end-2026/telegraph--unknown.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
-  "failed": [],
+  "failed": [
+    "room-on-the-broom-live-on-stage-west-end-2026/times-uk--unknown.json",
+    "stick-man-off-west-end-2026/a-younger-theatre--unknown.json",
+    "stick-man-off-west-end-2026/consequence--liz-shannon-miller.json",
+    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
@@ -171,7 +179,8 @@
       "girls-off-west-end-2026/londonlivinglarge--london-living-large.json",
       "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
       "potted-panto-west-end-2026/all-that-dazzles-uk--sam-waite.json",
-      "potted-panto-west-end-2026/standard--unknown.json"
+      "potted-panto-west-end-2026/standard--unknown.json",
+      "the-jungle-book-west-end-2026/telegraph--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -199,7 +208,9 @@
       "data/review-texts/into-the-woods-noel-coward-west-end-2026/london-theatre-reviews--unknown.json",
       "data/review-texts/white-rabbit-red-rabbit-west-end-2026/times-uk--anya-ryan.json",
       "data/review-texts/stranger-things-the-first-shadow-west-end-2023/times-uk--clive-davis.json",
-      "data/review-texts/stoker-wilde-off-west-end-2026/theatre-weekly--unknown.json"
+      "data/review-texts/stoker-wilde-off-west-end-2026/theatre-weekly--unknown.json",
+      "data/review-texts/room-on-the-broom-live-on-stage-west-end-2026/times-uk--unknown.json",
+      "data/review-texts/stick-man-off-west-end-2026/a-younger-theatre--unknown.json"
     ],
     "archive": [
       "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
@@ -214,11 +225,13 @@
       "oh-mary-west-end-2025/lbc--johnny-jenkins.json",
       "hadestown-west-end-2024/fairypoweredproductions--fairypoweredproductions.json",
       "witness-for-the-prosecution-off-west-end-2022/broadwayworld--emma-watkins.json",
-      "wicked-west-end-2021/standard--jessie-thompson.json"
+      "wicked-west-end-2021/standard--jessie-thompson.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-08T20:04:58.704Z",
-  "lastProcessed": "potted-panto-west-end-2026/standard--unknown.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-08T20:49:16.207Z",
@@ -230,6 +243,12 @@
       "t": "2026-12-08T20:49:17.167Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T21:29:22.167Z",
+      "event": "bb-session",
+      "session": "5114d3ac",
+      "url": "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-th"
     }
   ]
 }

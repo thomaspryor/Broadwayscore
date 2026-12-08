@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-08T21:11:15.643Z",
-  "processed": 96,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-08T21:30:16.289Z",
+  "processed": 99,
+  "failed": 4,
+  "successRate": "96.1%",
   "tierBreakdown": {
-    "playwright": 71,
+    "playwright": 72,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 10,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 9,
-    "archive": 13
+    "archiveToday": 11,
+    "archive": 15
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-12-08T20:49:16.207Z",
@@ -26,6 +26,12 @@
       "t": "2026-12-08T20:49:17.167Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T21:29:22.167Z",
+      "event": "bb-session",
+      "session": "5114d3ac",
+      "url": "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-th"
     }
   ]
 }
