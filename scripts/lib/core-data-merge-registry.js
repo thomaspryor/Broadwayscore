@@ -2058,7 +2058,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     // freshness pick cannot drop our cardId/resolve on the local path.
     optInReconcile: false,
     localReconcile: { mode: 'additions-only', under: 'conditions' },
-    verifiedBy: '2026-09-04 (BRO-2413): 12 independent writers via routeAlert() (owner-alert-router.js) — real per-conditionKey union merge (on collision: untouched-vs-base side yields, else fresher max(lastSeen, resolvedAt) wins, BRO-8555) replaces the old whole-file "ours wins outright" gap. See scripts/lib/merge-alert-ledger.js for the full design note.',
+    verifiedBy: '2026-09-04 (BRO-2413): 12 independent writers via routeAlert() (owner-alert-router.js) — real per-conditionKey union merge (on collision: untouched-vs-base side yields, else later lastSeen wins, later resolvedAt breaks a tie, BRO-8555) replaces the old whole-file "ours wins outright" gap. See scripts/lib/merge-alert-ledger.js for the full design note.',
   },
   {
     file: 'audit/alert-digest-queue.json',

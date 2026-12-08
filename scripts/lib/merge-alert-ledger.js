@@ -48,14 +48,15 @@ const { isDeepStrictEqual } = require('util');
 //        clocks say; if REMOTE's deep-equals base, keep ours. This carries
 //        changes that advance no clock at all (releaseSweptTracker,
 //        patchCondition) whenever only one side made them.
-//     2. Otherwise keep the side with the later ACTIVITY time =
-//        max(lastSeen, resolvedAt). resolveCondition() flips status and
-//        stamps resolvedAt WITHOUT advancing lastSeen, so comparing lastSeen
-//        alone let a stale writer's untouched "open" copy tie with remote's
-//        fresh resolve and win (2026-12-08, commit 9f246946d12 re-opened
+//     2. Otherwise the later lastSeen wins; on an exact lastSeen tie the
+//        later resolvedAt wins. resolveCondition() flips status and stamps
+//        resolvedAt WITHOUT advancing lastSeen, so comparing lastSeen alone
+//        let a stale writer's untouched "open" copy tie with remote's fresh
+//        resolve and win (2026-12-08, commit 9f246946d12 re-opened
 //        corpus-drift:sibling-title-misroute 15 minutes after it resolved).
-//        routeAlert() rewrites a reopened record with lastSeen=now and no
-//        resolvedAt, so whichever of reopen/resolve happened later wins.
+//        lastSeen stays primary so a resolve made from a snapshot that never
+//        saw a newer fire (resolveQuietConditions on a stale checkout) cannot
+//        hide that fire; routeAlert() rewrites a reopen with lastSeen=now.
 //     3. Exact tie or both unparsable keeps ours (mergeReviewsJson's
 //        snapshotIsNewer convention).
 //   * KNOWN LIMITATION: when BOTH sides changed the same record, step 2
@@ -69,15 +70,21 @@ function tsOrNull(v) {
   return Number.isNaN(t) ? null : t;
 }
 
-// max(lastSeen, resolvedAt), or null when neither parses (BRO-8555).
-function activityTs(rec) {
-  if (!rec || typeof rec !== 'object') return null;
-  const seen = tsOrNull(rec.lastSeen);
-  const resolved = tsOrNull(rec.resolvedAt);
-  if (seen === null) return resolved;
-  if (resolved === null) return seen;
-  return Math.max(seen, resolved);
+// Is `a` strictly fresher than `b`? lastSeen first, resolvedAt breaks a
+// lastSeen tie; an unparsable clock loses to a parsable one (BRO-8555).
+function cmpTs(x, y) {
+  if (x === y) return 0;
+  if (x === null) return -1;
+  if (y === null) return 1;
+  return x > y ? 1 : -1;
 }
+function isFresher(a, b) {
+  const seen = cmpTs(tsOrNull(a && a.lastSeen), tsOrNull(b && b.lastSeen));
+  if (seen !== 0) return seen > 0;
+  return cmpTs(tsOrNull(a && a.resolvedAt), tsOrNull(b && b.resolvedAt)) > 0;
+}
+
+const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 function mergeAlertLedger(local, remote, base) {
   const localConditions = (local && typeof local.conditions === 'object' && local.conditions) || {};
@@ -103,16 +110,14 @@ function mergeAlertLedger(local, remote, base) {
       continue;
     }
     if (baseConditions && key in baseConditions) {
-      if (isDeepStrictEqual(merged[key], baseConditions[key])) {
+      if (isRecord(remoteConditions[key]) && isDeepStrictEqual(merged[key], baseConditions[key])) {
         if (!isDeepStrictEqual(merged[key], remoteConditions[key])) untouchedTakenFromRemote++;
         merged[key] = remoteConditions[key];
         continue;
       }
       if (isDeepStrictEqual(remoteConditions[key], baseConditions[key])) continue;
     }
-    const oursTs = activityTs(merged[key]);
-    const remoteTs = activityTs(remoteConditions[key]);
-    if (remoteTs !== null && (oursTs === null || remoteTs > oursTs)) {
+    if (isRecord(remoteConditions[key]) && isFresher(remoteConditions[key], merged[key])) {
       merged[key] = remoteConditions[key];
       conflictsResolvedToRemote++;
     }
