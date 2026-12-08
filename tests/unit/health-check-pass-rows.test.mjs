@@ -290,6 +290,7 @@ test('coverageHolesResults / starBandDriftResults: fresh clean report passes; st
 // literal name, or be listed here with the reason it cannot or does not.
 // A pass twin is `name: '<n>', status: 'pass'|'ok'` or the tour helper `pass('<n>'`.
 const NO_LITERAL_PASS_TWIN = {
+  'Backlog forecast: not measured': 'could-not-measure row by design (BRO-8949); a clean measurement passes as the per-backlog `Backlog forecast: <name>` rows built from a variable name in backlogForecastResults()',
   'Scoring: batch state': 'pass row built in batchStateResult() from `const name` (health-check-batch-state.test.mjs)',
   'Commercial model drift': 'pass comes from computeCommercialModelDriftStatus() via `status: result.status`',
   'Infra-review: gate telemetry': 'pass returned by computeInfraReviewDigest() in scripts/lib/infra-review-digest.js',
