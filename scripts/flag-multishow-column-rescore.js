@@ -29,13 +29,15 @@ const root = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 
 
 // BRO-7346: the catalogue title drives the asterisk-divider section check.
 let titleCache = null;
+let showRows = [];
 function showTitles() {
   if (!titleCache) {
     titleCache = new Map();
     try {
       const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
       const list = Array.isArray(raw) ? raw : (raw.shows || Object.values(raw));
-      titleCache = new Map(list.filter((s) => s && s.id).map((s) => [s.id, s.title]));
+      showRows = list.filter((s) => s && s.id);
+      titleCache = new Map(showRows.map((s) => [s.id, s.title]));
     } catch (e) { console.log(`  shows.json unreadable (${e.message}): falling back to each file's showTitle`); }
   }
   return titleCache;
@@ -46,7 +48,10 @@ for (const { showId, file } of specs) {
   const p = path.join(root, showId, file);
   if (!fs.existsSync(p)) { console.log(`  MISSING ${showId}/${file}`); continue; }
   const data = JSON.parse(fs.readFileSync(p, 'utf8'));
-  const r = flagMultiShowRescore(data, undefined, { showTitle: showTitles().get(showId) || data.showTitle });
+  const titles = showTitles();
+  // BRO-7877: the catalogue row drives the Vulture/WaPo column-section check.
+  const show = showRows.find((s) => s.id === showId) || null;
+  const r = flagMultiShowRescore(data, undefined, { showTitle: titles.get(showId) || data.showTitle, show, allShows: showRows });
   console.log(`  ${r.ok ? 'FLAGGED' : 'SKIP   '} ${showId}/${file}: ${r.reason}`);
   if (r.ok) { flagged++; if (!dryRun) safeWriteReview(p, data); }
 }

@@ -1,30 +1,55 @@
 {
-  "generatedAt": "2026-12-08T17:46:12.143Z",
+  "generatedAt": "2026-12-08T18:50:18.752Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 367,
-  "clean": 365,
-  "defective": 2,
+  "clean": 364,
+  "defective": 3,
   "byType": {
-    "score-drift": 2
+    "score-drift": 2,
+    "missing-from-prod": 2
   },
   "shows": [
     {
-      "showId": "jumpers-off-west-end-2026",
-      "title": "Jumpers",
-      "openingDate": "2026-11-25",
+      "showId": "hole-off-broadway-2026",
+      "title": "Hole!",
+      "openingDate": "2026-12-08",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 65.36 vs local 67.47 (Δ2.11)"
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: nytg"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 8,
-      "deployedCount": 8,
-      "firstDefectAt": "2026-12-08T16:39:42.246Z"
+      "missingFromProd": [
+        "nytg"
+      ],
+      "localCount": 2,
+      "deployedCount": 1,
+      "firstDefectAt": "2026-12-08T18:50:10.359Z"
+    },
+    {
+      "showId": "adriana-mater-english-national-opera-west-end-2026",
+      "title": "Adriana Mater - English National Opera",
+      "openingDate": "2026-11-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: opera-today"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 68.56 vs local 69.12 (Δ0.56)"
+        }
+      ],
+      "missingFromProd": [
+        "opera-today"
+      ],
+      "localCount": 17,
+      "deployedCount": 16,
+      "firstDefectAt": "2026-12-08T18:50:10.359Z"
     },
     {
       "showId": "the-afronauts-west-end-2026",

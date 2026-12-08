@@ -62,6 +62,7 @@ const { newDuplicateFindings, newRowFragmentFindings, formatFinding } = require(
 const { typeForListedShow } = require('./announced-promotion');
 const { typeExempt } = require('./market-expansion-validator');
 const { healShowTitles, undoNormalizedTitle } = require('./show-title-normalize');
+const { resolveTitleGapRevivals } = require('./revival-title-gap');
 
 const SHOWS_PATH = path.join(__dirname, '..', '..', 'data', 'shows.json');
 
@@ -230,6 +231,16 @@ function createShowsWriteGuard(showsPath, options = {}) {
         if (added.length) {
           throw new Error(`shows-write-guard: refusing to write ${added.length} new duplicate show row(s); the prebuild gate would fail the build:\n${added.map((f) => `  - ${formatFinding(f)}`).join('\n')}\nUse the existing row instead of adding one; for a genuinely distinct production list the other id in the row's distinctFrom.`);
         }
+      }
+      // A live show whose same-title, same-market production was itself a
+      // revival, or ran 3+ years earlier, is a revival (BRO-7354,
+      // revival-title-gap.js): set it here, at every writer's
+      // save, instead of a daily sweep card per show. Kill switch:
+      // REVIVAL_TITLE_GAP_DISABLED=true (the revival-unverified sweep still reports).
+      // Last, so it reads the restored dates and healed titles it will save.
+      if (process.env.REVIVAL_TITLE_GAP_DISABLED !== 'true') {
+        const revived = resolveTitleGapRevivals(finalData.shows);
+        if (revived.length) console.log(`${revived.length > 5 ? '::warning::' : ''}shows-write-guard: set isRevival on ${revived.length} show(s) from an earlier same-title production: ${revived.map((r) => `${r.id} (${r.rule}: after ${r.priorId}, ${r.gapYears}y)`).join(', ')}`);
       }
     },
   });
