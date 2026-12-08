@@ -3,9 +3,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { findMatchingShows } = createRequire(import.meta.url)('./outlet-listing-helpers.js');
+const require = createRequire(import.meta.url);
+const { findMatchingShows } = require('./outlet-listing-helpers.js');
+const { useShowsFixture } = require('./shows-json-fixture.js');
 
 const nero = { id: 'nero-off-west-end-2026', title: 'Nero', venue: 'Southwark Playhouse', openingDate: '2026-11-06', previewsStartDate: '2026-11-02', closingDate: '2026-12-05', status: 'open', category: 'off-west-end', creativeTeam: [], cast: [] };
+process.on('exit', useShowsFixture([nero]));
 const ids = (h, slug, pub) => findMatchingShows(h, slug, [nero], '', { publishDate: pub, nowMs: Date.parse(pub) }).map((s) => s.id);
 
 test('Reviews Hub "Nero – Southwark Playhouse Elephant, London" matches Nero', () => {
