@@ -58,7 +58,7 @@ const {
   findExistingReviewFile,
   isFlaggedMergeTarget,
 } = require('./lib/review-normalization');
-const { normalizeUrl } = require('./lib/url-utils');
+const { normalizeUrl, sameArticleUrl } = require('./lib/url-utils');
 const { dailyLaneFeedConfigs, laneFeedAccepts } = require('./lib/daily-lane-feeds');
 const { extractPublishDate } = require('./lib/article-extractor');
 const ow = require('./lib/outlet-opening-window');
@@ -148,6 +148,7 @@ const THEATER_SCENE_URL_FILTER = /\/(plays|musicals|reviews)\//;
 // Squarespace feeds cap at 20 posts; ?page=N walks back (BRO-8828). Use for any busy Squarespace review feed.
 const squarespaceDeepPages = (feedUrl, pages = [2, 3, 4]) => pages.map(n => ({ url: `${feedUrl}${feedUrl.includes('?') ? '&' : '?'}page=${n}`, noPaid: true }));
 const WEBF_DEEP_PAGES = squarespaceDeepPages('https://www.westendbestfriend.co.uk/news?format=rss');
+const STANDARD_REVIEW_URL_FILTER = /standard\.co\.uk\/culture\/theatre\/[^/?#]*-b\d+\.html/; // exported for the class guard (BRO-8952)
 const CITITOUR_URL_FILTER = /cititour\.com\/NYC_News\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
@@ -242,7 +243,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // (pageConfirmAll: the page must carry the show's cast/director). altHeadline: stories are image-only links.
   cititour:            { strategy: 'listing-html', url: 'https://cititour.com/', urlFilter: CITITOUR_URL_FILTER, pageConfirmAll: true, altHeadline: true },
   // Evening Standard UK theatre reviews topic page — SSR, reviews-only (avoids news/features on /culture/theatre)
-  standard:          { strategy: 'listing-html', url: 'https://www.standard.co.uk/topic/theatre-reviews', usePlainFetch: true },
+  // BRO-8952: the topic page is curated (Speculations b1303733 never appeared on it) and the monthly
+  // sitemap lags (the December one was empty on 12-07), so the 24h sitemap-recent is read as well.
+  standard:          { strategy: 'listing-html', url: 'https://www.standard.co.uk/topic/theatre-reviews', usePlainFetch: true,
+                       urlFilter: STANDARD_REVIEW_URL_FILTER, extraSitemaps: ['https://www.standard.co.uk/sitemaps/sitemap-recent.xml'] },
   // WhatsOnStage: /news/?categories=reviews is a React SPA — plain fetch returns only the shell.
   // /news/feed/ is a WordPress RSS feed with reviews mixed in; urlFilter keeps -review_NNN slugs.
   whatsonstage:      { strategy: 'rss', url: 'https://www.whatsonstage.com/news/feed/', urlFilter: /-review_\d+/ },
@@ -684,7 +688,7 @@ function alreadyFiled(showId, outletId, url, reviewTextsDir = REVIEW_TEXTS_DIR) 
   const showDir = path.join(reviewTextsDir, showId);
   const existing = findExistingReviewFile(showDir, outletId, 'unknown');
   const existingUrl = existing && existing.data && existing.data.url;
-  if (existingUrl && (existingUrl === url || normalizeUrl(existingUrl) === normalizeUrl(url))) return true;
+  if (existingUrl && sameArticleUrl(existingUrl, url)) return true;
   // BRO-7471: the URL may already sit under a named critic (the sweep files "whatsonstage--rachel-agyekum.json",
   // and feed stubs now carry the feed's byline). The 'unknown' lookup above never sees those.
   return outletFileWithUrl(showDir, outletId, url) !== null;
@@ -700,7 +704,7 @@ function outletFileWithUrl(showDir, outletId, url) {
     if (!name.startsWith(`${outletId}--`) || !name.endsWith('.json')) continue;
     try {
       const u = JSON.parse(fs.readFileSync(path.join(showDir, name), 'utf-8')).url;
-      if (u && (u === url || normalizeUrl(u) === want)) return name;
+      if (u && (u === url || normalizeUrl(u) === want || sameArticleUrl(u, url))) return name;
     } catch { /* unreadable file: not a match */ }
   }
   return null;
@@ -974,6 +978,16 @@ async function fetchViaListingConfig(outletId, sc) {
         if (!seen.has(a.url)) { seen.add(a.url); articles.push(a); }
       }
     } catch (err) { console.warn(`  ⚠ extra listing ${extra} failed: ${err.message}`); }
+  }
+  // BRO-8952: sitemaps read alongside a curated listing page; a failure only warns.
+  for (const sm of sc.extraSitemaps || []) {
+    try {
+      console.log(`  [listing-html] extra sitemap ${sm}`);
+      const xml = await fetchXmlWithProxyRetry(sm, 'sitemap', looksLikeSitemap, { timeoutMs: 30000 });
+      for (const a of parseSitemapXml(xml, new Date(0), sc.urlFilter)) {
+        if (!seen.has(a.url)) { seen.add(a.url); articles.push(a); }
+      }
+    } catch (err) { console.warn(`  ⚠ extra sitemap ${sm} failed: ${err.message}`); }
   }
   return articles;
 }
@@ -1658,7 +1672,7 @@ if (require.main === module) {
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
   configFeedUrls, extraFeedConfig,
-  SKIP_OUTLETS, CITITOUR_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
