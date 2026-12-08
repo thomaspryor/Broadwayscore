@@ -42,7 +42,7 @@ env:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30  # checkout (<=8) + spotlight (10 budget) + review pages (10 budget) + push
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -65,6 +65,10 @@ jobs:
       # Without this checkout it skipped every run (ENOENT), so a review whose
       # show had left the opening-night poller's set was never checked (BRO-9035).
       - name: Checkout review-texts (private repo)
+        # Optional input: without it the review-page pass skips and the
+        # spotlight refresh still runs, so a failed clone must not stop the job.
+        continue-on-error: true
+        timeout-minutes: 8
         uses: ./.github/actions/checkout-review-texts
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
