@@ -11,6 +11,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const wf = fs.readFileSync(path.join(root, '.github/workflows/opening-night-orchestrator.yml'), 'utf8');
 
 test('queued and pending press-night-clock hops go through the ghost-aware helper, fail-closed', () => {
-  assert.match(wf, /rebuild-in-flight\.js --workflow=press-night-clock\.yml --statuses=queued,pending --list=databaseId --strict=true/);
+  assert.match(wf, /rebuild-in-flight\.js --workflow=press-night-clock\.yml --statuses=queued,pending --list=databaseId --fail-closed=true/);
   assert.doesNotMatch(wf, /gh run list --workflow=press-night-clock\.yml --status (queued|pending)/);
 });

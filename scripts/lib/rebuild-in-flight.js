@@ -226,7 +226,7 @@ if (require.main === module) {
         else if (list === 'json') console.log(JSON.stringify(live.map((r) => ({ databaseId: r.id, displayTitle: r.display_title || '', createdAt: r.created_at, status: r.status }))));
         else console.log(live.length);
       } catch (e) {
-        if (flags.strict === 'true') { console.error(`[rebuild-in-flight] ${e.message}; strict, exiting 1`); process.exit(1); }
+        if (flags['fail-closed'] === 'true') { console.error(`[rebuild-in-flight] ${e.message}; fail-closed, exiting 1`); process.exit(1); }
         console.error(`[rebuild-in-flight] ${e.message}; reporting ${list === 'json' ? '[]' : list ? 'nothing' : 0}`);
         if (list === 'json') console.log('[]'); else if (!list) console.log(0);
       }

@@ -306,7 +306,7 @@ jobs:
           # 2026-12-07T19:16Z. in_progress hops are not filtered (a hop sleeps ~5h). An evicted pending hop loses nothing.
           H1=$(gh run list --workflow=press-night-clock.yml --status in_progress --json databaseId --jq '.[].databaseId') \
             || { echo "::warning::could not list press-night clock runs; not re-seeding"; exit 0; }
-          H2=$(node scripts/lib/rebuild-in-flight.js --workflow=press-night-clock.yml --statuses=queued,pending --list=databaseId --strict=true) \
+          H2=$(node scripts/lib/rebuild-in-flight.js --workflow=press-night-clock.yml --statuses=queued,pending --list=databaseId --fail-closed=true) \
             || { echo "::warning::could not list press-night clock runs; not re-seeding"; exit 0; }
           HOPS="$H1$H2"
           if [ -n "$HOPS" ]; then echo "Press-night clock already running ($NEXT)."; exit 0; fi

@@ -135,8 +135,8 @@ jobs:
           OUT=$(gh run list --workflow=opening-night-lane-live.yml --status in_progress --json displayTitle --jq '.[].displayTitle') \
             || { echo "::warning::could not list in_progress lane runs; skipping lane shadow dispatch"; exit 0; }
           ACTIVE="$ACTIVE"$'\n'"$OUT"
-          # queued/pending go through the ghost-aware helper (BRO-8967); --strict keeps this dedupe fail-closed.
-          OUT=$(node scripts/lib/rebuild-in-flight.js --workflow=opening-night-lane-live.yml --statuses=queued,pending --list=displayTitle --strict=true) \
+          # queued/pending go through the ghost-aware helper (BRO-8967); --fail-closed keeps this dedupe fail-closed.
+          OUT=$(node scripts/lib/rebuild-in-flight.js --workflow=opening-night-lane-live.yml --statuses=queued,pending --list=displayTitle --fail-closed=true) \
             || { echo "::warning::could not list queued lane runs; skipping lane shadow dispatch"; exit 0; }
           ACTIVE="$ACTIVE"$'\n'"$OUT"
           # A finished successful shadow also blocks: a rerun of this job must not start a shorter second shadow whose
