@@ -9,6 +9,7 @@ on:
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
       - 'scripts/check-prod-deploy.js'
       - 'scripts/replay-lane-deploy-durations.js' # BRO-8909: tests/unit/replay-lane-deploy-durations-write-guard.test.mjs covers it
+      - 'scripts/replay-lane-store-refresh.js' # BRO-9013: tests/unit/lane-write-replacement.test.mjs covers it
       - 'scripts/clear-wrong-show-blockers.js' # BRO-7204: tests/unit/wrong-show-url-tombstones.test.mjs covers it
       - 'scripts/check-deploy-frequency.js'
       - 'scripts/vercel-cost-by-day.js' # BRO-8281: scripts/vercel-cost-by-day.test.mjs covers it
