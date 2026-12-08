@@ -6,22 +6,11 @@
  * (validate-data.js, board-numbers.js) carry no write path into data/audit.
  */
 
+// BRO-9029: the same-key rule lives in the merge driver, which land-rebase.sh copies alone to a temp dir.
+const { combineSameKey } = require('./merge-keyed-jsonl.js');
 const fs = require('fs');
 const path = require('path');
 const { validateRow, ledgerPath } = require('./claude-session-cost.js');
-
-/**
- * One (date, session) recorded twice: the newer row wins, but an empty origin does not erase the
- * older one and cards are unioned (BRO-9029). Shared by appendRows and the land-time merge driver
- * (merge-keyed-jsonl.js), so a rebase cannot undo what the writer keeps.
- */
-function combineSameKey(older, newer) {
-  return {
-    ...newer,
-    origin: (newer && newer.origin) || (older && older.origin) || '',
-    cards: [...new Set([...(older && Array.isArray(older.cards) ? older.cards : []), ...(newer && Array.isArray(newer.cards) ? newer.cards : [])])].sort(),
-  };
-}
 
 /**
  * Append rows (validated). One row per (date, session): a re-run the same day replaces that

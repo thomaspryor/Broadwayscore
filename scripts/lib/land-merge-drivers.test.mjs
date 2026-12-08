@@ -114,3 +114,18 @@ test('real rebase: -c args must be re-passed on --continue', () => {
   assert.equal(c.status, 0, c.stderr);
   assert.equal(git('status', '--porcelain').trim(), '');
 });
+
+// BRO-9029 class guard: land-rebase.sh copies only DRIVER_FILES into a temp dir, so a driver that
+// require()s a sibling module not in that list crashes there and git reports a conflict.
+test('every DRIVER_FILES script loads only node built-ins or other DRIVER_FILES', () => {
+  const { builtinModules } = require('node:module');
+  const files = new Set(DRIVER_FILES.map((f) => path.basename(f)));
+  for (const f of files) {
+    const src = fs.readFileSync(path.join(LIB, f), 'utf8');
+    for (const m of src.matchAll(/require\(\s*['"]([^'"]+)['"]\s*\)/g)) {
+      const dep = m[1].replace(/^node:/, '');
+      const ok = builtinModules.includes(dep) || files.has(path.basename(dep));
+      assert.ok(ok, `${f} requires ${m[1]}, which land-rebase.sh does not copy`);
+    }
+  }
+});
