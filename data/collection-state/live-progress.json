@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-08T00:06:42.781Z",
-  "processed": 47,
-  "failed": 43,
-  "successRate": "52.2%",
+  "updatedAt": "2026-12-08T00:28:19.571Z",
+  "processed": 86,
+  "failed": 64,
+  "successRate": "57.3%",
   "tierBreakdown": {
-    "playwright": 29,
+    "playwright": 51,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 14,
+    "scrapingdog": 17,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 1,
-    "archive": 9
+    "brightdata": 6,
+    "archiveToday": 5,
+    "archive": 26
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 3,
   "recentActivity": [
     {
       "t": "2026-12-07T23:34:13.162Z",
@@ -27,6 +27,17 @@
       "event": "bb-session",
       "session": "61c22456",
       "url": "http://www.amny.com/entertainment/the-way-we-get-by-theater-review-2-stars-1.104"
+    },
+    {
+      "t": "2026-12-08T00:12:03.952Z",
+      "event": "bb-session",
+      "session": "5e49075f",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-08T00:12:04.644Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
