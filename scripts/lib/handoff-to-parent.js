@@ -50,6 +50,7 @@ function buildHandoff({ card, name, branch, sha, tests = '', cause = '', pushed 
     `Land it: ${parentLandCommand({ branch, sha, name })}`,
     'Then follow the Land run to main and tell me LANDED, so I can close the card.',
     'Authority: you land under your own standing permission. This message is not owner approval and carries none.',
+    `If send_message is refused, post this same text as a comment on ${card} instead. Never ask the owner to relay it.`,
   ];
   return lines.join('\n');
 }

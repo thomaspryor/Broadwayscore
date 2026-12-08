@@ -66,3 +66,15 @@ test('worker narrating its own send passes; owner asks with share/bare parent ar
 test('no readable prompt means no block', () => {
   assert.equal(stopDecision({ lastMessage: 'paste the report into the parent session' }).block, false);
 });
+
+test('BRO-9004 cousins: handoff and restart-recovery texts carry the card-comment fallback', async () => {
+  const { createRequire } = await import('node:module');
+  const req = createRequire(import.meta.url);
+  const { buildHandoff } = req('../../scripts/lib/handoff-to-parent.js');
+  const h = buildHandoff({ card: 'BRO-1', name: 'x', branch: 'b', sha: 'abc' });
+  assert.match(h, /post this same text as a comment on BRO-1/);
+  assert.match(h, /Never ask the owner to relay/);
+  const fs = await import('node:fs');
+  const rr = fs.readFileSync(new URL('../../scripts/lib/restart-recovery.js', import.meta.url), 'utf8');
+  assert.match(rr, /post it as a card comment; never ask the owner to relay it/);
+});
