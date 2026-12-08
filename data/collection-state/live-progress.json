@@ -1,42 +1,31 @@
 {
-  "updatedAt": "2026-12-08T16:03:49.025Z",
-  "processed": 9,
-  "failed": 7,
-  "successRate": "56.3%",
+  "updatedAt": "2026-12-08T16:00:13.610Z",
+  "processed": 3,
+  "failed": 1,
+  "successRate": "75.0%",
   "tierBreakdown": {
-    "playwright": 3,
+    "playwright": 2,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 1,
-    "archiveToday": 5,
-    "archive": 4
+    "brightdata": 0,
+    "archiveToday": 0,
+    "archive": 0
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-08T15:55:26.837Z",
+      "t": "2026-12-08T15:58:43.480Z",
       "event": "bb-session",
-      "session": "29c375cd",
-      "url": "http://theater.nytimes.com/2011/10/21/theater/reviews/sons-of-the-prophet-at-lau"
+      "session": "c5b20401",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
     },
     {
-      "t": "2026-12-08T15:55:27.309Z",
+      "t": "2026-12-08T15:58:44.183Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-08T15:58:34.654Z",
-      "event": "bb-session",
-      "session": "30c21055",
-      "url": "http://www.northjersey.com/arts_entertainment/theater/132294538_It_s_just_one_sa"
-    },
-    {
-      "t": "2026-12-08T15:58:35.177Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
     }
   ]
 }

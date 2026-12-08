@@ -1,80 +1,42 @@
 {
   "processed": [
-    "sons-of-the-prophet-off-broadway-2011/nytimes--unknown.json",
-    "sons-of-the-prophet-off-broadway-2011/vulture--scott-brown.json",
-    "sons-of-the-prophet-off-broadway-2011/ew--aubrey-darminio.json",
-    "sons-of-the-prophet-off-broadway-2011/nypost--elisabeth-vincentelli.json",
-    "sons-of-the-prophet-off-broadway-2011/theatermania--dan-bacalzo.json",
-    "sons-of-the-prophet-off-broadway-2011/timeout--adam-feldman.json",
-    "sons-of-the-prophet-off-broadway-2011/stageandcinema--unknown.json",
-    "evil-dead-the-musical-off-broadway-2006/ew--unknown.json",
-    "evil-dead-the-musical-off-broadway-2006/the-globe-and-mail--unknown.json"
+    "the-conversation-off-broadway-2026/nytimes--new-york-times-games.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json"
   ],
   "failed": [
-    "sons-of-the-prophet-off-broadway-2011/nytimes--charles-isherwood.json",
-    "sons-of-the-prophet-off-broadway-2011/nydailynews--joe-dziemianowicz.json",
-    "sons-of-the-prophet-off-broadway-2011/northjerseycom--robert-feldberg.json",
-    "sons-of-the-prophet-off-broadway-2011/ny1--roma-torre.json",
-    "sons-of-the-prophet-off-broadway-2011/plays-to-see--unknown.json",
-    "sons-of-the-prophet-off-broadway-2011/sfgate--jocelyn-noveck.json",
-    "sons-of-the-prophet-off-broadway-2011/village-voice--michael-feingold.json"
+    "the-conversation-off-broadway-2026/theconversation--andrea-hanke.json"
   ],
-  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "sons-of-the-prophet-off-broadway-2011/theatermania--dan-bacalzo.json",
-      "sons-of-the-prophet-off-broadway-2011/stageandcinema--unknown.json",
-      "evil-dead-the-musical-off-broadway-2006/ew--unknown.json"
+      "the-conversation-off-broadway-2026/nytimes--new-york-times-games.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [
-      "evil-dead-the-musical-off-broadway-2006/the-globe-and-mail--unknown.json"
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
     ],
     "scrapingbee": [],
-    "brightdata": [
-      "sons-of-the-prophet-off-broadway-2011/vulture--scott-brown.json"
-    ],
-    "archiveToday": [
-      "data/review-texts/sons-of-the-prophet-off-broadway-2011/nytimes--charles-isherwood.json",
-      "data/review-texts/sons-of-the-prophet-off-broadway-2011/plays-to-see--unknown.json",
-      "data/review-texts/sons-of-the-prophet-off-broadway-2011/northjerseycom--robert-feldberg.json",
-      "data/review-texts/sons-of-the-prophet-off-broadway-2011/sfgate--jocelyn-noveck.json",
-      "data/review-texts/sons-of-the-prophet-off-broadway-2011/village-voice--michael-feingold.json"
-    ],
-    "archive": [
-      "sons-of-the-prophet-off-broadway-2011/nytimes--unknown.json",
-      "sons-of-the-prophet-off-broadway-2011/ew--aubrey-darminio.json",
-      "sons-of-the-prophet-off-broadway-2011/nypost--elisabeth-vincentelli.json",
-      "sons-of-the-prophet-off-broadway-2011/timeout--adam-feldman.json"
-    ]
+    "brightdata": [],
+    "archiveToday": [],
+    "archive": []
   },
-  "startTime": "2026-12-08T15:55:15.323Z",
-  "lastProcessed": "evil-dead-the-musical-off-broadway-2006/the-globe-and-mail--unknown.json",
+  "startTime": "2026-12-08T15:58:25.560Z",
+  "lastProcessed": "the-conversation-off-broadway-2026/theconversation--andrea-hanke.json",
   "log": [
     {
-      "t": "2026-12-08T15:55:26.837Z",
+      "t": "2026-12-08T15:58:43.480Z",
       "event": "bb-session",
-      "session": "29c375cd",
-      "url": "http://theater.nytimes.com/2011/10/21/theater/reviews/sons-of-the-prophet-at-lau"
+      "session": "c5b20401",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
     },
     {
-      "t": "2026-12-08T15:55:27.309Z",
+      "t": "2026-12-08T15:58:44.183Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-08T15:58:34.654Z",
-      "event": "bb-session",
-      "session": "30c21055",
-      "url": "http://www.northjersey.com/arts_entertainment/theater/132294538_It_s_just_one_sa"
-    },
-    {
-      "t": "2026-12-08T15:58:35.177Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
     }
   ]
 }
