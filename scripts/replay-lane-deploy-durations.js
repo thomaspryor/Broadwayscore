@@ -15,7 +15,7 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { computeDeployLimit } = require('./lib/opening-night-lane/deploy-limit.js');
+const { computeDeployLimit, MIN_SAMPLES } = require('./lib/opening-night-lane/deploy-limit.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 if (hasHelpFlag(process.argv.slice(2))) {
@@ -80,6 +80,8 @@ function main() {
   const lim = computeDeployLimit(file);
   console.log(`computed limit: ${(lim.ms / 60000).toFixed(1)} min (${lim.source}: ${lim.reason}, n=${lim.n}); the fixed constant was 13.0 min`);
   if (mins.length) console.log(`dispatches the old 13 min limit would have expired early: ${mins.filter((m) => m * 60000 > 13 * 60000).length}; the computed limit: ${mins.filter((m) => m * 60000 > lim.ms).length}`);
+  if (process.argv.includes('--write') && arg('runs')) problems.push('--runs selects a subset of runs, so a --write would store a partial sample set');
+  if (process.argv.includes('--write') && samples.length < MIN_SAMPLES) problems.push(`only ${samples.length} usable sample(s); a measured limit needs at least ${MIN_SAMPLES}, so the committed file is kept`);
   for (const p of problems) console.log(`PROBLEM: ${p}`);
   if (process.argv.includes('--write') && problems.length) { console.error(`refusing --write: ${problems.length} problem(s) above mean the sample set may be incomplete`); process.exit(2); }
   if (process.argv.includes('--write')) { fs.writeFileSync(OUT, JSON.stringify(file, null, 2) + '\n'); console.log(`wrote ${path.relative(process.cwd(), OUT)}`); }
