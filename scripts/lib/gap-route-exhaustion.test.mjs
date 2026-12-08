@@ -335,12 +335,12 @@ test('BRO-8822: index load failures (transient, rate_limited, unconfirmed 5xx / 
 // BRO-8950: a pass whose search re-found a page that is no longer than our text answered "nothing better here".
 // Before, any found_unreadable restarted the count, so 846 historic reviews re-found the same page weekly forever.
 test('BRO-8950: found-but-no-better-text (not_longer / not_materially_longer / too_short / garbage) is a clean pass', () => {
-  const key = 'quiz-west-end-2018/telegraph--dominic-cavendish.json';
+  const key = 'the-mousetrap-west-end-2021/standard--a.json'; // free outlet
   const noGain = (d, code, over = {}) => uf(d, { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, {
     reason: 'url_found_unreadable', reviewKey: key,
-    detail: { ...uf(d).detail, methods: { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, foundUnreadable: [{ url: 'https://www.telegraph.co.uk/r', code, method: 'SLUG_GUESS' }] }, ...over,
+    detail: { ...uf(d).detail, methods: { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, foundUnreadable: [{ url: 'https://www.standard.co.uk/r', code, method: 'SLUG_GUESS' }] }, ...over,
   });
-  for (const code of ['not_longer', 'not_materially_longer', 'too_short', 'garbage']) {
+  for (const code of ['not_longer', 'not_materially_longer', 'too_short', 'garbage', 'multi_show_split']) {
     assert.equal(RE.cleanAttempt(noGain(1, code)).clean, true, code);
     const ex = RE.routeExhaustion([noGain(15, code), noGain(8, code), noGain(1, code)], 'URL_FIND');
     assert.equal(ex.exhausted, true, code);
@@ -352,12 +352,12 @@ test('BRO-8950: found-but-no-better-text (not_longer / not_materially_longer / t
   // the same review before the fix: never exhausted, waits on the weekly unreadable cooldown forever
   // (the found_unreadable methods stay missing)
   const unattributed = noGain(1, 'not_longer');
-  unattributed.detail = { ...unattributed.detail, foundUnreadable: [{ url: 'https://www.telegraph.co.uk/r', code: 'not_longer' }] };
+  unattributed.detail = { ...unattributed.detail, foundUnreadable: [{ url: 'https://www.standard.co.uk/r', code: 'not_longer' }] };
   assert.equal(RE.cleanAttempt(unattributed).clean, true, 'rows written before foundUnreadable carried a method');
 });
 
 test('BRO-8950: walled finds stay waits; a mixed find, login-url-first teasers and more_candidates are not clean', () => {
-  const row = (fu, methods = { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, reviewKey = 'x-2018/telegraph--a.json') => uf(1, methods, {
+  const row = (fu, methods = { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, reviewKey = 'x-2018/standard--a.json') => uf(1, methods, {
     reason: 'url_found_unreadable', reviewKey, detail: { ...uf(1).detail, methods, foundUnreadable: fu },
   });
   for (const code of ['bot_challenge', 'login_required', 'paywalled']) {
@@ -372,6 +372,12 @@ test('BRO-8950: walled finds stay waits; a mixed find, login-url-first teasers a
   assert.equal(RE.cleanAttempt(row([])).clean, false);
   // washpost / newyorker: the free read of a teaser code is the teaser; the login reads it (BRO-8630)
   assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }], undefined, 'x-2018/washpost--a.json')).clean, false);
+  // paywalled outlet (registry accessModel): thetimes.co.uk's free read is a teaser shorter than our print text
+  for (const code of ['not_longer', 'not_materially_longer', 'too_short']) assert.equal(RE.cleanAttempt(row([{ url: 'u', code, method: 'SLUG_GUESS' }], undefined, 'on-bear-ridge-west-end-2019/times-uk--dominic-maxwell.json')).clean, false, code);
+  // ...but junk or our own split record is no gain there too
+  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'garbage', method: 'SLUG_GUESS' }], undefined, 'x-2018/times-uk--a.json')).clean, true);
+  assert.equal(UF.teaserWait('standard', 'not_longer'), false); // free outlet
+  assert.equal(UF.teaserWait('x', 'not_longer', () => 'metered'), true);
   // a method that still had candidates left is not an answer
   assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }], { ...allAnswered, SLUG_GUESS: 'found_unreadable', AGG_LINK: 'more_candidates' })).clean, false);
   // no-gain on an archive index still needs the OTHER archive to have answered (BRO-8862)

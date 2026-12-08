@@ -808,31 +808,51 @@ const METHOD_DONE = new Set(['no_candidates', 'not_applicable', 'candidates_refu
 // is an answer: "this page has nothing better". Before this, found_unreadable on such a link reset route
 // exhaustion and the complete-pass ceiling, so 846 historic reviews re-found the same page weekly forever.
 // Walled codes (bot_challenge / paywalled / login_required) were NOT read: they stay waits for a login.
-const NO_GAIN_CODES = new Set(['not_longer', 'not_materially_longer', 'too_short', 'garbage']);
+// multi_show_split: our record is one show's section of a multi-show piece (gap-acceptance), so every found link is refused.
+const NO_GAIN_CODES = new Set(['not_longer', 'not_materially_longer', 'too_short', 'garbage', 'multi_show_split']);
 const FOUND_NO_GAIN = 'found_no_gain'; // derived only (urlFindRowMethods), never written to the ledger
+// Codes a free read of a paywall teaser also produces: on a paywalled / metered outlet they prove nothing about the
+// article (thetimes.co.uk free read < our print-archive text = not_longer), so they stay waits for a login read.
+const TEASER_CODES = new Set(['too_short', 'not_longer', 'not_materially_longer']);
+const TEASER_ACCESS_MODELS = new Set(['paywalled', 'metered']);
+let accessModels = null;
+/** outlet-registry accessModel for an outlet id (cached), or null. */
+function outletAccessModel(outletId) {
+  if (!accessModels) {
+    try {
+      const r = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'data', 'outlet-registry.json'), 'utf8'));
+      accessModels = new Map(Object.entries(r.outlets || r).map(([id, v]) => [id, (v && v.accessModel) || null]));
+    } catch { accessModels = new Map(); }
+  }
+  return accessModels.get(outletId) || null;
+}
+/** Is this found link's refusal only a teaser read we cannot trust as "no better text"? Pure given the registry. */
+function teaserWait(outletId, code, accessModel = outletAccessModel) {
+  if (!TEASER_CODES.has(code)) return false;
+  return require('./gap-login-url-first').teaserHandoffCode(outletId, code) || TEASER_ACCESS_MODELS.has(accessModel(outletId));
+}
 /** A method that ran to the end on a urlFindRowMethods() status (METHOD_DONE, or a found link with no gain). Pure. */
 function methodAnswered(st) { return METHOD_DONE.has(st) || st === FOUND_NO_GAIN; }
 
 /**
  * A URL_FIND row's method statuses as evidence (BRO-8950). Pure. Each 'found_unreadable' method whose found
  * links (its own, plus any written without a method) were all refused with a NO_GAIN_CODES code becomes
- * 'found_no_gain'. Not on a login-url-first outlet for a teaser code: there the free read is the teaser and the
- * login reads the link (gap-login-url-first teaserHandoffCode), so it stays a wait.
+ * 'found_no_gain'. Not for a teaser code (TEASER_CODES) on a login-url-first or paywalled / metered outlet: there
+ * the free read is the teaser and a login could read more (teaserWait), so it stays a wait.
  * @param {object} row ledger row
  * @returns {Record<string,string>}
  */
-function urlFindRowMethods(row) {
+function urlFindRowMethods(row, { accessModel = outletAccessModel } = {}) {
   const d = (row && row.detail) || {};
   const m = d.methods || {};
   if (!Object.values(m).includes('found_unreadable')) return m;
   const outletId = String((row && row.reviewKey) || '').split('/').pop().split('--')[0] || null;
-  const { teaserHandoffCode } = require('./gap-login-url-first');
   const fu = (d.foundUnreadable || []).filter(Boolean);
   const out = { ...m };
   for (const [k, st] of Object.entries(m)) {
     if (st !== 'found_unreadable') continue;
     const mine = fu.filter((u) => !u.method || u.method === k);
-    if (mine.length && mine.every((u) => NO_GAIN_CODES.has(u.code) && !teaserHandoffCode(outletId, u.code))) out[k] = FOUND_NO_GAIN;
+    if (mine.length && mine.every((u) => NO_GAIN_CODES.has(u.code) && !teaserWait(outletId, u.code, accessModel))) out[k] = FOUND_NO_GAIN;
   }
   return out;
 }
@@ -1340,7 +1360,7 @@ module.exports = { onlyWaybackLanePending,
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, candidateFetchOpenReason, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, NO_GAIN_CODES, FOUND_NO_GAIN, urlFindRowMethods, methodAnswered, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, INDEX_BREAKER_WINDOW, INDEX_BREAKER_MIN_RATIO, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
+  CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, candidateFetchOpenReason, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, NO_GAIN_CODES, FOUND_NO_GAIN, TEASER_CODES, teaserWait, urlFindRowMethods, methodAnswered, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, INDEX_BREAKER_WINDOW, INDEX_BREAKER_MIN_RATIO, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
   resetFailureClassCache, resetCcRoute, ccViaFiles, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,
