@@ -150,7 +150,10 @@ function serpSpend(lines, { nowMs, windowH = 24 } = {}) {
   if (!pts.length) return null;
   const latest = pts[pts.length - 1];
   const win = pts.filter((p) => p.ms >= nowMs - windowH * 3600e3);
-  const spanH = win.length >= 2 ? (win[win.length - 1].ms - win[0].ms) / 3600e3 : 0;
+  // Measure up to now, not to the last spend line: once spending stops the window keeps
+  // shrinking onto the final lines and a last-line span inflated the rate (BRO-8949,
+  // 2026-12-08: 8.8K/day -> 19.7K/day with zero new spend).
+  const spanH = win.length >= 2 ? (nowMs - win[0].ms) / 3600e3 : 0;
   const spentPerDay = spanH >= 1 ? ((win[win.length - 1].serp - win[0].serp) / spanH) * 24 : null;
   return { spent: latest.serp, at: new Date(latest.ms).toISOString(), spentPerDay };
 }

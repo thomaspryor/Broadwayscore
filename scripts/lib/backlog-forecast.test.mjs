@@ -85,7 +85,12 @@ test('serpSpend / serpCap / forecastBudget', () => {
   assert.equal(F.serpCap(lines), 40000);
   const s = F.serpSpend(lines, { nowMs: Date.parse('2026-12-07T19:00:00Z') });
   assert.equal(s.spent, 25590);
-  assert.equal(Math.round(s.spentPerDay), 2000);
+  assert.equal(Math.round(s.spentPerDay), 1931); // 1000 over 12.43h up to now
+  // spending stopped: the rate falls as time passes instead of rising as the window shrinks (BRO-8949)
+  const later = F.serpSpend(lines, { nowMs: Date.parse('2026-12-08T07:00:00Z') }); // window now holds only the 18:34 point
+  assert.equal(later.spentPerDay, null);
+  const two = F.serpSpend(lines, { nowMs: Date.parse('2026-12-08T05:00:00Z') }); // 06:34 + 18:34 in window, 22.4h to now
+  assert.ok(two.spentPerDay < 1100, String(two.spentPerDay));
   assert.equal(F.forecastBudget({ name: 'serp', cap: 40000, spent: 25590, spentPerDay: 2000 }).ok, true);
   assert.equal(F.forecastBudget({ name: 'serp', cap: 40000, spent: 40000 }).verdict, 'exhausted');
 });
