@@ -1,6 +1,6 @@
 // BRO-8963 / Sentry 7834294511: replaceLocationSearch must stay under the
 // browser cap of 100 history.replaceState calls per 10s (slider drag on iOS).
-import test, { after } from 'node:test';
+import test, { after, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
@@ -30,19 +30,41 @@ test('a 300-step drag never exceeds the browser cap and ends on the last URL', a
   m.resetReplaceLocationSearchLimiter();
 });
 
-test('queued trailing write lands the final URL', async () => {
+test('queued trailing write lands the final URL', () => {
   m.resetReplaceLocationSearchLimiter();
   calls = 0;
-  const realNow = Date.now;
-  let t = realNow();
-  Date.now = () => t;
+  mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   try {
     for (let i = 1; i <= m.REPLACE_MAX_WRITES + 10; i++) m.replaceLocationSearch(`/?n=${i}`);
     assert.equal(dom.window.location.search, `?n=${m.REPLACE_MAX_WRITES}`);
-    t += m.REPLACE_WINDOW_MS + 10;
-    await new Promise(r => setTimeout(r, m.REPLACE_WINDOW_MS + 50));
-  } finally { Date.now = realNow; }
+    mock.timers.tick(m.REPLACE_WINDOW_MS + 50);
+  } finally { mock.timers.reset(); }
   assert.equal(dom.window.location.search, `?n=${m.REPLACE_MAX_WRITES + 10}`);
+});
+
+test('queued write is dropped when the user navigated to another path', () => {
+  m.resetReplaceLocationSearchLimiter();
+  mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  try {
+    for (let i = 1; i <= m.REPLACE_MAX_WRITES + 5; i++) m.replaceLocationSearch(`/?n=${i}`);
+    real(null, '', '/other-page');
+    mock.timers.tick(m.REPLACE_WINDOW_MS + 50);
+  } finally { mock.timers.reset(); }
+  assert.equal(dom.window.location.pathname, '/other-page');
+  assert.equal(dom.window.location.search, '');
+});
+
+test('queued write is dropped on popstate (Back)', () => {
+  m.resetReplaceLocationSearchLimiter();
+  mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  try {
+    real(null, '', '/');
+    for (let i = 1; i <= m.REPLACE_MAX_WRITES + 5; i++) m.replaceLocationSearch(`/?n=${i}`);
+    real(null, '', '/?restored=1');
+    dom.window.dispatchEvent(new dom.window.Event('popstate'));
+    mock.timers.tick(m.REPLACE_WINDOW_MS + 50);
+  } finally { mock.timers.reset(); }
+  assert.equal(dom.window.location.search, '?restored=1');
 });
 
 test('a SecurityError from the browser is swallowed', () => {

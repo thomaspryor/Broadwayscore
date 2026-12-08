@@ -57,6 +57,23 @@ export function resetReplaceLocationSearchLimiter() {
   pendingTimer = null;
 }
 
+function samePath(url: string, currentHref: string): boolean {
+  try {
+    return new URL(url, currentHref).pathname === new URL(currentHref).pathname;
+  } catch {
+    return false;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  // Back/forward restores its own URL: a queued write must not overwrite it.
+  window.addEventListener('popstate', () => {
+    pendingUrl = null;
+    if (pendingTimer) clearTimeout(pendingTimer);
+    pendingTimer = null;
+  });
+}
+
 function writeNow(url: string) {
   if (isSameLocation(url, window.location.href)) return;
   writeTimes.push(Date.now());
@@ -85,7 +102,9 @@ export function replaceLocationSearch(url: string) {
         pendingTimer = null;
         const u = pendingUrl;
         pendingUrl = null;
-        if (u !== null) replaceLocationSearch(u);
+        // Drop the write if the user left that page meanwhile (link tap or Back):
+        // it would rewrite the new page's URL back to the old one.
+        if (u !== null && samePath(u, window.location.href)) replaceLocationSearch(u);
       }, wait);
     }
     return;
