@@ -789,5 +789,36 @@
       }
     ],
     "queuedAt": "2026-12-08T16:57:21.494Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9005-freeze-ledger-null",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9005-freeze-ledger-null",
+    "description": "land.yml did not land land/bro-9005-freeze-ledger-null: the unit-tests-node gate went red at d233522788. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48104960824",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9005-freeze-ledger-null"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "d2335227887d1bc108f13419baa47aafb9aec7f6"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48104960824"
+      }
+    ],
+    "queuedAt": "2026-12-08T17:01:16.436Z"
   }
 ]
