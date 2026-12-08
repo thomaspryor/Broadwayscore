@@ -49,7 +49,7 @@ test('URL_FIND: an index that was down on every pass keeps the route open (repla
   const ex = RE.routeExhaustion([uf(9, cdxDown), uf(5, cdxDown), uf(1, cdxDown)], 'URL_FIND');
   assert.equal(ex.exhausted, false);
   assert.deepEqual(ex.unanswered, ['WAYBACK_CDX']);
-  // BRO-8862: answered once is NOT enough any more: a pass whose archive errored is not clean, so 1 clean < K=3
+  // BRO-8862: answered once is NOT enough any more: a pass whose archive errored is not clean, so 1 clean < K=2
   assert.equal(RE.routeExhaustion([uf(9, cdxDown), uf(5), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
   assert.equal(RE.routeExhaustion([uf(9), uf(5), uf(1)], 'URL_FIND').exhausted, true);
 });

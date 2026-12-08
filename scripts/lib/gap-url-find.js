@@ -1019,7 +1019,7 @@ function urlFindDone(tries) {
 
 /**
  * Driver eligibility for URL_FIND. Pure.
- *   every method done AND route exhausted (3 clean passes, or 6 evidence passes) -> url_find_exhausted (permanent)
+ *   every method done AND route exhausted (2 clean passes, or 6 evidence passes) -> url_find_exhausted (permanent)
  *   last attempt under cooldownH ago  -> url_find_cooldown (waiting)
  */
 // A review whose last try found its link but could not read it (paywall, too
@@ -1068,7 +1068,7 @@ function onlyWaybackLanePending(latest) {
 function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginReader = false, gapClass = null, waybackLaneWaiting = false } = {}) {
   const prog = urlFindProgress(tries);
   // BRO-8739: every method answering once is not enough. gap-terminal writes a review off only
-  // when the route is exhausted (gap-route-exhaustion: K=3 clean passes); stopping at one
+  // when the route is exhausted (gap-route-exhaustion: K=2 clean passes); stopping at one
   // complete pass left non-NO_URL rows "given up" yet never closable. Keep searching until K
   // clean passes, with a ceiling (URL_FIND_MAX_COMPLETE_PASSES evidence passes) so passes that
   // can never count as clean (untrusted refusals) do not repeat forever.
