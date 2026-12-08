@@ -1,7 +1,7 @@
 {
   "system": "autofix",
   "status": "warn",
-  "lastChecked": "2026-12-08T06:47:04.770Z",
+  "lastChecked": "2026-12-08T13:18:55.633Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Autofix: persistent visitor rows with no open card",
       "status": "warn",
-      "message": "2 visitor-facing row(s) red for 4+ days with no open card: Quality: star-vs-score mismatch (17d, BRO-8246 closed); Data quality: revival-unverified lifetime sweep (6d, BRO-8622 closed)"
+      "message": "1 visitor-facing row(s) red for 4+ days with no open card: Quality: star-vs-score mismatch (17d, BRO-8246 closed)"
     },
     {
       "name": "Autofix: digest rows listed 4+ days with no card",
-      "status": "warn",
-      "message": "3 digest row(s) listed 4+ days with no card: Autofix: digest rows listed 4+ days with no card (22d); Data quality: revival-unverified lifetime sweep (14d); Autofix: persistent visitor rows with no open card (14d)"
+      "status": "pass",
+      "message": "Every digest row listed 4+ days has a card"
     }
   ]
 }

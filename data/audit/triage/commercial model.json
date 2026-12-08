@@ -1,15 +1,15 @@
 {
   "system": "commercial model",
-  "status": "pass",
-  "lastChecked": "2026-12-08T06:47:04.767Z",
+  "status": "warn",
+  "lastChecked": "2026-12-08T13:18:55.629Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Commercial model: stored vs fresh run",
-      "status": "pass",
-      "message": "483 records match a fresh run"
+      "status": "warn",
+      "message": "1 of 483 records differ from a fresh run (1 same-day, 0 drift, 0 method): the-outsiders [same-day] run 2026-12-08 stored 150.9%, same inputs give 152.3%"
     },
     {
       "name": "Commercial model: Boring Waltz fit",
