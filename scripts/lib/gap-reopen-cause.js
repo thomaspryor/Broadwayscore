@@ -94,6 +94,9 @@ function writerOf(subject) {
   return subject.slice(0, 60) || null;
 }
 
+// Review prose (review-text-downgrade-guard lostProse) a restore must bring back.
+const RESTORE_MIN_LOST_PROSE = 200;
+function lostProse(a, b) { return require('./review-text-downgrade-guard').lostProse(a, b); }
 const REOPEN_LOST = new Set(['recovered_text_lost', 'recovered_file_not_complete']);
 const REJECTION_FIELDS = ['wrongShow', 'wrongProduction', 'wrongArticle', 'isRoundupArticle', 'nonReview', 'wrongFullText', 'duplicateOf', 'duplicateTextOf', 'crossOutletDuplicate', 'isSyndicatedDuplicate', '_locked'];
 /**
@@ -128,6 +131,9 @@ function planRestores(rows, { readCurrent, readBlob }) {
     const cur = typeof current.fullText === 'string' ? current.fullText : '';
     const gate = recoveredTextDowngrade(recovered, cur);
     if (!gate.skip) continue;
+    // 12-08: a shorter text that keeps all the review prose only dropped page
+    // chrome (fela newsday 1347 -> 960: a paywall line); restoring it adds junk back.
+    if (lostProse(recovered.fullText, cur).lostChars < RESTORE_MIN_LOST_PROSE) continue;
     out.push({ key, rec, recovered, current, from: cur.trim().length, to: recovered.fullText.trim().length });
   }
   return out;
