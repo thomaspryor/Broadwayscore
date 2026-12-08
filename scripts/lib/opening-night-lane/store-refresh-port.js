@@ -24,10 +24,14 @@
  *
  * Stage 3 (BRO-8909): a lane write run stays in the shared group (run beside a backstop with older data, its slice
  * would be dropped as unchanged), retries a CAS lost to rebuild-fast's inline publish, and shadow runs have a group per
- * run. A write for another show that replaces a pending one is caught by the watchdog, which keeps every URL any write
+ * run. A write for another show that replaces a pending one is carried by the next run (BRO-9013, lane-carry.js); the watchdog
+ * keeps every URL any write
  * dispatch promised until it sees them; coalesced batches merge their URLs into the one trailing dispatch.
  * A removal-only batch is skipped here (removal-only-waits-for-deploy): the publisher's count-drop guard refuses it.
  * In mode on, a watchdog re-dispatches once when the reviews are not on the store-served page WATCHDOG_MS later.
+ * BRO-9013: "on the page" means a review row in the published review list carrying the score the lane published
+ * (checkLive(urls, scores)), not the URL anywhere in the HTML. A pending lane write that GitHub replaces is carried by
+ * the next publisher run (scripts/lib/show-refresh/lane-carry.js), so the watchdog is the last resort, not the path.
  */
 const deployPort = require('./deploy-port');
 
@@ -73,6 +77,8 @@ function mergeArgs(a, b) {
   for (const k of ['expectedUrls', 'absentUrls']) {
     if (Array.isArray(a[k]) || Array.isArray(b[k])) out[k] = [...new Set([...(a[k] || []), ...(b[k] || [])])];
   }
+  // BRO-9013: the newer batch's score wins (a rescore of a URL an earlier batch published).
+  if (a.expectedScores || b.expectedScores) out.expectedScores = { ...(a.expectedScores || {}), ...(b.expectedScores || {}) };
   return out;
 }
 
@@ -81,6 +87,7 @@ function createStoreRefreshPort({ show, mode = MODES.OFF, exec, sleep, now = () 
   let trailing = null; // merged args of every batch coalesced since the last dispatch (null = no trailing ask queued)
   let watchGen = 0;
   const watchUrls = new Set(); // every URL a write dispatch promised and the watchdog has not yet seen
+  const watchScores = new Map(); // url -> the score the lane published for it (BRO-9013: the row must carry it)
   // unref'd: a trailing ask is best effort and must never keep the lane process alive.
   const timer = setTimer || ((fn, ms) => { const t = setTimeout(fn, ms); if (t && t.unref) t.unref(); });
   const stats = { dispatched: 0, coalesced: 0, failed: 0, skipped: 0, watchdogRedispatched: 0, watchdogOk: 0 };
@@ -93,15 +100,16 @@ function createStoreRefreshPort({ show, mode = MODES.OFF, exec, sleep, now = () 
   // Watchdog (mode on only, needs checkLive(urls) -> true|false|null): one timer per latest write dispatch; a newer
   // dispatch supersedes it. Not seen after watchdogMs -> one re-dispatch past the coalescing gap, and a warning.
   // A newer dispatch restarts the timer but keeps the older dispatches' URLs in the watched set (BRO-8909 review).
-  function armWatchdog(urls) {
+  function armWatchdog(urls, scores) {
     if (typeof checkLive !== 'function' || !Array.isArray(urls) || !urls.length) return;
     for (const u of urls) watchUrls.add(u);
+    for (const [u, v] of Object.entries(scores || {})) watchScores.set(u, v);
     const gen = ++watchGen;
     timer(async () => {
       if (gen !== watchGen) return;
       let seen = null;
-      try { seen = await checkLive([...watchUrls]); } catch { seen = null; }
-      if (seen !== false) { if (seen === true) { stats.watchdogOk++; watchUrls.clear(); } return; }
+      try { seen = await checkLive([...watchUrls], Object.fromEntries([...watchScores].filter(([u]) => watchUrls.has(u)))); } catch { seen = null; }
+      if (seen !== false) { if (seen === true) { stats.watchdogOk++; watchUrls.clear(); watchScores.clear(); } return; }
       if (gen !== watchGen) return;
       stats.watchdogRedispatched++;
       log(`::warning::store-refresh: ${show} reviews not on the store-served page ${Math.round(watchdogMs / 60000)} min after the write dispatch; re-dispatching once (the deploy still ships them)`);
@@ -130,7 +138,7 @@ function createStoreRefreshPort({ show, mode = MODES.OFF, exec, sleep, now = () 
       if (!res.ok) { stats.failed++; log(`store-refresh: dispatch failed for ${show}: ${res.error}`); return { dispatched: false, reason: 'dispatch-failed', write: plan.write, error: res.error }; }
       stats.dispatched++;
       log(`store-refresh: ${plan.reason} for ${show}`);
-      if (plan.write) armWatchdog(args.expectedUrls);
+      if (plan.write) armWatchdog(args.expectedUrls, args.expectedScores);
       return { dispatched: true, reason: plan.reason, write: plan.write };
     } catch (e) {
       stats.failed++;

@@ -159,10 +159,8 @@ function createRealPublishPorts({
   // Stage 3: in mode on, the lane watches the store-served page (store-live stage) and the port's watchdog re-asks once.
   const storeSlug = deployer && storeMode === storeRefreshPort.MODES.ON ? laneShowSlug(show, repoDir) : null;
   const storeFetch = storeSlug ? publish.fetchStoreLiveFrom(baseUrl, fetchImpl ? { fetchImpl } : {}) : null;
-  const checkLive = storeFetch ? async (urls) => {
-    const st = await storeFetch(storeSlug);
-    return urls.every((u) => st.urls.has(canonicalUrl(u)));
-  } : null;
+  // BRO-9013: a review row with the published score, not a bare URL anywhere on the page.
+  const checkLive = storeFetch ? async (urls, scores) => publish.reviewsPresent(await storeFetch(storeSlug), urls, scores) : null;
   const storeRefresh = deployer ? storeRefreshPort.createStoreRefreshPort({ show, mode: storeMode, exec, sleep, now: now ? () => new Date(now()).getTime() : undefined, log: (m) => console.log(m), checkLive }) : null;
   let storeRefreshPending = Promise.resolve();
   const liveFetch = publish.fetchLiveShowFrom(baseUrl, fetchImpl ? { fetchImpl } : {});
@@ -195,7 +193,7 @@ function createRealPublishPorts({
       const out = deployer.deploy(args); // never blocks: the dispatch itself is queued behind it
       // BRO-8909: the publisher ask runs on its own macrotask, after the deploy call has queued its dispatch, and its
       // failure is only logged. The night cap holds deploy dispatches, never this one (it is a cheap, independent run).
-      if (storeRefresh) setImmediate(() => { storeRefreshPending = storeRefresh.refresh({ expectedUrls: args && args.expectedUrls, absentUrls: args && args.absentUrls }).catch(() => {}); });
+      if (storeRefresh) setImmediate(() => { storeRefreshPending = storeRefresh.refresh({ expectedUrls: args && args.expectedUrls, absentUrls: args && args.absentUrls, expectedScores: args && args.expectedScores }).catch(() => {}); });
       return out;
     },
     /** Resolves when the store refresh asked for so far has finished (tests, shutdown). */
