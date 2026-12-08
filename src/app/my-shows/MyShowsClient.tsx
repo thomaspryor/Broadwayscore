@@ -30,6 +30,7 @@ import { useToastSafe } from '@/components/ui/Toast';
 import { useLocalWatchlist } from '@/hooks/useLocalWatchlist';
 import YourPredictions from '@/components/my-shows/YourPredictions';
 import { selectDeviceSavedShows } from '@/lib/device-saved-shows';
+import { addShowWithFeedback } from '@/lib/my-shows-add-feedback';
 import type { UserReview, WatchlistEntry, ShowLookup } from '@/types/user';
 import dynamic from 'next/dynamic';
 import { createLazyChunk, LazyChunkBoundary, LAZY_PANEL_ERROR_MESSAGE } from '@/components/ui/LazyChunk';
@@ -1857,6 +1858,7 @@ function AddShowSearch({
   onLiveShowAdded: (show: ShowLookup) => void;
 }) {
   const router = useRouter();
+  const { showToast } = useToastSafe();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
@@ -1877,11 +1879,11 @@ function AddShowSearch({
     if (context === 'watchlist') {
       if (!existingWatchlistIds.has(show.id)) {
         setAddingId(show.id);
-        try {
-          await onAddToWatchlist(show.id, show.title);
-        } finally {
-          setAddingId(null);
-        }
+        if (!await addShowWithFeedback(
+          () => onAddToWatchlist(show.id, show.title),
+          () => showToast?.('Could not add. Please try again.', 'error'),
+          () => setAddingId(null),
+        )) return;
       }
     } else if (show.dy) {
       onRateDiaryOnly(show);
