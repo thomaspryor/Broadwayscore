@@ -31,6 +31,7 @@ const PROVE_NOW_DEFAULT_MODE = 'advisory';
 const ADVISORY_MARKER = 'PROVE-NOW-GATE: advisory would-refuse';
 const BLOCKABLE = new Set(['no-proof', 'unverified-proof', 'weak-block', 'late-recheck']);
 const DAY = 24 * 3600 * 1000;
+const { splitUnquoted } = require('./shell-split-unquoted');
 
 const STAMP_G = new RegExp(RECHECK_AFTER_RE.source, 'gi');
 const PROVE_RE = /^[ \t*_-]*PROVE-NOW:[ \t]*(\S.*)$/gim;
@@ -40,7 +41,7 @@ const FIRST_REAL_PROSE_RE = /\bfirst\s+(?:real|live|unattended)\b[^\n.]{0,80}?(\
 const PRESS_NIGHT_RE = /\b(?:press|opening)[- ]nights?\b/i;
 // A block reason must name one of these; "will do later" or "next session" names nothing.
 const BLOCK_CATEGORY_RE = new RegExp([
-  String.raw`\b(?:spend|money|costs?|billing|paid|credits?|budget|\$\d)`,
+  String.raw`\b(?:spend|spending|money|billing|paid\s+(?:api|calls?|vendor|plan|service)|credits?|budget|\$\d)`,
   String.raw`\b(?:real|live)\s+(?:e-?mails?|sends?|subscribers?|users?|people|readers?|customers?|posts?)\b`,
   String.raw`\b(?:broadcast|subscribers?|newsletter)\b`,
   String.raw`\be-?mails?\s+(?:to|real)\b`,
@@ -49,7 +50,7 @@ const BLOCK_CATEGORY_RE = new RegExp([
   String.raw`\bclassifier\b|\bauto[- ]mode\b`,
   String.raw`\b(?:missing|no|without)\s+(?:the\s+|an?\s+)?(?:[\w-]+\s+)?(?:api\s+)?(?:keys?|tokens?|secrets?|access|credentials?)\b`,
   String.raw`\b(?:401|402|403|paywall)\b`,
-  String.raw`\bthird[- ]party\b|\bapple\b|\bapp store\b|\bcritics?\b|\bembargo\b|\bnot (?:yet )?(?:published|announced|open(?:ed)?)\b`,
+  String.raw`\bthird[- ]party\b|\bapple\s+(?:review|approval)\b|\bapp store\b|\bcritics?\s+(?:publish|post|file|review)|\bembargo\b|\breviews?\s+(?:are\s+)?not\s+(?:yet\s+)?(?:published|out)\b`,
 ].join('|'), 'i');
 // Exempt blocks pause-report-guard already recognises (one answer to "is this a real block"); 'wait' is the
 // deferral itself, so it never exempts.
@@ -97,13 +98,14 @@ function firstRealDate(text) {
 /** True when `cmd` runs something that could prove a fix (not a look, a static check, an echo or a Linear write). */
 function isProofCommand(cmd, runsSomething) {
   const c = String(cmd || '');
-  if (!c.trim() || /PROVE-NOW/.test(c) || LINEAR_WRITE_RE.test(c)) return false;
+  if (!c.trim() || /PROVE-NOW(?:-BLOCKED)?:/.test(c) || LINEAR_WRITE_RE.test(c)) return false;
   if (!runsSomething(c)) return false;
-  const segs = c.split(/&&|\|\||[;|\n]/).map((s) => s.trim().replace(/^[({]\s*/, '').replace(/^(?:[A-Za-z_]\w*=\S*\s+)+/, '')).filter(Boolean);
+  const segs = splitUnquoted(c.replace(/\n/g, ';')).map((s) => s.trim().replace(/^[({]\s*/, '').replace(/^(?:[A-Za-z_]\w*=\S*\s+)+/, '')).filter(Boolean);
   return segs.some((s) => runsSomething(s) && !STATIC_SEG_RE.test(s));
 }
 
-/** Does `cited` match a proof command this session really ran (non-error result)? Substring either way, 12+ chars. */
+/** Does `cited` match a proof command this session really ran (non-error result)? The cited text must appear in
+ * the real command (12+ chars), so a citation cannot add arguments that never ran. */
 function matchSessionCommand(cited, sessionCommands, runsSomething) {
   const c = norm(cited);
   if (c.length < 12) return null;
@@ -111,7 +113,7 @@ function matchSessionCommand(cited, sessionCommands, runsSomething) {
     if (!s || s.ok === false) continue;
     const n = norm(s.command);
     if (n.length < 12 || !isProofCommand(s.command, runsSomething)) continue;
-    if (n.includes(c) || c.includes(n)) return s.command;
+    if (n.includes(c)) return s.command;
   }
   return null;
 }
@@ -120,7 +122,7 @@ function matchSessionCommand(cited, sessionCommands, runsSomething) {
  * Pure classifier.
  * @param {object} p
  * @param {string} p.text            what is being posted (comment body)
- * @param {string} [p.description]   the card's description (its DECISION NEEDED counts as an owner block)
+ * @param {string} [p.description]   the card description (kept for callers; exemptions read only the posted text)
  * @param {number} p.nowMs
  * @param {object[]|null} [p.shows]  data/shows.json entries, for the press-night calendar hint (null: skipped)
  * @param {{command:string, ok:boolean}[]|null} [p.sessionCommands]  this session's Bash commands; null = no transcript
@@ -130,8 +132,7 @@ function matchSessionCommand(cited, sessionCommands, runsSomething) {
  */
 function classifyDeferral({ text, description = '', nowMs, shows = null, sessionCommands = null, runsSomething }) {
   const out = { deferral: null, flags: [], wouldRefuse: false, blockable: false, proof: null, notes: [] };
-  const raw = String(text || '');
-  const body = withoutFences(raw);
+  const body = withoutFences(String(text || ''));
   out.deferral = deferredUntil(body, nowMs);
   if (!out.deferral) return out;
 
@@ -139,7 +140,9 @@ function classifyDeferral({ text, description = '', nowMs, shows = null, session
   const proves = [...body.matchAll(PROVE_RE)].map((m) => m[1]);
   const blockLines = [...body.matchAll(BLOCK_LINE_RE)].map((m) => m[1]);
   const { namedPauseBlocks } = require('./pause-report-guard');
-  const pauseBlocks = namedPauseBlocks(raw, description).filter((b) => EXEMPT_PAUSE_BLOCKS.has(b));
+  // Posted text only, fences stripped: a quoted example, or a card description's old DECISION NEEDED, exempts nothing.
+  const pauseBlocks = namedPauseBlocks(body, '').filter((b) => EXEMPT_PAUSE_BLOCKS.has(b));
+  const strongBlock = blockLines.some((r) => r.length >= 20 && BLOCK_CATEGORY_RE.test(r));
   if (proves.length) {
     if (sessionCommands == null) {
       out.proof = citedCommand(proves[0]);
@@ -149,14 +152,17 @@ function classifyDeferral({ text, description = '', nowMs, shows = null, session
         const hit = matchSessionCommand(citedCommand(p), sessionCommands, runsSomething);
         if (hit) { out.proof = hit; break; }
       }
-      if (!out.proof) {
-        out.flags.push({ kind: 'unverified-proof', detail: `PROVE-NOW names "${citedCommand(proves[0]).slice(0, 80)}", which is not a command this session ran successfully (looks, static checks, echo and Linear writes do not count)` });
-      }
     }
+  }
+  // Proof and block are judged independently: a failed drill plus a real named block still passes.
+  if (out.proof) {
+    // proven
+  } else if (strongBlock) {
+    out.notes.push('exempt: names a real block');
+  } else if (proves.length) {
+    out.flags.push({ kind: 'unverified-proof', detail: `PROVE-NOW names "${citedCommand(proves[0]).slice(0, 80)}", which is not a command this session ran successfully (looks, static checks, echo and Linear writes do not count; the cited text must appear in the real command)` });
   } else if (blockLines.length) {
-    if (!blockLines.some((r) => r.length >= 20 && BLOCK_CATEGORY_RE.test(r))) {
-      out.flags.push({ kind: 'weak-block', detail: `the block line ("${blockLines[0].slice(0, 80)}") names no real block: spend, a real send to people, the owner's device or login, a classifier refusal, missing access, or a third party` });
-    }
+    out.flags.push({ kind: 'weak-block', detail: `the block line ("${blockLines[0].slice(0, 80)}") names no real block: spend, a real send to people, the owner's device or login, a classifier refusal, missing access, or a third party` });
   } else if (!pauseBlocks.length) {
     out.flags.push({ kind: 'no-proof', detail: `proof is parked until ${out.deferral} with no PROVE-NOW line and no named block` });
   } else {
