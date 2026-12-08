@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "skipped",
-    "postedDetectionFailingSince": "2026-12-08T17:32:53.494Z",
+    "postedDetection": "ok",
+    "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-08T17:33:10.605Z"
+    "lastRun": "2026-12-08T17:46:27.286Z"
   },
   "drafts": {
     "from-the-heart-west-end-2026": {
@@ -4108,18 +4108,18 @@
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for Global Majority at the Bush. 57/100 from 22 critics, and Time Out and WhatsOnStage barely sound like they saw the same play",
-      "body": "Global Majority just opened at the Bush Theatre, and I found 22 reviews: 2 raves, 6 positive, 7 mixed, 7 negative. Audiences are at a B (across Show Score and Mezzanine).\n\nhttps://westendscorecard.com/show/global-majority-off-west-end\n\nHolly O'Mahony at Time Out wrote \"But as a grisly race drama, it leaves plenty to chew over.\" Meanwhile Anya Ryan at London Theatre called it an \"overlong drama that fails to bite,\" and Sarah Crompton at WhatsOnStage wrote \"Some good ideas get lost in a welter of fairly obvious pontificating.\" Jeremy Ang Jones gets praise from a lot of the reviews, even from some of the ones who didn't love the play.\n\nI haven't seen this one yet, and I remain undecided on going. Anyone seen it?",
-      "why": "The hook is the wide split, with a Time Out review that finds plenty to chew over next to WhatsOnStage and London Theatre saying the ideas don't land, and it lets readers decide for themselves instead of leaning on the number.",
-      "expectedPushback": "\"It's a new play at the Bush, not a product, so who cares what some number says, just go and see it.\"",
-      "suggestedReply": "Ha, fair, and I'm not saying skip it. The number is just a weighted average of the published critic reviews, and I mostly wanted to share what the critics actually wrote since they disagree so much.",
+      "title": "Reviews are in for Global Majority at the Bush. 57/100 from 22 critics, with audiences a little kinder at a B+",
+      "body": "I found 22 reviews: 2 raves, 6 positive, 7 mixed, 7 negative. Audiences are at a B+ (across Show Score and Mezzanine).\n\nhttps://westendscorecard.com/show/global-majority-off-west-end\n\nJeremy Ang Jones gets praise, and the staging gets credit too. The sticking point is whether the play lives up to its premise. Holly O'Mahony at Time Out London called it a grisly race drama that \"leaves plenty to chew over.\" Meanwhile Anya Ryan at London Theatre wrote that the ideas \"sag and lag in an overlong drama that fails to bite.\" Sarah Crompton at WhatsOnStage said \"Some good ideas get lost in a welter of fairly obvious pontificating.\" Which I GET, that's a tough note for a thriller.\n\nI haven't seen this one yet, and I remain undecided on going. Anyone seen it?",
+      "why": "It leads with the review count and the audience grade being a bit kinder, then lets three short quotes show the split between 'plenty to chew over' and 'fails to bite', with a casual not-seen close.",
+      "expectedPushback": "Someone will say a 57 doesn't mean much for a new play at the Bush and that reducing it to a number is missing the point.",
+      "suggestedReply": "Fair, I'm only here to pass along what the 22 critics wrote, and a number is a pretty blunt way to do it. The play sounds like it's worth forming your own opinion on, and I'm curious what people who've seen it think.",
       "personalLines": [
         "I haven't seen this one yet, and I remain undecided on going.",
-        "I haven't seen it yet, but a premise that gets this many people arguing has me a little curious.",
-        "I haven't seen it yet, and the length comments make me think I'd want to hear from someone who has before booking."
+        "I haven't seen it yet, and the mixed reviews have me curious more than convinced.",
+        "I haven't seen it yet. Not sure this one's for me, but I'd like to hear from anyone who has."
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Global+Majority+at+the+Bush.+57%2F100+from+22+critics%2C+and+Time+Out+and+WhatsOnStage+barely+sound+like+they+saw+the+same+play&text=Global+Majority+just+opened+at+the+Bush+Theatre%2C+and+I+found+22+reviews%3A+2+raves%2C+6+positive%2C+7+mixed%2C+7+negative.+Audiences+are+at+a+B+%28across+Show+Score+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fglobal-majority-off-west-end%0A%0AHolly+O%27Mahony+at+Time+Out+wrote+%22But+as+a+grisly+race+drama%2C+it+leaves+plenty+to+chew+over.%22+Meanwhile+Anya+Ryan+at+London+Theatre+called+it+an+%22overlong+drama+that+fails+to+bite%2C%22+and+Sarah+Crompton+at+WhatsOnStage+wrote+%22Some+good+ideas+get+lost+in+a+welter+of+fairly+obvious+pontificating.%22+Jeremy+Ang+Jones+gets+praise+from+a+lot+of+the+reviews%2C+even+from+some+of+the+ones+who+didn%27t+love+the+play.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Global+Majority+at+the+Bush.+57%2F100+from+22+critics%2C+and+Time+Out+and+WhatsOnStage+barely+sound+like+they+saw+the+same+play&text=Global+Majority+just+opened+at+the+Bush+Theatre%2C+and+I+found+22+reviews%3A+2+raves%2C+6+positive%2C+7+mixed%2C+7+negative.+Audiences+are+at+a+B+%28across+Show+Score+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fglobal-majority-off-west-end%0A%0AHolly+O%27Mahony+at+Time+Out+wrote+%22But+as+a+grisly+race+drama%2C+it+leaves+plenty+to+chew+over.%22+Meanwhile+Anya+Ryan+at+London+Theatre+called+it+an+%22overlong+drama+that+fails+to+bite%2C%22+and+Sarah+Crompton+at+WhatsOnStage+wrote+%22Some+good+ideas+get+lost+in+a+welter+of+fairly+obvious+pontificating.%22+Jeremy+Ang+Jones+gets+praise+from+a+lot+of+the+reviews%2C+even+from+some+of+the+ones+who+didn%27t+love+the+play.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Global+Majority+at+the+Bush.+57%2F100+from+22+critics%2C+with+audiences+a+little+kinder+at+a+B%2B&text=I+found+22+reviews%3A+2+raves%2C+6+positive%2C+7+mixed%2C+7+negative.+Audiences+are+at+a+B%2B+%28across+Show+Score+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fglobal-majority-off-west-end%0A%0AJeremy+Ang+Jones+gets+praise%2C+and+the+staging+gets+credit+too.+The+sticking+point+is+whether+the+play+lives+up+to+its+premise.+Holly+O%27Mahony+at+Time+Out+London+called+it+a+grisly+race+drama+that+%22leaves+plenty+to+chew+over.%22+Meanwhile+Anya+Ryan+at+London+Theatre+wrote+that+the+ideas+%22sag+and+lag+in+an+overlong+drama+that+fails+to+bite.%22+Sarah+Crompton+at+WhatsOnStage+said+%22Some+good+ideas+get+lost+in+a+welter+of+fairly+obvious+pontificating.%22+Which+I+GET%2C+that%27s+a+tough+note+for+a+thriller.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Global+Majority+at+the+Bush.+57%2F100+from+22+critics%2C+with+audiences+a+little+kinder+at+a+B%2B&text=I+found+22+reviews%3A+2+raves%2C+6+positive%2C+7+mixed%2C+7+negative.+Audiences+are+at+a+B%2B+%28across+Show+Score+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fglobal-majority-off-west-end%0A%0AJeremy+Ang+Jones+gets+praise%2C+and+the+staging+gets+credit+too.+The+sticking+point+is+whether+the+play+lives+up+to+its+premise.+Holly+O%27Mahony+at+Time+Out+London+called+it+a+grisly+race+drama+that+%22leaves+plenty+to+chew+over.%22+Meanwhile+Anya+Ryan+at+London+Theatre+wrote+that+the+ideas+%22sag+and+lag+in+an+overlong+drama+that+fails+to+bite.%22+Sarah+Crompton+at+WhatsOnStage+said+%22Some+good+ideas+get+lost+in+a+welter+of+fairly+obvious+pontificating.%22+Which+I+GET%2C+that%27s+a+tough+note+for+a+thriller.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
       "emailedAt": "2026-12-07T22:38:59.528Z",
@@ -4127,7 +4127,7 @@
       "emailedScore": 57,
       "emailedReviewCount": 22,
       "updateCount": 2,
-      "refreshedAt": "2026-12-08T17:33:10.604Z",
+      "refreshedAt": "2026-12-08T17:46:27.286Z",
       "previousScore": 57,
       "previousReviewCount": 22
     },
