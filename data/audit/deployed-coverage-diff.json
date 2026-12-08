@@ -1,13 +1,34 @@
 {
-  "generatedAt": "2026-12-08T11:01:00.757Z",
+  "generatedAt": "2026-12-08T12:16:50.572Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 366,
-  "clean": 366,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 365,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1
+  },
+  "shows": [
+    {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "openingDate": "2026-12-07",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: nytimes"
+        }
+      ],
+      "missingFromProd": [
+        "nytimes"
+      ],
+      "localCount": 12,
+      "deployedCount": 11,
+      "firstDefectAt": "2026-12-08T12:16:46.459Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

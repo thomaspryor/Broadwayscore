@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T11:01:01.236Z",
+  "generatedAt": "2026-12-08T12:16:50.946Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -47,6 +47,11 @@
       "id": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
       "title": "Bigfoot Ripped My Dog In Half I Saw It",
       "openingDate": "2026-12-02"
+    },
+    {
+      "id": "hole-off-broadway-2026",
+      "title": "Hole!",
+      "openingDate": "2026-12-08"
     },
     {
       "id": "the-conversation-off-broadway-2026",
@@ -105,10 +110,6 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "hole-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -136,6 +137,10 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -154,9 +159,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1104,
+  "itemsScanned": 1093,
   "matchedGaps": 6,
   "possibleGaps": 3,
   "gaps": [
@@ -209,9 +218,9 @@
       "showId": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
       "level": "matched",
-      "outletId": "nytimes",
-      "url": "https://www.nytimes.com/2026/12/08/theater/the-conversation-review-joshua-henry.html",
-      "headline": "‘The Conversation’ Review: Joshua Henry Pulls You In",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/08/in-conversation-with-corey-bovell/",
+      "headline": "IN CONVERSATION WITH: Corey Bovell",
       "publishDate": "2026-12-08"
     },
     {
