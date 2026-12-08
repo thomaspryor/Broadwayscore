@@ -352,6 +352,11 @@ function childStallDecision(input) {
     && parents.has(String((t.input || {}).session_id || ''))
     && PARENT_REPORT_RE.test(String((t.input || {}).message || '')));
   if (sent) return no('a report or question went to the parent after its latest message');
+  // BRO-9004: send_message refused (parent elevated, session_inactive): the same REPORT-BACK line as a card comment is the fallback.
+  const carded = after.some((t) => t && t.ok !== false && (
+    (t.name === 'Bash' && /linear-brain\.js\s+(?:update|comment)\b[\s\S]*--comment/.test(String((t.input || {}).command || '')) && /REPORT-BACK/.test(String((t.input || {}).command || '')))
+    || (/save_comment$/.test(String(t.name || '')) && /REPORT-BACK/.test(String((t.input || {}).body || '')))));
+  if (carded) return no('REPORT-BACK posted as a card comment (BRO-9004 fallback)');
   // A foreground Bash past its timeout is moved to the background and
   // notifies on exit, the same as run_in_background (default 30 min cap).
   const asBg = tools.map((t) => (t && t.name === 'Bash' && !(t.input || {}).run_in_background
