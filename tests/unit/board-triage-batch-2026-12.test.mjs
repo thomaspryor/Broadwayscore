@@ -1,6 +1,7 @@
 // BRO-8965: one-off board triage of the 198 stuck cards (owner chose Option A, 2026-12-08).
 // Guards the decision ledger: every card has a real reason, no owner-question or
 // money card was closed, and the ledger covers exactly the 198-card set.
+// LIVE-DATA-LANE: reads the frozen BRO-8965 triage ledger in data/audit, not a fixture.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
