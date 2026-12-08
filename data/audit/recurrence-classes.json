@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T06:41:23.392Z",
+  "generatedAt": "2026-12-08T13:12:16.412Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -569,16 +569,16 @@
     "thisWeek": {
       "total": 329,
       "root-cause": 51,
-      "system": 137,
-      "instance": 141,
-      "share": 57.1
+      "system": 136,
+      "instance": 142,
+      "share": 56.8
     },
     "lastWeek": {
       "total": 255,
-      "root-cause": 40,
-      "system": 132,
-      "instance": 83,
-      "share": 67.5
+      "root-cause": 41,
+      "system": 134,
+      "instance": 80,
+      "share": 68.6
     }
   },
   "recurringCount": 80,
@@ -586,7 +586,7 @@
   "preventions": {
     "claimed": 22,
     "failed": 13,
-    "unclaimed": 93
+    "unclaimed": 92
   },
   "classes": [
     {
@@ -3017,6 +3017,40 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "revival unverified lifetime sweep",
+      "slug": "revival-unverified-lifetime-sweep",
+      "inWindow": 5,
+      "total": 5,
+      "reasons": [
+        "5 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-11T00:08:12.389Z",
+      "lastSeen": "2026-12-08T12:35:10.639Z",
+      "rootCause": "BRO-7354",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-11T09:23:41.948Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "BSC Daily: Data quality: revival-unverified lifetime sweep",
+      "instances": [
+        "BRO-7336",
+        "BRO-8352",
+        "BRO-8622",
+        "BRO-8788",
+        "BRO-8984"
+      ],
+      "failedPreventions": [
+        {
+          "card": "BRO-7336",
+          "claim": "scripts/lib/opening-night-completeness-regional.test.mjs",
+          "recurredAs": "BRO-8352"
+        }
+      ],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "missed opening night broadcasts",
       "slug": "missed-opening-night-broadcasts",
       "inWindow": 5,
@@ -3111,10 +3145,10 @@
       "firstSeen": "2026-11-18T00:31:41.389Z",
       "lastSeen": "2026-12-08T02:09:29.547Z",
       "rootCause": "BRO-8971",
-      "rootCauseState": "started",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-08T04:29:44.618Z",
-      "rootCauseStartedAt": "2026-12-08T04:50:39.431Z",
+      "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
       "example": "Sentry regression: SecurityError: Attempt to use history.replaceState() more than 100 times pe",
@@ -3261,39 +3295,6 @@
         "BRO-8818"
       ],
       "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
-      "key": "revival unverified lifetime sweep",
-      "slug": "revival-unverified-lifetime-sweep",
-      "inWindow": 4,
-      "total": 4,
-      "reasons": [
-        "4 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-11T00:08:12.389Z",
-      "lastSeen": "2026-12-05T12:38:51.131Z",
-      "rootCause": "BRO-7354",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-11T09:23:41.948Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "BSC Daily: Data quality: revival-unverified lifetime sweep",
-      "instances": [
-        "BRO-7336",
-        "BRO-8352",
-        "BRO-8622",
-        "BRO-8788"
-      ],
-      "failedPreventions": [
-        {
-          "card": "BRO-7336",
-          "claim": "scripts/lib/opening-night-completeness-regional.test.mjs",
-          "recurredAs": "BRO-8352"
-        }
-      ],
       "recurredAfterRootClosed": []
     },
     {
@@ -3462,6 +3463,32 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "show score gap",
+      "slug": "show-score-gap",
+      "inWindow": 3,
+      "total": 3,
+      "reasons": [
+        "3 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-14T09:07:39.945Z",
+      "lastSeen": "2026-12-08T12:47:18.699Z",
+      "rootCause": "BRO-8990",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-08T13:13:10.022Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "BSC Daily: Quality: Show Score gap",
+      "instances": [
+        "BRO-7474",
+        "BRO-8368",
+        "BRO-8989"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "ugcerror ugc functions mezzanine search failed",
       "slug": "ugcerror-ugc-functions-mezzanine-search-failed",
       "inWindow": 3,
@@ -3472,7 +3499,7 @@
       "firstSeen": "2026-11-18T02:58:15.113Z",
       "lastSeen": "2026-12-08T02:09:25.199Z",
       "rootCause": "BRO-8972",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-08T04:29:45.229Z",
       "rootCauseStartedAt": null,
@@ -3719,7 +3746,7 @@
       "firstSeen": "2026-11-12T10:00:09.233Z",
       "lastSeen": "2026-11-30T11:45:01.172Z",
       "rootCause": "BRO-8973",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-08T04:29:45.603Z",
       "rootCauseStartedAt": null,
@@ -3967,32 +3994,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "slug mismatch lifetime sweep",
-      "slug": "slug-mismatch-lifetime-sweep",
-      "inWindow": 3,
-      "total": 3,
-      "reasons": [
-        "3 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-08T12:30:46.628Z",
-      "lastSeen": "2026-11-21T12:51:15.624Z",
-      "rootCause": "BRO-7204",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-09T09:48:09.321Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "BSC Daily: Data quality: slug-mismatch lifetime sweep",
-      "instances": [
-        "BRO-7121",
-        "BRO-7223",
-        "BRO-7978"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "much ado about nothing",
       "slug": "much-ado-about-nothing",
       "inWindow": 3,
@@ -4003,9 +4004,9 @@
       "firstSeen": "2026-11-19T11:16:57.504Z",
       "lastSeen": "2026-11-20T16:17:12.687Z",
       "rootCause": "BRO-8979",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-08T06:42:13.584Z",
+      "rootCauseCreatedAt": "2026-12-08T06:42:13.386Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {
@@ -4113,7 +4114,7 @@
     },
     {
       "key": "opening night audit",
-      "inWindow": 26,
+      "inWindow": 27,
       "reason": "scheduled per-night opening-night audit/watch log card"
     },
     {
@@ -4254,6 +4255,26 @@
     "BRO-8138": {
       "rootCause": "BRO-7437",
       "classKey": "shows missing poster synopsis tickets"
+    },
+    "BRO-7336": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
+    },
+    "BRO-8352": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
+    },
+    "BRO-8622": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
+    },
+    "BRO-8788": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
+    },
+    "BRO-8984": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
     },
     "BRO-7592": {
       "rootCause": "BRO-8744",
@@ -4399,22 +4420,6 @@
       "rootCause": "BRO-7275",
       "classKey": "show need review"
     },
-    "BRO-7336": {
-      "rootCause": "BRO-7354",
-      "classKey": "revival unverified lifetime sweep"
-    },
-    "BRO-8352": {
-      "rootCause": "BRO-7354",
-      "classKey": "revival unverified lifetime sweep"
-    },
-    "BRO-8622": {
-      "rootCause": "BRO-7354",
-      "classKey": "revival unverified lifetime sweep"
-    },
-    "BRO-8788": {
-      "rootCause": "BRO-7354",
-      "classKey": "revival unverified lifetime sweep"
-    },
     "BRO-7000": {
       "rootCause": "BRO-8829",
       "classKey": "serp census recall"
@@ -4514,6 +4519,18 @@
     "BRO-8045": {
       "rootCause": "BRO-8127",
       "classKey": "archive coverage 2026q2 2026q3 baseline"
+    },
+    "BRO-7474": {
+      "rootCause": "BRO-8990",
+      "classKey": "show score gap"
+    },
+    "BRO-8368": {
+      "rootCause": "BRO-8990",
+      "classKey": "show score gap"
+    },
+    "BRO-8989": {
+      "rootCause": "BRO-8990",
+      "classKey": "show score gap"
     },
     "BRO-7733": {
       "rootCause": "BRO-8972",
@@ -4727,18 +4744,6 @@
       "rootCause": "BRO-8383",
       "classKey": "ugcerror ugc insert reviews failed"
     },
-    "BRO-7121": {
-      "rootCause": "BRO-7204",
-      "classKey": "slug mismatch lifetime sweep"
-    },
-    "BRO-7223": {
-      "rootCause": "BRO-7204",
-      "classKey": "slug mismatch lifetime sweep"
-    },
-    "BRO-7978": {
-      "rootCause": "BRO-7204",
-      "classKey": "slug mismatch lifetime sweep"
-    },
     "BRO-7828": {
       "rootCause": "BRO-8979",
       "classKey": "much ado about nothing"
@@ -4789,6 +4794,14 @@
     }
   },
   "lastSeenByKey": {
+    "show score gap": "2026-12-08T12:47:18.699Z",
+    "scripts lib tests red": "2026-12-08T12:35:26.682Z",
+    "digest rows listed days": "2026-12-08T12:35:22.841Z",
+    "persistent visitor rows open": "2026-12-08T12:35:16.363Z",
+    "revival unverified lifetime sweep": "2026-12-08T12:35:10.639Z",
+    "use publish date add tie tests": "2026-12-08T11:26:09.983Z",
+    "add npm step sync code before grading data": "2026-12-08T11:18:47.038Z",
+    "award folded categories missing from static html": "2026-12-08T06:57:46.055Z",
     "ship app phone show page update once mac": "2026-12-08T06:11:51.572Z",
     "e2e tests run": "2026-12-08T05:56:11.101Z",
     "auto continue timed out job": "2026-12-08T05:13:03.239Z",
@@ -4946,7 +4959,6 @@
     "health digest reads yesterday star band audit": "2026-12-05T13:30:40.928Z",
     "cron latest run failed verifiability audit": "2026-12-05T12:50:19.766Z",
     "reviews stuck pending text byline": "2026-12-05T12:47:01.517Z",
-    "revival unverified lifetime sweep": "2026-12-05T12:38:51.131Z",
     "bww west end roundup discovery drops pages dated": "2026-12-05T09:52:52.209Z",
     "thetimes push failed": "2026-12-05T07:47:39.199Z",
     "nytimes push failed": "2026-12-05T07:46:36.038Z",
@@ -5119,7 +5131,6 @@
     "false positive peer message delivered first prompt": "2026-11-30T15:18:48.279Z",
     "land fast tests misses import changed file indirectly": "2026-11-30T13:25:48.050Z",
     "learn from owner edits subject lines editorials before": "2026-11-30T13:25:17.005Z",
-    "persistent visitor rows open": "2026-11-30T12:39:17.331Z",
     "seo health": "2026-11-30T12:39:04.625Z",
     "included review judged while url names another place": "2026-11-30T11:46:12.635Z",
     "published score outside critic own rating": "2026-11-30T11:45:01.172Z",
@@ -5254,7 +5265,6 @@
     "live build yields season deep dive prompts shows": "2026-11-26T14:23:03.951Z",
     "rescued reviews waiting owner pick": "2026-11-26T13:11:08.777Z",
     "run data validation fails duplicate vulture url death": "2026-11-26T13:09:57.916Z",
-    "show score gap": "2026-11-26T13:08:38.187Z",
     "run data validation": "2026-11-26T12:55:39.918Z",
     "lint workflows red": "2026-11-26T12:50:49.635Z",
     "tour automation stopped reporting": "2026-11-26T12:40:26.724Z",
@@ -5293,7 +5303,6 @@
     "landing blocked resolve red": "2026-11-25T12:47:59.634Z",
     "census host unresolved probable move registered outlet": "2026-11-25T12:45:12.451Z",
     "test red": "2026-11-25T12:43:04.431Z",
-    "digest rows listed days": "2026-11-25T12:39:16.816Z",
     "armed but vacuous backlog cards": "2026-11-25T12:38:08.952Z",
     "opening night miss dead": "2026-11-25T12:17:06.868Z",
     "spend guard circuit breaker web unlocker2 cap drift": "2026-11-25T11:39:44.547Z",
@@ -6190,10 +6199,6 @@
     "setup local data cannot check out attached clone": "2026-11-08T15:56:49.226Z",
     "applyscorerelevantmigrations recovers garbagefulltext marked cross show duplicate": "2026-11-08T15:18:05.730Z",
     "catch openings described opens subject lede": "2026-11-08T14:26:07.736Z",
-    "early publish dates awaiting page date recheck": "2026-11-08T12:40:20.100Z",
-    "revenue affiliate health": "2026-11-08T12:36:02.422Z",
-    "codex runner landing cards": "2026-11-08T12:30:55.797Z",
-    "setup local data builds missing cast manifests": "2026-11-08T07:20:56.595Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-11-24T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-11-24T21:00:00.000Z",
     "missed-at-first-pass:west-end:financialtimes": "2026-11-28T21:00:00.000Z",
@@ -6570,6 +6575,7 @@
     "send welcome emails yml running time should",
     "serp census recall",
     "show need review",
+    "show score gap",
     "shows missing poster synopsis tickets",
     "silent review gaps",
     "slug mismatch lifetime sweep",
