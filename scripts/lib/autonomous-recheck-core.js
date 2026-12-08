@@ -652,18 +652,19 @@ const WORK_SIGNAL_RE = /^(?:LAND-FAILED-UNSEEN:|LAND-STRANDED:|Filed again on )/
 /** PURE. True when the comments after the stamp are machine receipts of runs that did no work. */
 function afterStampShowsNoWork(after) {
   const { isMachineComment } = require('./cloud-worker-pick.js');
-  let openRun = false;
+  // A count, not a flag (ship-check): with two overlapping runs, the first one's end must not close the second.
+  let openRuns = 0;
   for (const c of Array.isArray(after) ? after : []) {
     const t = String(c || '').trimStart();
     if (WORK_SIGNAL_RE.test(t)) return false;
     if (isRecheckIgnorableComment(t)) continue;
-    if (RUN_START_RE.test(t)) { openRun = true; continue; }
-    if (CODEX_RUNNER_RE.test(t)) { if (!CODEX_NO_CHANGE_RE.test(t)) return false; openRun = false; continue; }
-    if (NO_WORK_END_RE.test(t)) { openRun = false; continue; }
+    if (RUN_START_RE.test(t)) { openRuns++; continue; }
+    if (CODEX_RUNNER_RE.test(t)) { if (!CODEX_NO_CHANGE_RE.test(t)) return false; openRuns = Math.max(0, openRuns - 1); continue; }
+    if (NO_WORK_END_RE.test(t)) { openRuns = Math.max(0, openRuns - 1); continue; }
     if (isMachineComment(t)) continue;
     return false;
   }
-  return !openRun;
+  return openRuns === 0;
 }
 const BOT_RECEIPT_MODES = Object.freeze(['off', 'shadow', 'on']);
 /** RECHECK_BOT_RECEIPTS: off | shadow (default: log only, BRO-8966 §19) | on. */

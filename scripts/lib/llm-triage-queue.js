@@ -68,13 +68,25 @@ function lastHumanTouchMs(issue) {
   return t;
 }
 
+// fetchOpenBoard reads comments(first: 100): a full page may hide a newer human comment (board-hygiene.js COMMENT_PAGE).
+const COMMENT_PAGE = 100;
+
 /**
  * PURE. Aged low-priority cards from the raw open board (fetchOpenBoard), least recently touched
  * first. categoryOf: Map id -> board category. Excludes llm-triage's own rows (owned).
+ * ONE read per card (ship-check): a card with an aged ledger row newer than its last human touch
+ * already had its "still needed?" read and is skipped until a person touches it again, so the
+ * same few cards cannot hold the aged slots forever.
  */
-function selectAgedLowPriority(openIssues, { nowMs, categoryOf = new Map(), categories = CATEGORIES, agedDays = AGED_DAYS } = {}) {
+function selectAgedLowPriority(openIssues, { nowMs, categoryOf = new Map(), categories = CATEGORIES, agedDays = AGED_DAYS, ledgerRows = [] } = {}) {
   if (!Number.isFinite(nowMs)) throw new Error('selectAgedLowPriority needs nowMs');
   const owned = new Set(ownedCategories(categories));
+  const agedReadAt = new Map();
+  for (const r of ledgerRows || []) {
+    if (!r || !r.aged || !r.id || r.error) continue;
+    const t = Date.parse(r.ts);
+    if (Number.isFinite(t) && t > (agedReadAt.get(r.id) || 0)) agedReadAt.set(r.id, t);
+  }
   const rows = [];
   for (const issue of openIssues || []) {
     if (!issue || !/^BRO-\d+$/.test(issue.identifier || '')) continue;
@@ -82,8 +94,10 @@ function selectAgedLowPriority(openIssues, { nowMs, categoryOf = new Map(), cate
     if (issue.state && issue.state.type === 'started') continue;
     const category = categoryOf.get(issue.identifier) || null;
     if (!category || owned.has(category) || AGED_SKIP_CATEGORIES.has(category)) continue;
+    if (((issue.comments && issue.comments.nodes) || []).length >= COMMENT_PAGE) continue;
     const touched = lastHumanTouchMs(issue);
     if (nowMs - touched < agedDays * DAY_MS) continue;
+    if ((agedReadAt.get(issue.identifier) || 0) > touched) continue;
     rows.push({ id: issue.identifier, touched });
   }
   rows.sort((a, b) => a.touched - b.touched || a.id.localeCompare(b.id));
@@ -112,7 +126,8 @@ function selectQueue(board, ledgerRows, { nowMs, cap = CAP, cooldownDays = COOLD
   const ownIds = new Set(eligible.map((c) => c.identifier));
   const agedPick = (aged || []).filter((id) => !ownIds.has(id) && coolOk(id)).slice(0, Math.max(0, Math.min(agedPerNight, cap)));
   const own = fresh.slice(0, Math.max(0, cap - agedPick.length)).map((c) => c.identifier);
-  return { ids: [...own, ...agedPick], aged: agedPick, eligible: eligible.length, cooling: eligible.length - fresh.length };
+  // Aged first: they are few, and the run's deadline would otherwise always cut them (ship-check).
+  return { ids: [...agedPick, ...own], aged: agedPick, eligible: eligible.length, cooling: eligible.length - fresh.length };
 }
 
 const clip = (s, n) => (s == null ? null : String(s).slice(0, n));

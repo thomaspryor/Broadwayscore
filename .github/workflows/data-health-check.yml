@@ -1112,6 +1112,12 @@ jobs:
           RECHECK_AUTOCLOSE: 'true'
           RECHECK_BACKLOG: ${{ inputs.recheck_backlog }}
           RECHECK_AUTOCLOSE_DISABLED: ${{ vars.RECHECK_AUTOCLOSE_DISABLED }}
+          # BRO-8966: off switches without a code change. RECHECK_HANDOFF_DISABLED stops every worker
+          # hand-off, RECHECK_REHANDOFF_DISABLED only the repeat hand-off of a still-failing card.
+          # RECHECK_BOT_RECEIPTS (off|shadow|on, default shadow) arms the bot-receipt close rule.
+          RECHECK_HANDOFF_DISABLED: ${{ vars.RECHECK_HANDOFF_DISABLED }}
+          RECHECK_REHANDOFF_DISABLED: ${{ vars.RECHECK_REHANDOFF_DISABLED }}
+          RECHECK_BOT_RECEIPTS: ${{ vars.RECHECK_BOT_RECEIPTS }}
           # BRO-3373: without this, fetchLinearRecheckCandidates's every call
           # fails auth (linear-client.js's getApiKey() throws with no key set)
           # — a ship-check review caught this BEFORE it shipped: the step

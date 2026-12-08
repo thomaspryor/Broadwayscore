@@ -149,3 +149,43 @@ test('mac-lane names the report-only sweep, which runs in the workflow with an a
   assert.equal(HANDLERS['mac-lane-sweep'].mode, 'report-only');
   assert.match(HANDLERS['mac-lane-sweep'].armBy, /^\d{4}-\d{2}-\d{2}$/);
 });
+
+// ---- ship-check fixes ---------------------------------------------------------------------------
+test('afterStampShowsNoWork: two overlapping runs need two ends', () => {
+  assert.equal(core.afterStampShowsNoWork([CLAIM, CLAIM, RECLAIM]), false, 'second run still open');
+  assert.equal(core.afterStampShowsNoWork([CLAIM, CLAIM, RECLAIM, RECLAIM]), true);
+});
+
+test('decideHandoff: rehandoff=false (RECHECK_REHANDOFF_DISABLED) keeps a handed-off card put', () => {
+  const v = handoff.decideHandoff({ card: failedCard([10]), target: tgt, result: fail, nowMs: NOW, rehandoff: false });
+  assert.equal(v.handoff, false);
+});
+
+test('handoffCard: a hold added after the board was read stops the write', async () => {
+  let wrote = false;
+  const out = await handoff.handoffCard({
+    identifier: 'BRO-1', why: 'x', now: new Date(NOW),
+    getIssue: async () => ({ id: 'u1', state: { name: 'Paused' }, description: 'DECISION NEEDED: keep or close?' }),
+    linearBrainMain: async () => { wrote = true; },
+  });
+  assert.equal(out.handedOff, false);
+  assert.equal(wrote, false);
+});
+
+test('selectAgedLowPriority: one read per card until a person touches it; a full comment page is skipped', () => {
+  const categoryOf = new Map([['BRO-1', 'scheduled-later'], ['BRO-2', 'scheduled-later'], ['BRO-3', 'scheduled-later']]);
+  const full = Array.from({ length: 100 }, () => ({ body: 'Claimed by cloud worker x', createdAt: new Date(NOW - 80 * DAY).toISOString() }));
+  const issues = [issue('BRO-1', 3, 90), issue('BRO-2', 3, 90), issue('BRO-3', 3, 90, full)];
+  const ledgerRows = [
+    { id: 'BRO-1', ts: new Date(NOW - 20 * DAY).toISOString(), aged: true }, // read after its last touch
+    { id: 'BRO-2', ts: new Date(NOW - 20 * DAY).toISOString() }, // an ordinary triage row, not the aged read
+  ];
+  assert.deepEqual(Q.selectAgedLowPriority(issues, { nowMs: NOW, categoryOf, ledgerRows }), ['BRO-2']);
+  const touchedAgain = [issue('BRO-1', 3, 200, [{ body: 'Still want this', createdAt: new Date(NOW - 60 * DAY).toISOString() }])];
+  assert.deepEqual(Q.selectAgedLowPriority(touchedAgain, { nowMs: NOW, categoryOf, ledgerRows: [{ id: 'BRO-1', ts: new Date(NOW - 90 * DAY).toISOString(), aged: true }] }), ['BRO-1']);
+});
+
+test('selectQueue: aged picks go first so the run deadline cannot cut them', () => {
+  const board = { cards: [{ identifier: 'BRO-100', category: 'parked-other', createdAt: '2026-10-01T00:00:00Z' }] };
+  assert.deepEqual(Q.selectQueue(board, [], { nowMs: NOW, cap: 10, aged: ['BRO-7'] }).ids, ['BRO-7', 'BRO-100']);
+});

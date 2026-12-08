@@ -45,7 +45,7 @@ function handoffIndexesAfterStamp(comments) {
   return out;
 }
 
-function decideHandoff({ card, target, result, closeVerdict = null, closeRefused = null, nowMs = Date.now() } = {}) {
+function decideHandoff({ card, target, result, closeVerdict = null, closeRefused = null, nowMs = Date.now(), rehandoff = true } = {}) {
   const no = (reason) => ({ handoff: false, reason });
   if (!card || !target) return no('missing card or target');
   if (target.skip) return no('skipped: someone is working it');
@@ -59,7 +59,8 @@ function decideHandoff({ card, target, result, closeVerdict = null, closeRefused
   const comments = Array.isArray(card.comments) ? card.comments : [];
   const handoffs = handoffIndexesAfterStamp(comments);
   if (handoffs.length) {
-    if (!(result && result.status === 'fail') || !target.verifyCmd) return no('already handed off');
+    // RECHECK_REHANDOFF_DISABLED=true (repo variable, passed in as rehandoff=false) turns off only this re-hand-off.
+    if (!rehandoff || !(result && result.status === 'fail') || !target.verifyCmd) return no('already handed off');
     if (handoffs.length > MAX_REHANDOFFS) return no('already handed off: re-handoffs used up, the dead-end handler owns it');
     const records = Array.isArray(card.commentRecords) ? card.commentRecords : [];
     const lastAt = Date.parse((records[handoffs[handoffs.length - 1]] || {}).createdAt || '');
@@ -116,6 +117,8 @@ async function handoffCard({ identifier, why, linearBrainMain, now, getIssue, up
       const issue = await (getIssue || require('./linear-client').getIssue)(identifier);
       const name = issue && issue.state && issue.state.name;
       if (!HANDOFF_STATE_NAMES.includes(name)) return { handedOff: false, error: `card is ${name || 'unknown'} now, not Paused/Backlog`, comment };
+      // BRO-8966 (ship-check): a hold added while the recheck ran wins over the decision made on the old snapshot.
+      if (issue && isHeldForHandoff(issue.description)) return { handedOff: false, error: 'card was parked or given an owner question since the board was read', comment };
       // BRO-7595: a Todo card still carrying the filer's PARKED line is blocked for every worker
       // (cloud-worker-pick PARKED_SENTINEL) for 3 days. Clear it the way filing straight into Todo
       // does (linear-issue-create.js unparkDescription), AFTER the move: if the move fails the card

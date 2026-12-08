@@ -361,6 +361,8 @@ async function main(argv = process.argv.slice(2)) {
   const botReceipts = require('./lib/autonomous-recheck-core.js').botReceiptMode(); // BRO-8966
   // RECHECK_HANDOFF_DISABLED=true (repo variable) stops the worker hand-offs without a code change.
   const handoffOn = process.env.RECHECK_HANDOFF_DISABLED !== 'true';
+  // BRO-8966: RECHECK_REHANDOFF_DISABLED=true stops only the second and third hand-off of a still-failing card.
+  const rehandoff = process.env.RECHECK_REHANDOFF_DISABLED !== 'true';
   const maxCards = args.backlog ? MAX_CARDS_BACKLOG : MAX_CARDS;
   const limit = Math.min(Number(args.limit) || maxCards, maxCards);
   const runId = `recheck-${new Date().toISOString().replace(/[:.]/g, '-')}`;
@@ -727,7 +729,9 @@ async function main(argv = process.argv.slice(2)) {
         if (!verdict.close) {
           keptOpen.push({ cardId: t.cardId, reason: verdict.reason, ...(verdict.botReceiptsWouldClose != null ? { botReceiptsWouldClose: verdict.botReceiptsWouldClose } : {}) });
           // BRO-8966 shadow: the hit count that decides when RECHECK_BOT_RECEIPTS goes 'on'.
-          if (verdict.botReceiptsWouldClose != null) ledger.appendEntry({ event: 'recheck-autoclose-bot-shadow', runId, cardId: t.cardId, wouldClose: verdict.botReceiptsWouldClose, ...(verdict.botReceiptsReason ? { reason: verdict.botReceiptsReason } : {}), shadow: true }, RECHECK_LEDGER_PATH);
+          if (verdict.botReceiptsWouldClose != null) {
+            try { ledger.appendEntry({ event: 'recheck-autoclose-bot-shadow', runId, cardId: t.cardId, wouldClose: verdict.botReceiptsWouldClose, ...(verdict.botReceiptsReason ? { reason: verdict.botReceiptsReason } : {}), shadow: true }, RECHECK_LEDGER_PATH); } catch (err) { console.error(`[recheck] bot-receipt shadow row not written for ${t.cardId}: ${String(err && err.message).slice(0, 160)}`); }
+          }
           console.error(`[recheck] ${t.cardId} stays open: ${verdict.reason}`);
         } else {
           const out = await closeCardAfterPass({ identifier: t.cardId, expectStateType: (cardsById.get(t.cardId) || {}).stateType, cmd: t.verifyCmd, sha: checkout && checkout.sha, runUrl });
@@ -741,7 +745,7 @@ async function main(argv = process.argv.slice(2)) {
       if (handoffOn && !t.rewatch && handedOff.length < MAX_HANDOFFS && (!t.verifyCmd || deadline - Date.now() >= MIN_REMAINING_MS_TO_START)) {
         const card = cardsById.get(t.cardId);
         const closeVerdict = !r.skip && r.status === 'pass' ? decideAutoClose({ card, target: t, result: r, botReceipts }) : null;
-        const h = decideHandoff({ card, target: t, result: r, closeVerdict, closeRefused });
+        const h = decideHandoff({ card, target: t, result: r, closeVerdict, closeRefused, rehandoff });
         if (h.handoff) {
           const out = await handoffCard({ identifier: t.cardId, why: h.why });
           if (out.handedOff) handedOff.push(t.cardId);
