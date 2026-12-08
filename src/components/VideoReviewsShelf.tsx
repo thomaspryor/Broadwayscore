@@ -51,7 +51,7 @@ export default function VideoReviewsShelf({ reviews }: { reviews: VideoReview[] 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
         <header className="flex items-center justify-between gap-3 sm:flex-col sm:items-start sm:justify-start sm:gap-3 sm:w-44 sm:shrink-0">
           <h2 id="video-reviews-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">
-            Video Score
+            Video Critic Score
           </h2>
           {showAggregate ? (
             <div className="flex flex-row-reverse items-center gap-2.5 shrink-0 sm:flex-row">
