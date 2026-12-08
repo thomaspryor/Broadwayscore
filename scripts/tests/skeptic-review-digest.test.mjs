@@ -26,16 +26,29 @@ test('health-check.js emits the skeptic row into the digest (fails if the wiring
 
 test('checkSkepticReview runs for real and returns one row (unmeasurable where the log is absent)', () => {
   const { checkSkepticReview } = require('../health-check.js');
-  const rows = checkSkepticReview();
+  const os = require('os'); const path = require('path');
+  // A fixture root, never the live ledger (BRO-8998: the live-data-lane gate keeps bot data out of blocking tests).
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skeptic-digest-'));
+  const absent = checkSkepticReview(root);
+  assert.equal(absent.length, 1);
+  assert.equal(absent[0].name, 'Skeptic review: gate telemetry');
+  assert.equal(absent[0].status, 'warn');
+  assert.equal(absent[0].unmeasurable, true);
+  fs.mkdirSync(path.join(root, 'data', 'audit'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'data', 'audit', 'session-retro.jsonl'), JSON.stringify({ sessionId: 's', recordedAt: new Date().toISOString(), gates: {}, skeptic: { runs: 1, gapsFound: 1, gapsAnswered: 1, errors: 0 } }) + '\n');
+  const rows = checkSkepticReview(root);
   assert.equal(rows.length, 1);
-  assert.equal(rows[0].name, 'Skeptic review: gate telemetry');
   assert.ok(['pass', 'warn'].includes(rows[0].status));
+  assert.ok(!rows[0].unmeasurable, 'a retro file in the root is read');
+  fs.rmSync(root, { recursive: true, force: true });
 });
 
 test('writer logs to the same canonical root the digest reads (worktree rows must not be lost)', () => {
   const src = fs.readFileSync(new URL('../lib/skeptic-review-stop.mjs', import.meta.url), 'utf8');
   assert.match(src, /const LOG = path\.join\(canonicalRoot\(\), '\.cache', 'skeptic-review-stop\.log'\)/);
-  assert.match(healthSrc, /infraReviewLedgerRoot\(\), '\.cache', 'skeptic-review-stop\.log'/);
+  // BRO-8998: the root is a parameter (tests pass a fixture) whose default is still the canonical ledger root.
+  assert.match(healthSrc, /function checkSkepticReview\(root = infraReviewLedgerRoot\(\)\)/);
+  assert.match(healthSrc, /path\.join\(root, '\.cache', 'skeptic-review-stop\.log'\)/);
 });
 
 test('log-absent fallback counts [VE:SKEPTIC] hits from session-retro rows in the last 7 days (fails without the fallback)', () => {
