@@ -435,32 +435,55 @@ function companySitePages(show) {
 }
 
 /**
- * False when the path names a theatre season ("season25-26", "2025-26") that
- * does not contain the show's first date (seasons run Aug 1 to Jul 31). The
- * 4-digit archive-year rule lives in scoreVenuePage.
+ * False when the path dates another run: a theatre season ("season25-26",
+ * "2025-26") that does not contain the show's first date (seasons run Aug 1
+ * to Jul 31), or a 4-digit year outside the show's run years
+ * ("/shows/frozen-2025" for a 2026 show). A year the title itself carries
+ * ("Summer, 1976") is content, not a date.
  */
 function seasonPathFits(url, show) {
   const d = String((show && (show.openingDate || show.previewsStartDate || show.closingDate)) || '');
   if (!/^\d{4}-\d{2}-\d{2}/.test(d)) return true;
   let p;
-  try { p = new URL(url).pathname; } catch { return false; }
+  try { p = decodeURIComponent(new URL(url).pathname); } catch { return false; }
   for (const m of p.matchAll(/(?<!\d)(?:20)?(\d{2})[-_](\d{2})(?!\d)/g)) {
     const y1 = 2000 + Number(m[1]);
     if (2000 + Number(m[2]) !== y1 + 1) continue; // not a season span
     if (d < `${y1}-08-01` || d > `${y1 + 1}-07-31`) return false;
   }
+  const first = Number(d.slice(0, 4));
+  const end = /^\d{4}/.test(String(show.closingDate || '')) ? Number(String(show.closingDate).slice(0, 4)) : first;
+  const titleYears = new Set(String(show.title || '').match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g) || []);
+  for (const m of p.matchAll(/(?<!\d)(?:19|20)\d{2}(?!\d)/g)) {
+    if (titleYears.has(m[0])) continue;
+    const y = Number(m[0]);
+    if (y < first || y > Math.max(first, end)) return false;
+  }
   return true;
+}
+
+/**
+ * The company site proper: the label is the host's first label once www. is
+ * dropped (cygnettheatre.org, www.lambsplayers.org). A subdomain such as
+ * tickets./shop./secure. is a box office or store, not the production page.
+ */
+function onCompanySite(url, labels) {
+  const { siteLabel } = require('./lib/first-party-venue-url');
+  let host;
+  try { host = new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return false; }
+  const label = siteLabel(url);
+  return !!label && labels.has(label) && host.split('.')[0].replace(/-/g, '') === label;
 }
 
 /** Links on a season page that stay on the configured company site (any subdomain or TLD of its label). */
 function companySiteLinks(html, pageUrl) {
   const { siteLabel } = require('./lib/first-party-venue-url');
-  const label = siteLabel(pageUrl);
+  const labels = new Set([siteLabel(pageUrl)].filter(Boolean));
   const out = new Set();
   for (const m of String(html || '').matchAll(/href\s*=\s*["']([^"'#]+)[^"']*["']/gi)) {
     let u;
     try { u = new URL(m[1].replace(/&amp;/g, '&').trim(), pageUrl); } catch { continue; }
-    if (!/^https?:$/.test(u.protocol) || siteLabel(u.href) !== label) continue;
+    if (!/^https?:$/.test(u.protocol) || !onCompanySite(u.href, labels)) continue;
     out.add(`https://${u.hostname}${u.pathname}`);
   }
   return [...out];
@@ -476,14 +499,16 @@ function pickCompanySitePage(urls, show, pages = companySitePages(show)) {
   const { siteLabel } = require('./lib/first-party-venue-url');
   const { scoreVenuePage } = require('./lib/ticket-link-discovery');
   const labels = new Set(pages.map(siteLabel).filter(Boolean));
-  const roots = new Set(pages.map((p) => p.replace(/^http:/, 'https:').replace(/\/+$/, '')));
+  // One page read via www. and the bare host is one candidate, not a tie.
+  const key = (u) => u.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '').toLowerCase();
+  const roots = new Set(pages.map(key));
   const scored = [];
   const seen = new Set();
   for (const raw of urls || []) {
     const url = String(raw || '').replace(/^http:/, 'https:').split(/[?#]/)[0];
-    if (!url || seen.has(url.replace(/\/+$/, ''))) continue;
-    seen.add(url.replace(/\/+$/, ''));
-    if (!labels.has(siteLabel(url)) || roots.has(url.replace(/\/+$/, ''))) continue;
+    if (!url || seen.has(key(url))) continue;
+    seen.add(key(url));
+    if (!onCompanySite(url, labels) || roots.has(key(url))) continue;
     if (!seasonPathFits(url, show)) continue;
     const s = scoreVenuePage(url, show);
     if (s) scored.push(s);

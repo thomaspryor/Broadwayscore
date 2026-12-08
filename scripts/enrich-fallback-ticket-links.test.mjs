@@ -359,3 +359,30 @@ test('BRO-7976: an officialUrl another row already holds is not this row\'s page
   assert.equal(officialUrlHolder([a, b], b, 'https://cygnettheatre.org/show/x'), a);
   assert.equal(officialUrlHolder([a, b], b, 'https://cygnettheatre.org/show/y'), null);
 });
+
+// BRO-7976 review: box-office subdomains, another run's year, www/bare ties.
+test('BRO-7976 review: a ticketing or store subdomain of the company is not its production page', () => {
+  const show = { title: 'Frozen', venue: 'The Company Theatre, Norwell, MA', openingDate: '2026-11-27' };
+  const pages = ['https://www.companytheatre.com/shows'];
+  for (const u of ['https://tickets.companytheatre.com/shows/frozen', 'https://shop.companytheatre.com/shows/frozen', 'https://secure.companytheatre.com/shows/frozen'])
+    assert.equal(pickCompanySitePage([u], show, pages), null, u);
+  assert.equal(pickCompanySitePage(['https://companytheatre.org/shows/frozen'], show, pages), 'https://companytheatre.org/shows/frozen');
+  assert.deepEqual(companySiteLinks('<a href="https://tickets.companytheatre.com/frozen">t</a><a href="/shows/frozen">p</a>', pages[0]),
+    ['https://www.companytheatre.com/shows/frozen']);
+});
+
+test('BRO-7976 review: a path year outside the run is another production', () => {
+  const show = { title: 'Frozen', venue: 'The Company Theatre, Norwell, MA', openingDate: '2026-11-27', closingDate: '2026-12-20' };
+  const pages = ['https://www.companytheatre.com/shows'];
+  assert.equal(pickCompanySitePage(['https://www.companytheatre.com/shows/frozen-2025'], show, pages), null);
+  assert.equal(pickCompanySitePage(['https://www.companytheatre.com/shows/frozen-2026'], show, pages), 'https://www.companytheatre.com/shows/frozen-2026');
+  assert.equal(seasonPathFits('https://x.org/shows/a-2027/', { openingDate: '2026-12-01', closingDate: '2027-01-10' }), true);
+  // A year the title carries is content, not a date.
+  assert.equal(seasonPathFits('https://x.org/shows/summer-1976/', { title: 'Summer, 1976', openingDate: '2026-10-12' }), true);
+});
+
+test('BRO-7976 review: www and bare host of one page are one candidate, not a tie', () => {
+  const show = { title: 'Frozen', venue: 'The Company Theatre, Norwell, MA', openingDate: '2026-11-27' };
+  const pages = ['https://www.companytheatre.com/shows'];
+  assert.equal(pickCompanySitePage(['https://www.companytheatre.com/shows/frozen', 'https://companytheatre.com/shows/frozen/'], show, pages), 'https://www.companytheatre.com/shows/frozen');
+});
