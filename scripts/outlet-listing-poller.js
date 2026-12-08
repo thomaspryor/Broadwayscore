@@ -50,7 +50,6 @@ const https = require('https');
 
 const { fetchPage } = require('./lib/scraper');
 const { serpQuery } = require('./lib/url-discovery');
-const { foldDiacritics } = require('./lib/title-match');
 const { createOrMergeReviewFile } = require('./lib/review-file-writer');
 const {
   normalizeOutlet,
@@ -91,7 +90,8 @@ const {
   buildSerpQuery,
   buildPerShowSerpQuery,
   buildPerShowSerpQueries,
-  perShowQueryPhrases,
+  perShowHeadlineNamesShow,
+  PER_SHOW_SERP_QUERY_MAX,
   perShowSerpTargets,
   PER_SHOW_SERP_OUTLETS,
   OUTLET_FEED_HEALTH_REL,
@@ -1029,18 +1029,25 @@ async function fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts,
 function onOutletDomain(url, domain) {
   try { const h = new URL(url).hostname.replace(/^www\./, ''); const d = String(domain).replace(/^www\./, ''); return h === d || h.endsWith(`.${d}`); } catch { return false; }
 }
-async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp = serpQuery, now = Date.now()) {
+async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp = serpQuery, now = Date.now(), queryMax = PER_SHOW_SERP_QUERY_MAX) {
   const seen = new Map();
-  for (const show of perShowSerpTargets(shows, undefined, now, outletId)) {
-    // BRO-8034: up to 3 phrasings per show (bare, + review, + venue); stop at the first whose on-outlet hit names the show.
+  const targets = perShowSerpTargets(shows, undefined, now, outletId);
+  let budget = Math.max(queryMax, 0);
+  for (let i = 0; i < targets.length; i++) {
+    const show = targets[i];
+    // BRO-8034: up to 3 phrasings per show (bare, + review, + venue); stop at the first whose on-outlet hit names
+    // the show. Every show keeps its first query (shows left after this one each hold one back); fallbacks spend the rest.
     const queries = buildPerShowSerpQueries(domain, show);
-    const titlePhrases = perShowQueryPhrases(queries[0]); // the first query quotes the title only
-    for (const query of queries) {
+    for (let q = 0; q < queries.length; q++) {
+      if (q > 0 && budget - (targets.length - i - 1) <= 0) break;
+      if (budget <= 0) break;
+      budget--;
+      const query = queries[q];
       console.log(`  [serp-per-show] Query: ${query}`);
       let results = null;
       try {
         results = await serp(query, { dateRange: { dateMin: cutoff, dateMax: new Date() }, nbResults: 10, log: msg => console.log(`    ${msg}`) });
-      } catch (err) { console.warn(`  ⚠ per-show SERP failed for ${show.id}: ${err.message}`); continue; }
+      } catch (err) { console.warn(`  ⚠ per-show SERP failed for ${show.id}: ${err.message}`); break; } // a failing vendor fails every phrasing
       let named = false;
       for (const r of results || []) {
         const url = r.url || r.link || '';
@@ -1050,15 +1057,14 @@ async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp =
         // Only a hit whose headline names the queried show is kept. The bare-title phrasings also return the
         // outlet's unrelated pieces, and the matcher would file them on any show a word fits: the 2026-12-08 dry
         // run matched FT's "Transcript: Will Kevin Warsh ruin Christmas?" to KEVIN!!!!!.
-        const head = foldDiacritics(String(r.title || '')).toLowerCase();
-        if (!titlePhrases.length || !titlePhrases.every((p) => head.includes(p))) continue;
+        if (!perShowHeadlineNamesShow(r.title, show)) continue;
         named = true;
         if (!seen.has(url)) seen.set(url, { url, headline: r.title || '', publishDate: null });
       }
       if (named) break;
     }
   }
-  console.log(`  [serp-per-show] ${seen.size} results`);
+  console.log(`  [serp-per-show] ${seen.size} results (${Math.max(queryMax, 0) - budget} queries)`);
   return [...seen.values()];
 }
 

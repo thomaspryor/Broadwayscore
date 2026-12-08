@@ -138,3 +138,25 @@ test('an outlet hit that does not name the queried show is dropped (FT podcast m
   const items = await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date('2026-10-01'), {}, [live[0]], serp, Date.parse('2026-12-01'));
   assert.deepEqual(items.map((i) => i.url), [LIVE_HITS['site:ft.com "Adriana Mater"'].url]);
 });
+
+test('the fallback phrasings are capped per run; every show keeps its first query', async () => {
+  const queries = [];
+  const many = Array.from({ length: 6 }, (_, i) => ({ id: `s${i}`, title: `Show Number ${i}`, venue: `Venue ${i}`, openingDate: '2026-11-20', status: 'open' }));
+  await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date('2026-10-01'), {}, many, async (q) => { queries.push(q); return []; }, Date.parse('2026-11-22'), 9);
+  assert.equal(queries.length, 9, '6 first queries + 3 fallbacks, not 18');
+  for (const s of many) assert.ok(queries.includes(`site:ft.com "${s.title}"`), `${s.id} keeps its first query`);
+});
+
+test('a vendor error ends that show\'s phrasings (a failing SERP fails every one)', async () => {
+  const queries = [];
+  await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date('2026-10-01'), {}, [live[2]], async (q) => { queries.push(q); throw new Error('quota'); }, Date.parse('2026-11-17'));
+  assert.equal(queries.length, 1);
+});
+
+test('the headline gate normalizes like the matcher and wants only the main title', () => {
+  assert.ok(helpers.perShowHeadlineNamesShow('Tosca review — English National Opera’s political production', { title: 'Tosca - English National Opera' }));
+  assert.ok(helpers.perShowHeadlineNamesShow('Romeo and Juliet review', { title: 'Romeo &amp; Juliet' }));
+  assert.ok(helpers.perShowHeadlineNamesShow('It&#39;s a Wonderful Life review', { title: 'It’s a Wonderful Life: A Live Radio Play' }));
+  assert.ok(!helpers.perShowHeadlineNamesShow('Transcript: Will Kevin Warsh ruin Christmas?', live[0]));
+  assert.ok(!helpers.perShowHeadlineNamesShow('Cloud 99 problems', { title: 'Cloud 9' }), 'whole words only');
+});

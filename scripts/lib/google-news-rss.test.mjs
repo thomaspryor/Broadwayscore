@@ -502,7 +502,11 @@ test('BRO-8034: listing-title qualifier is searched without the suffix and not r
   assert.equal(new URL(googleNewsRssUrl(show)).searchParams.get('q'), '"Adriana Mater - English National Opera" OR "Adriana Mater" review');
   assert.equal(baseSearchTitle(show), 'Adriana Mater');
   assert.equal(headlineNamesShow('Adriana Mater, English National Opera — a tough-minded portrayal of war and sexual violence', show), true);
-  assert.equal(headlineNamesShow('Adriana Mater review — a UK first for a powerful opera about rape and war', show), true);
+  // The dash main alone is NOT the show's identity here (show-names.js mainTitleSplit: dash/colon mains need an
+  // explicit akaTitles entry), so the query widening does not widen what the headline check accepts.
+  assert.equal(headlineNamesShow('Adriana Mater review — a UK first for a powerful opera about rape and war', show), false);
+  const { searchTitles } = createRequire(import.meta.url)('./google-news-rss.js');
+  assert.deepEqual(searchTitles(show), ['Adriana Mater - English National Opera']);
   assert.equal(headlineNamesShow('Adriana Mater, Opera North review — a different staging', show), false, 'another company is still another staging');
   assert.equal(listingSuffixBase('Buddy - The Buddy Holly Story'), null, 'a one-word base is too generic to search alone');
   assert.equal(listingSuffixBase('2:22 - A Ghost Story'), null);
