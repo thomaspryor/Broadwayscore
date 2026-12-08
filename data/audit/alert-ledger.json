@@ -51040,7 +51040,7 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-08T00:52:19.085Z",
+      "lastSeen": "2026-12-08T01:01:22.662Z",
       "lastNotifiedAt": "2026-12-07T21:36:10.130Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 9,
@@ -53742,7 +53742,7 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-08T00:52:19.333Z",
+      "lastSeen": "2026-12-08T01:01:22.688Z",
       "lastNotifiedAt": "2026-12-07T12:04:41.045Z",
       "lastSurfacedAt": "2026-12-07T12:04:41.045Z",
       "notifyCount": 7,
@@ -53756,7 +53756,7 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-08T00:52:19.414Z",
+      "lastSeen": "2026-12-08T01:01:22.714Z",
       "lastNotifiedAt": "2026-12-07T12:04:41.082Z",
       "lastSurfacedAt": "2026-12-07T12:04:41.082Z",
       "notifyCount": 7,
@@ -54451,13 +54451,13 @@
       "title": "Test red on main: real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget [testCodeFailure]",
       "firstSeen": "2026-12-02T17:09:46.968Z",
       "incidentOpenedAt": "2026-12-02T17:09:46.968Z",
-      "lastSeen": "2026-12-08T00:18:55.313Z",
+      "lastSeen": "2026-12-08T01:01:22.596Z",
       "lastNotifiedAt": "2026-12-07T15:48:04.644Z",
       "lastSurfacedAt": "2026-12-07T15:48:04.644Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "land:land/review-md": {
       "status": "resolved",
@@ -54802,7 +54802,7 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-08T00:52:19.199Z",
+      "lastSeen": "2026-12-08T01:01:22.768Z",
       "lastNotifiedAt": "2026-12-07T09:07:48.663Z",
       "lastSurfacedAt": "2026-12-07T09:07:48.663Z",
       "notifyCount": 5,
@@ -56407,7 +56407,7 @@
       "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
       "firstSeen": "2026-12-07T19:26:21.946Z",
       "incidentOpenedAt": "2026-12-07T19:26:21.946Z",
-      "lastSeen": "2026-12-08T00:52:19.030Z",
+      "lastSeen": "2026-12-08T01:01:22.631Z",
       "lastNotifiedAt": "2026-12-07T19:26:21.946Z",
       "lastSurfacedAt": "2026-12-07T19:26:21.946Z",
       "notifyCount": 1,
@@ -56584,7 +56584,7 @@
       "title": "Test red on main: plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure]",
       "firstSeen": "2026-12-07T23:08:49.860Z",
       "incidentOpenedAt": "2026-12-07T23:08:49.860Z",
-      "lastSeen": "2026-12-08T00:52:19.485Z",
+      "lastSeen": "2026-12-08T01:01:22.741Z",
       "lastNotifiedAt": "2026-12-07T23:08:49.860Z",
       "lastSurfacedAt": "2026-12-07T23:08:49.860Z",
       "notifyCount": 1,
@@ -56606,7 +56606,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-8947": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-8947",
       "firstSeen": "2026-12-07T23:23:06.743Z",
@@ -56617,7 +56617,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-08T01:01:22.456Z"
     },
     "land:land/bro-8909-replay-guard": {
       "status": "open",
