@@ -1,0 +1,380 @@
+{"id":"BRO-70","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-81","category":"mac-lane","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-771","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-2065","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-2255","category":"parked-owner-wording","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-2453","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-2487","category":"paused","action":"close","reason":"Giant cleanup 2026-12: P4 circuit-breaker race, paused since October with no progress and no observed failure since; reopen if it shows up.","state":"Canceled","batch":1}
+{"id":"BRO-2593","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-2781","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-2857","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Internal Linear-state tooling defect open 94 days with no fix landed; no user-visible effect, and the board now runs on the cloud worker flow. Reopen if it recurs.","state":"Canceled","batch":1}
+{"id":"BRO-2885","category":"mac-lane","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-3094","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-3095","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-3217","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-3235","category":"mac-lane","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-3467","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-3483","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-3495","category":"mac-lane","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-3541","category":"ready","action":"close","reason":"Giant cleanup 2026-12: P4 follow-up to measure a workflow timeout, open 83 days; the observation window passed long ago.","state":"Canceled","batch":1}
+{"id":"BRO-3569","category":"ready","action":"close","reason":"Giant cleanup 2026-12: P4 extra iOS Maestro coverage, open 83 days; nice-to-have, needs a simulator no worker has.","state":"Canceled","batch":1}
+{"id":"BRO-3681","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-3877","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-3890","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-4053","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-4057","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-4081","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: P4 triage of 18 old stranded-ledger cards, open 76 days; superseded by the stuck-job card BRO-8969 and this cleanup.","state":"Canceled","batch":1}
+{"id":"BRO-4117","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-4142","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-4160","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-4315","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-4337","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-4688","category":"cooling-off","action":"close","reason":"Giant cleanup 2026-12: P3 daily-digest push-retry deadman row open 64 days with no work landed; digest refiles if it persists.","state":"Canceled","batch":1}
+{"id":"BRO-4745","category":"parked-other","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (spends the owner paid ChatGPT plan).","cls":"owner-or-money"}
+{"id":"BRO-4795","category":"paused","action":"close","reason":"Giant cleanup 2026-12: P4 corpus-drift alert on cached aggregator titles, paused 40+ days and needs a private archive no worker has; low value.","state":"Canceled","batch":1}
+{"id":"BRO-4799","category":"parked-other","action":"untouched","reason":"Left as-is: protected card (this batch, sibling batches, reviewer-fix card or automation storage).","cls":"protected"}
+{"id":"BRO-4846","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Mac-side session tooling (cmux/hooks/gates), open 70+ days with no work landed and no user-visible effect; reopen if it bites again.","state":"Canceled","batch":1}
+{"id":"BRO-4856","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-4919","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-4939","category":"parked-other","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-5018","category":"dated-past","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5075","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5108","category":"mac-lane","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-5123","category":"ready","action":"close","reason":"Giant cleanup 2026-12: P3 commercial star-deals sourcing, open 57 days with no work landed; nice-to-have, reopen when /biz work resumes.","state":"Canceled","batch":1}
+{"id":"BRO-5284","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (replaces paid search spend).","cls":"owner-or-money"}
+{"id":"BRO-5317","category":"dated-past","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5318","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-5362","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Port of cloud skill profile to Mac command masters: nice-to-have, open 55 days, no user-visible effect.","state":"Canceled","batch":1}
+{"id":"BRO-5404","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-5405","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-5457","category":"dated-past-failed","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5485","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-5532","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5572","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5613","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5634","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5673","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5678","category":"ready","action":"close","reason":"Giant cleanup 2026-12: Idea: automatic add path for old missing-show feedback; open 50 days, manual adds still work.","state":"Canceled","batch":1}
+{"id":"BRO-5754","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5813","category":"cooling-off","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-5816","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5823","category":"ready","action":"close","reason":"Giant cleanup 2026-12: P3 corpus-drift alert open 48 days with no work landed; the nightly drift gate still flags new cases.","state":"Canceled","batch":1}
+{"id":"BRO-5825","category":"ready","action":"close","reason":"Giant cleanup 2026-12: P3 daily-digest coverage-holes row open 48 days; the digest refiles it if holes persist.","state":"Canceled","batch":1}
+{"id":"BRO-5840","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-5847","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-5869","category":"codex-bounced","action":"close","reason":"Giant cleanup 2026-12: Comparables-model refit idea, part already landed; the rest is analysis with no user-visible effect.","state":"Canceled","batch":1}
+{"id":"BRO-5870","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5893","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-5898","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-5992","category":"dated-past-failed","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-5996","category":"mac-lane","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-6018","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-6134","category":"dated-past-failed","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-6142","category":"parked-owner-wording","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-6150","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-6176","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-6250","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-6268","category":"codex-bounced","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-6298","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-6333","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-6341","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-6374","category":"ready","action":"close","reason":"Giant cleanup 2026-12: P4 analysis idea (West End to Broadway score change); no user-visible effect.","state":"Canceled","batch":1}
+{"id":"BRO-6396","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-6399","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-6414","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-6453","category":"dated-past-failed","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-6463","category":"parked-automatic","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-6480","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-6503","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-6626","category":"other","action":"close","reason":"Giant cleanup 2026-12: Opening-night scorer input idea, open 39 days with no VERIFY and no work landed.","state":"Canceled","batch":2}
+{"id":"BRO-6710","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-6724","category":"needs-safe-check","action":"close","reason":"Giant cleanup 2026-12: Folded into BRO-8872: same pre-existing red tests on main, one card tracks them.","state":"Duplicate","batch":1,"duplicateOf":"BRO-8872"}
+{"id":"BRO-6751","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-6807","category":"parked-prose-wait","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-6836","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-6843","category":"codex-bounced","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (UI change held for owner approval).","cls":"owner-or-money"}
+{"id":"BRO-6844","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-6866","category":"other","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-6915","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-6917","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-6980","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7049","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7117","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7118","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7139","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-7151","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-7152","category":"ready","action":"close","reason":"Giant cleanup 2026-12: Opening-night live-watch refactor idea; current watch works, no user-visible effect.","state":"Canceled","batch":1}
+{"id":"BRO-7156","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7204","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7207","category":"dated-past-failed","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7236","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7244","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7269","category":"ready","action":"close","reason":"Giant cleanup 2026-12: Single missing Cititour review for Blueberries, P3 open 28 days with no fix landed; low value.","state":"Canceled","batch":1}
+{"id":"BRO-7275","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7277","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7281","category":"codex-bounced","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-7285","category":"parked-automatic","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7302","category":"other","action":"close","reason":"Giant cleanup 2026-12: Idea to make IBDB warnings blocking; warnings already show, no user-visible effect.","state":"Canceled","batch":2}
+{"id":"BRO-7312","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7330","category":"owner-gated-no-question","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7333","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7334","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7354","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7356","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7365","category":"dated-past","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7381","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7382","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7390","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7391","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7401","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7402","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7435","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7436","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7437","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7463","category":"needs-safe-check","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7464","category":"mac-lane","action":"close","reason":"Giant cleanup 2026-12: Folded into BRO-8969: same \"background jobs get stuck and never land\" problem; one card tracks it.","state":"Duplicate","batch":1,"duplicateOf":"BRO-8969"}
+{"id":"BRO-7470","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7471","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7472","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7477","category":"needs-safe-check","action":"close","reason":"Giant cleanup 2026-12: P3 byline extractor gap for one outlet, open 24 days with no work landed; low value.","state":"Canceled","batch":2}
+{"id":"BRO-7504","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7505","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7560","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7565","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7574","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7576","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7583","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7599","category":"dated-past","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7655","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7660","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7661","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7676","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7691","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-7692","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-7696","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7700","category":"parked-owner-wording","action":"close","reason":"Giant cleanup 2026-12: Folded into BRO-8969: Mac dispatch stall is part of the jobs-never-land problem, parked after 3 worker pauses.","state":"Duplicate","batch":1,"duplicateOf":"BRO-8969"}
+{"id":"BRO-7702","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7720","category":"needs-safe-check","action":"close","reason":"Giant cleanup 2026-12: Work shipped 2026-11-21 (PR-EVIDENCE on card); it only lacked a runnable check.","state":"Canceled","batch":2}
+{"id":"BRO-7735","category":"ready","action":"close","reason":"Giant cleanup 2026-12: P4 Sentry error with 1-2 events, card itself said wait for recurrence; none seen in 7+ days.","state":"Canceled","batch":1}
+{"id":"BRO-7756","category":"parked-automatic","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-7757","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7758","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7759","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7817","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-7821","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7822","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7842","category":"paused","action":"close","reason":"Giant cleanup 2026-12: Lifetime wrongProduction sweep, paused 3 times and the picker stopped taking it; nightly checks still catch new cases.","state":"Canceled","batch":1}
+{"id":"BRO-7866","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7877","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-7894","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7895","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-7905","category":"needs-safe-check","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7922","category":"paused","action":"close","reason":"Giant cleanup 2026-12: Folded into BRO-8870 (cookie infra follow-ups): same cookie renew probe and outlet full-text area, one card is enough.","state":"Duplicate","batch":1,"duplicateOf":"BRO-8870"}
+{"id":"BRO-7926","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7940","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-7946","category":"ready","action":"close","reason":"Giant cleanup 2026-12: iOS code refactor (shared VoiceOver helper) with no user-visible effect; nice-to-have.","state":"Canceled","batch":1}
+{"id":"BRO-7959","category":"cooling-off","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-7976","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8011","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-8034","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8035","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8075","category":"cooling-off","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8077","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8085","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8087","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8113","category":"needs-safe-check","action":"close","reason":"Giant cleanup 2026-12: Folded into BRO-8969: big job worktrees filling the Mac disk is the \"137 never started for disk\" cause tracked there.","state":"Duplicate","batch":1,"duplicateOf":"BRO-8969"}
+{"id":"BRO-8122","category":"other","action":"close","reason":"Giant cleanup 2026-12: One-off PostHog data check for Tech Scorecard, 15 days idle; no user-visible effect.","state":"Canceled","batch":2}
+{"id":"BRO-8125","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8126","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8127","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8189","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8190","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8191","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8197","category":"started-idle","action":"close","reason":"Giant cleanup 2026-12: Bot-country alert (Mexico); informational, no user-visible effect, work stranded on a red branch.","state":"Canceled","batch":2}
+{"id":"BRO-8203","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-8215","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8216","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8217","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8227","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8228","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8229","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8237","category":"started-idle","action":"close","reason":"Giant cleanup 2026-12: Internal land-tooling edge case ([skip ci] commit), work stranded; no user-visible effect.","state":"Canceled","batch":2}
+{"id":"BRO-8241","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8243","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8244","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8245","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8284","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-8290","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8291","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8294","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8322","category":"started-idle","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8323","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (vendor plan costs (money)).","cls":"owner-or-money"}
+{"id":"BRO-8330","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8332","category":"scheduled","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8337","category":"dated-past","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8338","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8347","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8348","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8349","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8350","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8372","category":"parked-owner-wording","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-8381","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8383","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8388","category":"cooling-off","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8390","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8391","category":"paused","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8398","category":"scheduled","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8415","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-8428","category":"being-worked","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8432","category":"dated-past-failed","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8442","category":"needs-safe-check","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8450","category":"cooling-off","action":"close","reason":"Giant cleanup 2026-12: Folded into BRO-8488: the regional audit split into item cards, BRO-8488 is the live follow-up.","state":"Duplicate","batch":1,"duplicateOf":"BRO-8488"}
+{"id":"BRO-8465","category":"started-idle","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (commercial recoupment claim needs owner review).","cls":"owner-or-money"}
+{"id":"BRO-8479","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8480","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8481","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8488","category":"cooling-off","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8490","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8491","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8492","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8504","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8509","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8510","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8511","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8526","category":"dated-past","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8545","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8546","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8547","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8554","category":"parked-automatic","action":"close","reason":"Giant cleanup 2026-12: Folded into BRO-8884: same \"included review whose url names another place\" check, keep the newest.","state":"Duplicate","batch":2,"duplicateOf":"BRO-8884"}
+{"id":"BRO-8565","category":"started-idle","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8573","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8595","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8610","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8611","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8612","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8616","category":"needs-safe-check","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8618","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8619","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8620","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8632","category":"mac-lane","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8636","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8658","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8666","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8678","category":"needs-safe-check","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8692","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8695","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8696","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8697","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8698","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8704","category":"paused","action":"close","reason":"Giant cleanup 2026-12: Session-friction alert on Mac-side hooks, not fixable from cloud workers; no user-visible effect.","state":"Canceled","batch":1}
+{"id":"BRO-8705","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-8706","category":"started-idle","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8710","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (paid bulk fetch run).","cls":"owner-or-money"}
+{"id":"BRO-8711","category":"started-idle","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8712","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8719","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8721","category":"mac-lane","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8731","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8732","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8733","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8739","category":"started-idle","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (owner answered the spend cap in chat (paid search sweep)).","cls":"owner-or-money"}
+{"id":"BRO-8741","category":"codex-bounced","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-8742","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8743","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8744","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8749","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8750","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8751","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8753","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8769","category":"parked-owner-wording","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-8772","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8774","category":"dated-future","action":"untouched","reason":"Left as-is: protected card (this batch, sibling batches, reviewer-fix card or automation storage).","cls":"protected"}
+{"id":"BRO-8776","category":"parked-automatic","action":"close","reason":"Giant cleanup 2026-12: Folded into BRO-8872: one more red live-data test on main, tracked on the single red-tests card.","state":"Duplicate","batch":2,"duplicateOf":"BRO-8872"}
+{"id":"BRO-8777","category":"parked-automatic","action":"close","reason":"Giant cleanup 2026-12: Folded into BRO-8872: one more red live-data test on main, tracked on the single red-tests card.","state":"Duplicate","batch":2,"duplicateOf":"BRO-8872"}
+{"id":"BRO-8789","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8797","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8801","category":"ready","action":"close","reason":"Giant cleanup 2026-12: Internal record-owner-answer edge case; no user-visible effect, reopen if a visual hold gets stuck again.","state":"Canceled","batch":1}
+{"id":"BRO-8803","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8807","category":"parked-automatic","action":"close","reason":"Giant cleanup 2026-12: Folded into BRO-8872: one more red live-data test on main, tracked on the single red-tests card.","state":"Duplicate","batch":1,"duplicateOf":"BRO-8872"}
+{"id":"BRO-8809","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8812","category":"needs-safe-check","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8820","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8826","category":"started-idle","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8827","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8828","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8829","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8830","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8835","category":"needs-safe-check","action":"close","reason":"Giant cleanup 2026-12: Daily audit card about landed changes lacking run proof; internal bookkeeping, no user-visible effect.","state":"Canceled","batch":2}
+{"id":"BRO-8846","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8848","category":"parked-automatic","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8852","category":"being-worked","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8870","category":"mac-lane","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8872","category":"needs-safe-check","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8874","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8876","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8881","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8882","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8883","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8884","category":"parked-automatic","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8885","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8888","category":"parked-automatic","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8890","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8899","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8902","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8909","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8911","category":"parked-automatic","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8913","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8915","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-8917","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8919","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (deploy spend reduction).","cls":"owner-or-money"}
+{"id":"BRO-8920","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8922","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8923","category":"parked-owner-wording","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (flagged by BRO-8965, kept exactly).","cls":"owner-or-money"}
+{"id":"BRO-8924","category":"scheduled","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8926","category":"needs-safe-check","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8927","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (sends app push notifications to users).","cls":"owner-or-money"}
+{"id":"BRO-8930","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8931","category":"ready","action":"close","reason":"Giant cleanup 2026-12: Digest link nicety (flag archived session URLs); no user-visible effect on the site.","state":"Canceled","batch":1}
+{"id":"BRO-8932","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8937","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8941","category":"ready","action":"close","reason":"Giant cleanup 2026-12: Workflow tidy-up idea (merge three toggle workflows); no user-visible effect.","state":"Canceled","batch":1}
+{"id":"BRO-8944","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8945","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8946","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8947","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8949","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8950","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8952","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8953","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8954","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8955","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8956","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8957","category":"parked-real-block","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-8961","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8963","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8968","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8969","category":"cooling-off","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8971","category":"waiting-owner","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card.","cls":"owner-or-money"}
+{"id":"BRO-8972","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8973","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8975","category":"needs-safe-check","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8977","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8978","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (waits on paid Mac test-minute budget).","cls":"owner-or-money"}
+{"id":"BRO-8979","category":"dated-future","action":"untouched","reason":"Left as-is: dated card, the sibling dated-card batch (BRO-8995) settles it.","cls":"dated"}
+{"id":"BRO-8980","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8981","category":"needs-safe-check","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8982","category":"cooling-off","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8983","category":"parked-other","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8984","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8985","category":"cooling-off","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8986","category":"cooling-off","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8987","category":"cooling-off","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8988","category":"cooling-off","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8989","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8990","category":"ready","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8991","category":"parked-automatic","action":"untouched","reason":"Kept: live defect, user-facing bug, active worker run, umbrella for folded cards, or under 21 days old."}
+{"id":"BRO-8994","category":"being-worked","action":"untouched","reason":"Left as-is: a session is working it now (In Progress, activity within 48h).","cls":"active"}
+{"id":"BRO-8995","category":"being-worked","action":"untouched","reason":"Left as-is: protected card (this batch, sibling batches, reviewer-fix card or automation storage).","cls":"protected"}
+{"id":"BRO-8996","category":"being-worked","action":"untouched","reason":"Left as-is: protected card (this batch, sibling batches, reviewer-fix card or automation storage).","cls":"protected"}
+{"id":"BRO-8997","category":"cooling-off","action":"untouched","reason":"Left as-is: protected card (this batch, sibling batches, reviewer-fix card or automation storage).","cls":"protected"}
+{"id":"BRO-8998","category":"cooling-off","action":"untouched","reason":"Left as-is: protected card (this batch, sibling batches, reviewer-fix card or automation storage).","cls":"protected"}
