@@ -132,7 +132,8 @@ test('migration folds per-review files of one prefix into one file without losin
   assert.equal(st.groups, 1); assert.equal(st.memberQueries, 2); assert.equal(st.waitingReviews, 3);
   const q = WQ.listQueue({ dir });
   assert.equal(q.length, 1);
-  assert.equal(q[0].attempts, 0);
+  assert.equal(q[0].attempts, 2); // BRO-8949: yearA's 2 failures survive the fold (was reset to 0)
+  assert.equal(q[0].tries[yearA], 2);
   assert.deepEqual(WQ.waitingOf(q[0]).map((r) => r.outletId).sort(), ['nyt-me', 'nyt-me', 'nyt-me2']);
   assert.deepEqual(WQ.migrateQueue({ dir }).groups, 1); // idempotent
   assert.equal(WQ.listQueue({ dir }).length, 1);
@@ -149,4 +150,18 @@ test('BRO-8949: the lane folds legacy one-file-per-review queries and drops over
   const stats = await WQ.drainPrefixQueue({ dir, hostConcurrency: 1, fetchText: async (u) => { asked.push(u); return ''; }, env: {} });
   assert.equal(asked.length, 1, 'two same-prefix files answered by ONE merged call; the over-broad scan never asked');
   assert.equal(stats.left, 0);
+});
+
+test('BRO-8949: folding the queue keeps per-query failure counts, so a failing query still gets parked', () => {
+  const dir = tmp();
+  const a = Q('newyorktheater.me/2016/', { from: '20161004', to: '20170117', filter: 'original:.*lazarus.*', limit: '2' });
+  fs.mkdirSync(path.join(dir, 'queue'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'queue', 'x.json'), JSON.stringify({ q: a, host: WQ.queryHost(a), queuedAt: 1, attempts: 4, members: [{ q: a, showId: 's1', outletId: 'v' }], tries: { [a]: 4 } }));
+  fs.writeFileSync(path.join(dir, 'queue', 'y.json'), JSON.stringify({ q: a, host: WQ.queryHost(a), queuedAt: 2, attempts: 2, showId: 's2', outletId: 'v', waiting: [{ showId: 's2', outletId: 'v' }] }));
+  WQ.migrateQueue({ dir });
+  WQ.migrateQueue({ dir }); // every drain folds again: counts must not decay
+  const q = WQ.listQueue({ dir });
+  assert.equal(q.length, 1);
+  assert.equal(q[0].tries[a], 4);
+  assert.equal(q[0].attempts, 4);
 });
