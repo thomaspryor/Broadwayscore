@@ -52,7 +52,9 @@
       "addedBy": "lane-watchdog-census",
       "acquiredAt": "2026-12-08T04:19:43.852Z",
       "heartbeatAt": "2026-12-08T04:19:43.852Z",
-      "expiresAt": "2026-12-11T04:19:43.852Z"
+      "expiresAt": "2026-12-11T04:19:43.852Z",
+      "status": "queued",
+      "statusAt": "2026-12-08T04:21:17.607Z"
     },
     "the-conversation-off-broadway-2026|78bb46b5c1dc": {
       "holder": "manual-inbox",
@@ -63,7 +65,10 @@
       "addedBy": "lane-watchdog-census",
       "acquiredAt": "2026-12-08T04:19:43.852Z",
       "heartbeatAt": "2026-12-08T04:19:43.852Z",
-      "expiresAt": "2026-12-11T04:19:43.852Z"
+      "expiresAt": "2026-12-11T04:19:43.852Z",
+      "status": "already-in",
+      "statusAt": "2026-12-08T04:21:17.607Z",
+      "reason": "this review is on the site"
     }
   }
 }
