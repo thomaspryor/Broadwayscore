@@ -86,7 +86,10 @@ const summary = {
   conservative: score('conservative'),
   oldMedianRule: score('oldRule'),
 };
-if (json) { console.log(JSON.stringify({ rows, summary }, null, 1)); process.exit(0); }
-console.log('opened      show                                              morning  72h  conservative  oldRule');
-for (const r of rows) console.log(`${r.opened}  ${r.id.padEnd(48)} ${String(r.morning).padStart(6)} ${String(r.total72).padStart(4)} ${String(r.conservative).padStart(8)} ${String(r.oldRule).padStart(9)}`);
-console.log(JSON.stringify(summary, null, 1));
+// No process.exit after the JSON: it drops piped output past 64KB (BRO-7049 cousin).
+if (json) console.log(JSON.stringify({ rows, summary }, null, 1));
+else {
+  console.log('opened      show                                              morning  72h  conservative  oldRule');
+  for (const r of rows) console.log(`${r.opened}  ${r.id.padEnd(48)} ${String(r.morning).padStart(6)} ${String(r.total72).padStart(4)} ${String(r.conservative).padStart(8)} ${String(r.oldRule).padStart(9)}`);
+  console.log(JSON.stringify(summary, null, 1));
+}

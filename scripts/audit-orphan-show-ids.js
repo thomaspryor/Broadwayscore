@@ -110,7 +110,7 @@ function main() {
 
   if (JSON_OUT) {
     console.log(JSON.stringify({ total, blockingCount, strict: STRICT, orphans }, null, 2));
-    process.exit(blockingCount === 0 ? 0 : 1);
+    return require('./lib/exit-flushed.js').exitFlushed(blockingCount === 0 ? 0 : 1);
   }
 
   if (total === 0) {

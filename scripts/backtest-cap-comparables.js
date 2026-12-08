@@ -76,7 +76,7 @@ const capSummary = {
 };
 const pctSummary = summarize(pctRows);
 const flips = pctRows.filter((r) => r.flipped).length;
-if (args.includes('--json')) { console.log(JSON.stringify({ capSummary, pctSummary, flips }, null, 2)); process.exit(0); }
+if (args.includes('--json')) { console.log(JSON.stringify({ capSummary, pctSummary, flips }, null, 2)); return require('./lib/exit-flushed.js').exitFlushed(0); }
 console.log(`Leave-one-out cap estimate vs disclosed capitalization: ${capSummary.n} shows${TYPE ? ` (${TYPE}s only)` : ''}${Object.keys(OPTS).length ? `, opts ${Object.keys(OPTS).join(', ')}` : ''}`);
 console.log(`  median |ln(est/actual)| ${capSummary.medianAbsLogError?.toFixed(2)} (0.29 = off by a third); within 25%: ${capSummary.within25pct}; within 2x: ${capSummary.within2x}; actual inside the estimate's P10-P90: ${capSummary.insideP10P90}`);
 console.log('Model on the guess vs model on the disclosed cap, scored against ground truth (old = disclosed cap, new = comparables):');

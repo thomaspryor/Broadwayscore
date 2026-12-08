@@ -47,7 +47,7 @@ if (require.main === module) {
   const reviews = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/reviews.json'), 'utf8')).reviews;
   const sj = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/shows.json'), 'utf8'));
   const { per, bad } = audit(reviews, Array.isArray(sj) ? sj : sj.shows);
-  if (process.argv.includes('--json')) { console.log(JSON.stringify({ per, bad }, null, 1)); process.exit(0); }
+  if (process.argv.includes('--json')) { console.log(JSON.stringify({ per, bad }, null, 1)); return require('./lib/exit-flushed.js').exitFlushed(0); }
   for (const [c, p] of Object.entries(per).sort()) console.log(`${c}\tstarred ${p.starred}\tout of band ${p.outOfBand} (${((100 * p.outOfBand) / p.starred).toFixed(1)}%)`);
   const bySrc = {}; for (const b of bad) bySrc[b.scoreSource] = (bySrc[b.scoreSource] || 0) + 1;
   console.log('out-of-band by scoreSource', JSON.stringify(bySrc));
