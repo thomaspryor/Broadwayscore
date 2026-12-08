@@ -54,6 +54,23 @@ function hasOwnerBlock(text) {
 }
 
 /**
+ * The blocks a report names: owner (DECISION NEEDED, here or on the card), access, mac, spend, and
+ * wait (a dated RECHECK-AFTER with the event it waits on, or a parked land run). Read with code spans,
+ * since a backticked ~/.claude path or a cookie-jar command names the block. BRO-9002's prove-now
+ * gate reads the same list, so "is this a real block" has one answer.
+ * @returns {string[]}
+ */
+function namedPauseBlocks(raw, description) {
+  const blockText = String(raw || '').replace(ACCESS_DENIAL_RE, '');
+  const blocks = [];
+  // The card's own DECISION NEEDED block counts, as in report-owner-question-guard.js.
+  if (hasOwnerBlock(blockText) || /\bDECISION NEEDED\b/.test(String(description || ''))) blocks.push('owner');
+  for (const [name, re] of Object.entries(BLOCK_RES)) if (re.test(blockText)) blocks.push(name);
+  if ((RECHECK_RE.test(blockText) && WAIT_EVENT_RE.test(blockText)) || LAND_PARKED_RE.test(blockText)) blocks.push('wait');
+  return blocks;
+}
+
+/**
  * @param {{status: string, summary?: string, verification?: string, description?: string}} p
  * @returns {{wouldRefuse: boolean, handoff: string|null, blocks: string[], reason?: string}}
  */
@@ -65,17 +82,12 @@ function classifyPauseReport({ status, summary, verification, description } = {}
   // Hand-offs are read without code spans (quotes of the rule); blocks are read with them,
   // since a backticked ~/.claude path or a cookie-jar command names the block.
   const text = stripCode(raw).join('\n').replace(HANDOFF_DENIAL_RE, '');
-  const blockText = raw.replace(ACCESS_DENIAL_RE, '');
   let handoff = null;
   for (const re of HANDOFF_RES) {
     const m = re.exec(text);
     if (m) { handoff = m[0]; break; }
   }
-  const blocks = [];
-  // The card's own DECISION NEEDED block counts, as in report-owner-question-guard.js.
-  if (hasOwnerBlock(blockText) || /\bDECISION NEEDED\b/.test(String(description || ''))) blocks.push('owner');
-  for (const [name, re] of Object.entries(BLOCK_RES)) if (re.test(blockText)) blocks.push(name);
-  if ((RECHECK_RE.test(blockText) && WAIT_EVENT_RE.test(blockText)) || LAND_PARKED_RE.test(blockText)) blocks.push('wait');
+  const blocks = namedPauseBlocks(raw, description);
   if (!handoff || blocks.length) return { wouldRefuse: false, handoff, blocks };
   return {
     wouldRefuse: true,
@@ -125,4 +137,4 @@ if (require.main === module) {
   measure(daysArg ? Number(daysArg.slice(7)) || 30 : 30).catch((e) => { console.error(e.message); process.exit(1); });
 }
 
-module.exports = { classifyPauseReport, ADVISORY_MARKER, GUARDED_STATUSES, HANDOFF_RES, BLOCK_RES };
+module.exports = { classifyPauseReport, namedPauseBlocks, ADVISORY_MARKER, GUARDED_STATUSES, HANDOFF_RES, BLOCK_RES };
