@@ -19,7 +19,7 @@ name: Publish Show Refresh
 #
 # Triggers: after a data rebuild or deploy (completed, any conclusion: a rebuild
 # can push core data and then fail a later step), plus a 10-minute backstop.
-# One run at a time here (concurrency group, no cancel; a lane shadow run has its own group, BRO-8909); the pointer write is a
+# One run at a time here (concurrency group, no cancel; lane shadow and lane write runs have their own groups, BRO-8909); the pointer write is a
 # compare-and-swap on home.generation, so rebuild-fast's own publish step (the
 # only run that passes --rebuild-step, i.e. may publish a changed review list)
 # can race this one safely. This backstop never passes --rebuild-step; it keeps
@@ -65,9 +65,14 @@ permissions:
   contents: read
 
 # BRO-8909: a lane shadow run (source=lane-press-night, write=false) writes nothing, so it gets a group of its own: queued
-# in the shared group it would replace a pending backstop or post-deploy write run. Every other run keeps the shared group.
+# in the shared group it would replace a pending backstop or post-deploy write run. A lane WRITE run (stage 3) gets a group
+# per show list: it queues only behind that show's own lane runs (the newest pending wins; it checks out newer main) and
+# runs beside the backstop, the home-pointer CAS settles the race and the Publish step retries a lost CAS. Accepted risk
+# (also true of rebuild-fast's inline publish today): covered.json and the revalidate queue are last-writer-wins, so a
+# parallel run can overwrite the other's stamp; covered.json checks generation against live home, so it fails safe.
+# Every other run keeps the shared group.
 concurrency:
-  group: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && inputs.redispatched != 'true' && inputs.write != true && format('show-refresh-lane-shadow-{0}', github.run_id) || 'show-refresh-publish' }} # workflow-line-length-ok: one expression, pinned by the truth table in scripts/publish-show-refresh.test.mjs (BRO-8909)
+  group: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && inputs.redispatched != 'true' && (inputs.write == true && format('show-refresh-lane-write-{0}', inputs.shows) || format('show-refresh-lane-shadow-{0}', github.run_id)) || 'show-refresh-publish' }} # workflow-line-length-ok: one expression, pinned by the truth table in scripts/publish-show-refresh.test.mjs (BRO-8909)
   cancel-in-progress: false
 
 jobs:
@@ -121,7 +126,20 @@ jobs:
             fi
             LANE_ARGS=(--rebuild-step "--only=$LANE_SHOWS" --parity=targets)
           fi
-          npx tsx scripts/publish-show-refresh.ts "$MODE" "${LANE_ARGS[@]}" --report="$RUNNER_TEMP/show-refresh-report.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          # BRO-8909 stage 3: a lane write run retries a lost home-pointer CAS (the CLI exits 0 on cas-lost, so read
+          # the report). Same loop as rebuild-fast.yml's publish step; every other run makes one attempt as before.
+          R="$RUNNER_TEMP/show-refresh-report.json"
+          TRIES=1
+          [ "$LANE_SOURCE" = "true" ] && [ "$WRITE" = "true" ] && TRIES=3
+          for attempt in $(seq 1 "$TRIES"); do
+            rm -f "$R"
+            if [ "$TRIES" -gt 1 ]; then echo "attempt=$attempt/$TRIES" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+            npx tsx scripts/publish-show-refresh.ts "$MODE" "${LANE_ARGS[@]}" --report="$R" | tee -a "$GITHUB_STEP_SUMMARY"
+            [ "$(jq -r .outcome "$R" 2>/dev/null)" = "cas-lost" ] || break
+            if [ "$TRIES" -gt 1 ] && [ "$attempt" -eq "$TRIES" ]; then
+              echo "::warning::show-refresh: lane write still lost the CAS after $TRIES tries; the full deploy ships these reviews"
+            fi
+          done
 
       # BRO-8397: delete slices no current or recent home generation points to.
       # At most once a day (prune-last-run.json guard inside the script), advisory
