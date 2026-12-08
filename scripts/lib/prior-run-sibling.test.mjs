@@ -403,6 +403,24 @@ test('collectSameTitleProductionFiles: never for the earlier show, another title
   assert.deepEqual(collectSameTitleProductionFiles(KINGSTON, undefined, sameTitleDeps), []);
 });
 
+test("collectSameTitleProductionFiles: a company possessive title is the same play (BRO-6716 Bedlam's Othello)", () => {
+  const BEDLAM = { id: 'bedlams-othello-off-broadway-2026', title: "Bedlam's Othello", category: 'off-broadway',
+    venue: 'West End Theatre', openingDate: '2026-05-03', closingDate: '2026-05-31' };
+  const DC = { id: 'othello-regional-2026', title: 'Othello', category: 'regional', market: 'regional', city: 'washington-dc',
+    venue: 'Sidney Harman Hall, Washington, DC', openingDate: '2026-05-29', closingDate: '2026-06-28' };
+  const files = { [BEDLAM.id]: [{ _file: 'nysr.json', url: 'https://nystagereview.com/2026/05/07/othello-bedlams-four-actor-version-a-palpable-hit/', publishDate: '2026-05-07' }] };
+  const deps = { loadFiles: id => files[id] || [], isCovered: () => true };
+  const BWAY = { id: 'othello-2025', title: 'Othello', category: 'broadway', venue: 'Ethel Barrymore Theatre', openingDate: '2025-03-23', closingDate: '2025-06-08' };
+  const got = collectSameTitleProductionFiles(DC, [BEDLAM, DC, BWAY], deps);
+  assert.deepEqual(got.map(d => d._housedOnShowId), [BEDLAM.id]);
+  // "Journey's End" is not a show called "End": the rest must be a title two productions carry.
+  assert.deepEqual(collectSameTitleProductionFiles(DC, [BEDLAM, DC], deps), []);
+  // A different play after the possessive is still a different title.
+  assert.deepEqual(collectSameTitleProductionFiles(DC, [{ ...BEDLAM, title: "Bedlam's Hamlet" }, DC, BWAY], deps), []);
+  // A contraction is not a company possessive: "Let's Love" is not "Love".
+  assert.deepEqual(collectSameTitleProductionFiles({ ...DC, title: 'Love' }, [{ ...BEDLAM, title: "Let's Love" }, { ...DC, title: 'Love' }, { ...BWAY, title: 'Love' }], deps), []);
+});
+
 test('collectSameTitleProductionFiles: a review dated after the earlier run closed does not match', () => {
   const closedEarly = { ...SOUTHWARK, closingDate: '2026-09-10' };
   assert.deepEqual(collectSameTitleProductionFiles(KINGSTON, [closedEarly, KINGSTON], sameTitleDeps), []);

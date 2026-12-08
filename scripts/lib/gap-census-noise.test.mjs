@@ -277,6 +277,27 @@ test('a cross-show drop live under any other show is not owed here (BRO-6968)', 
   assert.equal(noise.crossShowDropsOwedHere([{ url: JC }], [], 'x', canon).length, 1);
 });
 
+test('a cross-show drop whose slug names only the matched title is not owed here (BRO-6716)', () => {
+  const show = { title: 'In the Heights', venue: 'New York City Center', previewsStartDate: '2026-10-28', openingDate: '2026-10-28' };
+  const BOX = 'https://deadline.com/2026/02/box-office-wuthering-heights-crime-101-goat-1236718755/';
+  const FILM = 'https://deadline.com/2026/02/wuthering-heights-review-emerald-fennell-margot-robbie-jacob-elordi-1236715880/';
+  const OWN = 'https://deadline.com/2026/10/in-the-heights-review-city-center-1236999999/';
+  const drops = [BOX, FILM, OWN].map((url) => ({ url, matchedTitle: 'Wuthering Heights' }));
+  assert.deepEqual(noise.crossShowDropsOwedHere(drops, [], 'in-the-heights-off-broadway-2026', (u) => u, { show, tokensOf: titleTokens }).map((d) => d.url), [OWN]);
+  assert.equal(noise.slugNamesOtherTitleOnly(BOX, show, 'Wuthering Heights'), true);
+  // No matched title, the same title, or a slug without the matched title: stays owed.
+  assert.equal(noise.slugNamesOtherTitleOnly(BOX, show, null), false);
+  assert.equal(noise.slugNamesOtherTitleOnly(BOX, { title: 'Wuthering Heights' }, 'Wuthering Heights'), false);
+  assert.equal(noise.slugNamesOtherTitleOnly('https://www.nytimes.com/2026/11/01/theater/review-uptown-musical.html', show, 'Wuthering Heights'), false);
+  // Nested titles and a subtitle form of this show's own title stay owed.
+  assert.equal(noise.slugNamesOtherTitleOnly('https://x.com/dr-jekyll-and-mr-hyde-review', { title: 'Jekyll and Hyde' }, 'Dr. Jekyll and Mr. Hyde'), false);
+  assert.equal(noise.slugNamesOtherTitleOnly('https://x.com/2018/10/mike-birbiglia-and-michael-c-hall', { title: 'The New One' }, 'Mike Birbiglia: The Old Man & The Pool'), false);
+  // A generic matched title inside a real review's headline, dated in the run: still owed.
+  const terms = { title: 'The Terms of My Surrender', previewsStartDate: '2017-07-28', openingDate: '2017-08-10' };
+  const MOORE = 'https://www.thedailybeast.com/2017/08/michael-moore-takes-his-anti-trump-crusade-to-broadway-with-added-song-and-dance';
+  assert.equal(noise.crossShowDropsOwedHere([{ url: MOORE, matchedTitle: 'Song and Dance' }], [], 'terms', (u) => u, { show: terms, tokensOf: titleTokens }).length, 1);
+});
+
 // ---- BRO-7603: prior-production URLs and news pieces are not Downstate's missing reviews ----
 const { tagUrlYearPriorRuns, ingestBlockReason } = require('./gap-ingest-policy.js');
 const DS = { id: 'downstate-2026', title: 'Downstate', openingDate: '2026-11-15', previewsStartDate: '2026-10-22', category: 'play', market: 'broadway' };
