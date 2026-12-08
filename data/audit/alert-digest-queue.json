@@ -633,5 +633,24 @@
       }
     ],
     "queuedAt": "2026-12-08T02:04:55.199Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:weekly-growth-brief.yml",
+    "title": "weekly-growth-brief.yml is running 0% of the time it should",
+    "description": "In the last 14 days GitHub started 0 scheduled runs of weekly-growth-brief.yml where its cron (30 15 * * 1, 30 18 * * 1) calls for 4. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "0 / 4 (0%)"
+      }
+    ],
+    "queuedAt": "2026-12-08T02:23:29.892Z"
   }
 ]
