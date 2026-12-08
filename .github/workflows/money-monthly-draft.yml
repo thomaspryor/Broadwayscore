@@ -73,12 +73,21 @@ jobs:
           SINCE: ${{ github.event.inputs.since }}
         run: |
           UNTIL=$(node -e "const L=require('./scripts/money-monthly/lib.js'); const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}); console.log(L.nyMidnightUtc(L.resolveWindow({ today, since: process.env.SINCE || undefined }).start))")
-          SHA=$(gh api "repos/thomaspryor/broadway-scorecard-data/commits?path=commercial.json&until=$UNTIL&per_page=1" --jq '.[0].sha // empty' || true)
-          if [ -n "$SHA" ] && gh api -H "Accept: application/vnd.github.raw" "repos/thomaspryor/broadway-scorecard-data/contents/commercial.json?ref=$SHA" > "$RUNNER_TEMP/baseline.json" && node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).shows" "$RUNNER_TEMP/baseline.json"; then
+          # Up to 3 tries: one transient 5xx should not drop a month's estimate moves.
+          OK=""
+          for try in 1 2 3; do
+            SHA=$(gh api "repos/thomaspryor/broadway-scorecard-data/commits?path=commercial.json&until=$UNTIL&per_page=1" --jq '.[0].sha // empty' || true)
+            if [ -n "$SHA" ] && gh api -H "Accept: application/vnd.github.raw" "repos/thomaspryor/broadway-scorecard-data/contents/commercial.json?ref=$SHA" > "$RUNNER_TEMP/baseline.json" && node -e "const x=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); if(!x||!x.shows||typeof x.shows!=='object')process.exit(1)" "$RUNNER_TEMP/baseline.json"; then
+              OK=1; break
+            fi
+            if [ "$try" -lt 3 ]; then sleep 20; fi
+          done
+          if [ -n "$OK" ]; then
             echo "args=--baseline=$RUNNER_TEMP/baseline.json --baseline-sha=$SHA --baseline-as-of=$UNTIL" >> "$GITHUB_OUTPUT"
             echo "Estimate baseline: commercial.json at $SHA (as of $UNTIL)" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::warning::could not fetch the estimate baseline as of $UNTIL; estimate moves are left out of this draft"
+            echo "No estimate baseline as of $UNTIL: estimate moves are left out of this draft." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Generate preview

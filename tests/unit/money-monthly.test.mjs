@@ -255,7 +255,7 @@ test('box office: weeks ending in the window, YoY, record only after enough comp
   assert.equal(L.boxOffice(grossesFixture({ lastYear: 60e6 }), NOV, () => 'x').topWeek.record, false);
   assert.equal(L.boxOffice({}, NOV, () => 'x'), null);
   const html = renderHtml(issue);
-  assert.match(html, /highest gross for this week of the year in our records/);
+  assert.match(html, /beats every week at this time of year in our records \(\d+ earlier years, not adjusted for inflation\)/);
   assert.match(html, /Newbie[\s\S]*at 97% capacity/);
 });
 
@@ -350,4 +350,37 @@ test('quiet copy names every section the email can carry', () => {
   const html = renderHtml(L.buildIssue({ commercial: {}, shows: [], snapshot: null, window: NOV }));
   assert.match(html, /no new recoupments, closings, openings, reported costs or capitalization figures/);
   assert.match(html, /no box office weeks on file/);
+});
+
+test('record: a prior year whose holiday week sits a week off the same date still counts (Thanksgiving moves)', () => {
+  // 2018: the fixture's closest Sunday to Nov 29 is Dec 2; Thanksgiving week ended Nov 25 and was bigger than this year.
+  const weeks = grossesFixture();
+  weeks['2018-11-25'] = { hamilton: { gross: 60e6 } };
+  assert.equal(L.boxOffice(weeks, NOV, () => 'x').topWeek.record, false);
+  assert.equal(L.boxOffice(grossesFixture(), NOV, () => 'x').topWeek.record, true);
+});
+
+test('box office: a month ending on Sunday names the week not published yet; YoY never reuses one prior week', () => {
+  const MAY = L.resolveWindow({ today: '2026-06-01' }); // May 31, 2026 is a Sunday
+  const b = L.boxOffice({ '2026-05-24': { hamilton: { gross: 3e6 } } }, MAY, () => 'Hamilton');
+  assert.equal(b.pendingWeek, '2026-05-31');
+  assert.equal(L.boxOffice(grossesFixture(), NOV, () => 'x').pendingWeek, null); // Nov 29 is on file
+  const issue = L.buildIssue({ commercial: {}, shows: [show({ slug: 'hamilton', title: 'Hamilton' })], snapshot: null, window: MAY, grossesWeeks: { '2026-05-24': { hamilton: { gross: 3e6 } } } });
+  assert.match(renderHtml(issue), /The week ending May 31 is not published yet, so it is not included\./);
+  // One surviving prior-year week near two current weeks: no monthly YoY rather than a doubled denominator.
+  const w2 = { '2025-11-26': { hamilton: { gross: 1e6 } }, '2026-11-22': { hamilton: { gross: 2e6 } }, '2026-11-29': { hamilton: { gross: 2e6 } } };
+  assert.equal(L.boxOffice(w2, NOV, () => 'x').yoyPct, null);
+});
+
+test('flat year on year reads "level with", never "down 0.0%"', () => {
+  const issue = L.buildIssue({ commercial: {}, shows: [show({ slug: 'hamilton', title: 'Hamilton' })], snapshot: null, window: NOV, grossesWeeks: grossesFixture() });
+  issue.boxOffice.yoyPct = 0;
+  const html = renderHtml(issue);
+  assert.match(html, /level with the same weeks last year/);
+  assert.doesNotMatch(html, /down 0\.0%/);
+});
+
+test('capitalization date is never read out of a URL (CLAUDE.md rule 3)', () => {
+  assert.equal(L.capitalizationPublishedDate('Broadway Journal: up to $9M. https://example.com/2026-11-15/story'), null);
+  assert.equal(L.capitalizationPublishedDate('Broadway Journal (Nov 23, 2026): $12M. https://example.com/2025-01-02/x'), '2026-11-23');
 });

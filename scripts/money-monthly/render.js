@@ -23,7 +23,8 @@ function intro(issue) {
 }
 
 const capText = (cap) => (cap ? `${cap.upTo ? 'up to ' : ''}${esc(usd(cap.value))}` : null);
-const signed = (p) => `${p > 0 ? 'up' : 'down'} ${Math.abs(p).toFixed(1)}%`;
+// "up 2.0% on" / "down 1.5% on" / "level with": read before "the same weeks last year".
+const signed = (p) => (p === 0 ? 'level with' : `${p > 0 ? 'up' : 'down'} ${Math.abs(p).toFixed(1)}% on`);
 const dayNoYear = (iso) => fmtDay(iso).replace(/, \d{4}$/, '');
 const weekEnding = (key) => `the week ending ${esc(dayNoYear(key))}`;
 // "Plus 2 more on the scorecard." when a section was cut at MAX_ITEMS.
@@ -32,11 +33,12 @@ const more = (total, shown) => (total > shown ? `<div style="color:${T.textMuted
 function boxOfficeSection(b, w) {
   const span = b.weeks === 1 ? weekEnding(b.lastWeek) : `the ${b.weeks} weeks ending ${esc(dayNoYear(b.firstWeek))} through ${esc(dayNoYear(b.lastWeek))}`;
   const lines = [];
-  lines.push(`Broadway grossed ${esc(usd(b.total))} across ${span}${b.yoyPct != null ? `, ${signed(b.yoyPct)} on the same weeks last year` : ''}.`);
+  lines.push(`Broadway grossed ${esc(usd(b.total))} across ${span}${b.yoyPct != null ? `, ${signed(b.yoyPct)} the same weeks last year` : ''}.`);
   const t = b.topWeek;
   if (b.weeks > 1 || t.record) {
-    lines.push(`The top week was ${weekEnding(t.key)}: ${esc(usd(t.total))} from ${t.shows} shows${t.yoyPct != null ? `, ${signed(t.yoyPct)} on a year earlier` : ''}.${t.record ? ` That is the highest gross for this week of the year in our records (${t.comparableYears} earlier years).` : ''}`);
+    lines.push(`The top week was ${weekEnding(t.key)}: ${esc(usd(t.total))} from ${t.shows} shows${t.yoyPct != null ? `, ${signed(t.yoyPct)} a year earlier` : ''}.${t.record ? ` That beats every week at this time of year in our records (${t.comparableYears} earlier years, not adjusted for inflation).` : ''}`);
   }
+  if (b.pendingWeek) lines.push(`The week ending ${esc(dayNoYear(b.pendingWeek))} is not published yet, so it is not included.`);
   const body = lines.map((l) => `<div style="color:${T.text};font-size:15px;line-height:1.6;margin-bottom:8px">${l}</div>`).join('');
   const top = b.topGrossers.length
     ? `<div style="color:${T.textMuted};font-size:13px;margin:6px 0 2px">Top grossers ${w.catchup ? 'in this period' : `in ${esc(w.label)}`}</div>${b.topGrossers.map((g) => row(g.url, g.title, `${esc(usd(g.gross))} over the ${b.weeks === 1 ? 'week' : `${b.weeks} weeks`}.`)).join('')}`
@@ -88,7 +90,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
     parts.push(section('New figures', s.figures.map((f) => row(f.url, f.title, figureDetail(f))).join('') + more(issue.totals.figures, s.figures.length)));
   }
   if (s.moves.length) {
-    parts.push(section('Biggest estimate moves', s.moves.map((m) => row(m.url, m.title, `Our recoupment estimate went from ${m.from}% to ${m.to}% of capitalization (${m.delta > 0 ? '+' : ''}${m.delta} points), on ${m.reason === 'box office' ? 'its box office' : `a new ${m.reason} figure`}.`)).join('') + more(issue.totals.moves, s.moves.length)));
+    parts.push(section('Biggest estimate moves', s.moves.map((m) => row(m.url, m.title, `Our recoupment estimate went from ${m.from}% to ${m.to}% of capitalization (${m.delta > 0 ? '+' : ''}${m.delta} points)${m.reason === 'box office' ? ', with its cost figures unchanged' : `, on a new ${m.reason} figure`}.`)).join('') + more(issue.totals.moves, s.moves.length)));
   }
   if (issue.stat) {
     parts.push(section('One number', `<div style="color:${T.text};font-size:15px;line-height:1.6">Of the ${issue.stat.total} closed Broadway shows with a final money label, ${issue.stat.recouped} recouped (${issue.stat.pct}%).</div>`));

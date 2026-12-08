@@ -19,6 +19,7 @@ const CAP_REVISION_MIN_SHARE = 0.05;
 const MAX_UNEXPLAINED_MOVES = 5;
 // A box office week is called a record only when it beats this many comparable prior-year weeks.
 const RECORD_MIN_YEARS = 10;
+const RECORD_WINDOW_DAYS = 7;
 const MAX_ITEMS = 5;
 const SITE = 'https://broadwayscorecard.com';
 
@@ -92,7 +93,8 @@ const realDate = (y, mo, d) => { const t = new Date(Date.UTC(+y, +mo - 1, +d)); 
 // Dates after `notAfter` (e.g. an opening date the article mentions) are skipped.
 function capitalizationPublishedDate(src, notAfter) {
   if (!src) return null;
-  for (const m of String(src).matchAll(DATE_RE)) {
+  // Never read a date out of a URL (CLAUDE.md rule 3): only the citation text counts.
+  for (const m of String(src).replace(/https?:\/\/\S+/g, ' ').matchAll(DATE_RE)) {
     const [y, mo, d] = m[1] ? [m[3], MONTH_NUM[m[1].slice(0, 3).toLowerCase()], m[2]]
       : m[4] ? [m[6], MONTH_NUM[m[5].slice(0, 3).toLowerCase()], m[4]] : [m[7], m[8], m[9]];
     if (!realDate(y, mo, d)) continue;
@@ -151,24 +153,41 @@ function boxOffice(weeks, w, titleOf) {
   const inWindow = keys.filter((k) => k >= w.start && k <= w.end);
   const rows = inWindow.map((key) => {
     const total = weekTotal(weeks, key);
-    const priorKey = priorYearWeekKey(keys, key);
+    // Tight match (4 days) so two weeks this year can never share one prior-year week.
+    const priorKey = priorYearWeekKey(keys, key, { maxDays: 4 });
     const prior = priorKey ? weekTotal(weeks, priorKey) : null;
-    return { key, total, prior, shows: Object.keys(weeks[key] || {}).length };
+    return { key, total, prior, priorKey, shows: Object.keys(weeks[key] || {}).length };
   }).filter((r) => r.total);
   if (!rows.length) return null;
   const pct = (a, b) => (a != null && b ? Math.round(((a - b) / b) * 1000) / 10 : null);
   const total = rows.reduce((n, r) => n + r.total, 0);
-  const priorAll = rows.every((r) => r.prior) ? rows.reduce((n, r) => n + r.prior, 0) : null;
+  const distinctPrior = new Set(rows.map((r) => r.priorKey)).size === rows.length;
+  const priorAll = distinctPrior && rows.every((r) => r.prior) ? rows.reduce((n, r) => n + r.prior, 0) : null;
   const top = rows.reduce((a, b) => (b.total > a.total ? b : a));
-  // Record: beats the same week of every earlier year we hold (at least RECORD_MIN_YEARS of them).
+  // Record: beats every week within RECORD_WINDOW_DAYS of the same date in every earlier
+  // year we hold (at least RECORD_MIN_YEARS of them). The window is wide so a holiday that
+  // moves (Thanksgiving, Christmas on a weekday) is compared with its own week, not the
+  // quieter week next to it. Nominal dollars, as the League reports records.
   let comparable = 0; let beatsAll = true;
+  const [ty, tm, td] = top.key.split('-').map(Number);
   for (let back = 1; back <= 40; back++) {
-    const k = priorYearWeekKey(keys, top.key, { yearsBack: back, maxDays: 4 });
-    const t = k ? weekTotal(weeks, k) : null;
-    if (!t) continue;
+    const target = Date.UTC(ty - back, tm - 1, td);
+    let best = null;
+    for (const k of keys) {
+      if (Math.abs(Date.parse(`${k}T00:00:00Z`) - target) > RECORD_WINDOW_DAYS * 864e5) continue;
+      const t = weekTotal(weeks, k);
+      if (t && (best == null || t > best)) best = t;
+    }
+    if (best == null) continue;
     comparable++;
-    if (t >= top.total) beatsAll = false;
+    if (best >= top.total) beatsAll = false;
   }
+  // A month ending on a Sunday: that week's grosses publish the next day or two, so the
+  // first-Monday draft can run before them. Say so instead of showing a short month.
+  const endD = new Date(`${w.end}T00:00:00Z`);
+  endD.setUTCDate(endD.getUTCDate() - endD.getUTCDay());
+  const expectedLast = endD.toISOString().slice(0, 10);
+  const pendingWeek = expectedLast >= w.start && expectedLast > rows[rows.length - 1].key ? expectedLast : null;
   const bySlug = {};
   for (const r of rows) {
     for (const [slug, v] of Object.entries(weeks[r.key])) {
@@ -185,6 +204,7 @@ function boxOffice(weeks, w, titleOf) {
     yoyPct: pct(total, priorAll),
     topWeek: { key: top.key, total: top.total, shows: top.shows, yoyPct: pct(top.total, top.prior), record: beatsAll && comparable >= RECORD_MIN_YEARS, comparableYears: comparable },
     topGrossers,
+    pendingWeek,
   };
 }
 
@@ -248,7 +268,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     const prev = snapshot && snapshot[slug];
     const alreadyHad = !!prev && prev.cap != null; // on the scorecard at the last issue: not new, whatever the citation says
     // ...unless a source dated in the window revised it (Operation Mincemeat: "up to $14.5M" -> $12M actual, Nov 2026).
-    const revised = alreadyHad && Number.isFinite(e.capitalization) && Math.abs(e.capitalization - prev.cap) / prev.cap >= CAP_REVISION_MIN_SHARE;
+    const revised = alreadyHad && prev.cap > 0 && Number.isFinite(e.capitalization) && Math.abs(e.capitalization - prev.cap) / prev.cap >= CAP_REVISION_MIN_SHARE;
     const current = show.status !== 'closed' || (show.closingDate >= w.start && show.closingDate <= w.end); // an old closed show added late is backfill, not news
     if (publishedInWindow && (!alreadyHad || revised) && current && hasCitedCapitalization(e) && !e.nonprofitOrg) {
       capitalization.push({ slug, title: show.title, value: e.capitalization, upTo: e.capitalizationBasis === 'maximum', was: revised ? prev.cap : null, wasUpTo: revised ? !!prev.capUpTo : false, outlet: outletOf(e.capitalizationSource) });
