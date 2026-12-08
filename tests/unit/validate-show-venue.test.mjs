@@ -254,8 +254,8 @@ test('scorePlaybillUrl ranks an exact-title candidate above a relaxed one (BRO-2
 });
 
 // BRO-8415 follow-up: a named --show the sweeps exempt (an AU regional house here) has no
-// Playbill or London page, so the paid SERP search could only end unresolved. It is skipped
-// and the run says why, but it still exits 3 (not validated): autonomous-data-verify and
+// Playbill or London page, so the paid SERP search could only end unresolved. With no cached
+// URL the search is skipped and the run says why, but it still exits 3 (not validated): autonomous-data-verify and
 // autonomous-merge read exit 0 as "verified", and an exemption is not verification.
 test('a named --show that the sweeps exempt skips the Playbill search and still exits 3 with its own reason (BRO-8415 follow-up)', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vsv-exempt-'));
@@ -277,8 +277,44 @@ test('a named --show that the sweeps exempt skips the Playbill search and still 
     const out = `${res.stdout || ''}${res.stderr || ''}`;
     assert.equal(res.status, 3, `an exemption is not verification: exit 3. Output:\n${out}`);
     assert.match(out, /exempt from the Playbill check/);
-    assert.match(out, /market Playbill does not cover/, 'the not-validated reason names the exemption, not a SERP failure');
+    assert.match(out, /paid search was skipped/, 'the not-validated reason names the exemption, not a SERP failure');
     assert.doesNotMatch(out, /serp-error|SERP returned/i, 'no paid search was attempted');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// The skip is opt-in: discover-new-shows.js calls validateOne(show, log) for its revival lookup and
+// must keep searching for exempt candidates. Without the flag the same exempt show reaches the SERP
+// step (serp-error here, since no provider key is set); with it, the search is skipped.
+test('validateOne only skips the Playbill search for exempt shows when the caller asks (discovery keeps searching)', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vsv-exempt-optin-'));
+  try {
+    const au = {
+      id: 'bro-8415-fixture-au-optin-regional-2099', title: 'BRO-8415 Fixture AU Opt-in', venue: 'Theatre Royal, Sydney, NSW',
+      category: 'regional', openingDate: '2099-01-01',
+      evidenceUrls: ['https://example.com/review-one', 'https://example.org/review-two'],
+    };
+    fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify([au]));
+    const script = `
+      const { validateOne } = require(${JSON.stringify(path.join(REPO_ROOT, 'scripts', 'validate-show-venue.js'))});
+      const show = ${JSON.stringify(au)};
+      (async () => {
+        const plain = await validateOne(show, () => {});
+        const named = await validateOne(show, () => {}, { skipSearchForExempt: true });
+        console.log('RESULT ' + JSON.stringify([plain.result, named.result]));
+      })().catch(e => { console.error(e); process.exit(9); });`;
+    const res = spawnSync(process.execPath, ['-e', script, '--', '--dry-run', `--data-dir=${tmp}`], {
+      encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+      env: { ...process.env, SCRAPINGBEE_API_KEY: '', BRIGHTDATA_TOKEN: '', SCRAPINGDOG_API_KEY: '', VENUE_AUDIT_PATH: path.join(tmp, 'venue-date-mismatches.json') },
+    });
+    if (res.error) throw res.error;
+    const out = `${res.stdout || ''}${res.stderr || ''}`;
+    const m = out.match(/RESULT (\[.*\])/);
+    assert.ok(m, `no RESULT line. Output:\n${out}`);
+    const [plain, named] = JSON.parse(m[1]);
+    assert.notEqual(plain, 'exempt-no-playbill', 'discovery (no flag) must still search');
+    assert.equal(named, 'exempt-no-playbill');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

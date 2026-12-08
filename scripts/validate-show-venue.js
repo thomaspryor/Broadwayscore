@@ -607,7 +607,7 @@ function scorePlaybillUrl(url, show) {
   return s;
 }
 
-async function findPlaybillUrl(show, log) {
+async function findPlaybillUrl(show, log, { skipSearchForExempt = false } = {}) {
   const cache = loadPlaybillUrlCache();
   if (cache.shows && cache.shows[show.id]) {
     const cached = cache.shows[show.id];
@@ -626,6 +626,13 @@ async function findPlaybillUrl(show, log) {
     } else {
       return { url: cached, source: 'cache' };
     }
+  }
+  // BRO-8415 follow-up: a named run (--show) of a show the sweeps exempt (regional houses, roundup
+  // regionals, tours, reviewed exemptions) used to spend paid SERP queries that could only end
+  // unresolved. The free cache above still runs; only the paid search is skipped, and only for
+  // callers that ask (discovery's revival lookup keeps searching). The result stays not-validated.
+  if (skipSearchForExempt && isExemptFromPlaybillCheck(show)) {
+    return { url: null, source: 'none', result: 'exempt-no-playbill' };
   }
   const market = show.category === 'off-broadway' ? 'Off-Broadway'
     : (show.category === 'west-end' || show.category === 'off-west-end') ? 'London'
@@ -748,40 +755,30 @@ function parseFactDates(html) {
   return out;
 }
 
-async function validateOne(show, log) {
+async function validateOne(show, log, { skipSearchForExempt = false } = {}) {
   log(`\n${show.id}  "${show.title}"  (${show.venue})`);
   return validateWithVenueOpeningNight(show, {
     fetchPage, log: console.log,
-    // A show the sweeps exempt (AU/UK regional houses, roundup-promoted regionals) has no Playbill or London page to find,
-    // so the paid SERP search could only end unresolved. Skip it and say why; the venue's own opening-night check above
-    // still runs, and the named-run verdict stays "not validated" (exit 3) so no gate reads the exemption as a pass.
-    validateFallback: s => isExemptFromPlaybillCheck(s) ? exemptRow(s, log) : routeVenueValidation(s, {
+    validateFallback: s => routeVenueValidation(s, {
       london: async s => {
         const row = await validateLondonShow(s, { fetchPage, serpQuery, log }, timeBudget);
         log(`  London verdict: ${row.result}`);
         row.mismatches.forEach(m => log(`    - ${m.field}: shows=${m.shows} source=${m.playbill}`));
         return row;
       },
-      playbill: s => validatePlaybillShow(s, log),
+      playbill: s => validatePlaybillShow(s, log, { skipSearchForExempt }),
     }),
   });
 }
 
-function exemptRow(show, log) {
-  log('  exempt from the Playbill check (isExemptFromPlaybillCheck): no SERP search; its evidenceUrls are the proof to read');
-  return {
-    id: show.id, title: show.title, venue: show.venue,
-    result: 'exempt-no-playbill', urlSource: null, mismatches: [], playbillUrl: null, parsed: null,
-    evidenceUrls: show.evidenceUrls || [],
-  };
-}
-
-async function validatePlaybillShow(show, log) {
-  const urlResult = await findPlaybillUrl(show, log);
+async function validatePlaybillShow(show, log, opts = {}) {
+  const urlResult = await findPlaybillUrl(show, log, opts);
   if (!urlResult.url) {
     const outcome = { source: urlResult.source, result: urlResult.result };
     const rejected = urlResult.rejectedTitleCandidates || [];
-    log(outcome.result === 'serp-error'
+    log(outcome.result === 'exempt-no-playbill'
+      ? `  ⚠ no cached Playbill URL and the show is exempt from the Playbill check, so the paid search was skipped`
+      : outcome.result === 'serp-error'
       ? `  ⚠ Playbill lookup FAILED (every SERP query errored) — not evidence of a missing page`
       : rejected.length
         ? `  ⚠ no ACCEPTED Playbill URL, but ${rejected.length} same/near-title page(s) were rejected: ${rejected.map(c => `${c.url} (${c.kind})`).join(', ')}`
@@ -985,7 +982,7 @@ async function main() {
   const results = [];
   for (const show of targets) {
     if (timeBudget.exceeded()) break;
-    const r = await validateOne(show, log);
+    const r = await validateOne(show, log, { skipSearchForExempt: Boolean(showFilter) });
     if (r.result === 'budget-exhausted') break;
     results.push(r);
     if (playbillCache && r.urlSource === 'serp' && r.playbillUrl
