@@ -62,4 +62,33 @@ function macParkRefused({ park, source, env } = {}) {
 
 const MAC_PARK_REFUSAL = 'PARK-REFUSED: this reason is Mac work, not something only the owner can do. File it with --dispatch --mac-only "<what needs the Mac and why>" so the Mac lane takes it (BRO-8925). A key, password or money block can still --park.';
 
-module.exports = { MAC_ONLY_LINE_RE, hasMacOnlyLine, isMacOnlyCard, MAC_WORK_RE, REAL_BLOCK_RE, macParkRefused, MAC_PARK_REFUSAL };
+// BRO-8966: things only the owner's Mac has. A Mac-lane card whose MAC-ONLY reason and title name none
+// of these may not need the Mac at all (the dead-end handler's generic "Needs the Mac Studio" park is
+// the common case), so the Mac-lane sweep flags it for a cloud worker instead of leaving it to wait.
+// "Mac" alone is not on the list: nearly every reason says it.
+const MAC_SPECIFIC_RE = /(?:~|\\~)?\/\.claude\b|claude-(?:config|sync)|~?\/Library\b|\blaunch(?:d|ctl|agents?)\b|\bcmux\b|chrome profiles?|\bcookies?\b|\bkeychain\b|broadwayscore-state|gap-recovery state|\blocal (?:mac )?(?:tooling|state|ledgers?)\b|\bsimulator\b|\bmaestro\b|\bxcode\b|crown loop|dispatch watchdog|bsc dispatch|worktrees and disk/i;
+
+/** The text after a card's MAC-ONLY line, or '' (label-only cards). */
+function macOnlyReason(text) {
+  const m = /^[ \t>*_-]*MAC-ONLY[ \t*_]*:(.*)$/m.exec(String(text || ''));
+  return m ? m[1].trim() : '';
+}
+
+/**
+ * PURE. 'mac-queue' when the card's MAC-ONLY reason or title names something only the Mac has,
+ * else 'cloud-fit' (no Mac-only thing named; a cloud worker should look first).
+ */
+function macLaneVerdict(issue) {
+  const reason = macOnlyReason(issue && issue.description);
+  const text = `${(issue && issue.title) || ''}\n${reason}`;
+  if (MAC_SPECIFIC_RE.test(text)) return { verdict: 'mac-queue', reason: 'names something only the Mac has' };
+  return { verdict: 'cloud-fit', reason: reason ? 'its Mac reason names nothing only the Mac has' : 'label only, no MAC-ONLY reason written' };
+}
+
+/** PURE. The Mac drain's order: Urgent first, no priority last, then oldest. */
+function orderMacQueue(issues) {
+  const rank = (p) => (Number(p) >= 1 && Number(p) <= 4 ? Number(p) : 5);
+  return [...(issues || [])].sort((a, b) => rank(a.priority) - rank(b.priority) || (Date.parse(a.createdAt) || 0) - (Date.parse(b.createdAt) || 0) || String(a.identifier).localeCompare(String(b.identifier)));
+}
+
+module.exports = { MAC_ONLY_LINE_RE, hasMacOnlyLine, isMacOnlyCard, MAC_WORK_RE, REAL_BLOCK_RE, macParkRefused, MAC_PARK_REFUSAL, MAC_SPECIFIC_RE, macOnlyReason, macLaneVerdict, orderMacQueue };

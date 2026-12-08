@@ -434,8 +434,8 @@ jobs:
           # Don't rebuild inline — trigger the centralized rebuild workflow which has
           # a concurrency group to prevent races with scoring shards and other collection runs.
           RUNNING=$(gh run list --workflow=rebuild-reviews.yml --status=in_progress --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          QUEUED=$(gh run list --workflow=rebuild-reviews.yml --status=queued --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          WAITING=$(gh run list --workflow=rebuild-reviews.yml --status=waiting --json databaseId --jq 'length' 2>/dev/null || echo "0")
+          QUEUED=$(node scripts/lib/rebuild-in-flight.js --workflow=rebuild-reviews.yml --statuses=queued 2>/dev/null || echo "0")
+          WAITING=$(node scripts/lib/rebuild-in-flight.js --workflow=rebuild-reviews.yml --statuses=waiting 2>/dev/null || echo "0")
           ACTIVE=$((RUNNING + QUEUED + WAITING))
 
           if [ "$ACTIVE" -gt 0 ]; then
@@ -452,8 +452,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           RUNNING=$(gh run list --workflow=extract-pull-quotes.yml --status=in_progress --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          QUEUED=$(gh run list --workflow=extract-pull-quotes.yml --status=queued --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          WAITING=$(gh run list --workflow=extract-pull-quotes.yml --status=waiting --json databaseId --jq 'length' 2>/dev/null || echo "0")
+          QUEUED=$(node scripts/lib/rebuild-in-flight.js --workflow=extract-pull-quotes.yml --statuses=queued 2>/dev/null || echo "0")
+          WAITING=$(node scripts/lib/rebuild-in-flight.js --workflow=extract-pull-quotes.yml --statuses=waiting 2>/dev/null || echo "0")
           if [ "$((RUNNING + QUEUED + WAITING))" -gt 0 ]; then
             echo "Pull quote extraction already active ($RUNNING running, $QUEUED queued). Skipping."
             exit 0
@@ -636,8 +636,8 @@ jobs:
 
           # Check if LLM scoring is already running or queued
           RUNNING=$(gh run list --workflow=llm-ensemble-score.yml --status=in_progress --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          QUEUED=$(gh run list --workflow=llm-ensemble-score.yml --status=queued --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          WAITING=$(gh run list --workflow=llm-ensemble-score.yml --status=waiting --json databaseId --jq 'length' 2>/dev/null || echo "0")
+          QUEUED=$(node scripts/lib/rebuild-in-flight.js --workflow=llm-ensemble-score.yml --statuses=queued 2>/dev/null || echo "0")
+          WAITING=$(node scripts/lib/rebuild-in-flight.js --workflow=llm-ensemble-score.yml --statuses=waiting 2>/dev/null || echo "0")
           ACTIVE=$((RUNNING + QUEUED + WAITING))
           if [ "$ACTIVE" -gt 0 ]; then
             echo "LLM scoring already active ($RUNNING running, $QUEUED queued). Skipping."

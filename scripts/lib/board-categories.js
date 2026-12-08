@@ -43,14 +43,16 @@ const CATEGORIES = [
   { key: 'started-idle', label: 'Started, but no update for 2+ days', handlers: ['linear-reclaim-abandoned', 'close-stuck-verified-cards'] },
   { key: 'dated-future', label: 'Waiting for a date in the future', handlers: ['autonomous-acceptance-recheck'] },
   // BRO-6853: split by the recheck ledger's last verdict. Without a ledger every past-dated card is "waiting".
-  { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: [] }, // the recheck only reports a failure
+  // BRO-8966: the recheck hands a still-failing card back to a worker once the last hand-off is 7 days
+  // old (max 2 re-hand-offs a stamp, then the dead-end handler owns it); held cards get a triage read.
+  { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: ['autonomous-acceptance-recheck', 'llm-triage'] },
   { key: 'dated-past', label: 'Date passed, waiting for its check', handlers: ['autonomous-acceptance-recheck'] },
   { key: 'parked-real-block', label: 'Needs a password, money or your own accounts', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
   { key: 'parked-automatic', label: 'Automatic alert or estimate', handlers: ['sweep-resolved-alert-cards', 'sweep-recovered-alert-cards'] },
   { key: 'parked-owner-wording', label: 'Says it needs you, but asks nothing', handlers: ['owner-hold-sweep'] },
   // BRO-8925: a MAC-ONLY card (line or label) waits for the Mac Studio, not for the owner or a worker. Below the
   // rows that still need someone (a real owner block, an alert, owner wording), above "no reason written": MAC-ONLY is the reason.
-  { key: 'mac-lane', label: 'Waiting for the Mac Studio', handlers: [] }, // the Mac drain: KNOWN_GAPS
+  { key: 'mac-lane', label: 'Waiting for the Mac Studio', handlers: ['mac-lane-sweep'] }, // report-only (BRO-8966); the Mac drain itself: KNOWN_GAPS
   { key: 'parked-no-reason', label: 'Parked with no reason written', handlers: ['llm-triage', 'board-hygiene-sweep'] },
   { key: 'parked-prose-wait', label: 'Waits on a time written in words, so never restarts', handlers: ['llm-triage', 'board-hygiene-sweep'] },
   { key: 'parked-other', label: 'Parked for another reason', handlers: ['llm-triage'] },
@@ -232,7 +234,8 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
   if (stateType !== 'started' && !traits.has('owner-gated-no-question') && !traits.has('needs-safe-check') && isMacOnlyCard(issue)) traits.add('mac-lane');
 
   const reason = skip || history || (bounced ? 'codex-bounced' : null) || `state-${stateType || 'unknown'}`;
-  return { traits, reason };
+  // BRO-8964: the date a waiting card's check is due (ms, UTC day start), so the board health summary can say how many come due this week.
+  return { traits, reason, dueMs: stamp != null && Number.isFinite(stamp) ? stamp : null };
 }
 
 function emptyPriorities() { return { urgent: 0, high: 0, medium: 0, low: 0, none: 0 }; }
@@ -252,8 +255,9 @@ function categorizeBoard(issues, { now = new Date(), secret = null, lastRecheckS
   for (const issue of list) {
     let traits;
     let reason;
+    let dueMs = null;
     try {
-      ({ traits, reason } = cardTraits(issue, { nowMs, secret, lastRecheckStatus: lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) || null }));
+      ({ traits, reason, dueMs } = cardTraits(issue, { nowMs, secret, lastRecheckStatus: lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) || null }));
     } catch (err) {
       // One malformed card must not blank the whole report.
       traits = new Set(['other']);
@@ -273,6 +277,7 @@ function categorizeBoard(issues, { now = new Date(), secret = null, lastRecheckS
       state: issue.state && issue.state.name || null,
       // BRO-7137: the digest's stuck-pile count reads card age from this same report.
       createdAt: issue.createdAt || null,
+      dueMs,
       category,
       reason: category === 'other' ? reason : null,
       traits: CATEGORIES.map((c) => c.key).filter((k) => k !== 'other' && traits.has(k)),
@@ -495,9 +500,13 @@ async function fetchOpenBoard({ graphql, teamKey = 'BRO', maxPages = MAX_PAGES }
   throw new Error(`more than ${maxPages * 100} open cards; refusing to report a partial board`);
 }
 
-async function fetchFlow24h({ graphql, now = new Date() } = {}) {
+async function fetchFlowWindow({ graphql, now = new Date(), windowDays = 1 } = {}) {
   const { fetchBoardInflowCounts } = require('./board-numbers.js');
-  return flowFromInflow(await fetchBoardInflowCounts({ graphql, now, windowDays: 1 }));
+  return flowFromInflow(await fetchBoardInflowCounts({ graphql, now, windowDays }));
+}
+
+async function fetchFlow24h({ graphql, now = new Date() } = {}) {
+  return fetchFlowWindow({ graphql, now, windowDays: 1 });
 }
 
 /** board-report.js flags (kept here so the CLI is a printer and its parsing is tested with the lib). */
@@ -522,5 +531,5 @@ module.exports = {
   CATEGORIES, GROUPS, groupBoard, REAL_BLOCK_RE, lastRecheckStatuses, readRecheckLedgerStatuses, readDoneHeldLine,
   cardTraits, unclearOwnerQuestion, categorizeBoard, importantAndStuck, ownerGatedNoQuestion, flowFromInflow, snapshotOf, compareReports,
   countUncategorizable, flowLine, formatMarkdown, formatCompareMarkdown, parseReportArgs,
-  fetchOpenBoard, fetchFlow24h,
+  fetchOpenBoard, fetchFlow24h, fetchFlowWindow,
 };

@@ -216,8 +216,9 @@ function summarizeInflowBySource(cards, { now = new Date() } = {}) {
 }
 
 /** Cards created in the last 24h (archived included), summarized by filer. */
-async function fetchInflowBySource({ graphql, now = new Date(), teamKey = TEAM_KEY, graphqlOpts = GRAPHQL_OPTS } = {}) {
-  const filter = { team: { key: { eq: teamKey } }, createdAt: { gte: new Date(now.getTime() - 24 * 3600 * 1000).toISOString() } };
+async function fetchInflowBySource({ graphql, now = new Date(), teamKey = TEAM_KEY, graphqlOpts = GRAPHQL_OPTS, windowDays = 1 } = {}) {
+  // BRO-8964: windowDays (default 1, as before) lets the board health summary read the top filers over 14 days.
+  const filter = { team: { key: { eq: teamKey } }, createdAt: { gte: new Date(now.getTime() - windowDays * 24 * 3600 * 1000).toISOString() } };
   const cards = [];
   let after = null;
   for (let page = 0; page < MAX_PAGES; page++) {

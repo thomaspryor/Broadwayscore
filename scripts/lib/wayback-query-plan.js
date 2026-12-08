@@ -273,16 +273,26 @@ function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}
     }
     const target = groupFileOf(x.q, dir);
     let g = groups.get(target);
-    if (!g) { g = { rec: null, sources: new Set() }; groups.set(target, g); } else st.mergedFiles++;
+    if (!g) { g = { rec: null, sources: new Set(), seen: new Map() }; groups.set(target, g); } else st.mergedFiles++;
     g.sources.add(x.queuePath);
+    try { g.seen.set(x.queuePath, fs.statSync(x.queuePath).mtimeMs); } catch { /* gone */ }
     if (!live.length) continue;
-    if (!g.rec) g.rec = { host: x.host || queryHost(x.q), queuedAt: x.queuedAt || now, attempts: x.attempts || 0, ...(x.lastTriedAt ? { lastTriedAt: x.lastTriedAt } : {}), ...(x.lastError ? { lastError: x.lastError } : {}), ...(x.split ? { split: true } : {}), group: groupKeyOf(x.q), members: [] };
-    else { g.rec.queuedAt = Math.min(g.rec.queuedAt, x.queuedAt || now); g.rec.attempts = Math.min(g.rec.attempts, x.attempts || 0); }
+    if (!g.rec) g.rec = { host: x.host || queryHost(x.q), queuedAt: x.queuedAt || now, attempts: 0, ...(x.lastTriedAt ? { lastTriedAt: x.lastTriedAt } : {}), ...(x.lastError ? { lastError: x.lastError } : {}), ...(x.split ? { split: true } : {}), group: groupKeyOf(x.q), tries: {}, members: [] };
+    else { g.rec.queuedAt = Math.min(g.rec.queuedAt, x.queuedAt || now); if (x.lastTriedAt) g.rec.lastTriedAt = Math.max(g.rec.lastTriedAt || 0, x.lastTriedAt); }
+    // Per-query failure counts survive the fold (max per query; a legacy file's attempts count for its one query), or a
+    // query that keeps failing would never reach MAX_LANE_ATTEMPTS and be parked (BRO-8949 review).
+    for (const m of live) { const n = ((x.tries || {})[m.q]) || (Array.isArray(x.members) && x.tries ? 0 : x.attempts) || 0; if (n) g.rec.tries[m.q] = Math.max(g.rec.tries[m.q] || 0, n); }
+    g.rec.attempts = Math.max(0, ...Object.values(g.rec.tries));
     for (const m of live) if (!g.rec.members.some((y) => y.q === m.q && y.showId === m.showId && y.outletId === m.outletId)) g.rec.members.push(m);
   }
   for (const [target, g] of groups) {
     if (g.rec) { st.groups++; st.memberQueries += memberQueries(g.rec.members).length; st.waitingReviews += waitingOf(g.rec).length; }
     if (dryRun) continue;
+    // A source written since the snapshot (an older-code sweep enqueuing) would be overwritten or unlinked with its new
+    // member lost: leave this group for the next drain.
+    let changed = false;
+    for (const [f, m] of g.seen) { try { if (fs.statSync(f).mtimeMs !== m) changed = true; } catch { /* gone: nothing to lose */ } }
+    if (changed) { st.skippedChanged = (st.skippedChanged || 0) + 1; continue; }
     if (g.rec) writeGroup(target, g.rec);
     for (const f of g.sources) if (f !== target || !g.rec) { try { fs.unlinkSync(f); } catch { /* gone */ } }
   }
@@ -332,6 +342,10 @@ async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60
   try { return await drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats, env }); } finally { clearInterval(beat); release(); }
 }
 async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats, env }) {
+  // BRO-8949: fold the queue into one file per prefix before draining (idempotent, under the lane lock). A process
+  // running older code keeps writing one-file-per-review queries and over-broad scans (8899 files for ~5400 prefixes
+  // on 2026-12-08), which the forecast counted as work that could never finish. Never lets a fold error stop the lane.
+  try { const m = migrateQueue({ dir, now: now() }); if (m.mergedFiles || m.droppedOverBroad || m.droppedCached) log(`queue compacted: ${JSON.stringify(m)}`); } catch (e) { log(`queue compaction failed (draining as is): ${String((e && e.message) || e).slice(0, 120)}`); }
   const byHost = new Map();
   // BRO-8866: most reviews unblocked first (a query that keeps failing, 3+ attempts, goes behind the rest), then
   // least-tried, then least recently tried (an outage retry goes behind fresh work).

@@ -243,6 +243,36 @@
           "medianSignedPctNut": 9.4
         }
       }
+    },
+    {
+      "asOf": "2026-12-01",
+      "generatedAt": "2026-12-08",
+      "windowDays": 84,
+      "weeks": 13,
+      "overall": {
+        "n": 93,
+        "shows": 10,
+        "insidePct": 38,
+        "medianSignedPctNut": 0
+      },
+      "bands": {
+        "low": {
+          "n": 3,
+          "suppressed": true
+        },
+        "mid": {
+          "n": 66,
+          "shows": 10,
+          "insidePct": 50,
+          "medianSignedPctNut": 0
+        },
+        "high": {
+          "n": 24,
+          "shows": 6,
+          "insidePct": 8,
+          "medianSignedPctNut": 9.6
+        }
+      }
     }
   ]
 }

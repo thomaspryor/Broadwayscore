@@ -1,4 +1,5 @@
 // BRO-6074: press-night-probe.yml starts the opening-night lane shadow for Broadway press nights.
+// LIVE-DATA-LANE: reads the bot-maintained test-bench ledgers (nights.json, publish-times) to plan shadow dispatches; grandfathered read, surfaced when this file was touched for BRO-8967.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -59,7 +60,9 @@ test('probe early job dispatches lane-live mode=shadow, warn-only, with actions:
   assert.match(step, /GH_TOKEN: \$\{\{ github\.token \}\}/);
   assert.match(step, /gh workflow run opening-night-lane-live\.yml[^\n]*-f mode=shadow/);
   assert.match(step, /lane-shadow-dispatch\.js/);
-  for (const st of ['in_progress', 'queued', 'pending']) assert.match(step, new RegExp(`for ST in[^\\n]*\\b${st}\\b`));
+  // BRO-8967: in_progress is a plain gh list; queued and pending go through the ghost-aware helper, fail-closed.
+  assert.match(step, /gh run list --workflow=opening-night-lane-live\.yml --status in_progress/);
+  assert.match(step, /rebuild-in-flight\.js --workflow=opening-night-lane-live\.yml --statuses=queued,pending --list=displayTitle --fail-closed=true/);
   assert.match(step, /--active="\$ACTIVE"/);
   assert.match(step, /--market="\$MARKET"/);
   assert.match(step, /--embargo-at="\$EMBARGO_AT"/);

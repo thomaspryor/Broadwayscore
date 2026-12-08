@@ -46,3 +46,9 @@ test('unit-suffixed sleeps are measured too (sleep 15m, sleep 1h flagged; sleep 
   assert.equal(findLongSleeps(wf('5m')).length, 0);
   assert.equal(findLongSleeps(wf('30s')).length, 0);
 });
+
+test('a quoted literal sleep is parsed, not skipped (ship-check BRO-8908)', () => {
+  assert.equal(findLongSleeps('  sleep "3000"').length, 1);
+  assert.equal(findLongSleeps("  sleep '15m'").length, 1);
+  assert.equal(findLongSleeps('  sleep "30"').length, 0);
+});

@@ -1,13 +1,39 @@
 {
-  "generatedAt": "2026-12-07T17:47:04.579Z",
-  "total": 411,
-  "armedCount": 403,
-  "refusedCount": 8,
+  "generatedAt": "2026-12-08T04:42:07.968Z",
+  "total": 381,
+  "armedCount": 371,
+  "refusedCount": 10,
   "byKind": {
-    "shape": 7,
-    "no-command": 1
+    "shape": 10
   },
   "refused": [
+    {
+      "id": "BRO-8934",
+      "name": "Show page phone layout: compact critic reviews + tight score rows",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8934/show-page-phone-layout-compact-critic-reviews-tight-score-rows",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/check-prod-deploy.js HEAD)",
+      "kind": "shape",
+      "createdAt": "2026-12-07T20:39:01.032Z"
+    },
+    {
+      "id": "BRO-8926",
+      "name": "Arm the press-window landing hold (LAND_PRESS_HOLD=enforce) after one advisory press night",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8926/arm-the-press-window-landing-hold-land-press-holdenforce-after-one",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: gh api repos/thomaspryor/Broadwayscore/actions/variables/LAND_PRESS_HOLD --jq .value | grep -x enforce)",
+      "kind": "shape",
+      "createdAt": "2026-12-07T20:03:05.463Z"
+    },
+    {
+      "id": "BRO-8922",
+      "name": "Alert owner when Expo free plan struggles (build cap, queue waits, plan-limit errors)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8922/alert-owner-when-expo-free-plan-struggles-build-cap-queue-waits-plan",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: gh api 'repos/thomaspryor/BroadwayScorecard-app/actions/workflows/240733541/runs?event=schedule&per_page=5' --jq '[.work)",
+      "kind": "shape",
+      "createdAt": "2026-12-07T19:17:52.921Z"
+    },
     {
       "id": "BRO-8915",
       "name": "Unstick the board: 21 failed-recheck cards loop recheck->worker->Paused, 60 parked low-priority cards; 250-by-Dec-26 gap is ~90 closures",
@@ -63,15 +89,6 @@
       "createdAt": "2026-12-01T18:20:37.035Z"
     },
     {
-      "id": "BRO-8501",
-      "name": "Close-out batch: 4 card(s) with no runnable check (2026-11-29)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8501/close-out-batch-4-cards-with-no-runnable-check-2026-11-29",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-11-29T18:54:52.421Z"
-    },
-    {
       "id": "BRO-8442",
       "name": "Fix scheduled run: check-corpus-drift.yml red (gen-batches: 1 gap row fits no prompt group)",
       "priority": null,
@@ -82,54 +99,100 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 236,
-    "checked": 236,
+    "total": 201,
+    "checked": 201,
     "complete": true,
-    "cards": [
-      {
-        "id": "BRO-8733",
-        "name": "WE 2010-11 and 2011-12: displayable and opening-date FAIL needs Theatre Record OCR or The Stage",
-        "priority": 3,
-        "url": "https://linear.app/broadway-scorecard/issue/BRO-8733/we-2010-11-and-2011-12-displayable-and-opening-date-fail-needs-theatre",
-        "source": "description"
-      }
-    ]
+    "cards": []
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-8909",
-      "name": "Cut press-night publish time from 12-16 min to under 5 (reviews found -> live on the site)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8909/cut-press-night-publish-time-from-12-16-min-to-under-5-reviews-found",
-      "cmd": "node --test tests/unit/vercel-deploy-advisory-order.test.mjs",
+      "id": "BRO-8970",
+      "name": "Demo pin: auto triggers must not overwrite a deliberate non-main demo deploy",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8970/demo-pin-auto-triggers-must-not-overwrite-a-deliberate-non-main-demo",
+      "cmd": "node --test scripts/demo-pin.test.mjs",
       "missingPaths": [
-        "tests/unit/vercel-deploy-advisory-order.test.mjs"
+        "scripts/demo-pin.test.mjs"
       ]
     },
     {
-      "id": "BRO-8908",
-      "name": "Stop long sleeping jobs and duplicate deploy dispatches from holding runner slots on press night",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8908/stop-long-sleeping-jobs-and-duplicate-deploy-dispatches-from-holding",
-      "cmd": "node --test tests/unit/lane-deploy-night-cap.test.mjs",
+      "id": "BRO-8963",
+      "name": "Sentry regression: SecurityError: Attempt to use history.replaceState() more than 100 times pe",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8963/sentry-regression-securityerror-attempt-to-use-historyreplacestate",
+      "cmd": "npx tsx --test tests/unit/sentry-7834294511.test.mjs",
       "missingPaths": [
-        "tests/unit/lane-deploy-night-cap.test.mjs"
+        "tests/unit/sentry-7834294511.test.mjs"
       ]
     },
     {
-      "id": "BRO-8903",
-      "name": "Hold non-urgent code landings during Broadway press windows (each one starts about 18 test jobs)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8903/hold-non-urgent-code-landings-during-broadway-press-windows-each-one",
-      "cmd": "node --test tests/unit/land-press-window.test.mjs",
+      "id": "BRO-8941",
+      "name": "Merge the three repo-variable toggle workflows into one allowlisted toggle",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8941/merge-the-three-repo-variable-toggle-workflows-into-one-allowlisted",
+      "cmd": "node --test tests/unit/repo-variable-toggle.test.mjs",
       "missingPaths": [
-        "tests/unit/land-press-window.test.mjs"
+        "tests/unit/repo-variable-toggle.test.mjs"
       ]
     },
     {
-      "id": "BRO-8902",
-      "name": "Make the existing opening-night automation freeze automatic and safe (no more pausing jobs by hand)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8902/make-the-existing-opening-night-automation-freeze-automatic-and-safe",
-      "cmd": "node --test tests/unit/automation-freeze.test.mjs",
+      "id": "BRO-8937",
+      "name": "\"Show 14 more reviews\" button broken on Galileo show page",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8937/show-14-more-reviews-button-broken-on-galileo-show-page",
+      "cmd": "node --test tests/unit/show-galileo-reviews-button.test.mjs",
       "missingPaths": [
-        "tests/unit/automation-freeze.test.mjs"
+        "tests/unit/show-galileo-reviews-button.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8932",
+      "name": "Scraping efficiency audit: cut Scrapingdog searches enough to drop a plan size, trim Bright Data further",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8932/scraping-efficiency-audit-cut-scrapingdog-searches-enough-to-drop-a",
+      "cmd": "node --test scripts/lib/scraper-spend-audit.test.mjs",
+      "missingPaths": [
+        "scripts/lib/scraper-spend-audit.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8931",
+      "name": "Digest 'Talk to the Claude session' link: skip or flag session URLs that are archived or are 2-hourly board-worker runs",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8931/digest-talk-to-the-claude-session-link-skip-or-flag-session-urls-that",
+      "cmd": "node --test scripts/lib/digest-session-link-liveness.test.mjs",
+      "missingPaths": [
+        "scripts/lib/digest-session-link-liveness.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8924",
+      "name": "BRO-7139 acceptance recheck 2026-12-22: land audit-fairness patch, rerun judge",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8924/bro-7139-acceptance-recheck-2026-12-22-land-audit-fairness-patch-rerun",
+      "cmd": "node --test scripts/lib/llm-triage-audit-fairness.test.mjs",
+      "missingPaths": [
+        "scripts/lib/llm-triage-audit-fairness.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8923",
+      "name": "DECISION NEEDED: give the scheduled BRO-7139 sessions push access to Broadwayscore",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8923/decision-needed-give-the-scheduled-bro-7139-sessions-push-access-to",
+      "cmd": "node --test scripts/tests/broadwayscore-push-access.test.mjs",
+      "missingPaths": [
+        "scripts/tests/broadwayscore-push-access.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8920",
+      "name": "Cut Bright Data spend ~60%: DTLI direct fetch in lane, Talkin' Broadway retry cap, route spare hosts to prepaid Scrapingdog",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8920/cut-bright-data-spend-60percent-dtli-direct-fetch-in-lane-talkin",
+      "cmd": "node --test scripts/lib/opening-night-lane.test.mjs",
+      "missingPaths": [
+        "scripts/lib/opening-night-lane.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8919",
+      "name": "Cut deploy no-op runs: land.yml skips source=land deploy dispatch when landed files are outside SITE_PATHS (BRO-8913 cut 2)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8919/cut-deploy-no-op-runs-landyml-skips-sourceland-deploy-dispatch-when",
+      "cmd": "node --test tests/unit/land-deploy-dispatch-skip.test.mjs",
+      "missingPaths": [
+        "tests/unit/land-deploy-dispatch-skip.test.mjs"
       ]
     },
     {
@@ -139,24 +202,6 @@
       "cmd": "node --test tests/unit/bare-worktree-failure-ceiling.test.mjs",
       "missingPaths": [
         "tests/unit/bare-worktree-failure-ceiling.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8875",
-      "name": "Pull quotes led by byline/date headers pass every guard; LA Drama Critics Circle + SoundCloud roundup pages scored as reviews",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8875/pull-quotes-led-by-bylinedate-headers-pass-every-guard-la-drama",
-      "cmd": "node --test scripts/lib/pull-quote-guards.test.mjs",
-      "missingPaths": [
-        "scripts/lib/pull-quote-guards.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8846",
-      "name": "Cut the real Linear API spenders the new usage ledger names",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8846/cut-the-real-linear-api-spenders-the-new-usage-ledger-names",
-      "cmd": "node --test tests/unit/linear-top-spender-cuts.test.mjs",
-      "missingPaths": [
-        "tests/unit/linear-top-spender-cuts.test.mjs"
       ]
     },
     {
@@ -184,15 +229,6 @@
       "cmd": "node --test scripts/lib/gap-url-find-heavy-scan.test.mjs",
       "missingPaths": [
         "scripts/lib/gap-url-find-heavy-scan.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8738",
-      "name": "Alert families that raise conditions but never resolve them (express-retry-still-thin 14 open, others)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8738/alert-families-that-raise-conditions-but-never-resolve-them-express",
-      "cmd": "node --test scripts/lib/alert-families-resolve-guard.test.mjs",
-      "missingPaths": [
-        "scripts/lib/alert-families-resolve-guard.test.mjs"
       ]
     },
     {
@@ -331,15 +367,6 @@
       ]
     },
     {
-      "id": "BRO-7200",
-      "name": "Tech Scorecard weekly port 2026-11-09",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7200/tech-scorecard-weekly-port-2026-11-09",
-      "cmd": "test -f docs/PORTING.md",
-      "missingPaths": [
-        "docs/PORTING.md"
-      ]
-    },
-    {
       "id": "BRO-7152",
       "name": "Opening night live watch: move repeat passes out of the in-session sleep loop",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-7152/opening-night-live-watch-move-repeat-passes-out-of-the-in-session",
@@ -421,15 +448,6 @@
       ]
     },
     {
-      "id": "BRO-6295",
-      "name": "Tech Scorecard weekly port 2026-10-26",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6295/tech-scorecard-weekly-port-2026-10-26",
-      "cmd": "node --test scripts/port-tech-scorecard.test.mjs",
-      "missingPaths": [
-        "scripts/port-tech-scorecard.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-6250",
       "name": "Prototype auto-generated short videos (Shorts/Reels/TikTok) for Broadway Scorecard: plan + sample videos for owner approval, no posting",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-6250/prototype-auto-generated-short-videos-shortsreelstiktok-for-broadway",
@@ -502,15 +520,6 @@
       ]
     },
     {
-      "id": "BRO-5531",
-      "name": "Ticket links: London venues without a URL, and Park Theatre config over-match",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5531/ticket-links-london-venues-without-a-url-and-park-theatre-config-over",
-      "cmd": "node --test tests/unit/london-venues-park-theatre.test.mjs",
-      "missingPaths": [
-        "tests/unit/london-venues-park-theatre.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-5485",
       "name": "Codex lane v2: run cards on OpenAI Codex Cloud (owner's ChatGPT plan) instead of codex exec in our cloud container",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-5485/codex-lane-v2-run-cards-on-openai-codex-cloud-owners-chatgpt-plan",
@@ -571,15 +580,6 @@
       "cmd": "node --test scripts/codex/auth-store.test.mjs",
       "missingPaths": [
         "scripts/codex/auth-store.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-4766",
-      "name": "App web preview: rating screen crashes (StarRating measureInWindow) + list key warning",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-4766/app-web-preview-rating-screen-crashes-starrating-measureinwindow-list",
-      "cmd": "node --test tests/unit/star-rating-ref.test.mjs",
-      "missingPaths": [
-        "tests/unit/star-rating-ref.test.mjs"
       ]
     },
     {
@@ -661,33 +661,6 @@
       "cmd": "node --test tests/unit/dmarc-reject.test.mjs",
       "missingPaths": [
         "tests/unit/dmarc-reject.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-2445",
-      "name": "Investigate Codex CLI reliability in ship-check/code-review sessions",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-2445/investigate-codex-cli-reliability-in-ship-checkcode-review-sessions",
-      "cmd": "node --test scripts/codex-timeout-fallback.test.mjs",
-      "missingPaths": [
-        "scripts/codex-timeout-fallback.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-2422",
-      "name": "Bright Data account has 12 idle unblocker zones from auto-recovery zone sprawl (2026-03-31 to 04-13)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-2422/bright-data-account-has-12-idle-unblocker-zones-from-auto-recovery",
-      "cmd": "node --test scripts/lib/check-secrets-health.test.mjs",
-      "missingPaths": [
-        "scripts/lib/check-secrets-health.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-2198",
-      "name": "P1: 88 worktrees / 76GB filled the disk to 100% — ENOSPC killed local verification mid-session",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-2198/p1-88-worktrees-76gb-filled-the-disk-to-100percent-enospc-killed-local",
-      "cmd": "node --test scripts/worktree-disk-usage.test.mjs",
-      "missingPaths": [
-        "scripts/worktree-disk-usage.test.mjs"
       ]
     },
     {

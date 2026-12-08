@@ -33,7 +33,7 @@ const MAX_OPEN = 3; // open dispatches per show; a burst beyond this queues for 
 // pool. The count comes from the Actions API (lane-press-night runs are titled LANE_RUN_TITLE_MARK, vercel-deploy.yml
 // run-name). Soft cap: two shows can read the same count at once, so it can overshoot by up to the number of shows.
 const NIGHT_MAX_OPEN = 6;
-const NIGHT_MAX_HOLD_MS = 15 * 60 * 1000; // a held review never waits longer than this: past it the dispatch goes ahead even over the cap
+const NIGHT_MAX_HOLD_MS = 8 * 60 * 1000; // a held review never waits longer than this: past it the dispatch goes ahead even over the cap. 8 min hold + ~9 min build stays inside the 20-minute live-verification budget
 const NIGHT_RECHECK_MS = 60 * 1000; // after the cap holds a dispatch, look again no sooner than this (bounds API calls)
 const LANE_RUN_TITLE_MARK = 'lane press-night';
 const MAX_DISPATCHES_PER_URL = 3; // a URL that is still not live after this many builds is not a deploy problem; the live-timeout page covers it
@@ -43,22 +43,30 @@ const BACKOFF_MS = [5000, 15000, 45000]; // same shape as scripts/lib/dispatch-w
 // Only real rate limits retry. A 403 "Resource not accessible by integration" is a permissions error and will not clear.
 const RETRYABLE = /rate.?limit|HTTP 429|secondary/i;
 
-/** gh workflow run with the dispatch-with-retry.sh backoff on rate limits. Returns {ok, error?}. */
-function ghDispatcher({ exec = execFileSync, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), ref = 'main' } = {}) {
-  return async () => {
-    let last = '';
-    for (let i = 0; i <= BACKOFF_MS.length; i++) {
-      try {
-        exec('gh', ['workflow', 'run', WORKFLOW, '--ref', ref, '-f', `source=${SOURCE}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: EXEC_TIMEOUT_MS });
-        return { ok: true };
-      } catch (e) {
-        last = String((e && (e.stderr || e.message)) || e).slice(0, 300);
-        if (!RETRYABLE.test(last) || i === BACKOFF_MS.length) break;
-        await sleep(BACKOFF_MS[i]);
-      }
+/**
+ * `gh workflow run <workflow> --ref <ref> -f k=v ...` with the dispatch-with-retry.sh backoff on rate limits.
+ * Returns {ok, error?}. Shared by the deploy dispatcher and the store-refresh port (BRO-8909 W2a).
+ */
+async function runGhWorkflow({ workflow, ref = 'main', fields = {}, exec = execFileSync, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  const args = ['workflow', 'run', workflow, '--ref', ref];
+  for (const [k, v] of Object.entries(fields)) args.push('-f', `${k}=${v}`);
+  let last = '';
+  for (let i = 0; i <= BACKOFF_MS.length; i++) {
+    try {
+      exec('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: EXEC_TIMEOUT_MS });
+      return { ok: true };
+    } catch (e) {
+      last = String((e && (e.stderr || e.message)) || e).slice(0, 300);
+      if (!RETRYABLE.test(last) || i === BACKOFF_MS.length) break;
+      await sleep(BACKOFF_MS[i]);
     }
-    return { ok: false, error: last };
-  };
+  }
+  return { ok: false, error: last };
+}
+
+/** gh workflow run vercel-deploy.yml with the dispatch-with-retry.sh backoff on rate limits. Returns {ok, error?}. */
+function ghDispatcher({ exec = execFileSync, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), ref = 'main' } = {}) {
+  return () => runGhWorkflow({ workflow: WORKFLOW, ref, fields: { source: SOURCE }, exec, sleep });
 }
 
 /**
@@ -74,7 +82,7 @@ function ghInFlightCounter({ exec = execFileSync, repo = process.env.GITHUB_REPO
     let total = 0;
     for (const status of ['queued', 'in_progress']) {
       try {
-        const out = exec('gh', ['api', `repos/${repo}/actions/workflows/${WORKFLOW}/runs?status=${status}&per_page=100`,
+        const out = exec('gh', ['api', `repos/${repo}/actions/workflows/${WORKFLOW}/runs?event=workflow_dispatch&status=${status}&per_page=100`,
           '--jq', `[.workflow_runs[] | select(((.display_title // "") | contains("${LANE_RUN_TITLE_MARK}")) and ((.created_at // "") >= "${cutoff}"))] | length`],
         { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: EXEC_TIMEOUT_MS });
         const n = Number(String(out).trim());
@@ -121,6 +129,7 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
       if (inFlight) {
         let n = null;
         try { n = await inFlight(); } catch { n = null; }
+        if (!Number.isFinite(n)) log('deploy-port: lane build count unreadable; the night cap is off for this dispatch');
         if (Number.isFinite(n) && n < nightMaxOpen) nightHeldSince = 0;
         if (Number.isFinite(n) && n >= nightMaxOpen && !(nightHeldSince && now() - nightHeldSince >= NIGHT_MAX_HOLD_MS)) {
           if (!nightHeldSince) nightHeldSince = now();
@@ -207,4 +216,4 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
 // BRO-8908: kill switch for the per-night cap. Only the exact string '0' turns it off (an unset repo variable renders as '').
 function nightCapEnabled(env) { return (env || {}).OPENING_NIGHT_LANE_NIGHT_CAP !== '0'; }
 
-module.exports = { nightCapEnabled, IN_FLIGHT_MAX_AGE_MS, WORKFLOW, SOURCE, CEILING_MS, MAX_OPEN, NIGHT_MAX_OPEN, NIGHT_MAX_HOLD_MS, NIGHT_RECHECK_MS, LANE_RUN_TITLE_MARK, MAX_DISPATCHES_PER_URL, ghDispatcher, ghInFlightCounter, createDeployPort };
+module.exports = { nightCapEnabled, IN_FLIGHT_MAX_AGE_MS, WORKFLOW, SOURCE, CEILING_MS, MAX_OPEN, NIGHT_MAX_OPEN, NIGHT_MAX_HOLD_MS, NIGHT_RECHECK_MS, LANE_RUN_TITLE_MARK, MAX_DISPATCHES_PER_URL, runGhWorkflow, ghDispatcher, ghInFlightCounter, createDeployPort };

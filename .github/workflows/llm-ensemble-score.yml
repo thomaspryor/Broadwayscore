@@ -976,8 +976,8 @@ jobs:
           # Shared concurrency group on rebuild-reviews.yml — skip if active to
           # prevent multiple scoring shards each queuing their own rebuild.
           RUNNING=$(gh run list --workflow="$REBUILD_WF" --status=in_progress --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          QUEUED=$(gh run list --workflow="$REBUILD_WF" --status=queued --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          WAITING=$(gh run list --workflow="$REBUILD_WF" --status=waiting --json databaseId --jq 'length' 2>/dev/null || echo "0")
+          QUEUED=$(node scripts/lib/rebuild-in-flight.js --workflow="$REBUILD_WF" --statuses=queued 2>/dev/null || echo "0")
+          WAITING=$(node scripts/lib/rebuild-in-flight.js --workflow="$REBUILD_WF" --statuses=waiting 2>/dev/null || echo "0")
           ACTIVE=$((RUNNING + QUEUED + WAITING))
           if [ "$ACTIVE" -gt 0 ]; then
             echo "$REBUILD_WF already active ($RUNNING running, $QUEUED queued, $WAITING waiting)."
@@ -1009,8 +1009,8 @@ jobs:
             if [ "${{ steps.check-changes.outputs.has_scored_reviews }}" = "true" ]; then
               SCORE_COMMIT_TIME="${{ steps.score-push-time.outputs.timestamp }}"
               OLDEST_RUNNING=$(gh run list --workflow="$REBUILD_WF" --status=in_progress --json createdAt --jq 'sort_by(.createdAt) | .[0].createdAt // empty' 2>/dev/null || echo "")
-              OLDEST_QUEUED=$(gh run list --workflow="$REBUILD_WF" --status=queued --json createdAt --jq 'sort_by(.createdAt) | .[0].createdAt // empty' 2>/dev/null || echo "")
-              OLDEST_WAITING=$(gh run list --workflow="$REBUILD_WF" --status=waiting --json createdAt --jq 'sort_by(.createdAt) | .[0].createdAt // empty' 2>/dev/null || echo "")
+              OLDEST_QUEUED=$(node scripts/lib/rebuild-in-flight.js --workflow="$REBUILD_WF" --statuses=queued --list=json 2>/dev/null | jq -r 'sort_by(.createdAt) | .[0].createdAt // empty' 2>/dev/null || echo "")
+              OLDEST_WAITING=$(node scripts/lib/rebuild-in-flight.js --workflow="$REBUILD_WF" --statuses=waiting --list=json 2>/dev/null | jq -r 'sort_by(.createdAt) | .[0].createdAt // empty' 2>/dev/null || echo "")
               OLDEST_ACTIVE=$(printf '%s\n' "$OLDEST_RUNNING" "$OLDEST_QUEUED" "$OLDEST_WAITING" | grep -v '^$' | sort | head -1)
 
               NEED_SUPPLEMENT=1
@@ -1241,8 +1241,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           RUNNING=$(gh run list --workflow=extract-pull-quotes.yml --status=in_progress --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          QUEUED=$(gh run list --workflow=extract-pull-quotes.yml --status=queued --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          WAITING=$(gh run list --workflow=extract-pull-quotes.yml --status=waiting --json databaseId --jq 'length' 2>/dev/null || echo "0")
+          QUEUED=$(node scripts/lib/rebuild-in-flight.js --workflow=extract-pull-quotes.yml --statuses=queued 2>/dev/null || echo "0")
+          WAITING=$(node scripts/lib/rebuild-in-flight.js --workflow=extract-pull-quotes.yml --statuses=waiting 2>/dev/null || echo "0")
           if [ "$((RUNNING + QUEUED + WAITING))" -gt 0 ]; then
             echo "Pull quote extraction already active ($RUNNING running, $QUEUED queued, $WAITING waiting). Skipping."
             exit 0

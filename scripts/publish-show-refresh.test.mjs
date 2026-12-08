@@ -28,6 +28,10 @@ test('parseArgs: dry-run by default, the workflow flags, and typos refused', () 
   assert.equal(parseArgs(['--parity']).parity, 'targets');
   assert.equal(parseArgs(['--write']).mode, 'write');
   assert.throws(() => parseArgs(['--dryrun']), /unknown argument/);
+  // BRO-8909: --only scopes a run to named shows; junk is refused, absent means all shows.
+  assert.equal(parseArgs([]).only, null);
+  assert.deepEqual(parseArgs(['--only=galileo-2026,hamilton']).only, ['galileo-2026', 'hamilton']);
+  for (const bad of ['--only', '--only=', '--only=a b', '--only=A;rm', '--only=,']) assert.throws(() => parseArgs([bad]), /--only|needs a value/, bad);
   assert.throws(() => parseArgs(['--dry-run', '--write']), /exclusive/);
   assert.throws(() => parseArgs(['--report']), /needs a value/);
   assert.throws(() => parseArgs(['--cap=-1']), /cap/);
@@ -145,8 +149,14 @@ test('workflows: only rebuild-fast passes --rebuild-step, in a step gated on the
       }
     }
   }
-  assert.deepEqual(hits.map((h) => h.f), ['rebuild-fast.yml']);
-  const { step } = hits[0];
+  // BRO-8909: the opening-night lane's dispatch is the only other caller, scoped by --only and gated on its own source.
+  assert.deepEqual(hits.map((h) => h.f).sort(), ['publish-show-refresh.yml', 'rebuild-fast.yml']);
+  const lane = hits.find((h) => h.f === 'publish-show-refresh.yml').step;
+  assert.ok(lane.run.includes('--only='), 'the lane step scopes --rebuild-step with --only');
+  assert.ok(lane.run.includes('"$LANE_SOURCE" = "true"'), '--rebuild-step is added only inside the lane branch');
+  assert.match(lane.env.SHOW_REFRESH_SAFE, /inputs\.source == 'lane-press-night' && inputs\.shows != ''/);
+  assert.ok(lane.env.SHOW_REFRESH_SAFE.includes("github.event_name == 'workflow_dispatch'"));
+  const { step } = hits.find((h) => h.f === 'rebuild-fast.yml');
   for (const cond of ["steps.rebuild.outcome == 'success'", "steps.staleness.outputs.safe_to_publish == 'true'", "steps.push-core-data.outcome == 'success'"]) {
     assert.ok(String(step.if).includes(cond), `gate missing ${cond}`);
   }
@@ -168,7 +178,7 @@ test('workflows: writes are on unless SHOW_REFRESH_PUBLISH_WRITES=off; a manual 
   // GitHub's `&&`/`||`/`==` on these operands behave like JS (missing inputs are null, never 'true').
   const expr = writeEnv('publish-show-refresh.yml', () => true).replace(/^\$\{\{\s*|\s*\}\}$/g, '');
   const evalWrite = (ctx) => new Function('github', 'inputs', 'vars', `return (${expr});`)(
-    { event_name: ctx.event }, { write: ctx.write ?? null, redispatched: ctx.redispatched ?? null }, { SHOW_REFRESH_PUBLISH_WRITES: ctx.writesVar ?? '' });
+    { event_name: ctx.event }, { write: ctx.write ?? null, redispatched: ctx.redispatched ?? null, source: ctx.source ?? '' }, { SHOW_REFRESH_PUBLISH_WRITES: ctx.writesVar ?? '' });
   const cases = [
     [{ event: 'schedule' }, 'true'],
     [{ event: 'workflow_run' }, 'true'],
@@ -181,6 +191,17 @@ test('workflows: writes are on unless SHOW_REFRESH_PUBLISH_WRITES=off; a manual 
     [{ event: 'workflow_dispatch', write: false, redispatched: 'true' }, 'true'],
     [{ event: 'workflow_dispatch', write: false, redispatched: 'true', writesVar: 'off' }, 'false'],
     [{ event: 'workflow_dispatch', write: true, redispatched: 'true', writesVar: 'off' }, 'false'],
+    // BRO-8909: a lane dispatch obeys write AND the off switch; any other source is today's behavior.
+    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'lane-press-night' }, 'true'],
+    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'lane-press-night', writesVar: 'off' }, 'false'],
+    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'lane-press-night', writesVar: 'false' }, 'true'],
+    [{ event: 'workflow_dispatch', write: false, redispatched: '', source: 'lane-press-night' }, 'false'],
+    [{ event: 'workflow_dispatch', write: false, redispatched: '', source: 'lane-press-night', writesVar: 'off' }, 'false'],
+    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'other', writesVar: 'off' }, 'true'],
+    // A redispatched flag on a lane dispatch must not turn a shadow (write=false) run into a writer.
+    [{ event: 'workflow_dispatch', write: false, redispatched: 'true', source: 'lane-press-night' }, 'false'],
+    [{ event: 'workflow_dispatch', write: true, redispatched: 'true', source: 'lane-press-night' }, 'false'],
+    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: '' , writesVar: 'off' }, 'true'],
   ];
   for (const [ctx, want] of cases) assert.equal(evalWrite(ctx), want, JSON.stringify(ctx));
 });

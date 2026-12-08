@@ -129,6 +129,17 @@ jobs:
           LLM_TRIAGE_APPLY: ${{ vars.LLM_TRIAGE_APPLY }}
         run: node scripts/llm-triage.js --queue --cap=10 --ask --apply --deadline-min=8 --ledger=data/audit/llm-triage.jsonl --questions-out="$RUNNER_TEMP/llm-owner-questions.json"
 
+      - name: Mac lane sweep (report-only)
+        # BRO-8966: prints the Mac drain's order and flags Mac-lane cards whose MAC-ONLY reason names
+        # nothing only the Mac has. Writes nothing (CLAUDE.md §19: the hit count goes on record first).
+        # lint-allow-swallow: report-only and advisory.
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          APPROVAL_HMAC_SECRET: ${{ secrets.APPROVAL_HMAC_SECRET }}
+        run: node scripts/mac-lane-sweep.js
+
       - name: Owner-hold sweep with model questions (dry run)
         # BRO-7139 Step 4: counts which of tonight's ask-owner questions the owner-hold sweep
         # would accept (sanitized; only cards it already holds as needing a question; never
@@ -1101,6 +1112,12 @@ jobs:
           RECHECK_AUTOCLOSE: 'true'
           RECHECK_BACKLOG: ${{ inputs.recheck_backlog }}
           RECHECK_AUTOCLOSE_DISABLED: ${{ vars.RECHECK_AUTOCLOSE_DISABLED }}
+          # BRO-8966: off switches without a code change. RECHECK_HANDOFF_DISABLED stops every worker
+          # hand-off, RECHECK_REHANDOFF_DISABLED only the repeat hand-off of a still-failing card.
+          # RECHECK_BOT_RECEIPTS (off|shadow|on, default shadow) arms the bot-receipt close rule.
+          RECHECK_HANDOFF_DISABLED: ${{ vars.RECHECK_HANDOFF_DISABLED }}
+          RECHECK_REHANDOFF_DISABLED: ${{ vars.RECHECK_REHANDOFF_DISABLED }}
+          RECHECK_BOT_RECEIPTS: ${{ vars.RECHECK_BOT_RECEIPTS }}
           # BRO-3373: without this, fetchLinearRecheckCandidates's every call
           # fails auth (linear-client.js's getApiKey() throws with no key set)
           # — a ship-check review caught this BEFORE it shipped: the step

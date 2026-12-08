@@ -19,6 +19,7 @@ const CHECK_MODE = process.argv.includes('--check');
 const { resolveOutletFromCritic, resolveOutletFromUrl } = require('./lib/review-normalization');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { buildSiblingIndex } = require('./lib/market-routing');
+const { normalizeAggregateRating } = require('./lib/show-score-rating-scale'); // BRO-8960
 const { detectSiblingMisfile } = require('./lib/sibling-misfile');
 // Shared JSON-LD reader — handles schema.org @graph, which a hand-rolled
 // `Array.isArray(x) ? x : [x]` silently misses (scripts/lib/jsonld.js).
@@ -131,7 +132,10 @@ function extractShowData(html, showId, sourceUrl) {
     try {
       for (const data of parseJsonLd($(this).html())) {
         if (!data.aggregateRating) continue;
-        result.audienceScore = data.aggregateRating.ratingValue;
+        // BRO-8960: Show Score serves bestRating 100 or 5; store percent only.
+        const rating = normalizeAggregateRating(data.aggregateRating);
+        if (rating.score == null) continue; // a later node may carry a usable one
+        result.audienceScore = rating.score;
         result.audienceReviewCount = data.aggregateRating.reviewCount;
         return false; // break
       }

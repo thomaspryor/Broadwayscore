@@ -55,10 +55,8 @@
       "candidates": [
         {
           "url": "https://theblurb.com.au/wp/mrs-doubtfire-at-princess-theatre-musical-theatre-review/",
-          "state": "gap",
-          "reason": null,
-          "oldProductionCheckedAt": "2026-12-08T01:56:39.106Z",
-          "ingestDispatchedAt": "2026-12-08T01:57:08.239Z"
+          "state": "live",
+          "reason": null
         },
         {
           "url": "https://seniorsinmelbourne.com.au/mrs-doubtfire-the-musical",
@@ -117,9 +115,8 @@
         },
         {
           "url": "https://www.chicagotribune.com/2026/11/23",
-          "state": "gap",
-          "reason": null,
-          "ingestDispatchedAt": "2026-12-08T01:57:10.887Z"
+          "state": "excluded",
+          "reason": "noTextOrScoreSignal"
         }
       ],
       "queries": [
@@ -156,35 +153,15 @@
   "summary": {
     "verdict": "gaps-found",
     "measured": 5,
-    "gapCount": 4,
+    "gapCount": 2,
     "gapShows": [
       "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026",
-      "mrs-doubtfire-regional-2026",
-      "home-im-darling-regional-2026"
+      "mrs-doubtfire-regional-2026"
     ]
   },
   "autoIngest": {
-    "at": "2026-12-08T01:57:02.282Z",
-    "dispatched": [
-      {
-        "showId": "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026",
-        "urls": [
-          "https://loureviews.blog/2026/11/07/concert-review-liza-pulman-and-joe-stilgoe-in-hooray-for-hollywood-at-wiltons-music-hall/"
-        ]
-      },
-      {
-        "showId": "mrs-doubtfire-regional-2026",
-        "urls": [
-          "https://theblurb.com.au/wp/mrs-doubtfire-at-princess-theatre-musical-theatre-review/"
-        ]
-      },
-      {
-        "showId": "home-im-darling-regional-2026",
-        "urls": [
-          "https://www.chicagotribune.com/2026/11/23"
-        ]
-      }
-    ],
+    "at": "2026-12-08T03:13:24.988Z",
+    "dispatched": [],
     "deferred": [],
     "failed": [],
     "unknownOutlet": [

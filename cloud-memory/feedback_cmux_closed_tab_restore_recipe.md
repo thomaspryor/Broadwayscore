@@ -12,7 +12,7 @@ Closing a cmux workspace kills its claude process but NOT the conversation — t
 
 1. **Identify victims**: `cmux list-workspaces` vs what the user expects. Transcript project dirs are keyed by cwd: main-repo sessions live in `~/.claude/projects/-Users-tompryor-Broadwayscore/*.jsonl`, worktree sessions in `…-Broadwayscore--claude-worktrees-<name>/`. Victims of a mass-close all share the same last-mtime (the kill moment). Locked entries in `git worktree list` mark worktrees that had live sessions.
 2. **Confirm no orphan process** (else resume conflicts): `ps aux | grep claude` + `lsof -p <pid> -d cwd`.
-3. **Restore each**: `cmux new-workspace --name "<orig title> (restored)" --cwd <orig cwd> --command " bash <script>" --focus false` where the script runs `claude --resume <session-uuid>`. Use the script-file indirection (bsc-next.js pattern) — typing the command raw races shell init. cwd MUST match the transcript's project dir or resume won't find the session.
+3. **Restore each**: `cmux new-workspace --name "<orig title> (restored)" --cwd <orig cwd> --command " bash <script>" --focus false` where the script runs `claude --resume <session-uuid> --dangerously-skip-permissions` (the cmux launch guard blocks a resume without the bypass flag, BRO-8969). Use the script-file indirection (bsc-next.js pattern) — typing the command raw races shell init. cwd MUST match the transcript's project dir or resume won't find the session.
 4. **Verify**: `cmux top --workspace workspace:N --processes --format tsv` has a `process` row parented to `…:tag:claude_code`.
 
 **Forced cmux RESTART (2026-07-25) is a different case from closed tabs — workspaces survive, sessions die:**

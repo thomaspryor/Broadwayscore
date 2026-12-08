@@ -598,7 +598,7 @@ function boardStartedIdle(report) {
   return row && Number.isFinite(row.exclusive) ? row.exclusive : null;
 }
 
-function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, loopDeadMsg: givenLoopDeadMsg, reportOnly = false, skipMacLocal = false, now = new Date() } = {}) {
+function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, boardHealth = null, loopDeadMsg: givenLoopDeadMsg, reportOnly = false, skipMacLocal = false, now = new Date() } = {}) {
   const dateLabel = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric',
   }).format(now);
@@ -612,6 +612,14 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   const head = [];
   let boardNumbersTableHtml = '';
   let glanceHtml = '';
+  // BRO-8964: the honest card section (flow, groups, piles nobody handles, aging, targets). One shared
+  // summary (board-health-summary.js), the same numbers board-report and the ops snapshot print.
+  let healthHtml = '';
+  if (boardHealth) {
+    try { healthHtml = require('./lib/board-health-summary.js').renderOwnerHtml(boardHealth, esc); } catch (err) {
+      console.error(`[digest] WARN board health block failed: ${String(err.message).slice(0, 120)}`);
+    }
+  }
   head.push(`<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:18px 14px;color:#111;">`);
   head.push(`<p style="font-size:20px;font-weight:700;margin:0 0 12px;">Morning digest · ${esc(dateLabel)}</p>`);
   const parts = [];
@@ -954,13 +962,14 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
     collapsed.push(...parts);
   }
   if (alarms.length) head.push(...alarms);
+  if (healthHtml) collapsed.splice(1, 0, healthHtml);
   const reportInner = collapsed.filter(Boolean).join('\n');
   const footer = [`<p style="color:#999;font-size:14px;margin-top:16px;text-align:center;">Broadway Scorecard morning digest</p>`, `</div>`];
   // BRO-7075: the owner reads this in Gmail, which ignores <details>, so the
   // old "collapsed" section showed open and made a 10,000px email. What is
   // sent has the owner sections, a four-tile board glance and one line
   // pointing at the attachment; the full report is a separate HTML document.
-  const body = [...head, glanceHtml,
+  const body = [...head, healthHtml, glanceHtml,
     reportInner ? `<p style="font-size:15px;color:#444;margin:6px 0 0;">${REPORT_ATTACHED_NOTE}</p>` : '',
     ...footer].filter(Boolean).join('\n');
   const full = [...head, `<div style="margin:18px 0 0;border-top:1px solid #e5e5e5;padding-top:8px;">`, reportInner, `</div>`, ...footer].join('\n');
@@ -1010,7 +1019,7 @@ ${inner}
 // would not have caught that, which is exactly what happened (renderer unit
 // buttons per the 2026-08-02 owner mandate — autofix runs in main().)
 function composeDigestEmail({
-  sections, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, reportOnly = false, skipMacLocal = false, now = new Date(),
+  sections, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, boardHealth = null, reportOnly = false, skipMacLocal = false, now = new Date(),
   dispatchSecret = process.env.APPROVAL_HMAC_SECRET, dispatchConfigPath = DISPATCH_CONFIG_PATH,
 } = {}) {
   // Digest v3 (owner mandate 2026-08-02, his FIFTH escalation): no Fix-this
@@ -1047,7 +1056,7 @@ function composeDigestEmail({
 
   const loopDeadMsg = digestLoopDeadMessage({ sections, autofixRows, stuckCount, pipelineIssues, skipMacLocal, now });
   const subject = buildSubject({ health: sections.health, autofixRows, awaitingOwner: sections.awaitingOwner, needsYou: sections.needsYou, inReviewBacklog: sections.inReviewBacklog, loopDead: !!loopDeadMsg, decisionsUnknown: !!(sections.boardWaitingUnknown || sections.decisionsReadFailed), now });
-  const parts = buildHtmlParts({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, pipelineIssues, boardNumbersData, boardReport, boardReportPrev, loopDeadMsg, reportOnly, skipMacLocal, now });
+  const parts = buildHtmlParts({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, pipelineIssues, boardNumbersData, boardReport, boardReportPrev, boardHealth, loopDeadMsg, reportOnly, skipMacLocal, now });
   // html = every section (tests, previews, invariants). bodyHtml is what the owner's inbox shows; reportHtml is the attachment.
   return { subject, html: parts.full, bodyHtml: parts.body, reportHtml: parts.report };
 }
@@ -1920,6 +1929,15 @@ async function main() {
   }
   // BRO-6442: the board category table, fail-soft. DIGEST_BOARD_TABLE_DISABLED=1 drops the block.
   const boardTable = await fetchBoardTable({ now });
+  // BRO-8964: the shared health summary, fail-soft (a failed read drops the block, never the digest).
+  let boardHealth = null;
+  if (boardTable.report) {
+    try {
+      boardHealth = await withTimeout(require('./lib/board-health-summary.js').gatherBoardHealth({ graphql: require('./lib/linear-client.js').graphql, now, report: boardTable.report }), 120_000, { message: 'timed out after 120000ms' });
+    } catch (err) {
+      console.error(`[digest] WARN board health summary failed: ${String(err.message).slice(0, 120)}`);
+    }
+  }
   // BRO-7137: re-judge the backlog line with what the board walks above already
   // fetched (no new query): same-day session cards out of the ratio, the stuck
   // pile and the Ready count in. Raw inflowCounts stay as they were for drain throughput.
@@ -1950,7 +1968,7 @@ async function main() {
   } catch (err) {
     console.error(`[digest] WARN could not read the Mac disk status: ${String(err.message).slice(0, 120)}`);
   }
-  const { subject, html, bodyHtml, reportHtml } = composeDigestEmail({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, pipelineIssues, boardNumbersData, boardReport: boardTable.report, boardReportPrev: boardTable.prev, reportOnly: cloudAutofix ? 'cloud' : noAutofix, skipMacLocal, now });
+  const { subject, html, bodyHtml, reportHtml } = composeDigestEmail({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, pipelineIssues, boardNumbersData, boardReport: boardTable.report, boardReportPrev: boardTable.prev, boardHealth, reportOnly: cloudAutofix ? 'cloud' : noAutofix, skipMacLocal, now });
 
   // Card #670/#1641: pre-send content check. Never blocks the SEND itself
   // (the digest must always send — a broken invariant check must not turn

@@ -1,6 +1,17 @@
 {
-  "generatedAt": "2026-12-06T22:26:47.252Z",
-  "promoted": [],
+  "generatedAt": "2026-12-08T04:31:33.822Z",
+  "promoted": [
+    {
+      "id": "aladdin-off-west-end-2027",
+      "source": "venue-page:lyric-hammersmith",
+      "sourceUrl": "https://lyric.co.uk/whats-on/"
+    },
+    {
+      "id": "chickadee-off-west-end-2026",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
+    }
+  ],
   "rejected": [
     {
       "title": "Desire Under the Elms",
@@ -33,14 +44,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as american-psycho-off-west-end-2026 (subtitle-variant-of: \"American Psycho\")"
-    },
-    {
-      "title": "Angel to Olympus",
-      "venue": "Almeida Theatre",
-      "source": "venue-page:almeida-theatre",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2026-12-06))"
     },
     {
       "title": "Beyond Caring",
@@ -355,14 +358,6 @@
       "reason": "already in shows.json as joy-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "Life Changing",
-      "venue": "Southwark Playhouse",
-      "source": "venue-page:southwark-playhouse",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: only 2 performance(s) listed — a short booking, not a run"
-    },
-    {
       "title": "Parasocial Activity",
       "venue": "Southwark Playhouse",
       "source": "venue-page:southwark-playhouse",
@@ -395,12 +390,12 @@
       "reason": "already in shows.json as the-radium-girls-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Feeling Afraid",
+      "title": "Garry Starr Classic Penguins",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
-      "kind": "skip-retired",
-      "reason": "matches retired feeling-afraid-off-west-end-2026 by id — never re-add (data/retired-show-ids.json)"
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
     },
     {
       "title": "A Homo Alone 2 Yikes We Did It Again",
@@ -411,12 +406,12 @@
       "reason": "already in shows.json as a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace - Studio\"))"
     },
     {
-      "title": "Garry Starr Classic Penguins",
+      "title": "Feeling Afraid",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
+      "kind": "skip-retired",
+      "reason": "matches retired feeling-afraid-off-west-end-2026 by id — never re-add (data/retired-show-ids.json)"
     },
     {
       "title": "An Ode To The Casting Director",
@@ -1185,14 +1180,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as kara-mickey-and-pol-too-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "Looking at the Big Sky!",
-      "venue": "Riverside Studios",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2026-12-06))"
     },
     {
       "title": "Man (HATER) Eater",
