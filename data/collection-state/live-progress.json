@@ -1,60 +1,19 @@
 {
-  "updatedAt": "2026-12-08T20:36:02.763Z",
-  "processed": 60,
-  "failed": 40,
-  "successRate": "60.0%",
+  "updatedAt": "2026-12-08T20:49:04.180Z",
+  "processed": 3,
+  "failed": 0,
+  "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 45,
+    "playwright": 3,
     "amp": 0,
-    "browserbase": 1,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 6,
+    "scrapingdog": 0,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 6,
-    "archive": 9
+    "archiveToday": 0,
+    "archive": 0
   },
-  "browserbaseSessions": 5,
-  "recentActivity": [
-    {
-      "t": "2026-12-08T20:10:38.017Z",
-      "event": "bb-session",
-      "session": "8478cfa3",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
-    },
-    {
-      "t": "2026-12-08T20:10:38.718Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-08T20:11:22.792Z",
-      "event": "bb-session",
-      "session": "ccc164ad",
-      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
-    },
-    {
-      "t": "2026-12-08T20:11:23.402Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-08T20:15:21.401Z",
-      "event": "bb-session",
-      "session": "637ca6f4",
-      "url": "https://www.uktw.co.uk/news/The-Silence-and-the-Noise-review/7634.html"
-    },
-    {
-      "t": "2026-12-08T20:32:10.869Z",
-      "event": "bb-session",
-      "session": "e235cfd5",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
-    },
-    {
-      "t": "2026-12-08T20:33:50.284Z",
-      "event": "bb-session",
-      "session": "fd614657",
-      "url": "https://littlelondonwhispers.substack.com/p/london-theatre-review-hay-fever"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }
