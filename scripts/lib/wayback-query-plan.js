@@ -300,6 +300,30 @@ function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}
   st.kept = st.groups;
   return st;
 }
+/**
+ * BRO-8949: how many CDX calls the lane still has to make for these queue files (listQueue output), the unit its
+ * "cached N" rate is in. Files are folded by prefix group as the drain folds them; over-broad and already-answered
+ * member queries are never asked; a split group asks each query alone, otherwise one call per merge key. Counting
+ * files instead overstated the queue ~16% (6449 files = 5554 calls, live 2026-12-08). Pure apart from cacheRead.
+ */
+function pendingCalls(items, { cacheRead = () => null } = {}) {
+  const groups = new Map();
+  for (const x of items || []) {
+    const k = x.group || groupKeyOf(x.q);
+    const g = groups.get(k) || { split: false, qs: new Set() };
+    if (x.split) g.split = true;
+    for (const m of membersOf(x)) {
+      if (isOverBroadPrefix(m.q)) continue;
+      const c = cacheRead(m.q);
+      if (c && c.status === 'ok') continue;
+      g.qs.add(m.q);
+    }
+    groups.set(k, g);
+  }
+  let calls = 0;
+  for (const g of groups.values()) calls += g.split ? g.qs.size : new Set([...g.qs].map(mergeKeyOf)).size;
+  return calls;
+}
 function listQueue({ dir = laneDir() } = {}) {
   const qd = path.join(dir, 'queue');
   let names = []; try { names = fs.readdirSync(qd).filter((n) => n.endsWith('.json')); } catch { return []; }
@@ -451,4 +475,4 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
 }
 
 module.exports = {
-  EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, LANE_MAX_CONSECUTIVE_503, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, migrateQueue, waitingOf, membersOf, memberQueries, mergedQuery, memberBody, groupKeyOf, mergeKeyOf, headQueries, isOverBroadPrefix, listQueue, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };
+  EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, LANE_MAX_CONSECUTIVE_503, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, migrateQueue, waitingOf, membersOf, memberQueries, mergedQuery, memberBody, groupKeyOf, mergeKeyOf, headQueries, isOverBroadPrefix, listQueue, pendingCalls, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };

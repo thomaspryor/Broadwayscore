@@ -9,7 +9,7 @@
  *   node scripts/backlog-forecast.js --sweep-src=<path to gap-url-find-sweep.js>   # forecast another checkout's config
  *
  * Backlogs:
- *   wayback-prefix-queue  ~/.broadwayscore-state/wayback-prefix/queue/*.json, rate from the lane lines in
+ *   wayback-prefix-queue  CDX calls left in ~/.broadwayscore-state/wayback-prefix/queue/*.json, rate from the lane lines in
  *                         gap-url-find-sweep.log + gap-recovery-nightly.log; schedule = the sweep's final drain
  *                         (SWEEP_DRAIN_H, while the sweep is unfinished or draining) then the nightly lane (WAYBACK_LANE_MIN).
  *   gap-recovery-open     openTotal from ~/.broadwayscore-state/gap-recovery/nightly.jsonl, net decline over 7 days.
@@ -83,7 +83,12 @@ function build({ extraRows = [], env = process.env, now = Date.now(), sweepSrc =
 
   // ---- wayback prefix queue ----
   let queued = null;
-  try { queued = fs.readdirSync(path.join(state, 'wayback-prefix', 'queue')).filter((f) => f.endsWith('.json')).length; } catch { notes.push('wayback prefix queue dir unreadable'); }
+  // BRO-8949: count the CDX calls left (the unit of the lane's "cached N" rate), not queue files; file count as fallback.
+  const laneDir = path.join(state, 'wayback-prefix');
+  try { queued = fs.readdirSync(path.join(laneDir, 'queue')).filter((f) => f.endsWith('.json')).length; } catch { notes.push('wayback prefix queue dir unreadable'); }
+  if (queued) {
+    try { const W = require('./lib/wayback-query-plan'); queued = W.pendingCalls(W.listQueue({ dir: laneDir }), { cacheRead: (q) => W.readPrefixCache(q, { dir: laneDir, now }) }); } catch (e) { notes.push(`wayback queue counted as files (${String((e && e.message) || e).slice(0, 80)})`); }
+  }
   const laneRate = sweepRate.ratePerLaneHour > 0 ? sweepRate.ratePerLaneHour : nightlyRate.ratePerLaneHour;
   const duty = sweepRate.duty !== null ? sweepRate.duty : 2 / 3; // 30-min chunks with 15-min rests
   const nightlyLaneRate = nightlyRate.runs ? nightlyRate.ratePerLaneHour : laneRate; // unmeasured nightly: assume the sweep's rate
@@ -92,7 +97,7 @@ function build({ extraRows = [], env = process.env, now = Date.now(), sweepSrc =
   if (laneMin > 0) phases.push({ label: 'nightly lane', hoursPerDay: laneMin / 60, days: Infinity, ratePerHour: nightlyLaneRate });
   const results = [];
   if (queued !== null) {
-    const r = F.forecast({ name: 'wayback-prefix-queue', size: queued, ratePerHour: laneRate, rate24h: cached24h, phases, thresholdDays: threshold, unit: 'queries' });
+    const r = F.forecast({ name: 'wayback-prefix-queue', size: queued, ratePerHour: laneRate, rate24h: cached24h, phases, thresholdDays: threshold, unit: 'CDX calls' });
     r.measured = { cached24h, sweepRuns24h: sweepRate.runs, sweepLaneHours24h: sweepRate.laneHours, duty: duty === null ? null : Math.round(duty * 100) / 100, nightlyRuns7d: nightlyRate.runs, nightlyCached7d: nightlyRate.cached, nightlyRatePerLaneHour: Math.round(nightlyLaneRate * 10) / 10, drainH: drainHours, drainLeftH: Math.round(drainLeftH), laneMin };
     r.line += `; measured ${cached24h} cached in 24h (${sweepRate.runs} sweep lane runs, ${sweepRate.laneHours} lane-h), nightly lane ${nightlyRate.cached} cached in ${nightlyRate.runs} run(s) over 7d; SWEEP_DRAIN_H=${drainHours} WAYBACK_LANE_MIN=${laneMin}`;
     results.push(r);
