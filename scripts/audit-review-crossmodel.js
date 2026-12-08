@@ -333,9 +333,34 @@ function judge(rec) {
   out.belongs = vote((m) => (m.reviewsProduction === 'yes' ? true : m.reviewsProduction === 'no' ? false : null), true);
   return out;
 }
-let rvCache; function rematch(rows) {
-  rvCache = rvCache || reviewsByShow();
-  for (const r of rows) { const ours = rvCache.get(r.id) || []; for (const x of r.found) { const have = ours.some((o) => (o.url && host(o.url) === host(x.url) && host(x.url)) || sameOutlet(o.outlet, x.outlet)); if (x.inOurs && !have) { x.inOurs = false; x.rematched = true; } } }
+/** Tier of the registry outlet whose domain is the url's site, by the current host() (null when none). */
+function tierFor(url, reg) {
+  const h = host(url); if (!h) return null;
+  const o = Object.values(reg || {}).find((v) => v && v.domain && host(`https://${v.domain}`) === h);
+  return o ? (o.tier ?? null) : null;
+}
+/**
+ * Pure (BRO-6018): re-judge stored completeness rows against today's reviews and registry.
+ * - inOurs both ways: a row stored as missing that reviews.json now holds is marked present
+ *   (recovered), so the report's miss rate falls as misses are ingested. Before, rematch only
+ *   ever turned present into missing and the rate could never improve.
+ * - tierHint from the current host matcher: rows stored under an older matcher carried a
+ *   tier-1 hint for small .co.uk blogs (Theos, whynow, West End Evenings, SW Londoner).
+ */
+function rematchRows(rows, rvByShow, reg) {
+  for (const r of rows) {
+    const ours = rvByShow.get(r.id) || [];
+    for (const x of r.found) {
+      const have = ours.some((o) => (o.url && host(o.url) === host(x.url) && host(x.url)) || sameOutlet(o.outlet, x.outlet));
+      if (x.inOurs && !have) { x.inOurs = false; x.rematched = true; } else if (!x.inOurs && have) { x.inOurs = true; x.recovered = true; }
+      if (reg) x.tierHint = tierFor(x.url, reg);
+    }
+  }
+  return rows;
+}
+let rvCache; let regCache; function rematch(rows) {
+  rvCache = rvCache || reviewsByShow(); regCache = regCache || registry();
+  return rematchRows(rows, rvCache, regCache);
 }
 /** Fetch pages for completeness rows the old host matcher wrongly marked as ours (no model spend). */
 async function cmdReverify() {
@@ -467,7 +492,8 @@ function cmdInventory() {
   for (const c of cs) { const rows = shows.filter(cohortFilter(c)); const w = rows.filter((s) => rv.has(s.id)); console.log(`${c}\tshows ${rows.length}\twith reviews ${w.length}\treviews ${w.reduce((a, s) => a + rv.get(s.id).length, 0)}`); }
 }
 
-(async () => {
+module.exports = { rematchRows, tierFor, host };
+if (require.main === module) (async () => {
   const { hasHelpFlag } = require('./lib/cli-help.js');
   if (hasHelpFlag(process.argv.slice(2))) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 24).join('\n')); return; }
   const cmd = process.argv[2];
