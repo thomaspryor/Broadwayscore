@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-5401",
   "planId": "04105848-6e11-4f43-918d-21e2d6dbac3a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T09:13:24.575Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,29 @@
         "description": "Bare duplicate (duplicateTextOf usatoday--elysa.json, same article URL on usatoday30 host)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T10:35:39.257Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted fences-2010/variety--david-rooney.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted scandalous-2012/variety--marilyn-stasio.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-2003/usatoday--elysa.json criticName: \"Elysa\" -> \"Elysa Gardner\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted wicked-2003/usatoday30--elysa-gardner.json"
+    }
+  ],
+  "executedIn": "ci"
 }
