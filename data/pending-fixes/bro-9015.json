@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9015",
   "planId": "d7bc19ad-fead-4cd2-aedb-f74f89a2b8a5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T17:16:16.164Z",
   "submitter": {
     "name": null,
@@ -114,5 +114,59 @@
         "description": "commercial.json: its-a-wonderful-life-a-live-radio-play.capitalizationSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T19:34:08.190Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalizationSource updated for here-there-are-blueberries"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalizationSource updated for other-desert-cities"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalizationSource updated for damn-yankees"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalizationSource updated for much-ado-about-nothing"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalization updated for dolly-an-original-musical"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalizationBasis updated for dolly-an-original-musical"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalizationSource updated for dolly-an-original-musical"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalization updated for its-a-wonderful-life-a-live-radio-play"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalizationBasis updated for its-a-wonderful-life-a-live-radio-play"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalizationSource updated for its-a-wonderful-life-a-live-radio-play"
+    }
+  ],
+  "executedIn": "ci"
 }
