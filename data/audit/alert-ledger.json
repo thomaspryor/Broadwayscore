@@ -36340,25 +36340,23 @@
       "resolveReason": "absent"
     },
     "scraper-cost-report:workflow-failures": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "Scraper workflows failed 9 times this week, find and fix the cause",
+      "title": "Scraper workflows failed 7 times this week, find and fix the cause",
       "firstSeen": "2026-11-02T22:35:44.397Z",
-      "incidentOpenedAt": "2026-11-24T01:34:45.129Z",
-      "lastSeen": "2026-11-24T01:34:45.129Z",
-      "lastNotifiedAt": "2026-11-24T01:34:45.129Z",
+      "incidentOpenedAt": "2026-12-08T03:21:04.071Z",
+      "lastSeen": "2026-12-08T03:21:04.071Z",
+      "lastNotifiedAt": "2026-12-08T03:21:04.071Z",
       "lastSurfacedAt": null,
-      "notifyCount": 4,
+      "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-6866",
+      "linearIdentifier": "BRO-8968",
       "dispatch": {
-        "requestedAt": "2026-11-02T22:35:44.397Z",
+        "requestedAt": "2026-12-08T03:21:04.071Z",
         "mode": "dispatch-at-filing",
-        "runId": "41538149599",
-        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/41538149599"
-      },
-      "resolvedAt": "2026-12-01T04:25:19.825Z",
-      "resolveReason": "clear in this week's cost report"
+        "runId": "47977684071",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47977684071"
+      }
     },
     "scraper-cost-report:browserbase-spike": {
       "status": "resolved",
