@@ -268,6 +268,32 @@ test('scorePlaybillUrl ranks an exact-title candidate above a relaxed one (BRO-2
 // on 'serp-error' — an unresolved class. The fixture id is deliberately absent
 // from data/playbill-urls.json (read from the real repo regardless of
 // --data-dir, by design) so the cache cannot short-circuit ahead of that.
+test('a named --show that the sweeps exempt (AU regional) answers EXEMPT and exits 0 without a lookup (BRO-8415 follow-up)', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vsv-exempt-'));
+  try {
+    const au = {
+      id: 'bro-8415-fixture-au-show-regional-2099', title: 'BRO-8415 Fixture AU Show', venue: 'Theatre Royal, Sydney, NSW',
+      category: 'regional', openingDate: '2099-01-01',
+      evidenceUrls: ['https://example.com/review-one', 'https://example.org/review-two'],
+    };
+    assert.equal(isExemptFromPlaybillCheck(au), true, 'fixture must be one the sweeps exempt');
+    fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify([au]));
+    const res = spawnSync(process.execPath, [
+      path.join(REPO_ROOT, 'scripts', 'validate-show-venue.js'), `--show=${au.id}`, '--dry-run', `--data-dir=${tmp}`,
+    ], {
+      encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+      env: { ...process.env, SCRAPINGBEE_API_KEY: '', BRIGHTDATA_TOKEN: '', SCRAPINGDOG_API_KEY: '', VENUE_AUDIT_PATH: path.join(tmp, 'venue-date-mismatches.json') },
+    });
+    if (res.error) throw res.error;
+    const out = `${res.stdout || ''}${res.stderr || ''}`;
+    assert.equal(res.status, 0, `an exempt named show is answered, not unresolved (exit 3). Output:\n${out}`);
+    assert.match(out, /EXEMPT: bro-8415-fixture-au-show-regional-2099/);
+    assert.doesNotMatch(out, /was NOT validated/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test('validate-show-venue exits non-zero when an explicitly named --show cannot be validated (BRO-2821)', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vsv-named-'));
   try {
