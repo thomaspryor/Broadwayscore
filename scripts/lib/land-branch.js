@@ -1119,7 +1119,7 @@ function landBranch(o) {
           if (Array.isArray(last.files)) for (const d of GENERATED_DOC_PATHS) if (!last.files.includes(d)) last.files.push(d);
         }
       }
-      let files = git(['diff', '--name-only', `${baseSha}...HEAD`], workdir).split('\n').filter(Boolean);
+      let files = git(['diff', '--name-only', '--no-renames', `${baseSha}...HEAD`], workdir).split('\n').filter(Boolean);
       log(`[land] attempt ${attempt}/${maxAttempts}: rebased onto ${baseSha.slice(0, 10)}, ${files.length} file(s) changed${train.length ? ` (train: ${branch} + ${train.map((r) => r.branch).join(', ')})` : ''} — running checks`);
 
       let results;
@@ -1139,7 +1139,7 @@ function landBranch(o) {
           train = [];
           discardResidue('train red');
           git(['reset', '-q', '--hard', holderHead], workdir);
-          files = git(['diff', '--name-only', `${baseSha}...HEAD`], workdir).split('\n').filter(Boolean);
+          files = git(['diff', '--name-only', '--no-renames', `${baseSha}...HEAD`], workdir).split('\n').filter(Boolean);
           // A combined tree just tested red: never the small re-check here.
           results = checks({ cwd: workdir, changedFiles: files, baseSha, repoDir, log, forceFullRecheck: true }) || [];
         }

@@ -103,8 +103,11 @@ function main() {
       const base = result && (result.baseSha || null);
       if (deploy && base) {
         const cmp = gh(`repos/${repo}/compare/${deploy.sha}...${base}`);
-        const list = Array.isArray(cmp.files) ? cmp.files.map((f) => f.filename) : null;
-        pendingFiles = list && list.length < COMPARE_FILE_CAP ? list : null;
+        // A rename shows both names (previous_filename), so a site file moved out of a site path still counts.
+        const list = cmp && (cmp.status === 'ahead' || cmp.status === 'behind') && Array.isArray(cmp.files)
+          ? cmp.files.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean))
+          : null;
+        pendingFiles = list && Number(cmp.total_commits) >= 0 && cmp.files.length < COMPARE_FILE_CAP ? list : null;
       }
     } catch (e) {
       console.log(`[land-deploy-relevance] lookup failed (${String(e.message).split('\n')[0]}); dispatching`);

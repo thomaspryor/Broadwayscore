@@ -67,3 +67,16 @@ test('land.yml wires the filter fail-open and keeps the kill switches', () => {
   assert.match(y, /LAND_DEPLOY_PATH_FILTER_DISABLED: \$\{\{ vars\.LAND_DEPLOY_PATH_FILTER_DISABLED \}\}/);
   assert.match(y, /vars\.LAND_DEPLOY_DISPATCH_DISABLED != 'true'/);
 });
+test('recency bound never exceeds the gate min interval (clocks differ, bound must stay tight)', async () => {
+  const { DEFAULT_MAX_DEPLOY_AGE_MIN } = require('../../scripts/lib/land-deploy-relevance.js');
+  assert.ok(DEFAULT_MAX_DEPLOY_AGE_MIN <= gate.DEFAULT_MIN_INTERVAL_MIN);
+});
+test('land-branch computes landed files with --no-renames so a rename shows both names', () => {
+  const y = fs.readFileSync(new URL('../../scripts/lib/land-branch.js', import.meta.url), 'utf8');
+  assert.equal(/'diff', '--name-only', `\$\{baseSha\}\.\.\.HEAD`/.test(y), false);
+  assert.match(y, /'diff', '--name-only', '--no-renames', `\$\{baseSha\}\.\.\.HEAD`/);
+});
+test('relevance helper reads previous_filename from compare', () => {
+  const y = fs.readFileSync(new URL('../../scripts/lib/land-deploy-relevance.js', import.meta.url), 'utf8');
+  assert.match(y, /previous_filename/);
+});
