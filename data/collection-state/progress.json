@@ -1,23 +1,30 @@
 {
   "processed": [
-    "lear-off-west-end-2026/hampstead-highgate-express--unknown.json"
+    "galileo-2026/nydailynews--chris-jones.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json"
+  ],
+  "failed": [
+    "galileo-2026/nydailynews--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "galileo-2026/nydailynews--chris-jones.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json"
+    ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [
-      "lear-off-west-end-2026/hampstead-highgate-express--unknown.json"
-    ],
+    "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-08T23:21:25.607Z",
-  "lastProcessed": "lear-off-west-end-2026/hampstead-highgate-express--unknown.json",
+  "startTime": "2026-12-08T23:21:56.302Z",
+  "lastProcessed": "galileo-2026/onstage-blog--chris-peterson.json",
   "log": []
 }
