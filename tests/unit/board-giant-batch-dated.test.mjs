@@ -48,6 +48,7 @@ test('decide: only a passing strong check closes', () => {
   assert.equal(rules.decide({ cmd: strong, strong: true, result: { status: 'pass', detail: 'passed on retry (first run flaked)' } }).action, 'keep');
   assert.equal(rules.decide({ cmd: 'npx tsc --noEmit', strong: false, result: { status: 'pass' } }).action, 'keep');
   assert.equal(rules.decide({ cmd: strong, strong: true, prepassed: true, result: { status: 'pass' } }).action, 'keep');
+  assert.equal(rules.decide({ cmd: strong, strong: true, commentedAfterStamp: true, result: { status: 'pass' } }).action, 'keep');
   assert.equal(rules.decide({ cmd: strong, strong: true, result: { status: 'unverifiable', detail: 'exit 3' } }).action, 'keep');
   assert.equal(rules.decide({ cmd: strong, strong: true, result: { status: 'fail', detail: 'assert' } }).action, 'handback');
   assert.equal(rules.decide({ cmd: null, strong: false, result: null }).action, 'keep');

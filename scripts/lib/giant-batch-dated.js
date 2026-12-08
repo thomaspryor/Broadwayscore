@@ -63,11 +63,11 @@ const isStreakCommand = (cmd) => /recurrence-detector\.js --check-class |check-a
 
 /**
  * The decision for one card. PURE.
- * @param {{card:object, cmd:string|null, strong:boolean, prepassed:boolean, result:{status:string,detail?:string|null}|null,
+ * @param {{card:object, cmd:string|null, strong:boolean, prepassed:boolean, commentedAfterStamp?:boolean, result:{status:string,detail?:string|null}|null,
  *          stampAtMs:number|null, nowMs:number}} o
  * @returns {{action:'close'|'keep'|'handback', why:string}}
  */
-function decide({ cmd, strong, prepassed = false, result, stampAtMs = null, nowMs = Date.now() }) {
+function decide({ cmd, strong, prepassed = false, commentedAfterStamp = false, result, stampAtMs = null, nowMs = Date.now() }) {
   if (!cmd) return { action: 'keep', why: 'no runnable acceptance command on the card' };
   if (!result) return { action: 'keep', why: 'check was not run' };
   const detail = String(result.detail || '');
@@ -75,6 +75,9 @@ function decide({ cmd, strong, prepassed = false, result, stampAtMs = null, nowM
     if (/retry/i.test(detail)) return { action: 'keep', why: 'passed only on the flake retry, not proof' };
     if (!strong) return { action: 'keep', why: 'check passes, but it is a generic check (file exists, whole build or whole data validation), not proof of this card' };
     if (prepassed) return { action: 'keep', why: 'VERIFY-PREPASSED: this command passed before the work, so a pass proves nothing' };
+    // The nightly rule (commentsAfterStampBlockClose): a person or session wrote on the card after its stamp, so the
+    // stamp's test may no longer be the whole story (BRO-8949: an owner decision landed after it). Gemini ship-check finding.
+    if (commentedAfterStamp) return { action: 'keep', why: 'check passes, but someone commented after the RECHECK-AFTER stamp, so the test may not be the whole proof' };
     return { action: 'close', why: 'real test passed on fresh origin/main' };
   }
   if (result.status === 'fail') {
