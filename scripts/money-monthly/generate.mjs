@@ -1,7 +1,8 @@
 // BRO-6773: generate the monthly Profitability Scorecard email PREVIEW.
 // Writes <out>/money-monthly-<key>.html + .meta.json. Sends nothing.
 // Flags: --data=DIR (default repo data/)  --today=YYYY-MM-DD  --month=YYYY-MM  --since=YYYY-MM-DD (catch-up)
-//        --out=DIR  --write-snapshot (persist the estimate baseline for next month)
+//        --out=DIR  --baseline=FILE (commercial.json as of the window start: the "was" side of
+//        estimate and cost moves)  --baseline-sha=SHA  --baseline-as-of=ISO (recorded in meta)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -11,7 +12,7 @@ const L = require('./lib.js');
 const { renderHtml } = require('./render.js');
 
 if (hasHelpFlag(process.argv.slice(2))) {
-  console.log('Usage: node scripts/money-monthly/generate.mjs [--today=D] [--month=YYYY-MM] [--since=D] [--out=DIR] [--write-snapshot]\nPreview only. Never sends.');
+  console.log('Usage: node scripts/money-monthly/generate.mjs [--today=D] [--month=YYYY-MM] [--since=D] [--out=DIR] [--data=DIR] [--baseline=FILE] [--baseline-sha=SHA] [--baseline-as-of=ISO]\nPreview only. Never sends.');
   process.exit(0);
 }
 const arg = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3) || undefined;
@@ -19,15 +20,19 @@ const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..',
 const today = arg('today') || new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 const outDir = arg('out') || path.join(repo, 'data/money-monthly/drafts');
 const dataDir = arg('data') || path.join(repo, 'data');
-const snapPath = path.join(repo, 'data/money-monthly/snapshot.json');
 
 const commercial = JSON.parse(fs.readFileSync(path.join(dataDir, 'commercial.json'), 'utf8')).shows;
 const shows = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf8')).shows;
-let snapshot = null;
-try { snapshot = JSON.parse(fs.readFileSync(snapPath, 'utf8')).entries; } catch (e) { if (e.code !== 'ENOENT') throw e; }
+let grossesWeeks = null;
+try { grossesWeeks = JSON.parse(fs.readFileSync(path.join(dataDir, 'grosses-history.json'), 'utf8')).weeks; } catch (e) { if (e.code !== 'ENOENT') throw e; }
+// BRO-9015: the baseline is commercial.json as it stood at the window start, fetched from the
+// private data repo's history by the workflow (the old Actions-cache snapshot was evicted after
+// 7 days, so no issue ever had one). A missing baseline is loud, never silent.
+const baselineFile = arg('baseline');
+const snapshot = baselineFile ? L.snapshotOf(JSON.parse(fs.readFileSync(baselineFile, 'utf8')).shows) : null;
 
 const window = L.resolveWindow({ today, month: arg('month'), since: arg('since') });
-const issue = L.buildIssue({ commercial, shows, snapshot, window });
+const issue = L.buildIssue({ commercial, shows, snapshot, window, grossesWeeks });
 const subject = L.buildSubject(issue);
 const html = renderHtml(issue);
 if (/—/.test(html) || /—/.test(subject)) throw new Error('em dash in email copy');
@@ -35,12 +40,11 @@ if (/—/.test(html) || /—/.test(subject)) throw new Error('em dash in email c
 fs.mkdirSync(outDir, { recursive: true });
 const slug = `money-monthly-${window.monthKey}`;
 fs.writeFileSync(path.join(outDir, `${slug}.html`), html);
-fs.writeFileSync(path.join(outDir, `${slug}.meta.json`), JSON.stringify({ subject, window, quiet: issue.quiet, hasBaseline: issue.hasBaseline, counts: Object.fromEntries(Object.entries(issue.sections).map(([k, v]) => [k, v.length])) }, null, 2));
-if (process.argv.includes('--write-snapshot')) {
-  fs.mkdirSync(path.dirname(snapPath), { recursive: true });
-  fs.writeFileSync(snapPath, JSON.stringify({ asOf: today, entries: L.snapshotOf(commercial) }));
-}
+fs.writeFileSync(path.join(outDir, `${slug}.meta.json`), JSON.stringify({ subject, window, quiet: issue.quiet, hasBaseline: issue.hasBaseline, baselineSha: arg('baseline-sha') || null, baselineAsOf: arg('baseline-as-of') || null, boxOffice: !!issue.boxOffice, counts: Object.fromEntries(Object.entries(issue.sections).map(([k, v]) => [k, v.length])) }, null, 2));
 console.log(`subject: ${subject}`);
 console.log(`file: ${path.join(outDir, `${slug}.html`)}`);
-console.log(`counts: ${JSON.stringify(Object.fromEntries(Object.entries(issue.sections).map(([k, v]) => [k, v.length])))} baseline=${issue.hasBaseline}`);
+console.log(`counts: ${JSON.stringify(Object.fromEntries(Object.entries(issue.sections).map(([k, v]) => [k, v.length])))} boxOffice=${!!issue.boxOffice} baseline=${issue.hasBaseline}`);
+if (!issue.hasBaseline) console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}no estimate baseline (--baseline): estimate moves and "we had" running costs are left out of this issue`);
+if (issue.unexplainedMoves.length) console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}estimate moves held back (cost relabel with no new figure, or a model-wide shift): ${issue.unexplainedMoves.join(', ')}`);
+if (!issue.boxOffice) console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: '}no grosses weeks in the window: the box office section is left out`);
 if (issue.undatedCapitalization.length) console.log(`WARN: capitalization added this window with an undated citation, left out (add the publication date to capitalizationSource): ${issue.undatedCapitalization.join(", ")}`);

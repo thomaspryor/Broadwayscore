@@ -3,11 +3,22 @@
 // Preview-only: nothing here sends or creates a broadcast (CLAUDE.md §17).
 
 const { isLossDesignation, isRecoupedDesignation } = require('../lib/commercial-designations');
+const { weekTotal, priorYearWeekKey } = require('../lib/grosses-aggregate');
 const isFinalDesignation = (d) => isLossDesignation(d) || isRecoupedDesignation(d);
 
 // A firstAdded day with more than this many entries is a bulk backfill, not news.
 const BULK_DAY_THRESHOLD = 8;
 const ESTIMATE_MOVE_MIN_PTS = 15;
+// A reported weekly running cost is news when its citation is dated in the window and,
+// if we held a figure at the last issue, it moved by at least this share.
+const COST_MOVE_MIN_SHARE = 0.10;
+const REPORTED_COST_METHODS = new Set(['trade-reported', 'producer-confirmed']);
+// A capitalization already on the scorecard is news again when a dated source in the window revises it by this share.
+const CAP_REVISION_MIN_SHARE = 0.05;
+// More label-only estimate moves than this in one issue means the model itself changed: none are reported.
+const MAX_UNEXPLAINED_MOVES = 5;
+// A box office week is called a record only when it beats this many comparable prior-year weeks.
+const RECORD_MIN_YEARS = 10;
 const MAX_ITEMS = 5;
 const SITE = 'https://broadwayscorecard.com';
 
@@ -37,6 +48,19 @@ function resolveWindow({ today, month, since }) {
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const pad = (n) => String(n).padStart(2, '0');
   return { start: `${y}-${pad(m)}-01`, end: `${y}-${pad(m)}-${pad(last)}`, label: MONTHS[m - 1], monthKey: `${y}-${pad(m)}`, catchup: false };
+}
+
+// UTC instant of midnight in New York on a YYYY-MM-DD date (EDT -04:00 or EST -05:00 by date):
+// the "as of" moment for the estimate baseline fetched from the data repo's history.
+function nyMidnightUtc(iso) {
+  // Midnight itself decides the offset: DST changes at 2am, so noon on Nov 1 or Mar 8 would mislead.
+  const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
+  for (const off of ['04', '05']) {
+    const at = `${iso}T${off}:00:00Z`;
+    const p = Object.fromEntries(fmt.formatToParts(new Date(at)).map((x) => [x.type, x.value]));
+    if (`${p.year}-${p.month}-${p.day}` === iso && p.hour === '00') return at;
+  }
+  throw new Error(`no New York midnight found for ${iso}`);
 }
 
 function usd(n) {
@@ -83,6 +107,16 @@ function capitalizationPublishedDate(src, notAfter) {
 const CAP_GRACE_DAYS = 7;
 const daysBefore = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
 
+// One guard for "this capitalization figure is a cited, public number" (BRO-9015). Placeholder
+// citations ("No verified public source found", "Not publicly disclosed ...") are not citations.
+const NO_CITATION_RE = /^\s*(no verified|not publicly|no public|not disclosed)/i;
+function hasCitedCapitalization(e) {
+  return !!e && Number.isFinite(e.capitalization) && !!e.capitalizationSource && !NO_CITATION_RE.test(e.capitalizationSource) && !e.modelCapitalizationEstimate;
+}
+const capOf = (e) => (hasCitedCapitalization(e) ? { value: e.capitalization, upTo: e.capitalizationBasis === 'maximum' } : null);
+// Outlet named at the start of a citation: "Broadway Journal (Nov 23, 2026): ..." -> "Broadway Journal".
+const outletOf = (src) => { const m = /^\s*([^(:;]{2,40}?)\s*[(:]/.exec(String(src || '')); return m ? m[1].trim() : null; };
+
 function bulkDays(commercial) {
   const counts = {};
   for (const e of Object.values(commercial)) {
@@ -97,19 +131,86 @@ function snapshotOf(commercial) {
   const out = {};
   for (const [slug, e] of Object.entries(commercial)) {
     if (!e) continue;
-    out[slug] = { pct: midOf(e.modelRecoupmentPct), cap: Number.isFinite(e.capitalization) ? e.capitalization : null, designation: e.designation || null };
+    out[slug] = {
+      pct: midOf(e.modelRecoupmentPct),
+      cap: Number.isFinite(e.capitalization) ? e.capitalization : null,
+      capUpTo: e.capitalizationBasis === 'maximum',
+      nut: Number.isFinite(e.weeklyRunningCost) ? e.weeklyRunningCost : null,
+      method: e.costMethodology || null,
+      designation: e.designation || null,
+    };
   }
   return out;
 }
 
-function buildIssue({ commercial, shows, snapshot, window: w }) {
+// Box office for the weeks that END inside the window (Broadway weeks end Sunday).
+// Market totals, prior-year comparison, the month's top week, and the top grossers.
+function boxOffice(weeks, w, titleOf) {
+  if (!weeks) return null;
+  const keys = Object.keys(weeks).sort();
+  const inWindow = keys.filter((k) => k >= w.start && k <= w.end);
+  const rows = inWindow.map((key) => {
+    const total = weekTotal(weeks, key);
+    const priorKey = priorYearWeekKey(keys, key);
+    const prior = priorKey ? weekTotal(weeks, priorKey) : null;
+    return { key, total, prior, shows: Object.keys(weeks[key] || {}).length };
+  }).filter((r) => r.total);
+  if (!rows.length) return null;
+  const pct = (a, b) => (a != null && b ? Math.round(((a - b) / b) * 1000) / 10 : null);
+  const total = rows.reduce((n, r) => n + r.total, 0);
+  const priorAll = rows.every((r) => r.prior) ? rows.reduce((n, r) => n + r.prior, 0) : null;
+  const top = rows.reduce((a, b) => (b.total > a.total ? b : a));
+  // Record: beats the same week of every earlier year we hold (at least RECORD_MIN_YEARS of them).
+  let comparable = 0; let beatsAll = true;
+  for (let back = 1; back <= 40; back++) {
+    const k = priorYearWeekKey(keys, top.key, { yearsBack: back, maxDays: 4 });
+    const t = k ? weekTotal(weeks, k) : null;
+    if (!t) continue;
+    comparable++;
+    if (t >= top.total) beatsAll = false;
+  }
+  const bySlug = {};
+  for (const r of rows) {
+    for (const [slug, v] of Object.entries(weeks[r.key])) {
+      if (!titleOf(slug) || !v || typeof v.gross !== 'number') continue;
+      bySlug[slug] = (bySlug[slug] || 0) + v.gross;
+    }
+  }
+  const topGrossers = Object.entries(bySlug).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([slug, gross]) => ({ slug, title: titleOf(slug), gross, url: `${SITE}/show/${slug}` }));
+  return {
+    weeks: rows.length,
+    firstWeek: rows[0].key,
+    lastWeek: rows[rows.length - 1].key,
+    total,
+    yoyPct: pct(total, priorAll),
+    topWeek: { key: top.key, total: top.total, shows: top.shows, yoyPct: pct(top.total, top.prior), record: beatsAll && comparable >= RECORD_MIN_YEARS, comparableYears: comparable },
+    topGrossers,
+  };
+}
+
+// Latest week inside the window for one show: { key, gross, capacity } or null.
+function lastWeekInWindow(weeks, slug, w, notAfter) {
+  if (!weeks) return null;
+  const end = notAfter && notAfter < w.end ? notAfter : w.end;
+  const keys = Object.keys(weeks).filter((k) => k >= w.start && k <= end && weeks[k][slug] && typeof weeks[k][slug].gross === 'number').sort();
+  if (!keys.length) return null;
+  const k = keys[keys.length - 1]; const v = weeks[k][slug];
+  return { key: k, gross: v.gross, capacity: typeof v.capacity === 'number' ? v.capacity : null };
+}
+
+function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null }) {
   const bySlug = new Map(shows.filter((s) => s.market === 'broadway').map((s) => [s.slug, s]));
+  const isBroadway = (show) => !!show && (show.category || 'broadway') === 'broadway' && show.type !== 'tour';
+  const inWin = (d) => !!d && d >= w.start && d <= w.end;
   const bulk = bulkDays(commercial);
   const link = (slug) => `${SITE}/show/${slug}`;
 
   const recoupments = [];
   const closings = [];
+  const openings = [];
+  const costs = [];
   const capitalization = [];
+  const unexplainedMoves = [];
   const undatedCapitalization = [];
   for (const [slug, e] of Object.entries(commercial)) {
     const show = bySlug.get(slug);
@@ -117,8 +218,25 @@ function buildIssue({ commercial, shows, snapshot, window: w }) {
     if (isRecoupmentNews(e, w) && !bulk.has(String(e.firstAdded || '').slice(0, 10))) {
       recoupments.push({ slug, title: show.title, date: e.recoupedDate, designation: e.designation, url: link(slug) });
     }
-    if (show.status === 'closed' && show.closingDate >= w.start && show.closingDate <= w.end && isFinalDesignation(e.designation) && !e.nonprofitOrg) {
-      closings.push({ slug, title: show.title, closed: show.closingDate, designation: e.designation, capitalization: e.modelCapitalizationEstimate ? null : (e.capitalization || null), url: link(slug) });
+    // Closings: a final label, or (BRO-9015) a commercial run that ended with no recoupment
+    // announced. A recouped:true run still labeled TBD is a data gap, not a loss story: skipped.
+    const final = isFinalDesignation(e.designation);
+    if (show.status === 'closed' && inWin(show.closingDate) && isBroadway(show) && !e.nonprofitOrg && (final || !e.recouped)) {
+      const lastWeek = lastWeekInWindow(grossesWeeks, slug, w, show.closingDate);
+      closings.push({ slug, title: show.title, closed: show.closingDate, opened: show.openingDate || null, final, designation: final ? e.designation : null, cap: capOf(e), finalWeekGross: lastWeek ? lastWeek.gross : null, url: link(slug) });
+    }
+    if (inWin(show.openingDate) && isBroadway(show) && !e.nonprofitOrg) {
+      const cap = capOf(e);
+      const lastWeek = lastWeekInWindow(grossesWeeks, slug, w);
+      if (cap || lastWeek) openings.push({ slug, title: show.title, opened: show.openingDate, cap, lastWeek, url: link(slug) });
+    }
+    // A newly reported weekly running cost (dated citation in the window).
+    const costPub = REPORTED_COST_METHODS.has(e.costMethodology) ? capitalizationPublishedDate(e.weeklyRunningCostSource, w.end) : null;
+    if (costPub && inWin(costPub) && Number.isFinite(e.weeklyRunningCost) && !e.nonprofitOrg && (show.status !== 'closed' || inWin(show.closingDate))) {
+      const was = snapshot && snapshot[slug] && Number.isFinite(snapshot[slug].nut) ? snapshot[slug].nut : null;
+      if (was == null || Math.abs(e.weeklyRunningCost - was) / was >= COST_MOVE_MIN_SHARE) {
+        costs.push({ slug, title: show.title, nut: e.weeklyRunningCost, was, outlet: outletOf(e.weeklyRunningCostSource) });
+      }
     }
     // BRO-6871: a capitalization figure is news only when its source was published inside the
     // window (Oct 2026 issue listed an Aug article and a Jan 2025 SEC filing as "new" because we
@@ -129,10 +247,12 @@ function buildIssue({ commercial, shows, snapshot, window: w }) {
     const publishedInWindow = !!pub && ((pub >= w.start && pub <= w.end) || lateIngest);
     const prev = snapshot && snapshot[slug];
     const alreadyHad = !!prev && prev.cap != null; // on the scorecard at the last issue: not new, whatever the citation says
+    // ...unless a source dated in the window revised it (Operation Mincemeat: "up to $14.5M" -> $12M actual, Nov 2026).
+    const revised = alreadyHad && Number.isFinite(e.capitalization) && Math.abs(e.capitalization - prev.cap) / prev.cap >= CAP_REVISION_MIN_SHARE;
     const current = show.status !== 'closed' || (show.closingDate >= w.start && show.closingDate <= w.end); // an old closed show added late is backfill, not news
-    if (publishedInWindow && !alreadyHad && current && Number.isFinite(e.capitalization) && e.capitalizationSource && !/^no verified/i.test(e.capitalizationSource) && !e.modelCapitalizationEstimate && !e.nonprofitOrg) {
-      capitalization.push({ slug, title: show.title, capitalization: e.capitalization, source: e.capitalizationSource, url: link(slug) });
-    } else if (!pub && current && fa && fa >= w.start && fa <= w.end && Number.isFinite(e.capitalization) && e.capitalizationSource && !/^no verified/i.test(e.capitalizationSource) && !e.modelCapitalizationEstimate) {
+    if (publishedInWindow && (!alreadyHad || revised) && current && hasCitedCapitalization(e) && !e.nonprofitOrg) {
+      capitalization.push({ slug, title: show.title, value: e.capitalization, upTo: e.capitalizationBasis === 'maximum', was: revised ? prev.cap : null, wasUpTo: revised ? !!prev.capUpTo : false, outlet: outletOf(e.capitalizationSource) });
+    } else if (!pub && current && fa && fa >= w.start && fa <= w.end && hasCitedCapitalization(e)) {
       undatedCapitalization.push(slug); // added this window but citation has no date: cannot prove it is new
     }
   }
@@ -144,13 +264,37 @@ function buildIssue({ commercial, shows, snapshot, window: w }) {
       const now = midOf(e.modelRecoupmentPct);
       if (now == null || prev.pct == null) continue;
       const delta = Math.round(now - prev.pct);
-      if (Math.abs(delta) >= ESTIMATE_MOVE_MIN_PTS) moves.push({ slug, title: show.title, from: Math.round(prev.pct), to: Math.round(now), delta, url: link(slug) });
+      if (Math.abs(delta) < ESTIMATE_MOVE_MIN_PTS) continue;
+      // Why it moved. Same capitalization and running cost with a different cost label is a data
+      // relabel, not news (The Great Gatsby, Nov 2026: $900K relabeled as a Reddit estimate moved the
+      // estimate 56% -> 4% on steady grosses). Those are held back.
+      const nutChanged = Number.isFinite(e.weeklyRunningCost) && prev.nut != null && e.weeklyRunningCost !== prev.nut;
+      const capChanged = Number.isFinite(e.capitalization) && prev.cap != null && e.capitalization !== prev.cap;
+      const relabel = !nutChanged && !capChanged && (e.costMethodology || null) !== (prev.method || null);
+      const move = { slug, title: show.title, from: Math.round(prev.pct), to: Math.round(now), delta, reason: capChanged ? 'capitalization' : nutChanged ? 'running cost' : 'box office', url: link(slug) };
+      if (relabel) unexplainedMoves.push(slug); else moves.push(move);
+    }
+    // Many grosses-only moves at once means the model changed, not the shows: report none of them.
+    const grossOnly = moves.filter((m) => m.reason === 'box office');
+    if (grossOnly.length > MAX_UNEXPLAINED_MOVES) {
+      for (const m of grossOnly) { unexplainedMoves.push(m.slug); moves.splice(moves.indexOf(m), 1); }
     }
     moves.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   }
+  // One row per show for newly reported figures: capitalization, running cost, and the estimate move they caused.
+  const figuresBySlug = new Map();
+  const fig = (slug, title) => { if (!figuresBySlug.has(slug)) figuresBySlug.set(slug, { slug, title, cap: null, nut: null, move: null, outlets: [], url: link(slug) }); return figuresBySlug.get(slug); };
+  for (const c of capitalization) { const f = fig(c.slug, c.title); f.cap = { value: c.value, upTo: c.upTo, was: c.was, wasUpTo: c.wasUpTo }; if (c.outlet) f.outlets.push(c.outlet); }
+  for (const c of costs) { const f = fig(c.slug, c.title); f.nut = { value: c.nut, was: c.was }; if (c.outlet && !f.outlets.includes(c.outlet)) f.outlets.push(c.outlet); }
+  for (let i = moves.length - 1; i >= 0; i--) {
+    const f = figuresBySlug.get(moves[i].slug);
+    if (f) { f.move = moves[i]; moves.splice(i, 1); }
+  }
+  const figures = [...figuresBySlug.values()].sort((a, b) => ((b.cap && b.cap.value) || 0) - ((a.cap && a.cap.value) || 0) || ((b.nut && b.nut.value) || 0) - ((a.nut && a.nut.value) || 0));
   recoupments.sort((a, b) => a.title.localeCompare(b.title));
-  closings.sort((a, b) => a.closed.localeCompare(b.closed));
-  capitalization.sort((a, b) => b.capitalization - a.capitalization);
+  closings.sort((a, b) => (b.final - a.final) || a.closed.localeCompare(b.closed));
+  openings.sort((a, b) => a.opened.localeCompare(b.opened));
+  const box = boxOffice(grossesWeeks, w, (slug) => (isBroadway(bySlug.get(slug)) ? bySlug.get(slug).title : null));
 
   // Headline stat: how closed Broadway shows with a final label ended up.
   let rec = 0; let loss = 0;
@@ -161,27 +305,38 @@ function buildIssue({ commercial, shows, snapshot, window: w }) {
   }
   const stat = rec + loss >= 20 ? { recouped: rec, total: rec + loss, pct: Math.round((100 * rec) / (rec + loss)) } : null;
 
-  const totals = { recoupments: recoupments.length, closings: closings.length, moves: moves.length, capitalization: capitalization.length };
+  const totals = { recoupments: recoupments.length, closings: closings.length, openings: openings.length, figures: figures.length, moves: moves.length };
   const sections = {
     recoupments: recoupments.slice(0, MAX_ITEMS),
     closings: closings.slice(0, MAX_ITEMS),
+    openings: openings.slice(0, MAX_ITEMS),
+    figures: figures.slice(0, MAX_ITEMS),
     moves: moves.slice(0, MAX_ITEMS),
-    capitalization: capitalization.slice(0, MAX_ITEMS),
   };
-  const newsCount = Object.values(totals).reduce((n, a) => n + a, 0);
-  return { window: w, sections, totals, stat, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization };
+  const newsCount = Object.values(totals).reduce((n, a) => n + a, 0) + (box ? 1 : 0);
+  return { window: w, sections, totals, boxOffice: box, stat, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
 }
 
+// Subject: the two strongest items, ranked recoupment > box office record > closing >
+// opening > new reported figures. Plain box office is the fallback.
 function buildSubject(issue) {
   const m = issue.window.catchup ? issue.window.label.replace('since ', 'Since ') : issue.window.label;
-  const { recoupments, closings } = issue.sections;
-  const nRec = issue.totals.recoupments; const nClose = issue.totals.closings;
   if (issue.quiet) return `Money Scorecard, ${m}: a quiet month, nothing new to report`;
+  const { recoupments, closings, openings, figures } = issue.sections;
+  const t = issue.totals; const box = issue.boxOffice;
   const bits = [];
-  if (nRec) bits.push(nRec === 1 ? `${recoupments[0].title} recouped` : `${nRec} recoupments`);
-  if (nClose) bits.push(nClose === 1 ? `${closings[0].title} closed as a ${closings[0].designation}` : `${nClose} closings with final labels`);
+  if (t.recoupments) bits.push(t.recoupments === 1 ? `${recoupments[0].title} recouped` : `${t.recoupments} recoupments`);
+  if (box && box.topWeek.record) bits.push('a record box office week');
+  if (t.closings) {
+    const c = closings[0];
+    if (t.closings > 1) bits.push(`${t.closings} closings`);
+    else bits.push(c.final ? `${c.title} closed as a ${c.designation}` : `${c.title} closed with no recoupment announced`);
+  }
+  if (t.openings) bits.push(t.openings === 1 ? `${openings[0].title} opened` : `${t.openings} openings`);
+  if (t.figures) bits.push(t.figures === 1 ? `new figures for ${figures[0].title}` : `new figures for ${t.figures} shows`);
+  if (!bits.length && box) bits.push(`${usd(box.total)} at the box office`);
   if (!bits.length) bits.push('new money data');
-  return `Money Scorecard, ${m}: ${bits.join(' and ')}`;
+  return `Money Scorecard, ${m}: ${bits.slice(0, 2).join(' and ')}`;
 }
 
-module.exports = { capitalizationPublishedDate, resolveWindow, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, isFinalDesignation };
+module.exports = { capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
