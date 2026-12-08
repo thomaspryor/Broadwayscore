@@ -267,6 +267,13 @@ describe('owner split (BRO-5433): technical In Review cards are not owner decisi
   ];
   const technical = [issue({ identifier: 'BRO-20' }), issue({ identifier: 'BRO-21', title: 'fix the scraper' })];
 
+  test('hasOwnerMarker: a worker DECISION NEEDED in a comment stops counting once the owner answered (BRO-8241)', () => {
+    const commentText = 'Report.\nDECISION NEEDED: Let the fast path handle Off-Broadway.\n**Owner decision** (answered by the owner through the email link, 2026-11-24 UTC)\n\nChose: Option A';
+    assert.equal(hasOwnerMarker(issue({ description: 'plain', commentText })), false);
+    assert.equal(hasOwnerMarker(issue({ description: 'plain', commentText: 'Report.\nDECISION NEEDED: pick one' })), true);
+    // a fresh decision in the description still counts after an earlier answer
+    assert.equal(hasOwnerMarker(issue({ description: 'DECISION NEEDED: next question', commentText })), true);
+  });
   test('hasOwnerMarker: label, title marker or description marker; plain technical cards have none', () => {
     for (const i of marked) assert.equal(hasOwnerMarker(i), true, i.identifier);
     assert.equal(hasOwnerMarker(issue({ description: 'Why: DECISION NEEDED: pick one' })), true);

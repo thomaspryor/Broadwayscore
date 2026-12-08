@@ -6,6 +6,10 @@ if [ "${VISUAL_SMALL_FIX_STOP_DISABLED:-0}" != "1" ] && [ -z "${VE_ONLY_CODES:-}
   _vsf_err=$(printf '%s' "$input" | node "$_vsf" --stop-hook 2>&1 >/dev/null); [ $? -eq 2 ] && { printf '%s\n[VE:SMALLFIXSHOT]\n' "$_vsf_err" >&2; exit 2; }
 fi
 
+# BRO-9004: block a worker's final message that asks the owner to relay its REPORT-BACK (scripts/lib/report-back-relay.mjs; kill REPORT_BACK_RELAY_STOP_DISABLED=1).
+_rbr="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)/scripts/lib/report-back-relay.mjs"
+if [ "${REPORT_BACK_RELAY_STOP_DISABLED:-0}" != "1" ] && [ -z "${VE_ONLY_CODES:-}" ] && [ -f "$_rbr" ] && command -v node >/dev/null 2>&1; then _rbr_err=$(printf '%s' "$input" | node "$_rbr" --stop-hook 2>&1 >/dev/null); [ $? -eq 2 ] && { printf '%s\n[VE:RELAYASK]\n' "$_rbr_err" >&2; exit 2; }; fi
+
 # Self-skip if the user-level master hook exists (local CLI scenario).
 # Cloud sandboxes do not have ~/.claude/hooks/, so the project copy runs there.
 # Avoids double-firing identical logic on local sessions where the user-level

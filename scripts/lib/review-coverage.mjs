@@ -319,7 +319,7 @@ const TESTED_RE = /(?:^|\n)[\s*#>_`=\u2500-\u257f-]*TESTED\b/;
  */
 const SKILL_FILE_RE = /\.claude\/commands\/[a-z-]+\.md|\.agents\/skills\/[a-z-]+\/SKILL\.md/;
 const LOOK_ONLY_RE = /^(?:echo|printf|ls|cat|head|tail|wc|grep|rg|sed|awk|cut|sort|uniq|tr|jq|find|diff|stat|file|which|date|nl|column|cd|pwd|git|true|sleep|wait|export|set|test|\[)$/;
-function runsSomething(command) {
+export function runsSomething(command) {
   return splitUnquoted(stripHeredocBodies(String(command || '')).replace(/\n/g, ';')).some((seg) => {
     const words = seg.trim().replace(/^[({]\s*/, '').split(/\s+/).filter((w) => w && !/^[A-Za-z_][A-Za-z0-9_]*=/.test(w));
     return words.length > 0 && !LOOK_ONLY_RE.test(words[0]);

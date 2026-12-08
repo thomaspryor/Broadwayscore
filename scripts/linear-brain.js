@@ -457,6 +457,24 @@ async function main(argv = process.argv.slice(2), deps = {}) {
         if (pause.wouldRefuse) console.error(`\n⚠️  pause-handoff (advisory) — ${identifier}:\n${pause.reason}\n`);
       }
 
+      // BRO-9002: proof parked behind a RECHECK-AFTER stamp needs a PROVE-NOW record or a named block.
+      // A Paused move with no comment is read against the newest stamp in the card's comments. Never throws.
+      {
+        const pausing = !!target && /^paused$/i.test(target.name);
+        const text = typeof args.comment === 'string' ? args.comment
+          // Comments only: a description often quotes an old stamp as an example (BRO-9002's own does).
+          : pausing ? require('./lib/recheck-stamp').recheckStampBlockFromCard({
+            comments: require('./lib/linear-dispatch.js').sortedCommentBodies(issue),
+          }) : '';
+        if (text) {
+          const pn = await require('./lib/prove-now-gate').checkDeferral({ text, description: issue.description, label: `— ${identifier}` });
+          // No comment: the stamp may be another session's, so this session cannot fix it in-turn. Warn, never refuse.
+          if (pn.refuse && typeof args.comment === 'string') process.exit(10);
+          if (pn.refuse) console.error(`prove-now: a commentless Paused move is never refused; add a --comment with PROVE-NOW or a block line to record proof (${identifier}).`);
+          if (pn.marker && typeof args.comment === 'string') args.comment += `\n\n${pn.marker}`;
+        }
+      }
+
       // BRO-7333: a comment that leaves the card open must not arm a check that already passes
       // (a `VERIFY (correction): test -f <file on main>` comment re-created the vacuous-card row).
       if (typeof args.comment === 'string') {

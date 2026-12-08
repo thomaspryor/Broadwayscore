@@ -185,7 +185,7 @@ if (require.main === module) {
     console.log(`aliases added: ${applyMerges(pairs)}`);
     process.exit(0);
   }
-  if (argv.includes('--json')) { console.log(JSON.stringify(pairs, null, 2)); process.exit(0); }
+  if (argv.includes('--json')) { return void process.stdout.write(JSON.stringify(pairs, null, 2) + '\n', () => process.exit(0)); } // exit after flush: piped output past 64KB
   for (const p of pairs) {
     console.log(`${p.verdict.toUpperCase().padEnd(6)} ${p.variant.slug} (${p.variant.count}) -> ${p.canonical.slug} (${p.canonical.count})  [${p.reason}]`);
   }

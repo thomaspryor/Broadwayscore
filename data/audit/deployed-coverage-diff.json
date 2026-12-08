@@ -1,13 +1,48 @@
 {
-  "generatedAt": "2026-12-08T15:23:35.668Z",
+  "generatedAt": "2026-12-08T17:46:12.143Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 365,
+  "checked": 367,
   "clean": 365,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "defective": 2,
+  "byType": {
+    "score-drift": 2
+  },
+  "shows": [
+    {
+      "showId": "jumpers-off-west-end-2026",
+      "title": "Jumpers",
+      "openingDate": "2026-11-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 65.36 vs local 67.47 (Δ2.11)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 8,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-08T16:39:42.246Z"
+    },
+    {
+      "showId": "the-afronauts-west-end-2026",
+      "title": "The Afronauts",
+      "openingDate": "2026-11-23",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 63.88 vs local 63.69 (Δ0.19)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 40,
+      "deployedCount": 41,
+      "firstDefectAt": "2026-12-08T17:46:08.187Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

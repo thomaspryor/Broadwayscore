@@ -37,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 import { landPushTargets } from './push-command.mjs';
 import { hookReplayWarning } from './hook-replay.mjs';
 import { ruleTrialWarning } from './rule-trial.mjs';
-import { testWeakeningWarning } from './weakened-test-check.mjs';
+import { testWeakeningWarning, lockedVerifyWeakeningWarning } from './weakened-test-check.mjs';
 import { BOT_OWNED_RE, BOT_OWNED_MAX, checkBotOwnedRewrite, STALE_WINDOW, STALE_MIN_FILES, STALE_MIN_ABSENT_ONLY, checkStaleRevert, ciStaleTreeVerdict } from './stale-tree-check.mjs';
 import { isMainModule } from './is-main-module.mjs';
 // BRO-5359: the review-coverage gate is optional machinery. If any of these fail to load, the
@@ -1470,6 +1470,9 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
       // BRO-8771: an existing test weakened or deleted with no `TEST-CHANGE:` reason line (advisory, rule 19).
       const tw = (seams.testWeakeningWarning || testWeakeningWarning)({ root, src: t.src || 'HEAD', base, env });
       if (tw) v.warnings = [...(v.warnings || []), tw];
+      // BRO-9010: the weakened test is one a card's LOCKED VERIFY runs (advisory, rule 19).
+      const lw2 = (seams.lockedVerifyWeakeningWarning || lockedVerifyWeakeningWarning)({ root, src: t.src || 'HEAD', base, env });
+      if (lw2) v.warnings = [...(v.warnings || []), lw2];
     }
     results.push(v);
   }

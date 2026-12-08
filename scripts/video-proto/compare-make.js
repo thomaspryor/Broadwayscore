@@ -21,7 +21,7 @@ function sidesOf(ny, london) {
 }
 /** Pure: the hashtag line, the same tags voscript.js gives a single-show video. */
 function tagsOf(ny, london) {
-  return [isBroadwayCategory(ny) ? '#Broadway' : '#OffBroadway', london.category === 'off-west-end' ? '#OffWestEnd' : '#WestEnd', tagFor(ny.title), '#Theater', '#London', '#NYC'].join(' ');
+  return [isBroadwayCategory(ny) ? '#Broadway' : '#OffBroadway', london.category === 'off-west-end' ? '#OffWestEnd' : '#WestEnd', tagFor(ny.title), '#Theater', '#London', '#NYC', '#BroadwayTok', '#TheaterTok'].join(' ');
 }
 function planFor(ny, london, key) { return buildPlan({ key, shows: sidesOf(ny, london), tags: tagsOf(ny, london) }); }
 

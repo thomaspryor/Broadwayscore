@@ -37,12 +37,20 @@ const problems = [];
 
 git(['fetch', '-q', 'origin', 'automation-freeze-ledger']);
 const commits = git(['log', 'FETCH_HEAD', `--since=${since}`, '--format=%H %s']).split('\n').filter(Boolean);
-const ledgerAt = (sha) => { try { return JSON.parse(git(['show', `${sha}:ledger.json`])); } catch { return null; } };
+// A commit without a readable ledger.json reads as null (reported as a problem below), not a tooling failure: `git` exits 2 on any error, so this
+// calls execFileSync itself (the review-skill test of 2026-12-08 found the old try/catch could never fire).
+const ledgerAt = (sha) => {
+  try { return JSON.parse(execFileSync('git', ['show', `${sha}:ledger.json`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 })); } catch { return null; }
+};
 
-const freezes = commits
+const cleanCommits = commits
   .filter((l) => { const m = l.match(/^\w+ freeze done: (\d+) disabled, 0 failed/); return m && Number(m[1]) > 0; })
-  .map((l) => ({ sha: l.split(' ')[0], subject: l.slice(41), ledger: ledgerAt(l.split(' ')[0]) }))
-  .filter((c) => c.ledger && (c.ledger.source === 'clock' || (allowManual && c.ledger.source === 'manual')));
+  .map((l) => ({ sha: l.split(' ')[0], subject: l.slice(41), ledger: ledgerAt(l.split(' ')[0]) }));
+// Fail closed: a freeze whose ledger cannot be read is a problem, never silently skipped (skipping it would let an
+// older freeze's disabled list stand in for it and pass the "nothing left disabled" check).
+const unreadable = cleanCommits.filter((c) => !c.ledger);
+if (unreadable.length) problems.push(`freeze commit(s) with no readable ledger.json: ${unreadable.map((c) => c.sha.slice(0, 10)).join(', ')}`);
+const freezes = cleanCommits.filter((c) => c.ledger && (c.ledger.source === 'clock' || (allowManual && c.ledger.source === 'manual')));
 // Only failures newer than the newest clean freeze count: a later clean freeze superseded them.
 const newestClean = freezes.length ? commits.findIndex((l) => l.startsWith(freezes[0].sha)) : commits.length;
 const failedFreezes = commits.slice(0, newestClean).filter((l) => /^\w+ freeze done: \d+ disabled, [1-9]\d* failed/.test(l));

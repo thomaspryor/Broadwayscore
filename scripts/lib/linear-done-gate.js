@@ -454,6 +454,13 @@ function checkLinearDoneTransition(args = {}) {
       ? { ...result, gated: true, allowed: false, verdict: 'verify-prepassed', reason: vpp.message }
       : addWarning(result, vpp.message);
   }
+  // BRO-9010: the check in force must be the one locked at filing, or carry a VERIFY-CHANGE reason.
+  const lv = require('./locked-verify.js').lockedVerifyCloseCheck(args);
+  if (lv) {
+    result = lv.blocking && result.allowed !== false
+      ? { ...result, gated: true, allowed: false, verdict: 'locked-verify-changed', reason: lv.message }
+      : addWarning(result, lv.message);
+  }
   const osc = outsideSettingCloseCheck(args, result);
   if (osc) {
     result = osc.blocking && result.allowed !== false

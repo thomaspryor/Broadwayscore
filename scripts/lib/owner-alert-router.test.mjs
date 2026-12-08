@@ -491,7 +491,9 @@ test('routeAlert: disposition=auto creates the Linear issue via the injectable c
     // mutation text — not a hand-rolled query, not linear-client.js's.
     // BRO-8794: first the condition-key lookup (one card per condition),
     // then exactly one create through linear.js's own mutation text.
-    assert.equal(calls.linearGraphql.length, 2);
+    // BRO-9010: a third call posts the LOCKED-VERIFY comment (alert cards carry a VERIFY).
+    assert.equal(calls.linearGraphql.length, 3);
+    assert.match(JSON.stringify(calls.linearGraphql[2].variables), /LOCKED-VERIFY:/);
     assert.match(calls.linearGraphql[0].query, /description: \{ contains: \$line \}/);
     assert.match(calls.linearGraphql[0].variables.line, /^ak[0-9a-f]{12}$/);
     assert.equal(calls.linearGraphql[1].query, REAL_ISSUE_CREATE_MUTATION);

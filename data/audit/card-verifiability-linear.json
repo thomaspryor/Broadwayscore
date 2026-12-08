@@ -1,20 +1,48 @@
 {
-  "generatedAt": "2026-12-08T04:42:07.968Z",
-  "total": 381,
-  "armedCount": 371,
-  "refusedCount": 10,
+  "generatedAt": "2026-12-08T17:04:06.362Z",
+  "total": 368,
+  "armedCount": 355,
+  "refusedCount": 13,
   "byKind": {
-    "shape": 10
+    "shape": 12,
+    "no-section": 1
   },
   "refused": [
     {
-      "id": "BRO-8934",
-      "name": "Show page phone layout: compact critic reviews + tight score rows",
+      "id": "BRO-9009",
+      "name": "Competitor watch: one-off test run before scheduling weekly",
       "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8934/show-page-phone-layout-compact-critic-reviews-tight-score-rows",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/check-prod-deploy.js HEAD)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9009/competitor-watch-one-off-test-run-before-scheduling-weekly",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/competitor-watch.js --dry-run)",
       "kind": "shape",
-      "createdAt": "2026-12-07T20:39:01.032Z"
+      "createdAt": "2026-12-08T16:23:25.835Z"
+    },
+    {
+      "id": "BRO-9003",
+      "name": "Arm the prove-now gate (BRO-9002) once its advisory flag rate drops",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9003/arm-the-prove-now-gate-bro-9002-once-its-advisory-flag-rate-drops",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"process.exit(require('./scripts/lib/prove-now-gate.js').PROVE_NOW_DEFAULT_MODE==='block'?0:1)\")",
+      "kind": "shape",
+      "createdAt": "2026-12-08T15:24:22.163Z"
+    },
+    {
+      "id": "BRO-8981",
+      "name": "Board workers routine: add npm ci to step 0 and re-sync code before re-grading data",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8981/board-workers-routine-add-npm-ci-to-step-0-and-re-sync-code-before-re",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: grep -q 'npm ci' docs/cloud-routines/board-workers.md)",
+      "kind": "shape",
+      "createdAt": "2026-12-08T11:18:47.038Z"
+    },
+    {
+      "id": "BRO-8975",
+      "name": "Close-out batch: 10 card(s) with no runnable check (2026-12-08)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8975/close-out-batch-10-cards-with-no-runnable-check-2026-12-08",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-08T05:00:40.468Z"
     },
     {
       "id": "BRO-8926",
@@ -57,7 +85,7 @@
       "name": "Landed changes without run proof",
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8835/landed-changes-without-run-proof",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=1255c462fc,531eb421fb,5573db9cf2,eead7f30f7,f04f7935f6,1b57bb1)",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=34b3c2da62 --expect-proven)",
       "kind": "shape",
       "createdAt": "2026-12-06T13:26:47.499Z"
     },
@@ -99,28 +127,109 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 201,
-    "checked": 201,
+    "total": 183,
+    "checked": 183,
     "complete": true,
     "cards": []
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-8970",
-      "name": "Demo pin: auto triggers must not overwrite a deliberate non-main demo deploy",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8970/demo-pin-auto-triggers-must-not-overwrite-a-deliberate-non-main-demo",
-      "cmd": "node --test scripts/demo-pin.test.mjs",
+      "id": "BRO-9015",
+      "name": "Profitability Scorecard: audit data freshness + monthly money email content",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9015/profitability-scorecard-audit-data-freshness-monthly-money-email",
+      "cmd": "node --test scripts/tests/money-email-audit.test.mjs",
       "missingPaths": [
-        "scripts/demo-pin.test.mjs"
+        "scripts/tests/money-email-audit.test.mjs"
       ]
     },
     {
-      "id": "BRO-8963",
-      "name": "Sentry regression: SecurityError: Attempt to use history.replaceState() more than 100 times pe",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8963/sentry-regression-securityerror-attempt-to-use-historyreplacestate",
-      "cmd": "npx tsx --test tests/unit/sentry-7834294511.test.mjs",
+      "id": "BRO-9013",
+      "name": "Press-night lane: a lane write for one show replaces another show's pending lane write (fix before BRO-8909 arms)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9013/press-night-lane-a-lane-write-for-one-show-replaces-another-shows",
+      "cmd": "node --test tests/unit/lane-write-replacement.test.mjs",
       "missingPaths": [
-        "tests/unit/sentry-7834294511.test.mjs"
+        "tests/unit/lane-write-replacement.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9012",
+      "name": "One-time SEO and conversion audit against the open-source marketing skill checklists",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9012/one-time-seo-and-conversion-audit-against-the-open-source-marketing",
+      "cmd": "node --test tests/unit/seo-cro-audit-2026-12.test.mjs",
+      "missingPaths": [
+        "tests/unit/seo-cro-audit-2026-12.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9011",
+      "name": "Flag any new outside Claude skill added to the repo without a recorded review",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9011/flag-any-new-outside-claude-skill-added-to-the-repo-without-a-recorded",
+      "cmd": "node --test scripts/lib/third-party-skill-check.test.mjs",
+      "missingPaths": [
+        "scripts/lib/third-party-skill-check.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9010",
+      "name": "Lock each card's pass/fail check at creation so the builder can't quietly change it",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9010/lock-each-cards-passfail-check-at-creation-so-the-builder-cant-quietly",
+      "cmd": "node --test scripts/lib/locked-verify.test.mjs",
+      "missingPaths": [
+        "scripts/lib/locked-verify.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9007",
+      "name": "Expired automation freeze stayed on 2h: 133 workflows incl. Codex off; nothing releases a manual freeze at expiry",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9007/expired-automation-freeze-stayed-on-2h-133-workflows-incl-codex-off",
+      "cmd": "node --test tests/unit/automation-freeze-release.test.mjs",
+      "missingPaths": [
+        "tests/unit/automation-freeze-release.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9005",
+      "name": "Measure whether /ship-check catches real bugs better than a plain review (3 past bugs, with vs without)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9005/measure-whether-ship-check-catches-real-bugs-better-than-a-plain",
+      "cmd": "test -f scripts/ship-check-bug-catch-analysis.json",
+      "missingPaths": [
+        "scripts/ship-check-bug-catch-analysis.json"
+      ]
+    },
+    {
+      "id": "BRO-9004",
+      "name": "Worker REPORT-BACK must not depend on the parent accepting send_message; never ask the owner to relay",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9004/worker-report-back-must-not-depend-on-the-parent-accepting-send",
+      "cmd": "node --test tests/unit/report-back-fallback.test.mjs",
+      "missingPaths": [
+        "tests/unit/report-back-fallback.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9002",
+      "name": "Sessions keep deferring tests and proof to later dates instead of proving fixes now",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9002/sessions-keep-deferring-tests-and-proof-to-later-dates-instead-of",
+      "cmd": "node --test scripts/lib/deferral-gate.test.mjs",
+      "missingPaths": [
+        "scripts/lib/deferral-gate.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8994",
+      "name": "Phone review cards: move the critic's own rating to the end of the quote",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8994/phone-review-cards-move-the-critics-own-rating-to-the-end-of-the-quote",
+      "cmd": "node --test tests/unit/review-rating-end.test.mjs",
+      "missingPaths": [
+        "tests/unit/review-rating-end.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8980",
+      "name": "Award card folded categories missing from static HTML (cousin of BRO-8934 discount fix)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8980/award-card-folded-categories-missing-from-static-html-cousin-of-bro",
+      "cmd": "node --test tests/unit/award-card-static-html.test.mjs",
+      "missingPaths": [
+        "tests/unit/award-card-static-html.test.mjs"
       ]
     },
     {
@@ -184,15 +293,6 @@
       "cmd": "node --test scripts/lib/opening-night-lane.test.mjs",
       "missingPaths": [
         "scripts/lib/opening-night-lane.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8919",
-      "name": "Cut deploy no-op runs: land.yml skips source=land deploy dispatch when landed files are outside SITE_PATHS (BRO-8913 cut 2)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8919/cut-deploy-no-op-runs-landyml-skips-sourceland-deploy-dispatch-when",
-      "cmd": "node --test tests/unit/land-deploy-dispatch-skip.test.mjs",
-      "missingPaths": [
-        "tests/unit/land-deploy-dispatch-skip.test.mjs"
       ]
     },
     {
@@ -301,15 +401,6 @@
       "cmd": "node --test scripts/seed-data-freshness.test.mjs",
       "missingPaths": [
         "scripts/seed-data-freshness.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-7877",
-      "name": "Multi-show column scores: Vulture Ava (scored on whole 3-show text) + Finkle columns not yet rescored",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7877/multi-show-column-scores-vulture-ava-scored-on-whole-3-show-text",
-      "cmd": "node --test tests/unit/multi-show-column-scores.test.mjs",
-      "missingPaths": [
-        "tests/unit/multi-show-column-scores.test.mjs"
       ]
     },
     {
@@ -688,15 +779,6 @@
       "cmd": "test -f scripts/design-sync-verify-project.sh",
       "missingPaths": [
         "scripts/design-sync-verify-project.sh"
-      ]
-    },
-    {
-      "id": "BRO-7075",
-      "name": "Morning digest still a wall of text in Gmail: move board/spend/technical detail out of the email body, larger type, tidy 'Needs your attention'",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7075/morning-digest-still-a-wall-of-text-in-gmail-move-boardspendtechnical",
-      "cmd": "node --test scripts/lib/morning-digest-email.test.mjs",
-      "missingPaths": [
-        "scripts/lib/morning-digest-email.test.mjs"
       ]
     }
   ],

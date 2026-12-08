@@ -654,6 +654,17 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
   // successful create into a reported failure.
   recordCreated({ identifier: issue?.identifier, title });
 
+  // BRO-9010: lock the pass/fail check as filed, so the builder cannot quietly rewrite it before closing.
+  // A comment (not the description, which the builder can edit). Warn-only: a filing is never failed by it.
+  try {
+    const ev = require('./verify-gate.js').evaluateVerifiability(finalDescription, []);
+    if (ev && ev.armed && ev.cmd && issue && issue.id && typeof issueClient.addComment === 'function') {
+      await issueClient.addComment(issue.id, require('./locked-verify.js').buildLockComment(ev.cmd));
+    }
+  } catch (e) {
+    console.warn(`[linear-issue-create] could not lock the VERIFY on ${issue && issue.identifier}: ${e.message}`);
+  }
+
   return { issue, mode: selfFiled ? 'self' : mode, stateName: state.name, autoTodo };
 }
 

@@ -9,6 +9,7 @@ on:
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
       - 'scripts/check-prod-deploy.js'
       - 'scripts/replay-lane-deploy-durations.js' # BRO-8909: tests/unit/replay-lane-deploy-durations-write-guard.test.mjs covers it
+      - 'scripts/replay-lane-store-refresh.js' # BRO-9013: tests/unit/lane-write-replacement.test.mjs covers it
       - 'scripts/clear-wrong-show-blockers.js' # BRO-7204: tests/unit/wrong-show-url-tombstones.test.mjs covers it
       - 'scripts/check-deploy-frequency.js'
       - 'scripts/vercel-cost-by-day.js' # BRO-8281: scripts/vercel-cost-by-day.test.mjs covers it
@@ -221,6 +222,7 @@ on:
       - 'scripts/audit-london-census-coverage.js'
       - 'scripts/audit-approved-fix-drift.js'
       - 'scripts/audit-aggregator-health.js' # BRO-6098: audit-aggregator-health.test.mjs
+      - 'scripts/audit-review-crossmodel.js' # BRO-6018: scripts/audit-review-crossmodel.test.mjs covers it
       - 'scripts/audit-provider-retirements.js' # BRO-7342: provider-deprecations.test.mjs
       - 'scripts/audit-actions-volume.js' # BRO-8913: actions-volume-budget.test.mjs
       - 'scripts/audit-artsdesk-banner.js'
@@ -1281,6 +1283,7 @@ on:
       - 'scripts/lib/freeze-ledger-store.js'
       - 'scripts/audit-disabled-workflows.js'
       - 'tests/unit/automation-freeze.test.mjs'
+      - 'tests/unit/automation-freeze-release.test.mjs'
       - '.github/workflows/DEPENDENCIES.md'
       - '.github/workflows/vercel-deploy.yml'
       - 'scripts/vercel-wait-deployment.js'
