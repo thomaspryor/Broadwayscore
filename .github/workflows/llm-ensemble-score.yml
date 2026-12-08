@@ -976,8 +976,8 @@ jobs:
           # Shared concurrency group on rebuild-reviews.yml — skip if active to
           # prevent multiple scoring shards each queuing their own rebuild.
           RUNNING=$(gh run list --workflow="$REBUILD_WF" --status=in_progress --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          QUEUED=$(gh run list --workflow="$REBUILD_WF" --status=queued --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          WAITING=$(gh run list --workflow="$REBUILD_WF" --status=waiting --json databaseId --jq 'length' 2>/dev/null || echo "0")
+          QUEUED=$(node scripts/lib/rebuild-in-flight.js --workflow="$REBUILD_WF" --statuses=queued 2>/dev/null || echo "0")
+          WAITING=$(node scripts/lib/rebuild-in-flight.js --workflow="$REBUILD_WF" --statuses=waiting 2>/dev/null || echo "0")
           ACTIVE=$((RUNNING + QUEUED + WAITING))
           if [ "$ACTIVE" -gt 0 ]; then
             echo "$REBUILD_WF already active ($RUNNING running, $QUEUED queued, $WAITING waiting)."
@@ -1241,8 +1241,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           RUNNING=$(gh run list --workflow=extract-pull-quotes.yml --status=in_progress --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          QUEUED=$(gh run list --workflow=extract-pull-quotes.yml --status=queued --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          WAITING=$(gh run list --workflow=extract-pull-quotes.yml --status=waiting --json databaseId --jq 'length' 2>/dev/null || echo "0")
+          QUEUED=$(node scripts/lib/rebuild-in-flight.js --workflow=extract-pull-quotes.yml --statuses=queued 2>/dev/null || echo "0")
+          WAITING=$(node scripts/lib/rebuild-in-flight.js --workflow=extract-pull-quotes.yml --statuses=waiting 2>/dev/null || echo "0")
           if [ "$((RUNNING + QUEUED + WAITING))" -gt 0 ]; then
             echo "Pull quote extraction already active ($RUNNING running, $QUEUED queued, $WAITING waiting). Skipping."
             exit 0
