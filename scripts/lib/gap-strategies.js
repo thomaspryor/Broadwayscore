@@ -372,7 +372,14 @@ const defaultSubscriberOutlet = (outletId) => !!require('./browser-outlet-adapte
 
 // BRO-8690: seeds {METHOD: [url]} re-reads links an earlier free-only pass of this review found but could not read
 // without a paid fetch (its paidRetry), under their own method, with no index query; used by the in-place paid step.
-async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set(), methods: only = null, freeOnly = false, budgets = null, seeds = null } = {}, ufDeps = null) {
+// BRO-8632: canonical match against the review's superseded urls.
+function isBlockedUrl(url, blockedUrls) {
+  if (!blockedUrls || !blockedUrls.length) return false;
+  const { urlCanonicallyChanged } = require('./url-change-invariant');
+  return blockedUrls.some((b) => !urlCanonicallyChanged(b, url));
+}
+
+async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set(), methods: only = null, freeOnly = false, budgets = null, seeds = null, blockedUrls = [] } = {}, ufDeps = null) {
   const subscriberOutlet = (ufDeps && ufDeps.subscriberOutlet) || defaultSubscriberOutlet;
   const fs = require('fs');
   const path = require('path');
@@ -443,7 +450,9 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       continue;
     }
     // Links refused on earlier nights do not use up this night's slots.
-    const fresh = r.candidates.filter((x) => !tried.has(x.url.replace(/\/$/, '')));
+    // BRO-8632: a url whose recovery another writer already superseded (gap-recovery-ledger
+    // supersededBlockUrls) is never re-taken: it would re-push the same chrome nightly.
+    const fresh = r.candidates.filter((x) => !tried.has(x.url.replace(/\/$/, '')) && !isBlockedUrl(x.url, blockedUrls));
     let st = fresh.length > URL_FIND_CANDIDATES_PER_METHOD ? 'more_candidates' : 'candidates_refused';
     const open = st === 'more_candidates' ? ['more_candidates'] : []; // BRO-8950 (methodsOpen)
     let walledSeen = false;

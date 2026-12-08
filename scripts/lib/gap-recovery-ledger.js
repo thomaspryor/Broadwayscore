@@ -489,6 +489,31 @@ function isSubstantiveText(review) {
 }
 
 /**
+ * BRO-8632 (12-08): urls URL_FIND must not re-take for this review. URL_FIND's
+ * eligibility (gap-url-find.urlFindEligibility) never ran strategyEligibility,
+ * so its superseded_at_url block did not apply: URL_FIND found the same url and
+ * re-pushed the identical raw-HTML text the collector had already superseded
+ * (lion-king guardian 2228ch -> guardian-api 1867ch, 8 times 11-25..12-07;
+ * 7 reviews looping nightly). Same rule as strategyEligibility: a superseded
+ * url (read across every reopen) that is still the review's url, held only
+ * while the newer writer's text is substantive. Pure.
+ * @param {object[]} list every ledger row for the review (not just live rows)
+ * @param {object} review the review file
+ * @returns {string[]}
+ */
+function supersededBlockUrls(list, review) {
+  if (!review || !isSubstantiveText(review) || !/^https?:\/\//i.test(String(review.url || ''))) return [];
+  const { urlCanonicallyChanged } = require('./url-change-invariant');
+  const out = [];
+  for (const r of list || []) {
+    if (r.outcome !== 'reopened' || r.reason !== SUPERSEDED_REASON || !r.url) continue;
+    if (urlCanonicallyChanged(r.url, review.url) || out.includes(r.url)) continue;
+    out.push(r.url);
+  }
+  return out;
+}
+
+/**
  * Did a different writer re-fetch the recovered url after the recovery landed
  * and store a substantive text? Pure.
  * @param {object} review file on disk
@@ -524,12 +549,28 @@ function supersededByLaterFetch(review, recoveredRow) {
 function readReviewFollowingRename(dir, key, recoveredRow = {}) {
   const read = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
   const direct = path.join(dir, key);
-  if (fs.existsSync(direct)) return read(direct);
   const showDir = path.join(dir, path.dirname(key));
-  let names = [];
-  try { names = fs.readdirSync(showDir).filter((n) => n.endsWith('.json')); } catch { return null; }
-  const records = names.map((name) => ({ name, review: read(path.join(showDir, name)) })).filter((r) => r.review);
-  const stamped = records.filter(({ review }) => review._renamedFrom && review._renamedFrom.file === key);
+  const listRecords = () => {
+    let names = [];
+    try { names = fs.readdirSync(showDir).filter((n) => n.endsWith('.json')); } catch { return null; }
+    return names.map((name) => ({ name, review: read(path.join(showDir, name)) })).filter((r) => r.review);
+  };
+  const stampedOf = (records) => records.filter(({ name, review }) => name !== path.basename(key) && review._renamedFrom && review._renamedFrom.file === key);
+  if (fs.existsSync(direct)) {
+    const d = read(direct);
+    if (!d || (typeof d.fullText === 'string' && d.fullText.trim().length > 0)) return d;
+    // BRO-8632 (12-08): the key was renamed (--unknown -> --<critic>) and a
+    // poller later re-created an empty stub under the old name (aladdin
+    // thestage, oliver theatreandtonic): the recovered text lives on in the
+    // renamed file, so a text-less stub there is not a loss. One stamped
+    // successor only; otherwise the stub is what the key holds.
+    const records = listRecords() || [];
+    const stamped = stampedOf(records);
+    return stamped.length === 1 ? stamped[0].review : d;
+  }
+  const records = listRecords();
+  if (!records) return null;
+  const stamped = stampedOf(records);
   if (stamped.length) return stamped.length === 1 ? stamped[0].review : null;
 
   const { normalizeUrl, normalizeCritic, normalizeOutlet } = require('./review-normalization');
@@ -723,6 +764,7 @@ module.exports = {
   reconcileRecovered,
   supersededByLaterFetch,
   SUPERSEDED_REASON,
+  supersededBlockUrls,
   REMOVED_REASON,
   markRemovedReopens,
   LOST_REASON,
