@@ -111,3 +111,18 @@ test('attachment dropped: no line in the body still points at an attachment', ()
   const out = stripAttachmentClaims(parts.body);
   assert.ok(!/attached report|is attached to this email/.test(out), 'an attachment claim survived');
 });
+
+test('a content-check failure in the Action files one fix card with a stable key (the ledger reaches no one there)', async () => {
+  const { routeInvariantViolations } = require('../send-morning-digest.js');
+  const calls = [];
+  const fake = async (o) => { calls.push(o); return { delivered: true }; };
+  await routeInvariantViolations({ violations: ['email body is 11140 readable characters, over the 8000 budget (x)'], subject: 's', routeAlertFn: fake });
+  await routeInvariantViolations({ violations: ['email body is 9461 readable characters, over the 8000 budget (x)'], subject: 's', routeAlertFn: fake });
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].conditionKey, calls[1].conditionKey, 'different numbers, same kind, same card');
+  assert.match(calls[0].conditionKey, /^digest-invariant:/);
+  assert.equal(calls[0].disposition, 'auto');
+  assert.equal(await routeInvariantViolations({ violations: [], subject: 's', routeAlertFn: fake }), null);
+  const boom = async () => { throw new Error('linear down'); };
+  assert.equal(await routeInvariantViolations({ violations: ['v'], subject: 's', routeAlertFn: boom }), null, 'never throws');
+});

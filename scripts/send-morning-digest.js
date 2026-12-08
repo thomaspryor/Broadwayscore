@@ -1003,6 +1003,29 @@ const { enforceTypeFloor: enforceBodyTypeFloor, MIN_FONT_PX: BODY_MIN_FONT_PX } 
 const BODY_MAX_FULL_CARDS = 3;
 // ...and how many rows (full or one-line) before the rest fold into "+N more waiting".
 const BODY_MAX_ROWS = 8;
+/**
+ * BRO-7075: one fix card per kind of content-invariant failure (stable key, the router dedupes
+ * on it). Never throws: the email must still send.
+ */
+async function routeInvariantViolations({ violations, subject, routeAlertFn = null }) {
+  if (!Array.isArray(violations) || !violations.length) return null;
+  const kind = (v) => String(v).replace(/\d+/g, 'N').replace(/[^a-z]+/gi, '-').toLowerCase().slice(0, 60).replace(/-+$/, '');
+  const kinds = [...new Set(violations.map(kind))].sort();
+  try {
+    const route = routeAlertFn || require('./lib/owner-alert-router.js').routeAlert;
+    return await route({
+      conditionKey: `digest-invariant:${kinds.join('+').slice(0, 120)}`,
+      title: `Morning digest failed its content check: ${String(violations[0]).slice(0, 90)}`,
+      description: `The morning digest sent with these content-invariant violations:\n- ${violations.join('\n- ')}\n\nSubject: ${subject}\nChecks: scripts/lib/digest-content-invariants.js (assertDigestInvariants, assertBodyInvariants). Reproduce: node scripts/send-morning-digest.js --dry-run, then run assertBodyInvariants on data/audit/morning-digest-preview.html.`,
+      severity: 'warning',
+      disposition: 'auto',
+    });
+  } catch (err) {
+    console.error(`[digest] WARN could not route invariant violations: ${String(err.message).slice(0, 160)}`);
+    return null;
+  }
+}
+
 /** BRO-7075: the body sent when the attachment is rejected must not point at an attachment. */
 function stripAttachmentClaims(html) {
   const { ATTACHED_REPORT_POINTER } = require('./lib/opening-grade.js');
@@ -2037,6 +2060,11 @@ async function main() {
   } catch (err) {
     console.error(`[digest] WARN content invariant check failed to run: ${String(err.message).slice(0, 120)}`);
   }
+  // BRO-7075: the ledger above is read only on the Mac (--skip-mac-local skips it), and the Action
+  // that sends the owner's email never persists it, so a failed check reached no one. Route it.
+  if (invariantViolations.length && !dryRun && !testSend && !autofixOnly && process.env.GITHUB_ACTIONS === 'true') {
+    await routeInvariantViolations({ violations: invariantViolations, subject });
+  }
 
   // BRO-6230: the ~/.broadwayscore-state guard below lives on one machine. A
   // second sender (the GitHub Action) cannot see it, so it asks Resend instead.
@@ -2145,4 +2173,4 @@ if (require.main === module) {
   main().catch((err) => { console.error(`[digest] fatal: ${err.message}`); process.exit(1); });
 }
 
-module.exports = { stripAttachmentClaims, decisionsListLinkHtml, buildSubject, buildHtml, buildHtmlParts, buildResendPayload, REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE, enforceBodyTypeFloor, BODY_MIN_FONT_PX, parseArgs, composeDigestEmail, mergeNeedsYouSections, macLabelRetired, localCyrusRelayMessage, localRunnerHealthMessage, localLinearDelegationMessage, localCodexConnectionLine, retiredSyncTags, autofixShouldDryRun, DIGEST_SYNC_TAG, localDispatchWatchdogLeakMessage, macLocalSkippedLine, resendSentToday, fetchBoardTable, boardWaitingFallback, boardStartedIdle, saveBoardTableSnapshot };
+module.exports = { routeInvariantViolations, stripAttachmentClaims, decisionsListLinkHtml, buildSubject, buildHtml, buildHtmlParts, buildResendPayload, REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE, enforceBodyTypeFloor, BODY_MIN_FONT_PX, parseArgs, composeDigestEmail, mergeNeedsYouSections, macLabelRetired, localCyrusRelayMessage, localRunnerHealthMessage, localLinearDelegationMessage, localCodexConnectionLine, retiredSyncTags, autofixShouldDryRun, DIGEST_SYNC_TAG, localDispatchWatchdogLeakMessage, macLocalSkippedLine, resendSentToday, fetchBoardTable, boardWaitingFallback, boardStartedIdle, saveBoardTableSnapshot };
