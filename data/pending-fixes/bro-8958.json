@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8958",
   "planId": "453bd8c3-bbbe-4c52-8b26-443738b47632",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T06:46:22.596Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,14 @@
         "description": "shows.json: three-days-of-rain-2026.ibdbUrl"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T06:59:41.600Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ibdbUrl updated for three-days-of-rain-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
