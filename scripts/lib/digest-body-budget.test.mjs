@@ -118,6 +118,11 @@ test('a content-check failure in the Action files one fix card with a stable key
   const fake = async (o) => { calls.push(o); return { delivered: true }; };
   await routeInvariantViolations({ violations: ['email body is 11140 readable characters, over the 8000 budget (x)'], subject: 's', routeAlertFn: fake });
   await routeInvariantViolations({ violations: ['email body is 9461 readable characters, over the 8000 budget (x)'], subject: 's', routeAlertFn: fake });
+  await routeInvariantViolations({ violations: ['email body is 9461 readable characters, over the 8000 budget (x)', 'action URL is not https: http://a.b/c?sig=1'], subject: 's', routeAlertFn: fake });
+  await routeInvariantViolations({ violations: ['action URL is not https: http://x.y/z?sig=2'], subject: 's', routeAlertFn: fake });
+  await routeInvariantViolations({ violations: ['action URL is not https: http://q.r/s?sig=9'], subject: 's', routeAlertFn: fake });
+  assert.equal(calls[3].conditionKey, calls[4].conditionKey, 'URLs do not change the key');
+  calls.splice(2, 3);
   assert.equal(calls.length, 2);
   assert.equal(calls[0].conditionKey, calls[1].conditionKey, 'different numbers, same kind, same card');
   assert.match(calls[0].conditionKey, /^digest-invariant:/);

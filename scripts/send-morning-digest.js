@@ -1009,8 +1009,10 @@ const BODY_MAX_ROWS = 8;
  */
 async function routeInvariantViolations({ violations, subject, routeAlertFn = null }) {
   if (!Array.isArray(violations) || !violations.length) return null;
-  const kind = (v) => String(v).replace(/\d+/g, 'N').replace(/[^a-z]+/gi, '-').toLowerCase().slice(0, 60).replace(/-+$/, '');
-  const kinds = [...new Set(violations.map(kind))].sort();
+  // URLs and numbers vary day to day; one card per kind, keyed on the first kind (sorted) so a
+  // day with an extra violation does not open a second card for the same problem.
+  const kind = (v) => String(v).replace(/https?:\/\/\S+/g, 'url').replace(/\d+/g, 'N').replace(/[^a-z]+/gi, '-').toLowerCase().slice(0, 60).replace(/-+$/, '');
+  const kinds = [[...new Set(violations.map(kind))].sort()[0]];
   try {
     const route = routeAlertFn || require('./lib/owner-alert-router.js').routeAlert;
     return await route({
@@ -2062,9 +2064,7 @@ async function main() {
   }
   // BRO-7075: the ledger above is read only on the Mac (--skip-mac-local skips it), and the Action
   // that sends the owner's email never persists it, so a failed check reached no one. Route it.
-  if (invariantViolations.length && !dryRun && !testSend && !autofixOnly && process.env.GITHUB_ACTIONS === 'true') {
-    await routeInvariantViolations({ violations: invariantViolations, subject });
-  }
+  // (routed after the send below, so a slow Linear never delays the email)
 
   // BRO-6230: the ~/.broadwayscore-state guard below lives on one machine. A
   // second sender (the GitHub Action) cannot see it, so it asks Resend instead.
@@ -2150,6 +2150,9 @@ async function main() {
     process.exit(1);
   }
   console.log(`[digest] sent to ${sendTo} (subject: ${subject} · id ${res.json?.id || '?'})`);
+  if (invariantViolations.length && !testSend && process.env.GITHUB_ACTIONS === 'true') {
+    await routeInvariantViolations({ violations: invariantViolations, subject });
+  }
   // Tomorrow's "change since yesterday" reads this; a dry run never writes it.
   // The snapshot is the owner's baseline for the (+N) deltas: a test send to
   // another address must not move it.
