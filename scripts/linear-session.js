@@ -85,6 +85,11 @@ const USAGE = `Usage:
   (\`test -f\` on a file already there). Name a check that can still fail, "VERIFY: owner-judgment",
   or report done (BRO-7333). LINEAR_COMMENT_VACUOUS_VERIFY_REFUSE=0 downgrades to a warning.
 
+  report (or linear-brain.js update --comment) that parks proof behind a future RECHECK-AFTER stamp needs a
+  "PROVE-NOW: \`<command this session ran>\` — <result>" line, or "PROVE-NOW-BLOCKED: <spend, real send, owner
+  device, classifier, missing access, third party>", and a RECHECK date at most a day after "FIRST-REAL: YYYY-MM-DD"
+  (BRO-9002). Advisory now; PROVE_NOW_GATE_MODE=block refuses (exit 10). PROVE_NOW_GATE_DISABLED=1 turns it off.
+
   report --status=done is REFUSED (exit 5) unless the issue carries
   done-evidence: a "PR-EVIDENCE: merged deployed checked (<url>)" line, or a
   safe-form verification command in an "## Acceptance criteria" section /
@@ -382,6 +387,15 @@ async function cmdReport(args, deps = {}) {
     sessionRef: lsr.claimSessionRef(),
   });
   if (pause.wouldRefuse) body += `\n\n${PAUSE_GUARD_MARKER}`;
+  // BRO-9002: proof parked behind a RECHECK-AFTER stamp needs a PROVE-NOW record or a named block.
+  // Advisory tags the comment; block mode (fixable kinds, real session only) refuses before the post.
+  if (!deps.skipOwnerQuestionGuard) {
+    const pn = await (deps.checkDeferral || require('./lib/prove-now-gate').checkDeferral)({
+      text: body, description: issue.description, label: `— ${issue.identifier}`,
+    });
+    if (pn.refuse) process.exit(10);
+    if (pn.marker) body += `\n\n${pn.marker}`;
+  }
   // BRO-7333: a report that leaves the card open must not leave it on a check that already passes
   // (`test -f` on a file already on main). Refused before the post, so a retry never double-posts.
   if (!deps.skipOwnerQuestionGuard && args.status !== 'done') {
