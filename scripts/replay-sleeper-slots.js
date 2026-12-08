@@ -6,6 +6,7 @@
 // The window starts at --date 00:00 UTC. A press night spans midnight UTC, so the default is 36 hours.
 'use strict';
 const { execFileSync } = require('child_process');
+require('./lib/cli-help').exitOnHelp(module);
 
 const SLEEPER_WORKFLOWS = [
   'press-night-probe.yml', 'press-night-watchdog.yml', 'opening-night-lane-live.yml', 'opening-night-lane-watchdog.yml',
