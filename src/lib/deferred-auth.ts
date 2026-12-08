@@ -115,7 +115,7 @@ export function takeSignInParam(): string | null {
     if (!source) return null;
     const url = new URL(window.location.href);
     url.searchParams.delete('signin');
-    safeReplaceState(url.pathname + url.search + url.hash, window.history.state);
+    safeReplaceState(url.pathname + url.search + url.hash, window.history.state, { immediate: true });
     return source;
   } catch {
     return null;

@@ -73,7 +73,7 @@ function dropInviteParam() {
   try {
     const u = new URL(window.location.href);
     u.searchParams.delete('invite');
-    safeReplaceState(u.pathname + u.search + u.hash, window.history.state);
+    safeReplaceState(u.pathname + u.search + u.hash, window.history.state, { immediate: true });
   } catch { /* old browsers keep the param; harmless */ }
 }
 

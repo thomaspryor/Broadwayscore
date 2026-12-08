@@ -8,7 +8,7 @@ const WINDOW_MS = 10_000;
 const MAX_WRITES = 90; // under the browser cap of 100, leaving room for Next's own writes
 
 let stamps: number[] = [];
-let pending: { url: string; state: unknown; path: string } | null = null;
+let pending: { url: string; state: unknown; from: string } | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 function sameLocation(url: string, currentHref: string): boolean {
@@ -46,18 +46,28 @@ function flush() {
     timer = setTimeout(flush, WINDOW_MS - (now - stamps[0]) + 1);
     return;
   }
-  const { url, state, path } = pending;
+  const { url, state, from } = pending;
   pending = null;
-  // The user navigated elsewhere while this was held: do not rewrite the new page's URL.
-  if (path !== window.location.pathname) return;
+  // No write lands while one is held, so the address bar must still be where it was when
+  // this was held. If not, the user navigated (push, back/forward): do not rewrite that entry.
+  if (from !== window.location.href) return;
   if (!sameLocation(url, window.location.href) && write(url, state, now)) {
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }
 }
 
 /** Returns true when the URL was written now, false when skipped or deferred. */
-export function safeReplaceState(url: string, state: unknown = {}): boolean {
+export function safeReplaceState(
+  url: string,
+  state: unknown = {},
+  opts: { immediate?: boolean } = {},
+): boolean {
   if (typeof window === 'undefined') return false;
+  // Credential cleanup (?invite=, ?signin=) must not wait: write now even past the cap.
+  if (opts.immediate) {
+    if (sameLocation(url, window.location.href)) return false;
+    return write(url, state, Date.now());
+  }
   if (sameLocation(url, window.location.href)) {
     pending = null;
     return false;
@@ -65,7 +75,7 @@ export function safeReplaceState(url: string, state: unknown = {}): boolean {
   const now = Date.now();
   prune(now);
   if (stamps.length >= MAX_WRITES) {
-    pending = { url, state, path: window.location.pathname };
+    pending = { url, state, from: window.location.href };
     if (!timer) timer = setTimeout(flush, WINDOW_MS - (now - stamps[0]) + 1);
     return false;
   }

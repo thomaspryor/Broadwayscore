@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+require('ts-node').register({ transpileOnly: true, compilerOptions: { module: 'CommonJS', moduleResolution: 'node' } });
 const srcDir = fileURLToPath(new URL('../../src', import.meta.url));
 
 function walk(d, out = []) {
@@ -31,7 +32,6 @@ test('safeReplaceState caps writes under the browser limit and keeps the newest 
   const orig = dom.window.history.replaceState.bind(dom.window.history);
   dom.window.history.replaceState = (...a) => { calls++; return orig(...a); };
   globalThis.window = dom.window;
-  require('ts-node').register({ transpileOnly: true, compilerOptions: { module: 'CommonJS', moduleResolution: 'node' } });
   const { safeReplaceState, _resetSafeReplaceState } = require('../../src/lib/safe-replace-state.ts');
   _resetSafeReplaceState();
   for (let i = 0; i < 500; i++) safeReplaceState(`/?q=${i}`);
@@ -77,6 +77,22 @@ test('a write held past the cap is flushed later, wakes subscribers, and is drop
   } finally {
     Date.now = real;
     globalThis.Event = realEvent;
+    _resetSafeReplaceState();
+    delete globalThis.window;
+  }
+});
+
+test('immediate writes bypass the cap, and a held write is dropped on same-path navigation', () => {
+  const { JSDOM } = require('jsdom');
+  const dom = new JSDOM('', { url: 'http://localhost/nvp?a=1' });
+  globalThis.window = dom.window;
+  const { safeReplaceState, _resetSafeReplaceState } = require('../../src/lib/safe-replace-state.ts');
+  _resetSafeReplaceState();
+  try {
+    for (let i = 0; i < 90; i++) safeReplaceState(`/nvp?i=${i}`);
+    assert.equal(safeReplaceState('/nvp?invite=gone', {}, { immediate: true }), true);
+    assert.equal(dom.window.location.search, '?invite=gone');
+  } finally {
     _resetSafeReplaceState();
     delete globalThis.window;
   }
