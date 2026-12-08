@@ -19,7 +19,7 @@ name: Publish Show Refresh
 #
 # Triggers: after a data rebuild or deploy (completed, any conclusion: a rebuild
 # can push core data and then fail a later step), plus a 10-minute backstop.
-# One run at a time here (concurrency group, no cancel); the pointer write is a
+# One run at a time here (concurrency group, no cancel; a lane shadow run has its own group, BRO-8909); the pointer write is a
 # compare-and-swap on home.generation, so rebuild-fast's own publish step (the
 # only run that passes --rebuild-step, i.e. may publish a changed review list)
 # can race this one safely. This backstop never passes --rebuild-step; it keeps
@@ -64,8 +64,10 @@ on:
 permissions:
   contents: read
 
+# BRO-8909: a lane shadow run (source=lane-press-night, write=false) writes nothing, so it gets a group of its own: queued
+# in the shared group it would replace a pending backstop or post-deploy write run. Every other run keeps the shared group.
 concurrency:
-  group: show-refresh-publish
+  group: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && inputs.redispatched != 'true' && inputs.write != true && format('show-refresh-lane-shadow-{0}', github.run_id) || 'show-refresh-publish' }} # workflow-line-length-ok: one expression, pinned by the truth table in scripts/publish-show-refresh.test.mjs (BRO-8909)
   cancel-in-progress: false
 
 jobs:
