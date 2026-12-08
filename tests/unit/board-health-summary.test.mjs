@@ -92,14 +92,14 @@ test('missing flow makes no shrinking claim', () => {
 test('piles with no handler are named with counts and median age', () => {
   const r = h.summarizeBoardHealth({ report: fixtureReport(spec), flow: flat, targets: BOARD_TARGETS, ledger, now: NOW });
   const names = r.noHandler.map((p) => p.key).sort();
-  assert.deepEqual(names, ['dated-past-failed', 'mac-lane']);
-  const failed = r.noHandler.find((p) => p.key === 'dated-past-failed');
-  assert.equal(failed.count, 3);
-  assert.equal(failed.medianAgeDays, 45);
-  assert.equal(r.noHandler.find((p) => p.key === 'mac-lane').medianAgeDays, 76);
+  // BRO-8966: dated-past-failed now has applying handlers; mac-lane has only a report-only sweep, so it still counts.
+  assert.deepEqual(names, ['mac-lane']);
+  const mac = r.noHandler.find((p) => p.key === 'mac-lane');
+  assert.equal(mac.count, 3);
+  assert.equal(mac.medianAgeDays, 76);
   const text = r.sentences.join(' ');
   assert.match(text, /Nothing acts on these piles automatically/);
-  assert.match(text, /Date passed, its check failed \(3, typically 45 days old\)/);
+  assert.doesNotMatch(text, /Date passed, its check failed \(3/);
   assert.match(text, /Waiting for the Mac Studio \(3, typically 76 days old\)/);
 });
 

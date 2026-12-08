@@ -102,9 +102,12 @@ function summarizeBoardHealth({ report, flow = null, targets = [], ledger = [], 
   const dueThisWeek = provingCards.filter((c) => Number.isFinite(c.dueMs) && c.dueMs >= nowMs && c.dueMs < weekEnd).length;
   const datePassed = provingCards.filter((c) => Number.isFinite(c.dueMs) && c.dueMs < nowMs).length;
 
-  // Piles no automatic job acts on, by name, from the registry itself (an empty `handlers` list).
+  // Piles no automatic job acts on, by name, from the registry itself: no handler that runs in
+  // 'apply' mode (BRO-8966: a report-only sweep, like the Mac-lane one, names cards but moves none).
+  const { HANDLERS } = require('./board-handlers.js');
+  const acts = (id) => !!(HANDLERS[id] && HANDLERS[id].mode === 'apply');
   const noHandler = report.categories
-    .filter((c) => c.exclusive > 0 && Array.isArray(c.handlers) && c.handlers.length === 0)
+    .filter((c) => c.exclusive > 0 && Array.isArray(c.handlers) && !c.handlers.some(acts))
     .map((c) => ({ key: c.key, label: c.label, count: c.exclusive, medianAgeDays: median(report.cards.filter((x) => x.category === c.key).map((x) => ageDays(x, nowMs))) }));
 
   // Aging.
