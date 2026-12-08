@@ -744,6 +744,34 @@
     "queuedAt": "2026-12-08T03:13:34.738Z"
   },
   {
+    "conditionKey": "ob-venue-go-live:home-off-broadway-2027",
+    "title": "HOME @ A.R.T./New York Theatres — off-Broadway show added",
+    "description": "Auto-promoted via the venue listing (venue's own listing: 2027-02-06 to 2027-02-27). Reviews ingest automatically once critics publish.",
+    "severity": "info",
+    "url": "https://broadwayscorecard.com/show/home-off-broadway-2027",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T03:27:04.043Z"
+  },
+  {
+    "conditionKey": "ob-venue-go-live:terror-is-the-order-of-the-day-off-broadway-2027",
+    "title": "Terror Is The Order of the Day @ A.R.T./New York Theatres — off-Broadway show added",
+    "description": "Auto-promoted via the venue listing (venue's own listing: 2027-02-26 to 2027-03-28). Reviews ingest automatically once critics publish.",
+    "severity": "info",
+    "url": "https://broadwayscorecard.com/show/terror-is-the-order-of-the-day-off-broadway-2027",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T03:27:04.069Z"
+  },
+  {
     "conditionKey": "land:land/ghost-run-filter",
     "title": "Landing blocked: unit-tests-node red on land/ghost-run-filter",
     "description": "land.yml did not land land/ghost-run-filter: the unit-tests-node gate went red at 093f06d2d6. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47977681882",
