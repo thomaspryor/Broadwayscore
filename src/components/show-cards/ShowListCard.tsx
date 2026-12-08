@@ -344,7 +344,7 @@ const ShowListCard = memo(function ShowListCard({
         audienceGrade ? (
           <>
             <span
-              className="text-xs font-semibold uppercase tracking-wide whitespace-nowrap"
+              className="text-xs font-semibold whitespace-nowrap"
               style={{ color: audienceGrade.color }}
               title={audienceGrade.tooltip}
             >
@@ -375,11 +375,11 @@ const ShowListCard = memo(function ShowListCard({
                 </div>
                 {criticScore != null && (
                   <div
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold mt-1"
+                    className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-semibold tracking-tight mt-1"
                     style={{ backgroundColor: `${criticTier?.color ?? '#6b7280'}20`, color: criticTier?.color ?? '#6b7280' }}
                     title={criticTier?.tooltip}
                   >
-                    <span className="opacity-60">Critics:</span>
+                    <span className="opacity-60">Critics</span>
                     <span>{Math.round(criticScore)}</span>
                   </div>
                 )}
@@ -389,7 +389,7 @@ const ShowListCard = memo(function ShowListCard({
         ) : isCompact ? (
           // Compact no-data state
           <>
-            <span className="text-xs font-semibold uppercase tracking-wide text-fg-muted whitespace-nowrap">
+            <span className="text-xs font-semibold text-fg-muted whitespace-nowrap">
               No Data
             </span>
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center font-bold text-lg bg-surface-overlay text-fg-muted border border-white/10">
@@ -405,12 +405,12 @@ const ShowListCard = memo(function ShowListCard({
         // Critics mode
         <>
           {show.status === 'previews' || show.status === 'upcoming' || !hasEnoughReviews(reviewCount, category, t1t2, scoreGateArg(show)) ? (
-            <span className="text-xs font-semibold uppercase tracking-wide whitespace-nowrap text-fg-muted">
+            <span className="text-xs font-semibold whitespace-nowrap text-fg-muted">
               Not Yet Rated
             </span>
           ) : tier ? (
             <span
-              className="text-xs font-semibold uppercase tracking-wide whitespace-nowrap"
+              className="text-xs font-semibold whitespace-nowrap"
               style={{ color: tier.color }}
               title={tier.tooltip}
             >

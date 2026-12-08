@@ -10,7 +10,7 @@
  * Exempt a decorative use with `font-floor-ok: <reason>` on the same line (or the line above).
  */
 const path = require('path');
-const { run, FLOOR_PX } = require('./lib/font-floor');
+const { run, cleanFileRegressions, FLOOR_PX } = require('./lib/font-floor');
 
 if (require.main === module) {
   const args = process.argv.slice(2);
@@ -23,6 +23,11 @@ if (require.main === module) {
   const files = Object.entries(res.byFile).sort((a, b) => b[1].length - a[1].length);
   for (const [f, v] of (args.includes('--list') ? files : files.slice(0, 15))) {
     console.log(`  ${f}: ${v.length}${args.includes('--list') ? ' @ line ' + v.map(x => x.line).join(',') : ''}`);
+  }
+  const regress = cleanFileRegressions(root);
+  if (regress.length) {
+    console.log(`REGRESSION: ${regress.length} sub-floor use(s) in files already raised to ${FLOOR_PX}px (CLEAN_FILES, BRO-7049):`);
+    for (const r of regress) console.log(`  ${r.file}:${r.line} ${r.px}px`);
   }
   process.exit(0);
 }
