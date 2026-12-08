@@ -4888,6 +4888,7 @@ function validateCrossFileKeys(shows) {
       }
       // BRO-8960: Show Score is a 0-100 percent; a 5-star value (4.3) shows as "4.3%" (anything <= 5 is refused).
       // Armed 2026-12-08: the 24 raw star values were re-scraped and the file is clean (0 of 812 implausible).
+      // gate-arm-ok: node scripts/validate-data.js on the live tree exits 0 with 0 of 812 Show Score entries implausible (2026-12-08, after the BRO-8960 re-scrape); injecting 4.3 exits 1
       for (const [key, rec] of Object.entries(audience.shows || {})) {
         const ss = rec && rec.sources && rec.sources.showScore;
         if (ss && typeof ss.score === 'number' && ss.reviewCount > 0 && !isPlausibleShowScorePercent(ss.score)) {
