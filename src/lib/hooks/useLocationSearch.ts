@@ -44,7 +44,7 @@ export function isSameLocation(url: string, currentHref: string): boolean {
 // that: writes beyond MAX_WRITES per WINDOW_MS are coalesced into one trailing
 // write of the latest URL, so the address bar still ends on the final value.
 export const REPLACE_WINDOW_MS = 10_000;
-export const REPLACE_MAX_WRITES = 40;
+export const REPLACE_MAX_WRITES = 80;
 const writeTimes: number[] = [];
 let pendingUrl: string | null = null;
 let pendingTimer: ReturnType<typeof setTimeout> | null = null;
