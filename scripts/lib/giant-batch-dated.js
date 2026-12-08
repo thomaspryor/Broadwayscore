@@ -49,12 +49,12 @@ function exclusionReason(card, { heldParkLine = () => false } = {}) {
 function parseStreak(detail) {
   const s = String(detail || '');
   let m = s.match(/last case (\d+)d ago, needs (\d+)/);
-  if (m) return { quietDays: Number(m[1]), needDays: Number(m[2]) };
+  if (m) return { quietDays: Number(m[1]), needDays: Number(m[2]), unit: 'days' };
   m = s.match(/had a new case (\d+) day\(s\) ago .*needs (\d+) quiet days/);
-  if (m) return { quietDays: Number(m[1]), needDays: Number(m[2]) };
+  if (m) return { quietDays: Number(m[1]), needDays: Number(m[2]), unit: 'days' };
   // check-alert-condition-absent.js: "last fired <iso> (7.8h ago, within 168h)". Days, fractional.
   m = s.match(/last fired \S+ \(([\d.]+)h ago, within (\d+)h\)/);
-  if (m) return { quietDays: Number(m[1]) / 24, needDays: Number(m[2]) / 24 };
+  if (m) return { quietDays: Number(m[1]) / 24, needDays: Number(m[2]) / 24, unit: 'hours' };
   return null;
 }
 
@@ -84,7 +84,7 @@ function decide({ cmd, strong, prepassed = false, result, stampAtMs = null, nowM
       const shown = (n) => (Number.isInteger(n) ? n : n.toFixed(1));
       // A case AFTER the fix was stamped means the fix did not hold: a real failure.
       // Whole days (recurrence) are floored, so allow one day of slack; alert hours are exact.
-      const slackMs = Number.isInteger(streak.quietDays) ? 86400000 : 0;
+      const slackMs = streak.unit === 'days' ? 86400000 : 0;
       if (stampAtMs != null && lastCaseMs > stampAtMs + slackMs) {
         return { action: 'handback', why: `the problem came back after the fix: last case ${shown(streak.quietDays)} day(s) ago, after the RECHECK-AFTER stamp` };
       }

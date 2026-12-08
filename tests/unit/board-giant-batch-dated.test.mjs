@@ -24,9 +24,12 @@ test('every close has a passing real test as its evidence', () => {
     assert.equal(r.result, 'pass', `${r.id} closed without a pass`);
     assert.ok(isStrongAutoCloseCommand(r.command), `${r.id} closed on a generic command: ${r.command}`);
     assert.ok(!/retry/i.test(r.detail || ''), `${r.id} closed on a flake-retry pass`);
+    if (r.applied) assert.equal(r.ok, true, `${r.id} is labeled close but the close was refused`);
   }
+  // A refused write is labeled <action>-refused, so the board count matches the ledger.
+  for (const r of rows.filter((x) => x.ok === false)) assert.match(r.action, /-refused$/, `${r.id} refused but labeled ${r.action}`);
   // Owner correction 2026-12-08: no other kind of close exists.
-  for (const r of rows) assert.ok(['close', 'keep', 'handback', 'skip'].includes(r.action), `${r.id} has action ${r.action}`);
+  for (const r of rows) assert.ok(['close', 'keep', 'handback', 'skip', 'close-refused', 'keep-refused', 'handback-refused', 'reopen'].includes(r.action), `${r.id} has action ${r.action}`);
 });
 
 test('no owner-question, money or sibling card was touched', () => {
@@ -58,6 +61,9 @@ test('decide: only a passing strong check closes', () => {
   const fired = (h) => ({ status: 'fail', detail: `FAIL: "k" still firing — open, last fired 2026-12-08T06:00:00Z (${h}h ago, within 168h)` });
   assert.equal(rules.decide({ cmd: al, strong: true, result: fired(6), stampAtMs: now - 3 * 3600000, nowMs: now }).action, 'keep');
   assert.equal(rules.decide({ cmd: al, strong: true, result: fired(1), stampAtMs: now - 3 * 3600000, nowMs: now }).action, 'handback');
+  // Alert hours get no day of slack even when the hours divide to a whole day.
+  assert.equal(rules.parseStreak('last fired 2026-12-01T00:00:00Z (24h ago, within 168h)').unit, 'hours');
+  assert.equal(rules.decide({ cmd: al, strong: true, result: fired(24), stampAtMs: now - 30 * 3600000, nowMs: now }).action, 'handback');
 });
 
 test('exclusionReason: owner and money cards are skipped', () => {
