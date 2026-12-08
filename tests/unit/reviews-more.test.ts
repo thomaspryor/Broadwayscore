@@ -83,7 +83,7 @@ test('wiring: reviews.json carries the marker only while the flag is set', () =>
   assert.match(list, /fetchMoreRows<ReviewListItem>\(url, rev\)/);
   assert.match(list, /!cancelled && d\.state === 'ok'\) setLoaded/, 'the idle prefetch merges only same-revision rows');
   assert.match(list, /d\.state === 'mismatch' \? d\.latestRows/, 'a click uses the newest rows rather than a dead button');
-  assert.match(list, /ensureMore\(\)\.then\(ok => \{\s*setMoreState\([^;]*\);\s*if \(ok\) setIsExpanded\(true\)/, 'Show more expands only once the rows are in');
+  assert.match(list, /ensureMore\(\)\.then\(ok => \{[\s\S]*?setMoreState\([^;]*\);\s*if \(ok\) setIsExpanded\(true\)/, 'Show more expands only once the rows are in');
   // Owner 2026-11-26 (BRO-8176 option B): no "being updated" note on a mismatch.
   assert.doesNotMatch(list, /being updated/i, 'no mismatch note in ReviewsList');
 });

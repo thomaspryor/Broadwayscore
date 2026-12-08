@@ -29,5 +29,13 @@ test('ReviewsList wires the helpers into the button', () => {
   assert.match(src, /moreButtonLabel\(moreState/);
   assert.match(src, /shouldStartMoreLoad\(moreState\)/);
   assert.match(src, /setMoreState\('idle'\); \}, \[moreKey\]/, 'stale loading/error resets when the data key changes');
-  assert.match(src, /setMoreState\(ok \|\| moreKeyRef\.current !== moreKey \? 'idle' : 'error'\)/);
+  assert.match(src, /if \(moreKeyRef\.current !== moreKey\) return;\n\s*setMoreState\(ok \? 'idle' : 'error'\)/, 'a stale answer must not touch the new key state');
+  assert.match(src, /if \(rest\) setMoreState\('idle'\)/, 'a prefetch that fills the list clears a stale error label');
+});
+
+test('the button aria-controls target exists as an id', () => {
+  const src = fs.readFileSync('src/components/ReviewsList.tsx', 'utf8');
+  const target = /aria-controls="([^"]+)"/.exec(src)?.[1];
+  assert.ok(target, 'button has aria-controls');
+  assert.ok(src.includes(`id="${target}"`), `an element has id="${target}"`);
 });
