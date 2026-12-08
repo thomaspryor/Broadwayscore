@@ -129,6 +129,17 @@ jobs:
           LLM_TRIAGE_APPLY: ${{ vars.LLM_TRIAGE_APPLY }}
         run: node scripts/llm-triage.js --queue --cap=10 --ask --apply --deadline-min=8 --ledger=data/audit/llm-triage.jsonl --questions-out="$RUNNER_TEMP/llm-owner-questions.json"
 
+      - name: Mac lane sweep (report-only)
+        # BRO-8966: prints the Mac drain's order and flags Mac-lane cards whose MAC-ONLY reason names
+        # nothing only the Mac has. Writes nothing (CLAUDE.md §19: the hit count goes on record first).
+        # lint-allow-swallow: report-only and advisory.
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          APPROVAL_HMAC_SECRET: ${{ secrets.APPROVAL_HMAC_SECRET }}
+        run: node scripts/mac-lane-sweep.js
+
       - name: Owner-hold sweep with model questions (dry run)
         # BRO-7139 Step 4: counts which of tonight's ask-owner questions the owner-hold sweep
         # would accept (sanitized; only cards it already holds as needing a question; never

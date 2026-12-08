@@ -15,7 +15,7 @@ const NO_RECHECK = path.join(os.tmpdir(), 'llm-triage-no-such-recheck-ledger.jso
 const c = (n, category, created) => ({ identifier: `BRO-${n}`, category, createdAt: created });
 
 test('ownedCategories reads the llm-triage handler from the real classifier table', () => {
-  assert.deepEqual(Q.ownedCategories().sort(), ['other', 'parked-no-reason', 'parked-other', 'parked-prose-wait']);
+  assert.deepEqual(Q.ownedCategories().sort(), ['dated-past-failed', 'other', 'parked-no-reason', 'parked-other', 'parked-prose-wait']);
 });
 
 test('selectQueue: only llm-triage categories, oldest first, cooldown, cap', () => {

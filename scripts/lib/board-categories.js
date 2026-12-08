@@ -43,14 +43,16 @@ const CATEGORIES = [
   { key: 'started-idle', label: 'Started, but no update for 2+ days', handlers: ['linear-reclaim-abandoned', 'close-stuck-verified-cards'] },
   { key: 'dated-future', label: 'Waiting for a date in the future', handlers: ['autonomous-acceptance-recheck'] },
   // BRO-6853: split by the recheck ledger's last verdict. Without a ledger every past-dated card is "waiting".
-  { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: [] }, // the recheck only reports a failure
+  // BRO-8966: the recheck hands a still-failing card back to a worker once the last hand-off is 7 days
+  // old (max 2 re-hand-offs a stamp, then the dead-end handler owns it); held cards get a triage read.
+  { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: ['autonomous-acceptance-recheck', 'llm-triage'] },
   { key: 'dated-past', label: 'Date passed, waiting for its check', handlers: ['autonomous-acceptance-recheck'] },
   { key: 'parked-real-block', label: 'Needs a password, money or your own accounts', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
   { key: 'parked-automatic', label: 'Automatic alert or estimate', handlers: ['sweep-resolved-alert-cards', 'sweep-recovered-alert-cards'] },
   { key: 'parked-owner-wording', label: 'Says it needs you, but asks nothing', handlers: ['owner-hold-sweep'] },
   // BRO-8925: a MAC-ONLY card (line or label) waits for the Mac Studio, not for the owner or a worker. Below the
   // rows that still need someone (a real owner block, an alert, owner wording), above "no reason written": MAC-ONLY is the reason.
-  { key: 'mac-lane', label: 'Waiting for the Mac Studio', handlers: [] }, // the Mac drain: KNOWN_GAPS
+  { key: 'mac-lane', label: 'Waiting for the Mac Studio', handlers: ['mac-lane-sweep'] }, // report-only (BRO-8966); the Mac drain itself: KNOWN_GAPS
   { key: 'parked-no-reason', label: 'Parked with no reason written', handlers: ['llm-triage', 'board-hygiene-sweep'] },
   { key: 'parked-prose-wait', label: 'Waits on a time written in words, so never restarts', handlers: ['llm-triage', 'board-hygiene-sweep'] },
   { key: 'parked-other', label: 'Parked for another reason', handlers: ['llm-triage'] },

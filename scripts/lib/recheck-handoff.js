@@ -28,7 +28,24 @@ const HANDOFF_STATE_NAMES = Object.freeze(['Paused', 'Backlog']);
  * @param {{card?:object, target?:object, result?:object, closeVerdict?:{close:boolean,reason:string}|null}} o
  * @returns {{handoff:boolean, reason:string, why?:string}} reason is a ledger-safe code; why is the plain sentence for the comment
  */
-function decideHandoff({ card, target, result, closeVerdict = null, closeRefused = null } = {}) {
+// BRO-8966: a card handed off for a failing test and parked again by its worker without a new stamp
+// used to read "already handed off" forever (the board's dated-past-failed row). Once the last
+// hand-off is HANDOFF_GRACE_DAYS old and the test still fails, it goes back to a worker, at most
+// MAX_REHANDOFFS times per stamp. After that the dead-end handler (BRO-8498) owns it: it parks cards
+// paused repeatedly, and a held park line stops every hand-off above.
+const MAX_REHANDOFFS = 2;
+const DAY_MS = 86_400_000;
+
+/** PURE. Indexes of the recheck's hand-off comments after the newest stamp. */
+function handoffIndexesAfterStamp(comments) {
+  const out = [];
+  for (let i = lastStampIndex(comments) + 1; i < comments.length; i++) {
+    if (String(comments[i] || '').trimStart().startsWith(RECHECK_HANDOFF_MARKER)) out.push(i);
+  }
+  return out;
+}
+
+function decideHandoff({ card, target, result, closeVerdict = null, closeRefused = null, nowMs = Date.now() } = {}) {
   const no = (reason) => ({ handoff: false, reason });
   if (!card || !target) return no('missing card or target');
   if (target.skip) return no('skipped: someone is working it');
@@ -40,8 +57,15 @@ function decideHandoff({ card, target, result, closeVerdict = null, closeRefused
   // left every failing recheck on an auto-filed card Paused forever.
   if (isHeldForHandoff(card.notes)) return no('parked or waiting on the owner');
   const comments = Array.isArray(card.comments) ? card.comments : [];
-  const stamp = lastStampIndex(comments);
-  if (comments.slice(stamp + 1).some((c) => String(c || '').trimStart().startsWith(RECHECK_HANDOFF_MARKER))) return no('already handed off');
+  const handoffs = handoffIndexesAfterStamp(comments);
+  if (handoffs.length) {
+    if (!(result && result.status === 'fail') || !target.verifyCmd) return no('already handed off');
+    if (handoffs.length > MAX_REHANDOFFS) return no('already handed off: re-handoffs used up, the dead-end handler owns it');
+    const records = Array.isArray(card.commentRecords) ? card.commentRecords : [];
+    const lastAt = Date.parse((records[handoffs[handoffs.length - 1]] || {}).createdAt || '');
+    if (!Number.isFinite(lastAt) || nowMs - lastAt < HANDOFF_GRACE_DAYS * DAY_MS) return no('already handed off');
+    return { handoff: true, reason: 'test-still-failing', why: `It was handed to a worker ${Math.floor((nowMs - lastAt) / DAY_MS)} days ago and parked again with no new RECHECK-AFTER stamp; its test still fails on fresh main: \`${target.verifyCmd}\`. Hand-off ${handoffs.length + 1} of ${MAX_REHANDOFFS + 1}.` };
+  }
   if (closeRefused) return { handoff: true, reason: 'close-refused', why: `Its test passed (\`${target.verifyCmd}\`) but the automatic close was refused (${closeRefused}).` };
   if (!target.verifyCmd) return { handoff: true, reason: 'no-runnable-test', why: `The RECHECK-AFTER date has passed and the card has no runnable test (${target.reason || 'no safe-form VERIFY command'}).` };
   const status = result && result.status;
@@ -127,4 +151,4 @@ async function handoffCard({ identifier, why, linearBrainMain, now, getIssue, up
   }
 }
 
-module.exports = { HANDOFF_STATE_NAMES, HANDOFF_GRACE_DAYS, pastDateHold, decideHandoff, buildHandoffComment, handoffCard };
+module.exports = { HANDOFF_STATE_NAMES, HANDOFF_GRACE_DAYS, MAX_REHANDOFFS, handoffIndexesAfterStamp, pastDateHold, decideHandoff, buildHandoffComment, handoffCard };
