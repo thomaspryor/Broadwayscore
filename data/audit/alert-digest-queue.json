@@ -367,5 +367,36 @@
       }
     ],
     "queuedAt": "2026-12-08T14:23:32.828Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8997-mac-lane",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8997-mac-lane",
+    "description": "land.yml did not land land/bro-8997-mac-lane: the unit-tests-node gate went red at 4dee5aedb1. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48083289694",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8997-mac-lane"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "4dee5aedb139bd1575a849511fcb6cf08eed0734"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48083289694"
+      }
+    ],
+    "queuedAt": "2026-12-08T15:00:19.110Z"
   }
 ]
