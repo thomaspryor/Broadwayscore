@@ -47,6 +47,7 @@ const CODE_DIR_RE = /^(?:src|scripts|\.github|\.claude\/(?:hooks|commands|skills
 const NO_SKEPTIC_RE = /^[ \t>*_-]*NO-SKEPTIC(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(\S.{14,})$/im;
 // One definition of an acceptable "cannot run here" reason, shared with the per-gap answer check (BRO-7872).
 const { SCHEDULE_ONLY_REASON_RE, REAL_COST_REASON_RE, answerInstructions } = require('./skeptic-gap-answers.js');
+const { validateGaps, sessionRoot } = require('./skeptic-check-validate.js'); // BRO-8998
 const CAPS = { edits: 14000, perSnippet: 700, commands: 45, cmd: 300, tail: 300, notes: 2500, claim: 3000 };
 
 /** Repo-relative path ('' when outside the repo or a worktree of it). */
@@ -164,6 +165,8 @@ export const SYSTEM_PROMPT = [
   'anything the session explicitly gave a concrete reason it cannot run here (it would send real email to people, spend real money in bulk, or needs the owner\'s own device). A vague reason ("will know tomorrow", "runs on cron") is NOT a reason: the gap stays.',
   'If PREVIOUS GAPS are listed, the session was already asked once: mark each closed only if a later command or concrete reason covers it, and do not invent new minor gaps to keep blocking.',
   'Be specific to THIS change. Each check must be one exact command or concrete action the session can run now in its container. At most 6 gaps, most important first.',
+  'A check may only name files that appear in the evidence above (changed files, or files a command above ran or read), at the path shown there; never guess a path such as tests/unit/<name>. Use only flags the script\'s own usage line shows; if you do not know its flags, run it without flags or with --help.',
+  'Never propose a check that writes to Linear (creates, updates or comments on a card), records an owner answer or decision (not even a fake one on a real card), sends email or posts publicly, pushes or deploys, or spends money. Checks with those effects are removed before the session sees them.',
   'Reply with JSON only: {"verdict":"fully_tested"|"gaps","gaps":[{"what":"<what is untested or could be broken, one sentence>","why":"<why it could break, one sentence>","check":"<exact command or check that would prove it>","severity":"material"|"minor"}]}',
 ].join('\n');
 
@@ -191,8 +194,9 @@ export function parseGaps(text) {
   return { gaps };
 }
 
-/** Ask the reviewer. fetchImpl injectable for tests. -> { gaps, usage } | { error } */
-export async function callReviewer(input, { env = process.env, fetchImpl = globalThis.fetch, timeoutMs = REVIEW_TIMEOUT_MS, model = REVIEW_MODEL } = {}) {
+/** Ask the reviewer. fetchImpl injectable for tests. Each check is validated (BRO-8998): a missing path is repaired or
+ * the check dropped, and a gap with no runnable check is demoted to minor. -> { gaps, usage, checks } | { error } */
+export async function callReviewer(input, { env = process.env, fetchImpl = globalThis.fetch, timeoutMs = REVIEW_TIMEOUT_MS, model = REVIEW_MODEL, root = sessionRoot() } = {}) {
   const key = env.OPENAI_API_KEY;
   if (!key) return { error: 'no OPENAI_API_KEY' };
   const body = {
@@ -215,7 +219,10 @@ export async function callReviewer(input, { env = process.env, fetchImpl = globa
   try { json = await res.json(); } catch { return { error: `reviewer HTTP ${res.status}, unreadable body` }; }
   if (!res.ok) return { error: `reviewer HTTP ${res.status}: ${clip(json?.error?.message, 160)}` };
   const parsed = parseGaps(json?.choices?.[0]?.message?.content);
-  return parsed.error ? parsed : { gaps: parsed.gaps, usage: json.usage || null };
+  if (parsed.error) return parsed;
+  const v = validateGaps(parsed.gaps, { root, env });
+  const checks = v.results.filter((r) => r.status === 'repaired' || r.status === 'dropped');
+  return { gaps: v.gaps, usage: json.usage || null, ...(checks.length ? { checks } : {}) };
 }
 
 /**
@@ -357,7 +364,7 @@ export async function main(argv, { env = process.env, now = new Date(), stdin = 
     const reviewInput = buildReviewInput(events, from, claim, []);
     if (!reviewInput.files.length && !reviewInput.edits.length) { process.stdout.write('SKEPTIC REVIEW: no material gaps. (No code edits since the last landed push.)\n'); return 0; }
     const r = await callReviewer(reviewInput, { env, fetchImpl, timeoutMs: 60000 });
-    logHit({ session: env.CLAUDE_CODE_SESSION_ID || null, outcome: 'ship-check', ...(r.error ? { reason: r.error } : { gaps: r.gaps, usage: r.usage }), files: reviewInput.files.length, commands: reviewInput.commands.length });
+    logHit({ session: env.CLAUDE_CODE_SESSION_ID || null, outcome: 'ship-check', ...(r.error ? { reason: r.error } : { gaps: r.gaps, usage: r.usage, ...(r.checks ? { checks: r.checks } : {}) }), files: reviewInput.files.length, commands: reviewInput.commands.length });
     process.stdout.write(shipCheckReport(r) + '\n');
     return 0;
   }
@@ -390,13 +397,15 @@ export async function main(argv, { env = process.env, now = new Date(), stdin = 
   if (st.passedEditKey === d.editKey) return 0;
   const budget = roundBudget(now);
   if (st.rounds >= budget && st.lastReviewedEditKey === d.editKey) return 0;
+  const root = sessionRoot(input.cwd && fs.existsSync(input.cwd) ? input.cwd : undefined);
   // BRO-7872: with no earlier Stop round, the ship-check list still unanswered is what the reviewer re-checks.
-  const previous = st.lastGaps?.length ? st.lastGaps : (evaluateCoverage(events, { lastMessage, env }).unansweredGaps || []).map((g) => ({ what: g.what, check: g.check }));
+  // BRO-8998: its checks are validated too, so a bad check from an older report is not re-shown as the thing to run.
+  const previous = validateGaps(st.lastGaps?.length ? st.lastGaps : (evaluateCoverage(events, { lastMessage, env }).unansweredGaps || []).map((g) => ({ what: g.what, check: g.check })), { root, env }).gaps;
   const reviewInput = buildReviewInput(events, d.from, lastMessage, previous);
-  const r = await callReviewer(reviewInput, { env, fetchImpl });
+  const r = await callReviewer(reviewInput, { env, fetchImpl, root });
   if (r.error) { logHit({ session, chunk: d.chunkKey, outcome: 'error', reason: r.error }); return 0; }
   const material = r.gaps.filter((g) => g.severity === 'material');
-  const base = { session, chunk: d.chunkKey, round: st.rounds + 1, budget, files: reviewInput.files.length, commands: reviewInput.commands.length, gaps: r.gaps, usage: r.usage };
+  const base = { session, chunk: d.chunkKey, round: st.rounds + 1, budget, files: reviewInput.files.length, commands: reviewInput.commands.length, gaps: r.gaps, usage: r.usage, ...(r.checks ? { checks: r.checks } : {}) };
   if (!material.length) {
     writeState(f, { ...st, passedEditKey: d.editKey, lastGaps: [] });
     logHit({ ...base, outcome: 'pass' });

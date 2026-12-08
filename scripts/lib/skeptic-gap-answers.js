@@ -160,12 +160,15 @@ function verifyRan(claimed, gap, events, from) {
  *   owner's audit test: "ran before the session's last edit"). Any code edit counts, not only files the gap names: the
  *   gap names a test, the edit is to the code under it. ADVISORY (CLAUDE.md rule 19): it never moves a gap to
  *   `unanswered`. Without editIndices it is null (not measured).
- * -> { report, answered: number[], unanswered: [{ n, what, check, why }], ranBeforeLastEdit: number[]|null }
+ * @param checkOf (BRO-8998, optional) check text -> { status, check } from skeptic-check-validate.js validateCheck. A
+ *   repaired check replaces the listed one; a gap whose check is dropped (no such file or flag, or an unsafe write) is
+ *   listed in `unrunnable` and never in `unanswered`, so a report printed before validation existed cannot block alone.
+ * -> { report, answered: number[], unanswered: [{ n, what, check, why }], unrunnable: number[], ranBeforeLastEdit: number[]|null }
  */
-function evaluateGapAnswers(events, { firstIdx, lastIdx, reportText, lastMessage = '', editIndices = null }) {
+function evaluateGapAnswers(events, { firstIdx, lastIdx, reportText, lastMessage = '', editIndices = null, checkOf = null }) {
   const report = parseSkepticReport(reportText);
   const measured = Array.isArray(editIndices);
-  if (report.verdict !== 'gaps') return { report, answered: [], unanswered: [], ranBeforeLastEdit: measured ? [] : null };
+  if (report.verdict !== 'gaps') return { report, answered: [], unanswered: [], unrunnable: [], ranBeforeLastEdit: measured ? [] : null };
   const texts = [];
   for (const e of events.slice(lastIdx + 1)) {
     if (e.kind === 'assistant_text') texts.push(e.text);
@@ -179,8 +182,15 @@ function evaluateGapAnswers(events, { firstIdx, lastIdx, reportText, lastMessage
   const answered = [];
   const unanswered = [];
   const ranBeforeLastEdit = [];
-  for (const g of report.gaps) {
+  const unrunnable = [];
+  for (const listed of report.gaps) {
+    let g = listed;
     const a = answers.get(g.n);
+    if (checkOf && g.check) {
+      const v = checkOf(g.check);
+      if (v && v.status === 'dropped') { if (!a) { unrunnable.push(g.n); continue; } }
+      else if (v && v.status === 'repaired') g = { ...g, check: v.check };
+    }
     let why = null;
     if (!a) why = 'no answer';
     else if (a.kind === 'ran') {
@@ -192,7 +202,7 @@ function evaluateGapAnswers(events, { firstIdx, lastIdx, reportText, lastMessage
     else why = `"${a.raw.slice(0, 60)}" is not one of the three answer forms`;
     if (why) unanswered.push({ ...g, why }); else answered.push(g.n);
   }
-  return { report, answered, unanswered, ranBeforeLastEdit: measured ? ranBeforeLastEdit : null };
+  return { report, answered, unanswered, unrunnable, ranBeforeLastEdit: measured ? ranBeforeLastEdit : null };
 }
 
 /** PURE (BRO-7887). The advisory line for ranBeforeLastEdit, '' when there is nothing to say. */

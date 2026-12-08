@@ -60,6 +60,7 @@ import { walkTranscript, isStopHookFeedback } from './transcript-scan.mjs';
 import { linearCommands } from './linear-command.js';
 import { isMainModule } from './is-main-module.mjs';
 const { evaluateGapAnswers, answerInstructions, ranBeforeLastEditAdvice } = createRequire(import.meta.url)('./skeptic-gap-answers.js');
+const { validateCheck, sessionRoot } = createRequire(import.meta.url)('./skeptic-check-validate.js'); // BRO-8998
 
 const { stripHeredocBodies } = createRequire(import.meta.url)('./infra-review-scope.js');
 const { splitUnquoted } = createRequire(import.meta.url)('./shell-split-unquoted.js');
@@ -197,7 +198,7 @@ export function findRuns(events, skills = STRONG_SKILLS) {
  * Coverage after the last strong review run in the session.
  * -> { ran, complete, skill, missing: string[], evidence|null }
  */
-export function evaluateCoverage(events, { requireBuild = false, now = new Date(), lastMessage = '', env = process.env, editIndices = null } = {}) {
+export function evaluateCoverage(events, { requireBuild = false, now = new Date(), lastMessage = '', env = process.env, editIndices = null, checkOf = null } = {}) {
   const runs = findRuns(events);
   if (runs.length === 0) {
     return { ran: false, complete: false, skill: null, missing: ['no /ship-check or /code-review run in this session'], evidence: null };
@@ -237,7 +238,7 @@ export function evaluateCoverage(events, { requireBuild = false, now = new Date(
   if (skeptic.length && env.SKEPTIC_GAP_ANSWERS_DISABLE !== '1') {
     const idx = (e) => events.indexOf(e);
     const lastSk = skeptic[skeptic.length - 1];
-    const ga = evaluateGapAnswers(events, { firstIdx: idx(skeptic[0]), lastIdx: idx(lastSk), reportText: String(results.get(lastSk.id)?.content || ''), lastMessage, editIndices });
+    const ga = evaluateGapAnswers(events, { firstIdx: idx(skeptic[0]), lastIdx: idx(lastSk), reportText: String(results.get(lastSk.id)?.content || ''), lastMessage, editIndices, checkOf: checkOf || ((c) => validateCheck(c, { root: sessionRoot(), env })) });
     unansweredGaps = ga.unanswered;
     ranBeforeLastEdit = ga.ranBeforeLastEdit;
   }
