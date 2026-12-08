@@ -15,9 +15,9 @@
  */
 const fs = require('fs');
 const path = require('path');
-const https = require('https');
 require('./lib/gemini-usage-ledger').install();
 const { fetchPage } = require('./lib/scraper');
+const { fetchArchiveIndexJson } = require('./lib/archive-cdx'); // typed IA refusals (BRO-8000)
 const { extractStructure, buildChurnFilter, diffStructures, looksBroken } = require('./lib/competitor-watch-core');
 const { GPT4O } = require('./lib/models');
 const { openaiChatBody } = require('./lib/llm-batch');
@@ -41,17 +41,7 @@ function arg(name, def = null) {
   return process.argv.includes(`--${name}`) ? true : def;
 }
 
-function getJson(url) {
-  return new Promise((resolve, reject) => {
-    https.get(url, { timeout: 30000 }, (res) => {
-      let d = '';
-      res.on('data', (c) => (d += c));
-      res.on('end', () => { try { resolve(JSON.parse(d)); } catch (e) { reject(e); } });
-    }).on('error', reject).on('timeout', function () { this.destroy(new Error('timeout')); });
-  });
-}
-
-async function waybackUrl(url, ts, get = getJson, pauseMs = 3000) {
+async function waybackUrl(url, ts, get = (u) => fetchArchiveIndexJson(u, { timeoutMs: 30000 }), pauseMs = 3000) {
   let lastErr = null;
   for (let i = 0; i < 3; i++) {
     try {
