@@ -180,3 +180,22 @@ test('public row: a free-form model theme that echoes private words is collapsed
   assert.ok(OV.assertPublicRow(row));
   assert.throws(() => OV.assertPublicRow({ ...row, theme: 'acme-corp-password-hunter2' }), /closed list/);
 });
+
+test('verdicts: concurrent sessions each keep their own verdict (no shared file to overwrite)', async () => {
+  const os = await import('node:os');
+  const { spawn } = await import('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ov-conc-'));
+  const mk = (sid, prompt) => new Promise((res) => {
+    const c = spawn('node', [path.join(ROOT, 'scripts/owner-voice-capture.js')], { env: { ...process.env, OWNER_VOICE_SPOOL_DIR: dir, OWNER_VOICE_NO_SINK: '1' } });
+    c.on('close', res); c.stdin.end(JSON.stringify({ session_id: sid, prompt }));
+  });
+  await Promise.all([
+    ...Array.from({ length: 6 }, (_, i) => mk(`human-${i}`, `please fix the header number ${i}`)),
+    ...Array.from({ length: 6 }, (_, i) => mk(`worker-${i}`, `Card: BRO-${i}. Claim it first. BUDGET: 6h`)),
+  ]);
+  for (let i = 0; i < 6; i++) {
+    assert.equal(fs.readFileSync(path.join(dir, 'verdicts', `human-${i}`), 'utf8'), 'human');
+    assert.equal(fs.readFileSync(path.join(dir, 'verdicts', `worker-${i}`), 'utf8'), 'worker');
+  }
+  assert.equal(fs.readFileSync(path.join(dir, 'spool.jsonl'), 'utf8').trim().split('\n').length, 6);
+});

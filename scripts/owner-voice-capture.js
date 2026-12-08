@@ -21,17 +21,18 @@ function run(stdinText, env = process.env) {
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   try { fs.chmodSync(dir, 0o700); } catch { /* best effort */ }
   // Worker sessions have no human: the first prompt of a session decides (a brief or system notice = worker), once.
-  const vf = path.join(dir, 'sessions.json');
-  let verdicts = {};
-  try { verdicts = JSON.parse(fs.readFileSync(vf, 'utf8')); } catch { /* none yet */ }
+  // One tiny file per session: no shared read-modify-write, so concurrent sessions cannot overwrite each other's verdict.
   const sid = payload && payload.session_id;
-  if (sid && verdicts[sid] === 'worker') return null;
+  const vdir = path.join(dir, 'verdicts');
+  const vf = sid && /^[A-Za-z0-9_-]{1,80}$/.test(String(sid)) ? path.join(vdir, String(sid)) : null;
+  let verdict = null;
+  if (vf) { try { verdict = fs.readFileSync(vf, 'utf8').trim(); } catch { /* none yet */ } }
+  if (verdict === 'worker') return null;
   const row = OV.captureTurn(payload, { env });
-  if (sid && !verdicts[sid]) {
-    verdicts[sid] = row ? 'human' : (OV.looksLikeBrief(payload.prompt) ? 'worker' : 'unknown');
-    if (verdicts[sid] !== 'unknown') {
-      const keys = Object.keys(verdicts); if (keys.length > 500) for (const k of keys.slice(0, keys.length - 500)) delete verdicts[k];
-      try { fs.writeFileSync(vf, JSON.stringify(verdicts), { mode: 0o600 }); } catch { /* best effort */ }
+  if (vf && !verdict) {
+    const v = row ? 'human' : (OV.looksLikeBrief(payload.prompt) ? 'worker' : 'unknown');
+    if (v !== 'unknown') {
+      try { fs.mkdirSync(vdir, { recursive: true, mode: 0o700 }); fs.writeFileSync(vf, v, { mode: 0o600 }); } catch { /* best effort */ }
     }
   }
   if (!row) return null;
