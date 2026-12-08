@@ -55,7 +55,7 @@ const argVal = (name) => { const a = process.argv.find((x) => x.startsWith(`--${
   const dryRun = process.argv.includes('--dry-run');
   const force = process.argv.includes('--force');
   const email = buildWeeklyScraperCostEmail(billed.readDays());
-  if (!email) { console.error('No ledger rows in data/audit/provider-spend-daily.jsonl; nothing to send.'); process.exit(1); }
+  if (!email) { console.error('No rows in the provider spend ledger; nothing to send.'); process.exit(1); }
   if (dryRun) { console.log(`Subject: ${email.subject}\n\n${email.text}\n\n(${email.text.split(/\s+/).length} words)`); return; }
   const to = process.env.OWNER_EMAIL;
   if (!process.env.RESEND_API_KEY || !to) { console.error('RESEND_API_KEY or OWNER_EMAIL not set'); process.exit(1); }
