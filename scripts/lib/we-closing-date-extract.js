@@ -92,7 +92,7 @@ const ANCHOR_PHRASES = [
   // date in the 40-char window after it is the END date. Without this the
   // page read as no_date_found and a show running to its stored close was
   // carded POSSIBLY-CLOSED (black-is-the-color-of-my-voice-west-end-2026).
-  new RegExp(`performance\\s*dates?:?\\s*(?:[A-Z][a-z]+\\s+)?\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH_RE}(?:\\s+\\d{4})?\\s*(?:-|–|—|to|until)\\s*`, 'i'),
+  new RegExp(`performance\\s*dates?:?\\s*(?:[A-Z][a-z]+\\s+)?\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH_RE}(?:\\s+\\d{4})?\\s*(?:-|–|—|\\bto\\b|\\buntil\\b)\\s*`, 'i'),
 ];
 
 function stripHtml(html) {
