@@ -19,6 +19,7 @@
  * the window backwards instead (endDate = oldest timestamp seen), deduping by requestId.
  */
 'use strict';
+// hygiene-help-flag-ok: network calls live in fetchPage(), reached only from main() after its hasHelpFlag check
 
 const fs = require('fs');
 const { analyze, renderSummary, ROUTE_FLOOD_ALERT } = require('./lib/four-oh-four-watch');
