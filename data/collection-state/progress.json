@@ -44,7 +44,21 @@
     "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
     "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
     "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
-    "hole-off-broadway-2026/nytg--christian-lewis.json"
+    "the-afronauts-west-end-2026/islingtontribune--unknown.json",
+    "the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
+    "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
+    "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--michael-worsley.json",
+    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--lucy-popescu.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+    "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
+    "sophies-surprise-christmas-party-off-west-end-2026/londonpubtheatres--albertine-sins.json",
+    "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json"
   ],
   "failed": [
     "the-conversation-off-broadway-2026/theconversation--andrea-hanke.json",
@@ -56,8 +70,7 @@
     "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
     "the-jungle-book-west-end-2026/nytimes--unknown.json",
     "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
-    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
-    "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json"
+    "jumpers-off-west-end-2026/times-uk--clive-davis.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -100,7 +113,17 @@
       "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
       "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
       "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
-      "hole-off-broadway-2026/nytg--christian-lewis.json"
+      "the-afronauts-west-end-2026/islingtontribune--unknown.json",
+      "the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
+      "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
+      "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+      "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--michael-worsley.json",
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+      "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+      "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+      "sophies-surprise-christmas-party-off-west-end-2026/londonpubtheatres--albertine-sins.json",
+      "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -115,15 +138,20 @@
     "brightdata": [],
     "archiveToday": [
       "data/review-texts/stick-man-off-west-end-2026/a-younger-theatre--unknown.json",
-      "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json"
+      "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json",
+      "data/review-texts/jumpers-off-west-end-2026/times-uk--clive-davis.json"
     ],
     "archive": [
       "much-ado-about-nothing-2026/npr--unknown.json",
-      "cinderella-buttons-undone-off-west-end-2026/londontheatredirect--craig-d.json"
+      "cinderella-buttons-undone-off-west-end-2026/londontheatredirect--craig-d.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--lucy-popescu.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json"
     ]
   },
   "startTime": "2026-12-08T15:58:25.560Z",
-  "lastProcessed": "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
+  "lastProcessed": "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json",
   "log": [
     {
       "t": "2026-12-08T15:58:43.480Z",
@@ -166,10 +194,21 @@
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-08T17:52:01.313Z",
+      "t": "2026-12-08T18:01:06.280Z",
       "event": "bb-session",
-      "session": "fac48c2d",
-      "url": "https://bachtrack.com/review-maria-stuarda-met-opera-oropesa-meade-new-york-dece"
+      "session": "28283a0e",
+      "url": "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-th"
+    },
+    {
+      "t": "2026-12-08T18:01:37.462Z",
+      "event": "bb-session",
+      "session": "4d668e0d",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-08T18:01:38.131Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
