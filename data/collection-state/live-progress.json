@@ -1,32 +1,21 @@
 {
-  "updatedAt": "2026-12-08T11:14:48.981Z",
-  "processed": 406,
-  "failed": 230,
-  "successRate": "63.8%",
+  "updatedAt": "2026-12-08T11:33:15.045Z",
+  "processed": 408,
+  "failed": 232,
+  "successRate": "63.7%",
   "tierBreakdown": {
     "playwright": 259,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 4,
     "directCookies": 0,
     "scrapingdog": 35,
     "scrapingbee": 0,
     "brightdata": 16,
     "archiveToday": 30,
-    "archive": 109
+    "archive": 110
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
-    {
-      "t": "2026-12-08T07:36:18.274Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-08T07:36:35.860Z",
-      "event": "bb-session",
-      "session": "fec257ab",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
     {
       "t": "2026-12-08T07:36:36.746Z",
       "event": "bb-cookie-inject",
@@ -126,6 +115,17 @@
     },
     {
       "t": "2026-12-08T09:14:10.558Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T11:29:22.154Z",
+      "event": "bb-session",
+      "session": "07b92fbf",
+      "url": "https://www.nytimes.com/2026/12/08/theater/the-conversation-review-joshua-henry."
+    },
+    {
+      "t": "2026-12-08T11:29:23.120Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
