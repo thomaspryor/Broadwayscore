@@ -58,8 +58,8 @@ async function waybackUrl(url, ts) {
   return null;
 }
 
-async function structureOf(url) {
-  const r = await fetchPage(url, { skipVerify: true });
+async function structureOf(url, opts = {}) {
+  const r = await fetchPage(url, { skipVerify: true, ...opts });
   return extractStructure(r.content || '');
 }
 
@@ -129,6 +129,7 @@ async function main() {
         const w = await waybackUrl(t.url, String(baseline).slice(8));
         if (!w) throw new Error('no Wayback copy');
         page.baselineTimestamp = w.timestamp;
+        await new Promise((r) => setTimeout(r, 15000)); // archive.org rate-limits bursts (429, then resets)
         before = await structureOf(w.url);
       } else {
         before = JSON.parse(fs.readFileSync(path.join(baseline, 'snapshots', `${t.slug}.json`), 'utf8'));
