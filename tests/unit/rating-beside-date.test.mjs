@@ -57,13 +57,19 @@ for (const raw of ['4/5', '3.5 out of 5', 'B+']) {
 }
 
 for (const content of [{ quote: 'A review quote.' }, { summary: 'A review summary.' }, { pullQuote: 'A pull quote.' }]) {
-  test(`phone: date under the score box, critic name and rating lead the ${Object.keys(content)[0]}`, () => {
+  test(`phone: date under the score box, critic name leads and rating ends the ${Object.keys(content)[0]}`, () => {
     const { dom, card } = render(content);
     try {
       const lead = card.querySelector('[data-testid="review-lead-in"]');
       assert.ok(lead.classList.contains('sm:hidden'));
-      assert.equal(lead.textContent, 'Test Critic · 4/5 stars: ');
-      assert.ok(lead.querySelector('[aria-label="Rated 4/5 stars"]'));
+      assert.equal(lead.textContent, 'Test Critic: ');
+      const after = card.querySelector('[data-testid="review-rating-after-quote"]');
+      assert.ok(after && after.classList.contains('sm:hidden'));
+      assert.equal(after.textContent, ' · 4/5 stars');
+      assert.ok(after.querySelector('[aria-label="Rated 4/5 stars"]'));
+      // BRO-8994: the rating follows the quote text, not the lead-in.
+      const body = card.querySelector('[data-testid="review-body"]').textContent;
+      assert.ok(body.indexOf('4/5 stars') > body.indexOf(lead.textContent) + lead.textContent.length + 3);
       const date = card.querySelector('[data-testid="review-date-mobile"]');
       assert.equal(date.textContent, 'Nov \u201925');
       assert.equal(date.parentElement, card.querySelector('[role="meter"]').parentElement);
@@ -84,7 +90,8 @@ test('phone: a review with no quote still shows the critic and the rating', () =
 test('tour stop rides with the published rating on phones and desktop', () => {
   const { dom, card } = render({ stopLabel: 'Chicago, IL', quote: 'A review quote.' });
   try {
-    assert.equal(card.querySelector('[data-testid="review-lead-in"]').textContent, 'Test Critic (Chicago, IL) · 4/5 stars: ');
+    assert.equal(card.querySelector('[data-testid="review-lead-in"]').textContent, 'Test Critic (Chicago, IL): ');
+    assert.equal(card.querySelector('[data-testid="review-rating-after-quote"]').textContent, ' · 4/5 stars');
     assert.match(card.querySelector('[data-testid="review-quote"]').textContent, /Test Critic · Reviewed in Chicago, IL, 4\/5 stars/);
   } finally { dom.window.close(); }
   const bare = render({ stopLabel: 'Chicago, IL' });
