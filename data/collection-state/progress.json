@@ -1,19 +1,16 @@
 {
   "processed": [
-    "jumpers-off-west-end-2026/timeout-london--unknown.json",
-    "jumpers-off-west-end-2026/all-that-dazzles-uk--unknown.json",
-    "jumpers-off-west-end-2026/west-end-best-friend--unknown.json"
+    "saigon-off-broadway-2026/nytimes--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "jumpers-off-west-end-2026/timeout-london--unknown.json",
-      "jumpers-off-west-end-2026/all-that-dazzles-uk--unknown.json",
-      "jumpers-off-west-end-2026/west-end-best-friend--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/saigon-off-broadway-2026/nytimes--unknown.json",
+      "saigon-off-broadway-2026/nytimes--unknown.json"
+    ],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
@@ -21,7 +18,19 @@
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-08T18:39:42.369Z",
-  "lastProcessed": "jumpers-off-west-end-2026/west-end-best-friend--unknown.json",
-  "log": []
+  "startTime": "2026-12-08T18:41:18.794Z",
+  "lastProcessed": "saigon-off-broadway-2026/nytimes--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-08T18:41:36.373Z",
+      "event": "bb-session",
+      "session": "568124a1",
+      "url": "https://www.nytimes.com/2026/12/08/theater/saigon-review-caroline-guiela-nguyen."
+    },
+    {
+      "t": "2026-12-08T18:41:36.713Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }

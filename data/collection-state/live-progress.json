@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-08T18:40:20.115Z",
-  "processed": 3,
+  "updatedAt": "2026-12-08T18:41:51.319Z",
+  "processed": 1,
   "failed": 0,
   "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 3,
+    "playwright": 0,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
     "scrapingdog": 0,
     "scrapingbee": 0,
@@ -14,6 +14,18 @@
     "archiveToday": 0,
     "archive": 0
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-08T18:41:36.373Z",
+      "event": "bb-session",
+      "session": "568124a1",
+      "url": "https://www.nytimes.com/2026/12/08/theater/saigon-review-caroline-guiela-nguyen."
+    },
+    {
+      "t": "2026-12-08T18:41:36.713Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
