@@ -429,5 +429,36 @@
       }
     ],
     "queuedAt": "2026-12-08T15:04:29.876Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8998-skeptic-checks",
+    "title": "Landing blocked: lint-workflows red on land/bro-8998-skeptic-checks",
+    "description": "land.yml did not land land/bro-8998-skeptic-checks: the lint-workflows gate went red at 0677e2cfe8. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48085232759",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8998-skeptic-checks"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "0677e2cfe8926f31863143f86db004c52521a10f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48085232759"
+      }
+    ],
+    "queuedAt": "2026-12-08T15:15:19.105Z"
   }
 ]
