@@ -10,7 +10,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { extractVenueBoxSectionForShowId } from './venue-box-sections';
-import { ReviewColumnSource } from './trim-multi-show';
+import { ReviewColumnSource, trimByColumnSection } from './trim-multi-show';
 const { trimByAsteriskDivider } = require('../lib/multi-show-asterisk-divider');
 
 // ========================================
@@ -91,6 +91,10 @@ const SKIP_TITLES = new Set([
   'fosse', 'sugar', 'irene', 'data', 'brooklyn', 'mail', 'marilyn',
   'legend', 'bent', 'contact', 'stomp', 'stages', 'raisin', 'betty',
   'lenny', 'sylvia', 'carrie',
+  // BRO-8415: every SIX review says "queens", "wives" and "history" 5+ times, which
+  // matched Queens (2025), Wives (2026) and History (2027) and skipped a single-show
+  // SIX review (Sydney Arts Guide, Dec 2026) as a roundup.
+  'queens', 'wives', 'history',
 ]);
 
 /**
@@ -149,6 +153,10 @@ export function detectMultiShow(
   // times. Check before the generic roundup heuristic so these can be scored.
   if (targetTitle && trimByAsteriskDivider(text, targetTitle, source).trimmed) {
     return { isMultiShowReview: true, otherShows: [], recommendation: 'warn', reason: 'Review column: asterisk-divider section' };
+  }
+  // A Vulture / Washington Post column whose other reviews name their shows only 2-4 times (BRO-7877).
+  if (trimByColumnSection(text, targetShowId, source)) {
+    return { isMultiShowReview: true, otherShows: [], recommendation: 'warn', reason: 'Review column: column-section' };
   }
 
   // Also extract key words from the target show ID for fuzzy exclusion

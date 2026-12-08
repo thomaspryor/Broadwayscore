@@ -77,6 +77,10 @@
  *   node scripts/linear-drain-parked.js               dispatch up to 6 eligible parked issues
  *   node scripts/linear-drain-parked.js --dry-run      preview selection, no dispatch/ledger writes
  *   node scripts/linear-drain-parked.js --cap N        override the per-run dispatch cap (default 6)
+ *   node scripts/linear-drain-parked.js --mac-lane     BRO-8997: only MAC-ONLY cards that name something
+ *                                                      only the Mac has (scripts/lib/mac-lane-drain.js), default cap 1,
+ *                                                      at most MAC_LANE_CONCURRENCY_CAP live drain jobs. The Mac's
+ *                                                      launchd job com.broadwayscore.mac-lane-drain runs this hourly.
  *   --help, -h   show this message, do nothing else
  *
  * Wiring: NOT a data-health-check.yml step — the runner has no `claude`
@@ -116,6 +120,10 @@ const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { selectDrainCandidates, fetchDrainIssuesWithComments, isAutoFiledParked, isDrainEligible, isSessionParkedDrainable, drainDispatchOpts } = require('./lib/linear-drain-parked.js');
 const { checkPark, computeContentHash } = require('./lib/attempt-memory.js');
+const { selectMacLaneCandidates, MAC_LANE_DEFAULT_CAP } = require('./lib/mac-lane-drain.js');
+// BRO-8997: the Mac lane runs one card at a time per tick and at most 2 alive: each headless session
+// takes a worktree (~2GB) on a Mac that has run low on disk.
+const MAC_LANE_CONCURRENCY_CAP = 2;
 const dispatchLedger = require('./lib/dispatch-ledger.js');
 const dispatchReconcile = require('./lib/dispatch-reconcile.js');
 // BRO-3454: this drain had neither of the two guards its sibling
@@ -429,6 +437,9 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return { dispatched: [] }; }
   const args = parseArgs(argv);
   const dryRun = !!args['dry-run'];
+  // BRO-8997: the Mac lane only. The wide drain stays retired (config/mac-retired.json); this mode is the
+  // Mac's one job here, so cloud-takeable cards keep going to the cloud.
+  const macLane = !!args['mac-lane'];
   const log = deps.log || ((m) => console.log(m));
   // A bare `--cap` with no value parses to `args.cap === true` (parseArgs
   // treats a following `--`-prefixed token, or nothing, as flag-not-value) —
@@ -436,13 +447,13 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   // silently collapse the candidate list to [], reading as "no eligible
   // issues" instead of the bad-flag it actually is (ship-check finding).
   // Loud, not silent: fall back to the default and say so.
-  let cap = DISPATCH_CAP;
+  let cap = macLane ? MAC_LANE_DEFAULT_CAP : DISPATCH_CAP;
   if (typeof args.cap === 'string') {
     const parsed = parseInt(args.cap, 10);
     if (Number.isInteger(parsed) && parsed > 0) cap = parsed;
-    else log(`[linear-drain-parked] WARN --cap "${args.cap}" is not a positive integer — using default ${DISPATCH_CAP}`);
+    else log(`[linear-drain-parked] WARN --cap "${args.cap}" is not a positive integer — using default ${cap}`);
   } else if (args.cap !== undefined) {
-    log(`[linear-drain-parked] WARN --cap requires a value (e.g. --cap 5) — using default ${DISPATCH_CAP}`);
+    log(`[linear-drain-parked] WARN --cap requires a value (e.g. --cap 5) — using default ${cap}`);
   }
   const listOpenIssuesWithDescriptionsFn =
     deps.listOpenIssuesWithDescriptions || require('./lib/linear-client.js').listOpenIssuesWithDescriptions;
@@ -517,7 +528,9 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   }
   const excluded = parkedIds.size ? new Set([...alreadyAttempted, ...parkedIds]) : alreadyAttempted;
 
-  const candidates = selectDrainCandidates(issues, { limit: cap, alreadyAttempted: excluded });
+  const candidates = macLane
+    ? selectMacLaneCandidates(issues, { limit: cap, alreadyAttempted: excluded, nowMs: now.getTime() })
+    : selectDrainCandidates(issues, { limit: cap, alreadyAttempted: excluded });
 
   if (!candidates.length) {
     log('[linear-drain-parked] no eligible parked issues this run.');
@@ -562,7 +575,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   // instead of an unconditional call.
   let budget = candidates.length;
   if (!dryRun) {
-    const concurrencyCap = Number.isFinite(deps.concurrencyCap) ? deps.concurrencyCap : DRAIN_CONCURRENCY_CAP;
+    const concurrencyCap = Number.isFinite(deps.concurrencyCap) ? deps.concurrencyCap : (macLane ? MAC_LANE_CONCURRENCY_CAP : DRAIN_CONCURRENCY_CAP);
     const dailyCap = Number.isFinite(deps.dailyCap) ? deps.dailyCap : DAILY_DISPATCH_CAP;
     let dailyLeft = 0;
     const spendThresholdUSD = Number.isFinite(deps.spendThresholdUSD) ? deps.spendThresholdUSD : DEFAULT_SPEND_THRESHOLD_USD;

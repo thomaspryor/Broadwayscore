@@ -3690,11 +3690,12 @@ function checkInfraReviewGate() {
 // computeSkepticReviewDigest() (scripts/lib/skeptic-review-digest.js), which returns only 'pass' or 'warn',
 // never 'error', so there is no unreachable error state. Non-paging gate telemetry (BRO-7843): where the log
 // is absent it says plainly that it cannot measure here, and the real counts show wherever the gate fires.
-function checkSkepticReview() {
-  const logPath = path.join(infraReviewLedgerRoot(), '.cache', 'skeptic-review-stop.log');
+// root: tests pass a fixture dir so they never read the live ledger (BRO-8998 live-data-lane).
+function checkSkepticReview(root = infraReviewLedgerRoot()) {
+  const logPath = path.join(root, '.cache', 'skeptic-review-stop.log');
   if (!fs.existsSync(logPath)) {
     // CI and ephemeral cloud containers never have the log: count the gate's hits from the committed session-retro rows.
-    const retroPath = path.join(infraReviewLedgerRoot(), 'data', 'audit', 'session-retro.jsonl');
+    const retroPath = path.join(root, 'data', 'audit', 'session-retro.jsonl');
     if (fs.existsSync(retroPath)) {
       const { computeSkepticFromRetro } = require('./lib/skeptic-review-digest.js');
       return [runCheck('Skeptic review: gate telemetry', () => computeSkepticFromRetro(readJsonlBestEffort(retroPath), Date.now()))];
@@ -3709,7 +3710,7 @@ function checkSkepticReview() {
   }
   const { computeSkepticReviewDigest, skepticOutcomesFromRetro } = require('./lib/skeptic-review-digest.js');
   // BRO-7872: also show whether ship-check skeptic gaps were answered (session-retro rows carry `skeptic`).
-  const retroPath = path.join(infraReviewLedgerRoot(), 'data', 'audit', 'session-retro.jsonl');
+  const retroPath = path.join(root, 'data', 'audit', 'session-retro.jsonl');
   const outcomes = fs.existsSync(retroPath) ? skepticOutcomesFromRetro(readJsonlBestEffort(retroPath), Date.now()) : null;
   return [runCheck('Skeptic review: gate telemetry', () => computeSkepticReviewDigest(readJsonlBestEffort(logPath), outcomes))];
 }

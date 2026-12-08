@@ -111,7 +111,7 @@ const askLine = (slot, key, sv, sc) => { const o = pick(slot, LINES[slot], key);
 const stemOf = q => q.replace(/[?.!]+$/, '');
 const line = (slot, key, v) => { const o = pick(slot, LINES[slot], key); return Array.isArray(o) ? [fill(o[0], v), o[1]] : [fill(o, v), null]; };
 const tagFor = t => '#' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^The /, '').replace(/[^A-Za-z0-9]/g, '');
-const hashtags = (m) => [isBroadwayCategory(m) ? '#Broadway' : m.category.startsWith('off-broadway') ? '#OffBroadway' : m.category === 'off-west-end' ? '#OffWestEnd' : '#WestEnd', tagFor(m.title), '#Theater', m.category.includes('west') ? '#London' : '#NYC'].join(' ');
+const hashtags = (m) => [isBroadwayCategory(m) ? '#Broadway' : m.category.startsWith('off-broadway') ? '#OffBroadway' : m.category === 'off-west-end' ? '#OffWestEnd' : '#WestEnd', tagFor(m.title), '#Theater', m.category.includes('west') ? '#London' : '#NYC', '#BroadwayTok', '#TheaterTok'].join(' ');
 
 const quoteLine = p => `${p.against ? '[dryly] But ' : ''}${p.say} said, "${p.ex.replace(/[.!?]+$/, '')}."`;
 const tierLabel = (s, cat) => SCORE_TIER_LABELS[getScoreTierId(s, cat)];
@@ -125,7 +125,7 @@ async function plan(fmt, key, cache) {
     const parts = shows.slice().reverse().map((s, i) => `${i === 4 ? 'And number one' : 'Number ' + W(5 - i)}: ${s.title}${/[!?]$/.test(s.title) ? '' : ','} ${i === 4 ? 'with ' : ''}${W(s.score)}${i === 4 ? '!' : '.'}`);
     const v = { L: spokenTitle, l: spokenTitle[0].toLowerCase() + spokenTitle.slice(1) };
     const ask = askLine('askTop5', K, '', '');
-    const caption = line('capTop5', K, { L: L.title, l: L.title }) [0] + '\n\n' + ask.cap + '\n\n#Broadway #Theater #NYC';
+    const caption = line('capTop5', K, { L: L.title, l: L.title }) [0] + '\n\n' + ask.cap + '\n\n#Broadway #Theater #NYC #BroadwayTok #TheaterTok';
     const keep = { prompt: [...shows.slice().reverse().flatMap((s, i) => [`number ${W(5 - i)}`, s.title, W(s.score)]), stemOf(ask.voice)], caption: [L.title, ask.cap] };
     return { fmt, key, caption, keep, prompt: `[excited] ${line('top5Lead', K, v)[0]} ${parts.join(' ')} ${L.endLine} ${line('top5End', K, v)[0]} ${ask.voice}` };
   }

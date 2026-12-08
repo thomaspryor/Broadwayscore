@@ -156,6 +156,27 @@ function inScope(show, scope, sameNightCount) {
 }
 
 /**
+ * BRO-9002: the next press night in `scope` (default 'protect': Broadway, or 2+ shows the same night), from the same
+ * plan the clock kicks from. Answers "when is the next real press night" for the prove-now gate, which flags a
+ * RECHECK-AFTER date set past it. null when the calendar is unreadable or nothing is in scope within the horizon.
+ * @returns {{night:string, showId:string, category:string}|null}
+ */
+function nextPressNight(shows, nowMs, { scope = 'protect', horizonDays = 60 } = {}) {
+  if (!Array.isArray(shows) || !Number.isFinite(nowMs)) return null;
+  // Start a day back: tonight's kick may already have fired while tonight is still the next press night.
+  const today = new Date(nowMs).toISOString().slice(0, 10);
+  const kicks = planKicks(shows, nowMs - 24 * 3600 * 1000, { horizonDays: horizonDays + 1 })
+    .filter((k) => k.kind === 'kick' && k.night >= today);
+  const perNight = new Map();
+  for (const k of kicks) perNight.set(k.night, (perNight.get(k.night) || 0) + 1);
+  const byId = new Map(shows.filter(Boolean).map((s) => [s.id || s.slug, s]));
+  for (const k of kicks) {
+    if (inScope(byId.get(k.showId) || {}, scope, perNight.get(k.night))) return { night: k.night, showId: k.showId, category: k.category };
+  }
+  return null;
+}
+
+/**
  * Press nights whose named window contains nowMs.
  * @param {object[]} shows  data/shows.json entries
  * @param {number} nowMs
@@ -231,7 +252,7 @@ function confirmKick(shows, nowMs, planned, opts) {
   return next.kickAtMs <= nowMs ? 'kick' : 'replan';
 }
 
-module.exports = { WINDOWS, pressNightWindow, runMinutes, dedupedBy, kindAction, MARKET_FOR, ORCH_RUN_MIN, planKicks, nextKick, sleepPlan, confirmKick, kickKey, KINDS, KICK_LEAD_MIN, KICK_LATE_MIN, HORIZON_DAYS, DEFAULT_CATEGORIES };
+module.exports = { WINDOWS, pressNightWindow, nextPressNight, runMinutes, dedupedBy, kindAction, MARKET_FOR, ORCH_RUN_MIN, planKicks, nextKick, sleepPlan, confirmKick, kickKey, KINDS, KICK_LEAD_MIN, KICK_LATE_MIN, HORIZON_DAYS, DEFAULT_CATEGORIES };
 
 if (require.main === module) {
   const arg = (k) => {

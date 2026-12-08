@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T13:51:27.332Z",
+  "generatedAt": "2026-12-08T18:50:33.451Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -137,43 +137,14 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
-    },
-    {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
-    },
-    {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1100,
+  "itemsScanned": 1124,
   "matchedGaps": 7,
   "possibleGaps": 3,
   "gaps": [
-    {
-      "showId": "cinderella-buttons-undone-off-west-end-2026",
-      "title": "Cinderella: Buttons Undone!",
-      "level": "matched",
-      "outletId": "west-end-wilma",
-      "url": "https://westendwilma.com/reviews-cinderella-buttons-undone-charing-cross-theatre/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=reviews-cinderella-buttons-undone-charing-cross-theatre",
-      "headline": "Cinderella: Buttons Undone!, Review, Charing Cross Theatre ★★★★",
-      "publishDate": "2026-12-08"
-    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
@@ -226,6 +197,15 @@
       "outletId": "a-youngish-perspective",
       "url": "https://ayoungishperspective.co.uk/2026/12/08/in-conversation-with-corey-bovell/",
       "headline": "IN CONVERSATION WITH: Corey Bovell",
+      "publishDate": "2026-12-08"
+    },
+    {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/08/in-conversation-with-stan-middleton/",
+      "headline": "IN CONVERSATION WITH: Stan Middleton",
       "publishDate": "2026-12-08"
     },
     {

@@ -7,6 +7,7 @@
  *
  *   node scripts/opening-night-lane-rehearse.js --rehearse [--fixture synthetic] [--out data/audit/lane-rehearsal.json]
  *   node scripts/opening-night-lane-rehearse.js --rehearse --fixture recorded [--archive data/aggregator-archive] [--out data/audit/lane-rehearsal-recorded.json]
+ *   node scripts/opening-night-lane-rehearse.js --rehearse --store-refresh off|shadow|on --out <path>   (BRO-8909: fake store)
  *   node scripts/opening-night-lane-rehearse.js --arm-check [--record data/audit/lane-rehearsal-recorded.json] [--max-age-days 8]
  *
  * The arm check reads the RECORDED rehearsal's record (BRO-6619): a synthetic pass never arms a real publish.
@@ -35,11 +36,19 @@ async function main() {
     const fixture = arg('--fixture', 'synthetic');
     if (fixture === 'recorded') return rehearseRecorded();
     if (fixture !== 'synthetic') { console.error(`unknown fixture ${fixture}: synthetic or recorded`); process.exit(2); }
-    const out = arg('--out', DEFAULT_RECORD);
+    const storeRefresh = arg('--store-refresh', 'off');
+    if (!['off', 'shadow', 'on'].includes(storeRefresh)) { console.error(`unknown --store-refresh ${storeRefresh}: off, shadow or on`); process.exit(2); }
+    // BRO-8909: a store-refresh rehearsal is its own record. It must never overwrite the weekly health record or the arm
+    // record, so it needs an explicit --out elsewhere.
+    const out = arg('--out', storeRefresh === 'off' ? DEFAULT_RECORD : null);
+    if (!out || (storeRefresh !== 'off' && [DEFAULT_RECORD, ARM_RECORD].includes(path.resolve(out)))) {
+      console.error('--store-refresh shadow|on needs --out <path> other than the synthetic and recorded rehearsal records');
+      process.exit(2);
+    }
     const laneHash = rehearsal.laneCodeHash();
     let result;
     try {
-      result = await rehearsal.runRehearsal({ fixture: buildSyntheticFixture() });
+      result = await rehearsal.runRehearsal({ fixture: buildSyntheticFixture(), storeRefresh });
     } catch (e) {
       // A crash must disarm: leave a FAILED record rather than the previous pass standing for another week.
       rehearsal.recordRehearsal(out, { pass: false }, { kind: 'synthetic', laneHash, error: e && e.message });
@@ -47,7 +56,7 @@ async function main() {
       process.exit(2);
     }
     const rec = rehearsal.recordRehearsal(out, result, { kind: 'synthetic', laneHash });
-    console.log(JSON.stringify({ pass: rec.pass, checked: rec.checked, failures: rec.failures, checks: rec.checks, modelledMedianMs: result.summary.medianMs, modelledMaxMs: result.summary.maxMs }));
+    console.log(JSON.stringify({ pass: rec.pass, storeRefresh, checked: rec.checked, failures: rec.failures, checks: rec.checks, modelledMedianMs: result.summary.medianMs, modelledMaxMs: result.summary.maxMs }));
     process.exit(result.pass ? 0 : 1);
   }
   console.error('usage: opening-night-lane-rehearse.js --rehearse | --arm-check');

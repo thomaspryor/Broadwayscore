@@ -119,16 +119,23 @@ function normVenue(v) {
   return foldDiacritics(String(v || '')).toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-function hasSameMarketTitleMatch(show, shows) {
-  if (!show || !Array.isArray(shows)) return false;
+/**
+ * Same-market, same-canonical-title siblings of `show` (any date order).
+ * Shared by hasSameMarketTitleMatch and the title-gap revival resolver
+ * (revival-title-gap.js, BRO-7354) so both read the same sibling set.
+ * @param {Object} show
+ * @param {Array} shows
+ * @returns {Array}
+ */
+function sameMarketTitleSiblings(show, shows) {
+  if (!show || !Array.isArray(shows)) return [];
   const targetTitle = (show.canonicalTitle || show.title || '').toLowerCase().trim();
-  if (!targetTitle) return false;
+  if (!targetTitle) return [];
   // A tour is the same production on the road, never a revival of its parent
   // or of a sibling tour segment (BRO-5439).
-  if (isTourShow(show)) return false;
+  if (isTourShow(show)) return [];
   const targetMarket = show.category || show.market || null;
-  const startOf = x => x.openingDate || x.previewsStartDate || null;
-  return shows.some(s => {
+  return shows.filter(s => {
     if (!s || s.id === show.id) return false;
     const t = (s.canonicalTitle || s.title || '').toLowerCase().trim();
     if (t !== targetTitle) return false;
@@ -141,6 +148,13 @@ function hasSameMarketTitleMatch(show, shows) {
       // No venue: nothing ties this show to an earlier run (two stubs must not match).
       if (!v || normVenue(s.venue) !== v) return false;
     }
+    return true;
+  });
+}
+
+function hasSameMarketTitleMatch(show, shows) {
+  const startOf = x => x.openingDate || x.previewsStartDate || null;
+  return sameMarketTitleSiblings(show, shows).some(s => {
     // Only an EARLIER production makes `show` a revival. A later sibling
     // (e.g. sacrilegious-2027 flagged isRevival, BRO-5439) is the revival;
     // this show is the original.
@@ -182,6 +196,7 @@ module.exports = {
   isUpcomingTag,
   stripUpcomingTag,
   hasSameMarketTitleMatch,
+  sameMarketTitleSiblings,
   isTourShow,
   countRevivalMentions,
 };

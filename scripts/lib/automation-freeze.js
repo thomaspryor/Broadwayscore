@@ -235,6 +235,37 @@ function stuckFreeze(ledger, nowMs, graceMin = STUCK_GRACE_MIN) {
 }
 
 /**
+ * BRO-9000: should a frequent, never-frozen workflow (vercel-deploy.yml's preflight) dispatch `automation-freeze.yml
+ * action=clock` now? The freeze workflow's own backstop cron is throttled by GitHub to every 8-12h, so an expired freeze
+ * whose release dispatch failed could hold ~130 workflows disabled for most of a day. Kick only when the ledger is frozen
+ * and past expiry (+ KICK_GRACE_MIN, so the press-night clock's own release goes first), no freeze run is in flight, the
+ * last one is older than KICK_COOLDOWN_MIN. After KICK_MAX freeze runs since expiry the cooldown widens to
+ * KICK_SLOW_COOLDOWN_MIN (= STUCK_GRACE_MIN): a freeze the clock cannot resolve (an expired ledger inside an active
+ * press-night window in shadow mode plans `extend`, not a release; an enable that keeps failing) costs one run an hour,
+ * and each of those runs evaluates stuckFreeze, so the STUCK FREEZE page still fires without the throttled cron.
+ * Concurrent callers may both kick: the freeze workflow's concurrency group collapses them to one pending run.
+ * runs: [{status, created_at}] of automation-freeze.yml, any order. Pure.
+ */
+const KICK_GRACE_MIN = 2;
+const KICK_COOLDOWN_MIN = 10;
+const KICK_MAX = 3;
+const KICK_SLOW_COOLDOWN_MIN = STUCK_GRACE_MIN;
+const IN_FLIGHT = new Set(['queued', 'in_progress', 'waiting', 'pending', 'requested']);
+function planExpiryKick({ ledger, nowMs, runs = [] }) {
+  if (!isFrozen(ledger)) return { kick: false, reason: 'not-frozen' };
+  const expMs = Date.parse(ledger.expiresAt);
+  if (!Number.isFinite(expMs)) return { kick: false, reason: 'expiry-unreadable' };
+  if (nowMs < expMs + KICK_GRACE_MIN * 60000) return { kick: false, reason: 'not-expired' };
+  if (runs.some((r) => IN_FLIGHT.has(r.status))) return { kick: false, reason: 'freeze-run-in-flight' };
+  const created = runs.map((r) => Date.parse(r.created_at)).filter(Number.isFinite);
+  const sinceExpiry = created.filter((t) => t >= expMs).length;
+  const slow = sinceExpiry >= KICK_MAX;
+  const coolMin = slow ? KICK_SLOW_COOLDOWN_MIN : KICK_COOLDOWN_MIN;
+  if (created.some((t) => nowMs - t < coolMin * 60000)) return { kick: false, reason: slow ? 'slow-cooldown' : 'cooldown' };
+  return { kick: true, reason: slow ? 'expired-unreleased-slow' : 'expired-unreleased', lateMin: Math.floor((nowMs - expMs) / 60000), sinceExpiry };
+}
+
+/**
  * The press-night clock's decision, from the shared window (pressNightWindow, window 'protect': embargo -3h .. +6h).
  * Scope is the window's own: Broadway always; any other category only when 2+ shows share the night, so an
  * Off-Broadway-only night never freezes. Returns
@@ -284,6 +315,8 @@ const CATCH_UP_NEVER = /broadcast|newsletter|email|mail|social|digest|reddit|not
 // A file name misses jobs like money-welcome.yml or btc-results-preview.yml (BRO-8902 drill 2026-12-08), so the
 // workflow's own text counts too: running any scripts/send-*.js, or a script that emails readers, is a send path.
 const SENDS_TO_PEOPLE_TEXT = /scripts\/(?:lib\/)?(?:send-[\w-]+|[\w-]*welcome[\w-]*|notify-feedback-outcomes)\.js/;
+// Not keyed on RESEND_API_KEY etc.: owner alerts hold the same keys, so 69 of 133 freeze targets matched and weekly
+// jobs would skip a week after every freeze (ship-check 2026-12-08). The test walks every real send-* workflow instead.
 function sendsToPeople(file, text) { return CATCH_UP_NEVER.test(file) || SENDS_TO_PEOPLE_TEXT.test(text || ''); }
 function catchUpTargets({ released, workflows, runsSinceFrozen, cronsByFile, fromMs, toMs, fires, cap = CATCH_UP_CAP }) {
   const byFile = new Map(workflows.map((w) => [w.file, w]));
@@ -329,5 +362,5 @@ module.exports = {
   auditDisabled, releaseSome,
   NEVER_FREEZE, NEVER_FREEZE_PATTERN, PRESS_NIGHT_FREEZABLE_CRITICAL, MAX_FREEZE_HOURS, STUCK_GRACE_MIN,
   parseCriticalCrons, planFreeze, restrictToOnly, clampHours, buildLedger, beginFreeze, recordDisabled, recordFailedDisable, ledgerFiles,
-  planUnfreeze, finishUnfreeze, stuckFreeze, planClockFreeze, catchUpTargets, CATCH_UP_CAP,
+  planUnfreeze, finishUnfreeze, stuckFreeze, planClockFreeze, planExpiryKick, KICK_GRACE_MIN, KICK_COOLDOWN_MIN, KICK_MAX, KICK_SLOW_COOLDOWN_MIN, catchUpTargets, CATCH_UP_CAP,
 };

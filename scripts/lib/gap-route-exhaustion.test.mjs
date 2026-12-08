@@ -24,12 +24,13 @@ const uf = (daysAgo, methods = allAnswered, over = {}) => ({
 });
 const fetchRow = (strategy, outcome, reason, daysAgo, url = 'https://x.com/r') => ({ strategy, outcome, reason, ts: ts(daysAgo), url, runId: `r${daysAgo}` });
 
-test('URL_FIND: exhausted after 3 clean passes, not after 2', () => {
-  assert.equal(RE.routeExhaustion([uf(9), uf(5)], 'URL_FIND').exhausted, false);
-  const ex = RE.routeExhaustion([uf(9), uf(5), uf(1)], 'URL_FIND');
+test('URL_FIND: exhausted after 2 clean passes, not after 1 (owner decision 2026-12-08, BRO-8949)', () => {
+  assert.equal(RE.ROUTE_EXHAUSTION.URL_FIND.k, 2);
+  assert.equal(RE.routeExhaustion([uf(5)], 'URL_FIND').exhausted, false);
+  const ex = RE.routeExhaustion([uf(5), uf(1)], 'URL_FIND');
   assert.equal(ex.exhausted, true);
-  assert.equal(ex.clean, 3);
-  assert.equal(ex.evidence.length, 3);
+  assert.equal(ex.clean, 2);
+  assert.equal(ex.evidence.length, 2);
 });
 
 test('URL_FIND: a pass whose paid search was skipped or errored never counts', () => {
@@ -48,7 +49,7 @@ test('URL_FIND: an index that was down on every pass keeps the route open (repla
   const ex = RE.routeExhaustion([uf(9, cdxDown), uf(5, cdxDown), uf(1, cdxDown)], 'URL_FIND');
   assert.equal(ex.exhausted, false);
   assert.deepEqual(ex.unanswered, ['WAYBACK_CDX']);
-  // BRO-8862: answered once is NOT enough any more: a pass whose archive errored is not clean, so 1 clean < K=3
+  // BRO-8862: answered once is NOT enough any more: a pass whose archive errored is not clean, so 1 clean < K=2
   assert.equal(RE.routeExhaustion([uf(9, cdxDown), uf(5), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
   assert.equal(RE.routeExhaustion([uf(9), uf(5), uf(1)], 'URL_FIND').exhausted, true);
 });

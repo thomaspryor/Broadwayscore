@@ -52,7 +52,7 @@ const CATEGORIES = [
   { key: 'parked-owner-wording', label: 'Says it needs you, but asks nothing', handlers: ['owner-hold-sweep'] },
   // BRO-8925: a MAC-ONLY card (line or label) waits for the Mac Studio, not for the owner or a worker. Below the
   // rows that still need someone (a real owner block, an alert, owner wording), above "no reason written": MAC-ONLY is the reason.
-  { key: 'mac-lane', label: 'Waiting for the Mac Studio', handlers: ['mac-lane-sweep'] }, // report-only (BRO-8966); the Mac drain itself: KNOWN_GAPS
+  { key: 'mac-lane', label: 'Waiting for the Mac Studio', handlers: ['mac-lane-drain', 'mac-lane-sweep'] }, // BRO-8997: the Mac's launchd drain applies; the sweep reports (BRO-8966)
   { key: 'parked-no-reason', label: 'Parked with no reason written', handlers: ['llm-triage', 'board-hygiene-sweep'] },
   { key: 'parked-prose-wait', label: 'Waits on a time written in words, so never restarts', handlers: ['llm-triage', 'board-hygiene-sweep'] },
   { key: 'parked-other', label: 'Parked for another reason', handlers: ['llm-triage'] },

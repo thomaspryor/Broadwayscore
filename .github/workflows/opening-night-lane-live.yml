@@ -317,6 +317,12 @@ jobs:
           OPENING_NIGHT_LANE_DEPLOY_DISPATCH: '1'
           # BRO-8658: each verified-live batch nudges opening-night-broadcast.yml (coalesced, draft only; scripts/lib/broadcast-dispatch.js).
           OPENING_NIGHT_LANE_BROADCAST_DISPATCH: '1'
+          # BRO-8909 W2a: after each deploy dispatch, ask publish-show-refresh.yml for this show. shadow = write=false (plans
+          # and checks parity, writes nothing); on = writes the show page, reviews.json and homepage overlay to the store.
+          # Clamped to shadow or off until stage 3 lands (arming is a reviewed edit of this line, never a repo variable alone):
+          # repo variable OPENING_NIGHT_LANE_STORE_REFRESH=off is the kill switch; any other value, 'on' included, means shadow.
+          # Read once when the lane step starts: flipping the variable stops dispatches from the next lane run, not this one.
+          OPENING_NIGHT_LANE_STORE_REFRESH: ${{ vars.OPENING_NIGHT_LANE_STORE_REFRESH == 'off' && 'off' || 'shadow' }}
           # Per-call and per-review LLM budgets, the poller's values (opening-night-poller.yml, BRO-6549). Without them
           # llm-call-budget.js allows 300s per call and no review budget, so one hung model call stalls every review
           # behind it for up to 5 min on press night (Wanted 2026-11-08 pre-flight review).

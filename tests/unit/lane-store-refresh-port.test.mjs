@@ -46,7 +46,7 @@ test('port: dispatches the publisher with source, shows and write, and coalesces
   assert.equal((await p.refresh()).dispatched, true);
   assert.equal(calls.length, 2);
   assert.deepEqual(calls[0], ['gh', 'workflow', 'run', 'publish-show-refresh.yml', '--ref', 'main', '-f', 'source=lane-press-night', '-f', `shows=${SHOW}`, '-f', 'write=false']);
-  assert.deepEqual(p.stats(), { dispatched: 2, coalesced: 1, failed: 0, skipped: 0 });
+  assert.deepEqual(p.stats(), { dispatched: 2, coalesced: 1, failed: 0, skipped: 0, watchdogRedispatched: 0, watchdogOk: 0 });
   const on = createStoreRefreshPort({ show: SHOW, mode: MODES.ON, exec, now: () => t });
   await on.refresh();
   assert.equal(calls.at(-1).at(-1), 'write=true');
@@ -114,9 +114,17 @@ test('wiring: deploy() with the store switch off dispatches only the deploy; sha
   fs.rmSync(none.dir, { recursive: true, force: true });
 });
 
-test('the lane workflow never turns the store refresh on by itself (shadow/on is an explicit later step)', () => {
+test('the lane workflow runs the store refresh in shadow by default and never hard-codes on (BRO-8909 goal 1)', () => {
   const y = fs.readFileSync(new URL('../../.github/workflows/opening-night-lane-live.yml', import.meta.url), 'utf8');
-  assert.doesNotMatch(y, /OPENING_NIGHT_LANE_STORE_REFRESH/);
+  const lines = y.split('\n').filter((l) => /^\s*OPENING_NIGHT_LANE_STORE_REFRESH:/.test(l));
+  assert.equal(lines.length, 1, 'exactly one env line sets the mode');
+  // Evaluate the expression: until stage 3 is armed by a reviewed edit, no repo variable value can reach 'on'.
+  const expr = lines[0].replace(/^\s*OPENING_NIGHT_LANE_STORE_REFRESH:\s*\$\{\{\s*|\s*\}\}\s*$/g, '');
+  const evalMode = (v) => new Function('vars', `return (${expr});`)({ OPENING_NIGHT_LANE_STORE_REFRESH: v });
+  for (const [v, want] of [[undefined, 'shadow'], ['', 'shadow'], ['shadow', 'shadow'], ['off', 'off'], ['on', 'shadow'], ['ON', 'shadow']]) {
+    assert.equal(evalMode(v), want, `var=${v}`);
+  }
+  assert.doesNotMatch(y, /OPENING_NIGHT_LANE_STORE_REFRESH:\s*'?on'?\s*$/m, 'arming is the repo variable or a reviewed edit of the default');
 });
 
 test('port: a coalesced batch gets exactly one trailing dispatch after the gap', async () => {

@@ -148,13 +148,12 @@ test('pass spacing matches the driver backoff: every review of pass k is due whe
   assert.equal(UF.urlFindEligibility([ufRow], { nowMs: at, cooldownH: 12 }).ok, true);
 });
 
-test('URL_FIND stays eligible until 3 clean passes (one complete pass is not exhaustion)', () => {
+test('URL_FIND stays eligible until 2 clean passes (one complete pass is not exhaustion; k=2 owner 2026-12-08)', () => {
   const all = Object.fromEntries(UF.METHODS.map((m) => [m, 'no_candidates']));
   const r = (ts) => ({ strategy: 'URL_FIND', outcome: 'no_evidence', reason: 'url_not_found', ts, runId: ts, detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods: all } });
   const now = Date.parse('2026-12-10T00:00:00Z');
   assert.equal(UF.urlFindEligibility([r('2026-12-04T00:00:00Z')], { nowMs: now }).ok, true);
-  assert.equal(UF.urlFindEligibility([r('2026-12-04T00:00:00Z'), r('2026-12-05T00:00:00Z')], { nowMs: now }).ok, true);
-  assert.equal(UF.urlFindEligibility([r('2026-12-04T00:00:00Z'), r('2026-12-05T00:00:00Z'), r('2026-12-06T00:00:00Z')], { nowMs: now }).reason, 'url_find_exhausted');
+  assert.equal(UF.urlFindEligibility([r('2026-12-04T00:00:00Z'), r('2026-12-05T00:00:00Z')], { nowMs: now }).reason, 'url_find_exhausted');
   // NO_URL keeps the one-complete-pass rule gap-terminal closes on (no SERP spent re-searching a closable row)
   assert.equal(UF.urlFindEligibility([r('2026-12-04T00:00:00Z')], { nowMs: now, gapClass: 'NO_URL' }).reason, 'url_find_exhausted');
   // the ceiling counts complete passes only, and a found link restarts it

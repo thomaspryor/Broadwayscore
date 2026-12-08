@@ -92,6 +92,13 @@ const HANDLERS = {
     mustContain: ['LLM_TRIAGE_APPLY: ${{ vars.LLM_TRIAGE_APPLY }}'],
     does: 'nightly: reads up to 10 cards in its rows (7-day cooldown), appends nominations to data/audit/llm-triage.jsonl, and moves release verdicts in parked-other/other to Todo (max 3 a night, guards in scripts/lib/llm-triage-apply.js; kill switch vars.LLM_TRIAGE_APPLY=off). Closes and questions stay nominations (BRO-7139, BRO-8796). BRO-8966: also reads dated-past-failed cards (nominations only) and keeps up to 3 slots a night for P3/P4 cards no person touched in 45+ days ("still needed?")',
   },
+  // BRO-8997: a Mac launchd job, not a workflow. The test reads the plist the same way it reads a
+  // workflow (the invocation must be in it); mac-lane-drain.test.mjs pins that the label is not retired.
+  'mac-lane-drain': {
+    script: 'scripts/linear-drain-parked.js', workflow: 'scripts/launchd/com.broadwayscore.mac-lane-drain.plist',
+    invocation: 'node scripts/linear-drain-parked.js --mac-lane', mode: 'apply',
+    does: 'hourly 09:07-22:07 on the Mac Studio: dispatches one MAC-ONLY Todo card naming something only the Mac has (scripts/lib/mac-lane-drain.js) to a headless session on the Mac; max 2 alive, 20 a day. Runs only while the Mac is on',
+  },
   'mac-lane-sweep': {
     script: 'scripts/mac-lane-sweep.js', workflow: '.github/workflows/data-health-check.yml',
     invocation: 'node scripts/mac-lane-sweep.js', mode: 'report-only', armBy: '2027-01-22',
@@ -101,9 +108,7 @@ const HANDLERS = {
 
 // Rows nothing applies to today, each with the card that builds its handler and the date it must
 // apply by (armby test). Shrink this when a handler lands; never grow it without a card and a date.
-const KNOWN_GAPS = {
-  'mac-lane': { card: 'BRO-5173', armBy: '2026-12-31', why: 'MAC-ONLY cards (BRO-8925) are taken only by the Mac drain (linear-drain-parked.js via launchd), which is a Mac job, not a workflow, and has been down since early October (BRO-5173). mac-lane-sweep (BRO-8966) orders the queue and flags cloud-fit cards, report-only' },
-};
+const KNOWN_GAPS = {};
 
 /** PURE. Category keys none of whose handlers apply. */
 function gapsOf(categories, handlers = HANDLERS) {

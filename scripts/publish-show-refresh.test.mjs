@@ -206,6 +206,36 @@ test('workflows: writes are on unless SHOW_REFRESH_PUBLISH_WRITES=off; a manual 
   for (const [ctx, want] of cases) assert.equal(evalWrite(ctx), want, JSON.stringify(ctx));
 });
 
+test('publish-show-refresh.yml: only lane shadow runs leave the shared concurrency group; lane writes stay serialized (BRO-8909)', async () => {
+  const yaml = (await import('js-yaml')).default;
+  const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '.github', 'workflows');
+  const wf = yaml.load(fs.readFileSync(path.join(dir, 'publish-show-refresh.yml'), 'utf8'));
+  assert.equal(wf.concurrency['cancel-in-progress'], false);
+  const expr = String(wf.concurrency.group).replace(/^\$\{\{\s*|\s*\}\}$/g, '');
+  const format = (f, ...a) => f.replace(/\{(\d+)\}/g, (_, i) => String(a[Number(i)]));
+  const group = (ctx) => new Function('github', 'inputs', 'format', `return (${expr});`)(
+    { event_name: ctx.event, run_id: 42 }, { write: ctx.write ?? null, redispatched: ctx.redispatched ?? null, source: ctx.source ?? null, shows: ctx.shows ?? '' }, format);
+  const SHARED = 'show-refresh-publish';
+  const cases = [
+    [{ event: 'schedule' }, SHARED],
+    [{ event: 'workflow_run' }, SHARED],
+    [{ event: 'workflow_dispatch', write: false, redispatched: '' }, SHARED],
+    [{ event: 'workflow_dispatch', write: true, redispatched: '' }, SHARED],
+    [{ event: 'workflow_dispatch', write: false, redispatched: 'true' }, SHARED],
+    // Stage 3: a lane write run stays serialized with every other writer. Beside a backstop holding older core data it
+    // would have its slice dropped as unchanged-vs-build, and two writers race the revalidate queue (BRO-8909 review).
+    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'lane-press-night', shows: 'galileo-2026' }, SHARED],
+    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'lane-press-night', shows: '' }, SHARED],
+    [{ event: 'workflow_dispatch', write: true, redispatched: 'true', source: 'lane-press-night', shows: 'galileo-2026' }, SHARED],
+    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'other', shows: 'galileo-2026' }, SHARED],
+    [{ event: 'workflow_dispatch', write: false, redispatched: 'true', source: 'lane-press-night' }, SHARED],
+    // A lane shadow run writes nothing, so it never displaces a pending writer.
+    [{ event: 'workflow_dispatch', write: false, redispatched: '', source: 'lane-press-night' }, 'show-refresh-lane-shadow-42'],
+    [{ event: 'workflow_dispatch', write: null, redispatched: '', source: 'lane-press-night' }, 'show-refresh-lane-shadow-42'],
+  ];
+  for (const [ctx, want] of cases) assert.equal(group(ctx), want, JSON.stringify(ctx));
+});
+
 test('publish-show-refresh.yml: the DISABLED switch gates work steps, not the job, so a disabled run stays green for check-cron-health', async () => {
   const yaml = (await import('js-yaml')).default;
   const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '.github', 'workflows');
@@ -231,3 +261,46 @@ test('sliceCodeClosure: the slice computation\'s own imports, not every script; 
   assert.equal(sliceCodeClosure(tmp(t)), null);
 });
 
+
+// BRO-8909 stage 3: run the real Publish step script under bash -eo pipefail (as Actions does) with a stub npx that
+// writes the report outcomes in order. The CLI exits 0 on cas-lost, so only the report can drive the retry.
+test('publish-show-refresh.yml Publish step: a lane write retries cas-lost up to 3 times; other runs make one attempt', async () => {
+  const yaml = (await import('js-yaml')).default;
+  const { execFileSync } = await import('node:child_process');
+  const os = await import('node:os');
+  const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '.github', 'workflows');
+  const wf = yaml.load(fs.readFileSync(path.join(dir, 'publish-show-refresh.yml'), 'utf8'));
+  const step = wf.jobs.publish.steps.find((st) => st.name === 'Publish');
+  const run = (env, outcomes, exitCodes = []) => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'psr-step-'));
+    fs.writeFileSync(path.join(tmp, 'outcomes'), outcomes.join('\n') + '\n');
+    fs.writeFileSync(path.join(tmp, 'codes'), exitCodes.join('\n') + '\n');
+    fs.writeFileSync(path.join(tmp, 'npx'), `#!/bin/bash
+n=$(( $(cat "${tmp}/calls" 2>/dev/null || echo 0) + 1 )); echo $n > "${tmp}/calls"
+for a in "$@"; do case "$a" in --report=*) R="\${a#--report=}";; esac; done
+o=$(sed -n "\${n}p" "${tmp}/outcomes"); [ -n "$o" ] && printf '{"outcome":"%s"}' "$o" > "$R"
+c=$(sed -n "\${n}p" "${tmp}/codes"); exit \${c:-0}
+`, { mode: 0o755 });
+    const summary = path.join(tmp, 'summary');
+    let code = 0;
+    try {
+      execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run], {
+        env: { PATH: `${tmp}:${process.env.PATH}`, RUNNER_TEMP: tmp, GITHUB_STEP_SUMMARY: summary, LANE_SHOWS: 'galileo-2026', ...env }, stdio: 'pipe' });
+    } catch (e) { code = e.status; }
+    const calls = Number(fs.readFileSync(path.join(tmp, 'calls'), 'utf8'));
+    const out = fs.readFileSync(summary, 'utf8');
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+    return { calls, code, out };
+  };
+  const lane = { LANE_SOURCE: 'true', WRITE: 'true' };
+  assert.deepEqual((({ calls, code }) => ({ calls, code }))(run(lane, ['cas-lost', 'published'])), { calls: 2, code: 0 });
+  assert.deepEqual((({ calls, code }) => ({ calls, code }))(run(lane, ['published'])), { calls: 1, code: 0 });
+  const exhausted = run(lane, ['cas-lost', 'cas-lost', 'cas-lost', 'published']);
+  assert.equal(exhausted.calls, 3); assert.equal(exhausted.code, 0);
+  // A real CLI failure fails the step and is never retried.
+  assert.deepEqual((({ calls, code }) => ({ calls, code }))(run(lane, ['write-failed', 'published'], [1])), { calls: 1, code: 1 });
+  // Lane shadow, backstop and plain dispatch: one attempt, cas-lost stays a green run.
+  assert.deepEqual((({ calls, code }) => ({ calls, code }))(run({ LANE_SOURCE: 'true', WRITE: 'false' }, ['cas-lost', 'published'])), { calls: 1, code: 0 });
+  const backstop = run({ LANE_SOURCE: 'false', WRITE: 'true' }, ['cas-lost', 'published']);
+  assert.equal(backstop.calls, 1); assert.equal(backstop.code, 0); assert.doesNotMatch(backstop.out, /attempt=/);
+});
