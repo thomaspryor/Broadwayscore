@@ -899,7 +899,7 @@ function checkpoint(stats) {
 
     const modeTag = CONFIG.sourceMode !== 'failed-fetches' ? ` (${CONFIG.sourceMode})` : '';
     const msg = `feat: Wayback recovery checkpoint${modeTag} - ${stats.recovered} reviews recovered [T1:${stats.recoveredByTier[1]},T2:${stats.recoveredByTier[2]},T3:${stats.recoveredByTier[3]}]`;
-    execSync(`git commit -m "${msg}"`, { stdio: 'pipe', cwd: path.join(__dirname, '..') });
+    require('./lib/git-commit-safe').gitCommit(msg, { cwd: path.join(__dirname, '..') });
 
     // Push through the shared helper (task #420) — same unbounded-fetch
     // exposure as the review-texts checkpoint above, plus the #394 stale-

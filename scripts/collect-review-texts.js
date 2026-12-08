@@ -6519,7 +6519,7 @@ function pushReviewTextsCheckpoint(processed) {
 
     if (action === 'commit-and-push') {
       const msg = `chore: Checkpoint review texts (${processed} collected)`;
-      execSync(`git commit -m "${msg}"`, { cwd: rtDir, stdio: 'pipe' });
+      require('./lib/git-commit-safe').gitCommit(msg, { cwd: rtDir });
     } else {
       console.log('  ↻ Retrying push of an earlier unpushed review-texts checkpoint commit');
     }

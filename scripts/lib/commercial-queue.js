@@ -93,6 +93,46 @@ function filterPreOpeningShows(shows, commercial, tomorrowStr) {
 }
 
 /**
+ * Broadway shows whose first preview is `todayStr` (BRO-9017): the capitalization is usually public by then
+ * (SEC Form D, trade press), so research runs at first preview, not only the night before opening.
+ */
+function filterFirstPreviewShows(shows, commercial, todayStr) {
+  const commShows = (commercial && commercial.shows) || {};
+  return shows
+    .filter((s) => {
+      if (!s || !s.previewsStartDate || !isCommercialScope(s)) return false;
+      // First preview today, with a 3-day catch-up so a skipped or failed daily run does not lose the trigger for good.
+      const sinceDays = Math.round((Date.parse(todayStr) - Date.parse(s.previewsStartDate)) / 86400000);
+      if (!(sinceDays >= 0 && sinceDays <= 3)) return false;
+      const entry = commShows[s.slug] || commShows[s.id];
+      // Already researched since previews began: nothing left for this trigger.
+      if (entry && entry.lastResearchedAt && entry.lastResearchedAt.slice(0, 10) >= s.previewsStartDate) return false;
+      return !(entry && entry.capitalization && entry.capitalizationSource && entry.isEstimate?.capitalization !== true);
+    })
+    .map((s) => s.slug || s.id);
+}
+
+/**
+ * Broadway shows that opened 30 to 32 days before `todayStr` (BRO-9017): a month in, weekly grosses and
+ * the first recoupment reporting exist. Skips a show researched within the last 14 days.
+ */
+function filterMonthAfterOpeningShows(shows, commercial, todayStr) {
+  const commShows = (commercial && commercial.shows) || {};
+  const day = 86400000;
+  const today = Date.parse(todayStr);
+  return shows
+    .filter((s) => {
+      if (!s || !s.openingDate || !isCommercialScope(s) || s.status === 'closed') return false;
+      const age = Math.round((today - Date.parse(s.openingDate)) / day);
+      if (!(age >= 30 && age <= 32)) return false;
+      const entry = commShows[s.slug] || commShows[s.id];
+      const last = entry && Date.parse(entry.lastResearchedAt || '');
+      return !(last && today - last < 14 * day);
+    })
+    .map((s) => s.slug || s.id);
+}
+
+/**
  * Broadway shows that closed within the last week and are still TBD or
  * uncovered in commercial.json.
  * @param {object[]} shows
@@ -262,6 +302,8 @@ function staleClosuresNeedingResearch(shows, commShows, nowMs = Date.now()) {
 }
 
 module.exports = {
+  filterFirstPreviewShows,
+  filterMonthAfterOpeningShows,
   COMMERCIAL_RESEARCH_FLOOR,
   staleClosuresNeedingResearch,
   weeksRun,

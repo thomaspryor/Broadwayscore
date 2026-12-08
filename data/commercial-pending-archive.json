@@ -5435,25 +5435,35 @@
       "reviewedBy": "BRO-6336"
     },
     "just-in-time": {
+      "title": "Just in Time",
       "slug": "just-in-time",
-      "snapshotAsOf": "2026-05",
-      "ageDays": 149,
-      "recoupedDate": "2026-05",
-      "estimate": {
-        "grossSinceRecoupment": 14269569.75,
-        "weeksObserved": 20,
-        "missingWeeks": 1,
-        "usesEstimatedCost": false,
-        "investorMultiple": 1.03,
-        "possibleWindfall": false
-      },
-      "_reviewHold": true,
-      "detectedBy": "return-snapshot-check",
-      "detectedAt": "2026-10-27T15:25:03.657Z",
-      "notes": "Trickle return evidence as of 2026-05 is 149 days old. Estimated investor multiple from observed grosses since recoupment: 1.03x; 20 observed weeks, 1 missing weeks. Review whether it has crossed 1.5x. This is an estimate, not a reported return; never auto-apply.",
-      "autoApplyBlocked": "held for review: needs a person to edit commercial.json",
-      "autoApplyBlockedAt": "2026-10-28T16:09:14.374Z",
-      "ownerDigestSentAt": "2026-10-28T16:09:15.678Z",
+      "openingDate": "2025-04-26",
+      "status": "open",
+      "capitalization": 12500000,
+      "capitalizationSource": "Variety article explicitly states 'Just in Time' recouped its $12.5 million investment",
+      "weeklyRunningCost": null,
+      "costMethodology": "trade-reported",
+      "recouped": true,
+      "recoupedDate": null,
+      "recoupedSource": "Variety article headlined 'Broadway's Just in Time Recoups $12.5 Million Investment'; Broadway Journal also references recoupment announcement",
+      "designation": "Windfall",
+      "notes": "Just in Time, a commercial production at Circle in the Square starring Jonathan Groff (later Jeremy Jordan), recouped its $12.5 million capitalization per Variety. The Broadway Journal noted recoupment was 'imminently' expected as of May 2026, with Variety confirming it. The show has a scheduled closing date of 2026-10-18, making it an extended but ultimately limited commercial run. With a planned closing date and confirmed recoupment, it qualifies as a Windfall rather than a Miracle (run is under 10 years, not a decade-defining phenomenon) or Easy Winner (not a clearly limited/star-driven play engagement in the traditional sense — it ran over a year on an open-ended commercial basis before announcing a close date).",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://variety.com/2026/legit/news/broadway-just-in-time-recoups-investment-1236752436/",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
+          "date": "2026-05-06"
+        }
+      ],
+      "confidence": "medium",
+      "researchedAt": "2026-08-06T15:23:15.016Z",
+      "autoApplyBlocked": "recoupment claim: a person must confirm it against the cited source",
+      "autoApplyBlockedAt": "2026-12-06T10:31:35.672Z",
       "priorReviews": [
         {
           "pendingKey": "just-in-time",
@@ -5466,13 +5476,18 @@
           "archivedReason": "reviewed-duplicate",
           "archivedDetail": "commercial.json already records recouped=true with a quoted citation in recoupedSource; the pending claim adds nothing verified.",
           "archivedAt": "2026-10-26T22:59:11.306Z"
+        },
+        {
+          "pendingKey": "return-snapshot:just-in-time",
+          "archivedReason": "reviewed-rejected",
+          "archivedDetail": "BRO-6471 review: estimated at about 1.03x, far below the 1.5x Windfall line. Nothing to change; the label stays Trickle with its as-of date.",
+          "archivedAt": "2026-10-28T18:17:27.269Z"
         }
       ],
-      "rejectedSources": [],
-      "pendingKey": "return-snapshot:just-in-time",
-      "archivedAt": "2026-10-28T18:17:27.269Z",
-      "archivedReason": "reviewed-rejected",
-      "archivedDetail": "BRO-6471 review: estimated at about 1.03x, far below the 1.5x Windfall line. Nothing to change; the label stays Trickle with its as-of date.",
+      "pendingKey": "just-in-time-2025",
+      "archivedAt": "2026-12-08T18:12:30.390Z",
+      "archivedReason": "reviewed-duplicate",
+      "archivedDetail": "commercial.json already holds this show as Recouped ($12.5M, recouped May 2026, Variety and Broadway News cited). The pending row's Windfall label needs a source reporting the return multiple, and none exists (Variety 2026-05-18 reports recoupment and the $12.5M capitalization only).",
       "reviewedBy": "BRO-6336"
     },
     "waitress-2021": {
@@ -5824,20 +5839,26 @@
       "confidence": "medium",
       "researchedAt": "2026-08-06T15:19:22.850Z",
       "autoApplyBlocked": "the record carries a human-reviewed designation: a person must decide",
-      "autoApplyBlockedAt": "2026-10-26T18:05:15.324Z",
-      "ownerDigestSentAt": "2026-10-26T18:05:50.989Z",
+      "autoApplyBlockedAt": "2026-12-06T10:30:06.059Z",
       "priorReviews": [
         {
           "pendingKey": "ragtime",
           "archivedReason": "reviewed-unverifiable",
           "archivedDetail": "AI research proposes figures that differ from or add to commercial.json, but the cited pages gave no quotable capitalization, running cost or recoupment line; existing record kept (a person can re-open with a quoted source).",
           "archivedAt": "2026-10-26T22:59:11.306Z"
+        },
+        {
+          "pendingKey": "ragtime-2025",
+          "archivedReason": "reviewed-unverifiable",
+          "archivedDetail": "AI research proposes figures that differ from or add to commercial.json, but the cited pages gave no quotable capitalization, running cost or recoupment line; existing record kept (a person can re-open with a quoted source).",
+          "archivedAt": "2026-10-26T22:59:11.306Z"
         }
       ],
+      "rejectedSources": [],
       "pendingKey": "ragtime-2025",
-      "archivedAt": "2026-10-26T22:59:11.306Z",
-      "archivedReason": "reviewed-unverifiable",
-      "archivedDetail": "AI research proposes figures that differ from or add to commercial.json, but the cited pages gave no quotable capitalization, running cost or recoupment line; existing record kept (a person can re-open with a quoted source).",
+      "archivedAt": "2026-12-08T18:12:30.390Z",
+      "archivedReason": "reviewed-rejected",
+      "archivedDetail": "The record's designation is human-reviewed (Fizzle, commercial enhancement money in a Lincoln Center production). The only source, Broadway Journal 2026-05-06, says the show 'has repaid about half of its backers' stakes', which does not support a Nonprofit label. No new figure to add.",
       "reviewedBy": "BRO-6336"
     },
     "summer-2018": {
@@ -8192,5 +8213,5 @@
       "reviewedBy": "BRO-6336"
     }
   },
-  "lastUpdated": "2026-12-07T12:34:56.707Z"
+  "lastUpdated": "2026-12-08T18:12:30.390Z"
 }

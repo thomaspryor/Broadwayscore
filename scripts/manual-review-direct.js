@@ -220,7 +220,9 @@ fs.writeFileSync(reviewsJsonPath, JSON.stringify(data, null, 2));
 // Push to core-data
 console.log('3. Pushing to core-data repo...');
 try {
-  execSync(`cd ${coreDataDir} && git add reviews.json && git commit -m "data: Direct manual entry — ${outletName} for ${showId} (${score})" && git push origin main`, { stdio: 'pipe' });
+  execSync('git add reviews.json', { cwd: coreDataDir, stdio: 'pipe' });
+  require('./lib/git-commit-safe').gitCommit(`data: Direct manual entry — ${outletName} for ${showId} (${score})`, { cwd: coreDataDir });
+  execSync('git push origin main', { cwd: coreDataDir, stdio: 'pipe' });
 } catch (e) {
   console.error('Failed to push core-data:', e.message);
   console.error('Retrying with pull...');

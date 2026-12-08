@@ -1145,7 +1145,7 @@ async function main() {
       execSync('git add data/commercial-research-queue.json data/commercial-pending-review.json data/deep-research-progress.json data/deep-research-cost-log.json data/commercial-research-spend.json', gitOpts);
 
       const msg = `data: Deep research batch — ${researchedCount} shows, $${totalCost.toFixed(2)} spent`;
-      execSync(`git commit -m "${msg}" --allow-empty`, gitOpts);
+      require('./lib/git-commit-safe').gitCommit(msg, { ...gitOpts, allowEmpty: true });
 
       // Push through the shared helper (task #420). The bare
       // `git pull --rebase origin main` + `git push` here carried no depth

@@ -15,6 +15,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { getOpenCommercialCoverage } = require('./lib/commercial-coverage');
+const { findStaleStatusNotes, findUnsourcedWeeklyCosts } = require('./lib/commercial-stale-rows');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const COMMERCIAL_FILE = path.join(DATA_DIR, 'commercial.json');
@@ -625,6 +626,32 @@ function checkStaleData() {
 }
 
 // ============================================
+// CHECK: stale status notes + unsourced weekly costs (BRO-9017 item 7)
+// Advisory (not in --strict): arms later, once the baseline is clean (CLAUDE.md rule 19).
+// ============================================
+
+function checkStaleRowsAndUnsourcedCosts() {
+  for (const f of findStaleStatusNotes(commercialEntries, resolveShow)) {
+    addIssue(
+      f.kind === 'not-yet-open' ? 'stale-status-note' : 'no-data-placeholder-note',
+      'medium',
+      f.key,
+      f.kind === 'not-yet-open'
+        ? `Show is ${f.status} but its note still says "${f.match}". Rewrite the note from a cited source.`
+        : `Show is open but its note is a "${f.match}" research placeholder with no figures. Rewrite or clear it.`
+    );
+  }
+  for (const f of findUnsourcedWeeklyCosts(commercialEntries, resolveShow)) {
+    addIssue(
+      'unsourced-weekly-cost',
+      'medium',
+      f.key,
+      `weeklyRunningCost is set (methodology "${f.costMethodology}") with no weeklyRunningCostSource and no isEstimate flag. Cite it or mark it an estimate.`
+    );
+  }
+}
+
+// ============================================
 // CHECK 9: Deep research integrity
 // ============================================
 
@@ -1122,6 +1149,7 @@ checkSourceQuality();
 checkFinancialSanity();
 checkMethodologyConsistency();
 checkStaleData();
+checkStaleRowsAndUnsourcedCosts();
 checkDeepResearchIntegrity();
 checkClosedShowTBD();
 checkNonprofitClassification();
