@@ -1685,8 +1685,18 @@ jobs:
               }
             }
 
-      - name: Trigger Deep Research for opened shows
+      - name: Filter opened shows to commercial scope
+        # BRO-9017 item 3: deep-research-commercial skips non-Broadway shows, so
+        # dispatching it for every opened show started runs that researched 0.
+        id: commercial_scope
         if: steps.filter.outputs.opened_shows != ''
+        run: |
+          kept=$(node scripts/lib/commercial-dispatch-filter.js "${{ steps.filter.outputs.opened_shows }}")
+          echo "commercial_shows=$kept" >> $GITHUB_OUTPUT
+          echo "In commercial scope: ${kept:-none}"
+
+      - name: Trigger Deep Research for opened shows
+        if: steps.commercial_scope.outputs.commercial_shows != ''
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           script: |
@@ -1697,12 +1707,12 @@ jobs:
                 workflow_id: 'deep-research-commercial.yml',
                 ref: 'main',
                 inputs: {
-                  shows: '${{ steps.filter.outputs.opened_shows }}',
+                  shows: '${{ steps.commercial_scope.outputs.commercial_shows }}',
                   budget: '20',
                   max_shows: '3'
                 }
               });
-              console.log('Triggered Deep Research for opened shows: ${{ steps.filter.outputs.opened_shows }}');
+              console.log('Triggered Deep Research for opened shows: ${{ steps.commercial_scope.outputs.commercial_shows }}');
             } catch (e) {
               console.log('Deep Research trigger failed:', e.message);
             }
