@@ -304,10 +304,11 @@ jobs:
           if [ -z "$NEXT" ]; then echo "No press-night kick planned."; exit 0; fi
           # A queued or pending hop older than 3h is a GitHub ghost (queued with zero jobs): one held the clock dead from
           # 2026-12-07T19:16Z. in_progress hops are not filtered (a hop sleeps ~5h). An evicted pending hop loses nothing.
-          HOPS=$( (gh run list --workflow=press-night-clock.yml --status in_progress --json databaseId --jq '.[].databaseId'; \
-                   gh run list --workflow=press-night-clock.yml --status queued --json databaseId,createdAt --jq '.[] | select(.createdAt > (now - 10800 | todate)) | .databaseId'; \
-                   gh run list --workflow=press-night-clock.yml --status pending --json databaseId,createdAt --jq '.[] | select(.createdAt > (now - 10800 | todate)) | .databaseId') 2>/dev/null) \
+          H1=$(gh run list --workflow=press-night-clock.yml --status in_progress --json databaseId --jq '.[].databaseId') \
             || { echo "::warning::could not list press-night clock runs; not re-seeding"; exit 0; }
+          H2=$(node scripts/lib/rebuild-in-flight.js --workflow=press-night-clock.yml --statuses=queued,pending --list=databaseId --strict=true) \
+            || { echo "::warning::could not list press-night clock runs; not re-seeding"; exit 0; }
+          HOPS="$H1$H2"
           if [ -n "$HOPS" ]; then echo "Press-night clock already running ($NEXT)."; exit 0; fi
           echo "Press-night clock not running; re-seeding for: $NEXT"
           gh workflow run press-night-clock.yml || echo "::warning::could not re-seed the press-night clock"
@@ -391,7 +392,7 @@ jobs:
             exit 0
           fi
           ACTIVE=$( (gh run list --workflow=press-night-probe.yml --status in_progress --json displayTitle --jq '.[].displayTitle'; \
-                     gh run list --workflow=press-night-probe.yml --status queued --json displayTitle --jq '.[].displayTitle') 2>/dev/null || true)
+                     node scripts/lib/rebuild-in-flight.js --workflow=press-night-probe.yml --statuses=queued --list=displayTitle) 2>/dev/null || true)
           while read -r SHOW NIGHT MARKET EMBARGO; do
             [ -z "$SHOW" ] && continue
             if grep -qF "Press night probe $SHOW $NIGHT" <<<"$ACTIVE"; then
@@ -426,7 +427,7 @@ jobs:
             exit 0
           fi
           RUNNING=$( (gh run list --workflow=aggregator-url-watcher.yml --status in_progress --json displayTitle,databaseId --jq '.[] | select(.displayTitle | endswith("(loop)")) | .databaseId'; \
-                      gh run list --workflow=aggregator-url-watcher.yml --status queued --json displayTitle,databaseId --jq '.[] | select(.displayTitle | endswith("(loop)")) | .databaseId') 2>/dev/null || true)
+                      node scripts/lib/rebuild-in-flight.js --workflow=aggregator-url-watcher.yml --statuses=queued --list=json | jq -r '.[] | select(.displayTitle | endswith("(loop)")) | .databaseId') 2>/dev/null || true)
           if [ -n "$RUNNING" ]; then
             echo "Watcher loop already queued or running ($(echo "$RUNNING" | tr '\n' ' ')); not starting another loop."
             exit 0

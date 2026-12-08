@@ -25,7 +25,7 @@
  * any workflow, exact per-workflow counts only when a page is full.
  * Kill switch: WORKFLOW_CAP_DISABLED=1 (workflows pass vars.WORKFLOW_CAP_DISABLED).
  */
-const { countActiveRuns, isSaturated, PER_PAGE } = require('./rebuild-in-flight');
+const { countActiveRuns, isSaturated, PER_PAGE, DEFAULT_GHOST_AGE_MIN, ghostCandidates, dropGhostsFromPayloads } = require('./rebuild-in-flight');
 const { ghApi, DEFAULT_REPO } = require('./rest-dispatch');
 
 // In-flight runs allowed per bulk workflow. gather-reviews fans out to up to 10
@@ -62,7 +62,16 @@ function decideCap({ workflow, active, cap = CAPS[workflow], priority = false, d
 /** In-flight runs of `workflow`, or null when GitHub cannot be read. */
 function countInFlight({ workflow, repo = DEFAULT_REPO, api = ghApi }) {
   try {
-    const payloads = STATUSES.map((s) => api([`repos/${repo}/actions/runs?status=${s}&per_page=${PER_PAGE}`]));
+    let payloads = STATUSES.map((s) => api([`repos/${repo}/actions/runs?status=${s}&per_page=${PER_PAGE}`]));
+    // BRO-8967: an old queued run with zero jobs is a GitHub ghost; it must not eat a cap slot forever.
+    const counts = {};
+    for (const r of ghostCandidates(payloads, [workflow], DEFAULT_GHOST_AGE_MIN)) {
+      try {
+        const body = api([`repos/${repo}/actions/runs/${r.id}/jobs?per_page=1`]);
+        if (body && typeof body.total_count === 'number') counts[r.id] = body.total_count;
+      } catch { /* unknown: stays counted */ }
+    }
+    payloads = dropGhostsFromPayloads(payloads, counts);
     if (!isSaturated(payloads)) return countActiveRuns(payloads, [workflow]);
     return STATUSES.reduce((n, s) => {
       const body = api([`repos/${repo}/actions/workflows/${workflow}/runs?status=${s}&per_page=1`]);

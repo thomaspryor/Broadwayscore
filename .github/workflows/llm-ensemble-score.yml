@@ -1009,8 +1009,8 @@ jobs:
             if [ "${{ steps.check-changes.outputs.has_scored_reviews }}" = "true" ]; then
               SCORE_COMMIT_TIME="${{ steps.score-push-time.outputs.timestamp }}"
               OLDEST_RUNNING=$(gh run list --workflow="$REBUILD_WF" --status=in_progress --json createdAt --jq 'sort_by(.createdAt) | .[0].createdAt // empty' 2>/dev/null || echo "")
-              OLDEST_QUEUED=$(gh run list --workflow="$REBUILD_WF" --status=queued --json createdAt --jq 'sort_by(.createdAt) | .[0].createdAt // empty' 2>/dev/null || echo "")
-              OLDEST_WAITING=$(gh run list --workflow="$REBUILD_WF" --status=waiting --json createdAt --jq 'sort_by(.createdAt) | .[0].createdAt // empty' 2>/dev/null || echo "")
+              OLDEST_QUEUED=$(node scripts/lib/rebuild-in-flight.js --workflow="$REBUILD_WF" --statuses=queued --list=json 2>/dev/null | jq -r 'sort_by(.createdAt) | .[0].createdAt // empty' 2>/dev/null || echo "")
+              OLDEST_WAITING=$(node scripts/lib/rebuild-in-flight.js --workflow="$REBUILD_WF" --statuses=waiting --list=json 2>/dev/null | jq -r 'sort_by(.createdAt) | .[0].createdAt // empty' 2>/dev/null || echo "")
               OLDEST_ACTIVE=$(printf '%s\n' "$OLDEST_RUNNING" "$OLDEST_QUEUED" "$OLDEST_WAITING" | grep -v '^$' | sort | head -1)
 
               NEED_SUPPLEMENT=1

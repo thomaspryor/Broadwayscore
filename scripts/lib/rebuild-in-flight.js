@@ -20,7 +20,7 @@
  *   Token from GH_TOKEN or GITHUB_TOKEN; repo from GITHUB_REPOSITORY.
  *
  * BRO-8967 ghost filter: GitHub sometimes leaves a run "queued" with zero jobs
- * forever (updated_at == created_at). Counting it as live blocks every
+ * forever (updated_at == created_at). A run is never dropped while the workflow has an in_progress run (it may be held by a concurrency group). Counting it as live blocks every
  * "already active, skip" check. A run is a ghost only when it is older than
  * --max-age-min AND the jobs endpoint reports total_count 0; age alone would
  * drop a legitimately concurrency-held run and cause duplicate dispatches.
@@ -50,7 +50,7 @@ function countActiveRuns(payloads, files, perPage = PER_PAGE) {
   let saturated = false;
   for (const p of payloads) {
     const runs = (p && Array.isArray(p.workflow_runs)) ? p.workflow_runs : [];
-    if (runs.length >= perPage) saturated = true;
+    if (Math.max(runs.length, (p && p._fullPage) || 0) >= perPage) saturated = true;
     for (const r of runs) {
       const file = String((r && r.path) || '').replace(/@.*$/, '').replace(/^.*\//, '');
       if (wanted.has(file)) count++;
@@ -74,7 +74,7 @@ async function fetchActiveRuns({ repo, token, fetchImpl = globalThis.fetch }) {
 
 /** Pure: did any status page come back full (more runs may exist past it)? */
 function isSaturated(payloads, perPage = PER_PAGE) {
-  return payloads.some((p) => p && Array.isArray(p.workflow_runs) && p.workflow_runs.length >= perPage);
+  return payloads.some((p) => p && Array.isArray(p.workflow_runs) && Math.max(p.workflow_runs.length, p._fullPage || 0) >= perPage);
 }
 
 /**
@@ -121,6 +121,34 @@ function filterGhostRuns(runs, jobCounts, maxAgeMin, now = Date.now()) {
   return { live, ghosts };
 }
 
+/** Pure: old queued/pending/waiting runs of `files` in repo-wide payloads (the only runs that can be ghosts). */
+function ghostCandidates(payloads, files, maxAgeMin, now = Date.now()) {
+  const wanted = new Set(files.map((f) => f.replace(/^.*\//, '')));
+  const fileOf = (r) => String((r && r.path) || '').replace(/@.*$/, '').replace(/^.*\//, '');
+  // A queued run can be legitimately held by a concurrency group behind an in_progress run of the same
+  // workflow. With nothing in progress there is nothing to hold it, so an old zero-job run is a ghost.
+  const busy = new Set();
+  for (const p of payloads) for (const r of (p && Array.isArray(p.workflow_runs)) ? p.workflow_runs : []) if (r.status === 'in_progress') busy.add(fileOf(r));
+  const out = [];
+  for (const p of payloads) {
+    for (const r of (p && Array.isArray(p.workflow_runs)) ? p.workflow_runs : []) {
+      const file = fileOf(r);
+      if (wanted.has(file) && !busy.has(file) && r.status !== 'in_progress' && isOlderThan(r, maxAgeMin, now)) out.push(r);
+    }
+  }
+  return out;
+}
+
+/** Pure: payloads with the runs whose id has jobCounts[id] === 0 removed. A page that was full stays full-sized (saturation unchanged). */
+function dropGhostsFromPayloads(payloads, jobCounts) {
+  return payloads.map((p) => {
+    if (!p || !Array.isArray(p.workflow_runs)) return p;
+    const kept = p.workflow_runs.filter((r) => !(jobCounts && jobCounts[r.id] === 0));
+    // Keep the full-page signal: dropping ghosts must not make a saturated page look unsaturated.
+    return { ...p, workflow_runs: kept, _fullPage: p.workflow_runs.length };
+  });
+}
+
 function ghHeaders(token) {
   return { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'broadwayscore-rebuild-in-flight' };
 }
@@ -154,7 +182,16 @@ async function fetchLiveWorkflowRuns({ repo, token, workflow, statuses, maxAgeMi
     const body = await res.json();
     for (const r of (body && body.workflow_runs) || []) runs.push(r);
   }
-  const counts = maxAgeMin > 0 ? await fetchJobCounts({ repo, token, runs, maxAgeMin, now, fetchImpl }) : {};
+  let counts = {};
+  if (maxAgeMin > 0 && runs.some((r) => isOlderThan(r, maxAgeMin, now))) {
+    // Same rule as ghostCandidates: an in_progress run of this workflow may be holding the queue, so nothing is dropped.
+    const res = await fetchImpl(`https://api.github.com/repos/${repo}/actions/workflows/${encodeURIComponent(base)}/runs?status=in_progress&per_page=1`, {
+      headers: ghHeaders(token), signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} listing in_progress runs of ${base}`);
+    const body = await res.json();
+    if (!(Number(body && body.total_count) > 0) && !((body && body.workflow_runs) || []).length) counts = await fetchJobCounts({ repo, token, runs, maxAgeMin, now, fetchImpl });
+  }
   const { live } = filterGhostRuns(runs, counts, maxAgeMin > 0 ? maxAgeMin : Infinity, now);
   return live;
 }
@@ -169,7 +206,7 @@ function parseFlags(argv) {
   return { flags, rest };
 }
 
-module.exports = { countActiveRuns, fetchActiveRuns, isSaturated, fetchExactCount, PER_PAGE, DEFAULT_GHOST_AGE_MIN, isOlderThan, filterGhostRuns, fetchJobCounts, fetchLiveWorkflowRuns, parseFlags };
+module.exports = { countActiveRuns, fetchActiveRuns, isSaturated, fetchExactCount, PER_PAGE, DEFAULT_GHOST_AGE_MIN, isOlderThan, ghostCandidates, dropGhostsFromPayloads, filterGhostRuns, fetchJobCounts, fetchLiveWorkflowRuns, parseFlags };
 
 if (require.main === module) {
   (async () => {
@@ -201,7 +238,13 @@ if (require.main === module) {
     }
     try {
       if (!token) throw new Error('no GH_TOKEN/GITHUB_TOKEN');
-      const payloads = await fetchActiveRuns({ repo, token });
+      let payloads = await fetchActiveRuns({ repo, token });
+      // BRO-8967: drop ghosts (old, zero jobs) before counting; default cutoff, 0 disables.
+      const age = flags['max-age-min'] === undefined ? DEFAULT_GHOST_AGE_MIN : maxAgeMin;
+      if (age > 0) {
+        const counts = await fetchJobCounts({ repo, token, runs: ghostCandidates(payloads, files, age), maxAgeMin: age });
+        payloads = dropGhostsFromPayloads(payloads, counts);
+      }
       let count = countActiveRuns(payloads, files);
       if (isSaturated(payloads)) {
         // countActiveRuns already reports >= 1 here (skip-safe); replace that
