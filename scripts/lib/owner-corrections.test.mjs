@@ -2,12 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const OC = require('./owner-corrections.js');
 const R = require('./session-retro.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 test('flags real-style owner pushback', () => {
   assert.equal(OC.classify('did you fix this systematically?'), 'systematic-fix');
@@ -28,12 +28,12 @@ test('ignores ordinary owner turns and harness text', () => {
   assert.equal(OC.ownerText([{ type: 'text', text: 'did you test' }]), 'did you test');
 });
 
-test('analyze records corrections, signals and the rollup groups themes', () => {
+test('analyze records corrections, signals and the rollup groups themes', (t) => {
   const u = (text, t) => JSON.stringify({ sessionId: 's9', type: 'user', timestamp: t, message: { content: text } });
   const r = R.analyze([u('please fix the badge', '2026-01-01T00:00:00Z'), u('did you test it?', '2026-01-01T00:01:00Z'), u('did you run it?', '2026-01-01T00:02:00Z'), u('did you fix this systematically?', '2026-01-01T00:03:00Z')]);
   assert.deepEqual(r.ownerCorrections, { count: 3, themes: { 'did-you-test': 2, 'systematic-fix': 1 } });
   assert.deepEqual(R.signals(r).filter((s) => s.startsWith('correction:')).sort(), ['correction:did-you-test', 'correction:systematic-fix']);
-  const ledger = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oc-')), 'l.jsonl');
+  const ledger = path.join(makeTmpDir(t, 'oc-'), 'l.jsonl');
   const now = new Date().toISOString();
   const row = (id) => JSON.stringify({ v: 2, sessionId: id, endAt: now, recordedAt: now, signals: R.signals(r), ownerCorrections: r.ownerCorrections });
   fs.writeFileSync(ledger, [row('a'), row('b')].join('\n') + '\n');
