@@ -19,6 +19,21 @@ concurrency:
   group: weekly-integrity
   cancel-in-progress: false
 
+# BRO-9001: saved paywall logins. cookie-loader reads every COOKIES_BUNDLE_*;
+# bundles are bin-packed by size, so wire all of them (cookie-bundle-wiring.test.mjs).
+env:
+  COOKIES_BUNDLE_1: ${{ secrets.COOKIES_BUNDLE_1 }}
+  COOKIES_BUNDLE_2: ${{ secrets.COOKIES_BUNDLE_2 }}
+  COOKIES_BUNDLE_3: ${{ secrets.COOKIES_BUNDLE_3 }}
+  COOKIES_BUNDLE_4: ${{ secrets.COOKIES_BUNDLE_4 }}
+  COOKIES_BUNDLE_5: ${{ secrets.COOKIES_BUNDLE_5 }}
+  COOKIES_BUNDLE_6: ${{ secrets.COOKIES_BUNDLE_6 }}
+  COOKIES_BUNDLE_7: ${{ secrets.COOKIES_BUNDLE_7 }}
+  COOKIES_BUNDLE_8: ${{ secrets.COOKIES_BUNDLE_8 }}
+  COOKIES_BUNDLE_9: ${{ secrets.COOKIES_BUNDLE_9 }}
+  COOKIES_BUNDLE_10: ${{ secrets.COOKIES_BUNDLE_10 }}
+  COOKIES_BUNDLE_11: ${{ secrets.COOKIES_BUNDLE_11 }}
+
 jobs:
   integrity-check:
     runs-on: ubuntu-latest
