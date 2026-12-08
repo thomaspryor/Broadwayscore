@@ -402,10 +402,11 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
   // BRO-7962 review: each method's status if its walled links turn out dead,
   // so a browser 404 never marks a method done that had unread or errored links.
   const methodsIfWalledRefused = {};
-  // BRO-8950: each found_unreadable method's status with its no-gain links (read, no more text than ours) counted as
-  // refused: 'candidates_refused' only when every candidate was read or refused and every query answered, so the
-  // pass may count as an answer (gap-url-find urlFindRowMethods). Errors, leftovers, pending work keep it open.
-  const methodsIfNoGain = {};
+  // BRO-8950: for each found_unreadable method, what still keeps it open ([] = every candidate read or refused, every
+  // query answered, only no-gain links left: an answer, gap-url-find urlFindRowMethods). Entries name their link so a
+  // later browser 404 or paid re-read can clear just that one: 'more_candidates', 'query_error', 'pending_index',
+  // 'walled <url>', 'unread <url>' (fetch failed), 'retry <url>' (short read), 'found <url>' (readable, refused, not no-gain).
+  const methodsOpen = {};
   // BRO-8690: links a free-only pass could not read for want of a paid fetch (walled or a fetch error): the paid step re-reads them.
   const paidRetry = [];
   // BRO-8690: where each review's time goes (ms per method, candidate fetches included), for the ledger.
@@ -441,7 +442,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     // Links refused on earlier nights do not use up this night's slots.
     const fresh = r.candidates.filter((x) => !tried.has(x.url.replace(/\/$/, '')));
     let st = fresh.length > URL_FIND_CANDIDATES_PER_METHOD ? 'more_candidates' : 'candidates_refused';
-    let ng = st; // BRO-8950: st with no-gain refusals counted as refused (found_unreadable only for a link still to read)
+    const open = st === 'more_candidates' ? ['more_candidates'] : []; // BRO-8950 (methodsOpen)
     let walledSeen = false;
     for (const cand of fresh.slice(0, URL_FIND_CANDIDATES_PER_METHOD)) {
       tried.add(cand.url.replace(/\/$/, ''));
@@ -456,11 +457,10 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
         if (freeOnly && !UF.fetchRefusedOnEvidence(got.tried)) paidRetry.push({ url: cand.url, method: m });
         // BRO-7962: a link behind a paywall or bot check is found, not refused:
         // keep it (the driver hands it to the logged-in browser when the outlet has one).
-        if (walled) { foundUnreadable.push({ url: cand.url, code: walled, method: m }); walledSeen = true; ng = 'found_unreadable'; continue; }
+        if (walled) { foundUnreadable.push({ url: cand.url, code: walled, method: m }); walledSeen = true; open.push(`walled ${cand.url}`); continue; }
         if (UF.fetchRefusedOnEvidence(got.tried)) refusedCandidates.push(cand.url);
         else {
-          // BRO-8950: a candidate we could not read keeps the method open, even beside a no-gain link
-          if (ng !== 'found_unreadable') ng = 'error';
+          open.push(`unread ${cand.url}`); // BRO-8950: a candidate we could not read keeps the method open
           if (st !== 'found_unreadable') {
             st = 'error';
             // BRO-8880: an 'error' status always carries its reason (138 SLUG_GUESS errors in one round had none).
@@ -476,7 +476,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       if (d.ok || d.code === 'dry_run_needs_llm') {
         status[m] = 'found';
         timings[m] = Date.now() - mStart;
-        return { ok: true, rawText: got.rawText, url: cand.url, html: got.html, via: `url-find:${m}:${got.via}`, methods: status, foundBy: m, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsIfNoGain, methodErrors, timings, paidRetry };
+        return { ok: true, rawText: got.rawText, url: cand.url, html: got.html, via: `url-find:${m}:${got.via}`, methods: status, foundBy: m, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen, methodErrors, timings, paidRetry };
       }
       if (URL_IDENTITY_REFUSALS.has(d.code)) { refusedCandidates.push(cand.url); continue; }
       // BRO-7986: the record's url is pinned and this link is not a cosmetic
@@ -489,24 +489,26 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       // findable". Keep it for the ledger; the method stays open.
       foundUnreadable.push({ url: cand.url, code: d.code, method: m });
       // BRO-8690: a short free read (a teaser) is what a paid-capable search would have sent to Bright Data (fetchCandidateText minChars).
-      const retryPaid = freeOnly && String(got.rawText || '').length < UF.CANDIDATE_MIN_CHARS;
-      if (retryPaid) paidRetry.push({ url: cand.url, method: m });
+      const shortRead = String(got.rawText || '').length < UF.CANDIDATE_MIN_CHARS;
+      if (freeOnly && shortRead) paidRetry.push({ url: cand.url, method: m });
       st = 'found_unreadable';
-      if (retryPaid || !UF.noGainRefusal(d.code, review.outletId)) ng = 'found_unreadable';
+      // BRO-8950: a short read is never proof (a free-only teaser, or a paid fetch that failed and left the free body)
+      if (shortRead) open.push(`retry ${cand.url}`);
+      else if (!UF.noGainRefusal(d.code, review.outletId)) open.push(`found ${cand.url}`);
     }
     // A query that errored left part of the index unsearched: refusing what
     // the other queries found does not finish the method (ship-check P1).
     if (r.error && st === 'candidates_refused') st = 'error';
     // BRO-8827: refusing what the exact lookups found does not finish Wayback while prefix work is pending.
     if (r.pending && st === 'candidates_refused') st = 'pending_index';
-    if (r.error && ng === 'candidates_refused') ng = 'error';
-    if (r.pending && ng === 'candidates_refused') ng = 'pending_index';
+    if (r.error) open.push('query_error');
+    if (r.pending) open.push('pending_index');
     if (walledSeen) methodsIfWalledRefused[m] = st;
     status[m] = walledSeen ? 'found_unreadable' : st;
-    if (status[m] === 'found_unreadable') methodsIfNoGain[m] = ng;
+    if (status[m] === 'found_unreadable') methodsOpen[m] = open;
     } finally { if (!(m in timings)) timings[m] = Date.now() - mStart; }
   }
-  return { ok: false, ...UF.urlFindOutcome(status, foundUnreadable), methods: status, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsIfNoGain, methodErrors, timings, paidRetry };
+  return { ok: false, ...UF.urlFindOutcome(status, foundUnreadable), methods: status, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen, methodErrors, timings, paidRetry };
 }
 
 // BRO-8542 (COMMON_CRAWL half): one failed collinfo fetch used to fail Common

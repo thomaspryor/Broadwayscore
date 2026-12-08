@@ -843,11 +843,11 @@ function methodAnswered(st) { return METHOD_DONE.has(st) || st === FOUND_NO_GAIN
 
 /**
  * A URL_FIND row's method statuses as evidence (BRO-8950). Pure. A 'found_unreadable' method becomes 'found_no_gain'
- * only when the writer recorded that it finished (detail.methodsIfNoGain[m] === 'candidates_refused': every
- * candidate read or refused, every query answered, nothing left for a paid read; gap-strategies) AND each of its
- * found links was refused as no gain (noGainRefusal: no wall, no teaser on a paywalled / login-first outlet).
- * Rows written before methodsIfNoGain existed never qualify (their found_unreadable hid leftovers and errors), nor
- * rows of a gap class whose stored text is not the review (NO_GAIN_UNTRUSTED_CLASSES).
+ * only when the writer recorded nothing left open for it (detail.methodsOpen[m] is []: every candidate read in full
+ * or refused, every query answered; gap-strategies) AND each of its found links was refused as no gain
+ * (noGainRefusal: no wall, no teaser on a paywalled / login-first outlet). Rows written before methodsOpen existed
+ * never qualify (their found_unreadable hid leftovers and errors), nor rows of a gap class whose stored text is
+ * not the review (NO_GAIN_UNTRUSTED_CLASSES).
  * @param {object} row ledger row
  * @returns {Record<string,string>}
  */
@@ -855,7 +855,7 @@ function urlFindRowMethods(row, { accessModel = outletAccessModel } = {}) {
   const d = (row && row.detail) || {};
   const m = d.methods || {};
   if (!Object.values(m).includes('found_unreadable')) return m;
-  const done = d.methodsIfNoGain || {};
+  const openBy = d.methodsOpen || {};
   if (NO_GAIN_UNTRUSTED_CLASSES.has(row && row.gapClass)) return m;
   const outletId = String((row && row.reviewKey) || '').split('/').pop().split('--')[0] || null;
   const fu = (d.foundUnreadable || []).filter(Boolean);
@@ -863,7 +863,7 @@ function urlFindRowMethods(row, { accessModel = outletAccessModel } = {}) {
   for (const [k, st] of Object.entries(m)) {
     if (st !== 'found_unreadable') continue;
     const mine = fu.filter((u) => !u.method || u.method === k);
-    if (done[k] !== 'candidates_refused') continue;
+    if (!Array.isArray(openBy[k]) || openBy[k].length) continue;
     if (mine.length && mine.every((u) => noGainRefusal(u.code, outletId, accessModel))) out[k] = FOUND_NO_GAIN;
   }
   return out;
@@ -956,7 +956,9 @@ function applyWalledBrowserResult(got, walled, b) {
   const m = walled.method;
   const after = m && got.methodsIfWalledRefused && got.methodsIfWalledRefused[m];
   if (after && methods[m] === 'found_unreadable' && !foundUnreadable.some((u) => u.method === m)) methods[m] = after;
-  return { ...got, ...urlFindOutcome(methods, foundUnreadable), walledBrowser, foundUnreadable, methods, refusedCandidates: [...new Set([...(got.refusedCandidates || []), walled.url])] };
+  // BRO-8950: the dead link no longer keeps its method open (methodsOpen); its no-gain siblings may now answer.
+  const methodsOpen = got.methodsOpen && m && got.methodsOpen[m] ? { ...got.methodsOpen, [m]: got.methodsOpen[m].filter((e) => e !== `walled ${walled.url}`) } : got.methodsOpen;
+  return { ...got, ...urlFindOutcome(methods, foundUnreadable), walledBrowser, foundUnreadable, methods, ...(methodsOpen ? { methodsOpen } : {}), refusedCandidates: [...new Set([...(got.refusedCandidates || []), walled.url])] };
 }
 
 // A walled link seen this many URL_FIND nights without a login reading it waits
