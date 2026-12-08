@@ -677,6 +677,29 @@ function stripWsjToolbarTail(text) {
 }
 
 // Outlet-scoped strippers (outletId is the registry id on the review file).
+// BRO-7842: WhatsOnStage page footer. Every captured page ends with the site's legal
+// disclaimer, and the line just before it is a rotating site-wide promo headline about
+// some other show ("Luke Sheppard's West End revival is now officially open at the Tom
+// Stoppard Theatre!"). The content verifier read that promo as the review's venue and
+// flagged 20+ correct reviews as wrong productions. The disclaimer sentence is unique
+// to this site, so the footer goes for any outlet id (cross-posted rows); the promo
+// goes only when it is one short sentence ending in "!" right before the disclaimer.
+const WOS_DISCLAIMER_RE = /\s*By providing information about entertainment and cultural events on this site, WhatsOnStage\.com shall not be deemed[\s\S]{0,700}$/;
+const WOS_PROMO_RE = /\s*(?<=[.!?]["'”’)]?\s+)[^.!?]{10,180}!\s*$/;
+
+function stripWhatsOnStageFooter(text) {
+  if (!text || typeof text !== 'string') return text;
+  const m = WOS_DISCLAIMER_RE.exec(text);
+  if (!m) return text;
+  let body = text.slice(0, m.index).replace(/\s+$/, '');
+  const promo = WOS_PROMO_RE.exec(body);
+  if (promo) {
+    const rest = body.slice(0, promo.index).replace(/\s+$/, '');
+    if (SENTENCE_END_RE.test(rest) && rest.length >= RELATED_MIN_REMAINING) body = rest;
+  }
+  return body.length >= 200 ? body : text;
+}
+
 const OUTLET_TRAILER_STRIPPERS = Object.freeze({
   'times-uk': stripTimesFooter,
   'sunday-times': stripTimesFooter,
@@ -686,6 +709,7 @@ const OUTLET_TRAILER_STRIPPERS = Object.freeze({
   'one-minute-critic': stripRelatedPostHeadlines,
   thefourthwalsh: stripFourthWalshInfoBlock,
   wsj: stripWsjToolbarTail,
+  whatsonstage: stripWhatsOnStageFooter,
 });
 
 // Strippers that only feed the tier classifier and never edit saved text: the
@@ -819,6 +843,7 @@ module.exports = {
   stripFurnitureTail,
   stripGuardianTopicsFooter,
   stripCmsWidgetFooters,
+  stripWhatsOnStageFooter,
   stripOutletTrailer,
   stripKnownTrailers,
   trailerFixesEnabled,

@@ -32,6 +32,7 @@ const { getCvStyle } = require('./outlet-canonicalize');
 const { firstPathYearExcludingTitle } = require('./show-title-years');
 const { hasOpinionLanguage, stripLeadingJsonBlob } = require('./content-quality');
 const { stripConsentLayerPrefix } = require('./text-cleaning');
+const { stripWhatsOnStageFooter } = require('./trailer-signatures');
 const { buildClassifySample, applySampleMarkerCarveout, isSampled } = require('./classify-sample');
 const { applyAttributionAbsenceCarveout } = require('./attribution-absence-carveout');
 
@@ -440,7 +441,8 @@ async function verifyContent({ scrapedText, excerpt, showTitle, outletName, crit
   // Judge the article, not a consent layer captured ahead of it: the prompt
   // shows only the first 2,500 chars, which for WhatsOnStage captures was
   // entirely IAB consent text (BRO-4185 A).
-  scrapedText = stripLeadingJsonBlob(stripConsentLayerPrefix(scrapedText));
+  // BRO-7842: and not the WhatsOnStage footer promo for another show after it.
+  scrapedText = stripWhatsOnStageFooter(stripLeadingJsonBlob(stripConsentLayerPrefix(scrapedText)));
   if (!scrapedText || scrapedText.length < 200) {
     return {
       isValid: false,
