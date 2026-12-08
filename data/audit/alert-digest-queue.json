@@ -666,5 +666,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-08T02:06:43.711Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8908-shipcheck",
+    "title": "Landing blocked: rebase red on land/bro-8908-shipcheck",
+    "description": "land.yml did not land land/bro-8908-shipcheck: the rebase gate went red at f11c2d5803. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-8908-shipcheck @ f11c2d5803 (origin/land/bro-8908-shipcheck) → origin/main @ a568000f00 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ a568000f00: Rebasing (1/2) error: could not apply 382405d7869... BRO-8908 ship-check fixes: hold 8 min (inside the 20-min verify budget), dispatch-only run query, quoted sleep audit hint: Resolve all conflicts manually, mark the Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47968157116",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8908-shipcheck"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "f11c2d5803f7e6f9933d656fd852402b03a416aa"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47968157116"
+      }
+    ],
+    "queuedAt": "2026-12-08T02:27:59.327Z"
   }
 ]

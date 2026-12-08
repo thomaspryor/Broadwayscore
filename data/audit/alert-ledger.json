@@ -51040,13 +51040,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-08T02:18:18.265Z",
+      "lastSeen": "2026-12-08T02:27:59.575Z",
       "lastNotifiedAt": "2026-12-07T21:36:10.130Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8776",
-      "silentRefires": 20
+      "silentRefires": 21
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -53744,13 +53744,13 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-08T02:18:18.145Z",
+      "lastSeen": "2026-12-08T02:27:59.452Z",
       "lastNotifiedAt": "2026-12-07T12:04:41.045Z",
       "lastSurfacedAt": "2026-12-07T12:04:41.045Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 57
+      "silentRefires": 58
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53758,13 +53758,13 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-08T02:18:18.180Z",
+      "lastSeen": "2026-12-08T02:27:59.485Z",
       "lastNotifiedAt": "2026-12-07T12:04:41.082Z",
       "lastSurfacedAt": "2026-12-07T12:04:41.082Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 57
+      "silentRefires": 58
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -54804,13 +54804,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-08T02:18:18.212Z",
+      "lastSeen": "2026-12-08T02:27:59.517Z",
       "lastNotifiedAt": "2026-12-07T09:07:48.663Z",
       "lastSurfacedAt": "2026-12-07T09:07:48.663Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 68
+      "silentRefires": 69
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -56409,13 +56409,13 @@
       "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
       "firstSeen": "2026-12-07T19:26:21.946Z",
       "incidentOpenedAt": "2026-12-07T19:26:21.946Z",
-      "lastSeen": "2026-12-08T02:18:18.238Z",
+      "lastSeen": "2026-12-08T02:27:59.548Z",
       "lastNotifiedAt": "2026-12-07T19:26:21.946Z",
       "lastSurfacedAt": "2026-12-07T19:26:21.946Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 28
+      "silentRefires": 29
     },
     "land:land/bro-8920": {
       "status": "open",
@@ -56743,6 +56743,19 @@
       "lastSeen": "2026-12-08T02:23:29.891Z",
       "lastNotifiedAt": "2026-12-08T02:23:29.891Z",
       "lastSurfacedAt": "2026-12-08T02:23:29.891Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-8908-shipcheck": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: rebase red on land/bro-8908-shipcheck",
+      "firstSeen": "2026-12-08T02:27:59.326Z",
+      "incidentOpenedAt": "2026-12-08T02:27:59.326Z",
+      "lastSeen": "2026-12-08T02:27:59.326Z",
+      "lastNotifiedAt": "2026-12-08T02:27:59.326Z",
+      "lastSurfacedAt": "2026-12-08T02:27:59.326Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
