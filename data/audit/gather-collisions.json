@@ -1,24 +1,5 @@
 [
   {
-    "recordedAt": "2026-12-05T02:54:58.240Z",
-    "showId": "julius-caesar-globe-off-west-end-2026",
-    "newFile": "times-uk--unknown.json",
-    "ok": false,
-    "file": "times-uk--kate-maltby.json",
-    "reason": "stale-flag-on-existing-file",
-    "detail": {
-      "existingUrl": "https://www.thetimes.com/culture/theatre-dance/article/julius-caesar-review-harriet-walker-phyllida-lloyd-qrbstxwc0",
-      "existingFlags": {
-        "wrongProduction": false,
-        "wrongShow": false,
-        "wrongProductionAutoCleared": true
-      },
-      "existingPublishDate": "2026-11-12",
-      "incomingUrl": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-julius-caesar-bridge-theatre-david-morrissey-ben-whishaw-8f6fcfxnh",
-      "incomingPublishDate": null
-    }
-  },
-  {
     "recordedAt": "2026-12-05T02:54:58.417Z",
     "showId": "julius-caesar-globe-off-west-end-2026",
     "newFile": "times-uk--unknown.json",
@@ -9496,6 +9477,25 @@
       },
       "existingPublishDate": "2026-12-02",
       "incomingUrl": "https://www.thestage.co.uk/reviews/peter-pan-review-london-palladium-jennifer-saunders-julian-clary-paul-zerdin-nigel-havers-gary-willmot-crossroads",
+      "incomingPublishDate": null
+    }
+  },
+  {
+    "recordedAt": "2026-12-08T07:36:39.422Z",
+    "showId": "pinocchio-globe-off-west-end-2026",
+    "newFile": "thestage--unknown.json",
+    "ok": false,
+    "file": "thestage--fergus-morgan.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-kings-theatre-edinburgh",
+      "existingFlags": {
+        "wrongProduction": true,
+        "wrongShow": false,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-12-02",
+      "incomingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-globe-theatre-shakespeares-globe-london",
       "incomingPublishDate": null
     }
   }
