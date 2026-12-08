@@ -3,7 +3,8 @@
  * Opening-night automation freeze (BRO-934, reworked BRO-8902). Logic: scripts/lib/automation-freeze.js.
  *
  *   node scripts/automation-freeze.js clock    [--dry-run] [--shows=PATH] [--now=ISO]   press-night clock decision
- *   node scripts/automation-freeze.js freeze   [--hours=8] [--only=a.yml,b.yml] [--dry-run]                  manual freeze (extends a live one)
+ *   node scripts/automation-freeze.js freeze   [--hours=8] --only=a.yml,b.yml | --all [--dry-run]            manual freeze (extends a live one);
+ *                                                                                  needs --only (subset) or --all (every freezable workflow), BRO-9007
  *   node scripts/automation-freeze.js unfreeze [--dry-run]                              re-enable now
  *   node scripts/automation-freeze.js auto     [--dry-run]                              backstop: unfreeze once expired
  *
@@ -164,12 +165,12 @@ function readShows(p) {
 
 function main() {
   if (hasHelpFlag(process.argv.slice(2))) {
-    console.log('usage: automation-freeze.js clock|freeze|unfreeze|auto [--hours=N] [--only=a.yml,b.yml] [--dry-run] [--ledger=PATH] [--shows=PATH] [--now=ISO]');
+    console.log('usage: automation-freeze.js clock|freeze|unfreeze|auto [--hours=N] [--only=a.yml,b.yml|--all] [--dry-run] [--ledger=PATH] [--shows=PATH] [--now=ISO]');
     return;
   }
   const mode = process.argv[2];
   if (!['clock', 'freeze', 'unfreeze', 'auto'].includes(mode)) {
-    console.error('usage: automation-freeze.js clock|freeze|unfreeze|auto [--hours=N] [--only=a.yml,b.yml] [--dry-run] [--ledger=PATH] [--shows=PATH] [--now=ISO]');
+    console.error('usage: automation-freeze.js clock|freeze|unfreeze|auto [--hours=N] [--only=a.yml,b.yml|--all] [--dry-run] [--ledger=PATH] [--shows=PATH] [--now=ISO]');
     process.exit(2);
   }
   const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
@@ -239,6 +240,12 @@ function main() {
     let { targets } = plan;
     const onlyRaw = mode === 'freeze' ? arg('only', '') : '';
     const only = onlyRaw ? onlyRaw.split(',') : []; // smoke-test subset, manual freeze only
+    // BRO-9007: a manual freeze must say what it freezes. A bare `freeze` (a smoke test, a session token) once disabled 133
+    // workflows including the Codex lane. Refuse before any ledger write unless a subset or an explicit --all was given.
+    if (mode === 'freeze' && !only.length && !flag('all')) {
+      console.error('::error::manual freeze refused: pass --only=a.yml,b.yml (subset) or --all (every freezable workflow). A bare freeze would disable the whole set.');
+      process.exit(2);
+    }
     if (only.length) {
       if (prev && prev.status === 'frozen') { console.error('::error::--only (smoke test) refused: a freeze is already live; it would merge into and re-own that ledger. Unfreeze first.'); process.exit(2); }
       const r = lib.restrictToOnly(targets, only);

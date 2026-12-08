@@ -34,7 +34,11 @@ const DEFAULT_ARM_MAX_AGE_MS = 8 * DAY_MS; // weekly CI plus a day of slack
 // Modelled per-stage costs, in virtual milliseconds. They are ASSUMPTIONS about production, so they live in one place:
 // CI can replace them with observed numbers. The real deploy lags 20-30 minutes in bursts (root CLAUDE.md section 2);
 // pass `latency: { deployMs: 25 * 60000 }` to see the lane fail the 20-minute bar, as it would on such a night.
-const DEFAULT_LATENCY = { passIntervalMs: 2 * 60 * 1000, fetchMs: 3000, scoreMs: 5000, regenMs: 30 * 1000, deployMs: 8 * 60 * 1000, cdnMs: 2 * 60 * 1000, pollMs: 15 * 1000 };
+// storeMs (BRO-8909 stage 3): dispatch of publish-show-refresh.yml to the store serving the page; measured median 187s,
+// max 414s on 29 real runs, so 4 minutes is a slightly pessimistic typical night.
+const DEFAULT_LATENCY = { passIntervalMs: 2 * 60 * 1000, fetchMs: 3000, scoreMs: 5000, regenMs: 30 * 1000, deployMs: 8 * 60 * 1000, cdnMs: 2 * 60 * 1000, pollMs: 15 * 1000, storeMs: 4 * 60 * 1000 };
+// The fast path's own bar: the batch's publish dispatch -> on the store-served show page (lane batching is upstream of it).
+const STORE_BAR_MS = 5 * 60 * 1000;
 
 function summaryReviews(events) {
   return ledger.reviewStates(events).map((r) => ({ reviewKey: r.reviewKey, live: r.firstAt['verified-live'] || null }));
@@ -109,7 +113,56 @@ function laneCodeHash(dir = __dirname) {
  *   startAt? ISO (virtual clock start; default 22:00 ET on the night), latency? (overrides DEFAULT_LATENCY), maxMs
  * @returns {Promise<{pass, verdict, checks, summary, workDir?}>}
  */
-async function runRehearsal({ fixture, workDir, keep = false, scoreReview, regenShow, startAt, latency = {}, maxInflight, maxMs = ledger.DEFAULT_MAX_MS } = {}) {
+/**
+ * BRO-8909 stage 3: a fake show-refresh store behind the real store-refresh port. The port runs as in production (mode,
+ * coalescing, removal-only skip, watchdog) with a recording exec; a write dispatch makes its expectedUrls visible on the
+ * fake store-served page storeMs later. Timers run on virtual time: a timer fires when a later deploy or the end of the
+ * night passes its due time. Shadow and off never make anything visible.
+ */
+function createFakeStore({ show, mode, storeMs }) {
+  const storeRefreshPort = require('./store-refresh-port');
+  const visibleAt = new Map(); // canonical url -> virtual ms
+  const dispatches = [];
+  const timers = [];
+  let t = 0;
+  const pushed = new Set(); // every URL a batch has pushed to core data so far
+  const exec = (cmd, args) => {
+    const field = (k) => { const i = args.findIndex((a, j) => args[j - 1] === '-f' && a.startsWith(`${k}=`)); return i >= 0 ? args[i].slice(k.length + 1) : null; };
+    const write = field('write') === 'true';
+    dispatches.push({ at: t, write, shows: field('shows'), source: field('source') });
+    // The publisher reads core data when it starts, so a write run carries everything pushed so far (a coalesced batch too).
+    if (write) for (const c of pushed) if (!visibleAt.has(c)) visibleAt.set(c, t + storeMs);
+    return '';
+  };
+  const urlsAt = (at) => new Set([...visibleAt].filter(([, v]) => v <= at).map(([u]) => u));
+  const port = storeRefreshPort.createStoreRefreshPort({
+    show, mode, exec, sleep: async () => {}, now: () => t,
+    setTimer: (fn, ms) => { timers.push({ fn, due: t + ms }); },
+    checkLive: mode === storeRefreshPort.MODES.ON ? async (urls) => urls.every((u) => urlsAt(t).has(discovery.canonicalUrl(u))) : null,
+  });
+  async function runDue(until) {
+    for (;;) {
+      timers.sort((a, b) => a.due - b.due);
+      if (!timers.length || timers[0].due > until) return;
+      const next = timers.shift();
+      t = next.due;
+      await next.fn();
+    }
+  }
+  return {
+    async refresh(at, args) {
+      await runDue(at); t = at;
+      for (const u of (args && args.expectedUrls) || []) { const c = discovery.canonicalUrl(u); if (c) pushed.add(c); }
+      return port.refresh(args);
+    },
+    async finish(at) { await runDue(at); },
+    // Only mode on watches the store (as real-ports does).
+    fetchStoreLive: mode === storeRefreshPort.MODES.ON ? async (at) => ({ via: 'store', urls: urlsAt(at) }) : null,
+    dispatches, stats: () => port.stats(),
+  };
+}
+
+async function runRehearsal({ fixture, workDir, keep = false, scoreReview, regenShow, startAt, latency = {}, maxInflight, maxMs = ledger.DEFAULT_MAX_MS, storeRefresh = 'off', storeBarMs = STORE_BAR_MS } = {}) {
   if (!fixture || !fixture.show || !fixture.pages || !Array.isArray(fixture.reviews) || !Array.isArray(fixture.expectedKeys)) throw new Error('rehearsal: fixture needs show, pages, reviews and expectedKeys');
   const lat = { ...DEFAULT_LATENCY, ...latency };
   const { show, night } = fixture;
@@ -156,17 +209,38 @@ async function runRehearsal({ fixture, workDir, keep = false, scoreReview, regen
       const doc = JSON.parse(fs.readFileSync(reviewsFile, 'utf8'));
       fs.writeFileSync(path.join(publicDir, 'data', 'shows', `${id}.json`), JSON.stringify({ id, rv: doc.reviews.filter((r) => r.showId === id).map((r) => ({ o: r.outlet, cn: r.criticName, s: r.assignedScore, u: r.url })) }));
     };
-    const copyLive = publish.dryRunDeploy({ publicDir, liveDir, showId: show.id });
     const liveFetch = publish.fetchLiveShowFrom(server.baseUrl);
     // Each publish batch runs on its own forked virtual timeline, so discovery keeps its cadence while a deploy lags.
     const forkClock = (startMs) => { let c = startMs; return { now: () => c, wait: async (ms) => { c += ms; } }; };
+    const store = storeRefresh === 'off' ? null : createFakeStore({ show: show.id, mode: storeRefresh, storeMs: lat.storeMs });
+    // Deploys that finished by a given virtual time, newest dispatch wins (an older build never overwrites a newer one).
+    let deploySeq = 0;
+    let shippedSeq = 0;
+    const shipments = [];
+    const shipUntil = (at) => {
+      for (const d of shipments.filter((x) => x.at <= at && x.seq > shippedSeq).sort((a, b) => a.seq - b.seq)) {
+        fs.mkdirSync(path.join(liveDir, 'data', 'shows'), { recursive: true });
+        fs.writeFileSync(path.join(liveDir, 'data', 'shows', `${show.id}.json`), d.snap);
+        shippedSeq = d.seq;
+      }
+    };
     const makePublishPorts = (clock) => {
       let visibleAt = Infinity;
       return {
         ...publish.createReviewsFilePort(reviewsFile),
         regenShow: async (id) => { await clock.wait(lat.regenMs); return (regenShow || projectShow)(id); },
-        deploy: async () => { await clock.wait(lat.deployMs); await copyLive(); visibleAt = clock.now() + lat.cdnMs; }, // the deploy finishes, then the CDN catches up
-        fetchLiveShow: async (id) => (clock.now() >= visibleAt ? liveFetch(id) : { rv: [] }),
+        // Like the real port, deploy() only dispatches and returns (BRO-8909 stage 3: the lane must be polling while the
+        // deploy builds, or the store-live stage could never be seen before it). The build reads the data as of the
+        // dispatch, ships deployMs later, and the CDN catches up cdnMs after that.
+        deploy: async (args) => {
+          const seq = ++deploySeq;
+          const snap = fs.readFileSync(path.join(publicDir, 'data', 'shows', `${show.id}.json`));
+          visibleAt = clock.now() + lat.deployMs + lat.cdnMs;
+          shipments.push({ seq, at: clock.now() + lat.deployMs, snap });
+          if (store) await store.refresh(clock.now(), args); // the publisher ask goes out beside the deploy dispatch
+        },
+        fetchLiveShow: async (id) => { shipUntil(clock.now()); return clock.now() >= visibleAt ? liveFetch(id) : { rv: [] }; },
+        ...(store && store.fetchStoreLive ? { fetchStoreLive: async () => store.fetchStoreLive(clock.now()) } : {}),
       };
     };
 
@@ -178,6 +252,7 @@ async function runRehearsal({ fixture, workDir, keep = false, scoreReview, regen
       now, wait, latency: lat, passIntervalMs: lat.passIntervalMs, windowMs: Math.max(45 * 60 * 1000, ...(fixture.waves || []).map((w) => w.afterMs + 15 * 60 * 1000)), startedAt: startMs, pollMs: lat.pollMs, publishTimeoutMs: maxMs,
     });
 
+    if (store) await store.finish(t + 60 * 60 * 1000);
     const read = ledger.readLedger(ledgerDir, show.id, night);
     const verdict = ledger.rehearsalVerdict(read.events, { expectedKeys: fixture.expectedKeys, maxMs, corrupt: read.corrupt });
     const finalDoc = JSON.parse(fs.readFileSync(reviewsFile, 'utf8'));
@@ -202,8 +277,42 @@ async function runRehearsal({ fixture, workDir, keep = false, scoreReview, regen
       ...(fixture.expectedErrors || []).map((p) => ({ test: (s) => s.includes(p) })),
     ];
     const adapterErrors = run.errors.filter((e) => !planned.some((p) => p.test(String(e.error || ''))));
-    const checks = { unexpected: [...unexpected], decoyLeaks, syndicationLeaks, bystandersSurvived, errors: run.errors, adapterErrors, timedOut, passes: run.passes, pageToLiveSlow, modelled: lat };
-    const pass = verdict.pass && adapterErrors.length === 0 && unexpected.size === 0 && decoyLeaks.length === 0 && syndicationLeaks.length === 0 && bystandersSurvived && !timedOut && pageToLiveSlow.length === 0;
+    // BRO-8909 stage 3 store checks. off: no dispatch. shadow: dispatches, every one write=false, nothing store-live.
+    // on: every dispatch is a lane write for this show only, and every live review was store-live first, within storeBarMs
+    // of the batch's publish dispatch.
+    let storeCheck = null;
+    if (store || storeRefresh === 'off') {
+      const states = ledger.reviewStates(read.events);
+      const live = states.filter((r) => r.firstAt['verified-live']);
+      const storeLiveKeys = states.filter((r) => r.firstAt['store-live']).map((r) => r.reviewKey);
+      const dispatches = store ? store.dispatches : [];
+      const problems = [];
+      if (storeRefresh === 'off' && dispatches.length) problems.push('off-dispatched');
+      if (storeRefresh !== 'off' && !dispatches.length && live.length) problems.push('no-dispatch');
+      if (dispatches.some((d) => d.source !== 'lane-press-night' || d.shows !== show.id)) problems.push('dispatch-scope');
+      if (storeRefresh === 'shadow' && dispatches.some((d) => d.write)) problems.push('shadow-wrote');
+      if (storeRefresh !== 'on' && storeLiveKeys.length) problems.push('store-live-without-writes');
+      const storeSlow = [];
+      if (storeRefresh === 'on') {
+        if (dispatches.some((d) => !d.write)) problems.push('on-without-write');
+        for (const r of live) {
+          const s = r.firstAt['store-live'];
+          if (!s) { problems.push(`never-store-live:${r.reviewKey}`); continue; }
+          if (Date.parse(s) > Date.parse(r.firstAt['verified-live'])) problems.push(`store-after-deploy:${r.reviewKey}`);
+          // Gate on the part the store path owns: the batch's publish (deployed stage = the dispatch) -> store-live. Found ->
+          // store (discovered -> store-live, the card's headline number) also carries the lane's batching, so it is reported.
+          const ms = r.firstAt.deployed ? Date.parse(s) - Date.parse(r.firstAt.deployed) : null;
+          if (ms === null || ms > storeBarMs) storeSlow.push({ reviewKey: r.reviewKey, ms });
+        }
+      }
+      const ttls = live.map((r) => (appears.has(r.reviewKey) && r.firstAt['store-live'] ? Date.parse(r.firstAt['store-live']) - (startMs + appears.get(r.reviewKey)) : null)).filter((v) => v !== null).sort((a, b) => a - b);
+      const found = live.map((r) => r.storeTtlMs).filter((v) => v !== null).sort((a, b) => a - b);
+      const deployFound = live.map((r) => r.ttlMs).filter((v) => v !== null).sort((a, b) => a - b);
+      const mid = (a) => (a.length ? a[Math.floor((a.length - 1) / 2)] : null);
+      storeCheck = { mode: storeRefresh, foundToStoreMedianMs: mid(found), foundToStoreMaxMs: found.length ? found[found.length - 1] : null, foundToDeployMedianMs: mid(deployFound), dispatches: dispatches.length, writes: dispatches.filter((d) => d.write).length, stats: store ? store.stats() : null, storeLive: storeLiveKeys.length, live: live.length, pageToStoreMedianMs: ttls.length ? ttls[Math.floor((ttls.length - 1) / 2)] : null, pageToStoreMaxMs: ttls.length ? ttls[ttls.length - 1] : null, storeSlow, problems, pass: problems.length === 0 && storeSlow.length === 0 };
+    }
+    const checks = { unexpected: [...unexpected], decoyLeaks, syndicationLeaks, bystandersSurvived, errors: run.errors, adapterErrors, timedOut, passes: run.passes, pageToLiveSlow, modelled: lat, store: storeCheck };
+    const pass = verdict.pass && adapterErrors.length === 0 && unexpected.size === 0 && decoyLeaks.length === 0 && syndicationLeaks.length === 0 && bystandersSurvived && !timedOut && pageToLiveSlow.length === 0 && (!storeCheck || storeCheck.pass);
     return { pass, verdict, checks, summary: ledger.summarize(read.events), run, workDir: keep ? dir : null };
   } finally {
     await server.close();
@@ -213,7 +322,7 @@ async function runRehearsal({ fixture, workDir, keep = false, scoreReview, regen
 
 /** Persist the outcome the arm gate reads. Failures are trimmed: the record is small and safe to commit. */
 function recordRehearsal(file, result, { at = Date.now(), kind = 'synthetic', laneHash = null, error = null } = {}) {
-  const rec = { at: new Date(at).toISOString(), pass: result.pass === true, kind, laneHash, ...(error ? { error: String(error).slice(0, 300) } : {}), checked: result.verdict && result.verdict.checked, failures: ((result.verdict && result.verdict.failures) || []).slice(0, 10), checks: result.checks ? { unexpected: result.checks.unexpected.length, adapterErrors: (result.checks.adapterErrors || []).length, decoyLeaks: result.checks.decoyLeaks.length, bystandersSurvived: result.checks.bystandersSurvived, timedOut: result.checks.timedOut } : null };
+  const rec = { at: new Date(at).toISOString(), pass: result.pass === true, kind, laneHash, ...(error ? { error: String(error).slice(0, 300) } : {}), checked: result.verdict && result.verdict.checked, failures: ((result.verdict && result.verdict.failures) || []).slice(0, 10), checks: result.checks ? { unexpected: result.checks.unexpected.length, adapterErrors: (result.checks.adapterErrors || []).length, decoyLeaks: result.checks.decoyLeaks.length, bystandersSurvived: result.checks.bystandersSurvived, timedOut: result.checks.timedOut, ...storeSummary(result.checks.store) } : null };
   // BRO-6276: the record is committed to main on every scripts/lib push (~54 commits a day, nearly all a new
   // `at` only), and every one of them races the land queue's push. Keep the file as it is when only `at` would
   // change and it is still fresh; the arm gate allows 8 days, so a pass up to 1 day old arms exactly the same.
@@ -253,6 +362,14 @@ const ARMING_REHEARSAL_KINDS = new Set(['recorded']);
  * Where the record of a rehearsal kind lives. One file per kind, so the weekly synthetic run never overwrites the
  * recorded record the arm gate reads. The synthetic one keeps its historical name.
  */
+// BRO-8909: a store-refresh rehearsal (shadow/on) keeps its store verdict in the record; off adds nothing, so the weekly
+// health record keeps its shape.
+function storeSummary(store) {
+  if (!store || store.mode === 'off') return {};
+  const { mode, pass, dispatches, writes, storeLive, live, foundToStoreMedianMs, foundToStoreMaxMs, foundToDeployMedianMs } = store;
+  return { store: { mode, pass, dispatches, writes, storeLive, live, foundToStoreMedianMs, foundToStoreMaxMs, foundToDeployMedianMs, problems: store.problems.slice(0, 10), storeSlow: store.storeSlow.length } };
+}
+
 function rehearsalRecordFile(repoDir, kind = 'synthetic') {
   if (!/^[a-z][a-z0-9-]*$/.test(String(kind))) throw new Error(`rehearsal: bad record kind ${kind}`);
   return path.join(repoDir, 'data', 'audit', kind === 'synthetic' ? 'lane-rehearsal.json' : `lane-rehearsal-${kind}.json`);
@@ -279,4 +396,4 @@ function armDecision(record, { now = Date.now(), maxAgeMs = DEFAULT_ARM_MAX_AGE_
   return { arm: true, reason: 'last-rehearsal-passed' };
 }
 
-module.exports = { ARMING_REHEARSAL_KINDS, LANE_EXTRA_FILES, LANE_SCORER_ROOT, rehearsalRecordFile, DEFAULT_ARM_MAX_AGE_MS, DEFAULT_LATENCY, laneCodeFiles, laneCodeHash, runRehearsal, recordRehearsal, readRehearsalRecord, shouldRewriteRehearsalRecord, REHEARSAL_REFRESH_MS, armDecision, buildAdapters };
+module.exports = { STORE_BAR_MS, createFakeStore, ARMING_REHEARSAL_KINDS, LANE_EXTRA_FILES, LANE_SCORER_ROOT, rehearsalRecordFile, DEFAULT_ARM_MAX_AGE_MS, DEFAULT_LATENCY, laneCodeFiles, laneCodeHash, runRehearsal, recordRehearsal, readRehearsalRecord, shouldRewriteRehearsalRecord, REHEARSAL_REFRESH_MS, armDecision, buildAdapters };

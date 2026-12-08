@@ -15,6 +15,15 @@ const FLOOR_RE = /text-\[(\d+(?:\.\d+)?)px\]/g;
 const EXTS = new Set(['.tsx', '.jsx', '.ts', '.js', '.css']);
 const FLOOR_PX = 12;
 
+// Ratchet (BRO-7049): files already raised to the floor, section by section. A sub-floor use
+// reappearing in one of these is a regression (tests/unit/lint-font-floor.test.mjs fails on it).
+// Add a file here when its section is raised and approved.
+const CLEAN_FILES = [
+  'src/components/show-cards/ShowListCard.tsx',
+  'src/components/show-cards/ShowPills.tsx',
+  'src/components/show-cards/ScoreBadge.tsx',
+];
+
 function walk(dir, out) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.name === 'node_modules' || e.name.startsWith('.')) continue;
@@ -55,4 +64,15 @@ function run(root) {
   return { total, byPx, byFile };
 }
 
-module.exports = { findViolations, run, FLOOR_PX };
+/** Sub-floor uses that reappeared in CLEAN_FILES: [{file, line, px, text}]. */
+function cleanFileRegressions(root) {
+  const out = [];
+  for (const rel of CLEAN_FILES) {
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs)) { out.push({ file: rel, line: 0, px: 0, text: 'missing: CLEAN_FILES entry no longer exists (rename it here)' }); continue; }
+    for (const v of findViolations(fs.readFileSync(abs, 'utf8'))) out.push({ file: rel, ...v });
+  }
+  return out;
+}
+
+module.exports = { findViolations, run, cleanFileRegressions, CLEAN_FILES, FLOOR_PX };

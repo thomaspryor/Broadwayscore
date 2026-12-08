@@ -24,6 +24,11 @@ const fs = require('fs');
 const path = require('path');
 
 const STAGES = ['discovered', 'fetched', 'scored', 'rebuilt', 'deployed', 'verified-live'];
+// BRO-8909 stage 3: stages that only some nights have. store-live = the review is served by the show-refresh store
+// (or the deploy, meta.via says which) before verified-live; only the lane's store refresh in mode on stamps it. Kept
+// out of STAGES so a night without it never reports a skipped stage, and verified-live stays the acceptance bar.
+const OPTIONAL_STAGES = ['store-live'];
+const KNOWN_STAGES = [...STAGES, ...OPTIONAL_STAGES];
 const DEFAULT_MAX_MS = 20 * 60 * 1000; // first acceptance bar: URL seen to live in under 20 minutes
 
 function ledgerPath(dir, show, night) {
@@ -34,7 +39,7 @@ function ledgerPath(dir, show, night) {
 
 /** Validate and normalise one event. Throws on anything that would make the ledger ambiguous. */
 function buildEvent({ show, night, reviewKey, stage, at, meta } = {}) {
-  if (!STAGES.includes(stage)) throw new Error(`ledger: unknown stage "${stage}"`);
+  if (!KNOWN_STAGES.includes(stage)) throw new Error(`ledger: unknown stage "${stage}"`);
   if (!reviewKey || typeof reviewKey !== 'string') throw new Error('ledger: reviewKey is required (the review URL, normalised by the caller)');
   if (at === null) throw new Error('ledger: bad timestamp "null"');
   const ts = at === undefined ? new Date() : new Date(at);
@@ -72,7 +77,7 @@ function parseLedgerLog(text, { show, night } = {}) {
   const re = /\[lane-ledger\] (\d{4}-\d{2}-\d{2}T[\d:.]+Z) (\S+) (\S+?)((?: publishedAt=\d{4}-\d{2}-\d{2}T[\d:.]+Z)?(?: outlet=[a-z0-9-]+)?)\s*$/;
   for (const line of String(text || '').split('\n')) {
     const m = re.exec(line.replace(/\r$/, ''));
-    if (!m || !STAGES.includes(m[2])) continue;
+    if (!m || !KNOWN_STAGES.includes(m[2])) continue;
     const meta = {};
     for (const kv of m[4].split(' ').filter(Boolean)) { const [k, v] = kv.split('='); meta[k === 'outlet' ? 'outletId' : k] = v; }
     events.push({ show, night, reviewKey: m[3], stage: m[2], at: m[1], ...(Object.keys(meta).length ? { meta } : {}) });
@@ -94,7 +99,7 @@ function parseLedger(text) {
     if (!line.trim()) continue;
     try {
       const ev = JSON.parse(line);
-      if (ev && STAGES.includes(ev.stage) && ev.reviewKey && !Number.isNaN(Date.parse(ev.at))) events.push(ev);
+      if (ev && KNOWN_STAGES.includes(ev.stage) && ev.reviewKey && !Number.isNaN(Date.parse(ev.at))) events.push(ev);
       else corrupt++;
     } catch { corrupt++; }
   }
@@ -127,6 +132,7 @@ function reviewStates(events) {
     const reached = STAGES.filter((s) => s in r.firstAt);
     const seen = r.firstAt.discovered;
     const live = r.firstAt['verified-live'];
+    const storeLive = r.firstAt['store-live'];
     return {
       reviewKey: r.reviewKey,
       firstAt: r.firstAt,
@@ -135,6 +141,8 @@ function reviewStates(events) {
       skipped: STAGES.slice(0, STAGES.indexOf(reached[reached.length - 1]) + 1).filter((s) => !(s in r.firstAt)),
       manual: r.manual,
       ttlMs: seen && live ? Date.parse(live) - Date.parse(seen) : null,
+      // BRO-8909 stage 3: seen to store-live (null when the night had no store refresh or it was never observed).
+      storeTtlMs: seen && storeLive ? Date.parse(storeLive) - Date.parse(seen) : null,
       // verified-live stamped before discovered means two clocks disagree; never read it as a fast review.
       clockSkew: !!(seen && live && Date.parse(live) < Date.parse(seen)),
     };
@@ -185,4 +193,4 @@ function rehearsalVerdict(events, { expectedKeys, maxMs = DEFAULT_MAX_MS, corrup
   return { pass: failures.length === 0, failures, checked: expectedKeys.length };
 }
 
-module.exports = { STAGES, DEFAULT_MAX_MS, ledgerPath, buildEvent, appendEvent, echoEnabled, echoSuffix, parseLedgerLog, parseLedger, readLedger, reviewStates, summarize, rehearsalVerdict };
+module.exports = { STAGES, OPTIONAL_STAGES, KNOWN_STAGES, DEFAULT_MAX_MS, ledgerPath, buildEvent, appendEvent, echoEnabled, echoSuffix, parseLedgerLog, parseLedger, readLedger, reviewStates, summarize, rehearsalVerdict };

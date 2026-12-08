@@ -25,7 +25,7 @@
  * reads) shows its score. Before that the push is held with no marker and the next run, about
  * every 10 minutes on opening night, retries. If the live feed cannot be read, every push waits.
  *
- * Usage: node scripts/dispatch-reviews-in-push.js [--ready=id1,id2] [--budget-sec=180] [--dry-run] [--no-recheck]
+ * Usage: node scripts/dispatch-reviews-in-push.js [--ready=id1,id2 | --ready-auto] [--budget-sec=180] [--dry-run] [--no-recheck]
  * Env: GH_TOKEN (a token that can dispatch in the app repo)
  */
 
@@ -33,7 +33,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { liveFeedShowsReviews, liveFeedHasModes, pushCandidates, recheckCandidates, feedFacts, qualFlags, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./lib/reviews-in-push');
+const { readyShowIds, liveFeedShowsReviews, liveFeedHasModes, pushCandidates, recheckCandidates, feedFacts, qualFlags, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./lib/reviews-in-push');
 
 const APP_REPO = 'thomaspryor/BroadwayScorecard-app';
 const WORKFLOW = 'send-notifications.yml';
@@ -93,7 +93,10 @@ function writeMarker(showId, base, first = true) {
   // A separate key (not a new field on push:<id>): the keyed-union merge of this file keeps the
   // record with the newer sentAt, so a recheck's update must carry its own.
   if (base) d.shows[`pushfacts:${showId}`] = { sentAt: at, quals: base.quals };
-  fs.writeFileSync(SENT_PATH, JSON.stringify(d, null, 2) + '\n');
+  // Atomic: a step timeout mid-write must not leave truncated JSON for the core-data push (BRO-8927).
+  const tmp = `${SENT_PATH}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(d, null, 2) + '\n');
+  fs.renameSync(tmp, SENT_PATH);
 }
 
 async function waitForOutcome(show, dispatchedAt, deadlineMs) {
@@ -114,12 +117,22 @@ async function waitForOutcome(show, dispatchedAt, deadlineMs) {
 }
 
 async function main() {
-  const readyIds = String(arg('ready') || '').split(',').map(s => s.trim()).filter(Boolean);
+  let readyIds = String(arg('ready') || '').split(',').map(s => s.trim()).filter(Boolean);
   const dryRun = !!arg('dry-run');
   const deadline = Date.now() + (Number(arg('budget-sec')) || 180) * 1000;
 
   const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
   const shows = Array.isArray(raw) ? raw : (raw.shows || Object.values(raw));
+  if (arg('ready-auto')) {
+    // Same rule as the broadcast workflow's early_draft (BRO-7644): no app push before 7 AM ET.
+    const etHour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+    if (etHour < 7) { console.log(`Before 7 AM ET (${etHour}h): the app push waits.`); return; }
+    // BRO-8927: run right after a prod deploy, outside the broadcast workflow's readiness list.
+    const rr = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'reviews.json'), 'utf8'));
+    const rows = Array.isArray(rr) ? rr : (rr.reviews || []);
+    const { evaluateBroadcastReadiness } = require('./lib/broadcast-readiness');
+    readyIds = readyShowIds({ shows, reviews: rows, evaluate: evaluateBroadcastReadiness });
+  }
   const candidates = pushCandidates({ readyIds, shows, sent: readSent().shows || {} });
   console.log(`Ready: ${readyIds.length}. To push: ${candidates.length}${candidates.length ? ` (${candidates.map(c => c.id).join(', ')})` : ''}.`);
 

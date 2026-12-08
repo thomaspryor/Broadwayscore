@@ -16,8 +16,8 @@ test('sidesOf puts London first (the template says "also reviewed in London") an
 });
 
 test('tagsOf: market tag, London tag, the show tag, and the fixed ones', () => {
-  assert.equal(tagsOf(ny, lon), '#Broadway #WestEnd #TwinShow #Theater #London #NYC');
-  assert.equal(tagsOf(off, { ...lon, category: 'off-west-end' }), '#OffBroadway #OffWestEnd #TwinShow #Theater #London #NYC');
+  assert.equal(tagsOf(ny, lon), '#Broadway #WestEnd #TwinShow #Theater #London #NYC #BroadwayTok #TheaterTok');
+  assert.equal(tagsOf(off, { ...lon, category: 'off-west-end' }), '#OffBroadway #OffWestEnd #TwinShow #Theater #London #NYC #BroadwayTok #TheaterTok');
 });
 
 test('the template says a tie, a one-point gap and a same-year pair without a number it cannot cue', () => {

@@ -46,7 +46,7 @@ test('port: dispatches the publisher with source, shows and write, and coalesces
   assert.equal((await p.refresh()).dispatched, true);
   assert.equal(calls.length, 2);
   assert.deepEqual(calls[0], ['gh', 'workflow', 'run', 'publish-show-refresh.yml', '--ref', 'main', '-f', 'source=lane-press-night', '-f', `shows=${SHOW}`, '-f', 'write=false']);
-  assert.deepEqual(p.stats(), { dispatched: 2, coalesced: 1, failed: 0, skipped: 0 });
+  assert.deepEqual(p.stats(), { dispatched: 2, coalesced: 1, failed: 0, skipped: 0, watchdogRedispatched: 0, watchdogOk: 0 });
   const on = createStoreRefreshPort({ show: SHOW, mode: MODES.ON, exec, now: () => t });
   await on.refresh();
   assert.equal(calls.at(-1).at(-1), 'write=true');

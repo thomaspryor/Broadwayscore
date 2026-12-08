@@ -174,7 +174,7 @@ const ShowListCard = memo(function ShowListCard({
   const ticketCta = canShowTicket ? (
     <span
       {...ticketHandlers}
-      className="hidden sm:inline-flex items-center gap-1 text-amber-400/80 hover:text-amber-300 cursor-pointer text-[11px] font-medium"
+      className="hidden sm:inline-flex items-center gap-1 text-amber-400/80 hover:text-amber-300 cursor-pointer text-xs font-medium"
     >
       · {ticketLabel}
     </span>
@@ -269,7 +269,7 @@ const ShowListCard = memo(function ShowListCard({
     // Default variant (Home, OB, WE): formatOpeningDate style
     <div className="flex-1 min-w-0">
       {showCategoryBadge && category === 'off-broadway' && showsMarketBadge(category, isOpera) && (
-        <span className="inline-block mb-1 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-purple-300 bg-purple-500/15 border border-purple-500/20 rounded whitespace-nowrap">Off-Broadway</span>
+        <span className="inline-block mb-1 px-1.5 py-0.5 text-xs font-semibold text-purple-300 bg-purple-500/15 border border-purple-500/20 rounded whitespace-nowrap">Off-Broadway</span>
       )}
       <h3 className="font-bold text-white text-base leading-snug sm:text-lg sm:leading-normal group-hover:text-brand transition-colors line-clamp-2">
         {show.title}
@@ -344,7 +344,7 @@ const ShowListCard = memo(function ShowListCard({
         audienceGrade ? (
           <>
             <span
-              className="text-[9px] font-semibold uppercase tracking-wide whitespace-nowrap"
+              className="text-xs font-semibold whitespace-nowrap"
               style={{ color: audienceGrade.color }}
               title={audienceGrade.tooltip}
             >
@@ -375,11 +375,11 @@ const ShowListCard = memo(function ShowListCard({
                 </div>
                 {criticScore != null && (
                   <div
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold mt-1"
+                    className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-semibold tracking-tight mt-1"
                     style={{ backgroundColor: `${criticTier?.color ?? '#6b7280'}20`, color: criticTier?.color ?? '#6b7280' }}
                     title={criticTier?.tooltip}
                   >
-                    <span className="opacity-60">Critics:</span>
+                    <span className="opacity-60">Critics</span>
                     <span>{Math.round(criticScore)}</span>
                   </div>
                 )}
@@ -389,7 +389,7 @@ const ShowListCard = memo(function ShowListCard({
         ) : isCompact ? (
           // Compact no-data state
           <>
-            <span className="text-[9px] font-semibold uppercase tracking-wide text-fg-muted whitespace-nowrap">
+            <span className="text-xs font-semibold text-fg-muted whitespace-nowrap">
               No Data
             </span>
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center font-bold text-lg bg-surface-overlay text-fg-muted border border-white/10">
@@ -405,12 +405,12 @@ const ShowListCard = memo(function ShowListCard({
         // Critics mode
         <>
           {show.status === 'previews' || show.status === 'upcoming' || !hasEnoughReviews(reviewCount, category, t1t2, scoreGateArg(show)) ? (
-            <span className="text-[9px] font-semibold uppercase tracking-wide whitespace-nowrap text-fg-muted">
+            <span className="text-xs font-semibold whitespace-nowrap text-fg-muted">
               Not Yet Rated
             </span>
           ) : tier ? (
             <span
-              className="text-[9px] font-semibold uppercase tracking-wide whitespace-nowrap"
+              className="text-xs font-semibold whitespace-nowrap"
               style={{ color: tier.color }}
               title={tier.tooltip}
             >
@@ -428,7 +428,7 @@ const ShowListCard = memo(function ShowListCard({
             isCuratedHistorical={scoreGateArg(show)}
           />
           {showReviewCount && reviewCount > 0 && (
-            <span className="text-[10px] text-gray-400 whitespace-nowrap" data-testid="card-review-count">
+            <span className="text-xs text-gray-400 whitespace-nowrap" data-testid="card-review-count">
               {reviewCount} review{reviewCount > 1 ? 's' : ''}
             </span>
           )}
@@ -486,7 +486,7 @@ const ShowListCard = memo(function ShowListCard({
           <div className="w-full h-full flex flex-col items-center justify-center text-fg-muted px-2" aria-hidden="true">
             <div className="text-2xl mb-0.5">🎭</div>
             {(show.status === 'previews' || show.status === 'upcoming') && (
-              <div className="text-[9px] text-fg-muted text-center font-medium leading-tight">Images<br/>soon</div>
+              <div className="text-xs text-fg-muted text-center font-medium leading-tight">Images<br/>soon</div>
             )}
           </div>
         }
@@ -496,7 +496,7 @@ const ShowListCard = memo(function ShowListCard({
 
   // --- Review year note (between info and score, desktop only) ---
   const reviewYearNote = show.reviewYearNote && scoreMode === 'critics' ? (
-    <span className="hidden sm:flex flex-shrink-0 text-[10px] text-gray-400 leading-tight text-right max-w-[4.5rem] self-center">
+    <span className="hidden sm:flex flex-shrink-0 text-xs text-gray-400 leading-tight text-right max-w-[4.5rem] self-center">
       {show.reviewYearNote}
     </span>
   ) : null;
