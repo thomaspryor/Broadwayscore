@@ -62,7 +62,7 @@ function main(argv) {
   // claim the spool atomically so prompts typed during the push land in a fresh spool, never erased
   const inflight = path.join(dir, `spool.${process.pid}.inflight`);
   try { fs.renameSync(spool, inflight); } catch { return 0; } // another sink claimed it first
-  const requeue = () => { try { fs.appendFileSync(spool, fs.readFileSync(inflight)); } catch { /* already recovered elsewhere */ } fs.rmSync(inflight, { force: true }); };
+  const requeue = () => { try { fs.appendFileSync(spool, fs.readFileSync(inflight)); } catch (e) { if (e.code !== 'ENOENT') return; /* keep inflight for the stale-recovery path */ } fs.rmSync(inflight, { force: true }); };
   const rows = fs.readFileSync(inflight, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean)
     .map((r) => { const th = OC.classify(r.text); return { ...r, label: r.label || OV.keywordLabel(r.text), theme: r.theme || th || null }; });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-voice-'));

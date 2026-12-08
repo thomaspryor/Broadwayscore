@@ -173,3 +173,10 @@ test('hook wrapper exits 0 on garbage stdin and never prints', async () => {
   assert.equal(r.status, 0);
   assert.equal(r.stdout + r.stderr, '');
 });
+
+test('public row: a free-form model theme that echoes private words is collapsed to the closed list', () => {
+  const row = OV.toPublicRow({ v: 1, sessionId: 's', at: '2026-12-08T00:00:00Z', label: 'correction', theme: 'acme-corp-password-hunter2', text: 'secret' });
+  assert.equal(row.theme, 'other-theme');
+  assert.ok(OV.assertPublicRow(row));
+  assert.throws(() => OV.assertPublicRow({ ...row, theme: 'acme-corp-password-hunter2' }), /closed list/);
+});

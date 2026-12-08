@@ -64,8 +64,14 @@ function toPublicRow(row) {
   const out = {};
   for (const k of PUBLIC_KEYS) if (k in row) out[k] = row[k];
   out.len = typeof row.text === 'string' ? row.text.length : (row.len || 0);
+  // Free-form (model-written) themes can echo private words; the public row only carries a theme from the closed list.
+  if (out.theme != null && !publicThemes().has(out.theme)) out.theme = 'other-theme';
+  if (out.label != null && !LABELS.includes(out.label)) out.label = 'other';
   return out;
 }
+
+const EXTRA_PUBLIC_THEMES = ['other-theme', 'claimed-done-untested', 'wrong-device-assumption', 'too-much-jargon', 'repeat-ask', 'status-question', 'scope-drift', 'approval'];
+function publicThemes() { return new Set([...OC.THEMES.map((t) => t[0]), ...EXTRA_PUBLIC_THEMES]); }
 
 /** Throws when a public ledger row carries any verbatim-text field or a key outside the allowlist. PURE. */
 function assertPublicRow(row) {
@@ -73,6 +79,8 @@ function assertPublicRow(row) {
     if (FORBIDDEN_PUBLIC.test(k)) throw new Error(`public owner-voice row carries forbidden field "${k}"`);
     if (!PUBLIC_KEYS.includes(k)) throw new Error(`public owner-voice row carries unknown field "${k}"`);
   }
+  if (row.theme != null && !publicThemes().has(row.theme)) throw new Error('public owner-voice row carries a theme outside the closed list');
+  if (row.label != null && !LABELS.includes(row.label)) throw new Error('public owner-voice row carries a label outside the closed list');
   return true;
 }
 
