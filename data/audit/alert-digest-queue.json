@@ -927,5 +927,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-08T17:16:01.327Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9009-competitor-watch",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9009-competitor-watch",
+    "description": "land.yml did not land land/bro-9009-competitor-watch: the scripts-lib-tests gate went red at 7d43e55b16. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48122931742",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9009-competitor-watch"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "7d43e55b1632bd455f65162bf9abba0240b0bef1"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48122931742"
+      }
+    ],
+    "queuedAt": "2026-12-08T18:07:51.120Z"
   }
 ]
