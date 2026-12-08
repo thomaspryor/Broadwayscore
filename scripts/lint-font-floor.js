@@ -20,7 +20,8 @@ if (require.main === module) {
   const root = rootArg ? rootArg.slice(7) : path.resolve(__dirname, '..');
   const res = run(root);
   const regress = cleanFileRegressions(root);
-  if (args.includes('--json')) { console.log(JSON.stringify({ ...res, cleanFileRegressions: regress }, null, 2)); process.exit(0); }
+  // No process.exit here: it cuts piped stdout off at 64KB before the JSON is flushed.
+  if (args.includes('--json')) { console.log(JSON.stringify({ ...res, cleanFileRegressions: regress }, null, 2)); return; }
   const px = Object.keys(res.byPx).sort((a, b) => a - b).map(k => `${k}px: ${res.byPx[k]}`).join(', ');
   console.log(`ADVISORY font floor (${FLOOR_PX}px): ${res.total} sub-floor use(s) in ${Object.keys(res.byFile).length} file(s)${px ? ` (${px})` : ''}`);
   const files = Object.entries(res.byFile).sort((a, b) => b[1].length - a[1].length);
@@ -31,6 +32,6 @@ if (require.main === module) {
     console.log(`REGRESSION: ${regress.length} sub-floor use(s) in files already raised to ${FLOOR_PX}px (CLEAN_FILES, BRO-7049):`);
     for (const r of regress) console.log(`  ${r.file}:${r.line} ${r.px}px`);
   }
-  process.exit(0);
+  // Exits 0 naturally (advisory); no process.exit, which truncates piped output.
 }
 

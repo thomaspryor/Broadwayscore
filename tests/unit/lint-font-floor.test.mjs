@@ -30,6 +30,14 @@ test('files already raised to the floor stay there (BRO-7049 ratchet)', () => {
   assert.deepStrictEqual(cleanFileRegressions(REPO), []);
 });
 
+test('--json output is complete when piped (no process.exit truncation past 64KB)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, [path.join(REPO, 'scripts/lint-font-floor.js'), '--json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert.strictEqual(r.status, 0);
+  const j = JSON.parse(r.stdout);
+  assert.ok(Number.isInteger(j.total) && Array.isArray(j.cleanFileRegressions));
+});
+
 test('cleanFileRegressions catches a reintroduced sub-floor use', async () => {
   const fs = await import('node:fs');
   const os = await import('node:os');
