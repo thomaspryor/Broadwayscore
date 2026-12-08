@@ -47,7 +47,7 @@ function extractSentences(text, title, { window = 1, max = MAX_SENTENCES_PER_ART
   // A sentence qualifies when it names the title and states money itself, or when
   // it states money and the sentence just before it names the title.
   const parts = String(text).split(/(?<=[a-z0-9)%"'][.!?]["']?)\s+(?=[A-Z"'$])/);
-  const titleRe = new RegExp(escapeRe(title).replace(/\s+/g, '\\s+'), 'i');
+  const titleRe = new RegExp(`(?<![A-Za-z0-9])${escapeRe(title).replace(/\s+/g, '\\s+')}(?![A-Za-z0-9])`);
   const hit = new Set();
   parts.forEach((p, i) => {
     if (!MONEY.test(p)) return;
@@ -93,8 +93,7 @@ async function nytArtsBeat(title, get) {
   for (const url of links.slice(0, MAX_PER_SOURCE)) {
     try {
       const page = await get(url, { json: false });
-      const d = /\/(\d{4})\/(\d{2})\/(\d{2})\//.exec(url);
-      out.push({ source: 'NYT ArtsBeat', url, date: d ? `${d[1]}-${d[2]}-${d[3]}` : null, text: stripHtml(page) });
+      out.push({ source: 'NYT ArtsBeat', url, date: null, text: stripHtml(page) }); // date comes from page markup, never the URL (CLAUDE.md s3)
     } catch { /* skip */ }
   }
   return out;

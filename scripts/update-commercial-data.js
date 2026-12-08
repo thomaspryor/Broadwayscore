@@ -770,21 +770,28 @@ async function gatherFreeTradeSearch(shows, commercial, { limit = 25, search = t
   const candidates = (shows || []).filter((show) => {
     const slug = show.slug || show.id;
     return show.status === 'open' && commercial?.shows?.[slug]?.recouped !== true;
-  }).slice(0, limit);
+  });
+  // Rotate by day so every open show gets searched over time, not just the first N.
+  const offset = candidates.length ? (Math.floor(Date.now() / 86400000) * limit) % candidates.length : 0;
+  candidates.push(...candidates.splice(0, offset));
+  candidates.length = Math.min(candidates.length, limit);
   console.log(`Free trade search (Deadline, Variety, Broadway Journal, Broadway News, NYT ArtsBeat): ${candidates.length} shows...`);
   const { results, paidCalls, freeAnswered } = await tradeSearch.discoverFreeFirst(candidates, { search, paidSearch: null });
   const articles = [];
+  const routeErrors = {};
   for (const r of results) {
+    for (const e of r.errors || []) routeErrors[`${e.source}: ${e.error.slice(0, 60)}`] = (routeErrors[`${e.source}: ${e.error.slice(0, 60)}`] || 0) + 1;
     const byUrl = new Map();
     for (const h of r.free) {
-      if (!byUrl.has(h.url)) byUrl.set(h.url, { source: h.source, url: h.url, title: `${r.show.title}: free trade search`, sentences: [] });
+      if (!byUrl.has(h.url)) byUrl.set(h.url, { source: h.source, url: h.url, title: `${r.show.title}: free trade search`, showSlug: r.show.slug || r.show.id, sentences: [] });
       byUrl.get(h.url).sentences.push(h.sentence);
     }
     for (const a of byUrl.values()) {
-      articles.push({ source: a.source, url: a.url, title: a.title, snippet: a.sentences[0], text: a.sentences.join(' ') });
+      articles.push({ source: a.source, url: a.url, title: a.title, showSlug: a.showSlug, free: true, snippet: a.sentences[0], text: a.sentences.join(' ') });
     }
   }
   console.log(`  Free routes answered ${freeAnswered}/${candidates.length} shows (${articles.length} articles, ${paidCalls} paid search calls)`);
+  for (const [k, n] of Object.entries(routeErrors)) console.log(`  free route error x${n}: ${k}`);
   return { articles, paidCalls, shows: candidates.length, answered: freeAnswered };
 }
 
@@ -2692,11 +2699,11 @@ async function main() {
         } catch (e) {
           console.error(`Free trade search failed: ${e.message}`);
         }
-        gathered.tradeArticles = [...freeArticles, ...tradeResults];
+        gathered.tradeArticles = [...tradeResults, ...freeArticles]; // paid-path articles keep their 10 scrape slots
 
         // Scrape article text (max 10 articles, 1s between)
         let scraped = 0;
-        for (const article of gathered.tradeArticles.slice(0, 10)) {
+        for (const article of gathered.tradeArticles.filter((a) => !a.free).slice(0, 10)) {
           if (isTimedOut()) break;
           if (article.text) continue; // free trade search already supplied the text (no paid fetch)
           try {
