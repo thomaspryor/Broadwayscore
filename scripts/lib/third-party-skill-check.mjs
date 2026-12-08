@@ -11,38 +11,47 @@
 import { spawnSync } from 'node:child_process';
 
 export const SKILL_ROOT_RE = /^(\.claude|\.agents)\/skills\/([^/]+)\//;
-export const EXEC_FILE_RE = /\.(py|js|mjs|cjs|sh)$/i;
+export const EXEC_FILE_RE = /\.(py|js|mjs|cjs|ts|mts|cts|sh|bash|zsh|rb|pl|php|ps1|bat|cmd)$/i;
 export const VENDORED_RE = /(^|\/)node_modules\//;
-export const REVIEW_LINE_RE = /^SKILL-REVIEWED:[ \t]*(\S.{19,})$/m;
-// Skills already on main when the check landed (reviewed by the owner 2026-12-08).
-export const GRANDFATHERED = new Set(['.claude/skills/last30days']);
+// "SKILL-REVIEWED: <skill name> <source URL + what was checked>": the line must name the skill
+// (its directory name), carry 20+ non-space characters, and not be the unfilled template.
+export const REVIEW_LINE_RE = /^SKILL-REVIEWED:[ \t]*(\S.*)$/gm;
+// Judged per ADDED FILE, never per directory: a markdown-only skill that later gains a script, or a
+// reviewed skill that gains a new one, is flagged too. Files already on base are not "added".
+
+function reviewedFor(dirName, messages) {
+  for (const msg of messages) {
+    for (const m of String(msg).replace(/\r/g, '').matchAll(REVIEW_LINE_RE)) {
+      const text = m[1].trim();
+      if (text.replace(/\s/g, '').length < 20 || /<[^>]*>/.test(text)) continue;
+      if (text.toLowerCase().includes(dirName.toLowerCase())) return true;
+    }
+  }
+  return false;
+}
 
 /**
- * @param {{added: string[], existingDirs: Set<string>, messages: string[]}} input
- *   added: paths ADDED by the branch; existingDirs: skill dirs ("<root>/skills/<name>")
- *   that already exist on the base; messages: full commit messages on the branch.
- * -> { flagged: Array<{dir, files}>, reviewed: boolean, warnings: string[] }
+ * @param {{added: string[], messages: string[]}} input
+ *   added: paths ADDED by the branch (no rename detection); messages: commit messages on the branch.
+ * -> { flagged: Array<{dir, files}>, warnings: string[] }
  */
-export function judgeSkillAdds({ added, existingDirs = new Set(), messages = [], grandfathered = GRANDFATHERED }) {
+export function judgeSkillAdds({ added, messages = [] }) {
   const byDir = new Map();
   for (const f of added) {
     const m = SKILL_ROOT_RE.exec(f);
     if (!m) continue;
-    const dir = `${m[1]}/skills/${m[2]}`;
-    if (existingDirs.has(dir) || grandfathered.has(dir)) continue;
     if (!EXEC_FILE_RE.test(f) && !VENDORED_RE.test(f)) continue;
+    const dir = `${m[1]}/skills/${m[2]}`;
     if (!byDir.has(dir)) byDir.set(dir, []);
     byDir.get(dir).push(f);
   }
-  const flagged = [...byDir.entries()].map(([dir, files]) => ({ dir, files }));
-  const reviewed = messages.some((msg) => REVIEW_LINE_RE.test(String(msg)));
-  if (!flagged.length || reviewed) return { flagged, reviewed, warnings: [] };
+  const flagged = [...byDir.entries()].filter(([dir]) => !reviewedFor(dir.split('/').pop(), messages)).map(([dir, files]) => ({ dir, files }));
+  if (!flagged.length) return { flagged, warnings: [] };
   const shown = flagged.slice(0, 3).map((d) => `${d.dir} (${d.files.length} executable/vendored file(s), e.g. ${d.files[0]})`).join('; ');
   return {
     flagged,
-    reviewed,
     warnings: [
-      `New outside skill directory without a recorded review: ${shown}. A skill with scripts or vendored packages runs with this session's permissions (a public set of skills was found carrying malware). Read its scripts, then add one line to a commit message: SKILL-REVIEWED: <source URL + what you checked, 20+ chars>. Markdown-only skills are not flagged.`,
+      `New executable code in an outside skill without a recorded review: ${shown}. A skill with scripts or vendored packages runs with this session's permissions (a public set of skills was found carrying malware). Read the scripts, then add one line to a commit message naming the skill: SKILL-REVIEWED: <skill name> <source URL + what you checked>. Markdown-only additions are not flagged.`,
     ],
   };
 }
@@ -51,20 +60,18 @@ function git(cwd, args) {
   return spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
 
-/** -> { flagged, reviewed, warnings } for the branch `src` against `base`. */
+/** -> { flagged, warnings } for the branch `src` against `base`. */
 export function thirdPartySkillWarnings({ base, src, cwd }) {
-  const none = { flagged: [], reviewed: false, warnings: [] };
+  const none = { flagged: [], warnings: [] };
   try {
-    const d = git(cwd, ['diff', '--name-only', '--diff-filter=A', `${base}...${src}`, '--', '.claude/skills', '.agents/skills']);
+    const d = git(cwd, ['-c', 'core.quotePath=false', 'diff', '-z', '--no-renames', '--name-only', '--diff-filter=A', `${base}...${src}`, '--', '.claude/skills', '.agents/skills']);
     if (d.status !== 0) return none;
-    const added = d.stdout.split('\n').filter(Boolean);
+    const added = d.stdout.split('\0').filter(Boolean);
     if (!added.some((f) => EXEC_FILE_RE.test(f) || VENDORED_RE.test(f))) return none;
-    const existing = git(cwd, ['ls-tree', '-d', '--name-only', base, '.claude/skills/', '.agents/skills/']);
-    const existingDirs = new Set(existing.status === 0 ? existing.stdout.split('\n').filter(Boolean) : []);
-    const log = git(cwd, ['log', '--format=%B%x00', `${base}..${src}`]);
+    const log = git(cwd, ['log', '--no-merges', '--format=%B%x00', `${base}..${src}`]);
     if (log.status !== 0) return none;
-    const messages = log.stdout.split('\0').map((s) => s.trim()).filter(Boolean);
-    return judgeSkillAdds({ added, existingDirs, messages });
+    const messages = log.stdout.split('\0').map((x) => x.trim()).filter(Boolean);
+    return judgeSkillAdds({ added, messages });
   } catch {
     return none;
   }

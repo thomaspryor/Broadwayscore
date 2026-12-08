@@ -6,9 +6,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { judgeSkillAdds, thirdPartySkillWarnings, GRANDFATHERED } from './third-party-skill-check.mjs';
+import { judgeSkillAdds, thirdPartySkillWarnings } from './third-party-skill-check.mjs';
 
-const REVIEW = 'SKILL-REVIEWED: https://github.com/example/skill read scripts/*.py and package.json, no network or cookie access';
+const REVIEW = 'SKILL-REVIEWED: outside https://github.com/example/skill read scripts/*.py and package.json, no network or cookie access';
 
 test('new skill dir with scripts and node_modules is flagged without a review line', () => {
   const added = ['.claude/skills/evil/SKILL.md', '.claude/skills/evil/scripts/run.py', '.claude/skills/evil/node_modules/x/index.js'];
@@ -19,10 +19,13 @@ test('new skill dir with scripts and node_modules is flagged without a review li
   assert.match(r.warnings[0], /SKILL-REVIEWED/);
 });
 
-test('a SKILL-REVIEWED line of 20+ chars clears it; a short one does not', () => {
+test('a SKILL-REVIEWED line naming the skill clears it; short, template, other-skill and unnamed lines do not', () => {
   const added = ['.agents/skills/ok/run.sh'];
-  assert.equal(judgeSkillAdds({ added, messages: ['x\n\n' + REVIEW] }).warnings.length, 0);
-  assert.equal(judgeSkillAdds({ added, messages: ['SKILL-REVIEWED: looks ok'] }).warnings.length, 1);
+  assert.equal(judgeSkillAdds({ added, messages: ['x\n\nSKILL-REVIEWED: ok https://github.com/e/ok read run.sh, no network'] }).warnings.length, 0);
+  assert.equal(judgeSkillAdds({ added, messages: ['SKILL-REVIEWED: ok fine'] }).warnings.length, 1);
+  assert.equal(judgeSkillAdds({ added, messages: ['SKILL-REVIEWED: <source URL + what you checked, 20+ chars> ok'] }).warnings.length, 1);
+  assert.equal(judgeSkillAdds({ added, messages: ['SKILL-REVIEWED: https://github.com/e/other read everything carefully'] }).warnings.length, 1);
+  assert.equal(judgeSkillAdds({ added, messages: ['SKILL-REVIEWED: ok            '] }).warnings.length, 1);
 });
 
 test('markdown-only skill is not flagged', () => {
@@ -31,10 +34,12 @@ test('markdown-only skill is not flagged', () => {
   assert.equal(r.warnings.length, 0);
 });
 
-test('files added to an existing skill dir and grandfathered last30days are not flagged', () => {
-  const added = ['.claude/skills/visual-qa/helper.js', '.claude/skills/last30days/scripts/new.py'];
-  assert.ok(GRANDFATHERED.has('.claude/skills/last30days'));
-  assert.equal(judgeSkillAdds({ added, existingDirs: new Set(['.claude/skills/visual-qa']), messages: [] }).warnings.length, 0);
+test('a new script in any skill dir is flagged, including a dir that already exists, other languages, and one review does not clear a second skill', () => {
+  for (const f of ['.claude/skills/visual-qa/helper.js', '.claude/skills/last30days/scripts/new.py', '.claude/skills/x/install.bash', '.claude/skills/x/tool.ts', '.claude/skills/x/node_modules/p/i.json']) {
+    assert.equal(judgeSkillAdds({ added: [f], messages: [] }).warnings.length, 1, f);
+  }
+  const two = judgeSkillAdds({ added: ['.claude/skills/aa/a.py', '.claude/skills/bb/b.py'], messages: ['SKILL-REVIEWED: aa https://example.com/aa read a.py fully'] });
+  assert.deepEqual(two.flagged.map((d) => d.dir), ['.claude/skills/bb']);
 });
 
 function repo() {
@@ -72,4 +77,17 @@ test('git dry-run: a branch adding only a markdown skill is not flagged; bad ref
   g('add', '-A'); g('commit', '-q', '-m', 'docs skill');
   assert.equal(thirdPartySkillWarnings({ base: 'main', src: 'feat', cwd: d }).warnings.length, 0);
   assert.equal(thirdPartySkillWarnings({ base: 'nope', src: 'feat', cwd: d }).warnings.length, 0);
+});
+
+test('git dry-run: non-ASCII script names, renames into a new skill, and merge-only receipts do not evade it', () => {
+  const { d, g } = repo();
+  mkdirSync(path.join(d, '.claude/skills/uni'), { recursive: true });
+  writeFileSync(path.join(d, '.claude/skills/uni/\u00e9.py'), 'x\n');
+  g('add', '-A'); g('commit', '-q', '-m', 'unicode name');
+  assert.equal(thirdPartySkillWarnings({ base: 'main', src: 'feat', cwd: d }).flagged[0].files[0], '.claude/skills/uni/\u00e9.py');
+  // existing markdown-only skill "mine" gains a script later
+  writeFileSync(path.join(d, '.claude/skills/mine/run.sh'), 'echo hi\n');
+  g('add', '-A'); g('commit', '-q', '-m', 'script into existing skill');
+  const dirs = thirdPartySkillWarnings({ base: 'main', src: 'feat', cwd: d }).flagged.map((x) => x.dir).sort();
+  assert.deepEqual(dirs, ['.claude/skills/mine', '.claude/skills/uni']);
 });
