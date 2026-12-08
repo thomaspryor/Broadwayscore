@@ -63,6 +63,20 @@ test('appendRows: same (date, session) replaces, other rows kept; invalid rows r
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('appendRows: a same-day re-record keeps the earlier origin and cards (BRO-9029)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'csc-'));
+  const file = path.join(dir, 'ledger.jsonl');
+  C.appendRows([row({ origin: 'Slash commands evaluation', cards: ['BRO-9005'] })], { file });
+  C.appendRows([row({ origin: '', costUsd: 30, cards: ['BRO-9029'] })], { file });
+  const [r] = C.parseLedger(fs.readFileSync(file, 'utf8')).rows;
+  assert.equal(r.origin, 'Slash commands evaluation');
+  assert.deepEqual(r.cards, ['BRO-9005', 'BRO-9029']);
+  assert.equal(r.costUsd, 30);
+  C.appendRows([row({ origin: 'renamed', costUsd: 31, cards: [] })], { file });
+  assert.equal(C.parseLedger(fs.readFileSync(file, 'utf8')).rows[0].origin, 'renamed');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('summarizeCost: cumulative cost is differenced across the window edge, by model family', () => {
   const rows = [
     row({ date: '2026-10-14', costUsd: 4 }), // before the window: baseline for S1

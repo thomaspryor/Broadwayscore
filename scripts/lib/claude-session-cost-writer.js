@@ -29,7 +29,17 @@ function appendRows(newRows, { file = ledgerPath(), fsImpl = fs } = {}) {
     if (!raw.trim()) continue;
     let row = null;
     try { row = JSON.parse(raw); } catch { /* keep unparseable lines as-is so validate-data reports them */ }
-    if (row && incoming.has(keyOf(row))) { replaced += 1; continue; }
+    if (row && incoming.has(keyOf(row))) {
+      // BRO-9029: a same-day re-record (e.g. a trimmed get_session copy) must not wipe what the
+      // earlier row knew: keep its origin when the new one is empty, and union the cards.
+      const next = incoming.get(keyOf(row));
+      incoming.set(keyOf(row), {
+        ...next,
+        origin: next.origin || row.origin || '',
+        cards: [...new Set([...(Array.isArray(row.cards) ? row.cards : []), ...(next.cards || [])])].sort(),
+      });
+      replaced += 1; continue;
+    }
     kept.push(raw);
   }
   const lines = [...kept, ...[...incoming.values()].map((r) => JSON.stringify(r))];
