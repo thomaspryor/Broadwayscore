@@ -1,4 +1,5 @@
 import type { PendingAction } from '@/types/user';
+import { safeReplaceState } from '@/lib/safe-replace-state';
 
 const PENDING_ACTION_KEY = 'bsc_pending_action';
 const RETURN_URL_KEY = 'bsc_return_url';
@@ -114,7 +115,7 @@ export function takeSignInParam(): string | null {
     if (!source) return null;
     const url = new URL(window.location.href);
     url.searchParams.delete('signin');
-    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    safeReplaceState(url.pathname + url.search + url.hash, window.history.state);
     return source;
   } catch {
     return null;

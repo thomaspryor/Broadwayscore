@@ -38,6 +38,7 @@ import MiniStars from '@/components/user/Stars';
 import { TitleTabs, DiarySegmented } from '@/components/my-shows/MyShowsNav';
 import { isRated, NOT_RATED_LABEL } from '@/lib/unrated';
 import { selectUnratedLoggedEntries } from '@/lib/unrated';
+import { safeReplaceState } from '@/lib/safe-replace-state';
 
 const StatsTab = dynamic(() => import('@/components/my-shows/stats/StatsTab'), { ssr: false });
 const FeedTab = dynamic(() => import('@/components/my-shows/feed/FeedTab'), { ssr: false });
@@ -169,7 +170,7 @@ export default function MyShowsClient() {
     const url = tab === 'diary'
       ? `/my-shows${mockParam ? `?${mockParam.slice(1)}` : ''}`
       : `/my-shows?tab=${tab}${mockParam}`;
-    window.history.replaceState(null, '', url);
+    safeReplaceState(url, null);
   };
   const [diarySort, setDiarySort] = useState<DiarySort>('date-desc');
   const [watchlistSort, setWatchlistSort] = useState<WatchlistSort>('added-desc');

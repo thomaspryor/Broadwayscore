@@ -1,0 +1,74 @@
+// The only place in src/ allowed to call window.history.replaceState.
+// Browsers throw SecurityError after 100 calls per 10s (Sentry 7834294498,
+// BRO-7724/8962/8971). Two guards: skip writes that would not change the
+// address bar, and cap writes per window; past the cap the newest URL is
+// held and written once the window frees up (no throw, last write wins).
+
+const WINDOW_MS = 10_000;
+const MAX_WRITES = 90; // under the browser cap of 100, leaving room for Next's own writes
+
+let stamps: number[] = [];
+let pending: { url: string; state: unknown } | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+function sameLocation(url: string, currentHref: string): boolean {
+  try {
+    return new URL(url, currentHref).href === currentHref;
+  } catch {
+    return false;
+  }
+}
+
+function prune(now: number) {
+  stamps = stamps.filter((t) => now - t < WINDOW_MS);
+}
+
+function write(url: string, state: unknown, now: number) {
+  stamps.push(now);
+  try {
+    window.history.replaceState(state, '', url);
+  } catch {
+    /* SecurityError or old browser: the address bar is cosmetic, never crash the page */
+  }
+}
+
+function flush() {
+  timer = null;
+  if (!pending) return;
+  const now = Date.now();
+  prune(now);
+  if (stamps.length >= MAX_WRITES) {
+    timer = setTimeout(flush, WINDOW_MS - (now - stamps[0]) + 1);
+    return;
+  }
+  const { url, state } = pending;
+  pending = null;
+  if (!sameLocation(url, window.location.href)) write(url, state, now);
+}
+
+/** Returns true when the URL was written now, false when skipped or deferred. */
+export function safeReplaceState(url: string, state: unknown = {}): boolean {
+  if (typeof window === 'undefined') return false;
+  if (sameLocation(url, window.location.href)) {
+    pending = null;
+    return false;
+  }
+  const now = Date.now();
+  prune(now);
+  if (stamps.length >= MAX_WRITES) {
+    pending = { url, state };
+    if (!timer) timer = setTimeout(flush, WINDOW_MS - (now - stamps[0]) + 1);
+    return false;
+  }
+  pending = null;
+  write(url, state, now);
+  return true;
+}
+
+/** Test hook. */
+export function _resetSafeReplaceState() {
+  stamps = [];
+  pending = null;
+  if (timer) clearTimeout(timer);
+  timer = null;
+}

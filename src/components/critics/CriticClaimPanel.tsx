@@ -8,6 +8,7 @@ import Modal from '@/components/show-cards/Modal';
 import { MissingReviewModal } from './CriticRequestModals';
 import CriticProfileEditor, { type EditableProfile } from './CriticProfileEditor';
 import { reachPhrase } from '@/lib/critic-reach';
+import { safeReplaceState } from '@/lib/safe-replace-state';
 
 // BRO-6895: the "Are you X? Claim this page" prompt and the owner's edit entry.
 // Reads nothing about scores; it only moves a request to /api/critics/*.
@@ -72,7 +73,7 @@ function dropInviteParam() {
   try {
     const u = new URL(window.location.href);
     u.searchParams.delete('invite');
-    window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+    safeReplaceState(u.pathname + u.search + u.hash, window.history.state);
   } catch { /* old browsers keep the param; harmless */ }
 }
 

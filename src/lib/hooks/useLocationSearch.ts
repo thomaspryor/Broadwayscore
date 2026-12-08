@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { safeReplaceState } from '@/lib/safe-replace-state';
 
 // window.location.search as React state, without useSearchParams().
 //
@@ -48,7 +49,6 @@ export function isSameLocation(url: string, currentHref: string): boolean {
 export function replaceLocationSearch(url: string) {
   // Browsers cap replaceState at 100 calls / 10s (SecurityError, BRO-7724);
   // a write that would not change the address bar is skipped.
-  if (isSameLocation(url, window.location.href)) return;
-  window.history.replaceState({}, '', url);
+  if (!safeReplaceState(url, {}) && isSameLocation(url, window.location.href)) return;
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
