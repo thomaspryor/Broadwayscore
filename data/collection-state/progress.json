@@ -2,26 +2,52 @@
   "processed": [
     "galileo-2026/nydailynews--chris-jones.json",
     "galileo-2026/one-minute-critic--matthew-wexler.json",
-    "galileo-2026/stageandcinema--gregory-bernard.json"
+    "galileo-2026/stageandcinema--gregory-bernard.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+    "much-ado-about-nothing-2026/npr--unknown.json",
+    "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+    "blue-man-group-a-new-holiday-surprise-2026/timeout--adam-feldman.json",
+    "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+    "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json"
   ],
-  "failed": [],
+  "failed": [
+    "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+    "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
       "galileo-2026/nydailynews--chris-jones.json",
       "galileo-2026/one-minute-critic--matthew-wexler.json",
-      "galileo-2026/stageandcinema--gregory-bernard.json"
+      "galileo-2026/stageandcinema--gregory-bernard.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+      "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+      "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+      "blue-man-group-a-new-holiday-surprise-2026/timeout--adam-feldman.json",
+      "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+      "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json"
     ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+      "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
-    "archive": []
+    "archive": [
+      "much-ado-about-nothing-2026/npr--unknown.json"
+    ]
   },
   "startTime": "2026-12-08T03:33:06.082Z",
-  "lastProcessed": "galileo-2026/stageandcinema--gregory-bernard.json",
+  "lastProcessed": "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
   "log": []
 }
