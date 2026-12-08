@@ -82,7 +82,32 @@ test('another production of the title (Greenwich, house not named) is not retrie
     slotCritic: (name) => stubCriticName(show.id, 'thereviewshub', name, GREENWICH, dir),
     write: writeAs(dir, GREENWICH),
   });
-  assert.deepEqual([retry.retried, retry.reason, fetched], [false, 'house-not-named', 0]);
+  assert.deepEqual([retry.retried, retry.reason, fetched], [false, 'not-title-at-venue', 0]);
+});
+
+test('another production at the SAME house (a different title at Hackney Empire) is not retried', async (t) => {
+  const dir = setup(t);
+  let fetched = 0;
+  const url = 'https://www.thereviewshub.com/cinderella-hackney-empire-london/';
+  const retry = await collisionBylineRetry({
+    show, url, headline: 'Cinderella – Hackney Empire, London', outletId: 'thereviewshub', publishDate: '2026-12-04',
+    fetchHtml: async () => { fetched++; return page('Clare Doyle'); },
+    slotCritic: (name) => stubCriticName(show.id, 'thereviewshub', name, url, dir),
+    write: () => { throw new Error('must not write'); },
+  });
+  assert.deepEqual([retry.retried, retry.reason, fetched], [false, 'not-title-at-venue', 0]);
+});
+
+test('the house named only in the URL slug, not the headline, is not retried (no metadata from URLs)', async (t) => {
+  const dir = setup(t);
+  let fetched = 0;
+  const retry = await collisionBylineRetry({
+    show, url: HACKNEY, headline: 'Jack and the Beanstalk review', outletId: 'thereviewshub', publishDate: '2026-12-04',
+    fetchHtml: async () => { fetched++; return page('Clare Doyle'); },
+    slotCritic: (name) => stubCriticName(show.id, 'thereviewshub', name, HACKNEY, dir),
+    write: () => { throw new Error('must not write'); },
+  });
+  assert.deepEqual([retry.retried, retry.reason, fetched], [false, 'not-title-at-venue', 0]);
 });
 
 test('news or interview items naming the house are not retried', async (t) => {

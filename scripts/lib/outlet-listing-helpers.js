@@ -1038,17 +1038,19 @@ function feedItemCritic(outletId, item) {
  * – Hackney Empire, London (posted 2026-12-04 17:12) was refused by the 19:21 window run and every run
  * after it, and audit-aggregator-gap filed it 2026-12-05 12:50.
  * Most such refusals ARE other productions (Greenwich and Colchester Jacks, an Edinburgh Christmas Carol)
- * and stay refused. So the retry runs only when the item names THIS show's own house in its headline or
- * slug and does not read as news; it then reads the critic from the article page and files under that
+ * and stay refused. So the retry runs only when the headline names THIS show's title at THIS show's own house
+ * (never read from the URL slug) and does not read as news; it then reads the critic from the article page and files under that
  * name. The named slot must be free or hold this url (slotCritic, i.e. stubCriticName), so nothing merges
  * into another review.
  * Returns { retried: false, reason } or { retried: true, criticName, result }.
  */
 async function collisionBylineRetry({ show, url, headline, outletId, publishDate, fetchHtml, slotCritic, write }) {
-  let slug = '';
-  try { slug = new URL(url).pathname; } catch { slug = String(url || ''); }
-  if (!show || !itemNamesShowHouse(show, headline, slug)) return { retried: false, reason: 'house-not-named' };
-  if (headlineLooksLikeNews(headline) || /\binterview/i.test(`${headline || ''} ${slug}`)) return { retried: false, reason: 'reads-as-news' };
+  // Read from the headline only, never the URL slug (CLAUDE.md: no metadata from URLs). The headline must
+  // be "<this show's title> – <this show's house>[, City]" (headlineIsTitleAtVenue): the house alone would let
+  // another production at the same house (its next panto, a one-night gig) be filed under this show.
+  if (!show) return { retried: false, reason: 'not-title-at-venue' };
+  if (headlineLooksLikeNews(headline) || /\binterview/i.test(String(headline || ''))) return { retried: false, reason: 'reads-as-news' };
+  if (!headlineIsTitleAtVenue(headline, show, { loose: true })) return { retried: false, reason: 'not-title-at-venue' };
   let html = null;
   try { html = await fetchHtml(url); } catch { html = null; }
   if (!html) return { retried: false, reason: 'fetch-failed' };
