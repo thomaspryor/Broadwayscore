@@ -4687,11 +4687,18 @@ const BACKLOG_FORECAST_PLAIN = {
   'paid-fetch-queue': 'paid-fetch queue',
   'sweep-serp-budget': 'link-sweep search budget',
 };
+const BACKLOG_FORECAST_STALE_H = 36;
 function backlogForecastResults(rows, now = Date.now()) {
-  const real = (rows || []).filter((r) => r && r.status !== 'dry_run' && Array.isArray(r.backlogForecast));
-  const last = real[real.length - 1];
+  const ran = (rows || []).filter((r) => r && r.status !== 'dry_run' && r.status !== 'disabled' && r.status !== 'busy');
+  const withF = ran.filter((r) => Array.isArray(r.backlogForecast));
+  const last = withF[withF.length - 1];
   if (!last) return [];
   const ageH = Math.round((now - Date.parse(last.ts)) / 36e5);
+  const latest = ran[ran.length - 1];
+  // A newer row without a forecast (the forecast threw) or an old forecast row: the verdicts below may be stale.
+  if (latest !== last || !(ageH <= BACKLOG_FORECAST_STALE_H)) {
+    return [{ name: 'Backlog forecast: not measured', status: 'warn', message: `The latest backlog forecast is ${ageH}h old${latest !== last ? ' (the newest nightly row has none: the forecast failed there)' : ''}; backlogs are unmeasured`, hint: 'Check the gap-recovery nightly log for "backlog forecast skipped"; run node scripts/backlog-forecast.js on the Mac (BRO-8949).' }];
+  }
   return last.backlogForecast.map((f) => {
     const what = BACKLOG_FORECAST_PLAIN[f.name] || f.name;
     const name = `Backlog forecast: ${what}`;
@@ -4706,7 +4713,7 @@ function checkBacklogForecast() {
   try {
     const N = require('./lib/gap-recovery-nightly.js');
     return backlogForecastResults(N.readNightlyRows()); // GAP_RECOVERY_NIGHTLY_PATH or data/audit/gap-recovery-nightly.jsonl
-  } catch { return []; }
+  } catch (e) { return [{ name: 'Backlog forecast: not measured', status: 'warn', message: `Unmeasurable: ${String(e.message).slice(0, 120)}` }]; }
 }
 
 function checkObClosingBacklog() {

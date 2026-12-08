@@ -30,6 +30,7 @@ const INTERNAL_CATEGORIES = new Set([
   'Push-retry deadman', // git push retry failures across worker branches
   'Autofix',            // autofix throughput, canary, jobs-succeeding
   'Infra',              // worktree GC log, notion-schedule coupling
+  'Backlog forecast',   // BRO-8949: recovery backlogs that will not finish in 14 days (agent work)
   'Memory sync',        // Mac memory-dir conflict copies (BRO-8840): agent work, never visitor-facing
   'Infra-review',       // review-gate telemetry
   'Skeptic review',     // skeptic-review gate telemetry (BRO-7843)

@@ -162,26 +162,14 @@ test('PAID_FETCH_K matches route exhaustion, and the nightly plist env parses', 
   assert.equal(env.GAP_PAID_ADAPTIVE, undefined, 'the nightly plist must not switch the sized paid budget off');
 });
 
-test('BRO-8949: forecastAlert raises ONE nightly ACTION alert naming every backlog that will not finish, none when all finish', () => {
-  const ok = F.forecast({ name: 'paid-fetch-queue', size: 100, ratePerHour: 10, phases: [{ label: 'n', hoursPerDay: 24, days: Infinity }] });
-  const slow = F.forecast({ name: 'gap-recovery-open', size: 4602, ratePerHour: 3, phases: [{ label: 'n', hoursPerDay: 24, days: Infinity }] });
-  const stalled = F.forecast({ name: 'wayback-prefix-queue', size: 500, ratePerHour: 0, rate24h: 0, phases: [{ label: 'n', hoursPerDay: 1, days: Infinity }] });
-  assert.equal(F.forecastAlert({ thresholdDays: 14, results: [ok] }), null);
-  assert.equal(F.forecastAlert(null), null);
-  const a = F.forecastAlert({ thresholdDays: 14, results: [ok, slow, stalled] });
-  assert.equal(a.key, 'backlog_will_not_finish');
-  assert.deepEqual(a.failing, ['gap-recovery-open', 'wayback-prefix-queue']);
-  assert.match(a.text, /FAIL/);
-  assert.match(a.text, /missing review texts \(4602 left\) will take about 64 days/);
-  assert.match(a.text, /made no progress/);
-  assert.match(a.text, /within 14 days/);
-});
-
-test('BRO-8949: the nightly publishes the forecast alert on its row (wired, not only defined)', () => {
+test('BRO-8949: the nightly publishes the forecast on its row (wired, not only defined)', () => {
   const src = fs.readFileSync(path.join(here, '..', 'gap-recovery-nightly.js'), 'utf8');
   const finish = /function finishRow\([^)]*\) \{\n([^\n]*)\n/.exec(src);
-  assert.ok(finish && /addForecastAlert\(row\)/.test(finish[1]), 'finishRow must add the forecast alert before the row is recorded');
+  assert.ok(finish && /addForecast\(row\)/.test(finish[1]), 'finishRow must add the forecast before the row is recorded');
   assert.match(src, /require\('\.\/lib\/backlog-forecast'\)\.applyForecast\(row, require\('\.\/backlog-forecast'\)\.build\(\)\)/);
+  const row = F.applyForecast({ ts: 't', status: 'ran', alerts: [] }, { results: [F.forecast({ name: 'gap-recovery-open', size: 4602, ratePerHour: 3, phases: [{ label: 'n', hoursPerDay: 24, days: Infinity }] })] });
+  assert.deepEqual(row.alerts, [], 'reported once, by the health check: no duplicate digest alert');
+  assert.deepEqual(row.backlogForecast.map((f) => [f.name, f.ok, f.size]), [['gap-recovery-open', false, 4602]]);
 });
 
 test('BRO-8949: the daily health check FAILs a backlog the nightly row forecasts past 14 days, passes one that finishes', () => {
@@ -189,12 +177,20 @@ test('BRO-8949: the daily health check FAILs a backlog the nightly row forecasts
   const slow = F.forecast({ name: 'gap-recovery-open', size: 4602, ratePerHour: 3, phases: [{ label: 'n', hoursPerDay: 24, days: Infinity }] });
   const ok = F.forecast({ name: 'paid-fetch-queue', size: 100, ratePerHour: 10, phases: [{ label: 'n', hoursPerDay: 24, days: Infinity }] });
   const row = F.applyForecast({ ts: '2026-12-08T06:40:00Z', status: 'ran', alerts: [] }, { thresholdDays: 14, results: [slow, ok] });
-  const res = H.backlogForecastResults([{ ts: '2026-12-07T06:40:00Z', status: 'ran' }, row], Date.parse('2026-12-08T08:00:00Z'));
+  const now = Date.parse('2026-12-08T08:00:00Z');
+  const res = H.backlogForecastResults([{ ts: '2026-12-07T06:40:00Z', status: 'ran' }, row], now);
   const open = res.find((r) => r.name === 'Backlog forecast: missing review texts');
   assert.equal(open.status, 'error');
   assert.match(open.message, /^FAIL: 4602 left, about 64 days/);
   assert.equal(res.find((r) => r.name === 'Backlog forecast: paid-fetch queue').status, 'pass');
-  // A row from before the wiring (no forecast) adds no row; a later dry run is ignored.
-  assert.deepEqual(H.backlogForecastResults([{ ts: 'x', status: 'ran' }]), []);
-  assert.equal(H.backlogForecastResults([row, { ...row, status: 'dry_run', backlogForecast: [] }]).length, 2);
+  // Rows from before the wiring (no forecast) add no row; later dry runs and busy nights are ignored.
+  assert.deepEqual(H.backlogForecastResults([{ ts: 'x', status: 'ran' }], now), []);
+  assert.equal(H.backlogForecastResults([row, { ...row, status: 'dry_run', backlogForecast: [] }, { ts: '2026-12-08T07:00:00Z', status: 'busy' }], now).length, 2);
+  // The forecast broke on a newer row, or the only forecast is old: one warn row, never a stale FAIL.
+  const broke = H.backlogForecastResults([row, { ts: '2026-12-08T07:30:00Z', status: 'ran' }], now);
+  assert.deepEqual(broke.map((r) => [r.name, r.status]), [['Backlog forecast: not measured', 'warn']]);
+  const old = H.backlogForecastResults([row], Date.parse('2026-12-10T08:00:00Z'));
+  assert.deepEqual(old.map((r) => r.status), ['warn']);
+  // Internal (agent work), not a visitor-facing row.
+  assert.equal(require('./digest-audience.js').classifyHealthCheck({ name: 'Backlog forecast: missing review texts' }), 'internal');
 });
