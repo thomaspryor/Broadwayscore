@@ -4497,6 +4497,13 @@ function validateReviewTextQuality(shows) {
         issues++;
       }
 
+      // CHECK 2b (BRO-8951, advisory first per rule 19): outletId is a quote fragment or CTA text
+      // (isJunkOutlet). Ingestion refuses these now; this surfaces ones already on disk.
+      if (!isKnownOutlet && data.outletId && require('./lib/review-normalization').isJunkOutlet(data.outletId)) {
+        warn(`[garbage-outlet] ${showDir}/${file}: outletId "${data.outletId}" is a sentence fragment or junk id (isJunkOutlet); delete the file`);
+        garbageOutlets++;
+      }
+
       // CHECK 3: Critic name is too long (likely a headline)
       if (critic.length > 60) {
         reviewFileError(`[headline-critic] ${showDir}/${file}: critic name "${critic.substring(0, 60)}..." is too long (${critic.length} chars); likely a headline`, `${showDir}/${file}`, data);
