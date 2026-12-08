@@ -83,7 +83,8 @@ function showTitles() {
 }
 
 function callOpenAI(prompt) {
-  const body = JSON.stringify(openaiChatBody({ model: GPT4O, temperature: 0.1, maxTokens: null, messages: [{ role: 'user', content: prompt }] }));
+  // JSON mode: a free-text answer once came back unparseable and the run's findings were lost.
+  const body = JSON.stringify({ ...openaiChatBody({ model: GPT4O, temperature: 0.1, maxTokens: null, messages: [{ role: 'user', content: prompt }] }), response_format: { type: 'json_object' } });
   return new Promise((resolve, reject) => {
     const req = https.request('https://api.openai.com/v1/chat/completions', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
@@ -126,7 +127,7 @@ function toMarkdown(report) {
 
 async function main() {
   if (hasHelpFlag(process.argv)) {
-    console.log('Usage: node scripts/competitor-watch.js [--baseline=wayback:YYYYMMDD|PRIOR_RUN_DIR] [--out=DIR] [--dry-run]');
+    console.log('Usage: node scripts/competitor-watch.js [--baseline=wayback:YYYYMMDD|PRIOR_RUN_DIR] [--out=DIR] [--dry-run] [--from-report=FILE]');
     return 0;
   }
   const dry = !!arg('dry-run');
@@ -137,10 +138,13 @@ async function main() {
     console.error('--out must be outside the repo (snapshots are not tracked data)');
     return 2;
   }
-  const isChurn = buildChurnFilter(showTitles());
-  const pages = [];
+  const fromReport = arg('from-report', null);
+  let pages = [];
   const snapshots = {};
-  for (const t of TARGETS) {
+  // --from-report=FILE: redo only the LLM step on a saved report's diffs (no fetching).
+  if (fromReport) pages = JSON.parse(fs.readFileSync(fromReport, 'utf8')).pages;
+  const isChurn = fromReport ? null : buildChurnFilter(showTitles());
+  for (const t of fromReport ? [] : TARGETS) {
     const page = { ...t };
     try {
       const after = await structureOf(t.url, LIVE_FETCH_OPTS);
@@ -164,7 +168,7 @@ async function main() {
     console.log(`[competitor-watch] ${t.slug}: ${page.error ? 'ERROR ' + page.error : page.rawChanges + ' raw changes'}`);
     pages.push(page);
   }
-  const report = { runAt: new Date().toISOString(), baselineLabel: String(baseline), pages };
+  const report = { runAt: new Date().toISOString(), baselineLabel: fromReport ? JSON.parse(fs.readFileSync(fromReport, 'utf8')).baselineLabel : String(baseline), pages };
   const capped = (p) => {
     // Keep each page's diff whole but bounded, instead of cutting the combined JSON mid-object.
     const diff = {};
