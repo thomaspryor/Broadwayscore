@@ -60,13 +60,35 @@ jobs:
       - uses: ./.github/actions/setup-node
         if: steps.gate.outputs.run == 'true'
 
-      - name: Restore estimate baseline
+      # BRO-9015: the "was" side of estimate and cost moves is commercial.json as it stood at
+      # New York midnight on the window start, read from the private data repo's history. The
+      # old Actions-cache snapshot was evicted after 7 days idle, so no issue ever had one.
+      # Best effort: a missing baseline drops those comparisons with a ::warning::, never the draft.
+      - name: Fetch estimate baseline
         if: steps.gate.outputs.run == 'true'
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: data/money-monthly/snapshot.json
-          key: money-monthly-baseline-none
-          restore-keys: money-monthly-baseline-
+        id: baseline
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          SINCE: ${{ github.event.inputs.since }}
+        run: |
+          UNTIL=$(node -e "const L=require('./scripts/money-monthly/lib.js'); const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}); console.log(L.nyMidnightUtc(L.resolveWindow({ today, since: process.env.SINCE || undefined }).start))")
+          # Up to 3 tries: one transient 5xx should not drop a month's estimate moves.
+          OK=""
+          for try in 1 2 3; do
+            SHA=$(gh api "repos/thomaspryor/broadway-scorecard-data/commits?path=commercial.json&until=$UNTIL&per_page=1" --jq '.[0].sha // empty' || true)
+            if [ -n "$SHA" ] && gh api -H "Accept: application/vnd.github.raw" "repos/thomaspryor/broadway-scorecard-data/contents/commercial.json?ref=$SHA" > "$RUNNER_TEMP/baseline.json" && node -e "const x=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); if(!x||!x.shows||typeof x.shows!=='object')process.exit(1)" "$RUNNER_TEMP/baseline.json"; then
+              OK=1; break
+            fi
+            if [ "$try" -lt 3 ]; then sleep 20; fi
+          done
+          if [ -n "$OK" ]; then
+            echo "args=--baseline=$RUNNER_TEMP/baseline.json --baseline-sha=$SHA --baseline-as-of=$UNTIL" >> "$GITHUB_OUTPUT"
+            echo "Estimate baseline: commercial.json at $SHA (as of $UNTIL)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::could not fetch the estimate baseline as of $UNTIL; estimate moves are left out of this draft"
+            echo "No estimate baseline as of $UNTIL: estimate moves are left out of this draft." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Generate preview
         shell: bash
@@ -75,8 +97,8 @@ jobs:
         env:
           SINCE: ${{ github.event.inputs.since }}
         run: |
-          ARGS=""
-          if [ -n "$SINCE" ]; then ARGS="--since=$SINCE"; fi
+          ARGS="${{ steps.baseline.outputs.args }}"
+          if [ -n "$SINCE" ]; then ARGS="$ARGS --since=$SINCE"; fi
           node scripts/money-monthly/generate.mjs $ARGS --out="$RUNNER_TEMP/money" | tee "$RUNNER_TEMP/gen.log"
           echo "file=$(ls "$RUNNER_TEMP"/money/*.html | head -1)" >> "$GITHUB_OUTPUT"
 
@@ -102,27 +124,6 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_MONEY_AUDIENCE_ID: 8896da5c-a3a9-42d0-8491-99a4c770e241
         run: node scripts/money-monthly/sync-audience.mjs --apply | tee -a "$GITHUB_STEP_SUMMARY"
-
-      # Estimate baseline lives in the Actions cache (private-data derived, so it is
-      # never committed to this public repo). Only the scheduled run advances it;
-      # manual re-runs and workflow_dispatch read it but cannot overwrite it.
-      - name: Write estimate baseline
-        shell: bash
-        if: success() && steps.gate.outputs.run == 'true' && github.event_name == 'schedule'
-        run: node scripts/money-monthly/generate.mjs --write-snapshot --out="$RUNNER_TEMP/money-snap" >/dev/null
-
-      - name: Baseline cache key (one per month)
-        id: basekey
-        shell: bash
-        if: success() && steps.gate.outputs.run == 'true' && github.event_name == 'schedule'
-        run: echo "month=$(TZ=America/New_York date +%Y-%m)" >> "$GITHUB_OUTPUT"
-
-      - name: Save estimate baseline
-        if: success() && steps.gate.outputs.run == 'true' && github.event_name == 'schedule'
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: data/money-monthly/snapshot.json
-          key: money-monthly-baseline-${{ steps.basekey.outputs.month }}
 
       - name: Notify on failure
         if: failure()

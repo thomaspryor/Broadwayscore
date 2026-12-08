@@ -46,7 +46,7 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { baselineKeySet, computeNewViolators, partitionAwaitingRebuild } = require('./lib/outlet-registry-baseline');
+const { baselineKeySet, computeNewViolators, partitionAwaitingRebuild, BASELINE_MAINTENANCE_GRACE_MS } = require('./lib/outlet-registry-baseline');
 const REVIEWS_JSON_PATH = path.join(__dirname, '../data/reviews.json');
 
 // When did the rebuild that produced data/reviews.json START scanning
@@ -413,6 +413,7 @@ function auditOutletRegistry() {
           files: [],
           urls: [],
           shows: new Set(),
+          hasUndatedFile: false, // any file without firstSeenAt => fail closed (BRO-8881)
           earliestSeenAt: null, // oldest firstSeenAt/textFetchedAt across this outlet's files (BRO-4401 awaiting-rebuild rule)
         });
       }
@@ -424,7 +425,8 @@ function auditOutletRegistry() {
         // a file the rebuild never registers be deferred on every cycle forever
         // (review finding). A file with no firstSeenAt is simply never deferred.
         const seenAt = review.firstSeenAt || null;
-        if (seenAt && (!outletData.earliestSeenAt || seenAt < outletData.earliestSeenAt)) outletData.earliestSeenAt = seenAt;
+        if (!seenAt) outletData.hasUndatedFile = true;
+        else if (!outletData.earliestSeenAt || Date.parse(seenAt) < Date.parse(outletData.earliestSeenAt)) outletData.earliestSeenAt = seenAt;
       }
       if (reviewOutlet) outletData.displayNames.push(reviewOutlet);
       outletData.files.push(reviewFile.fullPath);
@@ -516,7 +518,7 @@ function auditOutletRegistry() {
           exampleFile: data.files[0],
           displayNames: [...new Set(data.displayNames)], // Unique display names
           urls: data.urls,
-          earliestSeenAt: data.earliestSeenAt || null,
+          earliestSeenAt: data.hasUndatedFile ? null : (data.earliestSeenAt || null), // undated file => never deferred
         });
       }
     }
@@ -1129,11 +1131,12 @@ async function main() {
     const { awaitingRebuild, actionable: newViolators } = partitionAwaitingRebuild(
       computeNewViolators(auditResult.findings.missingFromRegistry, baselineSet).filter((m) => !stagedSet.has(m.outletId)),
       lastRebuildMs(),
+      { nowMs: Date.now(), graceMs: BASELINE_MAINTENANCE_GRACE_MS },
     );
 
     if (auditResult.findings.missingFromRegistry.length > 0 && !JSON_OUTPUT && !UPDATE_MODE) {
       console.log('\n!!! Outlets missing from registry - add them to data/outlet-registry.json !!!');
-      console.log(`    (${auditResult.findings.missingFromRegistry.length - newViolators.length - stagedViolators.length - awaitingRebuild.length} baselined, ${stagedViolators.length} staged by the rebuild, ${awaitingRebuild.length} awaiting their first rebuild, ${newViolators.length} new)`);
+      console.log(`    (${auditResult.findings.missingFromRegistry.length - newViolators.length - stagedViolators.length - awaitingRebuild.length} baselined, ${stagedViolators.length} staged by the rebuild, ${awaitingRebuild.length} awaiting first rebuild / daily baseline run, ${newViolators.length} new)`);
       if (stagedViolators.length > 0) {
         console.log(`\n⏸  Staged by the rebuild (refused a domainless / critic-name / colliding registration — resolve in ${OUTLET_STAGING_PATH}):`);
         for (const v of stagedViolators) console.log(`  ${v.outletId} (${v.count} reviews)`);

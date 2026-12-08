@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-07T03:55:21.561Z",
+  "generatedAt": "2026-12-08T21:14:41.337Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 372,
-  "clean": 372,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "checked": 371,
+  "clean": 370,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "potted-panto-west-end-2026",
+      "title": "Potted Panto",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 79.15)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-08T21:14:37.608Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

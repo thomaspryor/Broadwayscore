@@ -31,6 +31,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { decideLandRetry, isRerunRefused, runGhWithFallback, isRefNotFound, decideCancelledWait } = require('./lib/land-retry-on-cancel');
 const { supersededByNewerRun, decideSweep, sweepStep, listedRunRefusal, MAX_AGE_HOURS } = require('./lib/land-queue-backoff');
 const { resolveLandRun, readLatestLandRun } = require('./lib/land-run-identity');
+const pressHold = require('./lib/land-press-window');
 
 const USAGE = 'usage: node scripts/land-retry-cancelled.js --sweep | --run=<id> | --stranded [--only=<land/branch>] [--dry-run]';
 if (hasHelpFlag(process.argv.slice(2))) {
@@ -108,6 +109,12 @@ function runTargeted() {
   // BRO-6015: resuming a parked run into a full queue re-parks it and spends
   // an attempt, the same check the sweep makes.
   if (d.parked && resumeSlotsNow() === 0) { console.log(`run ${runId}: parked, landing queue has no resume room yet; the sweep resumes it in order (nothing to do)`); return; }
+  if (d.parked) {
+    const hold = pressHoldState();
+    if (!hold) { console.log(`run ${runId}: press-window holds unreadable; the next sweep resumes it (nothing to do)`); return; }
+    const h = pressHold.sweepShouldSkip(runId, hold);
+    if (h.skip) { console.log(`run ${runId}: held for the press window until ${new Date(h.untilMs).toISOString()}; nothing to do`); return; }
+  }
   if (rerun(runId, run.run_attempt) === 'refused') process.exitCode = 1;
 }
 
@@ -119,6 +126,18 @@ function queueTickets() {
   const r = spawnSync('git', ['ls-remote', process.env.LAND_MUTEX_REMOTE || 'origin', 'refs/land-mutex/*'], { encoding: 'utf8', timeout: 60000 });
   if (r.status !== 0) return null;
   return require('./lib/land-mutex').parseLsRemote(r.stdout).tickets;
+}
+
+/**
+ * BRO-8903: the press-window holds under refs/land-hold on origin, as the sweep's view (holdState), or null when the remote is
+ * unreadable (callers resume: a parked run is never held on a guess). Read-only: the Land job's admit step deletes old refs
+ * (the sweep has contents: read only). A stuck hold is a ref past STUCK_GRACE whose run is STILL parked (see runSweep).
+ */
+function pressHoldState() {
+  const r = spawnSync('git', ['ls-remote', process.env.LAND_MUTEX_REMOTE || 'origin', `${pressHold.HOLD_REF_PREFIX}*`], { encoding: 'utf8', timeout: 60000 });
+  if (r.status !== 0) { console.log('::warning::could not read the press-window holds; parked runs wait for the next sweep (a resume now could re-park and spend an attempt)'); return null; }
+  // LAND_PRESS_HOLD is the emergency release: anything but 'enforce' releases every hold (see holdState).
+  return pressHold.holdState(pressHold.parseHoldRefs(r.stdout), Date.now(), { mode: process.env.LAND_PRESS_HOLD });
 }
 
 /** Land runs re-run and still queued or running (they may not hold a ticket yet). */
@@ -154,13 +173,30 @@ function runSweep() {
     if (runs.length < 100) break;
   }
   const refs = landRefs();
-  const d = decideSweep({ cancelledRuns, refs, now: Date.now() });
+  // BRO-8903: read the press-window holds ONCE, and drop held runs BEFORE decideSweep's 40-candidate cap, so a pile of
+  // held runs can never crowd out later (urgent) candidates. Stuck holds are checked here too, independent of candidates.
+  const hold = pressHoldState();
+  if (hold) {
+    for (const x of hold.stuck) {
+      if (cancelledRuns.some((r) => String(r.id) === x.runId)) {
+        console.log(`::error::press-window hold ${x.ref} ended ${new Date(x.untilMs).toISOString()} and run ${x.runId} is still cancelled: the drain never released it`);
+        process.exitCode = 1;
+      }
+    }
+  }
+  const sweepRuns = cancelledRuns.filter((r) => {
+    const h = hold ? pressHold.sweepShouldSkip(r.id, hold) : { skip: false };
+    if (h.skip) { console.log(`run ${r.id} ${r.head_branch}: held for the press window until ${new Date(h.untilMs).toISOString()}; not resumed`); }
+    return !h.skip;
+  });
+  const d = decideSweep({ cancelledRuns: sweepRuns, refs, now: Date.now() });
   if (d.action !== 'inspect') { console.log(d.reason); return; }
   // Resume room is read once, on the first parked candidate (one ls-remote +
   // two listings); until then it is unknown, so a parked step reads it.
   let slots;
   let resumed = 0;
   let evictionRerun = false;
+  let drained = 0; // BRO-8903: runs released from an ended hold this sweep
   for (const run of d.candidates) {
     // BRO-6276: only survivors of the one-call jobs check pay for the lookup below.
     const refusal = listedRunRefusal(run, { jobsOf, refs });
@@ -182,6 +218,13 @@ function runSweep() {
     // fill every free resume slot, oldest first (BRO-6015: one per sweep lost
     // each freed slot to a fresh push); one eviction re-run per sweep.
     if (r.parked && slots === undefined) slots = resumeSlotsNow();
+    if (r.parked) {
+      // BRO-8903: after a hold ends, release ITS runs one per sweep so they do not all start Test Suite fan-outs at once.
+      // The landing queue's resume room (slots) bounds the rest. Unrelated parked or urgent runs are never paced by this.
+      // Unreadable holds: wait for the next sweep (a resume could re-park and spend an attempt).
+      if (!hold) { console.log(`run ${run.id} ${run.head_branch}: press-window holds unreadable; not resumed this sweep`); continue; }
+      if (hold.draining.has(String(run.id)) && drained >= 1) { console.log(`run ${run.id} ${run.head_branch}: press-window drain, one resume per sweep; not resumed yet`); continue; }
+    }
     const step = sweepStep({ parked: Boolean(r.parked), slots, resumed, evictionRerun });
     if (step === 'stop') break;
     if (step === 'skip') { if (r.parked) console.log(`run ${run.id} ${run.head_branch}: parked, no resume room left this sweep; not resumed yet`); continue; }
@@ -192,7 +235,7 @@ function runSweep() {
       continue;
     }
     if (outcome === 'refused') continue;
-    if (step === 'resume') resumed += 1; else evictionRerun = true;
+    if (step === 'resume') { resumed += 1; if (hold && hold.draining.has(String(run.id))) drained += 1; } else evictionRerun = true;
   }
   if (resumed) console.log(`resumed ${resumed} parked run(s) this sweep`);
 }

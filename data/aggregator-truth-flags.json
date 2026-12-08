@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-06T16:18:49.889Z",
+    "generatedAt": "2026-12-07T17:49:24.123Z",
     "description": "Flagged shows with potential anomalies",
-    "totalFlagged": 5330
+    "totalFlagged": 5333
   },
   "shows": {
     "the-lost-boys-2026": {
@@ -1630,7 +1630,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (43) > maxAggregator (15) * 1.5",
+          "message": "localCount (42) > maxAggregator (15) * 1.5",
           "severity": "warning"
         }
       ]
@@ -2145,7 +2145,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (41) < maxAggregator (65) * 0.8 - missing ~24 reviews",
+          "message": "localCount (40) < maxAggregator (65) * 0.8 - missing ~25 reviews",
           "severity": "info"
         }
       ]
@@ -4120,16 +4120,6 @@
         }
       ]
     },
-    "dr-seuss-how-the-grinch-stole-christmas-2007": {
-      "title": "Dr. Seuss' How the Grinch Stole Christmas!",
-      "flags": [
-        {
-          "type": "possibly-missing",
-          "message": "localCount (0) < maxAggregator (1) * 0.8 - missing ~1 reviews",
-          "severity": "info"
-        }
-      ]
-    },
     "young-frankenstein-2007": {
       "title": "Young Frankenstein",
       "flags": [
@@ -4256,6 +4246,16 @@
         {
           "type": "likely-duplicates",
           "message": "localCount (10) > maxAggregator (1) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
+    "coram-boy-2007": {
+      "title": "Coram Boy",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (2) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -4790,6 +4790,16 @@
         }
       ]
     },
+    "after-the-night-and-the-music-2005": {
+      "title": "After the Night and the Music",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (2) > maxAggregator (1) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
     "the-25th-annual-putnam-county-spelling-bee-2005": {
       "title": "The 25th Annual Putnam County Spelling Bee",
       "flags": [
@@ -5005,7 +5015,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (1) < maxAggregator (3) * 0.8 - missing ~2 reviews",
+          "message": "localCount (2) < maxAggregator (3) * 0.8 - missing ~1 reviews",
           "severity": "info"
         }
       ]
@@ -9814,9 +9824,9 @@
       "title": "Da",
       "flags": [
         {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
+          "type": "likely-duplicates",
+          "message": "localCount (3) > maxAggregator (1) * 1.5",
+          "severity": "warning"
         }
       ]
     },
@@ -12767,6 +12777,16 @@
           "type": "no-archives",
           "message": "No aggregator archives exist for this show",
           "severity": "info"
+        }
+      ]
+    },
+    "good-vibrations-2005": {
+      "title": "Good Vibrations",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (2) > maxAggregator (1) * 1.5",
+          "severity": "warning"
         }
       ]
     },
@@ -16175,17 +16195,17 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (39) > maxAggregator (13) * 1.5",
+          "message": "localCount (40) > maxAggregator (13) * 1.5",
           "severity": "warning"
         }
       ]
     },
-    "midnight-in-the-garden-of-good-and-evil-2024": {
-      "title": "Midnight in the Garden of Good and Evil",
+    "galileo-2026": {
+      "title": "Galileo",
       "flags": [
         {
-          "type": "likely-duplicates",
-          "message": "localCount (8) > maxAggregator (4) * 1.5",
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 21 local",
           "severity": "warning"
         }
       ]
@@ -16345,12 +16365,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (41) > maxAggregator (10) * 1.5",
+          "message": "localCount (38) > maxAggregator (10) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 41 local",
+          "message": "Show Score has 0 reviews but we have 38 local",
           "severity": "warning"
         }
       ]
@@ -16635,7 +16655,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (25) > maxAggregator (12) * 1.5",
+          "message": "localCount (26) > maxAggregator (12) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17405,7 +17425,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (42) < maxAggregator (70) * 0.8 - missing ~28 reviews",
+          "message": "localCount (41) < maxAggregator (70) * 0.8 - missing ~29 reviews",
           "severity": "info"
         }
       ]
@@ -17600,7 +17620,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 21 local",
+          "message": "Show Score has 0 reviews but we have 22 local",
           "severity": "warning"
         }
       ]
@@ -17680,7 +17700,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 15 local",
+          "message": "Show Score has 0 reviews but we have 14 local",
           "severity": "warning"
         }
       ]
@@ -18700,7 +18720,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 51 local",
+          "message": "Show Score has 0 reviews but we have 53 local",
           "severity": "warning"
         }
       ]
@@ -19375,7 +19395,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 38 local",
+          "message": "Show Score has 0 reviews but we have 39 local",
           "severity": "warning"
         }
       ]
@@ -19715,12 +19735,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (33) > maxAggregator (13) * 1.5",
+          "message": "localCount (34) > maxAggregator (13) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 33 local",
+          "message": "Show Score has 0 reviews but we have 34 local",
           "severity": "warning"
         }
       ]
@@ -21335,6 +21355,16 @@
         }
       ]
     },
+    "kilgallen-off-broadway-2026": {
+      "title": "Kilgallen",
+      "flags": [
+        {
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 14 local",
+          "severity": "warning"
+        }
+      ]
+    },
     "other-desert-cities-2026": {
       "title": "Other Desert Cities",
       "flags": [
@@ -21665,7 +21695,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (38) > maxAggregator (7) * 1.5",
+          "message": "localCount (39) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21715,7 +21745,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (47) > maxAggregator (17) * 1.5",
+          "message": "localCount (48) > maxAggregator (17) * 1.5",
           "severity": "warning"
         }
       ]
@@ -22080,7 +22110,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 15 local",
+          "message": "Show Score has 0 reviews but we have 18 local",
           "severity": "warning"
         }
       ]
@@ -22170,7 +22200,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (36) > maxAggregator (6) * 1.5",
+          "message": "localCount (38) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -22495,12 +22525,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (24) > maxAggregator (4) * 1.5",
-          "severity": "warning"
-        },
-        {
-          "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 24 local",
+          "message": "localCount (25) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -23075,7 +23100,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 21 local",
+          "message": "Show Score has 0 reviews but we have 23 local",
           "severity": "warning"
         }
       ]
@@ -23460,16 +23485,6 @@
         }
       ]
     },
-    "a-christmas-carol-the-musical-off-broadway-2026": {
-      "title": "A Christmas Carol the Musical",
-      "flags": [
-        {
-          "type": "likely-duplicates",
-          "message": "localCount (9) > maxAggregator (3) * 1.5",
-          "severity": "warning"
-        }
-      ]
-    },
     "othello-off-broadway-2026": {
       "title": "Othello",
       "flags": [
@@ -23584,8 +23599,8 @@
       "title": "Annie",
       "flags": [
         {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
+          "type": "possibly-missing",
+          "message": "localCount (3) < maxAggregator (4) * 0.8 - missing ~1 reviews",
           "severity": "info"
         }
       ]
@@ -23595,7 +23610,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 17 local",
+          "message": "Show Score has 0 reviews but we have 20 local",
           "severity": "warning"
         }
       ]
@@ -23680,7 +23695,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (50) > maxAggregator (17) * 1.5",
+          "message": "localCount (53) > maxAggregator (17) * 1.5",
           "severity": "warning"
         }
       ]
@@ -25990,7 +26005,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (13) > maxAggregator (6) * 1.5",
+          "message": "localCount (14) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -26395,7 +26410,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (8) > maxAggregator (2) * 1.5",
+          "message": "localCount (9) > maxAggregator (2) * 1.5",
           "severity": "warning"
         }
       ]
@@ -26985,6 +27000,16 @@
         }
       ]
     },
+    "other-bodies-off-broadway-2026": {
+      "title": "Other Bodies",
+      "flags": [
+        {
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 11 local",
+          "severity": "warning"
+        }
+      ]
+    },
     "triumph-off-broadway-2026": {
       "title": "Triumph",
       "flags": [
@@ -27370,7 +27395,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (7) < maxAggregator (12) * 0.8 - missing ~5 reviews",
+          "message": "localCount (6) < maxAggregator (12) * 0.8 - missing ~6 reviews",
           "severity": "info"
         }
       ]
@@ -27620,7 +27645,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (12) > maxAggregator (7) * 1.5",
+          "message": "localCount (14) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -31355,12 +31380,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (44) > maxAggregator (6) * 1.5",
+          "message": "localCount (45) > maxAggregator (6) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 44 local",
+          "message": "Show Score has 0 reviews but we have 45 local",
           "severity": "warning"
         }
       ]
@@ -35850,7 +35875,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (10) > maxAggregator (1) * 1.5",
+          "message": "localCount (11) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -38977,16 +39002,6 @@
     },
     "loves-labours-lost-royal-shakespeare-regional-2024": {
       "title": "Love's Labour's Lost",
-      "flags": [
-        {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
-        }
-      ]
-    },
-    "macbeth-royal-shakespeare-regional-2025": {
-      "title": "Macbeth",
       "flags": [
         {
           "type": "no-archives",
@@ -45425,7 +45440,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (17) < maxAggregator (62) * 0.8 - missing ~45 reviews",
+          "message": "localCount (18) < maxAggregator (62) * 0.8 - missing ~44 reviews",
           "severity": "info"
         }
       ]
@@ -51555,7 +51570,7 @@
         }
       ]
     },
-    "life-and-times-of-michael-k-regional-2027": {
+    "life-and-times-of-michael-k-regional-2025": {
       "title": "Life & Times of Michael K",
       "flags": [
         {
@@ -53235,16 +53250,6 @@
         }
       ]
     },
-    "aida-off-broadway-2024": {
-      "title": "Aida",
-      "flags": [
-        {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
-        }
-      ]
-    },
     "the-old-man-and-the-old-moon-regional-2026": {
       "title": "The Old Man and The Old Moon",
       "flags": [
@@ -53382,6 +53387,16 @@
           "type": "no-archives",
           "message": "No aggregator archives exist for this show",
           "severity": "info"
+        }
+      ]
+    },
+    "second-best-off-west-end-2025": {
+      "title": "Second Best",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (13) > maxAggregator (8) * 1.5",
+          "severity": "warning"
         }
       ]
     },
@@ -53840,7 +53855,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (10) > maxAggregator (4) * 1.5",
+          "message": "localCount (11) > maxAggregator (4) * 1.5",
           "severity": "warning"
         }
       ]
@@ -53910,7 +53925,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (36) > maxAggregator (7) * 1.5",
+          "message": "localCount (41) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -53927,6 +53942,16 @@
     },
     "lifeview-off-broadway-2026": {
       "title": "LifeView",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "a-christmas-for-the-birds-regional-2026": {
+      "title": "A Christmas for the Birds",
       "flags": [
         {
           "type": "no-archives",

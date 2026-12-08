@@ -26,16 +26,29 @@ test('health-check.js emits the skeptic row into the digest (fails if the wiring
 
 test('checkSkepticReview runs for real and returns one row (unmeasurable where the log is absent)', () => {
   const { checkSkepticReview } = require('../health-check.js');
-  const rows = checkSkepticReview();
+  const os = require('os'); const path = require('path');
+  // A fixture root, never the live ledger (BRO-8998: the live-data-lane gate keeps bot data out of blocking tests).
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skeptic-digest-'));
+  const absent = checkSkepticReview(root);
+  assert.equal(absent.length, 1);
+  assert.equal(absent[0].name, 'Skeptic review: gate telemetry');
+  assert.equal(absent[0].status, 'warn');
+  assert.equal(absent[0].unmeasurable, true);
+  fs.mkdirSync(path.join(root, 'data', 'audit'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'data', 'audit', 'session-retro.jsonl'), JSON.stringify({ sessionId: 's', recordedAt: new Date().toISOString(), gates: {}, skeptic: { runs: 1, gapsFound: 1, gapsAnswered: 1, errors: 0 } }) + '\n');
+  const rows = checkSkepticReview(root);
   assert.equal(rows.length, 1);
-  assert.equal(rows[0].name, 'Skeptic review: gate telemetry');
   assert.ok(['pass', 'warn'].includes(rows[0].status));
+  assert.ok(!rows[0].unmeasurable, 'a retro file in the root is read');
+  fs.rmSync(root, { recursive: true, force: true });
 });
 
 test('writer logs to the same canonical root the digest reads (worktree rows must not be lost)', () => {
   const src = fs.readFileSync(new URL('../lib/skeptic-review-stop.mjs', import.meta.url), 'utf8');
   assert.match(src, /const LOG = path\.join\(canonicalRoot\(\), '\.cache', 'skeptic-review-stop\.log'\)/);
-  assert.match(healthSrc, /infraReviewLedgerRoot\(\), '\.cache', 'skeptic-review-stop\.log'/);
+  // BRO-8998: the root is a parameter (tests pass a fixture) whose default is still the canonical ledger root.
+  assert.match(healthSrc, /function checkSkepticReview\(root = infraReviewLedgerRoot\(\)\)/);
+  assert.match(healthSrc, /path\.join\(root, '\.cache', 'skeptic-review-stop\.log'\)/);
 });
 
 test('log-absent fallback counts [VE:SKEPTIC] hits from session-retro rows in the last 7 days (fails without the fallback)', () => {
@@ -65,9 +78,19 @@ test('BRO-7872: digest shows ship-check skeptic outcomes (runs, gaps found/answe
     { sessionId: 'c', recordedAt: '2026-11-19T11:00:00Z', gates: {}, skeptic: { runs: 0, gapsFound: 0, gapsAnswered: 0, errors: 0 } },
     { sessionId: 'old', recordedAt: '2026-11-01T12:00:00Z', skeptic: { runs: 9, gapsFound: 9, gapsAnswered: 0, errors: 0 } },
   ];
-  assert.deepEqual(skepticOutcomesFromRetro(rows, now), { sessions: 2, runs: 4, gapsFound: 4, gapsAnswered: 2, gapsRanBeforeLastEdit: 1, errors: 1, sessionsWithUnanswered: 1 }, 'latest row per session (a row without gapsRanBeforeLastEdit reads as 0)');
+  assert.deepEqual(skepticOutcomesFromRetro(rows, now), { sessions: 2, runs: 4, gapsFound: 4, gapsAnswered: 2, gapsRanBeforeLastEdit: 1, gapsUnrunnable: 0, errors: 1, sessionsWithUnanswered: 1 }, 'latest row per session (a row without gapsRanBeforeLastEdit reads as 0)');
   assert.match(computeSkepticFromRetro(rows, now).message, /ship-check skeptic runs: 4 runs in 2 sessions, 4 gaps found, 2 answered \(1 sessions left gaps unanswered; 1 "ran" answers older than a later code edit\), 1 errors/);
   assert.match(computeSkepticReviewDigest([], skepticOutcomesFromRetro(rows, now)).message, /4 gaps found, 2 answered/);
   assert.doesNotMatch(computeSkepticReviewDigest([]).message, /ship-check skeptic/, 'log-only call unchanged');
   assert.ok(healthSrc.includes('skepticOutcomesFromRetro'), 'health-check log path no longer reports outcomes');
+});
+
+test('BRO-8998: a gap with no runnable check is not counted as left unanswered', () => {
+  const now = Date.parse('2026-12-08T12:00:00Z');
+  const rows = [{ sessionId: 'u', recordedAt: '2026-12-08T11:00:00Z', gates: {}, skeptic: { runs: 1, gapsFound: 2, gapsAnswered: 1, gapsUnrunnable: 1, errors: 0 } }];
+  const { skepticOutcomesFromRetro } = require('../lib/skeptic-review-digest.js');
+  const o = skepticOutcomesFromRetro(rows, now);
+  assert.equal(o.sessionsWithUnanswered, 0);
+  assert.equal(o.gapsUnrunnable, 1);
+  assert.match(computeSkepticReviewDigest([], o).message, /1 had no runnable check/);
 });

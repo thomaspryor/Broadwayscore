@@ -248,6 +248,7 @@ jobs:
       # still is: the lane keeps its lease until "Release night lease" runs after the push (BRO-6618).
       OPENING_NIGHT_LANE_HOLDER: gha-${{ github.run_id }}
       OPENING_NIGHT_LANE_INBOX_DISABLED: ${{ vars.OPENING_NIGHT_LANE_INBOX_DISABLED }}  # BRO-7741 kill switch: true = lane ignores the manual inbox
+      OPENING_NIGHT_LANE_NIGHT_CAP: ${{ vars.OPENING_NIGHT_LANE_NIGHT_CAP }}  # BRO-8908 kill switch: set the repo variable to 0 to turn the per-night open-build cap off (unset = on)
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -305,6 +306,10 @@ jobs:
           OPENING_NIGHT_LANE_WINDOW_MIN: '270'
           # BRO-7280: with the pre-embargo window on, the lane starts up to 60 min earlier and runs this long instead.
           OPENING_NIGHT_LANE_WINDOW_PREEMBARGO_MIN: '275'
+          # BRO-8906: must equal this step's timeout-minutes (tests/unit/lane-runner-stop-margin.test.mjs checks). The lane ends
+          # discovery early enough, and caps its verified-live polling, so everything is over 10+ min before the step is killed.
+          # The effective discovery window is therefore min(window, cap - 10 - 15) = 260 min, shorter than the 270/275 above.
+          OPENING_NIGHT_LANE_STEP_CAP_MIN: '285'
           LANE_PREEMBARGO_DIRECT_ONLY: ${{ needs.night-wait.outputs.preembargo }}
           # BRO-7283: comparative settle kill switch (default off; opening-night-lane-switch.yml sets it to true).
           LANE_COMPARATIVE_SETTLE_ENABLED: ${{ vars.LANE_COMPARATIVE_SETTLE_ENABLED }}
@@ -312,6 +317,12 @@ jobs:
           OPENING_NIGHT_LANE_DEPLOY_DISPATCH: '1'
           # BRO-8658: each verified-live batch nudges opening-night-broadcast.yml (coalesced, draft only; scripts/lib/broadcast-dispatch.js).
           OPENING_NIGHT_LANE_BROADCAST_DISPATCH: '1'
+          # BRO-8909 W2a: after each deploy dispatch, ask publish-show-refresh.yml for this show. shadow = write=false (plans
+          # and checks parity, writes nothing); on = writes the show page, reviews.json and homepage overlay to the store.
+          # Clamped to shadow or off until stage 3 lands (arming is a reviewed edit of this line, never a repo variable alone):
+          # repo variable OPENING_NIGHT_LANE_STORE_REFRESH=off is the kill switch; any other value, 'on' included, means shadow.
+          # Read once when the lane step starts: flipping the variable stops dispatches from the next lane run, not this one.
+          OPENING_NIGHT_LANE_STORE_REFRESH: ${{ vars.OPENING_NIGHT_LANE_STORE_REFRESH == 'off' && 'off' || 'shadow' }}
           # Per-call and per-review LLM budgets, the poller's values (opening-night-poller.yml, BRO-6549). Without them
           # llm-call-budget.js allows 300s per call and no review budget, so one hung model call stalls every review
           # behind it for up to 5 min on press night (Wanted 2026-11-08 pre-flight review).
@@ -394,6 +405,33 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
           overwrite: true
+
+      # BRO-8905: the night's lane ledger (each review's discovery time and the outlet page's own publish instant) for the
+      # press-night grader. A distinct name from the shadow job's lane-shadow-* artifact, which overwrite:true would replace.
+      # The grader's probe imports it (press-night-probe.yml); the same lines are also echoed to this job's log.
+      - name: Upload the lane ledger
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lane-ledger-${{ inputs.show }}-${{ inputs.night }}
+          path: data/opening-night/ledger
+          if-no-files-found: ignore
+          retention-days: 90
+          overwrite: true
+
+      # BRO-8906: the core-data checkout and the lane's local rebuild leave tracked public files modified in this workspace
+      # (public/data, data/audience-reviews-lbo.json, data/awards.json ...). Nothing pushes them (lane core publishing does that,
+      # from its own clone), but push-with-retry then sets them aside (autostash) and conflicts when main moves: the Galileo night
+      # 2026-12-06 failure. Reset EVERY dirty tracked file except the ones a later step of this job stages, so a new leftover
+      # file can never bring it back. The keep-list is scripts/lib/opening-night-lane/lane-discard-leftovers.js; the unit test
+      # fails if it drifts from this job's own `git add` lines. Later steps read only untracked data/shows.json and
+      # data/reviews.json and the kept alert files, so nothing they need is reset.
+      - name: Discard the lane's local leftovers on tracked files (BRO-8906)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/lib/opening-night-lane/lane-discard-leftovers.js
 
       # BRO-6620: an explicit stood-down marker for LANE_ONLY_MARKETS. The old path (Express retry dispatch, poller
       # rebuild/deploy) reads data/opening-night/lane-stood-down/<show>__<night>.json, never this job's conclusion, and

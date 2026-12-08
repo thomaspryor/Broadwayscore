@@ -1,19 +1,21 @@
 {
-  "updatedAt": "2026-12-06T11:23:04.846Z",
-  "scanned": 5097,
-  "showsWithViolations": 123,
-  "totalViolations": 152,
-  "newSinceLastRun": 0,
+  "updatedAt": "2026-12-08T13:39:37.246Z",
+  "scanned": 5108,
+  "showsWithViolations": 124,
+  "totalViolations": 153,
+  "newSinceLastRun": 1,
   "handled": {
-    "not-shipped": 66,
-    "temporal-override-low-confidence": 1021,
+    "not-shipped": 67,
+    "temporal-override-low-confidence": 1019,
     "duplicate-not-shipped": 56,
     "rebuild-skip-audit": 31,
     "manual-clear-reason": 12,
     "self-healed": 75,
     "prior-run-or-tour-leg": 53
   },
-  "newViolationKeys": [],
+  "newViolationKeys": [
+    "speculations-off-west-end-2026::aviewfromrowjay--jay.json"
+  ],
   "violationKeys": [
     "titanique-2026::pages-on-stages--mason-pilevsky.json",
     "cats-the-jellicle-ball-2026::nytg--kyle-turner.json",
@@ -103,6 +105,7 @@
     "a-small-and-quiet-light-off-west-end-2026::plays-international--maryam-philpott.json",
     "a-christmas-carol-the-musical-off-broadway-2026::front-row-center--brittany-crowell.json",
     "sylvia-west-end-2023::standard--nick-curtis.json",
+    "speculations-off-west-end-2026::aviewfromrowjay--jay.json",
     "fly-you-fools-off-west-end-2026::the-spy-in-the-stalls--hannah-bothelton.json",
     "fly-you-fools-off-west-end-2026::thereviewshub--jane-darcy.json",
     "crybabies-the-scaring-off-west-end-2026::london-box-office--stuart-king.json",
@@ -1802,7 +1805,7 @@
     {
       "showId": "a-christmas-carol-the-musical-off-broadway-2026",
       "title": "A Christmas Carol the Musical",
-      "openingDate": null,
+      "openingDate": "2026-11-29",
       "message": "front-row-center/Brittany Crowell (front-row-center--brittany-crowell.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a valid review of 'A Christmas Carol' (by Jack Thorne, directed by Matthew Warchus) with full cast and creative  — https://thefrontrowcenter.com/2026/12/a-christmas-carol-4/",
       "violations": [
         {
@@ -1837,6 +1840,27 @@
           "cvIssues": [
             "Venue mismatch: Review describes Royal Albert Hall, which is NOT an Off-West End theater (it is a major concert hall/arena)",
             "Text is truncated mid-sentence ('Alex Gaumond's Hardie is a waffly, ageing hipster, Jay')"
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "speculations-off-west-end-2026",
+      "title": "Speculations",
+      "openingDate": "2026-11-05",
+      "message": "aviewfromrowjay/Jay (aviewfromrowjay--jay.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: [OVERRIDE: review within 31d of opening, likely correct production] This is a valid review of 'Speculations' by Torben B — https://www.aviewfromrowjay.com/p/review-speculations",
+      "violations": [
+        {
+          "filename": "aviewfromrowjay--jay.json",
+          "url": "https://www.aviewfromrowjay.com/p/review-speculations",
+          "outletId": "aviewfromrowjay",
+          "criticName": "Jay",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": "[OVERRIDE: review within 31d of opening, likely correct production] This is a valid review of 'Speculations' by Torben B",
+          "cvIssues": [
+            "Review does not name Marylebone Theatre or any specific Off-West End venue",
+            "Review credits director Trevor Nunn (former National Theatre artistic director), whose involvement with an Off-West End production in 2026 is implausible and suggests a different production run"
           ]
         }
       ]

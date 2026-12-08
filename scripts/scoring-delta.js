@@ -378,12 +378,18 @@ function isSignificant({ cannotAutoVerify = false, dataInputDrift = false, llmIn
 // loop. It cannot see an inclusion-affecting change with NO logExclusion(
 // call anywhere nearby. The formerly silent no-score branch now logs
 // skippedNoScore (BRO-925), and exact/prefix dedup skips log skippedDuplicate
-// (BRO-2453), but a new silent branch could still escape. Closing that class would
-// mean extracting the real per-file decision chain into a pure function
-// shared by rebuild-all-reviews.js and this replay — a larger refactor than
-// this fix, tracked separately. This detector's guarantee is narrower: any
-// diff near an EXISTING (or newly-added) logExclusion( call site — the shape
-// of the actual task #1926 incident — cannot silently report "safe".
+// (BRO-2453). A NEW silent branch is now caught by findSilentLoopReturns()
+// below (scripts/scoring-delta-silent-return.test.mjs): every `return;` in the
+// per-review loop must have a logExclusion( earlier in its enclosing block
+// (a heuristic, not control-flow analysis: a conditional or unrelated earlier
+// log can still cover it), or carry a `// silent-return-ok: <reason>` note.
+// It only sees bare `return;` (the loop's drop form); value returns come from
+// nested helper callbacks, which a regex cannot tell apart.
+// Removing the mirror itself means extracting the real per-file decision
+// chain into a pure function shared by rebuild-all-reviews.js and this
+// replay — a larger refactor, tracked separately. This detector's guarantee
+// is narrower: any diff near an EXISTING (or newly-added) logExclusion( call
+// site — the shape of the actual task #1926 incident — cannot silently report "safe".
 const REBUILD_LOOP_FILE = 'scripts/rebuild-all-reviews.js';
 const EXCLUSION_PROXIMITY_WINDOW = 12; // lines of slack around a logExclusion( call
 
@@ -395,6 +401,109 @@ function findLogExclusionSites(source) {
     if (m) sites.push({ line: idx + 1, statKey: m[1] });
   });
   return sites;
+}
+
+// Blank out string, template, regex and comment contents (newlines kept) so
+// brace counting only sees code braces. Template ${...} bodies stay as code.
+function codeOnly(source) {
+  const out = source.split('');
+  const blank = (i) => { if (out[i] !== '\n') out[i] = ' '; };
+  const tplStack = []; // brace depth inside each open ${ ... }
+  let i = 0;
+  let lastSig = ''; // last significant code char, for regex-vs-divide
+  let lastWord = '';
+  const n = source.length;
+  const scanTemplate = () => { // i is just past an opening backtick or a closing } of ${}
+    while (i < n) {
+      const c = source[i];
+      if (c === '\\') { blank(i); blank(i + 1); i += 2; continue; }
+      if (c === '`') { i++; lastSig = '`'; return; }
+      if (c === '$' && source[i + 1] === '{') { i += 2; tplStack.push(0); lastSig = '{'; return; }
+      blank(i); i++;
+    }
+  };
+  while (i < n) {
+    const c = source[i];
+    const d = source[i + 1];
+    if (c === '/' && d === '/') { while (i < n && source[i] !== '\n') { blank(i); i++; } continue; }
+    if (c === '/' && d === '*') { blank(i); blank(i + 1); i += 2; while (i < n && !(source[i] === '*' && source[i + 1] === '/')) { blank(i); i++; } blank(i); blank(i + 1); i += 2; continue; }
+    if (c === '"' || c === "'") {
+      i++;
+      while (i < n && source[i] !== c && source[i] !== '\n') { if (source[i] === '\\') { blank(i); i++; } blank(i); i++; }
+      i++; lastSig = c; continue;
+    }
+    if (c === '`') { i++; scanTemplate(); continue; }
+    if (c === '/' && (/[(,=:[!&|?{};+\-*%<>~^]/.test(lastSig) || lastSig === '' || /^(return|typeof|case|in|of|void|throw)$/.test(lastWord))) {
+      i++; let inClass = false;
+      while (i < n && source[i] !== '\n') {
+        const r = source[i];
+        if (r === '\\') { blank(i); blank(i + 1); i += 2; continue; }
+        if (r === '[') inClass = true; else if (r === ']') inClass = false;
+        else if (r === '/' && !inClass) break;
+        blank(i); i++;
+      }
+      i++; lastSig = '/'; lastWord = ''; continue;
+    }
+    if (tplStack.length) {
+      if (c === '{') tplStack[tplStack.length - 1]++;
+      else if (c === '}') {
+        if (tplStack[tplStack.length - 1] === 0) { tplStack.pop(); i++; scanTemplate(); continue; }
+        tplStack[tplStack.length - 1]--;
+      }
+    }
+    if (/[A-Za-z0-9_$]/.test(c)) {
+      let j = i; while (j < n && /[A-Za-z0-9_$]/.test(source[j])) j++;
+      lastWord = source.slice(i, j); lastSig = 'w'; i = j; continue;
+    }
+    if (!/\s/.test(c)) { lastSig = c; lastWord = ''; }
+    i++;
+  }
+  return out.join('');
+}
+
+// BRO-2453: every `return;` inside rebuild-all-reviews.js's per-review loop
+// (`files.forEach(file => { ... })`) drops the current file. Each one must
+// call logExclusion( in its OWN block (same brace depth, before the return; a
+// call in a nested if/catch does not count), or carry a
+// `// silent-return-ok: <reason>` note on the return line or the line above.
+// Throws (fails closed) if either loop anchor is missing.
+const LOOP_START_RE = /^\s*files\.forEach\(file => \{\s*$/;
+const SILENT_OK_RE = /\/\/\s*silent-return-ok:\s*\S/;
+function findSilentLoopReturns(source) {
+  const raw = source.split('\n');
+  const startLines = raw.map((l, idx) => (LOOP_START_RE.test(l) ? idx : -1)).filter(idx => idx >= 0);
+  if (startLines.length !== 1) throw new Error(`findSilentLoopReturns: expected exactly 1 per-review loop start, found ${startLines.length}`);
+  const code = codeOnly(source);
+  const lineStarts = [0];
+  for (let k = 0; k < code.length; k++) if (code[k] === '\n') lineStarts.push(k + 1);
+  const lineOf = (pos) => { let lo = 0, hi = lineStarts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lineStarts[mid] <= pos) lo = mid; else hi = mid - 1; } return lo; };
+  const open = code.indexOf('{', lineStarts[startLines[0]]);
+  let depth = 0, close = -1;
+  for (let k = open; k < code.length; k++) {
+    if (code[k] === '{') depth++;
+    else if (code[k] === '}' && --depth === 0) { close = k; break; }
+  }
+  if (close < 0 || !/^\s*\}\);/.test(raw[lineOf(close)])) throw new Error('findSilentLoopReturns: per-review loop end `});` not found');
+  const returns = [];
+  const silent = [];
+  const re = /\breturn\s*;/g;
+  re.lastIndex = open;
+  let m;
+  while ((m = re.exec(code)) && m.index < close) {
+    const line = lineOf(m.index);
+    returns.push(line + 1);
+    let d = 0, sameDepth = '';
+    for (let k = m.index - 1; k > open; k--) {
+      const c = code[k];
+      if (c === '}') d++;
+      else if (c === '{') { if (d === 0) break; d--; }
+      else if (d === 0) sameDepth = c + sameDepth;
+    }
+    if (/\blogExclusion\s*\(/.test(sameDepth)) continue;
+    if (SILENT_OK_RE.test(raw[line]) || (line > 0 && SILENT_OK_RE.test(raw[line - 1]))) continue;
+    silent.push({ line: line + 1, text: raw[line].trim() });
+  }
+  return { loopStart: startLines[0] + 1, loopEnd: lineOf(close) + 1, returns, silent };
 }
 
 // Parses `@@ -oldStart,oldLen +newStart,newLen @@` unified-diff hunk headers.
@@ -2488,7 +2597,7 @@ function main() {
   process.exit(significant ? 2 : 0);
 }
 
-module.exports = { listingPatternsKey, INCLUSION_FILES, SCORE_VALUE_FILES, LLM_INPUT_FILES, gitDiffHasChanges, changedFiles, isSignificant, ensureBaseRef, decideInclusion, FLAG_FIELDS, findLogExclusionSites, parseUnifiedHunks, computeTouchedSites, detectRebuildLoopTouch };
+module.exports = { listingPatternsKey, INCLUSION_FILES, SCORE_VALUE_FILES, LLM_INPUT_FILES, gitDiffHasChanges, changedFiles, isSignificant, ensureBaseRef, decideInclusion, FLAG_FIELDS, findLogExclusionSites, findSilentLoopReturns, parseUnifiedHunks, computeTouchedSites, detectRebuildLoopTouch };
 
 // What this run measured, stamped with its real exit code for the Stop hook
 // (BRO-5270). Set once main() starts real work, so --help leaves no stamp.

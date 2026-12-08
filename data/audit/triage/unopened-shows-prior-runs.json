@@ -1,30 +1,43 @@
 {
-  "generatedAt": "2026-12-05T23:30:25.330Z",
+  "generatedAt": "2026-12-08T05:02:29.546Z",
   "linearIssue": "BRO-80",
-  "scannedShows": 6324,
+  "scannedShows": 6340,
   "flaggedShows": 36,
-  "flaggedFiles": 107,
-  "readmissionRiskFiles": 2,
+  "flaggedFiles": 103,
+  "readmissionRiskFiles": 4,
   "readmissionRisks": [
-    {
-      "showId": "midnight-in-the-garden-of-good-and-evil-2024",
-      "file": "wsj--charles-isherwood.json",
-      "publishDate": "2024-07-25",
-      "outletId": "wsj"
-    },
     {
       "showId": "counting-and-cracking-off-broadway-2026",
       "file": "theater-life--samuel-l-leiter.json",
       "publishDate": "2024-09-23T07:42:13",
       "outletId": "theater-life"
+    },
+    {
+      "showId": "the-white-factory-off-west-end-2026",
+      "file": "guardian--mark-lawson.json",
+      "publishDate": "2023-09-28",
+      "outletId": "guardian"
+    },
+    {
+      "showId": "the-white-factory-off-west-end-2026",
+      "file": "thestage--holly-omahony.json",
+      "publishDate": "2023-09-28",
+      "outletId": "thestage"
+    },
+    {
+      "showId": "the-white-factory-off-west-end-2026",
+      "file": "timeout-london--andrzej-lukowski.json",
+      "publishDate": "2023-09-28",
+      "outletId": "timeout-london"
     }
   ],
   "unevaluatedFiles": 0,
   "unevaluated": [],
   "unreadableFiles": 0,
   "byVerdict": {
-    "likely-contamination": 18,
-    "needs-human-review": 18
+    "likely-contamination": 17,
+    "needs-human-review": 18,
+    "likely-single-prior-run": 1
   },
   "shows": [
     {
@@ -834,110 +847,6 @@
       ]
     },
     {
-      "showId": "stick-man-off-west-end-2026",
-      "title": "Stick Man",
-      "market": "west-end",
-      "status": "previews",
-      "venue": "Bloomsbury Theatre",
-      "previewsStartDate": "2026-12-03",
-      "openingDate": null,
-      "verdict": "likely-contamination",
-      "reasoning": "6/6 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
-      "stats": {
-        "count": 6,
-        "distinctYears": [
-          2011,
-          2016,
-          2017,
-          2025
-        ],
-        "spanDays": 5237,
-        "flaggedCount": 6,
-        "venueMentionCount": 2
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "hampstead-highgate-express--bridget-galton.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "hampstead-highgate-express",
-          "criticName": "Bridget Galton",
-          "publishDate": "2016-11-24",
-          "url": "https://www.hamhigh.co.uk/things-to-do/21364219.stick-man-leicester-square-theatre-review-kept-five-year-old-companions-enchanted-delighted/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "londonpubtheatres--paula-david.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "londonpubtheatres",
-          "criticName": "Paula David",
-          "publishDate": "2025-12-07",
-          "url": "https://www.londonpubtheatres.com/review-stick-man-at-bloomsbury-theatre-4-dec-2025-4-jan-2026",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "londontheatre1--laura-jane-foley.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "londontheatre1",
-          "criticName": "Laura-Jane Foley",
-          "publishDate": "2017-10-29",
-          "url": "https://www.londontheatre1.com/reviews/review-stick-man-leicester-square-theatre/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "musicaltheatremusings--sarah-mcpartlan.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "musicaltheatremusings",
-          "criticName": "Sarah McPartlan",
-          "publishDate": "2025-12-07",
-          "url": "https://musicaltheatremusings.co.uk/stick-man-bloomsbury-theatre/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "plays-to-see--rivka-jacobson.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "plays-to-see",
-          "criticName": "Rivka Jacobson",
-          "publishDate": "2025-12-08",
-          "url": "https://playstosee.com/reviews/stick-man-children-theatre/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "whatsonstage--michael-coveney.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "whatsonstage",
-          "criticName": "Michael Coveney",
-          "publishDate": "2011-08-07",
-          "url": "https://www.whatsonstage.com/news/stick-man-live-on-stage_7898/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
       "showId": "hallelujah-baby-off-broadway-2026",
       "title": "Hallelujah, Baby!",
       "market": "broadway",
@@ -1082,68 +991,6 @@
           "publishDate": "2025-02-18",
           "url": "https://www.whatsonstage.com/news/richard-ii-at-bridge-theatre-review-jonathan-bailey-is-a-vicious-monarch_1665507/",
           "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
-      "showId": "midnight-in-the-garden-of-good-and-evil-2024",
-      "title": "Midnight in the Garden of Good and Evil",
-      "market": "broadway",
-      "status": "announced",
-      "venue": null,
-      "previewsStartDate": null,
-      "openingDate": null,
-      "verdict": "likely-contamination",
-      "reasoning": "2/3 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
-      "stats": {
-        "count": 3,
-        "distinctYears": [
-          2024
-        ],
-        "spanDays": 15,
-        "flaggedCount": 2,
-        "venueMentionCount": 0
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "splash-magazines--jessie-bond.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "splash-magazines",
-          "criticName": "Jessie Bond",
-          "publishDate": "2024-07-09T13:09:20-04:00",
-          "url": "https://chicago.splashmags.com/index.php/2024/07/midnight-in-the-garden-of-good-and-evil-review-immaculate-vibes/#gsc.tab=0",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "variety--steven-oxman.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "variety",
-          "criticName": "Steven Oxman",
-          "publishDate": "2024-07-09T13:09:20-04:00",
-          "url": "https://variety.com/2024/legit/reviews/midnight-in-the-garden-of-good-and-evil-review-musical-goodman-theatre-1236063818/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "wsj--charles-isherwood.json",
-          "readmissionRisk": "readmits-on-open",
-          "beforeReason": "prematureForUnopenedShow",
-          "afterReason": null,
-          "outletId": "wsj",
-          "criticName": "Charles Isherwood",
-          "publishDate": "2024-07-25",
-          "url": "https://www.wsj.com/articles/midnight-in-the-garden-of-good-and-evil-review-chicago-goodman-j-harrison-ghee-jason-robert-brown-taylor-mac-4c080607",
-          "wrongProduction": false,
           "wrongShow": false,
           "evaluationError": null
         }
@@ -1455,6 +1302,122 @@
           "criticName": "Stuart King",
           "publishDate": "2025-08-08",
           "url": "https://www.londonboxoffice.co.uk/news/post/romeo-juliet-stratford-east-review",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        }
+      ]
+    },
+    {
+      "showId": "the-white-factory-off-west-end-2026",
+      "title": "The White Factory",
+      "market": "west-end",
+      "status": "announced",
+      "venue": "Marylebone Theatre",
+      "previewsStartDate": null,
+      "openingDate": null,
+      "verdict": "likely-single-prior-run",
+      "reasoning": "3 premature-scored review(s) cluster within a 0-day window (single run pattern), 0 already flagged. 1/3 review texts mention the show's own venue (\"Marylebone Theatre\") — supports same-venue return.",
+      "stats": {
+        "count": 3,
+        "distinctYears": [
+          2023
+        ],
+        "spanDays": 0,
+        "flaggedCount": 0,
+        "venueMentionCount": 1
+      },
+      "suggestedPriorRun": {
+        "venue": "Marylebone Theatre",
+        "reviewDateRangeStart": "2023-09-28",
+        "reviewDateRangeEnd": "2023-09-28",
+        "note": "reviewDateRange is derived from review publish dates, NOT the run's real opening/closing dates — confirm actual dates via Playbill/IBDB before declaring show.priorRuns."
+      },
+      "reviews": [
+        {
+          "file": "guardian--mark-lawson.json",
+          "readmissionRisk": "readmits-on-open",
+          "beforeReason": "prematureForUnopenedShow",
+          "afterReason": null,
+          "outletId": "guardian",
+          "criticName": "Mark Lawson",
+          "publishDate": "2023-09-28",
+          "url": "https://www.theguardian.com/stage/2023/sep/21/the-white-factory-review-marylebone-theatre-london-dmitry-glukhovsky",
+          "wrongProduction": false,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "thestage--holly-omahony.json",
+          "readmissionRisk": "readmits-on-open",
+          "beforeReason": "prematureForUnopenedShow",
+          "afterReason": null,
+          "outletId": "thestage",
+          "criticName": "Holly O'Mahony",
+          "publishDate": "2023-09-28",
+          "url": "https://www.thestage.co.uk/reviews/the-white-factory-review-marylebone-theatre-london-by-dmitry-glukhovsky",
+          "wrongProduction": false,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "timeout-london--andrzej-lukowski.json",
+          "readmissionRisk": "readmits-on-open",
+          "beforeReason": "prematureForUnopenedShow",
+          "afterReason": null,
+          "outletId": "timeout-london",
+          "criticName": "Andrzej Lukowski",
+          "publishDate": "2023-09-28",
+          "url": "https://www.timeout.com/london/theatre/the-white-factory-review",
+          "wrongProduction": false,
+          "wrongShow": false,
+          "evaluationError": null
+        }
+      ]
+    },
+    {
+      "showId": "midnight-in-the-garden-of-good-and-evil-2024",
+      "title": "Midnight in the Garden of Good and Evil",
+      "market": "broadway",
+      "status": "announced",
+      "venue": null,
+      "previewsStartDate": null,
+      "openingDate": null,
+      "verdict": "likely-contamination",
+      "reasoning": "2/2 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
+      "stats": {
+        "count": 2,
+        "distinctYears": [
+          2024
+        ],
+        "spanDays": 0,
+        "flaggedCount": 2,
+        "venueMentionCount": 0
+      },
+      "suggestedPriorRun": null,
+      "reviews": [
+        {
+          "file": "splash-magazines--jessie-bond.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "splash-magazines",
+          "criticName": "Jessie Bond",
+          "publishDate": "2024-07-09T13:09:20-04:00",
+          "url": "https://chicago.splashmags.com/index.php/2024/07/midnight-in-the-garden-of-good-and-evil-review-immaculate-vibes/#gsc.tab=0",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "variety--steven-oxman.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "variety",
+          "criticName": "Steven Oxman",
+          "publishDate": "2024-07-09T13:09:20-04:00",
+          "url": "https://variety.com/2024/legit/reviews/midnight-in-the-garden-of-good-and-evil-review-musical-goodman-theatre-1236063818/",
           "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null

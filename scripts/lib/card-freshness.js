@@ -32,7 +32,7 @@ function extractCardIds(texts, max = MAX_CARDS) {
 }
 
 function latestComment(issue) {
-  const nodes = (issue && issue.comments && issue.comments.nodes) || [];
+  const nodes = ((issue && issue.comments && issue.comments.nodes) || []).filter((n) => !/^\s*LOCKED-VERIFY:/.test(String((n && n.body) || ''))); // BRO-9010: lock metadata is not an update
   if (!nodes.length) return null;
   return nodes.reduce((a, b) => (String(b.createdAt) > String(a.createdAt) ? b : a));
 }

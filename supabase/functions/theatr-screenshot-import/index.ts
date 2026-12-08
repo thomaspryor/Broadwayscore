@@ -194,6 +194,8 @@ Deno.serve(async (req) => {
     return json(req, { ok: true, entries, unreadableImages: unreadable, dropped });
   } catch (e) {
     console.error('theatr-screenshot-import error:', e);
-    return json(req, { ok: false, error: 'internal' }, 500);
+    // `details` rides to Sentry via the client's instrumentedFetch, so a 500 names its cause (BRO-8972).
+    const details = e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 200) : String(e).slice(0, 200);
+    return json(req, { ok: false, error: 'internal', details }, 500);
   }
 });

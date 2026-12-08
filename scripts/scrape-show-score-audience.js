@@ -22,6 +22,7 @@
 // renders); these SB-primary scripts used to be unmetered, so raise the default.
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
+const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
 const { servesUkPageForUsShow, allowsUkShowScorePage, isUkPageForShow, pageRatingOf, storedRatingMatchesPage } = require('./lib/show-score-canonical');
 const { removeSourceWithTombstone } = require('./lib/reconcile-audience-buzz');
 const fs = require('fs');
@@ -31,6 +32,7 @@ const { calculateCombinedScore, getDesignation } = require('./lib/audience-weigh
 const { isSourceFresh } = require('./lib/audience-freshness');
 const { validatePageMatchesShow } = require('./lib/page-validator');
 const { checkShowScorePage } = require('./lib/show-score-page-check');
+const { ratingFromJsonLd, isPlausibleShowScorePercent } = require('./lib/show-score-rating-scale'); // BRO-8960
 const { checkPageProductionWindow } = require('./lib/show-score-production-window');
 const { removeWrongProductionShowScore } = require('./lib/show-score-wrong-production');
 const { isLondonMarket } = require('./lib/venue-classification');
@@ -580,26 +582,20 @@ function extractAudienceData(html, showId) {
     reviewCount: null,
   };
 
-  // Method 1: Extract from JSON-LD (most reliable)
-  const jsonLdMatch = html.match(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi);
-  if (jsonLdMatch) {
-    for (const match of jsonLdMatch) {
-      try {
-        const jsonContent = match.replace(/<script[^>]*>/, '').replace(/<\/script>/, '');
-        const data = JSON.parse(jsonContent);
-        if (data.aggregateRating) {
-          result.score = data.aggregateRating.ratingValue;
-          result.reviewCount = data.aggregateRating.reviewCount;
-          break;
-        }
-      } catch (e) {
-        // Skip invalid JSON-LD
-      }
-    }
+  // Method 1: Extract from JSON-LD (most reliable). BRO-8960: Show Score serves
+  // bestRating 100 (86) or bestRating 5 (4.3) for the same page, so the value is
+  // normalized by bestRating, never copied raw.
+  const ld = ratingFromJsonLd(html);
+  if (ld.score != null) {
+    result.score = ld.score;
+    result.reviewCount = ld.reviewCount;
+  } else if (ld.reason) {
+    console.log(`    JSON-LD rating rejected for ${showId}: ${ld.reason}`);
   }
 
-  // Method 2: Fallback - look for score in page content
-  if (!result.score) {
+  // Method 2: Fallback - look for score in page content. Skipped when JSON-LD carried a
+  // rating we rejected (BRO-8960): a loose regex must not overrule that.
+  if (!result.score && !ld.reason) {
     // Show Score displays the score prominently, try to find it
     const scoreMatch = html.match(/class="[^"]*score[^"]*"[^>]*>(\d+)%?</i) ||
                        html.match(/>(\d{2,3})%?\s*<[^>]*class="[^"]*score/i);
@@ -615,6 +611,12 @@ function extractAudienceData(html, showId) {
     if (countMatch) {
       result.reviewCount = parseInt(countMatch[1].replace(/,/g, ''));
     }
+  }
+
+  // BRO-8960: nothing that is not a 0-100 percent leaves this function.
+  if (result.score != null && !isPlausibleShowScorePercent(result.score)) {
+    console.log(`    Rejected Show Score ${result.score} for ${showId}: not a 0-100 percent`);
+    result.score = null;
   }
 
   return result;
@@ -731,7 +733,7 @@ let showFetchFailed = false;
 // BRO-7023: set when the current show's cached page is London's (no NYC page yet). Stamped as
 // showScoreUkPageAt so the gap detector knows the scraper is watching, not stuck.
 let ukPageServed = false;
-// BRO-7474: set when the validated page is live but shows "Be the first to review" (zero ratings).
+// BRO-7474: set when the validated page is live with zero ratings (phrasings: lib/showscore-no-ratings.js, BRO-8990).
 let noRatingsYet = false;
 
 /**
@@ -872,7 +874,7 @@ async function processShow(show, { rediscovered = false } = {}) {
 
     const data = extractAudienceData(html, show.id);
     const metadata = extractMetadata(html);
-    noRatingsYet = !data.score && !/aggregateRating/i.test(html) && /Be the first to review/i.test(html);
+    noRatingsYet = isNoRatingsYetPage(html, data);
 
     if (metadata.runtime) console.log(`  Runtime: ${metadata.runtime}`);
     if (metadata.synopsis) console.log(`  Synopsis: ${metadata.synopsis.slice(0, 80)}...`);
@@ -911,6 +913,11 @@ async function processShow(show, { rediscovered = false } = {}) {
  * Update audience-buzz.json with Show Score data
  */
 function updateAudienceBuzz(showId, showTitle, showScoreData) {
+  // BRO-8960: never store a 5-star value (4.3) where the site expects a percent (86).
+  if (!isPlausibleShowScorePercent(showScoreData.score)) {
+    console.log(`  REFUSED: ${showId} Show Score ${showScoreData.score} is not a 0-100 percent (BRO-8960); not written`);
+    return;
+  }
   // Initialize show entry if it doesn't exist
   if (!audienceBuzz.shows[showId]) {
     audienceBuzz.shows[showId] = {

@@ -2492,6 +2492,8 @@ function isSentinelOutletId(outletName) {
   return JUNK_OUTLETS.has(slug);
 }
 
+const SENTENCE_FUNCTION_WORDS = new Set(['is', 'are', 'was', 'were', 'not', 'be', 'been', 'has', 'have', 'had', 'her', 'his', 'their', 'its', 'it', 'we', 'you', 'that', 'this', 'which', 'should', 'would', 'could', 'does', 'did', 'will', 'can', 'ideally', 'too', 'very']);
+
 function isJunkOutlet(outletName) {
   if (!outletName) return true;
   const normalized = outletName.toLowerCase().trim();
@@ -2512,6 +2514,14 @@ function isJunkOutlet(outletName) {
   // real registered aggregator outlet 'london-box-office'.)
   // BRO-7100: theatre.reviews "Tickets available from the theatre" link text read as an outlet.
   if (/^(buy|get)-tickets\b|tickets-directly|^tickets-available\b|^box-office$/.test(slug)) return true;
+  // BRO-8951: a quote fragment is full of function words ("her-voice-is-not-ideally-tuned").
+  // Real outlet names carry at most two ("this-is-cny", "we-are-green-bay"), so 3+ in a
+  // 4+ segment slug is prose, whatever the verbs are. Replaces adding each fragment to
+  // JUNK_OUTLETS by hand after it has already scored.
+  {
+    const segs = slug.split('-');
+    if (segs.length >= 4 && segs.filter((w) => SENTENCE_FUNCTION_WORDS.has(w)).length >= 3) return true;
+  }
   // Starts with conjunctions/verbs that indicate a sentence fragment
   // BRO-7100: modal verbs too (a "should appeal to ..." fragment of a BWW quote).
   if (/^(but-|and-(?!juliet)|is-|are-|has-|its-|should-|would-|could-|might-|must-|enjoying-|id-wager|how-to-\w+-is-|does-|turns-|keeps?-|tackles-)/.test(slug)) return true;

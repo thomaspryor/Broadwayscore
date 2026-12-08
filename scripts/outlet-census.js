@@ -23,6 +23,7 @@
  */
 
 const fs = require('fs');
+const { toDateMs, normalizeDate } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 const zlib = require('zlib');
 const { SOURCES, LONDON_SOURCES, sourceFromJson } = require('./lib/outlet-census-sources');
@@ -548,9 +549,12 @@ async function runOutlet(outletId, o, shared) {
   // (BRO-6503). Filtered here so --from-cache and --items-in runs saved earlier drop them too.
   if (src.kind === 'guardian-api') items = items.filter((i) => !/\/theatreblog\//.test(i.url || '') && !/\b(round ?up|readers?'? reviews?)\b/i.test(i.headline || ''));
   const sinceMs = Date.parse(o.since);
-  const dated = items.filter((i) => !i.publishDate || Date.parse(i.publishDate) >= sinceMs);
+  const dated = items.filter((i) => !i.publishDate || toDateMs(i.publishDate) >= sinceMs);
   const undated = dated.filter((i) => !i.publishDate).length;
-  items = dated;
+  // BRO-8865: an ordinal/written date now passes the filter above; store it as YYYY-MM-DD so
+  // seasonOf() and the regional grouping (both read the leading YYYY-MM[-DD]) see it. Raw kept.
+  items = dated.map((i) => (i.publishDate && !/^\d{4}-\d{2}/.test(String(i.publishDate)) && normalizeDate(String(i.publishDate))
+    ? { ...i, publishDate: normalizeDate(String(i.publishDate)), publishDateRaw: i.publishDate } : i));
 
   const ctx = shared.ctx;
   const corpusIds = new Set([outletId, ...(src.corpusOutletIds || [])]);
@@ -579,7 +583,7 @@ async function runOutlet(outletId, o, shared) {
       KEEP.forEach((k) => delete r[k]);
       Object.assign(r, census.bucketItem(r, ctx));
       // A page date older than the census period leaves the period, like any dated item.
-      if (r.publishDate && !r.dateSoft && Date.parse(r.publishDate) < sinceMs) { r.dropped = true; outOfPeriod++; continue; }
+      if (r.publishDate && !r.dateSoft && toDateMs(r.publishDate) < sinceMs) { r.dropped = true; outOfPeriod++; continue; }
       if (r.bucket !== 'ambiguous') resolved++;
     }
     for (let i = results.length - 1; i >= 0; i--) if (results[i].dropped) results.splice(i, 1);

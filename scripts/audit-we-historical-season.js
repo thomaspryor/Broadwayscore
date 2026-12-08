@@ -54,6 +54,7 @@
 'use strict';
 
 const fs = require('fs');
+const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 
 const { evaluateDateGuard } = require('./lib/date-guard');
@@ -145,7 +146,7 @@ function auditSeason({ shows, reviews, season, ids, imageSources = {}, factCheck
     const scored = rows.filter(isScored);
     const seen = new Map();
     for (const r of scored) {
-      const pub = r.publishDate ? new Date(String(r.publishDate).slice(0, 10)) : null;
+      const pub = r.publishDate ? new Date(toDateMs(String(r.publishDate).replace(/^(\d{4}-\d{2}-\d{2}).*$/, '$1'))) : null;
       if (pub && !Number.isNaN(pub.getTime())) {
         // A declared earlier run / tour leg is the same production (Amélie
         // 2021's Other Palace 2019-20 run); the rebuild includes those (BRO-5141).

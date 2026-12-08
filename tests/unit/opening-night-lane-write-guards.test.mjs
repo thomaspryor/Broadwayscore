@@ -3,6 +3,7 @@
 // BRO-4805 (epic BRO-4210, BRO-4782 wiring A): the write-time guards stand down for a lane review, and a slot collision
 // with a flagged file writes a NEW file named by outlet + critic + night instead of merging. Real createOrMergeReviewFile
 // and safeWriteReview, each driven with a lane review and an ordinary review of the same content (CLAUDE.md section 15).
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

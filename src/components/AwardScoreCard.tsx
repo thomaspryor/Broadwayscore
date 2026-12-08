@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import Link from 'next/link';
 import { classifyCategory, type ScoreResult } from '@/lib/awards-scoring';
 import type { ShowAwards } from '@/lib/data-types';
@@ -131,6 +131,7 @@ function TonyAwardsPanel({
   const nominationsOnly = nominatedFor.filter(n => !wins.includes(n));
   const totalCount = wins.length + nominationsOnly.length;
   const [expanded, setExpanded] = useState(totalCount > 0 && totalCount <= 5);
+  const listId = useId();
   const sortedWins = sortByImportance(wins);
   const sortedNoms = sortByImportance(nominationsOnly);
 
@@ -180,14 +181,14 @@ function TonyAwardsPanel({
             onClick={() => setExpanded(!expanded)}
             className="w-full flex items-center justify-between text-left group"
             aria-expanded={expanded}
+            aria-controls={listId}
           >
             <span className="text-sm font-medium text-gray-300">
               See all categories ({totalCount})
             </span>
             <ChevronIcon expanded={expanded} className="text-fg-muted group-hover:text-gray-400" />
           </button>
-          {expanded && (
-            <ul className="mt-3 space-y-2">
+            <ul id={listId} hidden={!expanded} className="mt-3 space-y-2">
               {sortedWins.map((cat, idx) => {
                 const major = isMajorCategory(cat);
                 const name = nameFor(cat);
@@ -220,7 +221,6 @@ function TonyAwardsPanel({
                 );
               })}
             </ul>
-          )}
         </div>
       )}
 
@@ -245,6 +245,7 @@ function OlivierAwardsPanel({
   const nominationsOnly = nominatedFor.filter(n => !wins.includes(n));
   const totalCount = wins.length + nominationsOnly.length;
   const [expanded, setExpanded] = useState(totalCount > 0 && totalCount <= 5);
+  const listId = useId();
   const sortedWins = sortOlivierByImportance(wins);
   const sortedNoms = sortOlivierByImportance(nominationsOnly);
 
@@ -281,14 +282,14 @@ function OlivierAwardsPanel({
             onClick={() => setExpanded(!expanded)}
             className="w-full flex items-center justify-between text-left group"
             aria-expanded={expanded}
+            aria-controls={listId}
           >
             <span className="text-sm font-medium text-gray-300">
               See all categories ({totalCount})
             </span>
             <ChevronIcon expanded={expanded} className="text-fg-muted group-hover:text-gray-400" />
           </button>
-          {expanded && (
-            <ul className="mt-3 space-y-2">
+            <ul id={listId} hidden={!expanded} className="mt-3 space-y-2">
               {sortedWins.map((cat, idx) => {
                 const major = isMajorOlivierCategory(cat);
                 return (
@@ -313,7 +314,6 @@ function OlivierAwardsPanel({
                 );
               })}
             </ul>
-          )}
         </div>
       )}
     </div>
@@ -340,6 +340,7 @@ function OtherAwardsPanel({
   awards: ShowAwards;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const listId = useId();
 
   const rows = OTHER_CEREMONY_CONFIGS.map(cfg => {
     const node = nodeFor(awards, cfg.key);
@@ -375,6 +376,7 @@ function OtherAwardsPanel({
         onClick={() => setExpanded(!expanded)}
         className="w-full flex items-center justify-between text-left group"
         aria-expanded={expanded}
+        aria-controls={listId}
       >
         <div className="flex items-center gap-2">
           <span className="text-xs text-fg-muted uppercase tracking-wide font-medium">Other Major Awards</span>
@@ -407,8 +409,7 @@ function OtherAwardsPanel({
         })}
       </div>
 
-      {expanded && (
-        <div className="mt-3 space-y-3">
+        <div id={listId} hidden={!expanded} className="mt-3 space-y-3">
           {rows.map(({ cfg, wins, nominatedFor, nomsTotal, noAward }) => {
             const nomsOnly = nominatedFor.filter(n => !wins.includes(n));
             return (
@@ -454,7 +455,6 @@ function OtherAwardsPanel({
             );
           })}
         </div>
-      )}
     </div>
   );
 }

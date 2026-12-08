@@ -49,7 +49,7 @@ if (require.main === module) {
   const dir = arg ? arg.slice(6) : path.join(__dirname, '..', 'data', 'review-texts');
   if (!fs.existsSync(dir)) { console.error(`no review texts at ${dir}`); process.exit(2); }
   const r = scan(dir);
-  if (process.argv.includes('--json')) { console.log(JSON.stringify(r, null, 2)); process.exit(0); }
+  if (process.argv.includes('--json')) { return void process.stdout.write(JSON.stringify(r, null, 2) + '\n', () => process.exit(0)); } // exit after flush: piped output past 64KB
   console.log(`complete rows checked: ${r.checked}; non-quote excerpts: ${r.total}`);
   console.log('by field:', JSON.stringify(r.byField));
   const top = Object.entries(r.byOutlet).sort((a, b) => b[1] - a[1]).slice(0, 10);

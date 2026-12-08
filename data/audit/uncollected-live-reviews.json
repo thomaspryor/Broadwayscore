@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-07T03:54:55.552Z",
+  "generatedAt": "2026-12-08T21:14:11.955Z",
   "maxAgeHours": 12,
-  "showsAffected": 0,
-  "strandedFiles": 0,
+  "showsAffected": 2,
+  "strandedFiles": 3,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 47,
-  "agedStubShows": 42,
+  "agedStubFiles": 49,
+  "agedStubShows": 43,
   "agedStubs": [
     {
       "showId": "suffs-2024",
@@ -94,6 +94,24 @@
           "file": "observer--rex-reed.json",
           "url": "https://observer.com/2009/04/the-norman-conquests-living-together-table-manners-and-round-and-round-the-garden/",
           "outlet": "Observer",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "fourteen-again-off-west-end-2026",
+      "status": "open",
+      "stubs": [
+        {
+          "file": "standard--unknown.json",
+          "url": "https://www.westendtheatre.com/380180/news/fourteen-again-reviews/",
+          "outlet": "The Standard",
+          "ageHours": null
+        },
+        {
+          "file": "times-uk--unknown.json",
+          "url": "https://www.westendtheatre.com/380180/news/fourteen-again-reviews/",
+          "outlet": "The Times",
           "ageHours": null
         }
       ]
@@ -202,7 +220,7 @@
           "file": "usatoday--matthew-j-palm.json",
           "url": "https://www.usatoday.com/story/life/theater/2022/12/08/aint-no-mo-broadway-review/10856338002/",
           "outlet": "USA Today",
-          "ageHours": 6987.49182
+          "ageHours": 7028.813043055556
         }
       ]
     },
@@ -387,18 +405,6 @@
       ]
     },
     {
-      "showId": "on-a-clear-day-you-can-see-forever-2011",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "vulture--jesse-green.json",
-          "url": "https://www.vulture.com/2011/12/theater_review_on_a_clear_day.html",
-          "outlet": "Vulture",
-          "ageHours": null
-        }
-      ]
-    },
-    {
       "showId": "red-2010",
       "status": "closed",
       "stubs": [
@@ -466,7 +472,7 @@
           "file": "usatoday--elysa-gardner.json",
           "url": "https://www.usatoday.com/life/theater/reviews/2008-10-17-all-my-sons_N.htm",
           "outlet": "USA Today",
-          "ageHours": 6987.49182
+          "ageHours": 7028.813043055556
         }
       ]
     },
@@ -541,7 +547,58 @@
           "ageHours": null
         }
       ]
+    },
+    {
+      "showId": "cabaret-at-the-kit-kat-club-west-end-2021",
+      "status": "open",
+      "stubs": [
+        {
+          "file": "buy-tickets-directly-from-the-theatre--unknown.json",
+          "url": "https://www.atgtickets.com/shows/cabaret/",
+          "outlet": "Buy tickets directly from the theatre",
+          "ageHours": null
+        }
+      ]
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "showId": "fourteen-again-off-west-end-2026",
+      "title": "Fourteen Again",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "standard--unknown.json",
+          "url": "https://www.westendtheatre.com/380180/news/fourteen-again-reviews/",
+          "outlet": "The Standard",
+          "ageHours": null
+        },
+        {
+          "file": "times-uk--unknown.json",
+          "url": "https://www.westendtheatre.com/380180/news/fourteen-again-reviews/",
+          "outlet": "The Times",
+          "ageHours": null
+        }
+      ],
+      "usable": 19,
+      "discovered": 25,
+      "totalBlackout": false
+    },
+    {
+      "showId": "cabaret-at-the-kit-kat-club-west-end-2021",
+      "title": "Cabaret at the Kit Kat Club",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "buy-tickets-directly-from-the-theatre--unknown.json",
+          "url": "https://www.atgtickets.com/shows/cabaret/",
+          "outlet": "Buy tickets directly from the theatre",
+          "ageHours": null
+        }
+      ],
+      "usable": 47,
+      "discovered": 60,
+      "totalBlackout": false
+    }
+  ]
 }

@@ -375,6 +375,13 @@ function citedExcerpts(scopedHtml, pageUrl) {
       if (cited.size !== 1) continue;
       const copy = block.clone();
       copy.find('script, style, img').remove();
+      // A review card's header (DTLI: outlet logo/name, "<h2>critic</h2>", "<h3>date</h3>") is attribution, not the
+      // quote. Kept, it led the excerpt ("New York Daily News Chris Jones December 6, 2026 But sexing up...") and
+      // became the published pull quote (galileo-2026, 2026-12-06). A <p>/<li>/<blockquote> block (BWW) has no headings.
+      // Attribution is short and holds no paragraph; a long or <p>-bearing node is review prose and stays.
+      if (block.is('div')) copy.find('h1, h2, h3, h4, h5, h6, [class*="header" i], [class*="review_image" i]')
+        .filter((_, el) => $(el).find('p').length === 0 && $(el).text().replace(/\s+/g, ' ').trim().length <= 120)
+        .remove();
       copy.find('br').replaceWith(' '); // DTLI writes the critic as "Helen<br />Shaw"
       copy.find('a[href]').each((__, a) => { if (keyOf(a)) $(a).remove(); else $(a).replaceWith($(a).text()); });
       const text = copy.text().replace(/\s+/g, ' ').trim();
@@ -1333,7 +1340,12 @@ function talkinBroadwayAdapter({
       let failures = 0;
       // Index pages and named-page probes are independent; neither waits on the other.
       const [indexResults, named] = await Promise.all([
-        Promise.all(indexUrls.slice(0, MAX_SOURCES_PER_ADAPTER).map((u) => fetchText(u).then((html) => ({ u, html }), () => { failures++; return null; }))),
+        Promise.all(indexUrls.slice(0, MAX_SOURCES_PER_ADAPTER).map((u) => fetchText(u).then((html) => ({ u, html }), (err) => {
+          // BRO-8876: a pre-embargo deferral (the browser tier withheld on purpose) is not a failed read; counting it
+          // made 3 passes in a row raise SOURCE FAILING before any press night read was even tried.
+          if (!(err && err.laneDeferred)) failures++;
+          return null;
+        }))),
         probeNamedPages(show, fetchText).catch(() => []),
       ]);
       const budget = nearMissBudget();
@@ -1645,10 +1657,10 @@ async function runDiscoveryPass({
   const { checks: inFlight, pending, timeouts, limit: limitDateCheck } = memo[DATE_CHECKS_IN_FLIGHT];
   const adapterCaps = new Map(adapters.filter((a) => a.fetchTimeoutMs).map((a) => [a.name, a.fetchTimeoutMs]));
   const checks = [];
-  const judge = (c, key, publishDate, page = c[PREFETCHED_PAGE]) => {
+  const judge = (c, key, publishDate, page = c[PREFETCHED_PAGE], dateFromPage = false) => {
     pending.delete(key);
     const verdict = admitLaneCandidate({ source: c.source, aggregatorCited: c.aggregatorCited === true, publishDate, night, ...(timeZone ? { timeZone } : {}) });
-    if (verdict.admit) admitted.push({ url: c.fetchUrl || c.url, key, source: c.source, adapter: c.adapter, via: c.via, publishDate, outletId: c.outletId || (resolveOutletFromUrl(c.url) || {}).outletId || null, reason: verdict.reason, ...(c.aggregatorDate ? { aggregatorDate: c.aggregatorDate } : {}), ...(c.excerpts ? { excerpts: c.excerpts } : {}), ...(typeof page === 'string' && page ? { [PREFETCHED_PAGE]: page } : {}) });
+    if (verdict.admit) admitted.push({ url: c.fetchUrl || c.url, key, source: c.source, adapter: c.adapter, via: c.via, publishDate, outletId: c.outletId || (resolveOutletFromUrl(c.url) || {}).outletId || null, reason: verdict.reason, ...(dateFromPage === true && typeof page === 'string' && page && publishDate ? { publishDateFromPage: true } : {}), ...(c.aggregatorDate ? { aggregatorDate: c.aggregatorDate } : {}), ...(c.excerpts ? { excerpts: c.excerpts } : {}), ...(typeof page === 'string' && page ? { [PREFETCHED_PAGE]: page } : {}) });
     // BRO-7779 item 6: how many days off tonight an outside-window find is dated, so near-miss.js can tell a wrong
     // openingDate (a review dated days off the night) from an old production's review.
     else reject(c, key, verdict.reason, verdict.reason === 'outside-night-window' ? nightDayOffset(publishDate, night, timeZone) : null);
@@ -1798,7 +1810,7 @@ async function runDiscoveryPass({
           }
           // Only a page that dates itself is carried for scoring: one dated by the index's fallback day may be a challenge
           // or interstitial page (BRO-6872 review).
-          judge(c, key, publishDate, pageDated ? html : undefined);
+          judge(c, key, publishDate, pageDated ? html : undefined, pageDated === true);
         }
       } finally { cancelDeadline(); }
     }
@@ -1851,10 +1863,25 @@ function loadSeen(ledgerDir, show, night, onDiskUrls = []) {
   return seen;
 }
 
+/**
+ * BRO-8905: the outlet's own publish instant, so the press-night grader can start its clock at the real drop instead of
+ * an assumed embargo. Only a full timestamp counts (a bare day says nothing about the hour), and it is the page's own
+ * text, never the lane's clock. The published copy stays date-only (publish.js toCalendarDay).
+ */
+function publishMeta(a) {
+  // Only a date read off the outlet's own page counts: feed, aggregator and merged dates may be edit or listing times.
+  const d = a && a.publishDateFromPage === true ? a.publishDate : null;
+  const ms = typeof d === 'string' && /T\d{2}:\d{2}/.test(d) ? Date.parse(d) : NaN;
+  return {
+    ...(a && a.outletId ? { outletId: a.outletId } : {}),
+    ...(Number.isFinite(ms) ? { publishedAt: new Date(ms).toISOString() } : {}),
+  };
+}
+
 /** Log each admitted URL as `discovered`. Ledger keys are canonical URLs so loadSeen sees them next pass. */
 function recordDiscovered(ledgerDir, { show, night, admitted, now = Date.now() }) {
   for (const a of admitted) {
-    ledger.appendEvent(ledgerDir, { show, night, reviewKey: a.key || canonicalUrl(a.url), stage: 'discovered', at: now, meta: { adapter: a.adapter, via: a.via || null, source: a.source, url: a.url } });
+    ledger.appendEvent(ledgerDir, { show, night, reviewKey: a.key || canonicalUrl(a.url), stage: 'discovered', at: now, meta: { adapter: a.adapter, via: a.via || null, source: a.source, url: a.url, ...publishMeta(a) } });
   }
   return admitted.length;
 }

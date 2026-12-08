@@ -13,18 +13,32 @@
 #
 # Usage:  bash scripts/lib/git-add-existing.sh [--force] PATH [PATH ...]
 #   --force / -f : pass through to `git add` (for intentionally-gitignored outputs)
+#   --stage-deletions / -d : a path that is MISSING from the working tree but still
+#       tracked is staged as a deletion (`git rm --cached`). Opt-in, because most
+#       callers treat "missing" as "this run did not write it" and must not delete.
+#       Use it for files the run is meant to remove (BRO-9017 item 1: the batch
+#       progress file was deleted on finish but the deletion never committed, so
+#       every Saturday resumed from a stale copy).
 # Globs are expanded by the CALLER's shell; an unmatched literal pattern fails the
 # `-e` test and is skipped, so `… public/data/shows/*.social.json` is safe with 0 matches.
 set +e
 
 FORCE=""
-if [ "$1" = "--force" ] || [ "$1" = "-f" ]; then
-  FORCE="--force"
+STAGE_DELETIONS=""
+while [ "$1" = "--force" ] || [ "$1" = "-f" ] || [ "$1" = "--stage-deletions" ] || [ "$1" = "-d" ]; do
+  case "$1" in
+    --force|-f) FORCE="--force" ;;
+    *) STAGE_DELETIONS="1" ;;
+  esac
   shift
-fi
+done
 
 for p in "$@"; do
-  [ -e "$p" ] && git add $FORCE -- "$p"
+  if [ -e "$p" ]; then
+    git add $FORCE -- "$p"
+  elif [ -n "$STAGE_DELETIONS" ] && git ls-files --error-unmatch -- "$p" >/dev/null 2>&1; then
+    git rm --cached --quiet -- "$p"
+  fi
 done
 
 # Never propagate a non-zero status — staging here is always best-effort.

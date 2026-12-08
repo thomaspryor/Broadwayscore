@@ -395,14 +395,20 @@ test('BRO-8028 class guard: every source= literal dispatched to vercel-deploy.ym
   assert.deepEqual(bad, []);
 });
 
-test('BRO-8028: a held run asks for a deferred retry, and the workflow wires it', async () => {
+test('BRO-8908: a held change ships on whatever trigger comes next after the interval, however late; no sleeper job', async () => {
   const fs = await import('node:fs');
+  // The hold: a routine run inside the interval is held, with the same diff still pending.
+  const held = decide({ ...fresh, deployAgeSec: 10 * 60, codeDiffResult: 'clean' });
+  assert.deepEqual(held, { proceed: false, reason: 'min-interval' }, 'routine change inside the interval is held');
+  // The delivery: the same unchanged diff, judged by a LATE cron tick (hours after the interval) or by any event wake,
+  // is judged afresh and proceeds. This is what replaced the 50 minute sleeping retry job.
+  for (const lateMin of [46, 90, 175, 6 * 60]) {
+    const out = decide({ ...fresh, deployAgeSec: lateMin * 60, codeDiffResult: 'clean' });
+    assert.equal(out.proceed, true, `a trigger ${lateMin} min after the last deploy ships the held change (${out.reason})`);
+  }
   const y = fs.readFileSync(new URL('../../.github/workflows/vercel-deploy.yml', import.meta.url), 'utf8');
-  assert.match(y, /deferred-retry:/);
-  assert.match(y, /reason == 'min-interval'/);
-  assert.match(y, /retry_after_sec: \$\{\{ steps\.check\.outputs\.retry_after_sec \}\}/);
-  const g = fs.readFileSync(new URL('./should-deploy-gate.js', import.meta.url), 'utf8');
-  assert.match(g, /retry_after_sec=\$\{retryAfterSec\}/);
+  assert.doesNotMatch(y, /^ {2}deferred-retry:/m, 'the sleeping retry job stays removed');
+  assert.doesNotMatch(y, /RETRY_AFTER/, 'nothing sleeps for the gate\'s retry_after_sec any more');
 });
 
 // --- BRO-8198: configurable backstop (default 3h), kill switch, guards ---

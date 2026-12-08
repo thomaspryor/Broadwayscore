@@ -246,6 +246,7 @@ const PLAIN_HEALTH = [
   [/^Secrets/, () => 'An API key or login may be expiring'],
   [/^Data freshness/, () => 'Some open shows are missing a poster, synopsis, or ticket link'],
   [/^Stuck pipeline/, () => 'A data pipeline looks stalled'],
+  [/^Progress watch/, () => 'Some review scores are waiting longer than usual to be redone'],
   [/^Data: approved-fix drift/, () => 'Some review fixes you approved were silently undone by a later data update'],
   // Visitor-facing rows the owner-first top block names (2026-09-24 digest
   // rework). Each regex is SPECIFIC to one check: renderAutofixBlock dedups
@@ -1054,18 +1055,21 @@ function healthIssueCount(health) {
 // detail, url?}], moreCount } — routine FYI content, not errors/warnings, so
 // unlike renderHealthDigestBlock this never bumps the "N things to look at"
 // count; it's context, same tier as the overnight digest block below it.
-function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBanner = false, compactOld = false } = {}) {
+function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBanner = false, compactOld = false, maxFull = Infinity, maxItems = Infinity } = {}) {
   if (!snapshot) return '';
   // .filter(Boolean): a corrupted/partial snapshot write must not crash the
   // whole email render — same guard as renderHealthDigestBlock's queued items
   // (ship-check follow-up finding, card #497).
-  const items = (Array.isArray(snapshot.items) ? snapshot.items : []).filter(Boolean);
+  const allItems = (Array.isArray(snapshot.items) ? snapshot.items : []).filter(Boolean);
+  // BRO-7075: a row cap for the email body; the overflow joins "+N more waiting".
+  const items = allItems.slice(0, maxItems);
+  const moreCount = (snapshot.moreCount > 0 ? snapshot.moreCount : 0) + (allItems.length - items.length);
   // http(s) only: same guard as renderHealthDigestBlock's safeUrl() above —
   // a malformed/malicious url must not become a live javascript:/data: link
   // in the owner's inbox (ship-check follow-up finding, card #497).
   const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null);
-  const more = snapshot.moreCount > 0
-    ? `<div style="font-size:12px;color:#666;margin-top:4px;">+${snapshot.moreCount} more waiting</div>` : '';
+  const more = moreCount > 0
+    ? `<div style="font-size:12px;color:#666;margin-top:4px;">+${moreCount} more waiting</div>` : '';
   const asOf = snapshot.generatedAt && !Number.isNaN(new Date(snapshot.generatedAt).getTime())
     ? `<div style="font-size:11px;color:#999;margin-top:6px;">as of ${esc(String(snapshot.generatedAt).slice(0, 16).replace('T', ' '))} UTC</div>` : '';
   if (actionCards) {
@@ -1074,7 +1078,17 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
     // look like plain text.
     return `<div style="margin:0 0 14px;">
     <div style="font-size:13px;font-weight:700;color:#333;margin:0 0 8px;">${esc(label)}${showBanner && snapshot.bannerText ? `<span style="font-weight:400;color:#777;"> \u00b7 ${esc(snapshot.bannerText)}</span>` : ''}</div>
-    ${items.map((it) => renderActionCard(it, safeUrl, { compact: compactOld && it.ageDays >= 2 })).join('')}${more}${asOf}
+    ${(() => {
+    // BRO-7075: at most maxFull cards render in full (question, options, answer
+    // buttons); the rest are one line plus an Open button, so a 30-decision
+    // Monday is not a wall of option text on the owner's phone.
+    let full = 0;
+    return items.map((it) => {
+      const compact = (compactOld && it.ageDays >= 2) || full >= maxFull;
+      if (!compact) full += 1;
+      return renderActionCard(it, safeUrl, { compact });
+    }).join('');
+  })()}${more}${asOf}
   </div>`;
   }
   const rows = items.map(it => {
@@ -1088,6 +1102,16 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
     <div style="font-size:13px;font-weight:700;margin-bottom:8px;">${esc(label)}: ${esc(snapshot.bannerText || '')}</div>
     ${rows}${more}${asOf}
   </div>`;
+}
+
+// BRO-8921: link to the Claude session that asked, so the owner can ask it questions
+// (Linear cards do not answer). Only a plain claude.ai/code/session_* URL is ever linked.
+function talkLinkHtml(it, { compact = false } = {}) {
+  let ok = false;
+  try { ok = Boolean(it) && require('./owner-decision-session-link.js').isSessionUrl(it.sessionUrl); } catch { ok = false; }
+  if (!ok) return '';
+  const size = compact ? '12px' : '14px';
+  return `<div style="margin:${compact ? '4px' : '8px'} 0 0;font-size:${size};"><a href="${esc(it.sessionUrl)}" style="color:#1d4ed8;font-weight:600;">Talk to the Claude session on this card</a> <span style="color:#666;">(opens the chat; type your question there, and say 'record my answer' to save one)</span></div>`;
 }
 
 // One owner-action card (BRO-6131). A parsed DECISION NEEDED card (`it.decision`,
@@ -1119,11 +1143,16 @@ function renderActionCard(it, safeUrl, { compact = false } = {}) {
   // BRO-7040: a decision the owner has already seen (waiting 2+ days) is one
   // line plus a button on ordinary days; Mondays and new decisions show it in full.
   if (compact) {
-    const openLabel = href ? `<a href="${esc(href)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:5px 14px;border-radius:8px;">Open</a>` : '';
+    // BRO-7075: Open goes to the card (its full question and options), not a signed action URL;
+    // a row with no link at all keeps its one-line context so the question is not lost.
+    const openHref = cardHref;
+    const ctx = !openHref ? cleanOwnerText(d ? (longQuestion ? question : '') : (it.detail || '')) : '';
+    const ctxHtml = ctx ? `<div style="font-size:13px;color:#333;margin:0 0 6px;">${esc(ctx.length > 220 ? `${ctx.slice(0, 217)}...` : ctx)}</div>` : '';
+    const openLabel = openHref ? `<a href="${esc(openHref)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:5px 14px;border-radius:8px;">Open</a>` : '';
     return `<div style="border-left:4px solid ${accent};background-color:${bg};border-radius:6px;padding:8px 12px;margin:0 0 8px;">
     <div style="font-size:14px;font-weight:700;color:#111;margin:0 0 2px;">${esc(title)}</div>
     <div style="font-size:11px;color:${it.stale ? '#b91c1c' : '#92400e'};margin:0 0 6px;">${[ref, it.ageDays >= 1 ? `waiting ${esc(it.ageDays)} days` : ''].filter(Boolean).join(' \u00b7 ')}</div>
-    ${openLabel}
+    ${ctxHtml}${openLabel}${talkLinkHtml(it, { compact: true })}
   </div>`;
   }
   const pick = d ? recommendedKey(d.recommendation, d.options) : null;
@@ -1152,11 +1181,11 @@ function renderActionCard(it, safeUrl, { compact = false } = {}) {
         : primary ? 'color:#ffffff;background-color:#1d4ed8;border:1px solid #1d4ed8;font-weight:700;'
           : 'color:#1d4ed8;background-color:#ffffff;border:2px solid #1d4ed8;font-weight:700;';
       return `<a href="${esc(b.url)}" style="display:block;text-align:center;text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px;margin:0 0 6px;${style}">${esc(cleanOwnerText(b.label))}</a>`;
-    }).join('')}${cardHref ? `<div style="margin:2px 0 0;"><a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;">see the full card</a></div>` : ''}</div>`
+    }).join('')}${cardHref ? `<div style="margin:2px 0 0;"><a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;">see the full card</a></div>` : ''}${talkLinkHtml(it)}</div>`
     : '';
   const button = answerHtml ? answerHtml : href
-    ? `<div style="margin:8px 0 0;"><a href="${esc(href)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:7px 16px;border-radius:8px;">${esc(label)}</a>${cardHref && cardHref !== href ? ` <a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;margin-left:10px;">see the full card</a>` : ''}</div>`
-    : '';
+    ? `<div style="margin:8px 0 0;"><a href="${esc(href)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:7px 16px;border-radius:8px;">${esc(label)}</a>${cardHref && cardHref !== href ? ` <a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;margin-left:10px;">see the full card</a>` : ''}${talkLinkHtml(it)}</div>`
+    : talkLinkHtml(it);
   return `<div style="border-left:4px solid ${accent};background-color:${bg};border-radius:6px;padding:10px 14px;margin:0 0 10px;">
     <div style="margin:0 0 3px;">${ref}${age}</div>
     <div style="font-size:15px;font-weight:700;color:#111;margin:0 0 6px;">${titleHtml}</div>

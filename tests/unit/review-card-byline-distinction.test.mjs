@@ -10,9 +10,10 @@ import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('../../src/components/ReviewsList.tsx', import.meta.url), 'utf8');
 
 test('byline is a muted, smaller run-in span', () => {
-  const m = src.match(/const attribution = \(\s*<span className="([^"]+)">/);
+  const m = src.match(/const attribution = \(\s*<span className=\{?[`"]([^`"]+)[`"]\}?>/);
   assert.ok(m, 'attribution span exists');
-  assert.match(m[1], /text-xs/, 'smaller than the quote (text-sm)');
+  assert.match(m[1], /(^|\s)text-xs(\s|$)/, 'smaller than the quote on phones');
+  assert.match(m[1], /sm:text-sm/, 'smaller than the quote (text-base) on sm+');
   assert.match(m[1], /text-fg-muted/, 'muted color, not the quote color');
 });
 
@@ -22,7 +23,8 @@ test('the dash is decorative and the name keeps a screen-reader "By"', () => {
 });
 
 test('every quote paragraph carries the byline inline', () => {
-  const paras = [...src.matchAll(/<p className="text-sm sm:text-base [^"]*">([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+  // Score-rail card (2026-12-07): each quote renders through ClampedQuote.
+  const paras = [...src.matchAll(/<ClampedQuote className=[^>]*>([\s\S]*?)<\/ClampedQuote>/g)].map((m) => m[1]);
   assert.ok(paras.length >= 3, 'quote, summary and pullQuote paragraphs');
   for (const body of paras) assert.match(body, /\{attribution\}/);
 });

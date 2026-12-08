@@ -259,6 +259,14 @@ export function BoxOfficeThisWeek({ grosses, history, className = 'mb-4', stackC
   );
 }
 
+/** "11/29/2026" or "2026-11-29" -> "Nov 29"; anything else is shown as given. */
+export function shortWeek(w: string): string {
+  const us = w.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const iso = w.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const d = us ? new Date(+us[3], +us[1] - 1, +us[2]) : iso ? new Date(+iso[1], +iso[2] - 1, +iso[3]) : null;
+  return d && !isNaN(d.getTime()) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : w;
+}
+
 export default function BoxOfficeStats({ grosses, weekEnding, history }: BoxOfficeStatsProps) {
   const hasThisWeek = grosses.thisWeek && (grosses.thisWeek.gross !== null || grosses.thisWeek.capacity !== null);
   const hasAllTime = grosses.allTime.gross !== null || grosses.allTime.performances !== null;
@@ -282,24 +290,19 @@ export default function BoxOfficeStats({ grosses, weekEnding, history }: BoxOffi
       ? `${history.marketSharePct >= 9.95 ? Math.round(history.marketSharePct) : history.marketSharePct.toFixed(1)}% market share`
       : null;
   const rankLabel =
-    hasThisWeek && history?.rank ? ` · rank #${history.rank} on Broadway` : '';
+    hasThisWeek && history?.rank ? ` · #${history.rank} on Broadway` : '';
 
   return (
     <section className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8" aria-labelledby="box-office-scorecard-heading">
       {/* Unified scorecard chrome: eyebrow + source attribution */}
-      <header className="flex items-center justify-between gap-3 mb-1">
-        <h2 id="box-office-scorecard-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">Box Office Scorecard</h2>
-        <span className="text-[10px] tracking-[0.06em] text-fg-muted italic shrink-0">
-          source · Broadway League, public
-        </span>
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-1">
+        <h2 id="box-office-scorecard-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0 whitespace-nowrap">Box Office Scorecard</h2>
       </header>
+      {/* One plain line: which week, and its rank (owner 2026-12-08 picked this
+          over the italic week/source lines). The source is in the footer. */}
       {hasThisWeek && weekEnding ? (
-        <p className="text-[11px] font-medium tracking-[0.06em] text-fg-muted lowercase italic m-0 mb-3">
-          week of {weekEnding}{rankLabel}
-        </p>
-      ) : (
-        <div className="mb-3" />
-      )}
+        <p className="m-0 mt-1.5 mb-3 text-xs text-fg-muted" data-testid="box-office-week">Week of {shortWeek(weekEnding)}{rankLabel}</p>
+      ) : <div className="mb-3" />}
 
       {/* Chips: market share + weeks on the boards */}
       {hasThisWeek && (marketShareLabel || (history?.weeksOnBoards ?? 0) > 1) && (
@@ -356,6 +359,7 @@ export default function BoxOfficeStats({ grosses, weekEnding, history }: BoxOffi
           <span>See all box office stats</span>
           <span className="inline-block transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
         </Link>
+        <p className="m-0 mt-2 text-[11px] text-fg-muted" data-testid="box-office-source">Source: Broadway League</p>
       </div>
     </section>
   );

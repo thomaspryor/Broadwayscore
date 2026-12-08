@@ -176,6 +176,8 @@ const SHOW_ID_RE = '(?!(?:all|any|every|none)(?:,| |$))[a-z0-9]+(?:-[a-z0-9]+)*'
 const SHOW_IDS_RE = `${SHOW_ID_RE}(?:,${SHOW_ID_RE})*`;
 
 const SAFE_CHECK_FORMS = [
+  // BRO-8710: read-only publication-date acceptance for explicitly named local outlets.
+  { re: new RegExp(`^node scripts/lib/verify-data-backfill\\.js --outlet=${SHOW_IDS_RE} --publish-dates --category=regional,tour$`) },
   // BRO-8289: read-only model quality scorecard (exit 0 OK, 1 WORSE, 3 INSUFFICIENT DATA). Fixed script; date and one flag only.
   { re: /^node scripts\/model-quality-scorecard\.js( --switch=\d{4}-\d{2}-\d{2})?( --no-linear)?$/ },
   // BRO-6484: read-only, per-filing UX resolution evidence from Linear. One fixed opaque key, no extra flags.

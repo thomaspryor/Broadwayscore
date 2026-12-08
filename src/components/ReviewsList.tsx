@@ -9,12 +9,12 @@ import { getReviewBadgePresentation } from '../../scripts/lib/review-breakdown';
 import { getReviewKey } from '../../scripts/lib/review-list-key';
 import { catchEarlyImgError } from '@/lib/img-early-error';
 import { isLondonMarket } from '@/lib/market-utils';
-import { formatReviewDate } from '@/lib/date-utils';
+import { formatReviewDate, phoneDate } from '@/lib/date-utils';
 import { TIER_DISPLAY, TIER_LIST, tierPercent, type OutletTier } from '@/config/tier-display';
 import { TIER_CHIP_BOX, TIER_CHIP_BOX_TIGHT, TierBars, tierChipTextClass } from '@/components/show-cards/OutletTierChip';
 import { nestQuotes } from '@/lib/nest-quotes';
 import { bylineStopLabel } from '@/lib/tour-schedule';
-import { fetchMoreRows, type MoreRowsResult } from '@/lib/reviews-more';
+import { fetchMoreRows, moreButtonLabel, shouldStartMoreLoad, type MoreButtonState, type MoreRowsResult } from '@/lib/reviews-more';
 
 export interface ReviewListItem {
   outletId: string;
@@ -100,6 +100,8 @@ function ChevronUpIcon({ className }: { className?: string }) {
 const formatDate = formatReviewDate;
 
 
+// Header-line size (20px) since the score-rail card (2026-12-07): the logo
+// sits beside the outlet name instead of taking its own 32px column.
 function OutletLogo({ outlet, badge }: { outlet: string; badge?: OutletBadge | null }) {
   const [imageError, setImageError] = useState(false);
 
@@ -107,14 +109,14 @@ function OutletLogo({ outlet, badge }: { outlet: string; badge?: OutletBadge | n
 
   if (logoUrl && !imageError) {
     return (
-      <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center flex-shrink-0 overflow-hidden">
+      <span className="inline-flex w-5 h-5 rounded-full bg-white items-center justify-center flex-shrink-0 overflow-hidden" data-testid="outlet-logo">
         <img
           src={logoUrl}
-          alt={`${outlet} logo`}
-          className="w-6 h-6 object-contain"
+          alt=""
+          className="w-4 h-4 object-contain"
           ref={catchEarlyImgError(() => setImageError(true))} onError={() => setImageError(true)}
         />
-      </div>
+      </span>
     );
   }
 
@@ -122,34 +124,39 @@ function OutletLogo({ outlet, badge }: { outlet: string; badge?: OutletBadge | n
   if (badge?.known) {
     const abbrev = badge.known.abbrev || outlet.charAt(0).toUpperCase();
     const bgColor = badge.known.color || '#374151';
-    const textSize = abbrev.length > 2 ? 'text-[9px]' : abbrev.length > 1 ? 'text-[10px]' : 'text-sm';
+    const textSize = abbrev.length > 2 ? 'text-[7px]' : abbrev.length > 1 ? 'text-[8px]' : 'text-[10px]';
 
     return (
-      <div
-        className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+      <span
+        className="inline-flex w-5 h-5 rounded-full items-center justify-center flex-shrink-0"
         style={{ backgroundColor: bgColor }}
+        aria-hidden="true"
+        data-testid="outlet-logo"
       >
-        <span className={`text-white font-bold ${textSize} leading-none`}>{abbrev}</span>
-      </div>
+        <span className={`text-white font-bold ${textSize} leading-none`}>{abbrev.slice(0, 3)}</span>
+      </span>
     );
   }
 
   // Ultimate fallback - first letter
   const firstLetter = outlet.charAt(0).toUpperCase();
   return (
-    <div className="w-8 h-8 rounded-full bg-surface-overlay flex items-center justify-center flex-shrink-0 border border-white/10">
-      <span className="text-gray-300 font-bold text-sm leading-none">{firstLetter}</span>
-    </div>
+    <span className="inline-flex w-5 h-5 rounded-full bg-surface-overlay items-center justify-center flex-shrink-0 border border-white/10" aria-hidden="true" data-testid="outlet-logo">
+      <span className="text-gray-300 font-bold text-[10px] leading-none">{firstLetter}</span>
+    </span>
   );
 }
 
 function CriticsPickBadge() {
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-xs font-bold" title="Critics' Pick designation">
+    <span className="inline-flex flex-shrink-0 items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-xs font-bold whitespace-nowrap" title="Critics' Pick designation">
       <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
       </svg>
-      <span>Critics Pick</span>
+      {/* Phones show the short word so the outlet name keeps its room; a
+          bare star read as decoration (UX review 2026-12-07). */}
+      <span className="sm:hidden" aria-hidden="true">Pick</span>
+      <span className="sr-only sm:not-sr-only">Critics Pick</span>
     </span>
   );
 }
@@ -312,51 +319,115 @@ function ExternalLinkIcon({ className }: { className?: string }) {
   );
 }
 
+// Compact "score rail" card (owner pick B, 2026-12-07, Metacritic-inspired but
+// shorter): score box on the left, one header line beside it (outlet, tier
+// chip, date, link to the article), then the quote clamped to three lines (owner pick 2026-12-07) with
+// the byline run in at its end. A clamped quote shows a "more" button and
+// expands on tap; tapping it again collapses it.
+function ClampedQuote({ children, className }: { children: React.ReactNode; className: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+  // Measure after every render (cheap: two layout reads) so a content change
+  // that does not resize the box, such as a tour stop appearing in the byline,
+  // still shows or hides "more".
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (el && !expanded) setOverflowing(el.scrollHeight > el.clientHeight + 1);
+  });
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || expanded || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setOverflowing(el.scrollHeight > el.clientHeight + 1));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [expanded]);
+  const clamped = overflowing && !expanded;
+  const toggle = overflowing || expanded;
+  return (
+    <div className="relative">
+      <p
+        ref={ref}
+        className={`${className} ${expanded ? '' : 'line-clamp-3'} ${clamped ? 'quote-fade' : ''} ${toggle ? 'cursor-pointer' : ''}`}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest('a, button')) return;
+          // Selecting text to copy it must not collapse the quote.
+          if (typeof window !== 'undefined' && window.getSelection()?.toString()) return;
+          if (toggle) setExpanded((v) => !v);
+        }}
+        // A keyboard user tabbing onto a link hidden in the clipped lines
+        // (the critic's name) opens the quote so the focus is visible.
+        onFocusCapture={() => { if (clamped) setExpanded(true); }}
+        data-testid="review-quote"
+      >
+        {children}
+      </p>
+      {/* One persistent toggle so keyboard focus stays on it when the state
+          flips. Collapsed it sits over the faded end of the last line;
+          expanded it drops under the quote. It lives outside the <p> so the
+          fade mask cannot hide it. */}
+      {toggle && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className={`${expanded ? 'flex items-center justify-start -mt-2 -mb-2.5' : 'absolute right-0 bottom-0 inline-flex items-end justify-end pl-2'} leading-snug text-xs sm:text-sm font-semibold text-brand hover:text-brand-hover`}
+          data-testid="review-quote-toggle"
+        >
+          {expanded ? 'less' : 'more'}<span className="sr-only"> of this quote</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop, showTiers = true }: { review: ReviewListItem; isLast: boolean; category?: string; hideStop?: boolean; showTiers?: boolean }) {
   const { label: scoreLabel, colorScore } = getReviewBadgePresentation(review.reviewScore, category);
 
-  // Phones show the date in the byline instead of the header row, which
-  // otherwise squeezes the outlet name to a letter or two next to the tier
-  // chip and Critics Pick pill (BRO-4881).
   const dateLabel = formatDate(review.publishDate);
-  // National tours: the stop rides in the byline instead of its own pill line
-  // (BRO-6544), and is dropped when the outlet's name already says the city.
-  // Phones put it on the date line under the byline so the name never wraps.
+  // Phones show this year's dates without the year so the header line keeps
+  // room for the outlet name (BRO-4881 was the name squeezed to a letter).
+  // The year cut depends on today's date, so the static HTML (build day) and the
+  // browser can differ across New Year: the span below keeps the built text.
+  const shortDate = phoneDate(dateLabel);
+  // National tours: the stop rides in the byline (BRO-6544), and is dropped
+  // when the outlet's name already says the city.
   const stop = hideStop ? null : bylineStopLabel(review.outlet, review.stopLabel);
   const pin = <svg aria-hidden="true" className="inline w-3 h-3 -mt-0.5 mr-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="10" r="2.5" /></svg>;
   const stopTag = stop ? (
-    <span className="hidden sm:inline text-fg-muted whitespace-nowrap" title={`Reviewed during the tour's stop in ${stop}`}>
+    <span className="text-fg-muted whitespace-nowrap" title={`Reviewed during the tour's stop in ${stop}`}>
       <span aria-hidden="true" className="text-fg-muted"> · </span>{pin}<span className="sr-only">Reviewed in </span>{stop}
     </span>
   ) : null;
-  // Compact layout (owner pick 2026-11-06): the byline runs in at the end of the
-  // quote ("... precision." — Name), phones add the date after it, and Full
-  // Review shrinks to an arrow beside the date in the header row.
-  // The published rating (owner pick 2026-11-08) rides with the date instead of
-  // hanging under the score badge: "4/5 stars · Nov 7, 2026" on the header row
-  // (sm+), and after the byline's date on phones.
+  // The published rating (owner pick 2026-11-08) rides with the date in the
+  // header on sm+, and at the end of the byline on phones.
   const rating = review.originalRating || null;
-  const mobileRating = rating ? <span className="whitespace-nowrap" data-testid="review-original-rating-mobile"><span aria-hidden="true"> &middot; </span><span role="img" aria-label={`Rated ${rating}`}>{rating}</span></span> : null;
-  const mobileDate = !stop && (dateLabel || rating) ? (
-    <span className="sm:hidden">
-      {dateLabel ? <span className="whitespace-nowrap">, {dateLabel.replace(new RegExp(`,\\s*${new Date().getFullYear()}$`), '')}</span> : null}
-      {dateLabel ? mobileRating : rating ? <span className="whitespace-nowrap" data-testid="review-original-rating-mobile">, <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></span> : null}
-    </span>
-  ) : null;
-  // With a stop, phones get one full-width line under the quote instead
-  // ("Oct 5 · Rochester, NY"), so it never squeezes against the byline. Only
-  // this year's dates lose the year; an older tour's review keeps it.
-  const mobileStopLine = stop ? (
-    <div className="sm:hidden text-xs text-fg-muted mt-0.5">
-      {dateLabel && <>{dateLabel.replace(new RegExp(`,\\s*${new Date().getFullYear()}$`), '')}<span aria-hidden="true" className="text-fg-muted"> · </span></>}
-      {pin}<span className="sr-only">Reviewed in </span>{stop}
-      {mobileRating}
-    </div>
+  const mobileRating = rating ? (
+    <span className="sm:hidden whitespace-nowrap" data-testid="review-original-rating-mobile">, <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></span>
   ) : null;
 
   const hasCritic = !!review.criticName && review.criticName !== 'Unknown';
+  // Phones: the critic's name leads the quote so the two-line clamp can never
+  // hide it (owner report 2026-12-07: the Times Square Chronicles byline was cut).
+  const leadIn = hasCritic ? (
+    <span className="sm:hidden font-semibold text-brand" data-testid="review-lead-in">
+      {featureFlags.criticPages && review.criticSlug ? (
+        <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link>
+      ) : review.criticName}
+      {stop && <span className="font-normal text-fg-muted"> ({stop})</span>}
+      <span aria-hidden="true">: </span>
+    </span>
+  ) : null;
+  // Phones: the critic's own rating, then the date, follow the quote (owner
+  // 2026-12-08: rating "at the end of the pull quote"; date "at end of quote").
+  const quoteRating = (rating || shortDate) ? (
+    <span className="sm:hidden text-fg-muted">
+      {rating && <span className="whitespace-nowrap" data-testid="review-rating-after-quote"> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></span>}
+      {shortDate && <span className="whitespace-nowrap" title={dateLabel} data-testid="review-date-mobile" suppressHydrationWarning> · {shortDate}</span>}
+    </span>
+  ) : null;
   const attribution = (
-    <span className="text-xs sm:text-sm text-fg-muted">
+    <span className={`text-xs sm:text-sm text-fg-muted ${hasCritic ? 'hidden sm:inline' : ''}`}>
       {' '}
       <span className="whitespace-nowrap">
         <span aria-hidden="true">&mdash; </span>
@@ -369,37 +440,33 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
           </>
         ) : <>{review.outlet} Staff</>}
       </span>
-      {stopTag}{mobileDate}
+      {stopTag}{mobileRating}
     </span>
   );
+  const quoteClass = 'text-sm sm:text-base leading-snug';
 
   return (
-    <article className={`${isLast ? '' : 'border-b border-white/5 pb-2'} group`} data-testid="review-card" aria-label={`Review from ${review.outlet}`}>
-      {/* CRITICAL: Outlet name vertical centering with score badge and logo.
-         Broken 15+ times. Root cause: <a> tags (from Next.js Link) render as
-         display:block in flex and ALWAYS stretch to cross-axis height (44px),
-         ignoring align-items:center and align-self:center. Only <span> elements
-         correctly center. The outlet name MUST be a <span> as the flex child,
-         with the <Link> nested inside it (not the other way around).
-         Verified via Playwright: <span> = height:20, top:12 (centered in 44px).
-         DO NOT put flex/overflow styles on a <Link>/<a> — it will stretch. */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '3px' }}>
-        <div
-          className={`flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-base sm:text-lg font-bold ${getScoreColorClass(colorScore ?? review.reviewScore, category)}`}
-          role="meter"
-          aria-valuenow={review.reviewScore}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={`Score: ${review.reviewScore} - ${scoreLabel}`}
-        >
-          <span aria-hidden="true">{review.reviewScore}</span>
-        </div>
-        <OutletLogo outlet={review.outlet} badge={review.outletBadge} />
-        {/* Name + tier chip share the flex-1 slot so the chip hugs the name.
-            The wrapper is a <span> (see the comment above); the name span
-            keeps the ellipsis, and the chip never truncates. */}
-        <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} className="font-bold text-white text-sm sm:text-base">
+    <article className={`${isLast ? '' : 'border-b border-white/5 pb-2.5'} group flex items-start gap-3`} data-testid="review-card" aria-label={`Review from ${review.outlet}`}>
+      <div className="flex-shrink-0 flex flex-col items-center gap-1">
+      <div
+        className={`flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-base sm:text-lg font-bold ${getScoreColorClass(colorScore ?? review.reviewScore, category)}`}
+        role="meter"
+        aria-valuenow={review.reviewScore}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`Score: ${review.reviewScore} - ${scoreLabel}`}
+      >
+        <span aria-hidden="true">{review.reviewScore}</span>
+      </div>
+      </div>
+      <div className="flex-1 min-w-0">
+        {/* CRITICAL: flex children here must be <span>s. A Next.js <Link>
+           renders an <a> that stretches to the row height in flex and breaks
+           vertical centering (broken 15+ times). Nest the Link inside a span. */}
+        <div className="flex items-center gap-1.5 sm:gap-2 min-h-[20px]">
+          {/* Logo is sm+ only: on a phone its 26px goes to the outlet name. */}
+          <span className="hidden sm:inline-flex flex-shrink-0"><OutletLogo outlet={review.outlet} badge={review.outletBadge} /></span>
+          <span className="min-w-0 leading-tight sm:leading-normal sm:truncate font-bold text-white text-sm sm:text-base" data-testid="review-outlet">
             {featureFlags.criticPages && review.outletSlug ? (
               <Link href={`/critics/outlets/${review.outletSlug}`} className="hover:text-brand transition-colors">{review.outlet}</Link>
             ) : review.outlet}
@@ -407,76 +474,75 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
           {showTiers && review.tier && (
             <TierChip tier={review.tier} isTopCritic={review.isTopCritic} criticName={review.criticName} london={isLondonMarket(category)} />
           )}
-        </span>
-        {review.designation === 'Critics_Pick' && <CriticsPickBadge />}
-        {review.designation && review.designation !== 'Critics_Pick' && (
-          <span className="text-xs text-score-high font-medium whitespace-nowrap hidden sm:inline">
-            {review.designation.replace('_', ' ')}
-          </span>
-        )}
-        {(rating || formatDate(review.publishDate)) && (
-          <span className="hidden sm:inline text-xs text-fg-muted flex-shrink-0 whitespace-nowrap">
-            {rating && (
-              <span title="The published rating for this review. It anchors our score." data-testid="review-original-rating">
-                <span className="sr-only">Rated </span>{rating}
-              </span>
-            )}
-            {rating && formatDate(review.publishDate) && <span aria-hidden="true"> &middot; </span>}
-            {formatDate(review.publishDate)}
-          </span>
-        )}
-        {review.url && (
-          <a
-            href={review.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Full review"
-            className="inline-flex flex-shrink-0 items-center justify-center p-2 -m-2 text-brand hover:text-brand-hover transition-colors"
-            aria-label={`Read full review from ${review.outlet}${hasCritic ? ` by ${review.criticName}` : ''} (opens in new tab)`}
-          >
-            <ExternalLinkIcon className="w-4 h-4" />
-          </a>
-        )}
-      </div>
+          {review.designation === 'Critics_Pick' && <CriticsPickBadge />}
+          {review.designation && review.designation !== 'Critics_Pick' && (
+            <span className="text-xs text-score-high font-medium whitespace-nowrap hidden sm:inline">
+              {review.designation.replace('_', ' ')}
+            </span>
+          )}
+          <span className="flex-1" aria-hidden="true" />
+          {(rating || dateLabel) && (
+            <span className="hidden sm:inline text-xs text-fg-muted flex-shrink-0 whitespace-nowrap">
+              {rating && (
+                <span title="The published rating for this review. It anchors our score." data-testid="review-original-rating">
+                  <span className="sr-only">Rated </span>{rating}
+                </span>
+              )}
+              {rating && dateLabel && <span aria-hidden="true"> &middot; </span>}
+              {dateLabel}
+            </span>
+          )}
+          {review.url && (
+            <a
+              href={review.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Read the full review"
+              className="inline-flex flex-shrink-0 items-center justify-center p-2 -m-2 text-brand hover:text-brand-hover transition-colors"
+              aria-label={`Read full review from ${review.outlet}${hasCritic ? ` by ${review.criticName}` : ''} (opens in new tab)`}
+              data-testid="review-article-link"
+            >
+              <ExternalLinkIcon className="w-4 h-4" />
+            </a>
+          )}
+        </div>
 
-      {/* Quote + Author, indented to align with outlet name */}
-      <div className="pl-24 sm:pl-[6.25rem]">
         {review.priorRunLabel && (
           <span
-            className="inline-block mb-1 px-2 py-0.5 rounded-pill bg-surface-overlay text-[10px] font-bold uppercase tracking-[0.08em] text-gray-400"
+            className="inline-block mt-0.5 px-2 py-0.5 rounded-pill bg-surface-overlay text-[10px] font-bold uppercase tracking-[0.08em] text-gray-400"
             title="This review is from an earlier run of this production"
           >
             {review.priorRunLabel}
           </span>
         )}
-        {review.quote && (
-          <p className="text-sm sm:text-base text-gray-300 leading-snug mb-0.5">
-            &ldquo;{nestQuotes(review.quote)}&rdquo;{attribution}
-          </p>
-        )}
-        {review.summary && !review.quote && (
-          <p className="text-sm sm:text-base text-gray-400 leading-snug mb-0.5">
-            {review.summary}{/[.!?'\u2018\u2019"\u201c\u201d\u2019]$/.test(review.summary.trim()) ? '' : '.'}{attribution}
-          </p>
-        )}
-        {review.pullQuote && !review.quote && !review.summary && (
-          <p className="text-sm sm:text-base text-gray-300 leading-snug mb-0.5">
-            &ldquo;{withEndPunctuation(nestQuotes(review.pullQuote))}&rdquo;{attribution}
-          </p>
-        )}
-        {!review.quote && !review.summary && !review.pullQuote && (
-          <p className="leading-snug mb-0.5">{attribution}</p>
-        )}
-        {mobileStopLine}
+        <div className="mt-0.5" data-testid="review-body">
+          {review.quote ? (
+            <ClampedQuote className={`${quoteClass} text-gray-300`}>
+              {leadIn}&ldquo;{nestQuotes(review.quote)}&rdquo;{quoteRating}{attribution}
+            </ClampedQuote>
+          ) : review.summary ? (
+            <ClampedQuote className={`${quoteClass} text-gray-400`}>
+              {leadIn}{review.summary}{/[.!?'‘’"“”’]$/.test(review.summary.trim()) ? '' : '.'}{quoteRating}{attribution}
+            </ClampedQuote>
+          ) : review.pullQuote ? (
+            <ClampedQuote className={`${quoteClass} text-gray-300`}>
+              {leadIn}&ldquo;{withEndPunctuation(nestQuotes(review.pullQuote))}&rdquo;{quoteRating}{attribution}
+            </ClampedQuote>
+          ) : (
+            <p className="leading-snug">{hasCritic && <span className="sm:hidden text-xs text-fg-muted" data-testid="review-byline-mobile">&mdash; {featureFlags.criticPages && review.criticSlug ? <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link> : review.criticName}{stop && <> ({stop})</>}{rating && <> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></>}{shortDate && <span title={dateLabel} data-testid="review-date-mobile" suppressHydrationWarning> · {shortDate}</span>}</span>}{attribution}</p>
+          )}
+        </div>
       </div>
     </article>
   );
 });
 
+
 type SortMode = 'score' | 'date' | 'city';
 
 export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, category, showTiers = true, more }: ReviewsListProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [moreState, setMoreState] = useState<MoreButtonState>('idle');
   const [sortMode, setSortMode] = useState<SortMode>('score');
   const [loaded, setLoaded] = useState<{ key: string; rows: ReviewListItem[] } | null>(null);
   const moreUrl = more?.url;
@@ -486,6 +552,8 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
   // The key of the current props, so a late answer for older props is dropped.
   const moreKeyRef = useRef(moreKey);
   moreKeyRef.current = moreKey;
+  // New data (props changed or a live overlay swapped the list): drop a stale loading or error label.
+  useEffect(() => { setMoreState('idle'); }, [moreKey]);
   // BRO-8176 (owner 2026-11-26, option B): a revision mismatch shows no note.
   // The idle prefetch drops mismatched rows (only the inline rows show); a
   // click retries the fetch and, if it is still mismatched, uses the newest
@@ -551,8 +619,12 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
 
   return (
     <div className="space-y-2" role="feed" aria-label="Critic reviews" data-testid="reviews-list">
+      {/* Without JavaScript there is no "more" button, so show quotes whole. */}
+      <noscript hidden dangerouslySetInnerHTML={{ __html: '<style>[data-testid="review-quote"]{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}</style>' }} />
       {totalCount > 3 && (
-        <div className="flex items-center gap-3 text-xs text-fg-muted mb-1">
+        <div className="flex items-center gap-3 text-xs text-fg-muted -mt-3 -mb-2 sm:mt-0 sm:mb-1">
+          {/* Phones: the 44px tap targets keep their size; the negative margins stop
+              their empty top and bottom showing as a gap (owner 2026-12-08). */}
           <span>Sort:</span>
           <button
             onClick={() => { void ensureMore(); setSortMode('score'); }}
@@ -576,26 +648,6 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
           )}
         </div>
       )}
-      {hasTierChips && (
-        // The one tier key: the whole scale at once, so the bars are learned
-        // from one line, and its label links to the methodology (BRO-4905).
-        <div className="flex items-start gap-1.5 sm:gap-3 text-[11px] text-fg-muted mb-1" data-testid="tier-scale">
-          <Link href="/methodology#critic-score" className="leading-[18px] whitespace-nowrap hover:text-brand transition-colors max-[399px]:sr-only max-[399px]:focus-visible:not-sr-only" aria-label="Weighted by outlet tier. How we weight critics">
-            <span className="hidden sm:inline">Weighted by outlet tier · </span>Counts
-          </Link>
-          {/* One row on phones (4 chips wrapped to two rows at 390px): tighter gaps, no wrap. */}
-          <ul className="flex flex-nowrap items-center gap-x-1.5 sm:gap-x-3 min-w-0 whitespace-nowrap" aria-label="How much each tier counts">
-            {TIER_LIST.map(t => (
-              <li key={t} className="inline-flex items-center gap-[3px] sm:gap-1.5 text-[10px] sm:text-[11px]">
-                <span aria-hidden="true" className={`${TIER_CHIP_BOX_TIGHT} border-white/[0.12] ${tierChipTextClass(t)}`}>
-                  T{t}<TierBars tier={t} />
-                </span>
-                <span className="tabular-nums text-gray-400"><span className="sr-only">Tier {t}: </span>{tierPercent(t)}%</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
       {displayedReviews.map((review, i) => (
         <Fragment key={getReviewKey(review)}>
           {sortMode === 'city' && review.stopLabel !== displayedReviews[i - 1]?.stopLabel && (
@@ -615,23 +667,45 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
 
       {shouldCollapse && (
         <button
-          onClick={() => { if (isExpanded) setIsExpanded(false); else ensureMore().then(ok => { if (ok) setIsExpanded(true); }); }}
+          onClick={() => {
+            if (isExpanded) { setIsExpanded(false); return; }
+            if (!shouldStartMoreLoad(moreState)) return;
+            setMoreState('loading');
+            ensureMore().then(ok => {
+              setMoreState(ok || moreKeyRef.current !== moreKey ? 'idle' : 'error');
+              if (ok) setIsExpanded(true);
+            });
+          }}
+          aria-busy={moreState === 'loading'}
           className="w-full py-3 px-4 mt-2 flex items-center justify-center gap-2 text-sm font-medium text-brand hover:text-brand-hover bg-surface-overlay/50 hover:bg-surface-overlay rounded-lg transition-all border border-white/5 hover:border-white/10"
           aria-expanded={isExpanded}
           aria-controls="reviews-list"
         >
-          {isExpanded ? (
-            <>
-              Show less
-              <ChevronUpIcon className="w-4 h-4" />
-            </>
-          ) : (
-            <>
-              Show {hiddenCount} more {hiddenCount === 1 ? 'review' : 'reviews'}
-              <ChevronDownIcon className="w-4 h-4" />
-            </>
-          )}
+          {moreButtonLabel(moreState, isExpanded, hiddenCount)}
+          {isExpanded ? <ChevronUpIcon className="w-4 h-4" /> : moreState === 'idle' ? <ChevronDownIcon className="w-4 h-4" /> : null}
         </button>
+      )}
+      {hasTierChips && (
+        // The one tier key: the whole scale at once, so the bars are learned
+        // from one line, and its label links to the methodology (BRO-4905).
+        // Sits under the last review (owner 2026-12-08: "move the tier row
+        // weights to the bottom of the card").
+        <div className="flex items-start gap-1.5 sm:gap-3 text-[11px] text-fg-muted pt-1" data-testid="tier-scale">
+          <Link href="/methodology#critic-score" className="leading-[18px] whitespace-nowrap hover:text-brand transition-colors max-[399px]:sr-only max-[399px]:focus-visible:not-sr-only" aria-label="Weighted by outlet tier. How we weight critics">
+            <span className="hidden sm:inline">Weighted by outlet tier · </span>Counts
+          </Link>
+          {/* One row on phones (4 chips wrapped to two rows at 390px): tighter gaps, no wrap. */}
+          <ul className="flex flex-nowrap items-center gap-x-1.5 sm:gap-x-3 min-w-0 whitespace-nowrap" aria-label="How much each tier counts">
+            {TIER_LIST.map(t => (
+              <li key={t} className="inline-flex items-center gap-[3px] sm:gap-1.5 text-[10px] sm:text-[11px]">
+                <span aria-hidden="true" className={`${TIER_CHIP_BOX_TIGHT} border-white/[0.12] ${tierChipTextClass(t)}`}>
+                  T{t}<TierBars tier={t} />
+                </span>
+                <span className="tabular-nums text-gray-400"><span className="sr-only">Tier {t}: </span>{tierPercent(t)}%</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

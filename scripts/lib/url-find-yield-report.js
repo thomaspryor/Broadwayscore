@@ -42,7 +42,7 @@ function freeIndexDegraded(methods, errs) {
   return FREE_INDEX.some((m) => {
     const st = methods[m];
     // A typed archive auth block (status or error text) is per publisher and steady-state, not an outage.
-    if (!st || NOT_RUN.has(st) || (st === 'pending_index' && !errs[m]) /* BRO-8827: waiting on the slow lane, not an outage; failed exact lookups still count */ || st === 'archive_auth_required' || /^archive_auth_required/.test(String(errs[m] || ''))) return false;
+    if (!st || NOT_RUN.has(st) || ((st === 'pending_index' || st === 'prefix_refused') && !errs[m]) /* BRO-8827: waiting on the slow lane, not an outage; failed exact lookups still count */ || st === 'archive_auth_required' || /^archive_auth_required/.test(String(errs[m] || ''))) return false;
     const failed = st === 'error' || (errs[m] && !METHOD_DONE.has(st));
     return !!failed && !isMostlyAnswered(errs[m]);
   });

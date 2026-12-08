@@ -55,6 +55,8 @@ export interface PublishArgs {
   report: string | null;
   flaggedFile: string | null;
   rebuildStep: boolean;
+  /** BRO-8909: only these show ids can be targets (the lane's just-published shows). null = all. */
+  only: string[] | null;
   parity: false | 'targets' | 'all';
   cap: number;
   help: boolean;
@@ -62,7 +64,7 @@ export interface PublishArgs {
 
 /** Pure argv parser. Unknown flags throw (a typo must not silently publish). */
 export function parseArgs(argv: string[]): PublishArgs {
-  const a: PublishArgs = { manifest: DEFAULT_MANIFEST_URL, mode: 'dry-run', report: null, flaggedFile: null, rebuildStep: false, parity: false, cap: DEFAULT_CAP, help: false };
+  const a: PublishArgs = { manifest: DEFAULT_MANIFEST_URL, mode: 'dry-run', report: null, flaggedFile: null, rebuildStep: false, only: null, parity: false, cap: DEFAULT_CAP, help: false };
   let sawDry = false;
   let sawWrite = false;
   for (const arg of argv) {
@@ -77,6 +79,11 @@ export function parseArgs(argv: string[]): PublishArgs {
       case '--report': a.report = need(); break;
       case '--flagged-file': a.flaggedFile = need(); break;
       case '--rebuild-step': a.rebuildStep = true; break;
+      case '--only': {
+        const ids = need().split(',').map((x) => x.trim()).filter(Boolean);
+        if (!ids.length || ids.some((x) => !/^[a-z0-9][a-z0-9-]*$/.test(x))) throw new Error(`--only takes comma-separated show ids (got ${v})`);
+        a.only = ids; break;
+      }
       case '--parity':
         if (v && v !== 'all' && v !== 'targets') throw new Error(`--parity takes no value, =targets or =all (got ${v})`);
         a.parity = v === 'all' ? 'all' : 'targets'; break;
@@ -344,7 +351,7 @@ export async function main(argv = process.argv.slice(2), env: NodeJS.ProcessEnv 
     console.log(`::warning::show-refresh: --rebuild-step without SHOW_REFRESH_SAFE=true (got ${env.SHOW_REFRESH_SAFE ?? 'unset'}); review-list changes are not published this run`);
     args.rebuildStep = false;
   }
-  const plan = planPublish({ manifest: m, head, prevHome, flagged, rebuildStep: args.rebuildStep, cap: args.cap, now: Date.now() });
+  const plan = planPublish({ manifest: m, head, prevHome, flagged, rebuildStep: args.rebuildStep, only: args.only, cap: args.cap, now: Date.now() });
   let outcome: string = plan.outcome;
   if (kill && kill.killed) outcome = OUTCOMES.KILLED;
 
@@ -470,6 +477,7 @@ export async function main(argv = process.argv.slice(2), env: NodeJS.ProcessEnv 
     buildDate: m.buildDate,
     coreSha: m.coreSha,
     rebuildStep: args.rebuildStep,
+    only: args.only,
     healChanged,
     store: storeNote,
     kill,

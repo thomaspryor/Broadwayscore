@@ -1,0 +1,146 @@
+{
+  "issueNumber": "bro-8573",
+  "planId": "0b8a7c52-3e1d-4f6a-9a41-8573e5d0c001",
+  "status": "applied",
+  "createdAt": "2026-12-08T15:00:00.000Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add two zero-results search misses as closed Off-Broadway shows: Evil Dead: The Musical (New World Stages, 2006) and Sons of the Prophet (Roundabout, Laura Pels Theatre, 2011).",
+    "steps": [
+      "Append evil-dead-the-musical-off-broadway-2006",
+      "Append sons-of-the-prophet-off-broadway-2011"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "evil-dead-the-musical-off-broadway-2006",
+          "title": "Evil Dead: The Musical",
+          "slug": "evil-dead-the-musical-off-broadway-2006",
+          "venue": "New World Stages",
+          "openingDate": "2006-11-01",
+          "closingDate": "2007-02-17",
+          "previewsStartDate": "2006-10-02",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "images": {
+            "poster": null,
+            "thumbnail": null,
+            "hero": null
+          },
+          "synopsis": "A rock musical based on the Evil Dead film franchise, following Ash and a group of college students whose weekend at a remote cabin goes wrong when they unleash the Book of the Dead. Originally staged in Toronto in 2003.",
+          "openingDateSource": "wikipedia",
+          "discoverySource": "manual-user-request",
+          "theaterAddress": null,
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "Ryan Ward",
+              "role": "Ash"
+            },
+            {
+              "name": "Jenna Coker",
+              "role": "Cheryl"
+            },
+            {
+              "name": "Renee Klapmeyer",
+              "role": "Annie/Shelly"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Christopher Bond",
+              "role": "Director"
+            },
+            {
+              "name": "Hinton Battle",
+              "role": "Director"
+            }
+          ],
+          "ibdbRevivalChecked": true
+        },
+        "description": "Add the 2006 New World Stages Off-Broadway run of Evil Dead: The Musical"
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "sons-of-the-prophet-off-broadway-2011",
+          "title": "Sons of the Prophet",
+          "slug": "sons-of-the-prophet-off-broadway-2011",
+          "venue": "Laura Pels Theatre",
+          "openingDate": "2011-10-20",
+          "closingDate": "2012-01-01",
+          "previewsStartDate": "2011-09-28",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "images": {
+            "poster": null,
+            "thumbnail": null,
+            "hero": null
+          },
+          "synopsis": "Stephen Karam's comedy-drama about a Lebanese-American family in Pennsylvania, a 2012 Pulitzer Prize for Drama finalist. Produced by Roundabout Theatre Company.",
+          "openingDateSource": "wikipedia",
+          "discoverySource": "manual-user-request",
+          "theaterAddress": null,
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "Santino Fontana",
+              "role": "Joseph"
+            },
+            {
+              "name": "Joanna Gleason",
+              "role": "Gloria"
+            },
+            {
+              "name": "Chris Perfetti",
+              "role": "Charles"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Stephen Karam",
+              "role": "Playwright"
+            },
+            {
+              "name": "Peter DuBois",
+              "role": "Director"
+            }
+          ],
+          "ibdbRevivalChecked": true
+        },
+        "description": "Add the 2011 Roundabout Off-Broadway run of Sons of the Prophet"
+      }
+    ]
+  },
+  "executedAt": "2026-12-08T14:42:34.251Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added evil-dead-the-musical-off-broadway-2006"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sons-of-the-prophet-off-broadway-2011"
+    }
+  ],
+  "executedIn": "ci"
+}

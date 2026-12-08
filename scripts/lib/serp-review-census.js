@@ -256,7 +256,33 @@ function shouldRunSerpCensus({ inWindow, lastRunAt, now = Date.now(), cooldownHo
   return (nowMs - last) >= cooldownHours * 3600000;
 }
 
+// BRO-8932: reviews cluster in the first days after press night, so a show
+// that opened 8-21 days ago does not need the 6h census cadence. Measured
+// 2026-12-07: 138 shows in the 21-day window, 121 of them older than 3 days,
+// so a flat 6h cooldown spent ~2,200 SD searches/day mostly on shows whose
+// reviews had already landed. A late review is still found, just up to 18h
+// later (latency, not coverage), and the final 2 days of the window run at the old 6h cadence. SERP_CENSUS_COOLDOWN_HOURS (flat) overrides.
+const AGE_COOLDOWN_TIERS = [
+  { maxAgeDays: 3, hours: DEFAULT_COOLDOWN_HOURS },
+  { maxAgeDays: 7, hours: 12 },
+  { maxAgeDays: 19, hours: 24 },
+  // Final sweep (ship-check finding): the last days before the 21-day window closes keep the
+  // original cadence, so a review indexed late is never stranded behind a 24h wait.
+  { maxAgeDays: Infinity, hours: DEFAULT_COOLDOWN_HOURS },
+];
+function censusCooldownHoursFor(show, now = Date.now()) {
+  const anchor = show && (show.openingDate ||
+    ((show.status === 'previews' || show.status === 'open') ? show.previewsStartDate : null));
+  const opening = Date.parse(anchor);
+  if (!Number.isFinite(opening)) return DEFAULT_COOLDOWN_HOURS;
+  const ageDays = (now - opening) / 86400000;
+  for (const t of AGE_COOLDOWN_TIERS) if (ageDays <= t.maxAgeDays) return t.hours;
+  return DEFAULT_COOLDOWN_HOURS;
+}
+
 module.exports = {
+  censusCooldownHoursFor,
+  AGE_COOLDOWN_TIERS,
   DEFAULT_COOLDOWN_HOURS,
   DEFAULT_NAIVE_PAGES,
   marketTermFor,

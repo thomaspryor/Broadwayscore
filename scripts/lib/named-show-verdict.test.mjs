@@ -161,3 +161,27 @@ test('every reason carries a what/why/retryable triple, so no class can be added
   }
   assert.ok(NOT_VALIDATED_REASONS['not-reached'], 'the never-reached class must carry an explanation too');
 });
+
+test('a mixed named batch names each reason against its own shows (BRO-8415 follow-up, Codex review)', () => {
+  const v = classifyNamedShowRun({
+    showFilter: 'au-show,ny-show',
+    results: [
+      { id: 'au-show', result: 'exempt-no-playbill' },
+      { id: 'ny-show', result: 'serp-error' },
+    ],
+    targetCount: 2,
+  });
+  assert.equal(v.validated, false);
+  assert.equal(v.exitCode, EXIT_NOT_VALIDATED);
+  assert.match(v.message, /au-show was NOT validated — the show is exempt/);
+  assert.doesNotMatch(v.message, /au-show, ny-show was NOT validated/, 'the exemption reason must not cover the SERP outage');
+  assert.match(v.message, /Also not validated: ny-show — /);
+  assert.equal(v.retryable, true, 'the outage is retryable even though the exemption is not');
+
+  const single = classifyNamedShowRun({ showFilter: 'au-show', results: [{ id: 'au-show', result: 'exempt-no-playbill' }], targetCount: 1 });
+  assert.equal(single.exitCode, EXIT_NOT_VALIDATED, 'an exemption is never a pass');
+  assert.equal(single.retryable, false);
+  assert.doesNotMatch(single.message, /Also not validated/);
+  assert.doesNotMatch(single.message, /against Playbill by hand/, 'an exempt show is not sent back to Playbill');
+  assert.match(single.message, /against the show's own sources by hand/);
+});

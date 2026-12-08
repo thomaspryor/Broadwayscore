@@ -91,7 +91,22 @@ function buildTelechargeUrl(showTitle) {
   return 'https://www.telecharge.com/Broadway/' + slug;
 }
 
+/**
+ * BRO-8952: an Evening Standard article is its trailing -b<id>.html; editors rewrite the slug
+ * (".../global-majority-review-b1307654.html" vs ".../global-majority-review-bush-theatre-b1307654.html"),
+ * so URL equality files a duplicate stub next to an ingested review. Other hosts: plain normalizeUrl equality.
+ */
+function sameArticleUrl(a, b) {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  try { if (normalizeUrl(a) === normalizeUrl(b)) return true; } catch { /* fall through */ }
+  const id = (u) => { const m = String(u).match(/^https?:\/\/(?:www\.)?standard\.co\.uk\/.*-b(\d+)\.html(?:[?#].*)?$/i); return m ? m[1] : null; };
+  const ia = id(a);
+  return ia !== null && ia === id(b);
+}
+
 module.exports = {
+  sameArticleUrl,
   getDomain,
   normalizeUrl,
   normalizeShowName,

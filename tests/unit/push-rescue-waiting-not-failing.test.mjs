@@ -21,21 +21,26 @@ test('cliPrune never sets a failing exit code for waiting branches', () => {
   assert.ok(!/process\.exitCode\s*=\s*1/.test(prune), 'cliPrune must not fail the run for a branch waiting on a person');
 });
 
-test('workflow reports waiting branches through a parked Linear card, not notify-failure', () => {
+test('workflow reports waiting branches through a dispatched Linear card, not notify-failure', () => {
   assert.match(wf, /id: prune/);
   assert.match(wf, /steps\.prune\.outputs\.waiting/);
-  const step = wf.slice(wf.indexOf('Report branches waiting for a person'));
+  const step = wf.slice(wf.indexOf('Report branches waiting for a pick'));
   const body = step.split('- name:')[0];
   assert.match(body, /linear-brain\.js create/);
   assert.match(body, /LINEAR_API_KEY/);
   assert.doesNotMatch(body, /uses:.*notify-failure/, 'notify-failure only delivers for severity=critical; a warning there is silent');
 });
 
-test('the waiting-card step passes linear-brain\'s owner-limbo guard (BRO-6852), or it is silently refused', () => {
-  const { createLimboReason } = createRequire(import.meta.url)('../../scripts/lib/owner-judgment-limbo-guard.js');
-  const step = wf.slice(wf.indexOf('Report branches waiting for a person')).split('- name:')[0];
-  const park = /PARK_REASON: "([^"]+)"/.exec(step)[1];
+test('the waiting-card step is a dispatched worker card with the rule decided, never an owner ask (BRO-8930)', () => {
+  const req = createRequire(import.meta.url);
+  const { createLimboReason } = req('../../scripts/lib/owner-judgment-limbo-guard.js');
+  const { gateText } = req('../../scripts/lib/owner-escalation-gate.js');
+  const step = wf.slice(wf.indexOf('Report branches waiting for a pick')).split('- name:')[0];
+  assert.match(step, /--dispatch/);
+  assert.doesNotMatch(step, /--park|PARK_REASON/);
   const notes = /CARD_NOTES: \|\n((?:\s{12}.*\n?|\n)+)/.exec(step)[1].replace(/^ {12}/gm, '');
-  assert.match(notes, /^DECISION NEEDED:/m);
-  assert.equal(createLimboReason({ body: notes, parkReason: park }), null);
+  assert.doesNotMatch(notes, /DECISION NEEDED/);
+  assert.match(notes, /fuller copy wins; on a tie keep main/);
+  assert.equal(createLimboReason({ body: notes, parkReason: '' }), null);
+  assert.equal(gateText(notes, { env: { OWNER_ESCALATION_ENFORCE: '1' }, log: () => {} }).verdict, null);
 });

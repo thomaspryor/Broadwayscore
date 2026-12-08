@@ -20,9 +20,13 @@ const path = require('path');
 const {
   filterNewBroadwayShows,
   filterPreOpeningShows,
+  filterFirstPreviewShows,
+  filterMonthAfterOpeningShows,
   filterClosingTbdShows,
   addToQueue,
 } = require('./lib/commercial-queue');
+
+const { lifecycleCandidates } = require('./lib/commercial-lifecycle');
 
 const ROOT = path.join(__dirname, '..');
 const SHOWS_FILE = path.join(ROOT, 'data', 'shows.json');
@@ -52,6 +56,7 @@ function main() {
   const commercial = loadJSON(COMMERCIAL_FILE, { shows: {} });
   const queue = loadJSON(QUEUE_FILE, { shows: [], triggers: {} });
 
+  let lifecycle = [];
   let slugs;
   let trigger;
 
@@ -76,6 +81,18 @@ function main() {
       return 0;
     }
     console.log(`Queued ${slugs.length} pre-opening shows: ${slugs.join(', ')}`);
+  } else if (flags['first-preview'] !== undefined) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    slugs = filterFirstPreviewShows(shows, commercial, todayStr);
+    trigger = 'first-preview';
+    if (slugs.length === 0) { console.log('No shows starting previews today'); return 0; }
+    console.log(`Queued ${slugs.length} first-preview shows: ${slugs.join(', ')}`);
+  } else if (flags['month-after-opening'] !== undefined) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    slugs = filterMonthAfterOpeningShows(shows, commercial, todayStr);
+    trigger = 'month-after-opening';
+    if (slugs.length === 0) { console.log('No shows one month past opening'); return 0; }
+    console.log(`Queued ${slugs.length} month-after-opening shows: ${slugs.join(', ')}`);
   } else if (flags['closing'] !== undefined) {
     const weekAgo = new Date();
     weekAgo.setUTCDate(weekAgo.getUTCDate() - 7);
@@ -83,17 +100,22 @@ function main() {
     const todayStr = new Date().toISOString().split('T')[0];
     slugs = filterClosingTbdShows(shows, commercial, weekAgoStr, todayStr);
     trigger = 'closing';
-    if (slugs.length === 0) {
-      console.log('No recently closed TBD shows');
+    lifecycle = lifecycleCandidates(shows, commercial, queue, todayStr);
+    if (slugs.length === 0 && lifecycle.length === 0) {
+      console.log('No recently closed TBD shows or lifecycle milestones');
       return 0;
     }
     console.log(`Queued ${slugs.length} closing TBD shows: ${slugs.join(', ')}`);
   } else {
-    console.error('Usage: --new-slugs=a,b,c | --pre-opening | --closing [--dry-run]');
+    console.error('Usage: --new-slugs=a,b,c | --pre-opening | --first-preview | --month-after-opening | --closing [--dry-run]');
     return 2;
   }
 
-  const nextQueue = addToQueue(queue, slugs, trigger);
+  let nextQueue = addToQueue(queue, slugs, trigger);
+  for (const item of lifecycle) {
+    nextQueue = addToQueue(nextQueue, [item.slug], item.trigger);
+    console.log(`Queued ${item.slug}: ${item.trigger} (Gemini, pending review only)`);
+  }
 
   if (DRY_RUN) {
     console.log('[dry-run] would write:', JSON.stringify(nextQueue, null, 2));

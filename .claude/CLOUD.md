@@ -131,7 +131,7 @@ Before saying something needs "the Mac" or the owner's hands, read `docs/cloud-p
 
 ## When in doubt
 
-Do what you can from cloud first. Work a Mac session can do alone: `--dispatch --mac-only "<why>"` (`linear-brain.js --help`). Else say so in a line, keep going. Never ask the owner to switch to a local session or make a technical choice.
+A problem the owner reports is fixed in this session, never filed for the board worker (BRO-8914). Do what you can from cloud first. Work a Mac session can do alone: `--dispatch --mac-only "<why>"` (`linear-brain.js --help`). Else say so in a line, keep going. Never ask the owner to switch to a local session or make a technical choice.
 
 ## Starting a worker session (BRO-5040)
 

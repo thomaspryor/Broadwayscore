@@ -13,7 +13,8 @@ const { explainUnsafeCheckCommand } = require('./check-paths.js');
 
 const GUARD = path.join(__dirname, 'readonly-check-guard.js');
 // What a sandbox denial looks like in a check's output. These mean "this check needs more than read access", not "the fix broke".
-const DENIAL_RE = /ERR_ACCESS_DENIED|ERR_READONLY_SANDBOX|read-only check sandbox refused/;
+// Node's own message too: a check that catches the error and prints e.message drops the code (BRO-8995, BRO-8666).
+const DENIAL_RE = /ERR_ACCESS_DENIED|ERR_READONLY_SANDBOX|read-only check sandbox refused|Access to this API has been restricted/;
 
 function permissionSupported() {
   return process.allowedNodeEnvironmentFlags.has('--permission') && process.allowedNodeEnvironmentFlags.has('--allow-child-process');

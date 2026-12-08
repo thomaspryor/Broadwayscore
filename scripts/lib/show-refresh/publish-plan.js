@@ -11,6 +11,8 @@
  *   flagged   - ids the staleness guard flagged (Set or array)
  *   rebuildStep - true when run as the rebuild workflow's step (the review list
  *               may change: the rebuild just scored it)
+ *   only      - optional ids (array or Set): when given, only these shows can be
+ *               targets; every other show is skipped and keeps what it has published
  *
  * No fs, no network, no clock: `now` comes in.
  */
@@ -46,6 +48,9 @@ const SKIPS = Object.freeze({
   // show from a rebuild step: keep that published entry (never revert it to the
   // build just because a backstop run cannot vouch for the review list).
   REVIEW_LIST_KEPT: 'review-list-kept',
+  // BRO-8909: a run scoped with `only` (the opening-night lane) never touches
+  // shows outside that list; a published entry for one is carried, not reverted.
+  NOT_SELECTED: 'not-selected',
 });
 
 const DEFAULT_CAP = 40;
@@ -77,13 +82,14 @@ function skipReason(id, built, cur, { flagged, rebuildStep, prev }) {
  *   dirty: string[], nextHome: {manifestId: string, shows: Record<string, {hash: string}>, pending: object} | null,
  *   counts: object}}
  */
-function planPublish({ manifest, head, prevHome = null, flagged = [], rebuildStep = false, cap = DEFAULT_CAP, now }) {
+function planPublish({ manifest, head, prevHome = null, flagged = [], rebuildStep = false, only = null, cap = DEFAULT_CAP, now }) {
   if (!Number.isFinite(now)) throw new Error('planPublish: now (ms epoch) is required');
   const empty = (outcome) => ({ outcome, targets: [], skips: {}, dirty: [], nextHome: null, counts: { targets: 0 } });
   if (!isUsableManifest(manifest)) return empty(OUTCOMES.MANIFEST_UNUSABLE);
   if (!head || head.sliceVersion !== manifest.sliceVersion) return empty(OUTCOMES.SLICE_VERSION);
 
   const flaggedSet = flagged instanceof Set ? flagged : new Set(flagged || []);
+  const onlySet = only ? (only instanceof Set ? only : new Set(only)) : null;
   const headShows = head.shows || {};
   // A home written for another build is moot (row 4): start over.
   const samePrev = !!prevHome && prevHome.manifestId === manifest.manifestId;
@@ -95,6 +101,11 @@ function planPublish({ manifest, head, prevHome = null, flagged = [], rebuildSte
   const kept = [];
   for (const id of Object.keys(manifest.shows).sort()) {
     const prev = Object.hasOwn(prevShows, id) ? prevShows[id] : null;
+    if (onlySet && !onlySet.has(id)) {
+      skips[id] = SKIPS.NOT_SELECTED;
+      if (prev) kept.push({ id, hash: prev.hash });
+      continue;
+    }
     const why = skipReason(id, manifest.shows[id], Object.hasOwn(headShows, id) ? headShows[id] : null, { flagged: flaggedSet, rebuildStep, prev });
     if (why === SKIPS.REVIEW_LIST_KEPT) kept.push({ id, hash: prev.hash });
     if (why) skips[id] = why; else eligible.push({ id, hash: headShows[id].hash });
@@ -113,6 +124,8 @@ function planPublish({ manifest, head, prevHome = null, flagged = [], rebuildSte
     for (const [id, e] of Object.entries(prevShows)) {
       const cur = Object.hasOwn(headShows, id) ? headShows[id] : null;
       if (cur && !cur.error && cur.hash === e.hash) shows[id] = { hash: e.hash };
+      // A scoped (--only) run never touches shows outside its list, even when it bails out whole.
+      else if (onlySet && !onlySet.has(id)) shows[id] = { hash: e.hash };
     }
   } else {
     targets = eligible;

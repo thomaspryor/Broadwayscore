@@ -101,7 +101,7 @@ test('wiring (BRO-5112): per-branch Land group, mutex around land.js, sweep with
   const js = readFileSync(new URL('scripts/land-retry-cancelled.js', root), 'utf8');
   assert.equal((js.match(/rerun-failed-jobs/g) || []).length, 1);
   assert.doesNotMatch(js, /slotState|scanSlot/);
-  assert.match(js, /decideSweep\(\{ cancelledRuns,/);
+  assert.match(js, /decideSweep\(\{ cancelledRuns[:,]/);
   assert.match(js, /supersededByNewerRun\(/);
   // the retry decision uses the fresh per-branch run, not the possibly stale listing
   assert.match(js, /decideLandRetry\(\{ run: fresh,/);

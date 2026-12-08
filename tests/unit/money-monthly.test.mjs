@@ -8,6 +8,8 @@ const { planAudienceSync, readAllContactPages } = require('../../scripts/money-m
 
 const show = (o) => ({ market: 'broadway', status: 'open', type: 'musical', ...o });
 const W = { start: '2026-10-01', end: '2026-10-31', label: 'October', monthKey: '2026-10', catchup: false };
+// Capitalization items now ride in the per-show "New figures" rows (BRO-9015).
+const capSlugs = (issue) => issue.sections.figures.filter((f) => f.cap).map((f) => f.slug);
 
 test('resolveWindow: previous calendar month, year rollover, since, bad input', () => {
   assert.deepEqual(L.resolveWindow({ today: '2026-11-02' }).start, '2026-10-01');
@@ -30,7 +32,7 @@ test('recoupments: fresh ones only, bulk-backfill days are skipped', () => {
   assert.deepEqual(issue.sections.recoupments.map((r) => r.slug), ['fresh']);
 });
 
-test('closings: final label in window only; TBD, nonprofit, off-window and non-Broadway skipped', () => {
+test('closings: final label or TBD in window; nonprofit, off-window and non-Broadway skipped', () => {
   const commercial = {
     a: { designation: 'Flop', capitalization: 9e6 }, b: { designation: 'TBD' }, c: { designation: 'Flop', nonprofitOrg: 'X' },
     d: { designation: 'Flop' }, e: { designation: 'Fizzle' },
@@ -43,7 +45,7 @@ test('closings: final label in window only; TBD, nonprofit, off-window and non-B
     show({ slug: 'e', title: 'E', status: 'closed', closingDate: '2026-10-12', market: 'west-end' }),
   ];
   const issue = L.buildIssue({ commercial, shows, snapshot: null, window: W });
-  assert.deepEqual(issue.sections.closings.map((c) => c.slug), ['a']);
+  assert.deepEqual(issue.sections.closings.map((c) => [c.slug, c.final]), [['a', true], ['b', false]]);
 });
 
 test('estimate moves need a baseline and ignore small or recouped shows', () => {
@@ -64,7 +66,7 @@ test('capitalization: skips estimates, unsourced, "no verified source" and old c
     oldclosed: { ...base, capitalizationSource: 'Playbill 2013' },
   };
   const shows = [show({ slug: 'ok', title: 'ok' }), show({ slug: 'nosrc', title: 'n' }), show({ slug: 'est', title: 'e' }), show({ slug: 'oldclosed', title: 'o', status: 'closed', closingDate: '2013-01-01' })];
-  assert.deepEqual(L.buildIssue({ commercial, shows, snapshot: null, window: W }).sections.capitalization.map((c) => c.slug), ['ok']);
+  assert.deepEqual(capSlugs(L.buildIssue({ commercial, shows, snapshot: null, window: W })), ['ok']);
 });
 
 test('quiet month: subject says so and the email says nothing crossed the bar', () => {
@@ -124,7 +126,7 @@ test('with a baseline, a brand-new production whose source is dated in the windo
   const commercial = { newshow: { capitalization: 12e6, capitalizationSource: 'SEC Form D, filed Sep 9, 2026', firstAdded: '2026-09-10' } };
   const shows = [{ slug: 'newshow', title: 'New Show', market: 'broadway', status: 'open' }];
   const issue = L.buildIssue({ commercial, shows, snapshot: {}, window: L.resolveWindow({ today: '2026-10-02', month: '2026-09' }) });
-  assert.equal(issue.sections.capitalization.length, 1);
+  assert.equal(capSlugs(issue).length, 1);
 });
 
 test('BRO-6309: unsubscribed sign-ups are never added and are flagged if already in the audience', async () => {
@@ -173,7 +175,7 @@ test('capitalization: only figures published inside the window, whenever we adde
     cites: { ...add, capitalizationSource: 'Deadline (October 9, 2026), citing a SEC filing dated Mar 1, 2025' },
   };
   const shows = Object.keys(commercial).map((slug) => show({ slug, title: slug }));
-  const got = L.buildIssue({ commercial, shows, snapshot: {}, window: W }).sections.capitalization.map((c) => c.slug).sort();
+  const got = capSlugs(L.buildIssue({ commercial, shows, snapshot: {}, window: W })).sort();
   assert.deepEqual(got, ['cites', 'octLateAdd']);
   assert.equal(L.capitalizationPublishedDate('filed Jan 22, 2025 and Sept. 3, 2026'), '2025-01-22');
   assert.equal(L.capitalizationPublishedDate('no date here 2024'), null);
@@ -206,7 +208,190 @@ test('capitalization: snapshot guard, late-ingest grace, catch-up gets no grace'
     early: { capitalization: 1e7, capitalizationSource: 'Variety (Sep 2, 2026)', firstAdded: '2026-10-02' },
   };
   const shows = Object.keys(commercial).map((slug) => show({ slug, title: slug }));
-  const got = (snapshot, w) => L.buildIssue({ commercial, shows, snapshot, window: w }).sections.capitalization.map((c) => c.slug).sort();
+  const got = (snapshot, w) => capSlugs(L.buildIssue({ commercial, shows, snapshot, window: w })).sort();
   assert.deepEqual(got({ had: { cap: 1e7 } }, W), ['late']);
   assert.deepEqual(got(null, { ...W, catchup: true }), ['had']);
+});
+
+// ---- BRO-9015: sections that make the email worth sending ----
+const NOV = L.resolveWindow({ today: '2026-12-07' });
+const { weekTotal, priorYearWeekKey } = require('../../scripts/lib/grosses-aggregate.js');
+
+// Weekly grosses fixture: Sunday keys, `years` prior years of the same week, then November 2026.
+function grossesFixture({ years = 12, nov = 50e6, lastYear = 48e6 } = {}) {
+  const weeks = {};
+  for (let y = 2026 - years; y <= 2025; y++) {
+    const d = new Date(Date.UTC(y, 10, 29)); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 3) % 7) + 3); // closest Sunday to Nov 29
+    const key = d.toISOString().slice(0, 10);
+    weeks[key] = { hamilton: { gross: y === 2025 ? lastYear : 30e6 + y } };
+  }
+  weeks['2026-11-22'] = { hamilton: { gross: 3e6 }, 'off-show': { gross: 9e6 }, newbie: { gross: 1e6, capacity: 88.4 } };
+  weeks['2026-11-29'] = { hamilton: { gross: nov - 2e6 }, newbie: { gross: 2e6, capacity: 97.2 } };
+  return weeks;
+}
+
+test('grosses-aggregate: weekTotal sums grosses; one-year lookback is the Sunday 52 weeks back', () => {
+  const weeks = { '2025-11-30': { a: { gross: 2 }, b: { gross: 3 }, c: {} }, '2026-11-29': { a: { gross: 1 } } };
+  assert.equal(weekTotal(weeks, '2025-11-30'), 5);
+  assert.equal(weekTotal(weeks, '2026-11-08'), null);
+  const keys = Object.keys(weeks).sort();
+  assert.equal(priorYearWeekKey(keys, '2026-11-29'), '2025-11-30');
+  assert.equal(priorYearWeekKey(['2025-10-05'], '2026-11-29'), null); // nothing within 10 days
+  assert.equal(priorYearWeekKey(['2024-12-01', '2023-11-26'], '2026-11-29', { yearsBack: 2, maxDays: 4 }), '2024-12-01');
+});
+
+test('box office: weeks ending in the window, YoY, record only after enough comparable years, Broadway titles only', () => {
+  const shows = [show({ slug: 'hamilton', title: 'Hamilton' }), show({ slug: 'newbie', title: 'Newbie', openingDate: '2026-11-20' }), show({ slug: 'off-show', title: 'Off', category: 'off-broadway' })];
+  const issue = L.buildIssue({ commercial: { newbie: { designation: 'TBD' } }, shows, snapshot: null, window: NOV, grossesWeeks: grossesFixture() });
+  const b = issue.boxOffice;
+  assert.equal(b.weeks, 2);
+  assert.equal(b.topWeek.key, '2026-11-29');
+  assert.equal(b.topWeek.yoyPct, 4.2); // 50M vs 48M
+  assert.equal(b.topWeek.record, true);
+  assert.deepEqual(b.topGrossers.map((g) => g.slug), ['hamilton', 'newbie']); // off-Broadway row excluded
+  assert.match(L.buildSubject(issue), /a record box office week/);
+  // Too few comparable years: no record claim. Beaten by an earlier year: no record claim.
+  assert.equal(L.boxOffice(grossesFixture({ years: 5 }), NOV, () => 'x').topWeek.record, false);
+  assert.equal(L.boxOffice(grossesFixture({ lastYear: 60e6 }), NOV, () => 'x').topWeek.record, false);
+  assert.equal(L.boxOffice({}, NOV, () => 'x'), null);
+  const html = renderHtml(issue);
+  assert.match(html, /beats every week at this time of year in our records \(\d+ earlier years, not adjusted for inflation\)/);
+  assert.match(html, /Newbie[\s\S]*at 97% capacity/);
+});
+
+test('openings: cited capitalization only, "up to" only for a maximum, nonprofit and off-Broadway skipped', () => {
+  const commercial = {
+    sold: { capitalization: 8e6, capitalizationSource: 'SEC Form D (Oct 2, 2025)', capitalizationBasis: 'sold' },
+    max: { capitalization: 9e6, capitalizationSource: 'SEC Form D (Oct 2, 2025)', capitalizationBasis: 'maximum' },
+    placeholder: { capitalization: 7e6, capitalizationSource: 'Not publicly disclosed in verified sources checked.' },
+    np: { capitalization: 5e6, capitalizationSource: 'x (Oct 2, 2025)', nonprofitOrg: 'Roundabout' },
+    off: { capitalization: 5e6, capitalizationSource: 'x (Oct 2, 2025)' },
+  };
+  const shows = Object.keys(commercial).map((slug) => show({ slug, title: slug, openingDate: '2026-11-10', category: slug === 'off' ? 'off-broadway' : 'broadway' }));
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: NOV });
+  assert.deepEqual(issue.sections.openings.map((o) => [o.slug, o.cap && o.cap.upTo]).sort(), [['max', true], ['sold', false]]);
+  assert.equal(L.hasCitedCapitalization(commercial.placeholder), false);
+  assert.equal(L.hasCitedCapitalization({ ...commercial.sold, capitalizationSource: 'No public capitalization disclosed' }), false);
+  const html = renderHtml(issue);
+  assert.match(html, /Capitalization up to \$9M/);
+  assert.match(html, /Capitalization \$8M\./);
+});
+
+test('TBD closing: listed as no recoupment announced; a recouped show still labeled TBD is skipped', () => {
+  const commercial = { tbd: { designation: 'TBD', capitalization: 8e6, capitalizationSource: 'SEC Form D (Aug 20, 2025)', capitalizationBasis: 'maximum' }, paid: { designation: 'TBD', recouped: true } };
+  const shows = [show({ slug: 'tbd', title: 'Two Strangers', status: 'closed', closingDate: '2026-11-29', openingDate: '2025-11-20' }), show({ slug: 'paid', title: 'Paid', status: 'closed', closingDate: '2026-11-15' })];
+  const weeks = { '2026-11-29': { tbd: { gross: 767534 } } };
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: NOV, grossesWeeks: weeks });
+  assert.deepEqual(issue.sections.closings.map((c) => c.slug), ['tbd']);
+  const subject = L.buildSubject(issue);
+  assert.match(subject, /Two Strangers closed with no recoupment announced/);
+  assert.doesNotMatch(subject, /final label/);
+  const html = renderHtml(issue);
+  assert.match(html, /No recoupment announced\. Capitalization up to \$8M\. Last week on file grossed \$768K\./);
+});
+
+test('new figures: a revised capitalization and a reported running cost share one row with the estimate move they caused', () => {
+  // Operation Mincemeat, Nov 2026: "up to $14.5M" became $12M actual; running cost $560K became $700K.
+  const commercial = { mm: {
+    capitalization: 12e6, capitalizationBasis: 'reported', capitalizationSource: 'Broadway Journal (Nov 23, 2026): $12 million capitalization.',
+    weeklyRunningCost: 7e5, costMethodology: 'trade-reported', weeklyRunningCostSource: 'Broadway Journal (Nov 23, 2026): roughly $700,000 in weekly expenses.',
+    modelRecoupmentPct: [-79, -3, 68], firstAdded: '2026-04-20',
+  } };
+  const snapshot = { mm: { pct: 26, cap: 14.5e6, capUpTo: true, nut: 5.6e5, method: 'trade-reported' } };
+  const issue = L.buildIssue({ commercial, shows: [show({ slug: 'mm', title: 'Operation Mincemeat' })], snapshot, window: NOV });
+  const [f] = issue.sections.figures;
+  assert.deepEqual([f.cap.value, f.cap.was, f.cap.wasUpTo, f.nut.value, f.nut.was, f.move.to], [12e6, 14.5e6, true, 7e5, 5.6e5, -3]);
+  assert.deepEqual(f.outlets, ['Broadway Journal']);
+  assert.equal(issue.sections.moves.length, 0); // folded into the row, not listed twice
+  assert.match(renderHtml(issue), /Capitalization \$12M \(we had up to \$14\.5M\)\. Running cost about \$700K a week \(we had \$560K\)\. Source: Broadway Journal\./);
+  // An unchanged figure is not news again, and a Reddit estimate is not a reported cost.
+  const same = L.buildIssue({ commercial, shows: [show({ slug: 'mm', title: 'M' })], snapshot: { mm: { ...snapshot.mm, cap: 12e6, nut: 7e5 } }, window: NOV });
+  assert.equal(same.sections.figures.length, 0);
+  const reddit = { mm: { ...commercial.mm, costMethodology: 'reddit-standard', capitalizationSource: 'x (Jan 2, 2025)' } };
+  assert.equal(L.buildIssue({ commercial: reddit, shows: [show({ slug: 'mm', title: 'M' })], snapshot: null, window: NOV }).sections.figures.length, 0);
+});
+
+test('estimate moves: a cost relabel with the same figures is held back; many grosses-only moves at once are a model change', () => {
+  // The Great Gatsby, Nov 2026: $900K relabeled producer-confirmed -> reddit-standard moved 56% -> 4% on steady grosses.
+  const gatsby = { capitalization: 25e6, weeklyRunningCost: 9e5, costMethodology: 'reddit-standard', modelRecoupmentPct: [-40, 4, 51] };
+  const snap = { gatsby: { pct: 56, cap: 25e6, nut: 9e5, method: 'producer-confirmed' } };
+  const one = L.buildIssue({ commercial: { gatsby }, shows: [show({ slug: 'gatsby', title: 'The Great Gatsby' })], snapshot: snap, window: NOV });
+  assert.equal(one.sections.moves.length, 0);
+  assert.deepEqual(one.unexplainedMoves, ['gatsby']);
+  // Same label: a real box office move is reported, with its reason.
+  const real = L.buildIssue({ commercial: { gatsby }, shows: [show({ slug: 'gatsby', title: 'G' })], snapshot: { gatsby: { ...snap.gatsby, method: 'reddit-standard' } }, window: NOV });
+  assert.deepEqual(real.sections.moves.map((m) => [m.slug, m.reason]), [['gatsby', 'box office']]);
+  const commercial = {}; const shows = []; const snapshot = {};
+  for (let i = 0; i < 7; i++) { commercial[`s${i}`] = { modelRecoupmentPct: [0, 60, 90] }; snapshot[`s${i}`] = { pct: 20 }; shows.push(show({ slug: `s${i}`, title: `S${i}` })); }
+  const many = L.buildIssue({ commercial, shows, snapshot, window: NOV });
+  assert.equal(many.sections.moves.length, 0);
+  assert.equal(many.unexplainedMoves.length, 7);
+});
+
+test('baseline as-of: New York midnight on the window start, right on both DST change days', () => {
+  assert.equal(L.nyMidnightUtc('2026-11-01'), '2026-11-01T04:00:00Z'); // still EDT at midnight
+  assert.equal(L.nyMidnightUtc('2026-12-01'), '2026-12-01T05:00:00Z');
+  assert.equal(L.nyMidnightUtc('2026-03-08'), '2026-03-08T05:00:00Z'); // still EST at midnight
+  assert.equal(L.nyMidnightUtc('2026-07-01'), '2026-07-01T04:00:00Z');
+});
+
+test('money-monthly workflow: baseline comes from data history, never the 7-day Actions cache (BRO-9015)', () => {
+  const fs = require('node:fs');
+  const wf = fs.readFileSync(new URL('../../.github/workflows/money-monthly-draft.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(wf, /actions\/cache/, 'an Actions-cache baseline is evicted after 7 idle days, so a monthly job never sees it');
+  assert.match(wf, /steps\.baseline\.outputs\.args/);
+  assert.match(wf, /nyMidnightUtc/);
+  const gen = fs.readFileSync(new URL('../../scripts/money-monthly/generate.mjs', import.meta.url), 'utf8');
+  assert.match(gen, /--baseline=FILE|arg\('baseline'\)/);
+  assert.doesNotMatch(gen, /write-snapshot/);
+});
+
+test('quiet copy names every section the email can carry', () => {
+  const html = renderHtml(L.buildIssue({ commercial: {}, shows: [], snapshot: null, window: NOV }));
+  assert.match(html, /no new recoupments, closings, openings, reported costs or capitalization figures/);
+  assert.match(html, /no box office weeks on file/);
+});
+
+test('record: a prior year whose holiday week sits a week off the same date still counts (Thanksgiving moves)', () => {
+  // 2018: the fixture's closest Sunday to Nov 29 is Dec 2; Thanksgiving week ended Nov 25 and was bigger than this year.
+  const weeks = grossesFixture();
+  weeks['2018-11-25'] = { hamilton: { gross: 60e6 } };
+  assert.equal(L.boxOffice(weeks, NOV, () => 'x').topWeek.record, false);
+  assert.equal(L.boxOffice(grossesFixture(), NOV, () => 'x').topWeek.record, true);
+});
+
+test('box office: a month ending on Sunday names the week not published yet; YoY never reuses one prior week', () => {
+  const MAY = L.resolveWindow({ today: '2026-06-01' }); // May 31, 2026 is a Sunday
+  const b = L.boxOffice({ '2026-05-24': { hamilton: { gross: 3e6 } } }, MAY, () => 'Hamilton');
+  assert.equal(b.pendingWeek, '2026-05-31');
+  assert.equal(L.boxOffice(grossesFixture(), NOV, () => 'x').pendingWeek, null); // Nov 29 is on file
+  const issue = L.buildIssue({ commercial: {}, shows: [show({ slug: 'hamilton', title: 'Hamilton' })], snapshot: null, window: MAY, grossesWeeks: { '2026-05-24': { hamilton: { gross: 3e6 } } } });
+  assert.match(renderHtml(issue), /The week ending May 31 is not published yet, so it is not included\./);
+  // One surviving prior-year week near two current weeks: no monthly YoY rather than a doubled denominator.
+  const w2 = { '2025-11-26': { hamilton: { gross: 1e6 } }, '2026-11-22': { hamilton: { gross: 2e6 } }, '2026-11-29': { hamilton: { gross: 2e6 } } };
+  assert.equal(L.boxOffice(w2, NOV, () => 'x').yoyPct, null);
+});
+
+test('flat year on year reads "level with", never "down 0.0%"', () => {
+  const issue = L.buildIssue({ commercial: {}, shows: [show({ slug: 'hamilton', title: 'Hamilton' })], snapshot: null, window: NOV, grossesWeeks: grossesFixture() });
+  issue.boxOffice.yoyPct = 0;
+  const html = renderHtml(issue);
+  assert.match(html, /level with the same weeks last year/);
+  assert.doesNotMatch(html, /down 0\.0%/);
+});
+
+test('capitalization date is never read out of a URL (CLAUDE.md rule 3)', () => {
+  assert.equal(L.capitalizationPublishedDate('Broadway Journal: up to $9M. https://example.com/2026-11-15/story'), null);
+  assert.equal(L.capitalizationPublishedDate('Broadway Journal (Nov 23, 2026): $12M. https://example.com/2025-01-02/x'), '2026-11-23');
+});
+
+test('a negative recoupment estimate reads "below zero", never "-3% of capitalization"', () => {
+  const issue = L.buildIssue({ commercial: {}, shows: [], snapshot: null, window: W });
+  issue.quiet = false;
+  issue.sections.figures = [{ slug: 'x', title: 'X', url: 'https://broadwayscorecard.com/show/x', cap: null, nut: null, outlets: [], move: { from: 26, to: -3 } }];
+  issue.sections.moves = [{ slug: 'y', title: 'Y', url: 'https://broadwayscorecard.com/show/y', from: 10, to: -4, delta: -14, reason: 'box office' }];
+  const html = renderHtml(issue);
+  assert.match(html, /moved from 26% of capitalization to below zero\./);
+  assert.match(html, /went from 10% of capitalization to below zero \(-14 points\)/);
+  assert.doesNotMatch(html, /-\d+% of capitalization/);
 });

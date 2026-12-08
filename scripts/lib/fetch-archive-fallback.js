@@ -54,11 +54,18 @@ async function listCaptureTimestamps(url, { limit = 5, fetchJson, onError } = {}
   }
 }
 
+// BRO-8898: every web.archive.org request here goes through the shared limiter (pace + shared backoff across all
+// processes). These plain fetch() calls bypassed it, so the 16-shard sweep's capture listings ran unpaced on top of the
+// paced exact lookups and kept web.archive.org refusing this Mac. The timeout starts at admission, not in the queue;
+// a queue wait past ARCHIVE_QUEUE_MAX_MS throws a typed rate_limited error (non-evidence for every caller).
+const ARCHIVE_QUEUE_MAX_MS = 90000;
+function archiveFetch(u, { timeoutMs = CDX_TIMEOUT_MS, headers } = {}) {
+  return require('./archive-rate-limiter').rateLimitedFetch(u, headers ? { headers } : {}, { maxWaitMs: ARCHIVE_QUEUE_MAX_MS, timeoutMs });
+}
+
 async function defaultFetchJson(u) {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), CDX_TIMEOUT_MS);
-  try {
-    const r = await fetch(u, { signal: ctl.signal });
+  {
+    const r = await archiveFetch(u);
     if (!r.ok) {
       // BRO-8000: IA refuses CDX without auth; that is a blocked route, not "no capture".
       const AC = require('./archive-cdx');
@@ -69,15 +76,13 @@ async function defaultFetchJson(u) {
     // BRO-8740 ship-check: CDX answers "no captures" with an empty body (archive-cdx.js); that is an answer, not an outage.
     const txt = await r.text();
     return txt.trim() ? JSON.parse(txt) : [];
-  } finally { clearTimeout(t); }
+  }
 }
 
 async function captureTimestamp(url, which, { fetchJson, onError } = {}) {
   const get = fetchJson || (async (u) => {
-    const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), CDX_TIMEOUT_MS);
-    try {
-      const r = await fetch(u, { signal: ctl.signal });
+    {
+      const r = await archiveFetch(u);
       if (!r.ok) {
         const AC = require('./archive-cdx');
         const body = await r.text().catch(() => '');
@@ -87,7 +92,7 @@ async function captureTimestamp(url, which, { fetchJson, onError } = {}) {
       const txt = await r.text();
       if (require('./archive-cdx').classifyArchiveResponse(r.status, txt)) throw require('./archive-cdx').authRequiredError(u);
       return txt.trim() ? JSON.parse(txt) : [];
-    } finally { clearTimeout(t); }
+    }
   });
   const limit = which === 'earliest' ? '1' : '-1';
   const cdx = `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(url)}&output=json&fl=timestamp&filter=statuscode:200&limit=${limit}`;
@@ -147,5 +152,5 @@ function archiveCopyDisposition({ viaArchive, explicitSnapshot, stubOnFailure, t
 }
 
 module.exports = {
-  CDX_TIMEOUT_MS,
+  CDX_TIMEOUT_MS, ARCHIVE_QUEUE_MAX_MS, archiveFetch,
   archiveCopyDisposition, fetchWithArchiveFallback, latestCaptureTimestamp, earliestCaptureTimestamp, listCaptureTimestamps };

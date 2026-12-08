@@ -8,9 +8,47 @@ Decide and record (a card comment with the reasoning, the default taken and how 
 
 1. You have a recommended option.
 2. The no-change default is safe: if the owner never answers, nothing bad happens.
-3. No money (paid APIs, credits, subscriptions, a new schedule that spends), no irreversible step (delete, drop, force-push, rename that cannot be redirected), no outbound email to real people, no public-facing claim (site copy, social post, press), and not a substantial new system (CLAUDE.md §20, owner decision 2026-10-25: plan, /plan-review, then the owner's yes, asked once).
+3. No money at or above the $25 spend floor and no new plan or subscription (a one-off spend under $25 inside a plan the owner already pays for is Claude's: record it), no irreversible step (delete, drop, force-push, rename that cannot be redirected), no outbound email to real people, no public-facing claim (site copy, social post, press), and not a substantial new system (CLAUDE.md §20, owner decision 2026-10-25: plan, /plan-review, then the owner's yes, asked once).
 
-Anything else is a DECISION NEEDED. Before restating one, run `node scripts/lib/decision-restate.js BRO-N [BRO-M]`: a card with an owner-decision or visual-approval comment newer than the question prints `ALREADY ANSWERED`; act on that answer and do not restate it. The Stop hook runs the same check on the final message (advisory first; `DECISION_RESTATE_ENFORCE=1` makes it block).
+Anything else is a DECISION NEEDED.
+
+## Is it the owner's? A, B or C (BRO-8930, owner rule 2026-12-07)
+
+Owner, 2026-12-07: "We're supposed to only ask if I'm really needed, and it's high risk or an important product or business judgment call." Every owner ask is one of three classes. Only A reaches the owner.
+
+**A. The owner's call.** The Why line names one of these owner categories:
+
+- `money`: a spend of $25 or more, any new plan, subscription or recurring charge, or cancelling one. Under $25 and inside a plan or service the owner already pays for is Claude's (spend floor, owner decision 2026-12-07); record each such spend on the card.
+- `irreversible`: a step that cannot be undone (delete data for good, drop a table, a rename that cannot be redirected, force-push over someone's work).
+- `email`: an email or message to a real person outside the project (critics, volunteers, press, subscribers).
+- `public`: a public post, a public claim on the site, press, a new public account or brand presence.
+- `product`: a product, taste or visual choice: how the site looks, reads or feels to readers (pick a design, how pushy a pop-up is, which captions read better).
+- `owner-account`: the owner's own logins, identity checks, devices, payment methods or legal/business accounts.
+
+**B. Claude should decide.** A technical or process call with a safe default: security and config settings, what a technical term or check should mean, which records to keep, whether to build something the owner will judge later (build it, then show the result once: that picture is the ask), a spend under $25 inside a paid plan, a free advisory check, "a rule or gate requires a yes", "a worker cannot reach X" (Mac, private repo, cloud reach: route it, do not ask). Decide it, record it on the card (what you chose, why, how to undo it), and tell the owner the choice in your report.
+
+**C. Should not exist.** Already answered (an `Owner decision`, `OWNER ANSWER` or `OWNER-CLEARED` comment), superseded (`Superseded by BRO-N`), a question whose precondition is in the future (use a RECHECK-AFTER stamp), or a templated keep-or-close question a machine wrote. Clear it; do not restate it.
+
+The gate is `scripts/lib/owner-escalation-gate.js` (`checkOwnerAsk`). It runs on every path that puts a question in front of the owner (the Stop hook and paused-report guard, `linear-brain.js create --park`, `linear-issue-create.js`, owner-hold-sweep, replay-push-rescue.yml, parked-feedback.js, the decision emailer and Call Sheet). It is advisory first (rule 19); `OWNER_ESCALATION_ENFORCE=1` makes it block. To pass, write an `Owner call: <category>` line, or make the Why line name the category in plain words.
+
+### Worked examples: questions Claude should have decided (B, from the 2026-12-07 audit)
+
+1. BRO-2255, spend search credits on all shows or only open and recent ones. The card's own measurement put it at about 1% of a plan already paid for. Decide: open and recent shows only, record it.
+2. BRO-6250, spend about $1 of voice credit to re-render short videos. Under the floor, nothing public. Decide: re-render. Posting the result is the later owner ask (public).
+3. BRO-6380, put the database service key on the live site for an admin page. Security setting with a safe answer (no), and Claude recommended no. Decide: do not add the key.
+4. BRO-7049, make very small text bigger. Build it, run visual QA, then send the before and after pictures once. The picture is the owner ask (product), the build is not.
+5. BRO-7236, add a free, warning-only daily 404 watch. No cost, advisory, technical. Build it advisory per rule 19.
+6. BRO-7866, read a spam-held reader batch. A chore, not a judgment. A session with the private data repo reads it and closes or routes it.
+7. BRO-8372, 13 rescued review batches: keep main's copy or the rescued copy. The card states the rule (fuller copy wins, ties keep main) and git keeps both. Apply the rule.
+8. BRO-8923, give scheduled sessions push access. Platform permission with a known fix. Do it; a platform approval tap is an owner step, not an emailed decision. Before restating one, run `node scripts/lib/decision-restate.js BRO-N [BRO-M]`: a card with an owner-decision or visual-approval comment newer than the question prints `ALREADY ANSWERED`; act on that answer and do not restate it. The Stop hook runs the same check on the final message (advisory first; `DECISION_RESTATE_ENFORCE=1` makes it block).
+
+### Second-stage judge and the fresh held-out set (BRO-8947)
+
+The rules alone caught 0 of 26 non-owner asks on a fresh set (they were fitted to the dev and first held-out cards). `checkOwnerAskJudged` (`scripts/lib/owner-escalation-judge.js`) adds a cached, fail-open LLM judge: it can only add a B or C verdict, and only when two models (Gemini and OpenAI) agree and both are confident; any error, disagreement or an A keeps the ask with the owner. Kill switch: `OWNER_ESCALATION_JUDGE_DISABLED=1`. It is advisory and not yet wired into the entry points.
+
+Frozen fresh set: `tests/fixtures/owner-escalation/fresh-heldout-2026-12-07.json` (43 asks: 17 owner, 20 B, 6 C, labelled from this doc before any scoring). Result with the final prompt: 0 of 17 owner asks blocked; non-owner recall 20/26 (77%) on the first live run, 22/26 (85%) on the second run that recorded the replay verdicts. Caveats: single labeller, asks rebuilt from card text, some from the same card. Never tune the prompt against this set; label a new one.
+
+`node scripts/owner-escalation-acceptance.js` counts open owner asks on cards created since 2026-12-07 that the rules (no LLM) call not the owner's; exit 1 if any.
 
 ## How an owner's chat approval reaches a worker today
 

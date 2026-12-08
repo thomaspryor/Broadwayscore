@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./reviews-in-push.js');
+const { readyShowIds, liveFeedShowsReviews, liveFeedHasModes, recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./reviews-in-push.js');
 
 const NOW = Date.parse('2026-10-26T15:00:00Z');
 const shows = [
@@ -127,4 +127,66 @@ test('recheck: no baseline (pushed before this existed), no marker, old, or off-
   const d = entry({ id: 'd-2026', ag: { g: 'A' } });
   assert.deepEqual(recheckCandidates({ shows, sent: { 'push:d-2026': {}, 'pushfacts:d-2026': { quals: [] } }, feedById: feedOf(d), now: NOW }), []);
   assert.deepEqual(recheckCandidates({ ...base(e, []), feedById: new Map() }), []);
+});
+
+// BRO-8914: Galileo's push went out before the deploy carrying its reviews was live.
+test('liveFeedShowsReviews: holds until the live feed shows a scored, displayed critic score', () => {
+  assert.equal(liveFeedShowsReviews(undefined), false, 'show missing from the live feed');
+  assert.equal(liveFeedShowsReviews({ id: 'g' }), false, 'no critic block yet (Galileo at 04:42Z)');
+  assert.equal(liveFeedShowsReviews({ cr: { s: 48, rc: 8, q: 0, pq: 0 } }), false, 'page still shows TBD');
+  assert.equal(liveFeedShowsReviews({ cr: { s: 48, rc: 0, q: 1, pq: 1 } }), false, 'no scored reviews');
+  assert.equal(liveFeedShowsReviews({ cr: { s: null, rc: 9, q: 1, pq: 1 } }), false, 'no score number');
+  assert.equal(liveFeedShowsReviews({ cr: { s: 46.18, rc: 20, t1: 6, t2: 11, l: 'Critical Miss', q: 1, pq: 1 } }), true, 'Galileo as live now');
+});
+
+test('liveFeedShowsReviews: a coverage-held score (pq=0) holds even with many reviews', () => {
+  assert.equal(liveFeedShowsReviews({ cr: { s: 70, rc: 15, q: 1, pq: 0 } }), false);
+});
+
+test('liveFeedShowsReviews: an older deploy with far fewer reviews than this build is held', () => {
+  const live = (rc) => ({ cr: { s: 70, rc, pq: 1, q: 1 } });
+  const built = { cr: { s: 72, rc: 20, pq: 1, q: 1 } };
+  assert.equal(liveFeedShowsReviews(live(4), built), false, '4 live of 20 built');
+  assert.equal(liveFeedShowsReviews(live(9), built), false, '9 live of 20 built');
+  assert.equal(liveFeedShowsReviews(live(10), built), true, 'half is enough (later reviews keep landing)');
+  assert.equal(liveFeedShowsReviews(live(4), undefined), true, 'no build to compare: the live score decides');
+  assert.equal(liveFeedShowsReviews(live(4), { cr: {} }), true, 'build without a count');
+});
+
+test('liveFeedHasModes: a recheck waits until the live page shows every newly gained mode', () => {
+  const gold = { ty: 'musical', cr: { s: 88, rc: 20, pq: 1, q: 1, l: 'Critical Gold' }, ag: { g: 'A' } };
+  assert.equal(liveFeedHasModes(gold, ['critical-gold', 'audience-a']), true);
+  assert.equal(liveFeedHasModes({ ...gold, ag: { g: 'B' } }, ['audience-a']), false, 'grade not live yet');
+  assert.equal(liveFeedHasModes({ cr: { s: 88, rc: 20, pq: 1, q: 0, l: 'Critical Gold' } }, ['recommended-75']), false, 'score not displayable live');
+  assert.equal(liveFeedHasModes(undefined, ['new-musical']), false, 'show missing from the live feed');
+  assert.equal(liveFeedHasModes(undefined, []), true);
+});
+
+test('readyShowIds (BRO-8927): opened within 2 days, push markets only, readiness rule decides', () => {
+  const seen = [];
+  const evaluate = (rows, category) => { seen.push([rows.length, category]); return { ready: rows.length >= 2 }; };
+  const reviews = [
+    { showId: 'a-2026' }, { showId: 'a-2026' }, { showId: 'b-2026' }, { showId: 'c-2026' }, { showId: 'c-2026' },
+    { showId: 'd-2026' }, { showId: 'd-2026' }, { showId: 'e-2025' }, { showId: 'e-2025' }, { showId: 'f-2026' }, { showId: 'f-2026' },
+  ];
+  const ids = readyShowIds({ shows: shows.map(s => ({ status: 'open', ...s })), reviews, now: NOW, evaluate });
+  assert.deepEqual(ids, ['a-2026', 'c-2026']); // b is in the 2-day calendar window but has one review; d is off-broadway, e opened long ago, f has no date
+  assert.deepEqual(seen, [[2, 'broadway'], [1, 'broadway'], [2, 'west-end']]);
+});
+
+test('readyShowIds (BRO-8927): uses the real broadcast readiness rule, so an under-reviewed show is held', () => {
+  const { evaluateBroadcastReadiness } = require('./broadcast-readiness.js');
+  const ids = readyShowIds({ shows: shows.map(s => ({ status: 'open', ...s })), reviews: [{ showId: 'a-2026', llmScore: 80 }], now: NOW, evaluate: evaluateBroadcastReadiness });
+  assert.deepEqual(ids, []);
+});
+
+test('readyShowIds (BRO-8927): closed or cancelled shows and shows opening tomorrow are not candidates; opening today is', () => {
+  const mk = (id, status, openingDate) => ({ id, category: 'broadway', status, openingDate });
+  const list = [mk('t', 'upcoming', '2026-10-26'), mk('x', 'closed', '2026-10-26'), mk('n', 'cancelled', '2026-10-26')];
+  assert.deepEqual(readyShowIds({ shows: list, reviews: [], now: NOW, evaluate: () => ({ ready: true }) }), ['t']);
+});
+
+test('readyShowIds (BRO-8927): a show opening tomorrow is not a candidate', () => {
+  const future = [{ id: 'z', category: 'broadway', status: 'upcoming', openingDate: '2026-10-27' }];
+  assert.deepEqual(readyShowIds({ shows: future, reviews: [], now: NOW, evaluate: () => ({ ready: true }) }), []);
 });

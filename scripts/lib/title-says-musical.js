@@ -70,4 +70,34 @@ function knownShowType(title, listingGenre) {
 // requires one on every non-announced row). One list for every stub builder (BRO-7146).
 const VALID_SHOW_TYPES = new Set(['play', 'musical', 'opera', 'special']);
 
-module.exports = { titleSaysMusical, showTypeFor, knownShowType, VALID_SHOW_TYPES };
+/**
+ * Does a show's own description (producer copy) call it a musical? BRO-9025:
+ * TodayTix listed "The Conversation" (Joshua Henry, Astor Place 2026) under
+ * "Plays" while its own copy read "one unflinching musical portrait", so
+ * discovery typed it play. Only the noun or a genre compound counts:
+ * "a new musical.", "a Canadian musical, written by", "hip-hop musical about",
+ * "musical portrait", "musical parody". Adjective uses stay out: "musical
+ * partnership", "musical numbers", "musical prowess", "musical theme",
+ * "magical, musical quest". "Play with music" / "musical play" are plays.
+ */
+function descriptionSaysMusical(text) {
+  const t = String(text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  if (!/(?<![-\w])musical\b/i.test(t)) return false;
+  if (/\bplay with (?:music|songs)\b|\bmusical play\b/i.test(t)) return false;
+  // Genre compounds that name the show itself, or the noun closing a clause
+  // or continuing the billing ("musical about", "musical based on").
+  const noun = /(?<![-\w])musical(?: (?:portrait|parody|adaptation|comedy|revue|experience|road trip|fable|odyssey)\b|\s*[.,;:!?)\u2014\u2013]|\s*$|\s+(?:about|based|by|from|with|starring|written|featuring|set|packed|inspired|that|which|where|for|celebrating|exploring|following|telling|tells)\b)/gi;
+  for (const m of t.matchAll(noun)) {
+    // The same sentence, up to the match: it must introduce THIS show with
+    // an indefinite or demonstrative ("is a new musical", "this musical
+    // adaptation", "one unflinching musical portrait"), and must not negate
+    // or point at another show ("not a musical", "unlike a typical musical",
+    // "from the creators of the hit musical,").
+    const lead = t.slice(0, m.index).split(/[.!?]\s/).pop().slice(-80);
+    if (/\b(?:not|never|unlike|creators?|producers?|writers?|team|composer|behind|inspired|adapted)\b/i.test(lead)) continue;
+    if (/\b(?:a|an|this|one)\b/i.test(lead)) return true;
+  }
+  return false;
+}
+
+module.exports = { descriptionSaysMusical, titleSaysMusical, showTypeFor, knownShowType, VALID_SHOW_TYPES };

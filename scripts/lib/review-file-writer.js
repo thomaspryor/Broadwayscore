@@ -493,6 +493,17 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   let outletId = input.outletId || normalizeOutlet(input.outlet);
   if (!outletId) return { action: 'skipped', reason: 'no-outlet' };
 
+  // --- Guard: fan-archive mirror reprint (BRO-8883) ---
+  // jasonraize.net reprints other papers' reviews; Show Score labels the outlet "jasonraize",
+  // so each re-run of the Show Score converter re-created jasonraize--<critic>.json, the
+  // cross-outlet audit's recurring suspect. Same rule gather-reviews' createReviewFile applies.
+  {
+    let reg = {};
+    try { reg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'outlet-registry.json'), 'utf8')).outlets || {}; } catch { /* guard fails open, like the registry-less test fixtures */ }
+    const mirror = require('./archive-mirror-guard').archiveMirrorForeignCritic({ outletId, criticName: input.criticName || input.critic, url: input.url }, reg);
+    if (mirror.refuse) return { action: 'skipped', reason: 'archive-mirror-reprint' };
+  }
+
   // --- Guard: unknown show id (BRO-4317) ---
   // rebuild-all-reviews.js skips any review-texts folder that is not a shows.json id,
   // so a write that mints a new folder for an unknown id is a review that silently never

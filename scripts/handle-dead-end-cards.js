@@ -105,6 +105,7 @@ async function main(argv = process.argv.slice(2)) {
   if (apply && !census) {
     const note = (kind, id, extra = '') => out.applied.push({ kind, id, ...(extra ? { extra } : {}) });
     const fail = (what, err) => { out.failed = (out.failed || 0) + 1; console.error(`::warning::dead-end ${what} failed: ${String(err && err.message || err).slice(0, 160)}`); };
+    let todoStateId = null; let teamId = null;
     for (const a of plan.actions) {
       try {
         // Re-read right before writing: another actor (owner-hold-sweep, unpark drain, recheck handoff) may have
@@ -118,7 +119,23 @@ async function main(argv = process.argv.slice(2)) {
           if (next === fresh.description) { note('changed-since-plan', a.issue.identifier); continue; }
           await linear.updateIssue(fresh.id, { description: next });
         } else if (a.action === 'park') {
-          await linear.updateIssue(fresh.id, { description: H.parkedDescription(fresh.description, a.kind, a.block) });
+          const input = { description: H.parkedDescription(fresh.description, a.kind, a.block) };
+          // BRO-8925: a Mac card goes to Todo with the mac-only label, where the Mac lane takes it.
+          if (H.parkGoesToMacLane(a.kind)) {
+            if (!todoStateId) {
+              const team = await linear.getTeam();
+              const todo = team.states.nodes.find((st) => st.type === 'unstarted' && /^todo$/i.test(st.name)) || team.states.nodes.find((st) => st.type === 'unstarted');
+              if (!todo) throw new Error('no unstarted (Todo) state on the team');
+              todoStateId = todo.id; teamId = team.id;
+            }
+            input.stateId = todoStateId;
+          }
+          await linear.updateIssue(fresh.id, input);
+          if (H.parkGoesToMacLane(a.kind)) {
+            // Best effort: the MAC-ONLY line alone already keeps the cloud picker off it (mac-only-marker.js).
+            try { const label = await linear.findOrCreateLabel(teamId, 'mac-only'); await linear.addLabelToIssue(fresh.id, label.id || label); }
+            catch (err) { console.error(`::warning::dead-end mac-only label on ${a.issue.identifier} failed: ${String(err && err.message || err).slice(0, 160)}`); }
+          }
           await linear.createComment(fresh.id, H.buildParkComment({ kind: a.kind, pauses: a.pauses, lastPauseBody: a.lastPauseBody }));
         } else {
           await linear.createComment(fresh.id, H.buildRescopeComment({ pauses: a.pauses, lastPauseBody: a.lastPauseBody }));

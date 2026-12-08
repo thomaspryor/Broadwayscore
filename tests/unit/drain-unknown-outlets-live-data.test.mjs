@@ -3,6 +3,7 @@
 // bot-rewritten data (data/audit/unknown-aggregator-outlets.json + data/shows.json), so in a code-test batch they turn main red with no code change.
 // They run in check-corpus-drift.yml's "Live-data assertions" step (data-health), excluded from the unit batches in
 // scripts/lib/unit-test-collection.js. Pure-logic tests stay in scripts/lib/drain-unknown-outlets.test.mjs.
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

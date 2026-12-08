@@ -543,6 +543,7 @@ lint_workflows() {
   lwgate audit-direct-provider-calls node scripts/audit-direct-provider-calls.js --strict
   lwgate audit-venue-write-guard node scripts/audit-venue-write-guard.js --strict
   lwgate audit-alert-senders node scripts/audit-alert-senders.js --check
+  lwgate audit-actions-volume node scripts/audit-actions-volume.js --budget-only
   claude_md() {
     node -e '
       const fs = require("fs");

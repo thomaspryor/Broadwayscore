@@ -132,11 +132,13 @@ jobs:
         run: |
           # Fail closed: if any list call fails the dedupe cannot be trusted, so skip rather than risk a second full window.
           ACTIVE=""
-          for ST in in_progress queued pending; do
-            OUT=$(gh run list --workflow=opening-night-lane-live.yml --status "$ST" --json displayTitle --jq '.[].displayTitle') \
-              || { echo "::warning::could not list $ST lane runs; skipping lane shadow dispatch"; exit 0; }
-            ACTIVE="$ACTIVE"$'\n'"$OUT"
-          done
+          OUT=$(gh run list --workflow=opening-night-lane-live.yml --status in_progress --json displayTitle --jq '.[].displayTitle') \
+            || { echo "::warning::could not list in_progress lane runs; skipping lane shadow dispatch"; exit 0; }
+          ACTIVE="$ACTIVE"$'\n'"$OUT"
+          # queued/pending go through the ghost-aware helper (BRO-8967); --fail-closed keeps this dedupe fail-closed.
+          OUT=$(node scripts/lib/rebuild-in-flight.js --workflow=opening-night-lane-live.yml --statuses=queued,pending --list=displayTitle --fail-closed=true) \
+            || { echo "::warning::could not list queued lane runs; skipping lane shadow dispatch"; exit 0; }
+          ACTIVE="$ACTIVE"$'\n'"$OUT"
           # A finished successful shadow also blocks: a rerun of this job must not start a shorter second shadow whose
           # artifact would supersede the complete one (the late job imports the newest).
           OUT=$(gh run list --workflow=opening-night-lane-live.yml --status success --limit 20 --json displayTitle --jq '.[].displayTitle') \
@@ -332,16 +334,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NAME="lane-shadow-${SHOW_ID}-${NIGHT}"
-          ROW=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=${NAME}&per_page=10" \
-            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | reverse | .[0] | select(. != null) | "\(.id) \(.workflow_run.id)"')
-          if [ -z "$ROW" ]; then echo "No ${NAME} artifact (shadow not run, or not uploaded yet)."; exit 0; fi
-          read -r ART_ID RUN_ID <<< "$ROW"
-          DIR="${RUNNER_TEMP}/lane-shadow"
-          rm -rf "$DIR" && mkdir -p "$DIR"
-          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ART_ID}/zip" > "$DIR.zip"
-          unzip -q -o "$DIR.zip" -d "$DIR"
-          node scripts/press-night-record.js --show="$SHOW_ID" --night="$NIGHT" --import-lane-shadow="$DIR" --run-id="$RUN_ID"
+          # BRO-8905: the shadow run's artifact, then the night job's lane ledger (lane-only markets have no shadow run).
+          for NAME in "lane-shadow-${SHOW_ID}-${NIGHT}" "lane-ledger-${SHOW_ID}-${NIGHT}"; do
+            ROW=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=${NAME}&per_page=10" \
+              --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | reverse | .[0] | select(. != null) | "\(.id) \(.workflow_run.id)"')
+            if [ -z "$ROW" ]; then echo "No ${NAME} artifact (not run, or not uploaded yet)."; continue; fi
+            read -r ART_ID RUN_ID <<< "$ROW"
+            DIR="${RUNNER_TEMP}/${NAME}"
+            rm -rf "$DIR" && mkdir -p "$DIR"
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ART_ID}/zip" > "$DIR.zip"
+            unzip -q -o "$DIR.zip" -d "$DIR"
+            node scripts/press-night-record.js --show="$SHOW_ID" --night="$NIGHT" --import-lane-shadow="$DIR" --run-id="$RUN_ID"
+          done
 
       # BRO-6652: who published the night. The capture below stamps publishedBy from the lane-only decision
       # (lane-only-markets.js), so it needs the lease state as of now and the two variables. Read-only and

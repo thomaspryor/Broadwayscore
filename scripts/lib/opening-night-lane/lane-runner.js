@@ -37,10 +37,12 @@ const discovery = require('./discovery');
 const nearMiss = require('./near-miss');
 const trust = require('./trust-model');
 const publish = require('./publish');
+const { clampVerifyTimeoutMs } = require('./lane-stop-margin');
 const { createLaneReviewWriter } = require('./persist');
 const inbox = require('./manual-inbox');
 const { TAKEDOWN_FIELDS } = inbox;
 const { getSyndicationPrimaries, criticFileSlug } = require('../syndication-pairs');
+const { presentPrimaryOf } = require('./lane-copy-guard');
 const card = require('../review-completeness');
 const { resolveOutletFromUrl } = require('../review-normalization');
 
@@ -171,7 +173,7 @@ function loadDone(ledgerDir, show, night, onDiskUrls = []) {
  */
 async function runLaneNight({
   show, night, openingDate, timeZone, adapters, fetchText, ledgerDir, fetchReview, scoreReview, publishPorts, makePublishPorts, dryRun = false,
-  onDiskUrls = [], onDiskRows = [], maxInflight = 3, midPassPublishAfterMs = 3 * 60 * 1000 /* BRO-8669: was 5 min, see maybePublish */, midPassTickMs = Math.min(midPassPublishAfterMs, 30 * 1000), now, wait, forkClock, latency = {}, passIntervalMs = 2 * 60 * 1000, maxPasses = 1000, windowMs = 6 * 60 * 60 * 1000,
+  onDiskUrls = [], onDiskRows = [], priorRunUrls = [], priorRunVenues = [], maxInflight = 3, midPassPublishAfterMs = 3 * 60 * 1000 /* BRO-8669: was 5 min, see maybePublish */, midPassTickMs = Math.min(midPassPublishAfterMs, 30 * 1000), now, wait, forkClock, latency = {}, passIntervalMs = 2 * 60 * 1000, maxPasses = 1000, windowMs = 6 * 60 * 60 * 1000, hardStopMs,
   startedAt, serpClockStartMs, onAdmitted, publishTimeoutMs, pollMs, reviewTextsDir, shouldStop = () => false, abandonPending = () => false, missingOutlets = [], settleComparative = null, settleMaxRuns = 25,
   onPressSignals = null, claimSourceAlarm = null, allShows = [], adaptersConfig = {},
   readInbox = null, markInbox = null,
@@ -186,6 +188,9 @@ async function runLaneNight({
   const fileToKey = new Map();
   const settled = { runs: 0, rescored: [], failed: [], foreign: [] };
   const t0 = startedAt === undefined ? now() : startedAt;
+  // BRO-8906: past the hard stop no new publish starts (rows a timed-out poll re-queued stay unpublished and are reported),
+  // or each retry's push, deploy and poll would carry the drain past the step cap again.
+  const pastHardStop = () => hardStopMs >= 0 && now() - t0 >= hardStopMs;
   const seen = loadDone(ledgerDir, show.id, night, onDiskUrls);
   const memo = discovery.loadMemo(ledgerDir, show.id, night); // survives a restart: final rejections are not re-fetched
   const errors = [];
@@ -226,6 +231,13 @@ async function runLaneNight({
   // `stagedRemovals` = copies to take down with the batch that carries their original, kept until that publish succeeds.
   const livePublished = new Map();
   const stagedRemovals = [];
+  // BRO-8904: every row of this show the lane knows (on the site, published tonight, queued), so the copy checks below ask
+  // lane-copy-guard.presentPrimaryOf, the rule the merge and the rebuild apply, including the stub rule (a teaser yields to
+  // the one complete copy). A row without a score or tier (the seed from reviews.json) is judged as before.
+  const STUB_TIERS = new Set(['truncated', 'excerpt', 'stub']);
+  const knownRows = () => [...onDiskRows.filter((r) => r && r.criticName && r.outletId).map((r) => ({ showId: show.id, ...r, assignedScore: r.assignedScore == null ? 1 : r.assignedScore })),
+    ...[...livePublished.values()].map((v) => v.row), ...pending.map((q) => q.row)].filter((r) => r && r.showId === show.id);
+  const isStubRow = (r) => STUB_TIERS.has(r.contentTier) && !r.manualContentTier;
 
   // BRO-7741: the manual-URL inbox. readInbox() -> the show's inbox entries (manual-inbox.js), read once a pass;
   // markInbox(updates) writes each entry's outcome back. Both null (replays, rehearsals): no inbox.
@@ -447,7 +459,7 @@ async function runLaneNight({
     try {
       const res = await publish.publishLaneReviews({
         show: show.id, showRecord: show, night, rows: batch, ...(takedownArg.length ? { takedown: takedownArg } : {}), ...(remove.length ? { remove: remove.map(({ criticName, outletId, primaryOutlet }) => ({ criticName, outletId, primaryOutletId: primaryOutlet })) } : {}), ledgerDir, ports: makePublishPorts ? makePublishPorts(clock) : publishPorts, now: clock.now, sleep: clock.wait,
-        openingDate, dryRun, withdrawn: (k) => (withdrawing.get(k) || 0) > mySeq, ...(remove.length ? { onDataPushed: markWithdrawn } : {}), ...(onDeployed ? { onDeployed } : {}), ...(timeZone ? { timeZone } : {}), ...(pollMs ? { pollMs } : {}), ...(publishTimeoutMs ? { timeoutMs: publishTimeoutMs } : {}),
+        openingDate, dryRun, withdrawn: (k) => (withdrawing.get(k) || 0) > mySeq, ...(remove.length ? { onDataPushed: markWithdrawn } : {}), ...(onDeployed ? { onDeployed } : {}), ...(timeZone ? { timeZone } : {}), ...(pollMs ? { pollMs } : {}), ...(hardStopMs >= 0 ? { timeoutMs: clampVerifyTimeoutMs({ timeoutMs: publishTimeoutMs || publish.DEFAULT_TIMEOUT_MS, startMs: t0, hardStopMs, nowMs: clock.now() }) } : publishTimeoutMs ? { timeoutMs: publishTimeoutMs } : {}),
       });
       published.push(res);
       // BRO-7958: take-downs the merge did (and the live site stopped showing) or found nothing to remove: done. One the live
@@ -552,7 +564,7 @@ async function runLaneNight({
     return slot;
   };
   const maybePublish = async ({ midPass = false } = {}) => {
-    if ((!pending.length && !stagedTakedowns.some((t) => !t.inflight)) || abandonPending()) return;
+    if ((!pending.length && !stagedTakedowns.some((t) => !t.inflight)) || abandonPending() || pastHardStop()) return; // BRO-8906: also covers a pass or timer still running at the hard stop
     if (midPass && !pending.some((r) => now() - r.scoredAt >= midPassPublishAfterMs) && !stagedTakedowns.some((t) => !t.inflight && now() - t.stagedAt >= midPassPublishAfterMs)) return;
     const slots = midPass ? maxInflight - 1 : maxInflight;
     if (forkClock) {
@@ -686,6 +698,31 @@ async function runLaneNight({
           const fb = trust.roundupFallbackDate({ aggregatorDate: a.aggregatorDate, night });
           if (fb) Object.assign(row, fb);
         }
+        // BRO-8910: an earlier-run show (Galileo) dates it only with positive evidence it is about this production; missing
+        // or contradictory evidence holds it AND tells a person (once per review), instead of a silent hold for hours.
+        if (!row.publishDate && a.source === 'aggregator' && hasEarlierRun) {
+          const v = trust.earlierRunUndatedVerdict({ show, night, aggregatorDate: a.aggregatorDate, url: a.url, fullText: row.fullText, priorRunUrls, priorRunVenues });
+          if (v.action === 'accept') Object.assign(row, v.fields);
+          else if (v.action === 'reject') { seen.add(a.key); awaiting.delete(a.key); skipped.push({ key: a.key, reason: v.reason }); continue; }
+          else if (v.alert && onPressSignals) {
+            const item = { kind: 'held-undated', key: `held-undated|${a.key}`, url: a.url, outletId: row.outletId || a.outletId || null, reason: v.reason };
+            try {
+              const fresh = nearMiss.recordNew(ledgerDir, { showId: show.id, night, kind: 'source-health', items: [item], now: now() });
+              if (fresh.length) {
+                const p = Promise.resolve().then(() => onPressSignals({ show, night, nearMisses: [], gaps: [], sourceHealth: fresh }))
+                  .catch((e) => errors.push({ adapter: 'press-signals', error: String((e && e.message) || e).slice(0, 150) }))
+                  .finally(() => alerting.delete(p));
+                alerting.add(p);
+              }
+            } catch (e) { errors.push({ adapter: 'press-signals', error: String((e && e.message) || e).slice(0, 150) }); }
+          }
+          // A hold is a control-flow exit: the card check below skips a missing date on a text-less (paywalled) row.
+          if (v.action === 'hold') {
+            const tries = (incomplete.get(a.key) || 0) + 1;
+            incomplete.set(a.key, tries);
+            throw Object.assign(new Error(`undated review of an earlier-run show held: ${v.reason}; attempt ${tries}/${INCOMPLETE_TRIES}`), { permanent: tries >= INCOMPLETE_TRIES });
+          }
+        }
         // The byline from the text when the page markup gave none (Talkin' Broadway's was null on Wanted).
         if (card.missingCardFields(row, { quote: false }).includes('criticName')) { const c = card.cardCriticName(row); if (c) row.criticName = c; }
         const gaps = card.missingCardFields(row, { quote: false }).filter((f) => f === 'outlet' || card.hasQuotableText(row));
@@ -697,8 +734,8 @@ async function runLaneNight({
         // A syndicated copy (Chris Jones's Chicago Tribune review in the NY Daily News) is the rebuild's to drop only
         // when the primary is present (syndication-pairs.js). Mirror that: skip a copy whose primary is already
         // scored, and pull a queued copy when its primary arrives. The Oct 22 shadow run would have published one.
-        const copyOf = getSyndicationPrimaries(row.criticName, row.outletId, { show }).find((o) => taken.has(`${criticKey(row.criticName)}|${o}`));
-        if (copyOf) {
+        // BRO-8904: a primary that is only a teaser does not shield this copy yet: its tier decides once this row is scored.
+        const skipAsCopy = (copyOf) => {
           seen.add(a.key);
           awaiting.delete(a.key);
           skipped.push({ key: a.key, reason: `syndicated copy of the ${copyOf} review by ${row.criticName}` });
@@ -707,8 +744,10 @@ async function runLaneNight({
           // BRO-7891: not 'already-in' (the sweep would re-send a copy URL that never reaches the site, and the original
           // may only be queued): held against its original until that is live.
           if (entry) { manualByKey.delete(a.key); holdCopy(entry, takenKey, copyOf, row.criticName); }
-          continue;
-        }
+        };
+        const onlyStub = (o) => { const rs = knownRows().filter((r) => r.outletId === o && criticKey(r.criticName) === criticKey(row.criticName)); return rs.length > 0 && rs.every(isStubRow); };
+        const copyOf = getSyndicationPrimaries(row.criticName, row.outletId, { show }).find((o) => taken.has(`${criticKey(row.criticName)}|${o}`) && !onlyStub(o));
+        if (copyOf) { skipAsCopy(copyOf); continue; }
         if (row.assignedScore == null) { await wait(latency.scoreMs || 0); const scored = await scoreReview(row, fetched);
           if (scored && typeof scored === 'object') { Object.assign(row, scored.extra || {}); row.assignedScore = scored.score; } else row.assignedScore = scored;
         }
@@ -719,6 +758,9 @@ async function runLaneNight({
         // The old path's fields for a paywall partial copy, so the rebuild keeps it truncated until it is re-collected.
         if (fetched.sourceMethod) row.sourceMethod = fetched.sourceMethod;
         if (row.contentTier === 'truncated' && fetched.paywallTruncation) Object.assign(row, fetched.paywallTruncation);
+        // BRO-8904: the same verdict the merge and the rebuild reach, now that the tier and score are known (a teaser yields to
+        // the complete copy; a complete copy is never skipped for a teaser).
+        { const present = presentPrimaryOf(row, knownRows(), { show }); if (present) { skipAsCopy(present); continue; } }
         // BRO-7884: the review file gets the market's calendar day too. The rebuild's normaliser takes the UTC day of a
         // timestamp, so a Nov 19 press-night review saved as 2026-11-20T03:00Z would flip to Nov 20 on the next rebuild.
         row = publish.toCalendarDay(row, timeZone);
@@ -761,7 +803,7 @@ async function runLaneNight({
         ledger.appendEvent(ledgerDir, { show: show.id, night, reviewKey: a.key, stage: 'scored', at: now() });
         for (let i = pending.length - 1; i >= 0; i--) {
           const q = pending.at(i).row;
-          if (criticKey(q.criticName) !== criticKey(row.criticName) || !getSyndicationPrimaries(q.criticName, q.outletId, { show }).includes(row.outletId)) continue;
+          if (criticKey(q.criticName) !== criticKey(row.criticName) || presentPrimaryOf(q, [row, ...knownRows().filter((x) => x !== q)], { show }) !== row.outletId) continue;
           const pulled = pending.at(i);
           skipped.push({ key: pulled.key, reason: `syndicated copy of the ${row.outletId} review by ${row.criticName}` });
           pending.splice(i, 1);
@@ -771,7 +813,7 @@ async function runLaneNight({
         }
         for (const [k, live] of livePublished) {
           const q = live.row;
-          if (criticKey(q.criticName) !== criticKey(row.criticName) || !getSyndicationPrimaries(q.criticName, q.outletId, { show }).includes(row.outletId)) continue;
+          if (criticKey(q.criticName) !== criticKey(row.criticName) || presentPrimaryOf(q, [row, ...knownRows().filter((x) => x !== q)], { show }) !== row.outletId) continue;
           if (!stagedRemovals.some((x) => x.key === live.key)) stagedRemovals.push({ key: live.key, criticName: q.criticName, outletId: q.outletId, primaryKey: a.key, primaryOutlet: row.outletId });
         }
         pending.push({ key: a.key, row, scoredAt: now() });
@@ -820,7 +862,7 @@ async function runLaneNight({
   // A stand-down skips the queue and only waits for in-flight batches, so the lease is released quickly.
   if (forkClock) {
     let guard = 0;
-    while ((pending.length || stagedTakedowns.length) && !abandonPending() && guard++ < 20) {
+    while ((pending.length || stagedTakedowns.length) && !abandonPending() && !pastHardStop() && guard++ < 20) {
       const clock = forkClock(now());
       await publishBatch(pending.splice(0), clock);
       busyUntil.push(clock.now());
@@ -831,7 +873,7 @@ async function runLaneNight({
     // try is a push and a deploy dispatch. What is left is reported unpublished and paged (BRO-7159 what-else).
     const publishErrors = () => errors.filter((e) => e.adapter === 'publish').length;
     const errorsBefore = publishErrors();
-    const publishable = () => (pending.length > 0 || stagedTakedowns.some((t) => !t.inflight)) && !abandonPending() && publishErrors() - errorsBefore < 3;
+    const publishable = () => (pending.length > 0 || stagedTakedowns.some((t) => !t.inflight)) && !abandonPending() && !pastHardStop() && publishErrors() - errorsBefore < 3;
     while ((inflight.size || publishable()) && guard++ < 40) {
       if (publishable() && pushing.size < Math.max(1, maxInflight)) await maybePublish();
       else await Promise.race(publishable() && pushing.size ? [...pushing].map((x) => x.done) : [...inflight]);

@@ -21,7 +21,7 @@ const path = require('path');
 const os = require('os');
 const { makeGrossesLookup } = require('./lib/grosses-lookup');
 const { liveModelRun } = require('./lib/model-drift');
-const { makeCapEstimator, isDisclosedCapitalization } = require('./lib/cap-comparables');
+const { makeLeaveOneOutCapEstimator, isDisclosedCapitalization } = require('./lib/cap-comparables');
 const { truthRows, rangeError, category, summarize } = require('./lib/recoupment-ground-truth');
 
 const args = process.argv.slice(2);
@@ -50,7 +50,7 @@ for (const [key, comm] of Object.entries(commercial)) {
   if (!show || !isDisclosedCapitalization(comm)) continue;
   if (TYPE && !String(show.type || '').startsWith(TYPE)) continue;
   // The pool without this record.
-  const est = makeCapEstimator(shows, commercial, (c) => c === comm || require('./lib/commercial-designations').hasNoInvestorsToRepay(c))(show, comm);
+  const est = makeLeaveOneOutCapEstimator(shows, commercial, comm)(show, comm);
   if (!est) continue;
   const ratio = est.value / comm.capitalization;
   capRows.push({ slug: key, actual: comm.capitalization, est: est.value, ratio, inside: comm.capitalization >= est.low && comm.capitalization <= est.high, n: est.n, type: show.type });
@@ -76,7 +76,7 @@ const capSummary = {
 };
 const pctSummary = summarize(pctRows);
 const flips = pctRows.filter((r) => r.flipped).length;
-if (args.includes('--json')) { console.log(JSON.stringify({ capSummary, pctSummary, flips }, null, 2)); process.exit(0); }
+if (args.includes('--json')) { console.log(JSON.stringify({ capSummary, pctSummary, flips }, null, 2)); return require('./lib/exit-flushed.js').exitFlushed(0); }
 console.log(`Leave-one-out cap estimate vs disclosed capitalization: ${capSummary.n} shows${TYPE ? ` (${TYPE}s only)` : ''}${Object.keys(OPTS).length ? `, opts ${Object.keys(OPTS).join(', ')}` : ''}`);
 console.log(`  median |ln(est/actual)| ${capSummary.medianAbsLogError?.toFixed(2)} (0.29 = off by a third); within 25%: ${capSummary.within25pct}; within 2x: ${capSummary.within2x}; actual inside the estimate's P10-P90: ${capSummary.insideP10P90}`);
 console.log('Model on the guess vs model on the disclosed cap, scored against ground truth (old = disclosed cap, new = comparables):');

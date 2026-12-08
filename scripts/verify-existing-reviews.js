@@ -534,7 +534,7 @@ function checkpoint(message) {
     execSync('git add -u .', { stdio: 'pipe' });
     const status = execSync('git diff --staged --quiet 2>/dev/null; echo $?', { encoding: 'utf8' }).trim();
     if (status !== '0') {
-      execSync(`git commit -m "chore: Retroactive LLM verify — ${message}"`, { stdio: 'pipe' });
+      require('./lib/git-commit-safe').gitCommit(`chore: Retroactive LLM verify — ${message}`);
       // Push through the shared helper (task #420). The hand-rolled
       // `git pull --rebase origin main && git push` retry loop here carried
       // no depth bound, and verify-existing-reviews.yml checks out at the
@@ -577,7 +577,7 @@ function pushReviewTextsCheckpoint(message) {
       return; // No changes
     } catch { /* Has changes */ }
     const msg = `chore: Checkpoint review texts — ${message}`;
-    execSync(`git commit -m "${msg}"`, { cwd: rtDir, stdio: 'pipe' });
+    require('./lib/git-commit-safe').gitCommit(msg, { cwd: rtDir });
     // Push through the shared helper (task #420). Replaces a hand-rolled
     // `git pull --rebase -X theirs` + protected-field restore + conflict loop.
     // The review-texts checkout is shallow by default too (.github/actions/

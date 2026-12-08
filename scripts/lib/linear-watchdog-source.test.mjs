@@ -334,4 +334,12 @@ test('linearRefreshDue: the dashboard refetches at most once per interval, failu
   assert.equal(src.linearRefreshDue({ ts: t - MIN }, t), true);
   assert.equal(src.linearRefreshDue({ ts: t - 3_600_000, attemptTs: t - 90_000, ok: false }, t), false, 'a failed attempt 90 s ago is not retried every tick');
   assert.equal(src.linearRefreshDue({ ts: 0, attemptTs: t - MIN - 1 }, t), true);
+  // Ship-check P2: after one failed refresh the retry must come well inside the 10-minute TTL.
+  const R = src.LINEAR_REFRESH_RETRY_MS;
+  assert.ok(MIN + 2 * R < 10 * 60_000, 'two retries after a failed refresh still land inside the cache TTL');
+  assert.equal(src.linearRefreshDue({ ts: t - MIN - R, attemptTs: t - R }, t), true, 'a failed refresh is retried after the retry backoff, not a full interval');
+  assert.equal(src.linearRefreshDue({ ts: t - MIN - 60_000, attemptTs: t - 60_000 }, t), false, 'but not on the very next tick');
+  assert.equal(src.linearRefreshDue({ ts: t - 60_000, attemptTs: t - 70_000 }, t), false, 'a success after the attempt resets to the full interval');
+  assert.equal(src.linearRefreshDue({ ts: t + 3_600_000 }, t), true, 'a cache stamped in the future (clock stepped back) is due');
+  assert.equal(src.linearRefreshDue({ ts: t - 3_600_000, attemptTs: t + 60_000 }, t), true, 'so is a future attempt stamp');
 });

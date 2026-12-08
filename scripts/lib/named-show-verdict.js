@@ -89,6 +89,12 @@ const NOT_VALIDATED_REASONS = {
     why: 'BRO-2560 keeps this non-failing for a SWEEP, where it is one row among many; for a single named show it means zero coverage of the only show you asked about',
     retryable: true,
   },
+  'exempt-no-playbill': {
+    what: 'the show is exempt from the Playbill check (a regional house, roundup regional, tour or reviewed exemption) and nothing cached named its Playbill page, so the paid search was skipped (rerun with --search-exempt to search)',
+    why: 'an exemption only says where proof is not expected; check the title, venue and dates against the show\'s own sources (its evidenceUrls or statusBackfillSource)',
+    retryable: false,
+    confirmAgainst: "the show's own sources",
+  },
   // Not a `result` value — synthesised below when the run stopped before
   // reaching a named target at all. `if (timeBudget.exceeded()) break;` in
   // validate-show-venue.js's loop is NOT gated on --all-provisional, so a
@@ -173,9 +179,23 @@ function classifyNamedShowRun({ showFilter, results, targetCount }) {
     why: 'an unrecognised non-definitive result is not evidence the entry is correct',
     retryable: false,
   };
-  const ids = unanswered.length
-    ? unanswered.map(r => (r && r.id) || showFilter).join(', ')
+  const resultOf = r => (r && r.result !== undefined ? r.result : 'missing-result');
+  const firstIds = unanswered.filter(r => resultOf(r) === firstResult);
+  const ids = firstIds.length
+    ? firstIds.map(r => (r && r.id) || showFilter).join(', ')
     : showFilter;
+  // A comma-separated --show can leave rows unanswered for DIFFERENT reasons (an exempt show and a
+  // SERP outage in one run). Name every other reason with its own ids, so the first row's reason is
+  // never applied to a show it does not describe (Codex review, BRO-8415 follow-up).
+  const others = [...new Set(unanswered.map(resultOf))].filter(x => x !== firstResult);
+  const otherText = others.map((res) => {
+    const rr = NOT_VALIDATED_REASONS[res];
+    const who = unanswered.filter(r => resultOf(r) === res).map(r => (r && r.id) || showFilter).join(', ');
+    const fix = rr && rr.retryable ? 'retry once the provider recovers' : 'confirm it by hand';
+    return ` Also not validated: ${who} — ${rr ? rr.what : `result: ${res}`}; ${fix}.`;
+  }).join('');
+  const anyRetryable = reason.retryable
+    || others.some(res => NOT_VALIDATED_REASONS[res] && NOT_VALIDATED_REASONS[res].retryable);
   // Report never-reached targets whenever there ARE any, not only when they
   // are the sole finding. A named run has one target today, so a run with both
   // an unusable row AND an unreached target is latent rather than reachable —
@@ -188,11 +208,11 @@ function classifyNamedShowRun({ showFilter, results, targetCount }) {
     validated: false,
     exitCode: EXIT_NOT_VALIDATED,
     result: firstResult,
-    retryable: reason.retryable,
-    message: `validate-show-venue: ${ids} was NOT validated — ${reason.what}. This is not a pass: ${reason.why}.`
-      + (reason.retryable
+    retryable: anyRetryable,
+    message: `validate-show-venue: ${ids} was NOT validated — ${reason.what}. This is not a pass: ${reason.why}.${otherText}`
+      + (anyRetryable
         ? ' Retry once the provider or environment recovers; do not read this run as a clean cross-check.'
-        : ` Confirm the title, venue and year against ${sourceName} by hand before committing this entry (CLAUDE.md rule 3).`)
+        : ` Confirm the title, venue and year against ${reason.confirmAgainst || sourceName} by hand before committing this entry (CLAUDE.md rule 3).`)
       + tail,
   };
 }

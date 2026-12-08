@@ -8,6 +8,7 @@ import { FilterSinglePillGroup } from './FilterSinglePillGroup';
 import { TimePeriodSection } from './TimePeriodSection';
 import { useIsOperaDomain } from '@/hooks/useIsOperaDomain';
 import type { DateRange } from '@/lib/tony-seasons';
+import { PANEL_SORT_DEFS, isPanelSort, type PanelSort } from '@/lib/panel-sorts';
 
 interface FilterPanelProps {
   isOpen: boolean;
@@ -24,6 +25,8 @@ interface FilterPanelProps {
   resultCount: number;
   /** Multi-select groups to render (usePanelFilters' filterGroups, which carry the market's tier labels). */
   groups?: MultiGroupConfig[];
+  /** Extra panel sorts (BRO-8901): the page's current sort and a setter (null = back to default). Omit to hide the Sort section. */
+  panelSort?: { value: string; onChange: (sort: PanelSort | null) => void };
 }
 
 /**
@@ -44,6 +47,7 @@ export function FilterPanel({
   onClearAll,
   resultCount,
   groups = FILTER_GROUPS,
+  panelSort,
 }: FilterPanelProps) {
   const headingId = useId();
   const containerRef = useFocusTrap<HTMLDivElement>(isOpen);
@@ -157,6 +161,21 @@ export function FilterPanel({
               )}
             </div>
           ))}
+
+          {/* Extra sort that is too niche for the inline SORT bar (BRO-8901); last, below the filters. */}
+          {panelSort && (
+            <div className="py-3">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-fg-muted mb-2.5">
+                Sort
+              </h3>
+              <FilterPillGroup
+                options={PANEL_SORT_DEFS.map((d) => ({ value: d.value, label: d.label }))}
+                selected={isPanelSort(panelSort.value) ? new Set([panelSort.value]) : new Set<string>()}
+                onToggle={(id) => panelSort.onChange(id === panelSort.value || !isPanelSort(id) ? null : id)}
+                ariaLabel="Extra sort options"
+              />
+            </div>
+          )}
         </div>
 
         {/* Footer */}

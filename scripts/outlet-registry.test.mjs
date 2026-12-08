@@ -344,6 +344,47 @@ describe('partitionAwaitingRebuild (BRO-4401): files newer than the last rebuild
   });
 });
 
+describe('partitionAwaitingRebuild grace window (BRO-8881): corpus drift must not fail pushes before the daily baseline run', () => {
+  const { partitionAwaitingRebuild, BASELINE_MAINTENANCE_GRACE_MS } = require(resolve(ROOT, 'scripts/lib/outlet-registry-baseline.js'));
+  const now = Date.parse('2026-11-23T15:00:00.000Z');
+  const rebuiltAt = Date.parse('2026-11-23T14:30:00.000Z');
+  const hoursAgo = (h) => new Date(now - h * 3600e3).toISOString();
+
+  test('grace covers a full daily maintenance cycle plus cron lateness', () => {
+    assert.ok(BASELINE_MAINTENANCE_GRACE_MS >= 26 * 3600e3);
+  });
+
+  test('a new outlet first seen 20h ago (before the last rebuild, before the daily run) is deferred, not failed', () => {
+    const rows = [{ outletId: 'fresh', earliestSeenAt: hoursAgo(20) }];
+    const r = partitionAwaitingRebuild(rows, rebuiltAt, { nowMs: now, graceMs: BASELINE_MAINTENANCE_GRACE_MS });
+    assert.deepEqual(r.actionable, []);
+    assert.deepEqual(r.awaitingRebuild.map((v) => v.outletId), ['fresh']);
+    // without the grace option it is the old behaviour (fails): proves the guard is load-bearing
+    assert.deepEqual(partitionAwaitingRebuild(rows, rebuiltAt).actionable.map((v) => v.outletId), ['fresh']);
+  });
+
+  test('a gap older than the grace (maintenance broken / burst guard tripped) still fails; no firstSeenAt still fails', () => {
+    const rows = [{ outletId: 'stale', earliestSeenAt: hoursAgo(48) }, { outletId: 'undated' }];
+    const r = partitionAwaitingRebuild(rows, rebuiltAt, { nowMs: now, graceMs: BASELINE_MAINTENANCE_GRACE_MS });
+    assert.deepEqual(r.actionable.map((v) => v.outletId), ['stale', 'undated']);
+  });
+
+  test('future-dated stamps and stalled-rebuild stale gaps are never deferred in grace mode', () => {
+    const opts = { nowMs: now, graceMs: BASELINE_MAINTENANCE_GRACE_MS };
+    const future = [{ outletId: 'future', earliestSeenAt: new Date(now + 365 * 86400e3).toISOString() }];
+    assert.deepEqual(partitionAwaitingRebuild(future, rebuiltAt, opts).actionable.map((v) => v.outletId), ['future']);
+    const staleRebuild = Date.parse('2026-11-20T00:00:00Z'); // rebuild stalled 3 days
+    const stale = [{ outletId: 'stale', earliestSeenAt: hoursAgo(48) }];
+    assert.deepEqual(partitionAwaitingRebuild(stale, staleRebuild, opts).actionable.map((v) => v.outletId), ['stale']);
+  });
+
+  test('audit script passes the grace option (not just the lib)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(resolve(ROOT, 'scripts/audit-outlet-registry.js'), 'utf8');
+    assert.match(src, /graceMs:\s*BASELINE_MAINTENANCE_GRACE_MS/);
+  });
+});
+
 describe('outletRegistryAuditExclusionBranch (BRO-4401): the audit counts branch-6 files on their own', () => {
   const { outletRegistryAuditExclusionBranch } = require(resolve(ROOT, 'scripts/lib/outlet-registry-audit-exclusions.js'));
 

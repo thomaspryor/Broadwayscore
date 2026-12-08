@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-l",
+  "planId": "4f25473e-c1f7-4085-8f02-eff2278f0ad4",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 12 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 41720, date 2024-09-28T04:34:54; matching link https://aroundthetownchicago.com/theatre-reviews/misery/",
+      "BRO-8710: WordPress post 48351, date 2026-02-15T21:04:34; matching link https://aroundthetownchicago.com/theatre-reviews/miss-julie-reviewed-by-mark-reinecke/",
+      "BRO-8710: WordPress post 27720, date 2021-03-14T02:28:22; matching link https://aroundthetownchicago.com/theatre-reviews/moby-dick-in-the-dark-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 31080, date 2022-04-03T03:51:56; matching link https://aroundthetownchicago.com/theatre-reviews/molly-sweeney/",
+      "BRO-8710: WordPress post 39726, date 2024-04-13T03:47:35; matching link https://aroundthetownchicago.com/theatre-reviews/monsieur-chopin-a-play-with-music/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/04/composer-instructor-and-pianist/",
+      "BRO-8710: WordPress post 48580, date 2026-02-28T21:34:36; matching link https://aroundthetownchicago.com/theatre-reviews/morning-noon-and-night-reviewed-by-mark-reinecke/",
+      "BRO-8710: WordPress post 35921, date 2023-05-14T02:44:08; matching link https://aroundthetownchicago.com/theatre-reviews/motherfreakinghood/",
+      "BRO-8710: WordPress post 35496, date 2023-04-05T04:40:44; matching link https://aroundthetownchicago.com/theatre-reviews/motherhouse/",
+      "BRO-8710: WordPress post 38779, date 2024-02-07T22:08:27; matching link https://aroundthetownchicago.com/theatre-reviews/mothers-reviewed-by-julia-w-rath/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/02/mothers-behaving-badly/",
+      "BRO-8710: WordPress post 46353, date 2025-09-24T21:33:49; matching link https://aroundthetownchicago.com/theatre-reviews/mr-wolf-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 49428, date 2026-04-23T12:46:38; matching link https://aroundthetownchicago.com/theatre-reviews/mrs-krishmans-party-review-by-carol-moore/",
+      "BRO-8710: WordPress post 51876, date 2026-10-20T04:11:47; matching link https://aroundthetownchicago.com/theatre-reviews/mud-row/",
+      "BRO-8710: WordPress post 40308, date 2024-05-19T13:55:38; matching link https://aroundthetownchicago.com/theatre-reviews/murder-in-the-cathedral-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 36792, date 2023-08-16T02:37:34; matching link https://aroundthetownchicago.com/theatre-reviews/murder-rewrote-reviewed-by-julia-w-rath/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5256-murder-rewrote-the-musical-parody.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/08/a-world-premier-to-die-for/",
+      "BRO-8710: WordPress post 32732, date 2022-08-23T02:02:04; matching link https://aroundthetownchicago.com/theatre-reviews/my-brother-langston-reviewed-by-paul-lisnek-host-of-behind-the-curtain-podcast-on-wgn-radio/",
+      "BRO-8710: WordPress post 48082, date 2026-02-01T05:16:00; matching link https://aroundthetownchicago.com/theatre-reviews/my-life-as-a-cowboy-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 39845, date 2024-04-20T23:10:38; matching link https://aroundthetownchicago.com/theatre-reviews/nana-reviewed-by-jacob-davis/",
+      "BRO-8710: WordPress post 41517, date 2024-09-14T04:27:08; matching link https://aroundthetownchicago.com/theatre-reviews/natasha-pierre-the-great-comet-of-1812/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5551-a-compelling-vision-of-desperation-and-injustice-lifeline-theatre-s-native-son.html",
+      "BRO-8710: WordPress post 44762, date 2025-05-29T12:35:26; matching link https://aroundthetownchicago.com/theatre-reviews/neighborhood-watch-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 41256, date 2024-08-20T04:55:11; matching link https://aroundthetownchicago.com/theatre-reviews/network/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "misery-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-28",
+        "description": "BRO-8710: WordPress post 41720, date 2024-09-28T04:34:54; matching link https://aroundthetownchicago.com/theatre-reviews/misery/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "miss-julie-regional-2026/around-the-town-chicago--mark-reinecke.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-15",
+        "description": "BRO-8710: WordPress post 48351, date 2026-02-15T21:04:34; matching link https://aroundthetownchicago.com/theatre-reviews/miss-julie-reviewed-by-mark-reinecke/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "moby-dick-in-the-dark-regional-2021/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-03-14",
+        "description": "BRO-8710: WordPress post 27720, date 2021-03-14T02:28:22; matching link https://aroundthetownchicago.com/theatre-reviews/moby-dick-in-the-dark-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "molly-sweeney-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-04-03",
+        "description": "BRO-8710: WordPress post 31080, date 2022-04-03T03:51:56; matching link https://aroundthetownchicago.com/theatre-reviews/molly-sweeney/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "monsieur-chopin-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-13",
+        "description": "BRO-8710: WordPress post 39726, date 2024-04-13T03:47:35; matching link https://aroundthetownchicago.com/theatre-reviews/monsieur-chopin-a-play-with-music/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "monsieur-chopin-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-14",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/04/composer-instructor-and-pianist/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "morning-noon-and-night-regional-2026/around-the-town-chicago--mark-reinecke.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-28",
+        "description": "BRO-8710: WordPress post 48580, date 2026-02-28T21:34:36; matching link https://aroundthetownchicago.com/theatre-reviews/morning-noon-and-night-reviewed-by-mark-reinecke/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "motherfreakinghood-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-05-14",
+        "description": "BRO-8710: WordPress post 35921, date 2023-05-14T02:44:08; matching link https://aroundthetownchicago.com/theatre-reviews/motherfreakinghood/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "motherhouse-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-04-05",
+        "description": "BRO-8710: WordPress post 35496, date 2023-04-05T04:40:44; matching link https://aroundthetownchicago.com/theatre-reviews/motherhouse/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mothers-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-07",
+        "description": "BRO-8710: WordPress post 38779, date 2024-02-07T22:08:27; matching link https://aroundthetownchicago.com/theatre-reviews/mothers-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mothers-regional-2024/chicago-theatre-review--michael-antman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-09",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/02/mothers-behaving-badly/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mr-wolf-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-24",
+        "description": "BRO-8710: WordPress post 46353, date 2025-09-24T21:33:49; matching link https://aroundthetownchicago.com/theatre-reviews/mr-wolf-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-krishnans-party-regional-2026/around-the-town-chicago--carol-moore.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-23",
+        "description": "BRO-8710: WordPress post 49428, date 2026-04-23T12:46:38; matching link https://aroundthetownchicago.com/theatre-reviews/mrs-krishmans-party-review-by-carol-moore/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mud-row-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-20",
+        "description": "BRO-8710: WordPress post 51876, date 2026-10-20T04:11:47; matching link https://aroundthetownchicago.com/theatre-reviews/mud-row/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "murder-in-the-cathedral-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-19",
+        "description": "BRO-8710: WordPress post 40308, date 2024-05-19T13:55:38; matching link https://aroundthetownchicago.com/theatre-reviews/murder-in-the-cathedral-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "murder-rewrote-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-16",
+        "description": "BRO-8710: WordPress post 36792, date 2023-08-16T02:37:34; matching link https://aroundthetownchicago.com/theatre-reviews/murder-rewrote-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "murder-rewrote-regional-2023/buzznews--anne-rakowiecki.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-15",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5256-murder-rewrote-the-musical-parody.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "murder-rewrote-regional-2023/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-15",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/08/a-world-premier-to-die-for/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-brother-langston-regional-2022/around-the-town-chicago--paul-lisnek.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-08-23",
+        "description": "BRO-8710: WordPress post 32732, date 2022-08-23T02:02:04; matching link https://aroundthetownchicago.com/theatre-reviews/my-brother-langston-reviewed-by-paul-lisnek-host-of-behind-the-curtain-podcast-on-wgn-radio/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-life-as-a-cowboy-regional-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-01",
+        "description": "BRO-8710: WordPress post 48082, date 2026-02-01T05:16:00; matching link https://aroundthetownchicago.com/theatre-reviews/my-life-as-a-cowboy-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "nana-regional-2024/around-the-town-chicago--jacob-davis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-20",
+        "description": "BRO-8710: WordPress post 39845, date 2024-04-20T23:10:38; matching link https://aroundthetownchicago.com/theatre-reviews/nana-reviewed-by-jacob-davis/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-14",
+        "description": "BRO-8710: WordPress post 41517, date 2024-09-14T04:27:08; matching link https://aroundthetownchicago.com/theatre-reviews/natasha-pierre-the-great-comet-of-1812/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "native-son-regional-2024/buzznews--wesley-david.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-21",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5551-a-compelling-vision-of-desperation-and-injustice-lifeline-theatre-s-native-son.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "neighborhood-watch-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-29",
+        "description": "BRO-8710: WordPress post 44762, date 2025-05-29T12:35:26; matching link https://aroundthetownchicago.com/theatre-reviews/neighborhood-watch-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "network-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-08-20",
+        "description": "BRO-8710: WordPress post 41256, date 2024-08-20T04:55:11; matching link https://aroundthetownchicago.com/theatre-reviews/network/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T07:17:32.000Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "misery-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-09-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "miss-julie-regional-2026/around-the-town-chicago--mark-reinecke.json publishDate: null -> \"2026-02-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "moby-dick-in-the-dark-regional-2021/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2021-03-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "molly-sweeney-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-04-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "monsieur-chopin-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-04-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "monsieur-chopin-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-04-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "morning-noon-and-night-regional-2026/around-the-town-chicago--mark-reinecke.json publishDate: null -> \"2026-02-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "motherfreakinghood-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-05-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "motherhouse-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-04-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mothers-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-02-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mothers-regional-2024/chicago-theatre-review--michael-antman.json publishDate: null -> \"2024-02-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mr-wolf-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-09-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-krishnans-party-regional-2026/around-the-town-chicago--carol-moore.json publishDate: null -> \"2026-04-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mud-row-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-10-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "murder-in-the-cathedral-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-05-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "murder-rewrote-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-08-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "murder-rewrote-regional-2023/buzznews--anne-rakowiecki.json publishDate: null -> \"2023-08-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "murder-rewrote-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-08-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-brother-langston-regional-2022/around-the-town-chicago--paul-lisnek.json publishDate: null -> \"2022-08-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-life-as-a-cowboy-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2026-02-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nana-regional-2024/around-the-town-chicago--jacob-davis.json publishDate: null -> \"2024-04-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-09-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "native-son-regional-2024/buzznews--wesley-david.json publishDate: null -> \"2024-05-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "neighborhood-watch-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-05-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "network-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-08-20\""
+    }
+  ],
+  "executedIn": "ci"
+}

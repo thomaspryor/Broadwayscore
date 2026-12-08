@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: drives the lane runner / review-guards, which load data/shows.json and data/critic-registry.json (untracked core data) at module load. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-8107).
 // BRO-5993: the lane drops a syndicated copy the way the rebuild does (syndication-pairs.js). The Oct 22 shadow run
 // scored the NY Daily News reprint of Chris Jones's Chicago Tribune review, which the site never shows.
 import test from 'node:test';
@@ -11,7 +12,7 @@ const require = createRequire(import.meta.url);
 const { runLaneNight } = require('../../scripts/lib/opening-night-lane/lane-runner.js');
 
 const NIGHT = '2026-10-22';
-const DEFAULT_SHOW = { id: 'test-show-2026', title: 'Test Show', openingDate: NIGHT };
+const DEFAULT_SHOW = { id: 'test-show-2026', title: 'Test Show', category: 'west-end', openingDate: NIGHT };
 const NYC_SHOW = { ...DEFAULT_SHOW, category: 'broadway', market: 'broadway' }; // BRO-7957
 const TRIB = 'https://www.chicagotribune.com/2026/10/22/review-test-show/';
 const NYDN = 'https://www.nydailynews.com/2026/10/22/broadway-review-test-show/';

@@ -253,7 +253,7 @@ test('BRO-7686: the digest buckets agree with the nightly recheck hand-off decis
   const handed = paused('2026-10-20');
   handed.comments.nodes.push({ body: `${RECHECK_HANDOFF_MARKER}\nHanded.`, createdAt: '2026-10-22T11:00:00Z' });
   const owed = paused('2026-10-20');
-  const reason = (issue) => decideHandoff({ card: mapIssueToCard(issue), target: { verifyCmd: 'node --test x' }, result: { status: 'fail' } }).reason;
+  const reason = (issue) => decideHandoff({ card: mapIssueToCard(issue), target: { verifyCmd: 'node --test x' }, result: { status: 'fail' }, nowMs: NOW.getTime() }).reason; // same clock as the digest (BRO-8966 re-hand-off is time-based)
   const bucket = (issue) => Object.entries(summarizeAwaitingCheck([issue], { now: NOW })).find(([k, n]) => n && k !== 'waitingAddedInWindow')[0];
   assert.equal(reason(parked), 'parked or waiting on the owner');
   assert.equal(bucket(parked), 'parkedPastDate');

@@ -153,6 +153,11 @@ function retiredJobBranchCheckout(cwd) {
   } catch { return null; }
 }
 
+/** A tool-written audit ledger path (data/audit/<name>.jsonl). */
+function isAuditLedgerPath(file) {
+  return /^data\/audit\/[^/]+\.jsonl$/.test(String(file));
+}
+
 /**
  * BRO-8726: tool-written append-only audit ledgers (data/audit/*.jsonl, e.g.
  * linear-gate-bypass.jsonl written by `linear-session.js report --force`) get
@@ -164,7 +169,7 @@ function hasMeaningfulDirt(porcelain) {
   return String(porcelain || '').split('\n').some((line) => {
     if (!line.trim()) return false;
     const file = line.slice(3).trim().replace(/^"|"$/g, '');
-    return !/^data\/audit\/[^/]+\.jsonl$/.test(file);
+    return !isAuditLedgerPath(file);
   });
 }
 
@@ -281,7 +286,8 @@ function findUnlandedJobDoneEntries(entries, { sinceMs = null, mainRepoCwd = nul
  */
 function makeStrandedLandedPredicate({ cwd } = {}) {
   let landings = null;
-  return function isStrandedShaLanded(sha, { afterMs = null } = {}) {
+  let rebaseCache = null;
+  return function isStrandedShaLanded(sha, { afterMs = null, taskId = null } = {}) {
     if (!cwd || !sha) return false;
     try {
       // landings.jsonl tip ONLY, never bare ancestry: a dirty-worktree strand
@@ -292,8 +298,38 @@ function makeStrandedLandedPredicate({ cwd } = {}) {
       // A fast-forward landing makes main's head equal the land tip, so a LATER
       // job can branch from that exact sha; only a landing recorded after this
       // job launched can be this job's work.
-      return landings.some((r) => r && r.tip === sha
-        && (afterMs == null || !(Date.parse(r.ts) < afterMs)));
+      if (landings.some((r) => r && r.tip === sha
+        && (afterMs == null || !(Date.parse(r.ts) < afterMs)))) return true;
+      // BRO-8969: land.yml rebases, so the landed tip is often a NEW sha and
+      // the exact-tip match above misses work that did reach main (12 of 32
+      // stranded rows in the 14d window, 2026-12-07). Fall back to the
+      // rebase-proof branch check, but only for a commit the job itself made
+      // (committed after launch), so a base commit is never "rescued".
+      if (afterMs == null || !/^[0-9a-f]{40}$/.test(String(sha))) return false;
+      // A tip landed BEFORE this launch is the base this job branched from.
+      if (landings.some((r) => r && r.tip === sha)) return false;
+      const ct = Number(execFileSync('git', ['-C', cwd, 'log', '-1', '--format=%ct', sha], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()) * 1000;
+      if (!(ct >= afterMs - 60 * 1000)) return false;
+      const broId = (/\bBRO-\d+\b/i.exec(String(taskId || '')) || [null])[0];
+      // Landed is permanent (origin/main never rewinds), so a yes is cached
+      // across runs: the check costs ~1s a row and the digest runs it daily.
+      const cacheFile = require('path').join(cwd, 'data', 'audit', 'stranded-landed-cache.json');
+      if (rebaseCache === null) { try { rebaseCache = JSON.parse(fs.readFileSync(cacheFile, 'utf8')) || {}; } catch { rebaseCache = {}; } }
+      // A no is only reused for 6h: the work can still land later.
+      if (rebaseCache[sha] === true) return true;
+      if (rebaseCache[sha] && Date.now() - Number(rebaseCache[sha].noAt) < 6 * 3600 * 1000) return false;
+      const landed = branchLandedDespiteRebase({ repo: cwd, branch: sha, broId, tips: landings.map((r) => r && r.tip).filter(Boolean) }).landed === true;
+      rebaseCache[sha] = landed ? true : { noAt: Date.now() };
+      try {
+        // Several processes (digest, health-check, audit) share the file:
+        // merge with what is there now, then rename into place.
+        let onDisk = {};
+        try { onDisk = JSON.parse(fs.readFileSync(cacheFile, 'utf8')) || {}; } catch { /* first write */ }
+        const tmp = `${cacheFile}.${process.pid}.tmp`;
+        fs.writeFileSync(tmp, JSON.stringify({ ...onDisk, [sha]: onDisk[sha] === true ? true : rebaseCache[sha] }));
+        fs.renameSync(tmp, cacheFile);
+      } catch { /* cache is optional */ }
+      return landed;
     } catch { return false; }
   };
 }
@@ -314,7 +350,8 @@ function makeStrandedLandedPredicate({ cwd } = {}) {
  *      commit after the merge-base has that exact subject and touches a
  *      subset of its files; a merge commit carries no edits of
  *      its own; a commit touching only STATE.md (headless scratch handoff) is
- *      ignored. Catches landings whose files main has changed since (signal 2
+ *      ignored, and one only appending data/audit/*.jsonl rows is ignored when
+ *      the branch's real work is shown on main (BRO-8969). Catches landings whose files main has changed since (signal 2
  *      fails) and that predate landings.jsonl tips (signal 1 fails): 7 of 25
  *      job worktrees on 2026-11-23. Generic subjects without the branch's BRO
  *      id never match. Callers keep the branch ref
@@ -327,7 +364,7 @@ function makeStrandedLandedPredicate({ cwd } = {}) {
  * @returns {{landed:boolean, reason:string}}
  */
 const MAX_CONTENT_TIE_FILES = 2000;
-function branchLandedDespiteRebase({ repo, branch, tips = [], upstream = 'origin/main' }) {
+function branchLandedDespiteRebase({ repo, branch, tips = [], upstream = 'origin/main', broId = null }) {
   const git = (args, input) => execFileSync('git', ['-C', repo, ...args], {
     encoding: 'utf8', input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024,
   });
@@ -358,8 +395,8 @@ function branchLandedDespiteRebase({ repo, branch, tips = [], upstream = 'origin
     git(['diff', '--quiet', upstream, branch, '--', ...files.map((f) => `:(literal)${f}`)]);
     return { landed: true, reason: `all ${files.length} changed file(s) identical on ${upstream}` };
   } catch { /* fall through to the subject signal */ }
-  const unaccounted = unaccountedBySubject({ git, branch, base, upstream, outstanding: outstanding.split('\n') });
-  if (unaccounted === 0) return { landed: true, reason: `every outstanding commit's ${branchBroId(branch)} subject is on ${upstream}` };
+  const unaccounted = unaccountedBySubject({ git, branch, base, upstream, outstanding: outstanding.split('\n'), broId });
+  if (unaccounted === 0) return { landed: true, reason: `every outstanding commit's ${broId || branchBroId(branch)} subject is on ${upstream} (bookkeeping-only commits ignored)` };
   return { landed: false, reason: `${outstanding.split('\n').length} commit(s) not on ${upstream} and changed files differ` };
 }
 
@@ -369,8 +406,8 @@ function branchBroId(branch) {
 }
 
 /** Signal 3: how many outstanding commits main does NOT account for by subject (Infinity = signal unusable). */
-function unaccountedBySubject({ git, branch, base, upstream, outstanding }) {
-  const id = branchBroId(branch);
+function unaccountedBySubject({ git, branch, base, upstream, outstanding, broId = null }) {
+  const id = (broId && String(broId).toUpperCase()) || branchBroId(branch);
   if (!id || outstanding.length > 200) return Infinity;
   // subject -> [file-set key, ...] for every main commit since the merge-base.
   // A branch commit must match a main commit with the same subject AND the
@@ -385,6 +422,8 @@ function unaccountedBySubject({ git, branch, base, upstream, outstanding }) {
     mainBySubject.get(subj).push(key);
   }
   let missing = 0;
+  let matched = 0;
+  let ledgerOnly = 0;
   for (const sha of outstanding) {
     const [parents, subject] = git(['log', '-1', '--format=%P%x00%s', sha]).replace(/\n$/, '').split('\0');
     if (parents.trim().split(/\s+/).length > 1) {
@@ -393,6 +432,18 @@ function unaccountedBySubject({ git, branch, base, upstream, outstanding }) {
     }
     const touched = git(['diff-tree', '--no-commit-id', '--name-only', '-r', '-z', sha]).split('\0').filter(Boolean);
     if (touched.length > 0 && touched.every((f) => f === 'STATE.md')) continue;
+    // BRO-8969: a commit that only APPENDS audit-ledger rows (plus STATE.md)
+    // is the job's bookkeeping, not work: append-only ledgers conflict on every
+    // rebase, so such a commit never lands as-is and kept the branch
+    // "stranded" forever (BRO-8502, BRO-8866 on 2026-12-08). A ledger commit
+    // that deletes lines (a snapshot rewrite) is work and still counts. It is
+    // only waived when the branch's real work is shown on main (below), and
+    // every caller keeps the branch ref, so the row is never deleted.
+    if (touched.length > 0 && touched.every((f) => f === 'STATE.md' || isAuditLedgerPath(f))) {
+      const appendOnly = git(['diff-tree', '--no-commit-id', '--numstat', '-r', sha]).split('\n').filter(Boolean)
+        .every((l) => { const [, del, f] = l.split('\t'); return f === 'STATE.md' || del === '0'; });
+      if (appendOnly) { ledgerOnly += 1; continue; }
+    }
     const candidates = subject.toUpperCase().includes(id) ? mainBySubject.get(subject) : null;
     // The landed copy may touch FEWER files (the rebase drops a file whose
     // change main already had) but never others: main's set must be a
@@ -401,6 +452,17 @@ function unaccountedBySubject({ git, branch, base, upstream, outstanding }) {
     const at = candidates ? candidates.findIndex((k) => k !== '' && k.split('\0').every((f) => mine.has(f))) : -1;
     if (at === -1) { missing += 1; continue; }
     candidates.splice(at, 1);
+    matched += 1;
+  }
+  // Positive evidence for a waived ledger commit: a substantive commit matched
+  // on main above, or main already carries a commit whose subject names this
+  // card (the job's code landed by ancestry before the ledger row was added).
+  // A card with nothing on main (a job that recorded a bypass and did no work)
+  // stays unlanded.
+  if (missing === 0 && ledgerOnly > 0 && matched === 0) {
+    const idRe = new RegExp(`(^|[^0-9A-Z])${id}([^0-9]|$)`, 'i');
+    const subjects = git(['log', '-E', '-i', `--grep=${id}([^0-9]|$)`, '--no-merges', '--format=%s', '-n', '50', upstream]).split('\n');
+    if (!subjects.some((subj) => idRe.test(subj))) missing += ledgerOnly;
   }
   return missing;
 }

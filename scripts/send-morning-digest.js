@@ -598,7 +598,7 @@ function boardStartedIdle(report) {
   return row && Number.isFinite(row.exclusive) ? row.exclusive : null;
 }
 
-function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, loopDeadMsg: givenLoopDeadMsg, reportOnly = false, skipMacLocal = false, now = new Date() } = {}) {
+function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, boardHealth = null, loopDeadMsg: givenLoopDeadMsg, reportOnly = false, skipMacLocal = false, now = new Date() } = {}) {
   const dateLabel = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric',
   }).format(now);
@@ -612,6 +612,14 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   const head = [];
   let boardNumbersTableHtml = '';
   let glanceHtml = '';
+  // BRO-8964: the honest card section (flow, groups, piles nobody handles, aging, targets). One shared
+  // summary (board-health-summary.js), the same numbers board-report and the ops snapshot print.
+  let healthHtml = '';
+  if (boardHealth) {
+    try { healthHtml = require('./lib/board-health-summary.js').renderOwnerHtml(boardHealth, esc); } catch (err) {
+      console.error(`[digest] WARN board health block failed: ${String(err.message).slice(0, 120)}`);
+    }
+  }
   head.push(`<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:18px 14px;color:#111;">`);
   head.push(`<p style="font-size:20px;font-weight:700;margin:0 0 12px;">Morning digest · ${esc(dateLabel)}</p>`);
   const parts = [];
@@ -666,21 +674,22 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   const decisionBlocksHtml = [
     renderNeedsAttentionBlock(view.decisionQueued),
     // "Needs You" tab triage (card #870) — the owner's own pending decisions.
-    sections.needsYou ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday }) : '',
+    sections.needsYou ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
     decisionsListLinkHtml(sections.needsYou),
     // Waiting on your approval (BRO-282) — Linear issues carrying the
     // 'awaiting-owner' label (work finished, blocked on a plain-language yes,
     // e.g. the /visual-qa pre-push gate). Distinct from "Needs your decision"
     // above (session-scoped cmux state, dies with the tab): this is
     // issue-scoped and survives the originating session closing.
-    sections.awaitingOwner ? renderNamedDigestBlock('Waiting on your approval', sections.awaitingOwner, { actionCards: true, showBanner: true, compactOld: !view.isMonday }) : '',
+    sections.awaitingOwner ? renderNamedDigestBlock('Waiting on your approval', sections.awaitingOwner, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
     // Parked in review (BRO-3376) — finished work waiting on the owner with
     // no opt-in marker; de-duplicated against awaitingOwner in buildOwnerView.
-    view.reviewQueue ? renderNamedDigestBlock('Review queue', view.reviewQueue, { actionCards: true, showBanner: true, compactOld: !view.isMonday }) : '',
+    view.reviewQueue ? renderNamedDigestBlock('Review queue', view.reviewQueue, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
   ].filter(Boolean).join('\n');
   // Last night's openings (BRO-6645): one grade per press night, reviews live
   // and opening-night emails ready. Nights with no openings render nothing.
   let lastNightHtml = '';
+  let openingGradesFullHtml = '';
   try {
     lastNightHtml = renderPressNightBlock(sections.pressNight, { esc, nowMs: now.getTime() }) || '';
   } catch (err) {
@@ -688,7 +697,9 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   }
   // Opening grades (BRO-7082): did each opening this week need a person or a Claude session.
   try {
-    lastNightHtml += renderOpeningGradesBlock(sections.openingGrades, { esc, nowMs: now.getTime() }) || '';
+    // BRO-7075: the body gets the short form; the full per-opening list rides in the attachment.
+    lastNightHtml += renderOpeningGradesBlock(sections.openingGrades, { esc, nowMs: now.getTime(), short: true }) || '';
+    openingGradesFullHtml = renderOpeningGradesBlock(sections.openingGrades, { esc, nowMs: now.getTime() }) || '';
   } catch (err) {
     console.error(`[digest] WARN opening-grades block failed: ${String(err.message).slice(0, 120)}`);
   }
@@ -708,7 +719,7 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   // Red alarms (dead fix loop, runner/relay/supervisor/watchdog, board gate) must
   // stay visible: they render above the <details>, never inside it.
   const alarms = [];
-  const collapsed = [renderBehindTheScenesLine(view)];
+  const collapsed = [renderBehindTheScenesLine(view), openingGradesFullHtml];
   // Board numbers (BRO-5482). `waiting` and `stuck` are the SAME numbers the sections
   // above/below use (view.decisions, stuckCount): never a second definition.
   if (boardNumbersData) {
@@ -954,13 +965,14 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
     collapsed.push(...parts);
   }
   if (alarms.length) head.push(...alarms);
+  if (healthHtml) collapsed.splice(1, 0, healthHtml);
   const reportInner = collapsed.filter(Boolean).join('\n');
   const footer = [`<p style="color:#999;font-size:14px;margin-top:16px;text-align:center;">Broadway Scorecard morning digest</p>`, `</div>`];
   // BRO-7075: the owner reads this in Gmail, which ignores <details>, so the
   // old "collapsed" section showed open and made a 10,000px email. What is
   // sent has the owner sections, a four-tile board glance and one line
   // pointing at the attachment; the full report is a separate HTML document.
-  const body = [...head, glanceHtml,
+  const body = [...head, healthHtml, glanceHtml,
     reportInner ? `<p style="font-size:15px;color:#444;margin:6px 0 0;">${REPORT_ATTACHED_NOTE}</p>` : '',
     ...footer].filter(Boolean).join('\n');
   const full = [...head, `<div style="margin:18px 0 0;border-top:1px solid #e5e5e5;padding-top:8px;">`, reportInner, `</div>`, ...footer].join('\n');
@@ -987,6 +999,42 @@ function buildHtml(opts) { return buildHtmlParts(opts).full; }
 // below this size. One choke point instead of 60 inline styles: any smaller
 // font-size the renderers emit is raised here, and a test pins the floor.
 const { enforceTypeFloor: enforceBodyTypeFloor, MIN_FONT_PX: BODY_MIN_FONT_PX } = require('./lib/email-type-floor.js');
+// BRO-7075: per owner block, how many decision/approval cards render in full in the body.
+const BODY_MAX_FULL_CARDS = 3;
+// ...and how many rows (full or one-line) before the rest fold into "+N more waiting".
+const BODY_MAX_ROWS = 8;
+/**
+ * BRO-7075: one fix card per kind of content-invariant failure (stable key, the router dedupes
+ * on it). Never throws: the email must still send.
+ */
+async function routeInvariantViolations({ violations, subject, routeAlertFn = null }) {
+  if (!Array.isArray(violations) || !violations.length) return null;
+  // URLs and numbers vary day to day; one card per kind, keyed on the first kind (sorted) so a
+  // day with an extra violation does not open a second card for the same problem.
+  // diacritic-guard-ok: keys our own ASCII invariant messages into a card id, never a show title
+  const kind = (v) => String(v).replace(/https?:\/\/\S+/g, 'url').replace(/\d+/g, 'N').replace(/[^a-z]+/gi, '-').toLowerCase().slice(0, 60).replace(/-+$/, '');
+  const kinds = [[...new Set(violations.map(kind))].sort()[0]];
+  try {
+    const route = routeAlertFn || require('./lib/owner-alert-router.js').routeAlert;
+    return await route({
+      conditionKey: `digest-invariant:${kinds.join('+').slice(0, 120)}`,
+      title: `Morning digest failed its content check: ${String(violations[0]).slice(0, 90)}`,
+      description: `The morning digest sent with these content-invariant violations:\n- ${violations.join('\n- ')}\n\nSubject: ${subject}\nChecks: scripts/lib/digest-content-invariants.js (assertDigestInvariants, assertBodyInvariants). Reproduce: node scripts/send-morning-digest.js --dry-run, then run assertBodyInvariants on data/audit/morning-digest-preview.html.`,
+      severity: 'warning',
+      disposition: 'auto',
+    });
+  } catch (err) {
+    console.error(`[digest] WARN could not route invariant violations: ${String(err.message).slice(0, 160)}`);
+    return null;
+  }
+}
+
+/** BRO-7075: the body sent when the attachment is rejected must not point at an attachment. */
+function stripAttachmentClaims(html) {
+  const { ATTACHED_REPORT_POINTER } = require('./lib/opening-grade.js');
+  return String(html).replace(REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE)
+    .split(ATTACHED_REPORT_POINTER).join('not attached this morning');
+}
 const REPORT_ATTACHED_NOTE = 'The full board, spend and technical report is attached to this email (tap the attachment to open it).';
 const REPORT_NOT_ATTACHED_NOTE = 'The full board, spend and technical report could not be attached this morning.';
 
@@ -1010,7 +1058,7 @@ ${inner}
 // would not have caught that, which is exactly what happened (renderer unit
 // buttons per the 2026-08-02 owner mandate — autofix runs in main().)
 function composeDigestEmail({
-  sections, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, reportOnly = false, skipMacLocal = false, now = new Date(),
+  sections, problemsNote = null, changesHtml = null, stuckCount = 0, autofixRows = null, overnightLine = null, inflow = null, drainThroughputLine = null, improvementLine = null, pipelineIssues = null, boardNumbersData = null, boardReport = undefined, boardReportPrev = null, boardHealth = null, reportOnly = false, skipMacLocal = false, now = new Date(),
   dispatchSecret = process.env.APPROVAL_HMAC_SECRET, dispatchConfigPath = DISPATCH_CONFIG_PATH,
 } = {}) {
   // Digest v3 (owner mandate 2026-08-02, his FIFTH escalation): no Fix-this
@@ -1047,7 +1095,7 @@ function composeDigestEmail({
 
   const loopDeadMsg = digestLoopDeadMessage({ sections, autofixRows, stuckCount, pipelineIssues, skipMacLocal, now });
   const subject = buildSubject({ health: sections.health, autofixRows, awaitingOwner: sections.awaitingOwner, needsYou: sections.needsYou, inReviewBacklog: sections.inReviewBacklog, loopDead: !!loopDeadMsg, decisionsUnknown: !!(sections.boardWaitingUnknown || sections.decisionsReadFailed), now });
-  const parts = buildHtmlParts({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, pipelineIssues, boardNumbersData, boardReport, boardReportPrev, loopDeadMsg, reportOnly, skipMacLocal, now });
+  const parts = buildHtmlParts({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, pipelineIssues, boardNumbersData, boardReport, boardReportPrev, boardHealth, loopDeadMsg, reportOnly, skipMacLocal, now });
   // html = every section (tests, previews, invariants). bodyHtml is what the owner's inbox shows; reportHtml is the attachment.
   return { subject, html: parts.full, bodyHtml: parts.body, reportHtml: parts.report };
 }
@@ -1155,6 +1203,22 @@ async function main() {
   if (sections.health && Array.isArray(sections.health.queued)) {
     const { filterForbiddenQueued } = require('./lib/autonomous-email-render.js');
     sections.health.queued = filterForbiddenQueued(sections.health.queued);
+    // BRO-7583: the snapshot can be hours old; a condition resolved since then
+    // (a land/** branch that landed) must not reach planAutofix and file a card.
+    try {
+      const { splitQueuedByLedger, currentLedgerConditions } = require('./lib/digest-queue-staleness.js');
+      // Snapshot rows carry queuedAt (toSnapshotQueuedRow). Rows from an older
+      // snapshot do not; every line was queued before the snapshot was written,
+      // so its generatedAt stands in as an upper bound.
+      const snapAt = sections.health.generatedAt || null;
+      const rows = sections.health.queued.map(q => (q && !q.queuedAt && snapAt ? { ...q, queuedAt: snapAt } : q));
+      const split = splitQueuedByLedger(rows, currentLedgerConditions(), { hold: false });
+      if (split.resolved.length) console.log(`[digest] dropped ${split.resolved.length} queued line(s) whose condition already resolved: ${split.resolved.map(q => q.conditionKey).join(', ')}`);
+      const dropped = new Set(split.resolved.map(q => rows.indexOf(q)));
+      sections.health.queued = sections.health.queued.filter((_, i) => !dropped.has(i));
+    } catch (err) {
+      console.error(`[digest] queued-line ledger re-check failed, keeping every line: ${err.message}`);
+    }
   }
 
   // Task #1648: health-check.js's own "Digest: content-invariant check" row
@@ -1247,6 +1311,25 @@ async function main() {
         if (!Array.isArray(sections.health.errors)) sections.health.errors = [];
         sections.health.errors.push({ name: row.name, message: row.message, hint: row.hint });
       }
+    }
+    // BRO-8969: last day's jobs that ended without landing, how many the
+    // runner continued, and which it gave up on (error: the owner's to look at).
+    const { computeJobLaneOutcomeRate } = require('./lib/dispatch-health.js');
+    const { summarizeUnlandedJobs } = require('./lib/job-continuation.js');
+    let reportRows = [];
+    try {
+      reportRows = fs.readFileSync(path.join(require('./lib/repo-root').MAIN_REPO_ROOT, 'data', 'audit', 'reconcile-report.jsonl'), 'utf8')
+        .split('\n').slice(-20000).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+    } catch { /* no report yet: counts still come from the ledger */ }
+    const unlanded = summarizeUnlandedJobs({
+      rate: computeJobLaneOutcomeRate(dispatchEntries, { nowMs, windowDays: 1, isStrandedShaLanded }), reportRows, nowMs,
+    });
+    console.log(`[digest] ${unlanded.name}: ${unlanded.status} ${unlanded.message}`);
+    if (unlanded.status !== 'ok') {
+      if (!sections.health) sections.health = {};
+      const key = unlanded.status === 'error' ? 'errors' : 'warns';
+      if (!Array.isArray(sections.health[key])) sections.health[key] = [];
+      sections.health[key].push({ name: unlanded.name, message: unlanded.message, hint: unlanded.hint });
     }
   } catch (err) {
     console.error(`[digest] WARN could not evaluate local dispatch-health ledger: ${String(err.message).slice(0, 120)}`);
@@ -1376,7 +1459,7 @@ async function main() {
   // for you"). Started now, awaited after the awaiting-owner fetch below so
   // the two Linear round trips overlap; fail-soft and time-boxed like it.
   const linearDecisionsPromise = (async () => {
-    const { fetchOpenIssues, attachDecisionComments } = require('./notify-owner-decisions.js');
+    const { fetchOpenIssues, attachDecisionComments } = require('./lib/owner-decision-fetch.js');
     const { buildDecisionsSection } = require('./lib/owner-decision-notify.js');
     // BRO-6266: comments for the decision cards only, so the digest applies the
     // same already-answered test as the decision email.
@@ -1904,6 +1987,15 @@ async function main() {
   }
   // BRO-6442: the board category table, fail-soft. DIGEST_BOARD_TABLE_DISABLED=1 drops the block.
   const boardTable = await fetchBoardTable({ now });
+  // BRO-8964: the shared health summary, fail-soft (a failed read drops the block, never the digest).
+  let boardHealth = null;
+  if (boardTable.report) {
+    try {
+      boardHealth = await withTimeout(require('./lib/board-health-summary.js').gatherBoardHealth({ graphql: require('./lib/linear-client.js').graphql, now, report: boardTable.report }), 120_000, { message: 'timed out after 120000ms' });
+    } catch (err) {
+      console.error(`[digest] WARN board health summary failed: ${String(err.message).slice(0, 120)}`);
+    }
+  }
   // BRO-7137: re-judge the backlog line with what the board walks above already
   // fetched (no new query): same-day session cards out of the ratio, the stuck
   // pile and the Ready count in. Raw inflowCounts stay as they were for drain throughput.
@@ -1934,7 +2026,7 @@ async function main() {
   } catch (err) {
     console.error(`[digest] WARN could not read the Mac disk status: ${String(err.message).slice(0, 120)}`);
   }
-  const { subject, html, bodyHtml, reportHtml } = composeDigestEmail({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, pipelineIssues, boardNumbersData, boardReport: boardTable.report, boardReportPrev: boardTable.prev, reportOnly: cloudAutofix ? 'cloud' : noAutofix, skipMacLocal, now });
+  const { subject, html, bodyHtml, reportHtml } = composeDigestEmail({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, pipelineIssues, boardNumbersData, boardReport: boardTable.report, boardReportPrev: boardTable.prev, boardHealth, reportOnly: cloudAutofix ? 'cloud' : noAutofix, skipMacLocal, now });
 
   // Card #670/#1641: pre-send content check. Never blocks the SEND itself
   // (the digest must always send — a broken invariant check must not turn
@@ -1971,6 +2063,9 @@ async function main() {
   } catch (err) {
     console.error(`[digest] WARN content invariant check failed to run: ${String(err.message).slice(0, 120)}`);
   }
+  // BRO-7075: the ledger above is read only on the Mac (--skip-mac-local skips it), and the Action
+  // that sends the owner's email never persists it, so a failed check reached no one. Route it.
+  // (routed after the send below, so a slow Linear never delays the email)
 
   // BRO-6230: the ~/.broadwayscore-state guard below lives on one machine. A
   // second sender (the GitHub Action) cannot see it, so it asks Resend instead.
@@ -2048,7 +2143,7 @@ async function main() {
     console.error(`[digest] WARN send with attachment rejected (${res.status} ${JSON.stringify(res.json || {}).slice(0, 160)}); retrying without the attachment`);
     const { attachments: _dropped, ...rest } = payload;
     // The body must not claim an attachment that is not there.
-    const bodyOnly = { ...rest, html: String(rest.html).replace(REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE) };
+    const bodyOnly = { ...rest, html: stripAttachmentClaims(rest.html) };
     res = await httpsJson('POST', 'https://api.resend.com/emails', { Authorization: `Bearer ${apiKey}` }, bodyOnly);
   }
   if (res.status < 200 || res.status >= 300) {
@@ -2056,6 +2151,9 @@ async function main() {
     process.exit(1);
   }
   console.log(`[digest] sent to ${sendTo} (subject: ${subject} · id ${res.json?.id || '?'})`);
+  if (invariantViolations.length && !testSend && process.env.GITHUB_ACTIONS === 'true') {
+    await routeInvariantViolations({ violations: invariantViolations, subject });
+  }
   // Tomorrow's "change since yesterday" reads this; a dry run never writes it.
   // The snapshot is the owner's baseline for the (+N) deltas: a test send to
   // another address must not move it.
@@ -2079,4 +2177,4 @@ if (require.main === module) {
   main().catch((err) => { console.error(`[digest] fatal: ${err.message}`); process.exit(1); });
 }
 
-module.exports = { decisionsListLinkHtml, buildSubject, buildHtml, buildHtmlParts, buildResendPayload, REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE, enforceBodyTypeFloor, BODY_MIN_FONT_PX, parseArgs, composeDigestEmail, mergeNeedsYouSections, macLabelRetired, localCyrusRelayMessage, localRunnerHealthMessage, localLinearDelegationMessage, localCodexConnectionLine, retiredSyncTags, autofixShouldDryRun, DIGEST_SYNC_TAG, localDispatchWatchdogLeakMessage, macLocalSkippedLine, resendSentToday, fetchBoardTable, boardWaitingFallback, boardStartedIdle, saveBoardTableSnapshot };
+module.exports = { routeInvariantViolations, stripAttachmentClaims, decisionsListLinkHtml, buildSubject, buildHtml, buildHtmlParts, buildResendPayload, REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE, enforceBodyTypeFloor, BODY_MIN_FONT_PX, parseArgs, composeDigestEmail, mergeNeedsYouSections, macLabelRetired, localCyrusRelayMessage, localRunnerHealthMessage, localLinearDelegationMessage, localCodexConnectionLine, retiredSyncTags, autofixShouldDryRun, DIGEST_SYNC_TAG, localDispatchWatchdogLeakMessage, macLocalSkippedLine, resendSentToday, fetchBoardTable, boardWaitingFallback, boardStartedIdle, saveBoardTableSnapshot };

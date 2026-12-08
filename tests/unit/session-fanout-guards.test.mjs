@@ -470,6 +470,40 @@ test('BRO-8544: SAFE TO ARCHIVE is refused over an unread or an unanswered paren
   assert.equal((await atStop(unread, 'KEEP OPEN: waiting on a run')).code, 0);
 });
 
+test('BRO-9022: a refused send_message (untrusted device) plus a REPORT-BACK card comment answers the parent', async () => {
+  const readOnly = [queuedPrompt, { queue: 'enqueue', content: parentFix, ts: OLD }, { tool: 'ReadNotifications', result: notif(parentFix) }];
+  const refused = { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8524: done' }, error: true, result: 'Error: elevated_session_untrusted_device' };
+  const OK = 'ISSUE-UPDATED: BRO-8524 — commented';
+  const comment = { tool: 'Bash', input: { command: 'node scripts/linear-brain.js update BRO-8524 --comment "REPORT-BACK BRO-8524: done"' }, result: OK };
+  assert.equal((await atStop([...readOnly, refused, comment])).code, 0, 'refused send + card comment is the answer');
+  assert.equal((await atStop([...readOnly, refused, { tool: 'mcp__linear__save_comment', input: { issueId: 'BRO-8524', body: 'REPORT-BACK BRO-8524: done' } }])).code, 0, 'the Linear MCP comment counts too');
+  assert.equal((await atStop([...readOnly, refused])).code, 2, 'refused send alone is not an answer');
+  assert.equal((await atStop([...readOnly, comment])).code, 2, 'a card comment without a refused send is not an answer');
+  const otherErr = { ...refused, result: 'Error: session not found' };
+  assert.equal((await atStop([...readOnly, otherErr, comment])).code, 2, 'only the untrusted-device refusal opens the fallback');
+  assert.equal((await atStop([...readOnly, refused, { ...comment, error: true }])).code, 2, 'a failed comment does not count');
+  // review follow-ups: order, card scope, peer scope and decoys
+  assert.equal((await atStop([...readOnly, comment, refused])).code, 2, 'the comment must come after the refusal');
+  const other = { tool: 'Bash', input: { command: 'node scripts/linear-brain.js update BRO-1 --comment "REPORT-BACK BRO-1: done"' }, result: 'ISSUE-UPDATED: BRO-1 — commented' };
+  assert.equal((await atStop([...readOnly, refused, other])).code, 2, 'a REPORT-BACK on a card this session does not own does not count');
+  assert.equal((await atStop([...readOnly, { ...refused, input: { message: 'x' } }, comment])).code, 2, 'a refusal with no target session is not a refused reply');
+  const decoy = { tool: 'Bash', input: { command: 'echo "REPORT-BACK BRO-8524"; grep linear-brain.js x --comment' }, result: '' };
+  assert.equal((await atStop([...readOnly, refused, decoy])).code, 2, 'text that only mentions the command is not a comment');
+  const masked = { tool: 'Bash', input: { command: 'node scripts/linear-brain.js update BRO-8524 --comment "REPORT-BACK BRO-8524: done" || true' }, result: 'linear-brain: Linear API error 500' };
+  assert.equal((await atStop([...readOnly, refused, masked])).code, 2, 'a post that failed behind || true has no success line and does not count');
+  // honest forms count: piped to tail, multi-line body, flags after --comment
+  const piped = { tool: 'Bash', input: { command: 'node scripts/linear-brain.js update BRO-8524 --comment "REPORT-BACK BRO-8524: line one\nline two" --state Done 2>&1 | tail -3' }, result: 'ISSUE-UPDATED: BRO-8524 — state=Done — commented' };
+  assert.equal((await atStop([...readOnly, refused, piped])).code, 0, 'a piped, multi-line comment that posted counts');
+  const mcpUuid = { tool: 'mcp__linear__save_comment', input: { issueId: '0b7c9f2e-uuid', body: 'REPORT-BACK BRO-8524: done' } };
+  assert.equal((await atStop([...readOnly, refused, mcpUuid])).code, 2, 'an MCP comment must name the card it went on');
+});
+
+test('BRO-9022: linear-brain.js still prints the success line isCardReportBack reads', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'scripts', 'linear-brain.js'), 'utf8');
+  assert.match(src, /ISSUE-UPDATED: \$\{issue\.identifier\}/, 'linear-brain.js update must keep printing ISSUE-UPDATED: BRO-N');
+  assert.match(src, /commented \? ' — commented' : ''/, "linear-brain.js update must keep printing ' — commented' only when the comment posted");
+});
+
 test('BRO-8544: only the parent counts when its id is known; other enqueues and the dispatch prompt are ignored', async () => {
   const other = peerMsg(W1.id, 'FYI from a sibling');
   assert.equal((await atStop([queuedPrompt, { queue: 'enqueue', content: other, ts: OLD }])).code, 0);

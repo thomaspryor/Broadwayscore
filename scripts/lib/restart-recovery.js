@@ -67,7 +67,7 @@ function buildNotice({ waits = [], worktrees = [] }) {
     lines.push('   Worktrees with unfinished work:');
     for (const w of worktrees) lines.push(`   - ${w.path}: ${w.dirty} uncommitted file(s), ${w.ahead} unpushed commit(s)`);
   }
-  lines.push('3. Re-read your original brief and continue it to the end: land, verify, then send the REPORT-BACK to your parent. Do not end your turn idle without it.');
+  lines.push('3. Re-read your original brief and continue it to the end: land, verify, then send the REPORT-BACK to your parent (if the send is refused, post it as a card comment; never ask the owner to relay it). Do not end your turn idle without it.');
   return lines.join('\n');
 }
 

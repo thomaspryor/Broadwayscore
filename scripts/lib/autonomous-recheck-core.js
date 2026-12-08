@@ -608,6 +608,11 @@ const AUTOCLOSE_STRONG_FORMS = Object.freeze([
   /^node scripts\/check-health-row-absent\.js\b/,
   /^node scripts\/check-alert-condition-absent\.js\b/,
   /^node scripts\/check-attribution-gap-clear\.js\b/,
+  // BRO-7654: the root-cause card's own acceptance, written by the detector ("passes once 21 quiet days go by").
+  // Exit 0 only when the class had no new card for its quiet days; exit 3 (stale snapshot, no opening yet) is
+  // 'unverifiable'. Never L1-early (recheck-level SCHEDULED_CMD_RES), so it only closes on or after RECHECK-AFTER.
+  // Without it, 9 root-cause cards passed and were still handed to a worker as a "weak test" (2026-11-23..12-08).
+  /^node scripts\/recurrence-detector\.js --check-class \S+(?: --quiet)?$/,
 ]);
 
 // BRO-6853: the recheck's own hand-off comment starts with this marker.
@@ -615,7 +620,8 @@ const { RECHECK_HANDOFF_MARKER } = require('./recheck-stamp.js');
 // Script-written comments that say nothing about the card being worked.
 // Exact markers only (BRO-6853 review): a generic [tag-with-hyphen] pattern also matches
 // reopen/park/follow-up notes that mean the card was worked.
-const IGNORABLE_COMMENT_RE = /^(?:\*\*Re-arm \(auto\b|Auto-closed by the nightly acceptance re-check|\[auto-fix-attempted:)/;
+// BRO-8995: the one-off dated-card batch's "left it open" note is a check report, not work.
+const IGNORABLE_COMMENT_RE = /^(?:\*\*Re-arm \(auto\b|Auto-closed by the nightly acceptance re-check|\[auto-fix-attempted:|Giant dated-card batch \(BRO-8995\) ran this card's check)/;
 function isRecheckIgnorableComment(body) {
   const text = String(body || '').trimStart();
   return text.startsWith(RECHECK_HANDOFF_MARKER) || IGNORABLE_COMMENT_RE.test(text) || isFilerRefreshComment(text);
@@ -636,6 +642,43 @@ function commentsAfterStampBlockClose(after) {
   return list.some((c) => c !== ownReceipt && !isRecheckIgnorableComment(c));
 }
 
+// BRO-8966: claim and dispatch receipts after the stamp mean someone took the card, so they block
+// (above). Except when every run they started ended with no work done: the session's claim was
+// reclaimed as abandoned, the headless worker ended without a report, or the Codex runner bounced
+// it as "blocked, nothing changed". Then nothing after the stamp touched the work, and a passing real
+// test still vouches for it. Everything else blocks: owner or session text, a recurrence ("Filed
+// again on"), a land that failed or stranded, a Codex bounce that held changes. Machine noise
+// (stall nudges, auto-resets, [tag-x] markers) reuses cloud-worker-pick's isMachineComment, the one
+// machine-comment list, so the two never drift.
+const RUN_START_RE = /^(?:Dispatched\s+(?:[0-9a-f]+\s+)?to\b|Claimed by )/;
+const NO_WORK_END_RE = /^(?:RECLAIMED-ABANDONED:|Headless worker ended without its own session report)/;
+const CODEX_RUNNER_RE = /^(?:<!-- codex-runner|## Codex runner\b)/;
+const CODEX_NO_CHANGE_RE = /<!--\s*codex-bounce-class:\s*blocked-no-change\s*-->/;
+const WORK_SIGNAL_RE = /^(?:LAND-FAILED-UNSEEN:|LAND-STRANDED:|Filed again on )/;
+/** PURE. True when the comments after the stamp are machine receipts of runs that did no work. */
+function afterStampShowsNoWork(after) {
+  const { isMachineComment } = require('./cloud-worker-pick.js');
+  // A count, not a flag (ship-check): with two overlapping runs, the first one's end must not close the second.
+  let openRuns = 0;
+  for (const c of Array.isArray(after) ? after : []) {
+    const t = String(c || '').trimStart();
+    if (WORK_SIGNAL_RE.test(t)) return false;
+    if (isRecheckIgnorableComment(t)) continue;
+    if (RUN_START_RE.test(t)) { openRuns++; continue; }
+    if (CODEX_RUNNER_RE.test(t)) { if (!CODEX_NO_CHANGE_RE.test(t)) return false; openRuns = Math.max(0, openRuns - 1); continue; }
+    if (NO_WORK_END_RE.test(t)) { openRuns = Math.max(0, openRuns - 1); continue; }
+    if (isMachineComment(t)) continue;
+    return false;
+  }
+  return openRuns === 0;
+}
+const BOT_RECEIPT_MODES = Object.freeze(['off', 'shadow', 'on']);
+/** RECHECK_BOT_RECEIPTS: off | shadow (default: log only, BRO-8966 §19) | on. */
+function botReceiptMode(env = process.env) {
+  const v = String(env.RECHECK_BOT_RECEIPTS || '').trim().toLowerCase();
+  return BOT_RECEIPT_MODES.includes(v) ? v : 'shadow';
+}
+
 function isStrongAutoCloseCommand(cmd) {
   const c = String(cmd || '').trim();
   // BRO-8525: a whole-suite `node --test` is not tied to this card's problem.
@@ -646,7 +689,7 @@ function isStrongAutoCloseCommand(cmd) {
  * @param {{card?:{stateType?:string,notes?:string,comments?:string[]}, target?:{skip?:string|null,verifyCmd?:string|null}, result?:{status?:string,detail?:string|null}}} o
  * @returns {{close:boolean, reason:string}}
  */
-function decideAutoClose({ card, target, result, now = new Date() } = {}) {
+function decideAutoClose({ card, target, result, now = new Date(), botReceipts = 'off' } = {}) {
   const no = (reason) => ({ close: false, reason });
   if (!card || !target || !result) return no('missing card, target or result');
   if (target.skip) return no(`skipped: ${target.skip}`);
@@ -666,7 +709,20 @@ function decideAutoClose({ card, target, result, now = new Date() } = {}) {
   if (Array.isArray(card.comments)) {
     let last = -1;
     for (let i = card.comments.length - 1; i >= 0; i--) { if (parseRecheckAfter(card.comments[i]) != null) { last = i; break; } }
-    if (last >= 0 && commentsAfterStampBlockClose(card.comments.slice(last + 1))) return no('comments were added after the RECHECK-AFTER stamp comment');
+    const after = last >= 0 ? card.comments.slice(last + 1) : [];
+    if (last >= 0 && commentsAfterStampBlockClose(after)) {
+      // BRO-8966: receipts of runs that did no work. 'on' excuses them; 'shadow' records what 'on' would do.
+      const noWork = botReceipts !== 'off' && afterStampShowsNoWork(after);
+      if (!(noWork && botReceipts === 'on')) {
+        const v = no('comments were added after the RECHECK-AFTER stamp comment');
+        if (noWork) {
+          const alt = decideAutoClose({ card, target, result, now, botReceipts: 'on' });
+          v.botReceiptsWouldClose = alt.close;
+          if (!alt.close) v.botReceiptsReason = alt.reason;
+        }
+        return v;
+      }
+    }
   }
   if (!AUTOCLOSE_STATE_TYPES.includes(card.stateType)) return no(`card state type is ${card.stateType || 'unknown'}, not an open backlog/unstarted card`);
   if (!isStrongAutoCloseCommand(target.verifyCmd)) return no('command is not a real test (file-exists or generic check)');
@@ -700,6 +756,9 @@ module.exports = {
   isStrongAutoCloseCommand,
   decideAutoClose,
   commentsAfterStampBlockClose,
+  afterStampShowsNoWork,
+  botReceiptMode,
+  BOT_RECEIPT_MODES,
   buildAutoCloseComment,
   RECHECK_AFTER_RE,
   SHADOW_EXIT,

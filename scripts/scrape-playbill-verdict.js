@@ -16,6 +16,7 @@
  */
 
 const fs = require('fs');
+const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 const { matchTitleToShow, matchSlugToShow, cleanSlugTitle, loadShows, cleanExternalTitle, titleWordsMatch, buildSiblingCategoriesFromShows } = require('./lib/show-matching');
 const { shouldSkipPreviewsShow } = require('./lib/opening-signal');
@@ -646,7 +647,7 @@ async function scrapePlaybillVerdict() {
 
     // Match strategy: slug-substring first (handles Playbill's verb-wrapper
     // slugs that defeat fuzzy title matching), then fuzzy title fallback.
-    const articleYear = article.publishDate ? new Date(article.publishDate).getFullYear() : null;
+    const articleYear = article.publishDate ? new Date(toDateMs(article.publishDate)).getFullYear() : null;
     let match = article.slug ? matchSlugToShow(article.slug, shows) : null;
     if (!match) {
       match = matchTitleToShow(article.title, shows, { market: 'broadway', ...(articleYear ? { year: articleYear } : {}) });

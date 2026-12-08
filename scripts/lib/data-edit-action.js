@@ -255,6 +255,10 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
     if (field === 'closingDate' && newValue) shows[idx].humanCorrectedClosingDate = true;
     // The site also reads tags:'revival', so the flag alone can't clear it (BRO-4436).
     if (field === 'isRevival') require('./revival-tags.js').syncRevivalTags(shows[idx]);
+    // A person's "not a revival" must outlive the save: shows-write-guard
+    // settles isRevival from same-title productions on every save (BRO-7354,
+    // revival-title-gap.js) and skips only rows marked revivalVerifiedNot.
+    if (field === 'isRevival' && newValue === false) shows[idx].revivalVerifiedNot = true;
     // `shows` was mutated in place and (for the object-root shape) IS
     // `data.shows`: the caller saves `data` itself, never a rebuilt copy, so
     // shows-write-guard's object-identity snapshot lookup still matches.

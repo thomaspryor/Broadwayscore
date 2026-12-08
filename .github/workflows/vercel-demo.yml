@@ -24,13 +24,82 @@ on:
         required: false
         default: 'main'
         type: string
+      pin_hours:
+        description: 'Non-main ref only: hold demo on it this many hours; schedule/push runs skip until then (default 48)'
+        required: false
+        default: '48'
+        type: string
+      release_pin:
+        description: 'Release any demo pin and deploy main'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
   actions: write
 
 jobs:
+  # BRO-8970 demo pin. A dispatch of a non-main ref pins demo to it (deployment
+  # meta demoPinRef/demoPinUntil on the aliased deploy); schedule and push-to-main
+  # runs skip the whole build while that pin is live. See scripts/lib/demo-pin.js.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.decide.outputs.skip }}
+      ref: ${{ steps.decide.outputs.ref }}
+      pin_ref: ${{ steps.decide.outputs.pin_ref }}
+      pin_until: ${{ steps.decide.outputs.pin_until }}
+      summary: ${{ steps.decide.outputs.summary }}
+      read_error: ${{ steps.decide.outputs.read_error }}
+    steps:
+      # The commit of this workflow file itself (main for schedule/push, the --ref
+      # branch for a dispatch), never the dispatched `ref` input: that feature
+      # branch may predate scripts/lib/demo-pin.js.
+      - name: Checkout workflow commit
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Decide (demo pin)
+        id: decide
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DEMO_EVENT: ${{ github.event_name }}
+          DEMO_REF: ${{ github.event.inputs.ref }}
+          DEMO_RELEASE: ${{ github.event.inputs.release_pin }}
+          DEMO_PIN_HOURS: ${{ github.event.inputs.pin_hours }}
+        run: |
+          node scripts/lib/demo-pin.js decide
+          {
+            echo "## Demo pin"
+            echo ""
+            echo "$(grep '^summary=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2-)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # An unreadable pin (after 3 tries) skips the run so a pin is never
+      # overwritten blind, but it must be loud: red run + the usual alert.
+      - name: Fail loudly if the pin could not be read
+        if: steps.decide.outputs.read_error == 'true'
+        run: |
+          echo "::error::Could not read the demo pin from Vercel after 3 tries; skipped this run (failing safe). Check VERCEL_TOKEN and the alias."
+          exit 1
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Demo Pin Gate Failed'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
+          resend_api_key: ${{ secrets.RESEND_API_KEY }}
+          owner_email: ${{ secrets.OWNER_EMAIL }}
+
   deploy-demo:
+    needs: gate
+    if: needs.gate.outputs.skip != 'true'
     runs-on: ubuntu-latest
     # (No job-level `if:` — the workflow_run trigger this once guarded was
     # removed on 2026-04-01, leaving a literal `if: true` that actionlint
@@ -48,7 +117,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          ref: ${{ github.event.inputs.ref || 'main' }}
+          ref: ${{ needs.gate.outputs.ref || 'main' }}
           fetch-depth: 1
 
       - name: Checkout core data
@@ -198,7 +267,16 @@ jobs:
         id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          PIN_REF: ${{ needs.gate.outputs.pin_ref }}
+          PIN_UNTIL: ${{ needs.gate.outputs.pin_until }}
         run: |
+          # BRO-8970: a deliberate non-main deploy carries its pin as deployment
+          # meta; the gate job (and the watchdog) read it back off the alias.
+          PIN_ARGS=()
+          if [ -n "$PIN_REF" ] && [ -n "$PIN_UNTIL" ]; then
+            PIN_ARGS=(--meta "demoPinRef=$PIN_REF" --meta "demoPinUntil=$PIN_UNTIL")
+            echo "Pinning demo to $PIN_REF until $PIN_UNTIL"
+          fi
           # Deploy without --prod (safe: cannot touch production)
           #
           # BRO-451 what-else sweep (2026-09-11): mirrors the retry fix
@@ -216,7 +294,7 @@ jobs:
             if [ "$ATTEMPT" -gt 1 ]; then
               ATTEMPT_TIMEOUT=240
             fi
-            URL=$(timeout "$ATTEMPT_TIMEOUT" npx vercel deploy --prebuilt --archive=tgz --token=$VERCEL_TOKEN) && status=0 || status=$?
+            URL=$(timeout "$ATTEMPT_TIMEOUT" npx vercel deploy --prebuilt --archive=tgz "${PIN_ARGS[@]}" --token=$VERCEL_TOKEN) && status=0 || status=$?
             if [ "$status" -eq 0 ]; then
               break
             fi
@@ -240,35 +318,23 @@ jobs:
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "Deployed to: $URL"
 
-      - name: Check demo pin
+      - name: Re-check demo pin right before aliasing
         id: pin
-        # Demo can be pinned to a branch via .github/demo-pin.txt (which
-        # lives on main, NOT on feature branches). The workflow fetches
-        # main here and reads the pin file directly. While pinned, only
-        # deploys of that branch alias demo; everything else builds-
-        # without-aliasing. Empty / missing file = legacy behavior (every
-        # successful deploy aliases). See .github/DEMO-PIN.md.
+        # The gate job ran before a 10+ minute build, so a dispatch may have
+        # pinned demo in the meantime. Automatic runs re-read the live alias
+        # here (BRO-8970). Dispatches never skip: they ARE the pin. If the pin
+        # cannot be read, fail safe: build is kept, alias is not touched.
+        if: github.event_name != 'workflow_dispatch'
         env:
-          INPUT_REF: ${{ github.event.inputs.ref }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          # BRO-6029: git_net caps each fetch/pull/push so a hung transfer fails that attempt instead of waiting for the job timeout.
-          . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh" 2>/dev/null || git_net() { shift; git "$@"; }
-          set +e
-          git_net 180 fetch origin main --depth=1 2>/dev/null
-          PIN=$(git show origin/main:.github/demo-pin.txt 2>/dev/null | tr -d '[:space:]')
-          set -e
-          REF="${INPUT_REF}"
-          if [ -z "$REF" ] || [ "$REF" = "null" ]; then REF="${{ github.ref_name }}"; fi
-          echo "Pin from origin/main: '${PIN}'"
-          echo "Deployed ref:         '${REF}'"
-          if [ -n "$PIN" ] && [ "$PIN" != "$REF" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Demo pinned to '$PIN'; deploy from '$REF' — skipping alias (preview URL still accessible)."
-          else
+          status=0
+          node scripts/lib/demo-pin.js check || status=$?
+          if [ "$status" -eq 0 ]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
-            if [ -n "$PIN" ]; then
-              echo "::notice::Pin matches deployed ref '$REF' — aliasing as normal."
-            fi
+          else
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Demo pinned (or pin unreadable, exit $status); skipping alias. Preview URL still works."
           fi
 
       - name: Alias to demo domain
@@ -308,9 +374,12 @@ jobs:
 
       - name: Write deploy summary
         if: always()
+        env:
+          PIN_SUMMARY: ${{ needs.gate.outputs.summary }}
         run: |
           echo "## Demo Site Deployment" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Pin:** $PIN_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
           if [ -n "${{ steps.deploy.outputs.url }}" ]; then
             echo "**Demo URL:** https://demo.broadwayscorecard.com" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"

@@ -161,3 +161,16 @@ test('CLI: the log never contains a card title (public Actions logs)', async () 
   assert.ok(!/https?:\/\//.test(all), 'no links in the log');
   assert.ok(!all.includes('"sections"'), 'snapshot JSON is not logged');
 });
+
+test('runs: a run queued for hours is stuck, not waiting (GitHub ghost, BRO-8967)', () => {
+  const now = Date.parse('2026-12-08T06:00:00Z');
+  const r = ops.buildRuns([
+    { path: '.github/workflows/vercel-deploy.yml', status: 'queued', created_at: '2026-12-07T19:16:01Z' },
+    { path: '.github/workflows/zzz.yml', status: 'queued', created_at: '2026-12-08T05:55:00Z' },
+    { path: '.github/workflows/land.yml', status: 'in_progress', created_at: '2026-12-08T05:50:00Z' },
+  ], {}, now);
+  assert.equal(r.runningCount, 1);
+  assert.equal(r.queuedCount, 1);
+  assert.equal(r.stuckCount, 1);
+  assert.ok(r.active.some((a) => a.status.startsWith('stuck')));
+});

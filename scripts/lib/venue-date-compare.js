@@ -10,7 +10,7 @@
 
 'use strict';
 
-const { canonicalVenue } = require('./title-match');
+const { canonicalVenue, foldDiacritics } = require('./title-match');
 const { venuesMatch } = require('./deduplication');
 const { findCanonical, getVenueAliases, parentBuildingOf, stagesOfBuilding } = require('./venue-aliases');
 
@@ -352,14 +352,46 @@ function compareShow(show, parsed, playbillUrl) {
  */
 const WRONG_PAGE_YEAR_GAP = 2;
 const WRONG_PAGE_DATE_DAYS = 365;
-function wrongProductionPage({ mismatches, venueCheck }) {
-  if (venueCheck !== 'different' || !mismatches || !mismatches.some(m => m.field === 'venue')) return null;
+function wrongProductionPage({ mismatches, venueCheck, category = null }) {
+  if (!mismatches || !mismatches.some(m => m.field === 'venue')) return null;
+  // compareShow downgrades a recorded venue difference to 'unverified' when an undated upcoming
+  // show's page describes a run that already closed (BRO-5975). The venue row still stands, so
+  // that case is read as different here too (BRO-8915).
+  if (venueCheck !== 'different' && venueCheck !== 'unverified') return null;
   if (mismatches.some(m => m.field === 'market')) return 'market';
   const yr = mismatches.find(m => m.field === 'opening-year');
   if (yr && Math.abs(Number(yr.playbill) - Number(yr.shows)) >= WRONG_PAGE_YEAR_GAP) return 'year';
-  const od = mismatches.find(m => m.field === 'openingDate');
-  if (od && od.deltaDays > WRONG_PAGE_DATE_DAYS) return 'date';
+  // BRO-8915: a closing date a year or more away is another run too. ally-off-broadway-2027 (an
+  // undated upcoming show, so no opening-year row) drew "The Ally" 2024 at the Public, closing
+  // 1015 days earlier, and failed audit-provisional-venues every night on it.
+  const od = mismatches.find(m => (m.field === 'openingDate' || m.field === 'closingDate') && m.deltaDays > WRONG_PAGE_DATE_DAYS);
+  if (od) return 'date';
+  // BRO-8915: a regional production IS its house. Playbill's "Regional" pages are other
+  // companies' stagings of the title, so a different house in the same year is another
+  // production, not a wrong venue in shows.json: escaped-alone-tron-regional-2024 (Tron
+  // Theatre, Glasgow) drew Yale Repertory Theatre's 2024 run. It is still surfaced as a
+  // rejected page (validate-show-venue's "confirm venue and year by hand" warning).
+  // Corroboration (BRO-8915 review): the two houses must share no distinctive word, so a typo or
+  // an alias of our own house ("Tron Theatr", "Royal Exchange" vs "Royal Exchange Theatre,
+  // Manchester") stays a mismatch.
+  if (category === 'regional') {
+    const v = mismatches.find(m => m.field === 'venue');
+    if (v && venueWordsDisjoint(v.playbill, v.shows)) return 'venue';
+  }
   return null;
+}
+
+const GENERIC_VENUE_WORDS = new Set(['the', 'and', 'of', 'at', 'theatre', 'theater', 'playhouse', 'company',
+  'repertory', 'rep', 'stage', 'studio', 'hall', 'centre', 'center', 'arts', 'house', 'royal', 'new', 'city', 'opera']);
+function venueWords(s) {
+  return new Set(foldDiacritics(String(s || '')).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/)
+    .filter(w => w.length > 2 && !GENERIC_VENUE_WORDS.has(w)));
+}
+function venueWordsDisjoint(a, b) {
+  const wa = venueWords(a); const wb = venueWords(b);
+  if (wa.size === 0 || wb.size === 0) return false;
+  for (const w of wa) if (wb.has(w)) return false;
+  return true;
 }
 
 /**

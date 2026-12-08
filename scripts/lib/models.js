@@ -23,7 +23,9 @@ module.exports = {
   // powerful model") moved it to gemini-4-carbon; BRO-8108 (owner 2026-11-23, after a ~$190/day
   // Google Cloud anomaly from Carbon reviews) chose gemini-3.8-flash: it opened 5 files on the
   // BRO-7511 probe, at ~40% of Carbon's per-token price. Price rows: gemini-usage-ledger.js.
-  GEMINI_REVIEW: 'gemini-3.8-flash',
+  // BRO-9029 (owner 2026-12-08): gemini-4-neon. 10-bug replay: Neon 7/10, gemini-3.8-flash 2/10 (Flash
+  // missed 8, all also caught by Codex). $3/$15 per 1M (2x Flash) but ~25% fewer tokens per review.
+  GEMINI_REVIEW: 'gemini-4-neon',
   // General-purpose aliases for DIRECT Messages-API callers (~38 scripts).
   // Pinned to the 4.x generation on purpose (ship-check 2026-10-01): the 5.5
   // models reject `temperature` (400), think by default, and return a thinking

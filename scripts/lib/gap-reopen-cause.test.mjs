@@ -7,6 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+// urlFind reads shows.json: point it at a fixture so a bot data commit cannot turn this red.
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([{ id: 'julie-west-end-2018', title: 'Julie' }]));
 const C = require('./gap-reopen-cause.js');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const words = (n) => 'word '.repeat(Math.ceil(n / 5)).slice(0, n);
@@ -138,4 +140,137 @@ test('restore-lost-recoveries plans only guard-blocked shrinks and skips deliber
   current['f/u.json'] = { url, fullText: words(500), manualContentTier: 'complete' }; // hand-pasted
   const plan = C.planRestores(rows, { readCurrent: (k) => current[k], readBlob: (s) => blobs[s] });
   assert.deepEqual(plan.map((p) => p.key), ['a/x.json']);
+});
+
+// ---- 2026-12-08 round: the reopens that kept happening after the first fix landed (12-02..12-08) ----
+const L = require('./gap-recovery-ledger.js');
+const LION = 'https://www.theguardian.com/stage/2011/jan/04/lion-king-michael-billington-review';
+const supersededRow = (url) => ({ ts: '2026-12-07T06:30:05Z', reviewKey: 'the-lion-king-west-end-2021/guardian--michael-billington.json', strategy: 'URL_FIND', outcome: 'reopened', reason: L.SUPERSEDED_REASON, url });
+
+test('supersededBlockUrls: URL_FIND may not re-take a url whose recovery the collector superseded (lion-king guardian, 8 re-pushes)', () => {
+  const review = { url: LION, fullText: words(1867), contentTier: 'truncated', fetchMethod: 'guardian-api' };
+  assert.deepEqual(L.supersededBlockUrls([supersededRow(LION)], review), [LION]);
+  // canonical variant of the same url is still the same url
+  assert.deepEqual(L.supersededBlockUrls([supersededRow(LION.replace('https://www.', 'http://'))], review).length, 1);
+  // the newer writer's text degraded to a stub: recovering there is worth trying again
+  assert.deepEqual(L.supersededBlockUrls([supersededRow(LION)], { ...review, fullText: words(200), contentTier: 'stub' }), []);
+  // the review has since moved to another url: the old superseded url says nothing about it
+  assert.deepEqual(L.supersededBlockUrls([supersededRow(LION)], { ...review, url: 'https://www.theguardian.com/stage/other' }), []);
+  // a lost (not superseded) reopen does not block
+  assert.deepEqual(L.supersededBlockUrls([{ ...supersededRow(LION), reason: 'recovered_text_lost' }], review), []);
+});
+
+test('urlFind skips a blocked (superseded) candidate and still takes a different url', async () => {
+  const S = require('./gap-strategies.js');
+  const UF = require('./gap-url-find.js');
+  const os = require('os');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8632-uf-'));
+  fs.mkdirSync(path.join(tmp, 'julie-west-end-2018'));
+  const fp = path.join(tmp, 'julie-west-end-2018', 'guardian--x.json');
+  fs.writeFileSync(fp, JSON.stringify({ showId: 'julie-west-end-2018', outletId: 'guardian', criticName: 'X Y', url: LION, fullText: words(1867), contentTier: 'truncated' }));
+  const root = path.join(here, '..', '..');
+  const origRun = UF.runMethod; const origFetch = UF.fetchCandidateText;
+  const gated = [];
+  UF.fetchCandidateText = async () => ({ ok: true, rawText: words(2228), html: '', tried: [] });
+  try {
+    UF.runMethod = async () => ({ candidates: [{ url: LION }], tried: [], error: null });
+    const opts = { dir: tmp, rootDir: root, methods: ['WAYBACK_CDX'], freeOnly: true };
+    const deps = { indexBreaker: {}, gate: async (a) => { gated.push(a.url); return { ok: true }; } };
+    const blocked = await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { ...opts, blockedUrls: [LION] }, deps);
+    assert.equal(blocked.ok, false, 'the superseded url is not re-taken');
+    assert.deepEqual(gated, []);
+    // without the block (the bug) the same url is found and re-pushed
+    const before = await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, opts, deps);
+    assert.equal(before.ok, true);
+    gated.length = 0;
+    UF.runMethod = async () => ({ candidates: [{ url: LION }, { url: 'https://www.theguardian.com/culture/lion-king-review-2' }], tried: [], error: null });
+    const other = await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { ...opts, blockedUrls: [LION] }, deps);
+    assert.equal(other.ok, true);
+    assert.equal(other.url, 'https://www.theguardian.com/culture/lion-king-review-2');
+  } finally { UF.runMethod = origRun; UF.fetchCandidateText = origFetch; fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('gap-recovery-driver wires the superseded urls into every URL_FIND search', () => {
+  const src = fs.readFileSync(path.join(here, '..', 'gap-recovery-driver.js'), 'utf8');
+  assert.match(src, /supersededBlockUrls\(/);
+  assert.match(src, /S\.urlFind\(c, \{[^}]*blockedUrls/);
+});
+
+test('reconcile follows a rename past a stale text-less stub re-created under the old key (aladdin thestage)', () => {
+  const os = require('os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8632-rn-'));
+  const show = path.join(dir, 'aladdin-2014');
+  fs.mkdirSync(show);
+  const key = 'aladdin-2014/thestage--unknown.json';
+  const url = 'https://thestage.co.uk/reviews/aladdin-review-kings-theatre-glasgow';
+  fs.writeFileSync(path.join(dir, key), JSON.stringify({ url: url.replace('https://', 'https://www.'), fullText: '', contentTier: 'stub', duplicateOf: 'thestage--arusa-qureshi.json' }));
+  fs.writeFileSync(path.join(show, 'thestage--arusa-qureshi.json'), JSON.stringify({ url, fullText: words(2675), contentTier: 'complete', _renamedFrom: { file: key } }));
+  try {
+    const rows = [{ ts: '2026-12-01T06:40:30Z', reviewKey: key, strategy: 'BROWSER_SESSION', outcome: 'recovered', url, bytesAfter: 2675 }];
+    assert.deepEqual(L.reconcileRecovered(rows, (k, r) => L.readReviewFollowingRename(dir, k, r)), [], 'text lives on in the renamed file');
+    // a key whose own file still has text is read as is (no successor lookup)
+    fs.writeFileSync(path.join(dir, key), JSON.stringify({ url, fullText: words(600), contentTier: 'truncated' }));
+    assert.equal(L.readReviewFollowingRename(dir, key, rows[0]).fullText.length, 600);
+    // a stub with no renamed successor is still a loss
+    fs.writeFileSync(path.join(dir, key), JSON.stringify({ url, fullText: '', contentTier: 'stub' }));
+    fs.rmSync(path.join(show, 'thestage--arusa-qureshi.json'));
+    assert.equal(L.reconcileRecovered(rows, (k, r) => L.readReviewFollowingRename(dir, k, r)).length, 1);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('flip-flop tie-break never moves a url holding text fetched there to an aggregator\'s legacy url (the-nance newsday)', () => {
+  const G = require('./review-write-guard.js');
+  const Y = 'https://www.newsday.com/entertainment/theater/the-nance-review-superb-nathan-lane-disappointing-play-y16047';
+  const LEGACY = 'http://www.newsday.com/entertainment/theater/superb-nathan-lane-disappointing-nance-1.5075539';
+  const nance = {
+    url: Y, playbillVerdictUrl: LEGACY, urlVerified: true, urlVerifiedAuto: true, contentTier: 'complete', fullText: words(4965),
+    fetchMethod: 'gap-recovery-refetch-free', textFetchedAt: '2026-11-25T05:43:27.854Z',
+    textRecoveryProvenance: { method: 'gap-recovery-refetch-free', priorTextLength: 3081 },
+    _urlChangedClear: { from: LEGACY, to: Y, at: '2026-10-21T17:41:37.201Z', cleared: [] },
+  };
+  assert.equal(G._flipFlopShouldTakeIncoming(Y, LEGACY, nance), false);
+  // text carried over from before the url changed is no proof (School Girls: the 404 held the old url's text)
+  assert.equal(G._flipFlopShouldTakeIncoming(Y, LEGACY, { ...nance, textFetchedAt: '2026-10-01T00:00:00Z' }), true);
+  // a stored text judged the wrong page is no proof either
+  assert.equal(G._flipFlopShouldTakeIncoming(Y, LEGACY, { ...nance, contentVerification: { wrongArticle: true } }), true);
+  assert.equal(G._flipFlopShouldTakeIncoming(Y, LEGACY, { ...nance, contentTier: 'truncated' }), true);
+});
+
+test('planRestores skips a shrink that dropped only page chrome (fela newsday: paywall line)', () => {
+  const url = 'https://www.newsday.com/fela';
+  const prose = Array.from({ length: 8 }, (_, i) => `In scene number ${['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][i]} the show pushes some of my most closely held buttons with real verve. `).join('');
+  const rows = [{ ts: '2026-11-25T13:22:45Z', reviewKey: 'fela-2009/newsday--linda-winer.json', outcome: 'recovered', strategy: 'ARCHIVE', pushedBlob: 'F', bytesAfter: 1347 }];
+  const blob = { url, fullText: prose + 'newsday.com is now available at no charge to Newsday and Optimum Online subscribers. To continue reading, please log in or register now. '.repeat(4), fetchMethod: 'gap-recovery-wayback-earliest', sourceMethod: 'gap-recovery-archive' };
+  const chromeOnly = C.planRestores(rows, { readCurrent: () => ({ url, fullText: prose, fetchMethod: 'archive' }), readBlob: () => blob });
+  assert.deepEqual(chromeOnly, []);
+  const proseLost = C.planRestores(rows, { readCurrent: () => ({ url, fullText: prose.slice(0, 200), fetchMethod: 'archive' }), readBlob: () => blob });
+  assert.equal(proseLost.length, 1);
+});
+
+test('ship-check: blocked-only method is not done; rejection flags void live-text proof; short-sentence cuts still restore', async () => {
+  // (a) blocked-only search leaves the method open (never METHOD_DONE)
+  const S = require('./gap-strategies.js'); const UF = require('./gap-url-find.js'); const os = require('os');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8632-b-'));
+  fs.mkdirSync(path.join(tmp, 'julie-west-end-2018'));
+  const fp = path.join(tmp, 'julie-west-end-2018', 'guardian--x.json');
+  fs.writeFileSync(fp, JSON.stringify({ showId: 'julie-west-end-2018', outletId: 'guardian', criticName: 'X Y', url: LION, fullText: words(1867), contentTier: 'truncated' }));
+  const origRun = UF.runMethod;
+  UF.runMethod = async () => ({ candidates: [{ url: LION }], tried: [], error: null });
+  try {
+    const r = await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { dir: tmp, rootDir: path.join(here, '..', '..'), methods: ['WAYBACK_CDX'], freeOnly: true, blockedUrls: [LION] }, { indexBreaker: {}, gate: async () => ({ ok: true }) });
+    assert.equal(r.methods.WAYBACK_CDX, 'superseded_only');
+    assert.equal(UF.urlFindOutcome(r.methods, []).reason === 'url_not_found_all_methods', false);
+  } finally { UF.runMethod = origRun; fs.rmSync(tmp, { recursive: true, force: true }); }
+  // (b) a rejection verdict on the record voids the live-text proof
+  const G = require('./review-write-guard.js');
+  const Y = 'https://www.newsday.com/x-y16047'; const OLD = 'http://www.newsday.com/x-1.5075539';
+  const rec = { url: Y, playbillVerdictUrl: OLD, contentTier: 'complete', fullText: words(4965), textFetchedAt: '2026-11-25T00:00:00Z', _urlChangedClear: { to: Y, at: '2026-10-21T00:00:00Z' } };
+  assert.equal(G._flipFlopShouldTakeIncoming(Y, OLD, rec), false);
+  for (const f of ['wrongProduction', 'wrongShow', 'isRoundupArticle']) assert.equal(G._flipFlopShouldTakeIncoming(Y, OLD, { ...rec, [f]: true }), true, f);
+  // (c) a cut to the opening lines of a short-sentence review is still restored
+  const url = 'https://x.example/r';
+  const shortSent = Array.from({ length: 60 }, (_, i) => `Great cast ${i}. `).join('');
+  const rows = [{ ts: '2026-11-25T00:00:00Z', reviewKey: 's/k.json', outcome: 'recovered', strategy: 'ARCHIVE', pushedBlob: 'B', bytesAfter: shortSent.length }];
+  const plan = C.planRestores(rows, { readCurrent: () => ({ url, fullText: shortSent.slice(0, 120), fetchMethod: 'archive' }), readBlob: () => ({ url, fullText: shortSent, fetchMethod: 'gap-recovery-wayback-earliest', sourceMethod: 'gap-recovery-archive' }) });
+  assert.equal(plan.length, 1);
 });

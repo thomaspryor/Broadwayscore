@@ -256,3 +256,14 @@ test('writer refuses BWW quote fragments before creating a corpus file (BRO-5823
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('BRO-8951: structural rule catches an unseen quote fragment without a JUNK_OUTLETS entry', () => {
+  // None of these is listed by name; the function-word density rule alone must reject them.
+  for (const frag of ['his-pacing-is-not-quite-right', 'her-tone-was-not-very-warm', 'it-has-not-been-this-good']) {
+    assert.equal(isJunkOutlet(frag), true, frag);
+  }
+  // Real outlets with 1-2 function words stay allowed.
+  for (const ok of ['this-is-cny', 'we-are-green-bay', 'as-her-world-turns', 'i-tell-you-what-i-think', 'what-should-we-do']) {
+    assert.equal(isJunkOutlet(ok), false, ok);
+  }
+});

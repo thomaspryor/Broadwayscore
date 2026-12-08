@@ -38,7 +38,9 @@ on:
         default: ''
 
 # BRO-7766: rebuild-fast.yml finds its pre-warm run by this title.
-run-name: ${{ inputs.wait_for_run && format('Deploy to Vercel (pre-warm for run {0})', inputs.wait_for_run) || 'Deploy to Vercel' }}
+# BRO-8908: lane dispatches carry their source in the title so the lane can count its own in-flight builds across
+# shows (scripts/lib/opening-night-lane/deploy-port.js ghInFlightCounter). Every title consumer matches 'pre-warm'.
+run-name: ${{ inputs.wait_for_run && format('Deploy to Vercel (pre-warm for run {0})', inputs.wait_for_run) || (inputs.source == 'lane-press-night' && 'Deploy to Vercel (lane press-night)') || 'Deploy to Vercel' }}
 
 permissions:
   contents: write
@@ -79,7 +81,6 @@ jobs:
     outputs:
       proceed: ${{ steps.check.outputs.proceed || steps.prewarm-gate.outputs.proceed }}
       reason: ${{ steps.check.outputs.reason }}
-      retry_after_sec: ${{ steps.check.outputs.retry_after_sec }}
       # BRO-8236: read by the deploy job's pre-upload redundancy check.
       urgent: ${{ steps.check.outputs.urgent }}
       baseline_url: ${{ steps.check.outputs.baseline_url }}
@@ -103,6 +104,16 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
+      # BRO-9000: release backstop for an expired automation freeze. automation-freeze.yml's own cron is throttled to
+      # every 8-12h; this workflow runs every <=20 min and is never frozen. Zero REST calls unless the ledger is frozen
+      # and expired; then it dispatches automation-freeze.yml action=clock (capped, scripts/lib/automation-freeze.js
+      # planExpiryKick). Placed before the gate and time-boxed so it never delays a deploy; failure never blocks one.
+      - name: Expired-freeze release kick
+        if: inputs.wait_for_run == ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: timeout 20 node scripts/freeze-expiry-kick.js
       - name: Content-aware deploy gate
         id: check
         if: inputs.wait_for_run == ''
@@ -143,28 +154,14 @@ jobs:
           node scripts/lib/should-deploy-gate.js
           grep -q '^proceed=' "$GITHUB_OUTPUT" || { echo "::error::[content-gate] gate exited without setting proceed"; exit 1; }
 
-  # BRO-8028: a routine trigger held by the min-interval throttle must not strand
-  # its change until some later (unreliable) trigger. Wait out the interval, then
-  # dispatch one routine run; its gate decides afresh (clean => skip, so no loop).
-  # The group queues at most one waiting retry; a newer one replaces a pending one.
-  deferred-retry:
-    needs: should-deploy
-    if: needs.should-deploy.outputs.reason == 'min-interval'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    concurrency:
-      group: vercel-deploy-deferred-retry
-      cancel-in-progress: false
-    steps:
-      - name: Wait out the interval, then re-dispatch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RETRY_AFTER: ${{ needs.should-deploy.outputs.retry_after_sec }}
-        run: |
-          case "$RETRY_AFTER" in ''|*[!0-9]*) RETRY_AFTER=1800 ;; esac
-          [ "$RETRY_AFTER" -gt 3000 ] && RETRY_AFTER=3000
-          sleep "$RETRY_AFTER"
-          gh workflow run vercel-deploy.yml --repo "$GITHUB_REPOSITORY" --ref main -f source=deferred
+  # BRO-8908: the BRO-8028 `deferred-retry` job is gone. It slept up to 50 minutes on a hosted runner (30 such
+  # jobs held 1100 runner-minutes on 2026-12-07, at the peak of a night when the 40 slots ran out) just to
+  # dispatch one routine run later. A change the min-interval throttle holds now waits for the next trigger
+  # instead: the 5-minute cron, a Rebuild/Test workflow_run, an urgent or lane dispatch (a deploy always builds
+  # main's HEAD, so any deploy ships everything held), and the 3h staleness backstop (DEPLOY_BACKSTOP_MIN).
+  # Replay of 2026-12-07: from the start of each of those 30 sleeps to the next deploy that no sleeper had
+  # caused, median 9 min, p90 57 min, max 111 min (under the 180 min backstop).
+  # Do NOT put a long `sleep` back in a job here: tests/unit/workflow-long-sleep-audit.test.mjs flags it.
 
   deploy:
     needs: should-deploy
@@ -196,6 +193,7 @@ jobs:
       # (2026-05-16, see on: schedule above), simultaneous deploys are now rare —
       # most cron ticks self-skip in the should-deploy preflight.
       # (task #922 audit, 2026-08-03)
+      # shows-json-writer-exempt: per-run group by design (above). The BRO-8927 marker save runs on a fresh core-data checkout and only opening-night-sent.json differs, so shows.json is never pushed from here
       group: vercel-production-deploy-${{ github.run_id }}
       cancel-in-progress: false
     steps:
@@ -415,7 +413,7 @@ jobs:
           # "Already live" seconds after the push may be a stale Contents API read of
           # the core-data blob; a normal deploy re-asks the gate a minute later.
           # BRO-8236: the gate can also hold a no-reveal rebuild (min-interval); the
-          # hand-off run's gate job then schedules its deferred retry.
+          # hand-off run's gate job holds it too, and it ships on the next trigger (BRO-8908: no deferred-retry job).
           if grep -q '^proceed=false' "$GATE_OUT"; then handoff "deploy gate held it ($(sed -n 's/^reason=//p' "$GATE_OUT" | head -1))"; fi
           echo "go=true" >> "$GITHUB_OUTPUT"
       - name: Checkout core data
@@ -574,37 +572,11 @@ jobs:
           fi
           echo "Build completed in ${BUILD_SECS}s"
 
-      - name: Guard — serverless function size early warning (advisory)
-        # BRO-8150: warns when any function passes 200MB of Vercel's 250MB
-        # uncompressed limit, naming the function and its biggest traced dirs,
-        # so growth is visible before the blocking check in Build trips.
-        # Advisory first (§19). Script + tests:
-        # scripts/lib/check-function-bundle-size.js.
-        continue-on-error: true
-        run: node scripts/lib/check-function-bundle-size.js .vercel/output
-
       - name: Sitemap URL count vs live (advisory)
         # BRO-5969: warns when the built sitemap lists >3% fewer URLs than live,
         # i.e. a noindex rule or filter is dropping pages by accident.
         continue-on-error: true
         run: node scripts/check-sitemap-count-delta.js
-
-      - name: Guard — held-feature copy absent from the build (advisory)
-        # BRO-5007: prod builds run with commercial/boxOfficeV2 off, so copy
-        # from those held sections must not be in any page or JS chunk. A
-        # static import of a held client module ships it regardless of flags,
-        # which the source-reading unit tests cannot see. Advisory first (§19).
-        continue-on-error: true
-        run: node scripts/lib/held-feature-leak.js .vercel/output/static
-
-      - name: Guard — coverage-floor snapshot traced into runtime show routes (advisory)
-        # BRO-5811: data/audit/** is excluded from server functions, so the
-        # show page / OG / embed / badge read data/coverage-floor-snapshot.json
-        # when they render at runtime. If it isn't in their .nft.json traces,
-        # the coverage floor silently fails open on every revalidation.
-        # Advisory first (§19).
-        continue-on-error: true
-        run: node scripts/lib/check-coverage-floor-trace.js .next
 
       - name: Guard — traced function size under Vercel's 250 MB limit
         # BRO-8154: on 2026-11-23 api/admin/ingest-review/detect traced 341 MB and
@@ -632,15 +604,6 @@ jobs:
         # (measurement broken) stays a visible ::warning and does not block.
         # gate-arm-ok: same 8 runs as the step above; packaged largest 148.8 MB.
         run: node scripts/lib/check-function-trace-size.js --vercel-output .vercel/output || [ $? -eq 2 ]
-      - name: Guard — no route fs-reads a data file its trace dropped (advisory)
-        # BRO-8155: next.config.js drops the inlined copies of reviews.json,
-        # grosses-history.json and cast-manifest.json from every route that does
-        # not fs-read them (scripts/lib/trace-route-excludes.js). A route that
-        # starts reading one by path would lose it at runtime; this fails then.
-        # Advisory first (§19).
-        continue-on-error: true
-        run: node scripts/lib/check-trace-runtime-reads.js .next
-
       # BRO-7983: supersede stacked dispatches. This run's Build succeeded and it is about
       # to deploy, so cancel older main runs still before their own "Deploy to Production":
       # this run built newer code + core data. Placed AFTER Build on purpose: cancelling at
@@ -921,6 +884,54 @@ jobs:
         if: steps.deploy.outputs.superseded != 'true'
         run: npx playwright test --project=chromium tests/e2e/smoke.spec.ts
 
+      # BRO-8909: advisory guards run AFTER Deploy to Production, off the path to live (fs-read guard alone was 60s on
+      # run 47750088535). Gate: the build succeeded and this run was not superseded; runs even when Deploy or the smoke
+      # test failed, because that is when a size or trace warning helps most. The sitemap guard stays before Deploy: it
+      # compares the build with the LIVE sitemap, which is this build once deployed. Class guard:
+      # tests/unit/vercel-deploy-advisory-order.test.mjs.
+      - name: Guard — serverless function size early warning (advisory)
+        # BRO-8150: warns when any function passes 200MB of Vercel's 250MB
+        # uncompressed limit, naming the function and its biggest traced dirs,
+        # so growth is visible before the blocking check in Build trips.
+        # Advisory first (§19). Script + tests:
+        # scripts/lib/check-function-bundle-size.js.
+        continue-on-error: true
+        if: ${{ steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        timeout-minutes: 5
+        run: node scripts/lib/check-function-bundle-size.js .vercel/output
+
+      - name: Guard — held-feature copy absent from the build (advisory)
+        # BRO-5007: prod builds run with commercial/boxOfficeV2 off, so copy
+        # from those held sections must not be in any page or JS chunk. A
+        # static import of a held client module ships it regardless of flags,
+        # which the source-reading unit tests cannot see. Advisory first (§19).
+        continue-on-error: true
+        if: ${{ steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        timeout-minutes: 5
+        run: node scripts/lib/held-feature-leak.js .vercel/output/static
+
+      - name: Guard — coverage-floor snapshot traced into runtime show routes (advisory)
+        # BRO-5811: data/audit/** is excluded from server functions, so the
+        # show page / OG / embed / badge read data/coverage-floor-snapshot.json
+        # when they render at runtime. If it isn't in their .nft.json traces,
+        # the coverage floor silently fails open on every revalidation.
+        # Advisory first (§19).
+        continue-on-error: true
+        if: ${{ steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        timeout-minutes: 5
+        run: node scripts/lib/check-coverage-floor-trace.js .next
+
+      - name: Guard — no route fs-reads a data file its trace dropped (advisory)
+        # BRO-8155: next.config.js drops the inlined copies of reviews.json,
+        # grosses-history.json and cast-manifest.json from every route that does
+        # not fs-read them (scripts/lib/trace-route-excludes.js). A route that
+        # starts reading one by path would lose it at runtime; this fails then.
+        # Advisory first (§19).
+        continue-on-error: true
+        if: ${{ steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
+        timeout-minutes: 5
+        run: node scripts/lib/check-trace-runtime-reads.js .next
+
       - name: Dispatch async watermark + stage-latency update
         if: success() && steps.deploy.outputs.superseded != 'true'
         continue-on-error: true
@@ -976,6 +987,54 @@ jobs:
           curl -s "https://www.bing.com/ping?sitemap=https://broadwayscorecard.com/sitemap/0.xml" || true
           # Google: no sitemap API call. The service account is not a user on the Search
           # Console property (403 on every shard, BRO-4602) and robots.txt lists every shard.
+
+      # BRO-8927: the held "reviews are in" app push (BRO-8914 holds it until the LIVE feed shows the score)
+      # used to wait for the next broadcast run. Send it as soon as production is confirmed live. The script
+      # keeps every guard: live-feed gate, push:<id> marker, the app's push_log dedupe, readiness rule, 7 AM ET.
+      # Last in the job on purpose: it can wait minutes for the edge to serve the new feed, and nothing above
+      # (smoke test, guards, watermark) should be delayed by that. A fresh core-data checkout first, so the
+      # marker is current (the build's copy can be 45 min old) and data/ equals the snapshot except for the marker.
+      - name: Refresh core data (reviews-in push)
+        id: reviews_in_fresh
+        if: success() && steps.deploy.outputs.superseded != 'true'
+        # lint-allow-swallow: best-effort nudge after a deploy that already reached READY; the broadcast workflow's push step is the fallback
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          sparse: 'true'
+
+      - name: Send held reviews-in push (after prod deploy)
+        id: reviews_in_push
+        if: success() && steps.deploy.outputs.superseded != 'true' && steps.reviews_in_fresh.outcome == 'success'
+        # lint-allow-swallow: best-effort nudge after a deploy that already reached READY; the broadcast workflow's push step is the fallback
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+        shell: bash
+        run: |
+          # Each attempt is capped (150s) so a hung call cannot eat the step timeout before marker_changed is written.
+          for attempt in 1 2 3; do
+            timeout 150 node scripts/dispatch-reviews-in-push.js --ready-auto --budget-sec=120 2>&1 | tee /tmp/reviews-in-push.log || true
+            # "Held <id>" (not live yet) or "held" (recheck): both mean the live feed has not caught up.
+            grep -qi 'held' /tmp/reviews-in-push.log || break
+            [ "$attempt" -lt 3 ] && sleep 45
+          done
+          if [ -f /tmp/core-data-snapshot/opening-night-sent.json ] && ! cmp -s data/opening-night-sent.json /tmp/core-data-snapshot/opening-night-sent.json; then
+            echo "marker_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save reviews-in push markers
+        if: steps.reviews_in_push.outputs.marker_changed == 'true'
+        # lint-allow-swallow: the marker is also rewritten by the broadcast workflow's push step; a failed save only delays a dedupe record
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: ./.github/actions/push-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          message: 'data: reviews-in push marker (after deploy)'
 
       - name: Check if newer deploy is already queued
         if: failure()

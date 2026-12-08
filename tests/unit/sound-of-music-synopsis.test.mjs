@@ -6,6 +6,7 @@
  * Run directly: node --test tests/unit/sound-of-music-synopsis.test.mjs
  */
 // live-data acceptance check for BRO-4763; verifies the synopsis backfill reached both productions
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

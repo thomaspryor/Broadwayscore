@@ -20,14 +20,15 @@ describe('cmux-launch-guard: evaluateCmuxLaunch', () => {
     const cmd = 'cmux new-workspace --name x --cwd ~/Broadwayscore --command "claude --model claude-fable-5 seed text" --focus true';
     const r = evaluateCmuxLaunch(cmd);
     assert.strictEqual(r.block, true);
-    assert.match(r.reason, /--dangerously-skip-permissions/);
-    assert.match(r.reason, /bsc-next\.js:1007/);
+    assert.match(r.reason, /starts a new claude session by hand/);
+    assert.match(r.reason, /launch-claude-tab\.js/);
   });
 
-  test('allows the same command with the flag present', () => {
+  test('BRO-8969: a hand-typed NEW session is blocked even with the bypass flag (canonical launcher only)', () => {
     const cmd = 'cmux new-workspace --command "claude --model claude-fable-5 --dangerously-skip-permissions seed text" --focus true';
     const r = evaluateCmuxLaunch(cmd);
-    assert.strictEqual(r.block, false);
+    assert.strictEqual(r.block, true);
+    assert.match(r.reason, /launch-claude-tab\.js/);
   });
 
   test('blocks single-quoted --command value', () => {
@@ -72,13 +73,13 @@ describe('cmux-launch-guard: evaluateCmuxLaunch', () => {
     assert.strictEqual(r.block, true);
   });
 
-  test('bash-wrapper file WITH the flag is allowed (matches the canonical launcher shape)', () => {
+  test('BRO-8969: bash-wrapper file WITH the flag is still a hand-rolled new session (blocked)', () => {
     const files = {
       '/tmp/bsc-cmd-123.sh': '#!/bin/bash\nclaude --model sonnet --dangerously-skip-permissions "$(cat /tmp/seed.txt)"\n',
     };
     const cmd = 'cmux new-workspace --command " bash /tmp/bsc-cmd-123.sh" --focus true';
     const r = evaluateCmuxLaunch(cmd, { readFile: (p) => files[p] || null });
-    assert.strictEqual(r.block, false);
+    assert.strictEqual(r.block, true);
   });
 
   test('missing/unreadable wrapper file fails open (no block)', () => {
@@ -98,6 +99,51 @@ describe('cmux-launch-guard: evaluateCmuxLaunch', () => {
   });
 });
 
+describe('cmux-launch-guard: BRO-8969 every hand-typed claude tab launch', () => {
+  test('the 2026-12-08 incident: a launch WITHOUT --model is blocked', () => {
+    for (const inner of ['claude', 'claude "fix the thing"', 'claude --dangerously-skip-permissions "seed"', 'cd ~/Broadwayscore && claude']) {
+      const r = evaluateCmuxLaunch(`cmux new-workspace --name t --cwd ~/Broadwayscore --command "${inner.replace(/"/g, '\\"')}"`);
+      assert.strictEqual(r.block, true, inner);
+      assert.match(r.reason, /launch-claude-tab\.js/);
+    }
+  });
+
+  test('re-opening an existing session with bypass stays allowed (closed-tab restore recipe)', () => {
+    for (const inner of ['claude --resume 1234-abcd --dangerously-skip-permissions', 'claude -r 1234 --dangerously-skip-permissions', 'claude --continue --dangerously-skip-permissions']) {
+      assert.strictEqual(evaluateCmuxLaunch(`cmux new-workspace --command "${inner}"`).block, false, inner);
+    }
+  });
+
+  test('a resume WITHOUT bypass is blocked', () => {
+    const r = evaluateCmuxLaunch('cmux new-workspace --command "claude --resume 1234-abcd"');
+    assert.strictEqual(r.block, true);
+    assert.match(r.reason, /without --dangerously-skip-permissions/);
+  });
+
+  test('typing claude into an existing tab with cmux send is blocked; ordinary send text is not', () => {
+    assert.strictEqual(evaluateCmuxLaunch('cmux send --workspace workspace:12 "claude --model sonnet\\n"').block, true);
+    assert.strictEqual(evaluateCmuxLaunch("cmux send --workspace workspace:12 'claude\\n'").block, true);
+    assert.strictEqual(evaluateCmuxLaunch('cmux send --workspace workspace:12 "please re-run the tests\\n"').block, false);
+    assert.strictEqual(evaluateCmuxLaunch('cmux send --workspace workspace:12 "claude --resume abc --dangerously-skip-permissions\\n"').block, false);
+  });
+
+  test('sh -c / bash -lc indirection is scanned', () => {
+    assert.strictEqual(evaluateCmuxLaunch(`cmux new-workspace --command "bash -lc 'claude --model opus seed'"`).block, true);
+    assert.strictEqual(evaluateCmuxLaunch(`cmux new-workspace --command "bash -lc 'npm test'"`).block, false);
+  });
+
+  test('the canonical launcher command itself is never blocked (cmux runs inside node)', () => {
+    assert.strictEqual(evaluateCmuxLaunch('node scripts/launch-claude-tab.js --title "x" --seed "claude please do y"').block, false);
+    assert.strictEqual(evaluateCmuxLaunch('node scripts/linear-next.js --id BRO-1 --tab').block, false);
+  });
+
+  test('non-interactive claude in a tab stays allowed', () => {
+    for (const inner of ['claude -p "x"', 'claude --version', 'claude doctor', 'claude mcp list']) {
+      assert.strictEqual(evaluateCmuxLaunch(`cmux new-workspace --command "${inner.replace(/"/g, '\\"')}"`).block, false, inner);
+    }
+  });
+});
+
 describe('cmux-launch-guard: helpers', () => {
   test('firstTokenBasename resolves a path token to its basename', () => {
     assert.strictEqual(firstTokenBasename('/usr/local/bin/claude --model sonnet'), 'claude');
@@ -112,5 +158,14 @@ describe('cmux-launch-guard: helpers', () => {
       splitSegments('a; b && c || d | e\nf').map((s) => s.trim()),
       ['a', 'b', 'c', 'd', 'e', 'f']
     );
+  });
+});
+
+describe('cmux-launch-guard: BRO-8969 ship-check — every cmux send is checked', () => {
+  test('a benign first send does not hide a claude launch in a second send', () => {
+    assert.strictEqual(evaluateCmuxLaunch('cmux send --workspace workspace:1 "ls\\n"; cmux send --workspace workspace:1 "claude --model sonnet\\n"').block, true);
+  });
+  test('a new-workspace running a plain shell does not hide a later cmux send of claude', () => {
+    assert.strictEqual(evaluateCmuxLaunch('cmux new-workspace --command "bash" && cmux send --workspace workspace:9 "claude\\n"').block, true);
   });
 });

@@ -22,6 +22,23 @@ function queryTarget(q) { try { return new URL(q).searchParams.get('url') || '';
 /** Host of a CDX query's url= target ("www." dropped). */
 function queryHost(q) { return queryTarget(q).replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].toLowerCase(); }
 
+/**
+ * BRO-8866: a prefix too broad to ever answer inside the lane's limit. CDX walks the whole prefix range of its
+ * index for a prefix query; from/to/filter only thin the output, they do not narrow the walk. So a prefix must
+ * itself narrow the walk: a title stem in the path (variety.com/2001/legit/news/a-christmas-carol) or a date
+ * segment (newyorktheater.me/2016/). A host-wide or section-wide scan (theguardian.com/stage/, with the title
+ * only in the regex filter) walks the outlet's whole section: refused, exact lookups cover it. Live queue
+ * 2026-12-07: 2826 of 8640 queued scans were section-wide; the 96 answered ever found 2 usable hits that way.
+ */
+function isOverBroadPrefix(q) {
+  if (!isPrefixQuery(q)) return false;
+  const target = queryTarget(q).replace(/^https?:\/\//, '').replace(/^www\./, '');
+  const segs = target.split('/').slice(1).filter(Boolean); // path segments after the host
+  if (!segs.length) return true; // host-wide
+  if (segs.some((s) => /^(?:19|20)\d\d$/.test(s))) return false; // a year segment narrows the walk
+  return target.endsWith('/'); // a section path with no title stem
+}
+
 /** Ensure a prefix query carries from/to/limit (adds the review year window and limit=200 when missing). Pure. */
 function boundPrefixQuery(q, { from, to, limit = 200 } = {}) {
   if (!isPrefixQuery(q)) return q;
@@ -73,6 +90,7 @@ const path = require('path');
 const crypto = require('crypto');
 const LANE_QUERY_MS = 120000;
 const CACHE_TTL_MS = 30 * 24 * 3600000; // a dated historic prefix's captures rarely change
+const LANE_MAX_CONSECUTIVE_503 = 8; // BRO-8880: this many prefix-scan 503s in a row = the archive is down, stop the lane
 const MAX_LANE_ATTEMPTS = 6; // after this many failed passes the query is parked (cached 'failed') for FAILED_COOLDOWN_MS, then re-queued
 const FAILED_COOLDOWN_MS = 7 * 24 * 3600000;
 // A 403 may be a passing block rather than policy: a refused host is re-tried after a week (ship-check 2026-12-06).
@@ -118,29 +136,219 @@ function addRefusedHost(host, { dir = laneDir(), now = Date.now() } = {}) {
   const cur = readJson(p) || {};
   cur[host] = new Date(now).toISOString(); writeAtomic(p, cur);
 }
-/** Queue a prefix query for the slow lane (idempotent; one file per query, safe across processes). */
+/**
+ * BRO-8866: the queue is keyed per PREFIX, not per review query. Every review queues its own window and title
+ * filter on the same prefix (theguardian.com/stage/ was queued 139 times), but the CDX cost is the walk of the
+ * prefix, so one file per prefix holds the member queries and the lane runs ONE merged query (union window,
+ * alternation filter), then answers each member from that body exactly as its own query would have.
+ */
+const TOKEN_FILTER = /^original:\.\*(.+)\.\*$/;
+function groupKeyOf(q) {
+  let u; try { u = new URL(q); } catch { return String(q); }
+  const p = u.searchParams;
+  const f = p.get('filter');
+  // Only a plain title-token filter on an original,timestamp body can be merged and answered back per member.
+  if (!/^original,timestamp/.test(p.get('fl') || '') || (f && !TOKEN_FILTER.test(f))) return String(q);
+  return ['url', 'matchType', 'fl', 'collapse'].map((k) => p.get(k) || '').join('|');
+}
+const groupFileOf = (q, dir) => path.join(dir, 'queue', `${keyOf(groupKeyOf(q))}.json`);
+const padTs = (v, fill) => (String(v || '').replace(/\D/g, '') + fill).slice(0, 14);
+/** Member queries of a queue file: [{q, showId, outletId}] (legacy one-query files: one per waiting review). */
+function membersOf(x) {
+  if (Array.isArray(x.members)) return x.members.slice();
+  const w = Array.isArray(x.waiting) ? x.waiting.slice() : [];
+  if (x.showId && !w.some((r) => r.showId === x.showId && r.outletId === x.outletId)) w.unshift({ showId: x.showId, outletId: x.outletId });
+  return w.length ? w.map((r) => ({ q: x.q, showId: r.showId, outletId: r.outletId })) : (x.q ? [{ q: x.q }] : []);
+}
+const memberQueries = (members) => [...new Set(members.map((m) => m.q))];
+/** The reviews waiting on a queued file: [{showId, outletId}], distinct. */
+function waitingOf(x) {
+  const out = [];
+  for (const m of membersOf(x)) if (m.showId && !out.some((r) => r.showId === m.showId && r.outletId === m.outletId)) out.push({ showId: m.showId, outletId: m.outletId });
+  return out;
+}
+/** One CDX query answering every member query (union from/to, alternation filter, summed limit). Pure. */
+function mergedQuery(qs) {
+  if (qs.length <= 1) return qs[0];
+  const us = qs.map((q) => new URL(q).searchParams);
+  const u = new URL(qs[0]);
+  const P = u.searchParams;
+  const froms = us.map((p) => p.get('from')); const tos = us.map((p) => p.get('to'));
+  if (froms.every(Boolean)) P.set('from', froms.reduce((m, v) => (padTs(v, '00000000000000') < padTs(m, '00000000000000') ? v : m))); else P.delete('from');
+  if (tos.every(Boolean)) P.set('to', tos.reduce((m, v) => (padTs(v, '99999999999999') > padTs(m, '99999999999999') ? v : m))); else P.delete('to');
+  const toks = us.map((p) => { const m = TOKEN_FILTER.exec(p.get('filter') || ''); return m ? m[1] : null; });
+  if (toks.every(Boolean)) P.set('filter', `original:.*(${[...new Set(toks)].join('|')}).*`); else P.delete('filter');
+  P.set('limit', String(Math.min(1000, us.reduce((n, p) => n + (Number(p.get('limit')) || 100), 0))));
+  return u.toString().replace(/filter=original%3A/, 'filter=original:');
+}
+/** The part of a merged body one member query would have got: its window and its filter (CDX full-match). Pure. */
+function memberBody(q, body) {
+  const p = new URL(q).searchParams;
+  const lo = p.get('from') ? padTs(p.get('from'), '00000000000000') : null;
+  const hi = p.get('to') ? padTs(p.get('to'), '99999999999999') : null;
+  const fm = TOKEN_FILTER.exec(p.get('filter') || '');
+  const re = fm ? new RegExp(`^.*(?:${fm[1]}).*$`) : null;
+  return String(body || '').split('\n').filter((line) => {
+    const [orig, ts] = line.trim().split(/\s+/);
+    if (!orig || !ts) return false;
+    if (lo && padTs(ts, '00000000000000') < lo) return false;
+    if (hi && padTs(ts, '00000000000000') > hi) return false;
+    return !re || re.test(orig);
+  }).join('\n');
+}
+// `q` is always a real member query (never the synthetic merged one), so an older lane reading `q` still caches
+// a correct answer for that member (ship-check 2026-12-07).
+function writeGroup(queuePath, rec) {
+  const members = rec.members;
+  const { queuePath: _omit, file: _legacy, ...body } = rec; // the in-memory path is not stored
+  writeAtomic(queuePath, { ...body, showId: undefined, outletId: undefined, waiting: undefined, q: members[0].q, members });
+}
+/**
+ * Member queries that one CDX call may answer exactly: identical in every parameter but the title filter. A wider
+ * window would change what collapse=urlkey keeps (the first capture per URL in the WINDOW), so members with different
+ * windows share the file but are asked separately (ship-check 2026-12-07). Pure.
+ */
+function mergeKeyOf(q) {
+  let u; try { u = new URL(q); } catch { return String(q); }
+  const P = new URLSearchParams(u.searchParams); P.delete('filter'); P.sort();
+  return `${u.origin}${u.pathname}?${P}`;
+}
+/** The member queries the next call asks: the head's mergeable set (only the head when split). Pure. */
+function headQueries(members, split) {
+  const qs = memberQueries(members);
+  if (split || qs.length === 1) return [qs[0]];
+  const k = mergeKeyOf(qs[0]);
+  return qs.filter((q) => mergeKeyOf(q) === k);
+}
+/**
+ * Write back after a call: re-read the file (a driver may have added members while the call ran), drop the answered
+ * queries, unlink when none is left. A race between this read and the rename can still lose one member; its review
+ * re-queues it on its next pass. @returns remaining members
+ */
+function commitGroup(x, answered, patch = {}) {
+  const cur = readJson(x.queuePath);
+  const base = cur && cur.q ? membersOf(cur) : x.members;
+  const left = base.filter((m) => !answered.has(m.q));
+  if (!left.length) { try { fs.unlinkSync(x.queuePath); } catch { /* gone */ } return left; }
+  const tries = { ...((cur && cur.tries) || x.tries || {}), ...(patch.tries || {}) };
+  for (const q of answered) delete tries[q];
+  writeGroup(x.queuePath, { ...(cur && cur.q ? cur : x), ...patch, tries, attempts: Math.max(0, ...left.map((m) => tries[m.q] || 0)), members: left });
+  return left;
+}
+/**
+ * Queue a prefix query for the slow lane: ONE file per prefix (BRO-8866), the query and its review added as a member.
+ * Safe across processes (atomic rename; a race loses at most one member, which the next pass of that review re-adds).
+ * @returns {boolean} true when this created the file.
+ */
 function enqueuePrefix(q, meta = {}, { dir = laneDir(), now = Date.now() } = {}) {
-  const p = path.join(dir, 'queue', `${keyOf(q)}.json`);
+  const p = groupFileOf(q, dir);
   const cur = readJson(p);
-  if (cur && cur.q === q) return false;
-  writeAtomic(p, { q, host: queryHost(q), queuedAt: now, attempts: 0, ...meta });
+  const { showId, outletId, ...rest } = meta;
+  const m = { q, ...(showId ? { showId, outletId } : {}) };
+  if (cur && cur.q) {
+    const ms = membersOf(cur);
+    if (ms.some((x) => x.q === q && (x.showId || null) === (showId || null) && (x.outletId || null) === (outletId || null))) return false;
+    writeGroup(p, { ...cur, members: [...ms, m] });
+    return false;
+  }
+  writeGroup(p, { host: queryHost(q), queuedAt: now, attempts: 0, ...rest, group: groupKeyOf(q), members: [m] });
   return true;
+}
+/**
+ * Idempotent in-place migration (BRO-8866): every file is folded into its prefix's file (no member is lost),
+ * over-broad member queries are removed (planReview answers them 'not_applicable', exact lookups as the fallback),
+ * and member queries already answered in the cache are removed.
+ * @returns {{files, groups, kept, droppedOverBroad, droppedCached, mergedFiles, memberQueries, waitingReviews}}
+ */
+function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}) {
+  const st = { files: 0, groups: 0, kept: 0, droppedOverBroad: 0, droppedCached: 0, mergedFiles: 0, memberQueries: 0, waitingReviews: 0 };
+  const groups = new Map(); // group file -> {rec, sources:Set<file>}
+  for (const x of listQueue({ dir })) {
+    st.files++;
+    const live = [];
+    for (const m of membersOf(x)) {
+      if (isOverBroadPrefix(m.q)) { st.droppedOverBroad++; continue; }
+      if (readPrefixCache(m.q, { dir, now })) { st.droppedCached++; continue; }
+      live.push(m);
+    }
+    const target = groupFileOf(x.q, dir);
+    let g = groups.get(target);
+    if (!g) { g = { rec: null, sources: new Set(), seen: new Map() }; groups.set(target, g); } else st.mergedFiles++;
+    g.sources.add(x.queuePath);
+    if (x.mtimeMs !== null && x.mtimeMs !== undefined) g.seen.set(x.queuePath, x.mtimeMs);
+    if (!live.length) continue;
+    if (!g.rec) g.rec = { host: x.host || queryHost(x.q), queuedAt: x.queuedAt || now, attempts: 0, ...(x.lastTriedAt ? { lastTriedAt: x.lastTriedAt } : {}), ...(x.lastError ? { lastError: x.lastError } : {}), ...(x.split ? { split: true } : {}), group: groupKeyOf(x.q), tries: {}, members: [] };
+    else { g.rec.queuedAt = Math.min(g.rec.queuedAt, x.queuedAt || now); if (x.split) g.rec.split = true; if (x.lastTriedAt) g.rec.lastTriedAt = Math.max(g.rec.lastTriedAt || 0, x.lastTriedAt); }
+    // Per-query failure counts survive the fold (max per query; a legacy file's attempts count for its one query), or a
+    // query that keeps failing would never reach MAX_LANE_ATTEMPTS and be parked (BRO-8949 review).
+    for (const m of live) { const n = ((x.tries || {})[m.q]) || (Array.isArray(x.members) && x.tries ? 0 : x.attempts) || 0; if (n) g.rec.tries[m.q] = Math.max(g.rec.tries[m.q] || 0, n); }
+    g.rec.attempts = Math.max(0, ...Object.values(g.rec.tries));
+    for (const m of live) if (!g.rec.members.some((y) => y.q === m.q && y.showId === m.showId && y.outletId === m.outletId)) g.rec.members.push(m);
+  }
+  for (const [target, g] of groups) {
+    if (g.rec) { st.groups++; st.memberQueries += memberQueries(g.rec.members).length; st.waitingReviews += waitingOf(g.rec).length; }
+    if (dryRun) continue;
+    // A source written since the snapshot (an older-code sweep enqueuing) would be overwritten or unlinked with its new
+    // member lost: leave this group for the next drain.
+    let changed = false;
+    for (const [f, m] of g.seen) { try { if (fs.statSync(f).mtimeMs !== m) changed = true; } catch { /* gone: nothing to lose */ } }
+    if (!g.seen.has(target) && fs.existsSync(target)) changed = true;
+    if (changed) { st.skippedChanged = (st.skippedChanged || 0) + 1; continue; }
+    if (g.rec) writeGroup(target, g.rec);
+    for (const f of g.sources) if (f !== target || !g.rec) { try { fs.unlinkSync(f); } catch { /* gone */ } }
+  }
+  st.kept = st.groups;
+  return st;
+}
+/**
+ * BRO-8949: how many CDX calls the lane still has to make for these queue files (listQueue output), the unit its
+ * "cached N" rate is in. Files are folded by prefix group as the drain folds them; over-broad and already-answered
+ * member queries (any live cache entry: ok, refused or parked failed) and refused hosts are never asked, as in the
+ * drain; a split group asks each query alone, otherwise one call per merge key. A merged call that later truncates
+ * splits into more calls, so this is a floor. Counting files instead overstated the queue ~16% (6449 files = 5554
+ * calls, live 2026-12-08). Pure apart from cacheRead.
+ */
+function pendingCalls(items, { cacheRead = () => null, refused = new Set() } = {}) {
+  const groups = new Map();
+  for (const x of items || []) {
+    const k = x.group || groupKeyOf(x.q);
+    const g = groups.get(k) || { split: false, qs: new Set() };
+    if (x.split) g.split = true;
+    for (const m of membersOf(x)) {
+      if (isOverBroadPrefix(m.q) || refused.has(queryHost(m.q))) continue;
+      if (cacheRead(m.q)) continue; // the drain drops every live cache entry, whatever its status
+      g.qs.add(m.q);
+    }
+    groups.set(k, g);
+  }
+  let calls = 0;
+  for (const g of groups.values()) calls += g.split ? g.qs.size : new Set([...g.qs].map(mergeKeyOf)).size;
+  return calls;
 }
 function listQueue({ dir = laneDir() } = {}) {
   const qd = path.join(dir, 'queue');
   let names = []; try { names = fs.readdirSync(qd).filter((n) => n.endsWith('.json')); } catch { return []; }
-  return names.map((n) => ({ file: path.join(qd, n), ...(readJson(path.join(qd, n)) || {}) })).filter((x) => x.q);
+  // mtimeMs is taken BEFORE the read (non-enumerable, so it is never written back): migrateQueue skips a group whose
+  // file changed after this, so a member another process added between the read and the fold is never lost.
+  return names.map((n) => {
+    const p = path.join(qd, n);
+    let m = null; try { m = fs.statSync(p).mtimeMs; } catch { /* gone */ }
+    const x = { ...(readJson(p) || {}), queuePath: p };
+    Object.defineProperty(x, 'mtimeMs', { value: m, enumerable: false });
+    return x;
+  }).filter((x) => x.q);
 }
 
 /**
  * Plan one review's Wayback lookups (pure apart from the cache/queue reads it is handed).
- * @returns {{exact: Array<{host,url,q}>, cached: string[], pending: string[], parked: string[], refused: string[]}}
+ * @returns {{exact: Array<{host,url,q}>, cached: string[], pending: string[], parked: string[], refused: string[], notApplicable: string[]}}
  *   cached = bodies of answered prefix queries; pending = prefix queries not answered yet; refused = hosts that 403 prefix.
  */
 function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead }) {
-  const out = { exact: exactLookupQueries(priorCandidates, hosts), cached: [], pending: [], parked: [], refused: [] };
+  const out = { exact: exactLookupQueries(priorCandidates, hosts), cached: [], pending: [], parked: [], refused: [], notApplicable: [] };
   for (const q of prefixQueries || []) {
     const h = queryHost(q);
+    if (isOverBroadPrefix(q)) { out.notApplicable.push(q); continue; } // BRO-8866: never queued; exact lookups cover it
     if (refused.has(h)) { if (!out.refused.includes(h)) out.refused.push(h); continue; }
     const c = cacheRead(q);
     if (c && c.status === 'refused' && Date.now() - (c.ts || 0) < REFUSED_HOST_TTL_MS) { if (!out.refused.includes(h)) out.refused.push(h); continue; }
@@ -159,7 +367,7 @@ function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead 
  */
 async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60000, hostConcurrency = 3, queryMs = LANE_QUERY_MS, now = Date.now, log = () => {}, env = process.env } = {}) {
   const started = now();
-  const stats = { ran: 0, ok: 0, refused: 0, failed: 0, dropped: 0, left: 0, stopped: null };
+  const stats = { ran: 0, ok: 0, refused: 0, failed: 0, dropped: 0, left: 0, unblocked: 0, stopped: null };
   // One drainer at a time (nightly + a hand run would fetch the same queries and resurrect finished entries).
   fs.mkdirSync(dir, { recursive: true });
   const release = require('./file-lock').tryAcquireFileLock(path.join(dir, 'lane.lock'), { staleMs: 0, abandonedMs: LANE_LOCK_STALE_MS });
@@ -168,10 +376,19 @@ async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60
   try { return await drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats, env }); } finally { clearInterval(beat); release(); }
 }
 async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats, env }) {
+  // BRO-8949: fold the queue into one file per prefix before draining (idempotent, under the lane lock). A process
+  // running older code keeps writing one-file-per-review queries and over-broad scans (8899 files for ~5400 prefixes
+  // on 2026-12-08), which the forecast counted as work that could never finish. Never lets a fold error stop the lane.
+  try { const m = migrateQueue({ dir, now: now() }); if (m.mergedFiles || m.droppedOverBroad || m.droppedCached) log(`queue compacted: ${JSON.stringify(m)}`); } catch (e) { log(`queue compaction failed (draining as is): ${String((e && e.message) || e).slice(0, 120)}`); }
   const byHost = new Map();
-  // Least-tried first, then least recently tried (an outage retry goes behind fresh work).
-  const order = (x) => [x.attempts || 0, x.lastTriedAt || x.queuedAt || 0];
-  for (const x of listQueue({ dir }).sort((a, b) => order(a)[0] - order(b)[0] || order(a)[1] - order(b)[1])) {
+  // BRO-8866: most reviews unblocked first (a query that keeps failing, 3+ attempts, goes behind the rest), then
+  // least-tried, then least recently tried (an outage retry goes behind fresh work).
+  const order = (x) => [(x.attempts || 0) >= 3 ? 1 : 0, -waitingOf(x).length, x.attempts || 0, x.lastTriedAt || x.queuedAt || 0];
+  const cmp = (a, b) => { const oa = order(a); const ob = order(b); for (let i = 0; i < oa.length; i++) if (oa[i] !== ob[i]) return oa[i] - ob[i]; return 0; };
+  for (const x of listQueue({ dir }).sort(cmp)) {
+    const ms = membersOf(x);
+    const keep = ms.filter((m) => !isOverBroadPrefix(m.q));
+    if (keep.length < ms.length) { stats.dropped += memberQueries(ms).length - memberQueries(keep).length; if (keep.length) writeGroup(x.queuePath, { ...x, members: keep }); else { try { fs.unlinkSync(x.queuePath); } catch { /* gone */ } continue; } }
     if (!byHost.has(x.host)) byHost.set(x.host, []);
     byHost.get(x.host).push(x);
   }
@@ -180,35 +397,64 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
   // One queued query: 'next' (carry on with this host), 'host_done' (host refused prefix queries), 'stop' (lane out of budget / no keys).
   const runOne = async (h, x) => {
     if (stats.stopped || now() - started > budgetMs - 5000) return 'stop';
-    if (refusedHosts({ dir, now: now() }).has(h)) { try { fs.unlinkSync(x.file); } catch { /* gone */ } return 'next'; }
-    if (readPrefixCache(x.q, { dir, now: now() })) { try { fs.unlinkSync(x.file); } catch { /* gone */ } return 'next'; }
+    if (refusedHosts({ dir, now: now() }).has(h)) { try { fs.unlinkSync(x.queuePath); } catch { /* gone */ } return 'next'; }
+    // Members another pass already answered drop out; the file goes when none is left.
+    const fresh = (readJson(x.queuePath) || x);
+    const members = membersOf(fresh).filter((m) => !readPrefixCache(m.q, { dir, now: now() }));
+    if (!members.length) { try { fs.unlinkSync(x.queuePath); } catch { /* gone */ } return 'next'; }
+    x = { ...fresh, queuePath: x.queuePath, members };
+    const qs = memberQueries(members);
+    const asked = headQueries(members, x.split);
+    x.q = mergedQuery(asked);
+    const err = (e) => String((e && e.message) || e).slice(0, 160);
     stats.ran++;
     const t0 = now();
     try {
       // maxWaitMs: the shared limiter's backoff wait counts against the lane budget too (its timeout starts at admission).
       const remaining = Math.max(5000, budgetMs - (now() - started));
       const body = await fetchText(x.q, { timeoutMs: Math.min(queryMs, remaining), maxWaitMs: remaining });
-      writePrefixCache(x.q, { status: 'ok', body: String(body || '') }, { dir, now: now() });
-      try { fs.unlinkSync(x.file); } catch { /* gone */ }
-      stats.ok++; log(`ok ${h} ${now() - t0}ms ${x.q}`);
+      const text = String(body || '');
+      // A merged answer that hit its limit may have cut off ANY member's rows: none is answered from it, and the
+      // members are asked one by one from then on. One query asked: the body as is.
+      const limit = Number(new URL(x.q).searchParams.get('limit')) || Infinity;
+      const truncated = asked.length > 1 && text.split('\n').filter((l) => l.trim()).length >= limit;
+      const answered = new Set();
+      if (!truncated) for (const mq of asked) { writePrefixCache(mq, { status: 'ok', body: asked.length === 1 ? text : memberBody(mq, text) }, { dir, now: now() }); answered.add(mq); }
+      stats.unblocked += waitingOf({ members: members.filter((m) => answered.has(m.q)) }).length;
+      const left = commitGroup(x, answered, truncated ? { split: true } : {});
+      if (left.length) byHost.get(h).push({ ...x, members: left, split: x.split || truncated });
+      stats.ok++; stats.answeredQueries = (stats.answeredQueries || 0) + answered.size; stats.consecutive503 = 0;
+      log(`ok ${h} ${now() - t0}ms ${answered.size}/${asked.length} asked (${qs.length} queued) ${truncated ? '(truncated: asking one by one) ' : ''}${x.q}`);
     } catch (e) {
       // No IA keys: every query would be refused, stop. With keys sent, an auth-style 403 is this host's prefix
       // refusal (live 2026-12-06: the lane stopped on two hosts while others answered), never a lane-wide stop.
       if (e && e.kind === 'archive_auth_required' && !Object.keys(AC.iaAuthHeaders(env)).length) { stats.stopped = 'archive_auth_required'; log(`stop: archive_auth_required (no IA keys) at ${h}`); return 'stop'; }
       if (e && (e.status === 403 || e.kind === 'archive_auth_required')) {
-        addRefusedHost(h, { dir, now: now() }); writePrefixCache(x.q, { status: 'refused' }, { dir, now: now() });
-        try { fs.unlinkSync(x.file); } catch { /* gone */ }
+        addRefusedHost(h, { dir, now: now() });
+        for (const mq of qs) writePrefixCache(mq, { status: 'refused' }, { dir, now: now() }); // the whole host refuses prefix scans
+        try { fs.unlinkSync(x.queuePath); } catch { /* gone */ }
         stats.refused++; log(`${e.kind === 'archive_auth_required' ? 'auth-403' : '403'} ${h}: exact lookups only for a week`); return 'host_done';
       }
       // The shared limiter refused admission without a request (its backoff outlasts the lane budget): every
       // further query would fail the same way, so stop instead of spinning through the queue (live 2026-12-06).
       if (e && e.rateLimited && e.waitTooLong) { stats.ran--; stats.stopped = 'backoff_exceeds_budget'; log(`stop: shared backoff outlasts the lane budget at ${h}`); return 'stop'; }
       stats.failed++;
-      // An archive-wide outage (refused connect, 503 'Temporarily Offline') says nothing about this query: it is not
-      // counted toward parking it. A 504 / timeout (the query itself too heavy) is.
-      const outage = !!(e && (e.rateLimited || e.status === 503));
-      const attempts = (x.attempts || 0) + (outage ? 0 : 1);
-      if (attempts >= MAX_LANE_ATTEMPTS) { writePrefixCache(x.q, { status: 'failed', lastError: String((e && e.message) || e).slice(0, 160) }, { dir, now: now() }); try { fs.unlinkSync(x.file); } catch { /* gone */ } stats.dropped++; } else writeAtomic(x.file, { ...x, file: undefined, attempts, lastError: String((e && e.message) || e).slice(0, 160), lastTriedAt: now() });
+      // An archive-wide slowdown (refused connect, 429, shared backoff) says nothing about this query: it is not counted
+      // toward parking it. A 504 / timeout / prefix-scan 503 (BRO-8880: the query itself too heavy) is.
+      const outage = !!(e && e.rateLimited);
+      // BRO-8880: prefix-scan 503s no longer pause the host, so a real archive outage is caught here: stop after a run of them.
+      // Any failure counts (review: a real outage mixes 503, 504 and timeouts); any answer resets the run.
+      stats.consecutive503 = (stats.consecutive503 || 0) + 1;
+      if (stats.consecutive503 >= LANE_MAX_CONSECUTIVE_503) { stats.stopped = 'archive_503_run'; log(`stop: ${stats.consecutive503} prefix scans in a row failed`); }
+      // A merged call that failed says nothing about each member alone: ask them one by one, count no attempt.
+      // Attempts are per query; only a query that failed alone MAX_LANE_ATTEMPTS times is parked (ship-check 2026-12-07).
+      if (asked.length > 1) commitGroup(x, new Set(), { split: true, lastError: err(e), lastTriedAt: now() });
+      else {
+        const q1 = asked[0];
+        const n = ((x.tries || {})[q1] || (Array.isArray(x.members) && x.tries ? 0 : x.attempts) || 0) + (outage ? 0 : 1);
+        if (n >= MAX_LANE_ATTEMPTS) { writePrefixCache(q1, { status: 'failed', lastError: err(e) }, { dir, now: now() }); commitGroup(x, new Set([q1]), { lastError: err(e), lastTriedAt: now() }); stats.dropped++; }
+        else commitGroup(x, new Set(), { tries: { [q1]: n }, lastError: err(e), lastTriedAt: now() });
+      }
       log(`fail${outage ? ' (outage)' : ''} ${h} ${now() - t0}ms ${String((e && e.message) || e).slice(0, 80)}`);
       // the shared limiter's backoff paces the next request (acquire waits it out): carry on with the next query
     }
@@ -230,4 +476,4 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
 }
 
 module.exports = {
-  EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, listQueue, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };
+  EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, LANE_MAX_CONSECUTIVE_503, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, migrateQueue, waitingOf, membersOf, memberQueries, mergedQuery, memberBody, groupKeyOf, mergeKeyOf, headQueries, isOverBroadPrefix, listQueue, pendingCalls, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };

@@ -6,6 +6,7 @@
 // on side-show-2014/timeout--david-cote.json with DTLI's critic column.
 // Requires the REAL saveReview and guards (CLAUDE.md §15).
 
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

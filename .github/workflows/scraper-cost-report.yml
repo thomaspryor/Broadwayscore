@@ -384,11 +384,25 @@ jobs:
             BANNER="<div style='background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:12px 16px;margin-bottom:16px'><strong style='color:#16a34a'>All clear.</strong> No action needed this week.</div>"
           fi
 
+          # BRO-8974: the billed summary (real bills, incl. the flat Scrapingdog plan) leads the report, and its total is
+          # the subject. This is the one Monday scraper cost email. Files, not shell vars, carry it; nothing is printed.
+          # The ScrapingBee cycle HTML section was dropped (SB cancelled 2026-12); its SB_* vars above still feed the
+          # alert router, so an SB problem still reaches the banner.
+          SUMMARY_HTML=""
+          if node scripts/send-weekly-scraper-cost-email.js --html-out=/tmp/summary.html --subject-out=/tmp/summary-subject.txt; then
+            SUMMARY_HTML=$(cat /tmp/summary.html)
+          else
+            rm -f /tmp/summary-subject.txt
+            SUMMARY_HTML='<p style="margin:0 0 12px;padding:8px 10px;background:#fef3c7;border-radius:6px;font-size:14px;">The billed cost summary is missing this week: the daily provider spend ledger had no rows. The tables below are traffic samples, not bills.</p>'
+          fi
+
           # --- Build HTML email ---
           cat > /tmp/report.html << HTMLEOF
           <div style="font-family:-apple-system,system-ui,sans-serif;max-width:560px;color:#1f2937">
             <h2 style="margin:0 0 4px 0;font-size:20px">Scraper Cost Report</h2>
             <p style="color:#6b7280;margin:0 0 16px 0;font-size:13px">$PERIOD_START – $PERIOD_END</p>
+
+            $SUMMARY_HTML
 
             $BANNER
 
@@ -409,10 +423,6 @@ jobs:
             </table>
             <p style="font-size:11px;color:#9ca3af;margin:4px 0 0 0">Telemetry tables above are sampled attribution; when they disagree with these numbers, an untelemetried path is burning.</p>
 
-            <h3 style="font-size:15px;margin:20px 0 8px 0;border-bottom:1px solid #e5e7eb;padding-bottom:4px">ScrapingBee Cycle Usage</h3>
-            <p style="font-size:14px;margin:0 0 4px 0"><strong>${SB_PCT}% used</strong> ($SB_USED_NUM / $SB_CAP_NUM credits). Projected end-of-cycle: <strong>${SB_PROJECTED}%</strong> of current cap.</p>
-            <p style="font-size:13px;color:#6b7280;margin:0 0 8px 0">Target cap: <strong>$SB_TARGET_CAP credits.</strong> Projection compares trajectory ($SB_PROJECTED_ABS credits) against the target cap, not the current $SB_CAP_NUM-credit cap.</p>
-            <p style="font-size:14px;margin:0"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:$SB_COLOR;margin-right:6px"></span>$SB_STATUS</p>
 
             <h3 style="font-size:15px;margin:20px 0 8px 0;border-bottom:1px solid #e5e7eb;padding-bottom:4px">Spend Guards (last 7 days)</h3>
             $GUARD_AUDIT_HTML
@@ -453,9 +463,12 @@ jobs:
           # a second copy of the report. BRO-2957 removed the issue, so a
           # silent Resend rejection would now lose the week's report outright.
           # Capture the status code and fail loudly instead.
+          # BRO-8974: subject carries the billed monthly total when the summary built, else the old subject.
+          SUBJECT="Scraper Cost Report — $(date '+%b %d')"
+          if [ -s /tmp/summary-subject.txt ]; then SUBJECT="$(head -c 120 /tmp/summary-subject.txt) — $(date '+%b %d')"; fi
           jq -n \
             --arg to "$OWNER_EMAIL" \
-            --arg subject "Scraper Cost Report — $(date '+%b %d')" \
+            --arg subject "$SUBJECT" \
             --rawfile html /tmp/report.html \
             '{from: "Broadway Scorecard <alerts@broadwayscorecard.com>", to: [$to], subject: $subject, html: $html}' \
             > /tmp/resend-payload.json

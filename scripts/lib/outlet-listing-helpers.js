@@ -224,7 +224,7 @@ function namesShowVenue(combined, rawText, show, nowMs = Date.now()) {
 // namesShowVenue's review-word rule and waited for a sweep. The headline shape itself (the
 // whole title, a dash, then this show's own house) is what a review of this production looks
 // like; news reads "X announced for Y". Needs the run window too, like headlineIsTitle.
-const HEADLINE_NEWS_TAIL_RE = /\b(?:extend[sed]*|announce[sd]?|interview|tickets?|trailer|photos?|cast|casting|news|win[s]?|returns?|transfer[s]?|first look)\b/i;
+const HEADLINE_NEWS_TAIL_RE = /\b(?:extend[sed]*|announce[sd]?|interview|tickets?|trailer|photos?|cast|casting|news|win[s]?|returns?|transfer[s]?|first look|cancel(?:led|s)?|postpone[sd]?|on sale|sold out|sells out|opens|to open)\b/i;
 // BRO-8743: `loose` lets the headline's title differ from the stored one only by a plural "s" on a
 // word ("Fly, You Fool" for Fly You Fools: The Recs, 2026-11-29). Punctuation already folds away.
 function titleTokensLooselyEqual(a, b) {
@@ -235,20 +235,30 @@ function titleTokensLooselyEqual(a, b) {
   return x.every((w, i) => w === y[i] || stem(w) === stem(y[i]));
 }
 function headlineIsTitleAtVenue(headline, show, { loose = false } = {}) {
-  const m = String(headline || '').trim().match(/^(.+?)\s+[-‐‑‒–—]\s+(.+)$/);
-  if (!m) return false;
+  // BRO-8944: Plays International headlines a review `“Lear” at the Yard Theatre`: the title in quotes, then
+  // " at <house>". No dash and no "review" word, so a 4-letter credit-less title (Lear) never matched. The
+  // quotes are what mark the title as the whole title; the rest keeps the dash form's rules. Each form is
+  // checked on its own: "“Lear” at the Yard Theatre – London" also fits the dash form with a wrong split.
+  const text = String(headline || '').trim();
+  const forms = [
+    text.match(/^(.+?)\s+[-‐‑‒–—]\s+(.+)$/),
+    text.match(/^“([^”]+)”\s+at\s+(.+)$/i) || text.match(/^"([^"]+)"\s+at\s+(.+)$/i) || text.match(/^‘([^’]+)’\s+at\s+(.+)$/i),
+  ].filter(Boolean);
   const norm = hyphenSpaced(show && show.title);
-  const lead = hyphenSpaced(m[1].replace(/[_/]+/g, ' '));
-  if (!norm || (lead !== norm && !(loose && titleTokensLooselyEqual(lead, norm)))) return false;
-  // After the house only a city may follow ("..., London"): ":" / "|" / "(" tails and news words
-  // ("extends run", "cast announced", "interview", "tickets") are not a review headline.
-  if (/[:|(]/.test(m[2]) || HEADLINE_NEWS_TAIL_RE.test(m[2])) return false;
-  const rest = ` ${hyphenSpaced(m[2].replace(/[_/]+/g, ' '))} `;
-  return venueForms(show).some((f) => {
-    // Short or one-word houses keep namesShowVenue's strictness: not a loose lowercase phrase.
-    if (f.split(/\s+/).length < 2 && f.length < 6) return false;
-    if (!rest.startsWith(` ${f} `)) return false;
-    return rest.slice(f.length + 2).trim().split(/\s+/).filter(Boolean).length <= 2;
+  if (!norm) return false;
+  return forms.some((m) => {
+    const lead = hyphenSpaced(m[1].replace(/[_/]+/g, ' '));
+    if (lead !== norm && !(loose && titleTokensLooselyEqual(lead, norm))) return false;
+    // After the house only a city may follow ("..., London"): ":" / "|" / "(" tails and news words
+    // ("extends run", "cast announced", "interview", "tickets") are not a review headline.
+    if (/[:|(]/.test(m[2]) || HEADLINE_NEWS_TAIL_RE.test(m[2])) return false;
+    const rest = ` ${hyphenSpaced(m[2].replace(/[_/]+/g, ' '))} `;
+    return venueForms(show).some((f) => {
+      // Short or one-word houses keep namesShowVenue's strictness: not a loose lowercase phrase.
+      if (f.split(/\s+/).length < 2 && f.length < 6) return false;
+      if (!rest.startsWith(` ${f} `)) return false;
+      return rest.slice(f.length + 2).trim().split(/\s+/).filter(Boolean).length <= 2;
+    });
   });
 }
 
@@ -1179,9 +1189,10 @@ function buildSerpQuery(domain) {
  * @param {string} domain
  * @returns {Array<{url: string, headline: string}>}
  */
-function extractListingUrls(html, domain) {
+function extractListingUrls(html, domain, { altHeadline = false } = {}) {
   const seen = new Set();
   const items = [];
+  const altItems = new Map();
 
   // Match all anchor tags with href
   const aMatches = [...html.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
@@ -1211,8 +1222,17 @@ function extractListingUrls(html, domain) {
     // BRO-8619: londontheatrereviews.co.uk wraps a whole card (title, date, summary) in one anchor; the
     // summary can name other shows, so use only the card's title element when it has one.
     const cardTitle = rawText.match(/class="post_add_link_title"[^>]*>([\s\S]*?)<\/div>/i);
-    const headline = decodeEntities((cardTitle ? cardTitle[1] : rawText).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+    let headline = decodeEntities((cardTitle ? cardTitle[1] : rawText).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+    // BRO-8945: cititour.com's home page links each story only through a thumbnail whose alt text is the
+    // headline ("Donna Vivino Kills It in Kilgallen"); with no text anchor, its reviews were never extracted.
+    // The alt is only a fallback: a text anchor for the same URL later in the page wins (altOnly, resolved below).
+    let altOnly = false;
+    if (!headline && altHeadline) {
+      const alt = rawText.match(/<img\b[^>]*\balt="([^"]+)"/i);
+      if (alt) { headline = decodeEntities(alt[1]).replace(/\s+/g, ' ').trim(); altOnly = true; }
+    }
     if (!headline || headline.length < 5) continue;
+    if (altOnly) { if (!altItems.has(url)) altItems.set(url, headline); continue; }
 
     // Dedup after headline check: image-only anchors (empty headline) must not
     // poison the seen set and block the subsequent text anchor for the same URL.
@@ -1221,6 +1241,7 @@ function extractListingUrls(html, domain) {
 
     items.push({ url, headline });
   }
+  for (const [url, headline] of altItems) if (!seen.has(url)) items.push({ url, headline });
 
   return items;
 }

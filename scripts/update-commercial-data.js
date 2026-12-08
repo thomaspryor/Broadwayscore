@@ -42,7 +42,7 @@ const { isRelevantPost, extractWeeklyFinancialsFromPost } = require('./lib/reddi
 const { withTimeout } = require('./lib/with-timeout');
 const { truthClassOf } = require('./lib/recoupment-ground-truth');
 const {
-  isReportedWeeklyCost, citedSections, costSourceBasis, methodologyForCostSource, isReportedSource,
+  analystCostPatch, isReportedWeeklyCost, citedSections, costSourceBasis, methodologyForCostSource, isReportedSource,
   isPrintableReportedCitation, isPlausibleWeeklyCost,
 } = require('./lib/waltz-cost-gap-fill');
 const { sanitizeForPublicRecord, internalWordingIn, PUBLIC_TEXT_FIELDS } = require('./lib/commercial-record-checks');
@@ -74,6 +74,9 @@ try {
 } catch (e) {
   console.warn('Warning: trade-press-scraper module not available');
 }
+
+// BRO-5284: free trade-press search (Deadline/Variety wp-json, Broadway Journal, Broadway News, NYT ArtsBeat)
+const tradeSearch = require('./lib/trade-search');
 
 let sourceValidator;
 try {
@@ -753,6 +756,46 @@ async function searchRedditFinancial(grossesPostPermalink) {
 }
 
 /**
+ * BRO-5284: free-first trade-press discovery. Runs before any paid fetch: each
+ * hit already carries the sentences that matter, so the article scrape (a paid
+ * fetchPage) is skipped for it. Off with FREE_TRADE_SEARCH_DISABLED=1.
+ *
+ * @param {Object[]} shows - Shows from shows.json
+ * @param {Object} commercial - commercial.json data
+ * @param {Object} [opts]
+ * @returns {Promise<{ articles: Object[], paidCalls: number, shows: number, answered: number }>}
+ */
+async function gatherFreeTradeSearch(shows, commercial, { limit = 25, search = tradeSearch.searchTrade } = {}) {
+  if (process.env.FREE_TRADE_SEARCH_DISABLED === '1') return { articles: [], paidCalls: 0, shows: 0, answered: 0 };
+  const candidates = (shows || []).filter((show) => {
+    const slug = show.slug || show.id;
+    return show.status === 'open' && commercial?.shows?.[slug]?.recouped !== true;
+  });
+  // Rotate by day so every open show gets searched over time, not just the first N.
+  const offset = candidates.length ? (Math.floor(Date.now() / 86400000) * limit) % candidates.length : 0;
+  candidates.push(...candidates.splice(0, offset));
+  candidates.length = Math.min(candidates.length, limit);
+  console.log(`Free trade search (Deadline, Variety, Broadway Journal, Broadway News, NYT ArtsBeat): ${candidates.length} shows...`);
+  const { results, paidCalls, freeAnswered } = await tradeSearch.discoverFreeFirst(candidates, { search, paidSearch: null });
+  const articles = [];
+  const routeErrors = {};
+  for (const r of results) {
+    for (const e of r.errors || []) routeErrors[`${e.source}: ${e.error.slice(0, 60)}`] = (routeErrors[`${e.source}: ${e.error.slice(0, 60)}`] || 0) + 1;
+    const byUrl = new Map();
+    for (const h of r.free) {
+      if (!byUrl.has(h.url)) byUrl.set(h.url, { source: h.source, url: h.url, title: `${r.show.title}: free trade search`, showSlug: r.show.slug || r.show.id, sentences: [] });
+      byUrl.get(h.url).sentences.push(h.sentence);
+    }
+    for (const a of byUrl.values()) {
+      articles.push({ source: a.source, url: a.url, title: a.title, showSlug: a.showSlug, free: true, snippet: a.sentences[0], text: a.sentences.join(' ') });
+    }
+  }
+  console.log(`  Free routes answered ${freeAnswered}/${candidates.length} shows (${articles.length} articles, ${paidCalls} paid search calls)`);
+  for (const [k, n] of Object.entries(routeErrors)) console.log(`  free route error x${n}: ${k}`);
+  return { articles, paidCalls, shows: candidates.length, answered: freeAnswered };
+}
+
+/**
  * Search trade press for Broadway financial news using ScrapingBee Google search.
  *
  * @returns {Promise<Object[]>} Array of { title, url, snippet, source }
@@ -1275,7 +1318,7 @@ function buildAnalysisContext(data) {
   // Section F: Trade Press Articles
   if (data.tradeArticles && data.tradeArticles.length > 0) {
     sections.push('\n=== SECTION F: TRADE PRESS ARTICLES ===');
-    for (const article of data.tradeArticles.slice(0, 10)) {
+    for (const article of data.tradeArticles.slice(0, 20)) {
       sections.push(`[${article.source}] ${article.title}`);
       sections.push(`URL: ${article.url}`);
       if (article.text) {
@@ -1783,6 +1826,12 @@ function applyChanges(applied, newEntries, commercial, showKeyIndex) {
       }
     }
 
+    if (field === 'weeklyRunningCost' && costSourceBasis(change.source) === 'reddit') {
+      Object.assign(showData, analystCostPatch(newValue, change.source, new Date().toISOString().slice(0, 10)));
+      changeCount++;
+      continue;
+    }
+
     const current = commercial.shows[slug][field];
     // A figure restated without a new citation changes nothing; relabeling it
     // would drop the citation it already has.
@@ -1885,6 +1934,13 @@ function applyChanges(applied, newEntries, commercial, showKeyIndex) {
       data[field] = keep ? value : null;
       if (!keep) {
         data[CITATION_FIELD[field]] = null;
+        continue;
+      }
+      if (field === 'weeklyRunningCost' && costSourceBasis(entry.source) === 'reddit') {
+        Object.assign(data, analystCostPatch(value, entry.source, new Date().toISOString().slice(0, 10)));
+        data.weeklyRunningCost = null;
+        data.weeklyRunningCostSource = null;
+        delete data.costMethodology;
         continue;
       }
       const cite = isPrintableReportedCitation(data[CITATION_FIELD[field]]) ? data[CITATION_FIELD[field]].trim() : null;
@@ -2650,12 +2706,19 @@ async function main() {
     if (!isTimedOut()) {
       try {
         const tradeResults = await searchTradePress();
-        gathered.tradeArticles = tradeResults;
+        let freeArticles = [];
+        try {
+          freeArticles = (await gatherFreeTradeSearch(allShows, commercial)).articles;
+        } catch (e) {
+          console.error(`Free trade search failed: ${e.message}`);
+        }
+        gathered.tradeArticles = [...tradeResults, ...freeArticles]; // paid-path articles keep their 10 scrape slots
 
         // Scrape article text (max 10 articles, 1s between)
         let scraped = 0;
-        for (const article of gathered.tradeArticles.slice(0, 10)) {
+        for (const article of gathered.tradeArticles.filter((a) => !a.free).slice(0, 10)) {
           if (isTimedOut()) break;
+          if (article.text) continue; // free trade search already supplied the text (no paid fetch)
           try {
             article.text = await scrapeArticle(article.url, article.snippet);
             scraped++;
@@ -2853,7 +2916,7 @@ async function main() {
 }
 
 // Exports for unit testing
-module.exports = { filterByConfidence, shadowClassifier, buildValidationSources, validateProposedChanges, createDeepResearchConflictIssue, applyChanges, extractSourceType, shadowGrosses };
+module.exports = { searchTradePress, gatherFreeTradeSearch, filterByConfidence, shadowClassifier, buildValidationSources, validateProposedChanges, createDeepResearchConflictIssue, applyChanges, extractSourceType, shadowGrosses };
 
 // Run only when executed directly (not when require()'d for testing)
 if (require.main === module) {

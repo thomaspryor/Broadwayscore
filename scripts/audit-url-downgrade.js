@@ -18,7 +18,8 @@
  *     orlando-off-broadway-2026/guardian--unknown.json, which is scoreable
  *     via aggregatorStars with no fullText needed). This is the actual
  *     live-corruption exposure and is what --gate fails on.
- *   - protected: wrongProduction or wrongShow is already true — the swap
+ *   - protected: wrongProduction or wrongShow is already true, or a person
+ *     verified the file by hand with a written reason (BRO-8719) — the swap
  *     corrupted the url, but the file is correctly excluded from scoring.
  *     The #483 drain (audit-stale-flag-after-url-correction.js --fix) must
  *     never clear these; that misreading is exactly what card #1416 exists
@@ -38,7 +39,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs.js');
-const { isUrlSwapRegression } = require('./lib/url-downgrade-guard.js');
+const { isUrlSwapRegression, urlDowngradeProtection } = require('./lib/url-downgrade-guard.js');
 const { assertCorpusScanned, exitIfCorpusNotScanned } = require('./lib/corpus-scan-guard.js');
 
 const USAGE = `audit-url-downgrade.js — historical URL-swap-regression sweep (#1416)
@@ -122,6 +123,7 @@ function main() {
       const verdict = isUrlSwapRegression({ newUrl: data.url, show, outletId: data.outletId });
       if (!verdict.regression) continue;
 
+      const protection = urlDowngradeProtection(data);
       hits.push({
         showId,
         file,
@@ -131,7 +133,8 @@ function main() {
         diffDays: verdict.diffDays,
         wrongProduction: !!data.wrongProduction,
         wrongShow: !!data.wrongShow,
-        protected: data.wrongProduction === true || data.wrongShow === true,
+        protected: protection !== null,
+        protection,
       });
     }
   }
@@ -144,13 +147,13 @@ function main() {
   } else {
     console.log(`URL-downgrade sweep (#1416): ${showDirs.length} shows scanned, ${hits.length} regressed url(s) — ${live.length} LIVE (unprotected), ${protectedHits.length} protected.`);
     for (const h of hits) {
-      console.log(`  [${h.protected ? 'protected' : 'LIVE'}] ${h.showId}/${h.file} — url dated ${h.urlDate} (${h.issue}, ${h.diffDays}d)`);
+      console.log(`  [${h.protection || 'LIVE'}] ${h.showId}/${h.file} — url dated ${h.urlDate} (${h.issue}, ${h.diffDays}d)`);
     }
   }
 
   if (gate && live.length > 0) {
-    console.error(`\nFAIL: ${live.length} file(s) carry a regressed (wrong-production) url with NO wrongProduction/wrongShow flag — live scoring exposure.`);
-    console.error('Fix by hand (verify the correct current-run url and restore it, or flag wrongProduction).');
+    console.error(`\nFAIL: ${live.length} file(s) carry a regressed (wrong-production) url with NO wrongProduction/wrongShow flag and no hand verification — live scoring exposure.`);
+    console.error('Fix by hand (verify the correct current-run url and restore it, flag wrongProduction, or, if the article really covers this production, set manuallyVerified: true with a written humanReviewNote saying why).');
     process.exit(1);
   }
 }

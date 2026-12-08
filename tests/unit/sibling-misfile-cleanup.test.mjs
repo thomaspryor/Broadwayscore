@@ -9,6 +9,7 @@
  * The live-corpus check at the bottom asserts the cleaned archive stays clean
  * when a local archive checkout is present (skipped otherwise: private repo).
  */
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

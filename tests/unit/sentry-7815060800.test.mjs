@@ -50,7 +50,7 @@ test('upstream auth failure keeps its upstream_auth answer', async t => {
 });
 
 test('our own bugs still answer 500 so they stay visible in Sentry', () => {
-  assert.deepEqual(errorOutcome(new Error('rate-limit log insert failed: 500')), { status: 500, body: { ok: false, error: 'internal' } });
+  assert.deepEqual(errorOutcome(new Error('rate-limit log insert failed: 500')), { status: 500, body: { ok: false, error: 'internal', details: 'Error: rate-limit log insert failed: 500' } });
   assert.deepEqual(errorOutcome(new TypeError("Cannot read properties of undefined (reading 'objectId')")).status, 500);
 });
 

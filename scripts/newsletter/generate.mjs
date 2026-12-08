@@ -30,6 +30,7 @@ const cjsRequire = createRequire(import.meta.url);
 const _sentEdits = cjsRequire('../lib/newsletter-sent-edits.js'); // owner's draft-vs-sent edits (BRO-8561)
 const AUDIENCE_GRADE_CONFIG = cjsRequire('../../src/config/audience-grade.json');
 const { grossesWeekLabel } = cjsRequire('../lib/grosses-week-label.js');
+const { weekTotal, priorYearWeekKey } = cjsRequire('../lib/grosses-aggregate.js'); // shared with the money email (BRO-9015)
 // Shared show-format labels (mirror of src/lib/show-format.ts) so newsletter
 // pills agree with the site and the digest emails — `special` is EVENT, not
 // a raw uppercased type string.
@@ -2017,18 +2018,15 @@ function boxOfficeSection() {
     let weeks;
     try { weeks = JSON.parse(fs.readFileSync(path.join(repo, 'data/grosses-history.json'), 'utf8')).weeks; }
     catch { return { wow: null, yoy: null, curKey: null }; }
-    const sum = (wk) => { const w = weeks[wk]; if (!w) return null; let t = 0; for (const s of Object.values(w)) if (typeof s.gross === 'number') t += s.gross; return t || null; };
+    const sum = (wk) => weekTotal(weeks, wk);
     const keys = Object.keys(weeks).sort();
     if (!keys.length) return { wow: null, yoy: null, curKey: null };
     const iso = toISO(grosses.weekEnding);
     const curKey = (iso && weeks[iso]) ? iso : keys[keys.length - 1];
     const ci = keys.indexOf(curKey);
     const prevKey = ci > 0 ? keys[ci - 1] : null;
-    // Prior-year = the history week closest to 364 days (52 weeks) before curKey.
-    const targetMs = Date.parse(curKey + 'T00:00:00Z') - 364 * 864e5;
-    let yoyKey = null, best = Infinity;
-    for (const k of keys) { const d = Math.abs(Date.parse(k + 'T00:00:00Z') - targetMs); if (d < best) { best = d; yoyKey = k; } }
-    if (yoyKey && best > 10 * 864e5) yoyKey = null; // no comparable week within ~10 days
+    // Prior-year = the history week 52 weeks before curKey (none within ~10 days = no YoY).
+    const yoyKey = priorYearWeekKey(keys, curKey);
     const cur = sum(curKey), prev = prevKey ? sum(prevKey) : null, yoy = yoyKey ? sum(yoyKey) : null;
     const pct = (a, b) => (a != null && b != null && b > 0) ? ((a - b) / b) * 100 : null;
     return { wow: pct(cur, prev), yoy: pct(cur, yoy), curKey };

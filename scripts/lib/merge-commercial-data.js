@@ -159,6 +159,7 @@ const LINKED_FIELD_GROUPS = [
   ['designation', 'designationBasis', 'productionType', 'recouped', 'recoupedDate', 'recoupedSource', 'classifiedBy', 'classifiedAt', 'classifiedReason', 'commercialConversion'],
   ['capitalization', 'capitalizationSource', 'capitalizationBasis'],
   ['weeklyRunningCost', 'costMethodology', 'weeklyRunningCostSource', 'weeklyRunningCostNote', 'weeklyRunningCostRange', 'weeklyRunningCostBasis'],
+  ['analystWeeklyCost', 'analystWeeklyCostSource', 'analystWeeklyCostAsOf'],
   MODEL_RUN_FIELDS,
   ['ourRecoupEstimatePct', 'ourRecoupEstimateAsOf'],
   DERIVED_FIELDS,
@@ -446,6 +447,33 @@ function mergeResearchQueue(ours, remote) {
   remote = remote || { shows: [], triggers: {} };
   const oursShows = Array.isArray(ours.shows) ? ours.shows : [];
   const remoteShows = Array.isArray(remote.shows) ? remote.shows : [];
+  // Milestone receipts outlive queue consumption and pending-row release.
+  const completed = {};
+  for (const side of [remote, ours]) {
+    for (const [slug, events] of Object.entries(side.lifecycleCompleted || {})) {
+      completed[slug] = { ...completed[slug], ...events };
+    }
+  }
+  const finish = (merged, stats) => {
+    if (Object.keys(completed).length) merged.lifecycleCompleted = completed;
+    // Preserve an unconsumed lifecycle event even alongside a legacy clear.
+    const { isLifecycleTrigger } = require('./commercial-lifecycle');
+    for (const side of [remote, ours]) {
+      for (const slug of side.shows || []) {
+        const trigger = side.triggers?.[slug];
+        if (isLifecycleTrigger(trigger) && !completed[slug]?.[trigger]) {
+          if (!merged.shows.includes(slug)) merged.shows.push(slug);
+          merged.triggers[slug] = trigger;
+        }
+      }
+    }
+    merged.shows = merged.shows.filter(slug => !completed[slug]?.[merged.triggers?.[slug]]);
+    for (const slug of Object.keys(merged.triggers)) {
+      if (completed[slug]?.[merged.triggers[slug]]) delete merged.triggers[slug];
+    }
+    stats.totalShows = merged.shows.length;
+    return { merged, stats };
+  };
 
   // deep-research-commercial.js consumes the queue by writing {shows: [],
   // updatedAt} after processing. A plain array-union would resurrect those
@@ -455,10 +483,10 @@ function mergeResearchQueue(ours, remote) {
   // strictly newer is a consumption event and wins outright; only fall
   // through to the additive union when neither side looks like a clear.
   if (oursShows.length === 0 && pickNewer(remote, ours, ['updatedAt']) === ours) {
-    return { merged: { ...ours, shows: [], triggers: ours.triggers || {} }, stats: { added: 0, totalShows: 0, resolvedAsConsumption: 'ours' } };
+    return finish({ ...ours, shows: [], triggers: { ...ours.triggers } }, { added: 0, totalShows: 0, resolvedAsConsumption: 'ours' });
   }
   if (remoteShows.length === 0 && pickNewer(ours, remote, ['updatedAt']) === remote) {
-    return { merged: { ...remote, shows: [], triggers: remote.triggers || {} }, stats: { added: 0, totalShows: 0, resolvedAsConsumption: 'remote' } };
+    return finish({ ...remote, shows: [], triggers: { ...remote.triggers } }, { added: 0, totalShows: 0, resolvedAsConsumption: 'remote' });
   }
 
   const seen = new Set(oursShows);
@@ -479,7 +507,7 @@ function mergeResearchQueue(ours, remote) {
   const newer = pickNewer(remote, ours, ['updatedAt']);
   if (newer?.updatedAt) merged.updatedAt = newer.updatedAt;
 
-  return { merged, stats: { added, totalShows: mergedShows.length } };
+  return finish(merged, { added, totalShows: mergedShows.length });
 }
 
 module.exports = {

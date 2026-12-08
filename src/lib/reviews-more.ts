@@ -57,3 +57,22 @@ export async function fetchMoreRows<T>(
     return { state: 'error', error: e instanceof Error ? e.message : String(e) };
   }
 }
+
+/**
+ * BRO-8937: state of the "Show N more reviews" button. Rage clicks on
+ * /show/galileo came from a click that fetched reviews.json with no sign of
+ * progress and no message when the fetch failed, so the button looked dead.
+ */
+export type MoreButtonState = 'idle' | 'loading' | 'error';
+
+export function moreButtonLabel(state: MoreButtonState, isExpanded: boolean, hiddenCount: number): string {
+  if (isExpanded) return 'Show less';
+  if (state === 'loading') return 'Loading reviews…';
+  if (state === 'error') return 'Could not load reviews. Tap to retry';
+  return `Show ${hiddenCount} more ${hiddenCount === 1 ? 'review' : 'reviews'}`;
+}
+
+/** Clicks while a load is in flight are ignored, so rapid taps do not stack fetches. */
+export function shouldStartMoreLoad(state: MoreButtonState): boolean {
+  return state !== 'loading';
+}

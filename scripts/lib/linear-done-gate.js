@@ -413,9 +413,22 @@ function verifyPrepassCloseCheck({ description = '', commentText = '', existingC
     if (!result || result.allowed === false || !result.cmdExecution || !result.cmd) return null;
     const texts = [description, ...(Array.isArray(existingComments) ? existingComments : []), commentText];
     if (!require('./verify-prepass-guard.js').isPrepassed(result.cmd, texts)) return null;
+    // BRO-8879: when PR-EVIDENCE WAS cited but did not verify, say why instead of telling the operator
+    // to cite PR-EVIDENCE again (the usual cause: the landed commit does not name this card).
+    let cited = '';
+    try {
+      if ('verification' in result && !(result.verification && result.verification.verified === true)) {
+        const v = result.verification;
+        const why = String((v && v.reason) || (v ? 'unverified' : 'verifier returned nothing')).slice(0, 300);
+        cited = v && v.verified === false
+          ? `PR-EVIDENCE was cited but not accepted (${why}); fix that evidence or post a newer VERIFY: line. `
+          : `PR-EVIDENCE was cited but could not be checked (${why}); retry once the verifier works or post a newer VERIFY: line. `;
+      }
+    } catch { cited = ''; } // message detail only: never let it disable the refusal
     return {
       blocking: env.VERIFY_PREPASS_DONE_GATE !== 'advisory',
       message: `This card's VERIFY (\`${result.cmd}\`) was recorded as already passing before the work (VERIFY-PREPASSED), so its green result is not proof the card's problem is fixed. ` +
+        cited +
         'Cite PR-EVIDENCE: merged deployed checked (<commit url>) for the landed fix, or post a newer VERIFY: line with a check that failed before the work.',
     };
   } catch {
@@ -440,6 +453,13 @@ function checkLinearDoneTransition(args = {}) {
     result = vpp.blocking
       ? { ...result, gated: true, allowed: false, verdict: 'verify-prepassed', reason: vpp.message }
       : addWarning(result, vpp.message);
+  }
+  // BRO-9010: the check in force must be the one locked at filing, or carry a VERIFY-CHANGE reason.
+  const lv = require('./locked-verify.js').lockedVerifyCloseCheck(args);
+  if (lv) {
+    result = lv.blocking && result.allowed !== false
+      ? { ...result, gated: true, allowed: false, verdict: 'locked-verify-changed', reason: lv.message }
+      : addWarning(result, lv.message);
   }
   const osc = outsideSettingCloseCheck(args, result);
   if (osc) {

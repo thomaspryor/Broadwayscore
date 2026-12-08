@@ -50,7 +50,6 @@ that a script already supports `--counts` or has a digest consumer.
 | 8 | `audit-corpus-determinism.js` | published review count moving down or flapping; PASS today; needs deploy-watermark git history |
 | 9 | `audit-flagged-file-contamination.js` | merge target landing inside a flagged review file (BRO-3219); only a test.yml path trigger; needs review-texts |
 | 10 | `audit-stale-review-texts.js` | stale manual-clear reasons hiding genuinely wrong texts (BRO-2395); only a test.yml path trigger; needs review-texts |
-| 12 | `audit-form-d-capitalization.js` | commercial.json capitalization stored as the Form D maximum (BRO-5732); clean today (0 of 37); core data plus SEC fetch |
 
 ### Action plan for the top 8
 

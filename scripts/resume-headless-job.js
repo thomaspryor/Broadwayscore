@@ -13,7 +13,7 @@
  * budget preamble, worktree keep/teardown) — this file is only argv parsing
  * plus one runJob call, the same thin-CLI-over-lib shape as backlog-drain.js.
  *
- * Usage: node scripts/resume-headless-job.js --task 123 --session <uuid> --cwd <path> [--model sonnet]
+ * Usage: node scripts/resume-headless-job.js --task 123 --session <uuid> --cwd <path> [--model sonnet] [--kind timeout|stranded|stopped-short]
  */
 
 'use strict';
@@ -22,10 +22,10 @@ const fs = require('fs');
 const { runJob } = require('./lib/bsc-runner.js');
 const { restoreRetiredJobWorktree } = require('./lib/headless-unlanded-detection.js');
 
-const RESUME_PROMPT =
-  'Your previous headless run on this task hit its wall-clock budget and was terminated. '
-  + 'Its work is committed (or sitting uncommitted) in this worktree — check `git status`, `git log`, and STATE.md if present. '
-  + 'Continue exactly where it left off and finish the task, including the merge/verify/complete steps the original card requires.';
+// BRO-8969: bsc-reconcile continues timed-out, stranded and stopped-short
+// jobs; --kind picks the matching instruction (job-continuation.js owns them).
+const { CONTINUATION_PROMPTS } = require('./lib/job-continuation.js');
+const RESUME_PROMPT = CONTINUATION_PROMPTS.timeout;
 
 function argOf(argv, flag) {
   const i = argv.indexOf(flag);
@@ -37,8 +37,9 @@ async function main(argv = process.argv.slice(2)) {
   const sessionId = argOf(argv, '--session');
   const cwd = argOf(argv, '--cwd');
   const model = argOf(argv, '--model');
+  const kind = argOf(argv, '--kind') || 'timeout';
   if (!taskId || !sessionId || !cwd) {
-    console.error('usage: resume-headless-job.js --task N --session <uuid> --cwd <path> [--model m]');
+    console.error('usage: resume-headless-job.js --task N --session <uuid> --cwd <path> [--model m] [--kind k]');
     process.exit(2);
   }
   if (!fs.existsSync(cwd)) {
@@ -52,8 +53,8 @@ async function main(argv = process.argv.slice(2)) {
     console.log(`[resume-headless-job] restored retired worktree ${cwd} from ${restored}`);
   }
   const r = await runJob({
-    taskId, subject: `resume #${taskId}`, isolate: false, cwd,
-    resumeSessionId: sessionId, prompt: RESUME_PROMPT, model: model || undefined,
+    taskId, subject: `resume (${kind}) #${taskId}`, isolate: false, cwd,
+    resumeSessionId: sessionId, prompt: CONTINUATION_PROMPTS[kind] || RESUME_PROMPT, model: model || undefined,
     // A resumed Linear job answers to the LINEAR dispatcher's kill switch,
     // not bsc-next's — same per-dispatcher rule as the original spawn
     // (BRO-286): LINEAR_NEXT_DISABLED=1 must stop Linear resumes, and the

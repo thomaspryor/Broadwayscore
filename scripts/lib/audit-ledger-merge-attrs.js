@@ -67,6 +67,12 @@
 // file merge=union) rather than assuming it's stale.
 const EXEMPT_LEDGERS = [
   {
+    file: 'data/audit/board-triage-batch-2026-12.jsonl',
+    reason:
+      '2026-12-08 (BRO-8965): frozen one-off triage ledger written once by hand, never appended by ' +
+      'automation, so there are no concurrent writers to union. Its test asserts exactly 198 rows.',
+  },
+  {
     file: 'data/aeo/history.jsonl',
     reason:
       '2026-11-02 (BRO-6841): aeo-visibility-tracker.js upserts by date (a same-day re-run replaces ' +

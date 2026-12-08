@@ -56,7 +56,13 @@ async function gatherBoard({ graphql, now }) {
     bc.fetchFlow24h({ graphql, now }).catch(() => null),
   ]);
   const report = bc.categorizeBoard(issues, { now, secret: process.env.APPROVAL_HMAC_SECRET || null, lastRecheckStatusById: bc.readRecheckLedgerStatuses() });
-  return ops.buildBoard({ ...report, flow });
+  // BRO-8964: the shared board health numbers ride along (fail-soft: a failed read leaves them out, the board section stays).
+  let health = null;
+  try {
+    const bh = require('./lib/board-health-summary.js');
+    health = bh.toSnapshotFields(await bh.gatherBoardHealth({ graphql, now, report }));
+  } catch { /* health stays null */ }
+  return ops.buildBoard({ ...report, flow, health });
 }
 
 function localDataShas() {

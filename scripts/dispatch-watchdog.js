@@ -593,6 +593,13 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true } = {}) {
     console.error('[watchdog] holding dispatch: kernel memory pressure not normal');
     pageOwner({ conditionKey: 'dispatch-memory-pressure', title: 'Dispatch paused: Mac memory pressure', description: 'The kernel reports memory pressure above normal, so every new worker launch is refused and the watchdog is holding redispatches until it recovers. If this persists with few workers running, another app is using the memory (BSC_DISPATCH_MEM_GUARD=0 turns the check off).', cooldownHours: 6 });
   }
+  // BRO-8846: the refusal-streak hold is a policy pause (no stall page), so it
+  // raises its own cooldown-gated page, like the disk and memory holds above.
+  if (flags.refusalStreak) {
+    const hold = plan.budgets.globalHolds.find(h => h.startsWith('launch refusals')) || 'launch refusals';
+    console.error(`[watchdog] holding dispatch: ${hold}`);
+    pageOwner({ conditionKey: 'dispatch-launch-refusals', title: 'Dispatch paused: the Mac keeps refusing new workers', description: `${hold}. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.`, cooldownHours: 6 });
+  }
   // BRO-8167 backstop: the runner samples its own tree (claude-cli.js); this
   // catches a worker whose runner is gone or wedged. Never blocks the sweep.
   try { await memoryCapPass({ dryRun: false }); } catch (e) { console.error(`[watchdog] memory-cap pass failed: ${e.message}`); }
@@ -1127,7 +1134,7 @@ async function dashboardLoop() {
     // BRO-3390: refresh the Linear source before each sweep. Awaited inside
     // the try so a Linear failure takes the same guarded path as a plan-build
     // failure and can never kill the loop.
-    await refreshLinearTasks({ minIntervalMs: /^\d+$/.test(process.env.WATCHDOG_LINEAR_REFRESH_MS || '') ? Number(process.env.WATCHDOG_LINEAR_REFRESH_MS) : require('./lib/linear-watchdog-source.js').LINEAR_REFRESH_MIN_MS });
+    await refreshLinearTasks({ minIntervalMs: /^\d+$/.test(process.env.WATCHDOG_LINEAR_REFRESH_MS || '') ? Math.min(Number(process.env.WATCHDOG_LINEAR_REFRESH_MS), 8 * 60 * 1000) /* stays under the 10-min cache TTL */ : require('./lib/linear-watchdog-source.js').LINEAR_REFRESH_MIN_MS });
     const now = Date.now();
     let plan;
     try {

@@ -1,47 +1,47 @@
 {
-  "generatedAt": "2026-12-06T11:07:53.254Z",
-  "bannerText": "90/97 Done(14d) verified on main · 1 FAILED · 0 vacuous · 10 stuck-but-done · 2 mis-armed, needs re-arming (BRO-7721, BRO-6219)",
+  "generatedAt": "2026-12-08T13:31:06.091Z",
+  "bannerText": "127/151 Done(14d) verified on main · 6 FAILED · 0 vacuous · 15 stuck-but-done · 4 mis-armed, needs re-arming (BRO-7754, BRO-7075, BRO-5283, +1 more)",
   "items": [
     {
-      "title": "FAILED BRO-7389 — Root cause: first pass keeps getting no full text from nytimes (Off-Broadway, 3 shows in 30 days)",
-      "detail": "TAP version 13 # Subtest: the three BRO-7389 shows are in the window on their opening night + 1 day ok 1 - the three BRO-7389 shows are in the window on their opening night + 1 da…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7389/root-cause-first-pass-keeps-getting-no-full-text-from-nytimes-off"
+      "title": "FAILED BRO-8788 — BSC Daily: Data quality: revival-unverified lifetime sweep",
+      "detail": "[check-health-row-absent] FAIL: \"Data quality: revival-unverified lifetime sweep\" still listed in the 2026-12-08T13:19:00.035Z health snapshot",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8788/bsc-daily-data-quality-revival-unverified-lifetime-sweep"
     },
     {
-      "title": "STUCK BRO-8739 — P1: review-text backlog needs a full link-search sweep (2,123 of 2,685 older reviews never searched; nightly pace = 30+ nights before any can be closed)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8739/p1-review-text-backlog-needs-a-full-link-search-sweep-2123-of-2685"
+      "title": "FAILED BRO-8773 — Stop sessions carding work they could do now (BACKLOG-OK must name a blocker)",
+      "detail": "TAP version 13",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8773/stop-sessions-carding-work-they-could-do-now-backlog-ok-must-name-a"
     },
     {
-      "title": "STUCK BRO-8727 — BSC Daily: Data quality: missed opening-night broadcasts",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8727/bsc-daily-data-quality-missed-opening-night-broadcasts"
+      "title": "FAILED BRO-8615 — Sibling misroute: 56 un-baselined hits left after priorRuns fix (JCS Drury Lane first)",
+      "detail": "✗ review-texts not found at <checkout>/data/review-texts (worktree without data symlinks?)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8615/sibling-misroute-56-un-baselined-hits-left-after-priorruns-fix-jcs"
     },
     {
-      "title": "STUCK BRO-8565 — Data audit failing: Run autoclear-vs-ensemble corpus test (needs review-texts)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8565/data-audit-failing-run-autoclear-vs-ensemble-corpus-test-needs-review"
+      "title": "FAILED BRO-8559 — BSC Daily: Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
+      "detail": "[check-health-row-absent] FAIL: \"Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)\" still listed in the 2026-12-08T13:19:00.035…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8559/bsc-daily-corpus-drift-wrongproduction-reviews-of-a-production-missing"
     },
     {
-      "title": "STUCK BRO-8465 — commercial-pending-moulin-rouge — recoupment claim needs review",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8465/commercial-pending-moulin-rouge-recoupment-claim-needs-review"
+      "title": "FAILED BRO-7709 — ReviewsList.tsx:381 ships a literal &mdash; that tests/unit/rendered-copy-voice.test.mjs rejects",
+      "detail": "not ok: on-screen copy in src/app, src/components, src/config and s… | first failure: rewrite with commas, periods or parentheses, and plain wording:",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7709/reviewslisttsx381-ships-a-literal-andmdash-that-testsunitrendered-copy"
     },
     {
-      "title": "STUCK BRO-8241 — P1: Opening night miss: Seven Guitars (2026-11-23)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8241/p1-opening-night-miss-seven-guitars-2026-11-23"
+      "title": "FAILED BRO-8894 — BSC Daily: Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
+      "detail": "[check-health-row-absent] FAIL: \"Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)\" still listed in the 2026-12-08T13:19:00.035…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8894/bsc-daily-corpus-drift-wrongproduction-reviews-of-a-production-missing"
     },
     {
-      "title": "STUCK BRO-8237 — Land push with [skip ci] in the commit message never starts land.yml; wait-for-land waits silently",
+      "title": "STUCK BRO-8852 — P1: detect-route function trace now pulls 1GB of data/ (live-data size guard red on main since today; passed at d23655319cd)",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8237/land-push-with-skip-ci-in-the-commit-message-never-starts-landyml-wait"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8852/p1-detect-route-function-trace-now-pulls-1gb-of-data-live-data-size"
     },
     {
-      "title": "STUCK BRO-7102 — Main stays red too long: escalation that dispatches, auto-revert of breaking landings, per-spec E2E signatures, deduped filing, cause tags",
+      "title": "STUCK BRO-8826 — P1: shared cross-process web.archive.org rate limiter + local Common Crawl cluster.idx cache (sweep: Wayback ~0/83 answered, CC 28/73 out of time)",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7102/main-stays-red-too-long-escalation-that-dispatches-auto-revert-of"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8826/p1-shared-cross-process-webarchiveorg-rate-limiter-local-common-crawl"
     }
   ],
-  "moreCount": 3
+  "moreCount": 13
 }

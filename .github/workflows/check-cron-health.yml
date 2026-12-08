@@ -20,10 +20,21 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      # BRO-8902: advisory (rule 19). A workflow that is disabled with no live freeze ledger entry and no
+      # .github/freeze-audit-exempt.txt line is nobody's decision; this names it in the run log and summary.
+      - name: Disabled workflows with no freeze ledger entry
+        timeout-minutes: 2
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/audit-disabled-workflows.js | tee -a "$GITHUB_STEP_SUMMARY"
 
       # BRO-8028: Vercel bills per build; fail loudly if production deploys exceed
       # ~60/day (target <= 48). Does not gate merges, only fails this daily run.
@@ -436,6 +447,15 @@ jobs:
             true  # loop status must not trip bash -e on the assignment
           )
 
+          # BRO-8902: workflows the opening-night freeze switched off on purpose. Honored only while the ledger is frozen and
+          # within 1h of its expiry (a stuck ledger must not hide a real disable: automation-freeze pages that itself), and
+          # FAIL OPEN: any fetch/parse problem leaves the list empty, so a disabled critical cron pages exactly as before.
+          FROZEN_FILES=""
+          . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh" 2>/dev/null || git_net() { shift; git "$@"; }
+          if git_net 30 fetch --quiet --depth 1 origin automation-freeze-ledger 2>/dev/null; then
+            FROZEN_FILES=$(git show FETCH_HEAD:ledger.json 2>/dev/null | jq -r 'select(.status == "frozen") | select(((.expiresAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 3600) > now) | ((.disabled // []) + (.pending // []))[]' 2>/dev/null || true)
+          fi
+
           # friendly_name → workflow file, for self-heal redispatch below.
           declare -A WF_FILE
 
@@ -451,6 +471,12 @@ jobs:
                 echo "⏸  ${name}: out of season (active months ${months}) — skipping"
                 continue
               fi
+            fi
+
+            # 0b. Frozen on purpose by the opening-night freeze (ledger above): intentionally off, neither dead nor stale.
+            if [ -n "$FROZEN_FILES" ] && printf '%s\n' "$FROZEN_FILES" | grep -qxF "$workflow"; then
+              echo "❄️  ${name}: frozen by the opening-night freeze — skipping"
+              continue
             fi
 
             # 1. State check — fast, catches disabled_manually immediately.

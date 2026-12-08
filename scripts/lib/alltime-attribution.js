@@ -306,8 +306,15 @@ function fillClearedFromHistory(grossesShows, shows, history, clears, opts = {})
     const fromHistory = entry && entry.allTimeSource === 'history';
     const empty = !at || (at.gross == null && at.performances == null);
     if (!empty && !fromHistory) { delete entry.partialRun; continue; }
-    if (!(cleared.has(slug) || entry.partialRun || fromHistory)) continue;
+    // BRO-9015: a new Broadway run BroadwayWorld has no all-time row for (its
+    // table has been blocked since 2026-09) sat at an empty allTime for its
+    // whole run, so /biz showed no total and the recoupment model gave it no
+    // break-even. Fill it from its own weekly rows like a cleared run, but only
+    // when they cover the whole run and cannot predate the history.
+    const newRun = empty && !!show && isBroadway(show) && !(cleared.has(slug) || entry.partialRun || fromHistory);
+    if (!(cleared.has(slug) || entry.partialRun || fromHistory || newRun)) continue;
     const own = show && isBroadway(show) ? ownRunTotals(history, show, opts) : null;
+    if (newRun && (!own || own.status !== 'complete' || mayPredateHistory(history, own))) continue;
     delete entry.partialRun;
     if (fromHistory) { entry.allTime = EMPTY(); delete entry.allTimeSource; }
     if (!own) continue;

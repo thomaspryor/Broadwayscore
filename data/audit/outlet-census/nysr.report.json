@@ -1,42 +1,44 @@
 {
   "outletId": "nysr",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:41:26.797Z",
+  "generatedAt": "2026-12-08T01:09:55.698Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1298,
-    "inWindow": 1298,
+    "enumerated": 1306,
+    "inWindow": 1306,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "held": 796,
+      "ambiguous": 1,
       "held-other-market": 9,
-      "held": 789,
       "catalog-gap": 44,
-      "held-unmatched": 30,
-      "out-of-window": 165,
+      "held-unmatched": 28,
+      "out-of-window": 166,
       "held-alt-url": 10,
       "not-review": 250,
-      "gap": 1
+      "gap": 2
     },
     "viaTitleVariant": {
       "held-other-market": 1,
       "held": 59,
       "held-alt-url": 4
     },
-    "recall": 0.999,
-    "recallWithCatalog": 0.947
+    "recall": 0.998,
+    "recallWithCatalog": 0.946
   },
   "seasons": {
     "2026-27": {
+      "held": 74,
+      "ambiguous": 1,
       "held-other-market": 1,
-      "held": 67,
       "catalog-gap": 1,
       "held-unmatched": 6,
       "out-of-window": 1
@@ -51,10 +53,11 @@
       "not-review": 21
     },
     "2024-25": {
-      "out-of-window": 31,
+      "out-of-window": 32,
       "catalog-gap": 11,
       "held": 169,
-      "held-unmatched": 9,
+      "gap": 1,
+      "held-unmatched": 7,
       "not-review": 41,
       "held-other-market": 2,
       "held-alt-url": 1
@@ -90,7 +93,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1019,
+    "rowsInWindow": 1024,
     "heldExcludedRows": 0,
     "notEnumerated": 2,
     "noUrl": 2,
@@ -122,6 +125,19 @@
     ]
   },
   "gaps": [
+    {
+      "url": "https://nystagereview.com/2025/08/07/well-ill-let-you-go-piecing-a-poignant-puzzle/",
+      "headline": "Well, I’ll Let You Go: Piecing a poignant puzzle",
+      "publishDate": "2025-08-07",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "well-ill-let-you-go-off-broadway-2025"
+      ],
+      "outOfWindow": [
+        "well-ill-let-you-go-off-broadway-2026"
+      ]
+    },
     {
       "url": "https://nystagereview.com/2022/07/11/between-the-lines-targeting-that-wicked-audience/",
       "headline": "Between the Lines: Targeting That “Wicked” Audience",
@@ -475,32 +491,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
-      "headline": "The Dead, 1904: James Joyce and The Living, 2024",
-      "publishDate": "2024-11-26",
-      "via": null,
-      "held": [
-        "the-dead-1904-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "the-dead-1904-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
-      "headline": "The Dead, 1904: Irish Rep Brings James Joyce Adaptation Home (to New York) for the Holidays",
-      "publishDate": "2024-11-26",
-      "via": null,
-      "held": [
-        "the-dead-1904-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "the-dead-1904-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2024/07/30/job-an-unfiltered-drama-for-the-social-media-age/",
       "headline": "Job: An Unfiltered Drama for the Social Media Age",
       "publishDate": "2024-07-30",
@@ -623,7 +613,26 @@
       ]
     }
   ],
-  "ambiguous": [],
+  "ambiguous": [
+    {
+      "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
+      "headline": "A Christmas Carol: Not Entirely Faithful But Festive Entertainment for Family Audiences",
+      "publishDate": "2026-12-03",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "a-christmas-carol-off-broadway-2026",
+        "a-christmas-carol-the-musical-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "a-christmas-carol-2022",
+        "a-christmas-carol-2019",
+        "a-christmas-carol-2001",
+        "a-christmas-carol-1994",
+        "a-christmas-carol-1991"
+      ]
+    }
+  ],
   "catalogGaps": [
     {
       "url": "https://nystagereview.com/2026/11/16/the-2026-christmas-spectacular-ringing-in-the-holidays-with-the-rockettes/",
@@ -1182,17 +1191,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2025/08/07/well-ill-let-you-go-piecing-a-poignant-puzzle/",
-      "headline": "Well, I’ll Let You Go: Piecing a poignant puzzle",
-      "publishDate": "2025-08-07",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "well-ill-let-you-go-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2025/07/27/gene-gilda-the-late-great-comedians-brought-to-vivid-life/",
       "headline": "Gene & Gilda: The Late Great Comedians Brought To Vivid Life",
       "publishDate": "2025-07-27",
@@ -1408,6 +1406,28 @@
       "matched": [],
       "outOfWindow": [
         "straight-off-broadway-2016"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
+      "headline": "The Dead, 1904: James Joyce and The Living, 2024",
+      "publishDate": "2024-11-26",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-dead-1904-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
+      "headline": "The Dead, 1904: Irish Rep Brings James Joyce Adaptation Home (to New York) for the Holidays",
+      "publishDate": "2024-11-26",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-dead-1904-off-broadway-2026"
       ]
     },
     {
@@ -1959,7 +1979,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2002,7 +2023,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2496,7 +2518,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {

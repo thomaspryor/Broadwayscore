@@ -8,6 +8,7 @@ import { TrophyIcon } from '@/components/icons';
 import { isLondonMarket } from '@/lib/market-utils';
 import { principalsFirst } from '@/lib/cast-order';
 import { isPreOpeningStatus } from '@/lib/pre-opening';
+import { ShowMoreButton } from '@/components/show-cards';
 
 function abbreviateTonyCategory(categories: string[]): string {
   // Prefer acting categories in cast context (more relevant than "Book" or "Score")
@@ -37,7 +38,11 @@ interface CastSectionProps {
 
 const STALE_OPENING_THRESHOLD_MS = 2 * 365 * 24 * 60 * 60 * 1000;
 
-const INITIAL_COUNT = 8;
+// Phones showed every cast row on 2-3 lines, eight rows per list, three lists
+// (owner, 2026-12-07: "the cast lists are still giant"). Rows are now one line
+// each and lists fold earlier: the first list shows six, later lists four.
+const INITIAL_COUNT = 6;
+const SECONDARY_COUNT = 4;
 
 function formatDate(dateStr: string): string {
   try {
@@ -58,14 +63,16 @@ function CastList({ cast, initialCount = INITIAL_COUNT, actorSlugs, tonyMap }: {
 
   return (
     <>
-      <ul className="space-y-2 sm:space-y-1.5">
+      <ul className="space-y-1.5" data-testid="cast-list">
         {visible.map((member, i) => {
           const slug = member.ibdbPersonId && actorSlugs?.[member.ibdbPersonId];
           const tonyInfo = member.ibdbPersonId && tonyMap?.[member.ibdbPersonId];
           return (
-            <li key={i} className="flex flex-col sm:flex-row sm:items-baseline text-sm gap-0.5 sm:gap-0 flex-wrap">
+            <li key={i} className="text-sm leading-snug">
+              {/* Line 1: name, then the role cut to fit, so a row never wraps. */}
+              <div className="flex items-baseline min-w-0">
               {slug ? (
-                <Link href={`/cast/${slug}`} className="text-white font-medium hover:text-brand transition-colors">
+                <Link href={`/cast/${slug}`} className="shrink-0 text-white font-medium hover:text-brand transition-colors">
                   {member.name}
                 </Link>
               ) : (
@@ -75,17 +82,21 @@ function CastList({ cast, initialCount = INITIAL_COUNT, actorSlugs, tonyMap }: {
                 // real, just not in our actor-profile database". Tooltip
                 // explains why. See memory/feedback_orphan_cast_invisible_by_design.md
                 <span
-                  className="text-gray-200 font-medium italic decoration-dotted decoration-gray-600 underline underline-offset-4"
+                  className="shrink-0 text-gray-200 font-medium italic decoration-dotted decoration-gray-600 underline underline-offset-4"
                   title="Actor profile not yet available"
                 >
                   {member.name}
                 </span>
               )}
-              <span className="text-fg-muted text-xs sm:text-sm sm:before:content-['·'] sm:before:mx-2 sm:before:text-fg-muted">
+              <span className="min-w-0 truncate text-fg-muted text-[13px] sm:text-sm before:content-['·'] before:mx-1.5 sm:before:mx-2 before:text-fg-muted" title={member.role}>
                 {member.role}
               </span>
+              </div>
+              {/* Line 2, only when there is something to say: Tony and debut tags. */}
+              {(tonyInfo || (member.flags && member.flags.length > 0)) && (
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
               {tonyInfo && (
-                <span className={`self-start inline-flex items-center gap-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded border sm:ml-1.5 ${
+                <span className={`self-start inline-flex items-center gap-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded border ${
                   tonyInfo.won
                     ? 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30'
                     : 'bg-sky-500/15 text-sky-400 border-sky-500/25'
@@ -95,21 +106,24 @@ function CastList({ cast, initialCount = INITIAL_COUNT, actorSlugs, tonyMap }: {
                 </span>
               )}
               {member.flags && member.flags.length > 0 && (
-                <span className="text-xs text-amber-500/70 sm:ml-2">
+                <span className="text-xs text-amber-500/70">
                   {member.flags.join(', ')}
                 </span>
+              )}
+              </div>
               )}
             </li>
           );
         })}
       </ul>
       {hasMore && (
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="mt-3 text-xs text-gray-400 hover:text-white transition-colors"
-        >
-          {expanded ? 'Show less' : `Show all ${cast.length} cast members`}
-        </button>
+        <ShowMoreButton
+          expanded={expanded}
+          onToggle={() => setExpanded(!expanded)}
+          moreLabel={`Show all ${cast.length}`}
+          className="mt-3"
+          testId="cast-show-more"
+        />
       )}
     </>
   );
@@ -186,7 +200,7 @@ export default function CastSection({ openingNightCast, currentCast, currentCast
                 Current cast unavailable. The list below is the original cast, and performers on stage today may differ.
               </p>
             )}
-            <CastList cast={openingNightCast} actorSlugs={actorSlugs} tonyMap={tonyMap} />
+            <CastList cast={openingNightCast} initialCount={isOpen && hasCurrentCast ? SECONDARY_COUNT : INITIAL_COUNT} actorSlugs={actorSlugs} tonyMap={tonyMap} />
           </>
         )}
 
@@ -197,7 +211,7 @@ export default function CastSection({ openingNightCast, currentCast, currentCast
             <h2 className={`${eyebrow} mb-4`}>
               Notable Replacements
             </h2>
-            <CastList cast={replacements!} actorSlugs={actorSlugs} tonyMap={tonyMap} />
+            <CastList cast={replacements!} initialCount={SECONDARY_COUNT} actorSlugs={actorSlugs} tonyMap={tonyMap} />
           </>
         )}
       </section>

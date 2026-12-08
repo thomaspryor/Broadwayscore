@@ -253,6 +253,98 @@ test('scorePlaybillUrl ranks an exact-title candidate above a relaxed one (BRO-2
     `exact (${exact}) must outrank relaxed (${relaxed}) at the same venue and year`);
 });
 
+// BRO-8415 follow-up: a named --show the sweeps exempt (an AU regional house here) has no
+// Playbill or London page, so the paid SERP search could only end unresolved. With no cached
+// URL the search is skipped and the run says why, but it still exits 3 (not validated): autonomous-data-verify and
+// autonomous-merge read exit 0 as "verified", and an exemption is not verification.
+test('a named --show that the sweeps exempt skips the Playbill search and still exits 3 with its own reason (BRO-8415 follow-up)', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vsv-exempt-'));
+  try {
+    const au = {
+      id: 'bro-8415-fixture-au-show-regional-2099', title: 'BRO-8415 Fixture AU Show', venue: 'Theatre Royal, Sydney, NSW',
+      category: 'regional', openingDate: '2099-01-01',
+      evidenceUrls: ['https://example.com/review-one', 'https://example.org/review-two'],
+    };
+    assert.equal(isExemptFromPlaybillCheck(au), true, 'fixture must be one the sweeps exempt');
+    fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify([au]));
+    const res = spawnSync(process.execPath, [
+      path.join(REPO_ROOT, 'scripts', 'validate-show-venue.js'), `--show=${au.id}`, '--dry-run', `--data-dir=${tmp}`,
+    ], {
+      encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+      env: { ...process.env, SCRAPINGBEE_API_KEY: '', BRIGHTDATA_TOKEN: '', SCRAPINGDOG_API_KEY: '', VENUE_AUDIT_PATH: path.join(tmp, 'venue-date-mismatches.json') },
+    });
+    if (res.error) throw res.error;
+    const out = `${res.stdout || ''}${res.stderr || ''}`;
+    assert.equal(res.status, 3, `an exemption is not verification: exit 3. Output:\n${out}`);
+    assert.match(out, /exempt from the Playbill check/);
+    assert.match(out, /paid search was skipped/, 'the not-validated reason names the exemption, not a SERP failure');
+    assert.doesNotMatch(out, /serp-error|SERP returned/i, 'no paid search was attempted');
+
+    // --search-exempt restores the paid search (recovery path): with no provider key it now ends
+    // as a SERP failure, not as the exemption.
+    const forced = spawnSync(process.execPath, [
+      path.join(REPO_ROOT, 'scripts', 'validate-show-venue.js'), `--show=${au.id}`, '--search-exempt', '--dry-run', `--data-dir=${tmp}`,
+    ], {
+      encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+      env: { ...process.env, SCRAPINGBEE_API_KEY: '', BRIGHTDATA_TOKEN: '', SCRAPINGDOG_API_KEY: '', VENUE_AUDIT_PATH: path.join(tmp, 'venue-date-mismatches.json') },
+    });
+    const fout = `${forced.stdout || ''}${forced.stderr || ''}`;
+    assert.equal(forced.status, 3, `--search-exempt still exits 3 when the search cannot run. Output:\n${fout}`);
+    assert.doesNotMatch(fout, /paid search was skipped/, '--search-exempt must not take the exempt shortcut');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// The exempt shortcut reads only the free SERP cache by skipping every billable provider. If a
+// provider is added to the chain and not to this list, the shortcut would start paying again.
+test('SERP_PAID_PROVIDERS skips every provider the SERP chain can bill', () => {
+  const { SERP_PAID_PROVIDERS } = require('../../scripts/validate-show-venue.js');
+  const { serpChainOrder } = require('../../scripts/lib/url-discovery.js');
+  const skips = new Set(SERP_PAID_PROVIDERS);
+  assert.deepEqual(serpChainOrder(false, skips), []);
+  assert.deepEqual(serpChainOrder(true, skips), []);
+  assert.ok(skips.has('scrapingdog'), 'Scrapingdog runs ahead of the chain and is skipped by name');
+  const src = fs.readFileSync(path.join(REPO_ROOT, 'scripts', 'lib', 'url-discovery.js'), 'utf8');
+  assert.match(src, /!_skips\.has\('scrapingdog'\)/, 'the Scrapingdog step must still honour skipProviders');
+});
+
+// The skip is opt-in: discover-new-shows.js calls validateOne(show, log) for its revival lookup and
+// must keep searching for exempt candidates. Without the flag the same exempt show reaches the SERP
+// step (serp-error here, since no provider key is set); with it, the search is skipped.
+test('validateOne only skips the Playbill search for exempt shows when the caller asks (discovery keeps searching)', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vsv-exempt-optin-'));
+  try {
+    const au = {
+      id: 'bro-8415-fixture-au-optin-regional-2099', title: 'BRO-8415 Fixture AU Opt-in', venue: 'Theatre Royal, Sydney, NSW',
+      category: 'regional', openingDate: '2099-01-01',
+      evidenceUrls: ['https://example.com/review-one', 'https://example.org/review-two'],
+    };
+    fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify([au]));
+    const script = `
+      const { validateOne } = require(${JSON.stringify(path.join(REPO_ROOT, 'scripts', 'validate-show-venue.js'))});
+      const show = ${JSON.stringify(au)};
+      (async () => {
+        const plain = await validateOne(show, () => {});
+        const named = await validateOne(show, () => {}, { skipSearchForExempt: true });
+        console.log('RESULT ' + JSON.stringify([plain.result, named.result]));
+      })().catch(e => { console.error(e); process.exit(9); });`;
+    const res = spawnSync(process.execPath, ['-e', script, '--', '--dry-run', `--data-dir=${tmp}`], {
+      encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+      env: { ...process.env, SCRAPINGBEE_API_KEY: '', BRIGHTDATA_TOKEN: '', SCRAPINGDOG_API_KEY: '', VENUE_AUDIT_PATH: path.join(tmp, 'venue-date-mismatches.json') },
+    });
+    if (res.error) throw res.error;
+    const out = `${res.stdout || ''}${res.stderr || ''}`;
+    const m = out.match(/RESULT (\[.*\])/);
+    assert.ok(m, `no RESULT line. Output:\n${out}`);
+    const [plain, named] = JSON.parse(m[1]);
+    assert.notEqual(plain, 'exempt-no-playbill', 'discovery (no flag) must still search');
+    assert.equal(named, 'exempt-no-playbill');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 // ---------------------------------------------------------------------------
 // BRO-2821 suggestion 1 — the WIRING, not just the decision.
 //

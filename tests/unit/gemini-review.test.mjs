@@ -371,7 +371,8 @@ test('cli: a good run prints the review, a status line the land gate counts, and
   const r = cli(repo, { args: ['--base=main'] });
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, /lib\/a\.js:2 finding/);
-  assert.match(r.err, /^GEMINI-REVIEW: ok model=gemini-3\.8-flash reads=4 partial=1 unbundled=3 callers=\d+ tokens=1500 usd=\d+\.\d{4} thinking=medium rules=n\/a$/m);
+  const pin = createRequire(import.meta.url)('../../scripts/lib/models.js').GEMINI_REVIEW.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // BRO-9029: follow the pin, never a literal
+  assert.match(r.err, new RegExp(`^GEMINI-REVIEW: ok model=${pin} reads=4 partial=1 unbundled=3 callers=\\d+ tokens=1500 usd=\\d+\\.\\d{4} thinking=medium rules=n/a$`, 'm'));
   assert.equal(geminiReviewOk(`${r.out}\n${r.err}`), true, 'review-coverage.mjs must count this run');
   const sent = JSON.parse(r.sent.trim().split('\n')[0]);
   const text = sent.contents[0].parts[0].text;

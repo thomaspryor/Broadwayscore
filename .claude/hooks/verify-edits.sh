@@ -6,6 +6,10 @@ if [ "${VISUAL_SMALL_FIX_STOP_DISABLED:-0}" != "1" ] && [ -z "${VE_ONLY_CODES:-}
   _vsf_err=$(printf '%s' "$input" | node "$_vsf" --stop-hook 2>&1 >/dev/null); [ $? -eq 2 ] && { printf '%s\n[VE:SMALLFIXSHOT]\n' "$_vsf_err" >&2; exit 2; }
 fi
 
+# BRO-9004: block a worker's final message that asks the owner to relay its REPORT-BACK (scripts/lib/report-back-relay.mjs; kill REPORT_BACK_RELAY_STOP_DISABLED=1).
+_rbr="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)/scripts/lib/report-back-relay.mjs"
+if [ "${REPORT_BACK_RELAY_STOP_DISABLED:-0}" != "1" ] && [ -z "${VE_ONLY_CODES:-}" ] && [ -f "$_rbr" ] && command -v node >/dev/null 2>&1; then _rbr_err=$(printf '%s' "$input" | node "$_rbr" --stop-hook 2>&1 >/dev/null); [ $? -eq 2 ] && { printf '%s\n[VE:RELAYASK]\n' "$_rbr_err" >&2; exit 2; }; fi
+
 # Self-skip if the user-level master hook exists (local CLI scenario).
 # Cloud sandboxes do not have ~/.claude/hooks/, so the project copy runs there.
 # Avoids double-firing identical logic on local sessions where the user-level
@@ -1727,6 +1731,51 @@ if os.environ.get('PASSIVEOFFER_GATE_DISABLE', '0') != '1':
     except Exception:
         pass  # fail-open — never let this gate crash the rest of the script
 
+# ─── Queued-not-fixed gate (QUEUEDNOTFIXED, BRO-8914, 2026-12-07) ───────────
+# Owner 2026-12-07: a reported problem is fixed in this session; a card is never the fix.
+# Blocks a closing that puts the fix on the board / in a queue, unless the owner must act or NO-VERIFY:.
+# Kill switch: QUEUEDNOTFIXED_GATE_DISABLE=1.
+_QUEUED_RE = re.compile(
+    r"\b(?:added|filed|queued|put|created|logged|opened|left|parked)\b[^.!?\n]{0,60}"
+    r"\b(?:cards?|tasks?|issues?|tickets?|items?)\b[^.!?\n]{0,60}"
+    r"\b(?:board|queue|backlog|workers?|later|follow[- ]?ups?)\b"
+    r"|\b(?:queued|left|parked)\b[^.!?\n]{0,40}\bfor (?:the |an? )?(?:board(?:['\u2019]s)? )?(?:automatic |background )?(?:workers?|later|next session)\b"
+    r"|\b(?:it|the fix|this|that)(?:['\u2019]s| is) (?:queued|on the (?:project )?board)\b",
+    re.IGNORECASE)
+_QUEUED_DONE_RE = re.compile(r"\b(?:fixed|landed|shipped|deployed|is (?:now )?live|went live)\b", re.IGNORECASE)
+_QUEUED_NEG_RE = re.compile(r"\b(?:no|not|never|without|nobody|instead|rather|stop(?:ped)?)\b|n['\u2019]t\b", re.IGNORECASE)
+
+def _queued_not_fixed(body):
+    body = re.sub(r'"[^"\n]*"|\u201c[^\u201d\n]*\u201d|\u2018[^\u2019\n]*\u2019|`[^`\n]+`'
+                  r"|(?<!\w)'[^'\n]{1,60}'(?!\w)", '', body)
+    for m in _QUEUED_RE.finditer(body):
+        clause = re.split(r'[.;:!?\n\u2014\u2013]', body[max(0, m.start() - 60):m.start()])[-1]
+        if _QUEUED_NEG_RE.search(clause):
+            continue
+        # The card was only the record of a fix done here ("created the card, then fixed it"):
+        # the same sentence says the fix happened, so nothing was handed off.
+        _a = max(body.rfind(c, 0, m.start()) for c in '.!?\n') + 1
+        _z = min([i for i in (body.find(c, m.end()) for c in '.!?\n') if i >= 0] or [len(body)])
+        if _QUEUED_DONE_RE.search(body[_a:_z]):
+            continue
+        return m, body
+    return None, body
+
+if os.environ.get('QUEUEDNOTFIXED_GATE_DISABLE', '0') != '1':
+    try:
+        _qn_text, _qn_last = _closing()
+        if ('NO-VERIFY:' not in (_last_msg or '')
+                and not _owner_must_act(_qn_text)
+                and not _ve_seen('QUEUEDNOTFIXED')):
+            _qn_body = '\n'.join(_VERDICT_TOKEN_RE.sub(' ', ln) for ln in _qn_text.splitlines())
+            _qn_m, _qn_clean = _queued_not_fixed(_qn_body)
+            if _qn_m:
+                _s = max(0, _qn_m.start() - 40)
+                sys.stderr.write('   queued instead of fixed: "...%s..."\n' % re.sub(r'\s+', ' ', _qn_clean[_s:_qn_m.end() + 40]).strip())
+                _ve_block("QUEUEDNOTFIXED")
+    except Exception:
+        pass  # fail-open — never let this gate crash the rest of the script
+
 # ─── Schedule-ask gate (SCHEDULEASK, BRO-7880, 2026-11-20) ──────────────────
 # Owner friction: sessions that want a check later end "ACTION NEEDED FROM YOU:
 # reply yes, schedule it" or ask the owner to approve a create_trigger prompt.
@@ -2903,7 +2952,7 @@ if [[ "$result" == "PRUNMERGED" ]]; then
 fi
 
 if [[ "$result" == "NOCARD" ]]; then
-  echo "🛑 BLOCKED: this session did real work (edit/commit/push/PR) but never filed or claimed its Linear card (CLAUDE.md §6: card first). Run: node scripts/linear-brain.js create '<title>' --dispatch --notes '...## Acceptance criteria...' — or, if you were given an existing issue, node scripts/linear-session.js claim --issue=BRO-N. Notion is retired: never notion-brain.js. Bypass: NO-CARD: <reason, 10+ chars>." >&2
+  echo "🛑 BLOCKED: this session did real work (edit/commit/push/PR) but never filed or claimed its Linear card (CLAUDE.md §6: card first). Run: node scripts/linear-brain.js create '<title>' --self --notes '...## Acceptance criteria...' (--self: this session does the work; never --dispatch to hand off a problem the owner reported, BRO-8914) — or, if you were given an existing issue, node scripts/linear-session.js claim --issue=BRO-N. Notion is retired: never notion-brain.js. Bypass: NO-CARD: <reason, 10+ chars>." >&2
   exit 2
 fi
 
@@ -2922,6 +2971,10 @@ if [[ "$result" == "LOOSEENDS" ]]; then
   exit 2
 fi
 
+if [[ "$result" == "QUEUEDNOTFIXED" ]]; then
+  echo "🛑 BLOCKED: this message puts a fix on the board or in a queue instead of doing it (quoted above). Owner rule 2026-12-07 (BRO-8914): when the owner reports a problem, or you find one, fixing it in THIS session is the task; a card tracks the fix, it is never the fix, and the board worker is not where owner-reported problems go. Do the fix now: claim the card (linear-session.js claim --issue=BRO-N), build, test, land, verify, then report. Only a real owner call (money, irreversible, real-person email, taste) is asked, as a DECISION NEEDED: block. If this session truly cannot do it (it needs the owner's Mac or a credential this container lacks), say which in a NO-VERIFY: line. Bypass: NO-VERIFY: <reason>." >&2
+  exit 2
+fi
 if [[ "$result" == "PASSIVEOFFER" ]]; then
   echo "🛑 BLOCKED: this message contains an offer to the owner (quoted above): \"say the word\", \"shall I\", \"want me to\", \"check out the PR\" (BRO-6546, owner 2026-10-29). The owner is not technical and never reviews or merges. In cloud, landing (\`land/<name>\`, CLOUD.md § Landing), building what was asked, fixing what you found, merging main into your branch and requesting the visual approval (\`node scripts/visual-approval.js request\`) are all pre-authorized: do the step now, then report what happened. Ask only a real owner call (money, an irreversible or destructive act, an email to a real person, product or taste): write it as a DECISION NEEDED: block with your recommendation and a default, and end ACTION NEEDED FROM YOU. Bypass: NO-VERIFY: <reason>." >&2
   exit 2

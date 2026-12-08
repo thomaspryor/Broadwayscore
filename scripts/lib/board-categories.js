@@ -19,9 +19,8 @@
  * graphql (linear-client.js graphql) like board-summary.js fetchDailyFlow.
  */
 
-const { findOwnerDecisions } = require('./owner-decision-notify.js');
-const { holdReason } = require('./owner-decision-quiet-period.js');
-const { isAutomationParked, OWNER_HOLD_PARK_RE, visualAskOpen, commentClearsOwnerGate } = require('./headless-dispatchability.js');
+const { findOwnerDecisions, ownerDecisionClosedReason } = require('./owner-decision-notify.js');
+const { isAutomationParked, OWNER_HOLD_PARK_RE, visualAskOpen } = require('./headless-dispatchability.js');
 const { parseRecheckAfterFromCard } = require('./recheck-stamp.js');
 const { TERMINAL_STATE_TYPES_GQL } = require('./linear-state-types.js');
 const { recheckVerdict } = require('./check-env-cause.js');
@@ -44,11 +43,16 @@ const CATEGORIES = [
   { key: 'started-idle', label: 'Started, but no update for 2+ days', handlers: ['linear-reclaim-abandoned', 'close-stuck-verified-cards'] },
   { key: 'dated-future', label: 'Waiting for a date in the future', handlers: ['autonomous-acceptance-recheck'] },
   // BRO-6853: split by the recheck ledger's last verdict. Without a ledger every past-dated card is "waiting".
-  { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: [] }, // the recheck only reports a failure
+  // BRO-8966: the recheck hands a still-failing card back to a worker once the last hand-off is 7 days
+  // old (max 2 re-hand-offs a stamp, then the dead-end handler owns it); held cards get a triage read.
+  { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: ['autonomous-acceptance-recheck', 'llm-triage'] },
   { key: 'dated-past', label: 'Date passed, waiting for its check', handlers: ['autonomous-acceptance-recheck'] },
-  { key: 'parked-real-block', label: 'Needs a password, money or your devices', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
+  { key: 'parked-real-block', label: 'Needs a password, money or your own accounts', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
   { key: 'parked-automatic', label: 'Automatic alert or estimate', handlers: ['sweep-resolved-alert-cards', 'sweep-recovered-alert-cards'] },
   { key: 'parked-owner-wording', label: 'Says it needs you, but asks nothing', handlers: ['owner-hold-sweep'] },
+  // BRO-8925: a MAC-ONLY card (line or label) waits for the Mac Studio, not for the owner or a worker. Below the
+  // rows that still need someone (a real owner block, an alert, owner wording), above "no reason written": MAC-ONLY is the reason.
+  { key: 'mac-lane', label: 'Waiting for the Mac Studio', handlers: ['mac-lane-drain', 'mac-lane-sweep'] }, // BRO-8997: the Mac's launchd drain applies; the sweep reports (BRO-8966)
   { key: 'parked-no-reason', label: 'Parked with no reason written', handlers: ['llm-triage', 'board-hygiene-sweep'] },
   { key: 'parked-prose-wait', label: 'Waits on a time written in words, so never restarts', handlers: ['llm-triage', 'board-hygiene-sweep'] },
   { key: 'parked-other', label: 'Parked for another reason', handlers: ['llm-triage'] },
@@ -72,7 +76,7 @@ const GROUPS = [
   { key: 'stuck', title: 'Stuck, the system is handling it', blurb: 'A daily job reclaims, rechecks or asks again. Nothing to do unless one is Urgent.',
     keys: ['started-idle', 'dated-past', 'dated-past-failed', 'needs-safe-check', 'codex-bounced', 'owner-question-unclear', 'owner-gated-no-question', 'parked-owner-wording', 'parked-no-reason', 'parked-prose-wait'] },
   { key: 'parked', title: 'Parked on purpose', blurb: 'Held until the block clears. Nothing to do.',
-    keys: ['parked-real-block', 'parked-automatic', 'parked-other', 'paused', 'other'] },
+    keys: ['mac-lane', 'parked-real-block', 'parked-automatic', 'parked-other', 'paused', 'other'] },
 ];
 
 /**
@@ -101,9 +105,9 @@ const PRIORITY_KEYS = { 1: 'urgent', 2: 'high', 3: 'medium', 4: 'low', 0: 'none'
 // Same priority-to-lane map as check-linear-drain-health.js tierOf.
 const TIER_BY_PRIORITY = { 1: 'p0p1', 2: 'p0p1', 3: 'p2', 4: 'p3' };
 const PARKED_REASON_RE = /^\s*PARKED\s*:(.*)$/gim;
-// A park only something outside the fleet can lift: a key or credential, money, or the owner's devices.
-// "key" alone, but not "key decision/question/point" (owner wording, not a credential).
-const REAL_BLOCK_RE = /\b(?:api[- ]?keys?|keys?(?!\s+(?:decisions?|questions?|points?|calls?|choices?)\b)|tokens?|credentials?|creds|spend(?:ing)?|credits?|budget|mac|launchd|iphone|simulator)\b/i;
+// A park only the owner can lift (key, credential, money, the owner's own accounts). One list, shared with
+// linear-brain's Mac-park refusal so the two never disagree: see mac-only-marker.js (BRO-8925).
+const { REAL_BLOCK_RE, isMacOnlyCard } = require('./mac-only-marker.js');
 const MACHINE_FILED_RE = /notify-pending-commercial/i;
 const MACHINE_TITLE_RE = /^\s*BSC (?:Daily|Rebuild)\b/i;
 // Skip reasons meaning the dispatcher holds the card for the owner (BRO-6443).
@@ -133,12 +137,8 @@ function waitsOnOwner(issue, bodies, { secret, nowMs }) {
   if (visualAskOpen(issue.description, bodies)) return true;
   const d = findOwnerDecisions([issue])[0];
   if (!d) return false;
-  if (commentClearsOwnerGate(bodies, issue.description)) return false;
-  if (d.question) {
-    const hold = holdReason(issue, d, { secret, now: nowMs });
-    if (hold && hold.reason === 'answered') return false;
-  }
-  return true;
+  // BRO-8925: the same open/closed rule as the Call Sheet, the emails and the digest.
+  return !ownerDecisionClosedReason(issue, d, { secret, now: nowMs });
 }
 
 /**
@@ -229,9 +229,13 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
   const why = skip || history;
   if (skip === 'not-before') traits.add('scheduled');
   if (NEEDS_SAFE_CHECK_REASONS.has(why)) traits.add('needs-safe-check');
+  // BRO-8925: last, so a Mac card that still needs a question written or a safe check keeps that stuck row
+  // (the Mac drain cannot take it either way).
+  if (stateType !== 'started' && !traits.has('owner-gated-no-question') && !traits.has('needs-safe-check') && isMacOnlyCard(issue)) traits.add('mac-lane');
 
   const reason = skip || history || (bounced ? 'codex-bounced' : null) || `state-${stateType || 'unknown'}`;
-  return { traits, reason };
+  // BRO-8964: the date a waiting card's check is due (ms, UTC day start), so the board health summary can say how many come due this week.
+  return { traits, reason, dueMs: stamp != null && Number.isFinite(stamp) ? stamp : null };
 }
 
 function emptyPriorities() { return { urgent: 0, high: 0, medium: 0, low: 0, none: 0 }; }
@@ -251,8 +255,9 @@ function categorizeBoard(issues, { now = new Date(), secret = null, lastRecheckS
   for (const issue of list) {
     let traits;
     let reason;
+    let dueMs = null;
     try {
-      ({ traits, reason } = cardTraits(issue, { nowMs, secret, lastRecheckStatus: lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) || null }));
+      ({ traits, reason, dueMs } = cardTraits(issue, { nowMs, secret, lastRecheckStatus: lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) || null }));
     } catch (err) {
       // One malformed card must not blank the whole report.
       traits = new Set(['other']);
@@ -272,6 +277,7 @@ function categorizeBoard(issues, { now = new Date(), secret = null, lastRecheckS
       state: issue.state && issue.state.name || null,
       // BRO-7137: the digest's stuck-pile count reads card age from this same report.
       createdAt: issue.createdAt || null,
+      dueMs,
       category,
       reason: category === 'other' ? reason : null,
       traits: CATEGORIES.map((c) => c.key).filter((k) => k !== 'other' && traits.has(k)),
@@ -494,9 +500,13 @@ async function fetchOpenBoard({ graphql, teamKey = 'BRO', maxPages = MAX_PAGES }
   throw new Error(`more than ${maxPages * 100} open cards; refusing to report a partial board`);
 }
 
-async function fetchFlow24h({ graphql, now = new Date() } = {}) {
+async function fetchFlowWindow({ graphql, now = new Date(), windowDays = 1 } = {}) {
   const { fetchBoardInflowCounts } = require('./board-numbers.js');
-  return flowFromInflow(await fetchBoardInflowCounts({ graphql, now, windowDays: 1 }));
+  return flowFromInflow(await fetchBoardInflowCounts({ graphql, now, windowDays }));
+}
+
+async function fetchFlow24h({ graphql, now = new Date() } = {}) {
+  return fetchFlowWindow({ graphql, now, windowDays: 1 });
 }
 
 /** board-report.js flags (kept here so the CLI is a printer and its parsing is tested with the lib). */
@@ -521,5 +531,5 @@ module.exports = {
   CATEGORIES, GROUPS, groupBoard, REAL_BLOCK_RE, lastRecheckStatuses, readRecheckLedgerStatuses, readDoneHeldLine,
   cardTraits, unclearOwnerQuestion, categorizeBoard, importantAndStuck, ownerGatedNoQuestion, flowFromInflow, snapshotOf, compareReports,
   countUncategorizable, flowLine, formatMarkdown, formatCompareMarkdown, parseReportArgs,
-  fetchOpenBoard, fetchFlow24h,
+  fetchOpenBoard, fetchFlow24h, fetchFlowWindow,
 };

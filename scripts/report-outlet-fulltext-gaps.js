@@ -13,7 +13,7 @@ const args = process.argv.slice(2);
 const asJson = args.includes('--json');
 const list = args.filter(a => !a.startsWith('--'));
 const { rates: t, gaps } = computeOutletFulltext({ base });
-if (asJson) { console.log(JSON.stringify({ rates: t, gaps }, null, 1)); process.exit(0); }
+if (asJson) { console.log(JSON.stringify({ rates: t, gaps }, null, 1)); return require('./lib/exit-flushed.js').exitFlushed(0); }
 for (const [o, x] of Object.entries(t).sort((a, b) => b[1].n - a[1].n))
   console.log(o.padEnd(16), String(x.n).padStart(4), 'reviews', String(x.full).padStart(4), 'full', String(x.documented).padStart(3), 'terminal', String(x.dupCovered).padStart(3), 'duplicate', x.pct.toFixed(0).padStart(4) + '%', `(floor ${x.floor}%${x.pct < x.floor ? ', BELOW' : ''})`);
 for (const o of list) { console.log(`--- gaps: ${o}`); gaps.filter(g => g.outlet === o).forEach(g => console.log(`  ${g.show}/${g.file} [${g.tier}] len=${g.len} ${g.url}`)); }

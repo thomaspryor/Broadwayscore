@@ -91,6 +91,8 @@ data/followers.json
 # files ({issue}.json, digit-leading) are trackable again; everything else in
 # the dir stays ignored so a stray `git add -A` can't stage arbitrary files.
 data/pending-fixes/*
+!data/pending-fixes/bro-5531.json
+!data/pending-fixes/bro-8893.json
 !data/pending-fixes/bro-7976.json
 !data/pending-fixes/bro-8615.json
 !data/pending-fixes/bro-8615-b.json
@@ -102,6 +104,7 @@ data/pending-fixes/*
 !data/pending-fixes/bro-8710-b.json
 !data/pending-fixes/bro-8710-c.json
 !data/pending-fixes/bro-8710-d.json
+!data/pending-fixes/bro-8710-recovery*.json
 !data/pending-fixes/bro-8554.json
 !data/pending-fixes/bro-8577.json
 !data/pending-fixes/bro-5751.json
@@ -151,6 +154,7 @@ data/pending-fixes/*
 !data/pending-fixes/bro-5317-b.json
 !data/pending-fixes/bro-5317-c.json
 !data/pending-fixes/bro-6268.json
+!data/pending-fixes/bro-6268d.json
 !data/pending-fixes/bro-6474.json
 !data/pending-fixes/bro-6474-2.json
 !data/pending-fixes/bro-4998.json
@@ -418,6 +422,7 @@ BroadwayScorecard/data/theatr-refresh-token.tmp
 # PARENT directory is itself excluded, so a blanket `/docs/` would make
 # `!/docs/experiments/` a no-op (git never traverses into an excluded dir).
 /docs/*
+!/docs/bro-8710-publish-dates.md
 !/docs/bro-6751-cadence-recheck.md
 # BRO-7328: retain the approved prediction design reference on main.
 !/docs/designs/
@@ -712,6 +717,9 @@ tmp/
 /data/audit/bsc-prune.lock/
 # bsc-next/bsc-prune dispatch-attempt journal (task #334) — Mac-local
 /data/audit/dispatch-ledger.jsonl
+# BRO-8969: bsc-reconcile continuation note dedupe + stranded-landed verdict cache (Mac-local)
+/data/audit/job-continuation-notes.json
+/data/audit/stranded-landed-cache.json
 # Append-only local telemetry for the intake storm breaker. Tracked would mean
 # every session's create conflicts with every other session's on the same lines.
 /data/audit/intake-ledger.jsonl
@@ -865,3 +873,7 @@ data/money-monthly/snapshot.json
 # scratch copies of libs made for before/after diffs (BRO-8292 committed one by accident)
 scripts/**/_tmp_*.js
 .linear-usage-ledger.jsonl
+
+# BRO-9016: public, preflighted Gatsby source repair
+!data/pending-fixes/bro-9016.json
+!/docs/bro-9016-money-calibration.md

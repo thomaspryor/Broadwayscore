@@ -185,10 +185,14 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
   const categorizeErrors = new Set(board.cards.filter((c) => /^categorize-error\b/.test(String(c.reason || ''))).map((c) => c.identifier));
   let ledgerText = '';
   if (opts.ledger) { try { ledgerText = fs.readFileSync(opts.ledger, 'utf8'); } catch { ledgerText = ''; } }
+  const agedIds = new Set();
   if (opts.queue) {
-    const q = Q.selectQueue(board, Q.parseLedger(ledgerText), { nowMs, cap: opts.cap });
+    const ledgerRows = Q.parseLedger(ledgerText);
+    const aged = Q.selectAgedLowPriority(openBoard, { nowMs, categoryOf, ledgerRows });
+    const q = Q.selectQueue(board, ledgerRows, { nowMs, cap: opts.cap, aged });
     opts.ids = q.ids;
-    log(`llm-triage queue: ${q.ids.length} of ${q.eligible} llm-triage cards (${q.cooling} triaged in the last ${Q.COOLDOWN_DAYS} days)`);
+    for (const id of q.aged) agedIds.add(id);
+    log(`llm-triage queue: ${q.ids.length - q.aged.length} of ${q.eligible} llm-triage cards (${q.cooling} triaged in the last ${Q.COOLDOWN_DAYS} days), ${q.aged.length} of ${aged.length} aged P3/P4 cards (BRO-8966)`);
   }
 
   const issues = await fetchIssues(gql, opts.ids);
@@ -210,7 +214,7 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
   const appendLedger = (r) => {
     if (!opts.ledger) return;
     fs.mkdirSync(path.dirname(opts.ledger), { recursive: true });
-    fs.appendFileSync(opts.ledger, (needsNewline ? '\n' : '') + JSON.stringify(Q.ledgerRow(r, { ...meta, category: categoryOf.get(r.id) || null })) + '\n');
+    fs.appendFileSync(opts.ledger, (needsNewline ? '\n' : '') + JSON.stringify(Q.ledgerRow(r, { ...meta, category: categoryOf.get(r.id) || null, aged: agedIds.has(r.id) })) + '\n');
     needsNewline = false;
   };
   // BRO-8796: release verdicts act only when armed and not switched off; at most applyCap writes.

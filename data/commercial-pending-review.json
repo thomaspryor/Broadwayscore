@@ -1,171 +1,26 @@
 {
-  "generatedAt": "2026-12-06T00:11:50.063Z",
+  "generatedAt": "2026-12-08T22:54:01.487Z",
   "shows": {
-    "ragtime-2025": {
-      "title": "Ragtime",
-      "slug": "ragtime",
-      "openingDate": "2025-10-16",
+    "maybe-happy-ending-2024": {
+      "title": "Maybe Happy Ending",
+      "slug": "maybe-happy-ending",
+      "openingDate": "2024-11-12",
       "status": "open",
-      "capitalization": null,
-      "capitalizationSource": null,
+      "capitalization": 16000000,
+      "capitalizationSource": "SEC EDGAR Form D, CIK 0002021672, states offering capitalized at $16,000,000 with maximum offering amount of $18,250,000",
       "weeklyRunningCost": null,
-      "costMethodology": "trade-reported",
-      "recouped": false,
+      "costMethodology": "industry-estimate",
+      "recouped": null,
       "recoupedDate": null,
-      "recoupedSource": "Broadway Journal article states Ragtime has repaid about half of its backers' stakes",
-      "designation": "Nonprofit",
-      "notes": "Ragtime (2025) is a Lincoln Center Theater production at the Vivian Beaumont Theater. Though it has outside investors and received 11 Tony nominations, it is produced by a nonprofit institution (Lincoln Center Theater). As of the Broadway Journal article, it had repaid approximately half of its investors' stakes and had not yet recouped. No capitalization figure is explicitly stated for this production in the evidence.",
-      "sources": [
-        {
-          "type": "trade",
-          "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
-          "date": null
-        }
-      ],
-      "confidence": "medium",
-      "researchedAt": "2026-08-06T15:19:22.850Z",
-      "autoApplyBlocked": "the record carries a human-reviewed designation: a person must decide",
-      "autoApplyBlockedAt": "2026-12-06T10:30:06.059Z"
-    },
-    "death-of-a-salesman": {
-      "capitalization": 8900000,
-      "capitalizationSource": "The Hollywood Reporter via Yahoo News Malaysia (Aug 11, 2026): \"capitalized for up to $8.9 million\". https://malaysia.news.yahoo.com/broadway-box-office-death-salesman-181231506.html",
-      "weeklyRunningCost": null,
-      "costMethodology": null,
-      "recouped": false,
-      "recoupedDate": null,
-      "recoupedSource": "The Hollywood Reporter via Yahoo News Malaysia (Aug 11, 2026): \"has not announced recoupment after playing its final performance Aug. 9.\" https://malaysia.news.yahoo.com/broadway-box-office-death-salesman-181231506.html",
-      "estimatedRecoupmentPct": null,
-      "designation": "Did Not Recoup",
-      "notes": "Final-week trade report put capitalization at up to $8.9M and said no recoupment had been announced after the August 9, 2026 closing. I could not verify a public weekly nut.",
-      "confidence": "medium",
-      "sources": [
-        {
-          "type": "trade",
-          "url": "https://malaysia.news.yahoo.com/broadway-box-office-death-salesman-181231506.html",
-          "date": "2026-08-11"
-        },
-        {
-          "type": "manual",
-          "url": "https://salesmanbroadway.com/",
-          "date": "2026-08-09"
-        }
-      ],
-      "title": "Death of a Salesman",
-      "slug": "death-of-a-salesman",
-      "openingDate": "2026-04-09",
-      "status": "closed",
-      "researchedAt": "2026-11-28T23:43:33.853Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "sweep-requeue-low-conf",
-      "autoApplyBlocked": "the record carries a human-reviewed designation: a person must decide",
-      "autoApplyBlockedAt": "2026-11-29T10:28:48.876Z"
-    },
-    "giant-2026": {
-      "title": "Giant",
-      "slug": "giant",
-      "openingDate": "2026-03-23",
-      "status": "closed",
-      "capitalization": 5600000,
-      "capitalizationSource": "BroadwayWorld Facebook post stating 'Giant The Play has recouped its $5.6 million Broadway capitalization'",
-      "weeklyRunningCost": null,
-      "costMethodology": "trade-reported",
-      "recouped": true,
-      "recoupedDate": null,
-      "recoupedSource": "BroadwayWorld Facebook post and broadwayinvesting101.com both report recoupment in 10 weeks",
-      "designation": "Easy Winner",
-      "notes": "Giant was a limited run play at the Music Box Theatre (March–June 2026) that recouped its $5.6 million capitalization within approximately 10 weeks of opening. As a planned limited engagement, it qualifies as an Easy Winner despite the fast recoupment.",
-      "sources": [
-        {
-          "type": "trade",
-          "url": "https://www.facebook.com/BroadwayWorld/posts/giant-the-play-has-recouped-its-56-million-broadway-capitalization-just-10-weeks/1554299389646674/",
-          "date": null
-        },
-        {
-          "type": "trade",
-          "url": "https://broadwayinvesting101.com/post/giant-recoups-in-10-weeks-what-this-limited-run-teaches-broadway-investors",
-          "date": null
-        }
-      ],
-      "confidence": "medium",
-      "researchedAt": "2026-08-06T14:59:33.286Z",
-      "autoApplyBlocked": "recoupment claim: a person must confirm it against the cited source",
-      "autoApplyBlockedAt": "2026-12-06T10:31:35.672Z"
-    },
-    "every-brilliant-thing-2026": {
-      "title": "Every Brilliant Thing",
-      "slug": "every-brilliant-thing",
-      "openingDate": "2026-03-12",
-      "status": "open",
-      "capitalization": 5750000,
-      "capitalizationSource": "SEC Form D filing, cited in Broadway Journal and LinkedIn/Broadway News articles",
-      "weeklyRunningCost": null,
-      "costMethodology": "sec-filing",
-      "recouped": true,
-      "recoupedDate": "2026-05",
-      "recoupedSource": "Lead producers Second Half Productions, Seaview and Gavin Kalin Productions announced recoupment on approximately May 6, 2026, per Broadway News and LinkedIn post dated 2026-05-06",
-      "designation": "Easy Winner",
-      "notes": "Every Brilliant Thing is a limited engagement (closing 2026-08-09) starring Daniel Radcliffe, capitalized at $5.75 million per SEC filing. Producers announced full recoupment in early May 2026, roughly two months after its March 12 opening. The show performed strongly at the box office (e.g., $1.7 million in one reported week) and received two Tony nominations. As a limited run with a planned closing date that recouped during its engagement, it qualifies as an Easy Winner.",
-      "sources": [
-        {
-          "type": "trade",
-          "url": "https://www.broadwaynews.com/every-brilliant-thing-recoups-broadway-investment/",
-          "date": "2026-05-06"
-        },
-        {
-          "type": "trade",
-          "url": "https://www.linkedin.com/posts/broadway-brands-news_every-brilliant-thing-recoups-broadway-activity-7457904127944093696-ITpU",
-          "date": "2026-05-06"
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
-          "date": null
-        },
-        {
-          "type": "manual",
-          "url": "https://everybrilliantthing.com/",
-          "date": "2026-07-09"
-        }
-      ],
-      "confidence": "high",
-      "researchedAt": "2026-08-06T15:02:20.597Z",
-      "autoApplyBlocked": "recoupment claim: a person must confirm it against the cited source",
-      "autoApplyBlockedAt": "2026-12-06T10:31:35.672Z"
-    },
-    "just-in-time-2025": {
-      "title": "Just in Time",
-      "slug": "just-in-time",
-      "openingDate": "2025-04-26",
-      "status": "open",
-      "capitalization": 12500000,
-      "capitalizationSource": "Variety article explicitly states 'Just in Time' recouped its $12.5 million investment",
-      "weeklyRunningCost": null,
-      "costMethodology": "trade-reported",
-      "recouped": true,
-      "recoupedDate": null,
-      "recoupedSource": "Variety article headlined 'Broadway's Just in Time Recoups $12.5 Million Investment'; Broadway Journal also references recoupment announcement",
-      "designation": "Windfall",
-      "notes": "Just in Time, a commercial production at Circle in the Square starring Jonathan Groff (later Jeremy Jordan), recouped its $12.5 million capitalization per Variety. The Broadway Journal noted recoupment was 'imminently' expected as of May 2026, with Variety confirming it. The show has a scheduled closing date of 2026-10-18, making it an extended but ultimately limited commercial run. With a planned closing date and confirmed recoupment, it qualifies as a Windfall rather than a Miracle (run is under 10 years, not a decade-defining phenomenon) or Easy Winner (not a clearly limited/star-driven play engagement in the traditional sense — it ran over a year on an open-ended commercial basis before announcing a close date).",
-      "sources": [
-        {
-          "type": "trade",
-          "url": "https://variety.com/2026/legit/news/broadway-just-in-time-recoups-investment-1236752436/",
-          "date": null
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
-          "date": "2026-05-06"
-        }
-      ],
-      "confidence": "medium",
-      "researchedAt": "2026-08-06T15:23:15.016Z",
-      "autoApplyBlocked": "recoupment claim: a person must confirm it against the cited source",
-      "autoApplyBlockedAt": "2026-12-06T10:31:35.672Z"
+      "recoupedSource": null,
+      "designation": "TBD",
+      "notes": "Maybe Happy Ending opened November 12, 2024 at the Belasco Theatre. SEC Form D confirms capitalization of $16,000,000 with a maximum raise of $18,250,000. The show is still running and no recoupment data is available.",
+      "sources": [],
+      "confidence": "low",
+      "researchedAt": "2026-12-08T22:49:56.664Z"
     }
   },
-  "lastUpdated": "2026-12-06T10:32:16.592Z",
+  "lastUpdated": "2026-12-08T18:12:30.390Z",
   "hardTruthFindings": {
     "collectedAt": "2026-10-11",
     "card": "BRO-5017",

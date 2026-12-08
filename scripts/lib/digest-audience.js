@@ -30,6 +30,7 @@ const INTERNAL_CATEGORIES = new Set([
   'Push-retry deadman', // git push retry failures across worker branches
   'Autofix',            // autofix throughput, canary, jobs-succeeding
   'Infra',              // worktree GC log, notion-schedule coupling
+  'Backlog forecast',   // BRO-8949: recovery backlogs that will not finish in 14 days (agent work)
   'Memory sync',        // Mac memory-dir conflict copies (BRO-8840): agent work, never visitor-facing
   'Infra-review',       // review-gate telemetry
   'Skeptic review',     // skeptic-review gate telemetry (BRO-7843)
@@ -67,7 +68,7 @@ const INTERNAL_WORKFLOWS = new Set([
   'Check Direct Push To Main', 'Check Push Ledger', 'Check Linear Drain Health',
   'Guard — No Orphan Commit', 'Diagnose Shallow Fetch', 'Diag — push-with-retry fetch timing',
   'Mirror to GitLab', 'Mirror Core Data to GitLab', 'Mirror Review Texts to GitLab', 'Rotate GitLab Mirror Token',
-  'Get GPT-4 Plan Review', 'Review Sprint Plan with OpenAI',
+  'Get GPT-4 Plan Review',
   'Investigate Alert', 'Execute Approved Fix', 'Card Verifiability Audit', 'Check Arm Yield',
   'Drain Not-Attempted Backlog', 'Monitor Scheduled Email Count', 'Audit Time-Bomb Tests',
   'Secret Scan (gitleaks)', 'Stage Latency Log Rotation', 'Sentry Auto-Triage',

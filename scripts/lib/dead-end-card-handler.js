@@ -98,7 +98,11 @@ function isOwnerCall(text) {
   return IRREVERSIBLE_RE.test(t) && !RECOVERABLE_RE.test(t);
 }
 
-const CLOUD_CANNOT_RE = /absent (?:in|from) (?:the )?cloud|not in this repo|not attached to cloud|(?:cloud|this) (?:session|container|lane|worker)s? (?:has|have) no (?:scraper |api )?(?:credentials|keys)|no scraper (?:credentials|keys)|scraper keys absent|only exists? on the mac|needs the mac|mac drain|mac-only|private ~\/\.claude|~\/\.claude\/hooks|cannot be listed (?:here|from cloud)|is mac-local/i;
+// BRO-8925: Mac work and missing credentials used to be one 'cloud-cannot' park, which the board counted
+// as the owner's ("needs a password, money or your devices"). Mac work is not the owner's: it gets a
+// MAC-ONLY line (the Mac lane, mac-only-marker.js) instead of a PARKED line.
+const MAC_CANNOT_RE = /only exists? on the mac|needs the mac|mac drain|mac-only|private ~\/\.claude|~\/\.claude\/hooks|is mac-local/i;
+const CLOUD_CANNOT_RE = /absent (?:in|from) (?:the )?cloud|not in this repo|not attached to cloud|(?:cloud|this) (?:session|container|lane|worker)s? (?:has|have) no (?:scraper |api )?(?:credentials|keys)|no scraper (?:credentials|keys)|scraper keys absent|cannot be listed (?:here|from cloud)/i;
 const PAID_RE = /bulk (?:paid|scraper)|paid (?:scrape|scraper|dispatch(?:es)?|supply|fetch)|hundreds of dollars|\bSERP lookups\b|max[_-]cost|budget (?:block|cap)/i;
 
 // Words chosen so board-categories files each park under the right row and so
@@ -107,7 +111,8 @@ const PAID_RE = /bulk (?:paid|scraper)|paid (?:scrape|scraper|dispatch(?:es)?|su
 // No "owner" in the text: that is owner-hold wording and would be released as worker work.
 const PARK_TEXT = Object.freeze({
   decision: 'Waits on a written decision (see the DECISION NEEDED in its last pause report).',
-  'cloud-cannot': 'Needs the Mac or a credential the cloud workers lack (see its last pause report).',
+  'cloud-cannot': 'Needs a credential the cloud workers lack (see its last pause report).',
+  mac: 'Needs the Mac Studio, which the cloud workers cannot reach (see its last pause report).',
   'paid-spend': 'Needs paid spend beyond a worker budget (see its last pause report).',
   'no-progress': 'Paused again after a re-scope; a person has to split it or close it (see its last pause reports).',
 });
@@ -136,11 +141,12 @@ function surfaceableBlock(comments) {
 
 const isRescope = (c) => String((c && c.body) || '').trimStart().startsWith(RESCOPE_MARKER);
 
-/** PURE. 'decision' | 'cloud-cannot' | 'paid-spend' | null for the text of a pause report. */
+/** PURE. 'decision' | 'mac' | 'cloud-cannot' | 'paid-spend' | null for the text of a pause report. */
 function classifyBlocker(reportBody) {
   const t = String(reportBody || '');
   const block = extractDecisionBlock(t);
   if (block && isOwnerCall(formatDecisionBlock(block))) return 'decision';
+  if (MAC_CANNOT_RE.test(t)) return 'mac';
   if (CLOUD_CANNOT_RE.test(t)) return 'cloud-cannot';
   if (PAID_RE.test(t)) return 'paid-spend';
   return null;
@@ -185,7 +191,12 @@ function decidePaused({ issue, comments, nowMs = Date.now() } = {}) {
   return { action: 'rescope', kind: 'rescope', ...info };
 }
 
+/** BRO-8925: a 'mac' park is not a park: the card goes to Todo with the mac-only label for the Mac lane. */
+function parkGoesToMacLane(kind) { return kind === 'mac'; }
+
 function parkLine(kind) {
+  // A MAC-ONLY line, not a PARKED one: the cloud picker skips it and the Mac lane takes it (BRO-8925).
+  if (kind === 'mac') return `MAC-ONLY: ${PARK_MARKER} ${PARK_TEXT.mac}`;
   return `PARKED: ${PARK_MARKER} ${PARK_TEXT[kind]} Comment on the card to reopen it.`;
 }
 
@@ -343,6 +354,6 @@ module.exports = {
   BATCHED_MARKER,
   PARK_MARKER, RESCOPE_MARKER, VERIFY_MARKER, BATCH_TITLE_PREFIX, PARK_TEXT,
   MAX_PARKS_PER_RUN, MAX_RESCOPES_PER_RUN, MAX_VERIFY_PER_RUN,
-  classifyBlocker, decidePaused, planPaused, parkLine, parkedDescription, buildParkComment, buildRescopeComment,
+  classifyBlocker, decidePaused, planPaused, parkLine, parkGoesToMacLane, parkedDescription, buildParkComment, buildRescopeComment,
   deriveVerifyFromOutcome, buildVerifyComment, planCloseOut, buildCloseOutBatch,
 };

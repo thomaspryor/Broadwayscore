@@ -1,55 +1,55 @@
 {
   "outletId": "stageandcinema",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:39:35.302Z",
+  "generatedAt": "2026-12-08T01:08:04.033Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 2153,
-    "inWindow": 2153,
+    "enumerated": 2169,
+    "inWindow": 2169,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 960,
-      "out-of-window": 718,
-      "held-other-market": 245,
-      "held": 129,
-      "catalog-gap": 85,
-      "gap": 10,
+      "not-review": 961,
+      "held": 133,
+      "held-other-market": 255,
+      "out-of-window": 717,
+      "catalog-gap": 86,
+      "gap": 11,
       "held-unmatched": 3,
       "held-alt-url": 3
     },
     "viaTitleVariant": {
-      "not-review": 74,
+      "not-review": 76,
       "held-other-market": 66,
       "held": 8
     },
-    "recall": 0.93,
-    "recallWithCatalog": 0.581
+    "recall": 0.925,
+    "recallWithCatalog": 0.584
   },
   "seasons": {
     "2026-27": {
       "not-review": 70,
-      "out-of-window": 35,
-      "held-other-market": 70,
-      "held": 30,
-      "catalog-gap": 5,
+      "held": 34,
+      "held-other-market": 76,
+      "out-of-window": 38,
+      "catalog-gap": 6,
       "gap": 1,
       "held-unmatched": 2
     },
     "2025-26": {
-      "not-review": 294,
-      "held-other-market": 124,
+      "not-review": 295,
+      "held-other-market": 126,
       "held": 81,
       "catalog-gap": 34,
       "held-alt-url": 3,
-      "out-of-window": 178,
+      "out-of-window": 176,
       "gap": 2,
       "held-unmatched": 1
     },
@@ -59,12 +59,12 @@
       "not-review": 262,
       "catalog-gap": 26,
       "held": 14,
-      "gap": 3
+      "gap": 4
     },
     "2023-24": {
       "not-review": 156,
-      "out-of-window": 161,
-      "held-other-market": 8,
+      "out-of-window": 159,
+      "held-other-market": 10,
       "catalog-gap": 10,
       "held": 2,
       "gap": 1
@@ -89,7 +89,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 194,
+    "rowsInWindow": 200,
     "heldExcludedRows": 0,
     "notEnumerated": 37,
     "noUrl": 0,
@@ -390,6 +390,17 @@
       ]
     },
     {
+      "url": "https://stageandcinema.com/2024/10/02/good-bones-public-theater/",
+      "headline": "Off-Broadway Review: GOOD BONES (The Public Theater)",
+      "publishDate": "2024-10-02",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "good-bones-off-broadway-2024"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://stageandcinema.com/2023/09/12/half_god-of-rainfall-a-r-t/",
       "headline": "Theater Review: THE HALF-GOD OF RAINFALL (American Repertory Theater in a co-production with New York Theater Workshop in Cambridge, MA)",
       "publishDate": "2023-09-12",
@@ -515,6 +526,15 @@
   ],
   "ambiguous": [],
   "catalogGaps": [
+    {
+      "url": "https://stageandcinema.com/2026/12/01/peter-panto-parkside-lounge-review/",
+      "headline": "Off-Off-Broadway Review: PETER PANTO (NYC Panto / Parkside Lounge)",
+      "publishDate": "2026-12-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
     {
       "url": "https://stageandcinema.com/2026/11/17/fashion-the-musical-review-replay-plaza-theatre/",
       "headline": "Theater Review: FASHION, THE MUSICAL (rePLAY / Plaza Theatre / Palm Springs)",
@@ -1284,6 +1304,39 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
+      "url": "https://stageandcinema.com/2026/12/01/the-seafarer-backyard-renaissance-review/",
+      "headline": "Theater Review: THE SEAFARER (Backyard Renaissance / San Diego)",
+      "publishDate": "2026-12-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-seafarer-2007"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2026/12/01/a-christmas-for-the-birds-gold-dust-orphans-review/",
+      "headline": "Theater Review: A CHRISTMAS FOR THE BIRDS (The Gold Dust Orphans / Boston)",
+      "publishDate": "2026-12-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "orphans-2013"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2026/11/28/the-producers-palm-canyon-theatre-review/",
+      "headline": "Theater Review: THE PRODUCERS (Palm Canyon Theatre / Palm Springs)",
+      "publishDate": "2026-11-28",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-producers-2001"
+      ]
+    },
+    {
       "url": "https://stageandcinema.com/2026/11/26/happy-end-merkin-hall-review/",
       "headline": "Theater Review: HAPPY END (Merkin Hall / New York)",
       "publishDate": "2026-11-26",
@@ -1375,7 +1428,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -1708,18 +1762,6 @@
       ]
     },
     {
-      "url": "https://stageandcinema.com/2026/08/19/kimberly-akimbo-theatre-palisades-review/",
-      "headline": "Theater Review: KIMBERLY AKIMBO (Theatre Palisades / Odyssey Theatre / West LA)",
-      "publishDate": "2026-08-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "kimberly-akimbo-2022",
-        "kimberly-akimbo-off-broadway-2021"
-      ]
-    },
-    {
       "url": "https://stageandcinema.com/2026/08/18/arsenic-old-lace-coronado-playhouse-review/",
       "headline": "Theater Review: ARSENIC AND OLD LACE (Coronado Playhouse / Coronado / San Diego)",
       "publishDate": "2026-08-18",
@@ -1981,18 +2023,6 @@
       "outOfWindow": [
         "the-sound-of-music-1998",
         "the-sound-of-music-2027"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/05/26/antigone-review-antaeus-theatre/",
-      "headline": "Theater Review: ANTIGONE (Antaeus Theatre Company / Glendale)",
-      "publishDate": "2026-05-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "antigone-1971",
-        "antigone-this-play-i-read-in-high-school-off-broadway-2026"
       ]
     },
     {
@@ -2781,7 +2811,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -4647,7 +4678,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -4812,17 +4844,6 @@
       "matched": [],
       "outOfWindow": [
         "players-1978"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2025/03/14/triumph-of-love-huntington/",
-      "headline": "Theater Review: THE TRIUMPH OF LOVE (Huntington, Boston)",
-      "publishDate": "2025-03-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "triumph-of-love-1997"
       ]
     }
   ],

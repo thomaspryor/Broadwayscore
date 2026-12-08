@@ -79,3 +79,72 @@ test('real-corpus sanity: merging a large real ledger against a small remote add
   assert.ok('new-from-other-writer' in merged.conditions);
   assert.equal(stats.remoteOnly, 1);
 });
+
+// BRO-8555 (BRO-6754): resolveCondition() flips status/resolvedAt without
+// advancing lastSeen. On 2026-12-08 audit-aggregator-gap.yml's Git Data API
+// fallback merged its 08:20 checkout copy (open, lastSeen 2026-12-07T22:16)
+// against remote (resolved 08:37 by check-corpus-drift, SAME lastSeen); the
+// lastSeen tie kept ours and commit 9f246946d12 re-opened the alert.
+const STALE_OPEN = { status: 'open', lastSeen: '2026-12-07T22:16:34.256Z', notifyCount: 61, linearIdentifier: 'BRO-6754', silentRefires: 1 };
+const FRESH_RESOLVED = { ...STALE_OPEN, status: 'resolved', resolvedAt: '2026-12-08T08:37:39.286Z' };
+
+test('BRO-8555 replay, no base: a resolve newer than the stale open copy wins the lastSeen tie', () => {
+  const { merged } = mergeAlertLedger({ conditions: { k: { ...STALE_OPEN } } }, { conditions: { k: { ...FRESH_RESOLVED } } });
+  assert.equal(merged.conditions.k.status, 'resolved');
+  assert.equal(merged.conditions.k.resolvedAt, '2026-12-08T08:37:39.286Z');
+});
+
+test('BRO-8555 replay, with base: our untouched record (deep-equal base, any key order) takes remote', () => {
+  const reordered = { silentRefires: 1, linearIdentifier: 'BRO-6754', notifyCount: 61, lastSeen: STALE_OPEN.lastSeen, status: 'open' };
+  const { merged, stats } = mergeAlertLedger({ conditions: { k: reordered } }, { conditions: { k: { ...FRESH_RESOLVED } } }, { conditions: { k: { ...STALE_OPEN } } });
+  assert.equal(merged.conditions.k.status, 'resolved');
+  assert.equal(stats.untouchedTakenFromRemote, 1);
+});
+
+test('BRO-8555: an un-clocked remote change (releaseSweptTracker) survives when ours is untouched', () => {
+  const baseRow = { status: 'resolved', lastSeen: '2026-12-01T00:00:00.000Z', resolvedAt: '2026-12-02T00:00:00.000Z', linearIdentifier: 'BRO-1' };
+  const released = { ...baseRow, linearIdentifier: null, sweptTracker: 'BRO-1', notifyCountAtRelease: 4 };
+  const { merged } = mergeAlertLedger({ conditions: { k: { ...baseRow } } }, { conditions: { k: released } }, { conditions: { k: { ...baseRow } } });
+  assert.equal(merged.conditions.k.sweptTracker, 'BRO-1');
+});
+
+test('BRO-8555: remote untouched (deep-equal base) keeps our change even when remote looks fresher by activity', () => {
+  const baseRow = { status: 'resolved', lastSeen: '2026-12-01T00:00:00.000Z', resolvedAt: '2026-12-09T00:00:00.000Z' };
+  const ours = { status: 'open', lastSeen: '2026-12-05T00:00:00.000Z', notifyCount: 2 };
+  const { merged } = mergeAlertLedger({ conditions: { k: ours } }, { conditions: { k: { ...baseRow } } }, { conditions: { k: { ...baseRow } } });
+  assert.equal(merged.conditions.k.status, 'open');
+});
+
+test('BRO-8555: a reopen newer than the other side\'s resolve wins, in both directions', () => {
+  const resolved = { status: 'resolved', lastSeen: '2026-12-07T00:00:00.000Z', resolvedAt: '2026-12-08T00:00:00.000Z' };
+  const reopened = { status: 'open', lastSeen: '2026-12-08T06:00:00.000Z', notifyCount: 3 };
+  assert.equal(mergeAlertLedger({ conditions: { k: resolved } }, { conditions: { k: reopened } }).merged.conditions.k.status, 'open');
+  assert.equal(mergeAlertLedger({ conditions: { k: reopened } }, { conditions: { k: resolved } }).merged.conditions.k.status, 'open');
+});
+
+test('BRO-8555: a resolve newer than the other side\'s reopen wins, in both directions', () => {
+  const reopened = { status: 'open', lastSeen: '2026-12-08T06:00:00.000Z' };
+  const resolved = { status: 'resolved', lastSeen: '2026-12-08T06:00:00.000Z', resolvedAt: '2026-12-08T09:00:00.000Z' };
+  assert.equal(mergeAlertLedger({ conditions: { k: reopened } }, { conditions: { k: resolved } }).merged.conditions.k.status, 'resolved');
+  assert.equal(mergeAlertLedger({ conditions: { k: resolved } }, { conditions: { k: reopened } }).merged.conditions.k.status, 'resolved');
+});
+
+test('BRO-8555: resolved row without resolvedAt falls back to lastSeen (tie keeps ours)', () => {
+  const ours = { status: 'open', lastSeen: '2026-12-08T00:00:00.000Z', notifyCount: 7 };
+  const remote = { status: 'resolved', lastSeen: '2026-12-08T00:00:00.000Z' };
+  assert.equal(mergeAlertLedger({ conditions: { k: ours } }, { conditions: { k: remote } }).merged.conditions.k.notifyCount, 7);
+});
+
+test('BRO-8555 (ship-check): a stale quiet-resolve cannot hide a fire it never saw, in both directions', () => {
+  const fired = { status: 'open', lastSeen: '2026-12-08T09:00:00.000Z', notifyCount: 4 };
+  const staleResolve = { status: 'resolved', lastSeen: '2026-12-01T00:00:00.000Z', resolvedAt: '2026-12-08T09:05:00.000Z' };
+  const base = { conditions: { k: { status: 'open', lastSeen: '2026-12-01T00:00:00.000Z', notifyCount: 3 } } };
+  assert.equal(mergeAlertLedger({ conditions: { k: fired } }, { conditions: { k: staleResolve } }, base).merged.conditions.k.status, 'open');
+  assert.equal(mergeAlertLedger({ conditions: { k: staleResolve } }, { conditions: { k: fired } }, base).merged.conditions.k.status, 'open');
+});
+
+test('BRO-8555 (ship-check): a non-object remote record never replaces ours', () => {
+  const row = { status: 'open', lastSeen: '2026-12-08T00:00:00.000Z' };
+  assert.deepEqual(mergeAlertLedger({ conditions: { k: row } }, { conditions: { k: null } }, { conditions: { k: { ...row } } }).merged.conditions.k, row);
+  assert.deepEqual(mergeAlertLedger({ conditions: { k: row } }, { conditions: { k: 'x' } }).merged.conditions.k, row);
+});

@@ -72,10 +72,11 @@ function resolveDecision(issue, choice, facts = {}) {
   // facts.holdSettled comes from git in main(): false = the hold still differs from main. Unknown (CI) is not refused.
   if (choice === 'void' && visual && facts.holdSettled === false) {
     const hold = visual.hold || 'visual-hold/<card>';
+    const capNote = facts.windowCapped ? ' (This check only searches the last 16 hours of main, and this ask is older: if it shipped before that, confirm it by hand with git log on main and tell the owner it is closed.)' : '';
     if (facts.holdGone) return { error: `the owner's words read as a yes, but the held change on ${hold} is gone and nothing for ${issue.identifier} is on main since the ask, so Void ("shipped another way") would be false. Their yes in THIS chat is the approval: rebuild the change on a branch and land it yourself (land/${issue.identifier.toLowerCase()}-<slug>, follow the Land run to prod), then re-run with --choice void. Do not ask the owner again.` };
     return { error: facts.affirmative
-      ? `the owner's words read as a yes, but the held change on ${hold} is not on main yet, so Void ("shipped another way") would be false. Their yes in THIS chat is the approval: ship it yourself (git fetch origin ${hold} && git push origin FETCH_HEAD:refs/heads/land/${issue.identifier.toLowerCase()}-visual, follow the Land run to prod), then re-run with --choice void. Never record a yes as Void before it lands.`
-      : `the held change on ${hold} is not on main, so Void ("shipped another way") would be false. Land it first, or if it truly shipped as a different commit, delete the obsolete hold (git push origin :refs/heads/${hold}) and re-run.` };
+      ? `the owner's words read as a yes, but the held change on ${hold} is not on main yet, so Void ("shipped another way") would be false. Their yes in THIS chat is the approval: ship it yourself (git fetch origin ${hold} && git push origin FETCH_HEAD:refs/heads/land/${issue.identifier.toLowerCase()}-visual, follow the Land run to prod), then re-run with --choice void. Never record a yes as Void before it lands.${capNote}`
+      : `the held change on ${hold} is not on main, so Void ("shipped another way") would be false. Land it first, or if it truly shipped as a different commit, delete the obsolete hold (git push origin :refs/heads/${hold}) and re-run.${capNote}` };
   }
   if (visual && choice !== 'void') {
     return { error: 'this card holds a visual change on visual-hold/<card>. If the owner said yes/Approved in THIS chat, that is the approval: ship the held change yourself (git fetch origin visual-hold/<card> && git push origin FETCH_HEAD:refs/heads/land/<card>, follow the Land run), then re-run with --choice void. Never tell the owner to tap anything. No owner in the chat: wait for their tap on the email.' };
@@ -94,7 +95,10 @@ function resolveDecision(issue, choice, facts = {}) {
 }
 
 /** BRO-8462: git facts for a Void: is the held change already on main (or gone)? Does the owner's quote read as a yes? */
-async function voidFacts(issue, text, { git = require('./lib/visual-approval.js').git, changeOnMain = require('./lib/visual-approval.js').changeOnMain, landedSameChange = require('./lib/visual-approval.js').landedSameChange } = {}) {
+async function voidFacts(issue, text, deps = {}) {
+  const va = require('./lib/visual-approval.js');
+  const stale = require('./lib/void-stale-hold.js');
+  const { git = (a, o) => va.git(a, { timeout: 60 * 1000, ...o }), changeOnMain = va.changeOnMain, landedSameChange = va.landedSameChange, githubApi = stale.githubApi } = deps;
   const visual = link.parseVisualApproval(issue.description);
   const hold = visual.hold;
   if (!/^visual-hold\/[a-z0-9][a-z0-9-]{0,60}$/.test(String(hold || ''))) return { error: `the card names no valid hold branch (${hold})` };
@@ -102,28 +106,49 @@ async function voidFacts(issue, text, { git = require('./lib/visual-approval.js'
   try { affirmative = (await import('./lib/owner-reply-classifier.mjs')).classifyOwnerReply(String(text || '')) === 'approve'; } catch { /* wording only */ }
   const first = (e) => String(e && e.message || e).split('\n')[0];
   const since = Math.floor(askedSince(issue) / 1000);
+  const askedOn = new Date(since * 1000).toISOString().slice(0, 10);
+  // BRO-8863: every network git call is bounded (120 s) and killed with its whole process group on expiry, so a slow
+  // fetch can neither hang the Void for 25+ minutes nor leave an orphan holding .git/shallow.lock. A test's git stub
+  // (deps.git) stands in for the network calls too.
+  const netGit = deps.netGit || (deps.git ? async (a) => deps.git(a) : (a) => require('./lib/bounded-git.js').gitBounded(a, {
+    timeoutMs: /^ls-remote$/.test(a[0]) ? 30 * 1000 : 110 * 1000, // ls-remote + 2 fetches stay inside the CI job's 5-minute limit
+    timeoutMessage: `the git fetch for the hold (asked ${askedOn}) is too slow to check locally; nothing was recorded. Check it on GitHub (compare main...${hold}) by hand`,
+  }));
   // A depth-1 CI checkout has no history to search or merge-base with: deepen to 6 hours before the ask (request
   // rebases onto current main just before it asks; main takes ~1,400 commits a day, so two days took 5 minutes
   // and the job's limit is 5). Never make a full clone shallow. A hold forked earlier has no merge-base here, the
   // diff below throws, and the Void is refused with that reason (fails closed).
-  let deepen = [];
-  try { if (git(['rev-parse', '--is-shallow-repository']) === 'true') deepen = ['--no-tags', `--shallow-since=${new Date(require('./lib/visual-approval.js').shallowWindowStart(since) * 1000).toISOString()}`]; } catch { /* not a repo: the fetch below fails closed */ }
+  let shallow = false;
+  try { shallow = git(['rev-parse', '--is-shallow-repository']) === 'true'; } catch { /* not a repo: the fetch below fails closed */ }
+  // BRO-8863: an ask older than two days is never deepened by date (25+ minutes on main): GitHub answers instead.
+  const old = shallow && stale.isStaleAsk(since);
+  const deepen = shallow && !old ? ['--no-tags', `--shallow-since=${new Date(va.shallowWindowStart(since) * 1000).toISOString()}`] : [];
   try {
     // Gone from origin = nothing left to ship (the lander's holdSettled reads it the same way). But after an owner
     // yes (BRO-8451: the hold was deleted by a wrong cleanup) a Void would hide that the yes went nowhere: then
     // something naming the card must be on main since the ask.
-    if (!git(['ls-remote', '--heads', 'origin', hold])) {
+    if (!(await netGit(['ls-remote', '--heads', 'origin', hold]))) {
       if (!affirmative) return { holdSettled: true, affirmative };
-      git(['fetch', '--quiet', ...deepen, 'origin', 'main']);
-      const named = new RegExp(`\\b${issue.identifier}(?![0-9])`, 'i');
-      const onMain = named.test(git(['log', 'origin/main', `--since=@${since}`, '--format=%s%n%b']));
+      let onMain;
+      if (old) onMain = await stale.cardOnMainSince(issue.identifier, since, { githubApi });
+      else {
+        await netGit(['fetch', '--quiet', ...deepen, 'origin', 'main']);
+        const named = new RegExp(`\\b${issue.identifier}(?![0-9])`, 'i');
+        onMain = named.test(git(['log', 'origin/main', `--since=@${since}`, '--format=%s%n%b']));
+      }
       return { holdSettled: onMain, holdGone: !onMain, affirmative };
     }
-    git(['fetch', '--quiet', ...deepen, 'origin', 'main', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
-    // BRO-8849: a hold forked before the window arrives as a parentless commit; one parent more is cheap (depth 2)
-    // and lets changeOnMain read the hold's own change when it shares no history with main.
+    // BRO-8863: old ask on a shallow clone: GitHub's compare says whether the hold still differs from main.
+    if (old) return { holdSettled: await stale.staleHoldSettled(hold, { githubApi, netGit, git }), affirmative };
+    // BRO-8849: never fetch the hold WITH --shallow-since. A hold forked before the window drags its whole side of
+    // history in (probed: main + hold at 16 hours ran past 280 s; the hold alone at depth 2 takes 16 s), which is what
+    // cancelled three CI runs at the job's 5-minute limit. Main gets the window; the hold gets one parent (depth 2),
+    // enough for changeOnMain to read the hold's own change when it shares no history with main.
     if (deepen.length) {
-      try { git(['merge-base', 'origin/main', `origin/${hold}`]); } catch { git(['fetch', '--quiet', '--no-tags', '--depth=2', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]); }
+      await netGit(['fetch', '--quiet', ...deepen, 'origin', 'main']);
+      await netGit(['fetch', '--quiet', '--no-tags', '--depth=2', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
+    } else {
+      await netGit(['fetch', '--quiet', 'origin', 'main', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
     }
   } catch (e) { return { error: first(e) }; }
   // Landed already (land.yml rebases, so the hold keeps its own commits): the change itself must be in main.
@@ -131,7 +156,9 @@ async function voidFacts(issue, text, { git = require('./lib/visual-approval.js'
     let settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: true });
     // Shipped as its own commit and edited since: the reverse-apply above cannot say so, an identical named commit can.
     if (!settled) { try { settled = landedSameChange(`origin/${hold}`, issue.identifier, since); } catch { /* a second proof only: its failure leaves the Void refused, as before */ } }
-    return { holdSettled: settled, affirmative };
+    // windowCapped: the search of main was cut at the CI window, so "not found" may only mean "older than the window".
+    const windowCapped = !settled && deepen.length > 0 && va.shallowWindowStart(since) > since - 6 * 3600;
+    return windowCapped ? { holdSettled: settled, affirmative, windowCapped } : { holdSettled: settled, affirmative };
   } catch (e) { return { error: first(e) }; }
 }
 
@@ -154,8 +181,15 @@ function askedSince(issue) {
 
 async function fetchIssue(id) {
   const linear = require('./lib/linear-client');
-  const data = await linear.graphql(ISSUE_QUERY, { id });
+  // BRO-8947: bounded, so a stuck Linear call cannot hang the answer for minutes.
+  const data = await withTimeout(linear.graphql(ISSUE_QUERY, { id }), 45 * 1000, `reading ${id} from Linear`);
   return data && data.issue;
+}
+
+function withTimeout(promise, ms, what) {
+  let t;
+  const limit = new Promise((_, reject) => { t = setTimeout(() => reject(new Error(`timed out after ${ms / 1000}s ${what}`)), ms); });
+  return Promise.race([promise, limit]).finally(() => clearTimeout(t));
 }
 
 function describe(decision) {
@@ -195,11 +229,24 @@ async function main(argv = process.argv.slice(2)) {
   if (r.error) { console.error(`[record-owner-answer] refused: ${r.error}`); return 1; }
   if (opts.check) return 0;
   const dispatch = require('./cloud-dispatch.js');
-  return dispatch.main([WORKFLOW, '-f', `issue=${opts.id}`, '-f', `choice=${opts.choice}`, '-f', `text=${opts.text}`, '-f', `via=${opts.via}`, '--wait', '--timeout=15']);
+  let code;
+  try {
+    code = await dispatch.main([WORKFLOW, '-f', `issue=${opts.id}`, '-f', `choice=${opts.choice}`, '-f', `text=${opts.text}`, '-f', `via=${opts.via}`, '--wait', '--timeout=15']);
+  } catch (e) { console.error(`[record-owner-answer] dispatch failed: ${e.message}`); code = 1; }
+  if (code === 0) return 0;
+  // BRO-8947: the dispatch is the normal path (the signing secret lives in CI). Where this machine holds the secret
+  // too, record through the same recordAnswer the workflow uses, so the hash check, the ANSWERED rewrite and the
+  // canonical "Owner decision (answered by the owner ...)" comment are all written. A bare comment would half-record it.
+  if (process.env.APPROVAL_HMAC_SECRET) {
+    console.error('[record-owner-answer] dispatch did not complete; recording directly (this machine holds the signing secret)');
+    return execute(opts);
+  }
+  console.error('[record-owner-answer] dispatch did not complete and this machine has no APPROVAL_HMAC_SECRET, so nothing was recorded. Re-run, or dispatch record-owner-answer.yml by hand.');
+  return code;
 }
 
 if (require.main === module) {
   main().then((code) => { process.exitCode = code; }, (err) => { console.error(`[${path.basename(__filename)}] ${err.stack || err.message}`); process.exitCode = 1; });
 }
 
-module.exports = { main, execute, decide, parseArgs, resolveDecision, voidFacts, WORKFLOW };
+module.exports = { main, execute, withTimeout, decide, parseArgs, resolveDecision, voidFacts, WORKFLOW };

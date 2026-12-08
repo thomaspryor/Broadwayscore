@@ -1,15 +1,20 @@
 {
   "system": "workflow repeat-failure",
-  "status": "warn",
-  "lastChecked": "2026-11-29T14:59:42.155Z",
+  "status": "error",
+  "lastChecked": "2026-12-08T13:18:55.634Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
   "details": [
     {
-      "name": "Workflow repeat-failure: Check Corpus Drift / Run corpus-statistics audits (non-blocking) / Fail on NEW live-data failures (BRO-6983)",
-      "status": "warn",
-      "message": "Check Corpus Drift / Run corpus-statistics audits (non-blocking) / Fail on NEW live-data failures (BRO-6983) failed 2 times in the last 24h — likely broken, not transient."
+      "name": "Workflow repeat-failure: Test Suite / E2E Tests / Run E2E tests",
+      "status": "error",
+      "message": "Test Suite / E2E Tests / Run E2E tests failed 6 times in the last 24h — likely broken, not transient."
+    },
+    {
+      "name": "Workflow repeat-failure: Test Suite / Test Summary / Check results",
+      "status": "error",
+      "message": "Test Suite / Test Summary / Check results failed 6 times in the last 24h — likely broken, not transient."
     }
   ]
 }

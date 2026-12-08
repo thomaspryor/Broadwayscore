@@ -1,22 +1,22 @@
 {
   "outletId": "hollywood-reporter",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:38:31.779Z",
+  "generatedAt": "2026-12-08T01:06:35.320Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1531,
-    "inWindow": 1531,
+    "enumerated": 1535,
+    "inWindow": 1535,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1468,
+      "not-review": 1472,
       "held-other-market": 9,
       "held-unmatched": 21,
       "held": 25,
@@ -32,7 +32,7 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 88,
+      "not-review": 92,
       "held-other-market": 2,
       "held-unmatched": 1
     },
@@ -76,9 +76,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 484,
+    "rowsInWindow": 485,
     "heldExcludedRows": 0,
-    "notEnumerated": 14,
+    "notEnumerated": 15,
     "noUrl": 2,
     "samples": [
       {
@@ -120,6 +120,12 @@
       {
         "showId": "man-and-boy-2011",
         "url": "https://www.hollywoodreporter.com/review/man-boy-theater-review-245989",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "promises-promises-2010",
+        "url": "https://www.hollywoodreporter.com/review/promises-promises-theater-review-29520",
         "publishDate": null,
         "why": "not-enumerated"
       },

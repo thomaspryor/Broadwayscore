@@ -126,6 +126,11 @@ function makeCapEstimator(shows, commercialShows, isExcluded = hasNoInvestorsToR
   };
 }
 
+/** Build the backtest pool without the record being evaluated. */
+function makeLeaveOneOutCapEstimator(shows, commercialShows, heldOut) {
+  return makeCapEstimator(shows, commercialShows, (comm) => comm === heldOut || hasNoInvestorsToRepay(comm));
+}
+
 /**
  * opts for one record's model run: with opts.capComparables on and an
  * opts.capEstimator, a record with no capitalization gets opts.capEstimate.
@@ -163,5 +168,5 @@ module.exports = {
   continuationIds,
   optsWithCapEstimate,
   MIN_AVERAGE_SAMPLE, CAP_ESTIMATE_WINDOWS,
-  estimateCapitalization, capitalizationComparable, isDisclosedCapitalization, makeCapEstimator, percentile,
+  estimateCapitalization, capitalizationComparable, isDisclosedCapitalization, makeCapEstimator, makeLeaveOneOutCapEstimator, percentile,
 };

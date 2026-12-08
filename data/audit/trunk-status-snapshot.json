@@ -1,30 +1,50 @@
 {
-  "generatedAt": "2026-12-06T11:26:33.266Z",
+  "generatedAt": "2026-12-08T13:42:53.624Z",
   "workflow": "test.yml",
   "branch": "main",
-  "latestRunHeadSha": "5d105359797bb84bbcba9f6de103ce55ca7b74e8",
-  "state": "GREEN",
-  "consecutiveFailures": 0,
-  "consecutiveSuccesses": 35,
-  "greenSince": "2026-12-05T17:32:44Z",
-  "greenForHours": 17.89701833333333,
+  "latestRunHeadSha": "b9ff842a87b7b72d12a4f5bdc42bb65b9fcd18ba",
+  "state": "RED",
+  "consecutiveFailures": 5,
+  "consecutiveSuccesses": 0,
+  "greenSince": null,
+  "greenForHours": null,
   "greenDurationIsFloor": false,
-  "redSince": null,
-  "redForHours": null,
+  "redSince": "2026-12-08T11:46:56Z",
+  "redForHours": 1.9326733333333332,
   "redDurationIsFloor": false,
-  "lastSuccessAt": "2026-12-06T10:09:24Z",
-  "latestFailedRunId": null,
-  "latestFailedRunUrl": null,
-  "decidedRuns": 100,
+  "lastSuccessAt": "2026-12-08T11:37:56Z",
+  "latestFailedRunId": "48063386399",
+  "latestFailedRunUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48063386399",
+  "decidedRuns": 99,
   "verdictLag": {
-    "verdictSha": "5d105359797bb84bbcba9f6de103ce55ca7b74e8",
-    "verdictAt": "2026-12-06T10:09:24Z",
-    "verdictAgeHours": 1.2859072222222223,
-    "newerHeads": 0,
-    "runsInFlight": 0,
+    "verdictSha": "b9ff842a87b7b72d12a4f5bdc42bb65b9fcd18ba",
+    "verdictAt": "2026-12-08T12:48:10Z",
+    "verdictAgeHours": 0.9121177777777778,
+    "newerHeads": 1,
+    "runsInFlight": 1,
     "lagging": false
   },
-  "failingJobs": [],
-  "failingPaths": [],
-  "topFailingJob": null
+  "failingJobs": [
+    {
+      "name": "E2E Tests",
+      "steps": [
+        "Run E2E tests"
+      ]
+    },
+    {
+      "name": "Test Summary",
+      "steps": [
+        "Check results"
+      ]
+    }
+  ],
+  "failingPaths": [
+    {
+      "path": "tests/e2e/show-hero-score-cards.spec.ts",
+      "job": "E2E Tests",
+      "step": "Run E2E tests",
+      "evidence": "##[error]  1) [chromium] › tests/e2e/show-hero-score-cards.spec.ts:20:9 › hero score cards at 320px › labels and counts stay inside both cards"
+    }
+  ],
+  "topFailingJob": "E2E Tests"
 }

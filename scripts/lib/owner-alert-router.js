@@ -917,6 +917,9 @@ function toSnapshotQueuedRow(q) {
   row.fields = Array.isArray(q.fields) ? q.fields : [];
   row.decision = !!q.decision;
   row.info = !!q.info;
+  // BRO-7583: when the line was queued, so the morning digest can tell a
+  // resolve that ended this incident from one that predates it.
+  row.queuedAt = typeof q.queuedAt === 'string' ? q.queuedAt : null;
   return row;
 }
 
@@ -965,6 +968,27 @@ function removeDigestLines(conditionKeys) {
     return queue.length - kept.length;
   });
 }
+
+// BRO-7583: removes exactly the given lines, matched on conditionKey AND
+// queuedAt, so a line re-queued under the same key after the caller's peek
+// survives. Queue-file mode only: spool tombstones are key-wide, so a spool
+// caller must use clearDigestQueue() (digestSpoolMode() tells which).
+function removeExactDigestLines(lines) {
+  if (DIGEST_SPOOL_MODE) throw new Error('removeExactDigestLines: not supported in digest spool mode');
+  const ids = new Set((Array.isArray(lines) ? lines : []).filter(q => q && q.conditionKey).map(q => `${q.conditionKey}\u0000${q.queuedAt || ''}`));
+  if (!ids.size) return 0;
+  return withDigestQueueLock(() => {
+    const queue = peekDigestQueue();
+    const kept = queue.filter(q => !q || !ids.has(`${q.conditionKey}\u0000${q.queuedAt || ''}`));
+    if (kept.length !== queue.length) {
+      assertRealFileWriteIsSafeUnderTest('alert digest queue', DIGEST_QUEUE_OVERRIDE_ENV);
+      writeDigestQueueFile(kept);
+    }
+    return queue.length - kept.length;
+  });
+}
+
+function digestSpoolMode() { return DIGEST_SPOOL_MODE; }
 
 // Reads and clears in one step — retained for callers whose read and use are
 // adjacent. See peekDigestQueue() for why a wide read-to-persist gap should
@@ -1648,6 +1672,8 @@ module.exports = {
   peekDigestQueue,
   clearDigestQueue,
   removeDigestLines,
+  removeExactDigestLines,
+  digestSpoolMode,
   readDispatchAttempts,
   DEFAULT_COOLDOWN_HOURS,
   DISPOSITIONS,

@@ -16,8 +16,8 @@
       "other",
       "original"
     ],
-    "count": 917,
-    "updatedAt": "2026-11-09T16:47:52.074Z"
+    "count": 918,
+    "updatedAt": "2026-12-07T20:07:24.202Z"
   },
   "shows": {
     "110-in-the-shade-2007": {
@@ -19212,6 +19212,31 @@
       "verifiedBy": "BRO-5842 web audit 2026-10-21: confirmed",
       "originalKind": "true-story",
       "originalKindNote": "drama about journalist Joseph Alsop ([broadway.com](https://www.broadway.com/shows/columnist/story/?utm_source=openai))"
+    },
+    "the-comedy-about-spies-2027": {
+      "title": "The Comedy About Spies",
+      "openingDate": "2027-04-14",
+      "path": [
+        "london"
+      ],
+      "pathNote": "Noël Coward Theatre, London (2025); Adelphi Theatre, London (2026)",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.mischiefcomedy.com/our-work/the-comedy-about-spies/"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-07",
+      "check": {
+        "path": [
+          "london"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "originalKind": "invented",
+      "originalKindNote": "fictional 1960s spy farce"
     },
     "the-constant-wife-2005": {
       "title": "The Constant Wife",

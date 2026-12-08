@@ -109,7 +109,7 @@ Rules:
 ### 4. Collect text locally only when CI collection is actually broken
 
 Express's "Collect review texts" step covers the normal case
-(`node scripts/collect-review-texts.js --aggressive --max-reviews=50`). Reach for a local run only
+(`SHOW_FILTER=<show-id> node scripts/collect-review-texts.js --aggressive`, every review of that one show; a cap would be the `MAX_REVIEWS` env var, there is no --max-reviews flag). Reach for a local run only
 when CI collection is failing for a specific outlet/show and you need to iterate faster than a full
 Express re-run:
 

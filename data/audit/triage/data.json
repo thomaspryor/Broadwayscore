@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-06T10:28:03.083Z",
+  "lastChecked": "2026-12-08T13:18:55.624Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -84,32 +84,32 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "4 of 493 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8704 Recurring session friction: hook:pre:Bash"
+      "message": "3 of 381 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8678 Pull quotes: 23 reviews whose LLM quote was rejected too-long ship a fallback line (Inter Alia Talkin' Broadway showed plot summary)"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-05"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-08"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "106 review(s) with no usable text, 47 rejected although verified as a review, 19 never scored, 18 with a blocked URL (0 published on the site), across 833 current shows"
+      "message": "Unexplained: 87 review(s) with no usable text, 36 rejected although verified as a review, 23 never scored; 18 with a blocked URL (0 published on the site), across 833 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (53484 checked)"
+      "message": "No published review score contradicts the critic's rating (53695 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "10 early publish date(s) awaiting recheck (limit 40); 246 already attempted and not yet confirmed"
+      "message": "1 early publish date(s) awaiting recheck (limit 40); 266 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
-      "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 4790 files with approvals"
+      "status": "warn",
+      "message": "1 unexplained approved-fix drift(s) across 5540 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -119,12 +119,12 @@
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 573 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 595 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
-      "status": "pass",
-      "message": "No aggregator-reviewed show is missing from the catalogue"
+      "status": "warn",
+      "message": "1 aggregator-reviewed show(s) not in the catalogue. Oldest: \"Donna Vivino-Led KILGALLEN is Now Playing\" (bww-roundup — missing 0d)"
     }
   ]
 }

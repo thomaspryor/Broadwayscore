@@ -280,3 +280,43 @@ test('a history-filled allTime is refreshed from the weekly rows on the next run
   assert.deepEqual(g['revival-2026'].allTime, { gross: null, performances: null, attendance: null });
   assert.equal(g['revival-2026'].allTimeSource, undefined);
 });
+
+// BRO-9015: BroadwayWorld's all-time table has been blocked since 2026-09, so a
+// new run's placeholder allTime (all nulls) was never filled: /biz showed no
+// total and the recoupment model gave it no break-even.
+test('a new running Broadway show with an empty allTime is filled from complete weekly rows, without being cleared first', () => {
+  const running = bw('downstate', '2026-08-30', '2027-02-14', { id: 'downstate-2026' });
+  const g = { downstate: { allTime: { gross: null, performances: null, attendance: null } } };
+  const history = hist({ older: ['2001-12-16', '2001-12-30', ROW], downstate: ['2026-08-30', '2026-10-04', ROW] });
+  const fills = fillClearedFromHistory(g, [running], history, [], { now: NOW });
+  assert.equal(fills[0].status, 'complete');
+  assert.equal(g.downstate.allTime.performances, 8 * 6);
+  assert.equal(g.downstate.allTimeSource, 'history');
+});
+
+test('a new run whose weekly rows have a gap, or that is not Broadway, keeps its empty allTime (blank is the honest answer)', () => {
+  const gappy = bw('gappy-2026', '2026-08-30', null);
+  const ob = { ...bw('ob-2026', '2026-08-30', null), category: 'off-broadway', market: 'off-broadway' };
+  const empty = () => ({ allTime: { gross: null, performances: null, attendance: null } });
+  const g = { 'gappy-2026': empty(), 'ob-2026': empty() };
+  const history = hist({ older: ['2001-12-16', '2001-12-30', ROW], 'gappy-2026': ['2026-08-30', '2026-10-04', ROW], 'ob-2026': ['2026-08-30', '2026-10-04', ROW] });
+  delete history.weeks['2026-09-13']['gappy-2026'];
+  fillClearedFromHistory(g, [gappy, ob], history, [], { now: NOW });
+  assert.equal(g['gappy-2026'].allTime.gross, null);
+  assert.equal(g['gappy-2026'].allTimeSource, undefined);
+  assert.equal(g['ob-2026'].allTime.gross, null);
+  assert.equal(g['ob-2026'].partialRun, undefined);
+});
+
+// BRO-9015 review: the new-run fill must leave real BWW totals and pre-history runs alone.
+test('a real BroadwayWorld allTime is never replaced by the new-run fill, and a run that may predate the history stays empty', () => {
+  const real = bw('real-2026', '2026-08-30', null);
+  const early = bw('early', '2001-12-16', null);
+  const g = { 'real-2026': { allTime: { gross: 999, performances: 7, attendance: 70 } }, early: { allTime: { gross: null, performances: null, attendance: null } } };
+  const history = hist({ early: ['2001-12-16', '2001-12-30', ROW], 'real-2026': ['2026-08-30', '2026-10-04', ROW] });
+  const fills = fillClearedFromHistory(g, [real, early], history, [], { now: NOW });
+  assert.deepEqual(g['real-2026'].allTime, { gross: 999, performances: 7, attendance: 70 });
+  assert.equal(g['real-2026'].allTimeSource, undefined);
+  assert.equal(g.early.allTime.gross, null);
+  assert.equal(fills.length, 0);
+});

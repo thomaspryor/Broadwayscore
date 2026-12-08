@@ -1,5 +1,7 @@
 'use client';
 
+import { useId, useState, type ReactNode } from 'react';
+
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { ensureHttps } from '@/lib/url-utils';
 import { buildAffiliateUrl, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
@@ -57,6 +59,85 @@ function ExternalLinkIcon() {
 
 
 
+// Each option is folded on every screen size (owner, 2026-12-07: the lottery,
+// rush and standing room blocks were too tall on phones): name, price, when,
+// and the action link stay visible; rules and location sit behind "Details".
+const TONES = {
+  purple: { box: 'bg-purple-500/15 border-purple-500/20', title: 'text-purple-300', link: 'text-purple-400 hover:text-purple-300' },
+  amber: { box: 'bg-amber-500/15 border-amber-500/20', title: 'text-amber-300', link: 'text-amber-400 hover:text-amber-300' },
+  emerald: { box: 'bg-emerald-500/15 border-emerald-500/20', title: 'text-emerald-300', link: 'text-emerald-400 hover:text-emerald-300' },
+  blue: { box: 'bg-blue-500/15 border-blue-500/20', title: 'text-blue-300', link: 'text-blue-400 hover:text-blue-300' },
+  pink: { box: 'bg-pink-500/15 border-pink-500/20', title: 'text-pink-300', link: 'text-pink-400 hover:text-pink-300' },
+  gray: { box: 'bg-gray-500/15 border-white/10', title: 'text-gray-300', link: 'text-gray-300 hover:text-white' },
+} as const;
+
+interface OptionLink { href: string; rel: string; label: string; onClick: () => void }
+
+function DiscountOption({ tone, icon, title, price, time, location, instructions, link }: {
+  tone: keyof typeof TONES; icon: ReactNode; title: string; price: string;
+  time?: string | null; location?: string | null; instructions?: string | null; link?: OptionLink | null;
+}) {
+  const [open, setOpen] = useState(false);
+  const detailsId = useId();
+  const t = TONES[tone];
+  const hasDetails = !!(location || instructions);
+  const toggle = hasDetails ? (
+    <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={detailsId}
+      aria-label={`${open ? 'Hide' : 'Show'} ${title} details`}
+      className="relative inline-flex items-center justify-end gap-1 text-xs font-semibold text-gray-300 hover:text-white before:content-[''] before:absolute before:-inset-x-3 before:-inset-y-3.5"
+      data-testid="discount-option-toggle">
+      {open ? 'Less' : 'Details'}
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" className={open ? 'rotate-180' : ''}>
+        <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  ) : null;
+  // With no action link, the toggle rides on the time line instead of taking
+  // a line of its own.
+  const toggleOnTimeLine = !link && !!time && !!toggle;
+  return (
+    <div className={`${t.box} border rounded-lg px-3.5 py-3`} data-testid="discount-option">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          {icon}
+          <h3 className={`font-semibold ${t.title} truncate`}>{title}</h3>
+        </div>
+        <span className="text-lg font-bold text-white shrink-0">{price}</span>
+      </div>
+      {time && (
+        <div className="flex items-start gap-2 text-gray-400 text-sm mt-1.5">
+          <span className="shrink-0 mt-0.5"><ClockIcon /></span>
+          <span className={`flex-1 min-w-0 ${open || !hasDetails ? '' : 'line-clamp-2'}`}>{time}</span>
+          {toggleOnTimeLine && <span className="shrink-0 self-end -my-3">{toggle}</span>}
+        </div>
+      )}
+      {hasDetails && (
+        <div id={detailsId} hidden={!open} className="space-y-1.5 text-sm text-gray-400 mt-1.5" data-testid="discount-option-details">
+          {location && (
+            <div className="flex items-start gap-2">
+              <span className="shrink-0 mt-0.5"><LocationIcon /></span>
+              <span>{location}</span>
+            </div>
+          )}
+          {instructions && <p>{instructions}</p>}
+        </div>
+      )}
+      {(link || (toggle && !toggleOnTimeLine)) && (
+        <div className="flex items-center justify-between gap-3 text-sm -mb-2">
+          {link ? (
+            <a href={link.href} target="_blank" rel={link.rel} onClick={link.onClick}
+              className={`inline-flex items-center gap-1.5 font-medium transition-colors ${t.link}`}>
+              {link.label}
+              <ExternalLinkIcon />
+            </a>
+          ) : <span />}
+          {toggle}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function LotteryRushCard({ data, showId, showName, showStatus, showCategory, showVenue }: LotteryRushCardProps) {
   const currency = getCurrencySymbol(showCategory, showVenue);
   // Don't show for closed shows
@@ -69,8 +150,14 @@ export default function LotteryRushCard({ data, showId, showName, showStatus, sh
   // Don't render if no options available
   if (!hasLottery && !hasRush && !hasSRO) return null;
 
+  const linkFor = (rawUrl: string | undefined | null, platform: string | undefined | null, pageType: 'lottery' | 'rush', label: string): OptionLink | null => {
+    if (!rawUrl) return null;
+    const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(rawUrl)!, platform || '', pageType);
+    return { href: url, rel: affiliateRel(isAffiliate), label, onClick: () => trackTicketClick({ showId, showName, platform: platform || '', pageType, showStatus, isAffiliate }) };
+  };
+
   return (
-    <section id="discount-tickets" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-4 sm:mb-6 scroll-mt-20" aria-labelledby="lottery-rush-heading">
+    <section className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-4 sm:mb-6" aria-labelledby="lottery-rush-heading">
       {/* Unified section-card chrome: icon + eyebrow title */}
       <header className="flex items-center justify-between gap-3 mb-4">
         <h2 id="lottery-rush-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0 inline-flex items-center gap-2">
@@ -79,205 +166,34 @@ export default function LotteryRushCard({ data, showId, showName, showStatus, sh
         </h2>
       </header>
 
-      <div className="space-y-4">
-        {/* Lottery Section */}
+      <div className="space-y-2.5">
         {data.lottery && (
-          <div className="bg-purple-500/15 border border-purple-500/20 rounded-lg p-4 hover:bg-purple-500/20 transition-colors">
-            <div className="flex items-start justify-between gap-3 mb-2">
-              <div className="flex items-center gap-2">
-                <DiceIcon />
-                <h3 className="font-semibold text-purple-300">Digital Lottery</h3>
-              </div>
-              <span className="text-xl font-bold text-white">{currency}{data.lottery.price}</span>
-            </div>
-            <div className="space-y-2 text-sm">
-              {data.lottery.time && (
-              <div className="flex items-start gap-2 text-gray-400">
-                <ClockIcon />
-                <span>{data.lottery.time}</span>
-              </div>
-              )}
-              {data.lottery.instructions && <p className="text-gray-400">{data.lottery.instructions}</p>}
-              {data.lottery.url && (() => {
-                const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(data.lottery.url)!, data.lottery.platform || '', 'lottery');
-                return (
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel={affiliateRel(isAffiliate)}
-                    className="inline-flex items-center gap-1.5 text-purple-400 hover:text-purple-300 font-medium transition-colors mt-1"
-                    onClick={() => trackTicketClick({ showId, showName, platform: data.lottery!.platform || '', pageType: 'lottery', showStatus, isAffiliate })}
-                  >
-                    {data.lottery.platform ? `Enter on ${data.lottery.platform}` : 'Enter lottery'}
-                    <ExternalLinkIcon />
-                  </a>
-                );
-              })()}
-            </div>
-          </div>
+          <DiscountOption tone="purple" icon={<DiceIcon />} title="Digital Lottery" price={`${currency}${data.lottery.price}`}
+            time={data.lottery.time} instructions={data.lottery.instructions}
+            link={linkFor(data.lottery.url, data.lottery.platform, 'lottery', data.lottery.platform ? `Enter on ${data.lottery.platform}` : 'Enter lottery')} />
         )}
-
-        {/* Special Lottery (e.g., anniversary lottery) */}
         {data.specialLottery && (
-          <div className="bg-amber-500/15 border border-amber-500/20 rounded-lg p-4 hover:bg-amber-500/20 transition-colors">
-            <div className="flex items-start justify-between gap-3 mb-2">
-              <div className="flex items-center gap-2">
-                <DiceIcon />
-                <h3 className="font-semibold text-amber-300">{data.specialLottery.name}</h3>
-              </div>
-              <span className="text-xl font-bold text-white">{currency}{data.specialLottery.price}</span>
-            </div>
-            <div className="space-y-2 text-sm">
-              {data.specialLottery.instructions && <p className="text-gray-400">{data.specialLottery.instructions}</p>}
-              {data.specialLottery.url && (() => {
-                const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(data.specialLottery.url)!, data.specialLottery.platform || '', 'lottery');
-                return (
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel={affiliateRel(isAffiliate)}
-                    className="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-medium transition-colors mt-1"
-                    onClick={() => trackTicketClick({ showId, showName, platform: data.specialLottery!.platform || '', pageType: 'lottery', showStatus, isAffiliate })}
-                  >
-                    {data.specialLottery.platform ? `Enter on ${data.specialLottery.platform}` : 'Enter lottery'}
-                    <ExternalLinkIcon />
-                  </a>
-                );
-              })()}
-            </div>
-          </div>
+          <DiscountOption tone="amber" icon={<DiceIcon />} title={data.specialLottery.name} price={`${currency}${data.specialLottery.price}`}
+            instructions={data.specialLottery.instructions}
+            link={linkFor(data.specialLottery.url, data.specialLottery.platform, 'lottery', data.specialLottery.platform ? `Enter on ${data.specialLottery.platform}` : 'Enter lottery')} />
         )}
-
-        {/* Rush Section */}
         {data.rush && (
-          <div className="bg-emerald-500/15 border border-emerald-500/20 rounded-lg p-4 hover:bg-emerald-500/20 transition-colors">
-            <div className="flex items-start justify-between gap-3 mb-2">
-              <div className="flex items-center gap-2">
-                <TicketIcon />
-                <h3 className="font-semibold text-emerald-300">
-                  {data.rush.type === 'general' ? 'Box Office Rush' : 'Rush Tickets'}
-                </h3>
-              </div>
-              <span className="text-xl font-bold text-white">{currency}{data.rush.price}</span>
-            </div>
-            <div className="space-y-2 text-sm">
-              {data.rush.time && (
-              <div className="flex items-start gap-2 text-gray-400">
-                <ClockIcon />
-                <span>{data.rush.time}</span>
-              </div>
-              )}
-              {data.rush.location && (
-                <div className="flex items-start gap-2 text-gray-400">
-                  <LocationIcon />
-                  <span>{data.rush.location}</span>
-                </div>
-              )}
-              {data.rush.instructions && <p className="text-gray-400">{data.rush.instructions}</p>}
-              {data.rush.url && (() => {
-                const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(data.rush.url)!, data.rush.platform || '', 'rush');
-                return (
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel={affiliateRel(isAffiliate)}
-                    className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-medium transition-colors mt-1"
-                    onClick={() => trackTicketClick({ showId, showName, platform: data.rush!.platform || '', pageType: 'rush', showStatus, isAffiliate })}
-                  >
-                    {data.rush.platform ? `Get on ${data.rush.platform}` : 'More info'}
-                    <ExternalLinkIcon />
-                  </a>
-                );
-              })()}
-            </div>
-          </div>
+          <DiscountOption tone="emerald" icon={<TicketIcon />} title={data.rush.type === 'general' ? 'Box Office Rush' : 'Rush Tickets'} price={`${currency}${data.rush.price}`}
+            time={data.rush.time} location={data.rush.location} instructions={data.rush.instructions}
+            link={linkFor(data.rush.url, data.rush.platform, 'rush', data.rush.platform ? `Get on ${data.rush.platform}` : 'More info')} />
         )}
-
-        {/* Digital Rush (separate from box office rush) */}
         {data.digitalRush && (
-          <div className="bg-blue-500/15 border border-blue-500/20 rounded-lg p-4 hover:bg-blue-500/20 transition-colors">
-            <div className="flex items-start justify-between gap-3 mb-2">
-              <div className="flex items-center gap-2">
-                <TicketIcon />
-                <h3 className="font-semibold text-blue-300">Digital Rush</h3>
-              </div>
-              <span className="text-xl font-bold text-white">{currency}{data.digitalRush.price}</span>
-            </div>
-            <div className="space-y-2 text-sm">
-              {data.digitalRush.time && (
-              <div className="flex items-start gap-2 text-gray-400">
-                <ClockIcon />
-                <span>{data.digitalRush.time}</span>
-              </div>
-              )}
-              {data.digitalRush.instructions && <p className="text-gray-400">{data.digitalRush.instructions}</p>}
-              {data.digitalRush.url && (() => {
-                const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(data.digitalRush.url)!, data.digitalRush.platform || '', 'rush');
-                return (
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel={affiliateRel(isAffiliate)}
-                    className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 font-medium transition-colors mt-1"
-                    onClick={() => trackTicketClick({ showId, showName, platform: data.digitalRush!.platform || '', pageType: 'rush', showStatus, isAffiliate })}
-                  >
-                    {data.digitalRush.platform ? `Get on ${data.digitalRush.platform}` : 'Get rush tickets'}
-                    <ExternalLinkIcon />
-                  </a>
-                );
-              })()}
-            </div>
-          </div>
+          <DiscountOption tone="blue" icon={<TicketIcon />} title="Digital Rush" price={`${currency}${data.digitalRush.price}`}
+            time={data.digitalRush.time} instructions={data.digitalRush.instructions}
+            link={linkFor(data.digitalRush.url, data.digitalRush.platform, 'rush', data.digitalRush.platform ? `Get on ${data.digitalRush.platform}` : 'Get rush tickets')} />
         )}
-
-        {/* Student Rush */}
         {data.studentRush && (
-          <div className="bg-pink-500/15 border border-pink-500/20 rounded-lg p-4 hover:bg-pink-500/20 transition-colors">
-            <div className="flex items-start justify-between gap-3 mb-2">
-              <div className="flex items-center gap-2">
-                <TicketIcon />
-                <h3 className="font-semibold text-pink-300">Student Rush</h3>
-              </div>
-              <span className="text-xl font-bold text-white">{currency}{data.studentRush.price}</span>
-            </div>
-            <div className="space-y-2 text-sm">
-              {data.studentRush.time && (
-              <div className="flex items-start gap-2 text-gray-400">
-                <ClockIcon />
-                <span>{data.studentRush.time}</span>
-              </div>
-              )}
-              {data.studentRush.location && (
-                <div className="flex items-start gap-2 text-gray-400">
-                  <LocationIcon />
-                  <span>{data.studentRush.location}</span>
-                </div>
-              )}
-              {data.studentRush.instructions && <p className="text-gray-400">{data.studentRush.instructions}</p>}
-            </div>
-          </div>
+          <DiscountOption tone="pink" icon={<TicketIcon />} title="Student Rush" price={`${currency}${data.studentRush.price}`}
+            time={data.studentRush.time} location={data.studentRush.location} instructions={data.studentRush.instructions} />
         )}
-
-        {/* Standing Room */}
         {data.standingRoom && (
-          <div className="bg-gray-500/15 border border-white/10 rounded-lg p-4 hover:bg-gray-500/20 transition-colors">
-            <div className="flex items-start justify-between gap-3 mb-2">
-              <div className="flex items-center gap-2">
-                <TicketIcon />
-                <h3 className="font-semibold text-gray-300">Standing Room</h3>
-              </div>
-              <span className="text-xl font-bold text-white">{currency}{data.standingRoom.price}</span>
-            </div>
-            <div className="space-y-2 text-sm">
-              {data.standingRoom.time && (
-              <div className="flex items-start gap-2 text-gray-400">
-                <ClockIcon />
-                <span>{data.standingRoom.time}</span>
-              </div>
-              )}
-              {data.standingRoom.instructions && <p className="text-gray-400">{data.standingRoom.instructions}</p>}
-            </div>
-          </div>
+          <DiscountOption tone="gray" icon={<TicketIcon />} title="Standing Room" price={`${currency}${data.standingRoom.price}`}
+            time={data.standingRoom.time} instructions={data.standingRoom.instructions} />
         )}
       </div>
       <p className="text-[10px] text-fg-muted mt-3">Some links may earn us a commission at no extra cost to you.</p>

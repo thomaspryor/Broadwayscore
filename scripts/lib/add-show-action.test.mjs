@@ -213,7 +213,7 @@ test('BRO-6629: execute-approved-fix wires added shows to a capped gather dispat
   const wf = fs.readFileSync(new URL('../../.github/workflows/execute-approved-fix.yml', import.meta.url), 'utf8');
   const js = fs.readFileSync(new URL('../execute-approved-fix.js', import.meta.url), 'utf8');
   assert.match(js, /output\('gather_show_ids', gatherableAddedShowIds\(addedShows\)/);
-  assert.match(js, /if \(result\.ok \|\| \/already exists\/\.test\(result\.reason \|\| ''\)\) addedShows\.push\(action\.show\)/);
+  assert.match(js, /if \(addShowRowIsPresent\(action\.show, result\)\) addedShows\.push\(action\.show\)/);
   assert.match(wf, /rerun this workflow to gather/);
   assert.match(wf, /steps\.exec\.outputs\.gather_show_ids != ''/);
   assert.match(wf, /capped-workflow-dispatch\.js --workflow=gather-reviews\.yml/);
@@ -265,3 +265,28 @@ test('refuses a local image pointer whose file is not on disk (BRO-6881)', () =>
     assert.equal(newRowDuplicate([kept], { ...long, closingDate: '2026-09-20' }, []), null);
   });
 }
+
+test('BRO-8968: a slug collision does not queue the never-added id for gather', () => {
+  const { addShowRowIsPresent } = require('./add-show-action.js');
+  const show = { id: 'stick-man-off-west-end-2025', slug: 'stick-man-off-west-end' };
+  assert.equal(addShowRowIsPresent(show, { ok: true }), true);
+  assert.equal(addShowRowIsPresent(show, { ok: false, reason: 'add-show: id "stick-man-off-west-end-2025" already exists' }), true, 'rerun finds its own row');
+  assert.equal(addShowRowIsPresent(show, { ok: false, reason: 'add-show: slug "stick-man-off-west-end" already exists' }), false, 'another row holds the slug');
+  assert.equal(addShowRowIsPresent(show, { ok: false, reason: 'add-show: id "other-id" already exists' }), false);
+  assert.equal(addShowRowIsPresent(show, undefined), false);
+  assert.equal(addShowRowIsPresent(show, { ok: false }), false, 'refusal with no reason');
+  assert.equal(addShowRowIsPresent(show, { ok: false, reason: 'add-show: missing required field "venue"' }), false, 'unrelated refusal');
+  assert.equal(addShowRowIsPresent({}, { ok: false, reason: 'add-show: id "undefined" already exists' }), false, 'row without an id');
+});
+
+test('BRO-8968: the predicate reads the REAL applyAddShow refusals (a reworded message must fail here)', () => {
+  const { addShowRowIsPresent } = require('./add-show-action.js');
+  const show = { ...base() };
+  const idHeld = applyAddShow([{ id: show.id, slug: 'other' }], { show });
+  const slugHeld = applyAddShow([{ id: 'other', slug: show.slug }], { show });
+  assert.equal(idHeld.ok, false);
+  assert.equal(slugHeld.ok, false);
+  assert.equal(addShowRowIsPresent(show, idHeld), true, 'id already present: a rerun gathers it');
+  assert.equal(addShowRowIsPresent(show, slugHeld), false, 'slug held by another row: id never written');
+  assert.equal(addShowRowIsPresent(show, applyAddShow([], { show })), true, 'fresh add');
+});

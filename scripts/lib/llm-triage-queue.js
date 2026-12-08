@@ -46,7 +46,65 @@ function parseLedger(text) {
  * @param {Array<{id, ts}>} ledgerRows previous rows
  * @returns {{ids: string[], eligible: number, cooling: number}}
  */
-function selectQueue(board, ledgerRows, { nowMs, cap = CAP, cooldownDays = COOLDOWN_DAYS, categories = CATEGORIES } = {}) {
+// BRO-8966 aging rule: P3/P4 cards nobody has touched in AGED_DAYS get a "still needed?" triage.
+// Owner rows and date waits are left out (their own handlers ask or wait); llm-triage's own rows are
+// already in the queue. "Touched" ignores machine comments (updatedAt is bumped by automation).
+const AGED_DAYS = 45;
+const AGED_PER_NIGHT = 3;
+const AGED_PRIORITIES = new Set([3, 4]);
+const AGED_SKIP_CATEGORIES = new Set(['waiting-owner', 'owner-question-unclear', 'owner-gated-no-question', 'parked-real-block', 'being-worked', 'started-idle', 'dated-future', 'dated-past', 'scheduled']);
+
+/** PURE. Newest non-machine activity on a raw board issue (created, or a person's/session's comment), ms. */
+function lastHumanTouchMs(issue) {
+  const { isMachineComment } = require('./cloud-worker-pick.js');
+  const { isRecheckIgnorableComment } = require('./autonomous-recheck-core.js');
+  let t = Date.parse(issue && issue.createdAt) || 0;
+  for (const c of (issue && issue.comments && issue.comments.nodes) || []) {
+    const body = String((c && c.body) || '');
+    if (isMachineComment(body) || isRecheckIgnorableComment(body)) continue;
+    const at = Date.parse(c.createdAt) || 0;
+    if (at > t) t = at;
+  }
+  return t;
+}
+
+// fetchOpenBoard reads comments(first: 100): a full page may hide a newer human comment (board-hygiene.js COMMENT_PAGE).
+const COMMENT_PAGE = 100;
+
+/**
+ * PURE. Aged low-priority cards from the raw open board (fetchOpenBoard), least recently touched
+ * first. categoryOf: Map id -> board category. Excludes llm-triage's own rows (owned).
+ * ONE read per card (ship-check): a card with an aged ledger row newer than its last human touch
+ * already had its "still needed?" read and is skipped until a person touches it again, so the
+ * same few cards cannot hold the aged slots forever.
+ */
+function selectAgedLowPriority(openIssues, { nowMs, categoryOf = new Map(), categories = CATEGORIES, agedDays = AGED_DAYS, ledgerRows = [] } = {}) {
+  if (!Number.isFinite(nowMs)) throw new Error('selectAgedLowPriority needs nowMs');
+  const owned = new Set(ownedCategories(categories));
+  const agedReadAt = new Map();
+  for (const r of ledgerRows || []) {
+    if (!r || !r.aged || !r.id || r.error) continue;
+    const t = Date.parse(r.ts);
+    if (Number.isFinite(t) && t > (agedReadAt.get(r.id) || 0)) agedReadAt.set(r.id, t);
+  }
+  const rows = [];
+  for (const issue of openIssues || []) {
+    if (!issue || !/^BRO-\d+$/.test(issue.identifier || '')) continue;
+    if (!AGED_PRIORITIES.has(Number(issue.priority))) continue;
+    if (issue.state && issue.state.type === 'started') continue;
+    const category = categoryOf.get(issue.identifier) || null;
+    if (!category || owned.has(category) || AGED_SKIP_CATEGORIES.has(category)) continue;
+    if (((issue.comments && issue.comments.nodes) || []).length >= COMMENT_PAGE) continue;
+    const touched = lastHumanTouchMs(issue);
+    if (nowMs - touched < agedDays * DAY_MS) continue;
+    if ((agedReadAt.get(issue.identifier) || 0) > touched) continue;
+    rows.push({ id: issue.identifier, touched });
+  }
+  rows.sort((a, b) => a.touched - b.touched || a.id.localeCompare(b.id));
+  return rows.map((r) => r.id);
+}
+
+function selectQueue(board, ledgerRows, { nowMs, cap = CAP, cooldownDays = COOLDOWN_DAYS, categories = CATEGORIES, aged = [], agedPerNight = AGED_PER_NIGHT } = {}) {
   if (!Number.isFinite(nowMs)) throw new Error('selectQueue needs nowMs');
   const owned = new Set(ownedCategories(categories));
   const lastSeen = new Map();
@@ -63,7 +121,13 @@ function selectQueue(board, ledgerRows, { nowMs, cap = CAP, cooldownDays = COOLD
   // oldest-first would let the oldest cap*cooldown cards rotate forever and starve new ones.
   const seen = (c) => lastSeen.get(c.identifier) || 0;
   fresh.sort((a, b) => seen(a) - seen(b) || (Date.parse(a.createdAt) || 0) - (Date.parse(b.createdAt) || 0) || a.identifier.localeCompare(b.identifier));
-  return { ids: fresh.slice(0, Math.max(0, cap)).map((c) => c.identifier), eligible: eligible.length, cooling: eligible.length - fresh.length };
+  // BRO-8966: aged cards take up to agedPerNight of the cap; the rest stay with the owned rows.
+  const coolOk = (id) => !(lastSeen.has(id) && nowMs - lastSeen.get(id) < cooldownDays * DAY_MS - COOLDOWN_SLACK_MS);
+  const ownIds = new Set(eligible.map((c) => c.identifier));
+  const agedPick = (aged || []).filter((id) => !ownIds.has(id) && coolOk(id)).slice(0, Math.max(0, Math.min(agedPerNight, cap)));
+  const own = fresh.slice(0, Math.max(0, cap - agedPick.length)).map((c) => c.identifier);
+  // Aged first: they are few, and the run's deadline would otherwise always cut them (ship-check).
+  return { ids: [...agedPick, ...own], aged: agedPick, eligible: eligible.length, cooling: eligible.length - fresh.length };
 }
 
 const clip = (s, n) => (s == null ? null : String(s).slice(0, n));
@@ -79,7 +143,7 @@ const enumOrNull = (x, set) => (set.has(x) ? x : null);
 const errorKind = (e) => clip(String(e).split(/[:\n]/)[0].replace(/[^\w .\-]/g, ''), 60);
 
 /** One public ledger row from an llm-triage result row ({id, facts?, verdict?, error?}). */
-function ledgerRow(result, { ts, source, runId = null, model = null, category = null }) {
+function ledgerRow(result, { ts, source, runId = null, model = null, category = null, aged = false }) {
   const v = result.verdict || null;
   const f = result.facts || {};
   return {
@@ -93,6 +157,8 @@ function ledgerRow(result, { ts, source, runId = null, model = null, category = 
     blocked_on: v ? idOrNull(v.blocked_on) : null,
     facts: { verify: enumOrNull(f.VERIFY_RESULT, FACT_STATES), condition: enumOrNull(f.CONDITION_STATE, FACT_STATES), landed: f.LANDINGS ? !/^none\b/i.test(String(f.LANDINGS)) : null },
     error: result.error ? errorKind(result.error) : null,
+    // BRO-8966: picked by the aging rule, not by its row.
+    ...(aged ? { aged: true } : {}),
     // BRO-8796: what --apply did with a release verdict ('released' or a skip enum); absent on report-only runs.
     ...(result.apply ? { apply: APPLY_OUTCOMES.has(result.apply) ? result.apply : 'unknown' } : {}),
   };
@@ -112,4 +178,5 @@ function questionsFromResults(results) {
 }
 
 module.exports = {
+  AGED_DAYS, AGED_PER_NIGHT, lastHumanTouchMs, selectAgedLowPriority,
   questionsFromResults, CAP, COOLDOWN_DAYS, ERROR_COOLDOWN_DAYS, LEDGER_PATH, ownedCategories, parseLedger, selectQueue, ledgerRow };

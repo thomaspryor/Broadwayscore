@@ -125,3 +125,32 @@ describe('findNeverRunWorkflows', () => {
     assert.deepStrictEqual(offenders, []);
   });
 });
+
+describe('never-run-ok exemption (BRO-8728)', () => {
+  const { hasNeverRunOkMarker } = require('../../scripts/lib/workflow-run-coverage.js');
+  test('exemptFiles are not flagged, others still are', () => {
+    const offenders = findNeverRunWorkflows({
+      workflows: [
+        { file: 'llm-evaluate.yml', createdAt: isoDaysAgo(90) },
+        { file: 'ingest-urls.yml', createdAt: isoDaysAgo(90) },
+      ],
+      runCountsByFile: {},
+      now: NOW,
+      exemptFiles: ['llm-evaluate.yml'],
+    });
+    assert.deepStrictEqual(offenders, ['ingest-urls.yml']);
+  });
+  test('marker needs a reason', () => {
+    assert.equal(hasNeverRunOkMarker('name: X\n# never-run-ok: manual tool\non:\n'), true);
+    assert.equal(hasNeverRunOkMarker('name: X\n# never-run-ok:\non:\n'), false);
+    assert.equal(hasNeverRunOkMarker('name: X\non:\n'), false);
+    const body = 'name: X\non:\n' + 'x: 1\n'.repeat(20) + '      # never-run-ok: copied in a script\n';
+    assert.equal(hasNeverRunOkMarker(body), false);
+  });
+  test('the four kept manual tools carry the marker', async () => {
+    const fs = await import('node:fs');
+    for (const f of ['llm-evaluate', 'get-gpt-plan-review', 'audit-creative-team', 'backfill-playwright-credits', 'collect-soft-paywall']) {
+      assert.equal(hasNeverRunOkMarker(fs.readFileSync(`.github/workflows/${f}.yml`, 'utf8')), true, f);
+    }
+  });
+});

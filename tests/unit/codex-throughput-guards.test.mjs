@@ -174,3 +174,29 @@ test('a REJECT the run had no time to fix does not start the 14-day wait, but st
   assert.equal(f({ raw: 'mac-or-private' }), 'mac-or-private', 'a specific blocker wins');
   assert.match(runnerSrc(), /R\.outOfTimeBounceClass\(\{ \.\.\.rejectOutOfTime, raw: bounceClassRaw \}\)/, 'the runner labels bounces through the helper');
 });
+
+// BRO-8916: 30 of ~44 classed Codex send-backs in a week were blocked-no-change. Replay over the last 30 days
+// (66 such cards): the picker skipped 3 before this change and 25 after; of the 52 cards Codex closed or partly
+// landed in the same weeks, the same one (a Dependabot landing) was skipped before and after.
+const fit = (over) => R.codexCardFit({ title: 'Fix the thing', description: '', verify: '', comments: [], canDispatch: true, dataRouteLocked: false, reviewTextsLocked: false, ...over });
+
+test('a recurrence-detector --check-class card is skipped: its quiet window cannot be shortened by code', () => {
+  const verify = 'node scripts/recurrence-detector.js --check-class stuck-pipeline-items --quiet';
+  assert.equal(fit({ title: 'Root cause: "Stuck pipeline items" keeps coming back (5 cards in 30 days)', description: `## Acceptance criteria\n\nVERIFY: ${verify}` }).skip, 'recurrence-quiet-window');
+  assert.equal(fit({ title: 'Root cause: x keeps coming back', description: 'no verify line here', verify }).skip, 'recurrence-quiet-window', 'the verify argument counts too');
+  assert.equal(fit({ title: 'Root cause: x', description: `CODEX-OK\nVERIFY: ${verify}` }).skip, null, 'CODEX-OK lifts it');
+  assert.notEqual(fit({ title: 'Fix recurrence detector output', description: 'Edit scripts/recurrence-detector.js to print the class name.' }).skip, 'recurrence-quiet-window');
+});
+
+test('a card that checks the first scheduled run, or sits in the app repo or ~/.claude, is skipped', () => {
+  assert.equal(fit({ title: 'Check the first scheduled Monday growth brief run (BRO-8688 follow-up)' }).skip, 'waits-on-later-event');
+  assert.equal(fit({ title: 'Feedback autopilot requeues items', description: 'Repo: \\~/BroadwayScorecard-app. scripts/feedback/overnight.js' }).skip, 'other-repo');
+  assert.equal(fit({ title: 'Cloud parity drift: 7 repo copies differ from ~/.claude' }).skip, 'other-repo');
+});
+
+test('cards Codex really closed in the replay window are not skipped by the new rules', () => {
+  for (const title of ['BSC Daily: Data freshness: shows missing poster/synopsis/tickets', 'Tour candidate: A Christmas Carol national tour', 'Recheck 2026-11-29: 1 done claim no longer hold on main', 'Fix scheduled run: audit-provisional-venues.yml red (the-merry-wives-of-windsor-2026 venue)', 'Live-data test failing: hub shows with a closingDate carry a closingDateSource']) {
+    const r = fit({ title, description: 'VERIFY: node --test scripts/lib/some.test.mjs' });
+    assert.ok(!['recurrence-quiet-window', 'other-repo', 'waits-on-later-event'].includes(r.skip), `${title}: ${r.skip}`);
+  }
+});

@@ -50,7 +50,7 @@ const { untrackedPersistentRowsResult, ROW_NAME: UNTRACKED_ROWS_ROW_NAME } = req
 const { uncardedDigestRowsResult, ROW_NAME: UNCARDED_DIGEST_ROW_NAME } = require('./lib/uncarded-digest-rows.js');
 // BRO-5168: card filings per run for failing rows with no playbook route.
 const MAX_UNROUTED_FILINGS_PER_RUN = 4;
-const { routeAlert, resolveQuietConditions, resolveAbsentConditions, readDispatchAttempts, peekDigestQueue, clearDigestQueue, toSnapshotQueuedRow } = require('./lib/owner-alert-router.js');
+const { routeAlert, resolveQuietConditions, resolveAbsentConditions, readDispatchAttempts, peekDigestQueue, clearDigestQueue, removeExactDigestLines, digestSpoolMode, toSnapshotQueuedRow } = require('./lib/owner-alert-router.js');
 const { clearedHealthCheckKeys } = require('./lib/health-row-check-cmd.js');
 const { summarizeFailureStreak, deadmanShouldPage } = require('./lib/alert-dispatch-streak.js');
 const { readOwnerEmailLog } = require('./lib/discord-notify.js');
@@ -3690,11 +3690,12 @@ function checkInfraReviewGate() {
 // computeSkepticReviewDigest() (scripts/lib/skeptic-review-digest.js), which returns only 'pass' or 'warn',
 // never 'error', so there is no unreachable error state. Non-paging gate telemetry (BRO-7843): where the log
 // is absent it says plainly that it cannot measure here, and the real counts show wherever the gate fires.
-function checkSkepticReview() {
-  const logPath = path.join(infraReviewLedgerRoot(), '.cache', 'skeptic-review-stop.log');
+// root: tests pass a fixture dir so they never read the live ledger (BRO-8998 live-data-lane).
+function checkSkepticReview(root = infraReviewLedgerRoot()) {
+  const logPath = path.join(root, '.cache', 'skeptic-review-stop.log');
   if (!fs.existsSync(logPath)) {
     // CI and ephemeral cloud containers never have the log: count the gate's hits from the committed session-retro rows.
-    const retroPath = path.join(infraReviewLedgerRoot(), 'data', 'audit', 'session-retro.jsonl');
+    const retroPath = path.join(root, 'data', 'audit', 'session-retro.jsonl');
     if (fs.existsSync(retroPath)) {
       const { computeSkepticFromRetro } = require('./lib/skeptic-review-digest.js');
       return [runCheck('Skeptic review: gate telemetry', () => computeSkepticFromRetro(readJsonlBestEffort(retroPath), Date.now()))];
@@ -3709,7 +3710,7 @@ function checkSkepticReview() {
   }
   const { computeSkepticReviewDigest, skepticOutcomesFromRetro } = require('./lib/skeptic-review-digest.js');
   // BRO-7872: also show whether ship-check skeptic gaps were answered (session-retro rows carry `skeptic`).
-  const retroPath = path.join(infraReviewLedgerRoot(), 'data', 'audit', 'session-retro.jsonl');
+  const retroPath = path.join(root, 'data', 'audit', 'session-retro.jsonl');
   const outcomes = fs.existsSync(retroPath) ? skepticOutcomesFromRetro(readJsonlBestEffort(retroPath), Date.now()) : null;
   return [runCheck('Skeptic review: gate telemetry', () => computeSkepticReviewDigest(readJsonlBestEffort(logPath), outcomes))];
 }
@@ -4676,6 +4677,55 @@ function checkTourAutomation() {
 // scripts/lib/health-row-probe.js's live re-check only re-runs
 // computeCoreHealthResults (task #799 — moved here so the live probe can see
 // it, same file main() and the probe already share for exactly this reason).
+// BRO-8949 (owner 2026-12-08: no backlog may wait for someone to ask). The Mac's gap-recovery nightly runs
+// scripts/backlog-forecast.js and publishes each backlog's verdict on its row in
+// data/audit/gap-recovery-nightly.jsonl; this daily check turns every backlog that will not finish within the
+// forecast limit (14 days) into an error row. Rows without a forecast (older code) add nothing; a stale row is
+// already its own alert (the nightly's missed-run line).
+const BACKLOG_FORECAST_PLAIN = {
+  'wayback-prefix-queue': 'Wayback archive lookups queue',
+  'gap-recovery-open': 'missing review texts',
+  'paid-fetch-queue': 'paid-fetch queue',
+  'sweep-serp-budget': 'link-sweep search budget',
+};
+const BACKLOG_FORECAST_STALE_H = 36;
+const BACKLOG_FORECAST_WIRED_AT = Date.parse('2026-12-08T12:00:00Z'); // first nightly after the wiring landed
+function backlogForecastResults(rows, now = Date.now()) {
+  const ran = (rows || []).filter((r) => r && r.status !== 'dry_run' && r.status !== 'disabled' && r.status !== 'busy');
+  const withF = ran.filter((r) => Array.isArray(r.backlogForecast));
+  const last = withF[withF.length - 1];
+  if (!last) {
+    const newest = ran[ran.length - 1];
+    return newest && Date.parse(newest.ts) > BACKLOG_FORECAST_WIRED_AT
+      ? [{ name: 'Backlog forecast: not measured', status: 'warn', message: 'The nightly ran but published no backlog forecast (it failed or the Mac runs old code)', hint: 'Check the gap-recovery nightly log for "backlog forecast skipped" (BRO-8949).' }]
+      : [];
+  }
+  const ageH = Math.round((now - Date.parse(last.ts)) / 36e5);
+  const latest = ran[ran.length - 1];
+  // A newer row without a forecast (the forecast threw) or an old forecast row: the verdicts below may be stale.
+  if (latest !== last || !(ageH <= BACKLOG_FORECAST_STALE_H) || !last.backlogForecast.length) {
+    return [{ name: 'Backlog forecast: not measured', status: 'warn', message: `The latest backlog forecast is ${ageH}h old${latest !== last ? ' (the newest nightly row has none: the forecast failed there)' : ''}${!last.backlogForecast.length ? ' and measured no backlog (its sources were unreadable)' : ''}; backlogs are unmeasured`, hint: 'Check the gap-recovery nightly log for "backlog forecast skipped"; run node scripts/backlog-forecast.js on the Mac (BRO-8949).' }];
+  }
+  const notMeasured = (last.backlogForecastNotes || []).length
+    ? [{ name: 'Backlog forecast: not measured', status: 'warn', message: `Part of the forecast could not be measured: ${last.backlogForecastNotes.join('; ').slice(0, 300)}`, hint: 'Run node scripts/backlog-forecast.js on the Mac (BRO-8949).' }]
+    : [];
+  return notMeasured.concat(last.backlogForecast.map((f) => {
+    const what = BACKLOG_FORECAST_PLAIN[f.name] || f.name;
+    const name = `Backlog forecast: ${what}`;
+    const size = f.size === null || f.size === undefined ? '' : `${f.size} left, `;
+    if (f.ok) return { name, status: 'pass', message: `${size}finishes within the limit${f.daysToEmpty !== null && f.daysToEmpty !== undefined ? ` (about ${Math.round(f.daysToEmpty)} days)` : ''} (nightly row ${ageH}h old)` };
+    const why = f.verdict === 'slow' ? (f.daysToEmpty === null || f.daysToEmpty === undefined ? 'never empties at the current pace' : `about ${Math.round(f.daysToEmpty)} days at the current pace`)
+      : f.verdict === 'stalled' ? 'no progress in the last day' : f.verdict === 'exhausted' ? 'budget used up' : 'nothing scheduled to drain it';
+    return { name, status: 'error', message: `FAIL: ${size}${why}, over the 14-day limit (nightly row ${ageH}h old)`, hint: 'Run node scripts/backlog-forecast.js on the Mac; fix the slow drainer (BRO-8949).' };
+  }));
+}
+function checkBacklogForecast() {
+  try {
+    const N = require('./lib/gap-recovery-nightly.js');
+    return backlogForecastResults(N.readNightlyRows()); // GAP_RECOVERY_NIGHTLY_PATH or data/audit/gap-recovery-nightly.jsonl
+  } catch (e) { return [{ name: 'Backlog forecast: not measured', status: 'warn', message: `Unmeasurable: ${String(e.message).slice(0, 120)}` }]; }
+}
+
 function checkObClosingBacklog() {
   try {
     const obReport = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/audit/ob-closing-candidates.json'), 'utf8'));
@@ -5042,7 +5092,7 @@ function coverageHolesResults(report, now = Date.now()) {
     out.push({
       name: 'Data: review coverage holes',
       status: 'warn',
-      message: `${t('A')} review(s) with no usable text, ${t('B')} rejected although verified as a review, ${t('C')} never scored, ${t('D')} with a blocked URL (${(c.D && c.D.published) || 0} published on the site), across ${report.shows != null ? report.shows : '?'} current shows`,
+      message: `Unexplained: ${unexplained('A')} review(s) with no usable text, ${unexplained('B')} rejected although verified as a review, ${unexplained('C')} never scored; ${t('D')} with a blocked URL (${(c.D && c.D.published) || 0} published on the site), across ${report.shows != null ? report.shows : '?'} current shows`,
       hint: 'node scripts/audit-coverage-holes.js --list=B (or A, C, D) prints the rows; fix them via data/pending-fixes (BRO-4838, BRO-4849).',
     });
   }
@@ -5145,6 +5195,7 @@ function earlyPublishDatesResults(report, now = Date.now()) {
   return out;
 }
 
+const REFUSED_CARD_GRACE_MS = 72 * 3600 * 1000;
 function cardVerifiabilityBacklogResults(drainMetric, linearReport, now = Date.now()) {
   const results = [];
   // BRO-5164: pass rows only from a fresh Linear report whose bucket was
@@ -5170,9 +5221,15 @@ function cardVerifiabilityBacklogResults(drainMetric, linearReport, now = Date.n
     });
   }
   if (linearReport && typeof linearReport === 'object') {
-    const refusedL = Array.isArray(linearReport.refused) ? linearReport.refused : [];
+    // BRO-8915: a card filed in the last 72h is still being written up; only older refused
+    // cards count, so new cards do not keep re-tripping the row (BRO-5457 looped on this).
+    const refusedAll = Array.isArray(linearReport.refused) ? linearReport.refused : [];
+    const ageMs = (c) => now - Date.parse(c && c.createdAt);
+    const refusedL = refusedAll.filter((c) => !(ageMs(c) >= 0 && ageMs(c) < REFUSED_CARD_GRACE_MS));
     if (refusedL.length === 0 && linearSwept && Array.isArray(linearReport.refused)) {
-      results.push({ name: 'Data: undispatchable Linear backlog cards', status: 'pass', message: `All ${linearReport.total != null ? linearReport.total : '?'} open Linear card(s) have a runnable acceptance-criteria command` });
+      results.push({ name: 'Data: undispatchable Linear backlog cards', status: 'pass', message: refusedAll.length
+        ? `No open Linear card older than 72h lacks a runnable acceptance-criteria command (${refusedAll.length} newer card(s) still in their write-up grace)`
+        : `All ${linearReport.total != null ? linearReport.total : '?'} open Linear card(s) have a runnable acceptance-criteria command` });
     }
     if (refusedL.length > 0) {
       const f = refusedL[0];
@@ -5707,7 +5764,25 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
   // if any of that throws (the ledger already marked those conditions
   // notified, so they are never re-queued). Cleared only after the snapshot
   // file is on disk.
-  const queuedDigestItems = peekDigestQueue();
+  const peekedDigestItems = peekDigestQueue();
+  // BRO-7583: re-read the ledger. A line whose condition resolved after it was
+  // queued is dropped (it filed cards for land branches that had already
+  // landed), and a land-branch refusal younger than LAND_GRACE_HOURS stays queued
+  // for the next digest (the pushing session usually fixes it within hours).
+  let digestQueueSplit = { surface: peekedDigestItems, resolved: [], held: [] };
+  try {
+    const { splitQueuedByLedger, currentLedgerConditions } = require('./lib/digest-queue-staleness.js');
+    // Holding needs exact-line removal (removeExactDigestLines): impossible
+    // for a keyless line or in spool mode, so either case holds nothing.
+    const canHold = !digestSpoolMode() && peekedDigestItems.every(q => q && q.conditionKey);
+    digestQueueSplit = splitQueuedByLedger(peekedDigestItems, currentLedgerConditions(), { hold: canHold });
+    if (digestQueueSplit.resolved.length || digestQueueSplit.held.length) {
+      console.log(`[Alert Router] digest queue: dropped ${digestQueueSplit.resolved.length} line(s) whose condition already resolved [${digestQueueSplit.resolved.map(q => q.conditionKey).join(', ')}]; held ${digestQueueSplit.held.length} land line(s) for the grace window [${digestQueueSplit.held.map(q => q.conditionKey).join(', ')}]`);
+    }
+  } catch (err) {
+    console.error(`[Alert Router] digest queue ledger re-check failed, surfacing every line: ${err.message}`);
+  }
+  const queuedDigestItems = digestQueueSplit.surface;
   const escapeHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   const subject = getDigestSubject(results, history, autoFixResults);
@@ -6204,7 +6279,14 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
   // the morning email reads from. Clearing any earlier (as the old
   // drainDigestQueue() call did) meant a throw anywhere above lost them for
   // good, since the ledger had already marked those conditions notified.
-  if (queuedDigestItems.length > 0) clearDigestQueue();
+  // BRO-7583: held land lines stay queued for the next digest; everything else
+  // peeked (surfaced or already resolved) leaves the queue.
+  if (digestQueueSplit.held.length > 0) {
+    const { linesToConsume } = require('./lib/digest-queue-staleness.js');
+    removeExactDigestLines(linesToConsume(digestQueueSplit));
+  } else if (peekedDigestItems.length > 0) {
+    clearDigestQueue();
+  }
   console.log(`[Health Digest] Snapshot written (${snapshot.errors.length} error(s), ${snapshot.warns.length} warning(s), ${snapshot.queued.length} queued) — folds into the morning email, not sent separately`);
   return true;
 }
@@ -6448,6 +6530,7 @@ async function computeCoreHealthResults(isCI, { dryRun = false } = {}) {
     ...checkBatchState(),
     ...checkQuality(),
     ...checkObClosingBacklog(),
+    ...checkBacklogForecast(),
     ...checkCloudMemoryDrift(),
     ...checkTourAutomation(),
     ...checkOutletHealth(),
@@ -6714,4 +6797,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { checkCronHealth, checkPipelines, checkPressNightReadiness, invalidWorkflowFileResults, checkBoardDispatchFreshness, checkSync, reviewTextsSkipReason, evaluateOutletFeedHealth, checkScheduledFailureStreak, checkNeverRunWorkflowHealth, checkAPICredits, corpusAuditResults, generateApproveUrl, checkAuditFreshness, checkFreshness, freshnessValue, FRESHNESS_CHECKS, formatResultLine, buildExclusionSummaryHtml, providerSpendLedgerResult, hoursAgo, ghRunsQuery, sortRunsNewestFirst, firstRunCreatedAt, runCacheKey, RUN_CACHE_VERSION, diskSpaceResults, readDiskSpace, buildObCandidatesHtml, censusRecallResult, coverageProbeResult, getWorkflowRunSummary, repeatFailureResults, isRepeatFailureSelfHealed, isGateWorkflowBroken, GATE_WORKFLOWS, summarizeRepeatFailures, effectiveUrgencyLevel, feedbackBacklogResults, obClosingBacklogResults, cloudMemoryDriftResults, tourAutomationResults, neverRunWorkflowResults, silentGapBacklogResults, uncollectedStrandResults, reverseDiscoveryBacklogResults, reverseDiscoveryFreshnessResults, worktreeGcFreshnessResults, notionScheduleCouplingResults, cardVerifiabilityBacklogResults, coverageHolesResults, starBandDriftResults, earlyPublishDatesResults, progressWatchResults, bwwRoundupMissBacklogResults, pushFallbackUsageResults, getDigestSubject, getPlaybookEntry, isActionableResult, errorSetFingerprint, isEscalationDay, updateErrorFingerprint, sendEmailDigest, HEALTH_DIGEST_SNAPSHOT_FILE, batchStateResult, checkBatchState, checkMainRedStreak, checkCiGreenRate, checkCiMidSetupCancels, jobHeadroomRow, checkSharedCheckoutShallow, computeCoreHealthResults, checkQuality, checkStuckPipelineItems, checkDataFreshnessGaps, dataFreshnessGapsResult, DATA_FRESHNESS_GAPS_CHECK, checkAutofixEffectiveness, checkAutofixCanary, checkAutofixThroughput, checkUntrackedPersistentRows, checkUncardedDigestRows, checkDigestInvariantFail, checkAlertRouterDeadman, checkCommercialModelDrift, checkCommercialPendingQueue, checkExemptCronLiveness, checkUncollectedStrands, checkOutletHealth, checkSkepticReview };
+module.exports = { backlogForecastResults, checkBacklogForecast, checkCronHealth, checkPipelines, checkPressNightReadiness, invalidWorkflowFileResults, checkBoardDispatchFreshness, checkSync, reviewTextsSkipReason, evaluateOutletFeedHealth, checkScheduledFailureStreak, checkNeverRunWorkflowHealth, checkAPICredits, corpusAuditResults, generateApproveUrl, checkAuditFreshness, checkFreshness, freshnessValue, FRESHNESS_CHECKS, formatResultLine, buildExclusionSummaryHtml, providerSpendLedgerResult, hoursAgo, ghRunsQuery, sortRunsNewestFirst, firstRunCreatedAt, runCacheKey, RUN_CACHE_VERSION, diskSpaceResults, readDiskSpace, buildObCandidatesHtml, censusRecallResult, coverageProbeResult, getWorkflowRunSummary, repeatFailureResults, isRepeatFailureSelfHealed, isGateWorkflowBroken, GATE_WORKFLOWS, summarizeRepeatFailures, effectiveUrgencyLevel, feedbackBacklogResults, obClosingBacklogResults, cloudMemoryDriftResults, tourAutomationResults, neverRunWorkflowResults, silentGapBacklogResults, uncollectedStrandResults, reverseDiscoveryBacklogResults, reverseDiscoveryFreshnessResults, worktreeGcFreshnessResults, notionScheduleCouplingResults, cardVerifiabilityBacklogResults, coverageHolesResults, starBandDriftResults, earlyPublishDatesResults, progressWatchResults, bwwRoundupMissBacklogResults, pushFallbackUsageResults, getDigestSubject, getPlaybookEntry, isActionableResult, errorSetFingerprint, isEscalationDay, updateErrorFingerprint, sendEmailDigest, HEALTH_DIGEST_SNAPSHOT_FILE, batchStateResult, checkBatchState, checkMainRedStreak, checkCiGreenRate, checkCiMidSetupCancels, jobHeadroomRow, checkSharedCheckoutShallow, computeCoreHealthResults, checkQuality, checkStuckPipelineItems, checkDataFreshnessGaps, dataFreshnessGapsResult, DATA_FRESHNESS_GAPS_CHECK, checkAutofixEffectiveness, checkAutofixCanary, checkAutofixThroughput, checkUntrackedPersistentRows, checkUncardedDigestRows, checkDigestInvariantFail, checkAlertRouterDeadman, checkCommercialModelDrift, checkCommercialPendingQueue, checkExemptCronLiveness, checkUncollectedStrands, checkOutletHealth, checkSkepticReview };

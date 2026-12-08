@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-o",
+  "planId": "3d1fc56b-a7f9-4030-adc9-87a8c1b575eb",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 15 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 30388, date 2022-02-06T05:05:50; matching link https://aroundthetownchicago.com/theatre-reviews/queen-of-the-night/",
+      "BRO-8710: WordPress post 44696, date 2025-05-20T23:40:47; matching link https://aroundthetownchicago.com/theatre-reviews/r-u-r-rossums-universal-robots-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 45790, date 2025-08-16T03:58:11; matching link https://aroundthetownchicago.com/theatre-reviews/rachmaninoff-and-the-tsar/",
+      "BRO-8710: WordPress post 34645, date 2023-01-31T14:51:19; matching link https://aroundthetownchicago.com/theatre-reviews/radial-gradient/",
+      "BRO-8710: WordPress post 51818, date 2026-10-17T20:55:24; matching link https://aroundthetownchicago.com/theatre-reviews/radical-futures-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 29506, date 2021-10-30T13:43:54; matching link https://aroundthetownchicago.com/theatre-reviews/ragtime-3/",
+      "BRO-8710: WordPress post 31522, date 2022-05-07T23:51:29; matching link https://aroundthetownchicago.com/theatre-reviews/rasheeda-speaking-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 35171, date 2023-03-06T02:57:09; matching link https://aroundthetownchicago.com/theatre-reviews/reasons-a-tribute-to-earthwind-fire/",
+      "BRO-8710: WordPress post 32986, date 2022-09-19T02:42:46; matching link https://aroundthetownchicago.com/theatre-reviews/red-summer-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 45945, date 2025-08-31T12:25:43; matching link https://aroundthetownchicago.com/theatre-reviews/refracted-light-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 33413, date 2022-10-18T05:25:47; matching link https://aroundthetownchicago.com/theatre-reviews/refuge/",
+      "BRO-8710: WordPress post 30279, date 2022-01-28T13:21:24; matching link https://aroundthetownchicago.com/theatre-reviews/relentless/",
+      "BRO-8710: WordPress post 29581, date 2021-11-07T05:09:22; matching link https://aroundthetownchicago.com/theatre-reviews/remember-this-the-lesson-of-jan-karski-reviewed-by-julia-w-rathe/",
+      "BRO-8710: WordPress post 33620, date 2022-11-04T05:03:41; matching link https://aroundthetownchicago.com/theatre-reviews/rent-5/",
+      "BRO-8710: WordPress post 37256, date 2023-09-27T22:07:36; matching link https://aroundthetownchicago.com/theatre-reviews/revolution-reviewed-by-jacob-davis/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/09/birthdays-are-like-boomerangs/",
+      "BRO-8710: WordPress post 46608, date 2025-10-14T04:45:30; matching link https://aroundthetownchicago.com/theatre-reviews/revolution-s/",
+      "BRO-8710: WordPress post 31751, date 2022-05-24T03:17:13; matching link https://aroundthetownchicago.com/theatre-reviews/richard-iii-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 32825, date 2022-09-05T13:18:41; matching link https://aroundthetownchicago.com/theatre-reviews/richard-iii-reviewed-by-julia-w-rath-2/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5442-gripping-richard-iii-mines-shakespeare-s-script-for-all-its-power-horror-and-humor.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/02/savage-and-sanguine/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/10/neighboring-on-disturbed/",
+      "BRO-8710: WordPress post 34904, date 2023-02-14T13:35:56; matching link https://aroundthetownchicago.com/theatre-reviews/not-to-be-forgotten/",
+      "BRO-8710: WordPress post 36998, date 2023-09-08T04:09:43; matching link https://aroundthetownchicago.com/theatre-reviews/ring-of-fire-the-johnny-cash-musical/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5269-review-ring-of-fire-at-drury-lane-theatre.html"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "queen-of-the-night-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-02-06",
+        "description": "BRO-8710: WordPress post 30388, date 2022-02-06T05:05:50; matching link https://aroundthetownchicago.com/theatre-reviews/queen-of-the-night/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "r-u-r-rossums-universal-robots-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-20",
+        "description": "BRO-8710: WordPress post 44696, date 2025-05-20T23:40:47; matching link https://aroundthetownchicago.com/theatre-reviews/r-u-r-rossums-universal-robots-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rachmaninoff-and-the-tsar-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-16",
+        "description": "BRO-8710: WordPress post 45790, date 2025-08-16T03:58:11; matching link https://aroundthetownchicago.com/theatre-reviews/rachmaninoff-and-the-tsar/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "radial-gradient-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-01-31",
+        "description": "BRO-8710: WordPress post 34645, date 2023-01-31T14:51:19; matching link https://aroundthetownchicago.com/theatre-reviews/radial-gradient/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "radical-futures-regional-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-17",
+        "description": "BRO-8710: WordPress post 51818, date 2026-10-17T20:55:24; matching link https://aroundthetownchicago.com/theatre-reviews/radical-futures-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ragtime-regional-2021/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-30",
+        "description": "BRO-8710: WordPress post 29506, date 2021-10-30T13:43:54; matching link https://aroundthetownchicago.com/theatre-reviews/ragtime-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rasheeda-speaking-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-07",
+        "description": "BRO-8710: WordPress post 31522, date 2022-05-07T23:51:29; matching link https://aroundthetownchicago.com/theatre-reviews/rasheeda-speaking-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "reasons-a-tribute-to-earth-wind-and-fire-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-06",
+        "description": "BRO-8710: WordPress post 35171, date 2023-03-06T02:57:09; matching link https://aroundthetownchicago.com/theatre-reviews/reasons-a-tribute-to-earthwind-fire/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "red-summer-regional-2022/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-09-19",
+        "description": "BRO-8710: WordPress post 32986, date 2022-09-19T02:42:46; matching link https://aroundthetownchicago.com/theatre-reviews/red-summer-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "refracted-light-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-31",
+        "description": "BRO-8710: WordPress post 45945, date 2025-08-31T12:25:43; matching link https://aroundthetownchicago.com/theatre-reviews/refracted-light-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "refuge-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-10-18",
+        "description": "BRO-8710: WordPress post 33413, date 2022-10-18T05:25:47; matching link https://aroundthetownchicago.com/theatre-reviews/refuge/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "relentless-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-01-28",
+        "description": "BRO-8710: WordPress post 30279, date 2022-01-28T13:21:24; matching link https://aroundthetownchicago.com/theatre-reviews/relentless/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "remember-this-the-lesson-of-jan-karski-regional-2021/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-11-07",
+        "description": "BRO-8710: WordPress post 29581, date 2021-11-07T05:09:22; matching link https://aroundthetownchicago.com/theatre-reviews/remember-this-the-lesson-of-jan-karski-reviewed-by-julia-w-rathe/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-11-04",
+        "description": "BRO-8710: WordPress post 33620, date 2022-11-04T05:03:41; matching link https://aroundthetownchicago.com/theatre-reviews/rent-5/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "revolution-regional-2023/around-the-town-chicago--jacob-davis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-27",
+        "description": "BRO-8710: WordPress post 37256, date 2023-09-27T22:07:36; matching link https://aroundthetownchicago.com/theatre-reviews/revolution-reviewed-by-jacob-davis/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "revolution-regional-2023/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-18",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/09/birthdays-are-like-boomerangs/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "revolution-s-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-10-14",
+        "description": "BRO-8710: WordPress post 46608, date 2025-10-14T04:45:30; matching link https://aroundthetownchicago.com/theatre-reviews/revolution-s/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "richard-iii-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-24",
+        "description": "BRO-8710: WordPress post 31751, date 2022-05-24T03:17:13; matching link https://aroundthetownchicago.com/theatre-reviews/richard-iii-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "richard-iii-regional-2022-2/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-09-05",
+        "description": "BRO-8710: WordPress post 32825, date 2022-09-05T13:18:41; matching link https://aroundthetownchicago.com/theatre-reviews/richard-iii-reviewed-by-julia-w-rath-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "richard-iii-regional-2024/buzznews--bill-esler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-23",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5442-gripping-richard-iii-mines-shakespeare-s-script-for-all-its-power-horror-and-humor.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "richard-iii-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-10",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/02/savage-and-sanguine/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "right-now-regional-2023/chicago-theatre-review--michael-antman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-10-31",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/10/neighboring-on-disturbed/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "right-to-be-forgotten-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-02-14",
+        "description": "BRO-8710: WordPress post 34904, date 2023-02-14T13:35:56; matching link https://aroundthetownchicago.com/theatre-reviews/not-to-be-forgotten/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ring-of-fire-the-music-of-johnny-cash-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-08",
+        "description": "BRO-8710: WordPress post 36998, date 2023-09-08T04:09:43; matching link https://aroundthetownchicago.com/theatre-reviews/ring-of-fire-the-johnny-cash-musical/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ring-of-fire-the-music-of-johnny-cash-regional-2023/buzznews--anne-rakowiecki.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-09",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5269-review-ring-of-fire-at-drury-lane-theatre.html"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T07:34:02.299Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "queen-of-the-night-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-02-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "r-u-r-rossums-universal-robots-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-05-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rachmaninoff-and-the-tsar-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-08-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "radial-gradient-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-01-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "radical-futures-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2026-10-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ragtime-regional-2021/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2021-10-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rasheeda-speaking-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-05-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "reasons-a-tribute-to-earth-wind-and-fire-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-03-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "red-summer-regional-2022/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2022-09-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "refracted-light-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-08-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "refuge-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-10-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "relentless-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-01-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "remember-this-the-lesson-of-jan-karski-regional-2021/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2021-11-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rent-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-11-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "revolution-regional-2023/around-the-town-chicago--jacob-davis.json publishDate: null -> \"2023-09-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "revolution-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-09-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "revolution-s-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-10-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "richard-iii-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-05-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "richard-iii-regional-2022-2/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-09-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "richard-iii-regional-2024/buzznews--bill-esler.json publishDate: null -> \"2024-02-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "richard-iii-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-02-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "right-now-regional-2023/chicago-theatre-review--michael-antman.json publishDate: null -> \"2023-10-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "right-to-be-forgotten-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-02-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ring-of-fire-the-music-of-johnny-cash-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-09-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ring-of-fire-the-music-of-johnny-cash-regional-2023/buzznews--anne-rakowiecki.json publishDate: null -> \"2023-09-09\""
+    }
+  ],
+  "executedIn": "ci"
+}

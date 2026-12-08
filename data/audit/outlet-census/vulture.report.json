@@ -1,26 +1,26 @@
 {
   "outletId": "vulture",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:28:02.625Z",
+  "generatedAt": "2026-12-08T00:53:55.395Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap-years",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 3203,
-    "inWindow": 2934,
+    "enumerated": 3212,
+    "inWindow": 2943,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 2367,
-      "held": 321,
+      "not-review": 2373,
+      "held": 323,
       "catalog-gap": 27,
       "held-unmatched": 37,
-      "out-of-window": 161,
+      "out-of-window": 162,
       "gap": 3,
       "held-alt-url": 15,
       "misfile": 2,
@@ -33,7 +33,7 @@
       "misfile": 1
     },
     "recall": 0.985,
-    "recallWithCatalog": 0.913
+    "recallWithCatalog": 0.914
   },
   "seasons": {
     "2021-22": {
@@ -81,7 +81,7 @@
       "ambiguous": 1
     },
     "2025-26": {
-      "not-review": 349,
+      "not-review": 348,
       "out-of-window": 19,
       "held": 71,
       "held-alt-url": 6,
@@ -89,30 +89,24 @@
       "held-unmatched": 2
     },
     "2026-27": {
-      "not-review": 115,
-      "held": 23,
+      "not-review": 122,
+      "held": 25,
+      "out-of-window": 9,
       "held-unmatched": 8,
-      "out-of-window": 8,
       "catalog-gap": 1,
       "held-alt-url": 1
     }
   },
   "corpusSide": {
-    "rowsInWindow": 759,
+    "rowsInWindow": 761,
     "heldExcludedRows": 0,
-    "notEnumerated": 40,
+    "notEnumerated": 38,
     "noUrl": 4,
     "samples": [
       {
         "showId": "a-christmas-carol-2022",
         "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html#:~:text=If%20you%20want%20a%20big%2Dhearted%2C,community%2Dminded%2C%20UK%2Ddeveloped%20musical&text=Theater%20Review%3A%20A%20Christmas%20Carol,Tags%3A",
         "publishDate": "2022-11-21",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "a-kidman-carol-off-broadway-2026",
-        "url": "https://nymag.com/article/best-new-tv-movies-books-music-december-2-16.html",
-        "publishDate": "2026-11-30",
         "why": "not-enumerated"
       },
       {
@@ -266,12 +260,6 @@
         "why": "no-url"
       },
       {
-        "showId": "that-championship-season-2011",
-        "url": "http://nymag.com/daily/entertainment/2011/03/stage_dive_the_faded_glory_of.html",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "the-cherry-orchard-park-avenue-armory-off-broadway-2026",
         "url": "https://www.vulture.com/article/chekhov-cherry-orchard-armory-stone-korean.html",
         "publishDate": "2026-09-17",
@@ -341,6 +329,18 @@
         "showId": "uncle-vanya-2024",
         "url": "https://www.vulture.com/article/uncle-vanya-steve-carell-heidi-schreck.html",
         "publishDate": "2024-04-24",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "vanya-and-sonia-and-masha-and-spike-2013",
+        "url": "https://www.vulture.com/2013/03/theater-review-vanya-and-sonia-and.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "waiting-for-godot-2025",
+        "url": "https://www.vulture.com/article/godot-keanu-reeves-alex-winter-jamie-lloyd-beckett.html",
+        "publishDate": "2025-09-28",
         "why": "not-enumerated"
       }
     ]
@@ -1541,7 +1541,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -1882,7 +1883,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2827,7 +2829,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2850,6 +2853,17 @@
       "matched": [],
       "outOfWindow": [
         "thieves-1974"
+      ]
+    },
+    {
+      "url": "https://www.vulture.com/article/review-violent-night-2-is-as-forgettable-as-the-first-one.html",
+      "headline": "review violent night 2 is as forgettable as the first one",
+      "publishDate": "2026-12-03",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-first-1981"
       ]
     },
     {

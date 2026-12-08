@@ -211,8 +211,19 @@ function mergePaidCompletion(free, paid, outcomeOf, { seeded = [] } = {}) {
   // A re-read method's walled-fallback status stays the free pass's (it saw every candidate; the re-read saw a few).
   const methodsIfWalledRefused = { ...(free.methodsIfWalledRefused || {}) };
   for (const [m, st] of Object.entries(paid.methodsIfWalledRefused || {})) if (!seeded.includes(m)) methodsIfWalledRefused[m] = st;
-  if (paid.ok) return { ...paid, methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused };
-  return { ...free, ...outcomeOf(methods, foundUnreadable), methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused };
+  // BRO-8950 methodsOpen: a method the paid step re-ran takes the paid step's list. A seeded (re-read) method keeps the
+  // free pass's list minus each 'retry <url>' the re-read settled: refused on evidence, or read in full and left
+  // nothing open (it was found_unreadable there with no entry naming the url).
+  const methodsOpen = Object.fromEntries(Object.entries(free.methodsOpen || {}).map(([m, l]) => [m, [...l]]));
+  for (const m of Object.keys(paid.methods || {})) {
+    if (!seeded.includes(m)) { if (paid.methodsOpen && m in paid.methodsOpen) methodsOpen[m] = [...paid.methodsOpen[m]]; else delete methodsOpen[m]; continue; }
+    if (!methodsOpen[m]) continue;
+    const pOpen = paid.methodsOpen && paid.methodsOpen[m];
+    const settled = (u) => refusedNow.has(u) || (Array.isArray(pOpen) && !pOpen.some((e) => e.endsWith(` ${u}`)) && (paid.foundUnreadable || []).some((x) => x.url === u && x.method === m));
+    methodsOpen[m] = methodsOpen[m].filter((e) => !(e.startsWith('retry ') && settled(e.slice(6))));
+  }
+  if (paid.ok) return { ...paid, methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen };
+  return { ...free, ...outcomeOf(methods, foundUnreadable), methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen };
 }
 
 /**
@@ -257,4 +268,21 @@ function poolShouldStop({ elapsedMs, budgetMs, reserveMs = 10 * 60000 }) {
   return budgetMs - elapsedMs < Math.min(reserveMs, budgetMs / 3);
 }
 
-module.exports = { createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets, poolEligible, paidStepPlan, mergePaidCompletion, loopStep, poolShouldStop };
+/**
+ * BRO-8880: wait for `promise` at most `msLeft` ms. Resolves to its value, or
+ * to DEADLINE when the time runs out first (the promise keeps running; the
+ * caller stops the pool and leaves). A run's loop must never await a search
+ * past its time budget: on 12-07 two shards waited on pooled searches 30 min
+ * past budget and the sweep had to SIGTERM them (no summary written).
+ */
+const DEADLINE = Symbol('url-find-deadline');
+function raceDeadline(promise, msLeft) {
+  if (!(msLeft > 0)) { Promise.resolve(promise).catch(() => {}); return Promise.resolve(DEADLINE); }
+  let t;
+  // Not unref'd: the timer always fires or is cleared when the search settles, and an unref'd timer let the
+  // process (and node --test with isolation=none) exit with the race still pending (land run 47797676401).
+  const timer = new Promise((res) => { t = setTimeout(() => res(DEADLINE), msLeft); });
+  return Promise.race([Promise.resolve(promise).finally(() => clearTimeout(t)), timer]);
+}
+
+module.exports = { DEADLINE, raceDeadline, createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets, poolEligible, paidStepPlan, mergePaidCompletion, loopStep, poolShouldStop };

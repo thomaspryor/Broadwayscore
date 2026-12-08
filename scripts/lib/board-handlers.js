@@ -43,7 +43,7 @@ const HANDLERS = {
     script: 'scripts/autonomous-acceptance-recheck.js', workflow: '.github/workflows/data-health-check.yml',
     invocation: 'node scripts/autonomous-acceptance-recheck.js --time-budget-min 5', mode: 'apply',
     mustContain: ["RECHECK_AUTOCLOSE: 'true'"],
-    does: 're-runs the check of RECHECK-AFTER stamped cards once the date passes and closes the passing ones',
+    does: 're-runs the check of RECHECK-AFTER stamped cards once the date passes and closes the passing ones; hands a card whose check still fails back to a worker once the last hand-off is 7 days old (at most 2 re-hand-offs per stamp, BRO-8966); logs which cards bot-only comments after the stamp keep open (RECHECK_BOT_RECEIPTS=shadow, BRO-8966)',
   },
   'dead-end-card-handler': {
     script: 'scripts/handle-dead-end-cards.js', workflow: '.github/workflows/data-health-check.yml',
@@ -90,15 +90,25 @@ const HANDLERS = {
     script: 'scripts/llm-triage.js', workflow: '.github/workflows/data-health-check.yml',
     invocation: 'node scripts/llm-triage.js --queue --cap=10 --ask --apply --deadline-min=8 --ledger=data/audit/llm-triage.jsonl', mode: 'apply',
     mustContain: ['LLM_TRIAGE_APPLY: ${{ vars.LLM_TRIAGE_APPLY }}'],
-    does: 'nightly: reads up to 10 cards in its rows (7-day cooldown), appends nominations to data/audit/llm-triage.jsonl, and moves release verdicts in parked-other/other to Todo (max 3 a night, guards in scripts/lib/llm-triage-apply.js; kill switch vars.LLM_TRIAGE_APPLY=off). Closes and questions stay nominations (BRO-7139, BRO-8796)',
+    does: 'nightly: reads up to 10 cards in its rows (7-day cooldown), appends nominations to data/audit/llm-triage.jsonl, and moves release verdicts in parked-other/other to Todo (max 3 a night, guards in scripts/lib/llm-triage-apply.js; kill switch vars.LLM_TRIAGE_APPLY=off). Closes and questions stay nominations (BRO-7139, BRO-8796). BRO-8966: also reads dated-past-failed cards (nominations only) and keeps up to 3 slots a night for P3/P4 cards no person touched in 45+ days ("still needed?")',
+  },
+  // BRO-8997: a Mac launchd job, not a workflow. The test reads the plist the same way it reads a
+  // workflow (the invocation must be in it); mac-lane-drain.test.mjs pins that the label is not retired.
+  'mac-lane-drain': {
+    script: 'scripts/linear-drain-parked.js', workflow: 'scripts/launchd/com.broadwayscore.mac-lane-drain.plist',
+    invocation: 'node scripts/linear-drain-parked.js --mac-lane', mode: 'apply',
+    does: 'hourly 09:07-22:07 on the Mac Studio: dispatches one MAC-ONLY Todo card naming something only the Mac has (scripts/lib/mac-lane-drain.js) to a headless session on the Mac; max 2 alive, 20 a day. Runs only while the Mac is on',
+  },
+  'mac-lane-sweep': {
+    script: 'scripts/mac-lane-sweep.js', workflow: '.github/workflows/data-health-check.yml',
+    invocation: 'node scripts/mac-lane-sweep.js', mode: 'report-only', armBy: '2027-01-22',
+    does: 'BRO-8966: nightly, prints the Mac drain order (priority, then oldest) and flags Mac-lane cards whose MAC-ONLY reason names nothing only the Mac has (a cloud worker should look first); writes nothing yet',
   },
 };
 
 // Rows nothing applies to today, each with the card that builds its handler and the date it must
 // apply by (armby test). Shrink this when a handler lands; never grow it without a card and a date.
-const KNOWN_GAPS = {
-  'dated-past-failed': { card: 'BRO-8803', armBy: '2026-12-19', why: 'recheck failures are reported only; BRO-8803 wires the L2/L3 level verdicts (route via recheck-route) after 7 shadow nights' },
-};
+const KNOWN_GAPS = {};
 
 /** PURE. Category keys none of whose handlers apply. */
 function gapsOf(categories, handlers = HANDLERS) {

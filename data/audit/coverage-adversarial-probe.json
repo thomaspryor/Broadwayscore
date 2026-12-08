@@ -1,44 +1,68 @@
 {
-  "generatedAt": "2026-12-04T09:20:53.588Z",
+  "generatedAt": "2026-12-08T01:57:10.887Z",
   "days": 45,
   "pages": 1,
   "sample": [
-    "phyl-off-broadway-2026",
-    "other-bodies-off-broadway-2026",
-    "the-morbs-off-broadway-2026",
-    "hospital-hour-off-broadway-2026",
-    "the-steel-man-off-broadway-2026"
+    "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026",
+    "mrs-doubtfire-regional-2026",
+    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+    "home-im-darling-regional-2026",
+    "the-lion-king-regional-2026"
   ],
-  "settlingSkipped": 5,
+  "settlingSkipped": 3,
   "shows": [
     {
-      "showId": "phyl-off-broadway-2026",
-      "title": "Phyl",
-      "openingDate": "2026-10-22",
+      "showId": "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026",
+      "title": "Pulman & Stilgoe: Hooray For Hollywood",
+      "openingDate": "2026-11-03",
       "sampleState": "measured",
-      "sampleReason": "opened 42d ago",
-      "naiveQuery": "Phyl Theatre Row review",
-      "candidates": [],
+      "sampleReason": "opened 34d ago",
+      "naiveQuery": "Pulman and Stilgoe: Hooray For Hollywood Wilton's Music Hall review",
+      "candidates": [
+        {
+          "url": "https://loureviews.blog/2026/11/07/concert-review-liza-pulman-and-joe-stilgoe-in-hooray-for-hollywood-at-wiltons-music-hall/",
+          "state": "gap",
+          "reason": null,
+          "oldProductionCheckedAt": "2026-12-08T01:56:33.361Z",
+          "ingestDispatchedAt": "2026-12-08T01:57:05.279Z"
+        },
+        {
+          "url": "https://everything-theatre.co.uk/2026/10/review-pulman-stilgoe-hooray-for-hollywood-chichester-festival-theatre/",
+          "state": "live",
+          "reason": null
+        },
+        {
+          "url": "https://theatrereviews.design/liza-pulman-and-joe-stilgoe-hooray-for-hollywood",
+          "state": "live",
+          "reason": null
+        }
+      ],
       "queries": [
         {
           "ok": true,
-          "raw": 2
+          "raw": 4
         }
       ],
-      "onDiskCount": 16
+      "onDiskCount": 8
     },
     {
-      "showId": "other-bodies-off-broadway-2026",
-      "title": "Other Bodies",
-      "openingDate": "2026-11-23",
+      "showId": "mrs-doubtfire-regional-2026",
+      "title": "Mrs. Doubtfire",
+      "openingDate": "2026-11-25",
       "sampleState": "measured",
-      "sampleReason": "opened 10d ago",
-      "naiveQuery": "Other Bodies The Barrow Group review",
+      "sampleReason": "opened 12d ago",
+      "naiveQuery": "Mrs. Doubtfire Princess Theatre, Melbourne, VIC review",
       "candidates": [
         {
-          "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=TP10ZD",
+          "url": "https://theblurb.com.au/wp/mrs-doubtfire-at-princess-theatre-musical-theatre-review/",
           "state": "live",
           "reason": null
+        },
+        {
+          "url": "https://seniorsinmelbourne.com.au/mrs-doubtfire-the-musical",
+          "state": "gap",
+          "reason": null,
+          "oldProductionCheckedAt": "2026-12-08T01:56:39.655Z"
         }
       ],
       "queries": [
@@ -50,20 +74,20 @@
       "onDiskCount": 8
     },
     {
-      "showId": "the-morbs-off-broadway-2026",
-      "title": "The Morbs",
-      "openingDate": "2026-11-02",
+      "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+      "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
+      "openingDate": "2026-11-27",
       "sampleState": "measured",
-      "sampleReason": "opened 31d ago",
-      "naiveQuery": "The Morbs Jeffrey and Paula Gural Theatre at A.R.T./New York Theatres review",
+      "sampleReason": "opened 10d ago",
+      "naiveQuery": "Feeling Afraid As If Something Terrible Is Going To Happen The Other Palace - Main Theatre review",
       "candidates": [
         {
-          "url": "https://exeuntnyc.com/reviews/review-the-morbs-at-a-r-t-new-york-theatres-jeffrey-and-paula-gural-theatre/",
+          "url": "https://everything-theatre.co.uk/2026/11/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace/",
           "state": "live",
           "reason": null
         },
         {
-          "url": "https://www.talkinbroadway.com/page/ob/11_02_26b.html",
+          "url": "https://theatreandtonic.co.uk/blog/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace-london-review",
           "state": "live",
           "reason": null
         }
@@ -71,54 +95,77 @@
       "queries": [
         {
           "ok": true,
-          "raw": 2
+          "raw": 6
         }
       ],
-      "onDiskCount": 8
+      "onDiskCount": 23
     },
     {
-      "showId": "hospital-hour-off-broadway-2026",
-      "title": "Hospital Hour",
-      "openingDate": "2026-10-26",
+      "showId": "home-im-darling-regional-2026",
+      "title": "Home, I'm Darling",
+      "openingDate": "2026-11-22",
       "sampleState": "measured",
-      "sampleReason": "opened 38d ago",
-      "naiveQuery": "Hospital Hour The Night Egg at the Culture Club review",
-      "candidates": [],
+      "sampleReason": "opened 15d ago",
+      "naiveQuery": "Home, I'm Darling TimeLine Theatre Company, Chicago, IL review",
+      "candidates": [
+        {
+          "url": "https://thirdcoastreview.com/stages/2026/12/04/review-timeline-theatre-home-im-darling",
+          "state": "live",
+          "reason": null
+        },
+        {
+          "url": "https://www.chicagotribune.com/2026/11/23",
+          "state": "excluded",
+          "reason": "noTextOrScoreSignal"
+        }
+      ],
       "queries": [
         {
           "ok": true,
           "raw": 5
         }
       ],
-      "onDiskCount": 7
+      "onDiskCount": 16
     },
     {
-      "showId": "the-steel-man-off-broadway-2026",
-      "title": "The Steel Man",
-      "openingDate": "2026-11-08",
+      "showId": "the-lion-king-regional-2026",
+      "title": "The Lion King",
+      "openingDate": "2026-11-15",
       "sampleState": "measured",
-      "sampleReason": "opened 25d ago",
-      "naiveQuery": "The Steel Man 59E59 Theaters review",
+      "sampleReason": "opened 22d ago",
+      "naiveQuery": "The Lion King Lyric Theatre, Brisbane, QLD review",
       "candidates": [
         {
-          "url": "https://www.theaterscene.net/plays/offbway-plays/the-steel-man/tony-marinelli/",
-          "state": "live",
-          "reason": null
+          "url": "https://artsreview.com.au/the-lion-king-2",
+          "state": "excluded",
+          "reason": "old-production: oldProductionReview (page dated 2015-02-20, ingest refuses it)"
         }
       ],
       "queries": [
         {
           "ok": true,
-          "raw": 2
+          "raw": 3
         }
       ],
-      "onDiskCount": 8
+      "onDiskCount": 9
     }
   ],
   "summary": {
-    "verdict": "clean",
+    "verdict": "gaps-found",
     "measured": 5,
-    "gapCount": 0,
-    "gapShows": []
+    "gapCount": 2,
+    "gapShows": [
+      "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026",
+      "mrs-doubtfire-regional-2026"
+    ]
+  },
+  "autoIngest": {
+    "at": "2026-12-08T03:13:24.988Z",
+    "dispatched": [],
+    "deferred": [],
+    "failed": [],
+    "unknownOutlet": [
+      "https://seniorsinmelbourne.com.au/mrs-doubtfire-the-musical"
+    ]
   }
 }

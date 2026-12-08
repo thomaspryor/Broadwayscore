@@ -204,36 +204,73 @@ async function main(argv = process.argv.slice(2)) {
   // the SAME ledger entries already read above (bounded by ledger activity,
   // never a query of the whole board — see linear-dead-completion-source.js
   // header for why that matters).
-  const { findLinearDeadLaunchCandidates } = require('./lib/linear-dead-completion-source.js');
-  const linearCandidates = findLinearDeadLaunchCandidates(entries);
+  await reconcileLinearDeadLaunches(entries, { fix, git });
+}
+
+// BRO-3431 Linear pass. BRO-8846: under --fix, one workspace comment search
+// for the DONE-GATE-BYPASS line gates the per-candidate live reads (~505
+// getIssue per run before). Search failure skips the live pass for this run
+// (retried 6 hours later); there is no per-card fallback. A capped search
+// still checks the matches it returned.
+// opts.listComments / opts.correct / opts.log are test injection points.
+async function reconcileLinearDeadLaunches(entries, opts = {}) {
+  const { fix = false, git } = opts;
+  const log = opts.log || console.log;
+  const warn = opts.warn || console.error;
+  const src = require('./lib/linear-dead-completion-source.js');
+  let linearCandidates = src.findLinearDeadLaunchCandidates(entries);
   if (!linearCandidates.length) {
-    console.log('[reconcile-dead-completions] no dead-launch candidates found (Linear).');
-    return;
+    log('[reconcile-dead-completions] no dead-launch candidates found (Linear).');
+    return { candidates: 0, checked: 0 };
   }
-  console.log(`\nChecking ${linearCandidates.length} Linear dead-launch candidate(s) live:`);
+  const total = linearCandidates.length;
+  let truncated = false;
+  if (fix) {
+    const listComments = opts.listComments || require('./lib/linear-client.js').listRecentCommentsContaining;
+    let comments;
+    try {
+      comments = await listComments({ sinceIso: src.bypassSearchSinceIso(linearCandidates, entries), text: src.BYPASS_LINE_PREFIX, max: src.BYPASS_LISTING_MAX });
+    } catch (e) {
+      warn(`  WARN bypass-comment search failed (${e.message}); skipping the live Linear pass this run`);
+      return { candidates: total, checked: 0, skipped: 'search-failed' };
+    }
+    const filtered = src.candidatesWithBypassComment(linearCandidates, comments);
+    // A capped search is newest-first: the matches it did return are real,
+    // older ones may be missing. Check what it found and say so (review).
+    truncated = !filtered.complete;
+    if (truncated) warn(`  WARN bypass-comment search hit its ${src.BYPASS_LISTING_MAX}-row cap; older bypass comments were not seen this run`);
+    linearCandidates = filtered.candidates;
+    log(`\n${total} Linear dead-launch candidate(s); ${linearCandidates.length} carry a DONE-GATE-BYPASS comment and are checked live:`);
+  } else {
+    log(`\nChecking ${linearCandidates.length} Linear dead-launch candidate(s) live:`);
+  }
+  const correct = opts.correct || correctLinearIssue;
+  let checked = 0;
   for (const c of linearCandidates) {
     // BRO-2313: ledger-sha evidence is checkable offline, so it gates the
     // dry-run report too; --fix re-checks with the live issue's text inside
     // correctLinearIssue before any mutation.
     const offline = checkWorkLanded({ taskId: c.taskId, entries }, git);
     if (offline.landed) {
-      console.log(`  ${c.identifier}  dead dispatch, work landed anyway — not reopening [${offline.reason}]`);
+      log(`  ${c.identifier}  dead dispatch, work landed anyway — not reopening [${offline.reason}]`);
       continue;
     }
     try {
       let landedReason = null;
-      const corrected = fix ? await correctLinearIssue(c.identifier, c.taskId, { git, onLanded: (r) => { landedReason = r.reason; } }) : false;
+      if (fix) checked += 1;
+      const corrected = fix ? await correct(c.identifier, c.taskId, { git, onLanded: (r) => { landedReason = r.reason; } }) : false;
       if (corrected === 'landed') {
-        console.log(`  ${c.identifier}  dead dispatch, work landed anyway — not reopening [${landedReason}]`);
+        log(`  ${c.identifier}  dead dispatch, work landed anyway — not reopening [${landedReason}]`);
       } else if (fix && corrected) {
-        console.log(`  ${c.identifier}  reopened Todo -> was Done while its dispatch was journaled dead`);
+        log(`  ${c.identifier}  reopened Todo -> was Done while its dispatch was journaled dead`);
       } else if (!fix) {
-        console.log(`  ${c.identifier}  dead-launch candidate — re-run with --fix to check live and reopen if still Done`);
+        log(`  ${c.identifier}  dead-launch candidate — re-run with --fix to check live and reopen if still Done`);
       }
     } catch (e) {
-      console.error(`  WARN Linear correction failed for ${c.identifier}: ${e.message}`);
+      warn(`  WARN Linear correction failed for ${c.identifier}: ${e.message}`);
     }
   }
+  return { candidates: total, checked, ...(truncated ? { truncated } : {}) };
 }
 
 if (require.main === module) {
@@ -243,4 +280,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { main, USAGE, reopenTask, correctLinearIssue, partitionLandedCompletions };
+module.exports = { main, USAGE, reopenTask, correctLinearIssue, partitionLandedCompletions, reconcileLinearDeadLaunches };

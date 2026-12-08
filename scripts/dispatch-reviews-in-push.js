@@ -21,7 +21,11 @@
  * recheck=true. The baseline here is only a trigger hint: the app's push_log (a first-push
  * sentinel plus one row per covered mode) decides who gets what, once per mode. 'all', saved and earlier matches are never pushed twice.
  *
- * Usage: node scripts/dispatch-reviews-in-push.js [--ready=id1,id2] [--budget-sec=180] [--dry-run] [--no-recheck]
+ * Live-site gate (BRO-8914): a show is pushed only once the LIVE mobile feed (what the app
+ * reads) shows its score. Before that the push is held with no marker and the next run, about
+ * every 10 minutes on opening night, retries. If the live feed cannot be read, every push waits.
+ *
+ * Usage: node scripts/dispatch-reviews-in-push.js [--ready=id1,id2 | --ready-auto] [--budget-sec=180] [--dry-run] [--no-recheck]
  * Env: GH_TOKEN (a token that can dispatch in the app repo)
  */
 
@@ -29,7 +33,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { pushCandidates, recheckCandidates, feedFacts, qualFlags, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./lib/reviews-in-push');
+const { readyShowIds, liveFeedShowsReviews, liveFeedHasModes, pushCandidates, recheckCandidates, feedFacts, qualFlags, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./lib/reviews-in-push');
 
 const APP_REPO = 'thomaspryor/BroadwayScorecard-app';
 const WORKFLOW = 'send-notifications.yml';
@@ -58,17 +62,25 @@ function readFeedById() {
   } catch { return null; }
 }
 
+const LIVE_FEED_URL = 'https://broadwayscorecard.com/data/mobile-shows.json';
+
+/** The live feed the app reads: { ts, byId } or throws. The query string is a best-effort cache-buster; the gate holds either way. */
+async function fetchLiveFeed() {
+  const res = await fetch(`${LIVE_FEED_URL}?push=${Date.now()}`, { signal: AbortSignal.timeout(30_000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const feed = await res.json();
+  return { ts: feed._ts, byId: new Map((feed.shows || []).map(s => [s.id, s])) };
+}
+
 /** Local feed when fresh, else the live one (the app reads the live feed too). id -> entry, or null. */
 async function readRecheckFeed() {
   const local = readFeedById();
   if (local) return local;
   try {
-    const res = await fetch('https://broadwayscorecard.com/data/mobile-shows.json', { signal: AbortSignal.timeout(30_000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const feed = await res.json();
-    const t = Date.parse(String(feed._ts || ''));
-    if (Number.isNaN(t) || Date.now() - t > 24 * 3_600_000) { console.log(`Live mobile feed is stale (${feed._ts}); no recheck.`); return null; }
-    return new Map((feed.shows || []).map(s => [s.id, s]));
+    const feed = await fetchLiveFeed();
+    const t = Date.parse(String(feed.ts || ''));
+    if (Number.isNaN(t) || Date.now() - t > 24 * 3_600_000) { console.log(`Live mobile feed is stale (${feed.ts}); no recheck.`); return null; }
+    return feed.byId;
   } catch (e) { console.log(`Could not read the live feed for the recheck (${e.message}); no recheck.`); return null; }
 }
 
@@ -81,7 +93,10 @@ function writeMarker(showId, base, first = true) {
   // A separate key (not a new field on push:<id>): the keyed-union merge of this file keeps the
   // record with the newer sentAt, so a recheck's update must carry its own.
   if (base) d.shows[`pushfacts:${showId}`] = { sentAt: at, quals: base.quals };
-  fs.writeFileSync(SENT_PATH, JSON.stringify(d, null, 2) + '\n');
+  // Atomic: a step timeout mid-write must not leave truncated JSON for the core-data push (BRO-8927).
+  const tmp = `${SENT_PATH}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(d, null, 2) + '\n');
+  fs.renameSync(tmp, SENT_PATH);
 }
 
 async function waitForOutcome(show, dispatchedAt, deadlineMs) {
@@ -102,12 +117,22 @@ async function waitForOutcome(show, dispatchedAt, deadlineMs) {
 }
 
 async function main() {
-  const readyIds = String(arg('ready') || '').split(',').map(s => s.trim()).filter(Boolean);
+  let readyIds = String(arg('ready') || '').split(',').map(s => s.trim()).filter(Boolean);
   const dryRun = !!arg('dry-run');
   const deadline = Date.now() + (Number(arg('budget-sec')) || 180) * 1000;
 
   const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
   const shows = Array.isArray(raw) ? raw : (raw.shows || Object.values(raw));
+  if (arg('ready-auto')) {
+    // Same rule as the broadcast workflow's early_draft (BRO-7644): no app push before 7 AM ET.
+    const etHour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+    if (etHour < 7) { console.log(`Before 7 AM ET (${etHour}h): the app push waits.`); return; }
+    // BRO-8927: run right after a prod deploy, outside the broadcast workflow's readiness list.
+    const rr = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'reviews.json'), 'utf8'));
+    const rows = Array.isArray(rr) ? rr : (rr.reviews || []);
+    const { evaluateBroadcastReadiness } = require('./lib/broadcast-readiness');
+    readyIds = readyShowIds({ shows, reviews: rows, evaluate: evaluateBroadcastReadiness });
+  }
   const candidates = pushCandidates({ readyIds, shows, sent: readSent().shows || {} });
   console.log(`Ready: ${readyIds.length}. To push: ${candidates.length}${candidates.length ? ` (${candidates.map(c => c.id).join(', ')})` : ''}.`);
 
@@ -121,7 +146,26 @@ async function main() {
     const f = feedFacts(feedById.get(id));
     return { quals: qualFlags(f) };
   };
+  let live = null;
+  if (candidates.length) {
+    try { live = await fetchLiveFeed(); } catch (e) {
+      console.log(`::warning::could not read the live mobile feed (${e.message}); holding every push until the next run (BRO-8914).`);
+    }
+  }
+  const showById = new Map(shows.map(s => [s.id, s]));
   for (const show of candidates) {
+    if (!live || !liveFeedShowsReviews(live.byId.get(show.id), feedById && feedById.get(show.id))) {
+      if (live) {
+        const cr = (live.byId.get(show.id) || {}).cr || {};
+        const built = feedById && ((feedById.get(show.id) || {}).cr || {}).rc;
+        // The broadcast workflow only lists shows that opened in the last 2 days: a show still held
+        // a day after opening is about to lose its push, so say it loudly (the run summary shows it).
+        const opened = Date.parse(`${String((showById.get(show.id) || {}).openingDate || '').slice(0, 10)}T12:00:00Z`);
+        const late = !Number.isNaN(opened) && Date.now() - opened > 86_400_000;
+        console.log(`${late ? '::warning::' : ''}Held ${show.id}: the live site does not show its reviews yet (feed ${live.ts}, rc=${cr.rc ?? 'none'}${built ? ` of ${built} built` : ''}, pq=${cr.pq ?? 'none'}); the next run retries (BRO-8914).`);
+      }
+      continue;
+    }
     if (!show.title) { console.log(`::warning::${show.id} has no title; not pushing`); continue; }
     const dispatchArgs = ['workflow', 'run', WORKFLOW, '--repo', APP_REPO,
       '-f', 'type=reviews-in', '-f', `show_id=${show.id}`, '-f', `show=${show.slug}`,
@@ -159,7 +203,17 @@ async function recheck(shows, deadline, dryRun) {
   if (!feed) return;
   const due = recheckCandidates({ shows, sent: readSent().shows || {}, feedById: feed });
   if (due.length === 0) { console.log('Recheck: no pushed show gained a threshold mode.'); return; }
+  // BRO-8914: a recheck must not announce a score the live site does not show yet either.
+  let live = null;
+  try { live = await fetchLiveFeed(); } catch (e) {
+    console.log(`::warning::could not read the live mobile feed for the recheck (${e.message}); holding until the next run (BRO-8914).`);
+    return;
+  }
   for (const show of due) {
+    if (!liveFeedHasModes(live.byId.get(show.id), show.gained)) {
+      console.log(`Recheck ${show.id}: held, the live site does not show ${show.gained.join(', ')} yet (feed ${live.ts}); the next run retries (BRO-8914).`);
+      continue;
+    }
     console.log(`Recheck ${show.id}: gained ${show.gained.join(', ')}.`);
     const f = feedFacts(feed.get(show.id));
     const dispatchArgs = ['workflow', 'run', WORKFLOW, '--repo', APP_REPO,

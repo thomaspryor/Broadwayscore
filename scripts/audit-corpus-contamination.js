@@ -242,7 +242,7 @@ on revivals/transfers. See file header for full context. Read-only unless
 
   if (asJson) {
     console.log(JSON.stringify({ total: candidates.length, candidates }, null, 2));
-    process.exit(0);
+    return require('./lib/exit-flushed.js').exitFlushed(0);
   }
 
   console.log(`pre-BRO-736 SERP contamination audit: ${candidates.length} unverified candidate(s)\n`);

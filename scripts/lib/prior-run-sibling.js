@@ -538,15 +538,31 @@ function showMarketPool(s) {
   return require('./venue-classification').getShowMarketPool(s);
 }
 
+// BRO-6716: a company's possessive in front of a repertoire title names the same play
+// ("Bedlam's Othello" is an Othello). Bedlam's New York run held the three May 2026
+// reviews Playbill's Bedlam roundup cited, and the DC Othello kept them as gaps.
+// Only when the rest is a title at least two other productions carry (Othello,
+// Cabaret): "Journey's End" never becomes a show called "End". Contractions never strip.
+const CONTRACTION_S = new Set(['let', 'it', 'that', 'what', 'here', 'there', 'who', 'where', 'he', 'she']);
+function productionBaseTitle(show, titleCounts) {
+  const b = baseTitle(show);
+  const m = b.match(/^([^\s'’]+)['’]s\s+(.+)$/);
+  if (!m || CONTRACTION_S.has(m[1])) return b;
+  const rest = m[2].trim();
+  return titleCounts && (titleCounts.get(rest) || 0) >= 2 ? rest : b;
+}
+
 function collectSameTitleProductionFiles(show, shows, deps) {
   const out = [];
   if (!show || !Array.isArray(shows)) return out;
   const start = runStartMs(show);
   if (!Number.isFinite(start)) return out;
-  const base = baseTitle(show);
+  const titleCounts = new Map();
+  for (const s of shows) { const t = s && baseTitle(s); if (t) titleCounts.set(t, (titleCounts.get(t) || 0) + 1); }
+  const base = productionBaseTitle(show, titleCounts);
   const linked = new Set(findPriorRunSiblings(show, shows).map(s => s.sibling.id));
   for (const other of shows) {
-    if (!other || other.id === show.id || linked.has(other.id) || !base || baseTitle(other) !== base) continue;
+    if (!other || other.id === show.id || linked.has(other.id) || !base || productionBaseTitle(other, titleCounts) !== base) continue;
     // BRO-6716: another market only holds its OWN run's reviews here (dated inside that run),
     // never as this run's return. An earlier one: the RSC As You Like It (Stratford) reviews a
     // Carlsbad listing cited, all dated before Carlsbad opened. A concurrent one: Triumph at

@@ -1,7 +1,7 @@
 {
   "system": "sync",
   "status": "pass",
-  "lastChecked": "2026-12-06T10:28:03.083Z",
+  "lastChecked": "2026-12-08T13:18:55.624Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Sync: review-texts vs reviews.json",
       "status": "pass",
-      "message": "87603 files, 55121 reviews (surplus: 32482)"
+      "message": "87959 files, 55313 reviews (surplus: 32646)"
     },
     {
       "name": "Sync: open show coverage",
       "status": "pass",
-      "message": "35 open shows all have reviews and grosses"
+      "message": "36 open shows all have reviews and grosses"
     },
     {
       "name": "Sync: phantom show detection",
@@ -24,17 +24,17 @@
     {
       "name": "Sync: cast coverage",
       "status": "pass",
-      "message": "36 active Broadway shows all have cast data"
+      "message": "37 active Broadway shows all have cast data"
     },
     {
       "name": "Sync: baseline drift",
       "status": "pass",
-      "message": "6324 shows, 360 open, 55121 reviews (all at or above baseline)"
+      "message": "6340 shows, 347 open, 55313 reviews (all at or above baseline)"
     },
     {
       "name": "Sync: grosses weekEnding",
       "status": "pass",
-      "message": "weekEnding 11/29/2026 (7d ago)"
+      "message": "weekEnding 11/29/2026 (9d ago)"
     }
   ]
 }

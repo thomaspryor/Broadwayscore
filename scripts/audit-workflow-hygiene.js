@@ -244,7 +244,7 @@ const fs = require('fs');
 const { readWorkflowFilesOrFailClosed } = require('./lib/workflow-glob-guard.js');
 const path = require('path');
 const https = require('https');
-const { findNeverRunWorkflows } = require('./lib/workflow-run-coverage');
+const { findNeverRunWorkflows, hasNeverRunOkMarker } = require('./lib/workflow-run-coverage');
 const {
   indentOf,
   findJobBoundaries,
@@ -934,11 +934,23 @@ async function checkNeverRunWorkflowCoverage(files) {
     );
     const knownWorkflows = workflows.filter((wf) => !unknownCountFiles.includes(wf.file));
 
+    // BRO-8728: a manual tool meant to sit idle until pressed opts out with a
+    // `# never-run-ok: <reason>` line in its own file.
+    const exemptFiles = knownWorkflows
+      .map((wf) => wf.file)
+      .filter((file) => {
+        try {
+          return hasNeverRunOkMarker(fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', file), 'utf8'));
+        } catch {
+          return false;
+        }
+      });
     const offenders = findNeverRunWorkflows({
       workflows: knownWorkflows,
       runCountsByFile,
       now: Date.now(),
       minAgeDays: NEVER_RUN_MIN_AGE_DAYS,
+      exemptFiles,
     });
 
     return {

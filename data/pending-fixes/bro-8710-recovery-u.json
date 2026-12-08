@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-u",
+  "planId": "43b01853-d1a9-44ea-a00f-667dec7cab74",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 21 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 33590, date 2022-11-01T03:48:28; matching link https://aroundthetownchicago.com/theatre-reviews/the-mark-of-kane-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 30455, date 2022-02-12T17:08:31; matching link https://aroundthetownchicago.com/theatre-reviews/the-martydom-of-peter-ohey-reviewed-by-jacob-davis/",
+      "BRO-8710: WordPress post 38960, date 2024-02-20T04:53:58; matching link https://aroundthetownchicago.com/theatre-reviews/the-matchbox-magic-flute/",
+      "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5433-review-the-magic-flute-at-goodman-theatre.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/02/a-magical-mozart-in-miniature/",
+      "BRO-8710: WordPress post 30248, date 2022-01-23T01:08:07; matching link https://aroundthetownchicago.com/theatre-reviews/the-moors/",
+      "BRO-8710: WordPress post 35005, date 2023-02-21T04:56:55; matching link https://aroundthetownchicago.com/theatre-reviews/the-mountaintop/",
+      "BRO-8710: WordPress post 37247, date 2023-09-27T21:44:30; matching link https://aroundthetownchicago.com/theatre-reviews/the-mousetrap-reviewed-by-edie-reese/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/09/a-thriller-chiller/",
+      "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5293-the-nacirema-society-requests-you-prepare-yourself-to-have-a-ball.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/09/another-glass-of-sherry/",
+      "BRO-8710: WordPress post 52100, date 2026-11-03T23:10:09; matching link https://aroundthetownchicago.com/theatre-reviews/the-niceties-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 37689, date 2023-11-05T13:30:14; matching link https://aroundthetownchicago.com/theatre-reviews/the-night-of-the-hunter-reviewed-by-julia-w-rath/",
+      "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5318-the-night-of-the-hunter-not-a-feel-good-play-but-it-is-a-very-good-one.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/11/where-is-the-money/",
+      "BRO-8710: WordPress post 41387, date 2024-09-03T13:03:46; matching link https://aroundthetownchicago.com/theatre-reviews/the-normal-heart-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 30644, date 2022-02-25T00:37:01; matching link https://aroundthetownchicago.com/theatre-reviews/the-notebooks-of-leonardo-da-vinci-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 35986, date 2023-05-17T13:56:25; matching link https://aroundthetownchicago.com/theatre-reviews/the-october-storm-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 49109, date 2026-04-04T16:35:10; matching link https://aroundthetownchicago.com/theatre-reviews/the-official-biography-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 31404, date 2022-04-30T04:40:39; matching link https://aroundthetownchicago.com/theatre-reviews/the-old-man-and-the-pool-the-comedy-of-mike-birbiglia-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 50831, date 2026-08-05T15:16:30; matching link https://aroundthetownchicago.com/theatre-reviews/the-outsiders-even-better-the-second-time/",
+      "BRO-8710: WordPress post 31496, date 2022-05-06T03:35:00; matching link https://aroundthetownchicago.com/theatre-reviews/the-pavilion/",
+      "BRO-8710: WordPress post 39258, date 2024-03-12T19:24:44; matching link https://aroundthetownchicago.com/theatre-reviews/the-penelopiad-reviewed-by-paul-lisnek-wgnradio-com/",
+      "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5469-margaret-atwood-s-the-penelopiad-is-a-zesty-romp-even-if-a-bit-cerebral.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/03/the-good-wife/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-mark-of-kane-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-11-01",
+        "description": "BRO-8710: WordPress post 33590, date 2022-11-01T03:48:28; matching link https://aroundthetownchicago.com/theatre-reviews/the-mark-of-kane-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-martyrdom-of-peter-ohey-regional-2022/around-the-town-chicago--jacob-davis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-02-12",
+        "description": "BRO-8710: WordPress post 30455, date 2022-02-12T17:08:31; matching link https://aroundthetownchicago.com/theatre-reviews/the-martydom-of-peter-ohey-reviewed-by-jacob-davis/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-matchbox-magic-flute-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-20",
+        "description": "BRO-8710: WordPress post 38960, date 2024-02-20T04:53:58; matching link https://aroundthetownchicago.com/theatre-reviews/the-matchbox-magic-flute/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-matchbox-magic-flute-regional-2024/buzznews--betsy-schmitt.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-20",
+        "description": "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5433-review-the-magic-flute-at-goodman-theatre.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-matchbox-magic-flute-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-20",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/02/a-magical-mozart-in-miniature/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-moors-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-01-23",
+        "description": "BRO-8710: WordPress post 30248, date 2022-01-23T01:08:07; matching link https://aroundthetownchicago.com/theatre-reviews/the-moors/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mountaintop-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-02-21",
+        "description": "BRO-8710: WordPress post 35005, date 2023-02-21T04:56:55; matching link https://aroundthetownchicago.com/theatre-reviews/the-mountaintop/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mousetrap-regional-2023/around-the-town-chicago--edie-reese.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-27",
+        "description": "BRO-8710: WordPress post 37247, date 2023-09-27T21:44:30; matching link https://aroundthetownchicago.com/theatre-reviews/the-mousetrap-reviewed-by-edie-reese/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mousetrap-regional-2023/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-17",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/09/a-thriller-chiller/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-nacirema-society-regional-2023/buzznews--wesley-david.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-30",
+        "description": "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5293-the-nacirema-society-requests-you-prepare-yourself-to-have-a-ball.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-nacirema-society-regional-2023/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-27",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/09/another-glass-of-sherry/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-niceties-regional-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-03",
+        "description": "BRO-8710: WordPress post 52100, date 2026-11-03T23:10:09; matching link https://aroundthetownchicago.com/theatre-reviews/the-niceties-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-night-of-the-hunter-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-05",
+        "description": "BRO-8710: WordPress post 37689, date 2023-11-05T13:30:14; matching link https://aroundthetownchicago.com/theatre-reviews/the-night-of-the-hunter-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-night-of-the-hunter-regional-2023/buzznews--sarz-maxwell.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-03",
+        "description": "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5318-the-night-of-the-hunter-not-a-feel-good-play-but-it-is-a-very-good-one.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-night-of-the-hunter-regional-2023/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-06",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/11/where-is-the-money/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-normal-heart-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-03",
+        "description": "BRO-8710: WordPress post 41387, date 2024-09-03T13:03:46; matching link https://aroundthetownchicago.com/theatre-reviews/the-normal-heart-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-notebooks-of-leonardo-da-vinci-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-02-25",
+        "description": "BRO-8710: WordPress post 30644, date 2022-02-25T00:37:01; matching link https://aroundthetownchicago.com/theatre-reviews/the-notebooks-of-leonardo-da-vinci-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-october-storm-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-05-17",
+        "description": "BRO-8710: WordPress post 35986, date 2023-05-17T13:56:25; matching link https://aroundthetownchicago.com/theatre-reviews/the-october-storm-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-official-biography-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-04",
+        "description": "BRO-8710: WordPress post 49109, date 2026-04-04T16:35:10; matching link https://aroundthetownchicago.com/theatre-reviews/the-official-biography-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-old-man-and-the-pool-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-04-30",
+        "description": "BRO-8710: WordPress post 31404, date 2022-04-30T04:40:39; matching link https://aroundthetownchicago.com/theatre-reviews/the-old-man-and-the-pool-the-comedy-of-mike-birbiglia-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-outsiders-tour-2025/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-08-05",
+        "description": "BRO-8710: WordPress post 50831, date 2026-08-05T15:16:30; matching link https://aroundthetownchicago.com/theatre-reviews/the-outsiders-even-better-the-second-time/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-pavilion-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-06",
+        "description": "BRO-8710: WordPress post 31496, date 2022-05-06T03:35:00; matching link https://aroundthetownchicago.com/theatre-reviews/the-pavilion/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-penelopiad-regional-2024/around-the-town-chicago--paul-lisnek.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-12",
+        "description": "BRO-8710: WordPress post 39258, date 2024-03-12T19:24:44; matching link https://aroundthetownchicago.com/theatre-reviews/the-penelopiad-reviewed-by-paul-lisnek-wgnradio-com/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-penelopiad-regional-2024/buzznews--bill-esler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-15",
+        "description": "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5469-margaret-atwood-s-the-penelopiad-is-a-zesty-romp-even-if-a-bit-cerebral.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-penelopiad-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-14",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/03/the-good-wife/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T08:07:40.258Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mark-of-kane-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-11-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-martyrdom-of-peter-ohey-regional-2022/around-the-town-chicago--jacob-davis.json publishDate: null -> \"2022-02-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-matchbox-magic-flute-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-02-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-matchbox-magic-flute-regional-2024/buzznews--betsy-schmitt.json publishDate: null -> \"2024-02-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-matchbox-magic-flute-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-02-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-moors-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-01-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mountaintop-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-02-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mousetrap-regional-2023/around-the-town-chicago--edie-reese.json publishDate: null -> \"2023-09-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mousetrap-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-09-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-nacirema-society-regional-2023/buzznews--wesley-david.json publishDate: null -> \"2023-09-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-nacirema-society-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-09-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-niceties-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2026-11-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-night-of-the-hunter-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-11-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-night-of-the-hunter-regional-2023/buzznews--sarz-maxwell.json publishDate: null -> \"2023-11-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-night-of-the-hunter-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-11-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-normal-heart-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-09-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-notebooks-of-leonardo-da-vinci-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-02-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-october-storm-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-05-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-official-biography-regional-2026/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2026-04-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-old-man-and-the-pool-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-04-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-outsiders-tour-2025/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2026-08-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-pavilion-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-05-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-penelopiad-regional-2024/around-the-town-chicago--paul-lisnek.json publishDate: null -> \"2024-03-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-penelopiad-regional-2024/buzznews--bill-esler.json publishDate: null -> \"2024-03-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-penelopiad-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-03-14\""
+    }
+  ],
+  "executedIn": "ci"
+}

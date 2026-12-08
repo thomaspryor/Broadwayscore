@@ -810,14 +810,20 @@ const CODEX_HARD_SKIPS = [
   ['private-repo-write', /\bbroadway-(?:review-texts|scorecard-data)\b|\bpending-fixes\b|\bexecute-approved-fix\b|\bapproved-fix\s+plan\b|\bdata repair\b/i, 'data-route'],
   // BRO-6129: 6 of the 69 "not landed" bounces were "nothing needed landing, items still open": work that waits on a date,
   // a scheduled run or the owner. One Codex attempt cannot finish it, so it never starts.
-  ['waits-on-later-event', /^\s*RECHECK-AFTER:?\s*\d{4}-\d\d-\d\d|\bconfirm the next scheduled [\w.-]+ run\b|\bowner (?:presses|(?:must|needs to) (?:decide|approve|press|answer|settle)|settles (?:the|this|which))\b/im],
+  // BRO-8916: 'check the first scheduled ... run' is the same wait as 'confirm the next scheduled ... run'.
+  ['waits-on-later-event', /^\s*RECHECK-AFTER:?\s*\d{4}-\d\d-\d\d|\bconfirm the next scheduled [\w.-]+ run\b|\bcheck the first scheduled\b[^.\n]{0,40}\brun\b|\bowner (?:presses|(?:must|needs to) (?:decide|approve|press|answer|settle)|settles (?:the|this|which))\b/im],
   // BRO-7133: 12 of 62 bounced cards were blocked outside the code, which Codex found only after two attempts:
   // the work is in another repo or ~/.claude, needs the owner's Mac or login, or waits on telemetry or recordings.
   // BRO-7141: the app repo only counts when the card's work is IN it (an edit/target cue), not when it merely names it
   // ("Fix the API that BroadwayScorecard-app calls" is web work). tech-scorecard and ~/.claude stay plain mentions.
-  ['other-repo', new RegExp(`${APP_REPO_TARGET_RE.source}|\\btech-scorecard\\b|\\bthomaspryor\\/(?!Broadwayscore\\b|BroadwayScorecard-app\\b|broadway-(?:review-texts|scorecard-data)\\b)[\\w.-]+|~\\/\\.claude\\/|\\bprivate hooks?\\b`, 'i')],
+  // BRO-8916: a card headed `Repo: ~/BroadwayScorecard-app` (BRO-7754) and one about copies that differ from ~/.claude (BRO-8077) bounced too.
+  ['other-repo', new RegExp(`${APP_REPO_TARGET_RE.source}|\\bRepo:\\s*\\\\?~\\/${APP_REPO_NAME}\\b|\\btech-scorecard\\b|\\bthomaspryor\\/(?!Broadwayscore\\b|BroadwayScorecard-app\\b|broadway-(?:review-texts|scorecard-data)\\b)[\\w.-]+|~\\/\\.claude\\b|\\bprivate hooks?\\b`, 'i')],
   ['owner-device', /\bowner'?s (?:Mac|laptop|browser|device)\b|\bMac[- ]host\b|\bowner (?:must|needs? to|has to|should) (?:[\w']+ ){0,3}(?:enter|type|log ?in|sign in|re-?login|re-?authenticate)\b|\bowner'?s (?:password|2FA|one-time code)\b|\b(?:password|2FA|one-time code)\b[^.\n]{0,40}\bfrom the owner\b/i],
   ['missing-prerequisite', /\b(?:needs?|requires?|waits? (?:on|for)|until|once)\b[^.\n]{0,40}\b(?:telemetry|recordings?)\b[^.\n]{0,30}\b(?:exists?|lands?|landed|arrives?|arrived|captured|collected|accumulat(?:es|ed|e))\b|\bno (?:fleet |structured |real )?(?:telemetry|recordings?) (?:exists?|yet|available)\b|\b(?:telemetry|recordings?) (?:do(?:es)?n[o']?t|do(?:es)? not) exist\b|\bprivate recordings archive\b/i],
+  // BRO-8916: 19 of the 66 blocked-no-change bounces in 30 days were "Root cause: ... keeps coming back" cards whose VERIFY is
+  // recurrence-detector --check-class: it passes only after a quiet window (21 days) with no new case ("last case 5d ago, needs 21"),
+  // which no code change can bring forward. The check never needs to be run to know that.
+  ['recurrence-quiet-window', /\brecurrence-detector\.js\s+--check-class\b/],
   ['corpus-wide-data', /\bcorpus[- ]wide\b|\bbulk[- ](?:edit|fix|update|rewrite|repair|rescore)\b|(?<![\d,])(?!(?:19|20)\d\d\b)\d[\d,]{2,}\s+(?:shipped\s+|existing\s+|affected\s+|scored\s+)?(?:reviews|shows|files|rows|records)\b/i],
 ];
 // Card shapes the independent Claude check rejected most (BRO-6086: 98 "not landed, left for the Claude
@@ -1094,6 +1100,8 @@ function codexCardFit({
   reviewTextsLocked = !!ladder.reviewTextsLocked,
 } = {}) {
   const text = `${title}\n${description}`;
+  // The hard skips also read the card's VERIFY command (it can be passed without being in the description).
+  const hardText = verify ? `${text}\nVERIFY: ${verify}` : text;
   if (CODEX_MAC_RE.test(text)) return { skip: 'mac-only', score: -Infinity, why: ['mac-only'] };
   if (CODEX_PROBE_TITLE_RE.test(String(title || ''))) return { skip: 'pipeline-probe', score: -Infinity, why: ['pipeline-probe: an autofix canary card'] };
   // The runner refuses to land a change to a protected file (TL.isProtectedPath), so a card naming one never starts.
@@ -1116,7 +1124,7 @@ function codexCardFit({
       if (!direct || viaRoute) continue;
       return { skip: name, score: -Infinity, why: [`${name}: ${direct[0].slice(0, 60)}`] };
     }
-    const m = re.exec(text);
+    const m = re.exec(hardText);
     if (m) return { skip: name, score: -Infinity, why: [`${name}: ${m[0].slice(0, 60)}`] };
   }
   if (!ok) {

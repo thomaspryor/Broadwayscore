@@ -23,7 +23,7 @@ export function StatusBadge({ status }: { status: string }) {
   }[status] || 'bg-gray-500/15 text-fg-muted';
 
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full ${status === 'syncing' ? 'text-xs' : 'text-[10px]'} leading-none font-semibold uppercase tracking-wide ${colorClass}`}>
+    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs leading-none font-semibold uppercase tracking-wide ${colorClass}`}>
       {label}
     </span>
   );
@@ -42,7 +42,7 @@ export function ReviewsSyncingBadge({ show }: { show: Parameters<typeof shouldSh
 export function FormatPill({ type }: { type: string }) {
   const cfg = resolveShowFormat(type);
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] leading-none font-semibold uppercase tracking-wide border ${cfg.colorClass}`}>
+    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs leading-none font-semibold uppercase tracking-wide border ${cfg.colorClass}`}>
       {cfg.label}
     </span>
   );
@@ -66,7 +66,7 @@ export function GenrePill({ genre }: { genre?: string }) {
   const label = GENRE_PILL_CONFIG[genre];
   if (!label) return null;
   return (
-    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] leading-none font-semibold uppercase tracking-wide border border-amber-500/50 text-amber-400">
+    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs leading-none font-semibold uppercase tracking-wide border border-amber-500/50 text-amber-400">
       {label}
     </span>
   );
@@ -76,11 +76,11 @@ export function GenrePill({ genre }: { genre?: string }) {
 export function AudienceChip({ grade }: { grade: { grade: string; color: string; tooltip: string } }) {
   return (
     <div
-      className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] leading-none font-bold"
+      className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs leading-none font-semibold tracking-tight"
       style={{ backgroundColor: `${grade.color}20`, color: grade.color }}
       title={grade.tooltip}
     >
-      <span className="opacity-60">Audience:</span>
+      <span className="opacity-60">Audience</span>
       <span>{grade.grade}</span>
     </div>
   );
@@ -118,7 +118,7 @@ export function CategoryBadge({ category, isOpera = false }: { category?: string
   if (!cfg) return null;
 
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] leading-none font-semibold uppercase tracking-wide ${cfg.colorClass}`}>
+    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs leading-none font-semibold uppercase tracking-wide ${cfg.colorClass}`}>
       {cfg.label}
     </span>
   );
@@ -132,7 +132,7 @@ export function ProductionPill({ isRevival }: { isRevival: boolean }) {
     : 'bg-amber-500/20 text-amber-400';
 
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] leading-none font-semibold uppercase tracking-wide ${colorClass}`}>
+    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs leading-none font-semibold uppercase tracking-wide ${colorClass}`}>
       {label}
     </span>
   );

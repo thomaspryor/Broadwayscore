@@ -227,8 +227,14 @@ const CLAIM_FRESH_MS = 6 * 3600000;
 const CLAIM_RE = /^\s*Claimed by\b/i;
 
 /** PURE. The keep-or-close DECISION NEEDED block for one real-block card, or null when it would not pass the gates. */
-function realBlockQuestion(issue) {
+function realBlockQuestion(issue, { env = process.env } = {}) {
   const reason = parkReasons(issue.description).join('; ').replace(/\(?https?:\/\/\S*/g, '').replace(/[\\*_`\[\]<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 180);
+  // BRO-8930: keep-or-close is only the owner's when the park itself names an owner category (money, an
+  // email, their own account ...). Mac-only or credential parks go to the Mac lane or access queue instead.
+  const gate = require('./owner-escalation-gate.js');
+  const owns = gate.checkOwnerAsk({ question: reason }, { env });
+  const category = owns.owner && gate.CATEGORIES.includes(owns.category) ? owns.category : null;
+  if (!category && gate.enforced(env) && env.OWNER_ESCALATION_GATE_DISABLED !== '1') return null;
   const title = String(issue.title || issue.identifier).replace(/["\n]/g, ' ').trim().slice(0, 90);
   const text = [
     `DECISION NEEDED: Keep "${title}" waiting for you, or close it?`,
@@ -237,6 +243,7 @@ function realBlockQuestion(issue) {
     'Option B - close it: the board gets lighter / the work is dropped (you can reopen it in Linear).',
     'My recommendation: A if you plan to do the step this month, otherwise B.',
     'Default: it stays parked.',
+    ...(category ? [`Owner call: ${category}`] : []),
   ].join('\n');
   const s = sanitizeModelQuestion(issue.identifier, text);
   return s.ok ? s.text : null;
@@ -247,7 +254,7 @@ function realBlockQuestion(issue) {
  * cards, cards claimed in the last 6h, cards with more than 99 comments (the claim may be hidden) and
  * cards this sweep asked before (someone removed the question: do not nag).
  */
-function planRealBlockQuestions(issues, { now = new Date(), secret = null, cap = REAL_BLOCK_QUESTION_CAP } = {}) {
+function planRealBlockQuestions(issues, { now = new Date(), secret = null, cap = REAL_BLOCK_QUESTION_CAP, env = process.env } = {}) {
   const nowMs = now.getTime();
   const out = { questions: [], skipped: [], deferred: [] };
   const rows = [];
@@ -269,7 +276,7 @@ function planRealBlockQuestions(issues, { now = new Date(), secret = null, cap =
     else if (claim && nowMs - (Date.parse(claim.createdAt) || 0) < CLAIM_FRESH_MS) why = 'claimed-recently';
     else if (comments.some((c) => String(c.body || '').includes(REAL_BLOCK_TAG))) why = 'asked-before';
     if (why) { out.skipped.push({ ...row, why }); continue; }
-    const question = realBlockQuestion(issue);
+    const question = realBlockQuestion(issue, { env });
     if (!question) { out.skipped.push({ ...row, why: 'question-rejected' }); continue; }
     // Only ask when the question lands the card in "Waiting on your answer" (the owner email reads that row).
     const asked = { ...issue, description: withQuestion(issue.description, question) };

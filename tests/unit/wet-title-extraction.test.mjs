@@ -9,6 +9,7 @@
  * Pattern: require() the real functions, never copy logic into tests.
  */
 
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'module';

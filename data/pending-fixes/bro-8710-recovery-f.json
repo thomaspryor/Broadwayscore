@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-f",
+  "planId": "71672b96-25c5-477b-b960-3850a30df00c",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 6 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 43734, date 2025-03-04T03:49:40; matching link https://aroundthetownchicago.com/theatre-reviews/dummy-in-diaspora/",
+      "BRO-8710: WordPress post 46592, date 2025-10-13T00:07:15; matching link https://aroundthetownchicago.com/theatre-reviews/dutchman-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 35395, date 2023-03-28T01:18:54; matching link https://aroundthetownchicago.com/theatre-reviews/dying-for-it-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 41586, date 2024-09-17T01:36:13; matching link https://aroundthetownchicago.com/theatre-reviews/east-texas-hot-links-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 31656, date 2022-05-17T11:20:27; matching link https://aroundthetownchicago.com/theatre-reviews/whos-afraid-of-virginia-woolf-2/",
+      "BRO-8710: WordPress post 49524, date 2026-04-30T12:10:04; matching link https://aroundthetownchicago.com/theatre-reviews/eelpout-reviewed-by-jacob-davis/",
+      "BRO-8710: WordPress post 43805, date 2025-03-11T14:00:11; matching link https://aroundthetownchicago.com/theatre-reviews/elvis-presley-was-a-black-man-named-joe-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 31361, date 2022-04-26T12:24:16; matching link https://aroundthetownchicago.com/theatre-reviews/emmas-child-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 32436, date 2022-07-20T12:35:27; matching link https://aroundthetownchicago.com/theatre-reviews/ends-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 52505, date 2026-11-23T05:45:22; matching link https://aroundthetownchicago.com/theatre-reviews/engines-and-instruments-of-flight-a-fantasia-in-three-acts-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 40342, date 2024-05-21T03:48:04; matching link https://aroundthetownchicago.com/theatre-reviews/english/",
+      "BRO-8710: WordPress post 33068, date 2022-09-24T03:55:21; matching link https://aroundthetownchicago.com/theatre-reviews/enough-to-let-the-light-in/",
+      "BRO-8710: WordPress post 35901, date 2023-05-12T03:15:14; matching link https://aroundthetownchicago.com/theatre-reviews/ernest-shackleton-loves-me/",
+      "BRO-8710: WordPress post 37329, date 2023-10-01T03:16:35; matching link https://aroundthetownchicago.com/theatre-reviews/eurydice/",
+      "BRO-8710: WordPress post 42420, date 2024-11-12T14:10:48; matching link https://aroundthetownchicago.com/theatre-reviews/every-brilliant-thing-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 42309, date 2024-11-05T04:33:26; matching link https://aroundthetownchicago.com/theatre-reviews/evil-perfect-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 32547, date 2022-07-29T04:29:01; matching link https://aroundthetownchicago.com/theatre-reviews/failure-a-love-story/",
+      "BRO-8710: WordPress post 32897, date 2022-09-11T22:45:41; matching link https://aroundthetownchicago.com/theatre-reviews/falling-for-make-believe-reviewed-by-edie-reese/",
+      "BRO-8710: WordPress post 42515, date 2024-11-17T06:33:23; matching link https://aroundthetownchicago.com/theatre-reviews/falsettos/",
+      "BRO-8710: WordPress post 29442, date 2021-10-26T13:32:02; matching link https://aroundthetownchicago.com/theatre-reviews/fanniethe-music-and-life-of-fannie-lou-hamer/",
+      "BRO-8710: WordPress post 49443, date 2026-04-25T03:42:32; matching link https://aroundthetownchicago.com/theatre-reviews/fault/",
+      "BRO-8710: WordPress post 45762, date 2025-08-09T13:26:02; matching link https://aroundthetownchicago.com/theatre-reviews/female-ashkenazi-with-a-sewing-machine-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 32293, date 2022-07-09T01:14:11; matching link https://aroundthetownchicago.com/theatre-reviews/fences/",
+      "BRO-8710: WordPress post 38631, date 2024-02-02T05:29:19; matching link https://aroundthetownchicago.com/theatre-reviews/fiddler-on-the-roof-5/",
+      "BRO-8710: WordPress post 45747, date 2025-08-09T04:36:14; matching link https://aroundthetownchicago.com/theatre-reviews/fiddler-on-the-roof-6/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "dummy-in-diaspora-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-03-04",
+        "description": "BRO-8710: WordPress post 43734, date 2025-03-04T03:49:40; matching link https://aroundthetownchicago.com/theatre-reviews/dummy-in-diaspora/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dutchman-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-10-13",
+        "description": "BRO-8710: WordPress post 46592, date 2025-10-13T00:07:15; matching link https://aroundthetownchicago.com/theatre-reviews/dutchman-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dying-for-it-regional-2023/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-28",
+        "description": "BRO-8710: WordPress post 35395, date 2023-03-28T01:18:54; matching link https://aroundthetownchicago.com/theatre-reviews/dying-for-it-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "east-texas-hot-links-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-17",
+        "description": "BRO-8710: WordPress post 41586, date 2024-09-17T01:36:13; matching link https://aroundthetownchicago.com/theatre-reviews/east-texas-hot-links-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "edward-albees-whos-afraid-of-virginia-woolf-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-17",
+        "description": "BRO-8710: WordPress post 31656, date 2022-05-17T11:20:27; matching link https://aroundthetownchicago.com/theatre-reviews/whos-afraid-of-virginia-woolf-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "eelpout-regional-2026/around-the-town-chicago--jacob-davis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-30",
+        "description": "BRO-8710: WordPress post 49524, date 2026-04-30T12:10:04; matching link https://aroundthetownchicago.com/theatre-reviews/eelpout-reviewed-by-jacob-davis/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "elvis-presley-was-a-black-man-named-joe-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-03-11",
+        "description": "BRO-8710: WordPress post 43805, date 2025-03-11T14:00:11; matching link https://aroundthetownchicago.com/theatre-reviews/elvis-presley-was-a-black-man-named-joe-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "emmas-child-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-04-26",
+        "description": "BRO-8710: WordPress post 31361, date 2022-04-26T12:24:16; matching link https://aroundthetownchicago.com/theatre-reviews/emmas-child-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ends-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-07-20",
+        "description": "BRO-8710: WordPress post 32436, date 2022-07-20T12:35:27; matching link https://aroundthetownchicago.com/theatre-reviews/ends-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026/around-the-town-chicago--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-23",
+        "description": "BRO-8710: WordPress post 52505, date 2026-11-23T05:45:22; matching link https://aroundthetownchicago.com/theatre-reviews/engines-and-instruments-of-flight-a-fantasia-in-three-acts-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "english-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-21",
+        "description": "BRO-8710: WordPress post 40342, date 2024-05-21T03:48:04; matching link https://aroundthetownchicago.com/theatre-reviews/english/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "enough-to-let-the-light-in-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-09-24",
+        "description": "BRO-8710: WordPress post 33068, date 2022-09-24T03:55:21; matching link https://aroundthetownchicago.com/theatre-reviews/enough-to-let-the-light-in/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ernest-shackleton-loves-me-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-05-12",
+        "description": "BRO-8710: WordPress post 35901, date 2023-05-12T03:15:14; matching link https://aroundthetownchicago.com/theatre-reviews/ernest-shackleton-loves-me/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "eurydice-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-10-01",
+        "description": "BRO-8710: WordPress post 37329, date 2023-10-01T03:16:35; matching link https://aroundthetownchicago.com/theatre-reviews/eurydice/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "every-brilliant-thing-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-11-12",
+        "description": "BRO-8710: WordPress post 42420, date 2024-11-12T14:10:48; matching link https://aroundthetownchicago.com/theatre-reviews/every-brilliant-thing-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "evil-perfect-regional-2024/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-11-05",
+        "description": "BRO-8710: WordPress post 42309, date 2024-11-05T04:33:26; matching link https://aroundthetownchicago.com/theatre-reviews/evil-perfect-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "failure-a-love-story-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-07-29",
+        "description": "BRO-8710: WordPress post 32547, date 2022-07-29T04:29:01; matching link https://aroundthetownchicago.com/theatre-reviews/failure-a-love-story/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "falling-for-make-believe-regional-2022/around-the-town-chicago--edie-reese.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-09-11",
+        "description": "BRO-8710: WordPress post 32897, date 2022-09-11T22:45:41; matching link https://aroundthetownchicago.com/theatre-reviews/falling-for-make-believe-reviewed-by-edie-reese/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "falsettos-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-11-17",
+        "description": "BRO-8710: WordPress post 42515, date 2024-11-17T06:33:23; matching link https://aroundthetownchicago.com/theatre-reviews/falsettos/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fannie-the-music-and-life-of-fannie-lou-hamer-regional-2021/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-26",
+        "description": "BRO-8710: WordPress post 29442, date 2021-10-26T13:32:02; matching link https://aroundthetownchicago.com/theatre-reviews/fanniethe-music-and-life-of-fannie-lou-hamer/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fault-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-25",
+        "description": "BRO-8710: WordPress post 49443, date 2026-04-25T03:42:32; matching link https://aroundthetownchicago.com/theatre-reviews/fault/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "female-ashkenazi-with-a-sewing-machine-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-09",
+        "description": "BRO-8710: WordPress post 45762, date 2025-08-09T13:26:02; matching link https://aroundthetownchicago.com/theatre-reviews/female-ashkenazi-with-a-sewing-machine-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fences-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-07-09",
+        "description": "BRO-8710: WordPress post 32293, date 2022-07-09T01:14:11; matching link https://aroundthetownchicago.com/theatre-reviews/fences/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-02",
+        "description": "BRO-8710: WordPress post 38631, date 2024-02-02T05:29:19; matching link https://aroundthetownchicago.com/theatre-reviews/fiddler-on-the-roof-5/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-09",
+        "description": "BRO-8710: WordPress post 45747, date 2025-08-09T04:36:14; matching link https://aroundthetownchicago.com/theatre-reviews/fiddler-on-the-roof-6/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T06:46:35.946Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dummy-in-diaspora-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-03-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dutchman-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-10-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dying-for-it-regional-2023/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2023-03-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "east-texas-hot-links-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-09-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "edward-albees-whos-afraid-of-virginia-woolf-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-05-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "eelpout-regional-2026/around-the-town-chicago--jacob-davis.json publishDate: null -> \"2026-04-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "elvis-presley-was-a-black-man-named-joe-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-03-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "emmas-child-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-04-26\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ends-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-07-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026/around-the-town-chicago--unknown.json publishDate: null -> \"2026-11-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "english-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-05-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "enough-to-let-the-light-in-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-09-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ernest-shackleton-loves-me-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-05-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "eurydice-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-10-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "every-brilliant-thing-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-11-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "evil-perfect-regional-2024/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2024-11-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "failure-a-love-story-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-07-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "falling-for-make-believe-regional-2022/around-the-town-chicago--edie-reese.json publishDate: null -> \"2022-09-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "falsettos-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-11-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fannie-the-music-and-life-of-fannie-lou-hamer-regional-2021/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2021-10-26\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fault-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-04-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "female-ashkenazi-with-a-sewing-machine-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-08-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fences-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-07-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiddler-on-the-roof-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-02-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiddler-on-the-roof-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-08-09\""
+    }
+  ],
+  "executedIn": "ci"
+}

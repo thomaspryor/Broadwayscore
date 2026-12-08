@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-08-03T20:55:35.230Z",
+  "ranAt": "2026-12-07T18:34:47.926Z",
   "hosts": {
     "theatre.reviews": {
       "attempts": 30,
@@ -463,9 +463,9 @@
       ]
     },
     "didtheylikeit.com": {
-      "attempts": 30,
-      "sdOk": 30,
-      "bdOk": 27,
+      "attempts": 20,
+      "sdOk": 20,
+      "bdOk": 0,
       "successRate": 1,
       "results": [
         {
@@ -476,18 +476,8 @@
           "sdStealth": null,
           "sdOk": true,
           "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/grey-house/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
+            "ok": false,
+            "reason": "no_response"
           }
         },
         {
@@ -498,88 +488,12 @@
           "sdStealth": null,
           "sdOk": true,
           "bd": {
-            "ok": true
+            "ok": false,
+            "reason": "no_response"
           }
         },
         {
-          "url": "https://didtheylikeit.com/shows/marjorie-prime/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/oh-mary/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/redwood/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/the-shark-is-broken/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/aint-no-mo/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/death-of-a-salesman/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/rent/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/a-strange-loop/",
+          "url": "https://didtheylikeit.com/shows/once-upon-a-one-more-time/",
           "sdPlain": {
             "ok": true
           },
@@ -591,139 +505,7 @@
           }
         },
         {
-          "url": "https://didtheylikeit.com/shows/camelot/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/diana-the-musical/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/girl-from-the-north-country-review-2/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/alex-edelmans-just-for-us/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/mcneal/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/ohio-state-murders/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/potus-or-behind-every-great-dumbass-are-seven-women-trying-to-keep-him-alive/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/sweeney-todd-the-demon-barber-of-fleet-street/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/the-little-prince-2/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/tina-the-tina-turner-musical-review/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/animal-wisdom/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/arcadia/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/the-book-of-mormon/",
+          "url": "https://didtheylikeit.com/shows/the-wiz-bway/",
           "sdPlain": {
             "ok": true
           },
@@ -735,18 +517,7 @@
           }
         },
         {
-          "url": "https://didtheylikeit.com/shows/carrie/",
-          "sdPlain": {
-            "ok": true
-          },
-          "sdStealth": null,
-          "sdOk": true,
-          "bd": {
-            "ok": true
-          }
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/glengarry-glen-ross/",
+          "url": "https://didtheylikeit.com/shows/grease/",
           "sdPlain": {
             "ok": true
           },
@@ -758,47 +529,183 @@
           }
         },
         {
-          "url": "https://didtheylikeit.com/shows/long-days-journey-into-night-2/",
+          "url": "https://didtheylikeit.com/shows/aint-too-proud-the-life-and-times-of-the-temptations-review/",
           "sdPlain": {
             "ok": true
           },
           "sdStealth": null,
           "sdOk": true,
           "bd": {
-            "ok": true
+            "ok": false,
+            "reason": "no_response"
           }
         },
         {
-          "url": "https://didtheylikeit.com/shows/runaways/",
+          "url": "https://didtheylikeit.com/shows/eureka-day/",
           "sdPlain": {
             "ok": true
           },
           "sdStealth": null,
           "sdOk": true,
           "bd": {
-            "ok": true
+            "ok": false,
+            "reason": "no_response"
           }
         },
         {
-          "url": "https://didtheylikeit.com/shows/the-scottsboro-boys/",
+          "url": "https://didtheylikeit.com/shows/left-on-tenth/",
           "sdPlain": {
             "ok": true
           },
           "sdStealth": null,
           "sdOk": true,
           "bd": {
-            "ok": true
+            "ok": false,
+            "reason": "no_response"
           }
         },
         {
-          "url": "https://didtheylikeit.com/shows/the-fear-of-13/",
+          "url": "https://didtheylikeit.com/shows/peter-pan-goes-wrong/",
           "sdPlain": {
             "ok": true
           },
           "sdStealth": null,
           "sdOk": true,
           "bd": {
+            "ok": false,
+            "reason": "no_response"
+          }
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/the-minutes/",
+          "sdPlain": {
             "ok": true
+          },
+          "sdStealth": null,
+          "sdOk": true,
+          "bd": {
+            "ok": false,
+            "reason": "no_response"
+          }
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/dog-day-afternoon/",
+          "sdPlain": {
+            "ok": true
+          },
+          "sdStealth": null,
+          "sdOk": true,
+          "bd": {
+            "ok": false,
+            "reason": "no_response"
+          }
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/dracula/",
+          "sdPlain": {
+            "ok": true
+          },
+          "sdStealth": null,
+          "sdOk": true,
+          "bd": {
+            "ok": false,
+            "reason": "no_response"
+          }
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/pal-joey/",
+          "sdPlain": {
+            "ok": true
+          },
+          "sdStealth": null,
+          "sdOk": true,
+          "bd": {
+            "ok": false,
+            "reason": "no_response"
+          }
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/13-reviews/",
+          "sdPlain": {
+            "ok": true
+          },
+          "sdStealth": null,
+          "sdOk": true,
+          "bd": {
+            "ok": false,
+            "reason": "no_response"
+          }
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/avenue-q-reviews-broadway/",
+          "sdPlain": {
+            "ok": true
+          },
+          "sdStealth": null,
+          "sdOk": true,
+          "bd": {
+            "ok": false,
+            "reason": "no_response"
+          }
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/bells-are-ringing/",
+          "sdPlain": {
+            "ok": true
+          },
+          "sdStealth": null,
+          "sdOk": true,
+          "bd": {
+            "ok": false,
+            "reason": "no_response"
+          }
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/buried-child-review/",
+          "sdPlain": {
+            "ok": true
+          },
+          "sdStealth": null,
+          "sdOk": true,
+          "bd": {
+            "ok": false,
+            "reason": "no_response"
+          }
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/light-shining-in-buckinghamshire/",
+          "sdPlain": {
+            "ok": true
+          },
+          "sdStealth": null,
+          "sdOk": true,
+          "bd": {
+            "ok": false,
+            "reason": "no_response"
+          }
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/julius-caesar/",
+          "sdPlain": {
+            "ok": true
+          },
+          "sdStealth": null,
+          "sdOk": true,
+          "bd": {
+            "ok": false,
+            "reason": "no_response"
+          }
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/fiddler-on-the-roof/",
+          "sdPlain": {
+            "ok": true
+          },
+          "sdStealth": null,
+          "sdOk": true,
+          "bd": {
+            "ok": false,
+            "reason": "no_response"
           }
         }
       ]

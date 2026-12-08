@@ -1,26 +1,24 @@
 {
-  "totalCandidates": 21,
-  "cdxFound": 10,
-  "cdxNotFound": 6,
-  "recovered": 8,
+  "totalCandidates": 19,
+  "cdxFound": 8,
+  "cdxNotFound": 5,
+  "recovered": 6,
   "recoveredByTier": {
     "1": 2,
     "2": 0,
-    "3": 6
+    "3": 4
   },
   "recoveredByDomain": {
-    "timeout.com": 2,
-    "standard.co.uk": 2,
-    "inews.co.uk": 2,
-    "independent.co.uk": 1,
-    "thetimes.com": 1
+    "nytimes.com": 2,
+    "broadwayworld.com": 3,
+    "curtainup.com": 1
   },
   "tooShort": 0,
   "garbage": 0,
   "wrongShow": 0,
   "archiveTodayRecovered": 0,
-  "errors": 5,
-  "notInArchive": 6,
+  "errors": 6,
+  "notInArchive": 5,
   "domainSkipped": 0,
   "circuitBrokenDomains": []
 }

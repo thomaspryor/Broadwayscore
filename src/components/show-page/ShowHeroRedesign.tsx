@@ -95,7 +95,6 @@ import type { AudienceGrade } from '@/components/show-cards';
 import type { TicketLinkData } from '@/lib/ticket-utils';
 import type { UserReview, PendingAction } from '@/types/user';
 import type { ShowRanks } from '@/lib/data-show-ranks';
-import HeroRankLine from '@/components/show-page/HeroRankLine';
 import LimitedRunBadge from '@/components/show-page/LimitedRunBadge';
 import { ShowPageAddToListButton } from '@/components/user/ShowPageUserButtons';
 import { scoreGateArg } from '@/config/scoring';
@@ -713,7 +712,6 @@ function Inner({
                   <p className="text-sm text-fg-muted mt-1">
                     {arrivalLine ?? <>Based on {reviewCount} Critic {reviewCount === 1 ? 'Review' : 'Reviews'}</>}
                   </p>
-                  <HeroRankLine ranks={ranks} market={show.category} />
                   {reviewAgeNote && (
                     <p className="text-xs text-fg-muted mt-1 leading-snug" data-testid="hero-review-age-note">
                       {reviewAgeNote}
@@ -742,7 +740,18 @@ function Inner({
       {preOpening ? null : !hasEnoughCriticReviews ? (
         <AwaitingCard show={show} reviewCount={reviewCount} reviewsRemaining={reviewsRemaining} noReviewsExpected={noReviewsExpected} arrivalLine={arrivalLineCentered} />
       ) : (
-        <div className={`lg:hidden grid gap-2.5 ${dualScoreCards ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        <>
+        {/* Phones: label on the left, score box on the right, no divider (owner pick 2026-12-07). */}
+        <a href="#critic-reviews" className="sm:hidden flex items-center gap-3 !mt-5" data-testid="hero-critic-row">
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Critic Score</p>
+            {/* The verdict word gets its own large line, as on Metacritic (owner 2026-12-07: "lost, too small"). */}
+            {tier && <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: tier.color }} data-testid="hero-critic-verdict">{tier.label}</p>}
+            <p className="text-[13px] mt-1 leading-snug text-fg-muted underline underline-offset-[3px] decoration-white/25">{arrivalLine ?? <>Based on {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</>}</p>
+          </div>
+          <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="md" showCrown />
+        </a>
+        <div className={`hidden sm:grid lg:hidden gap-2.5 ${dualScoreCards ? 'grid-cols-2' : 'grid-cols-1'}`}>
           <a href="#critic-reviews" className={`card p-3 sm:p-4 flex ${scoreCardLayout} hover:bg-surface-overlay transition-colors`}>
             <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="lg" showCrown />
             <div className={scoreCardTextClass}>
@@ -782,14 +791,13 @@ function Inner({
             </a>
           )}
         </div>
+        </>
       )}
 
       {/* Mobile-only rank line — sits below the dual score cards and above the
           distribution bar. Desktop's rank line lives inline under "Based on N
           Critic Reviews" in the score block above. */}
-      {hasEnoughCriticReviews && (
-        <HeroRankLine ranks={ranks} market={show.category} className="lg:hidden -mt-1" />
-      )}
+      {/* Rank line removed from the phone hero (owner 2026-12-08: "confusing"). */}
 
       {/* Mobile-only review-age caveat for long-running shows (desktop renders
           it inline in the score block above). */}
@@ -802,7 +810,22 @@ function Inner({
 
       {/* Distribution bar — both modes; spans full width under the header. */}
       {hasEnoughCriticReviews && criticReviewsForBar.length > 0 && (
-        <ScoreBreakdownBar reviews={criticReviewsForBar} category={getTierMarket(show)} />
+        <ScoreBreakdownBar reviews={criticReviewsForBar} category={getTierMarket(show)} className="max-sm:!mt-3" />
+      )}
+      {!preOpening && hasEnoughCriticReviews && dualScoreCards && (
+        <a href="#audience" className="sm:hidden flex items-center gap-3 !mt-3.5" data-testid="hero-audience-row">
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Audience Grade</p>
+            <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: audienceGrade!.color }} data-testid="hero-audience-verdict">{audienceGrade!.label}</p>
+            {audienceCount > 0 && <p className="text-[13px] mt-1 leading-snug text-fg-muted underline underline-offset-[3px] decoration-white/25">{audienceCount.toLocaleString('en-US')} {audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? 'ratings (small sample)' : 'ratings'}</p>}
+          </div>
+          <div
+            className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 text-2xl font-extrabold"
+            style={{ background: audienceGrade!.color, color: audienceGrade!.textColor }}
+          >
+            {audienceGrade!.grade}
+          </div>
+        </a>
       )}
 
       {/* Critics' Take — inline directly below the breakdown bar with NO
@@ -810,7 +833,9 @@ function Inner({
           area feel busy; the breakdown bar + take read better as one
           continuous block. */}
       {hasEnoughCriticReviews && consensusText && (
-        <div className="mt-3">
+        // Its own shaded panel so the verdict reads apart from the scores above
+        // and the buttons below (owner 2026-12-07: the card "just runs on").
+        <div className="mt-3 rounded-lg bg-surface-overlay px-3.5 py-3" data-testid="hero-critics-take">
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-fg-muted mb-1.5">
             Critics&apos; Take
           </p>
@@ -1055,7 +1080,8 @@ function DateLine({ show, tourReviewYears }: { show: ComputedShowWithReviews<Pic
       {segments.map((seg, i) => (
         <React.Fragment key={i}>
           {i > 0 ? ' · ' : ''}
-          {seg.emphasize ? <span className="text-amber-400">{seg.text}</span> : seg.text}
+          {/* Each segment stays on one line so a date never splits ("Closes Jan 3," / "2027"). */}
+          <span className={`whitespace-nowrap${seg.emphasize ? ' text-amber-400' : ''}`}>{seg.text}</span>
         </React.Fragment>
       ))}
     </p>

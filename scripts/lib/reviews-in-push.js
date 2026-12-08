@@ -101,6 +101,31 @@ function recheckCandidates({ shows, sent, feedById, now = Date.now() }) {
   return out;
 }
 
+/**
+ * BRO-8914: is the LIVE site already showing this show's critic score? The app reads the live
+ * mobile feed, so a "reviews are in" push sent before the deploy that carries the reviews lands
+ * opens a show page with no reviews (Galileo, 2026-12-06: pushed 04:42Z, first deploy with its
+ * reviews live 04:44:48Z, full set ~05:00Z). The dispatch holds the push (no marker, so the next
+ * run retries) until the live entry has scored reviews AND the score is shown on the page (pq=1,
+ * the same flag the app uses for "score or TBD").
+ * @param {object|undefined} liveShow one entry of the live https://broadwayscorecard.com/data/mobile-shows.json
+ */
+function liveFeedShowsReviews(liveShow, builtShow) {
+  const cr = liveShow && liveShow.cr;
+  if (!(cr && cr.pq === 1 && typeof cr.rc === 'number' && cr.rc > 0
+    && typeof cr.s === 'number' && Number.isFinite(cr.s))) return false;
+  // An older deploy can carry a displayed score from far fewer reviews (an early-review score):
+  // when this run's own build is known, the live count must reach at least half of it.
+  const built = builtShow && builtShow.cr && builtShow.cr.rc;
+  return !(typeof built === 'number' && built > 0 && cr.rc < Math.ceil(built / 2));
+}
+
+/** BRO-8914: a recheck push names modes (Gold, 75+, ...) the live page must already show. */
+function liveFeedHasModes(liveShow, modes) {
+  const live = qualFlags(feedFacts(liveShow));
+  return (modes || []).every(m => live.includes(m));
+}
+
 /** The committed/built feed is trusted for facts only when it was built this recently (a retry can read an old committed file). */
 const FEED_MAX_AGE_MS = 3 * 60 * 60 * 1000;
 function feedIsFresh(ts, now = Date.now()) {
@@ -124,4 +149,36 @@ function runOutcome(run) {
   return run.conclusion === 'success' ? 'sent' : 'failed';
 }
 
-module.exports = { recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor, MAX_AGE_DAYS };
+/**
+ * BRO-8927: shows the post-deploy push may try, without the broadcast workflow's readiness list.
+ * Same rule as that workflow (evaluateBroadcastReadiness) on shows opened in the last 2 days, so the
+ * deploy path never pushes a show the hourly path would still hold. The live-feed gate (BRO-8914) and the
+ * push:<id> marker still decide in dispatch-reviews-in-push.js; this only builds the candidate list.
+ * @param {{shows:object[], reviews:object[], now?:number, evaluate:(rows:object[], category:string)=>{ready:boolean}}} o
+ * @returns {string[]} show ids
+ */
+/** America/New_York calendar day (YYYY-MM-DD) of an instant, so "opened today" matches the broadcast path. */
+function etDay(ms) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+}
+
+function readyShowIds({ shows, reviews, now = Date.now(), evaluate }) {
+  const byShow = new Map();
+  for (const r of reviews) {
+    if (!byShow.has(r.showId)) byShow.set(r.showId, []);
+    byShow.get(r.showId).push(r);
+  }
+  const out = [];
+  for (const s of shows) {
+    const category = s.category || 'broadway';
+    if (!PUSH_CATEGORIES.has(category)) continue;
+    // Same filter as opening-night-broadcast.yml's find step: open or upcoming, opened today or earlier.
+    if (s.status !== 'open' && s.status !== 'upcoming') continue;
+    const day = String(s.openingDate || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > etDay(now) || day < etDay(now - 2 * DAY_MS)) continue;
+    if (evaluate(byShow.get(s.id) || [], category).ready) out.push(s.id);
+  }
+  return out;
+}
+
+module.exports = { readyShowIds, liveFeedShowsReviews, liveFeedHasModes, recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor, MAX_AGE_DAYS };

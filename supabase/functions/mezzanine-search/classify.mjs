@@ -71,14 +71,14 @@ function parseDate(val) {
  *  resolver (productionToDiaryEntry also excludes them), so surfacing them
  *  here would create a permanently-undrained stub if selected. */
 export function productionToCandidate(p) {
-  const showName = (typeof p.show === 'object' ? p.show?.name : null) || null;
+  const showName = (p.show && typeof p.show === 'object' ? p.show.name : null) || null;
   if (!showName) return null;
   const category = classifyProduction(p);
   if (category === 'broadway') return null;
 
-  const theater = typeof p.theater === 'object' ? p.theater : {};
+  const theater = (p.theater && typeof p.theater === 'object') ? p.theater : {};
   const mezzProdId = p.objectId;
-  const mezzShowId = typeof p.show === 'object' ? p.show?.objectId : null;
+  const mezzShowId = (p.show && typeof p.show === 'object') ? (p.show.objectId ?? null) : null;
 
   return {
     id: buildStubId(showName, category, mezzProdId),

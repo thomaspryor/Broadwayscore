@@ -83,8 +83,7 @@ function fakeBrowser({ missing = [], failing = [] } = {}) {
 test('SHOTS: scorecard, compact review list, audience card (optional)', () => {
   assert.deepEqual(SHOTS.map(s => s.name), ['scorecard.png', 'reviews.png', 'audience.png']);
   const reviews = SHOTS.find(s => s.name === 'reviews.png');
-  assert.match(reviews.css, /\[class\*="pl-24"\] > p/, 'pull quotes hidden so many rows fit');
-  assert.doesNotMatch(reviews.css, /\[class\*="pl-24"\]\s*[,{]/, 'the whole indented block would also hide the "earlier run" tag');
+  assert.match(reviews.css, /\[data-testid="review-body"\]/, 'pull quotes hidden so many rows fit');
   assert.equal(SHOTS.find(s => s.name === 'audience.png').optional, true);
   // Placeholders ("Audience data will be added", "Reviews coming after press night") never match.
   assert.match(SHOTS.find(s => s.name === 'audience.png').selector, /audience-scorecard-heading/);
@@ -102,8 +101,11 @@ test('site markup still carries what the screenshot selectors rely on', () => {
   assert.match(page, /id="critic-reviews"/);
   assert.match(list, /<article\b/, 'review rows are <article>s');
   assert.match(list, /<p className="[^"]*\bleading-snug\b/, 'pull quote <p> has leading-snug');
-  assert.match(list, /className="pl-24\b/, 'quote + byline block has pl-24');
-  assert.match(list, /priorRunLabel && \(\s*<span/, '"earlier run" tag is a <span>, so the > p / > div rules keep it');
+  assert.match(list, /data-testid="review-body"/, 'quote + byline block is marked review-body');
+  // The "earlier run" tag must sit OUTSIDE the hidden block, so it is kept.
+  const tag = list.indexOf('review.priorRunLabel && (');
+  const body = list.indexOf('data-testid="review-body"');
+  assert.ok(tag > 0 && body > tag, '"earlier run" tag renders before (outside) the review-body block');
   assert.match(audience, /aria-labelledby="audience-scorecard-heading"/);
 });
 

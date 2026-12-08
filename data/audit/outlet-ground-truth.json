@@ -1,42 +1,42 @@
 {
-  "generatedAt": "2026-12-07T03:54:55.384Z",
+  "generatedAt": "2026-12-08T20:01:08.297Z",
   "phase": "done",
   "days": 21,
-  "shows": 77,
+  "shows": 79,
   "sources": {
     "theatermania": {
-      "queries": 35,
-      "listed": 10,
+      "queries": 36,
+      "listed": 11,
       "errors": 0
     },
     "whatsonstage": {
-      "queries": 42,
-      "listed": 12,
+      "queries": 43,
+      "listed": 14,
       "errors": 0
     },
     "nysr": {
-      "queries": 35,
-      "listed": 13,
+      "queries": 36,
+      "listed": 16,
       "errors": 0
     },
     "newyorktheater": {
-      "queries": 35,
+      "queries": 36,
       "listed": 5,
       "errors": 0
     },
     "nytimes": {
       "queries": 4,
-      "listed": 0,
+      "listed": 2,
       "errors": 0
     },
     "theatre-reviews": {
-      "queries": 42,
-      "listed": 28,
+      "queries": 43,
+      "listed": 36,
       "errors": 0
     }
   },
   "listingTruncated": false,
-  "listed": 68,
+  "listed": 84,
   "ingested": [
     {
       "showId": "kevin-off-broadway-2026",
@@ -47,6 +47,13 @@
       "showId": "a-christmas-carol-off-broadway-2026",
       "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
       "ok": true
+    },
+    {
+      "showId": "fourteen-again-off-west-end-2026",
+      "source": "theatre-reviews",
+      "ok": true,
+      "created": 3,
+      "updated": 0
     }
   ],
   "missing": [

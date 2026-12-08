@@ -214,6 +214,9 @@ const EXPECTED_REJECTION_REASONS = [
   // reach it — a wrongly scraped creativeTeam credit — is a real data bug the
   // operator should see.
   'credited-person-as-critic',
+  // BRO-8883: a page on a fan-archive mirror (jasonraize.net) is a reprint of another paper's
+  // review, never a record of the mirror outlet (lib/archive-mirror-guard.js). Permanent.
+  'archive-mirror-reprint',
   // BRO-5134: a Time Out listing blurb (or another critic's capsule) served at
   // the review URL shape; the page, not the URL, tells (lib/timeout-capsule.js).
   'timeout-listing-capsule',
@@ -256,6 +259,7 @@ const DURABLE_REJECTION_REASONS = [
   'unregistered-outlet-non-review-url',
   'credited-person-as-critic',
   'roundup-page-as-review',
+  'archive-mirror-reprint',
 ];
 
 /** True when a writer skip reason is a permanent refusal (see DURABLE_REJECTION_REASONS). */
@@ -398,6 +402,9 @@ function describeSkip(showId, url, { reason, detail }) {
   }
   if (reason === 'roundup-page-as-review') {
     return `${showId}: ${url} is a multi-outlet roundup page filed under the roundup host's own outlet (review-file-writer.js Guard E0), so it was refused. Expected rejection; ingest the quoted critics' own review URLs instead.`;
+  }
+  if (reason === 'archive-mirror-reprint') {
+    return `${showId}: ${url} is on a fan-archive mirror that only reprints other papers' reviews, so it was not filed under the mirror outlet (lib/archive-mirror-guard.js). Expected rejection; ingest the original outlet's own review URL instead.`;
   }
   if (reason === 'credited-person-as-critic') {
     return `${showId}: ${url} was refused because its byline is a creative team member of this same show${detail ? ` (${detail})` : ''} — the mis-parsed-roundup-row shape validate-data.js errors on. Expected rejection; if this person genuinely reviewed the show, ingest it with scripts/ingest-manual-review.js (operator entries are exempt). If the name is wrong on the SHOW side instead, fix that credit in shows.json.`;

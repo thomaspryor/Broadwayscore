@@ -41,6 +41,7 @@
 require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');
+const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 const { beginPressNightSpend } = require('./lib/spend-purpose');
 const { discoverCorrectUrl, OUTLET_DOMAINS, calculateDateWindow } = require('./lib/url-discovery');
@@ -403,7 +404,7 @@ async function writeReviewFile(showId, outletId, url, showTitle, outletName, opt
  */
 function publishWindowVerdict(publishDate, window, serpTitle = null, showTitle = null) {
   if (!window) return null;
-  const t = publishDate ? Date.parse(publishDate) : NaN;
+  const t = publishDate ? toDateMs(publishDate) : NaN;
   if (!Number.isFinite(t)) {
     if (!window.requireDate) return null;
     // A paywalled page often has no readable date, but its search title ends

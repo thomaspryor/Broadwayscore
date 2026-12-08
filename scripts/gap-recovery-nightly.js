@@ -19,6 +19,7 @@
  *   4b. recover-pending-subscriber-browser.js (BRO-8580): drains paywalled _pending stubs through
  *      the logged-in browser, under the same lock and time budget; skipped in --dry-run, fail-soft
  *   4c. gap-close-corroborated.js --apply (BRO-8691): closes texts independent copies already matched
+ *   4d. gap-terminal --apply-standing: closes group C under the owner's standing answer (BRO-8949; GAP_TERMINAL_STANDING=0 off)
  *   5. driver --dry-run --json: open-gap counts for the digest line
  *   6. one summary row (gap-recovery-nightly.buildNightlyRow) and publish both
  *      ledgers to origin/main by plumbing (gap-recovery-publish), never by
@@ -28,7 +29,7 @@
  *   node scripts/gap-recovery-nightly.js            # the real run
  *   node scripts/gap-recovery-nightly.js --dry-run  # reconcile + plan only, writes and publishes nothing
  * Env (all optional; defaults are the conservative first-week values):
- *   GAP_RECOVERY_NIGHTLY_CEILING (60 accepted reviews; the plist sets 200)  BD_REQ_BUDGET (25)  SERP_QUERY_BUDGET (60; the plist sets 500)
+ *   GAP_RECOVERY_NIGHTLY_CEILING (60 accepted reviews; the plist sets 200)  BD_REQ_BUDGET (25; the floor: the paid queue raises it up to GAP_PAID_BUDGET_MAX 300, BRO-8949; GAP_PAID_ADAPTIVE=0 off)  SERP_QUERY_BUDGET (60; the plist sets 500)
  *   GAP_RECOVERY_NIGHTLY_CEILING_MAX (1000; auto-raise hard max, BRO-8735)
  *   TIME_BUDGET_MIN (90)  GAP_RECOVERY_STATE_DIR (~/.broadwayscore-state/gap-recovery)
  *   GAP_RECOVERY_NIGHTLY_DRY_RUN=1 (same as --dry-run), or touch <state dir>/dry-run-once for one kickstarted dry run
@@ -116,7 +117,17 @@ function runContext() {
   return { trigger, plistDrift };
 }
 
+/**
+ * BRO-8949: the daily backlog forecast rides on the nightly row, so a backlog that will not finish in 14 days becomes
+ * a FAIL row in the daily health check (scripts/health-check.js) without anyone running backlog-forecast.js. Fail-soft.
+ */
+function addForecast(row) {
+  if (row.status === 'dry_run' || row.status === 'disabled' || row.status === 'busy') return; // a skipped night measures nothing
+  try { require('./lib/backlog-forecast').applyForecast(row, require('./backlog-forecast').build({ extraRows: [row] })); } catch (e) { log(`backlog forecast skipped: ${String(e.message).slice(0, 120)}`); }
+}
+
 function finishRow(row, nightlyPath, ledgerPath) {
+  addForecast(row);
   log(`summary row: ${JSON.stringify(row)}`);
   if (DRY) { log('dry run: row not recorded, nothing published'); return 0; }
   N.appendNightlyRow(row, nightlyPath);
@@ -214,6 +225,14 @@ function main() {
     if (!process.env.GAP_URL_FIND_SERP_MAX) env.GAP_URL_FIND_SERP_MAX = String(budgetRec.serpInvocations);
   }
 
+  // BRO-8949: size the paid route's budget to its queue (last night's plan), BD_REQ_BUDGET as the floor.
+  const paidQueue = prevPlan && Array.isArray(prevPlan.candidates) ? N.paidFetchQueue(prevPlan.candidates) : null;
+  if (paidQueue !== null) {
+    const pb = N.paidFetchBudget({ queue: paidQueue, env: process.env });
+    env.BD_REQ_BUDGET = String(pb.budget);
+    log(`PAID_FETCH budget: ${pb.budget} BD requests (${pb.why}; floor ${pb.floor}, max ${pb.max})`);
+  }
+
   const recExit = driver(['--reconcile', ...dryFlag, `--summary=${recSum}`], env, 15);
   const recSummary = readJsonSafe(recSum) || {};
   const reopened = recSummary.reopened || 0;
@@ -271,6 +290,14 @@ function main() {
     const out = String(cc.stdout || '').split('\n').filter((l) => /^gap-close-corroborated|^\s+(wrote|\[checkpoint\])/.test(l)).map((l) => l.trim());
     log(`corroborated-complete closer: exit ${cc.status === null ? 'killed' : cc.status}; ${out.join(' | ').slice(0, 500)}${cc.status ? ` ${String(cc.stderr || '').slice(-300)}` : ''}`);
   }
+  let standing = null;
+  // BRO-8949: close what the owner's standing answer covers (group C, tonight's evidence) before the plan counts.
+  if (!DRY && process.env.GAP_TERMINAL_STANDING !== '0') {
+    const gt = spawnSync(process.execPath, [path.join(__dirname, 'gap-terminal.js'), '--apply-standing'], { cwd: ROOT, env: { ...process.env, ...env }, encoding: 'utf8', timeout: 30 * 60000, killSignal: 'SIGTERM' });
+    const tail = String(gt.stdout || '').trim().split('\n').filter((l) => /^(owner group|auto-terminal|standing|written|  \[checkpoint\])/.test(l)).join(' | ');
+    log(`standing write-offs (gap-terminal --apply-standing): exit ${gt.status === null ? 'killed' : gt.status}; ${tail.slice(0, 500)}${gt.status !== 0 ? ` ${String(gt.stderr || '').slice(-300)}` : ''}`);
+    standing = { exit: gt.status === null ? 'killed' : gt.status, written: Number((/written (\d+)/.exec(String(gt.stdout || '')) || [])[1] || 0) };
+  }
   const planExit = driver(['--dry-run', `--json=${planPath}`], env, 20);
   const plan = readJsonSafe(planPath);
   const counts = plan ? N.planCounts(plan.candidates, { terminal: plan.terminal }) : null;
@@ -283,6 +310,7 @@ function main() {
     ...base, status, summary, counts, reopened, superseded, removed, ledgerRows: L.readRows(runLedger),
     driverExit: runExit || recExit, ownerBatch,
   });
+  row.standingWriteOff = standing; // BRO-8949 ship-check: a failed/killed closer is on the row, not only in the log
   row.urlFindBudget = { serpYield, backlog: urlFindBacklog, recommended: budgetRec.multiplier, why: budgetRec.why, applied: adaptive && budgetRec.multiplier > 1 };
   // BRO-7702: the major-outlet full-text floor verdict rides on the row (and so the digest line).
   if (!DRY) row.outletFloors = outletFloorVerdict(runLedger);

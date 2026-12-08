@@ -1,23 +1,23 @@
 {
   "outletId": "pages-on-stages",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:43:52.968Z",
+  "generatedAt": "2026-12-08T01:12:39.373Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 370,
-    "inWindow": 370,
+    "enumerated": 372,
+    "inWindow": 372,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "gap": 10,
-      "held": 150,
+      "held": 153,
+      "gap": 9,
       "not-review": 79,
       "catalog-gap": 23,
       "held-unmatched": 24,
@@ -27,13 +27,13 @@
     "viaTitleVariant": {
       "held-alt-url": 1
     },
-    "recall": 0.952,
-    "recallWithCatalog": 0.857
+    "recall": 0.957,
+    "recallWithCatalog": 0.862
   },
   "seasons": {
     "2026-27": {
-      "gap": 3,
-      "held": 20,
+      "held": 23,
+      "gap": 2,
       "not-review": 1,
       "catalog-gap": 1,
       "held-unmatched": 3,
@@ -77,7 +77,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 230,
+    "rowsInWindow": 233,
     "heldExcludedRows": 0,
     "notEnumerated": 56,
     "noUrl": 0,
@@ -352,17 +352,6 @@
         "other-desert-cities-2011",
         "other-off-broadway-2025"
       ]
-    },
-    {
-      "url": "https://pagesonstages.com/2026/09/14/pre-existing-condition/",
-      "headline": "Striking",
-      "publishDate": "2026-09-14",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "pre-existing-condition-off-broadway-2026"
-      ],
-      "outOfWindow": []
     },
     {
       "url": "https://pagesonstages.com/2026/08/11/an-american-daughter/",
@@ -1892,7 +1881,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     }
   ],

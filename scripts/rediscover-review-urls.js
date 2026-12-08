@@ -294,7 +294,7 @@ function gitCheckpoint(message) {
       execSync('git config user.name "GitHub Action"', { stdio: 'pipe' });
     } catch (e) {}
 
-    execSync(`git commit -m "${message}"`, { stdio: 'pipe' });
+    require('./lib/git-commit-safe').gitCommit(message);
 
     // Push through the shared helper (task #420). The hand-rolled fetch →
     // rebase → merge-fallback → 5-attempt loop that used to live here missed
@@ -336,7 +336,7 @@ function pushReviewTextsCheckpoint(message) {
     require('./lib/stage-review-texts').stageReviewTexts(rtDir); // BRO-7171 scoped staging
     try { execSync('git diff --staged --quiet', { cwd: rtDir, stdio: 'pipe' }); return; }
     catch { /* has changes */ }
-    execSync(`git commit -m "${message}"`, { cwd: rtDir, stdio: 'pipe' });
+    require('./lib/git-commit-safe').gitCommit(message, { cwd: rtDir });
     // Push through the shared helper (task #420). Replaces a hand-rolled
     // `git pull --rebase -X theirs` + protected-field restore + modify/delete
     // conflict loop that duplicated push-with-retry.sh minus its fixes. The

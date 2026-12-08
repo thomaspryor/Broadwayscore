@@ -4,7 +4,7 @@
  * over every historic open review, separate from the nightly.
  *
  * The nightly does ~50 link searches a night, so 2,685 historic reviews x 3
- * clean passes (gap-route-exhaustion K=3, what gap-terminal needs before it can
+ * clean passes (gap-route-exhaustion K=2 since 2026-12-08, was 3; what gap-terminal needs before it can
  * close a review) took 30+ nights. The sweep runs N driver processes at once
  * (gap-recovery-driver.js --shard=i/N --strategy=URL_FIND --historic-only), each
  * over a disjoint reviewKey-hash shard with its own slice of ONE hard spend cap.
@@ -26,7 +26,7 @@
  * At the end (full sweep only): gap-terminal.js dry run + --owner-batch.
  *
  * Env: SWEEP_CONCURRENCY (4)  SWEEP_SERP_MAX (3000 live SERP queries)  SWEEP_BD_MAX (300 Bright Data requests)
- *      SWEEP_LIMIT (0 = all)  SWEEP_MAX_PASSES (4)  SWEEP_PASS_GAP_H (12)  SWEEP_ROUND_MIN (60)  SWEEP_OPENING_YIELD_MIN (20)
+ *      SWEEP_LIMIT (0 = all)  SWEEP_MAX_PASSES (3)  SWEEP_PASS_GAP_H (12)  SWEEP_ROUND_MIN (60)  SWEEP_OPENING_YIELD_MIN (20)
  *      SWEEP_ACCEPT_MAX (400 accepted reviews, split across shards)  SWEEP_STATE_PATH
  * Log (--detach): ~/Library/Logs/broadwayscore/gap-url-find-sweep.log
  * Exit: 0 ok, 1 failed, 3 kill switch / lock never free.
@@ -181,6 +181,68 @@ function openingWindowActive() {
   } catch { return false; }
 }
 
+/**
+ * BRO-8866: drain the Wayback prefix queue in a gap (lock released, no driver running) at normal priority. Never fails the sweep.
+ * BRO-8880: async (was spawnSync, which held SIGTERM for up to 33 min); the lane child is in LIVE so a stop kills it, then the sweep exits.
+ * Resolves { ms, stopped } (stopped = the lane's own stop reason, e.g. backoff_exceeds_budget).
+ */
+function runLaneGap(minutes, why, priority = 'normal') {
+  if (!(minutes >= 1) || STOPPING) return Promise.resolve({ ms: 0, stopped: 'skipped' });
+  log(`wayback prefix lane (${why}): ${minutes} min`);
+  const t0 = Date.now();
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join(__dirname, 'wayback-prefix-lane.js'), `--budget-min=${minutes}`, `--priority=${priority}`], { cwd: ROOT, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
+    LIVE.add(child);
+    let out = '';
+    child.stdout.on('data', (d) => { out = (out + d).slice(-4000); });
+    child.stderr.on('data', () => {});
+    const killer = setTimeout(() => { try { child.kill('SIGTERM'); } catch { /* gone */ } }, (minutes + 3) * 60e3);
+    child.on('close', (code) => {
+      clearTimeout(killer); LIVE.delete(child);
+      const last = out.trim().split('\n').slice(-1)[0] || '';
+      log(`wayback prefix lane: exit ${code === null ? 'killed' : code}; ${last}`);
+      if (STOPPING) process.exit(143);
+      const m = last.match(/stopped: (\S+)/);
+      resolve({ ms: Date.now() - t0, stopped: m ? m[1] : null, ...W.parseLaneTail(last) });
+    });
+  });
+}
+
+// BRO-8898: the source this process loaded, so the forecast reads the SWEEP_DRAIN_H default actually in effect (not a later edit).
+const LOADED_SRC = (() => { try { return fs.readFileSync(__filename, 'utf8'); } catch { return null; } })();
+/** BRO-8898: log whether each backlog will actually finish (scripts/backlog-forecast.js). Advisory: never throws or stops the sweep. */
+function logForecast(when, drainH = null) {
+  try {
+    const lines = require('./backlog-forecast').forecastLines({ sweepCode: LOADED_SRC, drainH });
+    for (const l of lines) log(`${when}: ${l}`);
+  } catch (e) { try { log(`${when}: forecast unavailable: ${e.message}`); } catch { /* never stop the sweep */ } }
+}
+
+/**
+ * BRO-8898: after the last pass, keep draining the Wayback prefix queue (the nightly gives it 25 min a night) until it is
+ * empty, SWEEP_DRAIN_H hours pass (default 336 = 14 days: measured 2026-12-07 at ~480 cached a day against 5860 queued, so 24h left ~5400 to the nightly; 0 = off), or 6 lane runs in a row answer nothing. Chunks never run into the
+ * nightly's lock window; a chunk that stopped early (archive backoff) rests 15 min first.
+ */
+async function finalDrain(cfg) {
+  const h = Number(process.env.SWEEP_DRAIN_H === undefined || process.env.SWEEP_DRAIN_H === '' ? 336 : process.env.SWEEP_DRAIN_H);
+  if (!(h > 0)) return;
+  const deadlineMs = Date.now() + h * 3600e3;
+  let queueLeft = require('./lib/wayback-query-plan').listQueue().length;
+  let idleStreak = 0;
+  log(`final drain: ${queueLeft} prefix queries queued; up to ${h}h`);
+  logForecast('final drain start', h);
+  for (;;) {
+    const next = W.finalDrainNext({ queueLeft, deadlineMs, now: Date.now(), idleStreak });
+    if (next !== 'run' || STOPPING) { log(`final drain ${STOPPING ? 'stopped' : next}: ${queueLeft} left`); return; }
+    const chunk = W.passGapLaneMin({ msLeft: deadlineMs - Date.now(), windowMin: W.roundBudgetMin(cfg.roundMin) });
+    if (!chunk) { await sleep(15 * 60e3); continue; }
+    const lane = await runLaneGap(chunk, 'final drain', 'normal');
+    idleStreak = lane.cached > 0 ? 0 : idleStreak + 1;
+    queueLeft = lane.left !== null && lane.left !== undefined ? lane.left : require('./lib/wayback-query-plan').listQueue().length;
+    if (W.passGapShouldRest(lane)) await sleep(Math.max(0, Math.min(deadlineMs - Date.now(), 15 * 60e3)));
+  }
+}
+
 /** One pass = rounds until a round attempts nothing (every due review of this pass searched). */
 async function runPass(state, sp, cfg, pass) {
   const row = { pass, startedAt: new Date().toISOString(), endedAt: null, attempted: 0, rounds: [] };
@@ -201,7 +263,9 @@ async function runPass(state, sp, cfg, pass) {
     if (r.interrupted) { row.interrupted = r.interrupted; break; }
     if (r.failed) continue; // stopDecision ends the pass after MAX_FAILED_ROUNDS in a row
     if (r.attempted === 0 || cfg.limit) break; // nothing due is left in this pass (or one bounded round)
-    if (openingWindowActive()) { log(`a show is in its opening window: yielding the run lock ${cfg.openingYieldMin} min`); await sleep(cfg.openingYieldMin * 60e3); }
+    // BRO-8866: the lane starves while drivers run (low priority); give it the gap between rounds, and the opening-window yield.
+    if (openingWindowActive()) { log(`a show is in its opening window: yielding the run lock ${cfg.openingYieldMin} min`); if (cfg.openingYieldMin >= 2) await runLaneGap(cfg.openingYieldMin - 1, 'opening-window yield', 'low'); /* low: opening-night pollers keep the archive */ else await sleep(cfg.openingYieldMin * 60e3); }
+    else await runLaneGap(Number(process.env.SWEEP_LANE_GAP_MIN || 10), 'between rounds');
   }
   row.endedAt = new Date().toISOString();
   return row;
@@ -244,6 +308,8 @@ async function main() {
   const releaseSweep = tryAcquireFileLock(sweepLock, { body: () => lockBody, holderAlive: (c, m) => holderAlive(c, m) });
   if (!releaseSweep) { log(`another sweep holds ${sweepLock}; not running`); return 3; }
   process.once('exit', () => { try { releaseSweep(); } catch { /* gone */ } });
+  // BRO-8898: --drain-only runs just the final Wayback prefix drain (under the sweep lock, so never beside a live sweep).
+  if (flag('drain-only')) { await finalDrain(cfg); return 0; }
 
   let state = cfg.limit ? null : W.loadState(sp); // loaded under the sweep lock; a bounded run always starts fresh
   const capStop = (st) => W.isCapStop(st.stopWhy);
@@ -267,7 +333,14 @@ async function main() {
     nowUsed = true;
     if (at > Date.now()) {
       log(`next pass ${state.passes.length + 1} at ${new Date(at).toISOString()} (per-review backoff); the nightly runs normally meanwhile`);
-      while (Date.now() < at) await sleep(Math.min(at - Date.now(), 15 * 60e3));
+      // BRO-8880: the pass gap (hours, per-review backoff) drains the Wayback prefix queue instead of sleeping (12-07: 4h idle
+      // while 8688 prefix queries waited). Lane chunks stop before the nightly's lock window; an empty or failing lane falls back to sleep.
+      while (Date.now() < at && !STOPPING) {
+        const chunk = W.passGapLaneMin({ msLeft: at - Date.now(), windowMin: W.roundBudgetMin(cfg.roundMin), disabled: process.env.SWEEP_PASS_GAP_LANE === '0' });
+        const lane = chunk > 0 ? await runLaneGap(chunk, 'pass gap') : null;
+        // Rest 15 min when the lane had nothing to do, or stopped early (archive backoff, empty queue): never re-run it back to back.
+        if (W.passGapShouldRest(lane)) await sleep(Math.max(0, Math.min(at - Date.now(), 15 * 60e3)));
+      }
     }
     const pass = state.passes.length + 1;
     const row = await runPass(state, sp, cfg, pass);
@@ -280,12 +353,14 @@ async function main() {
     state.passes.push(row);
     state.idlePasses = row.attempted === 0 && !row.rounds.some((r) => r.failed) ? (state.idlePasses || 0) + 1 : 0;
     W.saveState(sp, state);
+    logForecast(`pass ${pass} end`);
   }
   // A sweep stopped by a failure stays resumable and never writes the owner's batch.
   state.done = !d.failure;
   W.saveState(sp, state);
   log(`sweep ${state.sweepId} stopped${d.failure ? ' ON A FAILURE' : ''}: ${state.stopWhy}; ${state.passes.length} passes, spent serp ${state.spent.serp} bd ${state.spent.bd}`);
   if (d.failure) return 1;
+  await finalDrain(cfg);
   const t = terminalReport({ ownerBatch: !cfg.limit });
   return t ? 0 : 1;
 }

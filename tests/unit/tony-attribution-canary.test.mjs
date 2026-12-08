@@ -18,6 +18,7 @@
  * Run: node --test tests/unit/tony-attribution-canary.test.mjs
  */
 
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

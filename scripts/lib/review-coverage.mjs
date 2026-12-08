@@ -60,6 +60,7 @@ import { walkTranscript, isStopHookFeedback } from './transcript-scan.mjs';
 import { linearCommands } from './linear-command.js';
 import { isMainModule } from './is-main-module.mjs';
 const { evaluateGapAnswers, answerInstructions, ranBeforeLastEditAdvice } = createRequire(import.meta.url)('./skeptic-gap-answers.js');
+const { validateCheck, sessionRoot } = createRequire(import.meta.url)('./skeptic-check-validate.js'); // BRO-8998
 
 const { stripHeredocBodies } = createRequire(import.meta.url)('./infra-review-scope.js');
 const { splitUnquoted } = createRequire(import.meta.url)('./shell-split-unquoted.js');
@@ -197,7 +198,7 @@ export function findRuns(events, skills = STRONG_SKILLS) {
  * Coverage after the last strong review run in the session.
  * -> { ran, complete, skill, missing: string[], evidence|null }
  */
-export function evaluateCoverage(events, { requireBuild = false, now = new Date(), lastMessage = '', env = process.env, editIndices = null } = {}) {
+export function evaluateCoverage(events, { requireBuild = false, now = new Date(), lastMessage = '', env = process.env, editIndices = null, checkOf = null } = {}) {
   const runs = findRuns(events);
   if (runs.length === 0) {
     return { ran: false, complete: false, skill: null, missing: ['no /ship-check or /code-review run in this session'], evidence: null };
@@ -233,12 +234,14 @@ export function evaluateCoverage(events, { requireBuild = false, now = new Date(
   // BRO-7872: each material gap in the latest skeptic report needs an answer (a command that ran, or a concrete reason).
   // Kept apart from `missing` so each caller can say what to do (re-running /ship-check would only renumber the gaps).
   let unansweredGaps = [];
+  let unrunnableGaps = [];
   let ranBeforeLastEdit = null; // BRO-7887 advisory: only measured when the caller passes editIndices
   if (skeptic.length && env.SKEPTIC_GAP_ANSWERS_DISABLE !== '1') {
     const idx = (e) => events.indexOf(e);
     const lastSk = skeptic[skeptic.length - 1];
-    const ga = evaluateGapAnswers(events, { firstIdx: idx(skeptic[0]), lastIdx: idx(lastSk), reportText: String(results.get(lastSk.id)?.content || ''), lastMessage, editIndices });
+    const ga = evaluateGapAnswers(events, { firstIdx: idx(skeptic[0]), lastIdx: idx(lastSk), reportText: String(results.get(lastSk.id)?.content || ''), lastMessage, editIndices, checkOf: checkOf || ((c) => validateCheck(c, { root: sessionRoot(), env })) });
     unansweredGaps = ga.unanswered;
+    unrunnableGaps = ga.unrunnable || [];
     ranBeforeLastEdit = ga.ranBeforeLastEdit;
   }
   // land.yml runs tsc + lint but NOT `next build`; a src/ change needs the build run by the session.
@@ -264,7 +267,7 @@ export function evaluateCoverage(events, { requireBuild = false, now = new Date(
       checks: [`claude-subagent-review x${claude.length}`, ...(external.length ? [`external-review x${external.length}`] : []), ...(gemini.length ? [`gemini-review x${gemini.length}`] : []), ...(skeptic.length ? [`skeptic-review x${skeptic.length}`] : [])],
     };
   }
-  return { ran: true, complete, skill: last.skill, missing, advisory, evidence, unansweredGaps, ranBeforeLastEdit };
+  return { ran: true, complete, skill: last.skill, missing, advisory, evidence, unansweredGaps, unrunnableGaps, ranBeforeLastEdit };
 }
 
 /**
@@ -316,7 +319,7 @@ const TESTED_RE = /(?:^|\n)[\s*#>_`=\u2500-\u257f-]*TESTED\b/;
  */
 const SKILL_FILE_RE = /\.claude\/commands\/[a-z-]+\.md|\.agents\/skills\/[a-z-]+\/SKILL\.md/;
 const LOOK_ONLY_RE = /^(?:echo|printf|ls|cat|head|tail|wc|grep|rg|sed|awk|cut|sort|uniq|tr|jq|find|diff|stat|file|which|date|nl|column|cd|pwd|git|true|sleep|wait|export|set|test|\[)$/;
-function runsSomething(command) {
+export function runsSomething(command) {
   return splitUnquoted(stripHeredocBodies(String(command || '')).replace(/\n/g, ';')).some((seg) => {
     const words = seg.trim().replace(/^[({]\s*/, '').split(/\s+/).filter((w) => w && !/^[A-Za-z_][A-Za-z0-9_]*=/.test(w));
     return words.length > 0 && !LOOK_ONLY_RE.test(words[0]);
@@ -632,6 +635,7 @@ async function main(argv) {
   if (!argv.includes('--json')) {
     process.stdout.write(cov.complete ? `coverage complete (${cov.skill})\n` : `coverage incomplete:\n${cov.missing.map((m) => `  - ${m}`).join('\n')}\n`);
     if (cov.unansweredGaps?.length) process.stdout.write(`skeptic gaps unanswered:\n${answerInstructions(cov.unansweredGaps)}\n`);
+    if (cov.unrunnableGaps?.length) process.stdout.write(`skeptic gaps with no runnable check (not blocking, BRO-8998): ${cov.unrunnableGaps.map((n) => `GAP ${n}`).join(', ')}\n`);
   }
   return cov.complete && !cov.unansweredGaps?.length ? 0 : 3;
 }

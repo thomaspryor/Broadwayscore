@@ -4,9 +4,16 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/enrich-awards-with-precursors.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs checks the annual awards docs against its flags
+      - 'scripts/enrich-olivier-awards.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
+      - 'scripts/scrape-tony-nominees.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
+      - 'scripts/send-weekly-scraper-cost-email.js' # BRO-8974: tests/unit/scraper-cost-summary-handoff.test.mjs covers it
       - 'scripts/call-sheet-rows.js' # BRO-8681: scripts/call-sheet-rows.test.mjs covers it
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
       - 'scripts/check-prod-deploy.js'
+      - 'scripts/check-404-watch.js' # BRO-7236: scripts/check-404-watch.test.mjs covers it
+      - 'scripts/replay-lane-deploy-durations.js' # BRO-8909: tests/unit/replay-lane-deploy-durations-write-guard.test.mjs covers it
+      - 'scripts/replay-lane-store-refresh.js' # BRO-9013: tests/unit/lane-write-replacement.test.mjs covers it
       - 'scripts/clear-wrong-show-blockers.js' # BRO-7204: tests/unit/wrong-show-url-tombstones.test.mjs covers it
       - 'scripts/check-deploy-frequency.js'
       - 'scripts/vercel-cost-by-day.js' # BRO-8281: scripts/vercel-cost-by-day.test.mjs covers it
@@ -17,6 +24,7 @@ on:
       - 'data/theater-metadata.json' # BRO-8018: seating-data-coverage.test.mjs guards the seating sections
       - 'scripts/bww-regional-coverage.js'
       - 'scripts/bww-regional-add-plan.js'
+      - 'scripts/competitor-watch.js'
       - 'src/**'
       - 'data/city-hubs.json' # BRO-6833: city-hub-wiring.test.ts
       - 'tests/**'
@@ -26,6 +34,27 @@ on:
       # workflow files (re-dispatch opt-in, band, collect run title), so a workflow-only edit must run them.
       - '.github/workflows/outlet-listing-poller-window.yml'
       - '.github/workflows/collect-review-texts.yml'
+      - '.github/workflows/backfill-meta-evidence.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/backfill-review-dates.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/audit-we-closing-dates.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/check-cookie-health.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/close-coverage-gaps.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/collect-hard-paywall.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/collect-outlet-reviews.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/collect-soft-paywall.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/collect-talkinbroadway-index.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/collect-we-ob-reviews.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/commercial-pending-daily.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/enrich-reviews.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/gather-reviews.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/opening-night-express.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/opening-night-reviews.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/outlet-listing-poller.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/overnight-collect.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/recollect-for-scores.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/recover-explicit-ratings.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/weekly-integrity.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/weekly-nyt-critics-picks.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
       - '.github/workflows/check-cron-health.yml'
       - '.github/workflows/cron-redispatch.yml'
       # Project agent definitions and the commands that name them are covered by
@@ -57,6 +86,7 @@ on:
       # impossible and removes the merge-conflict-magnet property of a single
       # shared list every parallel worktree session had to edit.
       - 'scripts/lib/**'
+      - 'scripts/owner-escalation-acceptance.js'
       # BRO-7268: scripts/lib/e2e-visual-baseline-scope.test.mjs pins the push-E2E
       # skip of visual-regression.spec.ts in both of these files.
       - 'playwright.config.ts'
@@ -197,7 +227,9 @@ on:
       - 'scripts/audit-london-census-coverage.js'
       - 'scripts/audit-approved-fix-drift.js'
       - 'scripts/audit-aggregator-health.js' # BRO-6098: audit-aggregator-health.test.mjs
+      - 'scripts/audit-review-crossmodel.js' # BRO-6018: scripts/audit-review-crossmodel.test.mjs covers it
       - 'scripts/audit-provider-retirements.js' # BRO-7342: provider-deprecations.test.mjs
+      - 'scripts/audit-actions-volume.js' # BRO-8913: actions-volume-budget.test.mjs
       - 'scripts/audit-artsdesk-banner.js'
       - 'scripts/audit-url-critic-slug-filenames.js'
       - 'scripts/export-cookies.js'
@@ -562,6 +594,7 @@ on:
       # scripts/lib/board-dispatch.test.mjs (BRO-7139 nightly board dispatch report)
       - 'scripts/board-dispatch.js'
       - 'scripts/board-targets-check.js'
+      - 'scripts/board-report.js'
       # scripts/lib/llm-triage-facts.test.mjs (BRO-7139 report-only LLM triage CLI)
       - 'scripts/llm-triage.js'
       # scripts/lib/llm-triage-audit.test.mjs (BRO-7139 Step 3 weekly audit CLI)
@@ -677,6 +710,8 @@ on:
       - 'scripts/lib/browser-outlet-adapters.js'
       - 'scripts/gap-recovery-nightly.js'
       - 'scripts/gap-recovery-driver.js'
+      - 'scripts/gap-url-find-sweep.js'
+      - 'scripts/backlog-forecast.js'
       - 'scripts/gap-recovery-batch.js'
       - 'scripts/gap-recovery-opening-window.js'
       - 'scripts/launchd/com.broadwayscore.gap-recovery-nightly.plist'
@@ -787,6 +822,7 @@ on:
       - 'scripts/land-retry-cancelled.js'
       - 'scripts/linear-reclaim-abandoned.js'
       - 'scripts/linear-usage-report.js'
+      - 'scripts/mac-lane-sweep.js'
       - 'scripts/manual-review-direct.js'
       - 'scripts/merge-model-recoupment.js'
       - 'scripts/migrate-outlet-ids.js'
@@ -1246,8 +1282,13 @@ on:
       # BRO-934: workflow dependency graph + freeze; DEPENDENCIES.md must match the workflow files. Registered in tests/unit-test-manifest.txt (outside every glob), so path-listed.
       - 'scripts/generate-workflow-dependencies.js'
       - 'scripts/automation-freeze.js'
+      - 'scripts/freeze-expiry-kick.js'
       - 'scripts/lib/workflow-dependency-graph.js'
       - 'scripts/lib/automation-freeze.js'
+      - 'scripts/lib/freeze-ledger-store.js'
+      - 'scripts/audit-disabled-workflows.js'
+      - 'tests/unit/automation-freeze.test.mjs'
+      - 'tests/unit/automation-freeze-release.test.mjs'
       - '.github/workflows/DEPENDENCIES.md'
       - '.github/workflows/vercel-deploy.yml'
       - 'scripts/vercel-wait-deployment.js'
@@ -3016,6 +3057,10 @@ on:
       # Autopilot v5 headless runner (task #459) — colocated tests in the main
       # unit batch; path-listed so a solo edit triggers CI.
       - 'scripts/bsc-reconcile.js'
+      # BRO-8969: continuation resume wrapper + canonical tab launcher; tests in
+      # scripts/bsc-reconcile.test.mjs and tests/unit/cmux-launch-guard.test.mjs.
+      - 'scripts/resume-headless-job.js'
+      - 'scripts/launch-claude-tab.js'
       # BRO-3925 (backlog-drain R4): Linear-'started' zombie sweep. Pure
       # logic lives in scripts/lib/linear-started-zombie-sweep.js (already
       # covered by the scripts/lib/** glob above); this test lives in
@@ -3957,6 +4002,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/audit-workflow-hygiene.js
+
+      - name: Audit — new workflows declare a runs-budget (advisory, BRO-8913)
+        if: always() && steps.deps.outcome == 'success'
+        # Advisory by exit code: without --strict the script exits 0 (rule 19).
+        run: node scripts/audit-actions-volume.js --budget-only
 
       - name: Audit — opening-night-broadcast node install runs before checklist_gate
         if: always() && steps.deps.outcome == 'success'

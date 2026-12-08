@@ -770,7 +770,7 @@ test('BRO-8667: --record accepts the matching test answer and rejects an unrelat
 
 test('BRO-7872: count from the header when the list is cut; re-run credits commands since the first skeptic run', () => {
   const s = skepticCall('node scripts/lib/skeptic-review-stop.mjs --ship-check 2>&1 | tail -3');
-  const cut = [...ev(skill(), agent(), curl()), s, res(s, 'SKEPTIC REVIEW: 3 material gap(s).\n1. a (b)\n   check: node scripts/a.js')];
+  const cut = [...ev(skill(), agent(), curl()), s, res(s, 'SKEPTIC REVIEW: 3 material gap(s).\n1. a (b)\n   check: node scripts/board-report.js --markdown')];
   assert.deepEqual(evaluateCoverage(cut).unansweredGaps.map((g) => g.n), [1, 2, 3]);
   const s1 = skepticCall(); const run = tool('Bash', { command: 'node scripts/archive-show-images.js --force --show=x' }); const s2 = skepticCall();
   const rerun = [...ev(skill(), agent(), curl()), s1, res(s1, GAPS2), ...ev(run), s2,
@@ -869,4 +869,20 @@ test('the plan-review Gemini curl block from the doc counts as the external revi
   const body = '- Step 4 contradicts step 1: the pin is hardcoded again. '.repeat(6);
   const res = evaluateCoverage([...ev(skill(), agent()), t, { kind: 'tool_result', tool_use_id: t.id, content: body, isError: false }]);
   assert.equal(res.complete, true, `doc block not counted: ${JSON.stringify(res.evidence?.checks)}`);
+});
+
+test('BRO-8998: a listed gap whose check cannot run (made-up flag, unsafe write) never blocks; a bad path is repaired', () => {
+  const s = skepticCall();
+  const report = 'SKEPTIC REVIEW: 3 material gap(s).\n'
+    + '1. board view untested (x)\n   check: node scripts/board-report.js --live\n'
+    + '2. owner answer path untested (x)\n   check: node scripts/record-owner-answer.js BRO-1 --choice a\n'
+    + '3. stamp parsing untested (x)\n   check: node --test tests/unit/recheck-stamp.test.mjs';
+  const events = [...ev(skill(), agent(), curl()), s, res(s, report)];
+  const cov = evaluateCoverage(events);
+  assert.deepEqual(cov.unansweredGaps.map((g) => g.n), [3], 'only the gap with a runnable check needs an answer');
+  assert.equal(cov.unansweredGaps[0].check, 'node --test scripts/lib/recheck-stamp.test.mjs', 'the repaired path is what the session is told to run');
+  assert.deepEqual(cov.unrunnableGaps, [1, 2], 'the dropped gaps are listed as not runnable, not silently lost');
+  const run = tool('Bash', { command: 'node --test scripts/lib/recheck-stamp.test.mjs' });
+  assert.deepEqual(evaluateCoverage([...events, ...ev(run), text('GAP 3: ran node --test scripts/lib/recheck-stamp.test.mjs')]).unansweredGaps, []);
+  assert.deepEqual(evaluateCoverage(events, { env: { SKEPTIC_CHECK_VALIDATE_DISABLE: '1' } }).unansweredGaps.map((g) => g.n), [1, 2, 3], 'kill switch');
 });

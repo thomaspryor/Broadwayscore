@@ -31,3 +31,31 @@ test('stranded rescue needs a landings.jsonl tip; a bare ancestor (dirty-worktre
   assert.equal(pred(null), false);
   assert.equal(makeStrandedLandedPredicate({})(landedTip), false);
 });
+
+// BRO-8969: land.yml rebases, so the landed tip is a NEW sha; the exact-tip
+// check missed work that reached main. The job's own (post-launch) commit whose
+// change is on main must count as landed; its base commit still must not.
+test('a stranded job whose work landed under a rebased sha counts as landed (only its own commit)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'stranded-rebase-'));
+  const g = (...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { encoding: 'utf8' }).trim();
+  g('init', '-q', '-b', 'main');
+  writeFileSync(join(dir, 'a.txt'), 'base\n'); g('add', '-A'); g('commit', '-q', '-m', 'base');
+  const base = g('rev-parse', 'HEAD');
+  const launchMs = Date.now() - 5000;
+  g('checkout', '-q', '-b', 'job/x');
+  writeFileSync(join(dir, 'fix.js'), 'fixed\n'); g('add', '-A'); g('commit', '-q', '-m', 'fix: thing (BRO-42)');
+  const jobSha = g('rev-parse', 'HEAD');
+  g('checkout', '-q', 'main');
+  writeFileSync(join(dir, 'other.txt'), 'x\n'); g('add', '-A'); g('commit', '-q', '-m', 'unrelated');
+  g('cherry-pick', jobSha); // the "rebased" landing: same change, new sha
+  g('update-ref', 'refs/remotes/origin/main', 'main');
+  const pred = makeStrandedLandedPredicate({ cwd: dir });
+  assert.equal(pred(jobSha, { afterMs: launchMs, taskId: 'linear:BRO-42' }), true, 'rebased landing is recognised');
+  assert.equal(pred(jobSha), false, 'without a launch time the fallback never runs');
+  assert.equal(pred(base, { afterMs: launchMs + 120000, taskId: 'linear:BRO-42' }), false, 'a commit older than the launch is never rescued');
+  // Work that never reached main stays stranded.
+  g('checkout', '-q', 'job/x');
+  writeFileSync(join(dir, 'lost.js'), 'never landed\n'); g('add', '-A'); g('commit', '-q', '-m', 'more (BRO-42)');
+  const lost = g('rev-parse', 'HEAD');
+  assert.equal(makeStrandedLandedPredicate({ cwd: dir })(lost, { afterMs: launchMs, taskId: 'linear:BRO-42' }), false);
+});

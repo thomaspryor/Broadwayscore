@@ -18,6 +18,8 @@ Do not roll back the lane. Put the URL in the lane's inbox; the running lane rea
 
 1. `node scripts/opening-night-lane-inbox.js add --show=SHOW_ID --url=URL [--critic="Name"] [--outlet=ID]`, or dispatch `ingest-urls.yml` by hand with the show and URL: for a leased show it now routes the URL into the inbox and says so in a `::notice::` line instead of reverting it.
 2. `node scripts/opening-night-lane-inbox.js list --show=SHOW_ID` shows what the lane did: published, failed (with why), rejected (with why, e.g. dated outside the night), already-in.
+
+Lane deploy cap kill switch: if the per-night cap on open lane builds misbehaves, set the repo variable `OPENING_NIGHT_LANE_NIGHT_CAP` to `0` (any other value or unset leaves it on). The next lane run stops counting in-flight builds and dispatches as before (BRO-8908).
 3. A page whose date is wrong is rejected as outside the night window. Re-add it with `--force`; the running lane picks the re-add up on its next pass.
 4. Whatever the lane did not finish goes to `ingest-urls.yml` after the lane releases its lease (the "Drain the lane inbox" step). If that step is skipped or the show is still held, the hourly sweep in `opening-night-checklist.yml` (`opening-night-lane-inbox.js sweep`) sends anything left open for 6 hours once no lane holds the show, and re-sends a drained or already-in URL still missing from reviews.json after 2 hours (up to 3 times). Entries expire 72 hours after they were added.
 5. `add` refuses (exit 2) when no lane holds the show, because nothing would read the inbox: dispatch `ingest-urls.yml` instead, or pass `--queue-anyway` to queue a URL before tonight's lane starts.

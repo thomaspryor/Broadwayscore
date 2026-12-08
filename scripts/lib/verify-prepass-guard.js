@@ -176,6 +176,7 @@ async function gateCommentBodies(issue, listAll) {
 }
 
 module.exports = {
+  norm,
   gateCommentBodies,
   isGenericVerify,
   isWholeSuiteNodeTest,

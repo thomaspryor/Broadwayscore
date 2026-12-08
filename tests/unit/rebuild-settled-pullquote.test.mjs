@@ -3,6 +3,7 @@
 // re-tier its per-file loop already did (markPullQuoteSettled). The shortcut must hold only while the record is
 // unchanged since that tier step: a heal that later puts fullText back (showNotMentioned clear) or sets a tier
 // (wrong-author stub) has to take the full path, or the quote comes from a stale tier.
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

@@ -17,6 +17,12 @@ const DIR = path.join(ROOT, 'docs', 'cloud-routines');
 // The doc names the server-side routine prompts point at (list_triggers,
 // 2026-10-12). Add a name here when a new routine prompt names a new doc.
 const ROUTINE_DOCS = [
+  'annual-dd-occ-dl',
+  'annual-olivier-nominees',
+  'annual-olivier-winners',
+  'annual-pulitzer-dl-nydccc',
+  'annual-tony-nominees',
+  'annual-tony-winners',
   'board-workers',
   'cloud-worker-check',
   'morning-email',

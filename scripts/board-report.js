@@ -56,7 +56,15 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
   if (opts.save) fs.writeFileSync(opts.save, `${JSON.stringify(full, null, 2)}\n`);
   if (opts.mode === 'json') log(JSON.stringify(full, null, 2));
   else if (opts.mode === 'compare') log(bc.formatCompareMarkdown(bc.compareReports(prev, report)));
-  else log(bc.formatMarkdown(report, { flow, heldLine: bc.readDoneHeldLine(null, { now }) }));
+  else {
+    // BRO-8964: the same honest summary the morning email prints, ahead of the category table. Fail-soft.
+    let health = '';
+    try {
+      const bh = require('./lib/board-health-summary.js');
+      health = `${bh.renderMarkdown(await bh.gatherBoardHealth({ graphql: gql, now, report }))}\n\n`;
+    } catch (err) { console.error(`[board-report] WARN board health summary unavailable: ${err.message}`); }
+    log(health + bc.formatMarkdown(report, { flow, heldLine: bc.readDoneHeldLine(null, { now }) }));
+  }
   return 0;
 }
 

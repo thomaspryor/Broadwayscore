@@ -37,7 +37,7 @@ const show = (id, market, openingDate, extra = {}) => ({ id, market, category: m
 const SHOWS = [show('bway', 'broadway', '2026-11-08'), show('wend', 'west-end', '2026-11-08'), show('offb', 'broadway', '2026-11-16', { category: 'off-broadway' })];
 const embargo = Date.parse(defaultEmbargoAt(SHOWS[0]));
 const H = 3600000;
-const run = (over) => evaluateFreeze({ changedFiles: ['scripts/lib/opening-night-lane/driver.js'], laneFiles: LANE, shows: SHOWS, nowMs: embargo - 47 * H, embargoAtFn: defaultEmbargoAt, ...over });
+const run = (over) => evaluateFreeze({ changedFiles: ['scripts/lib/opening-night-lane/driver.js'], laneFiles: LANE, shows: SHOWS, nowMs: embargo - 47 * H, ...over });
 
 test('lane file change with a Broadway press night 47h out is flagged', () => {
   const r = run();

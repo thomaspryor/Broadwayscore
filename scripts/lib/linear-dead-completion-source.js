@@ -103,4 +103,50 @@ function completionBypassedDoneGate(issue) {
   });
 }
 
-module.exports = { findLinearDeadLaunchCandidates, shouldReopenLinearIssue, completionBypassedDoneGate };
+// BRO-8846: reconcile-dead-completions --fix used to fetch every candidate
+// live (one getIssue each): ~505 requests per 6-hour run, measured 4 runs in
+// a row on 2026-12-06/07, all 'query issue', a fifth of the shared hourly
+// Linear allowance in the hour it ran. shouldReopenLinearIssue can only pass
+// for an issue carrying a DONE-GATE-BYPASS comment, so one workspace comment
+// search finds the only candidates worth a live read.
+const BYPASS_LISTING_MAX = 5000;
+const BYPASS_LISTING_MARGIN_MS = 24 * 3600 * 1000;
+
+/**
+ * PURE. Lower bound for the bypass-comment search: the oldest ledger row of
+ * any candidate, minus a day. A bypass that produced a candidate's completion
+ * sits within 30 min of completedAt, and a dispatched issue completes after
+ * its first ledger row, so nothing older can matter. null = no candidates.
+ */
+function bypassSearchSinceIso(candidates, entries) {
+  const ids = new Set((candidates || []).map((c) => String(c.taskId)));
+  let oldest = Infinity;
+  for (const e of Array.isArray(entries) ? entries : []) {
+    if (!e || !ids.has(String(e.taskId))) continue;
+    const t = Date.parse(e.ts || '');
+    if (Number.isFinite(t) && t < oldest) oldest = t;
+  }
+  if (!Number.isFinite(oldest)) return ids.size ? new Date(0).toISOString() : null;
+  return new Date(oldest - BYPASS_LISTING_MARGIN_MS).toISOString();
+}
+
+/**
+ * PURE. Candidates whose issue has at least one bypass comment, from the
+ * search result. complete=false when the search hit its cap (newest-first, so
+ * older matches may be missing); the matches returned are still real.
+ */
+function candidatesWithBypassComment(candidates, comments, { max = BYPASS_LISTING_MAX } = {}) {
+  const list = Array.isArray(comments) ? comments : [];
+  const withBypass = new Set();
+  for (const c of list) {
+    if (!c || !BYPASS_LINE_RE.test(String(c.body || ''))) continue;
+    const ident = c.issue && c.issue.identifier;
+    if (ident) withBypass.add(String(ident));
+  }
+  return { complete: list.length < max, candidates: (candidates || []).filter((c) => withBypass.has(String(c.identifier))) };
+}
+
+module.exports = {
+  findLinearDeadLaunchCandidates, shouldReopenLinearIssue, completionBypassedDoneGate,
+  bypassSearchSinceIso, candidatesWithBypassComment, BYPASS_LISTING_MAX, BYPASS_LINE_PREFIX,
+};

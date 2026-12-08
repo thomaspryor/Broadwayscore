@@ -153,6 +153,8 @@ const LANE_SOURCE_GAPS = {
   // posts with no theater reviews (checked 2026-11-12), so nothing there can find a review on the night.
   soz6: "general news site that reposts other outlets' reviews; its feed carries no theater reviews (2026-11-12); the original outlet's feed or SERP finds the review",
   blogcritics: 'blogcritics.org/feed/ and its theatre category feed answer 301 to the home page (no feed, probed 2026-11-18); BWW roundup and SERP',
+  // BRO-8915: DTLI publishes its own reviews beside its roundups (Inter Alia, 2026-12-02, filed under outletId dtli).
+  dtli: "didtheylikeit.com/feed/ answers 403 (Cloudflare challenge) to datacenter fetches (probed 2026-12-07); the poller's DTLI page scrape (searchDTLI) and SERP find its own reviews",
 };
 
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return null; } };

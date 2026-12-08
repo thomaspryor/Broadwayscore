@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-x",
+  "planId": "0799930d-f3ef-44d1-af9a-fc7013c39e54",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 24 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 41396, date 2024-09-05T04:34:09; matching link https://aroundthetownchicago.com/theatre-reviews/this-is-our-youth/",
+      "BRO-8710: WordPress post 29433, date 2021-10-23T13:24:27; matching link https://aroundthetownchicago.com/theatre-reviews/this-wide-night-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 40557, date 2024-06-11T04:38:50; matching link https://aroundthetownchicago.com/theatre-reviews/three-sisters-3/",
+      "BRO-8710: WordPress post 44493, date 2025-05-06T19:47:46; matching link https://aroundthetownchicago.com/theatre-reviews/time-is-a-color-and-the-color-is-blue-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 44223, date 2025-04-17T04:35:08; matching link https://aroundthetownchicago.com/theatre-reviews/titanic-the-musical/",
+      "BRO-8710: WordPress post 41333, date 2024-08-29T04:44:31; matching link https://aroundthetownchicago.com/theatre-reviews/title-of-show-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 43650, date 2025-02-28T05:37:14; matching link https://aroundthetownchicago.com/theatre-reviews/titus-andronicus/",
+      "BRO-8710: WordPress post 46165, date 2025-09-14T04:10:08; matching link https://aroundthetownchicago.com/theatre-reviews/tldr-thelma-louise-dyke-remix/",
+      "BRO-8710: WordPress post 34781, date 2023-02-07T05:35:05; matching link https://aroundthetownchicago.com/theatre-reviews/toni-stone-a-league-of-her-own/",
+      "BRO-8710: WordPress post 48462, date 2026-02-20T22:28:14; matching link https://aroundthetownchicago.com/theatre-reviews/top-girls-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 41677, date 2024-09-22T20:44:24; matching link https://aroundthetownchicago.com/theatre-reviews/top-dog-underdog-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 39091, date 2024-02-27T04:39:45; matching link https://aroundthetownchicago.com/theatre-reviews/topdog-underdog/",
+      "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5432-incredibly-powerful-topdog-underdog-shines-in-invictus-new-home-at-windy-city-playhouse.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/02/a-top-notch-topdog/",
+      "BRO-8710: WordPress post 51600, date 2026-09-28T03:34:24; matching link https://aroundthetownchicago.com/theatre-reviews/topdog-underdog-2/",
+      "BRO-8710: WordPress post 44143, date 2025-04-12T04:15:49; matching link https://aroundthetownchicago.com/theatre-reviews/translations/",
+      "BRO-8710: WordPress post 33720, date 2022-11-11T05:38:44; matching link https://aroundthetownchicago.com/theatre-reviews/trouble-in-mind-reviewed-by-paul-m-lisnek/",
+      "BRO-8710: WordPress post 45474, date 2025-07-25T03:58:03; matching link https://aroundthetownchicago.com/theatre-reviews/true-west/",
+      "BRO-8710: WordPress post 40236, date 2024-05-17T03:49:20; matching link https://aroundthetownchicago.com/theatre-reviews/turret/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5563-strong-production-great-cast-give-powerful-turret-a-great-premier-at-chopin-theatre.html",
+      "BRO-8710: WordPress post 45365, date 2025-07-18T03:40:08; matching link https://aroundthetownchicago.com/theatre-reviews/twisted-melodies/",
+      "BRO-8710: WordPress post 50233, date 2026-06-16T02:26:38; matching link https://aroundthetownchicago.com/theatre-reviews/two-out-of-three-falls-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 48688, date 2026-03-07T05:44:33; matching link https://aroundthetownchicago.com/theatre-reviews/two-sisters-and-a-piano/",
+      "BRO-8710: WordPress post 31768, date 2022-05-25T00:23:22; matching link https://aroundthetownchicago.com/theatre-reviews/two-trains-running-reviewed-by-carol-moore/",
+      "BRO-8710: WordPress post 46553, date 2025-10-10T04:28:45; matching link https://aroundthetownchicago.com/theatre-reviews/ugly-lies-the-bone/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "this-is-our-youth-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-05",
+        "description": "BRO-8710: WordPress post 41396, date 2024-09-05T04:34:09; matching link https://aroundthetownchicago.com/theatre-reviews/this-is-our-youth/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "this-wide-night-regional-2021/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-23",
+        "description": "BRO-8710: WordPress post 29433, date 2021-10-23T13:24:27; matching link https://aroundthetownchicago.com/theatre-reviews/this-wide-night-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "three-sisters-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-11",
+        "description": "BRO-8710: WordPress post 40557, date 2024-06-11T04:38:50; matching link https://aroundthetownchicago.com/theatre-reviews/three-sisters-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "time-is-a-color-and-the-color-is-blue-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-06",
+        "description": "BRO-8710: WordPress post 44493, date 2025-05-06T19:47:46; matching link https://aroundthetownchicago.com/theatre-reviews/time-is-a-color-and-the-color-is-blue-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "titanic-the-musical-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-17",
+        "description": "BRO-8710: WordPress post 44223, date 2025-04-17T04:35:08; matching link https://aroundthetownchicago.com/theatre-reviews/titanic-the-musical/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "title-of-show-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-08-29",
+        "description": "BRO-8710: WordPress post 41333, date 2024-08-29T04:44:31; matching link https://aroundthetownchicago.com/theatre-reviews/title-of-show-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "titus-andronicus-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-28",
+        "description": "BRO-8710: WordPress post 43650, date 2025-02-28T05:37:14; matching link https://aroundthetownchicago.com/theatre-reviews/titus-andronicus/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tl-dr-thelma-louise-dyke-remix-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-14",
+        "description": "BRO-8710: WordPress post 46165, date 2025-09-14T04:10:08; matching link https://aroundthetownchicago.com/theatre-reviews/tldr-thelma-louise-dyke-remix/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "toni-stone-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-02-07",
+        "description": "BRO-8710: WordPress post 34781, date 2023-02-07T05:35:05; matching link https://aroundthetownchicago.com/theatre-reviews/toni-stone-a-league-of-her-own/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "top-girls-regional-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-20",
+        "description": "BRO-8710: WordPress post 48462, date 2026-02-20T22:28:14; matching link https://aroundthetownchicago.com/theatre-reviews/top-girls-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "topdog-underdog-regional-2024/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-22",
+        "description": "BRO-8710: WordPress post 41677, date 2024-09-22T20:44:24; matching link https://aroundthetownchicago.com/theatre-reviews/top-dog-underdog-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "topdog-underdog-regional-2024-windy-city-playhouse/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-27",
+        "description": "BRO-8710: WordPress post 39091, date 2024-02-27T04:39:45; matching link https://aroundthetownchicago.com/theatre-reviews/topdog-underdog/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "topdog-underdog-regional-2024-windy-city-playhouse/buzznews--bill-esler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-20",
+        "description": "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5432-incredibly-powerful-topdog-underdog-shines-in-invictus-new-home-at-windy-city-playhouse.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "topdog-underdog-regional-2024-windy-city-playhouse/chicago-theatre-review--michael-antman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-22",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/02/a-top-notch-topdog/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "topdog-underdog-regional-2026/around-the-town-chicago--wayne-mell.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-28",
+        "description": "BRO-8710: WordPress post 51600, date 2026-09-28T03:34:24; matching link https://aroundthetownchicago.com/theatre-reviews/topdog-underdog-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "translations-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-12",
+        "description": "BRO-8710: WordPress post 44143, date 2025-04-12T04:15:49; matching link https://aroundthetownchicago.com/theatre-reviews/translations/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "trouble-in-mind-regional-2022/around-the-town-chicago--paul-m-lisnek.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-11-11",
+        "description": "BRO-8710: WordPress post 33720, date 2022-11-11T05:38:44; matching link https://aroundthetownchicago.com/theatre-reviews/trouble-in-mind-reviewed-by-paul-m-lisnek/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "true-west-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-25",
+        "description": "BRO-8710: WordPress post 45474, date 2025-07-25T03:58:03; matching link https://aroundthetownchicago.com/theatre-reviews/true-west/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "turret-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-17",
+        "description": "BRO-8710: WordPress post 40236, date 2024-05-17T03:49:20; matching link https://aroundthetownchicago.com/theatre-reviews/turret/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "turret-regional-2024/buzznews--bill-esler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-04",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5563-strong-production-great-cast-give-powerful-turret-a-great-premier-at-chopin-theatre.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "twisted-melodies-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-18",
+        "description": "BRO-8710: WordPress post 45365, date 2025-07-18T03:40:08; matching link https://aroundthetownchicago.com/theatre-reviews/twisted-melodies/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "two-out-of-three-falls-regional-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-06-16",
+        "description": "BRO-8710: WordPress post 50233, date 2026-06-16T02:26:38; matching link https://aroundthetownchicago.com/theatre-reviews/two-out-of-three-falls-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "two-sisters-and-a-piano-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-07",
+        "description": "BRO-8710: WordPress post 48688, date 2026-03-07T05:44:33; matching link https://aroundthetownchicago.com/theatre-reviews/two-sisters-and-a-piano/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "two-trains-running-regional-2022/around-the-town-chicago--carol-moore.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-25",
+        "description": "BRO-8710: WordPress post 31768, date 2022-05-25T00:23:22; matching link https://aroundthetownchicago.com/theatre-reviews/two-trains-running-reviewed-by-carol-moore/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ugly-lies-the-bone-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-10-10",
+        "description": "BRO-8710: WordPress post 46553, date 2025-10-10T04:28:45; matching link https://aroundthetownchicago.com/theatre-reviews/ugly-lies-the-bone/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T08:24:03.440Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "this-is-our-youth-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-09-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "this-wide-night-regional-2021/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2021-10-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "three-sisters-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-06-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "time-is-a-color-and-the-color-is-blue-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-05-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "titanic-the-musical-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-04-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "title-of-show-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-08-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "titus-andronicus-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-02-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tl-dr-thelma-louise-dyke-remix-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-09-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "toni-stone-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-02-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "top-girls-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2026-02-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "topdog-underdog-regional-2024/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2024-09-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "topdog-underdog-regional-2024-windy-city-playhouse/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-02-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "topdog-underdog-regional-2024-windy-city-playhouse/buzznews--bill-esler.json publishDate: null -> \"2024-02-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "topdog-underdog-regional-2024-windy-city-playhouse/chicago-theatre-review--michael-antman.json publishDate: null -> \"2024-02-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "topdog-underdog-regional-2026/around-the-town-chicago--wayne-mell.json publishDate: null -> \"2026-09-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "translations-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-04-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "trouble-in-mind-regional-2022/around-the-town-chicago--paul-m-lisnek.json publishDate: null -> \"2022-11-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "true-west-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-07-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "turret-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-05-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "turret-regional-2024/buzznews--bill-esler.json publishDate: null -> \"2024-06-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "twisted-melodies-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-07-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "two-out-of-three-falls-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2026-06-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "two-sisters-and-a-piano-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-03-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "two-trains-running-regional-2022/around-the-town-chicago--carol-moore.json publishDate: null -> \"2022-05-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ugly-lies-the-bone-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-10-10\""
+    }
+  ],
+  "executedIn": "ci"
+}

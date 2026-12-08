@@ -2051,6 +2051,16 @@ function isRoundupUrl(url) {
     return { isRoundup: true, reason: 'BritishTheatre review round-up post (aggregate of other critics)' };
   }
 
+  // BRO-8875: ladramacriticscircle.com publishes award-season roundups that quote
+  // other outlets' critics (radio-galaxy: TheaterMania + LA Theatrix on one page),
+  // and soundcloud.com is audio, not a text review. 14 such rows were scored.
+  if (/^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*ladramacriticscircle\.com(?:[/?#]|$)/i.test(url)) {
+    return { isRoundup: true, reason: 'LA Drama Critics Circle roundup page (quotes other outlets\' critics)' };
+  }
+  if (/^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*soundcloud\.com(?:[/?#]|$)/i.test(url)) {
+    return { isRoundup: true, reason: 'SoundCloud audio page (podcast/stream, not a text review)' };
+  }
+
   // BRO-6685: Gold Derby's /theater/{year}/{show}-reviews/ pages are roundups of
   // OTHER critics' reviews (a-few-good-men-aaron-sorkin-bradley-whitford-broadway-
   // revival-reviews was scored 60 as goldderby--ethan-alter on 2026-10-31 after
@@ -3907,6 +3917,9 @@ const ROUNDUP_HOST_OUTLETS = {
   'latimes.com': ['latimes', 'la-times', 'los-angeles-times'],
   // BRO-6685, with its isRoundupUrl pattern.
   'goldderby.com': ['goldderby', 'gold-derby'],
+  // BRO-8875, with their isRoundupUrl patterns.
+  'ladramacriticscircle.com': ['la-drama-critics-circle', 'ladramacriticscircle', 'ladramacriticscircle.com', 'ladcc'],
+  'soundcloud.com': ['soundcloud', 'soundcloud.com'],
   // BRO-6580, with their isRoundupUrl patterns.
   'standard.co.uk': ['standard', 'evening-standard'],
   'dailymail.co.uk': ['daily-mail', 'mail-on-sunday', 'dailymail'],
@@ -5867,6 +5880,10 @@ const DUPLICATE_OF_COPY_REF_REASONS = new Set([
   'isSyndicatedDuplicate',
   'knownSyndicationSecondary',
   'duplicateOfCircularTiebreak',
+  // BRO-8917: a copy of a copy. explainExclusion returns 'duplicateOf' for a reference whose original exists and is not
+  // itself a copy, so a copy pointing at an excluded copy of the same article is the same review twice. Without this, a stale
+  // totaltheater1--unknown.json pointing at the excluded totaltheater1--totaltheater.json shipped the same Sheward review twice.
+  'duplicateOf',
 ]);
 
 /**
@@ -6217,6 +6234,18 @@ function explainExclusion(data, show, filePath, opts) {
         if (refData.duplicateOf) {
           // Reference also a dupe but pointing elsewhere (not back at us) —
           // rebuild's `refAlsoDupe` branch lets this through. Fall through.
+          // BRO-8917 (census mirror of duplicate-of-exclusion.js): except a same-URL copy of a copy, which the rebuild
+          // now excludes when the reference is excluded as a copy.
+          if (opts && opts.alignDuplicateOfWithRebuild && data.url && refData.url && data.url === refData.url
+              && refData.duplicateOf !== require('path').basename(filePath)
+              && duplicateOfCopyRefVerdict(explainExclusion(refData, show, refPath), data, refData)) {
+            // ... and only when the chain ends at a live original (the rebuild keeps the copy otherwise).
+            try {
+              const endPath = require('path').join(require('path').dirname(refPath), refData.duplicateOf);
+              const end = JSON.parse(require('fs').readFileSync(endPath, 'utf8'));
+              if (explainExclusion(end, show, endPath) === null) return 'duplicateOf';
+            } catch { /* unreadable end: stay recovered */ }
+          }
         } else if (opts && opts.alignDuplicateOfWithRebuild) {
           // BRO-5129, census path only (set by the opts.rebuildExclusions
           // wrapper): model the rebuild's refExcluded recovery. Every other

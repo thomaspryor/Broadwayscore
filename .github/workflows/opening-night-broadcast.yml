@@ -1170,7 +1170,9 @@ jobs:
           fi
 
           # Guard 2: Don't dispatch if gather already running or dispatched recently
-          RUNNING=$(gh run list --workflow=gather-reviews.yml --status=in_progress --status=queued --json databaseId --jq 'length' 2>/dev/null || echo "0")
+          RUNNING_IP=$(gh run list --workflow=gather-reviews.yml --status=in_progress --json databaseId --jq 'length' 2>/dev/null || echo "0")
+          RUNNING_Q=$(node scripts/lib/rebuild-in-flight.js --workflow=gather-reviews.yml --statuses=queued 2>/dev/null || echo "0")
+          RUNNING=$((RUNNING_IP + RUNNING_Q))
           if [ "$RUNNING" -gt 0 ]; then
             echo "Gather already running/queued — skipping dispatch"
           else

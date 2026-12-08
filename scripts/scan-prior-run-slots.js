@@ -8,6 +8,7 @@
 // arrives). Usage: node scripts/scan-prior-run-slots.js [--market=west-end] [--json]
 // Run in cloud with: node scripts/cloud-run-script.js --review-texts scripts/scan-prior-run-slots.js
 const fs = require('fs');
+const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 const { embeddedUrlDateMs } = require('./lib/review-slot-guards');
 const DAY = 86400000;
@@ -30,7 +31,7 @@ for (const show of shows) {
     scanned++;
     if (d.wrongProduction === true || d.wrongShow === true || d.duplicateOf || !d.url) continue;
     const ex = embeddedUrlDateMs(d.url);
-    const pd = Date.parse(d.publishDate || '');
+    const pd = toDateMs(d.publishDate);
     if (!Number.isFinite(ex) || ex >= startMs - 60 * DAY) continue;
     if (Number.isFinite(pd) && pd >= startMs - 30 * DAY && pd <= openingMs + 365 * DAY) {
       rows.push({ show: show.id, file: f, url: d.url, publishDate: d.publishDate });

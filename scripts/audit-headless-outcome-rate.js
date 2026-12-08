@@ -28,7 +28,8 @@ const {
   computeDeadRate, computeJobLaneOutcomeRate, CMUX_LANE, JOB_LANE,
 } = require('./lib/dispatch-health.js');
 
-const LEDGER = path.join(__dirname, '..', 'data', 'audit', 'dispatch-ledger.jsonl');
+// BRO-8969: the ledger is per-machine in the MAIN checkout; a worktree copy has none.
+const LEDGER = require('./lib/dispatch-ledger.js').defaultLedgerPath();
 const DEFAULT_WINDOW_DAYS = 14; // card #1454's own measurement window
 
 function arg(name, fallback) {

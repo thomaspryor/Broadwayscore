@@ -48,16 +48,36 @@ function computeNewViolators(missingOutlets, baselineSet) {
 // rebuiltAtMs: epoch ms of the rebuild that produced data/reviews.json
 // (its _meta.lastUpdated), or null/NaN when unknown — then nothing is
 // deferred, which is the old behaviour.
-function partitionAwaitingRebuild(violators, rebuiltAtMs) {
+//
+// BRO-8881 (3 cards in 30 days: BRO-7383, BRO-8142, BRO-8847): the rebuild
+// cutoff only covers the ~30 min before a rebuild. A genuinely new outlet
+// arriving any other time still failed every push until the DAILY
+// outlet-registry-baseline-maintenance.yml run (19:xx UTC) absorbed it, so
+// unrelated code pushes went red on pure corpus drift. `opts.graceMs` also
+// defers anything first seen within that window of `opts.nowMs`: the gate
+// only fails on a gap that outlived the maintenance cadence (maintenance
+// broken, or burst-guard tripped >5 new in one run and waiting for a human).
+function partitionAwaitingRebuild(violators, rebuiltAtMs, opts = {}) {
   const awaitingRebuild = [];
   const actionable = [];
   const cutoff = Number.isFinite(rebuiltAtMs) ? rebuiltAtMs : null;
+  const graceFloor = Number.isFinite(opts.graceMs) && Number.isFinite(opts.nowMs) ? opts.nowMs - opts.graceMs : null;
+  const futureCeiling = graceFloor !== null ? opts.nowMs + 10 * 60 * 1000 : null; // 10 min clock skew
   for (const v of violators || []) {
     const seen = v && v.earliestSeenAt ? Date.parse(v.earliestSeenAt) : NaN;
-    if (cutoff !== null && Number.isFinite(seen) && seen > cutoff) awaitingRebuild.push(v);
+    // Grace mode (BRO-8881): a future-dated stamp, or one older than the grace,
+    // is never deferred — a hard age ceiling over BOTH deferral branches, so a
+    // stalled rebuild or bad stamp cannot hide a gap indefinitely.
+    const inWindow = graceFloor === null || (seen > graceFloor && seen <= futureCeiling);
+    if (!inWindow) actionable.push(v);
+    else if (cutoff !== null && Number.isFinite(seen) && seen > cutoff) awaitingRebuild.push(v);
+    else if (graceFloor !== null && Number.isFinite(seen)) awaitingRebuild.push(v);
     else actionable.push(v);
   }
   return { awaitingRebuild, actionable };
 }
 
-module.exports = { baselineKeySet, computeNewViolators, partitionAwaitingRebuild };
+// Daily maintenance cadence (24h) + slack for a late GHA cron (feedback_github_cron_delays).
+const BASELINE_MAINTENANCE_GRACE_MS = 30 * 3600 * 1000;
+
+module.exports = { BASELINE_MAINTENANCE_GRACE_MS, baselineKeySet, computeNewViolators, partitionAwaitingRebuild };

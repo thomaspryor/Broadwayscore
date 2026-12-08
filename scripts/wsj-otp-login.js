@@ -62,6 +62,21 @@ const PROJECT_ROOT = path.join(__dirname, '..');
 const COOKIE_DIR = path.join(PROJECT_ROOT, 'data', 'cookies');
 const COOKIE_PATH = path.join(COOKIE_DIR, 'wsj.json');
 const META_PATH = path.join(COOKIE_DIR, '_extracted-at.json');
+const { isAlreadyLoggedIn, WSJ_WALLED_PROBE_URL, WSJ_WALLED_MIN_BODY } = require('./lib/wsj-login-state');
+const { loadProbe } = require('./lib/cookie-browser-probe');
+
+// Keep the jar being replaced in data/cookies/_prev/ (same rollback spot
+// renew-cookies.js backupJar uses; the extractor never bundles that dir).
+function backupPreviousJar() {
+  try {
+    if (!fs.existsSync(COOKIE_PATH)) return;
+    const dir = path.join(COOKIE_DIR, '_prev');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(COOKIE_PATH, path.join(dir, 'wsj.json'));
+  } catch (e) {
+    console.warn(`[backup] wsj: could not keep the previous jar (${e.message})`);
+  }
+}
 
 // BRO-7171 plan item 8: the outlet's shared persistent profile (outside /tmp,
 // shared with renew-cookies.js and the recover scripts). claimProfile() takes
@@ -94,6 +109,63 @@ function getOtpCode(sinceEpochSeconds) {
   const body = execSync(`${process.env.HOME}/.claude/bin/gmail read ${uidMatch[1]}`, { encoding: 'utf8' });
   const codeMatch = body.match(/>\s*(\d{6,8})\s*<\/h2>/) || body.match(/passcode is:[\s\S]{0,100}?(\d{6,8})/i);
   return codeMatch ? codeMatch[1] : null;
+}
+
+async function requestAndSubmitOtp(page, email) {
+  const emailField = page.getByRole('textbox', { name: /email or username/i });
+  await emailField.fill(email);
+
+  const otpButton = page.getByRole('button', { name: /send one-time passcode/i });
+  if (!(await otpButton.count())) {
+    throw new Error('Send One-Time Passcode button not found — WSJ login page layout may have changed, or a CAPTCHA is blocking the form');
+  }
+  // Cutoff captured BEFORE the click — every downstream Gmail search is
+  // anchored to this instant, so it is structurally impossible to pick up
+  // an email that predates this specific OTP request.
+  const requestedAtEpochSec = Math.floor(Date.now() / 1000) - 30; // small backdate to absorb clock skew, never enough to reach a prior code's email
+  await otpButton.click();
+
+  console.log(`OTP requested at epoch ${requestedAtEpochSec}. Polling Gmail for a NEWER code (up to 90s)...`);
+  let code = null;
+  for (let attempt = 0; attempt < 18 && !code; attempt++) {
+    await page.waitForTimeout(5000);
+    try {
+      code = getOtpCode(requestedAtEpochSec);
+    } catch (e) {
+      // gmail helper transient error (e.g. pool saturated) — keep polling
+    }
+    if (!code) console.log(`  ...no code yet (attempt ${attempt + 1}/18)`);
+  }
+  if (!code) throw new Error('Could not retrieve a fresh WSJ OTP code from Gmail after 90s');
+  console.log(`Got OTP code: ${code}`);
+
+  const otpField = page.getByRole('textbox', { name: /one time passcode/i });
+  await otpField.fill(code);
+
+  const submitButton = page.getByRole('button', { name: /submit/i });
+  if (await submitButton.count()) {
+    await submitButton.click();
+  } else {
+    await otpField.press('Enter');
+  }
+
+  // Dow Jones SSO now interposes a "Create Passkey / Not now" screen after
+  // the code is accepted (seen 2026-10-18); without dismissing it the page
+  // never leaves dowjones.com and the wait below times out.
+  const notNow = page.getByRole('button', { name: /^not now$/i }).first();
+  try {
+    await notNow.waitFor({ state: 'visible', timeout: 15000 });
+    console.log('Dismissing passkey prompt ("Not now")...');
+    await notNow.click();
+  } catch {
+    // No passkey prompt this time — the redirect wait below covers it.
+  }
+
+  await page.waitForFunction(
+    () => !window.location.hostname.includes('dowjones.com'),
+    { timeout: 20000 }
+  );
+  console.log(`Login complete. Landed on: ${page.url()}`);
 }
 
 async function main() {
@@ -131,62 +203,38 @@ async function main() {
   try {
     console.log('Navigating to WSJ login...');
     await page.goto('https://accounts.wsj.com/login', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(2000);
+    // Let the page settle into one of its two end states before deciding:
+    // the email box (logged out) or a redirect to wsj.com (logged in). A
+    // fixed sleep raced slow client-side redirects (BRO-8869 review).
+    await Promise.race([
+      page.getByRole('textbox', { name: /email or username/i }).waitFor({ state: 'visible', timeout: 20000 }),
+      page.waitForURL((u) => /(^|\.)wsj\.com$/.test(u.hostname) && !/^accounts\./.test(u.hostname), { timeout: 20000 }),
+    ]).catch(() => { /* neither: fall through, OTP path reports the real error */ });
+    await page.waitForTimeout(1000);
 
-    const emailField = await page.getByRole('textbox', { name: /email or username/i });
-    await emailField.fill(email);
-
-    const otpButton = page.getByRole('button', { name: /send one-time passcode/i });
-    if (!(await otpButton.count())) {
-      throw new Error('Send One-Time Passcode button not found — WSJ login page layout may have changed, or a CAPTCHA is blocking the form');
-    }
-    // Cutoff captured BEFORE the click — every downstream Gmail search is
-    // anchored to this instant, so it is structurally impossible to pick up
-    // an email that predates this specific OTP request.
-    const requestedAtEpochSec = Math.floor(Date.now() / 1000) - 30; // small backdate to absorb clock skew, never enough to reach a prior code's email
-    await otpButton.click();
-
-    console.log(`OTP requested at epoch ${requestedAtEpochSec}. Polling Gmail for a NEWER code (up to 90s)...`);
-    let code = null;
-    for (let attempt = 0; attempt < 18 && !code; attempt++) {
-      await page.waitForTimeout(5000);
-      try {
-        code = getOtpCode(requestedAtEpochSec);
-      } catch (e) {
-        // gmail helper transient error (e.g. pool saturated) — keep polling
-      }
-      if (!code) console.log(`  ...no code yet (attempt ${attempt + 1}/18)`);
-    }
-    if (!code) throw new Error('Could not retrieve a fresh WSJ OTP code from Gmail after 90s');
-    console.log(`Got OTP code: ${code}`);
-
-    const otpField = page.getByRole('textbox', { name: /one time passcode/i });
-    await otpField.fill(code);
-
-    const submitButton = page.getByRole('button', { name: /submit/i });
-    if (await submitButton.count()) {
-      await submitButton.click();
+    // BRO-8869: when the persistent profile is still logged in, WSJ redirects
+    // /login straight to www.wsj.com and the email box never renders. The old
+    // flow timed out on fill() and exited FATAL without exporting the valid
+    // session it already had, so WSJ_COOKIES went stale while the browser
+    // was logged in. Detect that state and go straight to cookie export.
+    const alreadyLoggedIn = isAlreadyLoggedIn(page.url(), await context.cookies());
+    if (alreadyLoggedIn) {
+      console.log(`Already logged in (landed on ${page.url()}); skipping one-time passcode and exporting the existing session.`);
     } else {
-      await otpField.press('Enter');
+      await requestAndSubmitOtp(page, email);
     }
 
-    // Dow Jones SSO now interposes a "Create Passkey / Not now" screen after
-    // the code is accepted (seen 2026-10-18); without dismissing it the page
-    // never leaves dowjones.com and the wait below times out.
-    const notNow = page.getByRole('button', { name: /^not now$/i }).first();
-    try {
-      await notNow.waitFor({ state: 'visible', timeout: 15000 });
-      console.log('Dismissing passkey prompt ("Not now")...');
-      await notNow.click();
-    } catch {
-      // No passkey prompt this time — the redirect wait below covers it.
+    // BRO-8869 review: a redirect plus a session cookie names a candidate
+    // session, not a subscriber one (revoked server-side, wrong account, no
+    // entitlement). Prove it by reading a walled review in this same context
+    // before anything is saved or pushed; same floor verify-cookie-login.js
+    // uses for wsj.
+    const probe = { url: WSJ_WALLED_PROBE_URL, minBody: WSJ_WALLED_MIN_BODY };
+    const check = await loadProbe(context, probe, { waitMs: 5000 });
+    if (check.body.length < probe.minBody) {
+      throw new Error(`walled WSJ review read only ${check.body.length} chars (floor ${probe.minBody}) after ${alreadyLoggedIn ? 'reusing the profile session' : 'OTP login'}; cookies NOT saved`);
     }
-
-    await page.waitForFunction(
-      () => !window.location.hostname.includes('dowjones.com'),
-      { timeout: 20000 }
-    );
-    console.log(`Login complete. Landed on: ${page.url()}`);
+    console.log(`Walled probe: subscriber access confirmed (${check.body.length} chars).`);
 
     const allCookies = await context.cookies();
     const wsjCookies = allCookies.filter(
@@ -204,6 +252,7 @@ async function main() {
     }
 
     fs.mkdirSync(COOKIE_DIR, { recursive: true });
+    backupPreviousJar();
     fs.writeFileSync(COOKIE_PATH, JSON.stringify(wsjCookies, null, 2) + '\n');
 
     const nowIso = new Date().toISOString();
@@ -214,7 +263,7 @@ async function main() {
     meta.wsj = {
       extractedAt: nowIso,
       extractedAtUnix: Math.floor(Date.now() / 1000),
-      method: 'otp-login',
+      method: alreadyLoggedIn ? 'reused-session' : 'otp-login',
     };
     fs.writeFileSync(META_PATH, JSON.stringify(meta, null, 2) + '\n');
 

@@ -14,6 +14,7 @@
  */
 
 const fs = require('fs');
+const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -94,7 +95,7 @@ function main() {
       // Try to auto-resolve take-me-out by checking publish dates
       if (orphanId === 'take-me-out') {
         const review = reviews[0];
-        const pubDate = review.publishDate ? new Date(review.publishDate) : null;
+        const pubDate = review.publishDate ? new Date(toDateMs(review.publishDate)) : null;
         if (pubDate && pubDate.getFullYear() >= 2020) {
           console.log(`  ${orphanId} (${reviews.length} reviews) → take-me-out-2022 (by publish date ${review.publishDate})`);
           changes.push({ orphanId, targetId: 'take-me-out-2022', reviews });
@@ -127,7 +128,7 @@ function main() {
 
     for (const review of reviews) {
       if (review.publishDate && targetOpening) {
-        const pubDate = new Date(review.publishDate);
+        const pubDate = new Date(toDateMs(review.publishDate));
         const diffMonths = (pubDate - targetOpening) / (1000 * 60 * 60 * 24 * 30);
         if (diffMonths < -6) {
           console.log(`  ⚠️  ${orphanId}: review from ${review.publishDate} predates ${targetId} opening ${targetShow.openingDate} by ${Math.abs(Math.round(diffMonths))} months`);

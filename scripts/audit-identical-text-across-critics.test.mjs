@@ -107,3 +107,20 @@ test('byline verdict: copies that share one url take the byline of that url even
   assert.equal(v.basis, 'same-url-byline');
   assert.equal(v.kind, 'shown-wrong');
 });
+
+test('rebuild dedup order: the copy whose byline was read beats the web-search guess (BRO-5401)', () => {
+  const { compareFilesForDedupPriority: cmp } = require('./lib/rebuild-helpers.js');
+  // Variety Fences 2010: web search filed the article under David Rooney; BroadwayWorld's
+  // reviews page (and the live page) credit Marilyn Stasio. Alphabetical order alone kept Rooney.
+  const tied = { isDupe: 0, hasScore: 1, isUnknown: 0, isOutletAsCritic: 0, isVerified: 1, isBylineUnattested: 1, hasEnsemble: 1 };
+  const guessed = { file: 'variety--david-rooney.json', ...tied, isGuessedByline: 1 };
+  const read = { file: 'variety--marilyn-stasio.json', ...tied, isGuessedByline: 0 };
+  const order = [guessed, read].sort(cmp).map(f => f.file);
+  assert.deepEqual(order, ['variety--marilyn-stasio.json', 'variety--david-rooney.json']);
+  // Stronger signals still win: a guessed copy whose own text bylines its critic beats an unattested read copy.
+  const attestedGuess = { ...guessed, isBylineUnattested: 0 };
+  assert.equal([read, attestedGuess].sort(cmp)[0].file, 'variety--david-rooney.json');
+  // Callers that set the flag on neither file keep the old alphabetical order.
+  const noFlag = ({ isGuessedByline, ...rest }) => rest;
+  assert.equal([noFlag(read), noFlag(guessed)].sort(cmp)[0].file, 'variety--david-rooney.json');
+});

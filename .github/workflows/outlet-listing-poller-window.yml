@@ -15,6 +15,10 @@ name: Outlet Listing Poller (Opening Window)
 on:
   schedule:
     - cron: '17 */3 * * *'
+    # BRO-8125: NYT posts reviews at any hour, often the day after press night (A Kidman Carol, 2026-12-01 16:00 UTC),
+    # and the 3h tick above lost the race to the hourly sweeps, so each one graded as a first-pass miss. This hourly
+    # tick reads only NYT's free Theater RSS feed (no paid fetch). Guard: tests/unit/nytimes-hourly-tick.test.mjs.
+    - cron: '47 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -57,6 +61,21 @@ permissions:
   contents: write
   actions: write
 
+# BRO-9001: saved paywall logins. cookie-loader reads every COOKIES_BUNDLE_*;
+# bundles are bin-packed by size, so wire all of them (cookie-bundle-wiring.test.mjs).
+env:
+  COOKIES_BUNDLE_1: ${{ secrets.COOKIES_BUNDLE_1 }}
+  COOKIES_BUNDLE_2: ${{ secrets.COOKIES_BUNDLE_2 }}
+  COOKIES_BUNDLE_3: ${{ secrets.COOKIES_BUNDLE_3 }}
+  COOKIES_BUNDLE_4: ${{ secrets.COOKIES_BUNDLE_4 }}
+  COOKIES_BUNDLE_5: ${{ secrets.COOKIES_BUNDLE_5 }}
+  COOKIES_BUNDLE_6: ${{ secrets.COOKIES_BUNDLE_6 }}
+  COOKIES_BUNDLE_7: ${{ secrets.COOKIES_BUNDLE_7 }}
+  COOKIES_BUNDLE_8: ${{ secrets.COOKIES_BUNDLE_8 }}
+  COOKIES_BUNDLE_9: ${{ secrets.COOKIES_BUNDLE_9 }}
+  COOKIES_BUNDLE_10: ${{ secrets.COOKIES_BUNDLE_10 }}
+  COOKIES_BUNDLE_11: ${{ secrets.COOKIES_BUNDLE_11 }}
+
 jobs:
   poll:
     runs-on: ubuntu-latest
@@ -97,6 +116,8 @@ jobs:
           INPUT_MAX_PAID: ${{ github.event.inputs.max_paid }}
           INPUT_OUTLETS: ${{ github.event.inputs.outlets }}
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          REDISPATCHED: ${{ github.event.inputs.redispatched }}
         run: |
           # Inputs arrive via env (no shell interpolation); validate shape so a stray value cannot add flags.
           MAX_PAID="${INPUT_MAX_PAID:-8}"
@@ -109,6 +130,9 @@ jobs:
           if [ -n "${INPUT_OUTLETS}" ]; then
             ARGS="$ARGS --outlets ${INPUT_OUTLETS}"
           fi
+          if [ "${EVENT_SCHEDULE}" = "47 * * * *" ] && [ "${REDISPATCHED}" != "true" ]; then
+            ARGS="--opening-window --max-paid 0 --outlets nytimes"
+          fi
           echo "Running: node scripts/outlet-listing-poller.js $ARGS"
           node scripts/outlet-listing-poller.js $ARGS
 
@@ -120,7 +144,8 @@ jobs:
           message: 'data: outlet listing poller (opening window) - stub discovery'
 
       - name: Collect and score in-window shows that have uncollected stubs
-        if: success() && github.event.inputs.dry_run != 'true' && !contains(fromJSON('["1","true","TRUE","True"]'), vars.OPENING_WINDOW_DISABLED)
+        # BRO-8125: the hourly NYT-only tick collects only when it created a stub (new_stubs > 0), so it adds no hourly aggressive collects.
+        if: success() && (github.event.schedule != '47 * * * *' || steps.poll.outputs.new_stubs != '0') && github.event.inputs.dry_run != 'true' && !contains(fromJSON('["1","true","TRUE","True"]'), vars.OPENING_WINDOW_DISABLED)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

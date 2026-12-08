@@ -17,9 +17,13 @@ test('hub shows with a closingDate carry a closingDateSource', { skip: hubShows.
 });
 
 test('open hub shows are not past a sourced closing date', { skip: hubShows.length === 0 }, () => {
-  const today = new Date().toISOString().slice(0, 10);
+  // auto-close-expired-shows.js runs once a day inside update-show-status.yml (cron 08:00 UTC,
+  // observed starting ~16:30 UTC), so a run that closed yesterday is still 'open' until that
+  // day's pass. Flag only runs whose closing date is three or more days back, so a closer run delayed
+  // past midnight UTC still gets its full cycle (Codex review) (BRO-8915; the 2026-12-06 closings tripped this at 01:00 UTC).
+  const cutoff = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
   const bad = hubShows
-    .filter((s) => s.status !== 'closed' && s.closingDate && s.closingDateSource !== 'estimated' && s.closingDate < today)
+    .filter((s) => s.status !== 'closed' && s.closingDate && s.closingDateSource !== 'estimated' && s.closingDate < cutoff)
     .map((s) => s.id);
   assert.deepEqual(bad, []);
 });

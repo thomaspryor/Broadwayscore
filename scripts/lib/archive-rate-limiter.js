@@ -25,8 +25,11 @@ const HOSTS = Object.freeze([WAYBACK, CC_DATA, CC_INDEX]);
 // Minimum ms between two requests to the host, across every process on this machine.
 // BRO-8862: CC_DATA 150 -> 250ms. The 16-shard sweep (2026-12-06 23:40Z) drew 25 HTTP 403s from data.commoncrawl.org's
 // CDN in ten minutes at 150ms; one process at a time never sees them.
-const DEFAULT_GAP_MS = Object.freeze({ [WAYBACK]: 3000, [CC_DATA]: 250, [CC_INDEX]: 1000 });
+// BRO-8898: Wayback 3000 -> 6000 (10/min across every process). At 20/min the 16-shard sweep kept web.archive.org
+// refusing this Mac's connections: a 15-min watch 2026-12-07 13:37-13:52Z saw 10 refusals and 900/900s in backoff.
+const DEFAULT_GAP_MS = Object.freeze({ [WAYBACK]: 6000, [CC_DATA]: 250, [CC_INDEX]: 1000 });
 const BACKOFF_BASE_MS = 60000;
+const EVENTS_FILE = 'events.jsonl'; // BRO-8898: one line per refusal, in the state dir
 const BACKOFF_MAX_MS = 15 * 60000;
 // BRO-8862: data.commoncrawl.org sheds load in short bursts; a 15-min pause would fail every Common Crawl lookup
 // as out of time. Its shared backoff starts at 15s and stops doubling at 2 min.
@@ -124,7 +127,8 @@ async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now
     const t = now();
     const slot = Math.max(t, s.nextSlotMs, s.backoffUntilMs);
     if (slot - t > maxWaitMs) return [null, { tooLong: slot - t, backoff: s.backoffUntilMs > t }];
-    return [{ ...s, nextSlotMs: slot + gapMs }, { slot, wait: slot - t }];
+    // BRO-8898: the learned gap (raised by refusals, eased by clean streaks) wins over the configured floor.
+    return [{ ...s, nextSlotMs: slot + Math.max(gapMs, s.gapMs || 0) }, { slot, wait: slot - t }];
   }, { dir, sleep, now });
   if (res.tooLong !== undefined) {
     throw rateLimitedError(host, res.backoff ? `shared backoff, ${Math.ceil(res.tooLong / 1000)}s to wait` : `queue, ${Math.ceil(res.tooLong / 1000)}s to wait`, { waitTooLong: true, waitMs: res.tooLong });
@@ -146,26 +150,50 @@ async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now
  * came after the previous backoff ended (a failure from a request issued before it began is the same incident).
  * Resolves {backoffMs, untilMs}.
  */
-async function reportFailure(host, { now = Date.now, dir = stateDir(), env = process.env } = {}) {
+async function reportFailure(host, { now = Date.now, dir = stateDir(), env = process.env, reason = null, gapMs = gapMsFor(host, env) } = {}) {
   if (disabled(env) || !host) return { backoffMs: 0, untilMs: 0 };
-  return withState(host, (s) => {
+  const out = await withState(host, (s) => {
     const t = now();
-    if (t < s.backoffUntilMs) return [null, { backoffMs: s.backoffMs, untilMs: s.backoffUntilMs }];
+    if (t < s.backoffUntilMs) return [null, { backoffMs: s.backoffMs, untilMs: s.backoffUntilMs, started: false }];
     const backoffMs = s.backoffMs ? Math.min(s.backoffMs * 2, backoffMaxMs(env, host)) : backoffBaseMs(env, host);
     const untilMs = t + backoffMs;
-    return [{ ...s, backoffMs, backoffUntilMs: untilMs, nextSlotMs: Math.max(s.nextSlotMs, untilMs) }, { backoffMs, untilMs }];
+    // BRO-8898: a fixed pace is a guess (10/min still drew a refusal every ~4 min from the 16-shard sweep, 2026-12-07
+    // 15:28-15:58Z: 17 refusals, 1320/1800s paused). Each new refusal doubles the shared gap, capped at maxGapMs.
+    const learnedGapMs = Math.min(Math.max(gapMs, s.gapMs || 0) * 2, maxGapMs(host, gapMs));
+    return [{ ...s, backoffMs, backoffUntilMs: untilMs, nextSlotMs: Math.max(s.nextSlotMs, untilMs), gapMs: learnedGapMs, okStreak: 0 }, { backoffMs, untilMs, started: true, gapMs: learnedGapMs }];
   }, { dir, now });
+  // BRO-8898: every refusal is on record (one that starts a backoff, or one absorbed by a running backoff), so the
+  // refusal rate is measurable, not only the current state. Best effort: a log fault never fails the request.
+  try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host, reason, started: out.started, backoffMs: out.backoffMs, gapMs: out.gapMs, pid: process.pid }) + '\n'); } catch { /* best effort */ }
+  return { backoffMs: out.backoffMs, untilMs: out.untilMs };
 }
 
-/** A request answered: once the backoff window has passed, forget the doubling. */
-async function reportSuccess(host, { now = Date.now, dir = stateDir(), env = process.env } = {}) {
+// BRO-8898: the learned gap never exceeds one request a minute (Wayback) or 8x the configured floor (other hosts),
+// and eases back by a quarter after EASE_AFTER_OK answered requests in a row.
+const MAX_LEARNED_GAP_MS = Object.freeze({ [WAYBACK]: 60000 });
+const maxGapMs = (host, floorMs) => Math.max(floorMs, MAX_LEARNED_GAP_MS[host] || floorMs * 8);
+const EASE_AFTER_OK = 30;
+
+/** A request answered: once the backoff window has passed, forget the doubling; a long clean streak eases the learned gap. */
+async function reportSuccess(host, { now = Date.now, dir = stateDir(), env = process.env, gapMs = gapMsFor(host, env) } = {}) {
   if (disabled(env) || !host) return;
   try {
     const f = path.join(dir, `${host}.json`);
     const s = JSON.parse(fs.readFileSync(f, 'utf8'));
-    if (!s.backoffMs || now() < s.backoffUntilMs) return; // cheap unlocked pre-check: the common case writes nothing
+    // cheap unlocked pre-check: the common case (no backoff, no learned gap above the floor) writes nothing
+    if (!(s.gapMs > gapMs) && (!s.backoffMs || now() < s.backoffUntilMs)) return;
   } catch { return; }
-  await withState(host, (s) => (s.backoffMs && now() >= s.backoffUntilMs ? [{ ...s, backoffMs: 0, backoffUntilMs: 0 }, null] : [null, null]), { dir, now });
+  await withState(host, (s) => {
+    const t = now();
+    let next = null;
+    if (s.backoffMs && t >= s.backoffUntilMs) next = { ...s, backoffMs: 0, backoffUntilMs: 0 };
+    if (s.gapMs > gapMs && t >= s.backoffUntilMs) {
+      const base = next || s;
+      const okStreak = (s.okStreak || 0) + 1;
+      next = okStreak >= EASE_AFTER_OK ? { ...base, gapMs: Math.max(gapMs, Math.round(s.gapMs * 0.75)), okStreak: 0 } : { ...base, okStreak };
+    }
+    return [next, null];
+  }, { dir, now });
 }
 
 const LOAD_CODES = /ECONNREFUSED|ECONNRESET/;
@@ -182,6 +210,13 @@ function isConnectLoadFailure(e, host = null) {
 /** True for the statuses that mean "slow down" from an archive host. Pure.
  * BRO-8862: data.commoncrawl.org's CDN answers 403 when a burst is too fast (the same file read answers a moment later). */
 const isLoadStatus = (status, host = null) => status === 503 || status === 429 || (host === CC_DATA && status === 403);
+/**
+ * BRO-8880: a 503 "Temporarily Offline" on a Wayback matchType=prefix scan is that one heavy query timing out, not the
+ * host shedding load: live 2026-12-07 an exact lookup answered in 0.3s at the same moment, and the same scan answered
+ * 200 on a retry. Pausing every archive request for up to 15 min on it held the solo lane to 7 queries in 30 min.
+ * Pure.
+ */
+const isPerQueryOverload = (url, status, host) => host === WAYBACK && status === 503 && /[?&]matchType=prefix(?:&|$)/.test(String(url));
 
 /**
  * fetch() through the shared limiter. Archive hosts only; any other url is a plain fetch.
@@ -201,17 +236,18 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
   let r;
   try { r = await fetchImpl(url, init); } catch (e) {
     if (pausable && isConnectLoadFailure(e, host)) {
-      const b = await reportFailure(host, lim).catch(() => ({ backoffMs: 0 }));
-      throw rateLimitedError(host, `${e.cause && e.cause.code ? e.cause.code : 'connect refused/reset'} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { cause: e });
+      const code = e.cause && e.cause.code ? e.cause.code : 'connect refused/reset';
+      const b = await reportFailure(host, { ...lim, reason: code }).catch(() => ({ backoffMs: 0 }));
+      throw rateLimitedError(host, `${code} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { cause: e });
     }
     throw e;
   }
-  if (pausable && isLoadStatus(r.status, host)) {
-    const b = await reportFailure(host, lim).catch(() => ({ backoffMs: 0 }));
+  if (pausable && isLoadStatus(r.status, host) && !isPerQueryOverload(url, r.status, host)) {
+    const b = await reportFailure(host, { ...lim, reason: `HTTP ${r.status}` }).catch(() => ({ backoffMs: 0 }));
     throw rateLimitedError(host, `HTTP ${r.status} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { upstreamStatus: r.status });
   }
   if (r.status < 400) await reportSuccess(host, lim).catch(() => {});
   return r;
 }
 
-module.exports = { HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, rateLimitedFetch, stateDir, disabled };
+module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled };

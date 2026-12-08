@@ -203,12 +203,16 @@ export function sentryWorthy(op: string, info: UgcErrorInfo): boolean {
 export function reportUgcError(op: string, info: UgcErrorInfo, extra: UgcProps = {}): void {
   if (typeof window === 'undefined') return;
   if (ignoredUgcError(op, info)) return;
+  // Edge-function 500s say why they failed (BRO-8972). REST `details` is PostgREST's Postgres detail line
+  // ("Key (email)=(a@b.com) already exists"): it is PII, so it is never forwarded.
+  const fnDetails = op.startsWith('functions ') && info.details ? info.details.slice(0, 200) : undefined;
   const code = info.code ?? (info.status != null ? String(info.status) : 'error');
   phCapture('ugc_error', clean({
     op,
     error_code: code,
     http_status: info.status ?? null,
     error_message: (info.message || '').slice(0, 200),
+    error_details: fnDetails,
     path: window.location.pathname,
     ...extra,
   }));
@@ -226,7 +230,7 @@ export function reportUgcError(op: string, info: UgcErrorInfo, extra: UgcProps =
     err.name = 'UgcError';
     sentry.captureException(err, {
       tags: { ugc_op: op, ugc_code: code },
-      extra: { message: info.message, status: info.status ?? null, ...clean(extra) },
+      extra: { message: info.message, status: info.status ?? null, details: fnDetails ?? null, ...clean(extra) },
       fingerprint: ['ugc', op, code],
     });
   } catch {

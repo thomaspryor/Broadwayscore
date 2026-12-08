@@ -182,7 +182,45 @@ function crossShowDropsOwedHere(drops, reviews, showId, canon = (u) => u, { show
   return (drops || []).filter((d) => d && d.url && !elsewhere.has(canon(d.url))
     // Not live anywhere, but the slug uses the title only as another house's name
     // ("julius-caesar-bridge-theatre"): the guard was right.
-    && !(show && titleOnlyAsOtherVenueInUrl(d.url, show, tokensOf)));
+    && !(show && titleOnlyAsOtherVenueInUrl(d.url, show, tokensOf))
+    // BRO-6716: dated well before this run AND the slug spells only the title the
+    // guard matched (Deadline's February "Wuthering Heights" pieces vs In the Heights).
+    && !(show && slugNamesOtherTitleOnly(d.url, show, d.matchedTitle) && isUrlMonthBeforeRun(d.url, show)));
+}
+
+/**
+ * BRO-6716: true when a URL slug spells the title the cross-show guard matched
+ * ("wuthering-heights") and never this show's own full title ("in the heights").
+ * The guard was right to drop it: a Deadline film review and box-office story
+ * about Wuthering Heights stayed "owed" to In the Heights (one shared word) and
+ * failed slow-market-grade. Path words only; a slug without the matched title,
+ * one that also names this show, or titles whose words nest ("Jekyll and Hyde" /
+ * "Dr. Jekyll and Mr. Hyde") return false. crossShowDropsOwedHere also requires
+ * the URL to be dated well before the run, because a generic matched title
+ * ("Song and Dance") can sit inside a real review's headline slug.
+ * @param {string} url
+ * @param {{title?:string}} show
+ * @param {string|null|undefined} matchedTitle the ledger row's matchedTitle
+ * @returns {boolean}
+ */
+function slugNamesOtherTitleOnly(url, show, matchedTitle) {
+  if (!url || !show || !show.title || !matchedTitle) return false;
+  const words = (s) => foldDiacritics(String(s || '')).toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+  const bare = (t) => String(t).replace(/\s*\(.*?\)/g, '');
+  // Own title as a whole, and each side of a subtitle colon ("Mike Birbiglia: The Old Man and the Pool").
+  const ownForms = [bare(show.title), ...bare(show.title).split(/:\s+/)].map(words).filter((w) => w.length);
+  const other = words(bare(matchedTitle));
+  if (!ownForms.length || !other.length) return false;
+  // One title's words inside the other's ("Jekyll and Hyde" / "Dr. Jekyll and Mr. Hyde",
+  // "Twentieth Century" / "On the Twentieth Century"): a slug cannot tell them apart.
+  const sig = (w) => new Set(w.filter((x) => !['the', 'a', 'an'].includes(x)));
+  const subset = (a, b) => [...a].every((x) => b.has(x));
+  const o = sig(other);
+  if (ownForms.some((f) => subset(sig(f), o) || subset(o, sig(f)))) return false;
+  let p;
+  try { p = decodeURIComponent(new URL(url).pathname); } catch { return false; }
+  const hay = ` ${words(p).join(' ')} `;
+  return hay.includes(` ${other.join(' ')} `) && !ownForms.some((f) => hay.includes(` ${f.join(' ')} `));
 }
 
 /**
@@ -345,6 +383,7 @@ module.exports = {
   titleOnlyAsOtherVenue,
   titleOnlyAsOtherVenueInUrl,
   crossShowDropsOwedHere,
+  slugNamesOtherTitleOnly,
   ukTourLegUrl,
   isPortalHost,
   censusExclusionReason,

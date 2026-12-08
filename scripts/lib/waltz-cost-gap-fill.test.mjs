@@ -34,37 +34,20 @@ test('every methodology it names is one validate-data accepts', () => {
   }
 });
 
-test('fills a missing weekly cost, even on a record with a reported capitalization', () => {
-  assert.equal(decideWaltzCostWrite({ weeklyRunningCost: null }, 650000).write, true);
-  assert.equal(decideWaltzCostWrite({ costMethodology: 'trade-reported', capitalization: 22000000 }, 650000).write, true);
-});
-
-test('never replaces a reported figure', () => {
-  for (const m of ['trade-reported', 'sec-filing', 'producer-confirmed']) {
-    const d = decideWaltzCostWrite({ weeklyRunningCost: 500000, costMethodology: m }, 900000);
-    assert.equal(d.write, false, m);
-    assert.match(d.reason, /reported/);
-    assert.equal(isReportedWeeklyCost({ weeklyRunningCost: 500000, costMethodology: m }), true);
+test('collects Waltz separately for missing, reported and estimated nuts', () => {
+  for (const costMethodology of [...REPORTED_COST_METHODOLOGIES, ...OUR_ESTIMATE_METHODOLOGIES, WALTZ_METHODOLOGY, undefined]) {
+    assert.equal(decideWaltzCostWrite({ weeklyRunningCost: 500000, costMethodology }, 900000).write, true);
   }
-});
-
-test('replaces our own estimates, whatever the difference', () => {
-  for (const m of ['industry-estimate', 'deep-research']) {
-    assert.equal(decideWaltzCostWrite({ weeklyRunningCost: 650000, costMethodology: m }, 660000).write, true, m);
-  }
-});
-
-test('refreshes his own earlier figure only past 10%', () => {
-  const rec = { weeklyRunningCost: 800000, costMethodology: 'reddit-standard' };
-  assert.equal(decideWaltzCostWrite(rec, 850000).write, false);
-  assert.equal(decideWaltzCostWrite(rec, 900000).write, true);
-});
-
-test('keeps a cost with no named method, and ignores junk input', () => {
-  assert.equal(decideWaltzCostWrite({ weeklyRunningCost: 700000 }, 900000).write, false);
+  assert.equal(decideWaltzCostWrite({ analystWeeklyCost: 900000 }, 900000).write, false);
   assert.equal(decideWaltzCostWrite(undefined, 900000).write, false);
   assert.equal(decideWaltzCostWrite({}, 0).write, false);
   assert.equal(decideWaltzCostWrite({}, NaN).write, false);
+});
+
+test('reported-cost detection still protects pending and weekly writers', () => {
+  for (const costMethodology of REPORTED_COST_METHODOLOGIES) {
+    assert.equal(isReportedWeeklyCost({ weeklyRunningCost: 500000, costMethodology }), true);
+  }
 });
 
 test('never writes an implausible weekly cost (a misread like "$1 million" read as $1)', () => {
@@ -176,7 +159,7 @@ test('isCitedReportedWeeklyCost needs a reported method, no estimate flag, and a
   assert.equal(isCitedReportedWeeklyCost({ ...cited, weeklyRunningCostSource: 'Broadway Journal (Nov 6, 2023): "weekly expenses well over $1 million" (trade sources)' }), true);
 });
 
-test('the patch flags an estimate, names the post, stamps the record, and keeps other flags', () => {
+test('the separate analyst patch names the post and preserves the nut flags', () => {
   const rec = { weeklyRunningCost: null, isEstimate: { capitalization: true } };
   const now = new Date('2026-10-05T12:00:00Z');
   const patch = waltzCostPatch(rec, {
@@ -185,10 +168,12 @@ test('the patch flags an estimate, names the post, stamps the record, and keeps 
     postDate: '2026-09-29',
     permalink: '/r/Broadway/comments/abc/grosses_analysis/',
   }, now);
-  assert.deepEqual(patch.isEstimate, { capitalization: true, weeklyRunningCost: true });
-  assert.equal(patch.costMethodology, 'reddit-standard');
+  assert.equal(patch.analystWeeklyCost, 650000);
+  assert.equal(patch.analystWeeklyCostAsOf, '2026-09-29');
+  assert.equal(patch.isEstimate, undefined);
+  assert.equal(patch.costMethodology, undefined);
   assert.equal(patch.lastUpdated, '2026-10-05T12:00:00.000Z');
-  assert.match(patch.weeklyRunningCostSource, /^Estimate by u\/Boring_Waltz_9545 on r\/Broadway, "Grosses Analysis: Week Ending 9\/27" \(2026-09-29\) https:\/\/www\.reddit\.com\/r\/Broadway\//);
+  assert.match(patch.analystWeeklyCostSource, /^Estimate by u\/Boring_Waltz_9545 on r\/Broadway, "Grosses Analysis: Week Ending 9\/27" \(2026-09-29\) https:\/\/www\.reddit\.com\/r\/Broadway\//);
   assert.equal(rec.isEstimate.weeklyRunningCost, undefined, 'does not mutate the record');
   // A patched record passes the same checks validate-data runs.
   const patched = { designation: 'TBD', ...rec, ...patch };

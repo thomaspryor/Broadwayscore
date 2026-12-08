@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-r",
+  "planId": "7533c255-b93e-45bf-8d28-0beea0d97a07",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 18 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 32505, date 2022-07-24T22:08:29; matching link https://aroundthetownchicago.com/theatre-reviews/summer-and-smoke-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 51142, date 2026-08-30T04:44:45; matching link https://aroundthetownchicago.com/theatre-reviews/sunday-in-the-park-with-george-3/",
+      "BRO-8710: WordPress post 44035, date 2025-04-03T03:18:15; matching link https://aroundthetownchicago.com/theatre-reviews/sunny-afternoon-reviewed-by-carol-moore/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5407-review-sunsets-two-acts-on-a-beach-at-open-space-arts.html",
+      "BRO-8710: WordPress post 46965, date 2025-11-07T05:57:54; matching link https://aroundthetownchicago.com/theatre-reviews/superior-donuts-2/",
+      "BRO-8710: WordPress post 30811, date 2022-03-17T05:16:04; matching link https://aroundthetownchicago.com/theatre-reviews/sweat/",
+      "BRO-8710: WordPress post 44613, date 2025-05-14T05:03:03; matching link https://aroundthetownchicago.com/theatre-reviews/sweet-charity-3/",
+      "BRO-8710: WordPress post 33389, date 2022-10-17T03:52:39; matching link https://aroundthetownchicago.com/theatre-reviews/swing-state/",
+      "BRO-8710: WordPress post 35965, date 2023-05-16T04:49:31; matching link https://aroundthetownchicago.com/theatre-reviews/tango/",
+      "BRO-8710: WordPress post 43852, date 2025-03-17T02:46:03; matching link https://aroundthetownchicago.com/theatre-reviews/tell-me-on-a-sunday/",
+      "BRO-8710: WordPress post 44968, date 2025-06-17T03:38:48; matching link https://aroundthetownchicago.com/theatre-reviews/thats-what-friends-are-for-gladys-dionne-and-patti-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 43898, date 2025-03-20T04:20:36; matching link https://aroundthetownchicago.com/theatre-reviews/the-25th-annual-putnam-county-spelling-bee-2/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5812-hive-of-hilarity-copley-theatre-s-spelling-bee-is-a-buzzing-triumph.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2025/03/absolutely-delightful/",
+      "BRO-8710: WordPress post 37173, date 2023-09-27T20:03:40; matching link https://aroundthetownchicago.com/theatre-reviews/the-aadams-family/",
+      "BRO-8710: WordPress post 49070, date 2026-03-31T04:34:46; matching link https://aroundthetownchicago.com/theatre-reviews/the-ally/",
+      "BRO-8710: WordPress post 41394, date 2024-09-06T04:41:24; matching link https://aroundthetownchicago.com/theatre-reviews/the-audience-2/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/09/a-tribute-to-a-great-leader/",
+      "BRO-8710: WordPress post 38946, date 2024-02-18T04:34:40; matching link https://aroundthetownchicago.com/theatre-reviews/the-bands-visit-2/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5423-review-the-band-s-visit-at-writers-theatre.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/02/welcome-to-nowhere/",
+      "BRO-8710: WordPress post 42921, date 2024-12-24T16:12:22; matching link https://aroundthetownchicago.com/theatre-reviews/the-berlin-diaries-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 34159, date 2022-12-13T06:00:48; matching link https://aroundthetownchicago.com/theatre-reviews/the-best-little-whorehouse-in-texas/",
+      "BRO-8710: WordPress post 51259, date 2026-09-11T13:30:38; matching link https://aroundthetownchicago.com/theatre-reviews/the-birth-of-the-pill/",
+      "BRO-8710: WordPress post 34627, date 2023-01-30T14:29:22; matching link https://aroundthetownchicago.com/theatre-reviews/the-birthday-party-reviewed-by-julia-w-rath/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "summer-and-smoke-regional-2022/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-07-24",
+        "description": "BRO-8710: WordPress post 32505, date 2022-07-24T22:08:29; matching link https://aroundthetownchicago.com/theatre-reviews/summer-and-smoke-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sunday-in-the-park-with-george-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-08-30",
+        "description": "BRO-8710: WordPress post 51142, date 2026-08-30T04:44:45; matching link https://aroundthetownchicago.com/theatre-reviews/sunday-in-the-park-with-george-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sunny-afternoon-the-story-of-the-kinks-regional-2025/around-the-town-chicago--carol-moore.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-03",
+        "description": "BRO-8710: WordPress post 44035, date 2025-04-03T03:18:15; matching link https://aroundthetownchicago.com/theatre-reviews/sunny-afternoon-reviewed-by-carol-moore/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sunsets-two-acts-on-a-beach-regional-2024/buzznews--sarz-maxwell.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-04",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5407-review-sunsets-two-acts-on-a-beach-at-open-space-arts.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "superior-donuts-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-07",
+        "description": "BRO-8710: WordPress post 46965, date 2025-11-07T05:57:54; matching link https://aroundthetownchicago.com/theatre-reviews/superior-donuts-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sweat-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-03-17",
+        "description": "BRO-8710: WordPress post 30811, date 2022-03-17T05:16:04; matching link https://aroundthetownchicago.com/theatre-reviews/sweat/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sweet-charity-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-14",
+        "description": "BRO-8710: WordPress post 44613, date 2025-05-14T05:03:03; matching link https://aroundthetownchicago.com/theatre-reviews/sweet-charity-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "swing-state-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-10-17",
+        "description": "BRO-8710: WordPress post 33389, date 2022-10-17T03:52:39; matching link https://aroundthetownchicago.com/theatre-reviews/swing-state/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tango-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-05-16",
+        "description": "BRO-8710: WordPress post 35965, date 2023-05-16T04:49:31; matching link https://aroundthetownchicago.com/theatre-reviews/tango/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tell-me-on-a-sunday-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-03-17",
+        "description": "BRO-8710: WordPress post 43852, date 2025-03-17T02:46:03; matching link https://aroundthetownchicago.com/theatre-reviews/tell-me-on-a-sunday/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-06-17",
+        "description": "BRO-8710: WordPress post 44968, date 2025-06-17T03:38:48; matching link https://aroundthetownchicago.com/theatre-reviews/thats-what-friends-are-for-gladys-dionne-and-patti-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-25th-annual-putnam-county-spelling-bee-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-03-20",
+        "description": "BRO-8710: WordPress post 43898, date 2025-03-20T04:20:36; matching link https://aroundthetownchicago.com/theatre-reviews/the-25th-annual-putnam-county-spelling-bee-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-25th-annual-putnam-county-spelling-bee-regional-2025/buzznews--kimberly-katz.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-03-21",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5812-hive-of-hilarity-copley-theatre-s-spelling-bee-is-a-buzzing-triumph.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-25th-annual-putnam-county-spelling-bee-regional-2025/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-03-22",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2025/03/absolutely-delightful/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-addams-family-the-musical-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-27",
+        "description": "BRO-8710: WordPress post 37173, date 2023-09-27T20:03:40; matching link https://aroundthetownchicago.com/theatre-reviews/the-aadams-family/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-ally-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-31",
+        "description": "BRO-8710: WordPress post 49070, date 2026-03-31T04:34:46; matching link https://aroundthetownchicago.com/theatre-reviews/the-ally/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-audience-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-06",
+        "description": "BRO-8710: WordPress post 41394, date 2024-09-06T04:41:24; matching link https://aroundthetownchicago.com/theatre-reviews/the-audience-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-audience-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-07",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/09/a-tribute-to-a-great-leader/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-18",
+        "description": "BRO-8710: WordPress post 38946, date 2024-02-18T04:34:40; matching link https://aroundthetownchicago.com/theatre-reviews/the-bands-visit-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-regional-2024/buzznews--john-accrocco.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-17",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5423-review-the-band-s-visit-at-writers-theatre.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-18",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/02/welcome-to-nowhere/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-berlin-diaries-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-12-24",
+        "description": "BRO-8710: WordPress post 42921, date 2024-12-24T16:12:22; matching link https://aroundthetownchicago.com/theatre-reviews/the-berlin-diaries-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-best-little-whorehouse-in-texas-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-12-13",
+        "description": "BRO-8710: WordPress post 34159, date 2022-12-13T06:00:48; matching link https://aroundthetownchicago.com/theatre-reviews/the-best-little-whorehouse-in-texas/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-birth-of-the-pill-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-11",
+        "description": "BRO-8710: WordPress post 51259, date 2026-09-11T13:30:38; matching link https://aroundthetownchicago.com/theatre-reviews/the-birth-of-the-pill/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-birthday-party-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-01-30",
+        "description": "BRO-8710: WordPress post 34627, date 2023-01-30T14:29:22; matching link https://aroundthetownchicago.com/theatre-reviews/the-birthday-party-reviewed-by-julia-w-rath/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T07:51:16.086Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "summer-and-smoke-regional-2022/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2022-07-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sunday-in-the-park-with-george-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-08-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sunny-afternoon-the-story-of-the-kinks-regional-2025/around-the-town-chicago--carol-moore.json publishDate: null -> \"2025-04-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sunsets-two-acts-on-a-beach-regional-2024/buzznews--sarz-maxwell.json publishDate: null -> \"2024-02-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "superior-donuts-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-11-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweat-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-03-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweet-charity-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-05-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "swing-state-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-10-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-05-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tell-me-on-a-sunday-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-03-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-06-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-25th-annual-putnam-county-spelling-bee-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-03-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-25th-annual-putnam-county-spelling-bee-regional-2025/buzznews--kimberly-katz.json publishDate: null -> \"2025-03-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-25th-annual-putnam-county-spelling-bee-regional-2025/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2025-03-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-addams-family-the-musical-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-09-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-ally-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-03-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-audience-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-09-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-audience-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-09-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-bands-visit-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-02-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-bands-visit-regional-2024/buzznews--john-accrocco.json publishDate: null -> \"2024-02-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-bands-visit-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-02-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-berlin-diaries-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-12-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-best-little-whorehouse-in-texas-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-12-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-birth-of-the-pill-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-09-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-birthday-party-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-01-30\""
+    }
+  ],
+  "executedIn": "ci"
+}

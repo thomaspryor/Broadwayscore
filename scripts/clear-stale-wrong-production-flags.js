@@ -39,8 +39,10 @@
  * regressed, not routine catch-up drift.
  */
 require('./lib/llm-usage-install'); // LLM spend meter, before any client is built (BRO-5043)
+require('./lib/cli-help').exitOnHelp(module); // BRO-8865: --help must print usage, never run
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
+const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 const { isLikelyStaleWrongProduction, isReviewWithinOwnProductionWindow } = require('./lib/review-guards');
 const { isGarbageContent, classifyContentTier } = require('./lib/content-quality');
@@ -205,7 +207,7 @@ const isCollectorKind = (c) => c.kind === 'collector-quarantined' || c.kind === 
     const priorRunFirst = (c) => (c.kind === 'collector-prior-run' ? 0 : 1);
     const keep = new Set(collector
       .sort((a, b) => priorRunFirst(a) - priorRunFirst(b)
-        || (Date.parse(b.data.publishDate) || 0) - (Date.parse(a.data.publishDate) || 0))
+        || (toDateMs(b.data.publishDate) || 0) - (toDateMs(a.data.publishDate) || 0))
       .slice(0, COLLECTOR_PER_RUN_CAP));
     for (let i = candidates.length - 1; i >= 0; i--) {
       if (isCollectorKind(candidates[i]) && !keep.has(candidates[i])) candidates.splice(i, 1);
@@ -218,7 +220,7 @@ const isCollectorKind = (c) => c.kind === 'collector-quarantined' || c.kind === 
 // publishDate first (prior-run candidates keep their place at the front), so an
 // opening-week review is never the one left for the next run.
 candidates.sort((a, b) => (a.kind === 'collector-prior-run' ? 0 : 1) - (b.kind === 'collector-prior-run' ? 0 : 1)
-  || (Date.parse(b.data.publishDate) || 0) - (Date.parse(a.data.publishDate) || 0));
+  || (toDateMs(b.data.publishDate) || 0) - (toDateMs(a.data.publishDate) || 0));
 
 // The text the LLM judges: the quarantined copy for collector-quarantined,
 // the classifier's pick for collector-prior-run, the live text otherwise.

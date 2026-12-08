@@ -460,13 +460,20 @@ function detectWriteBackLeak(entries, startedIssues, now = Date.now(), graceMs =
 
 // BRO-8857: the --dashboard loop ticks every 90 s and refetched the whole open board (5-30 pages plus
 // comment batches) on every tick, success or failure: hundreds of requests an hour on the shared
-// 2,500/h key, which sat at 0 remaining for hours. A refetch is due only once the last attempt
-// (not the last success) is older than the interval, so a failing fetch is not retried each tick.
-// The interval stays under the 10-minute cache TTL, so one failed refresh never empties the queue.
+// 2,500/h key, which sat at 0 remaining for hours. A refetch is due once the last success is older
+// than the interval. After a failed attempt it is retried no faster than LINEAR_REFRESH_RETRY_MS, so an
+// outage costs one attempt per 2 min, and the retries at +5, +7 and +9 min all land inside the 10-minute
+// cache TTL (one failure no longer leaves the sweep an empty queue). A timestamp in the future (the clock
+// stepped back) counts as due, or no refetch would happen until the clock caught up.
 const LINEAR_REFRESH_MIN_MS = 5 * 60 * 1000;
-function linearRefreshDue(cache, nowMs, minIntervalMs = LINEAR_REFRESH_MIN_MS) {
-  const last = Math.max(Number(cache && cache.attemptTs) || 0, Number(cache && cache.ts) || 0);
-  return !last || nowMs - last >= minIntervalMs;
+const LINEAR_REFRESH_RETRY_MS = 2 * 60 * 1000;
+function linearRefreshDue(cache, nowMs, minIntervalMs = LINEAR_REFRESH_MIN_MS, retryMs = LINEAR_REFRESH_RETRY_MS) {
+  const ts = Number(cache && cache.ts) || 0;
+  const at = Number(cache && cache.attemptTs) || 0;
+  if (!ts && !at) return true;
+  if (ts > nowMs || at > nowMs) return true;
+  if (ts && nowMs - ts < minIntervalMs) return false;
+  return !(at > ts && nowMs - at < Math.min(retryMs, minIntervalMs));
 }
 
 module.exports = {
@@ -491,4 +498,5 @@ module.exports = {
   fetchLinearWatchdogTasks,
   linearRefreshDue,
   LINEAR_REFRESH_MIN_MS,
+  LINEAR_REFRESH_RETRY_MS,
 };

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T03:55:21.941Z",
+  "generatedAt": "2026-12-08T21:14:55.939Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -9,19 +9,9 @@
       "openingDate": "2026-12-06"
     },
     {
-      "id": "the-dead-1904-off-broadway-2026",
-      "title": "The Dead, 1904",
-      "openingDate": "2026-12-01"
-    },
-    {
       "id": "imitation-of-life-off-broadway-2026",
       "title": "Imitation of Life",
       "openingDate": "2026-12-03"
-    },
-    {
-      "id": "inter-alia-2026",
-      "title": "Inter Alia",
-      "openingDate": "2026-12-01"
     },
     {
       "id": "maria-stuarda-off-broadway-2026",
@@ -34,8 +24,18 @@
       "openingDate": "2026-12-03"
     },
     {
+      "id": "saigon-off-broadway-2026",
+      "title": "Saigon",
+      "openingDate": "2026-12-07"
+    },
+    {
       "id": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
+      "openingDate": "2026-12-03"
+    },
+    {
+      "id": "global-majority-off-west-end-2026",
+      "title": "Global Majority",
       "openingDate": "2026-12-03"
     },
     {
@@ -49,9 +49,29 @@
       "openingDate": "2026-12-05"
     },
     {
+      "id": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
+      "title": "Bigfoot Ripped My Dog In Half I Saw It",
+      "openingDate": "2026-12-02"
+    },
+    {
+      "id": "hole-off-broadway-2026",
+      "title": "Hole!",
+      "openingDate": "2026-12-08"
+    },
+    {
       "id": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
       "openingDate": "2026-12-07"
+    },
+    {
+      "id": "potted-panto-west-end-2026",
+      "title": "Potted Panto",
+      "openingDate": "2026-12-08"
+    },
+    {
+      "id": "pinocchio-globe-off-west-end-2026",
+      "title": "Pinocchio - Globe",
+      "openingDate": "2026-12-06"
     },
     {
       "id": "fourteen-again-off-west-end-2026",
@@ -64,9 +84,19 @@
       "openingDate": "2026-12-05"
     },
     {
+      "id": "stick-man-off-west-end-2026",
+      "title": "Stick Man",
+      "openingDate": "2026-12-06"
+    },
+    {
       "id": "diana-the-untold-and-untrue-story-off-broadway-2026",
       "title": "Diana: The Untold and Untrue Story",
       "openingDate": "2026-12-02"
+    },
+    {
+      "id": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+      "title": "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
+      "openingDate": "2026-12-06"
     },
     {
       "id": "to-the-playground-off-broadway-2026",
@@ -74,38 +104,28 @@
       "openingDate": "2026-12-04"
     },
     {
-      "id": "13-going-on-30-toronto-regional-2026",
-      "title": "13 Going on 30",
-      "openingDate": "2026-12-01"
-    },
-    {
       "id": "frozen-marriott-regional-2026",
       "title": "Frozen",
       "openingDate": "2026-12-02"
     },
     {
-      "id": "wilderness-generation-regional-2026",
-      "title": "Wilderness Generation",
-      "openingDate": "2026-12-01"
+      "id": "henchmen-regional-2026",
+      "title": "Henchmen",
+      "openingDate": "2026-12-06"
     },
     {
-      "id": "lear-off-west-end-2026",
-      "title": "Lear",
-      "openingDate": "2026-12-01"
-    },
-    {
-      "id": "a-christmas-for-the-birds-regional-2026",
-      "title": "A Christmas for the Birds",
-      "openingDate": "2026-12-05"
+      "id": "big-fish-regional-2026",
+      "title": "Big Fish",
+      "openingDate": "2026-12-06"
     }
   ],
   "skipped": [
     {
-      "showId": "hole-off-broadway-2026",
+      "showId": "monument-west-end-2026",
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+      "showId": "divine-beyond-the-flamingos-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
     {
@@ -117,6 +137,14 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
+      "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "human-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
       "showId": "the-extraordinary-nutcracker-regional-2026",
       "reason": "no data/review-texts directory for this show"
     }
@@ -124,32 +152,24 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1109,
-  "matchedGaps": 3,
+  "itemsScanned": 1067,
+  "matchedGaps": 7,
   "possibleGaps": 4,
   "gaps": [
     {
@@ -160,6 +180,15 @@
       "url": "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-3/",
       "headline": "JACK AND THE BEANSTALK★★★★The Arts Theatre Cambridge",
       "publishDate": "2026-12-02"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "matched",
+      "outletId": "harry-theatre-life",
+      "url": "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-jack-and-the-beanstalk-the-all-drag-panto-star-ophelia-lo",
+      "headline": "The Pantoland Diaries: An Interview with Jack and the Beanstalk - The All-Drag Panto star Ophelia Love (London)",
+      "publishDate": "2026-12-07"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -180,13 +209,49 @@
       "publishDate": "2026-12-06"
     },
     {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/07/in-conversation-with-liv-morris/",
+      "headline": "IN CONVERSATION WITH: Liv Morris",
+      "publishDate": "2026-12-07"
+    },
+    {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/08/in-conversation-with-corey-bovell/",
+      "headline": "IN CONVERSATION WITH: Corey Bovell",
+      "publishDate": "2026-12-08"
+    },
+    {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/08/in-conversation-with-stan-middleton/",
+      "headline": "IN CONVERSATION WITH: Stan Middleton",
+      "publishDate": "2026-12-08"
+    },
+    {
+      "showId": "global-majority-off-west-end-2026",
+      "title": "Global Majority",
+      "level": "possible",
+      "outletId": "standard",
+      "url": "https://standard.co.uk/culture/theatre/global-majority-review-bush-theatre-b1307654.html",
+      "headline": "Global Majority at Bush Theatre: Polished, hectic and provoking",
+      "publishDate": null
+    },
+    {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
       "level": "possible",
-      "outletId": "guardian",
-      "url": "https://www.theguardian.com/stage/2026/dec/03/pantomime-cows-jack-beanstalk-hackney-empire-mercury-theatre-colchester",
-      "headline": "‘Have you ever been inside a cow before?’: my crash course in becoming a pantomime animal",
-      "publishDate": "2026-12-03"
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/26-potted-panto-apollo-theatre-london-2/",
+      "headline": "Potted Panto – Apollo Theatre, London",
+      "publishDate": "2026-12-08"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -198,22 +263,13 @@
       "publishDate": "2026-12-04"
     },
     {
-      "showId": "lear-off-west-end-2026",
-      "title": "Lear",
+      "showId": "saigon-off-broadway-2026",
+      "title": "Saigon",
       "level": "possible",
-      "outletId": "plays-international",
-      "url": "https://playsinternational.org.uk/lear-the-yard-theatre/",
-      "headline": "“Lear” at the Yard Theatre",
-      "publishDate": "2026-12-04"
-    },
-    {
-      "showId": "lear-off-west-end-2026",
-      "title": "Lear",
-      "level": "possible",
-      "outletId": "londonlivinglarge",
-      "url": "https://www.londonlivinglarge.com/2026/12/lear-yard-theatre-nov-17-2026-jan-2-2027.html",
-      "headline": "Lear ★★★★★ The Yard Theatre | Nov 17, 2026 - Jan 2, 2027",
-      "publishDate": "2026-12-02"
+      "outletId": "london-theatre-reviews",
+      "url": "https://londontheatrereviews.co.uk/post.cfm?p=29745",
+      "headline": "Miss Saigon: the cast - News",
+      "publishDate": null
     }
   ]
 }

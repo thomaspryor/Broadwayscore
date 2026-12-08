@@ -1,7 +1,9 @@
 import { type Page } from '@playwright/test';
-import { test, expect, MOCK_TODAY } from './helpers/ugc-test';
+import { test, expect, MOCK_NOW, MOCK_TODAY } from './helpers/ugc-test';
 import { switchToListView, unstickSiteHeader } from './helpers/mock-helpers';
 import { filterNonCriticalErrors } from './helpers/console-errors';
+import { mockReviews, mockWatchlist, mockShowMap } from '../../src/app/my-shows/__dev-mock-data';
+import { selectSharedPlans, toSharedEntries } from '../../src/lib/shared-plans/select';
 
 
 /**
@@ -38,6 +40,67 @@ async function goToMock(page: Page, tab: 'diary' | 'watchlist' = 'diary') {
   await page.goto(`${MOCK_URL}&tab=${tab}`);
   await waitForMockData(page);
 }
+
+// BRO-4481 S4-T4/T5: exercise the real toolbar, lazy modal and sharing hook.
+// The viewer-only acceptance test cannot catch a missing owner entry point.
+test.describe('My Shows - Share plans', () => {
+  for (const width of [375, 1280]) {
+    test(`owner can configure, share and revoke plans at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript(() => {
+        // Keep this test local: the mock hook stores shares in memory, and
+        // the clipboard stub lets the production shareOrCopy fallback run.
+        Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async (text: string) => { document.documentElement.dataset.copiedPlans = text; } },
+        });
+      });
+      await goToMock(page, 'watchlist');
+      await page.getByTestId('share-plans-open-mobile').click();
+      const modal = page.getByTestId('share-plans-modal');
+      await expect(modal).toBeVisible();
+
+      const { counts } = selectSharedPlans({
+        showBooked: true, showUnbooked: true,
+        entries: toSharedEntries(mockWatchlist, mockReviews),
+      }, new Map(Object.values(mockShowMap).map(show => [show.id, show])), Date.parse(MOCK_NOW));
+      const booked = modal.getByRole('checkbox', { name: new RegExp(`Upcoming \\(${counts.booked}\\)`) });
+      const unbooked = modal.getByRole('checkbox', { name: new RegExp(`Not yet booked \\(${counts.unbooked}\\)`) });
+      await expect(booked).toBeChecked();
+      await expect(unbooked).toBeChecked();
+      const share = modal.getByTestId('share-plans-share');
+      const name = modal.getByRole('textbox', { name: 'Your name on the page' });
+      await expect(name).toHaveValue('Tom');
+      await expect(share).toBeEnabled();
+      await booked.uncheck();
+      await unbooked.uncheck();
+      await expect(share).toBeDisabled();
+      await booked.check();
+      await name.fill('');
+      await expect(share).toBeDisabled();
+      await name.fill('Tom');
+      await share.click();
+
+      const preview = modal.getByRole('link', { name: 'Preview', exact: true });
+      await expect(modal.getByTestId('share-plans-live')).toBeVisible();
+      await expect(preview).toHaveAttribute('href', /^https:\/\/broadwayscorecard\.com\/plans\/[a-f0-9]{32}$/);
+      const firstLink = await preview.getAttribute('href');
+      await expect(page.locator('html')).toHaveAttribute('data-copied-plans', firstLink!);
+      // A live link must retain at least one section.
+      await booked.click();
+      await expect(booked).toBeChecked();
+      await modal.getByTestId('share-plans-stop').click();
+      await expect(modal.getByTestId('share-plans-live')).toHaveCount(0);
+      await share.click();
+      await expect(preview).toHaveAttribute('href', /^https:\/\/broadwayscorecard\.com\/plans\/[a-f0-9]{32}$/);
+      await expect(preview).not.toHaveAttribute('href', firstLink!);
+      await expect(page.locator('html')).toHaveAttribute('data-copied-plans', (await preview.getAttribute('href'))!);
+      await page.keyboard.press('Escape');
+      await expect(modal).toHaveCount(0);
+    });
+  }
+});
 
 // ─── Page Load & Structure ─────────────────────────────────────
 

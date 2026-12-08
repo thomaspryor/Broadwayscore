@@ -129,3 +129,13 @@ test('shape: flag values with .. or an absolute path, and notify/help/yes style 
     'node scripts/check-foo.js --notify', 'node scripts/check-foo.js --create-issue', 'node scripts/check-foo.js --yes', 'node scripts/check-foo.js --help',
   ]) assert.equal(isSafeCheckCommand(bad), false, bad);
 });
+
+// BRO-8995: a check that catches Node's permission error and prints only its message (validate-show-venue.js:
+// "Fatal: Error: Access to this API has been restricted...") lost the ERR_ACCESS_DENIED code, so the recheck read the
+// denial as a real failure and handed BRO-8666 back to a worker.
+test('sandbox: a denial printed as a bare message (no error code) still reads as a denial', () => {
+  const r = runSandboxed(`try{require('fs').mkdirSync(${JSON.stringify(path.join(os.tmpdir(), `ro-msg-${process.pid}`))})}catch(e){console.error('Fatal: '+e.message);process.exit(1)}`, process.cwd());
+  assert.notEqual(r.status, 0, r.out);
+  assert.ok(!/ERR_ACCESS_DENIED/.test(r.out), 'fixture must hide the code');
+  assert.ok(sandbox.sandboxDenied(r.out, r.status), r.out);
+});

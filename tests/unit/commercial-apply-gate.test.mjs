@@ -260,7 +260,7 @@ describe('commercial-apply-gate', () => {
       };
       const result = gate.buildCommercialEntry(fullEntry, existing, { isClaimAutoApply: false });
       assert.equal(result.capitalizationSource, undefined, 'old field must NOT survive non-auto-apply');
-      assert.equal(result.weeklyRunningCost, undefined);
+      assert.equal(result.weeklyRunningCost, existing.weeklyRunningCost, 'a reported cost survives even a from-scratch research apply');
       assert.equal(result.designation, 'Miracle');
       assert.equal(result.capitalization, 12_500_000);
     });
@@ -874,5 +874,26 @@ describe('carriesNoFigures (BRO-8137)', () => {
     assert.equal(gate.carriesNoFigures({ recouped: true }), false);
     assert.equal(gate.carriesNoFigures({ recouped: false }), false);
     assert.equal(gate.carriesNoFigures({ _recoupedClaim: true }), false);
+  });
+});
+
+// BRO-8946: "did not recoup" with no figures against a reviewed record is archived; a conflict stays held.
+describe('addsNothingToReviewedRecord (BRO-8946)', () => {
+  const gate = require('../../scripts/lib/commercial-apply-gate.js');
+  const reviewed = { humanReviewedDesignation: true, designation: 'Fizzle', recouped: null };
+  const row = { capitalization: null, weeklyRunningCost: null, recoupedDate: null, recouped: false };
+  it('archives a figure-less did-not-recoup row against a reviewed record that does not claim recouped', () => {
+    assert.equal(gate.addsNothingToReviewedRecord(row, reviewed), true);
+    assert.equal(gate.addsNothingToReviewedRecord(row, { ...reviewed, recouped: false }), true);
+  });
+  it('keeps conflicts and figure-carrying rows held for a person', () => {
+    assert.equal(gate.addsNothingToReviewedRecord(row, { ...reviewed, recouped: true }), false);
+    assert.equal(gate.addsNothingToReviewedRecord({ ...row, capitalization: 9000000 }, reviewed), false);
+    assert.equal(gate.addsNothingToReviewedRecord({ ...row, recouped: true }, reviewed), false);
+    assert.equal(gate.addsNothingToReviewedRecord({ ...row, _recoupedClaim: true }, reviewed), false);
+    assert.equal(gate.addsNothingToReviewedRecord(row, { designation: 'Fizzle', recouped: null }), false);
+    assert.equal(gate.addsNothingToReviewedRecord(row, null), false);
+    assert.equal(gate.addsNothingToReviewedRecord({ ...row, designation: 'Windfall' }, reviewed), false);
+    assert.equal(gate.addsNothingToReviewedRecord(row, { ...reviewed, designation: 'Windfall' }), false);
   });
 });

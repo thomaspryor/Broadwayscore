@@ -36,7 +36,7 @@ const DEFAULTS = Object.freeze({
   concurrency: 4,
   serpMax: 3000, // ~ $2.70 at 10 credits x $0.00009 a credit
   bdMax: 300,
-  maxPasses: 4, // 3 clean passes + one for a pass an index outage spoiled
+  maxPasses: 3, // 2 clean passes (URL_FIND k, owner 2026-12-08) + one for a pass an index outage spoiled
   passGapBaseH: 12,
   roundMin: 60, // the run lock is held one round at a time (opening-window lane and nightly get it between)
   acceptMax: 400,
@@ -109,7 +109,7 @@ function stopDecision(s) {
   if (s.limited && s.passesDone >= 1) return out('SWEEP_LIMIT run: one bounded pass');
   if (s.passesDone >= s.maxPasses) return out(`${s.maxPasses} passes done`);
   // One idle pass can be reviews still inside a longer backoff (an older no-gain streak): two in a row cannot.
-  if ((s.idlePasses || 0) >= 2) return out('two passes in a row attempted nothing (every review searched 3 times, found, or parked)');
+  if ((s.idlePasses || 0) >= 2) return out('two passes in a row attempted nothing (every review exhausted after 2 clean passes, found, or parked)');
   return { stop: false, why: null, failure: false };
 }
 
@@ -290,7 +290,40 @@ function passOutcome(row) {
   return 'pass';
 }
 
-module.exports = {
+/**
+ * BRO-8880: minutes of Wayback prefix lane to run in one chunk of the pass gap: up to 30, never past the
+ * next pass (msLeft) or into the nightly's lock window (windowMin = roundBudgetMin), 0 = sleep instead. Pure.
+ */
+function passGapLaneMin({ msLeft, windowMin, disabled = false, maxChunkMin = 30 }) {
+  if (disabled) return 0;
+  const m = Math.floor(Math.min(maxChunkMin, msLeft / 60e3, windowMin));
+  return m >= 2 ? m : 0;
+}
+
+/** BRO-8880: after a pass-gap lane chunk (null = none ran), rest instead of re-running when it ran under a minute or stopped early. Pure. */
+function passGapShouldRest(lane) {
+  return !lane || lane.ms < 60e3 || !!lane.stopped;
+}
+
+/**
+ * BRO-8898: after the last pass the sweep keeps draining the Wayback prefix queue (the nightly gives it 25 min a night:
+ * 5941 queued 2026-12-07 would take months). Stops when the queue is empty, past the drain deadline, or after maxIdle (6)
+ * lane runs in a row answered nothing (cached 0). Pure.
+ */
+function finalDrainNext({ queueLeft, deadlineMs, now, idleStreak, maxIdle = 6 }) {
+  if (!(queueLeft > 0)) return 'stop:empty';
+  if (now >= deadlineMs) return 'stop:deadline';
+  if (idleStreak >= maxIdle) return 'stop:idle';
+  return 'run';
+}
+
+/** BRO-8898: {cached, left} from the lane's last stdout line ('ran N, cached C, ... L left'), nulls when absent. Pure. */
+function parseLaneTail(line) {
+  const c = /cached (\d+)/.exec(String(line || '')); const l = /(\d+) (?:left|queued)/.exec(String(line || ''));
+  return { cached: c ? Number(c[1]) : null, left: l ? Number(l[1]) : null };
+}
+
+module.exports = { finalDrainNext, parseLaneTail, passGapShouldRest, passGapLaneMin,
   DEFAULTS, LIMITS, MAX_FAILED_PUSHES, MAX_FAILED_ROUNDS, passOutcome, isCapStop,
   shardOf, parseShard, inShard, shardBudgets, shardSpend, stopDecision, roundFailed, roundBudgetMin, reconcileInFlight, passGapHours, nextPassAt, envInt0, backoffBaseH,
   shardEnv, shardArgs, progress, progressLine, emptyState, loadState, saveState, config,

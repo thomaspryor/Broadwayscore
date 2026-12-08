@@ -5,12 +5,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  stopHookDecision, buildReviewInput, codeEditIndices, redact, parseGaps, callReviewer, reviewPrompt,
+  stopHookDecision, buildReviewInput, codeEditIndices, redact, parseGaps, callReviewer, reviewPrompt, replyProblem, REVIEW_MAX_COMPLETION_TOKENS,
   bypassReason, roundBudget, blockMessage, digest, main, SKEPTIC_BLOCKING_FROM, MAX_ROUNDS,
   lastSkepticShipCheckIndex, shipCheckReport,
 } from './skeptic-review-stop.mjs';
 
-const CLOUD = { CLAUDE_CODE_REMOTE: 'true', OPENAI_API_KEY: 'sk-test-key-not-real-000000', SKEPTIC_REVIEW_LOG: path.join(os.tmpdir(), `skeptic-test-log-${process.pid}.jsonl`) };
+// Fixture checks name made-up files (scripts/lib/foo.js); check validation (BRO-8998) is pinned in its own tests below.
+const CLOUD = { SKEPTIC_CHECK_VALIDATE_DISABLE: '1', CLAUDE_CODE_REMOTE: 'true', OPENAI_API_KEY: 'sk-test-key-not-real-000000', SKEPTIC_REVIEW_LOG: path.join(os.tmpdir(), `skeptic-test-log-${process.pid}.jsonl`) };
 const CLAIM = 'Landed the fix.\n\nSAFE TO ARCHIVE — landed and verified';
 let n = 0;
 const tool = (name, input, result = 'ok', isError = false) => {
@@ -310,4 +311,38 @@ test('BRO-7872: a fresh close review (edits after the ship-check run) is handed 
   assert.equal(code, 0);
   assert.match(prompt, /PREVIOUS GAPS[^"]*never ran the CLI/);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('BRO-8998: callReviewer validates each check (repair a guessed path, demote an unrunnable or unsafe check) and the prompt forbids them', async () => {
+  const reply = JSON.stringify({ verdict: 'gaps', gaps: [
+    { what: 'stamp parser untested', why: 'fixtures only', check: 'node --test tests/unit/recheck-stamp.test.mjs', severity: 'material' },
+    { what: 'board view untested', why: 'no run', check: 'node scripts/board-report.js --live', severity: 'material' },
+    { what: 'owner answer path untested', why: 'no run', check: 'node scripts/record-owner-answer.js BRO-8990 --choice a', severity: 'material' },
+  ] });
+  const env = { ...CLOUD, SKEPTIC_CHECK_VALIDATE_DISABLE: '' };
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+  const calls = [];
+  const r = await callReviewer({ files: [], edits: [], commands: [], claim: '' }, { env, fetchImpl: fakeFetch(reply, { calls }), root });
+  assert.deepEqual(r.gaps.map((g) => [g.severity, g.check.slice(0, 22)]), [['material', 'node --test scripts/li'], ['minor', '(no runnable check: it'], ['minor', '(no runnable check: it']]);
+  assert.deepEqual(r.checks.map((c) => c.status), ['repaired', 'dropped', 'dropped']);
+  assert.match(shipCheckReport(r), /^SKEPTIC REVIEW: 1 material gap\(s\)/, 'only the runnable gap is material in the ship-check report');
+  assert.match(blockMessage(r.gaps.filter((g) => g.severity === 'material'), { round: 1, budget: 3 }), /check: node --test scripts\/lib\/recheck-stamp\.test\.mjs/);
+  assert.match(calls[0].messages[0].content, /never guess a path/);
+  assert.match(calls[0].messages[0].content, /records an owner answer/);
+});
+
+test('replyProblem: a cut-off or empty reply names its cause instead of "not JSON"', async () => {
+  assert.equal(replyProblem({ message: { content: '{"gaps":[]}' }, finish_reason: 'stop' }), null);
+  assert.match(replyProblem({ message: { content: '' }, finish_reason: 'length' }), /finish_reason=length, 0 chars/);
+  assert.match(replyProblem({ message: { content: '{"gaps":[{"wh' }, finish_reason: 'length' }), /cut off/);
+  assert.match(replyProblem({ message: { content: null, refusal: 'no' }, finish_reason: 'stop' }), /empty \(finish_reason=stop, refusal\)/);
+  assert.match(replyProblem(undefined), /empty \(finish_reason=unknown\)/);
+  const calls = [];
+  const cut = async (url, init) => { calls.push(JSON.parse(init.body)); return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '' }, finish_reason: 'length' }], usage: { completion_tokens: 3000 } }) }; };
+  const r = await callReviewer({ files: [], edits: [], commands: [], claim: '' }, { env: CLOUD, fetchImpl: cut });
+  assert.match(r.error, /finish_reason=length/);
+  assert.equal(r.usage.completion_tokens, 3000);
+  assert.equal(calls.length, 1, 'no retry: the Stop hook has a 35s budget');
+  assert.equal(calls[0].max_completion_tokens, REVIEW_MAX_COMPLETION_TOKENS);
+  assert.ok(REVIEW_MAX_COMPLETION_TOKENS >= 3000);
 });

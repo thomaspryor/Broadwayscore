@@ -1,12 +1,14 @@
 {
   "_meta": {
     "mode": "realized",
-    "lastUpdated": "2026-12-07T00:00:24.841Z",
+    "lastUpdated": "2026-12-08T06:00:51.073Z",
     "weekEnding": "2026-11-29",
     "season": "2026-2027",
     "scoringStart": "2026-11-02",
     "earlyBirdCutoff": "2026-11-01",
-    "warnings": []
+    "warnings": [
+      "dolly-an-original-musical-2026: no grosses row for slug \"dolly-an-original-musical\" in 2026-11-15, 2026-11-22, 2026-11-29 (status previews); check the slug against grosses-history.json"
+    ]
   },
   "showScores": {
     "wanted-2022": {
@@ -45,7 +47,7 @@
       "openingDate": "2026-12-06",
       "audienceGradeSince": "2026-11-15",
       "breakdown": {
-        "criticTier": null,
+        "criticTier": "Critical Miss",
         "audienceGrade": "B-",
         "boxOfficeWeeks": 3,
         "boxOfficeTotal": "$2.3M",

@@ -54,6 +54,10 @@ const {
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { resolveShowFormatForShow } = require('./lib/show-format');
 const { priorRunClassifier } = require('./lib/prior-run-sibling');
+const { copiesWithPrimaryPresent } = require('./lib/opening-night-lane/lane-copy-guard');
+// BRO-8904: the email counts the reviews the rebuild keeps. A syndicated copy (or a teaser beside its complete copy) is
+// the rebuild's to drop, so it is never counted here, whatever reviews.json holds at send time.
+const withoutSyndicatedCopies = (rows, show) => { const copies = copiesWithPrimaryPresent(rows, rows, { show }); return rows.filter((r) => !copies.has(r)); };
 
 const USAGE = `send-opening-night-broadcast.js — Creates a Resend DRAFT broadcast when a show opens and has enough reviews.
 
@@ -280,7 +284,7 @@ function findRecentlyOpenedShows(shows, lookbackDays) {
  * Positive = 65 to gold-1, Mixed = 55-64, Negative < 55). Same function as the bar.
  */
 function getReviewStats(reviews, showId, market, show, shows) {
-  const showReviews = (reviews || []).filter(r => r.showId === showId && Number.isFinite(r.assignedScore));
+  const showReviews = withoutSyndicatedCopies((reviews || []).filter(r => r.showId === showId && Number.isFinite(r.assignedScore)), show);
   // BRO-4954: a returning production carries its earlier run's reviews; count the
   // ones written about THIS run so the email can say how many are new.
   const runs = show && Array.isArray(show.priorRuns) && show.priorRuns.length ? priorRunClassifier(show, shows) : null;
@@ -522,7 +526,7 @@ async function main() {
       console.warn(`  ⚠️  Express not used for ${showId} — proceeding with standard readiness gate (pipeline data quality unverified by Express)`);
     }
     const stats = getReviewStats(reviewsArr, showId, MARKET, show, showsArr);
-    const showReviews = reviewsArr.filter(r => r.showId === showId && r.assignedScore != null);
+    const showReviews = withoutSyndicatedCopies(reviewsArr.filter(r => r.showId === showId && r.assignedScore != null), show);
     const gate = evaluateScoreConfidence({ showReviews, category: MARKET, getOutletTier, newReviewCount: stats.newReviewCount });
     const { t1: t1Count, t2: t2Count, t3: t3Count, highConfidence: highConfCount } = gate.counts;
 

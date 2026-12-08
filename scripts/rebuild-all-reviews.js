@@ -3127,6 +3127,7 @@ const processShowBody = (showId) => {
       meta.isVerified = d.contentVerification?.isValid ? 0 : 1;
       meta.hasEnsemble = d.ensembleData ? 0 : 1;
       meta.isBylineUnattested = isBylineAttestedInText(d.criticName, d.fullText) ? 0 : 1; // BRO-4911
+      meta.isGuessedByline = d.source === 'web-search' ? 1 : 0; // BRO-5401
       // Dedup tiebreak (task #1406): does this file carry a score that the
       // real getBestScore() pipeline would actually use? Calling the core
       // helper directly (no stats/flagForHumanReview) keeps this side-effect
@@ -5161,6 +5162,7 @@ const processShowBody = (showId) => {
           // Skip processing this file in the current rebuild — it now lives at
           // the sibling directory and will be picked up next rebuild (or this one,
           // if the sibling sorts later alphabetically).
+          // silent-return-ok: relocation, not an exclusion. On success the file now belongs to the sibling show ([REROUTE] + stats.reroutedToSibling); the collision and failure paths log skippedUrlYearMismatch. Guard: scoring-delta-silent-return.test.mjs (BRO-2453).
           return;
         }
       }

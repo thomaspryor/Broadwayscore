@@ -2,12 +2,8 @@
  * What u/Boring_Waltz_9545's r/Broadway weekly operating cost estimates may
  * write to data/commercial.json (owner decision 2026-10-05, BRO-4666).
  *
- * His figures fill a missing weekly cost and replace our own estimates
- * (industry-estimate, deep-research): his are per-show analyses he publishes
- * and revises every week. They never replace a reported figure (trade press,
- * SEC filing, producer), and never a cost whose source the record does not
- * name. Every value he supplies is flagged as an estimate, so /biz prints it
- * with "~" and the "Estimate" source line.
+ * His figures are stored separately as analystWeeklyCost. They are not the
+ * production's nut and must never replace weeklyRunningCost or its citation.
  *
  * update-commercial-data.js applies the same rule to its model-proposed
  * costs: isReportedWeeklyCost() plus the source-basis helpers below.
@@ -20,11 +16,9 @@ const { publicSourceText } = require('./public-source-text');
 
 // costMethodology values that mean the weekly cost was reported, not estimated.
 const REPORTED_COST_METHODOLOGIES = new Set(['trade-reported', 'sec-filing', 'producer-confirmed']);
-// Our own estimates, which his per-show figures replace.
+// Our own estimate methodologies, distinct from reported figures.
 const OUR_ESTIMATE_METHODOLOGIES = new Set(['industry-estimate', 'deep-research']);
 const WALTZ_METHODOLOGY = 'reddit-standard';
-// His own earlier figure is refreshed only when the new one moves more than this.
-const REFRESH_THRESHOLD = 0.10;
 // A Broadway weekly running cost outside this range is a misread, not a
 // figure ("$1 million/week" once parsed as $1).
 const MIN_WEEKLY_COST = 100_000;
@@ -148,18 +142,15 @@ function decideWaltzCostWrite(record, cost) {
   if (!isPlausibleWeeklyCost(cost)) {
     return { write: false, reason: `implausible weekly cost $${cost.toLocaleString()}` };
   }
-  const current = record.weeklyRunningCost;
-  if (current == null) return { write: true, reason: 'fills a missing weekly cost' };
-  const method = record.costMethodology;
-  if (isReportedWeeklyCost(record)) return { write: false, reason: `keeps the reported figure (${method})` };
-  if (OUR_ESTIMATE_METHODOLOGIES.has(method)) return { write: true, reason: `replaces our ${method}` };
-  if (method === WALTZ_METHODOLOGY) {
-    const diff = Math.abs(current - cost) / current;
-    return diff > REFRESH_THRESHOLD
-      ? { write: true, reason: `his newer figure moved ${(diff * 100).toFixed(1)}%` }
-      : { write: false, reason: 'within 10% of his last figure' };
-  }
-  return { write: false, reason: `keeps a cost with no named method (${method || 'none'})` };
+  const current = record.analystWeeklyCost;
+  return current === cost
+    ? { write: false, reason: 'analyst cost unchanged' }
+    : { write: true, reason: 'stores a separate analyst cost; keeps the nut and its source' };
+}
+
+/** Store a Reddit analyst's quantity without relabeling the production nut. */
+function analystCostPatch(cost, source, asOf) {
+  return { analystWeeklyCost: cost, analystWeeklyCostSource: source, analystWeeklyCostAsOf: asOf };
 }
 
 /**
@@ -171,15 +162,13 @@ function decideWaltzCostWrite(record, cost) {
 function waltzCostPatch(record, { cost, postTitle, postDate, permalink }, now = new Date()) {
   const url = permalink ? ` https://www.reddit.com${permalink}` : '';
   return {
-    weeklyRunningCost: cost,
-    costMethodology: WALTZ_METHODOLOGY,
-    isEstimate: { ...(record.isEstimate || {}), weeklyRunningCost: true },
-    weeklyRunningCostSource: `Estimate by u/Boring_Waltz_9545 on r/Broadway, "${postTitle}" (${postDate})${url}`,
+    ...analystCostPatch(cost, `Estimate by u/Boring_Waltz_9545 on r/Broadway, "${postTitle}" (${postDate})${url}`, postDate),
     lastUpdated: now.toISOString(),
   };
 }
 
 module.exports = {
+  analystCostPatch,
   decideWaltzCostWrite,
   waltzCostPatch,
   isPlausibleWeeklyCost,

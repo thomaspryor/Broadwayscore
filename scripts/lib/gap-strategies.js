@@ -28,8 +28,9 @@ function defaultDeps() {
     isNotFoundHtml: (html) => require('./soft-404-body').isNotFoundHtml(html),
     listCaptureTimestamps: (url, opts) => require('./fetch-archive-fallback').listCaptureTimestamps(url, opts),
     archiveSnapshotFetchUrl: (url, ts) => require('./archive-snapshot-url').archiveSnapshotFetchUrl(url, ts),
+    // BRO-8898: Wayback snapshot reads share the archive limiter (they ran unpaced beside the paced lookups).
     fetchText: async (url) => {
-      const r = await fetch(url, { headers: { 'User-Agent': 'BroadwayScorecard/1.0' }, signal: AbortSignal.timeout(30000) });
+      const r = await require('./fetch-archive-fallback').archiveFetch(url, { timeoutMs: 30000, headers: { 'User-Agent': 'BroadwayScorecard/1.0' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.text();
     },
@@ -371,7 +372,16 @@ const defaultSubscriberOutlet = (outletId) => !!require('./browser-outlet-adapte
 
 // BRO-8690: seeds {METHOD: [url]} re-reads links an earlier free-only pass of this review found but could not read
 // without a paid fetch (its paidRetry), under their own method, with no index query; used by the in-place paid step.
-async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set(), methods: only = null, freeOnly = false, budgets = null, seeds = null } = {}, ufDeps = null) {
+// BRO-8632: method status when every link it found was a blocked (superseded) url: not done, not an error.
+const SUPERSEDED_ONLY = 'superseded_only';
+// BRO-8632: canonical match against the review's superseded urls.
+function isBlockedUrl(url, blockedUrls) {
+  if (!blockedUrls || !blockedUrls.length) return false;
+  const { urlCanonicallyChanged } = require('./url-change-invariant');
+  return blockedUrls.some((b) => !urlCanonicallyChanged(b, url));
+}
+
+async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set(), methods: only = null, freeOnly = false, budgets = null, seeds = null, blockedUrls = [] } = {}, ufDeps = null) {
   const subscriberOutlet = (ufDeps && ufDeps.subscriberOutlet) || defaultSubscriberOutlet;
   const fs = require('fs');
   const path = require('path');
@@ -401,6 +411,11 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
   // BRO-7962 review: each method's status if its walled links turn out dead,
   // so a browser 404 never marks a method done that had unread or errored links.
   const methodsIfWalledRefused = {};
+  // BRO-8950: for each found_unreadable method, what still keeps it open ([] = every candidate read or refused, every
+  // query answered, only no-gain links left: an answer, gap-url-find urlFindRowMethods). Entries name their link so a
+  // later browser 404 or paid re-read can clear just that one: 'more_candidates', 'query_error', 'pending_index',
+  // 'walled <url>', 'unread <url>' (fetch failed), 'retry <url>' (short read), 'found <url>' (readable, refused, not no-gain).
+  const methodsOpen = {};
   // BRO-8690: links a free-only pass could not read for want of a paid fetch (walled or a fetch error): the paid step re-reads them.
   const paidRetry = [];
   // BRO-8690: where each review's time goes (ms per method, candidate fetches included), for the ledger.
@@ -427,15 +442,24 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     // A typed blocked route (IA CDX needs auth) is not evidence: its own status, never done.
     if (r.blocked && !r.candidates.length) { status[m] = r.blocked; continue; }
     // BRO-8827: Wayback prefix work queued for the slow lane (or a host that refuses prefix queries): open, not an error.
-    if (r.pending && !r.candidates.length && !r.blocked && !(r.error && !/partial:/.test(r.error))) { status[m] = 'pending_index'; continue; }
+    // BRO-8949: when the ONLY open Wayback work is a host that refuses prefix scans (wayback-query-plan refusedHosts, recorded
+    // only with IA keys sent), the method is not waiting on the lane: 'prefix_refused' is never an answer, but each such
+    // night is a real refusal that the multi-night 'unavailable' rule (gap-route-exhaustion indexLookupFailed) may count.
+    if (r.pending && !r.candidates.length && !r.blocked && !(r.error && !/partial:/.test(r.error))) { status[m] = r.pending === UF.PREFIX_REFUSED ? UF.PREFIX_REFUSED : 'pending_index'; continue; }
     if (r.error && !r.candidates.length) { status[m] = /no_serp_key/.test(r.error) ? 'skipped_paid' : 'error'; continue; }
     if (!r.candidates.length) {
       status[m] = UF.methodNotApplicable(m, r, ctx) ? 'not_applicable' : 'no_candidates';
       continue;
     }
     // Links refused on earlier nights do not use up this night's slots.
-    const fresh = r.candidates.filter((x) => !tried.has(x.url.replace(/\/$/, '')));
+    // BRO-8632: a url whose recovery another writer already superseded (gap-recovery-ledger
+    // supersededBlockUrls) is never re-taken: it would re-push the same chrome nightly.
+    const fresh = r.candidates.filter((x) => !tried.has(x.url.replace(/\/$/, '')) && !isBlockedUrl(x.url, blockedUrls));
+    // A link skipped only because it is blocked is not refused on evidence: the block lifts once the
+    // newer text degrades, so the method must not read as done (METHOD_DONE) or exhaust the route.
+    const blockedSeen = r.candidates.some((x) => isBlockedUrl(x.url, blockedUrls));
     let st = fresh.length > URL_FIND_CANDIDATES_PER_METHOD ? 'more_candidates' : 'candidates_refused';
+    const open = st === 'more_candidates' ? ['more_candidates'] : []; // BRO-8950 (methodsOpen)
     let walledSeen = false;
     for (const cand of fresh.slice(0, URL_FIND_CANDIDATES_PER_METHOD)) {
       tried.add(cand.url.replace(/\/$/, ''));
@@ -450,8 +474,16 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
         if (freeOnly && !UF.fetchRefusedOnEvidence(got.tried)) paidRetry.push({ url: cand.url, method: m });
         // BRO-7962: a link behind a paywall or bot check is found, not refused:
         // keep it (the driver hands it to the logged-in browser when the outlet has one).
-        if (walled) { foundUnreadable.push({ url: cand.url, code: walled, method: m }); walledSeen = true; continue; }
-        if (UF.fetchRefusedOnEvidence(got.tried)) refusedCandidates.push(cand.url); else if (st !== 'found_unreadable') st = 'error';
+        if (walled) { foundUnreadable.push({ url: cand.url, code: walled, method: m }); walledSeen = true; open.push(`walled ${cand.url}`); continue; }
+        if (UF.fetchRefusedOnEvidence(got.tried)) refusedCandidates.push(cand.url);
+        else {
+          open.push(`unread ${cand.url}`); // BRO-8950: a candidate we could not read keeps the method open
+          if (st !== 'found_unreadable') {
+            st = 'error';
+            // BRO-8880: an 'error' status always carries its reason (138 SLUG_GUESS errors in one round had none).
+            if (!methodErrors[m]) methodErrors[m] = UF.candidateFetchOpenReason(m, got.tried);
+          }
+        }
         continue;
       }
       const d = await ((ufDeps && ufDeps.gate) || recoverReviewTextVerified)({
@@ -461,7 +493,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       if (d.ok || d.code === 'dry_run_needs_llm') {
         status[m] = 'found';
         timings[m] = Date.now() - mStart;
-        return { ok: true, rawText: got.rawText, url: cand.url, html: got.html, via: `url-find:${m}:${got.via}`, methods: status, foundBy: m, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodErrors, timings, paidRetry };
+        return { ok: true, rawText: got.rawText, url: cand.url, html: got.html, via: `url-find:${m}:${got.via}`, methods: status, foundBy: m, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen, methodErrors, timings, paidRetry };
       }
       if (URL_IDENTITY_REFUSALS.has(d.code)) { refusedCandidates.push(cand.url); continue; }
       // BRO-7986: the record's url is pinned and this link is not a cosmetic
@@ -474,19 +506,27 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       // findable". Keep it for the ledger; the method stays open.
       foundUnreadable.push({ url: cand.url, code: d.code, method: m });
       // BRO-8690: a short free read (a teaser) is what a paid-capable search would have sent to Bright Data (fetchCandidateText minChars).
-      if (freeOnly && String(got.rawText || '').length < UF.CANDIDATE_MIN_CHARS) paidRetry.push({ url: cand.url, method: m });
+      const shortRead = String(got.rawText || '').length < UF.CANDIDATE_MIN_CHARS;
+      if (freeOnly && shortRead) paidRetry.push({ url: cand.url, method: m });
       st = 'found_unreadable';
+      // BRO-8950: a short read is never proof (a free-only teaser, or a paid fetch that failed and left the free body)
+      if (shortRead) open.push(`retry ${cand.url}`);
+      else if (!UF.noGainRefusal(d.code, review.outletId)) open.push(`found ${cand.url}`);
     }
     // A query that errored left part of the index unsearched: refusing what
     // the other queries found does not finish the method (ship-check P1).
     if (r.error && st === 'candidates_refused') st = 'error';
+    if (blockedSeen && st === 'candidates_refused') st = SUPERSEDED_ONLY;
     // BRO-8827: refusing what the exact lookups found does not finish Wayback while prefix work is pending.
     if (r.pending && st === 'candidates_refused') st = 'pending_index';
+    if (r.error) open.push('query_error');
+    if (r.pending) open.push('pending_index');
     if (walledSeen) methodsIfWalledRefused[m] = st;
     status[m] = walledSeen ? 'found_unreadable' : st;
+    if (status[m] === 'found_unreadable') methodsOpen[m] = open;
     } finally { if (!(m in timings)) timings[m] = Date.now() - mStart; }
   }
-  return { ok: false, ...UF.urlFindOutcome(status, foundUnreadable), methods: status, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodErrors, timings, paidRetry };
+  return { ok: false, ...UF.urlFindOutcome(status, foundUnreadable), methods: status, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen, methodErrors, timings, paidRetry };
 }
 
 // BRO-8542 (COMMON_CRAWL half): one failed collinfo fetch used to fail Common

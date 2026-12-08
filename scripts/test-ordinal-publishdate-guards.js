@@ -49,15 +49,17 @@ t('unparseable date with digits warns once; sentinel stays quiet', () => {
   assert.strictEqual(warns.length, 1, warns.join('|'));
   assert.ok(g.getUnparseableDateCount() >= 1);
 });
-t('no raw new Date(<publishDate>) left in scripts/lib', () => {
+t('no raw new Date(<publishDate>) left in scripts/lib or top-level scripts/*.js', () => {
   const fs = require('fs'), path = require('path');
   const dir = path.join(__dirname, 'lib');
   const bad = [];
   // Subfolders too (opening-night-lane/ and the rest): the top-level-only scan let them through (BRO-6872).
-  const files = fs.readdirSync(dir, { recursive: true }).filter(f => String(f).endsWith('.js')).map(f => [String(f), path.join(dir, String(f))]).concat([['validate-data.js', path.join(__dirname, 'validate-data.js')]]);
+  const files = fs.readdirSync(dir, { recursive: true }).filter(f => String(f).endsWith('.js')).map(f => [String(f), path.join(dir, String(f))])
+    // Top-level scripts/*.js too: collect-outlet-reviews.js + outlet-listing-poller.js and 8 more slipped past the lib-only scan (BRO-8865).
+    .concat(fs.readdirSync(__dirname).filter(f => f.endsWith('.js')).map(f => [f, path.join(__dirname, f)]));
   for (const [f, fp] of files) {
     fs.readFileSync(fp, 'utf8').split('\n').forEach((l, i) => {
-      if (/(new Date|Date\.parse)\([\w.]*publishDate\b/.test(l) && !/^\s*(\/\/|\*)/.test(l) && !/BRO-2836-ok/.test(l)) bad.push(`${f}:${i + 1}`);
+      if (/(new Date|Date\.parse)\((String\()?[\w.?]*publishDate\b/.test(l) && !/^\s*(\/\/|\*)/.test(l) && !/BRO-2836-ok/.test(l)) bad.push(`${f}:${i + 1}`);
     });
   }
   assert.deepStrictEqual(bad, [], 'use toDateMs from date-utils: ' + bad.join(', '));

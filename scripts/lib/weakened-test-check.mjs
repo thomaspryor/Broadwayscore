@@ -17,6 +17,12 @@
 // Tested by scripts/lib/weakened-test-check.test.mjs (requires this real module, rule 15).
 
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 export const REASON_MIN_CHARS = 15;
 
@@ -139,6 +145,42 @@ export function testWeakeningWarning({ root, src = 'HEAD', base = 'origin/main',
     if (!v.flagged) return null;
     const shown = v.findings.slice(0, 5).map((x) => `${x.kind} in ${x.file} (${x.detail})`).join('; ') + (v.findings.length > 5 ? `; +${v.findings.length - 5} more` : '');
     return `this land weakens existing tests: ${shown}. If the change is intended, add a line to a commit message of the land: "TEST-CHANGE: <why the test changed, 15+ chars>" (BRO-8771). Advisory only.`;
+  } catch {
+    return null;
+  }
+}
+
+/** Locked VERIFY commands of the cards named (BRO-N) in the landing's messages. Fails open: [] on any problem. */
+export function defaultLockLookup(ids, env = process.env) {
+  try {
+    if (!ids.length || !(env.LINEAR_API_KEY || env.CLAUDE_CODE_REMOTE)) return [];
+    const r = spawnSync(process.execPath, [path.join(HERE, 'locked-verify-lookup.js'), ...ids], { encoding: 'utf8', timeout: 5000, env });
+    if (r.status !== 0) return [];
+    const out = JSON.parse(r.stdout || '[]');
+    return Array.isArray(out) ? out : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * BRO-9010 land-preflight advisory (rule 19, never blocks): a test that the card's LOCKED VERIFY runs
+ * is weakened, with no `TEST-CHANGE:` reason line. -> string | null. Fails open.
+ */
+export function lockedVerifyWeakeningWarning({ root, src = 'HEAD', base = 'origin/main', env = process.env, lookup = defaultLockLookup }) {
+  try {
+    if (env.TEST_WEAKENING_DISABLE === '1') return null;
+    const diff = git(root, ['-c', 'core.quotepath=off', 'diff', '-U0', '-M', '--no-color', `${base}...${src}`]);
+    if (diff === null) return null;
+    const messages = git(root, ['log', `${base}..${src}`, '--format=%B']) || '';
+    const v = evaluate({ diff, messages });
+    if (!v.flagged) return null;
+    const ids = [...new Set(messages.match(/\bBRO-\d+\b/g) || [])].slice(0, 5);
+    const { weakenedUnderLock } = require('./locked-verify.js');
+    const hit = weakenedUnderLock(v.findings, lookup(ids, env));
+    if (!hit.length) return null;
+    const shown = hit.slice(0, 5).map((x) => `${x.kind} in ${x.file} (${x.detail})`).join('; ');
+    return `this land weakens a test that a card's LOCKED VERIFY runs: ${shown}. Add a line to a commit message of the land: "TEST-CHANGE: <why the test changed, 15+ chars>" (BRO-9010). Advisory only; blocking is not armed.`;
   } catch {
     return null;
   }

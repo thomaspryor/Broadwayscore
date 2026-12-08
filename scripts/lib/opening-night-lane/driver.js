@@ -148,9 +148,22 @@ function onDiskUrlsFor(reviewsFile, showId) {
   try { return JSON.parse(fs.readFileSync(reviewsFile, 'utf8')).reviews.filter((r) => r && r.showId === showId && r.url).map((r) => r.url); } catch { return []; }
 }
 
-/** {criticName, outletId} of this show's rows in reviews.json, so the lane's syndication check sees published primaries. */
+/** BRO-8910: URLs of the earlier run's reviews (the transferOf show, and priorRuns that carry a showId): a veto for undated roundup-cited reviews. */
+function priorRunUrlsFor(reviewsFile, show) {
+  const ids = new Set([show.transferOf, ...((Array.isArray(show.priorRuns) ? show.priorRuns : []).map((r) => r && r.showId))].filter(Boolean));
+  if (!ids.size) return [];
+  try { return JSON.parse(fs.readFileSync(reviewsFile, 'utf8')).reviews.filter((r) => r && ids.has(r.showId) && r.url).map((r) => r.url); } catch { return []; }
+}
+
+/** BRO-8910: the venue of the transferOf show (shows.json), so a page naming only the earlier theatre is contradictory evidence. */
+function priorRunVenuesFor(repoDir, show) {
+  if (!show.transferOf) return [];
+  try { const all = JSON.parse(fs.readFileSync(path.join(repoDir, 'data', 'shows.json'), 'utf8')); const o = (Array.isArray(all) ? all : all.shows || []).find((x) => x && x.id === show.transferOf); return o && o.venue ? [o.venue] : []; } catch { return []; }
+}
+
+/** {criticName, outletId, contentTier, assignedScore} (BRO-8904: the tier and score, so a teaser already on the site is seen as one) of this show's rows in reviews.json, so the lane's syndication check sees published primaries. */
 function onDiskRowsFor(reviewsFile, showId) {
-  try { return JSON.parse(fs.readFileSync(reviewsFile, 'utf8')).reviews.filter((r) => r && r.showId === showId).map((r) => ({ criticName: r.criticName, outletId: r.outletId })); } catch { return []; }
+  try { return JSON.parse(fs.readFileSync(reviewsFile, 'utf8')).reviews.filter((r) => r && r.showId === showId).map((r) => ({ criticName: r.criticName, outletId: r.outletId, contentTier: r.contentTier, manualContentTier: r.manualContentTier, assignedScore: r.assignedScore })); } catch { return []; }
 }
 
 /** Show Score's same-title guards need the curated URL map and every show; without them the adapter refuses to run. */
@@ -294,7 +307,7 @@ function buildRealLaneDeps({
         onPressSignals: notifyPressSignals,
         claimSourceAlarm: (url) => store.casTransition({ repoDir, branch: 'opening-night-source-alarms', message: `source health ${night}` },
           (state) => require('./source-health').claimSource(state, { night, url, now: Date.now() })),
-        onDiskUrls: onDiskUrlsFor(reviewsFile, show.id), onDiskRows: onDiskRowsFor(reviewsFile, show.id),
+        onDiskUrls: onDiskUrlsFor(reviewsFile, show.id), priorRunUrls: priorRunUrlsFor(reviewsFile, show), priorRunVenues: priorRunVenuesFor(repoDir, show), onDiskRows: onDiskRowsFor(reviewsFile, show.id),
         showScoreGuards: showScoreGuards(repoDir),
         // BRO-7280: opt-in pre-embargo direct-only window (off unless LANE_PREEMBARGO_DIRECT_ONLY is on).
         preembargo,
@@ -303,7 +316,8 @@ function buildRealLaneDeps({
         // BRO-7891: a failed/rejected inbox URL alerts through the CLI's router (kept out of laneCodeHash, see above).
         manualInbox: realManualInbox({ repoDir, show, env, alert: inboxAlertRoute({ show, night, notifyPressSignals, routeAlert }) }),
         // A CI job caps the lane step below the 6 h default window; without this it is always killed mid-run (BRO-4835).
-        windowMs: (() => { const m = Number(preembargo && env.OPENING_NIGHT_LANE_WINDOW_PREEMBARGO_MIN) || Number(env.OPENING_NIGHT_LANE_WINDOW_MIN); return m > 0 ? m * 60 * 1000 : undefined; })(),
+        // BRO-8906: stop times come from the step cap (OPENING_NIGHT_LANE_STEP_CAP_MIN), so the drain never outlives the CI step.
+        ...(() => { const m = Number(preembargo && env.OPENING_NIGHT_LANE_WINDOW_PREEMBARGO_MIN) || Number(env.OPENING_NIGHT_LANE_WINDOW_MIN); const t = require('./lane-stop-margin').laneStopTimes({ stepCapMin: env.OPENING_NIGHT_LANE_STEP_CAP_MIN, windowMin: m }); return { windowMs: t.windowMs, hardStopMs: t.hardStopMs }; })(),
       })({ shouldStop, abandonPending });
     },
   };
@@ -328,7 +342,7 @@ const TUNING_KEYS = ['passIntervalMs', 'maxPasses', 'startedAt', 'latency', 'pol
  */
 function wireLaneNight({
   show, night, openingDate, timeZone, ledgerDir, adaptersConfig = {}, laneFetch, recorder = null, scoreText, fetchPorts, publishPorts, makePublishPorts, forkClock,
-  now, wait, reviewTextsDir, onDiskUrls, onDiskRows, showScoreGuards: guards, search: rawSearch, decodeImpl, windowMs, tuning = {}, preembargo = null, settleComparative = null,
+  now, wait, reviewTextsDir, onDiskUrls, onDiskRows, priorRunUrls = [], priorRunVenues = [], showScoreGuards: guards, search: rawSearch, decodeImpl, windowMs, hardStopMs, tuning = {}, preembargo = null, settleComparative = null,
   onPressSignals = null, claimSourceAlarm = null,
   manualInbox = null,
 } = {}) {
@@ -366,6 +380,7 @@ function wireLaneNight({
     return Promise.resolve().then(() => runLaneNight({
       show, night, openingDate, timeZone, ledgerDir, fetchText: recorder ? recorder.wrapFetchText(discovery.fetchTextFrom(guardedFetch.fetchPage)) : discovery.fetchTextFrom(guardedFetch.fetchPage), shouldStop, abandonPending,
       ...(windowMs > 0 ? { windowMs } : {}),
+      ...(hardStopMs >= 0 ? { hardStopMs } : {}),
       ...(pe ? { serpClockStartMs: pe.embargoMs - pw.LANE_LEAD_MIN * 60 * 1000, onAdmitted } : {}),
       ...tuning,
       reviewTextsDir,
@@ -378,9 +393,9 @@ function wireLaneNight({
       missingOutlets: ({ seen }) => discovery.laneMissingOutlets({ show, seen, adaptersConfig }),
       fetchReview: scoring.fetchReview, scoreReview: scoring.scoreReview,
       ...(publishPorts ? { publishPorts } : { makePublishPorts, forkClock }),
-      onDiskUrls, onDiskRows, now, wait,
+      onDiskUrls, onDiskRows, priorRunUrls, priorRunVenues, now, wait,
     })).finally(() => laneFetch.close());
   };
 }
 
-module.exports = { realManualInbox, inboxAlertRoute, recorderFromEnv, HEARTBEAT_MS, LEASE_TTL_MS, TUNING_KEYS, runProductionLane, buildRealLaneDeps, wireLaneNight, onDiskUrlsFor, onDiskRowsFor };
+module.exports = { realManualInbox, inboxAlertRoute, recorderFromEnv, HEARTBEAT_MS, LEASE_TTL_MS, TUNING_KEYS, runProductionLane, buildRealLaneDeps, wireLaneNight, priorRunUrlsFor, priorRunVenuesFor, onDiskUrlsFor, onDiskRowsFor };

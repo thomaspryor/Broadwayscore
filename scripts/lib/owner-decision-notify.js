@@ -17,7 +17,8 @@
  * headless-dispatchability.js, which is default-deny and far too broad to
  * email on. Cards carrying the awaiting-owner label count too.
  *
- * Side-effect free: scripts/notify-owner-decisions.js does the I/O.
+ * Side-effect free: scripts/send-owner-decision-emails.js, call-sheet-rows.js and the
+ * morning digest do the I/O; all of them read openOwnerDecisions() (BRO-8925).
  */
 
 const crypto = require('crypto');
@@ -28,13 +29,23 @@ const { holdReason } = require('./owner-decision-quiet-period.js');
 
 const MAX_LISTED = 35; // the first run carries the 31-card backlog; one email, not three days of them
 const MAX_QUESTION_CHARS = 220;
+// BRO-8925: an internal "(ref a17f0a18...)" tag is for sessions, not the owner.
+const REF_TAG_RE = /\s*\(ref\s+[0-9a-f]{6,}(?:\.{3}|\u2026)?\)/gi;
+/** Cut at a word boundary (never mid-word, BRO-7690's "their devic"), with an ellipsis. */
+function clipAtWord(text, max) {
+  const s = String(text || '');
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1);
+  const space = cut.search(/\s\S*$/);
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.-]+$/, '')}…`;
+}
 // First real "DECISION NEEDED: <question>" line in a description, or null.
 // The line-finding rules live in decision-card-parse.js (shared with the digest card).
 function extractDecisionQuestion(description) {
   const found = findDecisionQuestion(description);
   if (!found) return null;
-  const q = found.question;
-  return q.length > MAX_QUESTION_CHARS ? `${q.slice(0, MAX_QUESTION_CHARS - 1)}…` : q;
+  const q = found.question.replace(REF_TAG_RE, '').trim();
+  return clipAtWord(q, MAX_QUESTION_CHARS);
 }
 
 function labelNames(issue) {
@@ -71,6 +82,70 @@ function findOwnerDecisions(issues) {
   }
   return out.sort((a, b) => priorityRank(a.priority) - priorityRank(b.priority)
     || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+}
+
+/** Comment bodies oldest first (commentClearsOwnerGate reads the newest decisive one from the end). */
+function bodiesOldestFirst(issue) {
+  const nodes = issue && issue.comments && Array.isArray(issue.comments.nodes) ? issue.comments.nodes : [];
+  return nodes.filter(Boolean).slice()
+    .sort((a, b) => (Date.parse(a.createdAt) || 0) - (Date.parse(b.createdAt) || 0))
+    .map((c) => String(c.body || ''));
+}
+
+/**
+ * BRO-8925: why a decision found on this card is NOT open any more, or null. The one rule every
+ * owner surface shares (board waiting-owner row, Call Sheet, per-card emails and roundup, morning
+ * digest): before this each applied a different subset, so the board said 19 and the Call Sheet 24.
+ *  - 'owner-cleared': a later OWNER-CLEARED / "not an owner decision" comment (commentClearsOwnerGate).
+ *  - 'answered': the owner's answer is recorded on the card (holdReason 'answered').
+ */
+function ownerDecisionClosedReason(issue, decision, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now() } = {}) {
+  if (!issue) return null;
+  // Lazy: headless-dispatchability pulls in the dispatch stack, which the email-only callers do not need.
+  const { commentClearsOwnerGate } = require('./headless-dispatchability.js');
+  if (commentClearsOwnerGate(bodiesOldestFirst(issue), issue.description)) return 'owner-cleared';
+  const hold = holdReason(issue, decision, { secret, now });
+  if (hold && hold.reason === 'answered') return 'answered';
+  return null;
+}
+
+/**
+ * BRO-8925: the open owner decisions, one list for every surface. Each keeps findOwnerDecisions'
+ * fields plus `unclear` (the emailer's clarityHold text, or null): an unclear question is still open,
+ * but it is not emailed and not on the Call Sheet until it is reworded (board row owner-question-unclear).
+ * Use askableOwnerDecisions for the surfaces that ask the owner.
+ */
+function openOwnerDecisions(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), env = process.env } = {}) {
+  const nowMs = now instanceof Date ? now.getTime() : now;
+  const byId = new Map((issues || []).filter((i) => i && i.identifier).map((i) => [i.identifier, i]));
+  const { clarityHold } = require('./owner-decision-email.js');
+  const out = [];
+  for (const d of findOwnerDecisions(issues)) {
+    const issue = byId.get(d.identifier);
+    if (ownerDecisionClosedReason(issue, d, { secret, now: nowMs })) continue;
+    // BRO-8930: a question the owner-escalation gate says is Claude's (or should not exist). Advisory: kept and
+    // logged; OWNER_ESCALATION_ENFORCE=1 drops it from every asking surface (askableOwnerDecisions).
+    const gate = require('./owner-escalation-gate.js').gateText(issue.description || '', { env, source: `owner-surface:${d.identifier}`, log: () => {} });
+    out.push({ ...d, unclear: d.question ? clarityHold({ question: d.question, description: issue.description }) : null,
+      notOwners: gate.verdict && !gate.verdict.owner ? gate.verdict.code : null, notOwnersRefused: gate.refuse });
+  }
+  return out;
+}
+
+/**
+ * BRO-8930: the open decisions the emailer sends. Drops the ones the owner-escalation gate refused (only under
+ * OWNER_ESCALATION_ENFORCE=1) and logs every one it flags, so the advisory phase shows what enforcing would drop.
+ */
+function emailableOwnerDecisions(decisions, { log = () => {} } = {}) {
+  for (const d of decisions || []) {
+    if (d.notOwners) log(`[owner-escalation] ${d.identifier}: not the owner's (${d.notOwners})${d.notOwnersRefused ? ', not emailed' : ', advisory'}`);
+  }
+  return (decisions || []).filter((d) => !d.notOwnersRefused);
+}
+
+/** Open AND clear enough to ask: the Call Sheet rows and the board's waiting-owner row. */
+function askableOwnerDecisions(issues, opts = {}) {
+  return openOwnerDecisions(issues, opts).filter((d) => !d.unclear && !d.notOwnersRefused);
 }
 
 // Which decisions to email about, and the notified set to store once the
@@ -166,7 +241,8 @@ function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = pro
   // listed (the digest is the safety net) with a note saying so.
   const byId = new Map((issues || []).filter(Boolean).map((i) => [i.identifier, i]));
   const holds = new Map();
-  const decisions = findOwnerDecisions(issues).filter((d) => {
+  // BRO-8925: the shared open list (drops OWNER-CLEARED and answered cards, as the board does).
+  const decisions = openOwnerDecisions(issues, { secret, now: now.getTime() }).filter((d) => !d.notOwnersRefused).filter((d) => {
     if (!d.question || labelled.has(d.identifier)) return false;
     const hold = holdReason(byId.get(d.identifier), d, { secret, now: now.getTime() });
     if (hold) holds.set(d.identifier, hold);
@@ -183,7 +259,7 @@ function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = pro
     items: shown.map((d) => {
       // BRO-8199: a question held as unclear is listed without answer buttons, so the digest
       // never asks the owner to approve something they cannot follow.
-      const unclear = require('./owner-decision-email.js').clarityHold({ question: d.question, description: (byId.get(d.identifier) || {}).description });
+      const unclear = d.unclear;
       const ageDays = d.createdAt ? Math.floor((now.getTime() - new Date(d.createdAt).getTime()) / 86400000) : null;
       return {
         title: d.question,
@@ -198,6 +274,8 @@ function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = pro
         decision: d.card,
         // BRO-6715: signed one-tap answer buttons (confirm page, then recordAnswer).
         answerButtons: require('./digest-answer-buttons.js').answerButtonsFor(byId.get(d.identifier), { secret, now: now.getTime() }),
+        // BRO-8921: the Claude session that asked, so the owner can chat with it instead of using Linear.
+        sessionUrl: require('./owner-decision-session-link.js').askingSessionUrlOfIssue(byId.get(d.identifier)),
         ageDays: Number.isFinite(ageDays) && ageDays >= 0 ? ageDays : null,
         actionLabel: d.actionLink ? 'Tap to do this \u2192' : undefined,
       };
@@ -210,12 +288,17 @@ function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = pro
 }
 
 module.exports = {
+  emailableOwnerDecisions,
   MAX_LISTED,
   buildDecisionsSection,
   questionLink,
   collapseSelfLinks,
   extractDecisionQuestion,
+  clipAtWord,
   findOwnerDecisions,
+  ownerDecisionClosedReason,
+  openOwnerDecisions,
+  askableOwnerDecisions,
   planNotification,
   formatEmail,
 };
