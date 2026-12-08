@@ -148,7 +148,8 @@ const THEATER_SCENE_URL_FILTER = /\/(plays|musicals|reviews)\//;
 // Squarespace feeds cap at 20 posts; ?page=N walks back (BRO-8828). Use for any busy Squarespace review feed.
 const squarespaceDeepPages = (feedUrl, pages = [2, 3, 4]) => pages.map(n => ({ url: `${feedUrl}${feedUrl.includes('?') ? '&' : '?'}page=${n}`, noPaid: true }));
 const WEBF_DEEP_PAGES = squarespaceDeepPages('https://www.westendbestfriend.co.uk/news?format=rss');
-const STANDARD_REVIEW_URL_FILTER = /standard\.co\.uk\/culture\/theatre\/[^/?#]*-b\d+\.html/; // exported for the class guard (BRO-8952)
+// Sitemaps list every article, so only slugs that say "review" are taken from them (the topic page is reviews-only and stays unfiltered).
+const STANDARD_REVIEW_URL_FILTER = /standard\.co\.uk\/culture\/theatre\/[^/?#]*review[^/?#]*-b\d+\.html/; // exported for the class guard (BRO-8952)
 const CITITOUR_URL_FILTER = /cititour\.com\/NYC_News\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
@@ -246,7 +247,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-8952: the topic page is curated (Speculations b1303733 never appeared on it) and the monthly
   // sitemap lags (the December one was empty on 12-07), so the 24h sitemap-recent is read as well.
   standard:          { strategy: 'listing-html', url: 'https://www.standard.co.uk/topic/theatre-reviews', usePlainFetch: true,
-                       urlFilter: STANDARD_REVIEW_URL_FILTER, extraSitemaps: ['https://www.standard.co.uk/sitemaps/sitemap-recent.xml'] },
+                       sitemapUrlFilter: STANDARD_REVIEW_URL_FILTER, extraSitemaps: ['https://www.standard.co.uk/sitemaps/sitemap-recent.xml'] },
   // WhatsOnStage: /news/?categories=reviews is a React SPA — plain fetch returns only the shell.
   // /news/feed/ is a WordPress RSS feed with reviews mixed in; urlFilter keeps -review_NNN slugs.
   whatsonstage:      { strategy: 'rss', url: 'https://www.whatsonstage.com/news/feed/', urlFilter: /-review_\d+/ },
@@ -983,8 +984,8 @@ async function fetchViaListingConfig(outletId, sc) {
   for (const sm of sc.extraSitemaps || []) {
     try {
       console.log(`  [listing-html] extra sitemap ${sm}`);
-      const xml = await fetchXmlWithProxyRetry(sm, 'sitemap', looksLikeSitemap, { timeoutMs: 30000 });
-      for (const a of parseSitemapXml(xml, new Date(0), sc.urlFilter)) {
+      const xml = await fetchXmlWithProxyRetry(sm, 'sitemap', looksLikeSitemap, { timeoutMs: 30000, proxyRetry: false });
+      for (const a of parseSitemapXml(xml, new Date(0), sc.sitemapUrlFilter || sc.urlFilter)) {
         if (!seen.has(a.url)) { seen.add(a.url); articles.push(a); }
       }
     } catch (err) { console.warn(`  ⚠ extra sitemap ${sm} failed: ${err.message}`); }

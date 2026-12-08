@@ -17,8 +17,10 @@ test('standard reads sitemap-recent and its filter admits the three missed revie
     'https://www.standard.co.uk/culture/theatre/speculations-at-marylebone-theatre-review-b1303733.html',
     'https://www.standard.co.uk/culture/theatre/nero-southwark-playhouse-review-b1304267.html',
     'https://www.standard.co.uk/culture/theatre/global-majority-review-bush-theatre-b1307654.html',
-  ]) assert.ok(cfg.urlFilter.test(u) && STANDARD_REVIEW_URL_FILTER.test(u), u);
-  assert.ok(!cfg.urlFilter.test('https://www.standard.co.uk/going-out/restaurants/bolo-review-b1303661.html'));
+  ]) assert.ok(cfg.sitemapUrlFilter.test(u) && STANDARD_REVIEW_URL_FILTER.test(u), u);
+  assert.equal(cfg.urlFilter, undefined, 'topic page stays unfiltered');
+  assert.ok(!cfg.sitemapUrlFilter.test('https://www.standard.co.uk/culture/theatre/hamlet-casting-announced-b1303000.html'), 'features stay out');
+  assert.ok(!cfg.sitemapUrlFilter.test('https://www.standard.co.uk/going-out/restaurants/bolo-review-b1303661.html'));
 });
 
 test('slug rewrite of one Standard article is not a new stub', () => {
