@@ -52,7 +52,7 @@ function main(argv) {
   // finish a crashed run first: any leftover in-flight files are re-queued
   for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => /^spool\.\d+\.inflight$/.test(x)) : []) {
     const p = path.join(dir, f);
-    if (Date.now() - fs.statSync(p).mtimeMs > 120e3) { fs.appendFileSync(spool, fs.readFileSync(p)); fs.rmSync(p); }
+    if (Date.now() - fs.statSync(p).mtimeMs > 15 * 60e3) { fs.appendFileSync(spool, fs.readFileSync(p)); fs.rmSync(p); }
   }
   if (!fs.existsSync(spool) || !fs.statSync(spool).size) return 0;
   if (argv.includes('--if-due')) {
@@ -61,15 +61,17 @@ function main(argv) {
   fs.writeFileSync(stamp, String(Date.now()));
   // claim the spool atomically so prompts typed during the push land in a fresh spool, never erased
   const inflight = path.join(dir, `spool.${process.pid}.inflight`);
-  fs.renameSync(spool, inflight);
-  const requeue = () => { fs.appendFileSync(spool, fs.readFileSync(inflight)); fs.rmSync(inflight, { force: true }); };
+  try { fs.renameSync(spool, inflight); } catch { return 0; } // another sink claimed it first
+  const requeue = () => { try { fs.appendFileSync(spool, fs.readFileSync(inflight)); } catch { /* already recovered elsewhere */ } fs.rmSync(inflight, { force: true }); };
   const rows = fs.readFileSync(inflight, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean)
     .map((r) => { const th = OC.classify(r.text); return { ...r, label: r.label || OV.keywordLabel(r.text), theme: r.theme || th || null }; });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-voice-'));
   const repo = path.join(tmp, 'data');
   try {
-    clonePrivateRepo(REPO, repo);
     const env = authEnv();
+    // token via env header (never argv, never .git/config); no token: the shared helper (cloud proxy or gh)
+    if (env.GIT_CONFIG_COUNT) execFileSync('git', ['clone', '--depth', '1', '-q', `https://github.com/${REPO}.git`, repo], { stdio: 'pipe', env, timeout: 90000 });
+    else clonePrivateRepo(REPO, repo);
     const git = (...a) => execFileSync('git', ['-C', repo, ...a], { stdio: 'pipe', encoding: 'utf8', env, timeout: 60000 });
     for (let attempt = 0; attempt < 4; attempt++) {
       if (attempt) { git('fetch', '-q', 'origin'); git('reset', '-q', '--hard', '@{u}'); } // drop the failed local commit, rebuild on the new tip

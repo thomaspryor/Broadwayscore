@@ -10,14 +10,18 @@ const OC = require('./owner-corrections.js');
 const LABELS = ['correction', 'repeat-ask', 'frustration', 'redirect', 'approval', 'status-question', 'other'];
 
 // A prompt that starts like this is a dispatch/brief written by a session or a harness, not the owner.
-const WORKER_BRIEF = /^\s*(Card: BRO-\d+|BUDGET:|REPORT-BACK|You are a worker|CLOUD-WORKER|\[Artifact comment sent to Claude\])/i;
+const WORKER_BRIEF = /^\s*(Card: BRO-\d+|BUDGET:|REPORT-BACK|You are a worker|CLOUD-WORKER)/i;
+// A brief also announces itself anywhere in the text, or is simply far longer than anything typed by hand.
+const BRIEF_MARKERS = /\bREPORT-BACK\b|\bBUDGET: \d+h\b|claim it first: `node scripts\/linear-session/i;
+const BRIEF_MAX_LEN = 2500;
 
 /** True when a first prompt is a dispatch brief or harness notice (so the session has no human). PURE. */
 function looksLikeBrief(prompt) {
   const raw = String(prompt || '').trim();
   if (!raw) return false;
   if (/^\[SYSTEM NOTIFICATION|^<task-notification|^<system-reminder>/i.test(raw) && !OC.ownerText(raw)) return true;
-  return WORKER_BRIEF.test(OC.ownerText(raw) || raw);
+  const t = OC.ownerText(raw) || raw;
+  return WORKER_BRIEF.test(t) || BRIEF_MARKERS.test(t) || t.length > BRIEF_MAX_LEN;
 }
 
 /**
@@ -29,7 +33,7 @@ function captureTurn(payload, { env = process.env, now = new Date() } = {}) {
   if (env.BSC_WORKER === '1' || env.OWNER_VOICE_DISABLED === '1') return null;
   const text = OC.ownerText(typeof payload.prompt === 'string' ? payload.prompt : '');
   if (!text) return null;
-  if (WORKER_BRIEF.test(text)) return null;
+  if (WORKER_BRIEF.test(text) || BRIEF_MARKERS.test(text) || text.length > BRIEF_MAX_LEN) return null;
   if (!payload.session_id) return null;
   return {
     v: 1,

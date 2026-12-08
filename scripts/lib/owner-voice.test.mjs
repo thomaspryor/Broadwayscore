@@ -142,6 +142,7 @@ test('sink: a failed push keeps rows (requeue) and a second run pushes them (rea
   const wrapper = path.join(tmp, 'run.js');
   fs.writeFileSync(wrapper, `const m=require('module');const o=m._load;m._load=function(r,...a){const x=o.call(this,r,...a);if(/private-repo-clone/.test(r))return {clonePrivateRepo:(_,d)=>require('child_process').execFileSync('git',['clone','-q',${JSON.stringify(bare)},d])};return x;};process.exit(require(${JSON.stringify(script)}).main([]));`);
   const env = { ...process.env, OWNER_VOICE_SPOOL_DIR: spool };
+  for (const k of ['GH_TOKEN', 'GITHUB_TOKEN', 'REVIEW_TEXTS_TOKEN', 'GIT_CONFIG_COUNT']) delete env[k]; // keep the stubbed local clone path
   // run 1: remote rejects the push (pre-receive hook) => requeued
   const hook = path.join(bare, 'hooks', 'pre-receive');
   fs.writeFileSync(hook, '#!/bin/sh\nexit 1\n', { mode: 0o755 });
@@ -158,4 +159,17 @@ test('sink: a failed push keeps rows (requeue) and a second run pushes them (rea
   const out = execFileSync('git', ['--git-dir', bare, 'show', 'main:owner-voice/2026-12.jsonl'], { encoding: 'utf8' });
   assert.match(out, /that is wrong/);
   assert.match(out, /"label":"correction"/);
+});
+
+test('brief detection: markers anywhere and very long prompts are not owner turns; artifact comments are kept', () => {
+  assert.equal(OV.captureTurn({ session_id: 's', prompt: 'Please do X.\nREPORT-BACK BRO-1: line' }, { env: {}, now }), null);
+  assert.equal(OV.captureTurn({ session_id: 's', prompt: 'x '.repeat(1400) }, { env: {}, now }), null);
+  assert.ok(OV.captureTurn({ session_id: 's', prompt: '[Artifact comment sent to Claude] make the heading bigger' }, { env: {}, now }));
+});
+
+test('hook wrapper exits 0 on garbage stdin and never prints', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync('bash', [path.join(ROOT, '.claude/hooks/owner-voice-capture.sh')], { input: 'not json', env: { ...process.env, OWNER_VOICE_NO_SINK: '1', OWNER_VOICE_SPOOL_DIR: fs.mkdtempSync('/tmp/ov-') }, encoding: 'utf8' });
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout + r.stderr, '');
 });
