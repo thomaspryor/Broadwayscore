@@ -43,3 +43,41 @@ test('safeReplaceState caps writes under the browser limit and keeps the newest 
   _resetSafeReplaceState();
   delete globalThis.window;
 });
+
+test('a write held past the cap is flushed later, wakes subscribers, and is dropped after navigation', async () => {
+  const { JSDOM } = require('jsdom');
+  const dom = new JSDOM('', { url: 'http://localhost/nvp' });
+  globalThis.window = dom.window;
+  const realEvent = globalThis.Event;
+  globalThis.Event = dom.window.Event;
+  let events = 0;
+  dom.window.addEventListener('bsc:location-search', () => events++);
+  const real = Date.now;
+  let t = real();
+  Date.now = () => t;
+  const { safeReplaceState, _resetSafeReplaceState } = require('../../src/lib/safe-replace-state.ts');
+  _resetSafeReplaceState();
+  try {
+    for (let i = 0; i < 90; i++) safeReplaceState(`/nvp?q=${i}`);
+    assert.equal(safeReplaceState('/nvp?q=final'), false);
+    assert.notEqual(dom.window.location.search, '?q=final');
+    t += 10_100;
+    await new Promise((r) => setTimeout(r, 10_200));
+    assert.equal(dom.window.location.search, '?q=final');
+    assert.equal(events, 1);
+    // held write is dropped when the page changed meanwhile
+    _resetSafeReplaceState();
+    for (let i = 0; i < 90; i++) safeReplaceState(`/nvp?r=${i}`);
+    safeReplaceState('/nvp?r=late');
+    dom.window.history.pushState({}, '', '/other');
+    t += 10_100;
+    await new Promise((r) => setTimeout(r, 10_200));
+    assert.equal(dom.window.location.pathname, '/other');
+    assert.equal(dom.window.location.search, '');
+  } finally {
+    Date.now = real;
+    globalThis.Event = realEvent;
+    _resetSafeReplaceState();
+    delete globalThis.window;
+  }
+});

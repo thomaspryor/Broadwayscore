@@ -8,7 +8,7 @@ const WINDOW_MS = 10_000;
 const MAX_WRITES = 90; // under the browser cap of 100, leaving room for Next's own writes
 
 let stamps: number[] = [];
-let pending: { url: string; state: unknown } | null = null;
+let pending: { url: string; state: unknown; path: string } | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 function sameLocation(url: string, currentHref: string): boolean {
@@ -23,12 +23,17 @@ function prune(now: number) {
   stamps = stamps.filter((t) => now - t < WINDOW_MS);
 }
 
-function write(url: string, state: unknown, now: number) {
+// Same name as useLocationSearch's CHANGE_EVENT: a deferred write must wake its subscribers.
+const CHANGE_EVENT = 'bsc:location-search';
+
+function write(url: string, state: unknown, now: number): boolean {
   stamps.push(now);
   try {
     window.history.replaceState(state, '', url);
+    return true;
   } catch {
     /* SecurityError or old browser: the address bar is cosmetic, never crash the page */
+    return false;
   }
 }
 
@@ -41,9 +46,13 @@ function flush() {
     timer = setTimeout(flush, WINDOW_MS - (now - stamps[0]) + 1);
     return;
   }
-  const { url, state } = pending;
+  const { url, state, path } = pending;
   pending = null;
-  if (!sameLocation(url, window.location.href)) write(url, state, now);
+  // The user navigated elsewhere while this was held: do not rewrite the new page's URL.
+  if (path !== window.location.pathname) return;
+  if (!sameLocation(url, window.location.href) && write(url, state, now)) {
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  }
 }
 
 /** Returns true when the URL was written now, false when skipped or deferred. */
@@ -56,13 +65,12 @@ export function safeReplaceState(url: string, state: unknown = {}): boolean {
   const now = Date.now();
   prune(now);
   if (stamps.length >= MAX_WRITES) {
-    pending = { url, state };
+    pending = { url, state, path: window.location.pathname };
     if (!timer) timer = setTimeout(flush, WINDOW_MS - (now - stamps[0]) + 1);
     return false;
   }
   pending = null;
-  write(url, state, now);
-  return true;
+  return write(url, state, now);
 }
 
 /** Test hook. */
