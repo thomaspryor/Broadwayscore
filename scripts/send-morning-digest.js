@@ -1011,6 +1011,7 @@ async function routeInvariantViolations({ violations, subject, routeAlertFn = nu
   if (!Array.isArray(violations) || !violations.length) return null;
   // URLs and numbers vary day to day; one card per kind, keyed on the first kind (sorted) so a
   // day with an extra violation does not open a second card for the same problem.
+  // diacritic-guard-ok: keys our own ASCII invariant messages into a card id, never a show title
   const kind = (v) => String(v).replace(/https?:\/\/\S+/g, 'url').replace(/\d+/g, 'N').replace(/[^a-z]+/gi, '-').toLowerCase().slice(0, 60).replace(/-+$/, '');
   const kinds = [[...new Set(violations.map(kind))].sort()[0]];
   try {
