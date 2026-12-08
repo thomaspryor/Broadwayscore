@@ -337,3 +337,4 @@ landed-change-proof.yml  # BRO-7790 advisory daily proof audit; a missed run mak
 backfill-cast-web.yml  # BRO-7381 weekly cast fill, 25 shows; a missed week only delays cast data, no alert needed
 live-site-watch.yml  # BRO-8689 advisory daily live-site check (digest only until armed); the exempt-cron liveness sweep in the daily digest flags it if it stops starting, notify-failure on a crashed run
 ops-status-snapshot.yml  # BRO-8693 owner status dashboard feed every 30 min; the dashboard shows each section's age, so a missed run shows as stale data, no alert needed
+check-404-watch.yml  # BRO-7236 advisory daily 404 watch (digest only); the exempt-cron liveness sweep in the daily digest flags it if it stops starting, notify-failure on an unreadable-logs run
