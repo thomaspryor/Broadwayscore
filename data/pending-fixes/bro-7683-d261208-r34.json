@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261208-r34",
   "planId": "cbc4bc2a-b294-4e7a-8312-a6f536822be3",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T00:19:08.788Z",
   "submitter": {
     "name": null,
@@ -74,5 +74,19 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T00:24:45.199Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added henchmen-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added big-fish-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
