@@ -175,7 +175,41 @@ const CONTINUATION_PROMPTS = {
     + 'Check `git status`, `git log`, and STATE.md if present, continue the task to the end, land it, verify, and report on the card.',
 };
 
+const GAVE_UP_KINDS = new Set(['continuation-exhausted', 'continuation-unresumable', 'continuation-expired']);
+const UNLANDED_DIGEST_NAME = 'Dispatch: background jobs that ended without landing (24h)';
+
+/**
+ * BRO-8969: the daily digest row. `rate` is dispatch-health's
+ * computeJobLaneOutcomeRate over the last day (late landings already rescued);
+ * `reportRows` are bsc-reconcile's report rows. A job the runner gave up on
+ * (cap reached, too old, or nothing to resume into) is the owner's to look at,
+ * so that is an error; jobs that only ended badly and are being continued are
+ * a warn (counted, no action).
+ * @returns {{name: string, status: 'ok'|'warn'|'error', message: string, hint?: string, counts: object}}
+ */
+function summarizeUnlandedJobs({ rate, reportRows = [], nowMs, windowMs = 24 * 3600 * 1000 }) {
+  if (!Number.isFinite(nowMs)) throw new Error('summarizeUnlandedJobs requires nowMs');
+  const since = nowMs - windowMs;
+  const recent = (reportRows || []).filter((r) => r && Date.parse(r.ts) >= since && Date.parse(r.ts) <= nowMs);
+  const continued = new Set(recent.filter((r) => /-resume$/.test(String(r.kind)) && r.jobId).map((r) => r.jobId)).size;
+  const gaveUp = new Map();
+  for (const r of recent) if (GAVE_UP_KINDS.has(r.kind) && r.taskId) gaveUp.set(String(r.taskId), r.kind.replace('continuation-', ''));
+  const failed = (rate && rate.failed) || 0;
+  const stranded = (rate && rate.stranded) || 0;
+  const stoppedShort = (rate && rate.stoppedShort) || 0;
+  const ended = failed + stranded + stoppedShort;
+  const counts = { failed, stranded, stoppedShort, ended, continued, gaveUp: gaveUp.size };
+  const base = `${ended} ended without landing (${failed} failed or timed out, ${stranded} stranded, ${stoppedShort} stopped short); ${continued} continued automatically`;
+  if (gaveUp.size) {
+    const list = [...gaveUp].slice(0, 8).map(([t, why]) => `${String(t).replace(/^linear:/, '')} (${why})`).join(', ');
+    return { name: UNLANDED_DIGEST_NAME, status: 'error', counts,
+      message: `${base}; the runner gave up on ${gaveUp.size}: ${list}`,
+      hint: 'Each of those cards has a comment saying why. Re-dispatch it (linear-next.js --id BRO-N) or finish it by hand.' };
+  }
+  return { name: UNLANDED_DIGEST_NAME, status: ended ? 'warn' : 'ok', counts, message: base };
+}
+
 module.exports = {
-  planContinuations, CONTINUATION_PROMPTS,
+  planContinuations, CONTINUATION_PROMPTS, summarizeUnlandedJobs, GAVE_UP_KINDS, UNLANDED_DIGEST_NAME,
   LOOKBACK_MS, START_GRACE_MS, MAX_CONTINUATIONS_PER_TASK, CAP_WINDOW_MS,
 };

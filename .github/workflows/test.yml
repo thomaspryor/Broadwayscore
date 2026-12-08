@@ -3025,6 +3025,10 @@ on:
       # Autopilot v5 headless runner (task #459) — colocated tests in the main
       # unit batch; path-listed so a solo edit triggers CI.
       - 'scripts/bsc-reconcile.js'
+      # BRO-8969: continuation resume wrapper + canonical tab launcher; tests in
+      # scripts/bsc-reconcile.test.mjs and tests/unit/cmux-launch-guard.test.mjs.
+      - 'scripts/resume-headless-job.js'
+      - 'scripts/launch-claude-tab.js'
       # BRO-3925 (backlog-drain R4): Linear-'started' zombie sweep. Pure
       # logic lives in scripts/lib/linear-started-zombie-sweep.js (already
       # covered by the scripts/lib/** glob above); this test lives in

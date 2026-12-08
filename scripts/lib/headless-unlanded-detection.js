@@ -281,7 +281,8 @@ function findUnlandedJobDoneEntries(entries, { sinceMs = null, mainRepoCwd = nul
  */
 function makeStrandedLandedPredicate({ cwd } = {}) {
   let landings = null;
-  return function isStrandedShaLanded(sha, { afterMs = null } = {}) {
+  let rebaseCache = null;
+  return function isStrandedShaLanded(sha, { afterMs = null, taskId = null } = {}) {
     if (!cwd || !sha) return false;
     try {
       // landings.jsonl tip ONLY, never bare ancestry: a dirty-worktree strand
@@ -292,8 +293,30 @@ function makeStrandedLandedPredicate({ cwd } = {}) {
       // A fast-forward landing makes main's head equal the land tip, so a LATER
       // job can branch from that exact sha; only a landing recorded after this
       // job launched can be this job's work.
-      return landings.some((r) => r && r.tip === sha
-        && (afterMs == null || !(Date.parse(r.ts) < afterMs)));
+      if (landings.some((r) => r && r.tip === sha
+        && (afterMs == null || !(Date.parse(r.ts) < afterMs)))) return true;
+      // BRO-8969: land.yml rebases, so the landed tip is often a NEW sha and
+      // the exact-tip match above misses work that did reach main (12 of 32
+      // stranded rows in the 14d window, 2026-12-07). Fall back to the
+      // rebase-proof branch check, but only for a commit the job itself made
+      // (committed after launch), so a base commit is never "rescued".
+      if (afterMs == null || !/^[0-9a-f]{40}$/.test(String(sha))) return false;
+      // A tip landed BEFORE this launch is the base this job branched from.
+      if (landings.some((r) => r && r.tip === sha)) return false;
+      const ct = Number(execFileSync('git', ['-C', cwd, 'log', '-1', '--format=%ct', sha], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()) * 1000;
+      if (!(ct >= afterMs - 60 * 1000)) return false;
+      const broId = (/\bBRO-\d+\b/i.exec(String(taskId || '')) || [null])[0];
+      // Landed is permanent (origin/main never rewinds), so a yes is cached
+      // across runs: the check costs ~1s a row and the digest runs it daily.
+      const cacheFile = require('path').join(cwd, 'data', 'audit', 'stranded-landed-cache.json');
+      if (rebaseCache === null) { try { rebaseCache = JSON.parse(fs.readFileSync(cacheFile, 'utf8')) || {}; } catch { rebaseCache = {}; } }
+      // A no is only reused for 6h: the work can still land later.
+      if (rebaseCache[sha] === true) return true;
+      if (rebaseCache[sha] && Date.now() - Number(rebaseCache[sha].noAt) < 6 * 3600 * 1000) return false;
+      const landed = branchLandedDespiteRebase({ repo: cwd, branch: sha, broId, tips: landings.map((r) => r && r.tip).filter(Boolean) }).landed === true;
+      rebaseCache[sha] = landed ? true : { noAt: Date.now() };
+      try { fs.writeFileSync(cacheFile, JSON.stringify(rebaseCache)); } catch { /* cache is optional */ }
+      return landed;
     } catch { return false; }
   };
 }
@@ -327,7 +350,7 @@ function makeStrandedLandedPredicate({ cwd } = {}) {
  * @returns {{landed:boolean, reason:string}}
  */
 const MAX_CONTENT_TIE_FILES = 2000;
-function branchLandedDespiteRebase({ repo, branch, tips = [], upstream = 'origin/main' }) {
+function branchLandedDespiteRebase({ repo, branch, tips = [], upstream = 'origin/main', broId = null }) {
   const git = (args, input) => execFileSync('git', ['-C', repo, ...args], {
     encoding: 'utf8', input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024,
   });
@@ -358,8 +381,8 @@ function branchLandedDespiteRebase({ repo, branch, tips = [], upstream = 'origin
     git(['diff', '--quiet', upstream, branch, '--', ...files.map((f) => `:(literal)${f}`)]);
     return { landed: true, reason: `all ${files.length} changed file(s) identical on ${upstream}` };
   } catch { /* fall through to the subject signal */ }
-  const unaccounted = unaccountedBySubject({ git, branch, base, upstream, outstanding: outstanding.split('\n') });
-  if (unaccounted === 0) return { landed: true, reason: `every outstanding commit's ${branchBroId(branch)} subject is on ${upstream}` };
+  const unaccounted = unaccountedBySubject({ git, branch, base, upstream, outstanding: outstanding.split('\n'), broId });
+  if (unaccounted === 0) return { landed: true, reason: `every outstanding commit's ${broId || branchBroId(branch)} subject is on ${upstream}` };
   return { landed: false, reason: `${outstanding.split('\n').length} commit(s) not on ${upstream} and changed files differ` };
 }
 
@@ -369,8 +392,8 @@ function branchBroId(branch) {
 }
 
 /** Signal 3: how many outstanding commits main does NOT account for by subject (Infinity = signal unusable). */
-function unaccountedBySubject({ git, branch, base, upstream, outstanding }) {
-  const id = branchBroId(branch);
+function unaccountedBySubject({ git, branch, base, upstream, outstanding, broId = null }) {
+  const id = (broId && String(broId).toUpperCase()) || branchBroId(branch);
   if (!id || outstanding.length > 200) return Infinity;
   // subject -> [file-set key, ...] for every main commit since the merge-base.
   // A branch commit must match a main commit with the same subject AND the

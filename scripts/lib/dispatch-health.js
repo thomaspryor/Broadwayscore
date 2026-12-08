@@ -349,7 +349,7 @@ function computeJobLaneOutcomeRate(entries, { nowMs, windowDays = DEFAULTS.windo
       // stranded row's tip has since landed; if so it was a late landing,
       // not a failure.
       else if (last.event === JOB_EVENTS.STRANDED && last.sha && !last.dirty && typeof isStrandedShaLanded === 'function'
-        && isStrandedShaLanded(last.sha, { afterMs: launch.ts })) outcome = 'done';
+        && isStrandedShaLanded(last.sha, { afterMs: launch.ts, taskId })) outcome = 'done';
       else if (last.event === JOB_EVENTS.STOPPED_SHORT) outcome = 'stoppedShort';
       else if (last.event === JOB_EVENTS.STRANDED) outcome = 'stranded';
       // BRO-6430: a disk-pressure ABANDONED means bsc-runner refused the

@@ -110,3 +110,26 @@ test('kinds this module does not own are left alone', () => {
   for (const end of [orphaned, memCap, blocked]) assert.equal(plan([spawned('j1', 100), end]).length, 0, end.event);
   assert.equal(plan([abandonedDisk('j1', 5)]).length, 0, 'a job that never spawned is not an attempt');
 });
+
+// BRO-8969 part 3: the daily digest row.
+test('digest row: gave-up jobs are an error naming the cards; continued-only is a warn; nothing is ok', () => {
+  const { summarizeUnlandedJobs } = require('../../scripts/lib/job-continuation.js');
+  const nowMs = Date.parse('2026-12-08T12:00:00Z');
+  const at = (h) => new Date(nowMs - h * 3600 * 1000).toISOString();
+  const rate = { failed: 2, stranded: 1, stoppedShort: 0 };
+  const rows = [
+    { ts: at(1), kind: 'timeout-resume', taskId: 'linear:BRO-1', jobId: 'j1' },
+    { ts: at(2), kind: 'stranded-resume', taskId: 'linear:BRO-2', jobId: 'j2' },
+    { ts: at(3), kind: 'continuation-exhausted', taskId: 'linear:BRO-3', jobId: 'j3' },
+    { ts: at(30), kind: 'continuation-unresumable', taskId: 'linear:BRO-4', jobId: 'j4' }, // older than a day
+    { ts: at(1), kind: 'continuation-landed', taskId: 'linear:BRO-5', jobId: 'j5' }, // landed is not giving up
+  ];
+  const r = summarizeUnlandedJobs({ rate, reportRows: rows, nowMs });
+  assert.equal(r.status, 'error');
+  assert.deepEqual(r.counts, { failed: 2, stranded: 1, stoppedShort: 0, ended: 3, continued: 2, gaveUp: 1 });
+  assert.match(r.message, /3 ended without landing/);
+  assert.match(r.message, /BRO-3 \(exhausted\)/);
+  assert.doesNotMatch(r.message, /BRO-4|BRO-5/);
+  assert.equal(summarizeUnlandedJobs({ rate, reportRows: rows.slice(0, 2), nowMs }).status, 'warn');
+  assert.equal(summarizeUnlandedJobs({ rate: { failed: 0, stranded: 0, stoppedShort: 0 }, reportRows: [], nowMs }).status, 'ok');
+});
