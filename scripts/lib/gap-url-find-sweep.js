@@ -36,7 +36,7 @@ const DEFAULTS = Object.freeze({
   concurrency: 4,
   serpMax: 3000, // ~ $2.70 at 10 credits x $0.00009 a credit
   bdMax: 300,
-  maxPasses: 4, // 3 clean passes + one for a pass an index outage spoiled
+  maxPasses: 3, // 2 clean passes (URL_FIND k, owner 2026-12-08) + one for a pass an index outage spoiled
   passGapBaseH: 12,
   roundMin: 60, // the run lock is held one round at a time (opening-window lane and nightly get it between)
   acceptMax: 400,
@@ -109,7 +109,7 @@ function stopDecision(s) {
   if (s.limited && s.passesDone >= 1) return out('SWEEP_LIMIT run: one bounded pass');
   if (s.passesDone >= s.maxPasses) return out(`${s.maxPasses} passes done`);
   // One idle pass can be reviews still inside a longer backoff (an older no-gain streak): two in a row cannot.
-  if ((s.idlePasses || 0) >= 2) return out('two passes in a row attempted nothing (every review searched 3 times, found, or parked)');
+  if ((s.idlePasses || 0) >= 2) return out('two passes in a row attempted nothing (every review exhausted after 2 clean passes, found, or parked)');
   return { stop: false, why: null, failure: false };
 }
 

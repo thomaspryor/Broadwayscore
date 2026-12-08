@@ -280,7 +280,11 @@ const CATCH_UP_CAP = 20; // the account cap is 40 running jobs: a post-window fl
  * per release (the rest wait for their own next cron). runsSinceFrozen: Map file -> runs created at/after frozenAt;
  * cronsByFile: Map file -> cron expressions; fires(exprs, fromMs, toMs) -> fire times (cron-fire-rate.expectedFireTimes).
  */
-const CATCH_UP_NEVER = /broadcast|newsletter|email|social|digest|reddit|notify|push-notif/i;
+const CATCH_UP_NEVER = /broadcast|newsletter|email|mail|social|digest|reddit|notif|welcome|^send-/i;
+// A file name misses jobs like money-welcome.yml or btc-results-preview.yml (BRO-8902 drill 2026-12-08), so the
+// workflow's own text counts too: running any scripts/send-*.js, or a script that emails readers, is a send path.
+const SENDS_TO_PEOPLE_TEXT = /scripts\/(?:lib\/)?(?:send-[\w-]+|[\w-]*welcome[\w-]*|notify-feedback-outcomes)\.js/;
+function sendsToPeople(file, text) { return CATCH_UP_NEVER.test(file) || SENDS_TO_PEOPLE_TEXT.test(text || ''); }
 function catchUpTargets({ released, workflows, runsSinceFrozen, cronsByFile, fromMs, toMs, fires, cap = CATCH_UP_CAP }) {
   const byFile = new Map(workflows.map((w) => [w.file, w]));
   const out = [];
@@ -291,7 +295,7 @@ function catchUpTargets({ released, workflows, runsSinceFrozen, cronsByFile, fro
     if (!w.triggers.schedule) { skipped.push({ file: f, why: 'no-schedule' }); continue; }
     if (!w.triggers.dispatch) { skipped.push({ file: f, why: 'not-dispatchable' }); continue; }
     if (w.requiredInputs) { skipped.push({ file: f, why: 'required-inputs' }); continue; }
-    if (CATCH_UP_NEVER.test(f)) { skipped.push({ file: f, why: 'sends-to-people' }); continue; } // rule 17: a catch-up never fires email, broadcast or social sends
+    if (w.sendsToPeople || CATCH_UP_NEVER.test(f)) { skipped.push({ file: f, why: 'sends-to-people' }); continue; } // rule 17: a catch-up never fires email, broadcast or social sends
     if ((runsSinceFrozen.get(f) || 0) > 0) { skipped.push({ file: f, why: 'ran-during-freeze' }); continue; }
     if (cronsByFile && fires) {
       const exprs = cronsByFile.get(f) || [];
@@ -321,6 +325,7 @@ function auditDisabled({ states, ledger, exempt = new Set(), ledgerKnown = true 
 }
 
 module.exports = {
+  sendsToPeople,
   auditDisabled, releaseSome,
   NEVER_FREEZE, NEVER_FREEZE_PATTERN, PRESS_NIGHT_FREEZABLE_CRITICAL, MAX_FREEZE_HOURS, STUCK_GRACE_MIN,
   parseCriticalCrons, planFreeze, restrictToOnly, clampHours, buildLedger, beginFreeze, recordDisabled, recordFailedDisable, ledgerFiles,

@@ -4,7 +4,7 @@
  * over every historic open review, separate from the nightly.
  *
  * The nightly does ~50 link searches a night, so 2,685 historic reviews x 3
- * clean passes (gap-route-exhaustion K=3, what gap-terminal needs before it can
+ * clean passes (gap-route-exhaustion K=2 since 2026-12-08, was 3; what gap-terminal needs before it can
  * close a review) took 30+ nights. The sweep runs N driver processes at once
  * (gap-recovery-driver.js --shard=i/N --strategy=URL_FIND --historic-only), each
  * over a disjoint reviewKey-hash shard with its own slice of ONE hard spend cap.
@@ -26,7 +26,7 @@
  * At the end (full sweep only): gap-terminal.js dry run + --owner-batch.
  *
  * Env: SWEEP_CONCURRENCY (4)  SWEEP_SERP_MAX (3000 live SERP queries)  SWEEP_BD_MAX (300 Bright Data requests)
- *      SWEEP_LIMIT (0 = all)  SWEEP_MAX_PASSES (4)  SWEEP_PASS_GAP_H (12)  SWEEP_ROUND_MIN (60)  SWEEP_OPENING_YIELD_MIN (20)
+ *      SWEEP_LIMIT (0 = all)  SWEEP_MAX_PASSES (3)  SWEEP_PASS_GAP_H (12)  SWEEP_ROUND_MIN (60)  SWEEP_OPENING_YIELD_MIN (20)
  *      SWEEP_ACCEPT_MAX (400 accepted reviews, split across shards)  SWEEP_STATE_PATH
  * Log (--detach): ~/Library/Logs/broadwayscore/gap-url-find-sweep.log
  * Exit: 0 ok, 1 failed, 3 kill switch / lock never free.

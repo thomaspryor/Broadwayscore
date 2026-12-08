@@ -341,3 +341,15 @@ test('CLI: --only rejects unknown/never-freeze/blank names and refuses while a f
   fs.writeFileSync(ledger, JSON.stringify({ status: 'frozen', frozenAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 3600e3).toISOString(), disabled: ['x.yml'], pending: [] }));
   assert.equal(run('--only=audit-time-bomb-tests.yml').status, 2);
 });
+
+test('catch-up skips every real workflow that runs a send script, whatever its file is called (BRO-8902 drill)', () => {
+  const dir = '.github/workflows';
+  const files = fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x));
+  const sendRe = /node\s+scripts\/(?:lib\/)?send-[\w-]+\.js/;
+  const senders = files.filter((x) => x !== 'test.yml' && sendRe.test(fs.readFileSync(`${dir}/${x}`, 'utf8')));
+  assert.ok(senders.includes('money-welcome.yml') && senders.includes('btc-results-preview.yml'), 'fixture: known send jobs found');
+  const wf = (file) => ({ file, triggers: { schedule: true, dispatch: true }, requiredInputs: false, sendsToPeople: f.sendsToPeople(file, fs.readFileSync(`${dir}/${file}`, 'utf8')) });
+  const r = f.catchUpTargets({ released: senders, workflows: senders.map(wf), runsSinceFrozen: new Map() });
+  assert.deepEqual(r.targets, [], `send jobs a catch-up would fire: ${r.targets.join(', ')}`);
+  assert.equal(f.sendsToPeople('update-x.yml', 'run: node scripts/update-x.js'), false, 'an ordinary job still catches up');
+});

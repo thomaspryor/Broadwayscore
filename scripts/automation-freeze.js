@@ -121,12 +121,12 @@ function applyPartialRelease({ ledger, files, io }) {
   return next;
 }
 
-/** requiredInputs: conservative text check (any `required: true` input makes a bare dispatch unsafe). */
+/** requiredInputs: conservative text check (any `required: true` input makes a bare dispatch unsafe). sendsToPeople: lib.sendsToPeople (catch-up never fires it). */
 function withRequiredInputs(workflows, dir) {
   return workflows.map((w) => {
     let text = '';
     try { text = fs.readFileSync(path.join(dir, w.file), 'utf8'); } catch { /* gone */ }
-    return { ...w, requiredInputs: /required:\s*true/.test(text) };
+    return { ...w, requiredInputs: /required:\s*true/.test(text), sendsToPeople: lib.sendsToPeople(w.file, text) };
   });
 }
 

@@ -123,12 +123,12 @@ test('url-find progress: union of live rows, errors and paid skips do not count;
   assert.equal(UF.urlFindProgress([row(all, '2026-11-09T01:00:00Z', 'non_evidence')]).missing.length, UF.METHODS.length);
   assert.equal(UF.urlFindEligibility([row({ AGG_LINK: 'no_candidates' }, '2026-11-10T06:00:00Z')], { nowMs: now }).reason, 'url_find_cooldown');
   assert.equal(UF.urlFindEligibility([row({ AGG_LINK: 'no_candidates' }, '2026-11-09T06:00:00Z')], { nowMs: now }).ok, true);
-  // BRO-8739: one complete pass is not exhausted: K=3 clean passes are (gap-route-exhaustion), else gap-terminal can never close it
+  // BRO-8739: one complete pass is not exhausted: K=2 clean passes are (3 until owner decision 2026-12-08) (gap-route-exhaustion), else gap-terminal can never close it
   assert.equal(UF.urlFindEligibility([row(all, '2026-11-09T06:00:00Z')], { nowMs: now }).ok, true);
   assert.equal(UF.urlFindEligibility([row(all, '2026-11-08T06:00:00Z'), row(all, '2026-11-09T06:00:00Z')], { nowMs: now }).ok, true);
   const clean = (ts) => ({ ...row(all, ts), reason: 'url_not_found' }); // gap-route-exhaustion cleanAttempt
-  assert.equal(UF.urlFindEligibility([clean('2026-11-08T06:00:00Z'), clean('2026-11-09T06:00:00Z')], { nowMs: now }).ok, true);
-  assert.equal(UF.urlFindEligibility([clean('2026-11-07T06:00:00Z'), clean('2026-11-08T06:00:00Z'), clean('2026-11-09T06:00:00Z')], { nowMs: now }).reason, 'url_find_exhausted');
+  assert.equal(UF.urlFindEligibility([clean('2026-11-09T06:00:00Z')], { nowMs: now }).ok, true);
+  assert.equal(UF.urlFindEligibility([clean('2026-11-08T06:00:00Z'), clean('2026-11-09T06:00:00Z')], { nowMs: now }).reason, 'url_find_exhausted');
   // ...and a ceiling: passes that never count as clean (SERP refusal under an untrusted policy) stop after URL_FIND_MAX_COMPLETE_PASSES
   const untrusted = (ts) => ({ ...row({ ...all, SERP: 'candidates_refused' }, ts), detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: -1, serpPolicy: UF.SERP_POLICY, methods: { ...all, SERP: 'candidates_refused' } } });
   const many = Array.from({ length: UF.URL_FIND_MAX_COMPLETE_PASSES }, (_, i) => untrusted(`2026-11-0${i + 1}T06:00:00Z`));

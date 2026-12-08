@@ -278,3 +278,15 @@ test('BRO-8968: a slug collision does not queue the never-added id for gather', 
   assert.equal(addShowRowIsPresent(show, { ok: false, reason: 'add-show: missing required field "venue"' }), false, 'unrelated refusal');
   assert.equal(addShowRowIsPresent({}, { ok: false, reason: 'add-show: id "undefined" already exists' }), false, 'row without an id');
 });
+
+test('BRO-8968: the predicate reads the REAL applyAddShow refusals (a reworded message must fail here)', () => {
+  const { addShowRowIsPresent } = require('./add-show-action.js');
+  const show = { ...base() };
+  const idHeld = applyAddShow([{ id: show.id, slug: 'other' }], { show });
+  const slugHeld = applyAddShow([{ id: 'other', slug: show.slug }], { show });
+  assert.equal(idHeld.ok, false);
+  assert.equal(slugHeld.ok, false);
+  assert.equal(addShowRowIsPresent(show, idHeld), true, 'id already present: a rerun gathers it');
+  assert.equal(addShowRowIsPresent(show, slugHeld), false, 'slug held by another row: id never written');
+  assert.equal(addShowRowIsPresent(show, applyAddShow([], { show })), true, 'fresh add');
+});
