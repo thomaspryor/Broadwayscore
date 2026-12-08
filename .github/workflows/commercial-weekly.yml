@@ -168,7 +168,7 @@ jobs:
     needs: batch-research
     if: always() && inputs.skip_sweep != true
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -197,7 +197,9 @@ jobs:
         # and queue a cited candidate in commercial-pending-review.json. Never writes commercial.json; the daily
         # pending job verifies the cited sec.gov filing and applies it. The log lists every show searched and each hit.
         if: inputs.dry_run != true
-        run: node scripts/search-edgar-form-d.js --report=/tmp/edgar-form-d-report.json
+        # The script stops itself after 12 minutes (newest shows first, each hit saved as found); the shell timeout
+        # is the backstop so a hung request can never use up the job's time and skip the sweep and commit below.
+        run: timeout 900 node scripts/search-edgar-form-d.js --max-minutes=12 --report=/tmp/edgar-form-d-report.json
         # lint-allow-swallow: advisory discovery; a failed search leaves the pending queue unchanged and the next weekly run retries
         continue-on-error: true
 
@@ -252,7 +254,7 @@ jobs:
           PUSH_RECONCILE_MERGED_JSON: '1'
           # BRO-123: same root cause as the batch-research push above — default
           # 240s deadline self-aborting after ~2 real cycles. This job has only
-          # a 20min timeout (sweep itself is lightweight, ~3min), so 480s
+          # a 35min timeout (sweep ~3min, EDGAR search capped at 15min), so 480s
           # (not the 600s used on longer jobs) to leave real buffer.
           PUSH_DEADLINE_SEC: '480'
           # BRO-3068: lower push-with-retry.sh's per-attempt network cap from

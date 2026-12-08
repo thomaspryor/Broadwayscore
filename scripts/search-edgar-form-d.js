@@ -7,7 +7,10 @@
  * EDGAR for its Form D and queue a cited candidate in data/commercial-pending-review.json. It never writes
  * commercial.json: the pending path (commercial-pending-daily) verifies the cited filing and applies it.
  *
- * Usage: node scripts/search-edgar-form-d.js [--dry-run] [--limit=N] [--show=id] [--report=path]
+ * Newest productions first. Stops at --max-minutes (default 12) so the weekly job's timeout never cuts it off, and
+ * saves each queued row as it is found. Shows left over roll to the next run.
+ *
+ * Usage: node scripts/search-edgar-form-d.js [--dry-run] [--limit=N] [--show=id] [--report=path] [--max-minutes=N]
  */
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
@@ -15,7 +18,9 @@ const path = require('path');
 const { isCommercialScope } = require('./lib/commercial-scope');
 const { carryHumanReviewHold } = require('./lib/commercial-apply-gate');
 const { searchFormDFilings, parseFormDFiling } = require('./lib/sec-edgar-scraper');
-const { needsCapitalization, pickBestFiling, buildPendingRow } = require('./lib/edgar-form-d-search');
+const {
+  needsCapitalization, pickBestFiling, buildPendingRow, BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed,
+} = require('./lib/edgar-form-d-search');
 
 const DATA = path.join(__dirname, '..', 'data');
 const PENDING = path.join(DATA, 'commercial-pending-review.json');
@@ -36,35 +41,53 @@ async function main() {
   let pending = { generatedAt: null, shows: {} };
   try { pending = JSON.parse(fs.readFileSync(PENDING, 'utf8')); if (!pending.shows) pending.shows = {}; } catch { /* none yet */ }
 
-  const targets = shows.filter((s) => (!only || s.id === only) && inScope(s))
-    .filter((s) => needsCapitalization(commercial[s.id] || commercial[s.slug]))
+  const targets = orderTargets(shows.filter((s) => (!only || s.id === only) && inScope(s))
+    .filter((s) => needsCapitalization(commercial[s.id] || commercial[s.slug])))
     .slice(0, limit);
-  const report = { searched: [], hits: [], queued: [], skippedPending: [] };
+  const report = { searched: [], hits: [], queued: [], skippedPending: [], leftForNextRun: [] };
+  const maxMinutes = parseFloat(arg('max-minutes')) || 12;
+  const started = Date.now();
+  const savePending = () => {
+    if (DRY) return;
+    pending.generatedAt = new Date().toISOString();
+    fs.writeFileSync(`${PENDING}.tmp`, JSON.stringify(pending, null, 2) + '\n');
+    fs.renameSync(`${PENDING}.tmp`, PENDING); // atomic: a stopped run never leaves half a file
+  };
+  const saveReport = () => { if (arg('report')) fs.writeFileSync(arg('report'), JSON.stringify(report, null, 1)); };
 
-  for (const show of targets) {
+  for (const [i, show] of targets.entries()) {
+    if (deadlinePassed(started, maxMinutes)) {
+      report.leftForNextRun = targets.slice(i).map((s) => s.id);
+      console.log(`  time limit (${maxMinutes} min) reached: ${report.leftForNextRun.length} show(s) left for the next run`);
+      break;
+    }
     let filings = [];
-    try { filings = await searchFormDFilings({ showName: show.title }); } catch (e) { report.searched.push({ id: show.id, error: e.message }); continue; }
+    try {
+      filings = await searchFormDFilings({ showName: show.title, patterns: BROADWAY_PRODUCTION_PATTERNS });
+    } catch (e) {
+      report.searched.push({ id: show.id, error: e.message });
+      console.log(`  searched ${show.id}: ERROR ${e.message}`);
+      continue;
+    }
     const candidates = [];
     for (const filing of filings.slice(0, 4)) {
       try { candidates.push({ filing, parsed: await parseFormDFiling(filing.filingUrl) }); } catch { /* unreadable filing: skip */ }
     }
     report.searched.push({ id: show.id, title: show.title, filings: filings.length });
+    console.log(`  searched ${show.id}: ${filings.length} Form D filing(s) under the show name`);
     const hit = pickBestFiling(show, candidates);
     if (!hit) continue;
     report.hits.push({ id: show.id, capitalization: hit.cap.amount, basis: hit.cap.basis, url: hit.filing.filingUrl });
+    console.log(`  HIT ${show.id}: $${hit.cap.amount.toLocaleString('en-US')} (${hit.cap.basis}) ${hit.filing.filingUrl}`);
     if (pending.shows[show.id] || (show.slug && pending.shows[show.slug])) { report.skippedPending.push(show.id); continue; }
     pending.shows[show.id] = carryHumanReviewHold(pending.shows[show.id], buildPendingRow(show, hit));
     report.queued.push(show.id);
+    savePending(); // saved as found, so a later stop keeps it
+    saveReport();
   }
 
-  if (!DRY && report.queued.length) {
-    pending.generatedAt = new Date().toISOString();
-    fs.writeFileSync(PENDING, JSON.stringify(pending, null, 2) + '\n');
-  }
-  for (const s of report.searched) console.log(`  searched ${s.id}: ${s.error ? 'ERROR ' + s.error : s.filings + ' Form D filing(s) under the show name'}`);
-  for (const h of report.hits) console.log(`  HIT ${h.id}: $${h.capitalization.toLocaleString('en-US')} (${h.basis}) ${h.url}`);
-  console.log(`[search-edgar-form-d] searched ${report.searched.length} uncited production(s), ${report.hits.length} cited hit(s), ${report.queued.length} queued for pending review${DRY ? ' (dry run, nothing written)' : ''}`);
-  if (arg('report')) fs.writeFileSync(arg('report'), JSON.stringify(report, null, 1));
+  console.log(`[search-edgar-form-d] searched ${report.searched.length} of ${targets.length} uncited production(s) in ${((Date.now() - started) / 60000).toFixed(1)} min, ${report.hits.length} cited hit(s), ${report.queued.length} queued for pending review${DRY ? ' (dry run, nothing written)' : ''}`);
+  saveReport();
 }
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exitCode = 1; });

@@ -58,3 +58,32 @@ test('an unparseable filing date is not in the window', () => {
   assert.equal(m.filingInWindow('date n/a', '2025-04-01'), false);
   assert.equal(m.filingInWindow('2025-02-01', '2025-04-01'), true);
 });
+
+// BRO-9017 timeout fix: the weekly search must finish inside its step, newest shows first.
+test('orderTargets puts the newest production first and undated ones last', () => {
+  const out = m.orderTargets([
+    { id: 'old', openingDate: '2024-03-01' },
+    { id: 'undated' },
+    { id: 'previews', previewsStartDate: '2026-11-01' },
+    { id: 'new', openingDate: '2026-12-01' },
+  ]).map((s) => s.id);
+  assert.deepEqual(out, ['new', 'previews', 'old', 'undated']);
+});
+test('orderTargets does not change the list it was given', () => {
+  const input = [{ id: 'a', openingDate: '2020-01-01' }, { id: 'b', openingDate: '2026-01-01' }];
+  m.orderTargets(input);
+  assert.deepEqual(input.map((s) => s.id), ['a', 'b']);
+});
+test('deadlinePassed stops at the limit and never without one', () => {
+  const start = 1_000_000;
+  assert.equal(m.deadlinePassed(start, 12, start + 11 * 60000), false);
+  assert.equal(m.deadlinePassed(start, 12, start + 12 * 60000), true);
+  assert.equal(m.deadlinePassed(start, NaN, start + 1e9), false);
+});
+test('the search patterns are Broadway production names only (no tour or development companies)', () => {
+  assert.ok(m.BROADWAY_PRODUCTION_PATTERNS.length <= 5);
+  for (const p of m.BROADWAY_PRODUCTION_PATTERNS) {
+    assert.ok(p.includes('{show}'));
+    assert.doesNotMatch(p, /tour|development|national|limited partnership/i);
+  }
+});

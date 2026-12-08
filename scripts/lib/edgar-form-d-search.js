@@ -121,4 +121,27 @@ function buildPendingRow(show, hit, now = new Date().toISOString()) {
   };
 }
 
-module.exports = { entityMatchesShow, filingInWindow, filingCapitalization, needsCapitalization, pickBestFiling, buildPendingRow, tokens };
+// BRO-9017: the Broadway-production subset of sec-edgar-scraper's BROADWAY_LLC_PATTERNS. Each pattern is one EDGAR
+// request at a 1s floor; the full 13-pattern list (touring, development, LP variants) took ~33s a show and ran the
+// weekly sweep job out of time (run 48175612273). Touring and development entities are other runs anyway.
+const BROADWAY_PRODUCTION_PATTERNS = ['{show}', '{show} Broadway', '{show} LLC', '{show} Broadway LLC', '{show} Broadway Ltd Liability Co'];
+
+function startOf(show) {
+  const t = Date.parse(show.openingDate || show.previewsStartDate || '');
+  return Number.isFinite(t) ? t : -Infinity;
+}
+
+/** Newest productions first (opening, else first preview); undated last, so new shows are always searched first. */
+function orderTargets(shows) {
+  return [...shows].sort((a, b) => startOf(b) - startOf(a));
+}
+
+/** True once maxMinutes have passed since startMs. */
+function deadlinePassed(startMs, maxMinutes, nowMs = Date.now()) {
+  return Number.isFinite(maxMinutes) && nowMs - startMs >= maxMinutes * 60000;
+}
+
+module.exports = {
+  entityMatchesShow, filingInWindow, filingCapitalization, needsCapitalization, pickBestFiling, buildPendingRow, tokens,
+  BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed,
+};
