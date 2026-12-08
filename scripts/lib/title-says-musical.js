@@ -70,4 +70,25 @@ function knownShowType(title, listingGenre) {
 // requires one on every non-announced row). One list for every stub builder (BRO-7146).
 const VALID_SHOW_TYPES = new Set(['play', 'musical', 'opera', 'special']);
 
-module.exports = { titleSaysMusical, showTypeFor, knownShowType, VALID_SHOW_TYPES };
+/**
+ * Does a show's own description (producer copy) call it a musical? BRO-9025:
+ * TodayTix listed "The Conversation" (Joshua Henry, Astor Place 2026) under
+ * "Plays" while its own copy read "one unflinching musical portrait", so
+ * discovery typed it play. Only the noun or a genre compound counts:
+ * "a new musical.", "a Canadian musical, written by", "hip-hop musical about",
+ * "musical portrait", "musical parody". Adjective uses stay out: "musical
+ * partnership", "musical numbers", "musical prowess", "musical theme",
+ * "magical, musical quest". "Play with music" / "musical play" are plays.
+ */
+function descriptionSaysMusical(text) {
+  const t = String(text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  if (!/(?<![-\w])musical\b/i.test(t)) return false;
+  if (/\bplay with (?:music|songs)\b|\bmusical play\b/i.test(t)) return false;
+  // Genre compounds that name the show itself.
+  if (/(?<![-\w])musical (?:portrait|parody|adaptation|comedy|revue|experience|road trip|fable|odyssey)\b/i.test(t)) return true;
+  // The noun: "musical" closing a clause, or followed by a word that
+  // continues the billing ("musical about", "musical based on").
+  return /(?<![-\w])musical(?:\s*[.,;:!?)\u2014\u2013]|\s*$|\s+(?:about|based|by|from|with|starring|written|featuring|set|packed|inspired|that|which|where|for|celebrating|exploring|following|telling|tells)\b)/i.test(t);
+}
+
+module.exports = { descriptionSaysMusical, titleSaysMusical, showTypeFor, knownShowType, VALID_SHOW_TYPES };

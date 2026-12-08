@@ -143,7 +143,7 @@ for (const t of Object.values(BROADWAY_THEATERS)) {
   for (const alias of t.aliases || []) BROADWAY_HOUSE_NAMES.add(normalizeBroadwayVenue(alias));
 }
 const { classifyShow } = require('./lib/classify-show');
-const { titleSaysMusical, knownShowType } = require('./lib/title-says-musical');
+const { titleSaysMusical, knownShowType, descriptionSaysMusical } = require('./lib/title-says-musical');
 const { scrapePlaybillOBData, checkSilentRot } = require('./lib/playbill-ob-schedule');
 const { scrapePlaybillBroadwayData, checkSilentRot: checkBroadwaySilentRot, titleCaseFromAllCaps } = require('./lib/playbill-broadway-schedule');
 const { normalizeShowTitle, buildVenueVocabulary, buildKnownWriters } = require('./lib/show-title-normalize');
@@ -3158,8 +3158,16 @@ async function discoverShows() {
         detectedType = 'musical';
         if (confidence === 'low') confidence = 'high';
       } else if (show.todayTixCategory === 'Plays') {
-        detectedType = 'play';
-        if (confidence === 'low') confidence = 'high';
+        // BRO-9025: TodayTix files some new musicals under "Plays" (The
+        // Conversation, Parcel From America). The show's own copy wins when
+        // it names itself a musical, or its title does.
+        if (titleSaysMusical(show.title) || descriptionSaysMusical(show.description)) {
+          detectedType = 'musical';
+          if (confidence === 'low') confidence = 'medium';
+        } else {
+          detectedType = 'play';
+          if (confidence === 'low') confidence = 'high';
+        }
       } else if (['Dance', 'Cabaret', 'Immersive Experiences', 'Opera', 'Circus and Magic', 'Concerts'].includes(show.todayTixCategory)) {
         // Non-musical/play categories → 'special' (avoids misclassifying ballet as musical, etc.)
         detectedType = 'special';

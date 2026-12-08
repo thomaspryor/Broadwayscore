@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { titleSaysMusical } = require('./title-says-musical.js');
+const { titleSaysMusical, descriptionSaysMusical } = require('./title-says-musical.js');
 
 test('titles ending in "musical" are musicals; a leading "Musical" is not', () => {
   for (const t of ['Death Note The Musical', 'Trainspotting the musical', 'GOD IS A WOMAN THE MUSICAL', 'Copperfield! The New Musical',
@@ -57,4 +57,41 @@ _t('knownShowType: a "Revival" label alone leaves the type unknown, and a later 
   _assert.equal(k('Bluebirds', 'Revival'), null);
   _assert.equal(k('Bluebirds', 'Drama'), 'play');
   _assert.equal(k('Bluebirds', 'Musicals'), 'musical');
+});
+
+// BRO-9025: TodayTix listed new musicals under "Plays"; discovery now checks
+// the show's own description. Real synopses from shows.json.
+test('descriptionSaysMusical: producer copy that names the show a musical', () => {
+  for (const d of [
+    'The Conversation in New York City follows one unique path toward love in one unflinching musical portrait that is not to be missed.',
+    'A heartwarming Christmas musical about community, kindness, and hope.',
+    'Billy Bishop Goes to War is a Canadian musical, written by John MacLachlan Gray.',
+    'NERO is a thrilling new musical that reimagines one of history’s most notorious emperors.',
+    'An interactive musical parody with celebrity impersonators.',
+    'A funny, heartfelt hip-hop musical about identity, family, and culture.',
+    'Label•less is a new musical experience that gives voice to ...',
+    'A new musical.',
+  ]) assert.equal(descriptionSaysMusical(d), true, d);
+});
+
+test('descriptionSaysMusical: adjective uses and plays with music stay out', () => {
+  for (const d of [
+    'Sister Rosetta Tharpe, the godmother of rock and roll, and her musical partnership with Marie Knight.',
+    'A purveyor of humour and musical prowess, who could lay claim to ...',
+    'The ensemble features a cast performing elaborate musical numbers and dance routines.',
+    'Frederick sets him a fiendishly difficult musical theme to improvise upon.',
+    'A fun-filled, magical, musical quest for all the family.',
+    'This Tony-winning imaginative and musical play, based on the best-selling novel.',
+    'A play with music about two sisters.',
+    'This rich musical culture crossed the Atlantic.',
+    '',
+    null,
+  ]) assert.equal(descriptionSaysMusical(d), false, String(d));
+});
+
+test('discover-new-shows wires descriptionSaysMusical into the TodayTix "Plays" branch', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../discover-new-shows.js', import.meta.url), 'utf8');
+  const branch = src.slice(src.indexOf("todayTixCategory === 'Plays'"), src.indexOf("todayTixCategory === 'Plays'") + 600);
+  assert.match(branch, /descriptionSaysMusical\(show\.description\)/);
 });
