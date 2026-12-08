@@ -69,7 +69,7 @@ function cleanFileRegressions(root) {
   const out = [];
   for (const rel of CLEAN_FILES) {
     const abs = path.join(root, rel);
-    if (!fs.existsSync(abs)) continue;
+    if (!fs.existsSync(abs)) { out.push({ file: rel, line: 0, px: 0, text: 'missing: CLEAN_FILES entry no longer exists (rename it here)' }); continue; }
     for (const v of findViolations(fs.readFileSync(abs, 'utf8'))) out.push({ file: rel, ...v });
   }
   return out;

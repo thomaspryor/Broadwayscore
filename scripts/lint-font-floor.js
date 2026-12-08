@@ -7,6 +7,8 @@
  * Raising them is a visual change that needs per-section visual QA, so it is done section by section.
  *
  * Usage: node scripts/lint-font-floor.js [--json] [--list] [--root=DIR]
+ * Files already raised (CLEAN_FILES in lib/font-floor.js) print REGRESSION here; the blocking check is
+ * tests/unit/lint-font-floor.test.mjs, this script still exits 0.
  * Exempt a decorative use with `font-floor-ok: <reason>` on the same line (or the line above).
  */
 const path = require('path');
