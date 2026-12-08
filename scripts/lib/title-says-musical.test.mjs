@@ -84,6 +84,11 @@ test('descriptionSaysMusical: adjective uses and plays with music stay out', () 
     'This Tony-winning imaginative and musical play, based on the best-selling novel.',
     'A play with music about two sisters.',
     'This rich musical culture crossed the Atlantic.',
+    // Reviewer probes: negations and other shows named in a play's copy.
+    'This is not a musical.',
+    'Unlike a typical musical, this play is a drama.',
+    'From the creators of the hit musical, a new drama about Salieri.',
+    'Inspired by the Broadway musical, a new play.',
     '',
     null,
   ]) assert.equal(descriptionSaysMusical(d), false, String(d));
