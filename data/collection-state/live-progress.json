@@ -1,48 +1,19 @@
 {
-  "updatedAt": "2026-12-08T02:52:42.017Z",
-  "processed": 36,
-  "failed": 7,
-  "successRate": "83.7%",
+  "updatedAt": "2026-12-08T03:32:50.979Z",
+  "processed": 1,
+  "failed": 0,
+  "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 30,
+    "playwright": 1,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 3,
+    "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 3,
+    "brightdata": 0,
+    "archiveToday": 0,
     "archive": 0
   },
-  "browserbaseSessions": 1,
-  "recentActivity": [
-    {
-      "t": "2026-12-08T02:01:51.881Z",
-      "event": "bb-session",
-      "session": "21b11d11",
-      "url": "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-th"
-    },
-    {
-      "t": "2026-12-08T02:03:53.797Z",
-      "event": "bb-session",
-      "session": "994f79f9",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
-    },
-    {
-      "t": "2026-12-08T02:03:54.693Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-08T02:46:58.018Z",
-      "event": "bb-session",
-      "session": "ab682513",
-      "url": "https://www.wsj.com/articles/galileo-review-astronomically-flawed-aad8acce?mod=r"
-    },
-    {
-      "t": "2026-12-08T02:46:58.774Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }
