@@ -202,3 +202,44 @@ test('registry mismatch / cap drop a kept entry back to the build (carry nothing
   assert.equal(cap.outcome, OUTCOMES.CAP);
   assert.deepEqual(cap.nextHome.shows, {});
 });
+
+// BRO-8909 W2a: a lane run is scoped with `only`. Lane publishes always change the review list, so the
+// scoped run needs rebuildStep to carry them; every show outside the list is left exactly as published.
+test('only: a changed review list is published for the named show and for no other', () => {
+  const m = manifest({ x: mshow(), y: mshow() });
+  const hd = head({ x: hshow({ hash: h('b'), reviewCount: 3, reviewsSig: 'new' }), y: hshow({ hash: h('c'), reviewCount: 3, reviewsSig: 'new' }) });
+  const noScope = plan({ manifest: m, head: hd, rebuildStep: true });
+  assert.deepEqual(noScope.targets.map((t) => t.id), ['x', 'y']);
+  const scoped = plan({ manifest: m, head: hd, rebuildStep: true, only: ['x'] });
+  assert.deepEqual(scoped.targets, [{ id: 'x', hash: h('b') }]);
+  assert.equal(scoped.skips.y, SKIPS.NOT_SELECTED);
+  assert.equal(scoped.outcome, OUTCOMES.PUBLISH);
+});
+
+test('only: without rebuildStep the lane show is still skipped (the backstop cannot vouch), and Set input works', () => {
+  const m = manifest({ x: mshow() });
+  const hd = head({ x: hshow({ hash: h('b'), reviewCount: 3, reviewsSig: 'new' }) });
+  const r = plan({ manifest: m, head: hd, rebuildStep: false, only: new Set(['x']) });
+  assert.deepEqual(r.targets, []);
+  assert.equal(r.skips.x, SKIPS.REVIEW_LIST_CHANGED);
+  const ok = plan({ manifest: m, head: hd, rebuildStep: true, only: new Set(['x']) });
+  assert.equal(ok.targets.length, 1);
+});
+
+test('only: a review-count drop is still refused for the named show', () => {
+  const r = plan({ manifest: manifest({ x: mshow({ reviewCount: 5 }) }), head: head({ x: hshow({ hash: h('b'), reviewCount: 4, reviewsSig: 'new' }) }), rebuildStep: true, only: ['x'] });
+  assert.deepEqual(r.targets, []);
+  assert.equal(r.skips.x, SKIPS.REVIEW_COUNT_DROP);
+});
+
+test('only: shows outside the list keep their published entry (never reverted to the build)', () => {
+  const m = manifest({ x: mshow(), y: mshow() });
+  const hd = head({ x: hshow({ hash: h('b'), reviewCount: 3, reviewsSig: 'new' }), y: hshow({ hash: h('c'), reviewCount: 3, reviewsSig: 'new2' }) });
+  const prevHome = { manifestId: 'm1', shows: { y: { hash: h('d') } }, pending: {} };
+  const r = plan({ manifest: m, head: hd, prevHome, rebuildStep: true, only: ['x'] });
+  assert.deepEqual(r.nextHome.shows, { x: { hash: h('b') }, y: { hash: h('d') } });
+  assert.equal(r.skips.y, SKIPS.NOT_SELECTED);
+  assert.deepEqual(r.targets.map((t) => t.id), ['x']);
+  // and an empty/absent list means no scoping
+  assert.equal(plan({ manifest: m, head: hd, rebuildStep: true, only: null }).targets.length, 2);
+});

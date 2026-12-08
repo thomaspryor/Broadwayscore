@@ -39,6 +39,19 @@ on:
         required: false
         type: boolean
         default: false
+      source:
+        # BRO-8909 W2a: set only by the opening-night lane (scripts/lib/opening-night-lane/store-refresh-port.js).
+        # A lane run writes only when `write` is true AND SHOW_REFRESH_PUBLISH_WRITES is not 'off' (a plain
+        # dispatch with write=true still ignores that switch), and it is scoped to `shows`.
+        description: 'Caller tag. Only lane-press-night changes behavior (see WRITE below).'
+        required: false
+        type: string
+        default: ''
+      shows:
+        description: 'lane-press-night only: comma-separated show ids the lane just published. The run may publish a changed review list for these shows and for no others.'
+        required: false
+        type: string
+        default: ''
       redispatched:
         # redispatch-after-hours: 0.5  (BRO-8233: the */10 schedule had not fired in its first hours;
         #   runs otherwise arrive only via workflow_run. cron-redispatch.js replaces a missing run after
@@ -85,14 +98,28 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           # Plain manual dispatch: the `write` input decides. Schedule, workflow_run and a
           # redispatched dispatch: write unless SHOW_REFRESH_PUBLISH_WRITES=off.
-          WRITE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.redispatched != 'true' && inputs.write == true) || ((github.event_name != 'workflow_dispatch' || inputs.redispatched == 'true') && vars.SHOW_REFRESH_PUBLISH_WRITES != 'off')) && 'true' || 'false' }}
-          TRIGGER: ${{ github.event_name }}:${{ github.event.workflow_run.name || '' }}${{ inputs.redispatched == 'true' && ':redispatched' || '' }}
+          WRITE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.redispatched != 'true' && inputs.source != 'lane-press-night' && inputs.write == true) || (github.event_name == 'workflow_dispatch' && inputs.redispatched != 'true' && inputs.source == 'lane-press-night' && inputs.write == true && vars.SHOW_REFRESH_PUBLISH_WRITES != 'off') || ((github.event_name != 'workflow_dispatch' || inputs.redispatched == 'true') && vars.SHOW_REFRESH_PUBLISH_WRITES != 'off')) && 'true' || 'false' }}
+          # BRO-8909: the lane's own ledger vouches for the review lists of the shows it just pushed, so a
+          # lane run (and only that, and only with a non-empty show list) carries the rebuild step's verdict.
+          # The CLI limits it to those shows (--only) and still refuses a review-count drop.
+          LANE_SOURCE: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && 'true' || 'false' }}
+          LANE_SHOWS: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && inputs.shows || '' }}
+          SHOW_REFRESH_SAFE: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && inputs.shows != '' && 'true' || 'false' }}
+          TRIGGER: ${{ github.event_name }}:${{ github.event.workflow_run.name || '' }}${{ inputs.redispatched == 'true' && ':redispatched' || '' }}${{ inputs.source != '' && format(':{0}', inputs.source) || '' }}
         run: |
           set -o pipefail
           MODE=--dry-run
           [ "$WRITE" = "true" ] && MODE=--write
           echo "trigger=$TRIGGER mode=$MODE" | tee -a "$GITHUB_STEP_SUMMARY"
-          npx tsx scripts/publish-show-refresh.ts "$MODE" --report="$RUNNER_TEMP/show-refresh-report.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          LANE_ARGS=()
+          if [ "$LANE_SOURCE" = "true" ]; then
+            if [ -z "$LANE_SHOWS" ]; then
+              echo "lane-press-night dispatch without shows: nothing to do" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            LANE_ARGS=(--rebuild-step "--only=$LANE_SHOWS" --parity=targets)
+          fi
+          npx tsx scripts/publish-show-refresh.ts "$MODE" "${LANE_ARGS[@]}" --report="$RUNNER_TEMP/show-refresh-report.json" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # BRO-8397: delete slices no current or recent home generation points to.
       # At most once a day (prune-last-run.json guard inside the script), advisory

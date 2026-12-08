@@ -119,7 +119,7 @@ function createRealPublishPorts({
   }
 
   // Dispatch is opt-in so unit tests and local runs never start a deploy; the night workflow turns it on.
-  const dispatcher = dispatchDeploy || (env.OPENING_NIGHT_LANE_DEPLOY_DISPATCH === '1' ? deployPort.ghDispatcher({ sleep }) : null);
+  const dispatcher = dispatchDeploy || (env.OPENING_NIGHT_LANE_DEPLOY_DISPATCH === '1' ? deployPort.ghDispatcher({ sleep, exec }) : null);
   // The path is built at run time on purpose: laneCodeFiles() follows literal require()s into the arm hash, and an alert
   // router edit must not disarm the lane (driver.test.mjs).
   // build-deps: ../owner-alert-router.js
@@ -136,6 +136,12 @@ function createRealPublishPorts({
   // BRO-8658: opt-in nudge of opening-night-broadcast.yml after each verified-live batch (draft only, coalesced).
   // build-deps: ../broadcast-dispatch.js
   const broadcaster = env.OPENING_NIGHT_LANE_BROADCAST_DISPATCH === '1' ? require(['..', 'broadcast-dispatch'].join('/')).createBroadcastDispatcher({ exec, now }) : null;
+  // BRO-8909 W2a: opt-in (OPENING_NIGHT_LANE_STORE_REFRESH=shadow|on, default off) best-effort ask to the show-refresh
+  // publisher, after the deploy dispatch and never blocking it. Only when a deploy dispatcher exists.
+  // build-deps: ./store-refresh-port.js
+  const storeRefreshPort = require('./store-refresh-port.js');
+  const storeRefresh = deployer ? storeRefreshPort.createStoreRefreshPort({ show, mode: storeRefreshPort.modeFromEnv(env), exec, sleep, now: now ? () => new Date(now()).getTime() : undefined, log: (m) => console.log(m) }) : null;
+  let storeRefreshPending = Promise.resolve();
   const liveFetch = publish.fetchLiveShowFrom(baseUrl, fetchImpl ? { fetchImpl } : {});
 
   return {
@@ -161,7 +167,16 @@ function createRealPublishPorts({
       return { missing: landedUrls.filter((u) => !present.has(canonicalUrl(u))) };
     },
     onVerifiedLive(info) { if (broadcaster) broadcaster.trigger(info); },
-    async deploy(args) { return deployer ? deployer.deploy(args) : { shippedBy: 'core-data push (deploy gate data-changed path)' }; },
+    deploy(args) {
+      if (!deployer) return { shippedBy: 'core-data push (deploy gate data-changed path)' };
+      const out = deployer.deploy(args); // never blocks: the dispatch itself is queued behind it
+      // BRO-8909: the publisher ask runs on its own macrotask, after the deploy call has queued its dispatch, and its
+      // failure is only logged. The night cap holds deploy dispatches, never this one (it is a cheap, independent run).
+      if (storeRefresh) setImmediate(() => { storeRefreshPending = storeRefresh.refresh().catch(() => {}); });
+      return out;
+    },
+    /** Resolves when the store refresh asked for so far has finished (tests, shutdown). */
+    async settleStoreRefresh() { await new Promise((r) => setImmediate(r)); await storeRefreshPending; if (deployer) await deployer.idle(); },
     async fetchLiveShow(s) {
       const doc = await liveFetch(s);
       if (deployer) await deployer.observe(doc);
