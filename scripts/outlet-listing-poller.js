@@ -78,6 +78,7 @@ const {
   pageText,
   pageNamesTitle,
   publishedInRunWindow,
+  titleOnlyHookFor,
   deriveQualifyingOutlets,
   mergeAlwaysOnOutlets,
   parseRssFeed,
@@ -384,7 +385,16 @@ const OUTLET_STRATEGY_CONFIG = {
   // site has no RSS/WP API we could find, and nysun.com answered 429 to every probe from the
   // sandbox, so the arts section page is read instead. Unverified from here: confirm with a
   // dispatch of outlet-listing-poller.yml (dry_run, outlets=new-york-sun) and adjust the url.
+  // BRO-8189 (2): /section/culture shows ~9 mixed arts items (film, music, boxing), so a theatre review rolls
+  // off within hours: The Dead, 1904 (published 2026-12-02 12:08 UTC) was never picked up by the four window
+  // reads after it (Dec 2 15:12 to Dec 3 10:14 UTC), though its slug names the show.
+  // The chief critic's author page lists only her last 12 pieces (about 3 weeks, ~95% of the Sun's 2026
+  // reviews are hers). Page 1 only: the site's pagination is broken (scripts/lib/author-pages/nysun.js).
   'new-york-sun':            { strategy: 'listing-html', url: 'https://www.nysun.com/section/culture', urlFilter: /nysun\.com\/article\//, pageConfirmAll: true,
+    extraUrls: ['https://www.nysun.com/author/elysa-gardner'],
+    // BRO-8189 (3): article pages are metered for the fetcher (headline, deck, caption and lede only), so the
+    // cast/director check refused The Dead, 1904 and cached the refusal for a week. See titleOnlyAtOpening.
+    titleOnlyAtOpening: true,
     // BRO-8189: A Few Good Men, 2:22 and Blue Man Group were all missed by the first pass. The
     // culture page is a Next.js shell that 429s plain fetches (its links are unverified), and NY Sun
     // slugs often omit the show ("a-blue-streak-of-staleness"), so a listing can never name the show.
@@ -1199,7 +1209,8 @@ async function confirmOnPage(url, candidates, stats, { fetcher = fetchArticleHtm
   out.pageDate = pageDate;
   for (const { show, needsPageDate } of candidates) {
     const dated = !needsPageDate || (pageDate && publishedInRunWindow(show, pageDate));
-    if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows }) || (titleOnly && pageNamesTitle(text, show) && titleOnly(show)))) { out.push(show); stats.confirmed++; }
+    // titleOnly gets the item's date (feed date, else the page's own) for titleOnlyAtOpening (BRO-8189).
+    if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows }) || (titleOnly && pageNamesTitle(text, show) && titleOnly(show, { pageDate: publishDate || pageDate })))) { out.push(show); stats.confirmed++; }
     else {
       stats.unconfirmed++;
       if (unconfirmedCache) unconfirmedCache[unconfirmedKey(url, show.id)] = new Date().toISOString();
@@ -1546,7 +1557,9 @@ async function main() {
       if (candidates.length > 0) {
         const confirmed = await confirmOnPage(url, candidates, viaCensus ? censusPageStats : pageConfirmStats, {
           activeShows: showPool, rivalShows: rivalPool, publishDate, maxFetches: viaCensus ? censusPageBase + CENSUS_PAGE_MAX : PAGE_CONFIRM_MAX_FETCHES,
-          titleOnly: viaCensus ? (show) => censusListing.censusTitleOnly({ url, headline, publishDate }, show, showPool, { siblingOk: (o) => censusListing.censusMarketOk(outletId, o, outletMarkets) }) : null, unconfirmedCache: censusDry ? null : unconfirmedCache,
+          titleOnly: viaCensus ? (show) => censusListing.censusTitleOnly({ url, headline, publishDate }, show, showPool, { siblingOk: (o) => censusListing.censusMarketOk(outletId, o, outletMarkets) })
+            : titleOnlyHookFor(outletCfg, rivalPool), // BRO-8189: metered pages (null unless the outlet opts in)
+          unconfirmedCache: censusDry ? null : unconfirmedCache,
           // A dry run never spends paid scraper fetches: plain fetch only.
           fetcher: itemDry ? (u => fetchSimple(u, 20000)) : viaCensus ? censusFetch.fetcher : fetchArticleHtml,
         });

@@ -194,6 +194,31 @@ function publishedInRunWindow(show, publishDate) {
   return pub >= start - RUN_LEAD_DAYS * DAY_MS && pub <= Math.max(start, end) + RUN_TAIL_DAYS * DAY_MS;
 }
 
+// BRO-8189: some outlets serve a metered page to the fetcher, so the page check sees only the
+// headline, deck, photo caption and first paragraph. The New York Sun's review of The Dead, 1904 was
+// found 16 minutes after it went up (window run 2026-12-02 12:24 UTC) and refused: the visible text
+// names the title but no cast (shows.json had none), no director and not the venue. The refusal was
+// cached for a week, so every later run skipped it. For an outlet marked titleOnlyAtOpening, a page
+// that names the full title (confirmOnPage checks that) and is dated within days of the show's
+// opening is confirmed: in the pool, near press night, the title names the production. Not when
+// another running show has the same title (two Christmas Carols): only a credit can tell those apart.
+const TITLE_ONLY_BEFORE_OPENING_DAYS = 1;
+const TITLE_ONLY_AFTER_OPENING_DAYS = 14;
+function titleOnlyAtOpening(show, pageDate, rivals = []) {
+  const opening = Date.parse((show && show.openingDate) || '');
+  const pub = toDateMs(pageDate);
+  if (Number.isNaN(opening) || !Number.isFinite(pub)) return false;
+  if (pub < opening - TITLE_ONLY_BEFORE_OPENING_DAYS * DAY_MS || pub > opening + TITLE_ONLY_AFTER_OPENING_DAYS * DAY_MS) return false;
+  const title = hyphenSpaced(show.title);
+  return !!title && !(rivals || []).some((o) => o && o.id !== show.id && hyphenSpaced(o.title) === title);
+}
+
+/** The confirmOnPage titleOnly hook for an outlet config marked titleOnlyAtOpening, else null (BRO-8189). */
+function titleOnlyHookFor(outletCfg, rivals = []) {
+  if (!outletCfg || !outletCfg.titleOnlyAtOpening) return null;
+  return (show, { pageDate } = {}) => titleOnlyAtOpening(show, pageDate, rivals);
+}
+
 function headlineIsTitle(headline, show) {
   const norm = hyphenSpaced(show && show.title);
   const h = hyphenSpaced(String(headline || '').replace(/[_/]+/g, ' '));
@@ -1352,6 +1377,17 @@ function buildSerpQuery(domain) {
   return `site:${domain} ${isUk ? 'theatre' : 'theater'} review`;
 }
 
+// BRO-8189: a card anchor holds several blocks (photo credit, headline, deck, byline). Stripping
+// the tags with nothing in their place glued them together: NY Sun's "<figcaption>Joan Marcus</figcaption>
+// <h3>‘2:22 — A Ghost Story’…" read "Joan Marcus‘2:22 — A Ghost Story’", which normalizes to
+// "joan marcus2 22 a ghost story", so a title at the start of a headline never matched as whole words.
+// Block-level tags now become a space; inline tags (<em>, <span>) still join, so a word split by
+// markup stays one word.
+const BLOCK_TAG_RE = /<\/?(?:p|div|h[1-6]|figure|figcaption|li|ul|ol|br|hr|header|footer|section|article|time|picture|img|source|table|tr|td|th|dt|dd|blockquote)\b[^>]*>/gi;
+function anchorText(html) {
+  return decodeEntities(String(html || '').replace(BLOCK_TAG_RE, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+}
+
 /**
  * Extract article URLs from a generic HTML listing page.
  * Looks for <a href> links on the outlet's domain with URL patterns
@@ -1394,7 +1430,7 @@ function extractListingUrls(html, domain, { altHeadline = false } = {}) {
     // BRO-8619: londontheatrereviews.co.uk wraps a whole card (title, date, summary) in one anchor; the
     // summary can name other shows, so use only the card's title element when it has one.
     const cardTitle = rawText.match(/class="post_add_link_title"[^>]*>([\s\S]*?)<\/div>/i);
-    let headline = decodeEntities((cardTitle ? cardTitle[1] : rawText).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+    let headline = anchorText(cardTitle ? cardTitle[1] : rawText);
     // BRO-8945: cititour.com's home page links each story only through a thumbnail whose alt text is the
     // headline ("Donna Vivino Kills It in Kilgallen"); with no text anchor, its reviews were never extracted.
     // The alt is only a fallback: a text anchor for the same URL later in the page wins (altOnly, resolved below).
@@ -1493,6 +1529,7 @@ module.exports = {
   collisionBylineRetry, itemNamesShowHouse, // BRO-7821
   headlineOnlyInCompound,
   publishedInRunWindow,
+  titleOnlyAtOpening, titleOnlyHookFor, // BRO-8189
   OUTLET_FEED_HEALTH_REL,
   FEED_STALE_DAYS,
   OUTLET_ALIVE_DAYS,
