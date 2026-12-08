@@ -41,3 +41,17 @@ test('The Company Theatre /shows page text keeps each production with its dates 
   }
   assert.ok(links.includes('https://ci.ovationtix.com/35067/production/1255535'));
 });
+
+// BRO-7976: enrich-fallback-ticket-links.js compares siteHosts to a link's host with www. dropped.
+test('siteHosts, when present, is an array of bare lowercase hostnames', () => {
+  const bad = [];
+  for (const [name, src] of Object.entries(C.SEASON_SOURCES)) {
+    if (src.siteHosts === undefined) continue;
+    if (!Array.isArray(src.siteHosts)) { bad.push(`${name}: not an array`); continue; }
+    for (const h of src.siteHosts) {
+      if (typeof h !== 'string' || !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h) || h.startsWith('www.')) bad.push(`${name}: ${h}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+  assert.deepEqual(C.SEASON_SOURCES['Cygnet Theatre'].siteHosts, ['cygnettheatre.org']);
+});

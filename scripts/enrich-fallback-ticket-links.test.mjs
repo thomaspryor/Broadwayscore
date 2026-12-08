@@ -384,3 +384,10 @@ test('BRO-7976 ship-check: a "-2" twin on the listing makes the plain slug ambig
   assert.equal(pickCompanySitePage(listed, show, pages), null);
   assert.equal(pickCompanySitePage([listed[0]], show, pages), 'https://cygnettheatre.org/show/season25-26/a-christmas-carol/');
 });
+
+test('BRO-7976 final review: a stale evidence slug cannot bypass the "-2" twin guard', () => {
+  const pages = ['https://www.cygnettheatre.com/shows/'];
+  const listed = ['https://cygnettheatre.org/show/season25-26/a-christmas-carol/', 'https://cygnettheatre.org/show/season26-27/a-christmas-carol-2/'];
+  const show = { title: 'A Christmas Carol', venue: 'Cygnet Theatre, San Diego, CA', previewsStartDate: '2026-11-24', evidenceUrls: [listed[0]] };
+  assert.equal(pickCompanySitePage(listed, show, pages), null);
+});

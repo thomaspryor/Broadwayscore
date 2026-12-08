@@ -498,9 +498,11 @@ function pickCompanySitePage(links, show, pages = companySitePages(show)) {
     const unsuffixed = url.replace(/-\d{1,2}(\/?)$/, '$1');
     if (unsuffixed !== url && scoreVenuePage(unsuffixed, show)) otherRuns++;
   }
+  // The twin guard runs first: a stale evidence slug (last season's plain
+  // page) must not bypass it.
+  if (scored.length === 0 || otherRuns > 0) return null;
   const listedEvidence = scored.filter((s) => s.evidence);
   if (listedEvidence.length === 1) return listedEvidence[0].url;
-  if (scored.length === 0 || otherRuns > 0) return null;
   scored.sort((a, b) => a.extras - b.extras || Number(b.inShowSection) - Number(a.inShowSection));
   if (scored.length > 1 && scored[1].extras === scored[0].extras
     && Number(scored[1].inShowSection) === Number(scored[0].inShowSection)) return null;
