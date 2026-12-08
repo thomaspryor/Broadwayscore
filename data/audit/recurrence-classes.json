@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T00:50:19.462Z",
+  "generatedAt": "2026-12-08T04:28:54.640Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -567,26 +567,26 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 317,
-      "root-cause": 49,
-      "system": 130,
-      "instance": 138,
+      "total": 322,
+      "root-cause": 51,
+      "system": 131,
+      "instance": 140,
       "share": 56.5
     },
     "lastWeek": {
-      "total": 271,
-      "root-cause": 41,
-      "system": 141,
-      "instance": 89,
-      "share": 67.2
+      "total": 257,
+      "root-cause": 40,
+      "system": 135,
+      "instance": 82,
+      "share": 68.1
     }
   },
-  "recurringCount": 78,
-  "withRootCause": 76,
+  "recurringCount": 80,
+  "withRootCause": 79,
   "preventions": {
-    "claimed": 19,
-    "failed": 10,
-    "unclaimed": 91
+    "claimed": 22,
+    "failed": 13,
+    "unclaimed": 92
   },
   "classes": [
     {
@@ -1871,9 +1871,9 @@
       "firstSeen": "2026-11-05T22:00:00.000Z",
       "lastSeen": "2026-12-03T22:00:00.000Z",
       "rootCause": "BRO-8952",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-08T00:51:09.469Z",
+      "rootCauseCreatedAt": "2026-12-08T00:51:08.797Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -3073,6 +3073,66 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "securityerror attempt use history replacestate more than times",
+      "slug": "securityerror-attempt-use-history-replacestate-more-than-times",
+      "inWindow": 4,
+      "total": 4,
+      "reasons": [
+        "4 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-18T00:31:41.389Z",
+      "lastSeen": "2026-12-08T02:09:29.547Z",
+      "rootCause": "BRO-8971",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-08T04:29:45.147Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "Sentry regression: SecurityError: Attempt to use history.replaceState() more than 100 times pe",
+      "instances": [
+        "BRO-7724",
+        "BRO-7725",
+        "BRO-8962",
+        "BRO-8963"
+      ],
+      "failedPreventions": [
+        {
+          "card": "BRO-7724",
+          "claim": "tests/unit/sentry-7834294498.test.mjs",
+          "recurredAs": "BRO-8962"
+        }
+      ],
+      "recurredAfterRootClosed": []
+    },
+    {
+      "key": "ledger explains only billed",
+      "slug": "ledger-explains-only-billed",
+      "inWindow": 4,
+      "total": 4,
+      "reasons": [
+        "4 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-23T11:27:05.082Z",
+      "lastSeen": "2026-12-08T01:01:59.889Z",
+      "rootCause": "BRO-8511",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-29T20:43:13.758Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "Untracked scrapingdog spend: ledger explains only 72%, 66% of billed",
+      "instances": [
+        "BRO-8131",
+        "BRO-8132",
+        "BRO-8425",
+        "BRO-8957"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "unreviewed cross outlet attribution suspects remain",
       "slug": "unreviewed-cross-outlet-attribution-suspects-remain",
       "inWindow": 4,
@@ -3374,6 +3434,45 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "ugcerror ugc functions mezzanine search failed",
+      "slug": "ugcerror-ugc-functions-mezzanine-search-failed",
+      "inWindow": 3,
+      "total": 3,
+      "reasons": [
+        "3 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-18T02:58:15.113Z",
+      "lastSeen": "2026-12-08T02:09:25.199Z",
+      "rootCause": "BRO-8972",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-08T04:29:45.516Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {
+        "500": 3
+      },
+      "example": "Sentry regression: UgcError: UGC functions mezzanine-search failed (500)",
+      "instances": [
+        "BRO-7733",
+        "BRO-8297",
+        "BRO-8961"
+      ],
+      "failedPreventions": [
+        {
+          "card": "BRO-7733",
+          "claim": "tests/unit/sentry-7815060800.test.mjs (fails with the fix reverted: upstream 500/503/network/non-JSON cases return 500)",
+          "recurredAs": "BRO-8297"
+        },
+        {
+          "card": "BRO-8297",
+          "claim": "No guard added because the actual failing path and a supported fix could not be identified.",
+          "recurredAs": "BRO-8961"
+        }
+      ],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "approved exclusion verdict silently undone",
       "slug": "approved-exclusion-verdict-silently-undone",
       "inWindow": 3,
@@ -3384,9 +3483,9 @@
       "firstSeen": "2026-11-09T09:58:31.714Z",
       "lastSeen": "2026-12-07T11:41:37.841Z",
       "rootCause": "BRO-8953",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-08T00:51:10.262Z",
+      "rootCauseCreatedAt": "2026-12-08T00:51:09.545Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -3447,32 +3546,6 @@
         "BRO-7838",
         "BRO-7975",
         "BRO-8753"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
-      "key": "christmas carol national tour",
-      "slug": "christmas-carol-national-tour",
-      "inWindow": 3,
-      "total": 3,
-      "reasons": [
-        "3 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-28T22:25:34.923Z",
-      "lastSeen": "2026-12-03T17:24:43.590Z",
-      "rootCause": "BRO-8751",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-04T04:06:12.216Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "Tour candidate: A Christmas Carol national tour",
-      "instances": [
-        "BRO-8464",
-        "BRO-8522",
-        "BRO-8734"
       ],
       "failedPreventions": [],
       "recurredAfterRootClosed": []
@@ -3544,9 +3617,9 @@
       "firstSeen": "2026-11-10T23:03:24.060Z",
       "lastSeen": "2026-11-30T23:37:27.051Z",
       "rootCause": "BRO-8954",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-08T00:51:10.663Z",
+      "rootCauseCreatedAt": "2026-12-08T00:51:10.419Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {
@@ -3617,10 +3690,10 @@
       ],
       "firstSeen": "2026-11-12T10:00:09.233Z",
       "lastSeen": "2026-11-30T11:45:01.172Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8973",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-08T04:29:45.900Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -4219,6 +4292,38 @@
       "rootCause": "BRO-8191",
       "classKey": "score gate undecided"
     },
+    "BRO-7724": {
+      "rootCause": "BRO-8971",
+      "classKey": "securityerror attempt use history replacestate more than times"
+    },
+    "BRO-7725": {
+      "rootCause": "BRO-8971",
+      "classKey": "securityerror attempt use history replacestate more than times"
+    },
+    "BRO-8962": {
+      "rootCause": "BRO-8971",
+      "classKey": "securityerror attempt use history replacestate more than times"
+    },
+    "BRO-8963": {
+      "rootCause": "BRO-8971",
+      "classKey": "securityerror attempt use history replacestate more than times"
+    },
+    "BRO-8131": {
+      "rootCause": "BRO-8511",
+      "classKey": "ledger explains only billed"
+    },
+    "BRO-8132": {
+      "rootCause": "BRO-8511",
+      "classKey": "ledger explains only billed"
+    },
+    "BRO-8425": {
+      "rootCause": "BRO-8511",
+      "classKey": "ledger explains only billed"
+    },
+    "BRO-8957": {
+      "rootCause": "BRO-8511",
+      "classKey": "ledger explains only billed"
+    },
     "BRO-7449": {
       "rootCause": "BRO-8883",
       "classKey": "unreviewed cross outlet attribution suspects remain"
@@ -4391,6 +4496,18 @@
       "rootCause": "BRO-8127",
       "classKey": "archive coverage 2026q2 2026q3 baseline"
     },
+    "BRO-7733": {
+      "rootCause": "BRO-8972",
+      "classKey": "ugcerror ugc functions mezzanine search failed"
+    },
+    "BRO-8297": {
+      "rootCause": "BRO-8972",
+      "classKey": "ugcerror ugc functions mezzanine search failed"
+    },
+    "BRO-8961": {
+      "rootCause": "BRO-8972",
+      "classKey": "ugcerror ugc functions mezzanine search failed"
+    },
     "BRO-7209": {
       "rootCause": "BRO-8953",
       "classKey": "approved exclusion verdict silently undone"
@@ -4426,18 +4543,6 @@
     "BRO-8753": {
       "rootCause": "BRO-8830",
       "classKey": "coverage adversarial probe"
-    },
-    "BRO-8464": {
-      "rootCause": "BRO-8751",
-      "classKey": "christmas carol national tour"
-    },
-    "BRO-8522": {
-      "rootCause": "BRO-8751",
-      "classKey": "christmas carol national tour"
-    },
-    "BRO-8734": {
-      "rootCause": "BRO-8751",
-      "classKey": "christmas carol national tour"
     },
     "BRO-7404": {
       "rootCause": "BRO-8882",
@@ -4488,15 +4593,15 @@
       "classKey": "run autoclear ensemble corpus test"
     },
     "BRO-7407": {
-      "rootCause": null,
+      "rootCause": "BRO-8973",
       "classKey": "published score outside critic own rating"
     },
     "BRO-7956": {
-      "rootCause": null,
+      "rootCause": "BRO-8973",
       "classKey": "published score outside critic own rating"
     },
     "BRO-8552": {
-      "rootCause": null,
+      "rootCause": "BRO-8973",
       "classKey": "published score outside critic own rating"
     },
     "BRO-8362": {
@@ -4677,6 +4782,20 @@
     }
   },
   "lastSeenByKey": {
+    "auto triggers must overwrite deliberate non main demo": "2026-12-08T04:12:28.262Z",
+    "background jobs land nothing resumes them": "2026-12-08T04:02:42.608Z",
+    "scraper workflows failed times week find cause": "2026-12-08T03:21:05.743Z",
+    "ghost github runs block already active checks across": "2026-12-08T02:57:58.867Z",
+    "handlers failed rechecks mac lane aging rule bot": "2026-12-08T02:46:14.055Z",
+    "one off board triage stuck cards": "2026-12-08T02:45:54.814Z",
+    "morning digest all surfaces show honest flow groups": "2026-12-08T02:30:11.216Z",
+    "securityerror attempt use history replacestate more than times": "2026-12-08T02:09:29.547Z",
+    "ugcerror ugc functions mezzanine search failed": "2026-12-08T02:09:25.199Z",
+    "feedback conversation": "2026-12-08T02:07:52.914Z",
+    "feedback galileo": "2026-12-08T01:10:57.638Z",
+    "ledger explains only billed": "2026-12-08T01:01:59.889Z",
+    "owner judgment cards without notification": "2026-12-08T00:55:43.735Z",
+    "flag stored openingdate previews start while reviews land": "2026-12-08T00:52:50.369Z",
     "roundup parsers save sentence fragments outlets junk review": "2026-12-08T00:16:59.461Z",
     "url find keeps finding link longer than our": "2026-12-08T00:16:23.348Z",
     "missing review backlog closes day continue batch from": "2026-12-08T00:05:33.469Z",
@@ -5088,7 +5207,6 @@
     "failing every scheduled run": "2026-11-28T13:02:09.138Z",
     "publish show refresh yml running time should": "2026-11-28T12:51:34.365Z",
     "shipped review too short verify": "2026-11-28T12:50:26.178Z",
-    "ledger explains only billed": "2026-11-28T10:55:48.375Z",
     "outlet domain moves": "2026-11-28T10:31:58.854Z",
     "live data lane exits after crash oversize changed": "2026-11-28T08:19:48.220Z",
     "opening night miss jack beanstalk": "2026-11-28T07:21:02.375Z",
@@ -5170,7 +5288,6 @@
     "spend guard circuit breaker web unlocker2 cap drift": "2026-11-25T11:39:44.547Z",
     "opening night orchestrator failed": "2026-11-25T11:09:45.989Z",
     "correct stale open previews statuses off broadway london": "2026-11-25T09:57:12.467Z",
-    "ugcerror ugc functions mezzanine search failed": "2026-11-25T08:43:05.069Z",
     "silent gap near opening show purpose independent": "2026-11-25T06:43:05.586Z",
     "run timeout audit budget slack locally before land": "2026-11-25T05:07:47.806Z",
     "non broadway poller targeting bright data theatre reviews": "2026-11-25T04:13:15.284Z",
@@ -5435,7 +5552,6 @@
     "clusters productions missing from shows json work validated": "2026-11-21T10:14:42.519Z",
     "take wrong review down date byline while lane": "2026-11-21T10:02:53.789Z",
     "credit chris jones review daily news nyc shows": "2026-11-21T10:02:42.063Z",
-    "owner judgment cards without notification": "2026-11-21T09:57:00.073Z",
     "review gate fixup drift accepts verdict recorded main": "2026-11-21T09:01:52.142Z",
     "surface tests fail both branch base": "2026-11-21T08:57:58.022Z",
     "push review texts owed commits test red every": "2026-11-21T08:46:50.490Z",
@@ -5615,7 +5731,6 @@
     "cloud worktrees shallow clone make land local check": "2026-11-18T02:51:39.145Z",
     "land follow check reads pushes inside heredocs test": "2026-11-18T02:11:16.502Z",
     "session retro row must ride land push main": "2026-11-18T00:54:18.846Z",
-    "securityerror attempt use history replacestate more than times": "2026-11-18T00:31:45.697Z",
     "quoted prose mentioning redirect blocks command": "2026-11-18T00:06:33.339Z",
     "frame filenames relative domain check matches": "2026-11-17T23:37:27.298Z",
     "find reason plan": "2026-11-17T23:22:27.998Z",
@@ -6071,13 +6186,6 @@
     "setup local data builds missing cast manifests": "2026-11-08T07:20:56.595Z",
     "arm auto revert breaking landings": "2026-11-08T05:27:58.103Z",
     "cut runtime back under min": "2026-11-08T05:19:11.490Z",
-    "arm e2e local land job after measured lands": "2026-11-08T03:39:46.174Z",
-    "process exit drops queued stdout": "2026-11-08T03:20:56.774Z",
-    "worktree node modules reports hundreds false new tsc": "2026-11-08T02:41:07.619Z",
-    "watches get killed min background default": "2026-11-08T02:00:56.304Z",
-    "non live tests use escape hatch": "2026-11-08T01:14:01.836Z",
-    "arm live data lane land check after clean": "2026-11-08T01:13:57.380Z",
-    "e2e smoke land gauntlet src tests diffs": "2026-11-08T01:13:52.915Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-11-24T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-11-24T21:00:00.000Z",
     "missed-at-first-pass:west-end:financialtimes": "2026-11-28T21:00:00.000Z",
@@ -6450,6 +6558,7 @@
     "scope bash integration base check failing files",
     "score gate undecided",
     "scripts lib tests red",
+    "securityerror attempt use history replacestate more than times",
     "send welcome emails yml running time should",
     "serp census recall",
     "show need review",
@@ -6476,6 +6585,7 @@
     "touch data audit canary marker",
     "transfer shows non roundup sources report other production",
     "two review files carry both duplicateof pointer stale",
+    "ugcerror ugc functions mezzanine search failed",
     "ugcerror ugc insert reviews failed",
     "unhandled wrongproduction",
     "unit test shard run scripts lib tests",
@@ -6488,7 +6598,7 @@
     "update lottery rush",
     "wrongproduction lifetime sweep"
   ],
-  "pendingRootCards": 2,
+  "pendingRootCards": 1,
   "sample": {
     "generatedAt": "2026-12-02T21:25:41.217Z",
     "graded": 8,
