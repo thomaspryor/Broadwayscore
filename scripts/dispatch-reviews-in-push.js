@@ -93,7 +93,10 @@ function writeMarker(showId, base, first = true) {
   // A separate key (not a new field on push:<id>): the keyed-union merge of this file keeps the
   // record with the newer sentAt, so a recheck's update must carry its own.
   if (base) d.shows[`pushfacts:${showId}`] = { sentAt: at, quals: base.quals };
-  fs.writeFileSync(SENT_PATH, JSON.stringify(d, null, 2) + '\n');
+  // Atomic: a step timeout mid-write must not leave truncated JSON for the core-data push (BRO-8927).
+  const tmp = `${SENT_PATH}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(d, null, 2) + '\n');
+  fs.renameSync(tmp, SENT_PATH);
 }
 
 async function waitForOutcome(show, dispatchedAt, deadlineMs) {
@@ -121,6 +124,9 @@ async function main() {
   const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
   const shows = Array.isArray(raw) ? raw : (raw.shows || Object.values(raw));
   if (arg('ready-auto')) {
+    // Same rule as the broadcast workflow's early_draft (BRO-7644): no app push before 7 AM ET.
+    const etHour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+    if (etHour < 7) { console.log(`Before 7 AM ET (${etHour}h): the app push waits.`); return; }
     // BRO-8927: run right after a prod deploy, outside the broadcast workflow's readiness list.
     const rr = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'reviews.json'), 'utf8'));
     const rows = Array.isArray(rr) ? rr : (rr.reviews || []);

@@ -865,6 +865,43 @@ jobs:
           fi
           [ $FAIL -eq 0 ] && echo "Smoke test passed — production is live" || exit 1
 
+      # BRO-8927: the held "reviews are in" app push (BRO-8914 holds it until the LIVE feed shows the score)
+      # used to wait for the next broadcast run. Send it as soon as production is confirmed live. The script
+      # keeps every guard: live-feed gate, push:<id> marker, the app's push_log dedupe, readiness rule, 7 AM ET.
+      # Held shows are retried a few times (the edge can serve the old feed for a minute after the deploy).
+      - name: Send held reviews-in push (after prod deploy)
+        id: reviews_in_push
+        if: success() && steps.deploy.outputs.superseded != 'true'
+        # lint-allow-swallow: best-effort nudge after a deploy that already reached READY; the broadcast workflow's push step is the fallback
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            node scripts/dispatch-reviews-in-push.js --ready-auto --budget-sec=120 2>&1 | tee /tmp/reviews-in-push.log || true
+            grep -q 'Held ' /tmp/reviews-in-push.log || break
+            [ "$attempt" -lt 3 ] && sleep 45
+          done
+          # Only the marker file may travel to core data: restore everything else the build touched.
+          if [ -d /tmp/core-data-snapshot ] && [ -f data/opening-night-sent.json ] && ! cmp -s data/opening-night-sent.json /tmp/core-data-snapshot/opening-night-sent.json; then
+            for f in /tmp/core-data-snapshot/*.json; do
+              b=$(basename "$f"); [ "$b" = "opening-night-sent.json" ] && continue
+              [ -f "data/$b" ] && cp -f "$f" "data/$b"
+            done
+            echo "marker_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save reviews-in push markers
+        if: steps.reviews_in_push.outputs.marker_changed == 'true'
+        # lint-allow-swallow: the marker is also rewritten by the broadcast workflow's push step; a failed save only delays a dedupe record
+        continue-on-error: true
+        uses: ./.github/actions/push-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          message: 'data: reviews-in push marker (after deploy)'
+
       - name: Setup Playwright
         if: steps.deploy.outputs.superseded != 'true'
         uses: ./.github/actions/setup-playwright
