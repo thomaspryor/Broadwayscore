@@ -60,7 +60,7 @@ function entityMatchesShow(entityName, showTitle) {
 function filingInWindow(filingDate, openingDate) {
   if (!filingDate || !openingDate) return false;
   const f = Date.parse(filingDate), o = Date.parse(openingDate);
-  if (Number.isNaN(f) || Number.isNaN(o)) return true;
+  if (Number.isNaN(f) || Number.isNaN(o)) return false;
   const day = 86400000;
   return f >= o - 30 * 30 * day && f <= o + 6 * 30 * day;
 }

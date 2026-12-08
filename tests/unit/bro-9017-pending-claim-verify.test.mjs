@@ -41,3 +41,9 @@ test('the recoup date comes from the cited page, never from the research row', (
   assert.equal(decideStamp({ ...row, recoupedDate: '2026-06' }, { ...good, recoupedDate: null }).ok, false);
   assert.equal(decideStamp(row, { ...good, recoupedDate: '2025-06-14' }).stamp.recoupedDate, '2025-06');
 });
+test('refuses a stamp when the page year disagrees with the row date', () => {
+  const row = { recouped: true, recoupedDate: '2024-03', recoupedSource: 'https://www.nytimes.com/x' };
+  const r = decideStamp(row, { recouped: true, productionMatch: 'exact', confidence: 'high', recoupedDate: '2019-05-01' });
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /disagrees/);
+});

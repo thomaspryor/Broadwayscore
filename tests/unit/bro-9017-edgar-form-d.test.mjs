@@ -54,3 +54,7 @@ test('needsCapitalization: missing or uncited only', () => {
   assert.equal(m.needsCapitalization({ capitalization: 5e6, capitalizationSource: 'Broadway Journal' }), false);
   assert.equal(m.needsCapitalization({ capitalization: 5e6, sources: [{ url: 'https://x.test' }] }), false);
 });
+test('an unparseable filing date is not in the window', () => {
+  assert.equal(m.filingInWindow('date n/a', '2025-04-01'), false);
+  assert.equal(m.filingInWindow('2025-02-01', '2025-04-01'), true);
+});

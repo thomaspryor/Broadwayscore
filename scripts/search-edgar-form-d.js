@@ -50,7 +50,7 @@ async function main() {
     const hit = pickBestFiling(show, candidates);
     if (!hit) continue;
     report.hits.push({ id: show.id, capitalization: hit.cap.amount, basis: hit.cap.basis, url: hit.filing.filingUrl });
-    if (pending.shows[show.id]) { report.skippedPending.push(show.id); continue; }
+    if (pending.shows[show.id] || (show.slug && pending.shows[show.slug])) { report.skippedPending.push(show.id); continue; }
     pending.shows[show.id] = buildPendingRow(show, hit);
     report.queued.push(show.id);
   }

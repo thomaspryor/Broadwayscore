@@ -51,6 +51,9 @@ function decideStamp(row, verdict) {
   const m = pageDate && String(pageDate).match(/^(\d{4})(?:-(\d{2}))?(?:-\d{2})?$/);
   if (!m) return { ok: false, reason: 'the cited page gives no clean recoup date' };
   const date = m[2] ? `${m[1]}-${m[2]}` : m[1];
+  // A row that already names a date must agree with the page on the year (review: 2024 claim, 2019 page).
+  const rowYear = row.recoupedDate && String(row.recoupedDate).match(/^(\d{4})/);
+  if (rowYear && rowYear[1] !== m[1]) return { ok: false, reason: `page date ${date} disagrees with the row's ${row.recoupedDate}` };
   // Only the recoupment claim is vouched for. Every other figure on the row (designation, capitalization, cost,
   // notes, sources) was not read from this page, so it is set aside under heldFigures and never published by
   // the claim path (review: a verified claim must not carry unverified figures into commercial.json).

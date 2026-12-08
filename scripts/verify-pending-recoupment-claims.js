@@ -39,7 +39,10 @@ async function main() {
   const { classifyArticle } = require('./lib/recoupment-classify');
   const { createRunBudget } = require('./lib/run-budget');
   const budget = createRunBudget(12); // wall-clock cap: leave the rest pending for the next daily run
-  let stamped = 0, held = 0, calls = 0;
+  const archivePath = dataFile('commercial-pending-archive.json');
+  let archive = { shows: {} };
+  try { archive = JSON.parse(fs.readFileSync(archivePath, 'utf8')); if (!archive.shows) archive.shows = {}; } catch { /* new archive */ }
+  let stamped = 0, held = 0, calls = 0, archivedFigures = 0;
   for (const [key, row] of rows) {
     // Same resolver the apply step uses, so the production verified here is the production written to.
     const { show } = resolveCommercialSlug(key, row, keyIndex);
@@ -56,11 +59,19 @@ async function main() {
     const d = decideStamp(row, verdict);
     if (!d.ok) { console.log(`  hold ${key}: ${d.reason}`); held++; continue; }
     console.log(`  STAMP ${key}: recouped ${d.stamp.recoupedDate} (${d.stamp.sourceHost}) ${row.recoupedSource}`);
+    // Keep the set-aside figures durable: the apply step deletes the whole pending row, so archive them with a reason.
+    if (!dry && d.stamp.heldFigures) {
+      archive.shows[`${key}__held-figures-${d.stamp.claimVerifiedAt.slice(0, 10)}`] = { ...d.stamp.heldFigures, archivedAt: d.stamp.claimVerifiedAt, archiveReason: 'figures not read from the verified recoupment page; claim published alone, figures need their own cited source (BRO-9017)' };
+      archivedFigures++;
+    }
     for (const f of d.removeFields) delete row[f];
     Object.assign(row, d.stamp);
     stamped++;
   }
-  if (!dry && stamped) fs.writeFileSync(pendingPath, JSON.stringify(pending, null, 2) + '\n');
+  if (!dry && stamped) {
+    if (archivedFigures) fs.writeFileSync(archivePath, JSON.stringify(archive, null, 2) + '\n');
+    fs.writeFileSync(pendingPath, JSON.stringify(pending, null, 2) + '\n');
+  }
   console.log(`[verify-pending-claims] checked ${calls}, stamped ${stamped}, held ${held}${dry ? ' (dry run, nothing written)' : ''}`);
   try { await cleanup(); } catch { /* none */ }
 }
