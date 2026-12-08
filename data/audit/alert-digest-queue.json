@@ -398,5 +398,36 @@
       }
     ],
     "queuedAt": "2026-12-08T15:00:19.110Z"
+  },
+  {
+    "conditionKey": "land:land/worktree-cookie-bundle-wiring",
+    "title": "Landing blocked: lint-workflows red on land/worktree-cookie-bundle-wiring",
+    "description": "land.yml did not land land/worktree-cookie-bundle-wiring: the lint-workflows gate went red at 76c12ceb4a. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48083436607",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/worktree-cookie-bundle-wiring"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "76c12ceb4aab968ff066121a5bdd6912729f5e1a"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48083436607"
+      }
+    ],
+    "queuedAt": "2026-12-08T15:04:29.876Z"
   }
 ]
