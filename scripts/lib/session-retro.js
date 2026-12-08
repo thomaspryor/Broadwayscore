@@ -16,6 +16,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const OC = require('./owner-corrections.js');
 
 const LEDGER = process.env.SESSION_RETRO_LEDGER || path.join(__dirname, '..', '..', 'data', 'audit', 'session-retro.jsonl');
 // BRO-7645: recalibrated so --check flags outliers. First 15h of data: every session crossed the old
@@ -174,8 +175,9 @@ function analyze(lines) {
   const ev = [];
   for (const l of lines) { try { const o = JSON.parse(l); if (o && typeof o === 'object') ev.push(o); } catch { /* skip */ } }
   const humanGaps = [];
-  const out = { sessionId: null, firstEditAt: null, endAt: null, hours: 0, landRefusals: [], hookBlocks: {}, bypasses: {}, restarts: 0, compactions: 0, idleMinutes: 0, landPushes: 0, repeats: [], longWaits: [] };
+  const out = { sessionId: null, firstEditAt: null, endAt: null, hours: 0, landRefusals: [], hookBlocks: {}, bypasses: {}, restarts: 0, compactions: 0, idleMinutes: 0, landPushes: 0, repeats: [], longWaits: [], ownerCorrections: { count: 0, themes: {} } };
   const cmdCount = new Map();
+  const corrections = [];
   let prev = null;
   for (const e of ev) {
     out.sessionId = out.sessionId || e.sessionId || null;
@@ -237,8 +239,10 @@ function analyze(lines) {
         }
       }
       if (/worker process was restarted/.test(txt)) out.restarts++;
+      corrections.push(OC.classify(OC.ownerText(e.message && e.message.content))); // BRO-9006
     }
   }
+  out.ownerCorrections = OC.tally(corrections);
   for (const [k, n] of cmdCount) if (n >= T.repeats && !/^(git (status|diff|log)|ls|cat|sed|grep|node --test)/.test(k)) out.repeats.push({ command: k, times: n });
   if (!out.firstEditAt) out.firstEditAt = out.startAt;
   if (out.firstEditAt && out.endAt) out.hours = +((Date.parse(out.endAt) - Date.parse(out.firstEditAt)) / 3600000).toFixed(2);
@@ -295,6 +299,7 @@ function report(r, closure = null) {
   L.push(`Land refusals: ${r.landRefusals.length}${r.landRefusals.map((x) => `\n  - ${x.why}`).join('')}`);
   L.push(`Hook blocks: ${JSON.stringify(r.hookBlocks)}  Bypasses: ${JSON.stringify(r.bypasses)}`);
   L.push(`Restarts: ${r.restarts}  Compactions: ${r.compactions}`);
+  if (r.ownerCorrections && r.ownerCorrections.count) L.push(`Owner corrections: ${r.ownerCorrections.count} ${JSON.stringify(r.ownerCorrections.themes)}`);
   if (r.repeats.length) L.push('Reruns: ' + r.repeats.map((x) => `${x.times}x ${x.command}`).join(' | '));
   if (r.longWaits.length) L.push(`Waits over ${T.gapMin} min: ${r.longWaits.length} (longest ${Math.max(...r.longWaits.map((w) => w.minutes))} min)`);
   for (const [code, g] of Object.entries(r.gates || {})) if (g.wouldBlock) L.push(`Stop gate ${code} would block a close now: ${g.reason || '?'} (fix it before closing; this is recorded either way)`);
@@ -311,6 +316,7 @@ function signals(r) {
   for (const x of r.landRefusals) s.push(`land:${(x.why || 'refused').replace(/[0-9a-f]{7,}|\d+/g, '#').slice(0, 60)}`);
   if (r.restarts) s.push('restart');
   for (const x of r.repeats) s.push(`rerun:${x.command.slice(0, 40)}`);
+  for (const th of Object.keys((r.ownerCorrections || {}).themes || {})) s.push(`correction:${th}`);
   return s;
 }
 
@@ -338,6 +344,9 @@ function rollup(days, fileCard, { ledger = LEDGER, ifDue = false, log = console.
     log(`  ${code}: active in ${p.sessions} of ${gr.measured} sessions; nudged in ${p.blocked}, would block at record in ${p.wouldBlock}; ${p.overBudget} over-budget hit(s)`);
     for (const why of p.reasons) log(`    e.g. ${why}`);
   }
+  const oc = OC.correctionRollup(rows);
+  log(`ownerCorrections (BRO-9006): ${oc.total} correction turn(s) in ${oc.sessions} of ${oc.measured} measured session(s)${oc.measured ? '' : ' (rows before 2026-12-08 carry no owner-correction data)'}`);
+  for (const [th, p] of Object.entries(oc.themes).sort((a, b) => b[1].sessions - a[1].sessions)) log(`  ${th}: ${p.turns} turn(s) across ${p.sessions} session(s)${p.sessions >= 2 ? ' (recurring)' : ''}`);
   const mark = () => { if (ifDue) fs.appendFileSync(ledger, JSON.stringify({ rollup: true, recordedAt: new Date().toISOString(), sessions: rows.length, top }) + '\n'); };
   if (fileCard && top.length) {
     const [s, n] = top[0];
@@ -383,7 +392,7 @@ async function main(argv) {
     const skeptic = await skepticOutcome(file);
     const gatesErrors = [...(cacheDir ? [] : ['cache: could not resolve the hook checkout (git rev-parse failed)']), ...dry.errors];
     fs.mkdirSync(path.dirname(LEDGER), { recursive: true });
-    fs.appendFileSync(LEDGER, JSON.stringify({ v: 2, sessionId: r.sessionId, webSessionId: webSessionId(), gates: r.gates, ...(skeptic ? { skeptic } : {}), ...(gatesErrors.length ? { gatesErrors } : {}), endAt: r.endAt, recordedAt: new Date().toISOString(), hours: r.hours, activeHours: r.activeHours, hookBlockCount: r.hookBlockCount, restarts: r.restarts, bypassCount: r.bypassCount, landRefusalCount: r.landRefusals.length, landPushes: r.landPushes, signals: signals(r), triggers: r.triggers, links: pl.links, noAction: pl.noAction }) + '\n');
+    fs.appendFileSync(LEDGER, JSON.stringify({ v: 2, sessionId: r.sessionId, webSessionId: webSessionId(), gates: r.gates, ...(skeptic ? { skeptic } : {}), ...(gatesErrors.length ? { gatesErrors } : {}), endAt: r.endAt, recordedAt: new Date().toISOString(), hours: r.hours, activeHours: r.activeHours, hookBlockCount: r.hookBlockCount, restarts: r.restarts, bypassCount: r.bypassCount, landRefusalCount: r.landRefusals.length, landPushes: r.landPushes, ownerCorrections: r.ownerCorrections, signals: signals(r), triggers: r.triggers, links: pl.links, noAction: pl.noAction }) + '\n');
     r.links = pl.links; r.noAction = pl.noAction;
   }
   // Closure is decided BEFORE printing (BRO-8548): the report's RETRO REQUIRED line used to print from the triggers alone,
