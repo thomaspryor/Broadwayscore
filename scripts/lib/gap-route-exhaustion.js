@@ -122,7 +122,7 @@ function urlFindLib() { return require('./gap-url-find'); }
 
 // BRO-8862: the archive indexes a clean URL_FIND pass needs an answer from, and what counts as one.
 const ARCHIVE_METHODS = Object.freeze(['WAYBACK_CDX', 'COMMON_CRAWL']);
-const ARCHIVE_ANSWERS = new Set(['no_candidates', 'candidates_refused', 'not_applicable']);
+const ARCHIVE_ANSWERS = new Set(['no_candidates', 'candidates_refused', 'not_applicable', 'found_no_gain']); // BRO-8950: found_no_gain = read, nothing better
 /** Did every archive method answer on this pass (no error, nothing pending)? Pure. */
 function archivesAnswered(methods, exempt = []) {
   const m = methods || {};
@@ -142,15 +142,18 @@ function cleanAttempt(row, { exempt = [] } = {}) {
   if (!cfg) return no;
   const sinceOk = ms(r.ts) >= ms(cfg.since);
   if (r.strategy === 'URL_FIND') {
-    if (r.outcome !== 'no_evidence' || !URL_FIND_NOT_FOUND.has(r.reason)) return no;
+    if (r.outcome !== 'no_evidence') return no;
     const UF = urlFindLib();
     const d = r.detail || {};
     if (d.policy !== UF.URL_FIND_POLICY) return no;
-    const m = d.methods || {};
-    if (m.SERP !== 'no_candidates' && m.SERP !== 'candidates_refused') return no; // the paid search must have run and answered
+    const m = UF.urlFindRowMethods(r); // BRO-8950: a found link read and refused on content is an answer
+    // url_found_unreadable counts only when every found link was such an answer (no wall, nothing left to read)
+    const vals = Object.values(m);
+    if (!URL_FIND_NOT_FOUND.has(r.reason) && !(r.reason === 'url_found_unreadable' && vals.includes(UF.FOUND_NO_GAIN) && !vals.some((st) => URL_FIND_FOUND.has(st)))) return no;
+    if (m.SERP !== 'no_candidates' && m.SERP !== 'candidates_refused' && m.SERP !== UF.FOUND_NO_GAIN) return no; // the paid search must have run and answered
     // a refusal judged under an older refusal policy is not trusted evidence (gap-url-find refusalTrusted)
     if (Object.values(m).includes('candidates_refused') && !UF.refusalTrusted(r)) return no;
-    const freeAnswered = UF.METHODS.some((k) => k !== 'SERP' && (m[k] === 'no_candidates' || m[k] === 'candidates_refused'));
+    const freeAnswered = UF.METHODS.some((k) => k !== 'SERP' && (m[k] === 'no_candidates' || m[k] === 'candidates_refused' || m[k] === UF.FOUND_NO_GAIN));
     if (!freeAnswered) return no;
     // BRO-8862: every archive index must have answered too. The 16-shard sweep wrote 2,491 rows with COMMON_CRAWL
     // 'error' on 1,865 and WAYBACK_CDX out of time on 1,079, and an AGG_LINK no_candidates was enough to count them
@@ -182,7 +185,8 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   // A gain on this route restarts the count (the next try may extend it again).
   // URL_FIND: a pass that FOUND a link (found / found_unreadable / more_candidates) restarts it
   // too: the earlier empty passes are contradicted, the row waits on that link (login, cooldown).
-  const foundLink = (r) => strategy === 'URL_FIND' && Object.values((r.detail && r.detail.methods) || {}).some((st) => URL_FIND_FOUND.has(st));
+  // BRO-8950: a link read and refused on content (no more text than ours) is an answer, not a find: no restart.
+  const foundLink = (r) => strategy === 'URL_FIND' && Object.values(urlFindLib().urlFindRowMethods(r)).some((st) => URL_FIND_FOUND.has(st));
   let start = 0;
   mine.forEach((r, i) => { if (GAIN.has(r.outcome) || foundLink(r)) start = i + 1; });
   const changed = (u) => {
@@ -199,8 +203,8 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   for (const r of live) {
     if (strategy === 'URL_FIND') {
       const errs = (r.detail && r.detail.methodErrors) || {};
-      for (const [m, st] of Object.entries((r.detail && r.detail.methods) || {})) {
-        if (urlFindLib().METHOD_DONE.has(st)) answeredAny.add(m);
+      for (const [m, st] of Object.entries(urlFindLib().urlFindRowMethods(r))) {
+        if (urlFindLib().methodAnswered(st)) answeredAny.add(m);
         const how = INDEX_METHODS.has(m) && ms(r.ts) ? indexLookupFailed(st, errs[m]) : null;
         if (!how) continue;
         if (!failedDays.has(m)) failedDays.set(m, new Set());
@@ -225,7 +229,7 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   for (const r of live) {
     // `answered` (which methods ever answered on an otherwise-clean pass) keeps its pre-BRO-8862 meaning, so
     // `unanswered` still names the index that never answered rather than every method.
-    if (strategy === 'URL_FIND' && cleanAttempt(r, { exempt: ARCHIVE_METHODS }).clean) for (const [m, st] of Object.entries((r.detail && r.detail.methods) || {})) if (urlFindLib().METHOD_DONE.has(st)) answered.add(m);
+    if (strategy === 'URL_FIND' && cleanAttempt(r, { exempt: ARCHIVE_METHODS }).clean) for (const [m, st] of Object.entries(urlFindLib().urlFindRowMethods(r))) if (urlFindLib().methodAnswered(st)) answered.add(m);
     const a = cleanAttempt(r, { exempt: unavailable });
     if (!a.clean) continue;
     clean++;

@@ -21,7 +21,7 @@ const path = require('path');
 const os = require('os');
 const { makeGrossesLookup } = require('./lib/grosses-lookup');
 const { liveModelRun } = require('./lib/model-drift');
-const { makeCapEstimator, isDisclosedCapitalization } = require('./lib/cap-comparables');
+const { makeLeaveOneOutCapEstimator, isDisclosedCapitalization } = require('./lib/cap-comparables');
 const { truthRows, rangeError, category, summarize } = require('./lib/recoupment-ground-truth');
 
 const args = process.argv.slice(2);
@@ -50,7 +50,7 @@ for (const [key, comm] of Object.entries(commercial)) {
   if (!show || !isDisclosedCapitalization(comm)) continue;
   if (TYPE && !String(show.type || '').startsWith(TYPE)) continue;
   // The pool without this record.
-  const est = makeCapEstimator(shows, commercial, (c) => c === comm || require('./lib/commercial-designations').hasNoInvestorsToRepay(c))(show, comm);
+  const est = makeLeaveOneOutCapEstimator(shows, commercial, comm)(show, comm);
   if (!est) continue;
   const ratio = est.value / comm.capitalization;
   capRows.push({ slug: key, actual: comm.capitalization, est: est.value, ratio, inside: comm.capitalization >= est.low && comm.capitalization <= est.high, n: est.n, type: show.type });

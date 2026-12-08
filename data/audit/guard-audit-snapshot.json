@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-07T11:43:18.814Z",
+  "generatedAt": "2026-12-08T01:01:56.341Z",
   "window": {
-    "since": "2026-12-01",
-    "until": "2026-12-07"
+    "since": "2026-12-02",
+    "until": "2026-12-08"
   },
   "bannerText": "Spend guard audit (last 7 days): no defects.",
   "items": [
@@ -48,10 +48,10 @@
       },
       "drift": {
         "ceiling": 1750,
-        "source": "opening-window-reserve",
-        "from": "trip-row",
+        "source": null,
+        "from": "state",
         "currentZero": false,
-        "median14d": 190,
+        "median14d": 134,
         "drift": false,
         "note": null
       }
@@ -161,27 +161,17 @@
         "caveat": null
       },
       "drift": {
-        "ceiling": 210516,
+        "ceiling": 201516,
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 84036,
+        "median14d": 100611,
         "drift": false,
         "note": null
       }
     }
   ],
   "spendByDay": {
-    "2026-11-24": {
-      "partial": false,
-      "guards": {
-        "bd-circuit-breaker-web_unlocker2": {
-          "usd": 0.0017,
-          "rows": 17,
-          "unpriced": 0
-        }
-      }
-    },
     "2026-11-25": {
       "partial": false,
       "guards": {}
@@ -231,14 +221,18 @@
       "guards": {}
     },
     "2026-12-07": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-08": {
       "partial": true,
       "guards": {}
     }
   },
   "dailyBreakerPattern": {
     "window": {
-      "sinceDay": "2026-12-01",
-      "untilDay": "2026-12-07",
+      "sinceDay": "2026-12-02",
+      "untilDay": "2026-12-08",
       "days": 7
     },
     "providers": {

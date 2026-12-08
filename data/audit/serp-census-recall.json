@@ -1,46 +1,46 @@
 {
-  "generatedAt": "2026-12-01T00:24:35.614Z",
+  "generatedAt": "2026-12-08T00:49:59.399Z",
   "naivePages": 2,
   "settlingHours": 24,
   "totals": {
     "shows": 5,
     "excluded": [],
-    "undatedCandidates": 9,
-    "truthUrls": 82,
-    "scopedUrls": 7,
-    "naiveUrls": 8,
-    "onDiskUrls": 76,
-    "newFromNaive": 3,
+    "undatedCandidates": 7,
+    "truthUrls": 39,
+    "scopedUrls": 4,
+    "naiveUrls": 7,
+    "onDiskUrls": 33,
+    "newFromNaive": 5,
     "perArm": {
       "naive-p0": {
+        "found": 2,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.051
+      },
+      "naive-p1": {
         "found": 5,
         "queries": 5,
         "failed": 0,
-        "recall": 0.061
-      },
-      "naive-p1": {
-        "found": 3,
-        "queries": 5,
-        "failed": 0,
-        "recall": 0.037
+        "recall": 0.128
       },
       "onDisk": {
-        "found": 76,
+        "found": 33,
         "queries": 5,
         "failed": 0,
-        "recall": 0.927
+        "recall": 0.846
       },
       "scoped-q0": {
-        "found": 3,
+        "found": 1,
         "queries": 5,
         "failed": 0,
-        "recall": 0.037
+        "recall": 0.026
       },
       "scoped-q1": {
         "found": 4,
         "queries": 4,
         "failed": 0,
-        "recall": 0.049
+        "recall": 0.103
       },
       "scoped-q2": {
         "found": 0,
@@ -51,135 +51,308 @@
     },
     "perFamily": {
       "naive": {
-        "found": 8,
+        "found": 7,
         "arms": 2,
         "failed": 0,
-        "recall": 0.098
+        "recall": 0.179
       },
       "onDisk": {
-        "found": 76,
+        "found": 33,
         "arms": 1,
         "failed": 0,
-        "recall": 0.927
+        "recall": 0.846
       },
       "scoped": {
-        "found": 7,
+        "found": 4,
         "arms": 3,
         "failed": 0,
-        "recall": 0.085
+        "recall": 0.103
       }
     },
     "byCategory": {
-      "off-west-end": {
-        "shows": 4,
-        "truthUrls": 67,
-        "families": {
-          "naive": {
-            "found": 7,
-            "arms": 2,
-            "failed": 0,
-            "recall": 0.104
-          },
-          "onDisk": {
-            "found": 61,
-            "arms": 1,
-            "failed": 0,
-            "recall": 0.91
-          },
-          "scoped": {
-            "found": 5,
-            "arms": 2,
-            "failed": 0,
-            "recall": 0.075
-          }
-        }
-      },
-      "west-end": {
+      "off-broadway": {
         "shows": 1,
-        "truthUrls": 15,
+        "truthUrls": 1,
         "families": {
           "naive": {
             "found": 1,
             "arms": 2,
             "failed": 0,
-            "recall": 0.067
-          },
-          "onDisk": {
-            "found": 15,
-            "arms": 1,
-            "failed": 0,
             "recall": 1
           },
+          "onDisk": {
+            "found": 0,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0
+          },
           "scoped": {
-            "found": 2,
+            "found": 0,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0
+          }
+        }
+      },
+      "off-west-end": {
+        "shows": 2,
+        "truthUrls": 36,
+        "families": {
+          "naive": {
+            "found": 5,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.139
+          },
+          "onDisk": {
+            "found": 33,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0.917
+          },
+          "scoped": {
+            "found": 3,
             "arms": 3,
             "failed": 0,
-            "recall": 0.133
+            "recall": 0.083
+          }
+        }
+      },
+      "regional": {
+        "shows": 2,
+        "truthUrls": 2,
+        "families": {
+          "naive": {
+            "found": 1,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.5
+          },
+          "onDisk": {
+            "found": 0,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0
+          },
+          "scoped": {
+            "found": 1,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.5
           }
         }
       }
     },
-    "scopedRecall": 0.085,
-    "naiveRecall": 0.098
+    "scopedRecall": 0.103,
+    "naiveRecall": 0.179
   },
   "shows": [
     {
-      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
-      "title": "Dick Whittington And His Cat",
-      "market": "off-west-end",
-      "openingDate": "2026-11-28",
+      "showId": "big-fish-regional-2026",
+      "title": "Big Fish",
+      "market": "regional",
+      "openingDate": "2026-12-06",
       "sampleState": "measured",
-      "sampleReason": "opened 2d ago",
-      "geo": "gb",
-      "naiveQuery": "Dick Whittington And His Cat King's Head Theatre review",
+      "sampleReason": "opened 1d ago",
+      "geo": "us",
+      "naiveQuery": "Big Fish Broadwater Theatre, Hollywood, CA review",
       "counts": {
-        "truth": 12,
-        "scoped": 1,
-        "naive": 4,
-        "onDisk": 10
+        "truth": 1,
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 0
       },
       "recall": {
-        "scoped": 0.083,
-        "naive": 0.333,
-        "onDisk": 0.833,
-        "censusPlusDisk": 0.917
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 0,
+        "censusPlusDisk": 0
       },
       "newFromNaive": [
-        "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-3"
+        "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206"
       ],
       "missedByCensus": [
-        "https://www.westendbestfriend.co.uk/news/review-dick-whittington-and-his-cat-family-kings-head-theatre",
-        "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-3",
-        "https://theatreandtonic.co.uk/blog/dick-whittington-and-his-cat-at-kings-head-theatre-islington-review",
-        "https://cineramafilm.com/2026/11/28/dick-whittington-and-his-cat-theatre-review/",
-        "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-dick-whittington-and-his-cat-the-panto-star-ash-weir-lon",
-        "https://www.jackstage.co.uk/post/dick-whittington-and-his-cat-pantomime-review-cast-doncaster",
-        "https://northernartsreview.co.uk/central-north/dick-whittington-and-his-cat-bring-christmas-magic-and-a-little-chaos-to-doncaster/",
-        "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-3/",
-        "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-2/",
-        "https://thestage.co.uk/reviews/dick-whittington-and-his-cat-review-kings-head",
-        "https://www.westendbestfriend.co.uk/news/review-dick-whittington-and-his-cat-adults-only-kings-head-theatre"
+        "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206"
       ],
       "arms": [
         {
           "arm": "scoped-q0",
-          "query": "\"Dick Whittington And His Cat\" West End review 2026",
+          "query": "\"Big Fish\" Broadway review 2026",
           "page": 0,
           "geo": null,
-          "raw": 3,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Big Fish\" review broadwater",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+          "page": 0,
+          "geo": "us",
+          "raw": 6,
           "accepted": 1,
           "urls": [
-            "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-2"
+            "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+          "page": 1,
+          "geo": "us",
+          "raw": 3,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "henchmen-regional-2026",
+      "title": "Henchmen",
+      "market": "regional",
+      "openingDate": "2026-12-06",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "us",
+      "naiveQuery": "Henchmen Bramble Arts Loft, Chicago, IL review",
+      "counts": {
+        "truth": 1,
+        "scoped": 1,
+        "naive": 0,
+        "onDisk": 0
+      },
+      "recall": {
+        "scoped": 1,
+        "naive": 0,
+        "onDisk": 0,
+        "censusPlusDisk": 1
+      },
+      "newFromNaive": [],
+      "missedByCensus": [],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Henchmen\" Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 2,
+          "accepted": 1,
+          "urls": [
+            "https://www.broadwayworld.com/chicago/article/Review-Theatre-Arcanas-HENCHMEN-at-Bramble-Arts-Loft-20261206"
           ],
           "ok": true,
           "error": null
         },
         {
           "arm": "scoped-q1",
-          "query": "\"Dick Whittington And His Cat\" review king",
+          "query": "\"Henchmen\" review bramble",
           "page": 0,
           "geo": null,
-          "raw": 4,
+          "raw": 2,
+          "accepted": 1,
+          "urls": [
+            "https://www.broadwayworld.com/chicago/article/Review-Theatre-Arcanas-HENCHMEN-at-Bramble-Arts-Loft-20261206"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
+          "page": 0,
+          "geo": "us",
+          "raw": 5,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
+          "page": 1,
+          "geo": "us",
+          "raw": 5,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+      "title": "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
+      "market": "off-broadway",
+      "openingDate": "2026-12-06",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "us",
+      "naiveQuery": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
+      "counts": {
+        "truth": 1,
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 0
+      },
+      "recall": {
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 0,
+        "censusPlusDisk": 0
+      },
+      "newFromNaive": [
+        "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/"
+      ],
+      "missedByCensus": [
+        "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"The Matter of the Disappearance of Michael Anthony Smith, Jr.\" Off-Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -187,28 +360,24 @@
         },
         {
           "arm": "naive-p0",
-          "query": "Dick Whittington And His Cat King's Head Theatre review",
+          "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
           "page": 0,
-          "geo": "gb",
+          "geo": "us",
           "raw": 4,
-          "accepted": 2,
-          "urls": [
-            "https://www.westendbestfriend.co.uk/news/review-dick-whittington-and-his-cat-family-kings-head-theatre",
-            "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-3"
-          ],
+          "accepted": 0,
+          "urls": [],
           "ok": true,
           "error": null
         },
         {
           "arm": "naive-p1",
-          "query": "Dick Whittington And His Cat King's Head Theatre review",
+          "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
           "page": 1,
-          "geo": "gb",
+          "geo": "us",
           "raw": 4,
-          "accepted": 2,
+          "accepted": 1,
           "urls": [
-            "https://theatreandtonic.co.uk/blog/dick-whittington-and-his-cat-at-kings-head-theatre-islington-review",
-            "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-2"
+            "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/"
           ],
           "ok": true,
           "error": null
@@ -218,323 +387,95 @@
           "query": null,
           "page": null,
           "geo": null,
-          "raw": 10,
-          "accepted": 10,
-          "urls": [
-            "https://cineramafilm.com/2026/11/28/dick-whittington-and-his-cat-theatre-review/",
-            "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-dick-whittington-and-his-cat-the-panto-star-ash-weir-lon",
-            "https://www.jackstage.co.uk/post/dick-whittington-and-his-cat-pantomime-review-cast-doncaster",
-            "https://northernartsreview.co.uk/central-north/dick-whittington-and-his-cat-bring-christmas-magic-and-a-little-chaos-to-doncaster/",
-            "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-3/",
-            "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-2/",
-            "https://theatreandtonic.co.uk/blog/dick-whittington-and-his-cat-at-kings-head-theatre-islington-review",
-            "https://thestage.co.uk/reviews/dick-whittington-and-his-cat-review-kings-head",
-            "https://www.westendbestfriend.co.uk/news/review-dick-whittington-and-his-cat-family-kings-head-theatre",
-            "https://www.westendbestfriend.co.uk/news/review-dick-whittington-and-his-cat-adults-only-kings-head-theatre"
-          ],
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
           "ok": true,
           "error": null
         }
       ]
     },
     {
-      "showId": "fly-you-fools-off-west-end-2026",
-      "title": "Fly You Fools",
+      "showId": "stick-man-off-west-end-2026",
+      "title": "Stick Man",
       "market": "off-west-end",
-      "openingDate": "2026-11-28",
+      "openingDate": "2026-12-06",
       "sampleState": "measured",
-      "sampleReason": "opened 2d ago",
+      "sampleReason": "opened 1d ago",
       "geo": "gb",
-      "naiveQuery": "Fly You Fools Southwark Playhouse review",
+      "naiveQuery": "Stick Man Bloomsbury Theatre review",
       "counts": {
         "truth": 23,
-        "scoped": 2,
-        "naive": 0,
-        "onDisk": 22
+        "scoped": 3,
+        "naive": 5,
+        "onDisk": 20
       },
       "recall": {
-        "scoped": 0.087,
-        "naive": 0,
-        "onDisk": 0.957,
-        "censusPlusDisk": 1
+        "scoped": 0.13,
+        "naive": 0.217,
+        "onDisk": 0.87,
+        "censusPlusDisk": 0.87
       },
-      "newFromNaive": [],
+      "newFromNaive": [
+        "https://www.wandermum.co.uk/stick-man-theatre-review/",
+        "https://mumsclub.co.uk/stick-man-theatre-review/",
+        "https://minitravellers.co.uk/stick-man-live-on-stage"
+      ],
       "missedByCensus": [
-        "https://www.allthatdazzles.co.uk/post/review-fly-you-fools-southwark-playhouse-borough",
-        "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review.html",
-        "https://www.britishtheatreguide.info/reviews/fly-you-fools-southwark-playh-26254",
-        "https://www.britishtheatreguide.info/fly-you-fools-southwark-playh-26254",
-        "https://broadwaybaby.com/shows/fly-you-fools/826409",
-        "https://www.broadwayworld.com/westend/article/Review-FLY-YOU-FOOLS-Southwark-Playhouse-20261129",
-        "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review/",
-        "https://www.curtaincallreviews.co.uk/fly-you-fools",
-        "https://everything-theatre.co.uk/2026/11/review-fly-you-fools-southwark-playhouse/",
-        "https://fairypoweredproductions.com/fly-you-fools-review/",
-        "https://firstnightmagazine.com/2026/11/28/review-of-fly-you-fools-accomplished-cast-shines-like-gold-but-the-show-is-not-my-precious/",
-        "https://lovelondonloveculture.com/2026/11/28/review-fly-you-fools-southwark-playhouse/",
-        "https://northwestend.com/fly-you-fools-southwark-playhouse-borough/",
-        "https://readaboutstuff.com/2026/11/28/review-fly-you-fools-southwark-playhouse-borough-london/",
-        "https://rhombusrota.co.uk/2026/11/28/fly-you-fools-at-southwark-playhouse-borough-review/",
-        "https://southlondon.co.uk/area/southwark/review-fly-you-fools-southwark-playhouse/",
-        "https://thespyinthestalls.com/2026/11/fly-you-fools/",
-        "https://theatresoutheast.com/fly-you-fools-southwark-playhouse-borough-review/",
-        "https://theatreandtonic.co.uk/blog/fly-you-fools-southwark-playhouse-borough-london-review",
-        "https://www.thereviewshub.com/fly-you-fools-southwark-playhouse-borough-london/",
-        "https://www.theupcoming.co.uk/2026/11/28/fly-you-fools-at-southwark-playhouse-theatre-review/"
+        "https://www.timeout.com/london/theatre/stick-man-review",
+        "https://www.wandermum.co.uk/stick-man-theatre-review/",
+        "https://mumsclub.co.uk/stick-man-theatre-review/",
+        "https://minitravellers.co.uk/stick-man-live-on-stage",
+        "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/",
+        "https://www.bestoftheatre.co.uk/blog/post/wills-mercado-sam-makepeace-beach-stick-man-london-sheffield",
+        "https://www.britishtheatreguide.info/reviews/stick-man-leicester-squar-10895",
+        "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-theatre-on-2026-12-03-10-30",
+        "https://www.dailyecho.co.uk/news/18105881.review-stick-man-berry-theatre/",
+        "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
+        "https://www.hamhigh.co.uk/things-to-do/21364219.stick-man-leicester-square-theatre-review-kept-five-year-old-companions-enchanted-delighted/",
+        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/stick-man-leicester-square-theatre-london-4-5-6269029.html",
+        "https://www.londontheatre1.com/reviews/review-stick-man-leicester-square-theatre/",
+        "https://www.manchestereveningnews.co.uk/whats-on/family-kids-news/review-stick-man-lowry-theatre-15493678",
+        "https://quayslife.com/reviews/stick-man/",
+        "https://www.thestar.co.uk/whats-on/julia-donaldson-stick-man-the-montgomery-theatre-sheffield-review-9490145",
+        "https://susanelkin.co.uk/articles/stick-man-susan-elkin-reviews/",
+        "https://www.thestage.co.uk/reviews/stick-man-review-at-leicester-square-theatre-london",
+        "https://www.timeout.com/london/theatre/stick-man-2",
+        "https://www.whatsonstage.com/news/stick-man-live-on-stage_7898/"
       ],
       "arms": [
         {
           "arm": "scoped-q0",
-          "query": "\"Fly You Fools\" West End review 2026",
+          "query": "\"Stick Man\" West End review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Stick Man\" review bloomsbury",
           "page": 0,
           "geo": null,
           "raw": 4,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"Fly You Fools\" review southwark",
-          "page": 0,
-          "geo": null,
-          "raw": 3,
-          "accepted": 2,
+          "accepted": 3,
           "urls": [
-            "https://www.timeout.com/london/theatre/fly-you-fools-review",
-            "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review"
+            "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre",
+            "https://www.thereviewshub.com/stick-man-bloomsbury-theatre-london/",
+            "https://theatreandtonic.co.uk/blog/interview-stick-man-wills-mercado"
           ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p0",
-          "query": "Fly You Fools Southwark Playhouse review",
-          "page": 0,
-          "geo": "gb",
-          "raw": 2,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p1",
-          "query": "Fly You Fools Southwark Playhouse review",
-          "page": 1,
-          "geo": "gb",
-          "raw": 6,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 22,
-          "accepted": 22,
-          "urls": [
-            "https://www.allthatdazzles.co.uk/post/review-fly-you-fools-southwark-playhouse-borough",
-            "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review.html",
-            "https://www.britishtheatreguide.info/reviews/fly-you-fools-southwark-playh-26254",
-            "https://www.britishtheatreguide.info/fly-you-fools-southwark-playh-26254",
-            "https://broadwaybaby.com/shows/fly-you-fools/826409",
-            "https://www.broadwayworld.com/westend/article/Review-FLY-YOU-FOOLS-Southwark-Playhouse-20261129",
-            "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review/",
-            "https://www.curtaincallreviews.co.uk/fly-you-fools",
-            "https://everything-theatre.co.uk/2026/11/review-fly-you-fools-southwark-playhouse/",
-            "https://fairypoweredproductions.com/fly-you-fools-review/",
-            "https://firstnightmagazine.com/2026/11/28/review-of-fly-you-fools-accomplished-cast-shines-like-gold-but-the-show-is-not-my-precious/",
-            "https://lovelondonloveculture.com/2026/11/28/review-fly-you-fools-southwark-playhouse/",
-            "https://northwestend.com/fly-you-fools-southwark-playhouse-borough/",
-            "https://readaboutstuff.com/2026/11/28/review-fly-you-fools-southwark-playhouse-borough-london/",
-            "https://rhombusrota.co.uk/2026/11/28/fly-you-fools-at-southwark-playhouse-borough-review/",
-            "https://southlondon.co.uk/area/southwark/review-fly-you-fools-southwark-playhouse/",
-            "https://thespyinthestalls.com/2026/11/fly-you-fools/",
-            "https://theatresoutheast.com/fly-you-fools-southwark-playhouse-borough-review/",
-            "https://theatreandtonic.co.uk/blog/fly-you-fools-southwark-playhouse-borough-london-review",
-            "https://www.thereviewshub.com/fly-you-fools-southwark-playhouse-borough-london/",
-            "https://www.theupcoming.co.uk/2026/11/28/fly-you-fools-at-southwark-playhouse-theatre-review/",
-            "https://www.timeout.com/london/theatre/fly-you-fools-review"
-          ],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "the-silence-and-the-noise-off-west-end-2026",
-      "title": "The Silence And The Noise",
-      "market": "off-west-end",
-      "openingDate": "2026-11-28",
-      "sampleState": "measured",
-      "sampleReason": "opened 2d ago",
-      "geo": "gb",
-      "naiveQuery": "The Silence And The Noise Park Theatre review",
-      "counts": {
-        "truth": 14,
-        "scoped": 0,
-        "naive": 0,
-        "onDisk": 14
-      },
-      "recall": {
-        "scoped": 0,
-        "naive": 0,
-        "onDisk": 1,
-        "censusPlusDisk": 1
-      },
-      "newFromNaive": [],
-      "missedByCensus": [
-        "https://ayoungishperspective.co.uk/2026/11/11/review-the-silence-and-the-noise-2/",
-        "https://www.allthatdazzles.co.uk/post/review-the-silence-and-the-noise-park-theatre",
-        "https://www.britishtheatreguide.info/reviews/the-silence-and-park-theatre-9-26257",
-        "https://www.broadwayworld.com/westend/article/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
-        "https://everything-theatre.co.uk/2026/11/review-the-silence-and-the-noise-the-park-theatre/",
-        "https://liamodell.com/2026/11/28/the-silence-and-the-noise-review-park-theatre-finsbury-london-papatango-tom-powell/",
-        "https://www.londontheatre1.com/reviews/the-silence-and-the-noise-park-theatre/",
-        "https://www.theartsdispatch.com/p/the-silence-and-the-noise-review",
-        "https://theatresoutheast.com/the-silence-and-the-noise-minerva-theatre-chichester-review/",
-        "https://theatreweekly.com/interview-tom-powell-on-the-silence-and-the-noise-at-park-theatre/",
-        "https://theatreandtonic.co.uk/blog/the-silence-and-the-noise-park-theatre-london-review",
-        "https://thelivereview.co.uk/the-silence-and-the-noise-review-park-theatre/",
-        "https://www.thereviewshub.com/the-silence-and-the-noise-park-theatre-london/",
-        "https://www.thestage.co.uk/reviews/the-silence-and-the-noise-review-park-theatre-london-tom-powell"
-      ],
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"The Silence And The Noise\" West End review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 1,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p0",
-          "query": "The Silence And The Noise Park Theatre review",
-          "page": 0,
-          "geo": "gb",
-          "raw": 3,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p1",
-          "query": "The Silence And The Noise Park Theatre review",
-          "page": 1,
-          "geo": "gb",
-          "raw": 6,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 14,
-          "accepted": 14,
-          "urls": [
-            "https://ayoungishperspective.co.uk/2026/11/11/review-the-silence-and-the-noise-2/",
-            "https://www.allthatdazzles.co.uk/post/review-the-silence-and-the-noise-park-theatre",
-            "https://www.britishtheatreguide.info/reviews/the-silence-and-park-theatre-9-26257",
-            "https://www.broadwayworld.com/westend/article/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
-            "https://everything-theatre.co.uk/2026/11/review-the-silence-and-the-noise-the-park-theatre/",
-            "https://liamodell.com/2026/11/28/the-silence-and-the-noise-review-park-theatre-finsbury-london-papatango-tom-powell/",
-            "https://www.londontheatre1.com/reviews/the-silence-and-the-noise-park-theatre/",
-            "https://www.theartsdispatch.com/p/the-silence-and-the-noise-review",
-            "https://theatresoutheast.com/the-silence-and-the-noise-minerva-theatre-chichester-review/",
-            "https://theatreweekly.com/interview-tom-powell-on-the-silence-and-the-noise-at-park-theatre/",
-            "https://theatreandtonic.co.uk/blog/the-silence-and-the-noise-park-theatre-london-review",
-            "https://thelivereview.co.uk/the-silence-and-the-noise-review-park-theatre/",
-            "https://www.thereviewshub.com/the-silence-and-the-noise-park-theatre-london/",
-            "https://www.thestage.co.uk/reviews/the-silence-and-the-noise-review-park-theatre-london-tom-powell"
-          ],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "adriana-mater-english-national-opera-west-end-2026",
-      "title": "Adriana Mater - English National Opera",
-      "market": "west-end",
-      "openingDate": "2026-11-28",
-      "sampleState": "measured",
-      "sampleReason": "opened 2d ago",
-      "geo": "gb",
-      "naiveQuery": "Adriana Mater - English National Opera London Coliseum review",
-      "counts": {
-        "truth": 15,
-        "scoped": 2,
-        "naive": 1,
-        "onDisk": 15
-      },
-      "recall": {
-        "scoped": 0.133,
-        "naive": 0.067,
-        "onDisk": 1,
-        "censusPlusDisk": 1
-      },
-      "newFromNaive": [],
-      "missedByCensus": [
-        "https://theatreweekly.com/review-adriana-mater-at-london-coliseum/",
-        "https://bachtrack.com/review-saariaho-adriana-mater-miskimmon-ridder-stanek-english-national-opera-london-november-2026",
-        "https://www.bestoftheatre.co.uk/blog/post/adriana-mater-opens-london-coliseum-eno-tosca-sequel",
-        "https://www.broadwayworld.com/westend/article/Review-ADRIANA-MATER-London-Coliseum-20261130",
-        "https://www.ft.com/content/e732cc28-2796-453f-886b-6cceca85503d",
-        "https://www.theguardian.com/music/2026/nov/29/adriana-mater-opera-kaija-saariaho-coliseum-london",
-        "https://www.londonboxoffice.co.uk/news/post/adriana-mater-london-coliseum-review",
-        "https://www.londontheatrereviews.co.uk/post.cfm?p=29774",
-        "https://www.london-unattached.com/adriana-mater-english-national-opera/",
-        "https://www.telegraph.co.uk/opera/what-to-see/adriana-mater-english-national-review/",
-        "https://www.theatre-news.com/review/UK/6745/Theatre/Adriana-Mater-English-National-Opera",
-        "https://www.thereviewshub.com/eno-adriana-mater-london-coliseum/",
-        "https://www.thetimes.com/culture/classical-opera/article/adriana-mater-review-eno-xrs02c8tb"
-      ],
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"Adriana Mater - English National Opera\" West End review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 3,
-          "accepted": 2,
-          "urls": [
-            "https://www.londontheatre.co.uk/reviews/adriana-mater-review-london-coliseum",
-            "https://www.thestage.co.uk/reviews/adriana-mater-review-eno"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"Adriana Mater - English National Opera\" review london",
-          "page": 0,
-          "geo": null,
-          "raw": 1,
-          "accepted": 0,
-          "urls": [],
           "ok": true,
           "error": null
         },
         {
           "arm": "scoped-q2",
-          "query": "\"Adriana Mater - English National Opera\" Saariaho review",
+          "query": "\"Stick Man\" Donaldson review",
           "page": 0,
           "geo": null,
-          "raw": 2,
+          "raw": 0,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -542,24 +483,29 @@
         },
         {
           "arm": "naive-p0",
-          "query": "Adriana Mater - English National Opera London Coliseum review",
+          "query": "Stick Man Bloomsbury Theatre review",
           "page": 0,
           "geo": "gb",
-          "raw": 3,
-          "accepted": 0,
-          "urls": [],
+          "raw": 6,
+          "accepted": 1,
+          "urls": [
+            "https://www.timeout.com/london/theatre/stick-man-review"
+          ],
           "ok": true,
           "error": null
         },
         {
           "arm": "naive-p1",
-          "query": "Adriana Mater - English National Opera London Coliseum review",
+          "query": "Stick Man Bloomsbury Theatre review",
           "page": 1,
           "geo": "gb",
           "raw": 4,
-          "accepted": 1,
+          "accepted": 4,
           "urls": [
-            "https://theatreweekly.com/review-adriana-mater-at-london-coliseum/"
+            "https://www.wandermum.co.uk/stick-man-theatre-review/",
+            "https://mumsclub.co.uk/stick-man-theatre-review/",
+            "https://minitravellers.co.uk/stick-man-live-on-stage",
+            "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre"
           ],
           "ok": true,
           "error": null
@@ -569,24 +515,29 @@
           "query": null,
           "page": null,
           "geo": null,
-          "raw": 15,
-          "accepted": 15,
+          "raw": 20,
+          "accepted": 20,
           "urls": [
-            "https://bachtrack.com/review-saariaho-adriana-mater-miskimmon-ridder-stanek-english-national-opera-london-november-2026",
-            "https://www.bestoftheatre.co.uk/blog/post/adriana-mater-opens-london-coliseum-eno-tosca-sequel",
-            "https://www.broadwayworld.com/westend/article/Review-ADRIANA-MATER-London-Coliseum-20261130",
-            "https://www.ft.com/content/e732cc28-2796-453f-886b-6cceca85503d",
-            "https://www.theguardian.com/music/2026/nov/29/adriana-mater-opera-kaija-saariaho-coliseum-london",
-            "https://www.londonboxoffice.co.uk/news/post/adriana-mater-london-coliseum-review",
-            "https://www.londontheatre.co.uk/reviews/adriana-mater-review-london-coliseum",
-            "https://www.londontheatrereviews.co.uk/post.cfm?p=29774",
-            "https://www.london-unattached.com/adriana-mater-english-national-opera/",
-            "https://www.telegraph.co.uk/opera/what-to-see/adriana-mater-english-national-review/",
-            "https://www.theatre-news.com/review/UK/6745/Theatre/Adriana-Mater-English-National-Opera",
-            "https://theatreweekly.com/review-adriana-mater-at-london-coliseum/",
-            "https://www.thereviewshub.com/eno-adriana-mater-london-coliseum/",
-            "https://www.thestage.co.uk/reviews/adriana-mater-review-eno",
-            "https://www.thetimes.com/culture/classical-opera/article/adriana-mater-review-eno-xrs02c8tb"
+            "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/",
+            "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre",
+            "https://www.bestoftheatre.co.uk/blog/post/wills-mercado-sam-makepeace-beach-stick-man-london-sheffield",
+            "https://www.britishtheatreguide.info/reviews/stick-man-leicester-squar-10895",
+            "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-theatre-on-2026-12-03-10-30",
+            "https://www.dailyecho.co.uk/news/18105881.review-stick-man-berry-theatre/",
+            "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
+            "https://www.hamhigh.co.uk/things-to-do/21364219.stick-man-leicester-square-theatre-review-kept-five-year-old-companions-enchanted-delighted/",
+            "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/stick-man-leicester-square-theatre-london-4-5-6269029.html",
+            "https://www.londontheatre1.com/reviews/review-stick-man-leicester-square-theatre/",
+            "https://www.manchestereveningnews.co.uk/whats-on/family-kids-news/review-stick-man-lowry-theatre-15493678",
+            "https://quayslife.com/reviews/stick-man/",
+            "https://www.thestar.co.uk/whats-on/julia-donaldson-stick-man-the-montgomery-theatre-sheffield-review-9490145",
+            "https://susanelkin.co.uk/articles/stick-man-susan-elkin-reviews/",
+            "https://theatreandtonic.co.uk/blog/interview-stick-man-wills-mercado",
+            "https://www.thereviewshub.com/stick-man-bloomsbury-theatre-london/",
+            "https://www.thestage.co.uk/reviews/stick-man-review-at-leicester-square-theatre-london",
+            "https://www.timeout.com/london/theatre/stick-man-review",
+            "https://www.timeout.com/london/theatre/stick-man-2",
+            "https://www.whatsonstage.com/news/stick-man-live-on-stage_7898/"
           ],
           "ok": true,
           "error": null
@@ -594,55 +545,49 @@
       ]
     },
     {
-      "showId": "the-snowman-off-west-end-2026",
-      "title": "The Snowman",
+      "showId": "pinocchio-globe-off-west-end-2026",
+      "title": "Pinocchio - Globe",
       "market": "off-west-end",
-      "openingDate": "2026-11-28",
+      "openingDate": "2026-12-06",
       "sampleState": "measured",
-      "sampleReason": "opened 2d ago",
+      "sampleReason": "opened 1d ago",
       "geo": "gb",
-      "naiveQuery": "The Snowman Peacock Theatre review",
+      "naiveQuery": "Pinocchio - Globe Globe Theatre review",
       "counts": {
-        "truth": 18,
-        "scoped": 2,
-        "naive": 3,
-        "onDisk": 15
+        "truth": 13,
+        "scoped": 0,
+        "naive": 0,
+        "onDisk": 13
       },
       "recall": {
-        "scoped": 0.111,
-        "naive": 0.167,
-        "onDisk": 0.833,
-        "censusPlusDisk": 0.889
+        "scoped": 0,
+        "naive": 0,
+        "onDisk": 1,
+        "censusPlusDisk": 1
       },
-      "newFromNaive": [
-        "https://www.londontheatre1.com/reviews/childrenstheatre/5-star-review-the-snowman-peacock-theatre/",
-        "https://www.pinkprincetheatre.com/post/review-the-snowman-the-peacock-theatre"
-      ],
+      "newFromNaive": [],
       "missedByCensus": [
-        "https://www.londontheatre1.com/reviews/childrenstheatre/5-star-review-the-snowman-peacock-theatre/",
-        "https://www.pinkprincetheatre.com/post/review-the-snowman-the-peacock-theatre",
-        "https://www.allthatdazzles.co.uk/post/review-the-snowman-peacock-theatre",
-        "https://ayoungishperspective.co.uk/2026/11/28/review-the-snowman-2/",
-        "https://www.broadwayworld.com/westend/article/Review-THE-SNOWMAN-Peacock-Theatre-20231120",
-        "https://www.express.co.uk/entertainment/theatre/144094/The-Snowman-Peacock-Theatre-London",
-        "https://kiddoadventures.com/2026/11/28/the-snowman-peacock-theatre-london-new-production-2026-review/",
-        "https://www.londontheatre.co.uk/reviews/the-snowman-review-peacock-theatre",
-        "https://www.londontheatre.co.uk/reviews/the-snowman-review-peacock-theatre-2026",
-        "https://www.london-unattached.com/the-snowman-peacock-theatre/",
-        "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
-        "https://www.londontheatre1.com/reviews/the-snowman-2026-peacock-theatre/",
-        "https://www.manchestereveningnews.co.uk/whats-on/theatre-news/review-snowman-manchester-opera-house-13872438",
-        "https://thespyinthestalls.com/2026/11/the-snowman-4/",
-        "https://www.thereviewshub.com/2026-the-snowman-peacock-theatre-london-2/",
-        "https://www.timeout.com/london/theatre/the-snowman-review"
+        "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
+        "https://www.allthatdazzles.co.uk/post/review-pinocchio-watermill-theatre",
+        "https://www.broadwayworld.com/westend/article/Review-PINOCCHIO-Shakespeares-Globe-20261207",
+        "https://www.jackstage.co.uk/post/pinocchio-review-shakespeare-s-globe-theatre-london",
+        "https://www.londonboxoffice.co.uk/news/post/pinocchio-shakespeares-globe-review",
+        "https://londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
+        "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe",
+        "https://readaboutstuff.com/2026/12/06/review-pinocchio-shakespeares-globe-london/",
+        "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
+        "https://theatreandtonic.co.uk/blog/pinocchio-at-shakespeares-globe-london-review",
+        "https://www.thereviewshub.com/26-pinocchio-shakespeares-globe-london-2/",
+        "https://www.thestage.co.uk/reviews/pinocchio-review-kings-theatre-edinburgh",
+        "https://www.theupcoming.co.uk/2026/12/06/pinocchio-at-shakespeares-globe-theatre-review-2/"
       ],
       "arms": [
         {
           "arm": "scoped-q0",
-          "query": "\"The Snowman\" West End review 2026",
+          "query": "\"Pinocchio - Globe\" West End review 2026",
           "page": 0,
           "geo": null,
-          "raw": 3,
+          "raw": 0,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -650,36 +595,29 @@
         },
         {
           "arm": "scoped-q1",
-          "query": "\"The Snowman\" review peacock",
+          "query": "\"Pinocchio - Globe\" review globe",
           "page": 0,
           "geo": null,
-          "raw": 3,
-          "accepted": 2,
-          "urls": [
-            "https://www.theguardian.com/stage/2026/nov/29/the-snowman-raymond-briggs-peacock-theatre-london",
-            "https://valentinedsides.com/2026/11/29/the-snowman-peacock-theatre-review"
-          ],
+          "raw": 4,
+          "accepted": 0,
+          "urls": [],
           "ok": true,
           "error": null
         },
         {
           "arm": "naive-p0",
-          "query": "The Snowman Peacock Theatre review",
+          "query": "Pinocchio - Globe Globe Theatre review",
           "page": 0,
           "geo": "gb",
           "raw": 5,
-          "accepted": 3,
-          "urls": [
-            "https://www.londontheatre1.com/reviews/childrenstheatre/5-star-review-the-snowman-peacock-theatre/",
-            "https://www.pinkprincetheatre.com/post/review-the-snowman-the-peacock-theatre",
-            "https://www.allthatdazzles.co.uk/post/review-the-snowman-peacock-theatre"
-          ],
+          "accepted": 0,
+          "urls": [],
           "ok": true,
           "error": null
         },
         {
           "arm": "naive-p1",
-          "query": "The Snowman Peacock Theatre review",
+          "query": "Pinocchio - Globe Globe Theatre review",
           "page": 1,
           "geo": "gb",
           "raw": 3,
@@ -693,24 +631,22 @@
           "query": null,
           "page": null,
           "geo": null,
-          "raw": 15,
-          "accepted": 15,
+          "raw": 13,
+          "accepted": 13,
           "urls": [
-            "https://ayoungishperspective.co.uk/2026/11/28/review-the-snowman-2/",
-            "https://www.allthatdazzles.co.uk/post/review-the-snowman-peacock-theatre",
-            "https://www.broadwayworld.com/westend/article/Review-THE-SNOWMAN-Peacock-Theatre-20231120",
-            "https://www.express.co.uk/entertainment/theatre/144094/The-Snowman-Peacock-Theatre-London",
-            "https://www.theguardian.com/stage/2026/nov/29/the-snowman-raymond-briggs-peacock-theatre-london",
-            "https://kiddoadventures.com/2026/11/28/the-snowman-peacock-theatre-london-new-production-2026-review/",
-            "https://www.londontheatre.co.uk/reviews/the-snowman-review-peacock-theatre",
-            "https://www.londontheatre.co.uk/reviews/the-snowman-review-peacock-theatre-2026",
-            "https://www.london-unattached.com/the-snowman-peacock-theatre/",
-            "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
-            "https://www.londontheatre1.com/reviews/the-snowman-2026-peacock-theatre/",
-            "https://www.manchestereveningnews.co.uk/whats-on/theatre-news/review-snowman-manchester-opera-house-13872438",
-            "https://thespyinthestalls.com/2026/11/the-snowman-4/",
-            "https://www.thereviewshub.com/2026-the-snowman-peacock-theatre-london-2/",
-            "https://www.timeout.com/london/theatre/the-snowman-review"
+            "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
+            "https://www.allthatdazzles.co.uk/post/review-pinocchio-watermill-theatre",
+            "https://www.broadwayworld.com/westend/article/Review-PINOCCHIO-Shakespeares-Globe-20261207",
+            "https://www.jackstage.co.uk/post/pinocchio-review-shakespeare-s-globe-theatre-london",
+            "https://www.londonboxoffice.co.uk/news/post/pinocchio-shakespeares-globe-review",
+            "https://londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
+            "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe",
+            "https://readaboutstuff.com/2026/12/06/review-pinocchio-shakespeares-globe-london/",
+            "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
+            "https://theatreandtonic.co.uk/blog/pinocchio-at-shakespeares-globe-london-review",
+            "https://www.thereviewshub.com/26-pinocchio-shakespeares-globe-london-2/",
+            "https://www.thestage.co.uk/reviews/pinocchio-review-kings-theatre-edinburgh",
+            "https://www.theupcoming.co.uk/2026/12/06/pinocchio-at-shakespeares-globe-theatre-review-2/"
           ],
           "ok": true,
           "error": null
@@ -722,41 +658,41 @@
   "onDiskUnavailable": false,
   "trend": {
     "entry": {
-      "date": "2026-12-01",
-      "generatedAt": "2026-12-01T00:24:35.614Z",
+      "date": "2026-12-08",
+      "generatedAt": "2026-12-08T00:49:59.399Z",
       "naivePages": 2,
       "shows": 5,
       "informativeShows": 5,
       "excluded": {
-        "settling": 5
+        "settling": 3
       },
-      "truthUrls": 82,
-      "onDiskUrls": 76,
-      "newFromNaive": 3,
+      "truthUrls": 39,
+      "onDiskUrls": 33,
+      "newFromNaive": 5,
       "families": {
-        "naive": 0.098,
-        "onDisk": 0.927,
-        "scoped": 0.085
+        "naive": 0.179,
+        "onDisk": 0.846,
+        "scoped": 0.103
       },
       "arms": {
-        "naive-p0": 0.061,
-        "naive-p1": 0.037,
-        "onDisk": 0.927,
-        "scoped-q0": 0.037,
-        "scoped-q1": 0.049,
+        "naive-p0": 0.051,
+        "naive-p1": 0.128,
+        "onDisk": 0.846,
+        "scoped-q0": 0.026,
+        "scoped-q1": 0.103,
         "scoped-q2": 0
       },
-      "combinedRecall": 0.963,
+      "combinedRecall": 0.872,
       "familyYield": {
-        "naive": 1.6,
-        "onDisk": 15.2,
-        "scoped": 1.4
+        "naive": 1.4,
+        "onDisk": 6.6,
+        "scoped": 0.8
       },
       "armYield": {
-        "naive-p0": 1,
-        "naive-p1": 0.6,
-        "onDisk": 15.2,
-        "scoped-q0": 0.6,
+        "naive-p0": 0.4,
+        "naive-p1": 1,
+        "onDisk": 6.6,
+        "scoped-q0": 0.2,
         "scoped-q1": 0.8,
         "scoped-q2": 0
       },
@@ -770,83 +706,83 @@
       },
       "unavailableArms": [],
       "byCategory": {
-        "off-west-end": {
-          "shows": 4,
-          "truthUrls": 67,
+        "off-broadway": {
+          "shows": 1,
+          "truthUrls": 1,
           "families": {
-            "naive": 0.104,
-            "onDisk": 0.91,
-            "scoped": 0.075
+            "naive": 1,
+            "onDisk": 0,
+            "scoped": 0
           }
         },
-        "west-end": {
-          "shows": 1,
-          "truthUrls": 15,
+        "off-west-end": {
+          "shows": 2,
+          "truthUrls": 36,
           "families": {
-            "naive": 0.067,
-            "onDisk": 1,
-            "scoped": 0.133
+            "naive": 0.139,
+            "onDisk": 0.917,
+            "scoped": 0.083
+          }
+        },
+        "regional": {
+          "shows": 2,
+          "truthUrls": 2,
+          "families": {
+            "naive": 0.5,
+            "onDisk": 0,
+            "scoped": 0.5
           }
         }
       },
       "sampleIds": [
-        "dick-whittington-and-his-cat-off-west-end-2026",
-        "fly-you-fools-off-west-end-2026",
-        "the-silence-and-the-noise-off-west-end-2026",
-        "adriana-mater-english-national-opera-west-end-2026",
-        "the-snowman-off-west-end-2026"
+        "big-fish-regional-2026",
+        "henchmen-regional-2026",
+        "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+        "stick-man-off-west-end-2026",
+        "pinocchio-globe-off-west-end-2026"
       ]
     },
     "judgement": {
-      "verdict": "regressed",
-      "reason": "naive: recall 0.098 vs 0.357 median over 8 older run(s) — down 0.259 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold",
-      "regressions": [
-        {
-          "level": "families",
-          "arm": "naive",
-          "baseline": 0.357,
-          "current": 0.098,
-          "drop": 0.259,
-          "rule": "slow-drift",
-          "reason": "recall 0.098 vs 0.357 median over 8 older run(s) — down 0.259 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold"
-        }
-      ],
+      "verdict": "ok",
+      "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
+      "regressions": [],
+      "dips": [],
       "latest": {
-        "date": "2026-12-01",
-        "generatedAt": "2026-12-01T00:24:35.614Z",
+        "date": "2026-12-08",
+        "generatedAt": "2026-12-08T00:49:59.399Z",
         "naivePages": 2,
         "shows": 5,
         "informativeShows": 5,
         "excluded": {
-          "settling": 5
+          "settling": 3
         },
-        "truthUrls": 82,
-        "onDiskUrls": 76,
-        "newFromNaive": 3,
+        "truthUrls": 39,
+        "onDiskUrls": 33,
+        "newFromNaive": 5,
         "families": {
-          "naive": 0.098,
-          "onDisk": 0.927,
-          "scoped": 0.085
+          "naive": 0.179,
+          "onDisk": 0.846,
+          "scoped": 0.103
         },
         "arms": {
-          "naive-p0": 0.061,
-          "naive-p1": 0.037,
-          "onDisk": 0.927,
-          "scoped-q0": 0.037,
-          "scoped-q1": 0.049,
+          "naive-p0": 0.051,
+          "naive-p1": 0.128,
+          "onDisk": 0.846,
+          "scoped-q0": 0.026,
+          "scoped-q1": 0.103,
           "scoped-q2": 0
         },
-        "combinedRecall": 0.963,
+        "combinedRecall": 0.872,
         "familyYield": {
-          "naive": 1.6,
-          "onDisk": 15.2,
-          "scoped": 1.4
+          "naive": 1.4,
+          "onDisk": 6.6,
+          "scoped": 0.8
         },
         "armYield": {
-          "naive-p0": 1,
-          "naive-p1": 0.6,
-          "onDisk": 15.2,
-          "scoped-q0": 0.6,
+          "naive-p0": 0.4,
+          "naive-p1": 1,
+          "onDisk": 6.6,
+          "scoped-q0": 0.2,
           "scoped-q1": 0.8,
           "scoped-q2": 0
         },
@@ -860,31 +796,40 @@
         },
         "unavailableArms": [],
         "byCategory": {
-          "off-west-end": {
-            "shows": 4,
-            "truthUrls": 67,
+          "off-broadway": {
+            "shows": 1,
+            "truthUrls": 1,
             "families": {
-              "naive": 0.104,
-              "onDisk": 0.91,
-              "scoped": 0.075
+              "naive": 1,
+              "onDisk": 0,
+              "scoped": 0
             }
           },
-          "west-end": {
-            "shows": 1,
-            "truthUrls": 15,
+          "off-west-end": {
+            "shows": 2,
+            "truthUrls": 36,
             "families": {
-              "naive": 0.067,
-              "onDisk": 1,
-              "scoped": 0.133
+              "naive": 0.139,
+              "onDisk": 0.917,
+              "scoped": 0.083
+            }
+          },
+          "regional": {
+            "shows": 2,
+            "truthUrls": 2,
+            "families": {
+              "naive": 0.5,
+              "onDisk": 0,
+              "scoped": 0.5
             }
           }
         },
         "sampleIds": [
-          "dick-whittington-and-his-cat-off-west-end-2026",
-          "fly-you-fools-off-west-end-2026",
-          "the-silence-and-the-noise-off-west-end-2026",
-          "adriana-mater-english-national-opera-west-end-2026",
-          "the-snowman-off-west-end-2026"
+          "big-fish-regional-2026",
+          "henchmen-regional-2026",
+          "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+          "stick-man-off-west-end-2026",
+          "pinocchio-globe-off-west-end-2026"
         ]
       },
       "comparedArms": 3,

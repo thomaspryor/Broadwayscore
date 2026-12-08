@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-06T17:42:47.112Z",
+  "generatedAt": "2026-12-07T22:33:40.054Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-06T17:32:32.099Z",
-    "reviewsJsonAgeHours": 0.2,
+    "reviewsJsonLastUpdated": "2026-12-07T22:26:27.468Z",
+    "reviewsJsonAgeHours": 0.1,
     "freshnessBreach": false,
     "showsScanned": 23,
-    "allShowsScanned": 5094,
-    "filesScanned": 87235,
+    "allShowsScanned": 5100,
+    "filesScanned": 87450,
     "showsOverThreshold": 0,
     "newOffenders": 0,
-    "blindShows": 26,
+    "blindShows": 27,
     "orphanReviews": 2
   },
   "thresholds": {
@@ -48,33 +48,17 @@
   ],
   "perShow": [
     {
-      "showDir": "a-kidman-carol-off-broadway-2026",
-      "actual": 10,
-      "scanned": 14,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "a-masked-ball-off-west-end-2026",
-      "actual": 3,
-      "scanned": 4,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
       "showDir": "cinderella-buttons-undone-off-west-end-2026",
-      "actual": 15,
-      "scanned": 22,
+      "actual": 18,
+      "scanned": 26,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "fourteen-again-off-west-end-2026",
-      "actual": 16,
-      "scanned": 18,
+      "actual": 17,
+      "scanned": 19,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -96,27 +80,50 @@
       "overThreshold": false
     },
     {
+      "showDir": "galileo-2026",
+      "actual": 21,
+      "scanned": 26,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "global-majority-off-west-end-2026",
+      "actual": 22,
+      "scanned": 27,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
       "showDir": "inter-alia-2026",
-      "actual": 28,
-      "scanned": 33,
+      "actual": 29,
+      "scanned": 34,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "jack-and-the-beanstalk-off-west-end-2026",
-      "actual": 11,
-      "scanned": 51,
+      "actual": 14,
+      "scanned": 56,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "kilgallen-off-broadway-2026",
-      "actual": 8,
-      "scanned": 10,
-      "suppressedCount": 1,
+      "actual": 10,
+      "scanned": 14,
+      "suppressedCount": 2,
       "suppressed": [
+        {
+          "file": "cititour--unknown.json",
+          "outletId": "cititour",
+          "criticName": "Unknown",
+          "publishDate": "2026-12-03",
+          "url": "https://cititour.com/NYC_Broadway/Kilgallen/1417"
+        },
         {
           "file": "the-recs--arlene-getz--on-2026-12-03.json",
           "outletId": "the-recs",
@@ -129,8 +136,32 @@
     },
     {
       "showDir": "lear-off-west-end-2026",
-      "actual": 36,
-      "scanned": 38,
+      "actual": 39,
+      "scanned": 41,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "maria-stuarda-off-broadway-2026",
+      "actual": 1,
+      "scanned": 3,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "pinocchio-globe-off-west-end-2026",
+      "actual": 10,
+      "scanned": 14,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "stick-man-off-west-end-2026",
+      "actual": 2,
+      "scanned": 21,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -144,25 +175,17 @@
       "overThreshold": false
     },
     {
-      "showDir": "the-jungle-book-west-end-2026",
-      "actual": 30,
-      "scanned": 47,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
       "showDir": "the-little-match-girl-off-west-end-2026",
-      "actual": 8,
-      "scanned": 9,
+      "actual": 10,
+      "scanned": 12,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "wilderness-generation-regional-2026",
-      "actual": 3,
-      "scanned": 4,
+      "actual": 4,
+      "scanned": 5,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false

@@ -161,16 +161,20 @@ async function stopHook(raw, { env = process.env, listComments, log = (l) => req
   let input; try { input = JSON.parse(raw); } catch { return { code: 0 }; }
   const msg = String(input.last_assistant_message || '');
   if (!msg.includes('DECISION NEEDED:')) return { code: 0 };
+  // BRO-8930: an owner ask in the session's final message must be the owner's to answer.
+  const gate = require('./owner-escalation-gate.js').gateText(msg, { env, source: 'stop-hook' });
+  if (gate.refuse && !msg.includes('NO-VERIFY:')) return { code: 2, message: `${gate.message}\nBypass: NO-VERIFY: <reason>.` };
+  const gateNote = gate.message ? `${gate.message}\n` : '';
   const lines = [];
   const argv = ['--message-stdin', ...(input.transcript_path ? [`--transcript=${input.transcript_path}`] : [])];
   await main(argv, { stdin: () => msg, out: (l) => lines.push(l), listComments });
-  if (!lines.length) return { code: 0 };
+  if (!lines.length) return gateNote ? { code: 0, message: gateNote.trim() } : { code: 0 };
   const out = lines.join('\n');
   try { require('fs').mkdirSync(require('path').join(__dirname, '../../.cache'), { recursive: true }); log(`${new Date().toISOString()}\n${out}\n`); } catch { /* log is best effort */ }
   if (env.DECISION_RESTATE_ENFORCE === '1' && !msg.includes('NO-VERIFY:')) {
     return { code: 2, message: `BLOCKED: this message restates a decision the owner already answered on the card (BRO-6539):\n${out}\nAct on the answer and drop it from the message. Bypass: NO-VERIFY: <reason>.` };
   }
-  return { code: 0, message: `[decision-restate advisory] ${out}` };
+  return { code: 0, message: `${gateNote}[decision-restate advisory] ${out}` };
 }
 
 if (require.main === module && process.argv.includes('--stop-hook')) {

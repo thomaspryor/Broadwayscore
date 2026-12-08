@@ -58,7 +58,7 @@ test('workflow: --no-wait + poll, superseded gates every post-deploy step', () =
   assert.match(y, /node scripts\/vercel-wait-deployment\.js/);
   assert.match(y, /echo "superseded=true" >> "\$GITHUB_OUTPUT"/);
   const gated = y.match(/steps\.deploy\.outputs\.superseded != 'true'/g) || [];
-  assert.equal(gated.length, 6, 'smoke, playwright setup+test, watermark, reddit due check, sitemap');
+  assert.equal(gated.length, 10, 'smoke, playwright setup+test, watermark, reddit due check, sitemap, plus the 4 advisory guards moved after Deploy (BRO-8909)');
   for (const name of ['Smoke test production', 'Setup Playwright', 'Content smoke test (Playwright)',
     'Dispatch async watermark + stage-latency update', 'Dispatch Reddit draft due check (after prod deploy)', 'Notify search engines of updated sitemap']) {
     const i = y.indexOf(`- name: ${name}\n`);

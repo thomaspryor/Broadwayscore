@@ -48,16 +48,6 @@ const EXEMPTIONS = [
       'execute the shell command, only print it as markdown in an issue.',
   },
   {
-    file: 'test-paywalled-access.yml',
-    job: 'test-access',
-    reason:
-      '2026-09-28 (BRO-4215): detector false positive, not a real gap. Widening the tracked ' +
-      'targets to provider-telemetry record* made test-paywalled-access.js reachable, but its ' +
-      'only paid path (Browserbase) is gated on --browserbase, which this workflow never passes ' +
-      '(both invocations run plain local Playwright), so the job writes no ledger rows. Remove ' +
-      'this entry if the workflow ever passes --browserbase.',
-  },
-  {
     file: 'opening-night-orchestrator.yml',
     job: 'orchestrate',
     reason:

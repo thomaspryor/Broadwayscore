@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-07T11:37:01.198Z",
+  "lastChecked": "2026-12-08T00:55:40.070Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,23 +13,23 @@
     },
     {
       "name": "Quality: star-vs-score mismatch",
-      "status": "warn",
-      "message": "4 NEW review(s) whose explicit rating contradicts the score (worst: julius-caesar-globe-off-west-end-2026 The Reviews Hub 80%→80 vs LLM 22, gap 58); 50 ack(s) expire within 7d (a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+, allegiance-2015/nytg--jane-dentinger.json#D, anastasia-2017/thestage--mark-shenton.json#2/5 stars, be-more-chill-2019/dctheatrescene--deb-miller.json#D, blackbird-2016/guardian--alexis-soloski.json#5/5 stars, …) — re-triage, then `node scripts/audit-star-score-mismatch.js --renew-baseline=<key>` per key (bare flag renews all)"
+      "status": "pass",
+      "message": "No new star/score contradictions (26 known/baselined); 50 ack(s) expire within 7d (a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+, allegiance-2015/nytg--jane-dentinger.json#D, anastasia-2017/thestage--mark-shenton.json#2/5 stars, be-more-chill-2019/dctheatrescene--deb-miller.json#D, blackbird-2016/guardian--alexis-soloski.json#5/5 stars, …) — re-triage, then `node scripts/audit-star-score-mismatch.js --renew-baseline=<key>` per key (bare flag renews all)"
     },
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.0% scored (55037/55579)"
+      "message": "98.9% scored (55248/55841)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "33 audit(s) drifting, each reported on its own card or the digest FYI line (9h ago)"
+      "message": "32 audit(s) drifting, each reported on its own card or the digest FYI line (3h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "30558 messages, 7 auth failures (p=reject)"
+      "message": "32028 messages, 7 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -39,7 +39,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 502 unregistered host(s)"
+      "message": "No probable domain moves in 511 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -49,12 +49,12 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1953 outlet(s), 87362 review(s)"
+      "message": "No broken-extractor signature in 1953 outlet(s), 87482 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1953 outlet(s), 87362 review(s)"
+      "message": "No broken-extractor signature in 1953 outlet(s), 87482 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -74,7 +74,7 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (15 known/baselined, 31 dormant 1y+, 7d ago); 22 ack(s) expire within 7d (ap::broadway, backstage::broadway, bloomberg::broadway, broadwaynews::broadway, curtainup::broadway, …) — re-triage, then `node scripts/monitor-outlet-recency.js --renew-baseline=<key>` per key (bare flag renews all)"
+      "message": "152 outlet×market rows checked, none NEW silent 2+ consecutive weeks (15 known/baselined, 31 dormant 1y+, 2h ago); 22 ack(s) expire within 7d (ap::broadway, backstage::broadway, bloomberg::broadway, broadwaynews::broadway, curtainup::broadway, …) — re-triage, then `node scripts/monitor-outlet-recency.js --renew-baseline=<key>` per key (bare flag renews all)"
     },
     {
       "name": "Quality: outlet feed staleness",

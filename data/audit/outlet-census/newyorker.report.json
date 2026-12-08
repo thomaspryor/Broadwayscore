@@ -1,15 +1,15 @@
 {
   "outletId": "newyorker",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:51:21.083Z",
+  "generatedAt": "2026-12-08T01:22:18.135Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 121,
-    "inWindow": 121,
+    "enumerated": 120,
+    "inWindow": 120,
     "undated": 0,
     "meta": null
   },
@@ -18,7 +18,7 @@
     "counts": {
       "held-unmatched": 33,
       "held": 31,
-      "not-review": 42,
+      "not-review": 41,
       "out-of-window": 13,
       "gap": 2
     },
@@ -60,14 +60,14 @@
       "out-of-window": 4
     },
     "2021-22": {
-      "not-review": 9,
+      "not-review": 8,
       "out-of-window": 1
     }
   },
   "corpusSide": {
-    "rowsInWindow": 166,
+    "rowsInWindow": 170,
     "heldExcludedRows": 0,
-    "notEnumerated": 41,
+    "notEnumerated": 44,
     "noUrl": 0,
     "samples": [
       {
@@ -96,7 +96,7 @@
       },
       {
         "showId": "brief-encounter-2010",
-        "url": "https://www.newyorker.com/arts/events/theatre/brief-encounter-studio-54",
+        "url": "https://www.newyorker.com/goings-on-about-town/theatre/brief-encounter-2",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -104,6 +104,12 @@
         "showId": "chicken-and-biscuits-2021",
         "url": "https://www.newyorker.com/magazine/2021/10/25/is-this-a-room-and-chicken-biscuits-bring-the-unexpected-to-broadway",
         "publishDate": "2021-10-15",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "clydes-2021",
+        "url": "https://www.newyorker.com/magazine/2021/12/06/the-search-for-justification-in-clydes-and-trouble-in-mind",
+        "publishDate": "2021-12-06",
         "why": "not-enumerated"
       },
       {
@@ -116,6 +122,12 @@
         "showId": "cost-of-living-2022",
         "url": "https://www.newyorker.com/goings-on-about-town/theatre/cost-of-living-10-17-22",
         "publishDate": "2022-10-31",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "death-of-a-salesman-2012",
+        "url": "https://www.newyorker.com/books/page-turner/death-of-a-salesman-a-heartbreaking-work-of-staggering-mediocrity",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -239,12 +251,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "samson-et-dalila-off-broadway-2018",
-        "url": "https://www.newyorker.com/goings-on-about-town/classical-music/samson-et-dalila-review",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "six-2021",
         "url": "https://www.newyorker.com/goings-on-about-town/theatre/six-10-25-21",
         "publishDate": "2021-10-25",
@@ -269,6 +275,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "the-glass-menagerie-2013",
+        "url": "https://www.newyorker.com/culture/culture-desk/a-misstep-in-the-glass-menagerie",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "the-iceman-cometh-2018",
         "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-iceman-cometh-2",
         "publishDate": null,
@@ -281,6 +293,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "the-parisian-woman-2017",
+        "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-parisian-woman-2",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "the-piano-lesson-2022",
         "url": "https://www.newyorker.com/culture/the-theatre/a-piano-lesson-with-no-false-notes",
         "publishDate": "2022-10-14",
@@ -288,26 +306,8 @@
       },
       {
         "showId": "time-stands-still-2010",
-        "url": "https://www.newyorker.com/arts/events/theatre/time-stands-still-cort-theatre",
+        "url": "https://www.newyorker.com/goings-on-about-town/theatre/time-stands-still-2",
         "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "titanique-off-broadway-2022",
-        "url": "https://www.newyorker.com/goings-on-about-town/theatre/titanique-07-11-22",
-        "publishDate": "2022-07-11",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "tristan-und-isolde-off-broadway-2026",
-        "url": "https://www.newyorker.com/magazine/2026/03/30/tristan-at-the-met-music-review",
-        "publishDate": "2026-03-30",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "waiting-for-godot-2025",
-        "url": "https://www.newyorker.com/culture/the-theatre/the-unexpected-sweetness-of-bill-and-teds-waiting-for-godot",
-        "publishDate": "2025-10-02",
         "why": "not-enumerated"
       }
     ]
@@ -942,7 +942,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {

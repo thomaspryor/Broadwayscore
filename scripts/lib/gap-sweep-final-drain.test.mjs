@@ -34,3 +34,10 @@ test('the sweep runs the final drain after its last pass, before the terminal re
   assert.match(src, /runLaneGap\(chunk, 'final drain', 'normal'\)/);
   assert.match(src, /W\.finalDrainNext\(/);
 });
+
+test('the drain defaults long enough to empty the measured queue (BRO-8898: ~480 cached/day, 5860 queued)', () => {
+  const src = fs.readFileSync(path.join(here, '..', 'gap-url-find-sweep.js'), 'utf8');
+  const m = /SWEEP_DRAIN_H === ''\s*\?\s*(\d+)/.exec(src);
+  assert.ok(m, 'default drain hours found');
+  assert.ok(Number(m[1]) * 480 / 24 >= 5860, `default ${m[1]}h drains the queue`);
+});

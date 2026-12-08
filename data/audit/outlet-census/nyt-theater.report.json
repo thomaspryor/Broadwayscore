@@ -1,41 +1,41 @@
 {
   "outletId": "nyt-theater",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:41:46.772Z",
+  "generatedAt": "2026-12-08T01:10:18.667Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 668,
-    "inWindow": 668,
+    "enumerated": 671,
+    "inWindow": 671,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 341,
+      "held": 346,
       "not-review": 160,
-      "held-unmatched": 26,
+      "held-unmatched": 25,
       "catalog-gap": 52,
       "out-of-window": 77,
       "held-alt-url": 2,
       "held-other-market": 1,
-      "gap": 8,
+      "gap": 7,
       "ambiguous": 1
     },
     "viaTitleVariant": {
       "held": 19,
       "gap": 1
     },
-    "recall": 0.977,
-    "recallWithCatalog": 0.851
+    "recall": 0.98,
+    "recallWithCatalog": 0.855
   },
   "seasons": {
     "2026-27": {
-      "held": 31,
+      "held": 34,
       "not-review": 3,
       "held-unmatched": 2,
       "catalog-gap": 1,
@@ -47,17 +47,17 @@
       "out-of-window": 7,
       "not-review": 21,
       "catalog-gap": 4,
-      "gap": 5,
-      "held": 88,
+      "gap": 4,
+      "held": 89,
       "held-unmatched": 4
     },
     "2024-25": {
       "out-of-window": 13,
       "catalog-gap": 8,
       "not-review": 24,
-      "held": 56,
-      "held-unmatched": 7,
+      "held": 57,
       "held-alt-url": 1,
+      "held-unmatched": 6,
       "gap": 1
     },
     "2023-24": {
@@ -90,7 +90,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 561,
+    "rowsInWindow": 569,
     "heldExcludedRows": 0,
     "notEnumerated": 18,
     "noUrl": 3,
@@ -250,19 +250,9 @@
         "hamlet-1975",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
-    },
-    {
-      "url": "https://newyorktheater.me/2025/10/29/nothing-can-take-you-from-the-hand-of-god-review/",
-      "headline": "Nothing Can Take You From the Hand of God Review",
-      "publishDate": "2025-10-29",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "nothing-can-take-you-from-the-hand-of-god-off-broadway-2025"
-      ],
-      "outOfWindow": []
     },
     {
       "url": "https://newyorktheater.me/2025/10/08/art-broadway-review/",
@@ -414,19 +404,6 @@
       "matched": [],
       "outOfWindow": [
         "mexodus-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2025/08/07/rosie-odonnell-common-knowledge-review/",
-      "headline": "Roșie O’Donnell Common Knowledge Review",
-      "publishDate": "2025-08-07",
-      "via": null,
-      "held": [
-        "rosie-odonnell-common-knowledge-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "rosie-odonnell-common-knowledge-off-broadway-2026"
       ]
     },
     {
@@ -1286,14 +1263,14 @@
       ]
     },
     {
-      "url": "https://newyorktheater.me/2025/08/20/well-ill-let-you-go-review/",
-      "headline": "Well, I’ll Let You Go Review",
-      "publishDate": "2025-08-20",
+      "url": "https://newyorktheater.me/2025/08/07/rosie-odonnell-common-knowledge-review/",
+      "headline": "Roșie O’Donnell Common Knowledge Review",
+      "publishDate": "2025-08-07",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "well-ill-let-you-go-off-broadway-2026"
+        "rosie-odonnell-common-knowledge-off-broadway-2026"
       ]
     },
     {
@@ -1638,7 +1615,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {

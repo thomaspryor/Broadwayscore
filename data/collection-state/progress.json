@@ -1,27 +1,91 @@
 {
   "processed": [
-    "galileo-2026/nydailynews--chris-jones.json",
-    "galileo-2026/adriandimanlig--unknown.json",
-    "galileo-2026/one-minute-critic--matthew-wexler.json"
+    "inter-alia-2026/cititour--unknown.json",
+    "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
+    "global-majority-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+    "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
+    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
+    "the-jungle-book-west-end-2026/theatre-news--unknown.json",
+    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
+    "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
+    "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
+    "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json",
+    "fly-you-fools-off-west-end-2026/north-west-end--prateek-sonny.json",
+    "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json",
+    "ebony-scrooge-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
+    "ebony-scrooge-off-west-end-2026/whatsonstage--unknown.json",
+    "santas-first-christmas-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
+    "club-nvrlnd-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+    "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json",
+    "jumpers-off-west-end-2026/timeout-london--unknown.json",
+    "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
+    "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json"
   ],
-  "failed": [],
+  "failed": [
+    "stick-man-off-west-end-2026/a-younger-theatre--unknown.json",
+    "stick-man-off-west-end-2026/consequence--liz-shannon-miller.json",
+    "the-jungle-book-west-end-2026/nytimes--unknown.json",
+    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
+    "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "galileo-2026/nydailynews--chris-jones.json",
-      "galileo-2026/adriandimanlig--unknown.json",
-      "galileo-2026/one-minute-critic--matthew-wexler.json"
+      "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
+      "global-majority-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+      "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
+      "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
+      "the-jungle-book-west-end-2026/theatre-news--unknown.json",
+      "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
+      "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
+      "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
+      "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json",
+      "fly-you-fools-off-west-end-2026/north-west-end--prateek-sonny.json",
+      "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json",
+      "ebony-scrooge-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
+      "ebony-scrooge-off-west-end-2026/whatsonstage--unknown.json",
+      "santas-first-christmas-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
+      "club-nvrlnd-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+      "jumpers-off-west-end-2026/timeout-london--unknown.json",
+      "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
+      "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json"
     ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json"
+    ],
     "scrapingbee": [],
-    "brightdata": [],
-    "archiveToday": [],
+    "brightdata": [
+      "inter-alia-2026/cititour--unknown.json"
+    ],
+    "archiveToday": [
+      "data/review-texts/stick-man-off-west-end-2026/a-younger-theatre--unknown.json",
+      "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json",
+      "data/review-texts/a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-07T20:38:40.129Z",
-  "lastProcessed": "galileo-2026/one-minute-critic--matthew-wexler.json",
-  "log": []
+  "startTime": "2026-12-08T01:13:59.085Z",
+  "lastProcessed": "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-08T02:01:51.881Z",
+      "event": "bb-session",
+      "session": "21b11d11",
+      "url": "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-th"
+    },
+    {
+      "t": "2026-12-08T02:03:53.797Z",
+      "event": "bb-session",
+      "session": "994f79f9",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-08T02:03:54.693Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }

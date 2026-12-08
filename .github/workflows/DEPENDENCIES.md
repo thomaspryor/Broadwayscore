@@ -8,7 +8,7 @@ writer needs a known place in this graph.
 
 | Repo | Role | Workflows | Reached from this repo via |
 |---|---|---|---|
-| `thomaspryor/Broadwayscore` (main) | code + all pipelines (341 workflows here) | this directory | n/a |
+| `thomaspryor/Broadwayscore` (main) | code + all pipelines (337 workflows here) | this directory | n/a |
 | `thomaspryor/broadway-scorecard-data` (private) | core data: shows.json, reviews.json, commercial.json | `submit-indexnow.yml`, `theatr-review-discovery.yml` (own repo) | `checkout-core-data` (read), `push-core-data` (write) |
 | `thomaspryor/broadway-review-texts` (private) | review texts + aggregator archive | none checked in locally | `checkout-review-texts`/`checkout-aggregator-archive` (read), `push-review-texts`/`push-aggregator-archive` (write) |
 
@@ -343,20 +343,20 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 
 - **scoring** (4): `llm-evaluate.yml`, `scoring-experiment.yml`, `snapshot-audience-grades.yml`, `snapshot-award-scores.yml`
 - **scraping** (1): `diag-fetch-timing.yml`
-- **other** (30): `batch-commercial-research.yml`, `board-hygiene-report.yml`, `check-cutoff-freshness.yml`, `check-linear-drain-health.yml`, `check-opening-night-readiness.yml`, `check-secrets-health.yml`, `check-show-metadata-consensus.yml`, `generate-related-shows.yml`, `get-ai-feedback.yml`, `get-gpt-plan-review.yml`, `investigate-alert.yml`, `lighthouse-post-deploy.yml`, `opening-night-lane-switch.yml`, `opening-night-orchestrator.yml`, `opening-night-stage-alert.yml`, `posthog-weekly-insights.yml`, `review-sprint-plan.yml`, `rotate-apple-secret.yml`, `rotate-gitlab-token.yml`, `run-script.yml`, `scrapingdog-account-usage.yml`, `sentry-triage.yml`, `supabase-functions.yml`, `test-model-consistency.yml`, `test-paywalled-access.yml`, `test-review-validation.yml`, `tr-layout-diag.yml`, `verify-reviews.yml`, `we-newsletter-draft.yml`, `weekly-affiliate-report.yml`
+- **other** (25): `batch-commercial-research.yml`, `board-hygiene-report.yml`, `check-cutoff-freshness.yml`, `check-linear-drain-health.yml`, `check-opening-night-readiness.yml`, `check-secrets-health.yml`, `check-show-metadata-consensus.yml`, `generate-related-shows.yml`, `get-ai-feedback.yml`, `get-gpt-plan-review.yml`, `investigate-alert.yml`, `lighthouse-post-deploy.yml`, `opening-night-lane-switch.yml`, `opening-night-orchestrator.yml`, `opening-night-stage-alert.yml`, `posthog-weekly-insights.yml`, `rotate-apple-secret.yml`, `rotate-gitlab-token.yml`, `run-script.yml`, `scrapingdog-account-usage.yml`, `sentry-triage.yml`, `supabase-functions.yml`, `tr-layout-diag.yml`, `we-newsletter-draft.yml`, `weekly-affiliate-report.yml`
 
 ## Secrets used by cross-repo writers
 
 | Secret | Used by (cross-repo writers) |
 |---|---|
 | `ALERT_TOKEN_SECRET` | 1 cross-repo writers (of 2 workflows using it): `data-health-check.yml` |
-| `ANTHROPIC_API_KEY` | 44 cross-repo writers (of 73 workflows using it) |
+| `ANTHROPIC_API_KEY` | 44 cross-repo writers (of 71 workflows using it) |
 | `APPROVAL_HMAC_SECRET` | 4 cross-repo writers (of 13 workflows using it) |
 | `BLOOMBERG_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BLOOMBERG_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BRIGHTDATA_SERP_ZONE` | 1 cross-repo writers (of 2 workflows using it): `commercial-rss-poll.yml` |
-| `BRIGHTDATA_TOKEN` | 78 cross-repo writers (of 108 workflows using it) |
-| `BRIGHTDATA_ZONE` | 72 cross-repo writers (of 100 workflows using it) |
+| `BRIGHTDATA_TOKEN` | 78 cross-repo writers (of 107 workflows using it) |
+| `BRIGHTDATA_ZONE` | 72 cross-repo writers (of 99 workflows using it) |
 | `BROWSERBASE_API_KEY` | 18 cross-repo writers (of 21 workflows using it) |
 | `BROWSERBASE_PROJECT_ID` | 18 cross-repo writers (of 21 workflows using it) |
 | `COOKIES_BUNDLE_1` | 18 cross-repo writers (of 21 workflows using it) |
@@ -370,7 +370,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `COOKIES_BUNDLE_7` | 18 cross-repo writers (of 21 workflows using it) |
 | `COOKIES_BUNDLE_8` | 18 cross-repo writers (of 21 workflows using it) |
 | `COOKIES_BUNDLE_9` | 18 cross-repo writers (of 21 workflows using it) |
-| `DISCORD_WEBHOOK_ALERTS` | 110 cross-repo writers (of 202 workflows using it) |
+| `DISCORD_WEBHOOK_ALERTS` | 110 cross-repo writers (of 197 workflows using it) |
 | `FORMSPREE_FOLLOW_API_KEY` | 3 cross-repo writers (of 4 workflows using it): `opening-night-broadcast.yml`, `send-follow-notifications.yml`, `sync-followers.yml` |
 | `FORMSPREE_FOLLOW_FORM_ID` | 3 cross-repo writers (of 4 workflows using it): `opening-night-broadcast.yml`, `send-follow-notifications.yml`, `sync-followers.yml` |
 | `FORMSPREE_SUBSCRIBER_API_KEY` | 3 cross-repo writers (of 6 workflows using it): `opening-night-broadcast.yml`, `send-follow-notifications.yml`, `sync-followers.yml` |
@@ -380,7 +380,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `FORMSPREE_WESTEND_SUBSCRIBER_FORM_ID` | 2 cross-repo writers (of 3 workflows using it): `opening-night-broadcast.yml`, `sync-followers.yml` |
 | `FT_EMAIL` | 4 cross-repo writers (of 4 workflows using it) |
 | `FT_PASSWORD` | 4 cross-repo writers (of 4 workflows using it) |
-| `GEMINI_API_KEY` | 32 cross-repo writers (of 51 workflows using it) |
+| `GEMINI_API_KEY` | 32 cross-repo writers (of 50 workflows using it) |
 | `GHA_BILLING_PAT` | 1 cross-repo writers (of 1 workflows using it): `opening-night-orchestrator.yml` |
 | `GH_DISPATCH_TOKEN` | 3 cross-repo writers (of 4 workflows using it): `process-feedback.yml`, `process-review-submission.yml`, `rebuild-fast.yml` |
 | `GITHUB_TOKEN` | 100 cross-repo writers (of 158 workflows using it) |
@@ -404,12 +404,12 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `NORTHJERSEY_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `NYDAILYNEWS_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `NYDAILYNEWS_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
-| `NYTIMES_PASSWORD` | 7 cross-repo writers (of 8 workflows using it) |
+| `NYTIMES_PASSWORD` | 7 cross-repo writers (of 7 workflows using it) |
 | `NYT_COOKIES` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
 | `NYT_COOKIES_META` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
-| `NYT_EMAIL` | 8 cross-repo writers (of 9 workflows using it) |
+| `NYT_EMAIL` | 8 cross-repo writers (of 8 workflows using it) |
 | `NYT_PASSWORD` | 1 cross-repo writers (of 1 workflows using it): `process-review-submission.yml` |
-| `OPENAI_API_KEY` | 36 cross-repo writers (of 58 workflows using it) |
+| `OPENAI_API_KEY` | 36 cross-repo writers (of 56 workflows using it) |
 | `OPENROUTER_API_KEY` | 12 cross-repo writers (of 16 workflows using it) |
 | `OWNER_EMAIL` | 73 cross-repo writers (of 163 workflows using it) |
 | `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 18 workflows using it): `data-health-check.yml` |
@@ -418,9 +418,9 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `REDDIT_CLIENT_SECRET` | 4 cross-repo writers (of 5 workflows using it) |
 | `RESEND_API_KEY` | 76 cross-repo writers (of 168 workflows using it) |
 | `RESEND_WE_AUDIENCE_ID` | 2 cross-repo writers (of 2 workflows using it): `opening-night-broadcast.yml`, `recreate-broadcast-draft.yml` |
-| `REVIEW_TEXTS_TOKEN` | 143 cross-repo writers (of 268 workflows using it) |
-| `SCRAPINGBEE_API_KEY` | 82 cross-repo writers (of 111 workflows using it) |
-| `SCRAPINGDOG_API_KEY` | 85 cross-repo writers (of 114 workflows using it) |
+| `REVIEW_TEXTS_TOKEN` | 143 cross-repo writers (of 264 workflows using it) |
+| `SCRAPINGBEE_API_KEY` | 82 cross-repo writers (of 110 workflows using it) |
+| `SCRAPINGDOG_API_KEY` | 85 cross-repo writers (of 113 workflows using it) |
 | `SUPABASE_SERVICE_ROLE_KEY` | 3 cross-repo writers (of 21 workflows using it): `data-health-check.yml`, `rebuild-fast.yml`, `update-mezzanine.yml` |
 | `THEATR_REFRESH_TOKEN` | 1 cross-repo writers (of 1 workflows using it): `update-theatr.yml` |
 | `TR_EMAIL` | 1 cross-repo writers (of 6 workflows using it): `review-refresh.yml` |
@@ -428,16 +428,16 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `VERCEL_TOKEN` | 3 cross-repo writers (of 16 workflows using it): `data-health-check.yml`, `opening-night-poller.yml`, `test.yml` |
 | `VULTURE_COOKIES` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
 | `VULTURE_COOKIES_META` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
-| `VULTURE_EMAIL` | 8 cross-repo writers (of 9 workflows using it) |
-| `VULTURE_PASSWORD` | 8 cross-repo writers (of 9 workflows using it) |
+| `VULTURE_EMAIL` | 8 cross-repo writers (of 8 workflows using it) |
+| `VULTURE_PASSWORD` | 8 cross-repo writers (of 8 workflows using it) |
 | `WAPO_COOKIES` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
 | `WAPO_COOKIES_META` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
-| `WAPO_EMAIL` | 4 cross-repo writers (of 5 workflows using it) |
-| `WASHPOST_PASSWORD` | 4 cross-repo writers (of 5 workflows using it) |
+| `WAPO_EMAIL` | 4 cross-repo writers (of 4 workflows using it) |
+| `WASHPOST_PASSWORD` | 4 cross-repo writers (of 4 workflows using it) |
 | `WSJ_COOKIES` | 16 cross-repo writers (of 18 workflows using it) |
 | `WSJ_COOKIES_META` | 16 cross-repo writers (of 18 workflows using it) |
-| `WSJ_EMAIL` | 4 cross-repo writers (of 5 workflows using it) |
-| `WSJ_PASSWORD` | 4 cross-repo writers (of 5 workflows using it) |
+| `WSJ_EMAIL` | 4 cross-repo writers (of 4 workflows using it) |
+| `WSJ_PASSWORD` | 4 cross-repo writers (of 4 workflows using it) |
 
 Cross-repo auth is `CORE_DATA_TOKEN` / `REVIEW_TEXTS_TOKEN` / `REPO_TOKEN` passed to the composite actions. Full per-workflow secret audit: `node scripts/audit-workflow-secret-gaps.js`.
 

@@ -55,6 +55,9 @@ jobs:
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           APPROVAL_HMAC_SECRET: ${{ secrets.APPROVAL_HMAC_SECRET }}
+          # BRO-8897: an old visual hold's Void asks GitHub's compare/commit-search API (void-stale-hold.js);
+          # without a token those calls are unauthenticated (60/h per runner IP) and a 403 refuses the Void.
+          GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ inputs.issue }}
           CHOICE: ${{ inputs.choice }}
           # The answer text and via are read from the event payload by the script,

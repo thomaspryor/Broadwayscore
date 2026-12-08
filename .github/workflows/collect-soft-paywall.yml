@@ -1,4 +1,5 @@
 name: Collect Soft-Paywall Reviews
+# never-run-ok: manual soft-paywall collector, spends scraper credits per run, meant to sit idle until pressed (BRO-8728)
 
 on:
   workflow_dispatch:

@@ -34,7 +34,8 @@ describe('draftable show catalog (data/fantasy-league.json)', () => {
   const showIds = Object.keys(shows);
 
   test('has ~40-55 draftable shows', () => {
-    assert.ok(showIds.length >= 30 && showIds.length <= 70, `expected ~40-55 shows, got ${showIds.length}`);
+    // The season catalog keeps closed and upcoming shows too (74 from 2026-12-05: 17 closed, 23 upcoming), BRO-8949.
+    assert.ok(showIds.length >= 30 && showIds.length <= 120, `expected 30-120 shows, got ${showIds.length}`);
   });
 
   test('every show has a positive price', () => {

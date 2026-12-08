@@ -211,8 +211,19 @@ function mergePaidCompletion(free, paid, outcomeOf, { seeded = [] } = {}) {
   // A re-read method's walled-fallback status stays the free pass's (it saw every candidate; the re-read saw a few).
   const methodsIfWalledRefused = { ...(free.methodsIfWalledRefused || {}) };
   for (const [m, st] of Object.entries(paid.methodsIfWalledRefused || {})) if (!seeded.includes(m)) methodsIfWalledRefused[m] = st;
-  if (paid.ok) return { ...paid, methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused };
-  return { ...free, ...outcomeOf(methods, foundUnreadable), methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused };
+  // BRO-8950 methodsOpen: a method the paid step re-ran takes the paid step's list. A seeded (re-read) method keeps the
+  // free pass's list minus each 'retry <url>' the re-read settled: refused on evidence, or read in full and left
+  // nothing open (it was found_unreadable there with no entry naming the url).
+  const methodsOpen = Object.fromEntries(Object.entries(free.methodsOpen || {}).map(([m, l]) => [m, [...l]]));
+  for (const m of Object.keys(paid.methods || {})) {
+    if (!seeded.includes(m)) { if (paid.methodsOpen && m in paid.methodsOpen) methodsOpen[m] = [...paid.methodsOpen[m]]; else delete methodsOpen[m]; continue; }
+    if (!methodsOpen[m]) continue;
+    const pOpen = paid.methodsOpen && paid.methodsOpen[m];
+    const settled = (u) => refusedNow.has(u) || (Array.isArray(pOpen) && !pOpen.some((e) => e.endsWith(` ${u}`)) && (paid.foundUnreadable || []).some((x) => x.url === u && x.method === m));
+    methodsOpen[m] = methodsOpen[m].filter((e) => !(e.startsWith('retry ') && settled(e.slice(6))));
+  }
+  if (paid.ok) return { ...paid, methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen };
+  return { ...free, ...outcomeOf(methods, foundUnreadable), methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen };
 }
 
 /**

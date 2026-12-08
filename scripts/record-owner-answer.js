@@ -98,7 +98,7 @@ function resolveDecision(issue, choice, facts = {}) {
 async function voidFacts(issue, text, deps = {}) {
   const va = require('./lib/visual-approval.js');
   const stale = require('./lib/void-stale-hold.js');
-  const { git = va.git, changeOnMain = va.changeOnMain, landedSameChange = va.landedSameChange, githubApi = stale.githubApi } = deps;
+  const { git = (a, o) => va.git(a, { timeout: 60 * 1000, ...o }), changeOnMain = va.changeOnMain, landedSameChange = va.landedSameChange, githubApi = stale.githubApi } = deps;
   const visual = link.parseVisualApproval(issue.description);
   const hold = visual.hold;
   if (!/^visual-hold\/[a-z0-9][a-z0-9-]{0,60}$/.test(String(hold || ''))) return { error: `the card names no valid hold branch (${hold})` };
@@ -181,8 +181,15 @@ function askedSince(issue) {
 
 async function fetchIssue(id) {
   const linear = require('./lib/linear-client');
-  const data = await linear.graphql(ISSUE_QUERY, { id });
+  // BRO-8947: bounded, so a stuck Linear call cannot hang the answer for minutes.
+  const data = await withTimeout(linear.graphql(ISSUE_QUERY, { id }), 45 * 1000, `reading ${id} from Linear`);
   return data && data.issue;
+}
+
+function withTimeout(promise, ms, what) {
+  let t;
+  const limit = new Promise((_, reject) => { t = setTimeout(() => reject(new Error(`timed out after ${ms / 1000}s ${what}`)), ms); });
+  return Promise.race([promise, limit]).finally(() => clearTimeout(t));
 }
 
 function describe(decision) {
@@ -222,11 +229,24 @@ async function main(argv = process.argv.slice(2)) {
   if (r.error) { console.error(`[record-owner-answer] refused: ${r.error}`); return 1; }
   if (opts.check) return 0;
   const dispatch = require('./cloud-dispatch.js');
-  return dispatch.main([WORKFLOW, '-f', `issue=${opts.id}`, '-f', `choice=${opts.choice}`, '-f', `text=${opts.text}`, '-f', `via=${opts.via}`, '--wait', '--timeout=15']);
+  let code;
+  try {
+    code = await dispatch.main([WORKFLOW, '-f', `issue=${opts.id}`, '-f', `choice=${opts.choice}`, '-f', `text=${opts.text}`, '-f', `via=${opts.via}`, '--wait', '--timeout=15']);
+  } catch (e) { console.error(`[record-owner-answer] dispatch failed: ${e.message}`); code = 1; }
+  if (code === 0) return 0;
+  // BRO-8947: the dispatch is the normal path (the signing secret lives in CI). Where this machine holds the secret
+  // too, record through the same recordAnswer the workflow uses, so the hash check, the ANSWERED rewrite and the
+  // canonical "Owner decision (answered by the owner ...)" comment are all written. A bare comment would half-record it.
+  if (process.env.APPROVAL_HMAC_SECRET) {
+    console.error('[record-owner-answer] dispatch did not complete; recording directly (this machine holds the signing secret)');
+    return execute(opts);
+  }
+  console.error('[record-owner-answer] dispatch did not complete and this machine has no APPROVAL_HMAC_SECRET, so nothing was recorded. Re-run, or dispatch record-owner-answer.yml by hand.');
+  return code;
 }
 
 if (require.main === module) {
   main().then((code) => { process.exitCode = code; }, (err) => { console.error(`[${path.basename(__filename)}] ${err.stack || err.message}`); process.exitCode = 1; });
 }
 
-module.exports = { main, execute, decide, parseArgs, resolveDecision, voidFacts, WORKFLOW };
+module.exports = { main, execute, withTimeout, decide, parseArgs, resolveDecision, voidFacts, WORKFLOW };

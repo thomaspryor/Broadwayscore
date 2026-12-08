@@ -7,6 +7,7 @@ on:
       - 'scripts/call-sheet-rows.js' # BRO-8681: scripts/call-sheet-rows.test.mjs covers it
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
       - 'scripts/check-prod-deploy.js'
+      - 'scripts/replay-lane-deploy-durations.js' # BRO-8909: tests/unit/replay-lane-deploy-durations-write-guard.test.mjs covers it
       - 'scripts/clear-wrong-show-blockers.js' # BRO-7204: tests/unit/wrong-show-url-tombstones.test.mjs covers it
       - 'scripts/check-deploy-frequency.js'
       - 'scripts/vercel-cost-by-day.js' # BRO-8281: scripts/vercel-cost-by-day.test.mjs covers it
@@ -57,6 +58,7 @@ on:
       # impossible and removes the merge-conflict-magnet property of a single
       # shared list every parallel worktree session had to edit.
       - 'scripts/lib/**'
+      - 'scripts/owner-escalation-acceptance.js'
       # BRO-7268: scripts/lib/e2e-visual-baseline-scope.test.mjs pins the push-E2E
       # skip of visual-regression.spec.ts in both of these files.
       - 'playwright.config.ts'

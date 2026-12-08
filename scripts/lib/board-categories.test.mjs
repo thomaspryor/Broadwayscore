@@ -43,6 +43,7 @@ const FIXTURES = {
   'parked-real-block': () => withDesc('PARKED: needs an API key from the vendor'),
   'parked-automatic': () => card({ title: 'BSC Daily estimate check failed', description: `${VERIFY}\nPARKED: estimate drift` }),
   'parked-owner-wording': () => withDesc('PARKED: needs owner decision'),
+  'mac-lane': () => withDesc('MAC-ONLY: needs the Mac Studio (launchd job)'),
   'parked-no-reason': () => card({ state: { name: 'Backlog', type: 'backlog' } }),
   'parked-prose-wait': () => withDesc('PARKED: waits for 2 weeks of hit data'),
   'parked-other': () => withDesc('PARKED: waiting for upstream fix'),

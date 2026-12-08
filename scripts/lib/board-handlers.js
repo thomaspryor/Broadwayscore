@@ -97,6 +97,7 @@ const HANDLERS = {
 // Rows nothing applies to today, each with the card that builds its handler and the date it must
 // apply by (armby test). Shrink this when a handler lands; never grow it without a card and a date.
 const KNOWN_GAPS = {
+  'mac-lane': { card: 'BRO-5173', armBy: '2026-12-31', why: 'MAC-ONLY cards (BRO-8925) are taken only by the Mac drain (linear-drain-parked.js via launchd), which is a Mac job, not a workflow, and has been down since early October (BRO-5173)' },
   'dated-past-failed': { card: 'BRO-8803', armBy: '2026-12-19', why: 'recheck failures are reported only; BRO-8803 wires the L2/L3 level verdicts (route via recheck-route) after 7 shadow nights' },
 };
 

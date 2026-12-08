@@ -15,19 +15,11 @@
       "expectLinks": true,
       "url": "https://broadwayscorecard.com/show/a-few-good-men",
       "verdict": "pass",
-      "linksFound": 10,
+      "linksFound": 2,
       "clientOnly": false,
       "problems": [],
       "destinations": [
         "https://www.todaytix.com/nyc/shows/47264-a-few-good-men",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546050",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546051",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546052",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546053",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546054",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546055",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546056",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546057",
         "https://www.todaytix.com/nyc/shows/47264-a-few-good-men"
       ]
     },
@@ -39,19 +31,11 @@
       "expectLinks": true,
       "url": "https://broadwayscorecard.com/show/aladdin",
       "verdict": "pass",
-      "linksFound": 10,
+      "linksFound": 2,
       "clientOnly": false,
       "problems": [],
       "destinations": [
         "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470377",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470378",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470379",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470380",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470382",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470381",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470384",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470383",
         "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway"
       ]
     },
@@ -63,10 +47,14 @@
       "expectLinks": true,
       "url": "https://broadwayscorecard.com/show/a-christmas-carol-west-end",
       "verdict": "pass",
-      "linksFound": 1,
+      "linksFound": 5,
       "clientOnly": false,
       "problems": [],
       "destinations": [
+        "https://www.todaytix.com/london/shows/48583-a-christmas-carol",
+        "https://www.todaytix.com/booking/seating-plan?showId=48583&showtimeId=2589935",
+        "https://www.todaytix.com/booking/seating-plan?showId=48583&showtimeId=2589942",
+        "https://www.todaytix.com/booking/seating-plan?showId=48583&showtimeId=2589936",
         "https://www.todaytix.com/london/shows/48583-a-christmas-carol"
       ]
     },
@@ -78,20 +66,21 @@
       "expectLinks": true,
       "url": "https://broadwayscorecard.com/show/222-a-ghost-story-off-broadway",
       "verdict": "pass",
-      "linksFound": 1,
+      "linksFound": 2,
       "clientOnly": false,
       "problems": [],
       "destinations": [
+        "https://www.todaytix.com/nyc/shows/47218-2-22-a-ghost-story",
         "https://www.todaytix.com/nyc/shows/47218-2-22-a-ghost-story"
       ]
     },
     {
-      "id": "two-strangers-bway-2025",
-      "slug": "two-strangers",
+      "id": "la-ternura-off-broadway-2025",
+      "slug": "la-ternura-off-broadway",
       "status": "closed",
-      "todaytixId": 45002,
+      "todaytixId": 44226,
       "expectLinks": false,
-      "url": "https://broadwayscorecard.com/show/two-strangers",
+      "url": "https://broadwayscorecard.com/show/la-ternura-off-broadway",
       "verdict": "pass",
       "linksFound": 0,
       "clientOnly": false,
@@ -106,15 +95,15 @@
       "detail": "HTTP 200"
     },
     {
-      "dest": "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546050",
+      "dest": "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway",
       "verdict": "ok",
       "detail": "HTTP 200"
     },
     {
-      "dest": "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546051",
+      "dest": "https://www.todaytix.com/london/shows/48583-a-christmas-carol",
       "verdict": "ok",
       "detail": "HTTP 200"
     }
   ],
-  "updatedAt": "2026-12-01T03:22:52.551Z"
+  "updatedAt": "2026-12-08T02:42:56.386Z"
 }

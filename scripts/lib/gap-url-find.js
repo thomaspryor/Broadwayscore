@@ -804,6 +804,70 @@ function parseCcCandidates(text, title) {
 // link it found was fetched and refused by the acceptance gate. 'error' (index
 // down) and 'skipped_paid' (budget) do not count.
 const METHOD_DONE = new Set(['no_candidates', 'not_applicable', 'candidates_refused']);
+// BRO-8950: a link the method found, READ, and refused on its content (no more text than ours, a teaser, junk)
+// is an answer: "this page has nothing better". Before this, found_unreadable on such a link reset route
+// exhaustion and the complete-pass ceiling, so 846 historic reviews re-found the same page weekly forever.
+// Walled codes (bot_challenge / paywalled / login_required) were NOT read: they stay waits for a login.
+// multi_show_split: our record is one show's section of a multi-show piece (gap-acceptance), so every found link is refused.
+// Not 'garbage': content-quality calls registration walls and subscription prompts garbage (ship-check).
+const NO_GAIN_CODES = new Set(['not_longer', 'not_materially_longer', 'too_short', 'multi_show_split']);
+// Gap classes whose stored text is not the review (a wrong page, junk): "no longer than ours" proves nothing there.
+const NO_GAIN_UNTRUSTED_CLASSES = new Set(['URL_WRONG_PAGE', 'GARBAGE_PAGE']);
+const FOUND_NO_GAIN = 'found_no_gain'; // derived only (urlFindRowMethods), never written to the ledger
+// Codes a free read of a paywall teaser also produces: on a paywalled / metered outlet they prove nothing about the
+// article (thetimes.co.uk free read < our print-archive text = not_longer), so they stay waits for a login read.
+const TEASER_CODES = new Set(['too_short', 'not_longer', 'not_materially_longer']);
+const TEASER_ACCESS_MODELS = new Set(['paywalled', 'metered']);
+let accessModels = null;
+/** outlet-registry accessModel for an outlet id (cached), or null. */
+function outletAccessModel(outletId) {
+  if (!accessModels) {
+    try {
+      const r = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'data', 'outlet-registry.json'), 'utf8'));
+      accessModels = new Map(Object.entries(r.outlets || r).map(([id, v]) => [id, (v && v.accessModel) || null]));
+    } catch { accessModels = new Map(); }
+  }
+  return accessModels.get(outletId) || null;
+}
+/** Was this found link read and refused as "nothing better than ours" (not a wall, not a teaser)? Pure given the registry. */
+function noGainRefusal(code, outletId, accessModel = outletAccessModel) {
+  return NO_GAIN_CODES.has(code) && !teaserWait(outletId, code, accessModel);
+}
+/** Is this found link's refusal only a teaser read we cannot trust as "no better text"? Pure given the registry. */
+function teaserWait(outletId, code, accessModel = outletAccessModel) {
+  if (!TEASER_CODES.has(code)) return false;
+  return require('./gap-login-url-first').teaserHandoffCode(outletId, code) || TEASER_ACCESS_MODELS.has(accessModel(outletId));
+}
+/** A method that ran to the end on a urlFindRowMethods() status (METHOD_DONE, or a found link with no gain). Pure. */
+function methodAnswered(st) { return METHOD_DONE.has(st) || st === FOUND_NO_GAIN; }
+
+/**
+ * A URL_FIND row's method statuses as evidence (BRO-8950). Pure. A 'found_unreadable' method becomes 'found_no_gain'
+ * only when the writer recorded nothing left open for it (detail.methodsOpen[m] is []: every candidate read in full
+ * or refused, every query answered; gap-strategies) AND each of its found links was refused as no gain
+ * (noGainRefusal: no wall, no teaser on a paywalled / login-first outlet). Rows written before methodsOpen existed
+ * never qualify (their found_unreadable hid leftovers and errors), nor rows of a gap class whose stored text is
+ * not the review (NO_GAIN_UNTRUSTED_CLASSES).
+ * @param {object} row ledger row
+ * @returns {Record<string,string>}
+ */
+function urlFindRowMethods(row, { accessModel = outletAccessModel } = {}) {
+  const d = (row && row.detail) || {};
+  const m = d.methods || {};
+  if (!Object.values(m).includes('found_unreadable')) return m;
+  const openBy = d.methodsOpen || {};
+  if (NO_GAIN_UNTRUSTED_CLASSES.has(row && row.gapClass)) return m;
+  const outletId = String((row && row.reviewKey) || '').split('/').pop().split('--')[0] || null;
+  const fu = (d.foundUnreadable || []).filter(Boolean);
+  const out = { ...m };
+  for (const [k, st] of Object.entries(m)) {
+    if (st !== 'found_unreadable') continue;
+    const mine = fu.filter((u) => !u.method || u.method === k);
+    if (!Array.isArray(openBy[k]) || openBy[k].length) continue;
+    if (mine.length && mine.every((u) => noGainRefusal(u.code, outletId, accessModel))) out[k] = FOUND_NO_GAIN;
+  }
+  return out;
+}
 // The evidence rules a URL_FIND row was written under. Rows from older rules
 // (2026-11-10 ship-check: timeouts counted as refusals, Wayback stopped after
 // the first query, Common Crawl searched one crawl) never count as done; the
@@ -892,7 +956,9 @@ function applyWalledBrowserResult(got, walled, b) {
   const m = walled.method;
   const after = m && got.methodsIfWalledRefused && got.methodsIfWalledRefused[m];
   if (after && methods[m] === 'found_unreadable' && !foundUnreadable.some((u) => u.method === m)) methods[m] = after;
-  return { ...got, ...urlFindOutcome(methods, foundUnreadable), walledBrowser, foundUnreadable, methods, refusedCandidates: [...new Set([...(got.refusedCandidates || []), walled.url])] };
+  // BRO-8950: the dead link no longer keeps its method open (methodsOpen); its no-gain siblings may now answer.
+  const methodsOpen = got.methodsOpen && m && got.methodsOpen[m] ? { ...got.methodsOpen, [m]: got.methodsOpen[m].filter((e) => e !== `walled ${walled.url}`) } : got.methodsOpen;
+  return { ...got, ...urlFindOutcome(methods, foundUnreadable), walledBrowser, foundUnreadable, methods, ...(methodsOpen ? { methodsOpen } : {}), refusedCandidates: [...new Set([...(got.refusedCandidates || []), walled.url])] };
 }
 
 // A walled link seen this many URL_FIND nights without a login reading it waits
@@ -914,10 +980,10 @@ function urlFindProgress(tries, methods = METHODS) {
   const done = new Map();
   for (const t of tries || []) {
     if (t.strategy !== 'URL_FIND') continue;
-    const ms = (t.detail && t.detail.methods) || {};
+    const ms = urlFindRowMethods(t); // BRO-8950: a found link with no better text is an answer
     for (const [m, status] of Object.entries(ms)) {
       if (METHOD_FOUND.has(status)) done.delete(m);
-      else if (METHOD_DONE.has(status) && URL_FIND_EVIDENCE.has(t.outcome) && (t.detail && t.detail.policy) === URL_FIND_POLICY
+      else if (methodAnswered(status) && URL_FIND_EVIDENCE.has(t.outcome) && (t.detail && t.detail.policy) === URL_FIND_POLICY
         && (status !== 'candidates_refused' || refusalTrusted(t))
         && (m !== 'SERP' || serpEvidenceTrusted(t))) done.set(m, { status, ts: t.ts, runId: t.runId });
     }
@@ -938,11 +1004,11 @@ function urlFindDone(tries) {
   const uf = (tries || []).filter((t) => t && t.strategy === 'URL_FIND');
   let complete = 0;
   for (const t of uf) {
-    const m = (t.detail && t.detail.methods) || {};
+    const m = urlFindRowMethods(t); // BRO-8950: found-but-no-better-text is a complete answer, not a find
     if (Object.values(m).some((st) => METHOD_FOUND.has(st))) { complete = 0; continue; } // a found link restarts the count
     if (!URL_FIND_EVIDENCE.has(t.outcome) || (t.detail && t.detail.policy) !== URL_FIND_POLICY) continue;
     // BRO-8827: a pass with Wayback prefix work still pending (queued, parked, host-refused) is not complete.
-    if (METHOD_DONE.has(m.SERP) && METHODS.every((k) => k in m) && !Object.values(m).includes('pending_index')) complete++;
+    if (methodAnswered(m.SERP) && METHODS.every((k) => k in m) && !Object.values(m).includes('pending_index')) complete++;
   }
   return complete >= URL_FIND_MAX_COMPLETE_PASSES;
 }
@@ -1308,7 +1374,7 @@ module.exports = { onlyWaybackLanePending,
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, candidateFetchOpenReason, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, INDEX_BREAKER_WINDOW, INDEX_BREAKER_MIN_RATIO, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
+  CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, candidateFetchOpenReason, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, NO_GAIN_CODES, FOUND_NO_GAIN, TEASER_CODES, teaserWait, noGainRefusal, NO_GAIN_UNTRUSTED_CLASSES, urlFindRowMethods, methodAnswered, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, INDEX_BREAKER_WINDOW, INDEX_BREAKER_MIN_RATIO, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
   resetFailureClassCache, resetCcRoute, ccViaFiles, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,

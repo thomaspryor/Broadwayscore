@@ -208,18 +208,29 @@ function runLaneGap(minutes, why, priority = 'normal') {
   });
 }
 
+// BRO-8898: the source this process loaded, so the forecast reads the SWEEP_DRAIN_H default actually in effect (not a later edit).
+const LOADED_SRC = (() => { try { return fs.readFileSync(__filename, 'utf8'); } catch { return null; } })();
+/** BRO-8898: log whether each backlog will actually finish (scripts/backlog-forecast.js). Advisory: never throws or stops the sweep. */
+function logForecast(when, drainH = null) {
+  try {
+    const lines = require('./backlog-forecast').forecastLines({ sweepCode: LOADED_SRC, drainH });
+    for (const l of lines) log(`${when}: ${l}`);
+  } catch (e) { try { log(`${when}: forecast unavailable: ${e.message}`); } catch { /* never stop the sweep */ } }
+}
+
 /**
  * BRO-8898: after the last pass, keep draining the Wayback prefix queue (the nightly gives it 25 min a night) until it is
- * empty, SWEEP_DRAIN_H hours pass (default 24, 0 = off), or 6 lane runs in a row answer nothing. Chunks never run into the
+ * empty, SWEEP_DRAIN_H hours pass (default 336 = 14 days: measured 2026-12-07 at ~480 cached a day against 5860 queued, so 24h left ~5400 to the nightly; 0 = off), or 6 lane runs in a row answer nothing. Chunks never run into the
  * nightly's lock window; a chunk that stopped early (archive backoff) rests 15 min first.
  */
 async function finalDrain(cfg) {
-  const h = Number(process.env.SWEEP_DRAIN_H === undefined || process.env.SWEEP_DRAIN_H === '' ? 24 : process.env.SWEEP_DRAIN_H);
+  const h = Number(process.env.SWEEP_DRAIN_H === undefined || process.env.SWEEP_DRAIN_H === '' ? 336 : process.env.SWEEP_DRAIN_H);
   if (!(h > 0)) return;
   const deadlineMs = Date.now() + h * 3600e3;
   let queueLeft = require('./lib/wayback-query-plan').listQueue().length;
   let idleStreak = 0;
   log(`final drain: ${queueLeft} prefix queries queued; up to ${h}h`);
+  logForecast('final drain start', h);
   for (;;) {
     const next = W.finalDrainNext({ queueLeft, deadlineMs, now: Date.now(), idleStreak });
     if (next !== 'run' || STOPPING) { log(`final drain ${STOPPING ? 'stopped' : next}: ${queueLeft} left`); return; }
@@ -342,6 +353,7 @@ async function main() {
     state.passes.push(row);
     state.idlePasses = row.attempted === 0 && !row.rounds.some((r) => r.failed) ? (state.idlePasses || 0) + 1 : 0;
     W.saveState(sp, state);
+    logForecast(`pass ${pass} end`);
   }
   // A sweep stopped by a failure stays resumable and never writes the owner's batch.
   state.done = !d.failure;

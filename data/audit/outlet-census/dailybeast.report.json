@@ -1,7 +1,7 @@
 {
   "outletId": "dailybeast",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:48:48.335Z",
+  "generatedAt": "2026-12-08T01:19:04.277Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -19,9 +19,9 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 663,
+      "not-review": 662,
       "held": 110,
-      "held-unmatched": 18,
+      "held-unmatched": 19,
       "gap": 1,
       "out-of-window": 7,
       "catalog-gap": 3,
@@ -44,9 +44,9 @@
       "held-unmatched": 9
     },
     "2024-25": {
-      "not-review": 119,
+      "not-review": 118,
+      "held-unmatched": 6,
       "held": 21,
-      "held-unmatched": 5,
       "gap": 1,
       "out-of-window": 2
     },
@@ -75,11 +75,17 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 304,
+    "rowsInWindow": 306,
     "heldExcludedRows": 0,
-    "notEnumerated": 68,
+    "notEnumerated": 69,
     "noUrl": 2,
     "samples": [
+      {
+        "showId": "1984-2017",
+        "url": "https://www.thedailybeast.com/george-orwell-saw-donald-trump-coming-review-of-1984",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
       {
         "showId": "and-juliet-2022",
         "url": "https://www.thedailybeast.com/and-juliet-imagines-a-life-after-romeo-with-britney-spears-and-the-backstreet-boys/",
@@ -313,12 +319,6 @@
         "url": "https://www.thedailybeast.com/obsessed/picnic-at-hanging-rock-haunting-australian-story-about-girls-disappearance/",
         "publishDate": "2025-12-19",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "pictures-from-home-2023",
-        "url": "https://www.thedailybeast.com/nathan-lane-and-zoe-wanamaker-bring-life-to-fading-pictures-from-home/",
-        "publishDate": "2023-02-09",
-        "why": "not-enumerated"
       }
     ]
   },
@@ -357,6 +357,17 @@
       "via": null,
       "held": [
         "queen-versailles-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.thedailybeast.com/obsessed/the-best-play-right-now-takes-place-in-a-church",
+      "headline": "The Best Play Right Now Takes Place in a Church",
+      "publishDate": "2025-08-08",
+      "via": null,
+      "held": [
+        "well-ill-let-you-go-off-broadway-2025"
       ],
       "matched": [],
       "outOfWindow": []

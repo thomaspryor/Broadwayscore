@@ -292,6 +292,19 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
   // (near-duplicate refusal, mac-only, START-NOW, VERIFY) applies, but it never reuses someone
   // else's card as a twin and it is created already started (In Progress).
   const mode = disposition.mode === 'self' ? 'dispatch' : disposition.mode;
+  // BRO-8930: every new owner ask (a DECISION NEEDED in the body, or a park that hands the card to the
+  // owner) goes through the owner-escalation gate. Advisory by default; OWNER_ESCALATION_ENFORCE=1 refuses.
+  {
+    const gate = require('./owner-escalation-gate.js').gateText(description || '', {
+      parkReason: disposition.mode === 'park' ? disposition.reason : '', source: source || 'linear-issue-create',
+    });
+    if (gate.refuse) {
+      const err = new Error(gate.message);
+      err.code = 'OWNER_ESCALATION_REFUSED';
+      throw err;
+    }
+    if (gate.message) console.error(gate.message);
+  }
   const selfFiled = disposition.mode === 'self';
   let body = model == null ? (description || '') : stampModelHint(description, model);
   // BRO-6839: declare which morning-digest row this card covers (a machine-readable

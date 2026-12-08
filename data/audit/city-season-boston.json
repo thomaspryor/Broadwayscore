@@ -1,9 +1,9 @@
 {
  "city": "boston",
- "today": "2026-12-04",
+ "today": "2026-12-08",
  "read": {
-  "bww": 13,
-  "pages": 17
+  "bww": 15,
+  "pages": 18
  },
  "pageStats": [
   {
@@ -15,8 +15,8 @@
   {
    "theatre": "American Repertory Theater",
    "url": "https://americanrepertorytheater.org/shows-events/",
-   "read": 2,
-   "kept": 2
+   "read": 1,
+   "kept": 1
   },
   {
    "theatre": "Lyric Stage Company of Boston",
@@ -39,7 +39,7 @@
   {
    "theatre": "ArtsEmerson",
    "url": "https://artsemerson.org/whats-on/",
-   "read": 4,
+   "read": 2,
    "kept": 0
   },
   {
@@ -70,9 +70,8 @@
   {
    "theatre": "Commonwealth Shakespeare Company",
    "url": "https://commshakes.org/",
-   "read": 0,
-   "kept": 0,
-   "error": "unreachable"
+   "read": 2,
+   "kept": 1
   },
   {
    "theatre": "Company One Theatre",
@@ -84,12 +83,12 @@
    "theatre": "The Company Theatre",
    "url": "https://www.companytheatre.com/shows",
    "read": 4,
-   "kept": 3
+   "kept": 4
   },
   {
    "theatre": "Gloucester Stage Company",
    "url": "https://gloucesterstage.com/upcoming-events/",
-   "read": 1,
+   "read": 0,
    "kept": 0
   },
   {
@@ -101,29 +100,51 @@
  ],
  "added": [
   {
-   "id": "disneys-finding-nemo-a-60-minute-family-m-regional-2026",
-   "title": "Disney's Finding Nemo:a 60-minute Family M",
-   "theatre": "Wheelock Family Theatre",
-   "venue": "Wheelock Family Theatre, Boston, MA",
-   "start": "2026-11-13",
-   "end": "2026-12-29",
+   "id": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
+   "title": "King Philip's Head Is Still On That Pike Just Down The Road",
+   "theatre": "Apollinaire Theatre Company",
+   "venue": "Apollinaire Theatre Company, Chelsea, MA",
+   "start": "2026-12-11",
+   "end": "2027-01-17",
    "sources": [
     "broadwayworld-regional-listing"
+   ]
+  },
+  {
+   "id": "the-cherry-orchard-regional-2027",
+   "title": "The Cherry Orchard",
+   "theatre": "Apollinaire Theatre Company",
+   "venue": "Apollinaire Theatre Company, Chelsea, MA",
+   "start": "2027-02-12",
+   "end": "2027-03-14",
+   "sources": [
+    "broadwayworld-regional-listing"
+   ]
+  },
+  {
+   "id": "the-legend-of-john-lally-regional-2027",
+   "title": "The Legend of John Lally",
+   "theatre": "The Company Theatre",
+   "venue": "The Company Theatre, Norwell, MA",
+   "start": "2027-02-19",
+   "end": "2027-02-19",
+   "sources": [
+    "theatre-season-page"
    ]
   }
  ],
  "existing": [
-  "1972 (1972-regional-2026)",
+  "Disney's Finding Nemo:a 60-minute Family M (disneys-finding-nemo-a-60-minute-family-m-regional-2026)",
   "Adia & Clora Snatch Joy (adia-and-clora-snatch-joy-regional-2026)",
-  "The Complete Works of Jane Austen, Abridged (the-complete-works-of-jane-austen-abridged-regional-2026)",
+  "The Complete Works of Jane Austen (Abridged) (the-complete-works-of-jane-austen-abridged-regional-2026)",
   "Frozen (frozen-regional-2026)",
   "It’s a Wonderful Life: A Live Radio Play (its-a-wonderful-life-a-live-radio-play-regional-2026)",
   "A Christmas Carol (a-christmas-carol-north-regional-2026)",
   "A Christmas Carol – A Musical Ghost Story (a-christmas-carol-a-musical-ghost-story-regional-2026)",
   "Mexodus (mexodus-regional-2026)",
   "Peter Pan Goes Wrong (peter-pan-goes-wrong-regional-2026)",
-  "Extraordinary Nutcrackers (extraordinary-nutcrackers-regional-2026)",
-  "The Extraordinary Nutcracker (the-extraordinary-nutcracker-regional-2026)",
+  "Charles Dickens' \"A Christmas Carol\" (charles-dickens-a-christmas-carol-regional-2026)",
+  "Don’t Let The Pigeon Drive The Bus! The Musical! (dont-let-the-pigeon-drive-the-bus-the-musical-regional-2027)",
   "Alfred HitchC*CK's North by Northwest (alfred-hitchc-cks-north-by-northwest-regional-2027)",
   "North by Northwest (north-by-northwest-regional-2027)",
   "The 25th Annual Putnam County Spelling Bee (the-25th-annual-putnam-county-spelling-bee-company-regional-2027)",
@@ -139,24 +160,27 @@
  ],
  "skipped": [],
  "noArt": [
-  "Disney's Finding Nemo:a 60-minute Family M: no real image, added without art"
+  "King Philip's Head Is Still On That Pike Just Down The Road: no real image, added without art",
+  "The Cherry Orchard: no real image, added without art",
+  "The Legend of John Lally: no real image, added without art"
  ],
  "log": [
   "Huntington Theatre Company: 3 read, 3 kept",
-  "American Repertory Theater: 2 read, 2 kept",
+  "American Repertory Theater: 1 read, 1 kept",
   "Lyric Stage Company of Boston: 2 read, 2 kept",
   "SpeakEasy Stage Company: 1 read, 0 kept",
   "Central Square Theater: 1 read, 1 kept",
-  "ArtsEmerson: 4 read, 0 kept",
+  "ArtsEmerson: 2 read, 0 kept",
   "Greater Boston Stage Company: 2 read, 2 kept",
   "North Shore Music Theatre: 1 read, 1 kept",
   "Merrimack Repertory Theatre: 3 read, 3 kept",
   "page too short: Actors' Shakespeare Project https://actorsshakespeareproject.org/",
-  "page unreachable: Commonwealth Shakespeare Company https://commshakes.org/",
+  "Commonwealth Shakespeare Company: 2 read, 1 kept",
   "Company One Theatre: 0 read, 0 kept",
-  "The Company Theatre: 4 read, 3 kept",
-  "Gloucester Stage Company: 1 read, 0 kept",
+  "The Company Theatre: 4 read, 4 kept",
+  "Gloucester Stage Company: 0 read, 0 kept",
   "Wheelock Family Theatre: 1 read, 0 kept",
-  "Mexodus: production page run 2026-12-10..2027-01-10 replaces 2026-12-04..2027-01-10"
+  "Mexodus: production page run 2026-12-10..2027-01-10 replaces 2026-12-04..2027-01-10",
+  "Charles Dickens' \"A Christmas Carol\": production page run 2026-12-13..2026-12-20 replaces 2026-12-11..2026-12-20"
  ]
 }

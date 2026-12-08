@@ -1,30 +1,24 @@
 {
-  "generatedAt": "2026-12-07T11:56:45.738Z",
+  "generatedAt": "2026-12-08T01:16:58.768Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-07T11:51:41.870Z",
+  "auditGeneratedAt": "2026-12-08T01:11:37.184Z",
   "counts": {
-    "skip:command-multi-file-test": 3,
-    "bounce:recheck-after-pending": 1,
+    "skip:command-multi-file-test": 1,
     "bounce:no-auto-worker": 1,
-    "recheck-after-pending": 1,
-    "no-commit-naming-card-touched-test": 2,
-    "recent-activity": 2,
+    "bounce:recheck-after-pending": 1,
     "gate-refused": 3,
+    "recent-activity": 9,
     "no-landing-naming-card": 1,
-    "closed": 1,
+    "no-commit-naming-card-touched-test": 2,
+    "recheck-after-pending": 1,
+    "state-changed-since-audit": 1,
     "sweep:eligible": 0,
     "backlog:skip:not-a-single-test-file": 3,
     "backlog:state-Paused": 4,
-    "backlog:recent-activity": 3,
-    "backlog:no-commit-finishing-card-touched-test": 1
+    "backlog:recheck-stamped": 1,
+    "backlog:recent-activity": 1
   },
   "rows": [
-    {
-      "id": "BRO-7277",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recheck-after-pending"
-    },
     {
       "id": "BRO-8711",
       "state": "In Review",
@@ -32,28 +26,16 @@
       "reason": "no-auto-worker"
     },
     {
-      "id": "BRO-8241",
+      "id": "BRO-7277",
       "state": "In Review",
       "action": "leave",
       "reason": "recheck-after-pending"
     },
     {
-      "id": "BRO-8237",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "no-commit-naming-card-touched-test"
-    },
-    {
-      "id": "BRO-8876",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
       "id": "BRO-8826",
       "state": "In Review",
       "action": "gate-refused",
-      "reason": " [linear-ledger] caller=linear-brain.js|Daily Data Health Check#health-check requests=2 429s=0 remaining=2277/2500 min=2277 top=query issue=1,query teams=1"
+      "reason": " [linear-ledger] caller=linear-brain.js|Daily Data Health Check#health-check requests=2 429s=0 remaining=2490/2500 min=2490 top=query issue=1,query teams=1"
     },
     {
       "id": "BRO-8809",
@@ -65,7 +47,7 @@
       "id": "BRO-8739",
       "state": "In Review",
       "action": "gate-refused",
-      "reason": " [linear-ledger] caller=linear-brain.js|Daily Data Health Check#health-check requests=2 429s=0 remaining=2283/2500 min=2283 top=query issue=1,query teams=1"
+      "reason": " [linear-ledger] caller=linear-brain.js|Daily Data Health Check#health-check requests=2 429s=0 remaining=2497/2500 min=2497 top=query issue=1,query teams=1"
     },
     {
       "id": "BRO-8706",
@@ -80,16 +62,94 @@
       "reason": "no-commit-naming-card-touched-test"
     },
     {
-      "id": "BRO-8555",
-      "state": "In Review",
-      "action": "closed",
-      "sha": "a87306d353f52346931c6e9b022b383706b49719"
-    },
-    {
       "id": "BRO-8465",
       "state": "In Review",
       "action": "gate-refused",
-      "reason": " [linear-ledger] caller=linear-brain.js|Daily Data Health Check#health-check requests=2 429s=0 remaining=2295/2500 min=2295 top=query issue=1,query teams=1"
+      "reason": " [linear-ledger] caller=linear-brain.js|Daily Data Health Check#health-check requests=2 429s=0 remaining=2495/2500 min=2495 top=query issue=1,query teams=1"
+    },
+    {
+      "id": "BRO-8241",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recheck-after-pending"
+    },
+    {
+      "id": "BRO-8237",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "no-commit-naming-card-touched-test"
+    },
+    {
+      "id": "BRO-7139",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-5678",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-4481",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8950",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "state-changed-since-audit"
+    },
+    {
+      "id": "BRO-8949",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8947",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8909",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8885",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8876",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8913",
+      "state": "Paused",
+      "action": "backlog-leave",
+      "reason": "state-Paused"
+    },
+    {
+      "id": "BRO-8908",
+      "state": "Paused",
+      "action": "backlog-leave",
+      "reason": "state-Paused"
+    },
+    {
+      "id": "BRO-8898",
+      "state": "Todo",
+      "action": "backlog-leave",
+      "reason": "recheck-stamped"
     },
     {
       "id": "BRO-8877",
@@ -104,41 +164,11 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-8864",
-      "state": "Backlog",
-      "action": "backlog-leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-8851",
-      "state": "Todo",
-      "action": "backlog-leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-8841",
+      "id": "BRO-8846",
       "state": "Paused",
       "action": "backlog-leave",
       "reason": "state-Paused"
-    },
-    {
-      "id": "BRO-8789",
-      "state": "Paused",
-      "action": "backlog-leave",
-      "reason": "state-Paused"
-    },
-    {
-      "id": "BRO-8772",
-      "state": "Paused",
-      "action": "backlog-leave",
-      "reason": "state-Paused"
-    },
-    {
-      "id": "BRO-8712",
-      "state": "Todo",
-      "action": "backlog-leave",
-      "reason": "no-commit-finishing-card-touched-test"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-07T11:51:11.127Z"
+  "backlogSweepGeneratedAt": "2026-12-08T01:10:30.164Z"
 }

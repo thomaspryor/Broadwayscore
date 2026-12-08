@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-8893",
+  "planId": "01856726-072d-4220-b668-7800e7a674b4",
+  "status": "applied",
+  "createdAt": "2026-12-07T21:00:23.506Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct opening date from BroadwayWorld announcement: https://www.broadwayworld.com/boston/article/A-CHRISTMAS-FOR-THE-BIRDS-to-Open-at-Iron-Wolf-Theatre-20261027",
+    "steps": [
+      "shows.json: a-christmas-for-the-birds-regional-2026.openingDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-for-the-birds-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-12-05",
+        "newValue": "2026-11-27",
+        "description": "shows.json: a-christmas-for-the-birds-regional-2026.openingDate"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T22:07:58.696Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for a-christmas-for-the-birds-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

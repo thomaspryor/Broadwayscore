@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-07T11:37:01.197Z",
+  "lastChecked": "2026-12-08T00:55:40.069Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -84,32 +84,32 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "5 of 467 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8835 Landed changes without run proof"
+      "message": "4 of 411 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8678 Pull quotes: 23 reviews whose LLM quote was rejected too-long ship a fallback line (Inter Alia Talkin' Broadway showed plot summary)"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-06"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-07"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "92 review(s) with no usable text, 47 rejected although verified as a review, 19 never scored, 18 with a blocked URL (0 published on the site), across 831 current shows"
+      "message": "Unexplained: 111 review(s) with no usable text, 37 rejected although verified as a review, 21 never scored; 19 with a blocked URL (0 published on the site), across 833 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (53604 checked)"
+      "message": "No published review score contradicts the critic's rating (53621 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
-      "status": "warn",
-      "message": "43 review(s) carry an early or carried publish date no page read has confirmed (limit 40; 246 more already attempted)"
+      "status": "pass",
+      "message": "2 early publish date(s) awaiting recheck (limit 40); 267 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "warn",
-      "message": "1 unexplained approved-fix drift(s) across 5489 files with approvals"
+      "message": "1 unexplained approved-fix drift(s) across 5539 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -119,7 +119,7 @@
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 583 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 596 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",

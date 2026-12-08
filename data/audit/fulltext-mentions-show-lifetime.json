@@ -1,12 +1,10 @@
 {
-  "updatedAt": "2026-12-07T12:00:37.310Z",
-  "scanned": 5102,
+  "updatedAt": "2026-12-08T01:21:17.988Z",
+  "scanned": 5103,
   "showsWithViolations": 505,
   "totalViolations": 685,
-  "newSinceLastRun": 1,
-  "newViolationKeys": [
-    "husbands-and-sons-west-end-2015::independent--paul-taylor.json"
-  ],
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 10,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -102,7 +100,6 @@
     "a-gentlemans-guide-to-love-and-murder-2013::ap--jennifer-farrar.json",
     "a-gentlemans-guide-to-love-and-murder-2013::bobs-theater-blog--robert-sholiton.json",
     "betrayal-2013::ap--mark-kennedy.json",
-    "a-time-to-kill-2013::northjerseycom--robert-feldberg.json",
     "the-winslow-boy-2013::amny--matt-windman.json",
     "the-glass-menagerie-2013::bloomberg--jeremy-gerard.json",
     "first-date-2013::northjerseycom--robert-feldberg.json",
@@ -304,6 +301,7 @@
     "dinosaur-world-live-off-west-end-2026::dayoutwiththekids--jessica-degraag.json",
     "the-smile-of-her-off-west-end-2026::thestage--dave-fargnoli.json",
     "shit-meet-fan-off-broadway-2024::lighting-and-sound-america--david-barbour.json",
+    "what-the-animals-say-off-west-end-2026::reviewsgate--william-russell.json",
     "the-standard-of-living-west-end-2026::plays-to-see--tim-hochstrasser.json",
     "the-standard-of-living-west-end-2026::standard--nick-curtis.json",
     "the-standard-of-living-west-end-2026::theatrecat--unknown.json",
@@ -2460,30 +2458,6 @@
           "outletId": "ap",
           "criticName": "Mark Kennedy",
           "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "a-time-to-kill-2013",
-      "title": "A Time to Kill",
-      "openingDate": "2013-10-20",
-      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'A Time to Kill' (384 chars): https://www.northjersey.com/arts_entertainment/theater/228574491_Theater_review___A_Time_to_Kill_.html?page=all",
-      "violations": [
-        {
-          "filename": "northjerseycom--robert-feldberg.json",
-          "url": "https://www.northjersey.com/arts_entertainment/theater/228574491_Theater_review___A_Time_to_Kill_.html?page=all",
-          "outletId": "northjerseycom",
-          "criticName": "Robert Feldberg",
-          "haystackLength": 384,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "excerpt",
@@ -6819,6 +6793,30 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "what-the-animals-say-off-west-end-2026",
+      "title": "What The Animals Say",
+      "openingDate": "2026-10-02",
+      "message": "reviewsgate/William Russell (reviewsgate--william-russell.json) SHIPPED but fullText never mentions 'What The Animals Say' (2061 chars, textIssues flag set): https://www.reviewsgate.co.uk/all-reviews/what-the-animals-say-by-david-ireland-the-finborough-theatre-118-finborough-road-london-sw10-until-24-october-2026",
+      "violations": [
+        {
+          "filename": "reviewsgate--william-russell.json",
+          "url": "https://www.reviewsgate.co.uk/all-reviews/what-the-animals-say-by-david-ireland-the-finborough-theatre-118-finborough-road-london-sw10-until-24-october-2026",
+          "outletId": "reviewsgate",
+          "criticName": "William Russell",
+          "haystackLength": 2061,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -14915,7 +14913,7 @@
     {
       "showId": "sweat-regional-2022",
       "title": "Sweat",
-      "openingDate": "2022-03-18",
+      "openingDate": "2022-03-17",
       "message": "chicago-theatre-review/Colin Douglas (chicago-theatre-review--colin-douglas.json) SHIPPED but fullText never mentions 'Sweat' (8764 chars): https://www.chicagotheatrereview.com/2022/03/tension-in-the-rust-belt-2/",
       "violations": [
         {
@@ -14963,7 +14961,7 @@
     {
       "showId": "the-christians-regional-2023",
       "title": "The Christians",
-      "openingDate": "2023-02-15",
+      "openingDate": "2023-02-11",
       "message": "chicago-theatre-review/Colin Douglas (chicago-theatre-review--colin-douglas.json) SHIPPED but fullText never mentions 'The Christians' (5693 chars): https://www.chicagotheatrereview.com/2023/03/no-such-thing-as-hell/",
       "violations": [
         {
@@ -15668,7 +15666,7 @@
       "showId": "juniper-blood-off-west-end-2025",
       "title": "Juniper Blood",
       "openingDate": "2025-08-26",
-      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Juniper Blood' (3386 chars, textIssues flag set): https://www.theguardian.com/stage/2025/aug/27/juniper-blood-review-donmar-warehouse-london",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Juniper Blood' (3386 chars, textIssues flag set): https://www.theguardian.com/stage/2025/aug/27/juniper-blood-review-donmar-warehouse-london\n⚠️  city-am/Unknown (city-am--unknown.json) also too short to assess (0 chars): https://www.cityam.com/juniper-blood-review-at-donmar-warehouse-mike-bartletts-climate-change-play-lacks-heat/",
       "violations": [
         {
           "filename": "guardian--arifa-akbar.json",
@@ -15716,10 +15714,10 @@
   "triage": {
     "total": 685,
     "counts": {
-      "excerpt": 119,
+      "excerpt": 118,
       "wrong-production": 10,
       "unresolved": 525,
-      "truncated": 31
+      "truncated": 32
     },
     "outletPlans": [
       {
@@ -19110,21 +19108,12 @@
       },
       {
         "outletId": "northjerseycom",
-        "total": 15,
+        "total": 14,
         "counts": {
-          "excerpt": 15
+          "excerpt": 14
         },
         "requiresArticleReview": true,
         "candidates": [
-          {
-            "file": "a-time-to-kill-2013/northjerseycom--robert-feldberg.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
           {
             "file": "anything-goes-2002/northjerseycom--robert-feldberg.json",
             "bucket": "excerpt",
@@ -19746,6 +19735,25 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        ]
+      },
+      {
+        "outletId": "reviewsgate",
+        "total": 1,
+        "counts": {
+          "truncated": 1
+        },
+        "requiresArticleReview": true,
+        "candidates": [
+          {
+            "file": "what-the-animals-say-off-west-end-2026/reviewsgate--william-russell.json",
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         ]

@@ -88,6 +88,46 @@ function nightlyCeilingMax(env = process.env) {
   return /^\d+$/.test(s) && Number(s) > 0 ? Number(s) : DEFAULT_CEILING_MAX;
 }
 
+// BRO-8949: the paid route's per-night request budget follows its queue. A fixed BD_REQ_BUDGET=25 let ~25 of
+// ~750 queued paid fetches run a night (12-07: 727 of 752 PAID_FETCH tries budget_capped), so the historic
+// backlog needed ~63 nights to reach the 2 clean tries route exhaustion asks for before a review can close.
+const PAID_FETCH_K = 2; // gap-route-exhaustion ROUTES.PAID_FETCH.k (asserted equal in the test)
+const PAID_TARGET_NIGHTS = 7; // size the budget so the queue gets its K tries within a week
+const DEFAULT_PAID_BUDGET_MAX = 300; // ~$0.45/night at Bright Data's $0.0015/request
+const DEFAULT_BD_REQ_BUDGET = 25;
+// Skips that only delay the next paid try (a budget-capped night, or the lifecycle cooldown after a clean one).
+const PAID_WAITING = new Set(['non_evidence_cooldown', 'cooldown']);
+
+/**
+ * Reviews waiting on the paid route: planned PAID_FETCH now, plus those a budget-capped try parked for a night
+ * (non_evidence_cooldown) or the lifecycle cooldown between clean tries (cooldown), which a post-run plan hides. Pure.
+ */
+function paidFetchQueue(candidates) {
+  let n = 0;
+  for (const c of candidates || []) {
+    if (!c) continue;
+    if (c.strategy === 'PAID_FETCH') { n++; continue; }
+    if (!c.strategy && (c.skipped || []).some((k) => k && k.strategy === 'PAID_FETCH' && PAID_WAITING.has(k.reason))) n++;
+  }
+  return n;
+}
+
+/**
+ * BD_REQ_BUDGET for tonight: BD_REQ_BUDGET is the floor (the plist's 25; one shared per-run counter, URL_FIND's BD fetches draw on it too),
+ * plus enough for the paid queue to get PAID_FETCH_K tries in PAID_TARGET_NIGHTS, capped at
+ * GAP_PAID_BUDGET_MAX (default 300). GAP_PAID_ADAPTIVE=0 keeps the floor. Pure.
+ */
+function paidFetchBudget({ queue, env = process.env } = {}) {
+  const num = (v, d) => (/^\d+$/.test(String(v ?? '').trim()) ? Number(String(v).trim()) : d);
+  const floor = num(env.BD_REQ_BUDGET, DEFAULT_BD_REQ_BUDGET);
+  const max = Math.max(floor, num(env.GAP_PAID_BUDGET_MAX, DEFAULT_PAID_BUDGET_MAX));
+  const q = Math.max(0, Number(queue) || 0);
+  if (String(env.GAP_PAID_ADAPTIVE || '').trim() === '0') return { budget: floor, floor, max, queue: q, why: 'GAP_PAID_ADAPTIVE=0' };
+  const want = floor + Math.ceil((q * PAID_FETCH_K) / PAID_TARGET_NIGHTS);
+  const budget = Math.min(max, want);
+  return { budget, floor, max, queue: q, why: budget === max && want > max ? `capped at GAP_PAID_BUDGET_MAX ${max}` : `${q} queued x${PAID_FETCH_K} tries over ${PAID_TARGET_NIGHTS} nights + floor ${floor}` };
+}
+
 /** Run start from a runId like "nightly-2026-12-03T0630-92923" (UTC), else NaN. */
 function runStartMs(runId) {
   const m = /^nightly-(\d{4}-\d{2}-\d{2})T(\d{2})(\d{2})-/.exec(String(runId || ''));
@@ -519,6 +559,7 @@ function outletFloorLine(f) {
 }
 
 module.exports = {
+  paidFetchQueue, paidFetchBudget, PAID_FETCH_K, PAID_TARGET_NIGHTS, DEFAULT_PAID_BUDGET_MAX,
   urlFindStarvedAlert, URL_FIND_STARVED_MIN_PLANNED,
   zeroYieldStrategies,
   missedRunAlert,

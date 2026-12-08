@@ -1,26 +1,26 @@
 {
   "outletId": "theatermania",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:27:23.478Z",
+  "generatedAt": "2026-12-08T00:53:12.068Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1425,
-    "inWindow": 1425,
+    "enumerated": 1430,
+    "inWindow": 1430,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 550,
-      "out-of-window": 282,
-      "held-other-market": 24,
+      "held": 555,
+      "catalog-gap": 293,
+      "out-of-window": 280,
+      "held-other-market": 25,
       "held-unmatched": 24,
-      "catalog-gap": 292,
       "not-review": 160,
       "held-alt-url": 88,
       "gap": 5
@@ -32,15 +32,15 @@
       "not-review": 2
     },
     "recall": 0.992,
-    "recallWithCatalog": 0.682
+    "recallWithCatalog": 0.683
   },
   "seasons": {
     "2026-27": {
-      "held": 71,
+      "held": 75,
+      "catalog-gap": 3,
       "out-of-window": 2,
       "held-other-market": 7,
       "held-unmatched": 7,
-      "catalog-gap": 2,
       "not-review": 2
     },
     "2025-26": {
@@ -54,9 +54,9 @@
       "held-unmatched": 6
     },
     "2024-25": {
-      "out-of-window": 63,
+      "out-of-window": 62,
       "catalog-gap": 68,
-      "held": 122,
+      "held": 123,
       "held-unmatched": 6,
       "not-review": 23,
       "held-alt-url": 2,
@@ -66,10 +66,10 @@
     "2023-24": {
       "not-review": 22,
       "catalog-gap": 62,
-      "out-of-window": 54,
+      "out-of-window": 53,
       "held": 106,
       "held-unmatched": 4,
-      "held-other-market": 1,
+      "held-other-market": 2,
       "gap": 2,
       "held-alt-url": 2
     },
@@ -97,9 +97,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1066,
+    "rowsInWindow": 1074,
     "heldExcludedRows": 0,
-    "notEnumerated": 107,
+    "notEnumerated": 109,
     "noUrl": 1,
     "samples": [
       {
@@ -1364,6 +1364,15 @@
   ],
   "ambiguous": [],
   "catalogGaps": [
+    {
+      "url": "https://www.theatermania.com/news/review-deranged-durang-adult-films-hilarious-double-bill_1861263/",
+      "headline": "Review: Deranged Durang, Adult Film’s Hilarious Double Bill",
+      "publishDate": "2026-12-03",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
     {
       "url": "https://www.theatermania.com/news/review-show-trial-a-czechoslovakian-communist-spectacular_1857498/",
       "headline": "Review: Show Trial, a Czechoslovakian Communist Spectacular",
@@ -4474,17 +4483,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-well-ill-let-you-go-an-elegiac-off-broadway-tearjerker_1796117/",
-      "headline": "Review: Well, I’ll Let You Go, an Elegiac Off-Broadway Tearjerker",
-      "publishDate": "2025-08-07",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "well-ill-let-you-go-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-cynthia-erivo-and-adam-lambert-are-divine-in-jesus-christ-superstar-hollywood-bowl-concert_1795433/",
       "headline": "Review: Cynthia Erivo and Adam Lambert Are Divine in Jesus Christ Superstar Hollywood Bowl Concert",
       "publishDate": "2025-08-02",
@@ -4592,7 +4590,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -5414,18 +5413,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-funny-girl-makes-a-star-of-its-lead-katerina-mccrimmon_1736664/",
-      "headline": "Review: Funny Girl Makes a Star of Its Lead Katerina McCrimmon",
-      "publishDate": "2024-04-05",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "funny-girl-2022",
-        "funny-girl-2002"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-a-eugene-onegin-fueled-by-secret-gay-love_1736593/",
       "headline": "Review: A Eugene Onegin Fueled by Secret Gay Love",
       "publishDate": "2024-04-04",
@@ -5893,7 +5880,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -6680,7 +6668,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {

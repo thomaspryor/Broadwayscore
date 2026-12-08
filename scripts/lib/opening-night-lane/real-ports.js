@@ -126,7 +126,13 @@ function createRealPublishPorts({
   const pageAlert = page || ((o) => require(['..', 'owner-alert-router'].join('/')).routeAlert({ severity: 'critical', disposition: 'human', cooldownHours: 12, ...o }));
   // build-deps: ../auto-fix-first.js
   const autoFixGate = autoFixFirstGate || ((o) => require(['..', 'auto-fix-first'].join('/')).gate(o));
-  const deployer = dispatcher ? deployPort.createDeployPort({ show, night, dispatch: dispatcher, page: pageAlert, now }) : null;
+  // BRO-8909 W2c: the dispatch-to-live limit comes from measured durations (never below the old 13 minutes); any doubt = the constant.
+  // build-deps: ./deploy-limit.js
+  const deployLimit = require('./deploy-limit.js');
+  const limit = deployLimit.computeDeployLimit(deployLimit.readDurationsFile(path.join(__dirname, '..', '..', '..', 'data', 'audit', 'lane-deploy-durations.json')), { now: typeof now === 'function' ? now() : Date.now() });
+  // BRO-8908: night-wide cap on open lane builds, counted from the Actions API (fail-open). Only with the real gh dispatcher (an injected dispatchDeploy, as in unit tests, never calls the API).
+  const inFlight = dispatcher && !dispatchDeploy && deployPort.nightCapEnabled(env) ? deployPort.ghInFlightCounter({ exec, repo: env.GITHUB_REPOSITORY }) : null;
+  const deployer = dispatcher ? deployPort.createDeployPort({ show, night, dispatch: dispatcher, page: pageAlert, now, ceilingMs: limit.ms, inFlight }) : null;
   // BRO-8658: opt-in nudge of opening-night-broadcast.yml after each verified-live batch (draft only, coalesced).
   // build-deps: ../broadcast-dispatch.js
   const broadcaster = env.OPENING_NIGHT_LANE_BROADCAST_DISPATCH === '1' ? require(['..', 'broadcast-dispatch'].join('/')).createBroadcastDispatcher({ exec, now }) : null;

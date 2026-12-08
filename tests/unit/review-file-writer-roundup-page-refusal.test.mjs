@@ -45,6 +45,8 @@ const SAMPLES = {
   'londonboxoffice.co.uk': ['https://www.londonboxoffice.co.uk/news/post/Review-Round-Up%3A-THE-STORY', 'london-box-office', LONDON_SHOW],
   'westendtheatre.com': ['https://www.westendtheatre.com/123456/news/reviews/the-story-reviews/', 'westendtheatre', LONDON_SHOW],
   'goldderby.com': ['https://www.goldderby.com/theater/2026/other-desert-cities-broadway-revival-reviews/', 'goldderby', BROADWAY_SHOW],
+  'ladramacriticscircle.com': ['https://ladramacriticscircle.com/radio-galaxy-the-wallis/', 'la-drama-critics-circle', BROADWAY_SHOW],
+  'soundcloud.com': ['https://soundcloud.com/latheatrebites/funny-girl-ahmanson-theatre-review', 'soundcloud', BROADWAY_SHOW],
   'broadwayworld.com': ['https://www.broadwayworld.com/article/Review-Roundup-OTHER-DESERT-CITIES-Opens-On-Broadway-20261001', 'broadwayworld', BROADWAY_SHOW],
 };
 

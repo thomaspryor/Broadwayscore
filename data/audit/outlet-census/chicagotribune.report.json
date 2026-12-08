@@ -1,7 +1,7 @@
 {
   "outletId": "chicagotribune",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:51:46.758Z",
+  "generatedAt": "2026-12-08T01:22:46.643Z",
   "since": "2021-06-01",
   "source": {
     "kind": "unreadable",
@@ -25,10 +25,10 @@
   },
   "seasons": {},
   "corpusSide": {
-    "rowsInWindow": 258,
+    "rowsInWindow": 260,
     "heldExcludedRows": 0,
-    "notEnumerated": 70,
-    "noUrl": 2,
+    "notEnumerated": 73,
+    "noUrl": 1,
     "samples": [
       {
         "showId": "a-dolls-house-2023",
@@ -140,9 +140,9 @@
       },
       {
         "showId": "fences-2010",
-        "url": null,
+        "url": "https://leisureblogs.chicagotribune.com/the_theater_loop/2010/04/fences-broadway-denzel-washington-review-fences-denzel-august-wilson-review.html",
         "publishDate": null,
-        "why": "no-url"
+        "why": "not-enumerated"
       },
       {
         "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
@@ -154,6 +154,12 @@
         "showId": "funny-girl-2022",
         "url": "https://www.chicagotribune.com/entertainment/theater/broadway/ct-ent-broadway-funny-girl-review-beanie-feldstein-20220425-tj7qdbxx7jbcnf2yrz5hzhckwm-story.html'",
         "publishDate": "2022-04-25",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "galileo-2026",
+        "url": "https://www.chicagotribune.com/2026/12/06/review-galileo-broadway/",
+        "publishDate": "2026-12-06",
         "why": "not-enumerated"
       },
       {
@@ -262,12 +268,6 @@
         "showId": "merrily-we-roll-along-2023",
         "url": "https://www.chicagotribune.com/entertainment/theater/broadway/ct-ent-merrily-we-roll-along-broadway-review-radcliffe-20231010-plf5izps4zc25gpzvf6mcsuqoa-story.html",
         "publishDate": "2023-10-10",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "meteor-shower-2017",
-        "url": "https://www.chicagotribune.com/entertainment/theater/broadway/ct-ent-meteor-shower-broadway-review-1130-story.html",
-        "publishDate": null,
         "why": "not-enumerated"
       }
     ]

@@ -1,23 +1,23 @@
 {
   "outletId": "the-recs",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:39:40.965Z",
+  "generatedAt": "2026-12-08T01:08:10.223Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 433,
-    "inWindow": 433,
+    "enumerated": 435,
+    "inWindow": 435,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 395,
-      "held-other-market": 33,
+      "not-review": 394,
+      "held-other-market": 36,
       "held-unmatched": 1,
       "held": 4
     },
@@ -27,8 +27,8 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 33,
-      "held-other-market": 21,
+      "not-review": 32,
+      "held-other-market": 24,
       "held-unmatched": 1
     },
     "2025-26": {
@@ -54,9 +54,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 58,
+    "rowsInWindow": 60,
     "heldExcludedRows": 0,
-    "notEnumerated": 53,
+    "notEnumerated": 55,
     "noUrl": 0,
     "samples": [
       {
@@ -69,6 +69,12 @@
         "showId": "a-ghost-in-your-ear-off-broadway-2026",
         "url": "https://therecs.co.uk/a-ghost-in-your-ear-audibles-minetta-lane-theatre/",
         "publishDate": "2026-10-14",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-kidman-carol-off-broadway-2026",
+        "url": "https://therecs.co.uk/a-kidman-carol/",
+        "publishDate": "2026-12-05",
         "why": "not-enumerated"
       },
       {
@@ -192,6 +198,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "kilgallen-off-broadway-2026",
+        "url": "https://therecs.co.uk/kilgallen-york-theatre/",
+        "publishDate": "2026-12-03",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "kramerfauci-st-anns-off-broadway-2026",
         "url": "https://therecs.co.uk/kramer-fauci/",
         "publishDate": "2026-10-05",
@@ -285,18 +297,6 @@
         "showId": "the-balusters-2026",
         "url": "https://therecs.co.uk/the-balusters/",
         "publishDate": "2026-04-22",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-black-mirror-experience-off-broadway-2026",
-        "url": "https://therecs.co.uk/the-black-mirror-experience-the-shed/",
-        "publishDate": "2026-07-01",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-curious-case-of-benjamin-button-off-broadway-2026",
-        "url": "https://therecs.co.uk/the-curious-case-of-benjamin-button-the-public-theater/",
-        "publishDate": "2026-10-22",
         "why": "not-enumerated"
       }
     ]

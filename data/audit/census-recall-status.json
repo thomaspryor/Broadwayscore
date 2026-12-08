@@ -1,46 +1,47 @@
 {
-  "generatedAt": "2026-12-01T00:24:35.614Z",
+  "generatedAt": "2026-12-08T00:49:59.399Z",
   "verdict": "ok",
   "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
   "regressions": [],
+  "dips": [],
   "comparedArms": 3,
-  "trendEntries": 16,
+  "trendEntries": 17,
   "latest": {
-    "date": "2026-12-01",
-    "generatedAt": "2026-12-01T00:24:35.614Z",
+    "date": "2026-12-08",
+    "generatedAt": "2026-12-08T00:49:59.399Z",
     "naivePages": 2,
     "shows": 5,
     "informativeShows": 5,
     "excluded": {
-      "settling": 5
+      "settling": 3
     },
-    "truthUrls": 82,
-    "onDiskUrls": 76,
-    "newFromNaive": 3,
+    "truthUrls": 39,
+    "onDiskUrls": 33,
+    "newFromNaive": 5,
     "families": {
-      "naive": 0.098,
-      "onDisk": 0.927,
-      "scoped": 0.085
+      "naive": 0.179,
+      "onDisk": 0.846,
+      "scoped": 0.103
     },
     "arms": {
-      "naive-p0": 0.061,
-      "naive-p1": 0.037,
-      "onDisk": 0.927,
-      "scoped-q0": 0.037,
-      "scoped-q1": 0.049,
+      "naive-p0": 0.051,
+      "naive-p1": 0.128,
+      "onDisk": 0.846,
+      "scoped-q0": 0.026,
+      "scoped-q1": 0.103,
       "scoped-q2": 0
     },
-    "combinedRecall": 0.963,
+    "combinedRecall": 0.872,
     "familyYield": {
-      "naive": 1.6,
-      "onDisk": 15.2,
-      "scoped": 1.4
+      "naive": 1.4,
+      "onDisk": 6.6,
+      "scoped": 0.8
     },
     "armYield": {
-      "naive-p0": 1,
-      "naive-p1": 0.6,
-      "onDisk": 15.2,
-      "scoped-q0": 0.6,
+      "naive-p0": 0.4,
+      "naive-p1": 1,
+      "onDisk": 6.6,
+      "scoped-q0": 0.2,
       "scoped-q1": 0.8,
       "scoped-q2": 0
     },
@@ -54,31 +55,40 @@
     },
     "unavailableArms": [],
     "byCategory": {
-      "off-west-end": {
-        "shows": 4,
-        "truthUrls": 67,
+      "off-broadway": {
+        "shows": 1,
+        "truthUrls": 1,
         "families": {
-          "naive": 0.104,
-          "onDisk": 0.91,
-          "scoped": 0.075
+          "naive": 1,
+          "onDisk": 0,
+          "scoped": 0
         }
       },
-      "west-end": {
-        "shows": 1,
-        "truthUrls": 15,
+      "off-west-end": {
+        "shows": 2,
+        "truthUrls": 36,
         "families": {
-          "naive": 0.067,
-          "onDisk": 1,
-          "scoped": 0.133
+          "naive": 0.139,
+          "onDisk": 0.917,
+          "scoped": 0.083
+        }
+      },
+      "regional": {
+        "shows": 2,
+        "truthUrls": 2,
+        "families": {
+          "naive": 0.5,
+          "onDisk": 0,
+          "scoped": 0.5
         }
       }
     },
     "sampleIds": [
-      "dick-whittington-and-his-cat-off-west-end-2026",
-      "fly-you-fools-off-west-end-2026",
-      "the-silence-and-the-noise-off-west-end-2026",
-      "adriana-mater-english-national-opera-west-end-2026",
-      "the-snowman-off-west-end-2026"
+      "big-fish-regional-2026",
+      "henchmen-regional-2026",
+      "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+      "stick-man-off-west-end-2026",
+      "pinocchio-globe-off-west-end-2026"
     ]
   }
 }

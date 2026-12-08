@@ -1,22 +1,22 @@
 {
   "outletId": "usatoday",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:51:46.744Z",
+  "generatedAt": "2026-12-08T01:22:46.626Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 314,
-    "inWindow": 314,
+    "enumerated": 315,
+    "inWindow": 315,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 287,
+      "not-review": 288,
       "held": 21,
       "held-unmatched": 4,
       "out-of-window": 2
@@ -27,13 +27,13 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 19,
+      "not-review": 20,
       "held": 5
     },
     "2025-26": {
       "not-review": 70,
-      "held-unmatched": 2,
-      "held": 3
+      "held": 3,
+      "held-unmatched": 2
     },
     "2024-25": {
       "held": 8,
@@ -59,7 +59,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 234,
+    "rowsInWindow": 235,
     "heldExcludedRows": 0,
     "notEnumerated": 12,
     "noUrl": 0,
@@ -155,18 +155,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.usatoday.com/story/entertainment/music/2025/03/27/picture-dorian-gray-review-broadway/82633789007/",
-      "headline": "82633789007",
-      "publishDate": "2025-03-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "the-picture-of-dorian-gray-2025"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.usatoday.com/story/entertainment/music/2025/09/28/keanu-reeves-waiting-godot-broadway-review/86341455007/",
       "headline": "86341455007",
       "publishDate": "2025-09-01",
@@ -174,6 +162,18 @@
       "via": null,
       "held": [
         "waiting-for-godot-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.usatoday.com/story/entertainment/music/2025/03/27/picture-dorian-gray-review-broadway/82633789007/",
+      "headline": "82633789007",
+      "publishDate": "2025-03-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-picture-of-dorian-gray-2025"
       ],
       "matched": [],
       "outOfWindow": []

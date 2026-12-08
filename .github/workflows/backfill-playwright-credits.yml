@@ -1,4 +1,5 @@
 name: Backfill Playwright Credits
+# never-run-ok: manual backfill tool, scripts and tests still reference it (BRO-8728)
 
 on:
   workflow_dispatch:

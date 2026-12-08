@@ -92,29 +92,32 @@ jobs:
         working-directory: data/review-texts
         run: node ../../scripts/lib/push-rescue.js prune --manifest="$RUNNER_TEMP/push-rescue-manifest.json"
 
-      # BRO-8244: branches waiting for a person are a decision, not a cron failure, so the run stays green
-      # (check-cron-health reads success as "cron alive"). The owner is told through ONE parked Linear card
-      # (linear-brain refuses a near-duplicate open card, so this does not file one per hour). notify-failure
-      # is not used: it only delivers for severity=critical on page-worthy workflows.
-      - name: Report branches waiting for a person
-        # lint-allow-swallow: advisory owner card; the replay result itself is checked by the prune and 'Fail if a rescue branch could not be replayed' steps
+      # BRO-8244: conflicting rescue branches are not a cron failure, so the run stays green (check-cron-health reads
+      # success as "cron alive"). BRO-8930: which copy of a review file to keep is a technical call with a safe rule,
+      # not an owner question, so this files ONE worker card (linear-brain refuses a near-duplicate open card, so this
+      # does not file one per hour) with the rule decided. notify-failure is not used: it only delivers for
+      # severity=critical on page-worthy workflows.
+      - name: Report branches waiting for a pick
+        # lint-allow-swallow: advisory worker card; the replay result itself is checked by the prune and 'Fail if a rescue branch could not be replayed' steps
         if: ${{ steps.prune.outputs.waiting != '' && steps.prune.outputs.waiting != '0' && vars.PUSH_RESCUE_REPLAY_DISABLED != 'true' }}
         continue-on-error: true
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           WAITING: ${{ steps.prune.outputs.waiting }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          PARK_REASON: "owner call: pick main's copy or the rescued copy for conflicting review files"
           CARD_NOTES: |
             Push-rescue branches in broadway-review-texts conflict with main or were dropped by the ownership gate, and replay cannot pick a side. The latest run log lists each branch with a COMPARE line (metadata only) and prints the main_wins=<branch>@<tip> value to dispatch replay-push-rescue.yml with once main's copy is chosen. The replay cron itself is healthy (BRO-8244).
 
-            DECISION NEEDED: keep main's copy or the rescued copy of the conflicting review files?
-            My recommendation: main's copy when the COMPARE line shows main fuller or equal; otherwise restore the rescued copy by hand.
+            Rule (decided, BRO-8930: not an owner question): the fuller copy wins; on a tie keep main's copy. For each branch, read its COMPARE line. Main fuller or equal: dispatch replay-push-rescue.yml with main_wins=<branch>@<tip>. Rescued copy fuller: restore the rescued file onto main in broadway-review-texts, then dispatch the same main_wins value so the branch is pruned. Record each pick in a comment on this card.
+            Mixed case (the COMPARE line shows different exclusion flags or scores, or equal length but different text): do not pick by length. Open the original article, keep the copy that matches it, and say which in the comment; if neither matches, keep main's copy. Re-read main's copy just before dispatching main_wins, since main may have changed since the logged compare.
+            Needs read and write access to the private broadway-review-texts repo; a session without it should say so on the card and stop.
+            Done when the next replay run's prune step reports 0 waiting branches.
+            VERIFY: node --test tests/unit/push-rescue-waiting-not-failing.test.mjs
         run: |
           # One card-reuse comment per day, not per hourly run (linear-brain adds a comment on every reuse).
           case "$(date -u +%H)" in 12|13) ;; *) echo "waiting branches: $WAITING (card refreshed daily at 12-13 UTC)"; exit 0;; esac
-          node scripts/linear-brain.js create "Rescued reviews waiting for an owner pick (push-rescue branches)" \
-            --park "$PARK_REASON" --no-verify "owner decision, not a machine check" --source replay-push-rescue \
+          node scripts/linear-brain.js create "Rescued reviews waiting for a fuller-copy pick (push-rescue branches)" \
+            --dispatch --source replay-push-rescue \
             --notes "$WAITING branch(es) waiting. Run: $RUN_URL
           $CARD_NOTES" \
             || echo "::warning::could not file the waiting-branches card (see the error above)"

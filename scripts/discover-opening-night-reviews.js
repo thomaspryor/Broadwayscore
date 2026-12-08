@@ -754,7 +754,8 @@ async function main() {
   }
 }
 
-main().catch(err => {
+// BRO-8932: every SERP row this run bills was showId-null in the spend ledger (4,840 searches / 2.9d unattributed).
+require('./lib/provider-telemetry').withSpendShow(TARGET_SHOW, main).catch(err => {
   console.error('Fatal error:', err.message);
   process.exit(1);
 });

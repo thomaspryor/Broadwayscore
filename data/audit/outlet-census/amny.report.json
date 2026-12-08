@@ -1,26 +1,26 @@
 {
   "outletId": "amny",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:38:51.300Z",
+  "generatedAt": "2026-12-08T01:06:58.558Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 468,
-    "inWindow": 468,
+    "enumerated": 469,
+    "inWindow": 469,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "gap": 5,
       "not-review": 307,
       "catalog-gap": 7,
       "held": 118,
       "held-alt-url": 3,
-      "gap": 4,
       "held-unmatched": 13,
       "out-of-window": 16
     },
@@ -29,11 +29,12 @@
       "gap": 1,
       "held": 12
     },
-    "recall": 0.968,
-    "recallWithCatalog": 0.917
+    "recall": 0.96,
+    "recallWithCatalog": 0.91
   },
   "seasons": {
     "2026-27": {
+      "gap": 1,
       "not-review": 11,
       "catalog-gap": 1,
       "held": 4,
@@ -333,6 +334,19 @@
     ]
   },
   "gaps": [
+    {
+      "url": "https://www.amny.com/entertainment/theater/seven-guitars-gives-august-wilson-a-bigger-sound/",
+      "headline": "Review | ‘Seven Guitars’ gives August Wilson a bigger sound in a smaller room",
+      "publishDate": "2026-12-06",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "seven-guitars-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "seven-guitars-1996"
+      ]
+    },
     {
       "url": "https://www.amny.com/entertainment/theater/jeremy-jordan-keeps-just-in-time-swinging/",
       "headline": "Review | Jeremy Jordan keeps ‘Just in Time’ swinging after Jonathan Groff",

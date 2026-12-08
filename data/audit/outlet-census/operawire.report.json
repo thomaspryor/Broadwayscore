@@ -1,41 +1,42 @@
 {
   "outletId": "operawire",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:40:54.158Z",
+  "generatedAt": "2026-12-08T01:09:18.719Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1516,
-    "inWindow": 1516,
+    "enumerated": 1528,
+    "inWindow": 1528,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1169,
+      "not-review": 1177,
+      "held": 29,
+      "catalog-gap": 60,
       "out-of-window": 259,
       "held-other-market": 2,
-      "held": 26,
-      "catalog-gap": 59,
       "gap": 1
     },
     "viaTitleVariant": {
-      "not-review": 5
+      "not-review": 6,
+      "held": 1
     },
-    "recall": 0.963,
-    "recallWithCatalog": 0.302
+    "recall": 0.967,
+    "recallWithCatalog": 0.322
   },
   "seasons": {
     "2026-27": {
-      "not-review": 83,
+      "not-review": 92,
+      "held": 9,
+      "catalog-gap": 6,
       "out-of-window": 18,
-      "held-other-market": 2,
-      "held": 7,
-      "catalog-gap": 5
+      "held-other-market": 2
     },
     "2025-26": {
       "not-review": 286,
@@ -44,11 +45,11 @@
       "held": 16
     },
     "2024-25": {
-      "not-review": 229,
+      "not-review": 228,
       "out-of-window": 54,
       "gap": 1,
       "catalog-gap": 7,
-      "held": 1
+      "held": 2
     },
     "2023-24": {
       "not-review": 198,
@@ -73,7 +74,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 31,
+    "rowsInWindow": 34,
     "heldExcludedRows": 0,
     "notEnumerated": 0,
     "noUrl": 0,
@@ -99,6 +100,15 @@
   "heldUnmatched": [],
   "ambiguous": [],
   "catalogGaps": [
+    {
+      "url": "https://operawire.com/park-avenue-armory-recital-series-2026-27-review-deepa-johnny/",
+      "headline": "Park Avenue Armory Recital Series 2026-27 Review: Deepa Johnny",
+      "publishDate": "2026-12-03",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
     {
       "url": "https://operawire.com/the-frick-collection-2026-review-outraimer-in-the-garden-court/",
       "headline": "The Frick Collection 2026 Review: Music of Siena in the Garden Court",
@@ -1509,7 +1519,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -1708,7 +1719,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2212,7 +2224,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2799,7 +2812,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2956,7 +2970,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {

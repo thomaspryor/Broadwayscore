@@ -7,6 +7,7 @@
 
 const { BUCKET_SCORES, THUMB_SCORES, scoreToBucket, scoreToThumb, OUTLET_VERIFIED_SOURCES, KNOWN_STAR_OUTLETS, OUTLET_STAR_AUTHORITATIVE, extractScore } = require('./score-extractors');
 const { parseOriginalScore } = require('./score-parsers');
+const { stripBylineDatelineHeader } = require('./pull-quote-guards');
 const { decodeHtmlEntities, cleanText } = require('./text-cleaning');
 const { AGGREGATOR_SCORE_SOURCES: AGGREGATOR_SOURCES_SET } = require('./review-normalization');
 const { isUncorroboratedGenericStar, adjudicationSidedWithStars, adjudicationContradictsRecordStar, adjudicationStarBasisGone, ratingPrintedInText } = require('./star-reliability');
@@ -535,6 +536,7 @@ function cleanExcerpt(text) {
   cleaned = cleaned.replace(/^\*?CRITIC[''\u2019]?S PICK\*?\s*/i, '');
   cleaned = cleaned.replace(/^[A-Z][a-z]+(?:\s+[A-Z]\.?)?\s+[A-Z][a-zA-Z'-]+,\s+[A-Z][\w\s&.'-]{2,40}:\s*/, '');
   cleaned = cleaned.replace(/^[,\s]*:\s*/, '');
+  cleaned = stripBylineDatelineHeader(cleaned); // BRO-8875
   cleaned = cleaned.replace(/[\u0080-\u009F]/g, '');
   cleaned = cleaned.replace(/â\s/g, '\u2014 ');
   cleaned = cleaned.replace(/â$/, '\u2014');

@@ -1,4 +1,5 @@
 name: Get GPT-4 Plan Review
+# never-run-ok: manual GPT plan review, spends API money per run, meant to sit idle until pressed (BRO-8728)
 # ledger-exempt: contents: read token cannot push the ledger; manual review run, spend seen via vendor receipts (BRO-7521)
 
 on:

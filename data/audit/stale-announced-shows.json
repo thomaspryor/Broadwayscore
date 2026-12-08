@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-07T12:02:55.346Z",
+  "generatedAt": "2026-12-08T01:24:39.591Z",
   "staleDaysThreshold": 30,
   "reviewTextsAvailable": true,
-  "flaggedCount": 3,
+  "flaggedCount": 2,
   "flagged": [
     {
       "id": "saigon-off-broadway-2026",
@@ -17,20 +17,6 @@
         "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
       ],
       "firstFlaggedAt": "2026-12-04T03:56:20.195Z"
-    },
-    {
-      "id": "stick-man-off-west-end-2026",
-      "title": "Stick Man",
-      "venue": "Bloomsbury Theatre",
-      "category": "off-west-end",
-      "status": "previews",
-      "previewsStartDate": "2026-12-03",
-      "openingDate": null,
-      "todaytixId": null,
-      "reasons": [
-        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
-      ],
-      "firstFlaggedAt": "2026-12-05T23:33:36.948Z"
     },
     {
       "id": "we-are-happy-to-serve-you-off-broadway-2026",
@@ -75,6 +61,10 @@
     "annie-off-broadway-2026": {
       "firstFlaggedAt": "2026-12-02T22:07:20.948Z",
       "lastSeenAt": "2026-12-06T11:26:28.896Z"
+    },
+    "stick-man-off-west-end-2026": {
+      "firstFlaggedAt": "2026-12-05T23:33:36.948Z",
+      "lastSeenAt": "2026-12-07T12:02:55.346Z"
     }
   },
   "postponedCount": 0,

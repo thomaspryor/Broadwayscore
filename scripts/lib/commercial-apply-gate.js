@@ -52,6 +52,20 @@ function carriesNoFigures(entry) {
   return !['capitalization', 'weeklyRunningCost', 'recoupedDate', 'estimatedRecoupmentPct'].some(k => has(entry[k]));
 }
 
+// BRO-8946: the class behind "rows held for a person" (BRO-8050, 8137, 8549, 8885). A research row that only says
+// "did not recoup" (no figures) against a human-reviewed record that does not say it recouped adds nothing: the row
+// can never be applied (human review wins) and no person has anything to decide. Archive it as a duplicate instead
+// of letting it age into the health row. A contradiction (record says recouped:true) stays held.
+function addsNothingToReviewedRecord(row, existing) {
+  if (!row || !existing || existing.humanReviewedDesignation !== true) return false;
+  if (hasRecoupedClaim(row) || row.recouped !== false) return false;
+  if (existing.recouped === true || existing._recoupedClaim === true) return false;
+  // A reviewed record that reads as a win contradicts "did not recoup"; a row asserting another designation is a claim.
+  if (!isUnrecoupedDesignation(existing.designation)) return false;
+  if (row.designation && canonicalDesignation(row.designation) !== canonicalDesignation(existing.designation)) return false;
+  return carriesNoFigures({ ...row, recouped: null });
+}
+
 // Review holds are review REQUESTS about data already in commercial.json —
 // never appliable, even via --show. Applying one would clobber the rich
 // existing entry with the hold's sparse placeholder fields. The reviewer
@@ -448,6 +462,7 @@ module.exports = {
   meetsConfidenceThreshold,
   hasRecoupedClaim,
   carriesNoFigures,
+  addsNothingToReviewedRecord,
   isReviewHold,
   isAutoApplyableClaim,
   recoupClaimDesignationAction,

@@ -163,6 +163,13 @@ test('class guard: NOT_FINDABLE only after every url-finding method completed wi
   assert.deepEqual(g.owner.NOT_FINDABLE.map((a) => a.row.reviewKey), ['all/x.json']);
   assert.ok(g.owner.NOT_FINDABLE[0].evidence.some((e) => /SERP/.test(e)));
   assert.equal(g.open['no_evidence_yet:NO_URL'], 3);
+  // BRO-8949: a junk outlet id (bww-roundup parse artifact) is never written off, even with every method answered.
+  const junk = [{ ...base, reviewKey: 'all/x.json', outletId: 'her-voice-is-not-ideally-tuned' }];
+  const gj = GT.groupTerminalCandidates(junk, att, { hostFor: () => 'alive.example', isRegisteredOutlet: (id) => id === base.outletId });
+  assert.equal(gj.owner.NOT_FINDABLE.length, 0);
+  assert.equal(gj.open['no_evidence_yet:unregistered_outlet'], 1);
+  const gk = GT.groupTerminalCandidates([{ ...base, reviewKey: 'all/x.json' }], att, { hostFor: () => 'alive.example', isRegisteredOutlet: (id) => id === base.outletId });
+  assert.equal(gk.owner.NOT_FINDABLE.length, 1, 'a registered outlet still qualifies');
 });
 
 test('ship-check: a terminal record never masks a garbage fetch (scorer reads incompleteReason)', () => {
@@ -187,4 +194,23 @@ test('durable across a rebase; a recorded clear is honored (three-way sync)', ()
   assert.equal(local.textUnrecoverable, undefined);
   assert.match(local.textUnrecoverableClearReason, /^text recovered/);
   assert.equal(guard.isIntentionalClear('textUnrecoverable', local, committed), true);
+});
+
+test('BRO-8949: the standing approval covers group C only, and its records validate', () => {
+  assert.deepEqual([...GT.STANDING_APPROVAL.groups], ['NOT_FINDABLE']);
+  assert.match(GT.STANDING_APPROVAL.approvedBy, /2026-12-03/);
+  const review = { outletId: 'alive', url: null };
+  review.textUnrecoverable = GT.buildTerminalRecord({ review, reason: 'NOT_FINDABLE', evidence: ['SERP: no_candidates'], decidedBy: 'owner-standing', approvedBy: GT.STANDING_APPROVAL.approvedBy });
+  assert.equal(GT.validateTerminal(review, { recency: 'historic' }).valid, true);
+  assert.equal(GT.validateTerminal(review, { recency: 'recent' }).valid, false, 'recent shows are never closed');
+});
+
+test('BRO-8949 ship-check: the standing run has a per-run cap and the CLI honours clears', () => {
+  assert.ok(GT.STANDING_MAX_PER_RUN > 0 && GT.STANDING_MAX_PER_RUN <= 500);
+  const fs = require('fs');
+  const src = fs.readFileSync(require.resolve('../gap-terminal.js'), 'utf8');
+  assert.match(src, /honorClears && !GT\.standingMayWrite\(data\)/);
+  assert.equal(GT.standingMayWrite({ textUnrecoverableClearReason: 'owner reversed it (2026-12-08)' }), false);
+  assert.equal(GT.standingMayWrite({ url: null }), true);
+  assert.match(src, /honorClears: true/);
 });

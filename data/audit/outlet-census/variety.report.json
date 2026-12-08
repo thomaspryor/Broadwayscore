@@ -1,26 +1,26 @@
 {
   "outletId": "variety",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:36:54.919Z",
+  "generatedAt": "2026-12-08T01:05:03.398Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 294,
-    "inWindow": 294,
+    "enumerated": 295,
+    "inWindow": 295,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 155,
-      "held-other-market": 30,
+      "held": 156,
+      "held-other-market": 31,
       "not-review": 34,
       "held-alt-url": 20,
-      "out-of-window": 38,
+      "out-of-window": 37,
       "held-unmatched": 6,
       "catalog-gap": 10,
       "gap": 1
@@ -35,7 +35,7 @@
   },
   "seasons": {
     "2026-27": {
-      "held": 4,
+      "held": 5,
       "held-other-market": 1
     },
     "2025-26": {
@@ -47,11 +47,10 @@
     },
     "2024-25": {
       "held": 33,
-      "held-other-market": 4,
+      "held-other-market": 5,
       "not-review": 1,
       "held-alt-url": 5,
-      "held-unmatched": 1,
-      "out-of-window": 1
+      "held-unmatched": 1
     },
     "2023-24": {
       "held": 29,
@@ -89,11 +88,17 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 712,
+    "rowsInWindow": 718,
     "heldExcludedRows": 0,
-    "notEnumerated": 53,
+    "notEnumerated": 56,
     "noUrl": 4,
     "samples": [
+      {
+        "showId": "33-variations-2009",
+        "url": "https://variety.com/2009/film/awards/33-variations-2-1200474234/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
       {
         "showId": "a-christmas-carol-1991",
         "url": null,
@@ -203,6 +208,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "exit-the-king-2009",
+        "url": "https://variety.com/2009/film/awards/exit-the-king-2-1200474007/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "fallen-angels-2026",
         "url": "https://variety.com/2026/legit/news/fallen-angels-broadway-review-rose-byrne-kelli-ohara-lackluster-noel-coward-revival-1236725348/",
         "publishDate": "2026-04-19",
@@ -263,6 +274,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "lombardi-2010",
+        "url": "https://variety.com/2010/legit/news/lombardi-1117943897/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "major-barbara-2001",
         "url": "https://variety.com/2001/legit/reviews/major-barbara-5-1200469159/",
         "publishDate": null,
@@ -314,24 +331,6 @@
         "showId": "queen-versailles-2025",
         "url": "https://variety.com/2025/theater/reviews/the-queen-of-versailles-broadway-review-kristin-chenoweth-1236571652/",
         "publishDate": "2025-11-09",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "rain-2010",
-        "url": "https://www.variety.com/review/VE1117943936.html?categoryid=33&cs=1",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "silver-manhattan-off-broadway-2026",
-        "url": "https://variety.com/2026/music/reviews/jesse-malin-silver-manhattan-theater-review-1236668559/",
-        "publishDate": "2026-02-20",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "six-2021",
-        "url": "https://variety.com/2021/legit/reviews/six-review-broadway-1235088742/",
-        "publishDate": "2021-10-04",
         "why": "not-enumerated"
       }
     ]
@@ -780,17 +779,6 @@
       ]
     },
     {
-      "url": "https://variety.com/2025/legit/reviews/richard-ii-review-jonathan-bailey-1236312255/",
-      "headline": "‘Richard II’ Review: Jonathan Bailey Shows Off His Shakespearean Chops in a Stern, Stripped-Down Production",
-      "publishDate": "2025-02-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "richard-ii-off-broadway-2025"
-      ]
-    },
-    {
       "url": "https://variety.com/2024/legit/reviews/the-queen-of-versailles-review-kristin-chenoweth-musical-boston-1236094159/",
       "headline": "‘The Queen of Versailles’ Review: Kristin Chenoweth Shines in a Lavish New Musical With a Social Satire Bite",
       "publishDate": "2024-08-02",
@@ -1170,7 +1158,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -1209,7 +1198,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     }
   ],

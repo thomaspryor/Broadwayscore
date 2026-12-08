@@ -1,23 +1,23 @@
 {
   "outletId": "theater-scene",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:33:47.527Z",
+  "generatedAt": "2026-12-08T01:01:44.001Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1497,
-    "inWindow": 1497,
+    "enumerated": 1507,
+    "inWindow": 1507,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1029,
-      "held": 452,
+      "not-review": 1035,
+      "held": 456,
       "held-unmatched": 16
     },
     "viaTitleVariant": {
@@ -28,8 +28,8 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 41,
-      "held": 48,
+      "not-review": 48,
+      "held": 51,
       "held-unmatched": 1
     },
     "2025-26": {
@@ -53,8 +53,8 @@
       "held-unmatched": 1
     },
     "2021-22": {
-      "not-review": 205,
-      "held": 34,
+      "not-review": 204,
+      "held": 35,
       "held-unmatched": 2
     },
     "2020-21": {
@@ -62,9 +62,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 834,
+    "rowsInWindow": 849,
     "heldExcludedRows": 0,
-    "notEnumerated": 137,
+    "notEnumerated": 144,
     "noUrl": 0,
     "samples": [
       {
@@ -255,6 +255,12 @@
       },
       {
         "showId": "downstate-2026",
+        "url": "https://theaterscene.com/reviews/downstate/",
+        "publishDate": "2026-12-01",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "downstate-2026",
         "url": "https://www.theaterscene.net/plays/offbway-plays/downstate-2/samuel-l-leiter/",
         "publishDate": "2026-11-23",
         "why": "not-enumerated"
@@ -263,6 +269,12 @@
         "showId": "dracula-a-comedy-of-terrors-off-broadway-2023",
         "url": "https://theaterscene.org/2023/09/dracula-a-comedy-of-terrors/",
         "publishDate": "2023-09-25",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "elektra-off-broadway-2026",
+        "url": "https://theaterscene.com/reviews/elektra/",
+        "publishDate": "2026-11-29",
         "why": "not-enumerated"
       },
       {
@@ -293,18 +305,6 @@
         "showId": "fiddler-on-the-roof-2015",
         "url": "https://theaterscene.com/FiddlerOnTheRoof.html",
         "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "fool-for-love-2015",
-        "url": "https://theaterscene.com/FoolForLove.html",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "funny-girl-2022",
-        "url": "https://www.theaterscene.net/musicals/broadway/funny-girl/darryl-reilly/",
-        "publishDate": "2022-04-29",
         "why": "not-enumerated"
       }
     ]
@@ -431,7 +431,7 @@
     },
     {
       "url": "https://www.theaterscene.net/columns/world-of-drag/chip-deffaa/",
-      "headline": "ON THE TOWN WITH CHIP DEFFAA … STEPPING INTO THE WORLD OF DRAG…",
+      "headline": "On the Town with Chip Deffaa … Stepping into the World of Drag…",
       "publishDate": "2024-11-04",
       "via": null,
       "held": [
