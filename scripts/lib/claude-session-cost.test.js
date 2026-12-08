@@ -77,6 +77,20 @@ test('appendRows: a same-day re-record keeps the earlier origin and cards (BRO-9
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('merge-keyed-jsonl with combineSameKey: both sides re-recorded a row, origin and cards survive (BRO-9029)', () => {
+  const { mergeKeyed } = require('./merge-keyed-jsonl.js');
+  const j = (o) => JSON.stringify(row(o));
+  const base = j({ origin: '', cards: ['BRO-1'] });
+  const ours = j({ origin: 'Slash commands evaluation', cards: ['BRO-1', 'BRO-2'] });
+  const theirs = j({ origin: '', costUsd: 20, cards: ['BRO-1', 'BRO-3'] });
+  const out = JSON.parse(mergeKeyed(base, ours, theirs, ['date', 'session'], C.combineSameKey).trim());
+  assert.equal(out.origin, 'Slash commands evaluation');
+  assert.deepEqual(out.cards, ['BRO-1', 'BRO-2', 'BRO-3']);
+  assert.equal(out.costUsd, 20);
+  const plain = JSON.parse(mergeKeyed(base, ours, theirs, ['date', 'session']).trim());
+  assert.equal(plain.origin, ''); // without the combiner the old whole-row rule still applies
+});
+
 test('summarizeCost: cumulative cost is differenced across the window edge, by model family', () => {
   const rows = [
     row({ date: '2026-10-14', costUsd: 4 }), // before the window: baseline for S1

@@ -11,6 +11,19 @@ const path = require('path');
 const { validateRow, ledgerPath } = require('./claude-session-cost.js');
 
 /**
+ * One (date, session) recorded twice: the newer row wins, but an empty origin does not erase the
+ * older one and cards are unioned (BRO-9029). Shared by appendRows and the land-time merge driver
+ * (merge-keyed-jsonl.js), so a rebase cannot undo what the writer keeps.
+ */
+function combineSameKey(older, newer) {
+  return {
+    ...newer,
+    origin: (newer && newer.origin) || (older && older.origin) || '',
+    cards: [...new Set([...(older && Array.isArray(older.cards) ? older.cards : []), ...(newer && Array.isArray(newer.cards) ? newer.cards : [])])].sort(),
+  };
+}
+
+/**
  * Append rows (validated). One row per (date, session): a re-run the same day replaces that
  * day's row for the session instead of adding a second one. -> { written, replaced }.
  */
@@ -32,12 +45,7 @@ function appendRows(newRows, { file = ledgerPath(), fsImpl = fs } = {}) {
     if (row && incoming.has(keyOf(row))) {
       // BRO-9029: a same-day re-record (e.g. a trimmed get_session copy) must not wipe what the
       // earlier row knew: keep its origin when the new one is empty, and union the cards.
-      const next = incoming.get(keyOf(row));
-      incoming.set(keyOf(row), {
-        ...next,
-        origin: next.origin || row.origin || '',
-        cards: [...new Set([...(Array.isArray(row.cards) ? row.cards : []), ...(next.cards || [])])].sort(),
-      });
+      incoming.set(keyOf(row), combineSameKey(row, incoming.get(keyOf(row))));
       replaced += 1; continue;
     }
     kept.push(raw);
@@ -48,4 +56,4 @@ function appendRows(newRows, { file = ledgerPath(), fsImpl = fs } = {}) {
   return { written: incoming.size, replaced };
 }
 
-module.exports = { appendRows };
+module.exports = { appendRows, combineSameKey };
