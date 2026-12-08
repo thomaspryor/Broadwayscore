@@ -632,6 +632,20 @@
     "queuedAt": "2026-12-08T04:58:17.422Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:the-conversation-off-broadway-2026:2026-12-07",
+    "title": "Opening-night lane for the-conversation-off-broadway-2026: 0 unpublished, 2 failed, 4 errors",
+    "description": "passes 118, admitted 11\nfailed: https://nysun.com/article/obama-appointed-judge-blocks-usaid-document-drops (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nfailed: https://nysun.com/article/harry-brown-delivered-michael-caines-last-great-revenge-picture (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nerror: dtli: fetch timed out after 45000ms: https://didtheylikeit.com/\nerror: google-news: https://nysun.com/article/obama-appointed-judge-blocks-usaid-document-drops: score failed for good after 1 attempt(s): scorer rejected the review: wrong_show\nerror: google-news: https://nysun.com/article/harry-brown-delivered-michael-caines-last-great-revenge-picture: score failed for good after 1 attempt(s): scorer rejected the review: wrong_show\nerror: dtli: fetch timed out after 45000ms: https://didtheylikeit.com/",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T05:54:48.852Z"
+  },
+  {
     "conditionKey": "red-first-skip:BRO-6866",
     "title": "Red-first dispatch skipped BRO-6866 — no job spawned (human-gated:ASYNC_WAIT_GATE) (still open — BRO-8207)",
     "description": "Still firing after 6 notifications since it was filed. Tracked at BRO-8207.\n\nThe BRO-4054 red-first pass skipped \"Scraper workflows failed 21 times this week, find and fix the cause\" (BRO-6866) this tick with reason \"human-gated:ASYNC_WAIT_GATE\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
