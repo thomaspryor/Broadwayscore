@@ -13,6 +13,7 @@
 //
 // Plain https GETs on purpose: these are public JSON APIs, not scraping targets.
 const { classifyFailedText } = require('./recoupment-ground-truth');
+const { foldDiacritics } = require('./title-match');
 
 const UA = 'Mozilla/5.0 (compatible; BroadwayScorecardBot/1.0; +https://broadwayscorecard.com)';
 const GHOST_HOST = 'https://broadway-news.ghost.io';
@@ -30,7 +31,7 @@ const decode = (s) => String(s)
   .replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;|&#8220;|&#8221;/g, '"')
   .replace(/&#8217;|&#039;|&rsquo;/g, "'").replace(/&#8211;|&#8212;/g, '-').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const stripHtml = (h) => decode(String(h || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
-const slugify = (t) => String(t).toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugify = (t) => foldDiacritics(String(t)).toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 async function defaultGet(url, { json = true, timeoutMs = 20000 } = {}) {
@@ -46,8 +47,8 @@ async function defaultGet(url, { json = true, timeoutMs = 20000 } = {}) {
 function extractSentences(text, title, { window = 1, max = MAX_SENTENCES_PER_ARTICLE } = {}) {
   // A sentence qualifies when it names the title and states money itself, or when
   // it states money and the sentence just before it names the title.
-  const parts = String(text).split(/(?<=[a-z0-9)%"'][.!?]["']?)\s+(?=[A-Z"'$])/);
-  const titleRe = new RegExp(`(?<![A-Za-z0-9])${escapeRe(title).replace(/\s+/g, '\\s+')}(?![A-Za-z0-9])`);
+  const parts = foldDiacritics(String(text)).split(/(?<=[a-z0-9)%"'][.!?]["']?)\s+(?=[A-Z"'$])/);
+  const titleRe = new RegExp(`(?<![A-Za-z0-9])${escapeRe(foldDiacritics(title)).replace(/\s+/g, '\\s+')}(?![A-Za-z0-9])`);
   const hit = new Set();
   parts.forEach((p, i) => {
     if (!MONEY.test(p)) return;
