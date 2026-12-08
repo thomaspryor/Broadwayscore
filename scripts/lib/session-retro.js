@@ -239,7 +239,7 @@ function analyze(lines) {
         }
       }
       if (/worker process was restarted/.test(txt)) out.restarts++;
-      corrections.push(OC.classify(OC.ownerText(e.message && e.message.content))); // BRO-9006
+      if (!e.isMeta && !e.isSidechain) corrections.push(OC.classify(OC.ownerText(e.message && e.message.content))); // BRO-9006
     }
   }
   out.ownerCorrections = OC.tally(corrections);
@@ -345,7 +345,7 @@ function rollup(days, fileCard, { ledger = LEDGER, ifDue = false, log = console.
     for (const why of p.reasons) log(`    e.g. ${why}`);
   }
   const oc = OC.correctionRollup(rows);
-  log(`ownerCorrections (BRO-9006): ${oc.total} correction turn(s) in ${oc.sessions} of ${oc.measured} measured session(s)${oc.measured ? '' : ' (rows before 2026-12-08 carry no owner-correction data)'}`);
+  log(`ownerCorrections (BRO-9006): ${oc.total} correction turn(s) in ${oc.sessions} of ${oc.measured} measured session(s)${oc.measured ? '' : ' (rows recorded before BRO-9006 carry no owner-correction data)'}`);
   for (const [th, p] of Object.entries(oc.themes).sort((a, b) => b[1].sessions - a[1].sessions)) log(`  ${th}: ${p.turns} turn(s) across ${p.sessions} session(s)${p.sessions >= 2 ? ' (recurring)' : ''}`);
   const mark = () => { if (ifDue) fs.appendFileSync(ledger, JSON.stringify({ rollup: true, recordedAt: new Date().toISOString(), sessions: rows.length, top }) + '\n'); };
   if (fileCard && top.length) {

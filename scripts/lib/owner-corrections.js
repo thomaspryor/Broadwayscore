@@ -7,11 +7,11 @@
 
 // Order matters: the first matching theme wins, most specific first.
 const THEMES = [
-  ['systematic-fix', /\b(fix(ed)?|solv(e|ed)|address(ed)?)\b[^.?!\n]{0,40}\bsystematic(ally)?\b|\bsystematic(ally)?\b[^.?!\n]{0,30}\b(fix|root cause)|\b(same|other) (bug|issue|problem)s?\b[^.?!\n]{0,40}\b(elsewhere|cousins?|other places)\b|\broot cause\b[^.?!\n]{0,20}\?|\bwill (this|it) (happen|come back|recur)\b|\bprevent (this|it) from (happening|recurring)\b/i],
-  ['did-you-test', /\bdid you (actually )?(test|run|try|verify|check|look at|see)\b|\bhave you (actually )?(tested|run|tried|verified|checked)\b|\bdid (it|that|this) (actually )?work\b|\bnot tested\b|\bnever (tested|ran|ran it|verified)\b/i],
-  ['not-done', /\b(still|yet) (not |isn'?t |doesn'?t |broken|failing|wrong|showing|there|happening)|\bnot (fixed|working|deployed|live|done|right|correct)\b|\b(isn'?t|aren'?t|doesn'?t|don'?t|didn'?t|won'?t) (work|fixed|load|show|appear|update|change|deploy|land|merge)\b|\bstill (see|seeing|getting)\b/i],
-  ['wrong-approach', /\b(that'?s|this is|you'?re|you are|that is) (wrong|incorrect|not what i (asked|wanted|meant|said))\b|\bnot what i (asked|wanted|meant|said)\b|\bi (never|didn'?t) (asked|say|said|want|ask)\b|\bwhy (did|would) you\b|\bi told you\b|\bi (already )?(said|asked)\b[^.?!\n]{0,30}\b(before|earlier|already)\b|\bagain\?\s*$/i],
-  ['stop-undo', /^\s*(no|nope|stop|wait|undo|revert)\b[\s,.!:-]|\b(undo|revert) (that|this|it|those)\b|\bdon'?t (do|touch|change|merge|push|send) (that|this|it)\b/i],
+  ['systematic-fix', /\bsystematic(ally)?\b[^.?!\n]{0,40}\b(fix|fixed|root cause)\b|\b(fix|fixed|solve|solved|address|addressed)\b[^.?!\n]{0,40}\bsystematic(ally)?\b|\bdid you (look for|check for|fix) (the )?(same|other|similar|cousin)|\bprevent (this|it) from (happening|recurring)\b|\bwill (this|it) (happen|come back|recur) again\b/i],
+  ['did-you-test', /\bdid you (actually |even )?(test|run|try|verify)\b|\bhave you (actually )?(tested|run|tried|verified)\b|\bdid (it|that|this) (actually )?work\?|\bwas (it|this|that) (actually )?(tested|verified)\b|\bnever (tested|verified)\b/i],
+  ['not-done', /\b(still|yet) (not (fixed|working|deployed|live|showing|there)|broken|failing|wrong)\b|\bstill (see|seeing|getting|shows?|showing)\b|\b(you|it) (said|claimed) (it was |this was )?(fixed|done|deployed|live)\b[^.?!\n]{0,40}\b(but|still|yet)\b/i],
+  ['wrong-approach', /\b(that'?s|this is|that is) (wrong|incorrect)\b|\bnot what i (asked|wanted|meant|said)\b|\bi (never|didn'?t) (asked|ask) (you )?(for|to)\b|\bi (already )?(told|asked) you\b/i],
+  ['stop-undo', /^\s*(stop|undo|revert)\b[\s,.!:-]|\b(undo|revert) (that|this|it|those)\b|\bdon'?t (do|touch|change|merge|push|send) (that|this|it)\b[^.?!\n]{0,20}(!|\.|$)/i],
 ];
 
 /** Owner-typed text from a transcript user event's content, or '' for anything the harness or tools wrote. PURE. */
@@ -24,7 +24,7 @@ function ownerText(content) {
   } else return '';
   t = t.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '').replace(/<pasted_content[\s\S]*?<\/pasted_content[^>]*>/g, '').trim();
   if (!t) return '';
-  if (/^\[SYSTEM NOTIFICATION|^<task-notification|^<(command-name|local-command)|^Stop hook feedback|^\[Request interrupted|^This session'?s worker process was restarted|land preflight BLOCK|<webhook-payload|<child-session-event/i.test(t)) return '';
+  if (/^\[SYSTEM NOTIFICATION|^<task-notification|^<(command-name|local-command)|^Stop hook feedback|^\[Request interrupted|^This session'?s worker process was restarted|land preflight BLOCK|<webhook-payload|<child-session-event|^This session is being continued|^<user-prompt-submit-hook|^Base directory for this skill|^<system-notification/i.test(t)) return '';
   return t;
 }
 

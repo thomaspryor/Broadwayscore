@@ -12,15 +12,16 @@ const R = require('./session-retro.js');
 test('flags real-style owner pushback', () => {
   assert.equal(OC.classify('did you fix this systematically?'), 'systematic-fix');
   assert.equal(OC.classify('Did you actually test that on mobile?'), 'did-you-test');
-  assert.equal(OC.classify('it still does not show on the homepage, not fixed'), 'not-done');
+  assert.equal(OC.classify('it is still not showing on the homepage'), 'not-done');
   assert.equal(OC.classify("that's not what I asked for"), 'wrong-approach');
-  assert.equal(OC.classify('No, stop. undo that'), 'stop-undo');
+  assert.equal(OC.classify('stop. undo that'), 'stop-undo');
 });
 
 test('ignores ordinary owner turns and harness text', () => {
-  for (const t of ['yes ship it', 'Approved', 'can you add a filter for off-broadway shows', 'thanks, looks good', 'what is the score for Hamilton?', 'x'.repeat(2000) + ' did you test']) {
-    assert.equal(OC.classify(t), null, t.slice(0, 40));
+  for (const t of ['yes ship it', 'Approved', 'can you add a filter for off-broadway shows', 'thanks, looks good', 'No problem, merge it', 'no, go ahead', 'wait for the deploy then continue', 'did you see my email?', 'Did you check the logs? ok', "please check why this doesn't work on mobile", 'Why did you pick that approach? just curious', 'This session is being continued from a previous conversation. did you test', 'what is the score for Hamilton?', 'x'.repeat(2000) + ' did you test']) {
+    assert.equal(OC.classify(OC.ownerText(t)), null, t.slice(0, 40));
   }
+  assert.equal(OC.ownerText('Base directory for this skill: x did you test'), '');
   assert.equal(OC.ownerText('<system-reminder>did you test?</system-reminder>'), '');
   assert.equal(OC.ownerText('[SYSTEM NOTIFICATION - NOT USER INPUT] did you test'), '');
   assert.equal(OC.ownerText([{ type: 'tool_result', content: 'did you test' }]), '');
