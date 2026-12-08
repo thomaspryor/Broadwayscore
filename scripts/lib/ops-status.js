@@ -139,14 +139,22 @@ function codeStateFromTreeDiff(d) {
 }
 
 // ---------------------------------------------------------------- runs
-function buildRuns(activeRuns, latestByFile) {
+// A run still queued this long is a GitHub ghost (queued with no jobs, BRO-8908/8967), not work waiting its turn.
+const STUCK_QUEUED_MS = 3 * 60 * 60 * 1000;
+
+function buildRuns(activeRuns, latestByFile, now = Date.now()) {
+  const runStatus = (r) => {
+    if (r.status !== 'queued') return 'running';
+    const created = Date.parse(r.created_at || '');
+    return Number.isFinite(created) && now - created > STUCK_QUEUED_MS ? 'stuck (GitHub never started it)' : 'waiting to start';
+  };
   const nameFor = (path) => {
     const file = String(path || '').split('/').pop();
     const k = KEY_WORKFLOWS.find((w) => w.file === file);
     return k ? k.name : null;
   };
   const active = (activeRuns || [])
-    .map((r) => ({ name: nameFor(r.path) || plainWorkflowName(r.name), status: r.status === 'queued' ? 'waiting to start' : 'running', startedAt: r.run_started_at || r.created_at || null, key: !!nameFor(r.path) }))
+    .map((r) => ({ name: nameFor(r.path) || plainWorkflowName(r.name), status: runStatus(r), startedAt: r.run_started_at || r.created_at || null, key: !!nameFor(r.path) }))
     .sort((a, b) => (b.key - a.key) || String(b.startedAt).localeCompare(String(a.startedAt)));
   const key = KEY_WORKFLOWS.map((w) => {
     const r = latestByFile ? latestByFile[w.file] : undefined;
@@ -156,7 +164,8 @@ function buildRuns(activeRuns, latestByFile) {
   });
   return {
     runningCount: active.filter((r) => r.status === 'running').length,
-    queuedCount: active.filter((r) => r.status !== 'running').length,
+    queuedCount: active.filter((r) => r.status === 'waiting to start').length,
+    stuckCount: active.filter((r) => r.status.startsWith('stuck')).length,
     active: active.slice(0, 15),
     key,
   };
