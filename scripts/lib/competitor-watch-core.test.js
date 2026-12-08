@@ -36,3 +36,9 @@ test('stripWayback removes the toolbar and archive URL prefixes', () => {
   assert.ok(!s.includes('toolbar'));
   assert.ok(s.includes('href="https://x.com/a"'));
 });
+
+test('churn filter folds accents, so "Les Misérables" matches a plain-ASCII listing', () => {
+  const isChurn = buildChurnFilter(['Les Misérables']);
+  assert.ok(isChurn('Les Miserables tickets'));
+  assert.ok(isChurn('LES MISÉRABLES'));
+});
