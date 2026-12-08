@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8415-b",
   "planId": "388ec8ed-70e0-4e61-90b6-3e1dc6252191",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T14:35:58.149Z",
   "submitter": {
     "name": null,
@@ -152,5 +152,19 @@
         "description": "Add SIX (Theatre Royal, Sydney, NSW) as category regional, Australia expansion BRO-8415"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T15:08:49.000Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added elf-the-musical-melbourne-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added six-the-musical-sydney-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
