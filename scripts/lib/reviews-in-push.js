@@ -149,4 +149,29 @@ function runOutcome(run) {
   return run.conclusion === 'success' ? 'sent' : 'failed';
 }
 
-module.exports = { liveFeedShowsReviews, liveFeedHasModes, recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor, MAX_AGE_DAYS };
+/**
+ * BRO-8927: shows the post-deploy push may try, without the broadcast workflow's readiness list.
+ * Same rule as that workflow (evaluateBroadcastReadiness) on shows opened in the last 2 days, so the
+ * deploy path never pushes a show the hourly path would still hold. The live-feed gate (BRO-8914) and the
+ * push:<id> marker still decide in dispatch-reviews-in-push.js; this only builds the candidate list.
+ * @param {{shows:object[], reviews:object[], now?:number, evaluate:(rows:object[], category:string)=>{ready:boolean}}} o
+ * @returns {string[]} show ids
+ */
+function readyShowIds({ shows, reviews, now = Date.now(), evaluate }) {
+  const byShow = new Map();
+  for (const r of reviews) {
+    if (!byShow.has(r.showId)) byShow.set(r.showId, []);
+    byShow.get(r.showId).push(r);
+  }
+  const out = [];
+  for (const s of shows) {
+    const category = s.category || 'broadway';
+    if (!PUSH_CATEGORIES.has(category)) continue;
+    const opened = Date.parse(`${String(s.openingDate || '').slice(0, 10)}T12:00:00Z`);
+    if (Number.isNaN(opened) || now - opened > 2 * DAY_MS || opened - now > DAY_MS) continue;
+    if (evaluate(byShow.get(s.id) || [], category).ready) out.push(s.id);
+  }
+  return out;
+}
+
+module.exports = { readyShowIds, liveFeedShowsReviews, liveFeedHasModes, recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor, MAX_AGE_DAYS };

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { liveFeedShowsReviews, liveFeedHasModes, recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./reviews-in-push.js');
+const { readyShowIds, liveFeedShowsReviews, liveFeedHasModes, recheckCandidates, qualFlags, pushCandidates, feedFacts, feedIsFresh, findDispatchedRun, runOutcome, runNameFor } = require('./reviews-in-push.js');
 
 const NOW = Date.parse('2026-10-26T15:00:00Z');
 const shows = [
@@ -160,4 +160,27 @@ test('liveFeedHasModes: a recheck waits until the live page shows every newly ga
   assert.equal(liveFeedHasModes({ cr: { s: 88, rc: 20, pq: 1, q: 0, l: 'Critical Gold' } }, ['recommended-75']), false, 'score not displayable live');
   assert.equal(liveFeedHasModes(undefined, ['new-musical']), false, 'show missing from the live feed');
   assert.equal(liveFeedHasModes(undefined, []), true);
+});
+
+test('readyShowIds (BRO-8927): opened within 2 days, push markets only, readiness rule decides', () => {
+  const seen = [];
+  const evaluate = (rows, category) => { seen.push([rows.length, category]); return { ready: rows.length >= 2 }; };
+  const reviews = [
+    { showId: 'a-2026' }, { showId: 'a-2026' }, { showId: 'b-2026' }, { showId: 'c-2026' }, { showId: 'c-2026' },
+    { showId: 'd-2026' }, { showId: 'd-2026' }, { showId: 'e-2025' }, { showId: 'e-2025' }, { showId: 'f-2026' }, { showId: 'f-2026' },
+  ];
+  const ids = readyShowIds({ shows, reviews, now: NOW, evaluate });
+  assert.deepEqual(ids, ['a-2026', 'c-2026']); // b opened 51h ago, d is off-broadway, e opened long ago, f has no date
+  assert.deepEqual(seen, [[2, 'broadway'], [2, 'west-end']]);
+});
+
+test('readyShowIds (BRO-8927): uses the real broadcast readiness rule, so an under-reviewed show is held', () => {
+  const { evaluateBroadcastReadiness } = require('./broadcast-readiness.js');
+  const ids = readyShowIds({ shows, reviews: [{ showId: 'a-2026', llmScore: 80 }], now: NOW, evaluate: evaluateBroadcastReadiness });
+  assert.deepEqual(ids, []);
+});
+
+test('readyShowIds (BRO-8927): a show opening more than a day ahead is not a candidate', () => {
+  const future = [{ id: 'z', category: 'broadway', openingDate: '2026-10-29' }];
+  assert.deepEqual(readyShowIds({ shows: future, reviews: [], now: NOW, evaluate: () => ({ ready: true }) }), []);
 });
