@@ -37,6 +37,7 @@ const NIGHT_MAX_HOLD_MS = 15 * 60 * 1000; // a held review never waits longer th
 const NIGHT_RECHECK_MS = 60 * 1000; // after the cap holds a dispatch, look again no sooner than this (bounds API calls)
 const LANE_RUN_TITLE_MARK = 'lane press-night';
 const MAX_DISPATCHES_PER_URL = 3; // a URL that is still not live after this many builds is not a deploy problem; the live-timeout page covers it
+const IN_FLIGHT_MAX_AGE_MS = 60 * 60 * 1000; // above vercel-deploy.yml's 45-min job timeout (a build is ~9 min): an older run is a ghost, not a build
 const EXEC_TIMEOUT_MS = 30 * 1000; // execFileSync blocks the event loop (and the lease heartbeat); never let gh hang it
 const BACKOFF_MS = [5000, 15000, 45000]; // same shape as scripts/lib/dispatch-with-retry.sh (4 attempts)
 // Only real rate limits retry. A 403 "Resource not accessible by integration" is a permissions error and will not clear.
@@ -64,14 +65,17 @@ function ghDispatcher({ exec = execFileSync, sleep = (ms) => new Promise((r) => 
  * BRO-8908: how many lane deploy runs are in flight (queued or running) across every show of the night. Returns null when
  * the count cannot be read: the caller then dispatches anyway (never strand a review to save a build).
  */
-function ghInFlightCounter({ exec = execFileSync, repo = process.env.GITHUB_REPOSITORY } = {}) {
+function ghInFlightCounter({ exec = execFileSync, repo = process.env.GITHUB_REPOSITORY, now = () => Date.now() } = {}) {
   return async () => {
     if (!repo) return null;
+    // A run older than IN_FLIGHT_MAX_AGE_MS is a GitHub ghost (queued with no jobs; 4 such Deploy runs sat 6.5h on
+    // 2026-12-07), not a build: counting it would hold every review behind the cap for the whole night.
+    const cutoff = new Date(now() - IN_FLIGHT_MAX_AGE_MS).toISOString();
     let total = 0;
     for (const status of ['queued', 'in_progress']) {
       try {
         const out = exec('gh', ['api', `repos/${repo}/actions/workflows/${WORKFLOW}/runs?status=${status}&per_page=100`,
-          '--jq', `[.workflow_runs[] | select((.display_title // "") | contains("${LANE_RUN_TITLE_MARK}"))] | length`],
+          '--jq', `[.workflow_runs[] | select(((.display_title // "") | contains("${LANE_RUN_TITLE_MARK}")) and ((.created_at // "") >= "${cutoff}"))] | length`],
         { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: EXEC_TIMEOUT_MS });
         const n = Number(String(out).trim());
         if (!Number.isFinite(n)) return null;
@@ -203,4 +207,4 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
 // BRO-8908: kill switch for the per-night cap. Only the exact string '0' turns it off (an unset repo variable renders as '').
 function nightCapEnabled(env) { return (env || {}).OPENING_NIGHT_LANE_NIGHT_CAP !== '0'; }
 
-module.exports = { nightCapEnabled, WORKFLOW, SOURCE, CEILING_MS, MAX_OPEN, NIGHT_MAX_OPEN, NIGHT_MAX_HOLD_MS, NIGHT_RECHECK_MS, LANE_RUN_TITLE_MARK, MAX_DISPATCHES_PER_URL, ghDispatcher, ghInFlightCounter, createDeployPort };
+module.exports = { nightCapEnabled, IN_FLIGHT_MAX_AGE_MS, WORKFLOW, SOURCE, CEILING_MS, MAX_OPEN, NIGHT_MAX_OPEN, NIGHT_MAX_HOLD_MS, NIGHT_RECHECK_MS, LANE_RUN_TITLE_MARK, MAX_DISPATCHES_PER_URL, ghDispatcher, ghInFlightCounter, createDeployPort };

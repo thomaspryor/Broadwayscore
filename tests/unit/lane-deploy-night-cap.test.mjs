@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
@@ -93,6 +94,31 @@ test('ghInFlightCounter sums queued and in_progress lane runs from one filtered 
   assert.equal(await dp.ghInFlightCounter({ exec: () => { throw new Error('403'); }, repo: 'o/r' })(), null);
   assert.equal(await dp.ghInFlightCounter({ exec, repo: '' })(), null, 'no repo (local run): no count');
   assert.equal(await dp.ghInFlightCounter({ exec: () => 'garbage', repo: 'o/r' })(), null);
+});
+
+test('ghInFlightCounter ignores ghost runs older than an hour (created_at cutoff in the filter)', async () => {
+  const seen = [];
+  const NOW = Date.parse('2027-01-08T03:30:00Z');
+  const exec = (cmd, args) => { seen.push(args.join(' ')); return '0\n'; };
+  await dp.ghInFlightCounter({ exec, repo: 'o/r', now: () => NOW })();
+  const cutoff = new Date(NOW - dp.IN_FLIGHT_MAX_AGE_MS).toISOString();
+  assert.equal(cutoff, '2027-01-08T02:30:00.000Z');
+  assert.ok(seen.every((a) => a.includes(`(.created_at // "") >= "${cutoff}"`)), 'both calls filter on the cutoff');
+  // Run the exact filter the counter sends through the real jq binary on API-shaped runs (gh's --jq is the same language).
+  const filter = seen[0].slice(seen[0].indexOf('--jq ') + 5);
+  const runs = { workflow_runs: [
+    { display_title: `Deploy to Vercel (${dp.LANE_RUN_TITLE_MARK} galileo-2026)`, created_at: '2027-01-08T03:10:00Z' }, // fresh lane: counts
+    { display_title: `Deploy to Vercel (${dp.LANE_RUN_TITLE_MARK} galileo-2026)`, created_at: '2027-01-07T19:16:01Z' }, // 8h ghost
+    { display_title: 'Deploy to Vercel', created_at: '2027-01-08T03:10:00Z' }, // fresh, not a lane run
+    { display_title: `Deploy to Vercel (${dp.LANE_RUN_TITLE_MARK} x)`, created_at: null }, // no timestamp
+    { display_title: `Deploy to Vercel (${dp.LANE_RUN_TITLE_MARK} x)`, created_at: '2027-01-08T02:30:00Z' }, // on the cutoff second: counts
+  ] };
+  let jq;
+  try { jq = execFileSync('jq', [filter], { input: JSON.stringify(runs), encoding: 'utf8' }); } catch (e) {
+    if (e.code === 'ENOENT') return; // no jq binary on this machine: the string assertions above still hold
+    throw e;
+  }
+  assert.equal(jq.trim(), '2');
 });
 
 test('the workflow run-name carries the lane marker the counter filters on, and pre-warm titles still match', () => {
