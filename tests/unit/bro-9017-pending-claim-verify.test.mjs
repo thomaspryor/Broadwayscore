@@ -30,3 +30,14 @@ test('rows already stamped or without a cited URL are skipped', () => {
   assert.equal(needsClaimVerification({ recouped: true }), false);
   assert.equal(needsClaimVerification(row), true);
 });
+test('only the recoupment claim is vouched for: other figures are set aside, not published', () => {
+  const wide = { ...row, capitalization: 25000000, capitalizationSource: 'x', weeklyRunningCost: 900000, designation: 'Hit', notes: 'n' };
+  const d = decideStamp(wide, good);
+  assert.equal(d.ok, true);
+  assert.deepEqual(d.removeFields.sort(), ['capitalization', 'capitalizationSource', 'designation', 'notes', 'weeklyRunningCost']);
+  assert.equal(d.stamp.heldFigures.capitalization, 25000000);
+});
+test('the recoup date comes from the cited page, never from the research row', () => {
+  assert.equal(decideStamp({ ...row, recoupedDate: '2026-06' }, { ...good, recoupedDate: null }).ok, false);
+  assert.equal(decideStamp(row, { ...good, recoupedDate: '2025-06-14' }).stamp.recoupedDate, '2025-06');
+});

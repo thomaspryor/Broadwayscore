@@ -12,6 +12,8 @@ const { TRUSTED_RECOUPMENT_HOSTS } = require('./trusted-recoupment-domains');
 const { hasRecoupedClaim, cleanNullish } = require('./commercial-apply-gate');
 
 const DETECTED_BY = 'pending-claim-verifier';
+// Fields the claim path would copy into commercial.json besides the recoupment claim itself.
+const FIGURE_FIELDS = ['designation', 'capitalization', 'capitalizationSource', 'capitalizationBasis', 'weeklyRunningCost', 'weeklyRunningCostSource', 'costMethodology', 'notes', 'sources', 'isEstimate'];
 
 function hostnameOf(url) {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
@@ -43,11 +45,22 @@ function decideStamp(row, verdict) {
   if (!verdict || verdict.recouped !== true) return { ok: false, reason: `page does not say the show recouped (${(verdict && verdict.reason) || 'recouped=false'})` };
   if (verdict.productionMatch !== 'exact') return { ok: false, reason: `production match is ${verdict.productionMatch || 'unknown'}, not exact` };
   if (verdict.confidence !== 'high') return { ok: false, reason: `confidence ${verdict.confidence || 'unknown'}, not high` };
-  const date = cleanNullish(verdict.recoupedDate) || cleanNullish(row.recoupedDate);
-  if (!date || !/^\d{4}(-\d{2})?$/.test(date)) return { ok: false, reason: 'no clean YYYY or YYYY-MM recoup date on the page or the row' };
+  // The date must come from the cited page itself, never from the research row (review: an unsupported row date
+  // would publish as fact). The classifier answers YYYY-MM-DD or YYYY-MM; keep YYYY-MM.
+  const pageDate = cleanNullish(verdict.recoupedDate);
+  const m = pageDate && String(pageDate).match(/^(\d{4})(?:-(\d{2}))?(?:-\d{2})?$/);
+  if (!m) return { ok: false, reason: 'the cited page gives no clean recoup date' };
+  const date = m[2] ? `${m[1]}-${m[2]}` : m[1];
+  // Only the recoupment claim is vouched for. Every other figure on the row (designation, capitalization, cost,
+  // notes, sources) was not read from this page, so it is set aside under heldFigures and never published by
+  // the claim path (review: a verified claim must not carry unverified figures into commercial.json).
+  const heldFigures = {};
+  for (const f of FIGURE_FIELDS) if (row[f] !== undefined) heldFigures[f] = row[f];
   return {
     ok: true,
+    removeFields: Object.keys(heldFigures),
     stamp: {
+      heldFigures: Object.keys(heldFigures).length ? heldFigures : undefined,
       detectedBy: DETECTED_BY,
       confidence: 'high',
       sourceHost: hostnameOf(row.recoupedSource),
@@ -58,4 +71,4 @@ function decideStamp(row, verdict) {
   };
 }
 
-module.exports = { DETECTED_BY, needsClaimVerification, citedUrlProblem, decideStamp, hostnameOf };
+module.exports = { FIGURE_FIELDS, DETECTED_BY, needsClaimVerification, citedUrlProblem, decideStamp, hostnameOf };

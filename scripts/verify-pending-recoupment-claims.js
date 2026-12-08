@@ -33,13 +33,16 @@ async function main() {
   console.log(`[verify-pending-claims] ${rows.length} pending recoupment claim(s) to check`);
   if (!rows.length) return;
   if (!process.env.OPENAI_API_KEY) { console.log('[verify-pending-claims] OPENAI_API_KEY not set, nothing verified'); return; }
+  const { buildShowKeyIndex, resolveCommercialSlug } = require('./lib/commercial-slug-key');
+  const keyIndex = buildShowKeyIndex(shows);
   const { fetchPage, cleanup } = require('./lib/scraper');
   const { classifyArticle } = require('./lib/recoupment-classify');
   const { createRunBudget } = require('./lib/run-budget');
   const budget = createRunBudget(12); // wall-clock cap: leave the rest pending for the next daily run
   let stamped = 0, held = 0, calls = 0;
   for (const [key, row] of rows) {
-    const show = shows.find((s) => s.slug === (row.slug || key) || s.id === key || s.slug === key);
+    // Same resolver the apply step uses, so the production verified here is the production written to.
+    const { show } = resolveCommercialSlug(key, row, keyIndex);
     if (!show) { console.log(`  hold ${key}: no show record`); held++; continue; }
     const problem = citedUrlProblem(row);
     if (problem) { console.log(`  hold ${key}: ${problem}`); held++; continue; }
@@ -53,6 +56,7 @@ async function main() {
     const d = decideStamp(row, verdict);
     if (!d.ok) { console.log(`  hold ${key}: ${d.reason}`); held++; continue; }
     console.log(`  STAMP ${key}: recouped ${d.stamp.recoupedDate} (${d.stamp.sourceHost}) ${row.recoupedSource}`);
+    for (const f of d.removeFields) delete row[f];
     Object.assign(row, d.stamp);
     stamped++;
   }

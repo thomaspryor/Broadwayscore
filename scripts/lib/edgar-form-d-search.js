@@ -52,13 +52,17 @@ function entityMatchesShow(entityName, showTitle) {
   return false;
 }
 
-/** A raise filed 5 years before to 2 years after the opening belongs to this production, not an earlier staging. */
+/**
+ * A raise filed 30 months before to 6 months after the opening belongs to this production, not an earlier staging
+ * or a revival. A filing or show with no date cannot be tied to the production, so it is not a hit (review: a
+ * similarly named LLC with no date used to pass).
+ */
 function filingInWindow(filingDate, openingDate) {
-  if (!filingDate || !openingDate) return true; // no date to contradict it
+  if (!filingDate || !openingDate) return false;
   const f = Date.parse(filingDate), o = Date.parse(openingDate);
   if (Number.isNaN(f) || Number.isNaN(o)) return true;
   const day = 86400000;
-  return f >= o - 5 * 365 * day && f <= o + 2 * 365 * day;
+  return f >= o - 30 * 30 * day && f <= o + 6 * 30 * day;
 }
 
 /** The capitalization a filing supports and what kind of figure it is. */

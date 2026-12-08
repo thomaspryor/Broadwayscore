@@ -100,8 +100,13 @@ function filterFirstPreviewShows(shows, commercial, todayStr) {
   const commShows = (commercial && commercial.shows) || {};
   return shows
     .filter((s) => {
-      if (!s || s.previewsStartDate !== todayStr || !isCommercialScope(s)) return false;
+      if (!s || !s.previewsStartDate || !isCommercialScope(s)) return false;
+      // First preview today, with a 3-day catch-up so a skipped or failed daily run does not lose the trigger for good.
+      const sinceDays = Math.round((Date.parse(todayStr) - Date.parse(s.previewsStartDate)) / 86400000);
+      if (!(sinceDays >= 0 && sinceDays <= 3)) return false;
       const entry = commShows[s.slug] || commShows[s.id];
+      // Already researched since previews began: nothing left for this trigger.
+      if (entry && entry.lastResearchedAt && entry.lastResearchedAt.slice(0, 10) >= s.previewsStartDate) return false;
       return !(entry && entry.capitalization && entry.capitalizationSource && entry.isEstimate?.capitalization !== true);
     })
     .map((s) => s.slug || s.id);
