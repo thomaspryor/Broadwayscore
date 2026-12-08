@@ -1034,14 +1034,15 @@
       "title": "Bright Data daily breaker keeps tripping: web_unlocker2 (8 of last 14 days)",
       "firstSeen": "2026-08-12T18:43:27.704Z",
       "incidentOpenedAt": "2026-12-07T09:09:20.503Z",
-      "lastSeen": "2026-12-07T09:09:20.503Z",
+      "lastSeen": "2026-12-08T17:14:45.258Z",
       "lastNotifiedAt": "2026-12-07T09:09:20.503Z",
       "lastSurfacedAt": "2026-12-07T09:09:20.503Z",
       "notifyCount": 61,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 60,
-      "sweptTracker": "BRO-8817"
+      "sweptTracker": "BRO-8817",
+      "silentRefires": 1
     },
     "bd-circuit-breaker-serp_api1": {
       "status": "resolved",
