@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T10:44:00.007Z",
+  "generatedAt": "2026-12-08T11:00:19.722Z",
   "windowDays": 21,
   "targets": 5,
   "auditedThisRun": 5,
@@ -7,8 +7,8 @@
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 679,
-    "missingCurrentRun": 1756,
+    "withGap": 680,
+    "missingCurrentRun": 1758,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 829,
     "totalRecoverable": 43,
@@ -16,7 +16,7 @@
     "humanExcluded": 64,
     "automatedExcluded": 898,
     "automatedExcludedListed": 656,
-    "priorProductionCitations": 9974
+    "priorProductionCitations": 9975
   },
   "results": [
     {
@@ -204364,12 +204364,15 @@
         "https://www.theguardian.com/stage/2026/dec/06/global-majority-bush-theatre-london",
         "https://everything-theatre.co.uk/2026/12/review-global-majority-bush-theatre/",
         "https://www.timeout.com/london/theatre/global-majority-review",
+        "https://theatreandtonic.co.uk/blog/global-majority-bush-theatre-review",
+        "https://uktheatrereviews.com/shows/global-majority/reviews/stage-sam-marlowe/",
+        "https://musicallondon.uk/plays/global-majority-london/",
+        "https://norden.farm/events/global-majority",
+        "https://www.timeout.com/london/theatre/global-majority",
         "https://www.londontheatre.co.uk/reviews/global-majority-review-bush-theatre",
         "https://liamodell.com/2026/12/07/global-majority-review-bush-theatre-london-chris-fung/",
-        "https://theatreandtonic.co.uk/blog/global-majority-bush-theatre-review",
         "https://www.allthatdazzles.co.uk/post/review-global-majority-bush-theatre",
         "https://www.thestage.co.uk/reviews/global-majority-review-bush-theatre-london",
-        "https://www.timeout.com/london/theatre/global-majority",
         "https://onceaweektheatre.com/global-majority-at-the-bush-theatre",
         "https://www.londonboxoffice.co.uk/news/post/global-majority-bush-theatre-review",
         "https://www.thetimes.com/culture/theatre-dance/article/global-majority-review-65cm8ljkq",
@@ -204381,15 +204384,39 @@
         "https://www.whatsonstage.com/news/global-majority-at-bush-theatre-review_1738881/",
         "https://onceaweektheatre.com/global-majority-at-the-bush-theatre/",
         "https://www.soundbehindcurtain.com/review-global-majority",
-        "https://norden.farm/events/global-majority",
         "https://fringereview.co.uk/review/fringereview-uk/global-majority",
         "https://hitthetheatre.co.uk/london/shows/global-majority",
+        "https://www.broadwayworld.com/westend/article/Review-GLOBAL-MAJORITY-Bush-Theatre-20261206",
         "https://www.ft.com/content/ba531c1b-e765-4f01-aedd-ccd524cb75a6"
       ],
       "dirFiles": 28,
       "dirClean": 22,
       "inReviewsJson": 22,
       "missing": [
+        {
+          "url": "https://uktheatrereviews.com/shows/global-majority/reviews/stage-sam-marlowe/",
+          "host": "uktheatrereviews.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://musicallondon.uk/plays/global-majority-london/",
+          "host": "musicallondon.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://norden.farm/events/global-majority",
           "host": "norden.farm",
@@ -204429,10 +204456,6 @@
       ],
       "dirOnly": [
         {
-          "host": "broadwayworld.com",
-          "count": 1
-        },
-        {
           "host": "redbuslondinium.uk",
           "count": 1
         },
@@ -204444,7 +204467,7 @@
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
-        "rowCount": 17,
+        "rowCount": 19,
         "sources": {
           "westendtheatre": {
             "found": false,
@@ -204458,8 +204481,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -204470,7 +204492,7 @@
           },
           "bestoftheatre": {
             "found": true,
-            "rows": 16,
+            "rows": 18,
             "emptyParse": false,
             "error": null,
             "fetchErrors": 0
@@ -204484,12 +204506,12 @@
           }
         },
         "allSourcesFailed": false,
-        "currentRunRows": 17,
-        "corroborated": 16,
+        "currentRunRows": 19,
+        "corroborated": 18,
         "perSource": {
           "bestoftheatre": {
-            "cited": 16,
-            "corroborated": 16
+            "cited": 18,
+            "corroborated": 18
           },
           "lbo-roundup": {
             "cited": 1,
@@ -204498,17 +204520,93 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Global Majority\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Global Majority\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Global Majority\" review bush",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Global Majority Bush Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Global Majority Bush Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Global Majority Bush Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 8,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 2,
+          "roundup-page": 1,
+          "write-path-blocked": 1,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://uktheatrereviews.com/shows/global-majority/reviews/stage-sam-marlowe/",
+          "host": "uktheatrereviews.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://musicallondon.uk/plays/global-majority-london/",
+          "host": "musicallondon.uk",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
         {
           "url": "https://norden.farm/events/global-majority",
           "host": "norden.farm",
@@ -204545,6 +204643,20 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "uktheatrereviews.com",
+            "outlet": "uktheatrereviews.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://uktheatrereviews.com/shows/global-majority/reviews/stage-sam-marlowe/"
+          },
+          {
+            "outletId": "musicallondon.uk",
+            "outlet": "musicallondon.uk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://musicallondon.uk/plays/global-majority-london/"
+          },
           {
             "outletId": "norden.farm",
             "outlet": "norden.farm",
@@ -204588,6 +204700,18 @@
             "firstSeenAt": "2026-12-05T08:55:14.441Z"
           },
           {
+            "url": "https://theatreandtonic.co.uk/blog/global-majority-bush-theatre-review",
+            "outletId": "theatreandtonic.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T08:55:14.441Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/theatre/global-majority",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T19:33:31.694Z"
+          },
+          {
             "url": "https://www.londontheatre.co.uk/reviews/global-majority-review-bush-theatre",
             "outletId": "londontheatre.co.uk",
             "state": "live",
@@ -204600,12 +204724,6 @@
             "firstSeenAt": "2026-12-07T12:46:33.579Z"
           },
           {
-            "url": "https://theatreandtonic.co.uk/blog/global-majority-bush-theatre-review",
-            "outletId": "theatreandtonic.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-05T08:55:14.441Z"
-          },
-          {
             "url": "https://www.allthatdazzles.co.uk/post/review-global-majority-bush-theatre",
             "outletId": "allthatdazzles.co.uk",
             "state": "live",
@@ -204616,12 +204734,6 @@
             "outletId": "thestage.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-05T08:55:14.441Z"
-          },
-          {
-            "url": "https://www.timeout.com/london/theatre/global-majority",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-05T19:33:31.694Z"
           },
           {
             "url": "https://onceaweektheatre.com/global-majority-at-the-bush-theatre",
@@ -204690,10 +204802,30 @@
             "firstSeenAt": "2026-12-07T21:00:32.165Z"
           },
           {
+            "url": "https://www.broadwayworld.com/westend/article/Review-GLOBAL-MAJORITY-Bush-Theatre-20261206",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T11:00:19.722Z"
+          },
+          {
             "url": "https://www.ft.com/content/ba531c1b-e765-4f01-aedd-ccd524cb75a6",
             "outletId": "ft.com",
             "state": "live",
             "firstSeenAt": "2026-12-06T11:10:49.481Z"
+          },
+          {
+            "url": "https://uktheatrereviews.com/shows/global-majority/reviews/stage-sam-marlowe/",
+            "outletId": "uktheatrereviews.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-08T11:00:19.722Z"
+          },
+          {
+            "url": "https://musicallondon.uk/plays/global-majority-london/",
+            "outletId": "musicallondon.uk",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-08T11:00:19.722Z"
           },
           {
             "url": "https://norden.farm/events/global-majority",
@@ -204719,10 +204851,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 19,
-        "candidateCount": 22
+        "liveCount": 20,
+        "candidateCount": 25
       },
-      "computedAt": "2026-12-08T07:38:18.873Z"
+      "computedAt": "2026-12-08T11:00:19.722Z"
     },
     {
       "showId": "glorious-hope-mill-regional-2025",
@@ -256575,15 +256707,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 535,
+        "count": 537,
         "byReason": {
-          "aggregator-internal-nav": 294,
+          "aggregator-internal-nav": 297,
           "not-http-url": 84,
           "production-database-listing": 16,
           "aggregator-section-root": 13,
-          "non-review-host": 70,
+          "non-review-host": 67,
           "non-stage-review": 2,
-          "roundup-page": 54,
+          "roundup-page": 56,
           "podcast-episode": 2
         }
       },
@@ -256950,7 +257082,7 @@
         "liveCount": 9,
         "candidateCount": 13
       },
-      "computedAt": "2026-12-08T10:44:00.007Z"
+      "computedAt": "2026-12-08T11:00:19.722Z"
     },
     {
       "showId": "in-the-heights-regional-2024",
@@ -382768,8 +382900,9 @@
       "aggregatorArticles": [
         "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal",
         "https://playbill.com/article/what-are-the-reviews-for-bedlams-4-person-version-of-shakespeares-othello",
-        "https://playbill.com/article/read-reviews-for-othello-at-shakespeares-globe-theatre",
-        "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
+        "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2",
+        "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323",
+        "https://www.broadwayworld.com/article/Review-Roundup-Four-Person-OTHELLO-Opens-at-Bedlam-20260508"
       ],
       "aggregatorListedUrls": [
         "https://www.cbsnews.com/newyork/news/othello-on-broadway-denzel-washington-jake-gyllenhaal-barrymore-theatre/",
@@ -382821,7 +382954,12 @@
         "http://www.nydailynews.com/entertainment/theater-arts/ny-ent-othello-review-20180618-story.html",
         "http://www.vulture.com/2018/06/in-central-park-an-othello-in-which-love-conquers-little.html",
         "http://www.nytimes.com/2018/06/18/theater/othello-shakespeare-in-the-park-review.html",
-        "http://www.thewrap.com/othello-theater-review-corey-stoll-iago-shakespeare-park-chukwudi-iwuji/"
+        "http://www.thewrap.com/othello-theater-review-corey-stoll-iago-shakespeare-park-chukwudi-iwuji/",
+        "https://www.amny.com/entertainment/theater/othello-denzel-washington-jake-gyllenhaal/",
+        "https://nypost.com/2025/03/15/entertainment/othello-review-denzel-washingtons-dull-broadway-show-isnt-worth-a-921-ticket/",
+        "https://www.nydailynews.com/2025/03/23/broadway-review-denzel-washington-is-strong-as-othello-as-chemistry-with-desdemona-is-weak/",
+        "https://www.wsj.com/articles/othello-review-the-bards-bare-essentials-724ab68b",
+        "https://www.broadwayworld.com/cincinnati/article/Review-OTHELLO-at-Cincinnati-Shakespeare-Company-20260307"
       ],
       "dirFiles": 10,
       "dirClean": 8,
@@ -382902,6 +383040,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -382928,6 +383070,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -382941,6 +383087,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -382954,6 +383104,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -382967,6 +383121,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -382980,6 +383138,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -382993,6 +383155,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -383006,6 +383172,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -383032,6 +383202,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -383045,6 +383219,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -383084,6 +383262,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -383110,6 +383292,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -383123,6 +383309,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -383136,6 +383326,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -383149,6 +383343,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -383162,6 +383360,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-othello-on-broadway-starring-denzel-washington-and-jake-gyllenhaal"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
             }
           ]
         },
@@ -383192,6 +383394,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-bedlams-4-person-version-of-shakespeares-othello"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Four-Person-OTHELLO-Opens-at-Bedlam-20260508"
             },
             {
               "source": "serp-census",
@@ -383475,15 +383681,63 @@
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2"
             }
           ]
+        },
+        {
+          "url": "https://www.amny.com/entertainment/theater/othello-denzel-washington-jake-gyllenhaal/",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
+            }
+          ]
+        },
+        {
+          "url": "https://nypost.com/2025/03/15/entertainment/othello-review-denzel-washingtons-dull-broadway-show-isnt-worth-a-921-ticket/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nydailynews.com/2025/03/23/broadway-review-denzel-washington-is-strong-as-othello-as-chemistry-with-desdemona-is-weak/",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323"
+            }
+          ]
+        },
+        {
+          "url": "https://www.wsj.com/articles/othello-review-the-bards-bare-essentials-724ab68b",
+          "host": "wsj.com",
+          "knownOutletId": "wsj",
+          "priorRun": true,
+          "priorRunSource": "sibling-held:bedlams-othello-off-broadway-2026",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Four-Person-OTHELLO-Opens-at-Bedlam-20260508"
+            }
+          ]
         }
       ],
       "dirOnly": [
         {
           "host": "theatregoerthoughts.blogspot.com",
-          "count": 1
-        },
-        {
-          "host": "broadwayworld.com",
           "count": 1
         },
         {
@@ -383540,6 +383794,10 @@
               "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-bedlams-4-person-version-of-shakespeares-othello"
             },
             {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Four-Person-OTHELLO-Opens-at-Bedlam-20260508"
+            },
+            {
               "source": "serp-census",
               "sourceUrl": null
             }
@@ -383554,15 +383812,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 452,
+        "count": 915,
         "byReason": {
-          "aggregator-internal-nav": 217,
-          "not-http-url": 38,
-          "production-database-listing": 40,
-          "aggregator-section-root": 17,
-          "non-review-host": 83,
-          "non-stage-review": 4,
-          "roundup-page": 52,
+          "aggregator-internal-nav": 571,
+          "not-http-url": 153,
+          "production-database-listing": 27,
+          "aggregator-section-root": 21,
+          "non-review-host": 119,
+          "non-stage-review": 3,
+          "roundup-page": 8,
+          "podcast-episode": 12,
           "bare-host": 1
         }
       },
@@ -383579,6 +383838,10 @@
         {
           "url": "https://playbill.com/article/read-reviews-for-the-publics-othello-in-the-park-2",
           "publishDate": "2018-06-19"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-OTHELLO-Starring-Denzel-Washington-and-Jake-Gyllenhaal-20250323",
+          "publishDate": "2025-03-23"
         }
       ],
       "automatedExcludedListed": 0,
@@ -383788,76 +384051,6 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.standard.co.uk/go/london/theatre/othello-review-mark-rylance-returns-to-the-globe-with-a-larky-performance-a3902011.html",
-          "host": "standard.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2018/aug/02/othello-review-mark-rylance-andre-holland-shakespeares-globe-london",
-          "host": "theguardian.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/othello-shakespeares-globe-review-mark-rylance-a8474121.html ",
-          "host": "independent.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thereviewshub.com/othello-shakespeares-globe-london/",
-          "host": "thereviewshub.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/2018/othello-starring-andre-holland-mark-rylance-review-shakespeares-globe-london/",
-          "host": "thestage.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/othello-globe-review-mark-rylances-iago-offers-theessence-evils/",
-          "host": "telegraph.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.timeout.com/london/theatre/othello-review-1",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thetimes.co.uk/article/theatre-review-othello-shakespeare-s-globe-se1-fjsjkdnjg",
-          "host": "thetimes.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theupcoming.co.uk/2018/08/02/othello-at-shakespeares-globe-theatre-review/",
-          "host": "theupcoming.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.whatsonstage.com/london-theatre/reviews/othello-shakespeare-globe-rylance-holland-atim_47258.html",
-          "host": "whatsonstage.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "http://www.amny.com/entertainment/othello-review-shakespeare-in-the-park-1.19286522",
           "host": "amny.com",
           "priorRun": true,
@@ -383926,6 +384119,34 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
+        },
+        {
+          "url": "https://www.amny.com/entertainment/theater/othello-denzel-washington-jake-gyllenhaal/",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2025/03/15/entertainment/othello-review-denzel-washingtons-dull-broadway-show-isnt-worth-a-921-ticket/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nydailynews.com/2025/03/23/broadway-review-denzel-washington-is-strong-as-othello-as-chemistry-with-desdemona-is-weak/",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.wsj.com/articles/othello-review-the-bards-bare-essentials-724ab68b",
+          "host": "wsj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
         }
       ],
       "ingestResults": [],
@@ -383940,21 +384161,28 @@
           "provisional": false,
           "starFallback": false,
           "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture",
-          "recoveryCount": 2,
+          "recoveryCount": 3,
           "uncited": true
         }
       ],
       "censusVerdict": {
-        "verdict": "no-census-yet",
+        "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://www.broadwayworld.com/cincinnati/article/Review-OTHELLO-at-Cincinnati-Shakespeare-Company-20260307",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T11:00:19.722Z"
+          }
+        ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 0,
-        "candidateCount": 0
+        "liveCount": 1,
+        "candidateCount": 1
       },
-      "computedAt": "2026-12-08T10:44:00.007Z"
+      "computedAt": "2026-12-08T11:00:19.722Z"
     },
     {
       "showId": "othello-royal-shakespeare-regional-2024",
@@ -528688,13 +528916,14 @@
       "previewsStartDate": "2026-12-03",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.allthatdazzles.co.uk/post/review-the-little-match-girl-wilton-s-music-hall",
         "https://theatreandtonic.co.uk/blog/the-little-match-girl-wiltons-music-hall-london-review",
         "https://thespyinthestalls.com/2026/12/the-little-match-girl",
         "https://www.thestage.co.uk/reviews/ballo-arthur-pita-the-little-match-girl-review",
-        "https://www.timeout.com/london/dance/the-little-match-girl",
+        "https://www.ayoungertheatre.com/review-little-match-girl-blue-elephant-theatre/",
+        "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
         "https://www.thestage.co.uk/reviews/the-little-match-girl",
         "https://whatsgoodtodo.com/the-little-match-girl-at-wiltons-music-hall-review/",
-        "https://www.allthatdazzles.co.uk/post/review-the-little-match-girl-wilton-s-music-hall",
         "https://www.seeingdance.com/arthur-pita-little-match-girl-261206",
         "https://thespyinthestalls.com/2026/12/the-little-match-girl/",
         "https://www.seeingdance.com/arthur-pita-the-little-match-girl-020416",
@@ -528706,15 +528935,27 @@
         "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
         "https://www.theguardian.com/music/nov/little-match-girl-passion-review",
         "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
-        "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
         "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
         "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
-        "https://www.londonboxoffice.co.uk/news/post/review-the-little-match-girl"
+        "https://www.londonboxoffice.co.uk/news/post/review-the-little-match-girl",
+        "https://www.london-unattached.com/the-little-match-girl-wiltons-music-hall/"
       ],
       "dirFiles": 12,
       "dirClean": 10,
       "inReviewsJson": 10,
       "missing": [
+        {
+          "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
           "host": "fringereview.co.uk",
@@ -528752,18 +528993,6 @@
           ]
         },
         {
-          "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
           "host": "theguardian.com",
           "knownOutletId": "guardian",
@@ -528788,12 +529017,7 @@
           ]
         }
       ],
-      "dirOnly": [
-        {
-          "host": "london-unattached.com",
-          "count": 1
-        }
-      ],
+      "dirOnly": [],
       "flaggedMisses": [
         {
           "url": "https://www.londonboxoffice.co.uk/news/post/review-the-little-match-girl",
@@ -528830,7 +529054,7 @@
       ],
       "citedNoUrl": [],
       "weReference": {
-        "rowCount": 7,
+        "rowCount": 10,
         "sources": {
           "westendtheatre": {
             "found": false,
@@ -528844,8 +529068,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -528856,7 +529079,7 @@
           },
           "bestoftheatre": {
             "found": true,
-            "rows": 6,
+            "rows": 9,
             "emptyParse": false,
             "error": null,
             "fetchErrors": 0
@@ -528870,12 +529093,12 @@
           }
         },
         "allSourcesFailed": false,
-        "currentRunRows": 6,
-        "corroborated": 6,
+        "currentRunRows": 9,
+        "corroborated": 9,
         "perSource": {
           "bestoftheatre": {
-            "cited": 6,
-            "corroborated": 6
+            "cited": 9,
+            "corroborated": 9
           }
         }
       },
@@ -528890,8 +529113,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 3,
+            "results": 0,
+            "accepted": 0,
             "error": null
           },
           {
@@ -528900,8 +529123,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 4,
             "error": null
           },
           {
@@ -528910,8 +529133,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 5,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -528920,8 +529143,8 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 1,
-            "accepted": 0,
+            "results": 6,
+            "accepted": 2,
             "error": null
           },
           {
@@ -528930,35 +529153,33 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 6,
+            "accepted": 1,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 4,
+        "resultCount": 7,
         "error": null
       },
       "candidatesRejected": {
-        "count": 6,
+        "count": 3,
         "byReason": {
-          "roundup-page": 1,
-          "show-hub": 1,
+          "non-review-host": 1,
           "write-path-blocked": 1,
-          "no-review-evidence": 1,
-          "ticketing-reseller": 2
+          "ticketing-reseller": 1
         }
       },
       "dedupedVariants": [],
       "nonReviewCandidates": [
         {
-          "url": "https://www.timeout.com/london/dance/the-little-match-girl",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
+          "url": "https://www.ayoungertheatre.com/review-little-match-girl-blue-elephant-theatre/",
+          "host": "ayoungertheatre.com",
+          "knownOutletId": "a-younger-theatre",
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2019-05-16"
+          "nonReviewDetail": "2015-12-15"
         }
       ],
       "automatedExcludedListed": 0,
@@ -528974,6 +529195,21 @@
       ],
       "ingestResults": [
         {
+          "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
+          "host": "theguardian.com",
+          "outletId": "guardian",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+        },
+        {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
           "host": "fringereview.co.uk",
           "outletId": "fringereview",
@@ -528986,7 +529222,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/music/nov/little-match-girl-passion-review",
@@ -529001,22 +529237,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
-        },
-        {
-          "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
-          "host": "theguardian.com",
-          "outletId": "guardian",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
@@ -529031,7 +529252,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
@@ -529046,13 +529267,20 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "guardian",
+            "outlet": "guardian",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl"
+          },
           {
             "outletId": "fringereview",
             "outlet": "fringereview",
@@ -529079,13 +529307,6 @@
             "outlet": "guardian",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl"
-          },
-          {
-            "outletId": "guardian",
-            "outlet": "guardian",
-            "critic": "Unknown",
-            "stars": null,
             "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita"
           },
           {
@@ -529098,6 +529319,12 @@
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://www.allthatdazzles.co.uk/post/review-the-little-match-girl-wilton-s-music-hall",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-06T08:37:59.547Z"
+          },
           {
             "url": "https://theatreandtonic.co.uk/blog/the-little-match-girl-wiltons-music-hall-london-review",
             "outletId": "theatreandtonic.co.uk",
@@ -529127,12 +529354,6 @@
             "outletId": "whatsgoodtodo.com",
             "state": "live",
             "firstSeenAt": "2026-12-06T00:32:29.311Z"
-          },
-          {
-            "url": "https://www.allthatdazzles.co.uk/post/review-the-little-match-girl-wilton-s-music-hall",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-06T08:37:59.547Z"
           },
           {
             "url": "https://www.seeingdance.com/arthur-pita-little-match-girl-261206",
@@ -529183,6 +529404,19 @@
             "firstSeenAt": "2026-12-07T11:19:24.508Z"
           },
           {
+            "url": "https://www.london-unattached.com/the-little-match-girl-wiltons-music-hall/",
+            "outletId": "london-unattached.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T11:00:19.722Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
+            "outletId": "guardian",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-05T08:55:14.441Z"
+          },
+          {
             "url": "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
             "outletId": "fringereview",
             "state": "GAP",
@@ -529199,13 +529433,6 @@
           {
             "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
             "outletId": "edinburghguide.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-05T08:55:14.441Z"
-          },
-          {
-            "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
-            "outletId": "guardian",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-05T08:55:14.441Z"
@@ -529228,15 +529455,15 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.timeout.com/london/dance/the-little-match-girl",
-            "host": "timeout.com",
+            "url": "https://www.ayoungertheatre.com/review-little-match-girl-blue-elephant-theatre/",
+            "host": "ayoungertheatre.com",
             "reason": "page-date-before-run"
           }
         ],
-        "liveCount": 9,
-        "candidateCount": 12
+        "liveCount": 10,
+        "candidateCount": 13
       },
-      "computedAt": "2026-12-08T07:38:18.873Z"
+      "computedAt": "2026-12-08T11:00:19.722Z"
     },
     {
       "showId": "the-little-mermaid-bristol-old-vic-regional-2025",
@@ -580323,12 +580550,72 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tilt! An '80s Circus Thrill Ride\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tilt! An '80s Circus Thrill Ride\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tilt! An '80s Circus Thrill Ride\" review victory",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 7,
+          "merch-store": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -580342,7 +580629,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-08T07:38:18.873Z"
+      "computedAt": "2026-12-08T11:00:19.722Z"
     },
     {
       "showId": "time-and-the-conways-2017",
