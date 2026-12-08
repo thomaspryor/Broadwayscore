@@ -64,7 +64,7 @@ const N_MAX = Math.max(0, ...workflows.flatMap((w) => [...bundlesWired(w.raw)]))
 // rows between runs). Each must wire the bundles. Add a workflow here when it
 // starts reading paywalled review pages.
 export const MUST_WIRE = [
-  'audit-aggregator-gap', 'audit-we-closing-dates', 'check-cookie-health', 'close-coverage-gaps',
+  'audit-aggregator-gap', 'audit-we-closing-dates', 'backfill-meta-evidence', 'backfill-review-dates', 'check-cookie-health', 'close-coverage-gaps',
   'collect-hard-paywall', 'collect-outlet-reviews', 'collect-review-texts', 'collect-soft-paywall',
   'collect-talkinbroadway-index', 'collect-we-ob-reviews', 'commercial-pending-daily', 'enrich-reviews',
   'gather-reviews', 'opening-night-express', 'opening-night-lane-live', 'opening-night-poller',

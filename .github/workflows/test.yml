@@ -28,6 +28,8 @@ on:
       # workflow files (re-dispatch opt-in, band, collect run title), so a workflow-only edit must run them.
       - '.github/workflows/outlet-listing-poller-window.yml'
       - '.github/workflows/collect-review-texts.yml'
+      - '.github/workflows/backfill-meta-evidence.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/backfill-review-dates.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
       - '.github/workflows/audit-we-closing-dates.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
       - '.github/workflows/check-cookie-health.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
       - '.github/workflows/close-coverage-gaps.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
