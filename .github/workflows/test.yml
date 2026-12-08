@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/send-weekly-scraper-cost-email.js' # BRO-8974: tests/unit/scraper-cost-summary-handoff.test.mjs covers it
       - 'scripts/call-sheet-rows.js' # BRO-8681: scripts/call-sheet-rows.test.mjs covers it
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
       - 'scripts/check-prod-deploy.js'
