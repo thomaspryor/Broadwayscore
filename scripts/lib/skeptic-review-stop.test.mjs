@@ -344,5 +344,14 @@ test('replyProblem: a cut-off or empty reply names its cause instead of "not JSO
   assert.equal(r.usage.completion_tokens, 3000);
   assert.equal(calls.length, 1, 'no retry: the Stop hook has a 35s budget');
   assert.equal(calls[0].max_completion_tokens, REVIEW_MAX_COMPLETION_TOKENS);
-  assert.ok(REVIEW_MAX_COMPLETION_TOKENS >= 3000);
+  // A complete JSON reply that ends exactly at the cap is still a review, not an error.
+  const full = async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"gaps":[{"what":"untested path","why":"w","check":"node -e 1","severity":"material"}]}' }, finish_reason: 'length' }], usage: { completion_tokens: 3000 } }) });
+  const r2 = await callReviewer({ files: [], edits: [], commands: [], claim: '' }, { env: CLOUD, fetchImpl: full });
+  assert.equal(r2.error, undefined, 'complete JSON at the cap is kept');
+  assert.equal(r2.gaps.length, 1);
+  // A plain parse failure also carries usage, so the log shows the spend.
+  const prose = async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'sorry, no' }, finish_reason: 'stop' }], usage: { completion_tokens: 7 } }) });
+  const r3 = await callReviewer({ files: [], edits: [], commands: [], claim: '' }, { env: CLOUD, fetchImpl: prose });
+  assert.match(r3.error, /not JSON/);
+  assert.equal(r3.usage.completion_tokens, 7);
 });
