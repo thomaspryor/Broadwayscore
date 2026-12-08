@@ -63,6 +63,7 @@ const TRACKED_SESSION_LEDGER_PATH = path.join(REPO_ROOT, 'data', 'audit', 'llm-s
 // tier; an estimate for attribution, not an invoice. Cached input bills at a
 // quarter of the input rate (Gemini 2.5 context caching). Unknown -> null.
 const PRICES_PER_M = [
+  [/gemini-4-neon/, [3, 15]], // BRO-9029 reviewer pin; list price (apidog, layer3labs; Google page not confirmed 2026-12-08)
   [/gemini-4-carbon/, [4, 20]], // BRO-8016 reviewer pin: list price from 2026-12-01 ($2/$10 intro until then; apidog, techjack)
   [/gemini-3\.5-flash-lite/, [0.30, 2.50]], // Google pricing page, checked 2026-11-21 (BRO-7511: utility alias + scoring pin)
   [/gemini-3\.8-flash(?!-)/, [1.50, 7.50]],

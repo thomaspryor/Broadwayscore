@@ -182,7 +182,15 @@ npx playwright screenshot --browser=chromium --viewport-size=1440,900 --full-pag
 
 Launch reviewers 1 to 4 simultaneously. Save the screenshots to files that can be referenced.
 
-1. **Claude subagent — Codebase-aware UX review** — Use the Task tool with subagent_type "review-panelist":
+1. **Claude subagent — Codebase review** — Use the Task tool with subagent_type "review-panelist". Pick the prompt by what the diff touches (BRO-9029):
+
+   - **No UI files** (nothing under `src/**/*.{tsx,jsx,css,scss}` or `tailwind.config.*`: scripts, workflows, hooks, `src/lib` logic, tests): use the **plain bug-hunt prompt** below. On a 10-bug replay (BRO-9029) it caught 9½ of 10 against 8 for the UX/QA prompt, which missed a backend timeout bug outright: the UX checklist steers the reviewer away from backend correctness.
+
+     > Review this change for bugs. You have the codebase; read the changed files and whatever they call or are called by. Report only real defects a user or a later run would hit: wrong results, crashes, races, missed cases, guards that do not guard, tests that would pass with the bug present. For each: file:line, the concrete input or sequence that breaks it, and what goes wrong. Skip style. Read `REVIEW.md` at the repo root and follow its "Always check" and "Do not report" rules. Under 500 words, bullet points only.
+     >
+     > WHAT WAS BUILT: [describe the change and list key files]
+
+   - **UI files touched**: use the UX/QA prompt:
 
    > You are a QA engineer reviewing a just-completed feature. You have access to the codebase. Your job is to find bugs, edge cases, and UX issues that the developer missed.
    >
@@ -327,7 +335,7 @@ Launch reviewers 1 to 4 simultaneously. Save the screenshots to files that can b
    - MISSING (NOT expected anywhere, cloud included, since BRO-7927; print `ensure-cli.sh`'s reason in the coverage banner as a degraded-review line, e.g. `Codex: MISSING (<reason>), gpt-5.4-mini ran instead`): do NOT drop to a Claude reviewer, which would leave **zero** non-Claude adversarial review. Instead run this SAME adversarial prompt + diff against **gpt-5.4-mini via `api.openai.com`** — reuse reviewer 2's curl mechanics, including its `log-llm-call.js` tee (write `PROMPT_HEAD` + the diff to a temp file, then append `cat REVIEW.md` to it, because gpt-5.4-mini cannot open repo files (BRO-8686), send it as the `user` message, `model: "gpt-5.4-mini"`, check `jq -e '.error'` and surface any error). This preserves a real GPT-family adversarial reviewer. Only if `OPENAI_API_KEY` is also unavailable, fall back to a Claude agent (subagent_type "review-panelist"). Record which reviewer actually ran (Codex / gpt-5.4-mini / Claude) in the coverage banner.
    **This reviewer challenges the design from a different model family. It reads the diff and the surrounding code, then questions whether the chosen approach is right — not whether it's correct.**
 
-4. **Gemini (with the code attached) — Correctness review (BRO-7987, BRO-8160)** — Run via Bash. A third model family that sees the code: `scripts/gemini/review.js` sends your prompt plus a packed bundle (every changed file's current text with its changed lines named, windows around the changes in a file too big to send whole, and the lines elsewhere that use names the change defines) in one request to models.js GEMINI_REVIEW (gemini-3.8-flash), and logs the spend. Anything that does not fit its budget is listed to the model as OMITTED, which it must name under NOT CHECKED. It replaced an agentic CLI that browsed the repo with file tools and cost about $190 a day (BRO-8160). Codex challenges the design; this one hunts correctness bugs, so the two overlap little.
+4. **Gemini (with the code attached) — Correctness review (BRO-7987, BRO-8160)** — Run via Bash. A third model family that sees the code: `scripts/gemini/review.js` sends your prompt plus a packed bundle (every changed file's current text with its changed lines named, windows around the changes in a file too big to send whole, and the lines elsewhere that use names the change defines) in one request to models.js GEMINI_REVIEW (gemini-4-neon since BRO-9029: 7 of 10 on the bug replay against 2 for gemini-3.8-flash, and the only reviewer to fully catch the hardest case), and logs the spend. Anything that does not fit its budget is listed to the model as OMITTED, which it must name under NOT CHECKED. It replaced an agentic CLI that browsed the repo with file tools and cost about $190 a day (BRO-8160). Codex challenges the design; this one hunts correctness bugs, so the two overlap little.
    ```bash
    GEMINI_OUT=$(mktemp /tmp/ship-check-gemini.XXXXXX)
    DEFAULT_BRANCH=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@'); [ -z "$DEFAULT_BRANCH" ] && DEFAULT_BRANCH=main

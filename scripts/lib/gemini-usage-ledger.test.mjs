@@ -195,7 +195,8 @@ test('every Gemini pin in models.js has a price row', () => {
   const models = require('./models.js');
   const unpriced = Object.entries(models).filter(([, id]) => /^gemini-/.test(id) && L.estimateCostUsd(id, 1e6, 1e6) === null).map(([k, id]) => `${k}=${id}`);
   assert.deepEqual(unpriced, [], `add a PRICES_PER_M row in gemini-usage-ledger.js: ${unpriced.join(', ')}`);
-  assert.equal(L.estimateCostUsd(models.GEMINI_REVIEW, 1e6, 1e6), 9); // gemini-3.8-flash (BRO-8108)
+  assert.equal(L.estimateCostUsd(models.GEMINI_REVIEW, 1e6, 1e6), 18); // gemini-4-neon (BRO-9029)
+  assert.equal(L.estimateCostUsd('gemini-3.8-flash', 1e6, 1e6), 9); // BRO-8108 price row kept for old ledger lines
   assert.equal(L.estimateCostUsd('gemini-4-carbon', 1e6, 1e6), 24); // old rows still price
 });
 
