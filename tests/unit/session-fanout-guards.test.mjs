@@ -481,6 +481,15 @@ test('BRO-9022: a refused send_message (untrusted device) plus a REPORT-BACK car
   const otherErr = { ...refused, result: 'Error: session not found' };
   assert.equal((await atStop([...readOnly, otherErr, comment])).code, 2, 'only the untrusted-device refusal opens the fallback');
   assert.equal((await atStop([...readOnly, refused, { ...comment, error: true }])).code, 2, 'a failed comment does not count');
+  // review follow-ups: order, card scope, peer scope and decoys
+  assert.equal((await atStop([...readOnly, comment, refused])).code, 2, 'the comment must come after the refusal');
+  const other = { tool: 'Bash', input: { command: 'node scripts/linear-brain.js update BRO-1 --comment "REPORT-BACK BRO-1: done"' } };
+  assert.equal((await atStop([...readOnly, refused, other])).code, 2, 'a REPORT-BACK on a card this session does not own does not count');
+  assert.equal((await atStop([...readOnly, { ...refused, input: { message: 'x' } }, comment])).code, 2, 'a refusal with no target session is not a refused reply');
+  const decoy = { tool: 'Bash', input: { command: 'echo "REPORT-BACK BRO-8524"; grep linear-brain.js x --comment' } };
+  assert.equal((await atStop([...readOnly, refused, decoy])).code, 2, 'text that only mentions the command is not a comment');
+  const masked = { tool: 'Bash', input: { command: 'node scripts/linear-brain.js update BRO-8524 --comment "REPORT-BACK BRO-8524: done" || true' } };
+  assert.equal((await atStop([...readOnly, refused, masked])).code, 2, 'an || true that could hide a failed post does not count');
 });
 
 test('BRO-8544: only the parent counts when its id is known; other enqueues and the dispatch prompt are ignored', async () => {

@@ -77,6 +77,32 @@ export function ownCards(view) {
   return out;
 }
 
+/** BRO-9022: the harness error a send_message gets when this session may not reach its owner's other sessions. */
+export const UNTRUSTED_DEVICE_RE = /untrusted[_ ]device/i;
+
+/**
+ * BRO-9022: a successful REPORT-BACK comment on one of `cards` (this session's own cards): the Linear MCP save_comment, or a
+ * `node ... linear-brain.js update BRO-N --comment "REPORT-BACK BRO-N ..."` run as a command (never inside a heredoc body,
+ * an echo, or a pipeline whose exit status could hide a failed post). The REPORT-BACK must name the card commented on.
+ */
+export function isCardReportBack(e, cards) {
+  if (!e || e.kind !== 'tool' || e.ok !== true) return false;
+  const mine = (id) => !!id && cards.has(String(id).toUpperCase());
+  if (e.name === 'save_comment') {
+    const m = String(e.input.body || '').match(/REPORT-BACK\s+(BRO-\d+)/i);
+    const target = String(e.input.issueId || e.input.issue || '').toUpperCase();
+    return !!m && mine(m[1]) && (!target || !/^BRO-\d+$/.test(target) || target === m[1].toUpperCase());
+  }
+  if (e.name !== 'bash') return false;
+  const cmd = String(e.input.command || '').replace(HEREDOC_BODY_RE, '\n');
+  const m = cmd.match(/(?:^|[\n;&(]\s*)(?:cd\s+\S+\s*&&\s*)?(?:[A-Z_][A-Z0-9_]*=\S*\s+)*node\s+\S*linear-brain\.js\s+update\s+(BRO-\d+)\b([^\n]*)/i);
+  if (!m || !mine(m[1])) return false;
+  const rest = m[2];
+  const c = rest.match(/\s--comment(?:=|\s+)(["'])REPORT-BACK\s+(BRO-\d+)\b[\s\S]*?\1/i);
+  if (!c || c[2].toUpperCase() !== m[1].toUpperCase()) return false;
+  return !/^\s*(?:\||;|&&)/.test(rest.slice(c.index + c[0].length).replace(/^(?:\s+--\S+(?:\s+(["'])[^"']*\1|\s+[^\s|;&-]\S*)?)*/, ''));
+}
+
 /** The `<cross-session-message ...>...</cross-session-message>` blocks in a ReadNotifications result, in order. */
 const CROSS_SESSION_RE = /<cross-session-message\b[^>]*>[\s\S]*?<\/cross-session-message>/g;
 export const crossSessionMessages = (text) => String(text || '').match(CROSS_SESSION_RE) || [];
@@ -330,15 +356,19 @@ export function unhandledPeerDecision({ view, env = {}, mode = 'stop', nowMs = D
   }
   const toPeer = (e, m) => !e.input.session_id || sameSession(e.input.session_id, m.from) || (e.input.session_id === '@parent' && (!parent || sameSession(m.from, parent)));
   // BRO-9022: when the harness refuses every send_message to the parent (elevated_session_untrusted_device), the parent's own
-  // fallback is a REPORT-BACK comment on the card. A refused send after the read, then a successful REPORT-BACK card comment
-  // (linear-brain.js --comment, or the Linear MCP save_comment), counts as the answer.
-  const cardReportAfter = (idx) => view.events.some((e) => e.kind === 'tool' && e.ok === true && e.idx > idx && (
-    (e.name === 'bash' && /linear-brain\.js\b[^\n]*--comment\b/.test(String(e.input.command || '')) && /REPORT-BACK\s+BRO-\d+/i.test(String(e.input.command || '')))
-    || (e.name === 'save_comment' && /REPORT-BACK\s+BRO-\d+/i.test(String(e.input.body || '')))));
-  const refusedUntrusted = (m, idx) => view.events.some((e) => e.kind === 'tool' && e.name === 'send_message' && e.ok === false && e.idx > idx
-    && toPeer(e, m) && /untrusted[_ ]device/i.test(String(e.result || '')));
-  const repliedAfter = (m, idx) => view.events.some((e) => e.kind === 'tool' && e.name === 'send_message' && e.ok !== false && e.idx > idx && toPeer(e, m))
-    || (refusedUntrusted(m, idx) && cardReportAfter(idx));
+  // fallback is a REPORT-BACK comment on the card. A refused send to that peer after the read, then (after the refusal) a
+  // successful REPORT-BACK comment on one of this session's own cards, counts as the answer.
+  const cards = ownCards(view);
+  const refusalIdx = (m, idx) => {
+    const r = view.events.find((e) => e.kind === 'tool' && e.name === 'send_message' && e.ok === false && e.idx > idx
+      && e.input.session_id && toPeer(e, m) && UNTRUSTED_DEVICE_RE.test(String(e.result || '')));
+    return r ? r.idx : null;
+  };
+  const repliedAfter = (m, idx) => {
+    if (view.events.some((e) => e.kind === 'tool' && e.name === 'send_message' && e.ok !== false && e.idx > idx && toPeer(e, m))) return true;
+    const r = refusalIdx(m, idx);
+    return r !== null && view.events.some((e) => e.idx > r && isCardReportBack(e, cards));
+  };
   for (const m of seen) {
     if (m.readIdx === null) {
       if (mode === 'report' && m.ts && nowMs - m.ts < graceMs) continue; // mid-flight only matters before a send; a stop is the end of the turn
