@@ -71,6 +71,22 @@ jobs:
         with:
           configure-git: 'true'
 
+      - name: Verify pending recoupment claims against their cited page
+        # BRO-9017 item 8: removes the "a person must confirm" hold for a claim whose cited trusted-publisher page says
+        # this exact production recouped (high confidence, clean date). Stamps detectedBy so the apply step's gate
+        # (host, date, production check) publishes it. Never writes commercial.json. Not continue-on-error: a crash
+        # here would only leave claims held, but it should be loud.
+        if: inputs.dry_run != true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
+          SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          SCRAPER_USE_SCRAPINGDOG: '1'
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+        run: node scripts/verify-pending-recoupment-claims.js
+
       - name: Apply entries a source page confirms (any confidence)
         # NOT continue-on-error: a failed apply must stop the commit and push below (same rule as commercial-weekly).
         env:
@@ -81,7 +97,7 @@ jobs:
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
         run: |
-          ARGS="--all --verified-only"
+          ARGS="--all --verified-only --auto-apply-claims-from=pending-claim-verifier"
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           if [ -f data/commercial-pending-review.json ]; then
             node scripts/apply-commercial-pending.js $ARGS
