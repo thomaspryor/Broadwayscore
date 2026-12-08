@@ -1,21 +1,26 @@
 {
-  "updatedAt": "2026-12-08T23:29:56.452Z",
-  "processed": 193,
-  "failed": 153,
-  "successRate": "55.8%",
+  "updatedAt": "2026-12-08T23:48:52.080Z",
+  "processed": 278,
+  "failed": 172,
+  "successRate": "61.8%",
   "tierBreakdown": {
-    "playwright": 142,
+    "playwright": 197,
     "amp": 1,
     "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 26,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 12,
-    "archive": 38
+    "archiveToday": 18,
+    "archive": 62
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 14,
   "recentActivity": [
+    {
+      "t": "2026-12-08T21:15:53.505Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
     {
       "t": "2026-12-08T22:09:42.741Z",
       "event": "bb-session",
@@ -115,21 +120,15 @@
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     },
     {
-      "t": "2026-12-08T23:21:49.013Z",
+      "t": "2026-12-08T23:34:20.596Z",
       "event": "bb-session",
-      "session": "d607c288",
-      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+      "session": "6c1bce91",
+      "url": "https://www.nytimes.com/theater/little-shop-of-horrors-texas-lawsuit-title-ix"
     },
     {
-      "t": "2026-12-08T23:21:49.510Z",
+      "t": "2026-12-08T23:34:21.240Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-08T23:24:09.729Z",
-      "event": "bb-session",
-      "session": "2ea5e23f",
-      "url": "https://bachtrack.com/review-maria-stuarda-met-opera-oropesa-meade-new-york-dece"
     }
   ]
 }
