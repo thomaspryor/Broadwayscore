@@ -200,4 +200,7 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
   };
 }
 
-module.exports = { WORKFLOW, SOURCE, CEILING_MS, MAX_OPEN, NIGHT_MAX_OPEN, NIGHT_MAX_HOLD_MS, NIGHT_RECHECK_MS, LANE_RUN_TITLE_MARK, MAX_DISPATCHES_PER_URL, ghDispatcher, ghInFlightCounter, createDeployPort };
+// BRO-8908: kill switch for the per-night cap. Only the exact string '0' turns it off (an unset repo variable renders as '').
+function nightCapEnabled(env) { return (env || {}).OPENING_NIGHT_LANE_NIGHT_CAP !== '0'; }
+
+module.exports = { nightCapEnabled, WORKFLOW, SOURCE, CEILING_MS, MAX_OPEN, NIGHT_MAX_OPEN, NIGHT_MAX_HOLD_MS, NIGHT_RECHECK_MS, LANE_RUN_TITLE_MARK, MAX_DISPATCHES_PER_URL, ghDispatcher, ghInFlightCounter, createDeployPort };

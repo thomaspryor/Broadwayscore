@@ -126,3 +126,14 @@ test('the bound is per hold: after a bounded dispatch a later full night holds a
   m.port.deploy({ expectedUrls: [U(2)] }); await m.port.idle();
   assert.equal(m.calls.length, 1, 'a fresh batch on a still-full night is held again, not waved through');
 });
+
+test('kill switch: only the exact string 0 turns the night cap off, and the workflow passes the repo variable through', () => {
+  assert.equal(dp.nightCapEnabled({}), true, 'unset = on');
+  assert.equal(dp.nightCapEnabled({ OPENING_NIGHT_LANE_NIGHT_CAP: '' }), true, 'an unset repo variable renders as empty = on');
+  assert.equal(dp.nightCapEnabled({ OPENING_NIGHT_LANE_NIGHT_CAP: '0' }), false, '0 = off');
+  assert.equal(dp.nightCapEnabled({ OPENING_NIGHT_LANE_NIGHT_CAP: '1' }), true);
+  const yaml = require('js-yaml');
+  const wf = yaml.load(fs.readFileSync(path.join(ROOT, '.github/workflows/opening-night-lane-live.yml'), 'utf8'));
+  const envs = Object.values(wf.jobs).map((j) => j.env || {});
+  assert.ok(envs.some((e) => e.OPENING_NIGHT_LANE_NIGHT_CAP === '${{ vars.OPENING_NIGHT_LANE_NIGHT_CAP }}'), 'the lane job env passes the repo variable');
+});

@@ -248,6 +248,7 @@ jobs:
       # still is: the lane keeps its lease until "Release night lease" runs after the push (BRO-6618).
       OPENING_NIGHT_LANE_HOLDER: gha-${{ github.run_id }}
       OPENING_NIGHT_LANE_INBOX_DISABLED: ${{ vars.OPENING_NIGHT_LANE_INBOX_DISABLED }}  # BRO-7741 kill switch: true = lane ignores the manual inbox
+      OPENING_NIGHT_LANE_NIGHT_CAP: ${{ vars.OPENING_NIGHT_LANE_NIGHT_CAP }}  # BRO-8908 kill switch: set the repo variable to 0 to turn the per-night open-build cap off (unset = on)
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
