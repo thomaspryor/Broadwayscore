@@ -1,13 +1,124 @@
 {
-  "generatedAt": "2026-12-08T07:42:35.255Z",
+  "generatedAt": "2026-12-08T08:48:34.893Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 366,
-  "clean": 366,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 360,
+  "defective": 6,
+  "byType": {
+    "missing-from-prod": 6
+  },
+  "shows": [
+    {
+      "showId": "downstate-2026",
+      "title": "Downstate",
+      "openingDate": "2026-11-15",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: blogcritics"
+        }
+      ],
+      "missingFromProd": [
+        "blogcritics"
+      ],
+      "localCount": 32,
+      "deployedCount": 31,
+      "firstDefectAt": "2026-12-08T08:48:29.434Z"
+    },
+    {
+      "showId": "dr-seuss-how-the-grinch-stole-christmas-tour-2026",
+      "title": "Dr. Seuss' How the Grinch Stole Christmas!",
+      "openingDate": "2026-11-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: broadwayworld"
+        }
+      ],
+      "missingFromProd": [
+        "broadwayworld"
+      ],
+      "localCount": 3,
+      "deployedCount": 2,
+      "firstDefectAt": "2026-12-08T08:48:29.434Z"
+    },
+    {
+      "showId": "speculations-off-west-end-2026",
+      "title": "Speculations",
+      "openingDate": "2026-11-05",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: aviewfromrowjay"
+        }
+      ],
+      "missingFromProd": [
+        "aviewfromrowjay"
+      ],
+      "localCount": 40,
+      "deployedCount": 39,
+      "firstDefectAt": "2026-12-08T08:48:29.434Z"
+    },
+    {
+      "showId": "little-shop-of-horrors-biograph-regional-2026",
+      "title": "Little Shop of Horrors",
+      "openingDate": "2026-10-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: around-the-town-chicago"
+        }
+      ],
+      "missingFromProd": [
+        "around-the-town-chicago"
+      ],
+      "localCount": 11,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-08T08:48:29.434Z"
+    },
+    {
+      "showId": "paranormal-activity-2026",
+      "title": "Paranormal Activity",
+      "openingDate": "2026-08-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: stephenkearley"
+        }
+      ],
+      "missingFromProd": [
+        "stephenkearley"
+      ],
+      "localCount": 38,
+      "deployedCount": 37,
+      "firstDefectAt": "2026-12-08T08:48:29.434Z"
+    },
+    {
+      "showId": "the-sound-of-music-tour-2025",
+      "title": "The Sound of Music",
+      "openingDate": "2025-09-05",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: thestagesofmn"
+        }
+      ],
+      "missingFromProd": [
+        "thestagesofmn"
+      ],
+      "localCount": 35,
+      "deployedCount": 34,
+      "firstDefectAt": "2026-12-08T08:48:29.434Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
