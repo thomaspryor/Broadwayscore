@@ -93,3 +93,14 @@ test('only London shows are checked: US headlines name the company as often as t
   const london = { title: 'Cinderella', venue: 'Lyric Hammersmith Theatre', category: 'off-west-end' };
   assert.equal(headlineNamesOtherHouse(london, 'Cinderella at Sheffield Lyceum Theatre Review'), true);
 });
+
+test('a transfer or tour keeps reviews headlined at its earlier houses; a "preview" headline is not a review', () => {
+  const base = { id: 'ham', title: 'Hamlet', category: 'west-end', venue: "Wyndham's Theatre", market: 'west-end' };
+  assert.equal(headlineNamesOtherHouse(base, 'Hamlet at Almeida Theatre Review'), true);
+  const moved = { ...base, priorRuns: [{ venue: 'Almeida Theatre' }] };
+  assert.equal(headlineNamesOtherHouse(moved, 'Hamlet at Almeida Theatre Review'), false);
+  const touring = { ...base, tourLegs: [{ venue: 'Theatre Royal Brighton, Mayflower Southampton' }] };
+  assert.equal(headlineNamesOtherHouse(touring, 'Hamlet at Theatre Royal Brighton Review'), false);
+  assert.equal(cfg.titleOrUrlFilter.test('Hamlet Preview'), false);
+  assert.equal(cfg.titleOrUrlFilter.test('Hamlet at Wyndhams Review'), true);
+});

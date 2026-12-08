@@ -369,7 +369,9 @@ function venueWordsOf(show) {
   const va = require('./venue-aliases');
   const venue = show.venue, market = show.market || show.category;
   const parent = va.parentBuildingOf(venue, market);
-  const names = [venue, ...va.otherVenueNames(venue, market), ...(parent ? parent.parentNames : []), ...va.stagesOfBuilding(venue, market)];
+  const names = [venue, ...va.otherVenueNames(venue, market), ...(parent ? parent.parentNames : []), ...va.stagesOfBuilding(venue, market),
+    // A transfer's earlier houses and a tour's stops are this production too (review finding on BRO-8216).
+    ...(Array.isArray(show.priorRuns) ? show.priorRuns : []).map((r) => r && r.venue), ...(Array.isArray(show.tourLegs) ? show.tourLegs : []).map((r) => r && r.venue)];
   const fold = (n) => foldDiacritics(String(n || '')).toLowerCase().replace(/['‘’]/g, '').replace(/[^a-z0-9]+/g, ' ');
   return new Set(names.flatMap((n) => fold(n).split(/\s+/)).filter(Boolean).map(stemWord));
 }
