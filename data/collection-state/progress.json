@@ -1,29 +1,80 @@
 {
-  "processed": [],
+  "processed": [
+    "sons-of-the-prophet-off-broadway-2011/nytimes--unknown.json",
+    "sons-of-the-prophet-off-broadway-2011/vulture--scott-brown.json",
+    "sons-of-the-prophet-off-broadway-2011/ew--aubrey-darminio.json",
+    "sons-of-the-prophet-off-broadway-2011/nypost--elisabeth-vincentelli.json",
+    "sons-of-the-prophet-off-broadway-2011/theatermania--dan-bacalzo.json",
+    "sons-of-the-prophet-off-broadway-2011/timeout--adam-feldman.json",
+    "sons-of-the-prophet-off-broadway-2011/stageandcinema--unknown.json",
+    "evil-dead-the-musical-off-broadway-2006/ew--unknown.json",
+    "evil-dead-the-musical-off-broadway-2006/the-globe-and-mail--unknown.json"
+  ],
   "failed": [
-    "maria-stuarda-off-broadway-2026/bachtrack--susan-stempleski.json"
+    "sons-of-the-prophet-off-broadway-2011/nytimes--charles-isherwood.json",
+    "sons-of-the-prophet-off-broadway-2011/nydailynews--joe-dziemianowicz.json",
+    "sons-of-the-prophet-off-broadway-2011/northjerseycom--robert-feldberg.json",
+    "sons-of-the-prophet-off-broadway-2011/ny1--roma-torre.json",
+    "sons-of-the-prophet-off-broadway-2011/plays-to-see--unknown.json",
+    "sons-of-the-prophet-off-broadway-2011/sfgate--jocelyn-noveck.json",
+    "sons-of-the-prophet-off-broadway-2011/village-voice--michael-feingold.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "sons-of-the-prophet-off-broadway-2011/theatermania--dan-bacalzo.json",
+      "sons-of-the-prophet-off-broadway-2011/stageandcinema--unknown.json",
+      "evil-dead-the-musical-off-broadway-2006/ew--unknown.json"
+    ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "evil-dead-the-musical-off-broadway-2006/the-globe-and-mail--unknown.json"
+    ],
     "scrapingbee": [],
-    "brightdata": [],
-    "archiveToday": [],
-    "archive": []
+    "brightdata": [
+      "sons-of-the-prophet-off-broadway-2011/vulture--scott-brown.json"
+    ],
+    "archiveToday": [
+      "data/review-texts/sons-of-the-prophet-off-broadway-2011/nytimes--charles-isherwood.json",
+      "data/review-texts/sons-of-the-prophet-off-broadway-2011/plays-to-see--unknown.json",
+      "data/review-texts/sons-of-the-prophet-off-broadway-2011/northjerseycom--robert-feldberg.json",
+      "data/review-texts/sons-of-the-prophet-off-broadway-2011/sfgate--jocelyn-noveck.json",
+      "data/review-texts/sons-of-the-prophet-off-broadway-2011/village-voice--michael-feingold.json"
+    ],
+    "archive": [
+      "sons-of-the-prophet-off-broadway-2011/nytimes--unknown.json",
+      "sons-of-the-prophet-off-broadway-2011/ew--aubrey-darminio.json",
+      "sons-of-the-prophet-off-broadway-2011/nypost--elisabeth-vincentelli.json",
+      "sons-of-the-prophet-off-broadway-2011/timeout--adam-feldman.json"
+    ]
   },
-  "startTime": "2026-12-08T15:57:44.523Z",
-  "lastProcessed": "maria-stuarda-off-broadway-2026/bachtrack--susan-stempleski.json",
+  "startTime": "2026-12-08T15:55:15.323Z",
+  "lastProcessed": "evil-dead-the-musical-off-broadway-2006/the-globe-and-mail--unknown.json",
   "log": [
     {
-      "t": "2026-12-08T15:58:40.899Z",
+      "t": "2026-12-08T15:55:26.837Z",
       "event": "bb-session",
-      "session": "9d25cc99",
-      "url": "https://bachtrack.com/review-maria-stuarda-met-opera-oropesa-meade-new-york-dece"
+      "session": "29c375cd",
+      "url": "http://theater.nytimes.com/2011/10/21/theater/reviews/sons-of-the-prophet-at-lau"
+    },
+    {
+      "t": "2026-12-08T15:55:27.309Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T15:58:34.654Z",
+      "event": "bb-session",
+      "session": "30c21055",
+      "url": "http://www.northjersey.com/arts_entertainment/theater/132294538_It_s_just_one_sa"
+    },
+    {
+      "t": "2026-12-08T15:58:35.177Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
