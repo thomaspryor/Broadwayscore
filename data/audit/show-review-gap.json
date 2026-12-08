@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-07T23:36:03.558Z",
+  "generatedAt": "2026-12-08T00:09:14.489Z",
   "windowDays": 1095,
-  "targets": 240,
-  "auditedThisRun": 28,
-  "carriedForward": 3044,
+  "targets": 251,
+  "auditedThisRun": 24,
+  "carriedForward": 3048,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 683,
+    "withGap": 681,
     "missingCurrentRun": 1781,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 845,
+    "totalFlaggedMisses": 843,
     "totalRecoverable": 45,
-    "totalRecovered": 116,
+    "totalRecovered": 115,
     "humanExcluded": 65,
-    "automatedExcluded": 912,
-    "automatedExcludedListed": 664,
-    "priorProductionCitations": 10358
+    "automatedExcluded": 910,
+    "automatedExcludedListed": 662,
+    "priorProductionCitations": 10320
   },
   "results": [
     {
@@ -11715,18 +11715,6 @@
           ]
         },
         {
-          "url": "https://patlauner.com/review/a-christmas-carol-cygnet-theatre",
-          "host": "patlauner.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre/",
           "host": "patlauner.com",
           "knownOutletId": null,
@@ -11855,15 +11843,8 @@
         "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 104,
-        "byReason": {
-          "non-review-host": 25,
-          "aggregator-internal-nav": 58,
-          "not-http-url": 6,
-          "production-database-listing": 10,
-          "aggregator-section-root": 4,
-          "non-stage-review": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "priorRunArticles": [
@@ -12033,7 +12014,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~195015/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n  ⚠️  Cross-market reroute: a-christmas-carol-regional-2026 → a-christmas-carol-west-end-2026 (sibling-venue-in-url: \"old-vic\")\n\n❌ Stale merge: fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/a-christmas-carol-west-end-2026/all-that-dazzles-uk--daz-gale.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-"
+          "reason": "⚠️  Scrapingdog pace (~195723/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n  ⚠️  Cross-market reroute: a-christmas-carol-regional-2026 → a-christmas-carol-west-end-2026 (sibling-venue-in-url: \"old-vic\")\n\n❌ Stale merge: fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/a-christmas-carol-west-end-2026/all-that-dazzles-uk--daz-gale.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-"
         }
       ],
       "ingestSkippedByCap": [],
@@ -12203,7 +12184,7 @@
         "liveCount": 0,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "a-christmas-carol-the-musical-off-broadway-2026",
@@ -18747,7 +18728,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~194830/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~195650/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -18901,7 +18882,7 @@
         "liveCount": 14,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "a-kidman-carol-off-broadway-2026",
@@ -37522,14 +37503,14 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~195227/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/aladdin-2014/ew--thom-geier.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "⚠️  Scrapingdog pace (~195766/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/aladdin-2014/ew--thom-geier.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
         },
         {
           "url": "http://perezhilton.com/2014-04-12-aldaddin-broadway-review",
           "host": "perezhilton.com",
           "outletId": "perez-hilton",
           "provisional": false,
-          "ok": false,
+          "ok": true,
           "noop": false,
           "conflict": false,
           "conflictReason": null,
@@ -37537,7 +37518,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog pace (~195231/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=perezhilton.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=perezhilton.com): Scrapingdog HTTP 500: {\"message\":\"Oo"
+          "reason": null
         }
       ],
       "ingestSkippedByCap": [],
@@ -37799,7 +37780,7 @@
         "liveCount": 34,
         "candidateCount": 37
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "aladdin-stephen-joseph-regional-2024",
@@ -109726,7 +109707,6 @@
         "https://thespyinthestalls.com/2026/12/cinderella-buttons-undone",
         "https://theatreandtonic.co.uk/blog/cinderella-buttons-undone-at-charing-cross-theatre-review",
         "https://www.flickermagazine.art/post/cinderella-buttons-undone-review-charing-cross-theatre-simon-worrell",
-        "https://www.thetheatreflyer.co.uk/review-cinderella-buttons-undone-at-charing-cross-theatre-december-2026",
         "https://www.stagetopage.co.uk/2026/12/cinderella-buttons-undone-review",
         "https://northwestend.com/cinderella-buttons-undone-charing-cross-theatre/",
         "https://thespyinthestalls.com/2026/12/cinderella-buttons-undone/",
@@ -109736,6 +109716,7 @@
         "https://www.pinkprincetheatre.com/post/review-cinderella-buttons-undone-charing-cross-theatre",
         "https://www.thereviewshub.com/cinderella-buttons-undone-charing-cross-theatre-london/",
         "https://www.ikonlondonmagazine.com/cinderella-buttons-undone-review/",
+        "https://www.thetheatreflyer.co.uk/review-cinderella-buttons-undone-at-charing-cross-theatre-december-2026",
         "https://www.theatremonkey.com/show/cinderella-buttons-undone",
         "https://liamrudden.substack.com/review-cinderella-buttons-undone",
         "https://mustseetheatre.com/cinderella-buttons-undone-review-classic-panto-given-filthy-fabulous-twist/"
@@ -109832,7 +109813,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -109862,71 +109844,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Cinderella: Buttons Undone!\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Cinderella: Buttons Undone!\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 4,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Cinderella: Buttons Undone!\" review charing",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 9,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 4,
-        "byReason": {
-          "non-review-host": 4
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -110138,7 +110061,7 @@
         "liveCount": 13,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-07T21:00:32.165Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "cinderella-chichester-festival-regional-2024",
@@ -189842,7 +189765,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -189881,73 +189805,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Fourteen Again\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Fourteen Again\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Fourteen Again\" review menier",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Fourteen Again Menier Chocolate Factory review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Fourteen Again Menier Chocolate Factory review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Fourteen Again Menier Chocolate Factory review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 5,
-        "byReason": {
-          "non-review-host": 2,
-          "non-review-path": 2,
-          "ticket-seller-product-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -190130,7 +189993,7 @@
         "liveCount": 16,
         "candidateCount": 18
       },
-      "computedAt": "2026-12-07T21:00:32.165Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "frankenstein-leeds-regional-2024",
@@ -198701,34 +198564,29 @@
       "category": "broadway",
       "previewsStartDate": "2026-11-10",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-the-critics-think-of-galileo-on-broadway",
-        "https://playbill.com/article/reviews-what-do-critics-think-of-new-rock-musical-galileo",
-        "https://www.broadwayworld.com/article/Review-Roundup-GALILEO-Starring-Ral-Esparza-Opens-on-Broadway-Updating-Live-20261206"
+        "https://www.broadwayworld.com/article/Review-Roundup-GALILEO-Starring-Ral-Esparza-Opens-on-Broadway-Updating-Live-20261206",
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-galileo-on-broadway"
       ],
       "aggregatorListedUrls": [
-        "https://1minutecritic.com/galileo-broadway-raul-esparza-review/",
-        "https://variety.com/2026/legit/reviews/galileo-broadway-review-raul-esparza-1236964843/",
         "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza.html",
-        "https://nypost.com/2026/12/06/entertainment/galileo-review-one-of-the-worst-new-broadway-musicals-in-years/",
-        "https://www.chicagotribune.com/2026/12/06/review-galileo-broadway/",
-        "https://cititour.com/NYC_Broadway/Galileo/1418",
-        "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
-        "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
-        "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
-        "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
-        "https://newyorknotebook.substack.com/p/galileo",
-        "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
-        "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
-        "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
-        "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
-        "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
-        "https://www.thewrap.com/creative-content/theater/galileo-broadway-review-raul-esparza-joy-woods/",
-        "https://www.broadwayworld.com/san-francisco/article/Review-GALILEO-At-Berkeley-Repertory-Theatre-20240516",
-        "https://datebook.sfchronicle.com/theater/berkeley-rep-galileo-review-19423758",
-        "https://sfist.com/2024/05/16/world-premiere-musical-galileo-turns-the-famed-astronomer-into-a-rock-balladeer/",
-        "https://variety.com/2024/legit/reviews/galileo-musical-review-berkeley-rep-1236007154/",
+        "https://1minutecritic.com/galileo-broadway-raul-esparza-review/",
         "https://nystagereview.com/2026/12/06/galileo-trying-to-make-the-earth-move/",
         "https://nystagereview.com/2026/12/06/galileo-raul-esparza-back-and-strong-as-ever-in-star-crossed-musical/",
+        "https://cititour.com/NYC_Broadway/Galileo/1418",
+        "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
+        "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
+        "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
+        "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
+        "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
+        "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
+        "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
+        "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
+        "https://variety.com/2026/legit/reviews/galileo-broadway-review-raul-esparza-1236964843/",
+        "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
+        "https://nypost.com/2026/12/06/entertainment/galileo-review-one-of-the-worst-new-broadway-musicals-in-years/",
+        "https://www.chicagotribune.com/2026/12/06/review-galileo-broadway/",
+        "https://newyorknotebook.substack.com/p/galileo",
+        "https://www.thewrap.com/creative-content/theater/galileo-broadway-review-raul-esparza-joy-woods/",
         "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza",
         "https://www.nytimes.com/2026/12/03/theater/raul-esparza-galileo-broadway",
         "https://variety.com/reviews/galileo-musical-review-berkeley-rep-1236007154",
@@ -198885,16 +198743,16 @@
         "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 522,
+        "count": 417,
         "byReason": {
-          "non-review-host": 77,
-          "aggregator-internal-nav": 305,
-          "not-http-url": 101,
-          "production-database-listing": 20,
-          "aggregator-section-root": 13,
-          "non-stage-review": 2,
-          "roundup-page": 3,
-          "bare-host": 1
+          "non-review-host": 53,
+          "aggregator-internal-nav": 246,
+          "not-http-url": 95,
+          "production-database-listing": 9,
+          "aggregator-section-root": 9,
+          "non-stage-review": 1,
+          "bare-host": 1,
+          "roundup-page": 3
         }
       },
       "dedupedVariants": [],
@@ -198929,7 +198787,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~194959/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog pace (~195776/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.cnn.com/2026/11/10/science/galileo-broadway-musical",
@@ -198969,8 +198827,80 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
             "url": "https://1minutecritic.com/galileo-broadway-raul-esparza-review/",
             "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/06/galileo-trying-to-make-the-earth-move/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/06/galileo-raul-esparza-back-and-strong-as-ever-in-star-crossed-musical/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://cititour.com/NYC_Broadway/Galileo/1418",
+            "outletId": "cititour.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
+            "outletId": "theatrely.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
+            "outletId": "deadline.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
+            "outletId": "slantmagazine.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
+            "outletId": "ew.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
+            "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
@@ -198981,10 +198911,10 @@
             "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
           {
-            "url": "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza.html",
-            "outletId": "nytimes.com",
+            "url": "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
+            "outletId": "vulture.com",
             "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+            "firstSeenAt": "2026-12-07T15:10:33.705Z"
           },
           {
             "url": "https://nypost.com/2026/12/06/entertainment/galileo-review-one-of-the-worst-new-broadway-musicals-in-years/",
@@ -198999,68 +198929,8 @@
             "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
           {
-            "url": "https://cititour.com/NYC_Broadway/Galileo/1418",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
-            "outletId": "deadline.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
-            "outletId": "ew.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
-            "outletId": "vulture.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T15:10:33.705Z"
-          },
-          {
             "url": "https://newyorknotebook.substack.com/p/galileo",
             "outletId": "newyorknotebook.substack.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
-            "outletId": "newyorktheater.me",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
-            "outletId": "slantmagazine.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
-            "outletId": "theatermania.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
-            "outletId": "theatrely.com",
             "state": "live",
             "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
@@ -199069,18 +198939,6 @@
             "outletId": "thewrap.com",
             "state": "live",
             "firstSeenAt": "2026-12-07T18:22:41.812Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/06/galileo-trying-to-make-the-earth-move/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/06/galileo-raul-esparza-back-and-strong-as-ever-in-star-crossed-musical/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
           {
             "url": "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza",
@@ -199114,7 +198972,7 @@
         "liveCount": 18,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "galileo-berkeley-rep-regional-2024",
@@ -208235,8 +208093,6 @@
         "https://liamodell.com/2026/12/07/global-majority-review-bush-theatre-london-chris-fung/",
         "https://theatreandtonic.co.uk/blog/global-majority-bush-theatre-review",
         "https://www.allthatdazzles.co.uk/post/review-global-majority-bush-theatre",
-        "https://norden.farm/events/global-majority",
-        "https://www.soundbehindcurtain.com/review-global-majority",
         "https://www.thestage.co.uk/reviews/global-majority-review-bush-theatre-london",
         "https://www.timeout.com/london/theatre/global-majority",
         "https://onceaweektheatre.com/global-majority-at-the-bush-theatre",
@@ -208249,30 +208105,20 @@
         "https://viewfromthegods.co.uk/2026/12/04/global-majority-bush-theatre/",
         "https://www.whatsonstage.com/news/global-majority-at-bush-theatre-review_1738881/",
         "https://onceaweektheatre.com/global-majority-at-the-bush-theatre/",
+        "https://norden.farm/events/global-majority",
+        "https://www.soundbehindcurtain.com/review-global-majority",
         "https://fringereview.co.uk/review/fringereview-uk/global-majority",
         "https://hitthetheatre.co.uk/london/shows/global-majority",
         "https://www.ft.com/content/ba531c1b-e765-4f01-aedd-ccd524cb75a6"
       ],
-      "dirFiles": 26,
-      "dirClean": 21,
-      "inReviewsJson": 21,
+      "dirFiles": 27,
+      "dirClean": 22,
+      "inReviewsJson": 22,
       "missing": [
         {
           "url": "https://norden.farm/events/global-majority",
           "host": "norden.farm",
           "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.soundbehindcurtain.com/review-global-majority",
-          "host": "soundbehindcurtain.com",
-          "knownOutletId": "soundbehindcurtain",
           "serpCensus": true,
           "sources": [
             {
@@ -208337,7 +208183,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -208376,74 +208223,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Global Majority\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Global Majority\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Global Majority\" review bush",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Global Majority Bush Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Global Majority Bush Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Global Majority Bush Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 9,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "ticketing-listing": 1,
-          "census-junk-host": 1,
-          "non-review-host": 4,
-          "write-path-blocked": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -208466,21 +208251,6 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.soundbehindcurtain.com/review-global-majority",
-          "host": "soundbehindcurtain.com",
-          "outletId": "soundbehindcurtain",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
-        {
           "url": "https://fringereview.co.uk/review/fringereview-uk/global-majority",
           "host": "fringereview.co.uk",
           "outletId": "fringereview",
@@ -208493,7 +208263,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~186913/day) projects exhaustion in ~25d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~195670/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -208506,13 +208276,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://norden.farm/events/global-majority"
-          },
-          {
-            "outletId": "soundbehindcurtain",
-            "outlet": "soundbehindcurtain",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.soundbehindcurtain.com/review-global-majority"
           },
           {
             "outletId": "fringereview",
@@ -208646,6 +208409,12 @@
             "firstSeenAt": "2026-12-06T11:10:49.481Z"
           },
           {
+            "url": "https://www.soundbehindcurtain.com/review-global-majority",
+            "outletId": "soundbehindcurtain.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T21:00:32.165Z"
+          },
+          {
             "url": "https://www.ft.com/content/ba531c1b-e765-4f01-aedd-ccd524cb75a6",
             "outletId": "ft.com",
             "state": "live",
@@ -208657,13 +208426,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-01T17:03:58.456Z"
-          },
-          {
-            "url": "https://www.soundbehindcurtain.com/review-global-majority",
-            "outletId": "soundbehindcurtain",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-07T21:00:32.165Z"
           },
           {
             "url": "https://fringereview.co.uk/review/fringereview-uk/global-majority",
@@ -208682,10 +208444,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 18,
+        "liveCount": 19,
         "candidateCount": 22
       },
-      "computedAt": "2026-12-07T21:00:32.165Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "glorious-hope-mill-regional-2025",
@@ -266186,40 +265948,40 @@
       "category": "broadway",
       "previewsStartDate": "2026-11-10",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201",
-        "https://playbill.com/article/reviews-what-do-the-critics-think-of-inter-alia-on-broadway"
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-inter-alia-on-broadway",
+        "https://www.broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201"
       ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike.html",
-        "https://www.chicagotribune.com/2026/12/01/review-inter-alia-broadway/",
-        "https://deadline.com/2026/12/inter-alia-broadway-review-rosamund-pike-1237233295/",
-        "https://nypost.com/2026/12/01/entertainment/inter-alia-review-rosamund-pike-scorches-in-legal-drama-on-broadway/",
-        "https://1minutecritic.com/inter-alia-rosamund-pike-broadway-review/",
-        "https://culturesauce.com/rosamund-pike-inter-alia-broadway-review/",
         "https://www.newyorktheatreguide.com/reviews/inter-alia-broadway-review-rosamund-pike",
-        "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review/",
-        "https://www.theatermania.com/news/review-in-inter-alia-rosamund-pike-releases-the-shrapnel-of-a-mothers-conscience_1861028/",
-        "https://nystagereview.com/2026/12/01/inter-alia-a-great-performance-beyond-a-reasonable-doubt/",
-        "https://nystagereview.com/2026/12/01/inter-alia-rosamund-pike-tour-de-forces-like-a-banshee/",
+        "https://1minutecritic.com/inter-alia-rosamund-pike-broadway-review/",
+        "https://www.chicagotribune.com/2026/12/01/review-inter-alia-broadway/",
         "https://cititour.com/NYC_Broadway/Inter-Alia/1416",
+        "https://culturesauce.com/rosamund-pike-inter-alia-broadway-review/",
+        "https://deadline.com/2026/12/inter-alia-broadway-review-rosamund-pike-1237233295/",
         "https://exeuntnyc.com/reviews/review-inter-alia-at-the-music-box-theatre/",
         "https://thefrontrowcenter.com/2026/12/inter-alia/",
         "https://www.showmosexualsguide.com/p/inter-alia",
         "https://www.vulture.com/article/theater-review-suzie-miller-ad-infinitum-in-inter-alia.html",
         "https://newyorknotebook.substack.com/p/inter-alia",
+        "https://nypost.com/2026/12/01/entertainment/inter-alia-review-rosamund-pike-scorches-in-legal-drama-on-broadway/",
+        "https://nystagereview.com/2026/12/01/inter-alia-a-great-performance-beyond-a-reasonable-doubt/",
+        "https://nystagereview.com/2026/12/01/inter-alia-rosamund-pike-tour-de-forces-like-a-banshee/",
+        "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review/",
+        "https://www.nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike.html",
+        "https://www.theatermania.com/news/review-in-inter-alia-rosamund-pike-releases-the-shrapnel-of-a-mothers-conscience_1861028/",
         "https://www.theatrely.com/post/a-searing-broadway-debut-for-rosamund-pike-in-inter-alia-review",
         "https://www.thewrap.com/creative-content/theater/inter-alia-broadway-review-rosamund-pike-suzie-miller/",
         "https://www.talkinbroadway.com/page/world/InterAlia.html",
         "https://theaterlife.com/inter-alia/",
         "https://pagesonstages.com/2026/12/05/inter-alia/",
         "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review",
-        "https://medium.com/love-a-good-play/inter-alia-2385b4b1eea7",
-        "https://mildconcern.substack.com/theatre-reviews-inter-alia-the-constant",
         "https://culturesauce.com/rosamund-pike-inter-alia-broadway-review",
         "https://openingnight.online/inter-alia-on-broadway-at-the-music-box-theatre/",
         "https://1minutecritic.com/inter-alia-rosamund-pike-broadway-review",
         "https://www.nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike",
         "https://didtheylikeit.com/shows/inter-alia/inter-alia-at-the-music-box-theatre/",
+        "https://medium.com/love-a-good-play/inter-alia-2385b4b1eea7",
+        "https://mildconcern.substack.com/theatre-reviews-inter-alia-the-constant",
         "https://www.the44north.ca/post/theatre-review-inter-alia-among-other-things",
         "https://www.stagenoise.com/review/inter-alia",
         "https://fringereview.co.uk/review/brighton-year-round/inter-alia",
@@ -266357,11 +266119,11 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201"
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-inter-alia-on-broadway"
             },
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-inter-alia-on-broadway"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201"
             },
             {
               "source": "show-score",
@@ -266409,88 +266171,20 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Inter Alia\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Inter Alia\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Inter Alia\" review music",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Inter Alia\" Miller review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 410,
+        "count": 401,
         "byReason": {
-          "non-review-host": 58,
-          "roundup-page": 4,
-          "not-http-url": 88,
+          "non-review-host": 53,
           "aggregator-internal-nav": 237,
-          "aggregator-section-root": 9,
+          "not-http-url": 88,
           "production-database-listing": 9,
-          "non-stage-review": 3,
+          "aggregator-section-root": 9,
+          "non-stage-review": 1,
           "bare-host": 1,
-          "other-place": 1
+          "roundup-page": 3
         }
       },
       "dedupedVariants": [],
@@ -266548,7 +266242,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~187908/day) projects exhaustion in ~25d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog pace (~195704/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/inter-alia",
@@ -266563,7 +266257,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~188004/day) projects exhaustion in ~25d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog pace (~195705/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -266616,20 +266310,8 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://deadline.com/2026/12/inter-alia-broadway-review-rosamund-pike-1237233295/",
-            "outletId": "deadline.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://nypost.com/2026/12/01/entertainment/inter-alia-review-rosamund-pike-scorches-in-legal-drama-on-broadway/",
-            "outletId": "nypost.com",
+            "url": "https://www.newyorktheatreguide.com/reviews/inter-alia-broadway-review-rosamund-pike",
+            "outletId": "newyorktheatreguide.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T08:02:50.456Z"
           },
@@ -266640,44 +266322,20 @@
             "firstSeenAt": "2026-12-02T08:02:50.456Z"
           },
           {
+            "url": "https://cititour.com/NYC_Broadway/Inter-Alia/1416",
+            "outletId": "cititour.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
             "url": "https://culturesauce.com/rosamund-pike-inter-alia-broadway-review/",
             "outletId": "culturesauce.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T08:02:50.456Z"
           },
           {
-            "url": "https://www.newyorktheatreguide.com/reviews/inter-alia-broadway-review-rosamund-pike",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review/",
-            "outletId": "newyorktheater.me",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-in-inter-alia-rosamund-pike-releases-the-shrapnel-of-a-mothers-conscience_1861028/",
-            "outletId": "theatermania.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/01/inter-alia-a-great-performance-beyond-a-reasonable-doubt/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/01/inter-alia-rosamund-pike-tour-de-forces-like-a-banshee/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/Inter-Alia/1416",
-            "outletId": "cititour.com",
+            "url": "https://deadline.com/2026/12/inter-alia-broadway-review-rosamund-pike-1237233295/",
+            "outletId": "deadline.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T08:02:50.456Z"
           },
@@ -266704,6 +266362,42 @@
             "outletId": "newyorknotebook.substack.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T16:44:24.556Z"
+          },
+          {
+            "url": "https://nypost.com/2026/12/01/entertainment/inter-alia-review-rosamund-pike-scorches-in-legal-drama-on-broadway/",
+            "outletId": "nypost.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/01/inter-alia-a-great-performance-beyond-a-reasonable-doubt/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/01/inter-alia-rosamund-pike-tour-de-forces-like-a-banshee/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review/",
+            "outletId": "newyorktheater.me",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://www.nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-in-inter-alia-rosamund-pike-releases-the-shrapnel-of-a-mothers-conscience_1861028/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
           },
           {
             "url": "https://www.theatrely.com/post/a-searing-broadway-debut-for-rosamund-pike-in-inter-alia-review",
@@ -266830,7 +266524,7 @@
         "liveCount": 21,
         "candidateCount": 27
       },
-      "computedAt": "2026-12-07T21:00:32.165Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "inter-alia-west-end-2025",
@@ -272157,7 +271851,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~195158/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~195830/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
@@ -272741,7 +272435,7 @@
         "liveCount": 19,
         "candidateCount": 39
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "its-been-ten-years-since-everyone-died-a-play-about-final-girls-regional-2025",
@@ -272962,9 +272656,6 @@
         "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-4",
         "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-at-hackney-empire-review",
         "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-4/",
-        "https://www.ayoungertheatre.com/review-jack-and-the-beanstalk-hackney-empire/",
-        "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2",
-        "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2/",
         "https://www.whatsonstage.com/news/jack-and-the-beanstalk-pantomime-at-hackney-empire-review_1738871/",
         "https://musicaltheatremusings.co.uk/jack-and-the-beanstalk-hackney-empire",
         "https://www.jonathanbaz.com/2026/12/jack-and-beanstalk-review",
@@ -272994,7 +272685,7 @@
         "https://www.dailymail.co.uk/tvshowbiz/article-11544195/I-say-bean-sauced-panto-right-treat-VERONICA-LEE-reviews-Jack-Beanstalk.html",
         "https://www.londonboxoffice.co.uk/news/post/review-jack-and-the-beanstalk-kings-head-theatre"
       ],
-      "dirFiles": 55,
+      "dirFiles": 56,
       "dirClean": 14,
       "inReviewsJson": 14,
       "missing": [
@@ -273324,7 +273015,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -273359,101 +273051,16 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Jack and The Beanstalk\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Jack and The Beanstalk\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Jack and The Beanstalk\" review hackney",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Jack and The Beanstalk Hackney Empire review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Jack and The Beanstalk Hackney Empire review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Jack and The Beanstalk Hackney Empire review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 8,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 5,
+        "count": 1,
         "byReason": {
-          "non-review-host": 3,
-          "write-path-blocked": 1,
-          "no-review-evidence": 1
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.ayoungertheatre.com/review-jack-and-the-beanstalk-hackney-empire/",
-          "host": "ayoungertheatre.com",
-          "knownOutletId": "a-younger-theatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2015-11-27"
-        },
-        {
-          "url": "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2",
-          "host": "susanelkin.co.uk",
-          "knownOutletId": "susanelkin",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2021-12-06"
-        },
-        {
-          "url": "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2/",
-          "host": "susanelkin.co.uk",
-          "knownOutletId": "susanelkin",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2021-12-06"
-        }
-      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
@@ -273549,7 +273156,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~187627/day) projects exhaustion in ~25d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog pace (~195681/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://loureviews.blog/2026/11/18/yshee-black-on-the-all-drag-panto-jack-and-the-beanstalk-at-emerald-theatre/",
@@ -273564,7 +273171,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~187681/day) projects exhaustion in ~25d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/jack-and-the-beanstalk-off-west-end-2026/loureviews--louise-penn.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "⚠️  Scrapingdog pace (~195682/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/jack-and-the-beanstalk-off-west-end-2026/loureviews--louise-penn.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
         }
       ],
       "ingestSkippedByCap": [],
@@ -273798,27 +273405,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.ayoungertheatre.com/review-jack-and-the-beanstalk-hackney-empire/",
-            "host": "ayoungertheatre.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2",
-            "host": "susanelkin.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2/",
-            "host": "susanelkin.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 11,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-07T21:00:32.165Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "jack-and-the-beanstalk-theatre-on-kew-off-west-end-2026",
@@ -332361,7 +331952,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~195029/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~195781/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=britishtheatreguide.info): Scrapingdog HTTP 500: {\"message\":\"Oops! Somet"
         },
         {
           "url": "https://medium.com/maria-stuarda-af098c0fb698",
@@ -332375,8 +331966,8 @@
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~195032/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=medium.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "zeroChar": true,
+          "reason": "⚠️  Scrapingdog pace (~195786/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=medium.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
         },
         {
           "url": "https://stagebuddy.com/theater/review-maria-stuarda-metropolitan-opera",
@@ -332391,7 +331982,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog pace (~195036/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=stagebuddy.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com."
+          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog pace (~195786/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=stagebuddy.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com."
         }
       ],
       "ingestSkippedByCap": [],
@@ -332497,7 +332088,7 @@
         "liveCount": 1,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "marie-and-rosetta-off-broadway-2016",
@@ -351009,79 +350600,13 @@
       "category": "off-west-end",
       "previewsStartDate": "2026-12-02",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://www.timeout.com/london/theatre/miss-bennet-christmas-at-pemberley",
-        "https://colinthomas.ca/bennet-christmas-pemberley"
-      ],
-      "dirFiles": 2,
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [
-        {
-          "url": "https://www.timeout.com/london/theatre/miss-bennet-christmas-at-pemberley",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "timeout-london--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://www.timeout.com/london/theatre/miss-bennet-christmas-at-pemberley"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://colinthomas.ca/bennet-christmas-pemberley",
-          "host": "colinthomas.ca",
-          "knownOutletId": "colin-thomas",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "colin-thomas--lauren-gunderson.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://colinthomas.ca/bennet-christmas-pemberley"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 0,
@@ -351123,109 +350648,29 @@
             "passive": true
           }
         },
-        "allSourcesFailed": false,
-        "currentRunRows": 0,
-        "corroborated": 0,
-        "perSource": {}
+        "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Miss Bennet Christmas At Pemberley\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Miss Bennet Christmas At Pemberley\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Miss Bennet Christmas At Pemberley Park Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Miss Bennet Christmas At Pemberley Park Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Miss Bennet Christmas At Pemberley Park Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "ticketing-listing": 1,
-          "census-junk-host": 1,
-          "non-review-host": 1,
-          "no-review-evidence": 1,
-          "non-stage-review": 1,
-          "ticketing-reseller": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 1,
       "unextractable": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "colin-thomas",
-            "outlet": "colin-thomas",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://colinthomas.ca/bennet-christmas-pemberley"
-          }
-        ],
+        "verdict": "no-census-yet",
+        "missing": [],
         "suppressedMissing": [],
-        "candidates": [
-          {
-            "url": "https://colinthomas.ca/bennet-christmas-pemberley",
-            "outletId": "colin-thomas",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-07T21:00:32.165Z"
-          }
-        ],
+        "candidates": [],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.timeout.com/london/theatre/miss-bennet-christmas-at-pemberley",
-            "host": "timeout.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
-        "candidateCount": 1
+        "candidateCount": 0
       },
-      "computedAt": "2026-12-07T21:00:32.165Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -374745,7 +374190,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~195113/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=londontheatredirect.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~195742/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=londontheatredirect.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://theatreweekly.com/first-look-production-images-released-for-nine-night-as-kiln-theatre-extends-run/",
@@ -374760,7 +374205,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~195128/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/nine-night-off-west-end-2026/theatre-weekly--unknown.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "⚠️  Scrapingdog pace (~195744/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/nine-night-off-west-end-2026/theatre-weekly--unknown.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
         },
         {
           "url": "https://www.westendextra.co.uk/article/review-nine-night-at-trafalgar-studios",
@@ -374775,7 +374220,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~195131/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~195745/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://fringereview.co.uk/review/fringereview-uk/nine-night",
@@ -374790,7 +374235,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~195135/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~195745/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.theguardian.com/nine-night-review-dorfman-national-theatre-london",
@@ -374805,7 +374250,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~195135/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog pace (~195746/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         }
       ],
       "ingestSkippedByCap": [
@@ -375236,7 +374681,7 @@
         "liveCount": 23,
         "candidateCount": 32
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "nixon-in-china-regional-2026",
@@ -411314,7 +410759,7 @@
         "liveCount": 4,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -413038,7 +412483,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~195062/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog pace (~195794/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         }
       ],
       "ingestSkippedByCap": [],
@@ -413068,7 +412513,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "potus-off-broadway-2026",
@@ -469784,7 +469229,7 @@
         "liveCount": 1,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "still-off-broadway-2024",
@@ -506098,7 +505543,7 @@
         "https://www.theatermania.com/news/review-an-extended-conversation-worth-eavesdropping-on-in-the-how-and-the-why_94461/"
       ],
       "dirFiles": 7,
-      "dirClean": 0,
+      "dirClean": 1,
       "inReviewsJson": 0,
       "missing": [
         {
@@ -506126,7 +505571,12 @@
           ]
         }
       ],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "theconversation.com",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
@@ -506164,7 +505614,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": true,
-          "reason": "⚠️  Scrapingdog pace (~194948/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+          "reason": "⚠️  Scrapingdog pace (~195760/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
         }
       ],
       "ingestSkippedByCap": [],
@@ -506205,15 +505655,15 @@
           {
             "url": "https://www.broadwayblack.com/productions/the-conversation/",
             "outletId": "broadwayblack.com",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
+            "state": "GAP",
+            "reason": "sla-breach",
             "firstSeenAt": "2026-12-07T15:10:33.705Z"
           },
           {
             "url": "https://www.theatermania.com/news/review-an-extended-conversation-worth-eavesdropping-on-in-the-how-and-the-why_94461/",
             "outletId": "theatermania",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
+            "state": "GAP",
+            "reason": "sla-breach",
             "firstSeenAt": "2026-12-07T08:03:44.007Z"
           }
         ],
@@ -506222,7 +505672,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "the-cook-regional-2026",
@@ -526912,7 +526362,8 @@
         "https://stageraw.com/the-heiress",
         "https://hollywoodtimes.net/the-heiress/",
         "https://spoilerfreereviews.com/post/the-heiress/",
-        "https://spoilerfreereviews.com/post/the-heiress"
+        "https://spoilerfreereviews.com/post/the-heiress",
+        "https://www.theatreinla.com/the-heiress"
       ],
       "dirFiles": 5,
       "dirClean": 3,
@@ -526978,74 +526429,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Heiress\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Heiress\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Heiress\" review reuben",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Heiress Theatre 40 at The Reuben Cordova Theatre, Beverly Hills, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Heiress Theatre 40 at The Reuben Cordova Theatre, Beverly Hills, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Heiress Theatre 40 at The Reuben Cordova Theatre, Beverly Hills, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 4,
-          "aggregator-internal-nav": 1,
-          "non-stage-review": 1,
-          "roundup-page": 4
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -527152,7 +526541,7 @@
         "liveCount": 3,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "the-hen-night-oran-mor-regional-2026",
@@ -544228,7 +543617,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~194822/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~195637/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.theguardian.com/music/nov/little-match-girl-passion-review",
@@ -544243,7 +543632,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~194822/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog pace (~195641/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
@@ -544258,7 +543647,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~194822/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog pace (~195641/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
@@ -544273,7 +543662,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~194823/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog pace (~195642/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
@@ -544288,7 +543677,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~194823/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog pace (~195642/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         }
       ],
       "ingestSkippedByCap": [],
@@ -544466,7 +543855,7 @@
         "liveCount": 9,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "the-little-mermaid-bristol-old-vic-regional-2025",
@@ -548859,7 +548248,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "the-meeting-the-interpreter-off-broadway-2024",
@@ -557216,7 +556605,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "the-pass-off-broadway-2026",
@@ -596043,7 +595432,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -596053,7 +595442,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -596063,7 +595452,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -596073,7 +595462,7 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 7,
             "accepted": 0,
             "error": null
           }
@@ -596084,11 +595473,10 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 12,
+        "count": 13,
         "byReason": {
-          "non-review-host": 9,
-          "venue-production-page": 1,
-          "merch-store": 2
+          "non-review-host": 10,
+          "no-review-evidence": 3
         }
       },
       "dedupedVariants": [],
@@ -596103,7 +595491,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "time-and-the-conways-2017",
@@ -601109,7 +600497,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-07T21:00:32.165Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "toc-toc-off-broadway-2026",
@@ -610545,39 +609933,8 @@
       "openingDate": "2026-10-17",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [
-        "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park",
-        "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://1minutecritic.com/twelfth-night-lupita-nyongo-free-shakespeare-in-the-park-review/",
-        "https://cititour.com/NYC_Broadway/Twelfth-Night/1320",
-        "https://culturesauce.com/2025/08/21/twelfth-night-delacorte-2025-off-broadway-review/",
-        "https://www.thedailybeast.com/obsessed/shakespeare-in-the-park-peter-dinklage-shines-in-new-twelfth-night/",
-        "https://thefrontrowcenter.com/2025/08/twelfth-night-6/",
-        "https://lavocedinewyork.com/en/new-york/2025/08/22/twelfth-night-at-the-delacorte-stars-in-a-play-that-doesnt-quite-shine-bright/",
-        "https://www.vulture.com/article/twelfth-night-shakespeare-in-the-park-review.html",
-        "https://nystagereview.com/2025/08/21/twelfth-night-moonlit-enchantment-as-shakespeare-returns-to-the-park/",
-        "https://nystagereview.com/2025/08/21/twelfth-night-come-for-the-verse-stay-for-the-vibes/",
-        "https://www.nysun.com/article/a-happy-place-for-theater-lovers-central-parks-delacorte-theater-reopens-with-a-giddy-new-production-of-twelfth-night",
-        "https://newyorktheater.me/2025/08/21/twelfth-night-at-the-delacorte-review/",
-        "https://www.newyorktheatreguide.com/reviews/twelfth-night-review-shakespeare-in-the-park",
-        "https://www.nytimes.com/2025/08/21/theater/twelfth-night-review-lupita-nyongo-in-illyria.html",
-        "https://www.newyorker.com/magazine/2025/09/01/twelfth-night-theatre-review",
-        "https://observer.com/2025/08/review-shakespeare-in-the-park-twelfth-night-sandra-oh-peter-dinklage/",
-        "https://www.theatermania.com/news/review-twelfth-night-reopens-shakespeare-in-the-park_1798191/",
-        "https://www.wsj.com/articles/twelfth-night-review-greatness-thrust-upon-central-park-742db9c3",
-        "https://www.amny.com/entertainment/twelfth-night-review-1.20225605",
-        "https://deadline.com/2018/07/twelfth-night-review-shakespeare-in-the-park-musical-shaina-taub-1202437435/",
-        "http://ew.com/theater/2018/07/31/twelfth-night-public-theater-review/",
-        "https://www.hollywoodreporter.com/review/twelfth-night-theater-1131005",
-        "https://www.newsday.com/entertainment/theater/twelfth-night-central-park-1.20213228",
-        "http://nystagereview.com/2018/07/31/twelfth-night-a-rambunctiously-jubilant-fest-in-central-park/",
-        "https://www.newyorktheatreguide.com/reviews/review-of-shakespeare-in-the-park-production-of-twelfth-night-at-delacorte-theater",
-        "https://www.nytimes.com/2018/07/31/theater/review-twelfth-night-shakespeare-in-the-park-shaina-taub.html",
-        "https://variety.com/2018/legit/reviews/twelfth-night-review-central-park-1202891228/",
-        "http://www.vulture.com/2018/07/theater-review-its-always-sunny-in-this-twelfth-night.html",
-        "https://www.thewrap.com/twelfth-night-theater-review-public-shakespeare-nikki-james/",
         "https://www.soz6.com/news/twelfth-night-review-mathew-horne-oozes-arrogance-as-a-brilliantly-buttoned-up-malvolio",
         "https://www.theguardian.com/stage/2026/oct/18/twelfth-night-review-crucible-sheffield-mathew-horne",
         "https://everything-theatre.co.uk/2026/10/review-twelfth-night-crucible-theatre/",
@@ -610603,370 +609960,6 @@
       "dirClean": 20,
       "inReviewsJson": 20,
       "missing": [
-        {
-          "url": "https://1minutecritic.com/twelfth-night-lupita-nyongo-free-shakespeare-in-the-park-review/",
-          "host": "1minutecritic.com",
-          "knownOutletId": "one-minute-critic",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/Twelfth-Night/1320",
-          "host": "cititour.com",
-          "knownOutletId": "cititour",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://culturesauce.com/2025/08/21/twelfth-night-delacorte-2025-off-broadway-review/",
-          "host": "culturesauce.com",
-          "knownOutletId": "culturesauce",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thedailybeast.com/obsessed/shakespeare-in-the-park-peter-dinklage-shines-in-new-twelfth-night/",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://thefrontrowcenter.com/2025/08/twelfth-night-6/",
-          "host": "thefrontrowcenter.com",
-          "knownOutletId": "front-row-center",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://lavocedinewyork.com/en/new-york/2025/08/22/twelfth-night-at-the-delacorte-stars-in-a-play-that-doesnt-quite-shine-bright/",
-          "host": "lavocedinewyork.com",
-          "knownOutletId": "la-voce-di-new-york",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.vulture.com/article/twelfth-night-shakespeare-in-the-park-review.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://nystagereview.com/2025/08/21/twelfth-night-moonlit-enchantment-as-shakespeare-returns-to-the-park/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://nystagereview.com/2025/08/21/twelfth-night-come-for-the-verse-stay-for-the-vibes/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nysun.com/article/a-happy-place-for-theater-lovers-central-parks-delacorte-theater-reopens-with-a-giddy-new-production-of-twelfth-night",
-          "host": "nysun.com",
-          "knownOutletId": "new-york-sun",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://newyorktheater.me/2025/08/21/twelfth-night-at-the-delacorte-review/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/twelfth-night-review-shakespeare-in-the-park",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2025/08/21/theater/twelfth-night-review-lupita-nyongo-in-illyria.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.newyorker.com/magazine/2025/09/01/twelfth-night-theatre-review",
-          "host": "newyorker.com",
-          "knownOutletId": "newyorker",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://observer.com/2025/08/review-shakespeare-in-the-park-twelfth-night-sandra-oh-peter-dinklage/",
-          "host": "observer.com",
-          "knownOutletId": "observer",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-twelfth-night-reopens-shakespeare-in-the-park_1798191/",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.wsj.com/articles/twelfth-night-review-greatness-thrust-upon-central-park-742db9c3",
-          "host": "wsj.com",
-          "knownOutletId": "wsj",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.amny.com/entertainment/twelfth-night-review-1.20225605",
-          "host": "amny.com",
-          "knownOutletId": "amny",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://deadline.com/2018/07/twelfth-night-review-shakespeare-in-the-park-musical-shaina-taub-1202437435/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://ew.com/theater/2018/07/31/twelfth-night-public-theater-review/",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/review/twelfth-night-theater-1131005",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.newsday.com/entertainment/theater/twelfth-night-central-park-1.20213228",
-          "host": "newsday.com",
-          "knownOutletId": "newsday",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://nystagereview.com/2018/07/31/twelfth-night-a-rambunctiously-jubilant-fest-in-central-park/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/review-of-shakespeare-in-the-park-production-of-twelfth-night-at-delacorte-theater",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2018/07/31/theater/review-twelfth-night-shakespeare-in-the-park-shaina-taub.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://variety.com/2018/legit/reviews/twelfth-night-review-central-park-1202891228/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.vulture.com/2018/07/theater-review-its-always-sunny-in-this-twelfth-night.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thewrap.com/twelfth-night-theater-review-public-shakespeare-nikki-james/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night"
-            }
-          ]
-        },
         {
           "url": "https://northernartsreview.co.uk/central-north/syndicated-interview-with-jamie-glover-and-mathew-horne-for-twelfth-night-at-the-crucible/",
           "host": "northernartsreview.co.uk",
@@ -611026,227 +610019,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 265,
-        "byReason": {
-          "non-review-host": 48,
-          "aggregator-internal-nav": 117,
-          "not-http-url": 15,
-          "production-database-listing": 25,
-          "aggregator-section-root": 8,
-          "non-stage-review": 2,
-          "roundup-page": 50
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park",
-          "publishDate": "2025-08-22"
-        },
-        {
-          "url": "https://playbill.com/article/what-did-critics-think-of-the-shakespeare-in-the-park-twelfth-night",
-          "publishDate": "2018-08-01"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
-        {
-          "url": "https://1minutecritic.com/twelfth-night-lupita-nyongo-free-shakespeare-in-the-park-review/",
-          "host": "1minutecritic.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/Twelfth-Night/1320",
-          "host": "cititour.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://culturesauce.com/2025/08/21/twelfth-night-delacorte-2025-off-broadway-review/",
-          "host": "culturesauce.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thedailybeast.com/obsessed/shakespeare-in-the-park-peter-dinklage-shines-in-new-twelfth-night/",
-          "host": "thedailybeast.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://thefrontrowcenter.com/2025/08/twelfth-night-6/",
-          "host": "thefrontrowcenter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://lavocedinewyork.com/en/new-york/2025/08/22/twelfth-night-at-the-delacorte-stars-in-a-play-that-doesnt-quite-shine-bright/",
-          "host": "lavocedinewyork.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.vulture.com/article/twelfth-night-shakespeare-in-the-park-review.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2025/08/21/twelfth-night-moonlit-enchantment-as-shakespeare-returns-to-the-park/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2025/08/21/twelfth-night-come-for-the-verse-stay-for-the-vibes/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nysun.com/article/a-happy-place-for-theater-lovers-central-parks-delacorte-theater-reopens-with-a-giddy-new-production-of-twelfth-night",
-          "host": "nysun.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://newyorktheater.me/2025/08/21/twelfth-night-at-the-delacorte-review/",
-          "host": "newyorktheater.me",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/twelfth-night-review-shakespeare-in-the-park",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2025/08/21/theater/twelfth-night-review-lupita-nyongo-in-illyria.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorker.com/magazine/2025/09/01/twelfth-night-theatre-review",
-          "host": "newyorker.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://observer.com/2025/08/review-shakespeare-in-the-park-twelfth-night-sandra-oh-peter-dinklage/",
-          "host": "observer.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-twelfth-night-reopens-shakespeare-in-the-park_1798191/",
-          "host": "theatermania.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.wsj.com/articles/twelfth-night-review-greatness-thrust-upon-central-park-742db9c3",
-          "host": "wsj.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.amny.com/entertainment/twelfth-night-review-1.20225605",
-          "host": "amny.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://deadline.com/2018/07/twelfth-night-review-shakespeare-in-the-park-musical-shaina-taub-1202437435/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://ew.com/theater/2018/07/31/twelfth-night-public-theater-review/",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/review/twelfth-night-theater-1131005",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newsday.com/entertainment/theater/twelfth-night-central-park-1.20213228",
-          "host": "newsday.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://nystagereview.com/2018/07/31/twelfth-night-a-rambunctiously-jubilant-fest-in-central-park/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/review-of-shakespeare-in-the-park-production-of-twelfth-night-at-delacorte-theater",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2018/07/31/theater/review-twelfth-night-shakespeare-in-the-park-shaina-taub.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://variety.com/2018/legit/reviews/twelfth-night-review-central-park-1202891228/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.vulture.com/2018/07/theater-review-its-always-sunny-in-this-twelfth-night.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/twelfth-night-theater-review-public-shakespeare-nikki-james/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
         {
           "url": "https://madebycinder.com/article/twelfth-night-review-mathew-horne-s-arrogant-malvolio-and-the-play-s-delightful-chaos",
           "host": "madebycinder.com",
@@ -611276,7 +610055,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~194938/day) projects exhaustion in ~24d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/twelfth-night-crucible-regional-2026/northernartsreview--shannaz.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "⚠️  Scrapingdog pace (~195695/day) projects exhaustion in ~23d, before the 27d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/twelfth-night-crucible-regional-2026/northernartsreview--shannaz.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
         }
       ],
       "ingestSkippedByCap": [],
@@ -611436,7 +610215,7 @@
         "liveCount": 16,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-08T00:09:14.489Z"
     },
     {
       "showId": "twelfth-night-off-west-end-2024",
@@ -643886,14 +642665,13 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-07T23:36:03.558Z",
+    "at": "2026-12-08T00:09:14.488Z",
     "reserveEvery": 4,
     "reservedAttempted": [
       "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026",
       "a-christmas-carol-regional-2026",
       "nine-night-off-west-end-2026",
-      "frida-a-self-portrait-regional-2026",
-      "the-legend-of-sleepy-hollow-regional-2026"
+      "the-heiress-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
@@ -643904,12 +642682,12 @@
     "oldestDueRowAtStart": {
       "showId": "frida-a-self-portrait-regional-2026",
       "computedAt": "2026-11-16T20:41:37.380Z",
-      "ageHours": 506.5
+      "ageHours": 507.1
     },
     "oldestDueRowAfterRun": {
       "showId": "hundred-days-regional-2026",
       "computedAt": "2026-11-16T20:41:37.380Z",
-      "ageHours": 506.9
+      "ageHours": 507.5
     }
   }
 }

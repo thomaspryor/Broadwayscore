@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T23:36:48.171Z",
+  "generatedAt": "2026-12-08T00:09:52.252Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -9,19 +9,9 @@
       "openingDate": "2026-12-06"
     },
     {
-      "id": "the-dead-1904-off-broadway-2026",
-      "title": "The Dead, 1904",
-      "openingDate": "2026-12-01"
-    },
-    {
       "id": "imitation-of-life-off-broadway-2026",
       "title": "Imitation of Life",
       "openingDate": "2026-12-03"
-    },
-    {
-      "id": "inter-alia-2026",
-      "title": "Inter Alia",
-      "openingDate": "2026-12-01"
     },
     {
       "id": "maria-stuarda-off-broadway-2026",
@@ -89,27 +79,16 @@
       "openingDate": "2026-12-04"
     },
     {
-      "id": "13-going-on-30-toronto-regional-2026",
-      "title": "13 Going on 30",
-      "openingDate": "2026-12-01"
-    },
-    {
       "id": "frozen-marriott-regional-2026",
       "title": "Frozen",
       "openingDate": "2026-12-02"
-    },
-    {
-      "id": "wilderness-generation-regional-2026",
-      "title": "Wilderness Generation",
-      "openingDate": "2026-12-01"
-    },
-    {
-      "id": "lear-off-west-end-2026",
-      "title": "Lear",
-      "openingDate": "2026-12-01"
     }
   ],
   "skipped": [
+    {
+      "showId": "monument-west-end-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
     {
       "showId": "hole-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
@@ -170,9 +149,9 @@
       "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1099,
+  "itemsScanned": 1094,
   "matchedGaps": 5,
-  "possibleGaps": 3,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -236,15 +215,6 @@
       "url": "https://www.thereviewshub.com/rapunzel-city-varieties-leeds/",
       "headline": "Rapunzel: The Rock ‘n’ Roll Panto – City Varieties Music Hall, Leeds",
       "publishDate": "2026-12-04"
-    },
-    {
-      "showId": "lear-off-west-end-2026",
-      "title": "Lear",
-      "level": "possible",
-      "outletId": "londonlivinglarge",
-      "url": "https://www.londonlivinglarge.com/2026/12/lear-yard-theatre-nov-17-2026-jan-2-2027.html",
-      "headline": "Lear ★★★★★ The Yard Theatre | Nov 17, 2026 - Jan 2, 2027",
-      "publishDate": "2026-12-02"
     }
   ]
 }
