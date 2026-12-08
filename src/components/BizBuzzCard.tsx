@@ -282,21 +282,13 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
 
   return (
     <section className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8" aria-labelledby="commercial-scorecard-heading">
-      {/* Unified scorecard chrome: eyebrow on left, source attribution right */}
-      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-1">
+      {/* Unified scorecard chrome. Source and the estimate note sit in one plain
+          footer line (owner 2026-12-08: the italic header lines looked messy). */}
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
         <h2 id="commercial-scorecard-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0 whitespace-nowrap">
           Profitability Scorecard
         </h2>
-        <span className="text-[10px] tracking-[0.06em] text-fg-muted italic shrink-0">
-          {showModelBar || estimatedReturnRange ? 'source · filings, press + our model' : estimateRange?.withModel ? (commercial.analystRecoupPct ? 'source · filings, press, analyst estimate + our model' : 'source · filings, press + our model') : analystRange ? (commercial.analystRecoupPct ? 'source · filings, press + analyst estimate' : 'source · filings, press + our estimate') : 'source · filings + press'}
-        </span>
       </header>
-      <p className="text-[11px] font-medium tracking-[0.06em] text-fg-muted italic m-0 mb-3">
-        ~ marks an estimate ·{' '}
-        <Link href="/methodology#commercial" className="underline hover:text-gray-300">
-          how we measure
-        </Link>
-      </p>
       {closingOutlook && <ClosingOutlookNote outlook={closingOutlook} />}
 
       {(showStatus === 'open' || showStatus === 'previews') && closingDate && closingDate >= new Date().toISOString().slice(0, 10) && (
@@ -626,6 +618,10 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
           <span>See all commercial scores</span>
           <span className="inline-block transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
         </Link>
+        <p className="m-0 mt-2 text-[11px] leading-snug text-fg-muted" data-testid="commercial-source">
+          Source: {(showModelBar || estimatedReturnRange ? 'source · filings, press + our model' : estimateRange?.withModel ? (commercial.analystRecoupPct ? 'source · filings, press, analyst estimate + our model' : 'source · filings, press + our model') : analystRange ? (commercial.analystRecoupPct ? 'source · filings, press + analyst estimate' : 'source · filings, press + our estimate') : 'source · filings + press').replace(/^source · /, '')} · ~ marks an estimate ·{' '}
+          <Link href="/methodology#commercial" className="underline hover:text-gray-300">How we measure</Link>
+        </p>
       </div>
     </section>
   );
