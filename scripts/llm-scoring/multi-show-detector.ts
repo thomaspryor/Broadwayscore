@@ -91,6 +91,10 @@ const SKIP_TITLES = new Set([
   'fosse', 'sugar', 'irene', 'data', 'brooklyn', 'mail', 'marilyn',
   'legend', 'bent', 'contact', 'stomp', 'stages', 'raisin', 'betty',
   'lenny', 'sylvia', 'carrie',
+  // BRO-8415: every SIX review says "queens", "wives" and "history" 5+ times, which
+  // matched Queens (2025), Wives (2026) and History (2027) and skipped a single-show
+  // SIX review (Sydney Arts Guide, Dec 2026) as a roundup.
+  'queens', 'wives', 'history',
 ]);
 
 /**
