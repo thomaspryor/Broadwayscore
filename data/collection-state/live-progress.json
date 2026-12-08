@@ -1,35 +1,29 @@
 {
-  "updatedAt": "2026-12-08T07:48:00.328Z",
-  "processed": 127,
-  "failed": 36,
-  "successRate": "77.9%",
+  "updatedAt": "2026-12-08T07:48:17.910Z",
+  "processed": 182,
+  "failed": 121,
+  "successRate": "60.1%",
   "tierBreakdown": {
-    "playwright": 98,
+    "playwright": 129,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 14,
+    "scrapingdog": 18,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 5,
-    "archive": 23
+    "brightdata": 3,
+    "archiveToday": 14,
+    "archive": 35
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 9,
   "recentActivity": [
     {
-      "t": "2026-12-08T06:54:50.914Z",
+      "t": "2026-12-08T06:21:44.686Z",
       "event": "bb-session",
-      "session": "88807984",
-      "url": "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-th"
-    },
-    {
-      "t": "2026-12-08T06:57:09.546Z",
-      "event": "bb-session",
-      "session": "2080775e",
+      "session": "68e1c87d",
       "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
     },
     {
-      "t": "2026-12-08T06:57:09.777Z",
+      "t": "2026-12-08T06:21:45.594Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
@@ -45,15 +39,61 @@
       "domain": "bloomberg.com"
     },
     {
-      "t": "2026-12-08T07:46:25.769Z",
+      "t": "2026-12-08T07:24:57.897Z",
       "event": "bb-session",
-      "session": "d2673c15",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+      "session": "86723696",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
     },
     {
-      "t": "2026-12-08T07:46:26.614Z",
+      "t": "2026-12-08T07:24:58.898Z",
       "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-08T07:25:39.652Z",
+      "event": "bb-session",
+      "session": "94aa0ce9",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-08T07:26:07.973Z",
+      "event": "bb-session",
+      "session": "1a235a4f",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-08T07:26:40.403Z",
+      "event": "bb-session",
+      "session": "dcfae09a",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-08T07:30:43.848Z",
+      "event": "bb-session",
+      "session": "5b9c2984",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-08T07:36:17.331Z",
+      "event": "bb-session",
+      "session": "057a7ff5",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-08T07:36:18.274Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-08T07:36:35.860Z",
+      "event": "bb-session",
+      "session": "fec257ab",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-08T07:36:36.746Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
