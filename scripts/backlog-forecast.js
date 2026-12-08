@@ -13,6 +13,7 @@
  *                         gap-url-find-sweep.log + gap-recovery-nightly.log; schedule = the sweep's final drain
  *                         (SWEEP_DRAIN_H, while the sweep is unfinished or draining) then the nightly lane (WAYBACK_LANE_MIN).
  *   gap-recovery-open     openTotal from ~/.broadwayscore-state/gap-recovery/nightly.jsonl, net decline over 7 days.
+ *   paid-fetch-queue      reviews waiting on PAID_FETCH (plan.json) x 2 tries / the nightly's BD budget (BRO-8949).
  *   sweep-serp-budget     latest "est. spend serp>=N" against the sweep's "caps serp X".
  * Env: BACKLOG_FORECAST_DAYS (14). Advisory inside gap-url-find-sweep.js (forecastLines never throws).
  * Exit: 0 all ok, 1 a backlog fails.
@@ -47,7 +48,7 @@ function tailLines(file, bytes = TAIL_BYTES) {
 const readSafe = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } };
 const envNum = (env, k) => (env[k] === undefined || env[k] === '' ? null : Number(env[k]));
 
-function build({ env = process.env, now = Date.now(), sweepSrc = path.join(__dirname, 'gap-url-find-sweep.js'), sweepCode: sweepCodeIn = null, drainH = null, thresholdDays = null, home = HOME } = {}) {
+function build({ env = process.env, now = Date.now(), sweepSrc = path.join(__dirname, 'gap-url-find-sweep.js'), sweepCode: sweepCodeIn = null, drainH = null, thresholdDays = null, home = HOME, plistPath = path.join(__dirname, 'launchd', 'com.broadwayscore.gap-recovery-nightly.plist') } = {}) {
   const logDir = path.join(home, 'Library', 'Logs', 'broadwayscore');
   const state = path.join(home, '.broadwayscore-state');
   const threshold = thresholdDays || envNum(env, 'BACKLOG_FORECAST_DAYS') || F.DEFAULT_THRESHOLD_DAYS;
@@ -109,6 +110,23 @@ function build({ env = process.env, now = Date.now(), sweepSrc = path.join(__dir
     r.line += `; net ${t.from}->${t.to} over ${t.days}d (${r.measured.netPerDay}/day)`;
     results.push(r);
   } else notes.push('no gap-recovery nightly summaries');
+
+  // ---- paid-fetch queue (BRO-8949) ----
+  // The nightly's BD request budget is the paid route's whole drain: queue x K tries / budget per night.
+  // Mirrors the nightly: the launchd plist's env (BD_REQ_BUDGET floor etc.) under this process's env.
+  const N = require('./lib/gap-recovery-nightly');
+  let paidPlan = null;
+  try { paidPlan = JSON.parse(readSafe(path.join(state, 'gap-recovery', 'plan.json')) || 'null'); } catch { /* unreadable */ }
+  if (paidPlan && Array.isArray(paidPlan.candidates)) {
+    const queue = N.paidFetchQueue(paidPlan.candidates);
+    const nightlyEnv = { ...F.plistEnv(readSafe(plistPath) || ''), ...env };
+    const pb = N.paidFetchBudget({ queue, env: nightlyEnv });
+    const perNight = pb.budget;
+    const r = F.forecast({ name: 'paid-fetch-queue', size: queue * N.PAID_FETCH_K, ratePerHour: perNight / 24, phases: [{ label: 'nightly BD budget', hoursPerDay: 24, days: Infinity }], thresholdDays: threshold, unit: 'paid tries' });
+    r.measured = { queue, budgetPerNight: perNight, floor: pb.floor, max: pb.max };
+    r.line += `; capacity, not measured: ${queue} reviews x${N.PAID_FETCH_K} tries, ${perNight} BD requests/night (${pb.why}); the daily BD breaker and 30-day lifecycle cooldowns can slow it`;
+    results.push(r);
+  } else notes.push('no gap-recovery plan.json (paid-fetch queue unknown)');
 
   // ---- sweep SERP budget runway ----
   const spend = F.serpSpend(sweepLines, { nowMs: now, windowH: 24 });

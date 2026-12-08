@@ -180,4 +180,15 @@ function sourceDefault(src, name) {
   return m ? Number(m[1]) : null;
 }
 
-module.exports = { DEFAULT_THRESHOLD_DAYS, projectDays, describeSchedule, forecast, forecastBudget, parseLaneEvents, laneRate, serpSpend, serpCap, trendRate, sourceDefault };
+/** <key>K</key><string>V</string> pairs of a launchd plist's EnvironmentVariables (text parse, no plutil). Pure. */
+function plistEnv(text) {
+  const out = {};
+  const m = /<key>EnvironmentVariables<\/key>\s*<dict>([\s\S]*?)<\/dict>/.exec(String(text || ''));
+  if (!m) return out;
+  const re = /<key>([^<]+)<\/key>\s*<string>([^<]*)<\/string>/g;
+  let kv;
+  while ((kv = re.exec(m[1]))) out[kv[1].trim()] = kv[2];
+  return out;
+}
+
+module.exports = { DEFAULT_THRESHOLD_DAYS, projectDays, describeSchedule, forecast, forecastBudget, parseLaneEvents, laneRate, serpSpend, serpCap, trendRate, sourceDefault, plistEnv };

@@ -111,3 +111,53 @@ test('the sweep logs the forecast after each pass and at the final drain, adviso
   assert.ok(calls.length >= 2, `expected forecast logging at pass end and drain start, got ${calls}`);
   assert.match(src, /function logForecast\([^)]*\) \{\s*try \{/);
 });
+
+// ---- BRO-8949: the paid route's nightly budget follows its queue ----
+const N = require('./gap-recovery-nightly.js');
+
+test('paidFetchQueue counts planned PAID_FETCH plus budget-capped rows parked for a night', () => {
+  const cands = [
+    { strategy: 'PAID_FETCH' },
+    { strategy: null, skipped: [{ strategy: 'PAID_FETCH', reason: 'non_evidence_cooldown' }] },
+    { strategy: null, skipped: [{ strategy: 'PAID_FETCH', reason: 'cooldown' }] },
+    { strategy: null, skipped: [{ strategy: 'PAID_FETCH', reason: 'no_paid_tier' }] },
+    { strategy: 'ARCHIVE', skipped: [{ strategy: 'PAID_FETCH', reason: 'non_evidence_cooldown' }] },
+    { strategy: 'URL_FIND' },
+  ];
+  assert.equal(N.paidFetchQueue(cands), 3);
+  assert.equal(N.paidFetchQueue(null), 0);
+});
+
+test('regression (2026-12-07): 744 queued paid reviews at the fixed 25/night FAIL the forecast; the sized budget passes', () => {
+  const run = (env) => {
+    const pb = N.paidFetchBudget({ queue: 744, env });
+    return F.forecast({ name: 'paid', size: 744 * N.PAID_FETCH_K, ratePerHour: pb.budget / 24, phases: [{ hoursPerDay: 24, days: Infinity }] });
+  };
+  const fixed = run({ BD_REQ_BUDGET: '25', GAP_PAID_ADAPTIVE: '0' });
+  assert.equal(fixed.ok, false, fixed.line);
+  assert.ok(fixed.daysToEmpty > 50, String(fixed.daysToEmpty));
+  const sized = run({ BD_REQ_BUDGET: '25' });
+  assert.equal(sized.ok, true, sized.line);
+  assert.ok(sized.daysToEmpty <= 7, String(sized.daysToEmpty));
+});
+
+test('paidFetchBudget: BD_REQ_BUDGET is the floor, GAP_PAID_BUDGET_MAX the cap, empty queue keeps the floor', () => {
+  assert.equal(N.paidFetchBudget({ queue: 0, env: { BD_REQ_BUDGET: '25' } }).budget, 25);
+  assert.equal(N.paidFetchBudget({ queue: 70, env: { BD_REQ_BUDGET: '25' } }).budget, 45);
+  const big = N.paidFetchBudget({ queue: 5000, env: { BD_REQ_BUDGET: '25' } });
+  assert.equal(big.budget, N.DEFAULT_PAID_BUDGET_MAX);
+  assert.match(big.why, /capped/);
+  assert.equal(N.paidFetchBudget({ queue: 5000, env: { BD_REQ_BUDGET: '25', GAP_PAID_BUDGET_MAX: '100' } }).budget, 100);
+  assert.equal(N.paidFetchBudget({ queue: 5000, env: { BD_REQ_BUDGET: '400', GAP_PAID_BUDGET_MAX: '100' } }).budget, 400, 'floor wins over a lower max');
+  assert.equal(N.paidFetchBudget({ queue: 10, env: {} }).floor, 25, 'unset BD_REQ_BUDGET = driver default 25');
+});
+
+test('PAID_FETCH_K matches route exhaustion, and the nightly plist env parses', () => {
+  const RE = require('./gap-route-exhaustion.js');
+  const src = fs.readFileSync(path.join(here, 'gap-route-exhaustion.js'), 'utf8');
+  const k = RE.ROUTES ? RE.ROUTES.PAID_FETCH.k : Number((/PAID_FETCH: Object\.freeze\(\{ k: (\d+)/.exec(src) || [])[1]);
+  assert.equal(N.PAID_FETCH_K, k);
+  const env = F.plistEnv(fs.readFileSync(path.join(here, '..', 'launchd', 'com.broadwayscore.gap-recovery-nightly.plist'), 'utf8'));
+  assert.match(String(env.BD_REQ_BUDGET), /^\d+$/);
+  assert.equal(env.GAP_PAID_ADAPTIVE, undefined, 'the nightly plist must not switch the sized paid budget off');
+});

@@ -35,6 +35,19 @@ const TERMINAL_POLICY_VERSION = 1;
 const AUTO_REASONS = Object.freeze(['OUTLET_DEFUNCT', 'NEVER_ONLINE']);
 const OWNER_REASONS = Object.freeze(['PAYWALL_NO_ACCESS', 'URL_DEAD_NO_ARCHIVE', 'NOT_FINDABLE']);
 const TERMINAL_REASONS = Object.freeze([...AUTO_REASONS, ...OWNER_REASONS]);
+// BRO-8949: the owner's standing answer for group C (2026-12-03, BRO-8739: "find better sources AND close reviews
+// that can't be found"). The nightly applies it (gap-terminal.js --apply-standing) to reviews that are still group C
+// under tonight's evidence, so closures stop waiting on a per-batch reply (terminal stayed 0 for every night through
+// 12-07). Paywalled (A) and dead-link (B) groups still go to the owner batch. Reversible: gap-terminal.js --clear.
+// Most write-offs one standing run may make; more means a rule changed, and the run refuses (ship-check).
+const STANDING_MAX_PER_RUN = 300;
+/** May the standing approval (re)write this review's record? Never after a recorded withdrawal (--clear). Pure. */
+function standingMayWrite(review) { return !(review && review.textUnrecoverableClearReason); }
+
+const STANDING_APPROVAL = Object.freeze({
+  groups: Object.freeze(['NOT_FINDABLE']),
+  approvedBy: 'Owner standing answer 2026-12-03 (BRO-8739): "find better sources AND close reviews that can\'t be found." Applied nightly to group C only (BRO-8949).',
+});
 
 /**
  * BRO-7943: PERMANENT_SKIPS (disabled, disabled_recent, no_adapter) are only
@@ -168,10 +181,10 @@ function spentRouteEvidence(row, tries, skips) {
  * ('no_evidence_yet').
  * @param {Array} planRows   driver dry-run candidates ({reviewKey, gapClass, subclass, recency, strategy, outletId, url})
  * @param {Map<string, Array>} attemptsByKey ledger rows per reviewKey
- * @param {{deadHosts?: Map<string,string>, hostFor?: (row)=>string|null}} [io] DNS results gathered by the caller
+ * @param {{deadHosts?: Map<string,string>, hostFor?: (row)=>string|null, isRegisteredOutlet?: (id)=>boolean}} [io] DNS results + outlet registry from the caller
  * @returns {{auto: Array<{row, reason, evidence}>, owner: Record<string, Array<{row, evidence}>>, open: Record<string, number>}}
  */
-function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(), hostFor = () => null, hasAdapter = () => false } = {}) {
+function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(), hostFor = () => null, hasAdapter = () => false, isRegisteredOutlet = null } = {}) {
   const auto = [];
   const owner = { PAYWALL_NO_ACCESS: [], URL_DEAD_NO_ARCHIVE: [], NOT_FINDABLE: [] };
   const open = {};
@@ -179,6 +192,10 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
   for (const row of planRows) {
     if (row.recency === 'recent' || row.recency == null) { bump(openDisposition(row).disposition === 'recheck_recent' ? 'recent_recheck_monthly' : 'recent_never_terminal'); continue; }
     if (row.strategy) { bump('route_left_to_try'); continue; }
+    // BRO-8949: an outlet the registry does not know is a parse artifact (2026-12-08: bww-roundup rows with outlet
+    // "her-voice-is-not-ideally-tuned", critic "For Wit", scored 42). Writing it off would hide junk that still
+    // scores; it stays open for the record-quality fix instead.
+    if (isRegisteredOutlet && !isRegisteredOutlet(row.outletId)) { bump('no_evidence_yet:unregistered_outlet'); continue; }
     // "Nothing to try right now" is not "nothing left": a cooldown, a missing
     // browser or key, or a record another owner holds keeps the row open.
     const skips = Array.isArray(row.skipped) ? row.skipped : [];
@@ -240,4 +257,4 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
   return { auto, owner, open };
 }
 
-module.exports = { openDisposition, PERMANENT_SKIPS, spentRouteEvidence, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };
+module.exports = { STANDING_APPROVAL, STANDING_MAX_PER_RUN, standingMayWrite, openDisposition, PERMANENT_SKIPS, spentRouteEvidence, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };
