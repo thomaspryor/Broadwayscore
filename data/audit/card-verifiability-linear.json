@@ -1,32 +1,12 @@
 {
-  "generatedAt": "2026-12-08T02:56:39.506Z",
-  "total": 422,
-  "armedCount": 408,
-  "refusedCount": 14,
+  "generatedAt": "2026-12-08T04:42:07.968Z",
+  "total": 381,
+  "armedCount": 371,
+  "refusedCount": 10,
   "byKind": {
-    "no-section": 1,
-    "no-command": 2,
-    "shape": 11
+    "shape": 10
   },
   "refused": [
-    {
-      "id": "BRO-8940",
-      "name": "Missing show: Into the Breeches!",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8940/missing-show-into-the-breeches",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-07T21:45:32.758Z"
-    },
-    {
-      "id": "BRO-8936",
-      "name": "Email gate conversion critically low at 1.6%",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8936/email-gate-conversion-critically-low-at-16percent",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-12-07T21:45:27.351Z"
-    },
     {
       "id": "BRO-8934",
       "name": "Show page phone layout: compact critic reviews + tight score rows",
@@ -35,15 +15,6 @@
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/check-prod-deploy.js HEAD)",
       "kind": "shape",
       "createdAt": "2026-12-07T20:39:01.032Z"
-    },
-    {
-      "id": "BRO-8927",
-      "name": "Send held reviews-in push right after the prod deploy, not at the next hourly run",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8927/send-held-reviews-in-push-right-after-the-prod-deploy-not-at-the-next",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: grep -n dispatch-reviews-in-push .github/workflows/vercel-deploy.yml)",
-      "kind": "shape",
-      "createdAt": "2026-12-07T20:05:46.751Z"
     },
     {
       "id": "BRO-8926",
@@ -118,15 +89,6 @@
       "createdAt": "2026-12-01T18:20:37.035Z"
     },
     {
-      "id": "BRO-8501",
-      "name": "Close-out batch: 4 card(s) with no runnable check (2026-11-29)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8501/close-out-batch-4-cards-with-no-runnable-check-2026-11-29",
-      "reason": "acceptance criteria names no runnable command (prose only)",
-      "kind": "no-command",
-      "createdAt": "2026-11-29T18:54:52.421Z"
-    },
-    {
       "id": "BRO-8442",
       "name": "Fix scheduled run: check-corpus-drift.yml red (gen-batches: 1 gap row fits no prompt group)",
       "priority": null,
@@ -137,52 +99,19 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 239,
-    "checked": 239,
+    "total": 201,
+    "checked": 201,
     "complete": true,
-    "cards": [
-      {
-        "id": "BRO-8936",
-        "name": "Email gate conversion critically low at 1.6%",
-        "priority": 3,
-        "url": "https://linear.app/broadway-scorecard/issue/BRO-8936/email-gate-conversion-critically-low-at-16percent",
-        "source": "description"
-      },
-      {
-        "id": "BRO-8927",
-        "name": "Send held reviews-in push right after the prod deploy, not at the next hourly run",
-        "priority": 3,
-        "url": "https://linear.app/broadway-scorecard/issue/BRO-8927/send-held-reviews-in-push-right-after-the-prod-deploy-not-at-the-next",
-        "source": "description"
-      }
-    ]
+    "cards": []
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-8966",
-      "name": "Board gap fixes: handlers for failed rechecks + Mac lane, aging rule, bot comments not blocking recheck autoclose",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8966/board-gap-fixes-handlers-for-failed-rechecks-mac-lane-aging-rule-bot",
-      "cmd": "node --test tests/unit/board-gap-handlers.test.mjs",
+      "id": "BRO-8970",
+      "name": "Demo pin: auto triggers must not overwrite a deliberate non-main demo deploy",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8970/demo-pin-auto-triggers-must-not-overwrite-a-deliberate-non-main-demo",
+      "cmd": "node --test scripts/demo-pin.test.mjs",
       "missingPaths": [
-        "tests/unit/board-gap-handlers.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8965",
-      "name": "One-off board triage: 198 stuck cards (owner chose Option A 2026-12-08)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8965/one-off-board-triage-198-stuck-cards-owner-chose-option-a-2026-12-08",
-      "cmd": "node --test tests/unit/board-triage-batch-2026-12.test.mjs",
-      "missingPaths": [
-        "tests/unit/board-triage-batch-2026-12.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8964",
-      "name": "Board reporting: morning digest + all card surfaces show honest flow, groups, aging and targets",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8964/board-reporting-morning-digest-all-card-surfaces-show-honest-flow",
-      "cmd": "node --test tests/unit/board-health-summary.test.mjs",
-      "missingPaths": [
-        "tests/unit/board-health-summary.test.mjs"
+        "scripts/demo-pin.test.mjs"
       ]
     },
     {
@@ -591,15 +520,6 @@
       ]
     },
     {
-      "id": "BRO-5531",
-      "name": "Ticket links: London venues without a URL, and Park Theatre config over-match",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5531/ticket-links-london-venues-without-a-url-and-park-theatre-config-over",
-      "cmd": "node --test tests/unit/london-venues-park-theatre.test.mjs",
-      "missingPaths": [
-        "tests/unit/london-venues-park-theatre.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-5485",
       "name": "Codex lane v2: run cards on OpenAI Codex Cloud (owner's ChatGPT plan) instead of codex exec in our cloud container",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-5485/codex-lane-v2-run-cards-on-openai-codex-cloud-owners-chatgpt-plan",
@@ -660,15 +580,6 @@
       "cmd": "node --test scripts/codex/auth-store.test.mjs",
       "missingPaths": [
         "scripts/codex/auth-store.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-4766",
-      "name": "App web preview: rating screen crashes (StarRating measureInWindow) + list key warning",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-4766/app-web-preview-rating-screen-crashes-starrating-measureinwindow-list",
-      "cmd": "node --test tests/unit/star-rating-ref.test.mjs",
-      "missingPaths": [
-        "tests/unit/star-rating-ref.test.mjs"
       ]
     },
     {
@@ -750,24 +661,6 @@
       "cmd": "node --test tests/unit/dmarc-reject.test.mjs",
       "missingPaths": [
         "tests/unit/dmarc-reject.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-2445",
-      "name": "Investigate Codex CLI reliability in ship-check/code-review sessions",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-2445/investigate-codex-cli-reliability-in-ship-checkcode-review-sessions",
-      "cmd": "node --test scripts/codex-timeout-fallback.test.mjs",
-      "missingPaths": [
-        "scripts/codex-timeout-fallback.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-2198",
-      "name": "P1: 88 worktrees / 76GB filled the disk to 100% — ENOSPC killed local verification mid-session",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-2198/p1-88-worktrees-76gb-filled-the-disk-to-100percent-enospc-killed-local",
-      "cmd": "node --test scripts/worktree-disk-usage.test.mjs",
-      "missingPaths": [
-        "scripts/worktree-disk-usage.test.mjs"
       ]
     },
     {
