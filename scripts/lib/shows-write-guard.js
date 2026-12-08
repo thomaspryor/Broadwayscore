@@ -62,6 +62,7 @@ const { newDuplicateFindings, newRowFragmentFindings, formatFinding } = require(
 const { typeForListedShow } = require('./announced-promotion');
 const { typeExempt } = require('./market-expansion-validator');
 const { healShowTitles, undoNormalizedTitle } = require('./show-title-normalize');
+const { resolveTitleGapRevivals } = require('./revival-title-gap');
 
 const SHOWS_PATH = path.join(__dirname, '..', '..', 'data', 'shows.json');
 
@@ -194,6 +195,15 @@ function createShowsWriteGuard(showsPath, options = {}) {
       const types = fillListedShowTypes(finalData.shows);
       if (types.typed.length) console.log(`shows-write-guard: set type on ${types.typed.length} listed show(s): ${types.typed.map((t) => `${t.id} (${t.status} -> ${t.type})`).join(', ')}`);
       if (types.unresolved.length) console.log(`::warning::shows-write-guard: ${types.unresolved.length} listed show(s) have no type and nothing says which (validate-market-expansion will fail; set it by a fix plan): ${types.unresolved.map((t) => `${t.id} (${t.status})`).join(', ')}`);
+      // A live show whose same-title, same-market production was itself a
+      // revival, or ran 3+ years earlier, is a revival (BRO-7354,
+      // revival-title-gap.js): set it here, at every writer's
+      // save, instead of a daily sweep card per show. Kill switch:
+      // REVIVAL_TITLE_GAP_DISABLED=true (the revival-unverified sweep still reports).
+      if (process.env.REVIVAL_TITLE_GAP_DISABLED !== 'true') {
+        const revived = resolveTitleGapRevivals(finalData.shows);
+        if (revived.length) console.log(`${revived.length > 5 ? '::warning::' : ''}shows-write-guard: set isRevival on ${revived.length} show(s) from an earlier same-title production: ${revived.map((r) => `${r.id} (${r.rule}: after ${r.priorId}, ${r.gapYears}y)`).join(', ')}`);
+      }
       // A person's openingDate correction outlives every writer (BRO-4911).
       const restored = restoreHumanCorrectedOpeningDates(finalData.shows);
       if (restored.length) console.log(`::warning::shows-write-guard: kept human-corrected openingDate for ${restored.map((r) => `${r.id} (${r.from} -> ${r.to})`).join(', ')}`);
