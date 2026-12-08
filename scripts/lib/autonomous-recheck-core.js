@@ -608,6 +608,11 @@ const AUTOCLOSE_STRONG_FORMS = Object.freeze([
   /^node scripts\/check-health-row-absent\.js\b/,
   /^node scripts\/check-alert-condition-absent\.js\b/,
   /^node scripts\/check-attribution-gap-clear\.js\b/,
+  // BRO-7654: the root-cause card's own acceptance, written by the detector ("passes once 21 quiet days go by").
+  // Exit 0 only when the class had no new card for its quiet days; exit 3 (stale snapshot, no opening yet) is
+  // 'unverifiable'. Never L1-early (recheck-level SCHEDULED_CMD_RES), so it only closes on or after RECHECK-AFTER.
+  // Without it, 9 root-cause cards passed and were still handed to a worker as a "weak test" (2026-11-23..12-08).
+  /^node scripts\/recurrence-detector\.js --check-class \S+(?: --quiet)?$/,
 ]);
 
 // BRO-6853: the recheck's own hand-off comment starts with this marker.
