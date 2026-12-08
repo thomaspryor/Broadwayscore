@@ -54,13 +54,14 @@ function closingDetail(c) {
   return bits.join(' ');
 }
 
-const pctText = (n) => `${n}%`;
+// A negative recoupment estimate reads as nonsense to a reader ("-3% of capitalization"), so say below zero.
+const estimateText = (n) => (n < 0 ? 'below zero' : `${n}% of capitalization`);
 function figureDetail(f) {
   const bits = [];
   if (f.cap) bits.push(`Capitalization ${capText(f.cap)}${f.cap.was != null ? ` (we had ${capText({ value: f.cap.was, upTo: f.cap.wasUpTo })})` : ''}.`);
   if (f.nut) bits.push(`Running cost about ${esc(usd(f.nut.value))} a week${f.nut.was != null ? ` (we had ${esc(usd(f.nut.was))})` : ''}.`);
   if (f.outlets.length) bits.push(`Source: ${f.outlets.map(esc).join(', ')}.`);
-  if (f.move) bits.push(`Our recoupment estimate moved from ${pctText(f.move.from)} to ${pctText(f.move.to)} of capitalization.`);
+  if (f.move) bits.push(`Our recoupment estimate moved from ${estimateText(f.move.from)} to ${estimateText(f.move.to)}.`);
   return bits.join(' ');
 }
 
@@ -90,7 +91,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
     parts.push(section('New figures', s.figures.map((f) => row(f.url, f.title, figureDetail(f))).join('') + more(issue.totals.figures, s.figures.length)));
   }
   if (s.moves.length) {
-    parts.push(section('Biggest estimate moves', s.moves.map((m) => row(m.url, m.title, `Our recoupment estimate went from ${m.from}% to ${m.to}% of capitalization (${m.delta > 0 ? '+' : ''}${m.delta} points)${m.reason === 'box office' ? ', with its cost figures unchanged' : `, on a new ${m.reason} figure`}.`)).join('') + more(issue.totals.moves, s.moves.length)));
+    parts.push(section('Biggest estimate moves', s.moves.map((m) => row(m.url, m.title, `Our recoupment estimate went from ${estimateText(m.from)} to ${estimateText(m.to)} (${m.delta > 0 ? '+' : ''}${m.delta} points)${m.reason === 'box office' ? ', with its cost figures unchanged' : `, on a new ${m.reason} figure`}.`)).join('') + more(issue.totals.moves, s.moves.length)));
   }
   if (issue.stat) {
     parts.push(section('One number', `<div style="color:${T.text};font-size:15px;line-height:1.6">Of the ${issue.stat.total} closed Broadway shows with a final money label, ${issue.stat.recouped} recouped (${issue.stat.pct}%).</div>`));

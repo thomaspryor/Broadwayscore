@@ -384,3 +384,14 @@ test('capitalization date is never read out of a URL (CLAUDE.md rule 3)', () => 
   assert.equal(L.capitalizationPublishedDate('Broadway Journal: up to $9M. https://example.com/2026-11-15/story'), null);
   assert.equal(L.capitalizationPublishedDate('Broadway Journal (Nov 23, 2026): $12M. https://example.com/2025-01-02/x'), '2026-11-23');
 });
+
+test('a negative recoupment estimate reads "below zero", never "-3% of capitalization"', () => {
+  const issue = L.buildIssue({ commercial: {}, shows: [], snapshot: null, window: W });
+  issue.quiet = false;
+  issue.sections.figures = [{ slug: 'x', title: 'X', url: 'https://broadwayscorecard.com/show/x', cap: null, nut: null, outlets: [], move: { from: 26, to: -3 } }];
+  issue.sections.moves = [{ slug: 'y', title: 'Y', url: 'https://broadwayscorecard.com/show/y', from: 10, to: -4, delta: -14, reason: 'box office' }];
+  const html = renderHtml(issue);
+  assert.match(html, /moved from 26% of capitalization to below zero\./);
+  assert.match(html, /went from 10% of capitalization to below zero \(-14 points\)/);
+  assert.doesNotMatch(html, /-\d+% of capitalization/);
+});
