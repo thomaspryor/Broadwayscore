@@ -44,7 +44,7 @@ function budgetRuleText() {
 }
 
 function reportBackLine(cardId = 'BRO-N') {
-  return `REPORT-BACK: as your final action (finished, landed, refused, or stopped at BUDGET), call mcp__claude-code-remote__send_message (never SendMessage, which does not reach the parent) with session_id "@parent" and one line starting REPORT-BACK ${cardId}: then card, outcome, land run URL`;
+  return `REPORT-BACK: as your final action (finished, landed, refused, or stopped at BUDGET), call mcp__claude-code-remote__send_message (never SendMessage, which does not reach the parent) with session_id "@parent" and one line starting REPORT-BACK ${cardId}: then card, outcome, land run URL. If that send is refused, post the same line as a comment on ${cardId} and end. Never ask the owner to paste or relay anything`;
 }
 
 // Same normalisation the old jq rule used: non-strings are JSON text, trimmed, lowercased, a [1m] suffix dropped.
