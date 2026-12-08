@@ -331,3 +331,51 @@ test('BRO-8822: index load failures (transient, rate_limited, unconfirmed 5xx / 
   // a non-load error (the query itself refused) is still a refusal
   assert.equal(RE.indexLookupFailed('error', 'WAYBACK_CDX HTTP 400'), 'sent');
 });
+
+// BRO-8950: a pass whose search re-found a page that is no longer than our text answered "nothing better here".
+// Before, any found_unreadable restarted the count, so 846 historic reviews re-found the same page weekly forever.
+test('BRO-8950: found-but-no-better-text (not_longer / not_materially_longer / too_short / garbage) is a clean pass', () => {
+  const key = 'quiz-west-end-2018/telegraph--dominic-cavendish.json';
+  const noGain = (d, code, over = {}) => uf(d, { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, {
+    reason: 'url_found_unreadable', reviewKey: key,
+    detail: { ...uf(d).detail, methods: { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, foundUnreadable: [{ url: 'https://www.telegraph.co.uk/r', code, method: 'SLUG_GUESS' }] }, ...over,
+  });
+  for (const code of ['not_longer', 'not_materially_longer', 'too_short', 'garbage']) {
+    assert.equal(RE.cleanAttempt(noGain(1, code)).clean, true, code);
+    const ex = RE.routeExhaustion([noGain(15, code), noGain(8, code), noGain(1, code)], 'URL_FIND');
+    assert.equal(ex.exhausted, true, code);
+    assert.equal(ex.clean, 3);
+    // the method is done for progress, and the complete-pass ceiling no longer restarts on it
+    assert.deepEqual(UF.urlFindProgress([noGain(1, code)]).missing, []);
+    assert.equal(UF.urlFindEligibility([noGain(15, code), noGain(8, code), noGain(1, code)], { nowMs: NOW + 8 * DAY }).reason, 'url_find_exhausted');
+  }
+  // the same review before the fix: never exhausted, waits on the weekly unreadable cooldown forever
+  // (the found_unreadable methods stay missing)
+  const unattributed = noGain(1, 'not_longer');
+  unattributed.detail = { ...unattributed.detail, foundUnreadable: [{ url: 'https://www.telegraph.co.uk/r', code: 'not_longer' }] };
+  assert.equal(RE.cleanAttempt(unattributed).clean, true, 'rows written before foundUnreadable carried a method');
+});
+
+test('BRO-8950: walled finds stay waits; a mixed find, login-url-first teasers and more_candidates are not clean', () => {
+  const row = (fu, methods = { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, reviewKey = 'x-2018/telegraph--a.json') => uf(1, methods, {
+    reason: 'url_found_unreadable', reviewKey, detail: { ...uf(1).detail, methods, foundUnreadable: fu },
+  });
+  for (const code of ['bot_challenge', 'login_required', 'paywalled']) {
+    assert.equal(RE.cleanAttempt(row([{ url: 'u', code, method: 'SLUG_GUESS' }])).clean, false, code);
+    // and it still restarts the count (the link waits on a login)
+    assert.equal(RE.routeExhaustion([uf(9), uf(8), uf(7), row([{ url: 'u', code, method: 'SLUG_GUESS' }])], 'URL_FIND').clean, 0);
+  }
+  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }, { url: 'v', code: 'paywalled', method: 'SLUG_GUESS' }])).clean, false);
+  // an unattributed walled link poisons every found_unreadable method
+  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }, { url: 'v', code: 'paywalled' }])).clean, false);
+  // a found_unreadable with no record of what was found is never guessed an answer
+  assert.equal(RE.cleanAttempt(row([])).clean, false);
+  // washpost / newyorker: the free read of a teaser code is the teaser; the login reads it (BRO-8630)
+  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }], undefined, 'x-2018/washpost--a.json')).clean, false);
+  // a method that still had candidates left is not an answer
+  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }], { ...allAnswered, SLUG_GUESS: 'found_unreadable', AGG_LINK: 'more_candidates' })).clean, false);
+  // no-gain on an archive index still needs the OTHER archive to have answered (BRO-8862)
+  const ccErr = { ...allAnswered, WAYBACK_CDX: 'found_unreadable', COMMON_CRAWL: 'error' };
+  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'WAYBACK_CDX' }], ccErr)).clean, false);
+  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'WAYBACK_CDX' }], { ...allAnswered, WAYBACK_CDX: 'found_unreadable' })).clean, true);
+});
