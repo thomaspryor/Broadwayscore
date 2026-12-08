@@ -1,24 +1,5 @@
 [
   {
-    "recordedAt": "2026-12-05T14:41:58.960Z",
-    "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
-    "newFile": "thestage--unknown.json",
-    "ok": false,
-    "file": "thestage--john-murphy.json",
-    "reason": "stale-flag-on-existing-file",
-    "detail": {
-      "existingUrl": "https://www.thestage.co.uk/reviews/cinderella-review-lyceum-theatre-sheffield",
-      "existingFlags": {
-        "wrongProduction": true,
-        "wrongShow": false,
-        "wrongProductionAutoCleared": false
-      },
-      "existingPublishDate": "2026-12-02",
-      "incomingUrl": "https://www.thestage.co.uk/reviews/cinderella-a-fairytale-review-bristol-old-vic-sally-cookson-adam-peck",
-      "incomingPublishDate": null
-    }
-  },
-  {
     "recordedAt": "2026-12-05T14:43:20.085Z",
     "showId": "nine-night-off-west-end-2026",
     "newFile": "whatsonstage--unknown.json",
@@ -9496,6 +9477,25 @@
       },
       "existingPublishDate": "2026-09-22",
       "incomingUrl": "https://www.whatsonstage.com/news/review-nine-night-national-theatre_46445/",
+      "incomingPublishDate": null
+    }
+  },
+  {
+    "recordedAt": "2026-12-08T17:49:41.750Z",
+    "showId": "pinocchio-globe-off-west-end-2026",
+    "newFile": "thestage--unknown.json",
+    "ok": false,
+    "file": "thestage--fergus-morgan.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-kings-theatre-edinburgh",
+      "existingFlags": {
+        "wrongProduction": true,
+        "wrongShow": false,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-12-02",
+      "incomingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-globe-theatre-shakespeares-globe-london",
       "incomingPublishDate": null
     }
   }
