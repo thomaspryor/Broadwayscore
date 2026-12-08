@@ -620,7 +620,8 @@ const { RECHECK_HANDOFF_MARKER } = require('./recheck-stamp.js');
 // Script-written comments that say nothing about the card being worked.
 // Exact markers only (BRO-6853 review): a generic [tag-with-hyphen] pattern also matches
 // reopen/park/follow-up notes that mean the card was worked.
-const IGNORABLE_COMMENT_RE = /^(?:\*\*Re-arm \(auto\b|Auto-closed by the nightly acceptance re-check|\[auto-fix-attempted:)/;
+// BRO-8995: the one-off dated-card batch's "left it open" note is a check report, not work.
+const IGNORABLE_COMMENT_RE = /^(?:\*\*Re-arm \(auto\b|Auto-closed by the nightly acceptance re-check|\[auto-fix-attempted:|Giant dated-card batch \(BRO-8995\) ran this card's check)/;
 function isRecheckIgnorableComment(body) {
   const text = String(body || '').trimStart();
   return text.startsWith(RECHECK_HANDOFF_MARKER) || IGNORABLE_COMMENT_RE.test(text) || isFilerRefreshComment(text);
