@@ -169,18 +169,24 @@ test('readyShowIds (BRO-8927): opened within 2 days, push markets only, readines
     { showId: 'a-2026' }, { showId: 'a-2026' }, { showId: 'b-2026' }, { showId: 'c-2026' }, { showId: 'c-2026' },
     { showId: 'd-2026' }, { showId: 'd-2026' }, { showId: 'e-2025' }, { showId: 'e-2025' }, { showId: 'f-2026' }, { showId: 'f-2026' },
   ];
-  const ids = readyShowIds({ shows, reviews, now: NOW, evaluate });
-  assert.deepEqual(ids, ['a-2026', 'c-2026']); // b opened 51h ago, d is off-broadway, e opened long ago, f has no date
-  assert.deepEqual(seen, [[2, 'broadway'], [2, 'west-end']]);
+  const ids = readyShowIds({ shows: shows.map(s => ({ status: 'open', ...s })), reviews, now: NOW, evaluate });
+  assert.deepEqual(ids, ['a-2026', 'c-2026']); // b is in the 2-day calendar window but has one review; d is off-broadway, e opened long ago, f has no date
+  assert.deepEqual(seen, [[2, 'broadway'], [1, 'broadway'], [2, 'west-end']]);
 });
 
 test('readyShowIds (BRO-8927): uses the real broadcast readiness rule, so an under-reviewed show is held', () => {
   const { evaluateBroadcastReadiness } = require('./broadcast-readiness.js');
-  const ids = readyShowIds({ shows, reviews: [{ showId: 'a-2026', llmScore: 80 }], now: NOW, evaluate: evaluateBroadcastReadiness });
+  const ids = readyShowIds({ shows: shows.map(s => ({ status: 'open', ...s })), reviews: [{ showId: 'a-2026', llmScore: 80 }], now: NOW, evaluate: evaluateBroadcastReadiness });
   assert.deepEqual(ids, []);
 });
 
-test('readyShowIds (BRO-8927): a show opening more than a day ahead is not a candidate', () => {
-  const future = [{ id: 'z', category: 'broadway', openingDate: '2026-10-29' }];
+test('readyShowIds (BRO-8927): closed or cancelled shows and shows opening tomorrow are not candidates; opening today is', () => {
+  const mk = (id, status, openingDate) => ({ id, category: 'broadway', status, openingDate });
+  const list = [mk('t', 'upcoming', '2026-10-26'), mk('x', 'closed', '2026-10-26'), mk('n', 'cancelled', '2026-10-26')];
+  assert.deepEqual(readyShowIds({ shows: list, reviews: [], now: NOW, evaluate: () => ({ ready: true }) }), ['t']);
+});
+
+test('readyShowIds (BRO-8927): a show opening tomorrow is not a candidate', () => {
+  const future = [{ id: 'z', category: 'broadway', status: 'upcoming', openingDate: '2026-10-27' }];
   assert.deepEqual(readyShowIds({ shows: future, reviews: [], now: NOW, evaluate: () => ({ ready: true }) }), []);
 });

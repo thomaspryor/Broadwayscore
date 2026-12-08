@@ -157,6 +157,11 @@ function runOutcome(run) {
  * @param {{shows:object[], reviews:object[], now?:number, evaluate:(rows:object[], category:string)=>{ready:boolean}}} o
  * @returns {string[]} show ids
  */
+/** America/New_York calendar day (YYYY-MM-DD) of an instant, so "opened today" matches the broadcast path. */
+function etDay(ms) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+}
+
 function readyShowIds({ shows, reviews, now = Date.now(), evaluate }) {
   const byShow = new Map();
   for (const r of reviews) {
@@ -167,8 +172,10 @@ function readyShowIds({ shows, reviews, now = Date.now(), evaluate }) {
   for (const s of shows) {
     const category = s.category || 'broadway';
     if (!PUSH_CATEGORIES.has(category)) continue;
-    const opened = Date.parse(`${String(s.openingDate || '').slice(0, 10)}T12:00:00Z`);
-    if (Number.isNaN(opened) || now - opened > 2 * DAY_MS || opened - now > DAY_MS) continue;
+    // Same filter as opening-night-broadcast.yml's find step: open or upcoming, opened today or earlier.
+    if (s.status !== 'open' && s.status !== 'upcoming') continue;
+    const day = String(s.openingDate || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > etDay(now) || day < etDay(now - 2 * DAY_MS)) continue;
     if (evaluate(byShow.get(s.id) || [], category).ready) out.push(s.id);
   }
   return out;
