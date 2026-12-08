@@ -75,6 +75,13 @@ function decide({ event, ref, release, pinHours, pin, now }) {
         summary: live ? `Pin to ${pin.ref} released; deploying main.` : 'No live pin; deploying main.',
       };
     }
+    if (pinHours !== undefined && pinHours !== '' && Number(pinHours) === 0) {
+      return {
+        skip: false, effectiveRef: target, newPin: null,
+        reason: `dispatch of ${target} with pin_hours=0 (no pin)`,
+        summary: `Deploying ${target} WITHOUT a pin (pin_hours=0): the next automatic run will replace it.`,
+      };
+    }
     const hours = parseHours(pinHours);
     const newPin = { ref: target, until: new Date(t + hours * 3600 * 1000).toISOString() };
     return {
@@ -111,7 +118,18 @@ async function api(path) {
 
 // Returns the pin ({ref, until}) or null when the alias deployment has none.
 // Throws on API errors so callers can fail safe.
-async function readCurrentPin() {
+async function readCurrentPin(attempts = 3) {
+  let last;
+  for (let i = 1; i <= attempts; i++) {
+    try { return await readCurrentPinOnce(); } catch (err) {
+      last = err;
+      if (i < attempts) await new Promise((r) => setTimeout(r, 3000 * i));
+    }
+  }
+  throw last;
+}
+
+async function readCurrentPinOnce() {
   const a = await api(`/v4/aliases/${DOMAIN}`);
   const id = a.deploymentId || (a.deployment && a.deployment.id);
   if (!id) throw new Error('alias has no deployment');
@@ -157,6 +175,7 @@ async function main(argv) {
     }
     if (readError) {
       // Fail safe: an automatic run that cannot tell must not overwrite a possible pin.
+      out('read_error', true);
       out('skip', true); out('ref', 'main'); out('pin_ref', ''); out('pin_until', '');
       out('reason', `could not read pin (${readError})`);
       out('summary', `Skipped: could not read the demo pin (${readError}). Failing safe; the next run retries.`);
@@ -175,6 +194,11 @@ async function main(argv) {
   process.exit(2);
 }
 
-if (require.main === module) main(process.argv.slice(2));
+if (require.main === module) {
+  main(process.argv.slice(2)).catch((err) => {
+    console.error(`demo-pin: unexpected error: ${err && err.message}`);
+    process.exit(3);
+  });
+}
 
 module.exports = { decide, isLive, parseHours, pinFromMeta, META_REF, META_UNTIL, DEFAULT_HOURS };

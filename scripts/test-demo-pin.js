@@ -51,6 +51,11 @@ t('a new dispatch of a different branch replaces the pin', () => {
   const d = decide({ event: 'workflow_dispatch', ref: 'other', pin: live, now });
   assert.strictEqual(d.newPin.ref, 'other');
 });
+t('pin_hours=0 deploys the branch without pinning', () => {
+  const d = decide({ event: 'workflow_dispatch', ref: 'b', pinHours: '0', pin: {}, now });
+  assert.strictEqual(d.newPin, null);
+  assert.strictEqual(d.effectiveRef, 'b');
+});
 t('isLive handles junk', () => {
   assert.strictEqual(isLive(null, now), false);
   assert.strictEqual(isLive({ ref: 'x', until: 'garbage' }, now), false);

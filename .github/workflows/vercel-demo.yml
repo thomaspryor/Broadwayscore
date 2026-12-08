@@ -52,6 +52,7 @@ jobs:
       pin_ref: ${{ steps.decide.outputs.pin_ref }}
       pin_until: ${{ steps.decide.outputs.pin_until }}
       summary: ${{ steps.decide.outputs.summary }}
+      read_error: ${{ steps.decide.outputs.read_error }}
     steps:
       # The commit of this workflow file itself (main for schedule/push, the --ref
       # branch for a dispatch), never the dispatched `ref` input: that feature
@@ -78,6 +79,23 @@ jobs:
             echo ""
             echo "$(grep '^summary=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2-)"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # An unreadable pin (after 3 tries) skips the run so a pin is never
+      # overwritten blind, but it must be loud: red run + the usual alert.
+      - name: Fail loudly if the pin could not be read
+        if: steps.decide.outputs.read_error == 'true'
+        run: |
+          echo "::error::Could not read the demo pin from Vercel after 3 tries; skipped this run (failing safe). Check VERCEL_TOKEN and the alias."
+          exit 1
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Demo Pin Gate Failed'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
+          resend_api_key: ${{ secrets.RESEND_API_KEY }}
+          owner_email: ${{ secrets.OWNER_EMAIL }}
 
   deploy-demo:
     needs: gate
@@ -356,10 +374,12 @@ jobs:
 
       - name: Write deploy summary
         if: always()
+        env:
+          PIN_SUMMARY: ${{ needs.gate.outputs.summary }}
         run: |
           echo "## Demo Site Deployment" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Pin:** ${{ needs.gate.outputs.summary }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Pin:** $PIN_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
           if [ -n "${{ steps.deploy.outputs.url }}" ]; then
             echo "**Demo URL:** https://demo.broadwayscorecard.com" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"

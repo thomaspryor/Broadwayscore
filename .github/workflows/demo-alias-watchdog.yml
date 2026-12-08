@@ -53,14 +53,14 @@ jobs:
           # putting demoPinRef/demoPinUntil on the aliased deployment's meta
           # (scripts/lib/demo-pin.js). While that pin is live the alias is
           # exactly where it should be, so do nothing. If the pin cannot be
-          # read (API hiccup), also do nothing: healing to main on a read
+          # read (API hiccup), also do nothing (but fail so it is seen): healing to main on a read
           # error would undo a deliberate pin, which is the bug this fixes.
           # An expired or absent pin falls through to the normal main check.
           status=0
           PIN_JSON=$(node scripts/lib/demo-pin.js current) || status=$?
           if [ "$status" -ne 0 ]; then
-            echo "::warning::Could not read the demo pin (exit $status); leaving the alias alone this run."
-            exit 0
+            echo "::error::Could not read the demo pin (exit $status) after retries; leaving the alias alone this run and failing so the alert fires."
+            exit 1
           fi
           echo "Demo pin state: $PIN_JSON"
           if echo "$PIN_JSON" | node -e "process.exit(JSON.parse(require('fs').readFileSync(0,'utf8')).live ? 0 : 1)"; then
