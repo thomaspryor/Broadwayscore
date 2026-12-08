@@ -109,3 +109,8 @@ test('the search patterns are Broadway production names only (no tour or develop
     assert.doesNotMatch(p, /tour|development|national/i);
   }
 });
+test('a show whose every filing failed to load is not marked searched (it is retried first next week)', () => {
+  assert.equal(m.searchCompleted(0, 0), true);
+  assert.equal(m.searchCompleted(3, 1), true);
+  assert.equal(m.searchCompleted(3, 0), false);
+});

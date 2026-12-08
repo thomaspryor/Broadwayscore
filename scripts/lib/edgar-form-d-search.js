@@ -145,6 +145,11 @@ function orderTargets(shows, searchedAt = {}) {
   return [...shows].sort((a, b) => (last(a) - last(b)) || (open(b) - open(a)) || 0);
 }
 
+/** A search counts as done (stamped in the ledger) unless EDGAR listed filings and every one failed to load. */
+function searchCompleted(filingCount, loadedCount) {
+  return filingCount === 0 || loadedCount > 0;
+}
+
 /** True once maxMinutes have passed since startMs. */
 function deadlinePassed(startMs, maxMinutes, nowMs = Date.now()) {
   return Number.isFinite(maxMinutes) && nowMs - startMs >= maxMinutes * 60000;
@@ -152,5 +157,5 @@ function deadlinePassed(startMs, maxMinutes, nowMs = Date.now()) {
 
 module.exports = {
   entityMatchesShow, filingInWindow, filingCapitalization, needsCapitalization, pickBestFiling, buildPendingRow, tokens,
-  BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed, searchable,
+  BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed, searchable, searchCompleted,
 };

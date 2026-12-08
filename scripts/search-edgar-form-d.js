@@ -20,7 +20,7 @@ const { isCommercialScope } = require('./lib/commercial-scope');
 const { carryHumanReviewHold } = require('./lib/commercial-apply-gate');
 const { searchFormDFilings, parseFormDFiling } = require('./lib/sec-edgar-scraper');
 const {
-  needsCapitalization, pickBestFiling, buildPendingRow, BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed, searchable,
+  needsCapitalization, pickBestFiling, buildPendingRow, BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed, searchable, searchCompleted,
 } = require('./lib/edgar-form-d-search');
 
 const DATA = path.join(__dirname, '..', 'data');
@@ -87,7 +87,8 @@ async function main() {
       try { candidates.push({ filing, parsed: await parseFormDFiling(filing.filingUrl) }); } catch { /* unreadable filing: skip */ }
     }
     report.searched.push({ id: show.id, title: show.title, filings: filings.length });
-    stampSearched(show.id);
+    // Every filing fetch failing (SEC throttling) is a failed search too: leave it unstamped so it is retried first.
+    if (searchCompleted(filings.length, candidates.length)) stampSearched(show.id);
     console.log(`  searched ${show.id}: ${filings.length} Form D filing(s) under the show name`);
     const hit = pickBestFiling(show, candidates);
     if (!hit) continue;
