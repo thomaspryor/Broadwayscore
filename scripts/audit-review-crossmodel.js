@@ -333,11 +333,22 @@ function judge(rec) {
   out.belongs = vote((m) => (m.reviewsProduction === 'yes' ? true : m.reviewsProduction === 'no' ? false : null), true);
   return out;
 }
-/** Tier of the registry outlet whose domain is the url's site, by the current host() (null when none). */
-function tierFor(url, reg) {
-  const h = host(url); if (!h) return null;
-  const o = Object.values(reg || {}).find((v) => v && v.domain && host(`https://${v.domain}`) === h);
-  return o ? (o.tier ?? null) : null;
+// Shared blog platforms host many unrelated outlets: compare their full hostname, not the platform.
+const SHARED_PLATFORM = /(^|\.)(blogspot\.[a-z.]+|substack\.com|wordpress\.com|wixsite\.com|medium\.com|tumblr\.com|squarespace\.com|weebly\.com)$/;
+const siteKey = (u) => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return SHARED_PLATFORM.test(h) ? h : host(u); } catch (_) { return ''; } };
+/**
+ * Tier of the registry outlet whose domain is the url's site (null when none). Several outlets can
+ * share a domain (telegraph 1 / sunday-telegraph 3): prefer the one named like `outlet`, else the
+ * highest tier, so the answer never depends on registry order.
+ */
+function tierFor(url, reg, outlet) {
+  const h = siteKey(url); if (!h) return null;
+  const hits = Object.entries(reg || {}).filter(([, v]) => v && v.domain && siteKey(`https://${v.domain}`) === h && v.tier != null);
+  if (!hits.length) return null;
+  const ok = outletKey(outlet || '');
+  const exact = ok ? hits.filter(([k, v]) => outletKey(k.replace(/-/g, ' ')) === ok || (v.name && outletKey(v.name) === ok)) : [];
+  const named = exact.length || !outlet ? exact : hits.filter(([k, v]) => sameOutlet(k.replace(/-/g, ' '), outlet) || (v.name && sameOutlet(v.name, outlet)));
+  return Math.min(...(named.length ? named : hits).map(([, v]) => v.tier));
 }
 /**
  * Pure (BRO-6018): re-judge stored completeness rows against today's reviews and registry.
@@ -351,9 +362,14 @@ function rematchRows(rows, rvByShow, reg) {
   for (const r of rows) {
     const ours = rvByShow.get(r.id) || [];
     for (const x of r.found) {
-      const have = ours.some((o) => (o.url && host(o.url) === host(x.url) && host(x.url)) || sameOutlet(o.outlet, x.outlet));
-      if (x.inOurs && !have) { x.inOurs = false; x.rematched = true; } else if (!x.inOurs && have) { x.inOurs = true; x.recovered = true; }
-      if (reg) x.tierHint = tierFor(x.url, reg);
+      const k = siteKey(x.url);
+      const have = ours.some((o) => (o.url && k && siteKey(o.url) === k) || sameOutlet(o.outlet, x.outlet));
+      if (x.inOurs && !have) { x.inOurs = false; x.rematched = true; delete x.recovered; } else if (!x.inOurs && have) { x.inOurs = true; x.recovered = true; delete x.rematched; }
+      if (reg) {
+        const t = tierFor(x.url, reg, x.outlet);
+        if ((x.tierHint === 1 || x.tierHint === 2) && t == null) rematchRows.droppedT12 = (rematchRows.droppedT12 || 0) + 1;
+        x.tierHint = t;
+      }
     }
   }
   return rows;
@@ -417,6 +433,7 @@ function cmdReport() {
       R.pageErrors = bad;
     }
   }
+  if (rematchRows.droppedT12) console.error(`note: ${rematchRows.droppedT12} stored T1/T2 row(s) have no registry outlet for their host now and leave the T1/T2 rate (add the outlet's domain to the registry if real)`);
   if (arg('json')) { console.log(JSON.stringify(res, null, 2)); return; }
   for (const [c, r] of Object.entries(res)) { console.log(`\n## ${c}`); if (r.completeness) console.log('completeness', JSON.stringify(r.completeness, null, 1)); if (r.pages) console.log('pages', JSON.stringify(r.pages, null, 1)); }
 }
@@ -492,7 +509,7 @@ function cmdInventory() {
   for (const c of cs) { const rows = shows.filter(cohortFilter(c)); const w = rows.filter((s) => rv.has(s.id)); console.log(`${c}\tshows ${rows.length}\twith reviews ${w.length}\treviews ${w.reduce((a, s) => a + rv.get(s.id).length, 0)}`); }
 }
 
-module.exports = { rematchRows, tierFor, host };
+module.exports = { rematchRows, tierFor, host, siteKey };
 if (require.main === module) (async () => {
   const { hasHelpFlag } = require('./lib/cli-help.js');
   if (hasHelpFlag(process.argv.slice(2))) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 24).join('\n')); return; }

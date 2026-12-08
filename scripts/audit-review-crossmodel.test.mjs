@@ -34,3 +34,17 @@ test('a small .co.uk blog stored with a tier-1 hint is re-tiered from the regist
   assert.equal(tierFor('https://www.telegraph.co.uk/theatre/x', reg), 1);
   assert.equal(tierFor('https://www.theosthinktank.co.uk/comment/x', reg), null);
 });
+
+test('shared blog platforms are not one site; duplicate registry domains do not depend on order', () => {
+  const reg = { 'sunday-telegraph': { domain: 'telegraph.co.uk', tier: 3 }, telegraph: { domain: 'telegraph.co.uk', tier: 1 }, 'some-blog': { domain: 'aaa.blogspot.com', tier: 3 } };
+  assert.equal(tierFor('https://www.telegraph.co.uk/x', reg), 1);
+  assert.equal(tierFor('https://www.telegraph.co.uk/x', reg, 'Sunday Telegraph'), 3);
+  assert.equal(tierFor('https://bbb.blogspot.com/x', reg), null);
+  const rows = [{ id: 's', found: [{ url: 'https://bbb.blogspot.com/r', outlet: 'Bee Blog', inOurs: false, rematched: true }] }];
+  rematchRows(rows, new Map([['s', [{ url: 'https://aaa.blogspot.com/r', outlet: 'Aaa Reviews' }]]]), null);
+  assert.equal(rows[0].found[0].inOurs, false, 'another blogspot blog does not recover the miss');
+  const rows2 = [{ id: 's', found: [{ url: 'https://bbb.blogspot.com/r', outlet: 'Bee Blog', inOurs: false, rematched: true }] }];
+  rematchRows(rows2, new Map([['s', [{ url: 'https://bbb.blogspot.com/other', outlet: 'Bee Blog' }]]]), null);
+  assert.equal(rows2[0].found[0].inOurs, true);
+  assert.equal(rows2[0].found[0].rematched, undefined, 'stale rematched flag cleared on recovery');
+});
