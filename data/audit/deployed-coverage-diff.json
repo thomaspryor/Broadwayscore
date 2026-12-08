@@ -1,13 +1,119 @@
 {
-  "generatedAt": "2026-12-08T15:23:35.668Z",
+  "generatedAt": "2026-12-08T16:39:46.788Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 365,
-  "clean": 365,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "checked": 367,
+  "clean": 361,
+  "defective": 6,
+  "byType": {
+    "score-drift": 6,
+    "missing-from-prod": 1
+  },
+  "shows": [
+    {
+      "showId": "buena-vista-social-club-tour-2026",
+      "title": "Buena Vista Social Club",
+      "openingDate": "2026-09-12",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: orlando-sentinel"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.43 vs local 84.8 (Δ0.63)"
+        }
+      ],
+      "missingFromProd": [
+        "orlando-sentinel"
+      ],
+      "localCount": 8,
+      "deployedCount": 7,
+      "firstDefectAt": "2026-12-08T16:39:42.246Z"
+    },
+    {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "openingDate": "2026-12-07",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 67.75 vs local 68.08 (Δ0.33)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 13,
+      "firstDefectAt": "2026-12-08T16:39:42.246Z"
+    },
+    {
+      "showId": "wilderness-generation-regional-2026",
+      "title": "Wilderness Generation",
+      "openingDate": "2026-12-01",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 73.37 vs local 72.69 (Δ0.68)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-08T16:39:42.246Z"
+    },
+    {
+      "showId": "jumpers-off-west-end-2026",
+      "title": "Jumpers",
+      "openingDate": "2026-11-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 66.76 vs local 67.69 (Δ0.93)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-08T16:39:42.246Z"
+    },
+    {
+      "showId": "rope-off-broadway-2026",
+      "title": "Rope",
+      "openingDate": "2026-11-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 60.61 vs local 60.75 (Δ0.14)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 18,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-08T16:39:42.246Z"
+    },
+    {
+      "showId": "the-lion-king-1997",
+      "title": "The Lion King",
+      "openingDate": "1997-11-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.69 vs local 85.62 (Δ0.07)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 23,
+      "deployedCount": 24,
+      "firstDefectAt": "2026-12-08T16:39:42.246Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
