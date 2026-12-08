@@ -284,7 +284,10 @@ const CATCH_UP_NEVER = /broadcast|newsletter|email|mail|social|digest|reddit|not
 // A file name misses jobs like money-welcome.yml or btc-results-preview.yml (BRO-8902 drill 2026-12-08), so the
 // workflow's own text counts too: running any scripts/send-*.js, or a script that emails readers, is a send path.
 const SENDS_TO_PEOPLE_TEXT = /scripts\/(?:lib\/)?(?:send-[\w-]+|[\w-]*welcome[\w-]*|notify-feedback-outcomes)\.js/;
-function sendsToPeople(file, text) { return CATCH_UP_NEVER.test(file) || SENDS_TO_PEOPLE_TEXT.test(text || ''); }
+// Fail closed (ship-check 2026-12-08): any job holding an email, push or social-posting key may send, whatever its
+// scripts are called. Over-blocking only means that job waits for its next scheduled run.
+const SEND_CREDENTIAL_TEXT = /RESEND_API_KEY|EXPO_ACCESS_TOKEN|BUFFER_\w*TOKEN|REDDIT_\w*(?:SECRET|PASSWORD)/;
+function sendsToPeople(file, text) { return CATCH_UP_NEVER.test(file) || SENDS_TO_PEOPLE_TEXT.test(text || '') || SEND_CREDENTIAL_TEXT.test(text || ''); }
 function catchUpTargets({ released, workflows, runsSinceFrozen, cronsByFile, fromMs, toMs, fires, cap = CATCH_UP_CAP }) {
   const byFile = new Map(workflows.map((w) => [w.file, w]));
   const out = [];

@@ -352,4 +352,5 @@ test('catch-up skips every real workflow that runs a send script, whatever its f
   const r = f.catchUpTargets({ released: senders, workflows: senders.map(wf), runsSinceFrozen: new Map() });
   assert.deepEqual(r.targets, [], `send jobs a catch-up would fire: ${r.targets.join(', ')}`);
   assert.equal(f.sendsToPeople('update-x.yml', 'run: node scripts/update-x.js'), false, 'an ordinary job still catches up');
+  assert.equal(f.sendsToPeople('update-y.yml', 'env:\n  RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}'), true, 'holding an email key fails closed');
 });
