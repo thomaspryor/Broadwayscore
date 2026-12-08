@@ -29,6 +29,9 @@ If the source has not published yet, comment that on the card, pause it with `no
 ## 4. Close
 
 Nothing to land: the workflow already committed the data, and no worktree was made.
-Comment the Outcome (what you checked, the output) and set the card Done with `node scripts/linear-brain.js update <id> --state Done --comment "<Outcome + PR-EVIDENCE: merged deployed checked (<commit url>)>"`. Final reply, one line: `WORKER RESULT: annual annual-pulitzer-dl-nydccc <done|paused|failed: reason>`.
+Comment the Outcome (what you checked, the output) and set the card Done with `node scripts/linear-brain.js update <id> --state Done --comment "<Outcome + PR-EVIDENCE: merged deployed checked (<commit url>)>"`. 
+## 5. Reply
+
+One line: `WORKER RESULT: annual annual-pulitzer-dl-nydccc <done|paused|failed: reason>`.
 
 Background and edge cases (ties, no-award years, off-Broadway winners): `memory/awards-annual-update.md`. That file's hand-edit steps are the pre-automation path; the scrapers replaced them.

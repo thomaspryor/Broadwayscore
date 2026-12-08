@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/enrich-awards-with-precursors.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs checks the annual awards docs against its flags
+      - 'scripts/enrich-olivier-awards.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
+      - 'scripts/scrape-tony-nominees.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/send-weekly-scraper-cost-email.js' # BRO-8974: tests/unit/scraper-cost-summary-handoff.test.mjs covers it
       - 'scripts/call-sheet-rows.js' # BRO-8681: scripts/call-sheet-rows.test.mjs covers it
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
