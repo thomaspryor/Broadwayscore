@@ -96,7 +96,8 @@ async function main(argv = process.argv.slice(2)) {
   if (!ids.length) return 0;
 
   const { fetchLinearIssuesByIdentifier } = require('./lib/linear-recheck-source.js');
-  const { verifiabilityForCard, isStrongAutoCloseCommand } = require('./lib/autonomous-recheck-core.js');
+  const { verifiabilityForCard, isStrongAutoCloseCommand, commentsAfterStampBlockClose } = require('./lib/autonomous-recheck-core.js');
+  const { lastStampIndex } = require('./lib/recheck-past-date.js');
   const { hasHeldParkLine } = require('./lib/headless-dispatchability.js');
   const prepass = require('./lib/verify-prepass-guard.js');
   const fetched = await fetchLinearIssuesByIdentifier(null, ids);
@@ -124,7 +125,9 @@ async function main(argv = process.argv.slice(2)) {
       }
       const sha = checkout ? checkout.sha : null;
       const prepassed = cmd ? prepass.isPrepassed(cmd, [card.notes, ...(card.comments || [])]) : false;
-      const d = rules.decide({ cmd, strong: isStrongAutoCloseCommand(cmd), prepassed, result, stampAtMs: stampAtMsOf(card), nowMs: Date.now() });
+      const comments = Array.isArray(card.comments) ? card.comments : [];
+      const commentedAfterStamp = commentsAfterStampBlockClose(comments.slice(lastStampIndex(comments) + 1));
+      const d = rules.decide({ cmd, strong: isStrongAutoCloseCommand(cmd), prepassed, commentedAfterStamp, result, stampAtMs: stampAtMsOf(card), nowMs: Date.now() });
       const row = { ...base, action: d.action, why: d.why, command: cmd, result: result ? result.status : null, detail: result ? String(result.detail || '').slice(0, 400) : null, sha, excluded: null };
       let out = { ok: true, error: null };
       if (apply) {
