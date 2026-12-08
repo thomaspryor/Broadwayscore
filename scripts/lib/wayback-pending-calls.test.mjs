@@ -59,3 +59,24 @@ test('backlog-forecast build() reports calls, not files, from a real queue direc
   assert.match(r.line, /\b1 CDX calls?\b/, r.line);
   fs.rmSync(home, { recursive: true, force: true });
 });
+
+test('parity: pendingCalls before a drain equals the CDX calls the real drainPrefixQueue makes (reviewer class guard)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wq-parity-'));
+  const qd = path.join(dir, 'queue'); fs.mkdirSync(qd, { recursive: true });
+  const qs = [
+    Q('variety.com/2016/legit/', { tok: 'hamilton' }), Q('variety.com/2016/legit/', { tok: 'waitress' }), // one merged call
+    Q('variety.com/2016/legit/', { tok: 'shuffle', from: '20160301' }), // same prefix, other window: own call
+    Q('vulture.com/2016/', { tok: 'a' }), Q('vulture.com/2016/', { tok: 'a' }), // same query twice: one call
+    Q('theguardian.com/stage/'), // over-broad: never asked
+    Q('observer.com/2016/'), // answered already: never asked
+  ];
+  qs.forEach((q, i) => fs.writeFileSync(path.join(qd, `f${i}.json`), JSON.stringify(legacy(q, `s${i}`))));
+  W.writePrefixCache(Q('observer.com/2016/'), { status: 'ok', body: '' }, { dir });
+  const expected = W.pendingCalls(W.listQueue({ dir }), { cacheRead: (q) => W.readPrefixCache(q, { dir }), refused: W.refusedHosts({ dir }) });
+  let calls = 0;
+  const stats = await W.drainPrefixQueue({ dir, budgetMs: 60000, fetchText: async () => { calls++; return ''; } });
+  assert.equal(expected, 3);
+  assert.equal(calls, expected, JSON.stringify(stats));
+  assert.equal(stats.ok, expected);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
