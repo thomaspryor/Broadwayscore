@@ -498,6 +498,12 @@ test('BRO-9022: a refused send_message (untrusted device) plus a REPORT-BACK car
   assert.equal((await atStop([...readOnly, refused, mcpUuid])).code, 2, 'an MCP comment must name the card it went on');
 });
 
+test('BRO-9022: linear-brain.js still prints the success line isCardReportBack reads', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'scripts', 'linear-brain.js'), 'utf8');
+  assert.match(src, /ISSUE-UPDATED: \$\{issue\.identifier\}/, 'linear-brain.js update must keep printing ISSUE-UPDATED: BRO-N');
+  assert.match(src, /commented \? ' — commented' : ''/, "linear-brain.js update must keep printing ' — commented' only when the comment posted");
+});
+
 test('BRO-8544: only the parent counts when its id is known; other enqueues and the dispatch prompt are ignored', async () => {
   const other = peerMsg(W1.id, 'FYI from a sibling');
   assert.equal((await atStop([queuedPrompt, { queue: 'enqueue', content: other, ts: OLD }])).code, 0);
