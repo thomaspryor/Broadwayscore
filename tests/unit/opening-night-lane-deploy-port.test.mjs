@@ -167,7 +167,7 @@ function publishWith(live, { timeoutMs = 60_000, withdrawn } = {}) {
 test('publish hands the deploy port the batch URLs; verified-live comes from the site fetch', async () => {
   const h = publishWith((t) => (t >= 30_000 ? doc(1) : doc()));
   const res = await h.run();
-  assert.deepEqual(h.deployed[0], { show: SHOW, night: '2026-10-30', expectedUrls: [U(1)], expectedScores: { [U(1)]: 80 } }); // BRO-9013: the watchdog checks the score too
+  assert.deepEqual(h.deployed[0], { show: SHOW, night: '2026-10-30', expectedUrls: [U(1)], expectedScores: {} }); // BRO-9013: only a rescored row carries a score to check
   assert.equal(res.verified.length, 1);
   assert.equal(res.timedOut, false);
   assert.equal(res.ms, 30_000, 'live-at is the first poll that saw the URL, not the dispatch');

@@ -101,6 +101,11 @@ jobs:
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
 
+      # BRO-9013: a replaced lane write dispatched after this checkout may need data this run lacks; lane-carry skips it.
+      - name: Stamp core data time
+        if: vars.SHOW_REFRESH_PUBLISH_DISABLED != 'true'
+        run: echo "DATA_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
       - name: Publish
         if: vars.SHOW_REFRESH_PUBLISH_DISABLED != 'true'
         env:

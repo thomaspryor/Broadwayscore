@@ -45,7 +45,7 @@ function makeGroup() {
       run.display_title = evalExpr(wf['run-name'], { event, inputs, runId: run.id });
       runs.push(run);
       if (!running) { running = run; run.status = 'in_progress'; } else {
-        if (pending) { pending.status = 'completed'; pending.conclusion = 'cancelled'; }
+        if (pending) { pending.status = 'completed'; pending.conclusion = 'cancelled'; pending.updated_at = new Date(clock).toISOString(); }
         pending = run;
       }
       return run;
@@ -69,7 +69,7 @@ function makeGroup() {
 function execStep(group, run, { writesVar = '' } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lane-repl-'));
   try {
-    fs.writeFileSync(path.join(tmp, 'runs.json'), JSON.stringify(group.runs.filter((r) => r.conclusion === 'cancelled').map(({ id, display_title, conclusion, created_at }) => ({ id, display_title, conclusion, created_at }))));
+    fs.writeFileSync(path.join(tmp, 'runs.json'), JSON.stringify(group.runs.filter((r) => r.conclusion === 'cancelled').map(({ id, display_title, conclusion, created_at, updated_at }) => ({ id, display_title, conclusion, created_at, updated_at }))));
     // gh api ... --jq ... : answer with the simulated cancelled runs (the jq projection is already applied).
     fs.writeFileSync(path.join(tmp, 'gh'), `#!/bin/bash\ncat "${tmp}/runs.json"\n`, { mode: 0o755 });
     fs.writeFileSync(path.join(tmp, 'npx'), `#!/bin/bash
@@ -162,6 +162,26 @@ test('lane-carry: carriedShows reads cancelled lane write titles inside the wind
   assert.deepEqual(carry.planCarry({ event: 'workflow_dispatch', source: 'lane-press-night', write: 'false', shows: 'z-show', carried: ['a-show'] }), { lane: ['z-show'], carry: [] });
 });
 
+test('lane-carry: the window runs from the cancel, and a lane write dispatched after the data checkout is left to the next run', () => {
+  const now = Date.parse('2026-12-09T23:30:00Z');
+  const t = (min) => new Date(now - min * 60000).toISOString();
+  const runs = [
+    // queued 40 min ago, replaced 5 min ago: still carried (the window runs from updated_at, the cancel)
+    { id: 1, display_title: `${carry.RUN_TITLE_PREFIX}long-queue`, conclusion: 'cancelled', created_at: t(40), updated_at: t(5) },
+    // dispatched 2 min ago, after this run checked out core data 3 min ago: its reviews may not be in this checkout
+    { id: 2, display_title: `${carry.RUN_TITLE_PREFIX}after-checkout`, conclusion: 'cancelled', created_at: t(2), updated_at: t(1) },
+    { id: 3, display_title: `${carry.RUN_TITLE_PREFIX}before-checkout`, conclusion: 'cancelled', created_at: t(4), updated_at: t(3) },
+  ];
+  assert.deepEqual(carry.carriedShows({ runs, now, dataAt: t(3) }), ['before-checkout', 'long-queue']);
+  assert.deepEqual(carry.carriedShows({ runs, now }), ['after-checkout', 'before-checkout', 'long-queue'], 'no checkout time known: carry all');
+  // the CLI reads DATA_AT from the workflow step and lists a wider created>= range so a long-queued run is seen
+  let args = null;
+  const plan = carry.main({ now, env: { EVENT: 'schedule', WRITE: 'true', GITHUB_REPOSITORY: 'o/r', DATA_AT: t(3) }, exec: (c, a) => { args = a; return JSON.stringify(runs); }, log: () => {} });
+  assert.deepEqual(plan, { lane: [], carry: ['before-checkout', 'long-queue'] });
+  assert.ok(args.includes(`created=>=${new Date(now - 2 * carry.WINDOW_MS).toISOString().replace(/\.\d{3}Z$/, 'Z')}`));
+  assert.ok(args.some((a) => /updated_at/.test(a)), 'the API query returns updated_at');
+});
+
 test('lane-carry CLI fails open: an API error carries nothing and warns', () => {
   const lines = [];
   const plan = carry.main({ env: { EVENT: 'schedule', WRITE: 'true', GITHUB_REPOSITORY: 'o/r' }, exec: () => { throw new Error('HTTP 403 rate limit'); }, log: (m) => lines.push(m) });
@@ -185,6 +205,10 @@ test('watchdog: a review counts only as a review row with the published score, n
   assert.equal(publish.reviewsPresent(row, [U], { [U]: 82 }), true);
   assert.equal(publish.reviewsPresent(row, [U], { [U]: 81.6 }), true, 'the page shows whole points');
   assert.equal(publish.reviewsPresent(row, [U], { [U]: 64 }), false, 'a rescore is not live while the old score is served');
+  assert.equal(publish.reviewsPresent(await probe('<p>No reviews yet</p>'), [U]), false, 'no rows and the URL nowhere on the page: absent, re-dispatch');
+  const badScore = await probe(`self.__next_f.push([1,"{\\"url\\":\\"${U}\\",\\"reviewScore\\":82}"])`);
+  badScore.reviews.set([...badScore.reviews.keys()][0], NaN);
+  assert.equal(publish.reviewsPresent(badScore, [U], { [U]: 82 }), false, 'an unreadable served score is a mismatch, never a pass');
   // The port's watchdog passes the scores it was promised and re-dispatches while they are not served.
   let fire = null;
   const calls = [];

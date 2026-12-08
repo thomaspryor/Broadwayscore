@@ -209,8 +209,9 @@ async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = (
   // that threw finds nothing to remove and must still see the URL gone before it is called done.
   const absentWanted = takedowns.filter((x) => x.verifyAbsent !== false);
   const notRemoved = absentWanted.filter((x) => !removedNow.has(canonicalUrl(x.url))).map((x) => x.key); // informational: this merge had no lane row for it
-  // BRO-9013: the scores the lane published ride along, so the store watchdog checks the row, not only its URL.
-  const expectedScores = Object.fromEntries(rows.filter((r) => landed.has(r.row) && Number.isFinite(r.row.assignedScore)).map((r) => [r.row.url, r.row.assignedScore]));
+  // BRO-9013: a re-published score (rescored, like wantScore below) rides along, so the store watchdog checks the new
+  // score, not only the URL. A first publish is checked by its row alone: the rebuild may still settle its score.
+  const expectedScores = Object.fromEntries(rows.filter((r) => landed.has(r.row) && r.rescored === true && Number.isFinite(r.row.assignedScore)).map((r) => [r.row.url, r.row.assignedScore]));
   await ports.deploy({ show, night, expectedUrls: rows.filter((r) => landed.has(r.row)).map((r) => r.row.url), expectedScores, ...(absentWanted.length ? { absentUrls: absentWanted.map((x) => x.url) } : {}) }); // real ports dispatch the press-night deploy without blocking; see deploy-port.js
   for (const r of rows) if (landed.has(r.row)) log(r.key, 'deployed');
   if (typeof onDeployed === 'function') { try { onDeployed(); } catch { /* slot bookkeeping must not fail a pushed batch */ } }
@@ -313,14 +314,20 @@ const REVIEW_ROW_RE = /"url":"(https?:\/\/[^"]+)"[^{}]*?"reviewScore":(-?\d+(?:\
  */
 function reviewsPresent(st, urls, scores = null) {
   const rows = st && st.reviews instanceof Map ? st.reviews : new Map();
-  // No review row parsed at all = the page format is unknown to us, not "absent": never a reason to re-dispatch.
-  if (!rows.size) return null;
+  if (!rows.size) {
+    // No review row parsed: absent when none of the URLs is on the page at all (a show with no reviews yet), otherwise
+    // the page format is unknown to us (format drift), which is never a reason to re-dispatch.
+    const seen = st && st.urls instanceof Set ? st.urls : new Set();
+    return (urls || []).some((u) => seen.has(canonicalUrl(u))) ? null : false;
+  }
   const want = new Map(Object.entries(scores || {}).map(([u, v]) => [canonicalUrl(u), v]));
   return (urls || []).every((u) => {
     const c = canonicalUrl(u);
     if (!rows.has(c)) return false;
     const w = want.get(c);
-    return !Number.isFinite(w) || Math.round(rows.get(c)) === Math.round(w); // the page shows whole points
+    if (!Number.isFinite(w)) return true;
+    const got = rows.get(c);
+    return Number.isFinite(got) && Math.round(got) === Math.round(w); // the page shows whole points
   });
 }
 

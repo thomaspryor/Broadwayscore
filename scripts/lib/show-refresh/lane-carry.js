@@ -18,7 +18,7 @@
  * and the full deploy still ship the reviews) and says so with a warning.
  *
  * CLI (the workflow's Publish step): prints `lane=<csv>` and `carry=<csv>`. Env: EVENT, SOURCE, WRITE, REDISPATCHED,
- * SHOWS (the run's inputs), GITHUB_REPOSITORY, GITHUB_RUN_ID, GH_TOKEN.
+ * SHOWS (the run's inputs), DATA_AT (when this run checked out core data), GITHUB_REPOSITORY, GITHUB_RUN_ID, GH_TOKEN.
  */
 const LANE_SOURCE = 'lane-press-night';
 const RUN_TITLE_PREFIX = 'Publish Show Refresh lane write ';
@@ -43,14 +43,20 @@ function showsOfTitle(title) {
 
 /**
  * Pure. The shows of lane write runs that were cancelled (replaced) inside the window, other than this run.
- * @param {{runs:Array<{id:number|string, display_title?:string, conclusion?:string|null, created_at?:string}>, selfRunId?:string|number, now:number, windowMs?:number}} a
+ * @param {{runs:Array<{id:number|string, display_title?:string, conclusion?:string|null, created_at?:string, updated_at?:string}>, selfRunId?:string|number, now:number, windowMs?:number, dataAt?:string|null}} a
  */
-function carriedShows({ runs, selfRunId = null, now, windowMs = WINDOW_MS }) {
+function carriedShows({ runs, selfRunId = null, now, windowMs = WINDOW_MS, dataAt = null }) {
   const out = new Set();
+  const cutoff = Date.parse(dataAt || '');
   for (const r of Array.isArray(runs) ? runs : []) {
     if (!r || String(r.id) === String(selfRunId)) continue;
     if (r.conclusion !== 'cancelled') continue;
-    const at = Date.parse(r.created_at || '');
+    const created = Date.parse(r.created_at || '');
+    // A lane write dispatched after this run checked out core data may carry data this run does not have: leave it to
+    // the next run (or the watchdog), which checks out later.
+    if (Number.isFinite(cutoff) && Number.isFinite(created) && created > cutoff) continue;
+    // The window runs from the cancel (updated_at), so a long queue before the replacement still carries.
+    const at = Date.parse(r.updated_at || r.created_at || '');
     if (!Number.isFinite(at) || now - at > windowMs || at - now > 60 * 1000) continue;
     for (const s of showsOfTitle(r.display_title) || []) out.add(s);
   }
@@ -75,7 +81,7 @@ function planCarry({ event, source = '', write, redispatched = '', shows = '', c
 function listCancelledRuns({ repo, since, exec }) {
   const out = exec('gh', ['api', '-X', 'GET', `repos/${repo}/actions/workflows/${WORKFLOW_FILE}/runs`,
     '-f', 'event=workflow_dispatch', '-f', 'status=cancelled', '-f', `created=>=${since}`, '-f', 'per_page=100',
-    '--jq', '[.workflow_runs[] | {id, display_title, conclusion, created_at}]']);
+    '--jq', '[.workflow_runs[] | {id, display_title, conclusion, created_at, updated_at}]']);
   const runs = JSON.parse(String(out || '[]'));
   if (!Array.isArray(runs)) throw new Error('unexpected API answer');
   return runs;
@@ -87,8 +93,10 @@ function main({ env = process.env, exec, now = Date.now(), log = (m) => console.
   let carried = [];
   if ((base.write === 'true') && env.GITHUB_REPOSITORY) {
     try {
-      const since = new Date(now - WINDOW_MS).toISOString().replace(/\.\d{3}Z$/, 'Z');
-      carried = carriedShows({ runs: listCancelledRuns({ repo: env.GITHUB_REPOSITORY, since, exec: run }), selfRunId: env.GITHUB_RUN_ID, now });
+      // created>= is a coarse API filter; a run created a little earlier but cancelled inside the window is kept by
+      // listing one extra window back and filtering on updated_at below.
+      const since = new Date(now - 2 * WINDOW_MS).toISOString().replace(/\.\d{3}Z$/, 'Z');
+      carried = carriedShows({ runs: listCancelledRuns({ repo: env.GITHUB_REPOSITORY, since, exec: run }), selfRunId: env.GITHUB_RUN_ID, now, dataAt: env.DATA_AT || null });
     } catch (e) {
       log(`::warning::show-refresh lane carry: could not list replaced lane writes (${String((e && e.message) || e).split('\n')[0].slice(0, 160)}); carrying none, the lane watchdog and the deploy still ship them`);
     }

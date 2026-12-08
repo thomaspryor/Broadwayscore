@@ -44,7 +44,7 @@ async function main(argv) {
     if (!t1.length || !t2.length) throw new Error('both records need scored reviews');
     const shift = t1[0] + Number(get('offset-min', '0')) * 60000 - t2[0];
     const out = await replayGroup({ useCarry: !argv.includes('--no-carry'), shows: [{ showId: r1.showId, times: t1 }, { showId: r2.showId, times: t2.map((x) => x + shift) }] });
-    if (argv.includes('--json')) { console.log(JSON.stringify(out, null, 2)); return; }
+    if (argv.includes('--json')) { console.log(JSON.stringify(out, null, 2)); if (out.lostWrites) process.exitCode = 3; return; }
     console.log(`two-show replay (carry ${out.useCarry ? 'on' : 'off'}): ${out.runs} runs, ${out.laneWrites} lane writes, ${out.cancelledLaneWrites} replaced by GitHub, ${out.lostWrites} lost`);
     for (const p of out.perShow) console.log(`  ${p.show}: ${p.reviews} reviews, ${p.unpublished} unpublished, slowest ${p.maxLatencyMin} min, ${JSON.stringify(p.stats)}`);
     if (out.lostWrites) process.exitCode = 3;
