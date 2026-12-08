@@ -4,10 +4,14 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/enrich-awards-with-precursors.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs checks the annual awards docs against its flags
+      - 'scripts/enrich-olivier-awards.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
+      - 'scripts/scrape-tony-nominees.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/send-weekly-scraper-cost-email.js' # BRO-8974: tests/unit/scraper-cost-summary-handoff.test.mjs covers it
       - 'scripts/call-sheet-rows.js' # BRO-8681: scripts/call-sheet-rows.test.mjs covers it
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
       - 'scripts/check-prod-deploy.js'
+      - 'scripts/check-404-watch.js' # BRO-7236: scripts/check-404-watch.test.mjs covers it
       - 'scripts/replay-lane-deploy-durations.js' # BRO-8909: tests/unit/replay-lane-deploy-durations-write-guard.test.mjs covers it
       - 'scripts/replay-lane-store-refresh.js' # BRO-9013: tests/unit/lane-write-replacement.test.mjs covers it
       - 'scripts/clear-wrong-show-blockers.js' # BRO-7204: tests/unit/wrong-show-url-tombstones.test.mjs covers it
@@ -20,6 +24,7 @@ on:
       - 'data/theater-metadata.json' # BRO-8018: seating-data-coverage.test.mjs guards the seating sections
       - 'scripts/bww-regional-coverage.js'
       - 'scripts/bww-regional-add-plan.js'
+      - 'scripts/competitor-watch.js'
       - 'src/**'
       - 'data/city-hubs.json' # BRO-6833: city-hub-wiring.test.ts
       - 'tests/**'

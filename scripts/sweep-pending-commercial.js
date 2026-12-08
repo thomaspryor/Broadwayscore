@@ -285,7 +285,9 @@ function main() {
   for (const { slug, entry } of requeuedActions) {
     const queueSlug = resolveCommercialSlug(slug, entry, showKeyIndex).slug;
     if (!queueFile.shows.includes(queueSlug)) queueFile.shows.push(queueSlug);
-    queueFile.triggers[queueSlug] = 'sweep-requeue-low-conf';
+    if (!require('./lib/commercial-lifecycle').isLifecycleTrigger(queueFile.triggers[queueSlug])) {
+      queueFile.triggers[queueSlug] = 'sweep-requeue-low-conf';
+    }
     pending.shows[slug] = { ...entry, lastRequeuedAt: now };
   }
   if (requeuedActions.length > 0) {

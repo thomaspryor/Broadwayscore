@@ -1008,20 +1008,6 @@
     "queuedAt": "2026-12-08T18:13:15.084Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-08.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-08T18:49:34.408Z"
-  },
-  {
     "conditionKey": "land:land/money-email",
     "title": "Landing blocked: unit-tests-node red on land/money-email",
     "description": "land.yml did not land land/money-email: the unit-tests-node gate went red at bd311f1c30. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48125304547",
@@ -1082,5 +1068,146 @@
       }
     ],
     "queuedAt": "2026-12-08T18:38:28.236Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/nytimes-first-pass-bro8125-live.test.mjs::real data/shows.json: Lefty review matches, Gri#e100017dbc",
+    "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
+    "description": "tests/unit/nytimes-first-pass-bro8125-live.test.mjs::real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9003-arm-prove-now. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48133080132",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/nytimes-first-pass-bro8125-live.test.mjs::real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48133080132"
+      }
+    ],
+    "queuedAt": "2026-12-08T19:32:26.345Z"
+  },
+  {
+    "conditionKey": "404-watch:null-slug",
+    "title": "Visitors may be landing on missing pages from broken links",
+    "description": "Missing-page requests were seen for addresses with \"null\" or \"undefined\" in them (likely a link built from a missing value, though a bot can request these directly). Pages affected: /award-score/[season], /biz/season/[season], /browse/[slug], /cast/[slug], /compare/[shows], /creative/[slug], /critics/[slug], /critics/outlets/[slug], /guides/[slug], /off-broadway/theater/[slug], /opera/[slug], /show/[slug], /theater/[slug], /video-critics/[slug], /west-end/theater/[slug].\n\n/show/null (72 hits)\n/cast/null (32 hits)\n/critics/null (14 hits)\n/critics/outlets/null (12 hits)\n/creative/null (10 hits)\n/compare/null (9 hits)\n/browse/null (7 hits)\n/theater/null (6 hits)",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48142636304",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T19:31:55.027Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-08.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T19:57:50.993Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9017-commercial",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9017-commercial",
+    "description": "land.yml did not land land/bro-9017-commercial: the scripts-lib-tests gate went red at 6a5b83dfdc. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48142421449",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9017-commercial"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "6a5b83dfdc8a67ff0984b9b1935fcc9d23572bf1"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48142421449"
+      }
+    ],
+    "queuedAt": "2026-12-08T19:38:20.071Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2026-12-08T19:51:22.004811+00:00",
+    "title": "Feedback: 1 submission(s), all handled automatically",
+    "description": "1 message from users came in. All of them are being handled automatically. Nothing needs you.\n\nThe Conversation — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Hi! The Conversation is a musical, not a play.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1226",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48146965509",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-08T19:54:28.475Z"
+  },
+  {
+    "conditionKey": "404-watch:route-flood",
+    "title": "A burst of missing pages in one section of the site",
+    "description": "/show/[slug]: 61 different missing addresses (e.g. /show/the-play-that-goes-wrong-broadway, /show/mary-queen-of-scots-off-broadway-2026, /show/saigon)",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48149777044",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T20:09:41.704Z"
+  },
+  {
+    "conditionKey": "opening-night-fulltext-mentions-show:short:potted-panto-west-end-2026",
+    "title": "Shipped review too short to verify on Potted Panto",
+    "description": "standard/Unknown (standard--unknown.json) SHIPPED with fullText too short to assess title mention (0 chars — paywall stub?): https://www.standard.co.uk/culture/theatre/potted-panto-review-b1308202.html",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T20:41:02.705Z"
   }
 ]

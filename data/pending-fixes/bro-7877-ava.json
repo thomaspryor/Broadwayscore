@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7877-ava",
   "planId": "34392a44-d988-498f-84e6-00d98e07ac48",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T16:28:50.295Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,14 @@
         "args": "--file=ava-the-secret-conversations-off-broadway-2025/vulture--jackson-mchenry.json"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T18:52:45.356Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran flag-multishow-column-rescore.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }

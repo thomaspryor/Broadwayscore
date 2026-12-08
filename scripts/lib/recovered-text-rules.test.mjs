@@ -6,7 +6,9 @@ const require = createRequire(import.meta.url);
 const R = require('./recovered-text-rules.js');
 const G = require('./review-text-downgrade-guard.js');
 
-const long = 'The script is packed with warmhearted wit and humour. '.repeat(50); // ~2700ch
+// Distinct sentences (BRO-8632): planRestores now needs lost review PROSE, and one sentence repeated 50x
+// is one sentence of prose, so a cut of it loses nothing (the real 12-05 text: 0 prose lost, only page chrome).
+const long = Array.from({ length: 50 }, (_, i) => `Scene ${i + 1} of the script is packed with warmhearted wit and humour. `).join(''); // ~3600ch
 const short = long.slice(0, 1400);
 const recovered = (cv) => ({
   url: 'https://www.broadwayworld.com/scotland/article/Review-X', fetchMethod: 'gap-recovery-wayback-earliest', sourceMethod: 'gap-recovery-archive',

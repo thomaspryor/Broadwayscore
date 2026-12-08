@@ -639,13 +639,17 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   const ufMeasured = { items: 0, spentMs: 0 };
   sliceOpts.measured = ufMeasured;
   // Links a past URL_FIND run found and the live gate refused are not fetched again.
-  const ufRefusedUrls = (c) => require('./lib/gap-url-find').refusedUrlsFromRows(L.liveRows(L.indexRows(L.readRows(ledgerPath)).get(c.reviewKey) || []));
+  const ufRows = (c) => L.indexRows(L.readRows(ledgerPath)).get(c.reviewKey) || [];
   // GAP_URL_FIND_METHODS narrows a bulk run to the methods with measured yield.
   const ufMethods = process.env.GAP_URL_FIND_METHODS ? process.env.GAP_URL_FIND_METHODS.split(',').map((m) => m.trim()).filter(Boolean) : null;
   const ufSearch = (c, freeOnly, budgets = null, methods = ufMethods, extraRefused = null, seeds = null) => {
-    const refusedUrls = ufRefusedUrls(c);
+    const rowsForReview = ufRows(c);
+    const refusedUrls = require('./lib/gap-url-find').refusedUrlsFromRows(L.liveRows(rowsForReview));
     for (const u of extraRefused || []) refusedUrls.add(u);
-    return S.urlFind(c, { dir, rootDir: ROOT, serpKeys, refusedUrls, methods, freeOnly, budgets, seeds });
+    // BRO-8632: the review's superseded urls (URL_FIND skips strategyEligibility's superseded_at_url).
+    let blockedUrls = [];
+    try { blockedUrls = L.supersededBlockUrls(rowsForReview, readJson(c.filePath)); } catch { blockedUrls = []; }
+    return S.urlFind(c, { dir, rootDir: ROOT, serpKeys, refusedUrls, methods, freeOnly, budgets, seeds, blockedUrls });
   };
   // BRO-8690: planned free-only URL_FIND searches (decide-only, no writes, no
   // paid search or Bright Data) run ahead of the loop, GAP_URL_FIND_CONCURRENCY

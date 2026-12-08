@@ -470,6 +470,19 @@ test('BRO-8544: SAFE TO ARCHIVE is refused over an unread or an unanswered paren
   assert.equal((await atStop(unread, 'KEEP OPEN: waiting on a run')).code, 0);
 });
 
+test('BRO-9022: a refused send_message (untrusted device) plus a REPORT-BACK card comment answers the parent', async () => {
+  const readOnly = [queuedPrompt, { queue: 'enqueue', content: parentFix, ts: OLD }, { tool: 'ReadNotifications', result: notif(parentFix) }];
+  const refused = { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8524: done' }, error: true, result: 'Error: elevated_session_untrusted_device' };
+  const comment = { tool: 'Bash', input: { command: 'node scripts/linear-brain.js update BRO-8524 --comment "REPORT-BACK BRO-8524: done"' } };
+  assert.equal((await atStop([...readOnly, refused, comment])).code, 0, 'refused send + card comment is the answer');
+  assert.equal((await atStop([...readOnly, refused, { tool: 'mcp__linear__save_comment', input: { issueId: 'BRO-8524', body: 'REPORT-BACK BRO-8524: done' } }])).code, 0, 'the Linear MCP comment counts too');
+  assert.equal((await atStop([...readOnly, refused])).code, 2, 'refused send alone is not an answer');
+  assert.equal((await atStop([...readOnly, comment])).code, 2, 'a card comment without a refused send is not an answer');
+  const otherErr = { ...refused, result: 'Error: session not found' };
+  assert.equal((await atStop([...readOnly, otherErr, comment])).code, 2, 'only the untrusted-device refusal opens the fallback');
+  assert.equal((await atStop([...readOnly, refused, { ...comment, error: true }])).code, 2, 'a failed comment does not count');
+});
+
 test('BRO-8544: only the parent counts when its id is known; other enqueues and the dispatch prompt are ignored', async () => {
   const other = peerMsg(W1.id, 'FYI from a sibling');
   assert.equal((await atStop([queuedPrompt, { queue: 'enqueue', content: other, ts: OLD }])).code, 0);

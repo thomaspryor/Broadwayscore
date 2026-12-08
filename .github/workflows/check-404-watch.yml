@@ -1,0 +1,76 @@
+name: 404 Watch
+
+# BRO-7236: once a day, read the last 24h of real 404 traffic from Vercel request logs and flag
+# dead internal links (a path with "null"/"undefined" in the slug) and bursts of missing pages in
+# one section. Search Console's 404 email was the first sign of BRO-7229; nothing watched for it.
+#
+# ADVISORY: findings route to the owner digest through owner-alert-router (never an email, never a
+# broadcast) and the script never blocks a deploy. A watcher that cannot read the logs exits 3, so
+# this job goes red and notify-failure (warning) reaches the digest. Lands advisory first (CLAUDE.md 19).
+# 20:41 UTC = 12:41 PST / 13:41 PDT, outside the 06-09 PT delay window and off the hour.
+
+on:
+  schedule:
+    - cron: '41 20 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: check-404-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - uses: ./.github/actions/setup-node
+
+      - name: Read 404 request logs
+        timeout-minutes: 8
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+        run: node scripts/check-404-watch.js --route-alerts --json=404-watch.json
+
+      - name: Commit alert ledger
+        if: always()
+        env:
+          PUSH_DEADLINE_SEC: '300'
+          GIT_NET_TIMEOUT_SEC: '30'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/audit/alert-ledger.json data/audit/alert-digest-queue.json data/audit/alert-router-attempts.jsonl 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "No ledger changes"
+          else
+            git commit -m "data: 404 watch alert ledger [skip ci]
+
+          Co-Authored-By: github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
+            bash scripts/lib/push-with-retry.sh
+          fi
+
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: 404-watch-${{ github.run_id }}
+          path: 404-watch.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Notify on workflow failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: '404 Watch Failed'
+          severity: 'warning'

@@ -119,14 +119,14 @@ test('a figure must be a plausible dollar amount', () => {
   assert.equal(applied[0].newValue, 650000);
 });
 
-test('an applied Reddit cost is labeled reddit-standard and flagged as an estimate', () => {
+test('an applied Reddit cost is kept separately from the nut', () => {
   const data = commercialWith({ weeklyRunningCost: 600000, costMethodology: 'deep-research' });
   const n = applyChanges([redditCost('some-show', 650000)], [], data, undefined);
   assert.equal(n, 1);
   const rec = data.shows['some-show'];
-  assert.equal(rec.weeklyRunningCost, 650000);
-  assert.equal(rec.costMethodology, 'reddit-standard');
-  assert.equal(rec.isEstimate.weeklyRunningCost, true);
+  assert.equal(rec.weeklyRunningCost, 600000);
+  assert.equal(rec.costMethodology, 'deep-research');
+  assert.equal(rec.analystWeeklyCost, 650000);
 });
 
 // The prompt asks for sources as "Section X: ..."; his post is Section C and
@@ -150,9 +150,7 @@ test('a new weekly cost takes its own label and citation, never the old one', ()
     ['Sections F and H: Deadline, Form D', 'Deadline (Oct 3, 2026)', 'trade-reported', false, 'Deadline (Oct 3, 2026)'],
     // A trade claim with no citation prints as an estimate, labeled ours.
     ['Section F: Deadline reports $1.1M weekly', null, 'industry-estimate', true, null],
-    ['Section C: Grosses Analysis', null, 'reddit-standard', true, null],
-    // A citation never makes a Reddit figure reported.
-    ['Sections C and F: grosses post and Variety', 'Variety (2026)', 'reddit-standard', true, null],
+
   ];
   for (const [source, cite, methodology, estimate, stored] of cases) {
     const data = commercialWith({ ...cited, isEstimate: { ...cited.isEstimate } });
@@ -208,8 +206,9 @@ test('a new entry is labeled from its source, whatever labels the model wrote', 
     },
   }], data, index);
   const rec = data.shows['new-show'];
-  assert.equal(rec.costMethodology, 'reddit-standard');
-  assert.equal(rec.isEstimate.weeklyRunningCost, true);
+  assert.equal(rec.weeklyRunningCost, null);
+  assert.equal(rec.costMethodology, undefined);
+  assert.equal(rec.analystWeeklyCost, 700000);
   assert.equal(rec.weeklyRunningCostSource, null);
   assert.equal(rec.capitalization, 15000000);
   assert.equal(rec.isEstimate.capitalization, true);

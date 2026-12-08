@@ -40,6 +40,8 @@ const { refuseClearedField } = require('./lib/cleared-field-guard');
 const { loadCommercial, saveCommercial } = require('./lib/commercial-write-guard');
 const { buildShowKeyIndex, resolveCommercialSlug } = require('./lib/commercial-slug-key');
 const { pushWithRetry } = require('./lib/push-with-retry.js');
+const { isLifecycleTrigger, completeLifecycle } = require('./lib/commercial-lifecycle');
+const { researchLifecycle, lifecyclePendingRow } = require('./lib/commercial-lifecycle-research');
 
 // ---------------------------------------------------------------------------
 // Paths
@@ -179,7 +181,7 @@ function checkPlausibility(data, grossesData) {
 // ---------------------------------------------------------------------------
 // Initialize metadata for existing commercial entries (idempotent)
 // ---------------------------------------------------------------------------
-function initializeMetadata() {
+function initializeMetadata(skipSlugs = new Set()) {
   let commercial;
   try {
     commercial = loadCommercial();
@@ -189,6 +191,7 @@ function initializeMetadata() {
   const shows = commercial.shows || {};
   let changed = false;
   for (const [slug, entry] of Object.entries(shows)) {
+    if (skipSlugs.has(slug)) continue;
     if (entry.researchAttempts === undefined) {
       entry.researchAttempts = 0;
       changed = true;
@@ -509,7 +512,9 @@ async function main() {
   }
 
   // Step 1: Initialize metadata for existing entries (idempotent)
-  initializeMetadata();
+  let initialQueue = {};
+  try { initialQueue = JSON.parse(fs.readFileSync(QUEUE_PATH, 'utf8')); } catch { /* no queue */ }
+  initializeMetadata(new Set(Object.entries(initialQueue.triggers || {}).filter(([, t]) => isLifecycleTrigger(t)).map(([slug]) => slug)));
 
   // Load data fresh
   const showsData = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8'));
@@ -581,7 +586,7 @@ async function main() {
       for (const [k, v] of Object.entries(queue.triggers || {})) queuedTriggers[toSlug(k)] = v;
       queuedSlugs = [...new Set((queue.shows || []).map(toSlug))].filter(slug => {
         const entry = commShows[slug];
-        if (!FORCE && entry && (entry.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) {
+        if (!isLifecycleTrigger(queuedTriggers[slug]) && !FORCE && entry && (entry.researchAttempts || 0) >= MAX_RESEARCH_ATTEMPTS) {
           console.log(`  Skipping queued ${slug} — max attempts (${entry.researchAttempts}) reached`);
           return false;
         }
@@ -592,7 +597,7 @@ async function main() {
       }
       // Clear queue
       if (!DRY_RUN) {
-        fs.writeFileSync(QUEUE_PATH, JSON.stringify({ shows: [], updatedAt: new Date().toISOString() }, null, 2) + '\n');
+        fs.writeFileSync(QUEUE_PATH, JSON.stringify({ ...queue, shows: (queue.shows || []).filter(s => isLifecycleTrigger(queue.triggers?.[s])), updatedAt: new Date().toISOString() }, null, 2) + '\n');
       }
     } catch (e) {
       // No queue file
@@ -707,6 +712,10 @@ async function main() {
   // shows leaked into commercial.json (2026-07-14). --shows + --force
   // deliberately bypasses for one-off manual research.
   targetSlugs = targetSlugs.filter(slug => {
+    if (isLifecycleTrigger(queuedTriggers[slug]) && !process.env.GEMINI_API_KEY) {
+      console.warn(`  ${slug}: lifecycle research deferred; GEMINI_API_KEY is required (queue retained)`);
+      return false;
+    }
     const show = showBySlug[slug];
     if (isCommercialScope(show)) return true;
     const why = show ? show.category : 'not in shows.json';
@@ -772,7 +781,7 @@ async function main() {
 
   for (const slug of targetSlugs) {
     // Skip if already completed in this batch
-    if (!OUT_PATH && progress.completed.includes(slug)) {
+    if (!isLifecycleTrigger(queuedTriggers[slug]) && !OUT_PATH && progress.completed.includes(slug)) {
       console.log(`  ${slug} — already completed this batch`);
       continue;
     }
@@ -795,6 +804,44 @@ async function main() {
     const show = showBySlug[slug];
     if (!show) {
       console.log(`  ${slug} — not found in shows.json`);
+      continue;
+    }
+
+    // Lifecycle research has its own completion marker and only writes held
+    // pending rows. It never enters the commercial.json metadata/apply path.
+    if (isLifecycleTrigger(queuedTriggers[slug])) {
+      if (!process.env.GEMINI_API_KEY) {
+        console.warn(`  ${slug}: lifecycle research deferred; GEMINI_API_KEY is required (queue retained)`);
+        continue;
+      }
+      try {
+        const result = await researchLifecycle(show);
+        totalCost += result.cost;
+        runBudgetRemaining -= result.cost;
+        weeklySpend = recordSpend(result.cost);
+        researchedCount++;
+        costLog.push({ slug, model: result.model, cost: result.cost, searches: result.searchCount, status: result.status, timestamp: new Date().toISOString() });
+        const row = lifecyclePendingRow(result.analysis, show, queuedTriggers[slug], pending.shows[slug], new Date().toISOString());
+        if (OUT_PATH) { writeOutResult(slug, row); continue; }
+        pending.shows[slug] = carryHumanReviewHold(pending.shows[slug], row);
+        pending.generatedAt = row.researchedAt;
+        if (!DRY_RUN) {
+          fs.writeFileSync(PENDING_PATH, JSON.stringify(pending, null, 2) + '\n');
+          // Complete only after the pending write succeeds. Deferred/failed
+          // requests remain queued even when the legacy queue is consumed.
+          const queue = JSON.parse(fs.readFileSync(QUEUE_PATH, 'utf8'));
+          fs.writeFileSync(QUEUE_PATH, JSON.stringify(completeLifecycle(queue, slug, queuedTriggers[slug], row.researchedAt), null, 2) + '\n');
+        }
+        console.log(`  ${slug}: Gemini lifecycle research held pending (${result.searchCount} searches, $${result.cost.toFixed(4)})`);
+      } catch (error) {
+        if (Number.isFinite(error.cost)) {
+          totalCost += error.cost;
+          runBudgetRemaining -= error.cost;
+          weeklySpend = recordSpend(error.cost);
+          costLog.push({ slug, cost: error.cost, status: 'invalid', timestamp: new Date().toISOString() });
+        }
+        console.warn(`  ${slug}: lifecycle research failed; queue retained (${error.message})`);
+      }
       continue;
     }
 
@@ -1095,7 +1142,7 @@ async function main() {
       }
 
       // Stage data files only
-      execSync('git add data/commercial-pending-review.json data/deep-research-progress.json data/deep-research-cost-log.json data/commercial-research-spend.json', gitOpts);
+      execSync('git add data/commercial-research-queue.json data/commercial-pending-review.json data/deep-research-progress.json data/deep-research-cost-log.json data/commercial-research-spend.json', gitOpts);
 
       const msg = `data: Deep research batch — ${researchedCount} shows, $${totalCost.toFixed(2)} spent`;
       execSync(`git commit -m "${msg}" --allow-empty`, gitOpts);

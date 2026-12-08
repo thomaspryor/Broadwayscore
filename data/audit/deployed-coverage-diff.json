@@ -1,73 +1,13 @@
 {
-  "generatedAt": "2026-12-08T18:50:18.752Z",
+  "generatedAt": "2026-12-08T20:01:48.988Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 367,
-  "clean": 364,
-  "defective": 3,
-  "byType": {
-    "score-drift": 2,
-    "missing-from-prod": 2
-  },
-  "shows": [
-    {
-      "showId": "hole-off-broadway-2026",
-      "title": "Hole!",
-      "openingDate": "2026-12-08",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: nytg"
-        }
-      ],
-      "missingFromProd": [
-        "nytg"
-      ],
-      "localCount": 2,
-      "deployedCount": 1,
-      "firstDefectAt": "2026-12-08T18:50:10.359Z"
-    },
-    {
-      "showId": "adriana-mater-english-national-opera-west-end-2026",
-      "title": "Adriana Mater - English National Opera",
-      "openingDate": "2026-11-28",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: opera-today"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 68.56 vs local 69.12 (Δ0.56)"
-        }
-      ],
-      "missingFromProd": [
-        "opera-today"
-      ],
-      "localCount": 17,
-      "deployedCount": 16,
-      "firstDefectAt": "2026-12-08T18:50:10.359Z"
-    },
-    {
-      "showId": "the-afronauts-west-end-2026",
-      "title": "The Afronauts",
-      "openingDate": "2026-11-23",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 63.88 vs local 63.69 (Δ0.19)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 40,
-      "deployedCount": 41,
-      "firstDefectAt": "2026-12-08T17:46:08.187Z"
-    }
-  ],
+  "clean": 367,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

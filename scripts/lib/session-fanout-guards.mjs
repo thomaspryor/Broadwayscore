@@ -328,8 +328,17 @@ export function unhandledPeerDecision({ view, env = {}, mode = 'stop', nowMs = D
     const n = Math.max(l.q.length, l.r.length);
     for (let i = 0; i < n; i++) seen.push({ from: l.from, ts: l.q[i] ? l.q[i].ts : 0, readIdx: l.r[i] === undefined ? null : l.r[i] });
   }
-  const repliedAfter = (m, idx) => view.events.some((e) => e.kind === 'tool' && e.name === 'send_message' && e.ok !== false && e.idx > idx
-    && (!e.input.session_id || sameSession(e.input.session_id, m.from) || (e.input.session_id === '@parent' && (!parent || sameSession(m.from, parent)))));
+  const toPeer = (e, m) => !e.input.session_id || sameSession(e.input.session_id, m.from) || (e.input.session_id === '@parent' && (!parent || sameSession(m.from, parent)));
+  // BRO-9022: when the harness refuses every send_message to the parent (elevated_session_untrusted_device), the parent's own
+  // fallback is a REPORT-BACK comment on the card. A refused send after the read, then a successful REPORT-BACK card comment
+  // (linear-brain.js --comment, or the Linear MCP save_comment), counts as the answer.
+  const cardReportAfter = (idx) => view.events.some((e) => e.kind === 'tool' && e.ok === true && e.idx > idx && (
+    (e.name === 'bash' && /linear-brain\.js\b[^\n]*--comment\b/.test(String(e.input.command || '')) && /REPORT-BACK\s+BRO-\d+/i.test(String(e.input.command || '')))
+    || (e.name === 'save_comment' && /REPORT-BACK\s+BRO-\d+/i.test(String(e.input.body || '')))));
+  const refusedUntrusted = (m, idx) => view.events.some((e) => e.kind === 'tool' && e.name === 'send_message' && e.ok === false && e.idx > idx
+    && toPeer(e, m) && /untrusted[_ ]device/i.test(String(e.result || '')));
+  const repliedAfter = (m, idx) => view.events.some((e) => e.kind === 'tool' && e.name === 'send_message' && e.ok !== false && e.idx > idx && toPeer(e, m))
+    || (refusedUntrusted(m, idx) && cardReportAfter(idx));
   for (const m of seen) {
     if (m.readIdx === null) {
       if (mode === 'report' && m.ts && nowMs - m.ts < graceMs) continue; // mid-flight only matters before a send; a stop is the end of the turn

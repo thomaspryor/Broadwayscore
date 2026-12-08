@@ -260,7 +260,7 @@ describe('commercial-apply-gate', () => {
       };
       const result = gate.buildCommercialEntry(fullEntry, existing, { isClaimAutoApply: false });
       assert.equal(result.capitalizationSource, undefined, 'old field must NOT survive non-auto-apply');
-      assert.equal(result.weeklyRunningCost, undefined);
+      assert.equal(result.weeklyRunningCost, existing.weeklyRunningCost, 'a reported cost survives even a from-scratch research apply');
       assert.equal(result.designation, 'Miracle');
       assert.equal(result.capitalization, 12_500_000);
     });

@@ -4306,7 +4306,35 @@ function _flipFlopShouldTakeIncoming(existingUrl, incomingUrl, existing) {
   // real url; the poller alternated and the breaker pinned the 404 because
   // the file happened to hold it. When an independent aggregator record on
   // this file names one side and not the other, that side is the real article.
+  // BRO-8632: the tie-break is for a dead url. A url whose stored text is
+  // complete and not judged wrong is live, and an aggregator's older address
+  // for it (Playbill Verdict's legacy newsday.com/...-1.5075539) must not
+  // displace it: the flip cleared a 4965-char recovered Newsday review (the
+  // url-change invariant drops the text) and reopened it (the-nance 12-02).
+  if (_holdsLiveText(existing, existingUrl)) return false;
   return _urlCorroboration(incomingUrl, existing) > _urlCorroboration(existingUrl, existing);
+}
+
+/**
+ * BRO-8632: does `record` hold a complete, not-judged-wrong text that was
+ * fetched AT `url`? Text under a url is no proof by itself: a flip keeps the
+ * other url's text (School Girls held 3000 chars under its 404). Proof is a
+ * fetch after the url last changed to this value (_urlChangedClear), or a
+ * gap-recovered text (its acceptance read this url and proved identity).
+ */
+function _holdsLiveText(record, url) {
+  if (!record || typeof record !== 'object' || !url || record.url !== url) return false;
+  if (record.contentTier !== 'complete' || record.needsRefetch === true) return false;
+  // Any rejection verdict on the record means the text proves nothing about the url (ship-check).
+  if (['wrongArticle', 'wrongShow', 'wrongProduction', 'isRoundupArticle', 'nonReview', 'duplicateOf', 'duplicateTextOf'].some((f) => record[f] != null && record[f] !== false && record[f] !== '')) return false;
+  if (typeof record.fullText !== 'string' || record.fullText.trim().length < 500) return false;
+  const rules = require('./recovered-text-rules');
+  if (rules.judgedWrongPage(record.contentVerification)) return false;
+  const fetchedMs = Date.parse(record.textFetchedAt || '');
+  if (!Number.isFinite(fetchedMs)) return false;
+  const ch = record._urlChangedClear;
+  if (ch && typeof ch === 'object' && ch.to === url && Number.isFinite(Date.parse(ch.at || ''))) return fetchedMs > Date.parse(ch.at);
+  return !!(record.textRecoveryProvenance && typeof record.textRecoveryProvenance === 'object');
 }
 
 // Per-aggregator review-url fields. Aggregator PAGE urls stored in the same

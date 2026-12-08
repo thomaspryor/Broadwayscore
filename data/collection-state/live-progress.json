@@ -1,29 +1,29 @@
 {
-  "updatedAt": "2026-12-08T18:41:51.319Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-08T20:52:50.771Z",
+  "processed": 94,
+  "failed": 56,
+  "successRate": "62.7%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 69,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 10,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 9,
+    "archive": 13
   },
   "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-08T18:41:36.373Z",
+      "t": "2026-12-08T20:49:16.207Z",
       "event": "bb-session",
-      "session": "568124a1",
-      "url": "https://www.nytimes.com/2026/12/08/theater/saigon-review-caroline-guiela-nguyen."
+      "session": "dfba8bee",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
     },
     {
-      "t": "2026-12-08T18:41:36.713Z",
+      "t": "2026-12-08T20:49:17.167Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }

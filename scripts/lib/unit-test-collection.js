@@ -65,6 +65,7 @@ const DEFAULT_EXCLUDE_RE = /^scripts\/(verify-|_skip-)[^/]*\.test\.(mjs|js|cjs)$
 // Every entry must exist and match DEFAULT_EXCLUDE_RE (glob-based-manifest.test.mjs).
 const OPT_IN = new Set([
   'scripts/verify-addams-wsj-dedup-held.test.mjs',
+  'scripts/verify-annual-task-docs.test.mjs',
   'scripts/verify-feedback-requests-live.test.mjs',
   'scripts/verify-frankie-2002-cleanup.test.mjs',
   'scripts/verify-photo-limits.test.mjs',

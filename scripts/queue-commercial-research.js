@@ -24,6 +24,8 @@ const {
   addToQueue,
 } = require('./lib/commercial-queue');
 
+const { lifecycleCandidates } = require('./lib/commercial-lifecycle');
+
 const ROOT = path.join(__dirname, '..');
 const SHOWS_FILE = path.join(ROOT, 'data', 'shows.json');
 const COMMERCIAL_FILE = path.join(ROOT, 'data', 'commercial.json');
@@ -52,6 +54,7 @@ function main() {
   const commercial = loadJSON(COMMERCIAL_FILE, { shows: {} });
   const queue = loadJSON(QUEUE_FILE, { shows: [], triggers: {} });
 
+  let lifecycle = [];
   let slugs;
   let trigger;
 
@@ -83,8 +86,9 @@ function main() {
     const todayStr = new Date().toISOString().split('T')[0];
     slugs = filterClosingTbdShows(shows, commercial, weekAgoStr, todayStr);
     trigger = 'closing';
-    if (slugs.length === 0) {
-      console.log('No recently closed TBD shows');
+    lifecycle = lifecycleCandidates(shows, commercial, queue, todayStr);
+    if (slugs.length === 0 && lifecycle.length === 0) {
+      console.log('No recently closed TBD shows or lifecycle milestones');
       return 0;
     }
     console.log(`Queued ${slugs.length} closing TBD shows: ${slugs.join(', ')}`);
@@ -93,7 +97,11 @@ function main() {
     return 2;
   }
 
-  const nextQueue = addToQueue(queue, slugs, trigger);
+  let nextQueue = addToQueue(queue, slugs, trigger);
+  for (const item of lifecycle) {
+    nextQueue = addToQueue(nextQueue, [item.slug], item.trigger);
+    console.log(`Queued ${item.slug}: ${item.trigger} (Gemini, pending review only)`);
+  }
 
   if (DRY_RUN) {
     console.log('[dry-run] would write:', JSON.stringify(nextQueue, null, 2));
