@@ -27,7 +27,10 @@
  * Output: data/audit/venue-date-mismatches.json (full report each run).
  *
  * Modes:
- *   --show=ID[,ID...]      the named show(s) only
+ *   --show=ID[,ID...]      the named show(s) only. A show the sweeps exempt from the
+ *                          Playbill check gets no paid search, only cached results
+ *                          (still exit 3 when nothing is found); add --search-exempt
+ *                          to search anyway.
  *   --all-provisional      every entry with provisional:true OR
  *                          discoverySource matching ^manual|^venue-page
  *   --all                  (BRO-2255) every show in the corpus, not just
@@ -607,6 +610,9 @@ function scorePlaybillUrl(url, show) {
   return s;
 }
 
+// Every provider serpQuery can bill. Skipping all of them leaves its free 24h cache read.
+const SERP_PAID_PROVIDERS = ['scrapingdog', 'scrapingbee', 'brightdata'];
+
 async function findPlaybillUrl(show, log, { skipSearchForExempt = false } = {}) {
   const cache = loadPlaybillUrlCache();
   if (cache.shows && cache.shows[show.id]) {
@@ -629,11 +635,11 @@ async function findPlaybillUrl(show, log, { skipSearchForExempt = false } = {}) 
   }
   // BRO-8415 follow-up: a named run (--show) of a show the sweeps exempt (regional houses, roundup
   // regionals, tours, reviewed exemptions) used to spend paid SERP queries that could only end
-  // unresolved. The free cache above still runs; only the paid search is skipped, and only for
-  // callers that ask (discovery's revival lookup keeps searching). The result stays not-validated.
-  if (skipSearchForExempt && isExemptFromPlaybillCheck(show)) {
-    return { url: null, source: 'none', result: 'exempt-no-playbill' };
-  }
+  // unresolved. For callers that ask (the --show run; discovery's revival lookup does not), the
+  // queries below still read the free 24h SERP cache, but every paid provider is skipped. Nothing
+  // found that way is 'exempt-no-playbill', which stays not-validated (exit 3).
+  const cacheOnly = skipSearchForExempt && isExemptFromPlaybillCheck(show);
+  if (cacheOnly) log('    exempt from the Playbill check: SERP cache only, no paid search (--search-exempt to search)');
   const market = show.category === 'off-broadway' ? 'Off-Broadway'
     : (show.category === 'west-end' || show.category === 'off-west-end') ? 'London'
     : show.category === 'tour' ? 'Tour'
@@ -667,7 +673,7 @@ async function findPlaybillUrl(show, log, { skipSearchForExempt = false } = {}) 
   const rejectedTitleCandidates = [];
   for (const q of queries) {
     let results = null;
-    try { results = await serpQuery(q, { nbResults: 10 }); }
+    try { results = await serpQuery(q, cacheOnly ? { nbResults: 10, skipProviders: SERP_PAID_PROVIDERS } : { nbResults: 10 }); }
     catch (e) { log(`    serp error: ${e.message}`); continue; }
     // null (not []) is how serpQuery reports "no provider answered" — a thrown
     // error is NOT the outage path. See serpQueryCompleted's docblock.
@@ -692,8 +698,9 @@ async function findPlaybillUrl(show, log, { skipSearchForExempt = false } = {}) 
     if (candidates.length) {
       return { url: candidates[0].url, source: 'serp', score: candidates[0].score };
     }
-    await sleep(800); // rate limit between SERP fallbacks
+    if (!cacheOnly) await sleep(800); // rate limit between SERP fallbacks
   }
+  if (cacheOnly) return { url: null, source: 'none', result: 'exempt-no-playbill', rejectedTitleCandidates };
   // Every query threw: we have no evidence about this show either way, and
   // saying so is what keeps it in the retry-worthy tier instead of the
   // "this show has no Playbill page" one.
@@ -982,7 +989,7 @@ async function main() {
   const results = [];
   for (const show of targets) {
     if (timeBudget.exceeded()) break;
-    const r = await validateOne(show, log, { skipSearchForExempt: Boolean(showFilter) });
+    const r = await validateOne(show, log, { skipSearchForExempt: Boolean(showFilter) && !args.includes('--search-exempt') });
     if (r.result === 'budget-exhausted') break;
     results.push(r);
     if (playbillCache && r.urlSource === 'serp' && r.playbillUrl
@@ -1013,7 +1020,7 @@ async function main() {
 
   const mismatches = results.filter(r => r.result === 'mismatch');
   const infraUnavailable = results.filter(r => r.result === 'infra-unavailable');
-  const errors = results.filter(r => ['fetch-error', 'short-response', 'no-playbill-url', 'no-london-url', 'serp-error'].includes(r.result));
+  const errors = results.filter(r => ['fetch-error', 'short-response', 'no-playbill-url', 'no-london-url', 'serp-error', 'exempt-no-playbill'].includes(r.result));
   const matches = results.filter(r => r.result === 'match');
   // BRO-3903: checked, nothing disagreed, but the venue itself was never
   // compared (unparseable Playbill venue). Advisory: warned, never gating.
@@ -1236,4 +1243,5 @@ module.exports = {
   isProvisional, isExemptFromPlaybillCheck, shortTitleSlug, scorePlaybillUrl,
   parseTitleVenueYear, parseFactDates, urlYear, daysBetween, compareShow,
   findCorroboratingPriorRun, findPlaybillUrl, validateOne, hasVenueEqualsTitleSignature,
+  SERP_PAID_PROVIDERS,
 };

@@ -279,9 +279,34 @@ test('a named --show that the sweeps exempt skips the Playbill search and still 
     assert.match(out, /exempt from the Playbill check/);
     assert.match(out, /paid search was skipped/, 'the not-validated reason names the exemption, not a SERP failure');
     assert.doesNotMatch(out, /serp-error|SERP returned/i, 'no paid search was attempted');
+
+    // --search-exempt restores the paid search (recovery path): with no provider key it now ends
+    // as a SERP failure, not as the exemption.
+    const forced = spawnSync(process.execPath, [
+      path.join(REPO_ROOT, 'scripts', 'validate-show-venue.js'), `--show=${au.id}`, '--search-exempt', '--dry-run', `--data-dir=${tmp}`,
+    ], {
+      encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+      env: { ...process.env, SCRAPINGBEE_API_KEY: '', BRIGHTDATA_TOKEN: '', SCRAPINGDOG_API_KEY: '', VENUE_AUDIT_PATH: path.join(tmp, 'venue-date-mismatches.json') },
+    });
+    const fout = `${forced.stdout || ''}${forced.stderr || ''}`;
+    assert.equal(forced.status, 3, `--search-exempt still exits 3 when the search cannot run. Output:\n${fout}`);
+    assert.doesNotMatch(fout, /paid search was skipped/, '--search-exempt must not take the exempt shortcut');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+// The exempt shortcut reads only the free SERP cache by skipping every billable provider. If a
+// provider is added to the chain and not to this list, the shortcut would start paying again.
+test('SERP_PAID_PROVIDERS skips every provider the SERP chain can bill', () => {
+  const { SERP_PAID_PROVIDERS } = require('../../scripts/validate-show-venue.js');
+  const { serpChainOrder } = require('../../scripts/lib/url-discovery.js');
+  const skips = new Set(SERP_PAID_PROVIDERS);
+  assert.deepEqual(serpChainOrder(false, skips), []);
+  assert.deepEqual(serpChainOrder(true, skips), []);
+  assert.ok(skips.has('scrapingdog'), 'Scrapingdog runs ahead of the chain and is skipped by name');
+  const src = fs.readFileSync(path.join(REPO_ROOT, 'scripts', 'lib', 'url-discovery.js'), 'utf8');
+  assert.match(src, /!_skips\.has\('scrapingdog'\)/, 'the Scrapingdog step must still honour skipProviders');
 });
 
 // The skip is opt-in: discover-new-shows.js calls validateOne(show, log) for its revival lookup and

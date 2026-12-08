@@ -90,7 +90,7 @@ const NOT_VALIDATED_REASONS = {
     retryable: true,
   },
   'exempt-no-playbill': {
-    what: 'the show is exempt from the Playbill check (a regional house, roundup regional, tour or reviewed exemption) and had no cached Playbill URL, so the paid search was skipped',
+    what: 'the show is exempt from the Playbill check (a regional house, roundup regional, tour or reviewed exemption) and nothing cached named its Playbill page, so the paid search was skipped (rerun with --search-exempt to search)',
     why: 'an exemption only says where proof is not expected; check the title, venue and dates against the show\'s own sources (its evidenceUrls or statusBackfillSource)',
     retryable: false,
   },
@@ -190,7 +190,8 @@ function classifyNamedShowRun({ showFilter, results, targetCount }) {
   const otherText = others.map((res) => {
     const rr = NOT_VALIDATED_REASONS[res];
     const who = unanswered.filter(r => resultOf(r) === res).map(r => (r && r.id) || showFilter).join(', ');
-    return ` Also not validated: ${who} — ${rr ? rr.what : `result: ${res}`}.`;
+    const fix = rr && rr.retryable ? 'retry once the provider recovers' : 'confirm it by hand';
+    return ` Also not validated: ${who} — ${rr ? rr.what : `result: ${res}`}; ${fix}.`;
   }).join('');
   const anyRetryable = reason.retryable
     || others.some(res => NOT_VALIDATED_REASONS[res] && NOT_VALIDATED_REASONS[res].retryable);
