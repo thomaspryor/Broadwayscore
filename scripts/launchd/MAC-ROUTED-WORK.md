@@ -33,6 +33,7 @@ Verdicts: **moved** (now a GitHub Actions cron, plist deleted), **needs-Mac** (c
 | com.broadwayscore.mac-resilience-guard | needs-Mac | Stops git repack storms and re-runs missed daily jobs after a reboot on this Mac (BRO-8530). |
 | com.broadwayscore.infra-gate-registration | needs-Mac | Checks `~/.claude` registration on this Mac. |
 | com.broadwayscore.linear-drain-parked | needs-Mac | Drains `mac-only` cards; the cloud twin `linear-unpark-drain.js` takes the rest. |
+| com.broadwayscore.mac-lane-drain | needs-Mac | Hourly 09:07-22:07: dispatches one MAC-ONLY Todo card that names something only the Mac has (BRO-8997) to a headless session here. |
 | com.broadwayscore.mac-stall-sweep | needs-Mac | Reads this Mac's live sessions; the cloud sweeps cover everything else. |
 | com.broadwayscore.morning-digest | needs-Mac | Reads local gitignored digest snapshots. |
 | com.broadwayscore.newsletter-sunday-review | cloud-capable | One headless Claude pass with an API key; a cloud routine can run it. |
