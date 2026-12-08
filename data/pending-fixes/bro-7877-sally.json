@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7877-sally",
   "planId": "91672003-2ce0-48e3-bb48-77c54f6ef249",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T19:12:30.906Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,14 @@
         "args": "--file=sally-and-tom-regional-2026/washpost--thomas-floyd.json"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T19:38:47.934Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran flag-multishow-column-rescore.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
