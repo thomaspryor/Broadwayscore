@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 require('./lib/gemini-usage-ledger').install();
 const { fetchPage } = require('./lib/scraper');
+const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { fetchArchiveIndexJson } = require('./lib/archive-cdx'); // typed IA refusals (BRO-8000)
 const { extractStructure, buildChurnFilter, diffStructures, looksBroken } = require('./lib/competitor-watch-core');
 const { GPT4O } = require('./lib/models');
@@ -118,6 +119,27 @@ function toMarkdown(report) {
   return lines.join('\n');
 }
 
+// A weekly run reads last week's snapshots; a page that fails this week must not lose its baseline for good.
+// A carried copy older than CARRY_MAX_DAYS is dropped, so a long outage restarts the baseline instead of
+// comparing against a months-old page.
+const CARRY_MAX_DAYS = 28;
+function carryForwardSnapshot(baseline, slug, now = Date.now()) {
+  if (!baseline || String(baseline).startsWith('wayback:')) return null;
+  try {
+    const s = JSON.parse(fs.readFileSync(path.join(String(baseline), 'snapshots', `${slug}.json`), 'utf8'));
+    // No date, or an unreadable one, counts as too old: an undated copy could be any age.
+    const at = Date.parse(s.capturedAt);
+    if (!Number.isFinite(at) || now - at > CARRY_MAX_DAYS * 864e5) return null;
+    return s;
+  } catch { return null; }
+}
+
+// The prior run's snapshot for a page, or null when that run has none (new page, or it never got one).
+function dirBaseline(baseline, slug) {
+  const f = path.join(String(baseline), 'snapshots', `${slug}.json`);
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
+}
+
 async function main() {
   if (hasHelpFlag(process.argv)) {
     console.log('Usage: node scripts/competitor-watch.js [--baseline=wayback:YYYYMMDD|PRIOR_RUN_DIR] [--out=DIR] [--dry-run] [--from-report=FILE]');
@@ -149,29 +171,52 @@ async function main() {
     pages = saved.pages;
   }
   const isChurn = fromReport ? null : buildChurnFilter(showTitles());
+  // Wall-clock budget: the CI step passes --time-budget-min under its timeout, so a slow
+  // fetch chain ends the run cleanly (later pages reported as skipped) instead of a SIGKILL.
+  const budget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
   for (const t of fromReport ? [] : TARGETS) {
     const page = { ...t };
+    if (budget.exceeded()) {
+      page.error = 'skipped: out of time this week';
+      console.log(`[competitor-watch] ${t.slug}: skipped, time budget used up`);
+      pages.push(page);
+      continue;
+    }
     try {
       // Find the baseline first so a missing one never costs a paid live fetch.
       let before;
       if (String(baseline).startsWith('wayback:')) {
         if (t !== TARGETS[0]) await new Promise((r) => setTimeout(r, 15000)); // space lookups: archive.org answers bursts with no copy
         const w = await waybackUrl(t.url, String(baseline).slice(8));
-        if (!w) throw new Error('no Wayback copy');
-        page.baselineTimestamp = w.timestamp;
-        await new Promise((r) => setTimeout(r, 15000)); // archive.org rate-limits bursts (429, then resets)
-        before = await structureOf(w.url);
+        if (w) {
+          page.baselineTimestamp = w.timestamp;
+          await new Promise((r) => setTimeout(r, 15000)); // archive.org rate-limits bursts (429, then resets)
+          before = await structureOf(w.url);
+        }
       } else {
-        before = JSON.parse(fs.readFileSync(path.join(baseline, 'snapshots', `${t.slug}.json`), 'utf8'));
+        before = dirBaseline(baseline, t.slug);
       }
       const after = await structureOf(t.url, LIVE_FETCH_OPTS);
+      after.capturedAt = new Date().toISOString();
+      if (!before) {
+        // No baseline for this page: today's copy starts one, so next week it is compared instead of failing forever.
+        snapshots[t.slug] = after;
+        page.baselineStarted = true;
+        page.rawChanges = 0;
+        console.log(`[competitor-watch] ${t.slug}: no baseline, started one from today's page`);
+        pages.push(page);
+        continue;
+      }
       page.fetchedVia = { baseline: before.fetchedVia || 'unknown', live: after.fetchedVia };
+      if (before.capturedAt) page.baselineCapturedAt = before.capturedAt; // a carried copy can be weeks old; the email says so
       const d = diffStructures(before, after, isChurn);
       snapshots[t.slug] = after; // only a cleanly compared page becomes the next baseline
       page.rawChanges = d.total;
       page.diff = d.changes;
     } catch (e) {
       page.error = e.message;
+      const prior = carryForwardSnapshot(baseline, t.slug);
+      if (prior) snapshots[t.slug] = prior; // a failed week keeps last week's copy as next week's baseline
     }
     console.log(`[competitor-watch] ${t.slug}: ${page.error ? 'ERROR ' + page.error : page.rawChanges + ' raw changes'}`);
     pages.push(page);
@@ -210,7 +255,9 @@ async function main() {
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 1));
     fs.writeFileSync(path.join(out, 'report.md'), toMarkdown(report));
   }
-  console.log(toMarkdown(report));
+  // In Actions the log is public; the analysis goes only into the report file and the owner's email.
+  if (process.env.GITHUB_ACTIONS) console.log(`[competitor-watch] ${report.analysis.changes.length} meaningful change(s), ${errored.length} page error(s)`);
+  else console.log(toMarkdown(report));
   return errored.length || report.analysis.failed ? 1 : 0;
 }
 
@@ -218,4 +265,4 @@ if (require.main === module) {
   const { exitFlushed } = require('./lib/exit-flushed');
   main().then((c) => exitFlushed(c), (e) => { console.error(e); exitFlushed(1); });
 }
-module.exports = { TARGETS, LIVE_FETCH_OPTS, toMarkdown, waybackUrl };
+module.exports = { TARGETS, LIVE_FETCH_OPTS, toMarkdown, waybackUrl, carryForwardSnapshot };

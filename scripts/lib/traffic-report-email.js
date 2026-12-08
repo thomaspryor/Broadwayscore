@@ -159,8 +159,9 @@ function chartsHtml(images) {
  * @param opts.dashboardUrl         footer link to /admin/traffic
  * @param opts.accounts             { lines, url }: the Accounts section (BRO-4615)
  * @param opts.social               scripts/lib/social-report.js output: the Social section (BRO-6377)
+ * @param opts.competitors          competitor-watch-section.js loadCompetitorSection output (BRO-9031)
  */
-function buildHtml(md, { runUrl, tiles, images, dashboardUrl, accounts, social } = {}) {
+function buildHtml(md, { runUrl, tiles, images, dashboardUrl, accounts, social, competitors } = {}) {
   const { summary } = splitReport(md);
   // Title first, then the tiles and charts, then the rest of the summary.
   const firstBreak = summary.indexOf('\n');
@@ -169,7 +170,7 @@ function buildHtml(md, { runUrl, tiles, images, dashboardUrl, accounts, social }
   const rest = hasTitle ? summary.slice(firstBreak + 1) : summary;
   const block = tilesHtml(tiles) + chartsHtml(images);
   const dash = dashboardUrl ? `<p style="margin:16px 0;font-size:14px;"><a href="${attr(dashboardUrl)}" style="color:#2563eb;font-weight:600;">See the dashboard</a> for the full charts, 52 weeks back.</p>` : '';
-  const acct = accountsHtml(accounts) + socialHtml(social);
+  const acct = accountsHtml(accounts) + socialHtml(social) + require('./competitor-watch-section').competitorHtml(competitors);
   const safeUrl = runUrl ? attr(runUrl) : '';
   const link = runUrl ? `<p style="margin:16px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${safeUrl}">${safeUrl}</a></p>` : '';
   return `<div style="font-family:${FONT};font-size:14px;line-height:1.5;color:#111827;max-width:720px;">${title ? markdownToHtml(title) : ''}${block}${markdownToHtml(rest)}${acct}${dash}${link}</div>`;
