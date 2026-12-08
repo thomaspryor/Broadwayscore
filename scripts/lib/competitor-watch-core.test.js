@@ -73,7 +73,7 @@ test('competitor-watch files reference no undefined names (a dropped https impor
   const eslint = new ESLint({
     cwd: require('path').join(__dirname, '..', '..'),
     overrideConfigFile: true,
-    overrideConfig: { languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: require('globals').node }, rules: { 'no-undef': 'error' } },
+    overrideConfig: { languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: Object.fromEntries(['require', 'module', '__dirname', 'process', 'console', 'fetch', 'AbortSignal', 'setTimeout', 'Buffer', 'URL', 'globalThis'].map((g) => [g, 'readonly'])) }, rules: { 'no-undef': 'error' } },
   });
   const results = await eslint.lintFiles(['scripts/competitor-watch.js', 'scripts/lib/competitor-watch-core.js']);
   const errs = results.flatMap((r) => r.messages.map((m) => `${r.filePath}:${m.line} ${m.message}`));
