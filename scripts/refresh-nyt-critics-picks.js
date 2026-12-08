@@ -99,21 +99,43 @@ function fetchPlain(url) {
 }
 
 let _scraper = null;
-async function fetchSpotlightPage(url) {
+// Page 1 (the newest picks) falls back to Browserbase when the fetchPage()
+// chain is blocked too: on 2026-12-08 Scrapingdog 400/500, Bright Data
+// budget-capped and Playwright challenged, and the whole refresh failed
+// (BRO-9035). Later pages stay on the free/proxy chain to bound spend.
+async function fetchSpotlightPage(url, { page = 1, plain = fetchPlain, fetchPage = null, browserbase = fetchWithBrowserbase } = {}) {
   try {
-    const html = await fetchPlain(url);
+    const html = await plain(url);
     if (looksLikeSpotlightPage(html)) return html;
     console.log('    Plain fetch did not return the spotlight page, escalating to fetchPage()');
   } catch (err) {
     console.log(`    Plain fetch failed (${err.message}), escalating to fetchPage()`);
   }
-  if (!_scraper) _scraper = require('./lib/scraper');
-  const result = await _scraper.fetchPage(url, { skipVerify: true });
-  const content = (result && result.content) || '';
-  if (!looksLikeSpotlightPage(content)) {
-    throw new Error('fetched page is not the Critic\'s Picks spotlight (marker missing)');
+  let chainError;
+  try {
+    let fp = fetchPage;
+    if (!fp) {
+      if (!_scraper) _scraper = require('./lib/scraper');
+      fp = (u) => _scraper.fetchPage(u, { skipVerify: true });
+    }
+    const result = await fp(url);
+    const content = (result && result.content) || '';
+    if (looksLikeSpotlightPage(content)) return content;
+    chainError = 'fetched page is not the Critic\'s Picks spotlight (marker missing)';
+  } catch (err) {
+    chainError = err && err.message ? err.message : String(err);
   }
-  return content;
+  if (page !== 1) throw new Error(chainError);
+  console.log(`    fetchPage() failed (${chainError}), trying Browserbase`);
+  let html;
+  try {
+    html = await browserbase(url, { waitFor: 'a[href*="/theater/"]' });
+  } catch (err) {
+    throw new Error(`${chainError}; browserbase: ${err && err.message ? err.message : err}`);
+  }
+  if (!looksLikeSpotlightPage(html)) throw new Error(`${chainError}; browserbase: page is not the spotlight`);
+  console.log('    spotlight read via Browserbase');
+  return html;
 }
 
 /** True when the content is the spotlight list itself, not some other NYT page. */
@@ -197,7 +219,7 @@ async function main() {
     console.log(`  Page ${page}: ${url}`);
 
     try {
-      const html = await fetchSpotlightPage(url);
+      const html = await fetchSpotlightPage(url, { page });
       const urls = extractReviewUrls(html);
 
       for (const u of urls) allUrls.add(u);
@@ -304,7 +326,7 @@ function findUnpickedCandidates(pickUrls, now = new Date()) {
 // fallback (BRO-9035). Each URL gets at most 2 verdicts and 4 failed tries
 // (nyt-review-page-pick.js); createBbSession enforces the daily caps and the
 // kill switch.
-async function fetchWithBrowserbase(url, { env = process.env } = {}) {
+async function fetchWithBrowserbase(url, { env = process.env, waitFor = '[data-testid="headline"]' } = {}) {
   if (!env.BROWSERBASE_API_KEY || !env.BROWSERBASE_PROJECT_ID) throw new Error('Browserbase not configured');
   const { chromium } = require('playwright');
   const { createBbSession } = require('./lib/browserbase-session');
@@ -321,7 +343,7 @@ async function fetchWithBrowserbase(url, { env = process.env } = {}) {
     const context = browser.contexts()[0] || await browser.newContext();
     const page = context.pages()[0] || await context.newPage();
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.waitForSelector('[data-testid="headline"]', { timeout: 15000 }).catch(() => {});
+    await page.waitForSelector(waitFor, { timeout: 15000 }).catch(() => {});
     return await page.content();
   } finally {
     if (browser) await browser.close().catch(() => {});
@@ -398,7 +420,7 @@ async function reviewPagePass({ urls, pageState, budget, argv, now = new Date(),
   };
 }
 
-module.exports = { fetchReviewPage, extractReviewUrls, looksLikeSpotlightPage, evaluateScrape, mergePicks, parseMaxPages, parseReviewUrlArgs, reviewPagePass, MAX_NEW_PER_RUN, MAX_PAGES };
+module.exports = { fetchReviewPage, fetchSpotlightPage, extractReviewUrls, looksLikeSpotlightPage, evaluateScrape, mergePicks, parseMaxPages, parseReviewUrlArgs, reviewPagePass, MAX_NEW_PER_RUN, MAX_PAGES };
 
 if (require.main === module) {
   main().catch(err => {

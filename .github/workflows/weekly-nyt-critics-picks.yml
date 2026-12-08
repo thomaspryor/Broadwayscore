@@ -61,6 +61,14 @@ jobs:
       - name: Setup Playwright
         uses: ./.github/actions/setup-playwright
 
+      # The review-page pass lists recent NYT reviews from data/review-texts.
+      # Without this checkout it skipped every run (ENOENT), so a review whose
+      # show had left the opening-night poller's set was never checked (BRO-9035).
+      - name: Checkout review-texts (private repo)
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
       - name: Refresh NYT Critics Picks
         env:
           # NYT review pages are read through Browserbase first (BRO-9035).
