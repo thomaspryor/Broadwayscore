@@ -86,7 +86,9 @@ jobs:
           SCRAPER_USE_SCRAPINGDOG: '1'
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
-        run: node scripts/verify-pending-recoupment-claims.js
+        run: |
+          # blanket-sweep-audit-ok: data/audit/url-mismatch-suspects.json multi-writer diagnostic file, so it cannot be registered apiFallbackSafe; this job accepts losing only the last-resort Git Data API push fallback for its commit (BRO-9017)
+          node scripts/verify-pending-recoupment-claims.js
 
       - name: Apply entries a source page confirms (any confidence)
         # NOT continue-on-error: a failed apply must stop the commit and push below (same rule as commercial-weekly).
@@ -128,7 +130,9 @@ jobs:
         # BRO-9017: which fields are filled, sourced and how old, per running show. Advisory: it only reports.
         if: always()
         continue-on-error: true  # lint-allow-swallow: report only, never blocks the data commit
-        run: node scripts/report-commercial-field-coverage.js
+        run: |
+          # blanket-sweep-audit-ok: data/audit/commercial-field-coverage.json daily advisory coverage report that feeds the money email; this job accepts losing only the last-resort Git Data API push fallback for its commit (BRO-9017)
+          node scripts/report-commercial-field-coverage.js
 
       - name: Commit scraper-spend ledger
         if: always()
