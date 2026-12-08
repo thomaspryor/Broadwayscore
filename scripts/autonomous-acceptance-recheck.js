@@ -793,7 +793,9 @@ async function main(argv = process.argv.slice(2)) {
 
   const counts = summarize(results, { noCriteria: dropped.length });
   const couldNotRun = results.filter((x) => !x.skip && x.envCause).length;
-  const closeNote = autoclose ? `; auto-close: ${closed.length} closed, ${keptOpen.length} passed but stayed open` : '';
+  // BRO-8966: the shadow hit count that decides when RECHECK_BOT_RECEIPTS goes 'on', in the line people read.
+  const botWouldClose = keptOpen.filter((k) => k.botReceiptsWouldClose === true).length;
+  const closeNote = autoclose ? `; auto-close: ${closed.length} closed, ${keptOpen.length} passed but stayed open${botReceipts === 'shadow' && botWouldClose ? ` (${botWouldClose} would close once bot receipts are excused, RECHECK_BOT_RECEIPTS shadow)` : ''}` : '';
   ledger.appendEntry({ event: 'recheck-summary', runId, counts, autoclose: autoclose ? { closed, keptOpen } : null, handedOff, reopened, parked, note: `${counts.pass} still work, ${counts.fail} do not, ${counts.unverifiable} not machine-verifiable (${couldNotRun} of them could not run on this machine), ${counts.skipped} skipped, ${counts.noCriteria} had no criteria to check${closeNote}${handedOff.length ? `; ${handedOff.length} handed to a worker` : ''}${reopened.length ? `; ${reopened.length} reopened` : ''}${parked.length ? `; ${parked.length} parked` : ''}` }, RECHECK_LEDGER_PATH);
   console.error(`[recheck] done: ${JSON.stringify(counts)}${autoclose ? ` autoclose=${JSON.stringify({ closed, keptOpen })}` : ''}`);
 }
