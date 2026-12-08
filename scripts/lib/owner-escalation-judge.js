@@ -20,6 +20,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+require('./llm-usage-install'); // LLM spend meter, before any client is built (BRO-5043)
 
 const PROMPT_VERSION = 'v1';
 const DEFAULT_MIN_CONFIDENCE = 0.7;

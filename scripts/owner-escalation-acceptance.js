@@ -18,7 +18,7 @@ const QUERY = `query($since: DateTimeOrDuration!, $after: String) {
   issues(first: 50, after: $after, filter: { createdAt: { gte: $since }, state: { type: { nin: ${JSON.stringify(TERMINAL_STATE_TYPES)} } } }) {
     pageInfo { hasNextPage endCursor }
     nodes { identifier title description createdAt priority state { name type } labels { nodes { name } }
-      comments(last: 100) { nodes { body createdAt } } }
+      comments(first: 100, orderBy: createdAt) { nodes { body createdAt } } }
   }
 }`;
 
