@@ -118,6 +118,12 @@ function toMarkdown(report) {
   return lines.join('\n');
 }
 
+// A weekly run reads last week's snapshots; a page that fails this week must not lose its baseline for good.
+function carryForwardSnapshot(baseline, slug) {
+  if (!baseline || String(baseline).startsWith('wayback:')) return null;
+  try { return JSON.parse(fs.readFileSync(path.join(String(baseline), 'snapshots', `${slug}.json`), 'utf8')); } catch { return null; }
+}
+
 async function main() {
   if (hasHelpFlag(process.argv)) {
     console.log('Usage: node scripts/competitor-watch.js [--baseline=wayback:YYYYMMDD|PRIOR_RUN_DIR] [--out=DIR] [--dry-run] [--from-report=FILE]');
@@ -172,6 +178,8 @@ async function main() {
       page.diff = d.changes;
     } catch (e) {
       page.error = e.message;
+      const prior = carryForwardSnapshot(baseline, t.slug);
+      if (prior) snapshots[t.slug] = prior; // a failed week keeps last week's copy as next week's baseline
     }
     console.log(`[competitor-watch] ${t.slug}: ${page.error ? 'ERROR ' + page.error : page.rawChanges + ' raw changes'}`);
     pages.push(page);
@@ -218,4 +226,4 @@ if (require.main === module) {
   const { exitFlushed } = require('./lib/exit-flushed');
   main().then((c) => exitFlushed(c), (e) => { console.error(e); exitFlushed(1); });
 }
-module.exports = { TARGETS, LIVE_FETCH_OPTS, toMarkdown, waybackUrl };
+module.exports = { TARGETS, LIVE_FETCH_OPTS, toMarkdown, waybackUrl, carryForwardSnapshot };
