@@ -460,5 +460,36 @@
       }
     ],
     "queuedAt": "2026-12-08T15:15:19.105Z"
+  },
+  {
+    "conditionKey": "land:land/giant-batch-dated",
+    "title": "Landing blocked: unit-tests-node red on land/giant-batch-dated",
+    "description": "land.yml did not land land/giant-batch-dated: the unit-tests-node gate went red at 50df377430. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48087087783",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/giant-batch-dated"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "50df3774306fd5b050075af09a4c0bd08ab67c71"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48087087783"
+      }
+    ],
+    "queuedAt": "2026-12-08T15:24:21.098Z"
   }
 ]
