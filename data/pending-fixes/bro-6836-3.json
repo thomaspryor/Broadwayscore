@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-6836-3",
   "planId": "29a2f9cf-97e1-4377-b976-5d6a4bbc98ce",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T14:46:21.768Z",
   "submitter": {
     "name": null,
@@ -246,5 +246,74 @@
         "description": "whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026: art shows another work or is generic (live-art audit 2026-12-07, checked by eye) (BRO-6836)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T15:29:13.634Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for adirondack-chair-circle-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for angela-s-mixtape-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for arcadia-regional-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for born-yesterday-off-west-end-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for ill-be-seeing-you-pitlochry-festival-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for it-never-rains-in-kennebunkport-off-west-end-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for lambs-festival-of-christmas-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for lou-wall-where-are-all-the-tall-grandmas-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for new-26-feral-threads-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for stripped-gertrude-or-aspargus-soup-in-august-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for tommy-coopers-fez-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for untold-stories-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
