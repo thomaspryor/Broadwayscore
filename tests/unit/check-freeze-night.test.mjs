@@ -30,6 +30,6 @@ test('a freeze commit without ledger.json fails the check instead of exiting as 
     assert.match(r.stdout, /^FAIL:/);
     assert.match(r.stdout, /freeze commit\(s\) with no readable ledger\.json/, 'the unreadable freeze is named, not skipped');
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
