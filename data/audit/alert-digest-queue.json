@@ -594,20 +594,6 @@
     "queuedAt": "2026-12-08T01:04:30.434Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-08.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-08T02:19:27.653Z"
-  },
-  {
     "conditionKey": "feedback-outcomes:2026-12-08T02:01:32.805020+00:00",
     "title": "Feedback: 1 submission(s), all handled automatically",
     "description": "1 message from users came in. All of them are being handled automatically. Nothing needs you.\n\nThe Conversation — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Reporting a bad audience score due to show score ratings of 4.3%. However, the true show score average is an 86%\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1224",
@@ -742,6 +728,47 @@
       }
     ],
     "queuedAt": "2026-12-08T03:13:34.738Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-08.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T03:54:19.915Z"
+  },
+  {
+    "conditionKey": "t1-coverage:new-gaps-24h",
+    "title": "T1 Coverage — new gaps past 24h (still open — BRO-5532)",
+    "description": "Still firing after 94 notifications since it was filed. Tracked at BRO-5532.\n\n3 T1/T2 outlet(s) still missing >24h after they became measurable.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-5532",
+    "fields": [
+      {
+        "name": "Galileo — talkinbroadway (46h)",
+        "value": "gh workflow run gather-reviews.yml -f shows=\"galileo-2026\" -f max_tier=3 -f aggregators_only=false"
+      },
+      {
+        "name": "Galileo — theater-scene (46h)",
+        "value": "gh workflow run gather-reviews.yml -f shows=\"galileo-2026\" -f max_tier=3 -f aggregators_only=false"
+      },
+      {
+        "name": "Galileo — timeout (46h)",
+        "value": "gh workflow run gather-reviews.yml -f shows=\"galileo-2026\" -f max_tier=3 -f aggregators_only=false"
+      }
+    ],
+    "queuedAt": "2026-12-08T03:54:41.154Z"
   },
   {
     "conditionKey": "ob-venue-go-live:home-off-broadway-2027",
