@@ -135,15 +135,10 @@ test('closeCardAfterPass turns a gate refusal into a result instead of exiting t
 });
 
 // BRO-7654: a root-cause card's acceptance is the detector's own --check-class line. 9 such cards passed it
-// (2026-11-23..12-08) and were still handed to a worker as "not a real test". Take the line from the real
-// card builders so a format change there fails here.
+// (2026-11-23..12-08) and were still handed to a worker as "not a real test". The real card builders' lines are
+// pinned against this form in scripts/lib/recurrence-classes.test.mjs (that file loads the detector, live-data lane).
 test('decideAutoClose closes a stamped root-cause card whose detector --check-class passed (BRO-7654)', () => {
-  const det = require('../../scripts/recurrence-detector.js');
-  const verifyOf = (desc) => (/^VERIFY: (.+)$/m.exec(desc) || [])[1];
-  const plain = verifyOf(det.rootCardDescription({ key: 'done claims longer hold main', slug: det.slugOf('done claims longer hold main'), instances: ['BRO-1', 'BRO-2', 'BRO-3'], reasons: [], inWindow: 3, windowDays: 30 }));
-  const miss = verifyOf(det.rootCardDescription({ kind: 'first-pass-miss', key: 'missed-at-first-pass:off-broadway:wsj', slug: det.slugOf('missed-at-first-pass:off-broadway:wsj'), outletId: 'wsj', category: 'off-broadway', instances: [], shows: [], inWindow: 3, windowDays: 30 }));
-  for (const verifyCmd of [plain, miss]) {
-    assert.ok(verifyCmd && verifyCmd.startsWith('node scripts/recurrence-detector.js --check-class '), String(verifyCmd));
+  for (const verifyCmd of ['node scripts/recurrence-detector.js --check-class done-claims-longer-hold-main --quiet', 'node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-broadway-wsj --quiet']) {
     assert.equal(core.isStrongAutoCloseCommand(verifyCmd), true, verifyCmd);
     assert.equal(core.decideAutoClose({ card: goodCard, target: { ...goodTarget, verifyCmd }, result: pass }).close, true, verifyCmd);
     // Exit 3 (stale snapshot / no opening yet) is unverifiable: never a close.

@@ -811,3 +811,14 @@ test('BRO-8797: all-markets and text-miss classes use the same opening test', ()
     assert.equal(det.checkClass(key, true, { ...snap, gradedOpenings: [] }), 3, key);
   }
 });
+
+test('BRO-7654: the VERIFY line every root-cause card builder writes is a strong auto-close command for the recheck', () => {
+  const core = require('./autonomous-recheck-core.js');
+  const verifyOf = (desc) => (/^VERIFY: (.+)$/m.exec(desc) || [])[1];
+  const plain = verifyOf(det.rootCardDescription({ key: 'done claims longer hold main', slug: det.slugOf('done claims longer hold main'), instances: ['BRO-1', 'BRO-2', 'BRO-3'], reasons: [], inWindow: 3, windowDays: 30 }));
+  const miss = verifyOf(det.rootCardDescription({ kind: 'first-pass-miss', key: 'missed-at-first-pass:*:wsj', slug: det.slugOf('missed-at-first-pass:*:wsj'), outletId: 'wsj', category: 'off-broadway', instances: [], shows: [], inWindow: 3, windowDays: 30 }));
+  for (const cmd of [plain, miss]) {
+    assert.ok(cmd && cmd.startsWith('node scripts/recurrence-detector.js --check-class '), String(cmd));
+    assert.equal(core.isStrongAutoCloseCommand(cmd), true, cmd);
+  }
+});
