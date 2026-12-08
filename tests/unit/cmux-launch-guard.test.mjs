@@ -160,3 +160,12 @@ describe('cmux-launch-guard: helpers', () => {
     );
   });
 });
+
+describe('cmux-launch-guard: BRO-8969 ship-check — every cmux send is checked', () => {
+  test('a benign first send does not hide a claude launch in a second send', () => {
+    assert.strictEqual(evaluateCmuxLaunch('cmux send --workspace workspace:1 "ls\\n"; cmux send --workspace workspace:1 "claude --model sonnet\\n"').block, true);
+  });
+  test('a new-workspace running a plain shell does not hide a later cmux send of claude', () => {
+    assert.strictEqual(evaluateCmuxLaunch('cmux new-workspace --command "bash" && cmux send --workspace workspace:9 "claude\\n"').block, true);
+  });
+});

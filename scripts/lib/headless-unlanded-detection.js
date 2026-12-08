@@ -315,7 +315,15 @@ function makeStrandedLandedPredicate({ cwd } = {}) {
       if (rebaseCache[sha] && Date.now() - Number(rebaseCache[sha].noAt) < 6 * 3600 * 1000) return false;
       const landed = branchLandedDespiteRebase({ repo: cwd, branch: sha, broId, tips: landings.map((r) => r && r.tip).filter(Boolean) }).landed === true;
       rebaseCache[sha] = landed ? true : { noAt: Date.now() };
-      try { fs.writeFileSync(cacheFile, JSON.stringify(rebaseCache)); } catch { /* cache is optional */ }
+      try {
+        // Several processes (digest, health-check, audit) share the file:
+        // merge with what is there now, then rename into place.
+        let onDisk = {};
+        try { onDisk = JSON.parse(fs.readFileSync(cacheFile, 'utf8')) || {}; } catch { /* first write */ }
+        const tmp = `${cacheFile}.${process.pid}.tmp`;
+        fs.writeFileSync(tmp, JSON.stringify({ ...onDisk, [sha]: rebaseCache[sha] }));
+        fs.renameSync(tmp, cacheFile);
+      } catch { /* cache is optional */ }
       return landed;
     } catch { return false; }
   };

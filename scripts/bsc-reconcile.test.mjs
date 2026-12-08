@@ -626,6 +626,44 @@ test('continueEndedJobs: per-tick budget is shared with the orphan path', async 
   assert.equal(h.spawned.length, MAX_RETRIES_PER_TICK);
 });
 
+
+// BRO-8969 ship-check fixes.
+test('continueEndedJobs: a card note that failed to post is retried next tick, then sent once', async () => {
+  const bare = { event: 'job-failed', stage: 'timeout', taskId: 'linear:BRO-1', jobId: 'j1', ts: tsAgo(1) };
+  let fail = true;
+  const h = contHarness([{ ...spawned('linear:BRO-1', 'j1'), cwd: undefined }, bare], {
+    commentFn: async (t, b) => { if (fail) return false; h.comments.push(b); return true; },
+  });
+  await h.run();
+  assert.equal(h.comments.length, 0);
+  fail = false;
+  await h.run();
+  await h.run();
+  assert.equal(h.comments.length, 1);
+});
+
+test('continueEndedJobs: ledger history older than the report window costs no git or Linear call', async () => {
+  let gitCalls = 0;
+  let cardCalls = 0;
+  const old = (id) => [{ ...spawned('linear:BRO-2', id, 200) }, { event: 'job-stranded', taskId: 'linear:BRO-2', jobId: id, sessionId: 's', ts: tsAgo(199), sha: 'a'.repeat(40) }];
+  const h = contHarness(old('j9'), {
+    isBranchLandedFn: () => { gitCalls++; return false; },
+    cardClosedFn: async () => { cardCalls++; return false; },
+  });
+  const r = await h.run();
+  assert.equal(r.decisions.length, 0);
+  assert.equal(gitCalls + cardCalls + h.comments.length + h.reports.length, 0);
+});
+
+test('continueEndedJobs: a spawn that throws is reported and the next job is still continued', async () => {
+  let n = 0;
+  const h = contHarness([spawned(7, 'j1'), timedOut(7, 'j1', 2), spawned(8, 'j2'), timedOut(8, 'j2', 1)], {
+    spawnResumeFn: (d) => { n++; if (n === 1) throw new Error('EAGAIN'); h.spawned.push(d); return '/tmp/log'; },
+  });
+  await h.run();
+  assert.ok(h.reports.some((r) => r.kind === 'continuation-spawn-error'), JSON.stringify(h.reports));
+  assert.equal(h.spawned.length, 1);
+});
 // ── sweepUntrackedInProgress (task #1184 S2) ───────────────────────────────
 // The complementary shape reconcileStalledTasks deliberately skips: an
 // in_progress task with NO ledger history whose interactive session died.

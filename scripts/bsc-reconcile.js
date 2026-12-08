@@ -206,14 +206,17 @@ async function linearCardClosed(taskId) {
   } catch { return null; }
 }
 
+// true only when the comment was posted (the caller marks it sent only then).
 async function postCardComment(taskId, body) {
   const m = /^linear:(BRO-\d+)$/.exec(String(taskId));
-  if (!m) return;
+  if (!m) return false;
   try {
     const c = require('./lib/linear-client.js');
     const issue = await c.getIssue(m[1]);
-    if (issue && issue.id) await c.createComment(issue.id, body);
-  } catch (e) { console.error(`[bsc-reconcile] card comment failed for ${taskId}: ${e.message}`); }
+    if (!issue || !issue.id) return false;
+    await c.createComment(issue.id, body);
+    return true;
+  } catch (e) { console.error(`[bsc-reconcile] card comment failed for ${taskId}: ${e.message}`); return false; }
 }
 
 function readNotes(p) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return {}; } }
@@ -261,10 +264,11 @@ async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
     if (d.action === 'pending') continue;
     if (d.action !== 'continue') {
       say(`continuation-${d.action}`, `${d.kind} job for task #${d.taskId} not continued: ${d.reason}`);
-      if (d.action !== 'landed' && await cardClosedFn(d.taskId) === false) {
+      const noteKey = `${d.jobId}|card-note`;
+      if (d.action !== 'landed' && !notes[noteKey] && await cardClosedFn(d.taskId) === false) {
         const body = `Headless job ${d.jobId} ended ${d.kind} and the runner will not continue it: ${d.reason}. `
           + `Worktree: ${d.cwd || 'none'}. Session: ${d.sessionId || 'none'}. Check the branch for unlanded work before redoing it. (BRO-8969)`;
-        if (noteOnce(`${d.jobId}|card-note`, Infinity, () => {})) await commentFn(d.taskId, body);
+        if (await commentFn(d.taskId, body) !== false) notes[noteKey] = nowMs;
       }
       acted.push(d);
       continue;
@@ -282,7 +286,12 @@ async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
     // between the append and the spawn must see the old job as handed out. If
     // the child is then refused, job-continuation re-arms it after START_GRACE_MS.
     appendEntryFn({ event: ledger.JOB_EVENTS.RETRIED, taskId: d.taskId, jobId: d.jobId, sessionId: d.sessionId, kind: d.kind });
-    const logPath = spawnResumeFn(d);
+    let logPath;
+    try { logPath = spawnResumeFn(d); } catch (e) {
+      // The RETRIED row stays; the planner re-arms it after the start grace.
+      reportFn({ kind: 'continuation-spawn-error', taskId: d.taskId, jobId: d.jobId, detail: `spawn failed: ${e.message}` });
+      continue;
+    }
     reportFn({ kind: `${d.kind}-resume`, taskId: d.taskId, jobId: d.jobId, detail: `continuing ${d.kind} session ${d.sessionId} for task #${d.taskId} in ${d.cwd} (${d.reason}; detached; log: ${logPath})` });
     acted.push(d);
   }

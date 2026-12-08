@@ -190,10 +190,12 @@ function findUnsafeClaudeInvocation(str, depth, readFile) {
 
 // The text a `cmux send ...` types into a tab, with its --workspace/--surface
 // targeting flags removed and the typed "\n" turned into a line break.
-function cmuxSendText(cmd) {
-  const m = /(?:^|[\s;&|/])cmux\s+(?:[^\n;&|]*?\s)?send\s+([^\n;&|]*)/.exec(cmd);
-  if (!m) return null;
-  let rest = m[1].replace(/--(?:workspace|surface|window|pane)(?:=|\s+)\S+/g, ' ').trim();
+function cmuxSendTexts(cmd) {
+  return [...String(cmd).matchAll(/(?:^|[\s;&|/])cmux\s+(?:[^\n;&|]*?\s)?send\s+([^\n;&|]*)/g)].map((m) => cleanSendText(m[1]));
+}
+function cmuxSendText(cmd) { return cmuxSendTexts(cmd)[0] ?? null; }
+function cleanSendText(raw) {
+  let rest = raw.replace(/--(?:workspace|surface|window|pane)(?:=|\s+)\S+/g, ' ').trim();
   if ((rest.startsWith('"') && rest.endsWith('"')) || (rest.startsWith("'") && rest.endsWith("'"))) rest = rest.slice(1, -1);
   return rest.replace(/\\n/g, '\n');
 }
@@ -206,19 +208,20 @@ function cmuxSendText(cmd) {
 function evaluateCmuxLaunch(bashCommand, opts = {}) {
   const cmd = bashCommand || '';
   const readFile = 'readFile' in opts ? opts.readFile : defaultReadFile;
-  let typed = null;
-  let how = null;
+  const candidates = [];
   if (/(^|[^a-z0-9-])new-workspace([^a-z0-9-]|$)/i.test(cmd)) {
-    typed = extractFlagValue(cmd, '--command');
-    how = 'cmux new-workspace --command';
+    const v = extractFlagValue(cmd, '--command');
+    if (v != null) candidates.push({ typed: v, how: 'cmux new-workspace --command' });
   }
-  if (typed == null && /(^|[\s;&|/])cmux\s/.test(cmd)) {
-    typed = cmuxSendText(cmd);
-    how = 'cmux send';
+  if (/(^|[\s;&|/])cmux\s/.test(cmd)) {
+    for (const t of cmuxSendTexts(cmd)) candidates.push({ typed: t, how: 'cmux send' });
   }
-  if (typed == null) return { block: false, reason: null };
-
-  const unsafe = findUnsafeClaudeInvocation(typed, 0, readFile);
+  let unsafe = null;
+  let how = null;
+  for (const c of candidates) {
+    unsafe = findUnsafeClaudeInvocation(c.typed, 0, readFile);
+    if (unsafe) { how = c.how; break; }
+  }
   if (!unsafe) return { block: false, reason: null };
 
   const why = unsafe.verdict === 'resume-no-bypass'
@@ -239,6 +242,7 @@ module.exports = {
   findUnsafeClaudeInvocation,
   classifyClaudeTokens,
   cmuxSendText,
+  cmuxSendTexts,
 };
 
 if (require.main === module) {

@@ -38,6 +38,9 @@ const { JOB_EVENTS, TERMINAL_JOB_EVENTS } = require('./dispatch-ledger.js');
 // (26h) is sized against it, so a card is never requeued to a second worker
 // while this module may still continue it.
 const LOOKBACK_MS = 24 * 3600 * 1000;
+// Jobs that ended longer ago than this are history: no decision, no report,
+// no card note (one window past the lookback, so an expiry is still reported once).
+const REPORT_WINDOW_MS = 72 * 3600 * 1000;
 // A continuation that passed runJob's disk/memory/lease checks writes
 // job-spawned within seconds; 15 min without one means it never started.
 const START_GRACE_MS = 15 * 60 * 1000;
@@ -82,6 +85,7 @@ function kindOf(cause) {
 function planContinuations(entries, {
   nowMs, isBranchLanded = () => false, isWorkspaceRecoverable = () => true,
   lookbackMs = LOOKBACK_MS, startGraceMs = START_GRACE_MS, maxPerTask = MAX_CONTINUATIONS_PER_TASK,
+  reportWindowMs = REPORT_WINDOW_MS,
 } = {}) {
   if (!Number.isFinite(nowMs)) throw new Error('planContinuations requires nowMs');
   const byTask = new Map();
@@ -134,6 +138,10 @@ function planContinuations(entries, {
       continue;
     }
 
+    // Window first (cheap): history past the report window is not a decision
+    // at all, so a tick never re-walks (git checks, card reads) old ledger rows.
+    const age = nowMs - ms(cause);
+    if (age > reportWindowMs) continue;
     if (kind === 'stranded' && isBranchLanded(base)) {
       out.push({ ...base, action: 'landed', reason: 'branch work is already on origin/main (rebased shas)' });
       continue;
@@ -142,8 +150,8 @@ function planContinuations(entries, {
       out.push({ ...base, action: 'exhausted', reason: `${ran} continuation(s) already ran without finishing (cap ${maxPerTask})` });
       continue;
     }
-    if (nowMs - ms(cause) > lookbackMs) {
-      out.push({ ...base, action: 'expired', reason: `ended ${Math.round((nowMs - ms(cause)) / 3600000)}h ago, outside the ${Math.round(lookbackMs / 3600000)}h continuation window` });
+    if (age > lookbackMs) {
+      out.push({ ...base, action: 'expired', reason: `ended ${Math.round(age / 3600000)}h ago, outside the ${Math.round(lookbackMs / 3600000)}h continuation window` });
       continue;
     }
     if (!sessionId || !base.cwd) {
@@ -210,6 +218,7 @@ function summarizeUnlandedJobs({ rate, reportRows = [], nowMs, windowMs = 24 * 3
 }
 
 module.exports = {
+  REPORT_WINDOW_MS,
   planContinuations, CONTINUATION_PROMPTS, summarizeUnlandedJobs, GAVE_UP_KINDS, UNLANDED_DIGEST_NAME,
   LOOKBACK_MS, START_GRACE_MS, MAX_CONTINUATIONS_PER_TASK, CAP_WINDOW_MS,
 };
