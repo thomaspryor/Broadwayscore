@@ -123,6 +123,12 @@ jobs:
         if: inputs.dry_run != true
         run: node scripts/merge-model-recoupment.js
 
+      - name: Report per-show commercial field coverage
+        # BRO-9017: which fields are filled, sourced and how old, per running show. Advisory: it only reports.
+        if: always()
+        continue-on-error: true  # lint-allow-swallow: report only, never blocks the data commit
+        run: node scripts/report-commercial-field-coverage.js
+
       - name: Report pending-review backlog (count + oldest age)
         if: always()
         continue-on-error: true

@@ -906,6 +906,34 @@ jobs:
             bash scripts/lib/push-with-retry.sh
           fi
 
+      - name: Queue first-preview shows for commercial research
+        if: always() && steps.commit-gate.outcome == 'success' && steps.commit-public.outcome == 'success'  # BRO-3224, see above
+        continue-on-error: true  # lint-allow-swallow: queueing is best effort, the next daily run retries and research has its own spend guards
+        env:
+          PUSH_RECONCILE_MERGED_JSON: '1'
+        run: |
+          node scripts/queue-commercial-research.js --first-preview
+          QUEUE_FILE="data/commercial-research-queue.json"
+          git add "$QUEUE_FILE" 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "data: Queue first-preview shows for commercial research"
+            bash scripts/lib/push-with-retry.sh
+          fi
+
+      - name: Queue one-month-after-opening shows for commercial research
+        if: always() && steps.commit-gate.outcome == 'success' && steps.commit-public.outcome == 'success'  # BRO-3224, see above
+        continue-on-error: true  # lint-allow-swallow: queueing is best effort, the next daily run retries and research has its own spend guards
+        env:
+          PUSH_RECONCILE_MERGED_JSON: '1'
+        run: |
+          node scripts/queue-commercial-research.js --month-after-opening
+          QUEUE_FILE="data/commercial-research-queue.json"
+          git add "$QUEUE_FILE" 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "data: Queue one-month-after-opening shows for commercial research"
+            bash scripts/lib/push-with-retry.sh
+          fi
+
       - name: Queue closing TBD shows for commercial research
         if: always() && steps.commit-gate.outcome == 'success' && steps.commit-public.outcome == 'success'  # BRO-3224, see above
         continue-on-error: true
