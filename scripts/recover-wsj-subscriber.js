@@ -399,7 +399,7 @@ function checkpoint(stats) {
     } catch {} // Non-zero exit = there ARE changes
 
     const msg = `feat: WSJ subscriber recovery - ${stats.recovered} reviews recovered [${stats.upgraded} upgraded, ${stats.newText} new text]`;
-    execSync(`git commit -m "${msg}"`, { stdio: 'pipe', cwd: path.join(__dirname, '..') });
+    require('./lib/git-commit-safe').gitCommit(msg, { cwd: path.join(__dirname, '..') });
 
     // Push through the shared retry script: shallow-safe fetch, audit/ files
     // keep the local run's data on conflict, jittered retries. The old inline

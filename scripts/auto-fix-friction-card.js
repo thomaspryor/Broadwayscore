@@ -274,7 +274,7 @@ function branchExists(branchName) {
 function createAndPushBranch(branchName, filePath, commitMsg) {
   execSync(`git checkout -b ${branchName}`, { cwd: ROOT, stdio: 'pipe' });
   execSync(`git add "${filePath}"`, { cwd: ROOT, stdio: 'pipe' });
-  execSync(`git commit -m "${commitMsg}"`, { cwd: ROOT, stdio: 'pipe' });
+  require('./lib/git-commit-safe').gitCommit(commitMsg, { cwd: ROOT });
   execSync(`git push origin ${branchName}`, { cwd: ROOT, stdio: 'pipe' });
 }
 

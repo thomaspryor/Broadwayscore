@@ -139,7 +139,10 @@ jobs:
           # #458 failure documented above. Matches BRO-334/BRO-346.
           GIT_NET_TIMEOUT_SEC: '30'
         run: |
-          bash scripts/lib/git-add-existing.sh data/commercial-pending-review.json data/commercial-batch-progress.json
+          # --stage-deletions: the batch script deletes the progress file when it finishes;
+          # without this the deletion never committed and every Saturday resumed from a
+          # stale file (BRO-9017 item 1).
+          bash scripts/lib/git-add-existing.sh --stage-deletions data/commercial-pending-review.json data/commercial-batch-progress.json
           if git diff --staged --quiet; then
             echo "No batch research results to commit"
           else
