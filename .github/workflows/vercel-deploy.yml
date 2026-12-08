@@ -193,6 +193,7 @@ jobs:
       # (2026-05-16, see on: schedule above), simultaneous deploys are now rare —
       # most cron ticks self-skip in the should-deploy preflight.
       # (task #922 audit, 2026-08-03)
+      # shows-json-writer-exempt: per-run group by design (above). The BRO-8927 marker save runs on a fresh core-data checkout and only opening-night-sent.json differs, so shows.json is never pushed from here
       group: vercel-production-deploy-${{ github.run_id }}
       cancel-in-progress: false
     steps:
@@ -986,6 +987,54 @@ jobs:
           curl -s "https://www.bing.com/ping?sitemap=https://broadwayscorecard.com/sitemap/0.xml" || true
           # Google: no sitemap API call. The service account is not a user on the Search
           # Console property (403 on every shard, BRO-4602) and robots.txt lists every shard.
+
+      # BRO-8927: the held "reviews are in" app push (BRO-8914 holds it until the LIVE feed shows the score)
+      # used to wait for the next broadcast run. Send it as soon as production is confirmed live. The script
+      # keeps every guard: live-feed gate, push:<id> marker, the app's push_log dedupe, readiness rule, 7 AM ET.
+      # Last in the job on purpose: it can wait minutes for the edge to serve the new feed, and nothing above
+      # (smoke test, guards, watermark) should be delayed by that. A fresh core-data checkout first, so the
+      # marker is current (the build's copy can be 45 min old) and data/ equals the snapshot except for the marker.
+      - name: Refresh core data (reviews-in push)
+        id: reviews_in_fresh
+        if: success() && steps.deploy.outputs.superseded != 'true'
+        # lint-allow-swallow: best-effort nudge after a deploy that already reached READY; the broadcast workflow's push step is the fallback
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          sparse: 'true'
+
+      - name: Send held reviews-in push (after prod deploy)
+        id: reviews_in_push
+        if: success() && steps.deploy.outputs.superseded != 'true' && steps.reviews_in_fresh.outcome == 'success'
+        # lint-allow-swallow: best-effort nudge after a deploy that already reached READY; the broadcast workflow's push step is the fallback
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+        shell: bash
+        run: |
+          # Each attempt is capped (150s) so a hung call cannot eat the step timeout before marker_changed is written.
+          for attempt in 1 2 3; do
+            timeout 150 node scripts/dispatch-reviews-in-push.js --ready-auto --budget-sec=120 2>&1 | tee /tmp/reviews-in-push.log || true
+            # "Held <id>" (not live yet) or "held" (recheck): both mean the live feed has not caught up.
+            grep -qi 'held' /tmp/reviews-in-push.log || break
+            [ "$attempt" -lt 3 ] && sleep 45
+          done
+          if [ -f /tmp/core-data-snapshot/opening-night-sent.json ] && ! cmp -s data/opening-night-sent.json /tmp/core-data-snapshot/opening-night-sent.json; then
+            echo "marker_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save reviews-in push markers
+        if: steps.reviews_in_push.outputs.marker_changed == 'true'
+        # lint-allow-swallow: the marker is also rewritten by the broadcast workflow's push step; a failed save only delays a dedupe record
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: ./.github/actions/push-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          message: 'data: reviews-in push marker (after deploy)'
 
       - name: Check if newer deploy is already queued
         if: failure()
