@@ -1,68 +1,68 @@
 {
   "everReachedFloor": true,
-  "lastRunAt": "2026-12-01T03:40:40.961Z",
+  "lastRunAt": "2026-12-08T02:52:11.325Z",
   "lastSummary": {
     "days": 7,
-    "impressions": 326,
-    "impressionEvents": 336,
-    "dismissed": 238,
-    "dismissRatePct": 73.01,
-    "captured": 1,
-    "capturedEvents": 1,
-    "convRatePct": 0.31,
-    "capturesPerWeek": 1,
-    "inlineCaptures": 2,
-    "signIns": 44,
-    "signInsNew": 36,
-    "formspreeAuthJoins": 44,
+    "impressions": 523,
+    "impressionEvents": 542,
+    "dismissed": 383,
+    "dismissRatePct": 73.23,
+    "captured": 8,
+    "capturedEvents": 8,
+    "convRatePct": 1.53,
+    "capturesPerWeek": 8,
+    "inlineCaptures": 1,
+    "signIns": 77,
+    "signInsNew": 69,
+    "formspreeAuthJoins": 79,
     "formspreeAuthJoinsStatus": "ok",
-    "totalJoins": 45,
-    "totalJoinsPerWeek": 45,
-    "mobileBouncePct": 59.31,
+    "totalJoins": 84,
+    "totalJoinsPerWeek": 84,
+    "mobileBouncePct": 55.84,
     "byTrigger": {
       "exit_intent": {
-        "n": 165,
-        "people": 159
+        "n": 256,
+        "people": 241
       },
       "scroll_depth": {
-        "n": 113,
-        "people": 113
+        "n": 203,
+        "people": 203
       },
       "return_visitor": {
-        "n": 58,
-        "people": 58
+        "n": 83,
+        "people": 81
       }
     },
     "byCopyVersion": {
       "v4-2026-10-08": {
         "shown": {
-          "n": 336,
-          "people": 326
+          "n": 542,
+          "people": 523
         },
         "dismissed": {
-          "n": 240,
-          "people": 238
+          "n": 383,
+          "people": 383
         },
         "captured": {
-          "n": 1,
-          "people": 1
+          "n": 8,
+          "people": 8
         },
-        "dismissRatePct": 73.01,
-        "convRatePct": 0.31
+        "dismissRatePct": 73.23,
+        "convRatePct": 1.53
       }
     },
     "pageViewGuardrail": {
-      "checkedEvents": 336,
+      "checkedEvents": 541,
       "belowMinimumEvents": 0,
-      "unknownPageViewEvents": 0,
+      "unknownPageViewEvents": 1,
       "exemptEvents": 0,
       "violationsByTrigger": {}
     }
   },
   "lastCollapseAlertAt": 1793041530004,
   "recentJoins": [
-    42,
     40,
-    45
+    45,
+    84
   ]
 }
