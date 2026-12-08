@@ -4,13 +4,9 @@
  * Scrape Weekly Operating Cost Data from u/Boring_Waltz_9545's Reddit Posts
  *
  * Fetches all Grosses Analysis and Post-Mortem posts, extracts
- * Weekly Operating Cost estimates per show, and fills gaps in commercial.json.
- *
- * Only the MOST RECENT estimate per show is kept. What it may write is
- * scripts/lib/waltz-cost-gap-fill.js (BRO-4666, owner decision 2026-10-05):
- * a missing weekly cost, or one that is our own estimate (industry-estimate,
- * deep-research); his own earlier figure when it moved >10%. Never a
- * reported figure. Every write is flagged as an estimate and names the post.
+ * Weekly Operating Cost estimates per show, and stores them as
+ * analystWeeklyCost in commercial.json, with date and source attribution.
+ * The production nut and its reported provenance are preserved (BRO-9016).
  *
  * Reads his r/Broadway posts from the Arctic Shift archive of Reddit (free,
  * no key; draft-reddit-opening-posts.js reads it too). Reddit refuses CI
@@ -82,8 +78,8 @@ const BACKFILL = args.includes('--backfill');
 const WRITE_HISTORY = args.includes('--record-history') && !DRY_RUN;
 const USAGE = `Usage: node scripts/scrape-boring-waltz-costs.js [--dry-run] [--backfill] [--record-history]
 
-Fills missing weekly operating costs in commercial.json from u/Boring_Waltz_9545's
-r/Broadway Grosses Analysis / Post-Mortem posts (never over a reported figure).
+Stores separate analyst weekly costs from u/Boring_Waltz_9545's r/Broadway
+Grosses Analysis / Post-Mortem posts. The production nut is preserved.
 With --record-history, every figure he posts is also appended to the show's
 costHistory as a dated anchor (deduped by post id), so his series survives
 the gap-fill; without it the history is previewed only.
@@ -357,7 +353,6 @@ async function main() {
   const stats = { matched: 0, updated: 0, added: 0, skipped: 0, unmatched: 0 };
   const changes = [];
   const unmatched = [];
-  const kept = []; // reported figures his estimate did not replace
   const skippedOther = []; // every other skip, with its reason
   const seenSlugs = new Set();
 
@@ -397,11 +392,7 @@ async function main() {
     const decision = decideWaltzCostWrite(existing, data.cost);
     if (!decision.write) {
       stats.skipped++;
-      if (existing && existing.weeklyRunningCost != null && /reported/.test(decision.reason)) {
-        kept.push({ slug, cost: data.cost, existingCost: existing.weeklyRunningCost, reason: decision.reason });
-      } else {
-        skippedOther.push({ slug, reason: `${decision.reason}; his estimate $${data.cost.toLocaleString()}` });
-      }
+      skippedOther.push({ slug, reason: `${decision.reason}; his estimate $${data.cost.toLocaleString()}` });
       continue;
     }
 
@@ -413,12 +404,12 @@ async function main() {
       continue;
     }
 
-    const action = existing.weeklyRunningCost == null ? 'add' : 'update';
+    const action = existing.analystWeeklyCost == null ? 'add' : 'update';
     changes.push({
       slug,
       showName,
       action,
-      oldCost: existing.weeklyRunningCost,
+      oldCost: existing.analystWeeklyCost,
       oldMethod: existing.costMethodology || null,
       newCost: data.cost,
       reason: decision.reason,
@@ -507,8 +498,8 @@ async function main() {
   console.log('\n=== Summary ===');
   console.log(`Matched: ${stats.matched}`);
   console.log(`Replaced an estimate: ${stats.updated}`);
-  console.log(`Added (no prior cost): ${stats.added}`);
-  console.log(`Skipped (reported figure, within 10%, or not in commercial.json): ${stats.skipped}`);
+  console.log(`Added (no prior analyst cost): ${stats.added}`);
+  console.log(`Skipped (unchanged analyst cost or no commercial record): ${stats.skipped}`);
   console.log(`Unmatched: ${stats.unmatched}`);
 
   if (changes.length > 0) {
@@ -522,12 +513,7 @@ async function main() {
     }
   }
 
-  if (kept.length > 0) {
-    console.log('\n--- Reported figures kept (his estimate not applied) ---');
-    for (const k of kept) {
-      console.log(`  KEEP   ${k.slug}: $${k.existingCost.toLocaleString()} (${k.reason}); his estimate $${k.cost.toLocaleString()}`);
-    }
-  }
+
 
   if (skippedOther.length > 0) {
     console.log('\n--- Skipped ---');

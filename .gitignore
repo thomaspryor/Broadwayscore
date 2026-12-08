@@ -873,3 +873,7 @@ data/money-monthly/snapshot.json
 # scratch copies of libs made for before/after diffs (BRO-8292 committed one by accident)
 scripts/**/_tmp_*.js
 .linear-usage-ledger.jsonl
+
+# BRO-9016: public, preflighted Gatsby source repair
+!data/pending-fixes/bro-9016.json
+!/docs/bro-9016-money-calibration.md

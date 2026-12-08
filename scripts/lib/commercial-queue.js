@@ -125,12 +125,14 @@ function filterClosingTbdShows(shows, commercial, weekAgoStr, todayStr) {
  */
 function addToQueue(queue, slugs, trigger) {
   const next = {
+    ...queue,
     shows: [...new Set([...(queue.shows || []), ...slugs])],
     triggers: { ...(queue.triggers || {}) },
     updatedAt: new Date().toISOString(),
   };
   for (const slug of slugs) {
-    next.triggers[slug] = trigger;
+    // A legacy trigger must not downgrade a pending lifecycle milestone.
+    if (!require('./commercial-lifecycle-research').isLifecycleTrigger(next.triggers[slug])) next.triggers[slug] = trigger;
   }
   return next;
 }

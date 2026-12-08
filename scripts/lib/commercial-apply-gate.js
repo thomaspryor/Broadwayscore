@@ -3,6 +3,7 @@
 
 const { TRUSTED_RECOUPMENT_HOSTS } = require('./trusted-recoupment-domains');
 const { VALID_DESIGNATIONS, canonicalDesignation, DESIGNATION_BASES, VALID_DESIGNATION_BASES, isLossDesignation, isUnrecoupedDesignation, lossDesignationFor, returnedEstimatePct, REPORTED_WIN_DESIGNATIONS } = require('./commercial-designations');
+const { isReportedWeeklyCost, costSourceBasis, analystCostPatch } = require('./waltz-cost-gap-fill');
 const { refuseClearedField } = require('./cleared-field-guard');
 const { checkRecoupmentProduction } = require('./recoupment-production-guard');
 const { addedPlaceholderSources } = require('./commercial-sources');
@@ -239,10 +240,13 @@ function setFigureVerifiedVia(result, field, via) {
 function applyFigureEvidence(result, entry, figureEvidence = {}, existing = null) {
   for (const field of ['capitalization', 'weeklyRunningCost']) {
     if (entry[field] == null) continue;
+    if (field === 'weeklyRunningCost' && isRedditCost(entry)) continue;
     const evidence = figureEvidence[field];
     // BRO-6191: a figure a person cleared is not refilled by an uncited answer.
     if (refuseClearedField(existing, entry, field, evidence)) continue;
-    const verified = evidence?.found === true && Boolean(evidence.quote && evidence.source?.url);
+    const verified = evidence?.found === true && Boolean(evidence.quote && evidence.source?.url)
+      && (field !== 'weeklyRunningCost' || (evidence.source.type !== 'reddit'
+        && costSourceBasis(evidence.quote) !== 'reddit' && costSourceBasis(evidence.source.url) !== 'reddit'));
     result.isEstimate = { ...result.isEstimate, [field]: !verified || entry.isEstimate?.[field] === true };
     const sourceField = field === 'capitalization' ? 'capitalizationSource' : 'weeklyRunningCostSource';
     if (verified) {
@@ -272,6 +276,10 @@ function applyFigureEvidence(result, entry, figureEvidence = {}, existing = null
     }
   }
   return result;
+}
+
+function isRedditCost(entry) {
+  return entry.costMethodology === 'reddit-standard' || costSourceBasis(entry.weeklyRunningCostSource) === 'reddit';
 }
 
 // Build the commercial.json entry from a pending-review entry. When applying
@@ -310,7 +318,10 @@ function buildCommercialEntry(entry, existing, opts = {}) {
     // no designation and failed validation).
     if (!result.designation) result.designation = 'TBD';
   }
-  const costRefused = entry.weeklyRunningCost != null && refuseClearedField(existing, entry, 'weeklyRunningCost', figureEvidence.weeklyRunningCost);
+  const costRefused = isRedditCost(entry) || (entry.weeklyRunningCost != null && refuseClearedField(existing, entry, 'weeklyRunningCost', figureEvidence.weeklyRunningCost));
+  if (isRedditCost(entry) && Number.isFinite(entry.weeklyRunningCost) && entry.weeklyRunningCost > 0) {
+    Object.assign(result, analystCostPatch(entry.weeklyRunningCost, entry.weeklyRunningCostSource || 'Reddit analyst estimate', entry.researchedAt?.slice(0, 10) || null));
+  }
   if (entry.capitalization != null) result.capitalization = entry.capitalization;
   if (capitalizationSource) result.capitalizationSource = capitalizationSource;
   if (entry.weeklyRunningCost != null && !costRefused) result.weeklyRunningCost = entry.weeklyRunningCost;
@@ -408,6 +419,25 @@ function buildCommercialEntry(entry, existing, opts = {}) {
     }
   }
   applyFigureEvidence(result, entry, figureEvidence, existing);
+  // RULE21: a successful quote match is not source precedence. Research used
+  // to replace producer costs, then label them deep-research, letting Waltz
+  // overwrite them on the next scrape. Preserve the whole reported bundle.
+  const costEvidence = figureEvidence.weeklyRunningCost;
+  const reportedEvidence = entry.weeklyRunningCost != null && entry.isEstimate?.weeklyRunningCost !== true && costEvidence?.found === true && costEvidence.quote
+    && costEvidence.source?.url && costEvidence.source.type !== 'reddit'
+    && costSourceBasis(costEvidence.source.url) !== 'reddit'
+    && costSourceBasis(costEvidence.quote) !== 'reddit'
+    && entry.costMethodology !== 'reddit-standard';
+  if (existing && ((isReportedWeeklyCost(existing) && !reportedEvidence) || isRedditCost(entry))) {
+    for (const field of ['weeklyRunningCost', 'weeklyRunningCostSource', 'weeklyRunningCostBasis', 'costMethodology']) {
+      if (Object.hasOwn(existing, field)) result[field] = existing[field];
+      else delete result[field];
+    }
+    result.isEstimate = { ...result.isEstimate };
+    if (existing.isEstimate?.weeklyRunningCost !== undefined) result.isEstimate.weeklyRunningCost = existing.isEstimate.weeklyRunningCost;
+    else delete result.isEstimate.weeklyRunningCost;
+    setFigureVerifiedVia(result, 'weeklyRunningCost', existing.figureVerifiedVia?.weeklyRunningCost);
+  }
   return result;
 }
 

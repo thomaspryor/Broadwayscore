@@ -42,7 +42,7 @@ const { isRelevantPost, extractWeeklyFinancialsFromPost } = require('./lib/reddi
 const { withTimeout } = require('./lib/with-timeout');
 const { truthClassOf } = require('./lib/recoupment-ground-truth');
 const {
-  isReportedWeeklyCost, citedSections, costSourceBasis, methodologyForCostSource, isReportedSource,
+  analystCostPatch, isReportedWeeklyCost, citedSections, costSourceBasis, methodologyForCostSource, isReportedSource,
   isPrintableReportedCitation, isPlausibleWeeklyCost,
 } = require('./lib/waltz-cost-gap-fill');
 const { sanitizeForPublicRecord, internalWordingIn, PUBLIC_TEXT_FIELDS } = require('./lib/commercial-record-checks');
@@ -1826,6 +1826,12 @@ function applyChanges(applied, newEntries, commercial, showKeyIndex) {
       }
     }
 
+    if (field === 'weeklyRunningCost' && costSourceBasis(change.source) === 'reddit') {
+      Object.assign(showData, analystCostPatch(newValue, change.source, new Date().toISOString().slice(0, 10)));
+      changeCount++;
+      continue;
+    }
+
     const current = commercial.shows[slug][field];
     // A figure restated without a new citation changes nothing; relabeling it
     // would drop the citation it already has.
@@ -1928,6 +1934,13 @@ function applyChanges(applied, newEntries, commercial, showKeyIndex) {
       data[field] = keep ? value : null;
       if (!keep) {
         data[CITATION_FIELD[field]] = null;
+        continue;
+      }
+      if (field === 'weeklyRunningCost' && costSourceBasis(entry.source) === 'reddit') {
+        Object.assign(data, analystCostPatch(value, entry.source, new Date().toISOString().slice(0, 10)));
+        data.weeklyRunningCost = null;
+        data.weeklyRunningCostSource = null;
+        delete data.costMethodology;
         continue;
       }
       const cite = isPrintableReportedCitation(data[CITATION_FIELD[field]]) ? data[CITATION_FIELD[field]].trim() : null;
