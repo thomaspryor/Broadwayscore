@@ -61,6 +61,7 @@ function isBroadwayLaneShow(showId, repoDir) {
 function createRealPublishPorts({
   show, repoDir, coreDir, holder, baseUrl = DEFAULT_BASE_URL, remote = 'origin', branch = 'main', attempts = 5,
   now, exec = execFileSync, regen, readLeases = leaseStore.readRemote, fetchImpl, night, dispatchDeploy, page, autoFixFirstGate, env = process.env,
+  durationsFile = path.join(__dirname, '..', '..', '..', 'data', 'audit', 'lane-deploy-durations.json'),
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
 } = {}) {
   for (const [k, v] of Object.entries({ show, repoDir, coreDir, holder })) if (!v) throw new Error(`real-ports: ${k} is required`);
@@ -129,7 +130,7 @@ function createRealPublishPorts({
   // BRO-8909 W2c: the dispatch-to-live limit comes from measured durations (never below the old 13 minutes); any doubt = the constant.
   // build-deps: ./deploy-limit.js
   const deployLimit = require('./deploy-limit.js');
-  const limit = deployLimit.computeDeployLimit(deployLimit.readDurationsFile(path.join(__dirname, '..', '..', '..', 'data', 'audit', 'lane-deploy-durations.json')), { now: typeof now === 'function' ? now() : Date.now() });
+  const limit = deployLimit.computeDeployLimit(deployLimit.readDurationsFile(durationsFile), { now: typeof now === 'function' ? now() : Date.now() });
   // BRO-8908: night-wide cap on open lane builds, counted from the Actions API (fail-open). Only with the real gh dispatcher (an injected dispatchDeploy, as in unit tests, never calls the API).
   const inFlight = dispatcher && !dispatchDeploy && deployPort.nightCapEnabled(env) ? deployPort.ghInFlightCounter({ exec, repo: env.GITHUB_REPOSITORY }) : null;
   const deployer = dispatcher ? deployPort.createDeployPort({ show, night, dispatch: dispatcher, page: pageAlert, now, ceilingMs: limit.ms, inFlight }) : null;

@@ -83,7 +83,7 @@ function realPorts(env, calls) {
   fs.writeFileSync(path.join(dir, 'data', 'reviews.json'), '{"reviews":[]}');
   fs.writeFileSync(path.join(dir, 'reviews.json'), '{"reviews":[]}');
   const exec = (cmd, args) => { calls.push([cmd, ...args]); return ''; };
-  const ports = real.createRealPublishPorts({ show: SHOW, repoDir: dir, coreDir: dir, holder: 'h', env, exec, sleep: async () => {} });
+  const ports = real.createRealPublishPorts({ show: SHOW, repoDir: dir, coreDir: dir, holder: 'h', env, exec, sleep: async () => {}, durationsFile: path.join(dir, 'no-durations.json') });
   return { ports, dir };
 }
 const wfOf = (calls) => calls.filter((c) => c[1] === 'workflow').map((c) => c[3]);
