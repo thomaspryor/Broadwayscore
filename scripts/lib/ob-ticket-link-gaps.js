@@ -21,6 +21,21 @@
 const { foldDiacritics } = require('./title-match');
 const { isBlockedOfficialUrl } = require('./official-url-discovery');
 const { venueHostForShow } = require('./ticket-link-discovery');
+const { venueKey } = require('./ob-venue-reader-coverage');
+
+// BRO-5531: ticket fallbacks only, not discovery readers. These mixed-program
+// venues need a buy path even when no dated listing reader is configured.
+// Official booking pages checked 2026-12-08; venueFallbackUrl keeps the stable
+// site root. Exact aliases prevent Soho Rep/Place and other namesakes matching.
+const LONDON_TICKET_VENUES = [
+  { name: 'Soho Theatre', coverageExact: ['Soho Theatre', 'Soho Theatre Upstairs', 'Soho Theatre Downstairs', 'Soho Theatre Walthamstow'], url: 'https://sohotheatre.com/dean-street/' },
+  { name: 'Donmar Warehouse', coverageExact: ['Donmar Warehouse', 'Donmar'], url: 'https://www.donmarwarehouse.com/whats-on/' },
+  { name: "Sadler's Wells", coverageExact: ["Sadler's Wells", "Sadler's Wells Theatre", "Sadler's Wells East"], url: 'https://www.sadlerswells.com/whats-on/' },
+  { name: 'Barbican', coverageExact: ['Barbican', 'Barbican Theatre', 'Barbican Centre', 'Barbican Pit', 'The Pit at the Barbican'], url: 'https://www.barbican.org.uk/whats-on/theatre-dance' },
+  { name: 'Theatre503', coverageExact: ['Theatre503', 'Theatre 503'], url: 'https://theatre503.com/whats-on/' },
+  { name: 'The Yard Theatre', coverageExact: ['The Yard Theatre', 'Yard Theatre', 'The Yard'], url: 'https://www.theyardtheatre.co.uk/' },
+  { name: 'Battersea Arts Centre', coverageExact: ['Battersea Arts Centre', 'BAC'], url: 'https://bac.org.uk/whats-on/' },
+];
 
 // Statuses a "new show" can be in before it's fully on sale. `closed` and
 // anything else are excluded — a closed show correctly has no buy button.
@@ -87,8 +102,15 @@ function venueFallbackUrl(show, venueConfigs, oweVenueConfigs = venueConfigs) {
   if (show && show.category === 'regional') return regionalVenueFallbackUrl(show);
   const venueTokens = significantTokens(show && show.venue);
   if (venueTokens.length === 0) return null;
-  const configs = show && show.category === 'off-west-end' ? oweVenueConfigs : venueConfigs;
+  const configs = show && show.category === 'off-west-end'
+    ? [...(oweVenueConfigs || []), ...LONDON_TICKET_VENUES]
+    : venueConfigs;
   const match = (configs || []).find((v) => {
+    // A reader's exact scope also applies when its URL becomes a buy link.
+    // Otherwise Park Theatre reduces to "park" and claims unrelated houses.
+    if (Array.isArray(v.coverageExact)) {
+      return v.coverageExact.some(name => venueKey(name) === venueKey(show.venue));
+    }
     const configTokens = significantTokens(v.name);
     if (configTokens.length === 0) return false;
     return configTokens.every((ct) =>
@@ -131,6 +153,7 @@ function regionalVenueFallbackUrl(show) {
 }
 
 module.exports = {
+  LONDON_TICKET_VENUES,
   ACTIVE_STATUSES,
   TARGET_CATEGORIES,
   SERP_CATEGORIES,
