@@ -1498,7 +1498,8 @@ function applyScoreRelevantMigrations(data) {
  *
  * Priority (lower sorts first / wins): non-duplicate > scored > named (not
  * Unknown/unnamed) > non-outlet-as-critic > content-verified > byline
- * attested in its own text > ensemble-scored > alphabetical by filename.
+ * attested in its own text > byline read, not web-search guessed (BRO-5401) >
+ * ensemble-scored > alphabetical by filename.
  *
  * Pure — no I/O. All flags are pre-computed by the caller from the file's
  * parsed JSON (see rebuild-all-reviews.js's sortMeta build; `hasScore` there
@@ -1506,7 +1507,7 @@ function applyScoreRelevantMigrations(data) {
  * downstream, not a looser proxy, so a file that sorts as "scored" here is
  * guaranteed to actually produce a score later).
  *
- * @param {{file:string, isDupe?:boolean, hasScore?:boolean, isUnknown?:boolean, isOutletAsCritic?:boolean, isVerified?:boolean, isBylineUnattested?:boolean, hasEnsemble?:boolean}} a
+ * @param {{file:string, isDupe?:boolean, hasScore?:boolean, isUnknown?:boolean, isOutletAsCritic?:boolean, isVerified?:boolean, isBylineUnattested?:boolean, isGuessedByline?:boolean, hasEnsemble?:boolean}} a
  * @param {object} b - same shape as `a`
  * @returns {number}
  */
@@ -1521,6 +1522,12 @@ function compareFilesForDedupPriority(a, b) {
   // Jesse Green): the copy whose own text bylines its critic wins. An absent
   // flag ranks as attested, so callers that set it on neither file are unchanged.
   if (rank(a.isBylineUnattested) !== rank(b.isBylineUnattested)) return rank(a.isBylineUnattested) - rank(b.isBylineUnattested);
+  // BRO-5401: one article filed twice at an outlet, once by an aggregator or the outlet's own
+  // page (which print the byline) and once by web search (which guesses the critic). Every wrong
+  // kept byline in the 18 same-article pairs was the web-search copy (Variety Fences credited
+  // David Rooney, page says Marilyn Stasio). The copy whose name was read, not guessed, wins.
+  // An absent flag ranks as read, so callers that set it on neither file are unchanged.
+  if (rank(a.isGuessedByline) !== rank(b.isGuessedByline)) return rank(a.isGuessedByline) - rank(b.isGuessedByline);
   if (rank(a.hasEnsemble) !== rank(b.hasEnsemble)) return rank(a.hasEnsemble) - rank(b.hasEnsemble);
   // BRO-6628: byline-mangled twins (independent--bcaitlin-hornik vs --caitlin-hornik) tie on
   // everything above; the file whose critic slug is the shorter suffix of the other's is the

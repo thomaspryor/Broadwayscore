@@ -3127,6 +3127,7 @@ const processShowBody = (showId) => {
       meta.isVerified = d.contentVerification?.isValid ? 0 : 1;
       meta.hasEnsemble = d.ensembleData ? 0 : 1;
       meta.isBylineUnattested = isBylineAttestedInText(d.criticName, d.fullText) ? 0 : 1; // BRO-4911
+      meta.isGuessedByline = d.source === 'web-search' ? 1 : 0; // BRO-5401
       // Dedup tiebreak (task #1406): does this file carry a score that the
       // real getBestScore() pipeline would actually use? Calling the core
       // helper directly (no stats/flagForHumanReview) keeps this side-effect
