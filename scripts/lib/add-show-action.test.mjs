@@ -274,4 +274,7 @@ test('BRO-8968: a slug collision does not queue the never-added id for gather', 
   assert.equal(addShowRowIsPresent(show, { ok: false, reason: 'add-show: slug "stick-man-off-west-end" already exists' }), false, 'another row holds the slug');
   assert.equal(addShowRowIsPresent(show, { ok: false, reason: 'add-show: id "other-id" already exists' }), false);
   assert.equal(addShowRowIsPresent(show, undefined), false);
+  assert.equal(addShowRowIsPresent(show, { ok: false }), false, 'refusal with no reason');
+  assert.equal(addShowRowIsPresent(show, { ok: false, reason: 'add-show: missing required field "venue"' }), false, 'unrelated refusal');
+  assert.equal(addShowRowIsPresent({}, { ok: false, reason: 'add-show: id "undefined" already exists' }), false, 'row without an id');
 });
