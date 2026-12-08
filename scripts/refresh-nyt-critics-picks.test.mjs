@@ -205,3 +205,28 @@ test('fetchReviewPage: reports both failures when neither path reads the page', 
       fetchRP(nytUrl, { browserbase: async () => { throw new Error('no key'); }, fetchPage: async () => { throw new Error('All scraping methods failed'); } }),
       /browserbase: no key; fetchPage: All scraping methods failed/);
   });
+
+// BRO-9035: page 1 of the spotlight falls back to Browserbase when the fetchPage chain is blocked.
+const { fetchSpotlightPage } = require('./refresh-nyt-critics-picks.js');
+const spotlight = '<title>Theater Critic’s Picks</title><a href="https://www.nytimes.com/2026/12/08/theater/saigon-review.html">x</a>';
+const blocked = async () => { throw new Error('HTTP 403'); };
+
+test('fetchSpotlightPage: page 1 reads Browserbase when plain and fetchPage are blocked', async () => {
+  let bb = 0;
+  const html = await fetchSpotlightPage('u', { page: 1, plain: blocked, fetchPage: async () => { throw new Error('All scraping methods failed'); },
+    browserbase: async () => { bb++; return spotlight; } });
+  assert.equal(html, spotlight);
+  assert.equal(bb, 1);
+});
+
+test('fetchSpotlightPage: Browserbase is never paid for when a cheaper path works, or past page 1', async () => {
+  const never = async () => { assert.fail('browserbase must not run'); };
+  assert.equal(await fetchSpotlightPage('u', { page: 1, plain: async () => spotlight, browserbase: never }), spotlight);
+  assert.equal(await fetchSpotlightPage('u', { page: 1, plain: blocked, fetchPage: async () => ({ content: spotlight }), browserbase: never }), spotlight);
+  await assert.rejects(fetchSpotlightPage('u', { page: 2, plain: blocked, fetchPage: async () => ({ content: '<p>challenge</p>' }), browserbase: never }), /marker missing/);
+});
+
+test('fetchSpotlightPage: a Browserbase challenge page is a failure naming both paths', async () => {
+  await assert.rejects(fetchSpotlightPage('u', { page: 1, plain: blocked, fetchPage: blocked, browserbase: async () => '<p>Access denied</p>' }),
+    /HTTP 403; browserbase: page is not the spotlight/);
+});
