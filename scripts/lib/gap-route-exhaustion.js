@@ -91,6 +91,8 @@ function indexLookupFailed(status, err) {
   if (isAccessBlockedLookup(status, err)) return null;
   // BRO-8949: the host refused the prefix scan this review needs (recorded by the lane only with IA keys sent): a real
   // refusal on this night. Never an answer; 'unavailable' still needs INDEX_UNAVAILABLE_MIN_NIGHTS over the span.
+  // The lane caches a host refusal for REFUSED_HOST_TTL_MS (7d), so nights >= 14 days apart need at least two separate
+  // lane refusals a week apart (each sent with IA keys). No ROUTE_EXHAUSTION_VERSION bump: this only adds exhaustions.
   if (status === 'prefix_refused') return 'sent';
   if (status !== 'error') return null;
   const H = require('./url-find-method-health');

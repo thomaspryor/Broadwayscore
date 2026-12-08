@@ -1059,6 +1059,8 @@ function hasAdapterWait(tries, { loginReader = false, missing = [] } = {}) {
 function onlyWaybackLanePending(latest) {
   const m = (latest && latest.detail && latest.detail.methods) || {};
   const errs = (latest && latest.detail && latest.detail.methodErrors) || {};
+  // BRO-8949: 'prefix_refused' is deliberately not held here: a refused host's queries are never queued (planReview),
+  // so there is no lane work to wait for, and each pass is a refusal night the 'unavailable' rule needs.
   if (m.WAYBACK_CDX !== 'pending_index' || errs.WAYBACK_CDX) return false;
   return METHODS.every((k) => k === 'WAYBACK_CDX' || (METHOD_DONE.has(m[k]) && !errs[k]));
 }

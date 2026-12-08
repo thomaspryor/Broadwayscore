@@ -70,3 +70,15 @@ test('ARCHIVE: throttling, outages, short spans and any answer keep the route op
   const mixed = [...[15, 10, 5].map((d) => arch(d, 'archive_unavailable: CDX HTTP 403')), arch(0, 'not_longer', 'rejected')];
   assert.equal(RE.routeExhaustion(mixed, 'ARCHIVE').exhausted, false);
 });
+
+test('ARCHIVE: refusals mixed with fetch errors still need 4 refused nights over 14 days', () => {
+  const few = [arch(15, 'archive_unavailable: CDX HTTP 403'), arch(10, 'fetch_error', 'no_evidence'), arch(5, 'archive_unavailable: fetch failed'), arch(0, 'archive_unavailable: CDX HTTP 403')];
+  assert.equal(RE.routeExhaustion(few, 'ARCHIVE').exhausted, false);
+  const enough = [15, 11, 7, 0].map((d) => arch(d, 'archive_unavailable: CDX HTTP 403')).concat([arch(3, 'fetch_error', 'no_evidence')]);
+  assert.equal(RE.routeExhaustion(enough, 'ARCHIVE').exhausted, true);
+});
+
+test('ARCHIVE: refusals on an older url do not count after the review url changes', () => {
+  const rows = [15, 10, 5, 0].map((d) => arch(d, 'archive_unavailable: CDX HTTP 403'));
+  assert.equal(RE.routeExhaustion(rows, 'ARCHIVE', { reviewUrl: 'https://www.theguardian.com/stage/a-different-review' }).exhausted, false);
+});
