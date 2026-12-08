@@ -142,7 +142,18 @@ async function main() {
   let pages = [];
   const snapshots = {};
   // --from-report=FILE: redo only the LLM step on a saved report's diffs (no fetching).
-  if (fromReport) pages = JSON.parse(fs.readFileSync(fromReport, 'utf8')).pages;
+  let saved = null;
+  if (fromReport) {
+    try {
+      if (typeof fromReport !== 'string') throw new Error('needs a file path');
+      saved = JSON.parse(fs.readFileSync(fromReport, 'utf8'));
+      if (!Array.isArray(saved.pages)) throw new Error('no pages array');
+    } catch (e) {
+      console.error(`--from-report: cannot load ${fromReport}: ${e.message}`);
+      return 2;
+    }
+    pages = saved.pages;
+  }
   const isChurn = fromReport ? null : buildChurnFilter(showTitles());
   for (const t of fromReport ? [] : TARGETS) {
     const page = { ...t };
@@ -168,7 +179,7 @@ async function main() {
     console.log(`[competitor-watch] ${t.slug}: ${page.error ? 'ERROR ' + page.error : page.rawChanges + ' raw changes'}`);
     pages.push(page);
   }
-  const report = { runAt: new Date().toISOString(), baselineLabel: fromReport ? JSON.parse(fs.readFileSync(fromReport, 'utf8')).baselineLabel : String(baseline), pages };
+  const report = { runAt: new Date().toISOString(), baselineLabel: saved ? saved.baselineLabel : String(baseline), pages };
   const capped = (p) => {
     // Keep each page's diff whole but bounded, instead of cutting the combined JSON mid-object.
     const diff = {};
