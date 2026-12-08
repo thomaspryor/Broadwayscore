@@ -73,7 +73,10 @@ function build({ extraRows = [], env = process.env, now = Date.now(), sweepSrc =
   let sweepState = null;
   try { sweepState = JSON.parse(readSafe(path.join(state, 'gap-recovery', 'url-find-sweep.json')) || 'null'); } catch { /* unreadable */ }
   let drainLeftH = 0;
-  const drainStart = [...sweepLines].reverse().find((l) => /\] final drain(?::| \S+:)/.test(l));
+  // Only the drain's own start ("final drain: N ... up to Hh") and end ("final drain stop:empty: ..." / "final drain
+  // stopped: ...") lines count: the drain's "final drain start: forecast ..." lines would otherwise hide its start and
+  // read as no drain at all (live 2026-12-08 11:07Z: wayback queue FAIL 441d while the drain ran) (BRO-8949).
+  const drainStart = [...sweepLines].reverse().find((l) => /\] final drain(?:: |\s+stop(?:ped|:\S+):)/.test(l));
   if (drainStart && /\] final drain: /.test(drainStart)) {
     const startMs = Date.parse((/^\[url-find-sweep ([^\]]+)\]/.exec(drainStart) || [])[1]);
     const upTo = Number((/up to ([\d.]+)h/.exec(drainStart) || [])[1]);

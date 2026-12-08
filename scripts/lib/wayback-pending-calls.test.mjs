@@ -80,3 +80,42 @@ test('parity: pendingCalls before a drain equals the CDX calls the real drainPre
   assert.equal(stats.ok, expected);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('a running final drain is seen even after its own "final drain start: forecast" lines (live 2026-12-08 11:07Z)', () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-drain-'));
+  const qd = path.join(home, '.broadwayscore-state', 'wayback-prefix', 'queue');
+  const logDir = path.join(home, 'Library', 'Logs', 'broadwayscore');
+  fs.mkdirSync(qd, { recursive: true }); fs.mkdirSync(logDir, { recursive: true });
+  fs.writeFileSync(path.join(qd, 'f0.json'), JSON.stringify(legacy(Q('variety.com/2016/legit/'), 's0')));
+  const t = (ms) => new Date(Date.now() - ms).toISOString();
+  const lines = (endLine) => [
+    `[url-find-sweep ${t(3 * 3600e3)}] final drain: 6814 prefix queries queued; up to 336h`,
+    `[url-find-sweep ${t(3 * 3600e3)}] final drain start: forecast OK   wayback-prefix-queue: 5355 CDX calls`,
+    `[url-find-sweep ${t(3 * 3600e3)}] final drain start: forecast note: final drain in progress (336h left)`,
+    `[url-find-sweep ${t(3 * 3600e3)}] wayback prefix lane (final drain): 30 min`,
+    ...(endLine ? [`[url-find-sweep ${t(3600e3)}] ${endLine}`] : []),
+  ].join('\n') + '\n';
+  const { build } = require('../backlog-forecast.js');
+  const run = () => build({ home, now: Date.now(), sweepCode: '' });
+  fs.writeFileSync(path.join(logDir, 'gap-url-find-sweep.log'), lines(null));
+  let out = run();
+  assert.ok(out.notes.some((n) => /final drain in progress \(33[0-9]h left\)/.test(n)), JSON.stringify(out.notes));
+  for (const end of ['final drain stop:empty: 0 left', 'final drain stopped: 12 left']) {
+    fs.writeFileSync(path.join(logDir, 'gap-url-find-sweep.log'), lines(end));
+    out = run();
+    assert.ok(!out.notes.some((n) => /final drain in progress/.test(n)), `${end}: ${JSON.stringify(out.notes)}`);
+  }
+  fs.rmSync(home, { recursive: true, force: true });
+});
+
+test('laneRate: once final-drain chunks exist, sparse pass-gap chunks no longer dilute the drain duty', () => {
+  const F = require('./backlog-forecast.js');
+  const now = Date.parse('2026-12-08T13:00:00Z');
+  const ev = (why, s, e) => ({ why, startMs: Date.parse(`2026-12-08T${s}:00Z`), endMs: Date.parse(`2026-12-08T${e}:00Z`), hours: (Date.parse(`2026-12-08T${e}:00Z`) - Date.parse(`2026-12-08T${s}:00Z`)) / 3600e3, cached: 10 });
+  const passGaps = [ev('pass gap', '01:00', '01:20'), ev('pass gap', '05:00', '05:20'), ev('pass gap', '09:00', '09:20')];
+  const finals = [ev('final drain', '11:00', '11:30'), ev('final drain', '11:45', '12:15'), ev('final drain', '12:30', '13:00')];
+  assert.ok(F.laneRate(passGaps, { nowMs: now }).duty < 0.15); // sweep era: sparse
+  const d = F.laneRate([...passGaps, ...finals], { nowMs: now }).duty;
+  assert.ok(Math.abs(d - 0.75) < 0.01, String(d)); // 90 lane-min over 120 wall-min
+  assert.equal(F.laneRate([...passGaps, finals[0]], { nowMs: now }).duty, null); // one drain chunk: the default applies
+});

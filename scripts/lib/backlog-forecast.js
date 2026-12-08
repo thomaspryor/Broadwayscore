@@ -126,7 +126,11 @@ function laneRate(events, { nowMs, windowH = 24 } = {}) {
   const laneHours = timed.reduce((a, e) => a + e.hours, 0);
   const cachedTimed = timed.reduce((a, e) => a + e.cached, 0);
   const cached = win.reduce((a, e) => a + e.cached, 0);
-  const drainLike = timed.filter((e) => /pass gap|final drain/.test(e.why)).sort((a, b) => a.startMs - b.startMs);
+  // Once the final drain has run, only its chunks measure the duty: pass-gap chunks were squeezed between sweep rounds
+  // (7.7h/day measured live 2026-12-08 against the drain's 30-min chunks + 15-min rests), so mixing them in read a
+  // running drain as a 148-day queue. One final-drain chunk alone gives null (the 2/3 default) (BRO-8949).
+  const finals = timed.filter((e) => /final drain/.test(e.why));
+  const drainLike = (finals.length ? finals : timed.filter((e) => /pass gap/.test(e.why))).sort((a, b) => a.startMs - b.startMs);
   let duty = null;
   if (drainLike.length >= 2) {
     const wall = drainLike[drainLike.length - 1].endMs - drainLike[0].startMs;
