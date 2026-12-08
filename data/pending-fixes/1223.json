@@ -1,7 +1,9 @@
 {
   "issueNumber": 1223,
   "planId": "85774abd-6d26-441b-b1fd-632452b8d841",
-  "status": "pending",
+  "status": "superseded",
+  "supersededAt": "2026-12-08T08:54:16Z",
+  "supersededReason": "The current audience-buzz.json record already has sources.showScore.score 80 and 618 ratings, updated 2026-12-08T03:26:41.198Z. The proposed showScore.score path omits sources and must not be applied; the scraper now normalizes the rating scale (BRO-8960).",
   "createdAt": "2026-12-08T01:10:55.114Z",
   "diagnosis": {
     "fixType": "data",
