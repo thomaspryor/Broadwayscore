@@ -1,5 +1,6 @@
 // BRO-8995: the giant dated-card batch. Reads the batch ledger and asserts every close
 // rests on a passing real test and no owner-question or money card was touched.
+// LIVE-DATA-LANE: reads data/audit/board-giant-batch-dated-2026-12.jsonl, the ledger this one-off batch writes; no bot writes it, but it is repo data, so it runs in the corpus-drift lane.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
