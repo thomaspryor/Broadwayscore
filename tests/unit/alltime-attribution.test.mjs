@@ -307,3 +307,16 @@ test('a new run whose weekly rows have a gap, or that is not Broadway, keeps its
   assert.equal(g['ob-2026'].allTime.gross, null);
   assert.equal(g['ob-2026'].partialRun, undefined);
 });
+
+// BRO-9015 review: the new-run fill must leave real BWW totals and pre-history runs alone.
+test('a real BroadwayWorld allTime is never replaced by the new-run fill, and a run that may predate the history stays empty', () => {
+  const real = bw('real-2026', '2026-08-30', null);
+  const early = bw('early', '2001-12-16', null);
+  const g = { 'real-2026': { allTime: { gross: 999, performances: 7, attendance: 70 } }, early: { allTime: { gross: null, performances: null, attendance: null } } };
+  const history = hist({ early: ['2001-12-16', '2001-12-30', ROW], 'real-2026': ['2026-08-30', '2026-10-04', ROW] });
+  const fills = fillClearedFromHistory(g, [real, early], history, [], { now: NOW });
+  assert.deepEqual(g['real-2026'].allTime, { gross: 999, performances: 7, attendance: 70 });
+  assert.equal(g['real-2026'].allTimeSource, undefined);
+  assert.equal(g.early.allTime.gross, null);
+  assert.equal(fills.length, 0);
+});

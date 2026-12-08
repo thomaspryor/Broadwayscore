@@ -52,15 +52,3 @@ test('the recoupment scripts use the shared lookup, not their own fuzzy copy', (
     assert.doesNotMatch(src, /function resolveWeeklySlug/, f);
   }
 });
-
-// BRO-9015: scrape-grosses writes { gross: null, ... } for a run BroadwayWorld
-// has no all-time row for. That placeholder hid the weekly rows from the
-// recoupment model, so four new shows got no break-even.
-test('an allTime with no gross is a placeholder: the weekly rows are summed instead', () => {
-  const h = { weeks: { '2026-11-22': { downstate: { gross: 100, performances: 8, attendance: 50 } }, '2026-11-29': { downstate: { gross: 200, performances: 8, attendance: 60 } } } };
-  const g = { shows: { downstate: { allTime: { gross: null, performances: null, attendance: null } } } };
-  const at = makeGrossesLookup(g, h).getGrossesAllTime('downstate', 'downstate-2026');
-  assert.equal(at.gross, 300);
-  assert.equal(at.performances, 16);
-  assert.equal(at.fromWeekly, true);
-});

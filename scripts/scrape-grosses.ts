@@ -1171,6 +1171,10 @@ async function scrapeGrosses(): Promise<void> {
   // Apply matched rows
   for (const row of matchedRows) {
     const existingAllTime = grossesData.shows[row.slug]?.allTime || existingGrosses?.shows[row.slug]?.allTime;
+    // BRO-9015: keep the weekly-rows marker and any partial-run note. Dropping
+    // them froze a history-summed total (the fill skips unmarked totals) and
+    // let a later all-time run merge a BroadwayWorld row into it.
+    const carried = grossesData.shows[row.slug];
 
     grossesData.shows[row.slug] = {
       thisWeek: {
@@ -1194,6 +1198,8 @@ async function scrapeGrosses(): Promise<void> {
       },
       lastUpdated: new Date().toISOString()
     };
+    if (carried?.allTimeSource) grossesData.shows[row.slug].allTimeSource = carried.allTimeSource;
+    if (carried?.partialRun) grossesData.shows[row.slug].partialRun = carried.partialRun;
   }
 
   console.log(`Preserved ${Object.keys(grossesData.shows).length - matchedCount} existing shows (allTime data)`);

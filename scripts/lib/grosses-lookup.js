@@ -49,12 +49,8 @@ function makeGrossesLookup(grosses, grossesHistory) {
     return total.gross > 0 ? total : null;
   }
 
-  // An allTime with no gross is a placeholder (scrape-grosses writes one for a
-  // run BroadwayWorld has no row for), not data: fall through to the weekly
-  // rows instead, or the model gives a running show no break-even (BRO-9015).
-  const usable = (at) => (at && at.gross > 0 ? at : null);
   function getGrossesAllTime(slug, showId) {
-    return usable(grosses?.shows?.[slug]?.allTime) || (showId && usable(grosses?.shows?.[showId]?.allTime)) || sumOfWeeks(slug, showId);
+    return grosses?.shows?.[slug]?.allTime || (showId && grosses?.shows?.[showId]?.allTime) || sumOfWeeks(slug, showId);
   }
 
   return { resolveWeeklySlug, getWeeklyData, getGrossesAllTime };
