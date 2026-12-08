@@ -283,74 +283,91 @@ test('BRO-7368 ship-check: more ticketing/builder hosts on any TLD never qualify
 
 // BRO-7976: finder / BWW-review rows at an allowlisted company carry only
 // BroadwayWorld evidence, or the company's page on an acronym domain the
-// venue-name speller cannot match (sdmt.org, mrt.org). The configured season
-// site (city-finder-config SEASON_SOURCES) is their first-party source.
+// venue-name speller cannot match (sdmt.org, mrt.org). The company's live
+// season page (city-finder-config SEASON_SOURCES) is their first-party source.
 const {
-  companySitePages, seasonPathFits, companySiteLinks, pickCompanySitePage, officialUrlHolder,
+  companySitePages, companySiteHosts, companySiteLinks, pickCompanySitePage, probeCompanyPage,
+  discoverCompanySitePage, officialUrlHolder,
 } = require('./enrich-fallback-ticket-links.js');
 
-test('BRO-7976: acronym-domain company evidence becomes officialUrl with no page read', async () => {
-  const show = {
-    id: 'a-christmas-story-regional-2026', title: 'A Christmas Story', status: 'open',
-    venue: 'San Diego Musical Theatre, San Diego, CA', openingDate: '2026-11-27',
-    evidenceUrls: ['https://www.sdmt.org/shows/a-christmas-story-2026/'],
-  };
-  assert.deepEqual(companySitePages(show), ['https://sdmt.org/']);
-  let reads = 0;
-  const got = await discoverOfficialPage(show, {
-    fetchText: async () => { reads++; return ''; },
+const SDMT = {
+  id: 'a-christmas-story-regional-2026', title: 'A Christmas Story', status: 'open',
+  venue: 'San Diego Musical Theatre, San Diego, CA', openingDate: '2026-11-27',
+  evidenceUrls: ['https://www.sdmt.org/shows/a-christmas-story-2026/'],
+};
+const quiet = () => {};
+
+test('BRO-7976: an evidence URL the live season page links becomes officialUrl, with provenance host', async () => {
+  assert.deepEqual(companySitePages(SDMT), ['https://sdmt.org/']);
+  const html = '<a href="https://www.sdmt.org/shows/a-christmas-story-2026/">now</a><a href="/about/">a</a>';
+  const got = await discoverCompanySitePage(SDMT, {
+    fetchText: async (u) => (u === 'https://sdmt.org/' ? html : null), log: quiet,
     fetchStatusFn: stub({ 'https://www.sdmt.org/shows/a-christmas-story-2026/': { status: 200 } }),
   });
-  assert.equal(got, 'https://www.sdmt.org/shows/a-christmas-story-2026/');
-  assert.equal(reads, 0);
+  assert.deepEqual(got, { url: 'https://www.sdmt.org/shows/a-christmas-story-2026/', host: 'sdmt.org' });
 });
 
-test('BRO-7976: a BWW-only company row reads the season page and picks the current season', async () => {
-  const show = {
-    id: 'cygnets-a-magical-holiday-regional-2026', title: "Cygnet's A Magical Holiday", status: 'open',
-    venue: 'Cygnet Theatre, San Diego, CA', previewsStartDate: '2026-11-24',
-    evidenceUrls: ['https://www.broadwayworld.com/san-diego/regional/Cygnets-A-Magical-Holiday-1'],
-  };
-  const html = '<a href="https://cygnettheatre.org/show/season25-26/cygnets-a-magical-holiday/">old</a>'
-    + '<a href="https://cygnettheatre.org/show/season26-27/cygnets-a-magical-holiday/">now</a>'
-    + '<a href="https://www.broadwayworld.com/san-diego/regional/x">press</a>';
-  const want = 'https://cygnettheatre.org/show/season26-27/cygnets-a-magical-holiday/';
-  const reads = [];
-  const got = await discoverOfficialPage(show, {
-    fetchText: async (u) => { reads.push(u); return u === 'https://www.cygnettheatre.com/shows/' ? html : null; },
-    fetchStatusFn: stub({ [want]: { status: 200 } }),
+test('BRO-7976: an evidence URL alone, not on the live season page, is not accepted', async () => {
+  let probes = 0;
+  const got = await discoverCompanySitePage(SDMT, {
+    fetchText: async () => '<a href="/shows/elf/">elf</a>', log: quiet,
+    fetchStatusFn: async () => { probes++; return { status: 200 }; },
   });
-  assert.equal(got, want);
-  assert.deepEqual(reads, ['https://www.cygnettheatre.com/shows/']);
+  assert.equal(got, null);
+  assert.equal(probes, 0);
 });
 
-test('BRO-7976: season paths must contain the show date', () => {
-  const show = { openingDate: '2026-11-24' };
-  assert.equal(seasonPathFits('https://x.org/show/season26-27/a/', show), true);
-  assert.equal(seasonPathFits('https://x.org/show/season25-26/a/', show), false);
-  assert.equal(seasonPathFits('https://x.org/2025-26/a/', show), false);
-  assert.equal(seasonPathFits('https://x.org/shows/a-christmas-story-2026/', show), true);
-  assert.equal(seasonPathFits('https://x.org/a-12-30/', show), true); // not a season span
-  assert.equal(seasonPathFits('https://x.org/show/season25-26/a/', {}), true); // no date: no filter
+test('BRO-7976: a failed season read is logged, not silently empty', async () => {
+  const lines = [];
+  const got = await discoverCompanySitePage(SDMT, {
+    fetchText: async () => { throw new Error('HTTP 503'); }, log: (l) => lines.push(l),
+    fetchStatusFn: stub({}),
+  });
+  assert.equal(got, null);
+  assert.match(lines.join('\n'), /season page read failed: https:\/\/sdmt\.org\/ \(HTTP 503\)/);
 });
 
-test('BRO-7976: off-site, the season page itself, a title miss or two equal runs pick nothing', () => {
+test('BRO-7976: only configured hosts (www ignored) and explicit siteHosts aliases count', () => {
+  const cygnet = { venue: 'Cygnet Theatre, San Diego, CA' };
+  const { companyForVenue, SEASON_SOURCES } = require('./lib/city-finder-config.js');
+  const hosts = companySiteHosts(SEASON_SOURCES[companyForVenue(cygnet.venue).name]);
+  assert.deepEqual([...hosts].sort(), ['cygnettheatre.com', 'cygnettheatre.org']);
+  const html = '<a href="https://cygnettheatre.org/show/season26-27/x/">a</a>'
+    + '<a href="https://tickets.cygnettheatre.com/x">box office</a>'
+    + '<a href="https://cygnettheatre.net/x">squatter TLD</a>'
+    + '<a href="/shows/y?z=1#f">rel</a><a href="https://www.facebook.com/cygnet">fb</a>';
+  assert.deepEqual(companySiteLinks(html, 'https://www.cygnettheatre.com/shows/', hosts).sort(),
+    ['https://cygnettheatre.org/show/season26-27/x/', 'https://www.cygnettheatre.com/shows/y']);
+});
+
+test('BRO-7976: the season page itself, a title miss or two listed runs pick nothing; listed evidence breaks a tie', () => {
   const show = { title: 'Frozen', venue: 'The Company Theatre, Norwell, MA', openingDate: '2026-11-27' };
   const pages = ['https://www.companytheatre.com/shows'];
   assert.equal(pickCompanySitePage(['https://www.companytheatre.com/shows/frozen'], show, pages), 'https://www.companytheatre.com/shows/frozen');
-  assert.equal(pickCompanySitePage(['https://www.broadwayworld.com/boston/regional/Frozen--4353472'], show, pages), null);
-  assert.equal(pickCompanySitePage(['https://www.companytheatre.com/shows'], show, pages), null);
+  assert.equal(pickCompanySitePage(['https://companytheatre.com/shows/'], show, pages), null);
   assert.equal(pickCompanySitePage(['https://www.companytheatre.com/shows/mamma-mia'], show, pages), null);
-  assert.equal(pickCompanySitePage(['https://www.companytheatre.com/shows/frozen', 'https://www.companytheatre.com/events/frozen'], show, pages), null);
-  // A venue that is not an allowlisted company has no configured site.
+  const two = ['https://www.companytheatre.com/shows/frozen', 'https://www.companytheatre.com/events/frozen'];
+  assert.equal(pickCompanySitePage(two, show, pages), null);
+  assert.equal(pickCompanySitePage(two, { ...show, evidenceUrls: ['http://companytheatre.com/events/frozen/'] }, pages), 'https://www.companytheatre.com/events/frozen');
+  // www and bare host of one page are one candidate, not a tie.
+  assert.equal(pickCompanySitePage(['https://www.companytheatre.com/shows/frozen', 'https://companytheatre.com/shows/frozen/'], show, pages), 'https://www.companytheatre.com/shows/frozen');
   assert.deepEqual(companySitePages({ venue: 'Ruskin Group Theatre, Santa Monica, CA' }), []);
 });
 
-test('BRO-7976: season-page links keep only the configured site, relative links resolved', () => {
-  const html = '<a href="/fargo-north-of-normal">a</a><a href="https://lambsplayers.org/x?y=1#z">b</a>'
-    + '<a href="https://www.facebook.com/lambs">c</a><a href="mailto:a@b.org">d</a>';
-  assert.deepEqual(companySiteLinks(html, 'https://www.lambsplayers.org/').sort(),
-    ['https://lambsplayers.org/x', 'https://www.lambsplayers.org/fargo-north-of-normal']);
+test('BRO-7976: probeCompanyPage refuses a redirect to another page or the homepage', async () => {
+  const u = 'https://mrt.org/show/x/';
+  assert.equal(await probeCompanyPage(u, 1, stub({ [u]: { status: 200 } })), u);
+  assert.equal(await probeCompanyPage(u, 1, stub({ [u]: { status: 403 } })), u);
+  assert.equal(await probeCompanyPage(u, 1, stub({ [u]: { status: 301, location: 'https://www.mrt.org/show/x' }, 'https://www.mrt.org/show/x': { status: 200 } })), u);
+  assert.equal(await probeCompanyPage(u, 1, stub({ [u]: { status: 302, location: '/' }, 'https://mrt.org/': { status: 200 } })), null);
+  assert.equal(await probeCompanyPage(u, 1, stub({ [u]: { status: 301, location: 'https://mrt.org/show/y/' }, 'https://mrt.org/show/y/': { status: 200 } })), null);
+  assert.equal(await probeCompanyPage(u, 1, stub({})), null);
+});
+
+test('BRO-7976: the old hub/first-party path no longer reads company season pages', async () => {
+  let reads = 0;
+  assert.equal(await discoverOfficialPage(SDMT, { fetchText: async () => { reads++; return ''; }, fetchStatusFn: stub({}) }), null);
+  assert.equal(reads, 0);
 });
 
 test('BRO-7976: an officialUrl another row already holds is not this row\'s page', () => {
@@ -360,29 +377,10 @@ test('BRO-7976: an officialUrl another row already holds is not this row\'s page
   assert.equal(officialUrlHolder([a, b], b, 'https://cygnettheatre.org/show/y'), null);
 });
 
-// BRO-7976 review: box-office subdomains, another run's year, www/bare ties.
-test('BRO-7976 review: a ticketing or store subdomain of the company is not its production page', () => {
-  const show = { title: 'Frozen', venue: 'The Company Theatre, Norwell, MA', openingDate: '2026-11-27' };
-  const pages = ['https://www.companytheatre.com/shows'];
-  for (const u of ['https://tickets.companytheatre.com/shows/frozen', 'https://shop.companytheatre.com/shows/frozen', 'https://secure.companytheatre.com/shows/frozen'])
-    assert.equal(pickCompanySitePage([u], show, pages), null, u);
-  assert.equal(pickCompanySitePage(['https://companytheatre.org/shows/frozen'], show, pages), 'https://companytheatre.org/shows/frozen');
-  assert.deepEqual(companySiteLinks('<a href="https://tickets.companytheatre.com/frozen">t</a><a href="/shows/frozen">p</a>', pages[0]),
-    ['https://www.companytheatre.com/shows/frozen']);
-});
-
-test('BRO-7976 review: a path year outside the run is another production', () => {
-  const show = { title: 'Frozen', venue: 'The Company Theatre, Norwell, MA', openingDate: '2026-11-27', closingDate: '2026-12-20' };
-  const pages = ['https://www.companytheatre.com/shows'];
-  assert.equal(pickCompanySitePage(['https://www.companytheatre.com/shows/frozen-2025'], show, pages), null);
-  assert.equal(pickCompanySitePage(['https://www.companytheatre.com/shows/frozen-2026'], show, pages), 'https://www.companytheatre.com/shows/frozen-2026');
-  assert.equal(seasonPathFits('https://x.org/shows/a-2027/', { openingDate: '2026-12-01', closingDate: '2027-01-10' }), true);
-  // A year the title carries is content, not a date.
-  assert.equal(seasonPathFits('https://x.org/shows/summer-1976/', { title: 'Summer, 1976', openingDate: '2026-10-12' }), true);
-});
-
-test('BRO-7976 review: www and bare host of one page are one candidate, not a tie', () => {
-  const show = { title: 'Frozen', venue: 'The Company Theatre, Norwell, MA', openingDate: '2026-11-27' };
-  const pages = ['https://www.companytheatre.com/shows'];
-  assert.equal(pickCompanySitePage(['https://www.companytheatre.com/shows/frozen', 'https://companytheatre.com/shows/frozen/'], show, pages), 'https://www.companytheatre.com/shows/frozen');
+test('BRO-7976 ship-check: a "-2" twin on the listing makes the plain slug ambiguous (last season vs this one)', () => {
+  const show = { title: 'A Christmas Carol', venue: 'Cygnet Theatre, San Diego, CA', previewsStartDate: '2026-11-24' };
+  const pages = ['https://www.cygnettheatre.com/shows/'];
+  const listed = ['https://cygnettheatre.org/show/season25-26/a-christmas-carol/', 'https://cygnettheatre.org/show/season26-27/a-christmas-carol-2/'];
+  assert.equal(pickCompanySitePage(listed, show, pages), null);
+  assert.equal(pickCompanySitePage([listed[0]], show, pages), 'https://cygnettheatre.org/show/season25-26/a-christmas-carol/');
 });

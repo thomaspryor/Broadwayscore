@@ -143,7 +143,8 @@ const registryId = (finderId) => REGISTRY_ID[finderId] || finderId;
 const SEASON_SOURCES = {
   'The Old Globe': { venues: ['old globe theatre', 'donald and darlene shiley stage', 'sheryl and harvey white theatre', 'lowell davies festival theatre'] },
   'La Jolla Playhouse': { pages: ['https://lajollaplayhouse.org/shows-events/'], venues: ['mandell weiss theatre', 'potiker theatre', 'la jolla playhouse mandell weiss'] },
-  'Cygnet Theatre': { pages: ['https://www.cygnettheatre.com/shows/'] },
+  // BRO-7976: the season page links each production on the .org host.
+  'Cygnet Theatre': { pages: ['https://www.cygnettheatre.com/shows/'], siteHosts: ['cygnettheatre.org'] },
   'North Coast Repertory Theatre': { pages: ['https://northcoastrep.org/'], venues: ['north coast repertory'] },
   'Moxie Theatre': { pages: ['https://moxietheatre.com/'] },
   // BRO-8455: /shows is a 404 and the home page lists no season; the season lives on <year>-season pages.
