@@ -4699,7 +4699,10 @@ function backlogForecastResults(rows, now = Date.now()) {
   if (latest !== last || !(ageH <= BACKLOG_FORECAST_STALE_H) || !last.backlogForecast.length) {
     return [{ name: 'Backlog forecast: not measured', status: 'warn', message: `The latest backlog forecast is ${ageH}h old${latest !== last ? ' (the newest nightly row has none: the forecast failed there)' : ''}${!last.backlogForecast.length ? ' and measured no backlog (its sources were unreadable)' : ''}; backlogs are unmeasured`, hint: 'Check the gap-recovery nightly log for "backlog forecast skipped"; run node scripts/backlog-forecast.js on the Mac (BRO-8949).' }];
   }
-  return last.backlogForecast.map((f) => {
+  const notMeasured = (last.backlogForecastNotes || []).length
+    ? [{ name: 'Backlog forecast: not measured', status: 'warn', message: `Part of the forecast could not be measured: ${last.backlogForecastNotes.join('; ').slice(0, 300)}`, hint: 'Run node scripts/backlog-forecast.js on the Mac (BRO-8949).' }]
+    : [];
+  return notMeasured.concat(last.backlogForecast.map((f) => {
     const what = BACKLOG_FORECAST_PLAIN[f.name] || f.name;
     const name = `Backlog forecast: ${what}`;
     const size = f.size === null || f.size === undefined ? '' : `${f.size} left, `;
@@ -4707,7 +4710,7 @@ function backlogForecastResults(rows, now = Date.now()) {
     const why = f.verdict === 'slow' ? (f.daysToEmpty === null || f.daysToEmpty === undefined ? 'never empties at the current pace' : `about ${Math.round(f.daysToEmpty)} days at the current pace`)
       : f.verdict === 'stalled' ? 'no progress in the last day' : f.verdict === 'exhausted' ? 'budget used up' : 'nothing scheduled to drain it';
     return { name, status: 'error', message: `FAIL: ${size}${why}, over the 14-day limit (nightly row ${ageH}h old)`, hint: 'Run node scripts/backlog-forecast.js on the Mac; fix the slow drainer (BRO-8949).' };
-  });
+  }));
 }
 function checkBacklogForecast() {
   try {

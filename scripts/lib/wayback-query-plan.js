@@ -278,7 +278,7 @@ function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}
     if (x.mtimeMs !== null && x.mtimeMs !== undefined) g.seen.set(x.queuePath, x.mtimeMs);
     if (!live.length) continue;
     if (!g.rec) g.rec = { host: x.host || queryHost(x.q), queuedAt: x.queuedAt || now, attempts: 0, ...(x.lastTriedAt ? { lastTriedAt: x.lastTriedAt } : {}), ...(x.lastError ? { lastError: x.lastError } : {}), ...(x.split ? { split: true } : {}), group: groupKeyOf(x.q), tries: {}, members: [] };
-    else { g.rec.queuedAt = Math.min(g.rec.queuedAt, x.queuedAt || now); if (x.lastTriedAt) g.rec.lastTriedAt = Math.max(g.rec.lastTriedAt || 0, x.lastTriedAt); }
+    else { g.rec.queuedAt = Math.min(g.rec.queuedAt, x.queuedAt || now); if (x.split) g.rec.split = true; if (x.lastTriedAt) g.rec.lastTriedAt = Math.max(g.rec.lastTriedAt || 0, x.lastTriedAt); }
     // Per-query failure counts survive the fold (max per query; a legacy file's attempts count for its one query), or a
     // query that keeps failing would never reach MAX_LANE_ATTEMPTS and be parked (BRO-8949 review).
     for (const m of live) { const n = ((x.tries || {})[m.q]) || (Array.isArray(x.members) && x.tries ? 0 : x.attempts) || 0; if (n) g.rec.tries[m.q] = Math.max(g.rec.tries[m.q] || 0, n); }

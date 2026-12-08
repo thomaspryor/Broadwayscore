@@ -48,7 +48,7 @@ function tailLines(file, bytes = TAIL_BYTES) {
 const readSafe = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } };
 const envNum = (env, k) => (env[k] === undefined || env[k] === '' ? null : Number(env[k]));
 
-function build({ env = process.env, now = Date.now(), sweepSrc = path.join(__dirname, 'gap-url-find-sweep.js'), sweepCode: sweepCodeIn = null, drainH = null, thresholdDays = null, home = HOME, plistPath = path.join(__dirname, 'launchd', 'com.broadwayscore.gap-recovery-nightly.plist') } = {}) {
+function build({ extraRows = [], env = process.env, now = Date.now(), sweepSrc = path.join(__dirname, 'gap-url-find-sweep.js'), sweepCode: sweepCodeIn = null, drainH = null, thresholdDays = null, home = HOME, plistPath = path.join(__dirname, 'launchd', 'com.broadwayscore.gap-recovery-nightly.plist') } = {}) {
   const logDir = path.join(home, 'Library', 'Logs', 'broadwayscore');
   const state = path.join(home, '.broadwayscore-state');
   const threshold = thresholdDays || envNum(env, 'BACKLOG_FORECAST_DAYS') || F.DEFAULT_THRESHOLD_DAYS;
@@ -100,7 +100,10 @@ function build({ env = process.env, now = Date.now(), sweepSrc = path.join(__dir
 
   // ---- gap-recovery open reviews ----
   const rows = (readSafe(path.join(state, 'gap-recovery', 'nightly.jsonl')) || '').split('\n').filter(Boolean)
-    .map((l) => { try { const j = JSON.parse(l); return { ts: j.ts, value: j.openTotal }; } catch { return null; } }).filter((r) => r && Number.isFinite(r.value));
+    .map((l) => { try { const j = JSON.parse(l); return { ts: j.ts, value: j.openTotal }; } catch { return null; } })
+    // BRO-8949: the nightly passes its own row (not appended yet), so tonight's counts are in tonight's forecast.
+    .concat((extraRows || []).map((j) => ({ ts: j.ts, value: j.openTotal })))
+    .filter((r) => r && Number.isFinite(r.value));
   if (rows.length) {
     const t = F.trendRate(rows, { nowMs: now, windowDays: 7 });
     const latest = rows[rows.length - 1].value;

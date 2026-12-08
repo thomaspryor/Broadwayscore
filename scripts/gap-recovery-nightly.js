@@ -123,7 +123,7 @@ function runContext() {
  */
 function addForecast(row) {
   if (row.status === 'dry_run' || row.status === 'disabled' || row.status === 'busy') return; // a skipped night measures nothing
-  try { require('./lib/backlog-forecast').applyForecast(row, require('./backlog-forecast').build()); } catch (e) { log(`backlog forecast skipped: ${String(e.message).slice(0, 120)}`); }
+  try { require('./lib/backlog-forecast').applyForecast(row, require('./backlog-forecast').build({ extraRows: [row] })); } catch (e) { log(`backlog forecast skipped: ${String(e.message).slice(0, 120)}`); }
 }
 
 function finishRow(row, nightlyPath, ledgerPath) {

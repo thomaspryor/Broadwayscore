@@ -158,8 +158,10 @@ test('BRO-8949: folding the queue keeps per-query failure counts, so a failing q
   fs.mkdirSync(path.join(dir, 'queue'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'queue', 'x.json'), JSON.stringify({ q: a, host: WQ.queryHost(a), queuedAt: 1, attempts: 4, members: [{ q: a, showId: 's1', outletId: 'v' }], tries: { [a]: 4 } }));
   fs.writeFileSync(path.join(dir, 'queue', 'y.json'), JSON.stringify({ q: a, host: WQ.queryHost(a), queuedAt: 2, attempts: 2, showId: 's2', outletId: 'v', waiting: [{ showId: 's2', outletId: 'v' }] }));
+  fs.writeFileSync(path.join(dir, 'queue', 'z.json'), JSON.stringify({ q: a, host: WQ.queryHost(a), queuedAt: 3, attempts: 0, split: true, members: [{ q: a, showId: 's3', outletId: 'v' }] }));
   WQ.migrateQueue({ dir });
   WQ.migrateQueue({ dir }); // every drain folds again: counts must not decay
+  assert.equal(WQ.listQueue({ dir })[0].split, true, 'a learned split survives a fold from any source');
   const q = WQ.listQueue({ dir });
   assert.equal(q.length, 1);
   assert.equal(q[0].tries[a], 4);

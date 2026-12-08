@@ -166,7 +166,7 @@ test('BRO-8949: the nightly publishes the forecast on its row (wired, not only d
   const src = fs.readFileSync(path.join(here, '..', 'gap-recovery-nightly.js'), 'utf8');
   const finish = /function finishRow\([^)]*\) \{\n([^\n]*)\n/.exec(src);
   assert.ok(finish && /addForecast\(row\)/.test(finish[1]), 'finishRow must add the forecast before the row is recorded');
-  assert.match(src, /require\('\.\/lib\/backlog-forecast'\)\.applyForecast\(row, require\('\.\/backlog-forecast'\)\.build\(\)\)/);
+  assert.match(src, /require\('\.\/lib\/backlog-forecast'\)\.applyForecast\(row, require\('\.\/backlog-forecast'\)\.build\(\{ extraRows: \[row\] \}\)\)/);
   const row = F.applyForecast({ ts: 't', status: 'ran', alerts: [] }, { results: [F.forecast({ name: 'gap-recovery-open', size: 4602, ratePerHour: 3, phases: [{ label: 'n', hoursPerDay: 24, days: Infinity }] })] });
   assert.deepEqual(row.alerts, [], 'reported once, by the health check: no duplicate digest alert');
   assert.deepEqual(row.backlogForecast.map((f) => [f.name, f.ok, f.size]), [['gap-recovery-open', false, 4602]]);
@@ -191,6 +191,9 @@ test('BRO-8949: the daily health check FAILs a backlog the nightly row forecasts
   assert.deepEqual(broke.map((r) => [r.name, r.status]), [['Backlog forecast: not measured', 'warn']]);
   const old = H.backlogForecastResults([row], Date.parse('2026-12-10T08:00:00Z'));
   assert.deepEqual(old.map((r) => r.status), ['warn']);
+  // A backlog the forecast could not measure warns (its notes ride the row).
+  const noted = F.applyForecast({ ts: '2026-12-08T06:40:00Z', status: 'ran' }, { results: [ok], notes: ['wayback prefix queue dir unreadable'] });
+  assert.deepEqual(H.backlogForecastResults([noted], now).map((r) => [r.name, r.status]), [['Backlog forecast: not measured', 'warn'], ['Backlog forecast: paid-fetch queue', 'pass']]);
   // A forecast that measured nothing is not "all clear".
   assert.deepEqual(H.backlogForecastResults([{ ...row, backlogForecast: [] }], now).map((r) => r.status), ['warn']);
   // Internal (agent work), not a visitor-facing row.
