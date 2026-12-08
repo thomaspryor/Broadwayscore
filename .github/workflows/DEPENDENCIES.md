@@ -410,7 +410,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `NYT_COOKIES_META` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
 | `NYT_EMAIL` | 8 cross-repo writers (of 8 workflows using it) |
 | `NYT_PASSWORD` | 1 cross-repo writers (of 1 workflows using it): `process-review-submission.yml` |
-| `OPENAI_API_KEY` | 36 cross-repo writers (of 56 workflows using it) |
+| `OPENAI_API_KEY` | 37 cross-repo writers (of 57 workflows using it) |
 | `OPENROUTER_API_KEY` | 12 cross-repo writers (of 16 workflows using it) |
 | `OWNER_EMAIL` | 74 cross-repo writers (of 164 workflows using it) |
 | `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 18 workflows using it): `data-health-check.yml` |

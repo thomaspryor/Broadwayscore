@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import Link from 'next/link';
 import type { AwardsSummary } from '@/lib/data-awards';
 import type { ShowAwards, AwardsDesignation } from '@/lib/data-types';
@@ -112,6 +112,7 @@ function TonyExpandableSection({
   defaultExpanded?: boolean;
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const listId = useId();
 
   // Combine and sort - wins first, then nominations, both sorted by importance
   const sortedWins = sortByImportance(wins);
@@ -130,6 +131,8 @@ function TonyExpandableSection({
     <div className="border-t border-white/5 pt-3 mt-3">
       <button
         onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
+        aria-controls={listId}
         className="w-full flex items-center justify-between text-left group"
       >
         <span className="text-sm font-medium text-gray-300">
@@ -138,8 +141,7 @@ function TonyExpandableSection({
         <ChevronIcon expanded={expanded} className="text-fg-muted group-hover:text-gray-400" />
       </button>
 
-      {expanded && (
-        <ul className="mt-3 space-y-2">
+        <ul id={listId} hidden={!expanded} className="mt-3 space-y-2">
           {items.map((item, idx) => (
             <li key={idx} className="flex items-center gap-2 text-sm">
               {item.isWin ? (
@@ -160,7 +162,6 @@ function TonyExpandableSection({
             </li>
           ))}
         </ul>
-      )}
     </div>
   );
 }
@@ -265,6 +266,7 @@ function PrecursorExpanded({
 // Expandable section for Other Major Awards
 function OtherAwardsExpandableSection({ awards }: { awards: ShowAwards }) {
   const [expanded, setExpanded] = useState(false);
+  const listId = useId();
 
   const dramaDeskWins = awards.dramadesk?.wins || [];
   const occWins = awards.outerCriticsCircle?.wins || [];
@@ -306,6 +308,8 @@ function OtherAwardsExpandableSection({ awards }: { awards: ShowAwards }) {
     <div className="mt-4 pt-4 border-t border-white/5">
       <button
         onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
+        aria-controls={listId}
         className="w-full flex items-center justify-between text-left group"
       >
         <div className="flex items-center gap-2">
@@ -347,8 +351,7 @@ function OtherAwardsExpandableSection({ awards }: { awards: ShowAwards }) {
       </div>
 
       {/* Expanded details */}
-      {expanded && (
-        <div className="mt-3 space-y-3">
+        <div id={listId} hidden={!expanded} className="mt-3 space-y-3">
           <PrecursorExpanded
             label="Drama Desk Awards"
             wins={dramaDeskWins}
@@ -383,7 +386,6 @@ function OtherAwardsExpandableSection({ awards }: { awards: ShowAwards }) {
             iconColor="text-rose-400"
           />
         </div>
-      )}
     </div>
   );
 }
