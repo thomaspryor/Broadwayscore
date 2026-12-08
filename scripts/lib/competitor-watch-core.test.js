@@ -62,3 +62,8 @@ test('a section missing from today is reported as removed', () => {
   const d = diffStructures({ nav: ['Broadway', 'West End'] }, {});
   assert.deepStrictEqual(d.changes.nav.removed, ['Broadway', 'West End']);
 });
+
+test('live competitor fetches are pinned to the US (a UK proxy exit once read as a West End launch)', () => {
+  const { LIVE_FETCH_OPTS } = require('../competitor-watch');
+  assert.strictEqual(LIVE_FETCH_OPTS.countryCode, 'us');
+});
