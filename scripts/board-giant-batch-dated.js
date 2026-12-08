@@ -87,7 +87,8 @@ async function main(argv = process.argv.slice(2)) {
   const board = JSON.parse(fs.readFileSync(boardPath, 'utf8'));
   const boardCards = board.cards.filter((c) => rules.DATED_CATEGORIES.includes(c.category));
   const traitsById = new Map(boardCards.map((c) => [c.identifier, [c.category, ...(c.traits || [])]]));
-  const done = new Set(readLedger().filter((r) => r.applied).map((r) => r.id));
+  // A refused write (ok:false) is not settled: a resumed run tries it again.
+  const done = new Set(readLedger().filter((r) => r.applied && r.ok !== false).map((r) => r.id));
   let ids = boardCards.map((c) => c.identifier).filter((id) => !done.has(id));
   if (onlyIds.length) ids = ids.filter((id) => onlyIds.includes(id));
   ids = ids.slice(0, limit);
@@ -138,7 +139,7 @@ async function main(argv = process.argv.slice(2)) {
         } else if (d.action === 'keep') {
           out = await brain(['update', card.id, '--comment', rules.buildKeepComment({ cmd, sha, detail: result && result.detail, why: d.why })]);
         }
-        appendRow({ ...row, ok: out.ok, error: out.error });
+        appendRow({ ...row, action: out.ok ? d.action : `${d.action}-refused`, ok: out.ok, error: out.error });
       }
       const key = out.ok ? d.action : `${d.action}-refused`;
       counts[key] = (counts[key] || 0) + 1;
