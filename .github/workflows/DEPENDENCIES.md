@@ -356,10 +356,10 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `BLOOMBERG_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BLOOMBERG_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BRIGHTDATA_SERP_ZONE` | 1 cross-repo writers (of 2 workflows using it): `commercial-rss-poll.yml` |
-| `BRIGHTDATA_TOKEN` | 78 cross-repo writers (of 107 workflows using it) |
-| `BRIGHTDATA_ZONE` | 72 cross-repo writers (of 99 workflows using it) |
-| `BROWSERBASE_API_KEY` | 18 cross-repo writers (of 21 workflows using it) |
-| `BROWSERBASE_PROJECT_ID` | 18 cross-repo writers (of 21 workflows using it) |
+| `BRIGHTDATA_TOKEN` | 78 cross-repo writers (of 108 workflows using it) |
+| `BRIGHTDATA_ZONE` | 72 cross-repo writers (of 100 workflows using it) |
+| `BROWSERBASE_API_KEY` | 18 cross-repo writers (of 22 workflows using it) |
+| `BROWSERBASE_PROJECT_ID` | 18 cross-repo writers (of 22 workflows using it) |
 | `COOKIES_BUNDLE_1` | 30 cross-repo writers (of 34 workflows using it) |
 | `COOKIES_BUNDLE_10` | 30 cross-repo writers (of 34 workflows using it) |
 | `COOKIES_BUNDLE_11` | 30 cross-repo writers (of 34 workflows using it) |
@@ -410,7 +410,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `NYT_COOKIES_META` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
 | `NYT_EMAIL` | 8 cross-repo writers (of 8 workflows using it) |
 | `NYT_PASSWORD` | 1 cross-repo writers (of 1 workflows using it): `process-review-submission.yml` |
-| `OPENAI_API_KEY` | 36 cross-repo writers (of 56 workflows using it) |
+| `OPENAI_API_KEY` | 36 cross-repo writers (of 57 workflows using it) |
 | `OPENROUTER_API_KEY` | 12 cross-repo writers (of 16 workflows using it) |
 | `OWNER_EMAIL` | 74 cross-repo writers (of 164 workflows using it) |
 | `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 18 workflows using it): `data-health-check.yml` |
@@ -420,8 +420,8 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `RESEND_API_KEY` | 77 cross-repo writers (of 169 workflows using it) |
 | `RESEND_WE_AUDIENCE_ID` | 2 cross-repo writers (of 2 workflows using it): `opening-night-broadcast.yml`, `recreate-broadcast-draft.yml` |
 | `REVIEW_TEXTS_TOKEN` | 144 cross-repo writers (of 264 workflows using it) |
-| `SCRAPINGBEE_API_KEY` | 82 cross-repo writers (of 110 workflows using it) |
-| `SCRAPINGDOG_API_KEY` | 85 cross-repo writers (of 113 workflows using it) |
+| `SCRAPINGBEE_API_KEY` | 82 cross-repo writers (of 111 workflows using it) |
+| `SCRAPINGDOG_API_KEY` | 85 cross-repo writers (of 114 workflows using it) |
 | `SUPABASE_SERVICE_ROLE_KEY` | 4 cross-repo writers (of 21 workflows using it) |
 | `THEATR_REFRESH_TOKEN` | 1 cross-repo writers (of 1 workflows using it): `update-theatr.yml` |
 | `TR_EMAIL` | 1 cross-repo writers (of 6 workflows using it): `review-refresh.yml` |
