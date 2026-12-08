@@ -60,19 +60,39 @@ test('an unparseable filing date is not in the window', () => {
 });
 
 // BRO-9017 timeout fix: the weekly search must finish inside its step, newest shows first.
-test('orderTargets puts the newest production first and undated ones last', () => {
-  const out = m.orderTargets([
-    { id: 'old', openingDate: '2024-03-01' },
-    { id: 'undated' },
-    { id: 'previews', previewsStartDate: '2026-11-01' },
-    { id: 'new', openingDate: '2026-12-01' },
-  ]).map((s) => s.id);
-  assert.deepEqual(out, ['new', 'previews', 'old', 'undated']);
+test('orderTargets: never-searched shows first (newest opening first), then the one searched longest ago', () => {
+  const shows = [
+    { id: 'old-unsearched', openingDate: '2024-03-01' },
+    { id: 'new-unsearched', openingDate: '2026-12-01' },
+    { id: 'searched-last-week', openingDate: '2026-11-01' },
+    { id: 'searched-a-month-ago', openingDate: '2025-01-01' },
+    { id: 'bad-stamp', openingDate: '2025-06-01' },
+  ];
+  const searchedAt = {
+    'searched-last-week': '2026-12-01T10:00:00Z',
+    'searched-a-month-ago': '2026-11-08T10:00:00Z',
+    'bad-stamp': 'not a date',
+  };
+  assert.deepEqual(m.orderTargets(shows, searchedAt).map((s) => s.id),
+    ['new-unsearched', 'bad-stamp', 'old-unsearched', 'searched-a-month-ago', 'searched-last-week']);
+});
+test('a run cut off at the time limit resumes with the shows it did not reach', () => {
+  const shows = ['a', 'b', 'c', 'd'].map((id, i) => ({ id, openingDate: `2026-0${i + 1}-01` }));
+  const week1 = m.orderTargets(shows, {}).map((s) => s.id);
+  assert.deepEqual(week1, ['d', 'c', 'b', 'a']);
+  const searchedAt = { d: '2026-12-01T00:00:00Z', c: '2026-12-01T00:01:00Z' }; // week 1 stopped after two
+  assert.deepEqual(m.orderTargets(shows, searchedAt).map((s) => s.id).slice(0, 2), ['b', 'a']);
 });
 test('orderTargets does not change the list it was given', () => {
   const input = [{ id: 'a', openingDate: '2020-01-01' }, { id: 'b', openingDate: '2026-01-01' }];
   m.orderTargets(input);
   assert.deepEqual(input.map((s) => s.id), ['a', 'b']);
+});
+test('searchable needs a real opening date (preview-only shows can never match a filing)', () => {
+  assert.equal(m.searchable({ openingDate: '2026-12-01' }), true);
+  assert.equal(m.searchable({ previewsStartDate: '2026-11-01' }), false);
+  assert.equal(m.searchable({ openingDate: 'TBA' }), false);
+  assert.equal(m.filingInWindow('2026-10-01', undefined), false);
 });
 test('deadlinePassed stops at the limit and never without one', () => {
   const start = 1_000_000;
@@ -81,9 +101,11 @@ test('deadlinePassed stops at the limit and never without one', () => {
   assert.equal(m.deadlinePassed(start, NaN, start + 1e9), false);
 });
 test('the search patterns are Broadway production names only (no tour or development companies)', () => {
-  assert.ok(m.BROADWAY_PRODUCTION_PATTERNS.length <= 5);
+  const { BROADWAY_LLC_PATTERNS } = require('../../scripts/lib/sec-edgar-scraper.js');
+  for (const p of m.BROADWAY_PRODUCTION_PATTERNS) assert.ok(BROADWAY_LLC_PATTERNS.includes(p), p);
+  assert.ok(m.BROADWAY_PRODUCTION_PATTERNS.includes('{show} Limited Partnership'));
   for (const p of m.BROADWAY_PRODUCTION_PATTERNS) {
     assert.ok(p.includes('{show}'));
-    assert.doesNotMatch(p, /tour|development|national|limited partnership/i);
+    assert.doesNotMatch(p, /tour|development|national/i);
   }
 });

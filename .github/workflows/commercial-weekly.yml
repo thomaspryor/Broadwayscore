@@ -207,7 +207,7 @@ jobs:
         # BRO-9017 item 6: flags records whose capitalization equals a cited Form D's offering maximum while the filing
         # shows less was sold. Advisory first (rule 19): exits 0 without --strict.
         if: inputs.dry_run != true
-        run: node scripts/audit-form-d-capitalization.js
+        run: timeout 300 node scripts/audit-form-d-capitalization.js  # bounded: SEC retries must not eat the sweep and commit below
         # lint-allow-swallow: advisory audit, read-only
         continue-on-error: true
 
@@ -262,7 +262,7 @@ jobs:
           # as the sibling commits in this file. Matches BRO-334/BRO-346.
           GIT_NET_TIMEOUT_SEC: '30'
         run: |
-          bash scripts/lib/git-add-existing.sh data/commercial-pending-review.json data/commercial-pending-archive.json data/commercial-research-queue.json
+          bash scripts/lib/git-add-existing.sh data/commercial-pending-review.json data/commercial-pending-archive.json data/commercial-research-queue.json data/audit/edgar-form-d-searched.json
           if git diff --staged --quiet; then
             echo "No sweep changes to commit"
           else

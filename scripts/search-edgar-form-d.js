@@ -7,8 +7,9 @@
  * EDGAR for its Form D and queue a cited candidate in data/commercial-pending-review.json. It never writes
  * commercial.json: the pending path (commercial-pending-daily) verifies the cited filing and applies it.
  *
- * Newest productions first. Stops at --max-minutes (default 12) so the weekly job's timeout never cuts it off, and
- * saves each queued row as it is found. Shows left over roll to the next run.
+ * Order: never-searched shows first, then the one searched longest ago (ledger data/audit/edgar-form-d-searched.json),
+ * so a run that stops at --max-minutes (default 12, under the weekly job's timeout) resumes there next week. Each
+ * queued row and each ledger stamp is saved as it happens. Only shows with an opening date are searched.
  *
  * Usage: node scripts/search-edgar-form-d.js [--dry-run] [--limit=N] [--show=id] [--report=path] [--max-minutes=N]
  */
@@ -19,11 +20,12 @@ const { isCommercialScope } = require('./lib/commercial-scope');
 const { carryHumanReviewHold } = require('./lib/commercial-apply-gate');
 const { searchFormDFilings, parseFormDFiling } = require('./lib/sec-edgar-scraper');
 const {
-  needsCapitalization, pickBestFiling, buildPendingRow, BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed,
+  needsCapitalization, pickBestFiling, buildPendingRow, BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed, searchable,
 } = require('./lib/edgar-form-d-search');
 
 const DATA = path.join(__dirname, '..', 'data');
 const PENDING = path.join(DATA, 'commercial-pending-review.json');
+const LEDGER = path.join(DATA, 'audit', 'edgar-form-d-searched.json');
 const arg = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3);
 const DRY = process.argv.includes('--dry-run');
 
@@ -41,17 +43,28 @@ async function main() {
   let pending = { generatedAt: null, shows: {} };
   try { pending = JSON.parse(fs.readFileSync(PENDING, 'utf8')); if (!pending.shows) pending.shows = {}; } catch { /* none yet */ }
 
-  const targets = orderTargets(shows.filter((s) => (!only || s.id === only) && inScope(s))
-    .filter((s) => needsCapitalization(commercial[s.id] || commercial[s.slug])))
+  let ledger = { searchedAt: {} };
+  try { ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8')); if (!ledger.searchedAt) ledger.searchedAt = {}; } catch { /* none yet */ }
+
+  const targets = orderTargets(shows.filter((s) => (!only || s.id === only) && inScope(s) && searchable(s))
+    .filter((s) => needsCapitalization(commercial[s.id] || commercial[s.slug])), ledger.searchedAt)
     .slice(0, limit);
   const report = { searched: [], hits: [], queued: [], skippedPending: [], leftForNextRun: [] };
   const maxMinutes = parseFloat(arg('max-minutes')) || 12;
   const started = Date.now();
+  const writeAtomic = (file, obj) => { // a stopped run never leaves half a file
+    fs.writeFileSync(`${file}.tmp`, JSON.stringify(obj, null, 2) + '\n');
+    fs.renameSync(`${file}.tmp`, file);
+  };
   const savePending = () => {
     if (DRY) return;
     pending.generatedAt = new Date().toISOString();
-    fs.writeFileSync(`${PENDING}.tmp`, JSON.stringify(pending, null, 2) + '\n');
-    fs.renameSync(`${PENDING}.tmp`, PENDING); // atomic: a stopped run never leaves half a file
+    writeAtomic(PENDING, pending);
+  };
+  const stampSearched = (id) => { // a failed search is not stamped, so it stays at the front for next week
+    if (DRY) return;
+    ledger.searchedAt[id] = new Date().toISOString();
+    writeAtomic(LEDGER, ledger);
   };
   const saveReport = () => { if (arg('report')) fs.writeFileSync(arg('report'), JSON.stringify(report, null, 1)); };
 
@@ -74,6 +87,7 @@ async function main() {
       try { candidates.push({ filing, parsed: await parseFormDFiling(filing.filingUrl) }); } catch { /* unreadable filing: skip */ }
     }
     report.searched.push({ id: show.id, title: show.title, filings: filings.length });
+    stampSearched(show.id);
     console.log(`  searched ${show.id}: ${filings.length} Form D filing(s) under the show name`);
     const hit = pickBestFiling(show, candidates);
     if (!hit) continue;

@@ -121,19 +121,28 @@ function buildPendingRow(show, hit, now = new Date().toISOString()) {
   };
 }
 
-// BRO-9017: the Broadway-production subset of sec-edgar-scraper's BROADWAY_LLC_PATTERNS. Each pattern is one EDGAR
-// request at a 1s floor; the full 13-pattern list (touring, development, LP variants) took ~33s a show and ran the
-// weekly sweep job out of time (run 48175612273). Touring and development entities are other runs anyway.
-const BROADWAY_PRODUCTION_PATTERNS = ['{show}', '{show} Broadway', '{show} LLC', '{show} Broadway LLC', '{show} Broadway Ltd Liability Co'];
+// BRO-9017: sec-edgar-scraper's BROADWAY_LLC_PATTERNS without the touring and development entities (other runs,
+// not Broadway capitalizations). Each pattern is one EDGAR request at a 1s floor; the full 13 ran the weekly sweep job
+// out of time (run 48175612273). The LP, Musical, Theatrical and Productions forms stay: real Broadway filers use them.
+const BROADWAY_PRODUCTION_PATTERNS = [
+  '{show}', '{show} Broadway', '{show} LLC', '{show} Broadway LLC', '{show} Broadway Ltd Liability Co',
+  '{show} Musical LLC', '{show} Theatrical', '{show} Productions', '{show} Limited Partnership',
+];
 
-function startOf(show) {
-  const t = Date.parse(show.openingDate || show.previewsStartDate || '');
-  return Number.isFinite(t) ? t : -Infinity;
+/** A filing can only match a show with a real opening date (filingInWindow needs one), so only those are searched. */
+function searchable(show) {
+  return Number.isFinite(Date.parse(show.openingDate || ''));
 }
 
-/** Newest productions first (opening, else first preview); undated last, so new shows are always searched first. */
-function orderTargets(shows) {
-  return [...shows].sort((a, b) => startOf(b) - startOf(a));
+/**
+ * Search order. Shows never searched come first, then the one searched longest ago, so a run that stops at its time
+ * limit is picked up where it left off next week and every show is reached in turn. Ties go newest opening first.
+ * searchedAt is { showId: ISO time of its last completed search }.
+ */
+function orderTargets(shows, searchedAt = {}) {
+  const last = (s) => { const t = Date.parse(searchedAt[s.id] || ''); return Number.isFinite(t) ? t : -Infinity; };
+  const open = (s) => { const t = Date.parse(s.openingDate || ''); return Number.isFinite(t) ? t : -Infinity; };
+  return [...shows].sort((a, b) => (last(a) - last(b)) || (open(b) - open(a)) || 0);
 }
 
 /** True once maxMinutes have passed since startMs. */
@@ -143,5 +152,5 @@ function deadlinePassed(startMs, maxMinutes, nowMs = Date.now()) {
 
 module.exports = {
   entityMatchesShow, filingInWindow, filingCapitalization, needsCapitalization, pickBestFiling, buildPendingRow, tokens,
-  BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed,
+  BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed, searchable,
 };
