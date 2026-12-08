@@ -119,9 +119,22 @@ function toMarkdown(report) {
 }
 
 // A weekly run reads last week's snapshots; a page that fails this week must not lose its baseline for good.
-function carryForwardSnapshot(baseline, slug) {
+// A carried copy older than CARRY_MAX_DAYS is dropped, so a long outage restarts the baseline instead of
+// comparing against a months-old page.
+const CARRY_MAX_DAYS = 28;
+function carryForwardSnapshot(baseline, slug, now = Date.now()) {
   if (!baseline || String(baseline).startsWith('wayback:')) return null;
-  try { return JSON.parse(fs.readFileSync(path.join(String(baseline), 'snapshots', `${slug}.json`), 'utf8')); } catch { return null; }
+  try {
+    const s = JSON.parse(fs.readFileSync(path.join(String(baseline), 'snapshots', `${slug}.json`), 'utf8'));
+    if (s.capturedAt && now - Date.parse(s.capturedAt) > CARRY_MAX_DAYS * 864e5) return null;
+    return s;
+  } catch { return null; }
+}
+
+// The prior run's snapshot for a page, or null when that run has none (new page, or it never got one).
+function dirBaseline(baseline, slug) {
+  const f = path.join(String(baseline), 'snapshots', `${slug}.json`);
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
 }
 
 async function main() {
@@ -163,14 +176,25 @@ async function main() {
       if (String(baseline).startsWith('wayback:')) {
         if (t !== TARGETS[0]) await new Promise((r) => setTimeout(r, 15000)); // space lookups: archive.org answers bursts with no copy
         const w = await waybackUrl(t.url, String(baseline).slice(8));
-        if (!w) throw new Error('no Wayback copy');
-        page.baselineTimestamp = w.timestamp;
-        await new Promise((r) => setTimeout(r, 15000)); // archive.org rate-limits bursts (429, then resets)
-        before = await structureOf(w.url);
+        if (w) {
+          page.baselineTimestamp = w.timestamp;
+          await new Promise((r) => setTimeout(r, 15000)); // archive.org rate-limits bursts (429, then resets)
+          before = await structureOf(w.url);
+        }
       } else {
-        before = JSON.parse(fs.readFileSync(path.join(baseline, 'snapshots', `${t.slug}.json`), 'utf8'));
+        before = dirBaseline(baseline, t.slug);
       }
       const after = await structureOf(t.url, LIVE_FETCH_OPTS);
+      after.capturedAt = new Date().toISOString();
+      if (!before) {
+        // No baseline for this page: today's copy starts one, so next week it is compared instead of failing forever.
+        snapshots[t.slug] = after;
+        page.baselineStarted = true;
+        page.rawChanges = 0;
+        console.log(`[competitor-watch] ${t.slug}: no baseline, started one from today's page`);
+        pages.push(page);
+        continue;
+      }
       page.fetchedVia = { baseline: before.fetchedVia || 'unknown', live: after.fetchedVia };
       const d = diffStructures(before, after, isChurn);
       snapshots[t.slug] = after; // only a cleanly compared page becomes the next baseline
@@ -218,7 +242,9 @@ async function main() {
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 1));
     fs.writeFileSync(path.join(out, 'report.md'), toMarkdown(report));
   }
-  console.log(toMarkdown(report));
+  // In Actions the log is public; the analysis goes only into the report file and the owner's email.
+  if (process.env.GITHUB_ACTIONS) console.log(`[competitor-watch] ${report.analysis.changes.length} meaningful change(s), ${errored.length} page error(s)`);
+  else console.log(toMarkdown(report));
   return errored.length || report.analysis.failed ? 1 : 0;
 }
 

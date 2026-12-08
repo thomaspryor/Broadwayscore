@@ -56,9 +56,87 @@ jobs:
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
           echo "skip=$skip"
-  brief:
+  # BRO-9031: the weekly competitor watch, its own job so it can never delay or fail the send.
+  # Its report reaches the brief as a short-lived artifact; its snapshots are next week's baseline.
+  competitors:
     needs: gate
     if: needs.gate.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    permissions:
+      contents: write # the LLM + scraper spend ledger commit
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 300 # push-with-retry.sh needs a shallow boundary that stays an ancestor of main (BRO-2388)
+      - uses: ./.github/actions/setup-node
+      - name: Checkout core data (show titles filter daily churn)
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+      - name: Fetch last week's competitor snapshots
+        id: prev
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Same lookup as land.yml: artifacts are not branch-scoped, so the newest unexpired one is last week's.
+        run: |
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=competitor-watch-snapshots&per_page=10" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | reverse | .[0].id // empty') || ID=""
+          mkdir -p "$RUNNER_TEMP/cw-prev"
+          if [ -n "$ID" ] && gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/cw-prev.zip" \
+             && unzip -oq "$RUNNER_TEMP/cw-prev.zip" -d "$RUNNER_TEMP/cw-prev/snapshots" \
+             && ls "$RUNNER_TEMP/cw-prev/snapshots"/*.json >/dev/null 2>&1; then
+            echo "baseline=$RUNNER_TEMP/cw-prev" >> "$GITHUB_OUTPUT"
+            echo "restored snapshots from artifact $ID"
+          else
+            echo "baseline=wayback:$(date -u -d '7 days ago' +%Y%m%d)" >> "$GITHUB_OUTPUT"
+            echo "no usable snapshot artifact; comparing with the Wayback copy from 7 days ago"
+          fi
+      - name: Run the competitor watch
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+          SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
+          SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          BROWSERBASE_API_KEY: ${{ secrets.BROWSERBASE_API_KEY }}
+          BROWSERBASE_PROJECT_ID: ${{ secrets.BROWSERBASE_PROJECT_ID }}
+          BROWSERBASE_KILL_SWITCH: ${{ vars.BROWSERBASE_KILL_SWITCH }}
+        run: node scripts/competitor-watch.js --baseline="${{ steps.prev.outputs.baseline }}" --out="$RUNNER_TEMP/cw"
+      # Only a real send moves the baseline: a dry run or test-recipient run must not skip a week of changes.
+      - name: Keep snapshots for next week
+        if: always() && inputs.send != 'false' && inputs.to == ''
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: competitor-watch-snapshots
+          path: ${{ runner.temp }}/cw/snapshots/*.json
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Hand the report to the brief
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: competitor-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/cw/report.json
+          retention-days: 1
+          if-no-files-found: warn
+      - name: Commit LLM + scraper spend ledger
+        if: always()
+        continue-on-error: true
+        uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: weekly-growth-brief-competitors
+
+  brief:
+    needs: [gate, competitors]
+    # always(): a failed or skipped competitor job must never stop the send.
+    if: always() && needs.gate.result == 'success' && needs.gate.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -88,6 +166,13 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: mkdir -p growth-brief && node scripts/build-social-report.js --out=growth-brief/social-report.json
 
+      - name: Get the competitor report
+        continue-on-error: true
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: competitor-report-${{ github.run_id }}
+          path: growth-brief/competitor
+
       - name: Build and send the brief
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -111,7 +196,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         shell: bash
         run: |
-          args=(--out=growth-brief --accounts=/tmp/core-data-checkout/analytics/account-dashboard.json --social=growth-brief/social-report.json)
+          args=(--out=growth-brief --accounts=/tmp/core-data-checkout/analytics/account-dashboard.json --social=growth-brief/social-report.json --competitors=growth-brief/competitor/report.json)
           [ "$SEND" != "false" ] && args+=(--send)
           [ -n "$TO" ] && args+=("--to=$TO")
           [ "$FORCE" = "true" ] && args+=(--force-resend)
