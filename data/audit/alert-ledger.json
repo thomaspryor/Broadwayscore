@@ -54253,20 +54253,17 @@
       "resolvedAt": "2026-12-02T09:34:48.492Z"
     },
     "cron-health-failed:Sweep WE Aggregators": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Sweep WE Aggregators",
       "firstSeen": "2026-12-02T09:57:41.775Z",
-      "incidentOpenedAt": "2026-12-02T09:57:41.775Z",
-      "lastSeen": "2026-12-03T00:37:52.279Z",
-      "lastNotifiedAt": "2026-12-02T09:57:41.775Z",
-      "lastSurfacedAt": "2026-12-02T09:57:41.775Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2026-12-08T23:03:50.118Z",
+      "lastSeen": "2026-12-08T23:03:50.118Z",
+      "lastNotifiedAt": "2026-12-08T23:03:50.118Z",
+      "lastSurfacedAt": "2026-12-08T23:03:50.118Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-07T11:37:05.362Z",
-      "resolveReason": "absent"
+      "linearIdentifier": null
     },
     "opening-night-remediation-exhausted-empty-cast:to-the-playground-off-broadway-2026": {
       "status": "open",
@@ -55349,7 +55346,7 @@
       "resolvedAt": "2026-12-04T16:25:54.674Z"
     },
     "cron-health-failed:Update Theatr": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Update Theatr",
       "firstSeen": "2026-12-04T20:12:20.569Z",
@@ -55359,7 +55356,9 @@
       "lastSurfacedAt": "2026-12-04T20:12:20.569Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-08T23:03:50.191Z",
+      "resolveReason": "latest run no longer failing"
     },
     "arm-yield-collapse:workflow:collect-talkinbroadway-index": {
       "status": "resolved",
@@ -56374,13 +56373,12 @@
       "title": "Cron's latest run failed (not yet stale): NYT Critics Picks",
       "firstSeen": "2026-12-07T18:40:45.849Z",
       "incidentOpenedAt": "2026-12-07T18:40:45.849Z",
-      "lastSeen": "2026-12-08T01:04:30.475Z",
-      "lastNotifiedAt": "2026-12-07T18:40:45.849Z",
-      "lastSurfacedAt": "2026-12-07T18:40:45.849Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-08T23:03:50.157Z",
+      "lastNotifiedAt": "2026-12-08T23:03:50.157Z",
+      "lastSurfacedAt": "2026-12-08T23:03:50.157Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3
+      "linearIdentifier": null
     },
     "land:land/bro-8903-press-hold": {
       "status": "resolved",
