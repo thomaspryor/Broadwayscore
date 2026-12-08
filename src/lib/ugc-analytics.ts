@@ -209,6 +209,7 @@ export function reportUgcError(op: string, info: UgcErrorInfo, extra: UgcProps =
     error_code: code,
     http_status: info.status ?? null,
     error_message: (info.message || '').slice(0, 200),
+    error_details: info.details ? info.details.slice(0, 200) : undefined,
     path: window.location.pathname,
     ...extra,
   }));
@@ -226,7 +227,7 @@ export function reportUgcError(op: string, info: UgcErrorInfo, extra: UgcProps =
     err.name = 'UgcError';
     sentry.captureException(err, {
       tags: { ugc_op: op, ugc_code: code },
-      extra: { message: info.message, status: info.status ?? null, ...clean(extra) },
+      extra: { message: info.message, status: info.status ?? null, details: info.details ?? null, ...clean(extra) },
       fingerprint: ['ugc', op, code],
     });
   } catch {

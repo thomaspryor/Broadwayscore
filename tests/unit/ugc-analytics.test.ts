@@ -182,6 +182,19 @@ test('instrumentedFetch reports a failed REST call to PostHog and Sentry, then r
   }
 });
 
+test('a function 500 body.details reaches PostHog and Sentry (BRO-8972: a bare "internal" 500 hid its cause)', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(JSON.stringify({ ok: false, error: 'internal', details: 'Error: Mezzanine Parse API HTTP 400 code 102' }), { status: 500, headers: { 'content-type': 'application/json' } })) as typeof fetch;
+  try {
+    await ugc.instrumentedFetch('https://abc.supabase.co/functions/v1/mezzanine-search', { method: 'POST' });
+    const err = captured.find((c) => c.event === 'ugc_error');
+    assert.equal(err?.props.error_details, 'Error: Mezzanine Parse API HTTP 400 code 102');
+    assert.equal((sentryCalls[0].ctx.extra as Record<string, unknown>).details, 'Error: Mezzanine Parse API HTTP 400 code 102');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test('instrumentedFetch reports network failures but not aborts, and rethrows both', async () => {
   const realFetch = globalThis.fetch;
   try {
