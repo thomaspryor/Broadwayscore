@@ -53,7 +53,7 @@ const { planStatusAction, planRunOrigin, alreadyAppliedResult } = require('./lib
 const audienceBuzzWriteGuard = require('./lib/audience-buzz-write-guard.js');
 const { MAX_PLAN_ACTIONS } = require('./lib/pending-fix-limits.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { applyAddShow, gatherableAddedShowIds } = require('./lib/add-show-action.js');
+const { applyAddShow, gatherableAddedShowIds, addShowRowIsPresent } = require('./lib/add-show-action.js');
 const { applyRetireShow } = require('./lib/retire-show-action.js');
 const { isReviewTextFile } = require('./lib/review-text-sidecars.js');
 const { applyOutletRegistryFlag } = require('./lib/outlet-registry-flag-action.js');
@@ -672,7 +672,7 @@ async function main() {
         result = executeAddShow(action);
         // A rerun after a deferred gather finds the row already added; collect it again so
         // the rerun dispatches the gather the first run could not.
-        if (result.ok || /already exists/.test(result.reason || '')) addedShows.push(action.show);
+        if (addShowRowIsPresent(action.show, result)) addedShows.push(action.show);
         break;
       case 'retire-show':
         result = executeRetireShow(action);

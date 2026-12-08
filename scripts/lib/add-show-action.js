@@ -234,4 +234,13 @@ function gatherableAddedShowIds(addedShows, today = new Date().toISOString().sli
     .map(s => s.id);
 }
 
-module.exports = { applyAddShow, newRowDuplicate, gatherableAddedShowIds };
+// BRO-8968: a rerun finds the row already added (`id "X" already exists`), so it is gathered
+// again. A `slug "X" already exists` refusal means ANOTHER row holds the slug and this id was
+// never written: dispatching gather for it ends in "Show not found" (exit 2, a red run).
+function addShowRowIsPresent(show, result) {
+  if (!result) return false;
+  if (result.ok) return true;
+  return !!(show && show.id) && String(result.reason || '').includes(`id "${show.id}" already exists`);
+}
+
+module.exports = { applyAddShow, newRowDuplicate, gatherableAddedShowIds, addShowRowIsPresent };
