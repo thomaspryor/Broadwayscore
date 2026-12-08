@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: requires send-morning-digest.js, which opens data/audit bot ledgers at load.
 // BRO-7075: the morning digest body must stay phone-short on a heavy Monday.
 // 2026-12-07 (30 decisions, 11 openings) sent 11,100 readable characters: every
 // decision card in full and every opening listed. This pins the cap.
