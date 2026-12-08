@@ -59,6 +59,7 @@ const {
   isoWeekToMDY,
 } = require('./lib/parse-playbill-grosses');
 const { weekKeyFor, repairGrossesHistory } = require('./lib/grosses-history-repair');
+const { fillClearedFromHistory } = require('./lib/alltime-attribution');
 const { grossesProductionFor, weekInRun, mediumMatchProduction, isBroadway } = require('./lib/grosses-run-window');
 
 const GROSSES_URL = 'https://www.broadwayworld.com/grosses.php';
@@ -1249,6 +1250,15 @@ async function scrapeGrosses(): Promise<void> {
   // shows given thisWeek above; enrichment does not touch the stored fields)
   recordWeekTotal(history, putHistoryWeek(history, weekISO, snapshotOf(matchedRows)), result);
   history._meta.lastUpdated = new Date().toISOString();
+
+  // BRO-9015: refill history-sourced all-time totals here too. scrape-alltime.ts
+  // does it after a BroadwayWorld scrape, but that page has been blocked since
+  // 2026-09, so new runs sat at an empty allTime (no total on /biz, no model
+  // break-even). Uses this week's rows, so a running show's total keeps up.
+  const runShows = allShows || loadShowsFromMatching();
+  const historyFills = fillClearedFromHistory(grossesData.shows, Array.isArray(runShows) ? runShows : Object.values(runShows), history, []);
+  const newFills = historyFills.filter((f: { slug: string }) => !existingGrosses?.shows?.[f.slug]?.allTimeSource);
+  console.log(`  All-time from weekly rows: ${historyFills.length} refreshed (${newFills.length} new${newFills.length ? `: ${newFills.map((f: { slug: string }) => f.slug).join(', ')}` : ''})`);
 
   // Write files (unless dry-run)
   if (DRY_RUN) {
