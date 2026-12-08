@@ -35,12 +35,15 @@ async function main() {
   if (!process.env.OPENAI_API_KEY) { console.log('[verify-pending-claims] OPENAI_API_KEY not set, nothing verified'); return; }
   const { fetchPage, cleanup } = require('./lib/scraper');
   const { classifyArticle } = require('./lib/recoupment-classify');
+  const { createRunBudget } = require('./lib/run-budget');
+  const budget = createRunBudget(12); // wall-clock cap: leave the rest pending for the next daily run
   let stamped = 0, held = 0, calls = 0;
   for (const [key, row] of rows) {
     const show = shows.find((s) => s.slug === (row.slug || key) || s.id === key || s.slug === key);
     if (!show) { console.log(`  hold ${key}: no show record`); held++; continue; }
     const problem = citedUrlProblem(row);
     if (problem) { console.log(`  hold ${key}: ${problem}`); held++; continue; }
+    if (budget.exceeded()) { console.log(`  hold ${key}: run budget used, next run continues`); held++; continue; }
     if (calls >= limit) { console.log(`  hold ${key}: per-run cap (${limit}) reached`); held++; continue; }
     let html = '';
     try { const f = await fetchPage(row.recoupedSource, { timeout: 25000 }); html = typeof f === 'string' ? f : (f && f.content) || ''; }
