@@ -8,6 +8,7 @@
  */
 require('./lib/llm-usage-install'); // before any client is built (BRO-5043)
 const fs = require('fs');
+const { foldDiacritics } = require('./lib/title-match.js');
 const OV = require('./lib/owner-voice.js');
 const { GEMINI_FLASH } = require('./lib/models');
 
@@ -33,7 +34,7 @@ async function labelBatch(batch, apiKey) {
   return batch.map((r, i) => {
     const o = arr.find((x) => x && x.i === i + 1) || {};
     const label = OV.LABELS.includes(o.label) ? o.label : OV.keywordLabel(r.text);
-    const theme = typeof o.theme === 'string' && o.theme !== 'none' ? o.theme.toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 40) : null;
+    const theme = typeof o.theme === 'string' && o.theme !== 'none' ? foldDiacritics(o.theme).toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 40) : null;
     return { ...r, label, theme };
   });
 }
