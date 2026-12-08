@@ -126,7 +126,9 @@ function carryForwardSnapshot(baseline, slug, now = Date.now()) {
   if (!baseline || String(baseline).startsWith('wayback:')) return null;
   try {
     const s = JSON.parse(fs.readFileSync(path.join(String(baseline), 'snapshots', `${slug}.json`), 'utf8'));
-    if (s.capturedAt && now - Date.parse(s.capturedAt) > CARRY_MAX_DAYS * 864e5) return null;
+    // No date, or an unreadable one, counts as too old: an undated copy could be any age.
+    const at = Date.parse(s.capturedAt);
+    if (!Number.isFinite(at) || now - at > CARRY_MAX_DAYS * 864e5) return null;
     return s;
   } catch { return null; }
 }
@@ -196,6 +198,7 @@ async function main() {
         continue;
       }
       page.fetchedVia = { baseline: before.fetchedVia || 'unknown', live: after.fetchedVia };
+      if (before.capturedAt) page.baselineCapturedAt = before.capturedAt; // a carried copy can be weeks old; the email says so
       const d = diffStructures(before, after, isChurn);
       snapshots[t.slug] = after; // only a cleanly compared page becomes the next baseline
       page.rawChanges = d.total;
