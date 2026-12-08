@@ -7,7 +7,7 @@
 // (a) static: a workflow that wires any bundle wires all of them (1..N, N taken
 //     from gather-reviews.yml, the canonical block).
 // (b) a committed list of workflows that read paywalled outlets wires them.
-// (c) advisory, real data: every workflow the committed CI fetch ledger shows fetching a
+// (c) lives in cookie-bundle-wiring-ledger.test.mjs (live data lane): every workflow the committed CI fetch ledger shows fetching a
 //     COOKIE_DOMAIN_MAP host in the last 30 days wires the bundles, unless the
 //     workflow file says `# cookie-bundles-ok: <reason>`.
 import { test } from 'node:test';
@@ -15,49 +15,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const WF_DIR = path.join(ROOT, '.github', 'workflows');
-const LEDGER = path.join(ROOT, 'data', 'audit', 'scraper-spend-ledger.jsonl');
 const { COOKIE_DOMAIN_MAP } = require('./cookie-loader.js');
-
-export function bundlesWired(raw) {
-  const set = new Set();
-  for (const m of raw.matchAll(/^\s*COOKIES_BUNDLE_(\d+):\s*\$\{\{\s*secrets\.COOKIES_BUNDLE_\1\s*\}\}/gm)) set.add(Number(m[1]));
-  return set;
-}
-
-// Outlets with a live saved login (non-.stale jar in data/cookies on the Mac).
-// COOKIE_DOMAIN_MAP also lists lapsed outlets whose jars are .stale; fetching
-// those without cookies loses nothing. The Mac-only test below keeps this list
-// in step with the real jars.
-export const LOGIN_FILE_KEYS = [
-  'backstage', 'bloomberg', 'ew', 'ft', 'independent', 'newyorker', 'northjersey',
-  'nytimes', 'standard', 'talkinbroadway', 'telegraph', 'thestage', 'thetimes',
-  'usatoday', 'vulture', 'wapo', 'wsj',
-];
-const LOGIN_DOMAINS = Object.entries(COOKIE_DOMAIN_MAP)
-  .filter(([, c]) => LOGIN_FILE_KEYS.includes(c.fileKey)).map(([d]) => d);
-
-export function cookieHost(host, domains = LOGIN_DOMAINS) {
-  if (!host) return null;
-  const h = String(host).toLowerCase().replace(/^www\./, '');
-  return domains.find((d) => h === d || h.endsWith('.' + d)) || null;
-}
-
-function loadWorkflows() {
-  return fs.readdirSync(WF_DIR).filter((f) => /\.ya?ml$/.test(f)).map((file) => {
-    const raw = fs.readFileSync(path.join(WF_DIR, file), 'utf8');
-    const name = (raw.match(/^name:\s*['"]?(.+?)['"]?\s*$/m) || [])[1] || file;
-    return { file, raw, name };
-  });
-}
+const { ROOT, WF_DIR, bundlesWired, LOGIN_FILE_KEYS, cookieHost, loadWorkflows, maxBundle } = require('./cookie-bundle-wiring.js');
 
 const workflows = loadWorkflows();
 // Highest bundle number wired anywhere; gather-reviews.yml (canonical) must match.
-const N_MAX = Math.max(0, ...workflows.flatMap((w) => [...bundlesWired(w.raw)]));
+const N_MAX = maxBundle(workflows);
 
 // Workflows known to fetch outlets with a saved login (seeded 2026-12-08 from
 // the CI fetch ledger, plus the dispatch-only collectors that leave no ledger
@@ -107,37 +72,6 @@ test('a workflow that wires any COOKIES_BUNDLE wires all of them', () => {
     if (missing.length) partial.push(`${file}: missing COOKIES_BUNDLE_${missing.join(', _')}`);
   }
   assert.deepEqual(partial, [], `Bundles are bin-packed by size, so any outlet can land in any bundle:\n${partial.join('\n')}`);
-});
-
-// Advisory (CLAUDE.md section 19, new gates land advisory): the ledger is CI-written
-// data, so a red here would fail unrelated pushes. It prints what to add to
-// MUST_WIRE; COOKIE_WIRING_STRICT=1 makes it fail.
-test('ledger: workflows that fetched a login outlet in the last 30 days (advisory)', () => {
-  if (!fs.existsSync(LEDGER)) return; // ledger not checked out in this job
-  const byName = new Map(workflows.map((w) => [w.name, w]));
-  const since = Date.now() - 30 * 864e5;
-  const hits = new Map();
-  for (const line of fs.readFileSync(LEDGER, 'utf8').split('\n')) {
-    if (!line) continue;
-    let r; try { r = JSON.parse(line); } catch { continue; }
-    if (!r.workflow || !(Date.parse(r.ts) >= since)) continue;
-    const d = cookieHost(r.host);
-    if (!d) continue;
-    if (!hits.has(r.workflow)) hits.set(r.workflow, new Set());
-    hits.get(r.workflow).add(d);
-  }
-  const gaps = [];
-  for (const [name, domains] of hits) {
-    const wf = byName.get(name);
-    if (!wf) continue; // renamed or deleted workflow
-    if (/#\s*cookie-bundles-ok:\s*\S/.test(wf.raw)) continue;
-    if (!bundlesWired(wf.raw).size) gaps.push(`${wf.file} ("${name}") fetched ${[...domains].join(', ')} with no COOKIES_BUNDLE_* wired`);
-  }
-  if (gaps.length && process.env.COOKIE_WIRING_STRICT !== '1') {
-    console.warn(`::warning::cookie-bundle-wiring: ${gaps.length} workflow(s) fetched login outlets without the saved logins:\n${gaps.join('\n')}`);
-    return;
-  }
-  assert.deepEqual(gaps, [], `Copy the COOKIES_BUNDLE_1..${N_MAX} env lines from gather-reviews.yml into the fetching step, or add "# cookie-bundles-ok: <reason>":\n${gaps.join('\n')}`);
 });
 
 test('login outlet list matches the live jars (Mac only)', () => {
