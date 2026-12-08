@@ -321,7 +321,7 @@ function makeStrandedLandedPredicate({ cwd } = {}) {
         let onDisk = {};
         try { onDisk = JSON.parse(fs.readFileSync(cacheFile, 'utf8')) || {}; } catch { /* first write */ }
         const tmp = `${cacheFile}.${process.pid}.tmp`;
-        fs.writeFileSync(tmp, JSON.stringify({ ...onDisk, [sha]: rebaseCache[sha] }));
+        fs.writeFileSync(tmp, JSON.stringify({ ...onDisk, [sha]: onDisk[sha] === true ? true : rebaseCache[sha] }));
         fs.renameSync(tmp, cacheFile);
       } catch { /* cache is optional */ }
       return landed;
