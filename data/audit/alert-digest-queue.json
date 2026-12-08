@@ -341,6 +341,169 @@
     "queuedAt": "2026-12-08T03:13:34.738Z"
   },
   {
+    "conditionKey": "t1-coverage:new-gaps-24h",
+    "title": "T1 Coverage — new gaps past 24h (still open — BRO-5532)",
+    "description": "Still firing after 94 notifications since it was filed. Tracked at BRO-5532.\n\n3 T1/T2 outlet(s) still missing >24h after they became measurable.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-5532",
+    "fields": [
+      {
+        "name": "Galileo — talkinbroadway (46h)",
+        "value": "gh workflow run gather-reviews.yml -f shows=\"galileo-2026\" -f max_tier=3 -f aggregators_only=false"
+      },
+      {
+        "name": "Galileo — theater-scene (46h)",
+        "value": "gh workflow run gather-reviews.yml -f shows=\"galileo-2026\" -f max_tier=3 -f aggregators_only=false"
+      },
+      {
+        "name": "Galileo — timeout (46h)",
+        "value": "gh workflow run gather-reviews.yml -f shows=\"galileo-2026\" -f max_tier=3 -f aggregators_only=false"
+      }
+    ],
+    "queuedAt": "2026-12-08T03:54:41.154Z"
+  },
+  {
+    "conditionKey": "ob-venue-go-live:home-off-broadway-2027",
+    "title": "HOME @ A.R.T./New York Theatres — off-Broadway show added",
+    "description": "Auto-promoted via the venue listing (venue's own listing: 2027-02-06 to 2027-02-27). Reviews ingest automatically once critics publish.",
+    "severity": "info",
+    "url": "https://broadwayscorecard.com/show/home-off-broadway-2027",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T03:27:04.043Z"
+  },
+  {
+    "conditionKey": "ob-venue-go-live:terror-is-the-order-of-the-day-off-broadway-2027",
+    "title": "Terror Is The Order of the Day @ A.R.T./New York Theatres — off-Broadway show added",
+    "description": "Auto-promoted via the venue listing (venue's own listing: 2027-02-26 to 2027-03-28). Reviews ingest automatically once critics publish.",
+    "severity": "info",
+    "url": "https://broadwayscorecard.com/show/terror-is-the-order-of-the-day-off-broadway-2027",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T03:27:04.069Z"
+  },
+  {
+    "conditionKey": "land:land/ghost-run-filter",
+    "title": "Landing blocked: unit-tests-node red on land/ghost-run-filter",
+    "description": "land.yml did not land land/ghost-run-filter: the unit-tests-node gate went red at 093f06d2d6. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47977681882",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/ghost-run-filter"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "093f06d2d671176ba31f8e43ee08672ebdc830d4"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47977681882"
+      }
+    ],
+    "queuedAt": "2026-12-08T03:25:21.236Z"
+  },
+  {
+    "conditionKey": "mezzanine:transient-failure",
+    "title": "Mezzanine Scraper Failed — Transient API Failure",
+    "description": "The Mezzanine audience data update failed mid-run (likely ECONNRESET, timeout, or server error from theaterdiary.com). The script already retried transient errors 3× with backoff. No token action required — the next scheduled run usually recovers on its own. Investigate only if 2+ consecutive failures.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47979241074",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/47979241074)"
+      }
+    ],
+    "queuedAt": "2026-12-08T03:30:39.329Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8966-board-gaps",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8966-board-gaps",
+    "description": "land.yml did not land land/bro-8966-board-gaps: the unit-tests-node gate went red at b78f659b95. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47979399794",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8966-board-gaps"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "b78f659b9550d9045c888285be113643664f0f93"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47979399794"
+      }
+    ],
+    "queuedAt": "2026-12-08T03:39:51.069Z"
+  },
+  {
+    "conditionKey": "test-yml:data-validation-red:run-data-validation",
+    "title": "Data audit failing: Run data validation",
+    "description": "The \"Run data validation\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47981205246",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Run data validation"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/47981205246)"
+      }
+    ],
+    "queuedAt": "2026-12-08T03:54:08.738Z"
+  },
+  {
     "conditionKey": "land:land/bro-8960-arm-check",
     "title": "Landing blocked: lint-workflows red on land/bro-8960-arm-check",
     "description": "land.yml did not land land/bro-8960-arm-check: the lint-workflows gate went red at 30f92b5242. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47980640994",
@@ -370,6 +533,34 @@
       }
     ],
     "queuedAt": "2026-12-08T04:07:12.437Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:the-conversation-off-broadway-2026",
+    "title": "Review gap — \"The Conversation\" missing 2 cited review(s)",
+    "description": "The Conversation (the-conversation-off-broadway-2026): 2 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=the-conversation-off-broadway-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T05:04:28.706Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-08.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T05:04:36.348Z"
   },
   {
     "conditionKey": "health-check:Coverage: adversarial probe",

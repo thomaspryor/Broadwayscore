@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T03:54:41.470Z",
+  "generatedAt": "2026-12-08T05:05:04.658Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -158,11 +158,15 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1099,
-  "matchedGaps": 7,
-  "possibleGaps": 3,
+  "itemsScanned": 1095,
+  "matchedGaps": 5,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -210,24 +214,6 @@
       "publishDate": "2026-12-07"
     },
     {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "level": "matched",
-      "outletId": "nyt-theater",
-      "url": "https://newyorktheater.me/2026/12/07/the-conversation-review-joshua-henry-sings-his-own-songs/",
-      "headline": "The Conversation Review: Joshua Henry sings his own songs.",
-      "publishDate": "2026-12-07"
-    },
-    {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "level": "matched",
-      "outletId": "theater-scene",
-      "url": "https://theaterscene.com/reviews/the-conversation/",
-      "headline": "The Conversation",
-      "publishDate": "2026-12-07"
-    },
-    {
       "showId": "global-majority-off-west-end-2026",
       "title": "Global Majority",
       "level": "possible",
@@ -244,15 +230,6 @@
       "url": "https://www.thereviewshub.com/rapunzel-city-varieties-leeds/",
       "headline": "Rapunzel: The Rock ‘n’ Roll Panto – City Varieties Music Hall, Leeds",
       "publishDate": "2026-12-04"
-    },
-    {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "level": "possible",
-      "outletId": "timeout",
-      "url": "https://timeout.com/newyork/theater/the-conversation-musical-review-joshua-henry-julia-harriman",
-      "headline": "10. The Conversation",
-      "publishDate": null
     }
   ]
 }

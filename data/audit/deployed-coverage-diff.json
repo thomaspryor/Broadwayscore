@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-08T03:54:40.617Z",
+  "generatedAt": "2026-12-08T05:05:04.199Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 364,
-  "clean": 364,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "checked": 366,
+  "clean": 365,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "openingDate": "2026-12-07",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 66.87 vs local 64.37 (Δ2.5)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-08T05:04:54.846Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
