@@ -1,5 +1,60 @@
 # BRO-9016 verification
 
+## Retry: remove the three new land-check failures
+
+The first attempt made queue and merge helpers depend on the Gemini execution module just to inspect lifecycle triggers. That pulled the usage ledger's writes and Gemini credentials into read-only audits and unrelated scheduled queue steps. The cost-reader inventory also rejected the new raw pending-row writer.
+
+The retry extracts the unchanged date, selection and completion functions to `scripts/lib/commercial-lifecycle.js`. The queue, merge, sweep and research callers now import those functions from that pure module. Only the research executor imports `commercial-lifecycle-research.js`. The cost-reader inventory registers that module under its existing raw-writer exception: it validates and stores cited dollar amounts in held pending rows, and performs no cost-model calculations. No cost math, selection rules, budgets, workflows or private data changed in this retry.
+
+Checklist evidence:
+
+- **a. Real data before/after:** compared the committed selector and extracted selector over all 6,344 shows and 483 commercial records, on December 8 and each valid opening date plus 89, 90, 104 and 105 days. All 29,764 comparisons were identical. The current queue still has 14 lifecycle candidates. Stranger Things selects its January 3 closing milestone; Hamilton selects nothing because it is recouped; Paranormal Activity selects its closing milestone today and day 90 when its closing milestone is marked complete. Zero commercial records changed.
+- **b. Root callers:** `commercial-queue.js` and `merge-commercial-data.js` imported the Gemini module for `isLifecycleTrigger`. Both read-only audit failures followed the merge registry into that module. `queue-commercial-research.js` and `sweep-pending-commercial.js` were the other pure callers; all four now use the extracted module.
+- **c. Main comparison:** `origin/main` and `HEAD^` are `1cb6a215715c4e298ba86c511cf2ad32d21831f0`. Temporarily replaying its script implementations made all 34 reported-failure checks pass. The committed attempt had 31 passes and three failures. `git log -S 'researchLifecycle' --oneline -5` found `6ea2505adbd`; older partial-clone history could not be fetched because the shared git object store is read-only. Original source-precedence work and the Gatsby plan remain necessary and unchanged.
+- **d. Wiring:** `rg -n 'commercial-lifecycle' scripts tests/unit/commercial-lifecycle-research.test.mjs` finds the new module at all five production callers and in the research parser's date validation. The existing daily queue and weekly research schedules remain the callers.
+- **e. Cost:** this retry adds zero paid fetches, LLM requests or API calls per run. Lifecycle research still makes one grounded Gemini generation per selected milestone, bounded by existing run and weekly budgets. No live paid request was made during this retry.
+
+Verification commands:
+
+```sh
+node --test --test-timeout 300000 tests/unit/cost-for-week.test.mjs tests/unit/workflow-secret-gaps-budget.test.mjs scripts/lib/safe-form-allowlist.test.mjs tests/unit/commercial-lifecycle-research.test.mjs
+```
+
+With retry production files and the inventory change reverted: **39 passed, four failed** (the three reported blockers plus the new graph guard). With the fix restored: **43 passed, zero failed**. Secret gaps returned from **160 to 153** without raising the budget or adding secret exemptions. The safe-form allowlist and its baseline were not relaxed.
+
+```sh
+grep -rlE 'commercial-lifecycle|commercial-queue|merge-commercial-data|workflow-secret-scan|deep-research-commercial|queue-commercial-research|sweep-pending-commercial|weekly-running-cost-readers' tests scripts --include='*.test.*' > /tmp/bro9016-test-list.txt
+node --test --test-timeout 300000 $(cat /tmp/bro9016-test-list.txt) tests/unit/money-monthly.test.mjs tests/unit/pending-fix-plans.test.mjs tests/unit/commercial-cost-precedence.test.mjs tests/unit/workflow-secret-gaps-budget.test.mjs scripts/lib/safe-form-allowlist.test.mjs tests/unit/llm-usage-install-coverage.test.mjs
+node --test --test-timeout 300000 tests/unit/money-monthly.test.mjs tests/unit/pending-fix-plans.test.mjs
+node scripts/queue-commercial-research.js --closing --dry-run
+git diff --check
+```
+
+Results: **420 passed, zero failed** across the dependent suite; the separate acceptance/plan run passed **30/30**; queue dry-run passed with the same 14 candidates; diff check passed. The npm acceptance wrapper ignores filenames and launches every unit batch, as established in the initial attempt below, so the named-file test was run directly. No TypeScript files were changed.
+
+`GAUNTLET_GATES=lint-workflows bash scripts/lib/land-gauntlet.sh /tmp/gauntlet` completed in 256 seconds. Inspection of `/tmp/gauntlet/lint-workflows.log` found only the permitted missing tool failure: `actionlint: command not found` (exit 127). All other gates passed. The temporary gauntlet directory was removed after inspection. Final `git status --short` contained only the ten intended retry files, including this report; no generated data needed restoring.
+
+An independent local diff review found no blocking issues. External model review was unavailable because `OPENAI_API_KEY` and `GEMINI_API_KEY` are missing. The skeptic command reported `session transcript not found`; it did not count as a review. Nothing was committed, pushed or deployed. The Linear claim attempt failed with `LINEAR_API_KEY not set in .env or environment`.
+
+LENSES:
+1. Pattern: the repository-wide import search found all four pure caller cousins; fixed.
+2. Edges: the 89/90/104/105-day real-data replay found zero changed selections; no additional issue.
+3. User impact: the queue CLI comparison was identical except `updatedAt`; held pending rows remain the output.
+4. Data/infra: the secret audit returned to 153; existing missing research workflow wiring remains recorded below.
+5. Prevention: the real dependency scanner catches the reverted fix; no extra memory or backlog item is needed.
+
+RULE21 cousin search:
+
+```sh
+grep -rnE 'commercial-lifecycle-research|llm-usage-install' src/ scripts/ data/ tests/ .github/ --exclude-dir=review-texts --exclude-dir=node_modules
+```
+
+149 matches after the fix. The four pure caller cousins were fixed; the remaining execution-module import belongs to the paid research consumer. The new graph guard calls the real transitive dependency scanner and reports only the forbidden dependency name, never the scanned source contents.
+
+CLASS-GUARD: tests/unit/commercial-lifecycle-research.test.mjs
+
+The existing December 8 Waltz measurement remains **38% across 93 rows and 10 shows**, as of December 1. This retry does not alter the fit model. The original remaining workflow wiring, Gatsby plan application and Linear posting items listed below still apply.
+
 ## Finding and change
 
 The Waltz scraper already refused a record labeled producer-confirmed or trade-reported. However, pending research could replace that cost and relabel it deep-research. The next Waltz run could then replace it. The pending application now preserves the reported amount, citation, methodology, basis and estimate flag when an incoming figure lacks reported evidence or is explicitly estimated.

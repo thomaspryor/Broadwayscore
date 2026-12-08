@@ -40,7 +40,8 @@ const { refuseClearedField } = require('./lib/cleared-field-guard');
 const { loadCommercial, saveCommercial } = require('./lib/commercial-write-guard');
 const { buildShowKeyIndex, resolveCommercialSlug } = require('./lib/commercial-slug-key');
 const { pushWithRetry } = require('./lib/push-with-retry.js');
-const { isLifecycleTrigger, researchLifecycle, lifecyclePendingRow, completeLifecycle } = require('./lib/commercial-lifecycle-research');
+const { isLifecycleTrigger, completeLifecycle } = require('./lib/commercial-lifecycle');
+const { researchLifecycle, lifecyclePendingRow } = require('./lib/commercial-lifecycle-research');
 
 // ---------------------------------------------------------------------------
 // Paths

@@ -24,7 +24,7 @@ const {
   addToQueue,
 } = require('./lib/commercial-queue');
 
-const { lifecycleCandidates } = require('./lib/commercial-lifecycle-research');
+const { lifecycleCandidates } = require('./lib/commercial-lifecycle');
 
 const ROOT = path.join(__dirname, '..');
 const SHOWS_FILE = path.join(ROOT, 'data', 'shows.json');

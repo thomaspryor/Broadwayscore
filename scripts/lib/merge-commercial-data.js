@@ -457,7 +457,7 @@ function mergeResearchQueue(ours, remote) {
   const finish = (merged, stats) => {
     if (Object.keys(completed).length) merged.lifecycleCompleted = completed;
     // Preserve an unconsumed lifecycle event even alongside a legacy clear.
-    const { isLifecycleTrigger } = require('./commercial-lifecycle-research');
+    const { isLifecycleTrigger } = require('./commercial-lifecycle');
     for (const side of [remote, ours]) {
       for (const slug of side.shows || []) {
         const trigger = side.triggers?.[slug];

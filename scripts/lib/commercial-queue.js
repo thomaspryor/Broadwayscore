@@ -132,7 +132,7 @@ function addToQueue(queue, slugs, trigger) {
   };
   for (const slug of slugs) {
     // A legacy trigger must not downgrade a pending lifecycle milestone.
-    if (!require('./commercial-lifecycle-research').isLifecycleTrigger(next.triggers[slug])) next.triggers[slug] = trigger;
+    if (!require('./commercial-lifecycle').isLifecycleTrigger(next.triggers[slug])) next.triggers[slug] = trigger;
   }
   return next;
 }

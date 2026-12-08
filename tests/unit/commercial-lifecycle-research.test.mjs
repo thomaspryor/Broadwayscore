@@ -1,14 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
-const { lifecycleCandidates, isLifecycleTrigger, completeLifecycle, lifecyclePendingRow, researchLifecycle, citedAnalysis } = require('../../scripts/lib/commercial-lifecycle-research');
+const { lifecycleCandidates, isLifecycleTrigger, completeLifecycle } = require('../../scripts/lib/commercial-lifecycle');
+const { lifecyclePendingRow, researchLifecycle, citedAnalysis } = require('../../scripts/lib/commercial-lifecycle-research');
 const { addToQueue } = require('../../scripts/lib/commercial-queue');
 const { requiresHumanReview } = require('../../scripts/lib/commercial-apply-gate');
 const show = { id: 'show-2026', slug: 'show', title: 'Show', category: 'broadway', status: 'open', openingDate: '2026-09-09' };
 const today = '2026-12-08';
 const source = 'https://www.playbill.com/article/production-costs';
 const figure = { amount: 900000, sourceType: 'trade', url: source, title: 'Producer interview', quote: 'Weekly costs are $900,000.', date: '2026-12-08' };
+
+test('RULE21: queue and merge dependency graphs stay free of research credentials and metering', () => {
+  const { collectTransitiveSource } = require('../../scripts/lib/workflow-secret-scan');
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  for (const lib of ['commercial-queue.js', 'merge-commercial-data.js']) {
+    const graph = collectTransitiveSource(path.join(root, 'scripts/lib', lib), { maxFiles: 1000 });
+    const forbidden = graph.match(/GEMINI_API_KEY|gemini-usage-ledger|llm-usage-install/);
+    assert.equal(forbidden?.[0], undefined, `${lib} must not pull in research credentials or metering`);
+  }
+});
 
 test('RULE21: announcement is researched before closing, day 90 is bounded and market gated', () => {
   assert.deepEqual(lifecycleCandidates([show], {}, {}, today), [{ slug: 'show', trigger: 'day-90:2026-09-09' }]);
