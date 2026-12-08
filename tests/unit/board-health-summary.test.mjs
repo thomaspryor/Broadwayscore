@@ -90,10 +90,16 @@ test('missing flow makes no shrinking claim', () => {
 });
 
 test('piles with no handler are named with counts and median age', () => {
-  const r = h.summarizeBoardHealth({ report: fixtureReport(spec), flow: flat, targets: BOARD_TARGETS, ledger, now: NOW });
-  const names = r.noHandler.map((p) => p.key).sort();
-  // BRO-8966: dated-past-failed now has applying handlers; mac-lane has only a report-only sweep, so it still counts.
-  assert.deepEqual(names, ['mac-lane']);
+  // BRO-8997: the Mac lane now has an applying handler (the Mac launchd drain), so the real registry
+  // leaves no pile unhandled. A pile whose only handler is report-only is still named.
+  const real = h.summarizeBoardHealth({ report: fixtureReport(spec), flow: flat, targets: BOARD_TARGETS, ledger, now: NOW });
+  assert.deepEqual(real.noHandler, []);
+  assert.doesNotMatch(real.sentences.join(' '), /Nothing acts on these piles automatically/);
+
+  const report = fixtureReport(spec);
+  report.categories = report.categories.map((c) => (c.key === 'mac-lane' ? { ...c, handlers: ['mac-lane-sweep'] } : c));
+  const r = h.summarizeBoardHealth({ report, flow: flat, targets: BOARD_TARGETS, ledger, now: NOW });
+  assert.deepEqual(r.noHandler.map((p) => p.key), ['mac-lane']);
   const mac = r.noHandler.find((p) => p.key === 'mac-lane');
   assert.equal(mac.count, 3);
   assert.equal(mac.medianAgeDays, 76);
