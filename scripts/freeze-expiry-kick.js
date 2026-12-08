@@ -20,6 +20,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const lib = require('./lib/automation-freeze.js');
 const store = require('./lib/freeze-ledger-store.js');
+const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
@@ -82,5 +83,12 @@ function main() {
   return 0;
 }
 
-if (require.main === module) process.exit(main());
+if (require.main === module) {
+  if (hasHelpFlag(process.argv.slice(2))) {
+    console.log('Usage: node scripts/freeze-expiry-kick.js [--dry-run] [--repo=owner/name] [--ledger=<file>] [--runs=<json file>] [--now=<ISO>]\n'
+      + 'Dispatches automation-freeze.yml action=clock when the freeze ledger is past its expiry (BRO-9000).');
+    process.exit(0);
+  }
+  process.exit(main());
+}
 module.exports = { main };
