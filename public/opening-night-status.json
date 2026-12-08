@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T20:30:18.253Z",
+  "generatedAt": "2026-12-08T22:56:22.843Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -9,7 +9,7 @@
       "category": "off-broadway",
       "type": "musical",
       "openingDate": "2026-12-08",
-      "status": "previews",
+      "status": "open",
       "slug": "hole-off-broadway",
       "thumbnail": "/images/shows/hole-off-broadway-2026/thumbnail.jpg",
       "siteScore": null,
@@ -158,10 +158,6 @@
         },
         {
           "name": "The Daily Beast",
-          "isDualMarket": false
-        },
-        {
-          "name": "New York Theater",
           "isDualMarket": false
         },
         {
@@ -437,13 +433,183 @@
       ]
     },
     {
+      "id": "potted-panto-west-end-2026",
+      "title": "Potted Panto",
+      "market": "west-end",
+      "category": "west-end",
+      "type": "play",
+      "openingDate": "2026-12-08",
+      "status": "open",
+      "slug": "potted-panto-west-end",
+      "thumbnail": "/images/shows/potted-panto-west-end-2026/thumbnail.webp",
+      "siteScore": 78.3,
+      "liveScore": 78,
+      "scoreDrift": -0.29999999999999716,
+      "belowThreshold": true,
+      "reviewsNeeded": 1,
+      "siteFileExists": true,
+      "total": 4,
+      "t1": 1,
+      "t2": 1,
+      "t3": 2,
+      "positive": 4,
+      "mixed": 0,
+      "negative": 0,
+      "readiness": {
+        "ready": false,
+        "reasons": [
+          "4/8 total",
+          "T1:1/3",
+          "T2:1/2",
+          "hi-conf:4/6"
+        ],
+        "highConfidence": 4,
+        "thresholds": {
+          "minReviews": 8,
+          "minT1": 3,
+          "minT2": 2,
+          "minHiConf": 6
+        }
+      },
+      "broadcast": {
+        "state": "waiting",
+        "detail": "Not yet broadcast-ready"
+      },
+      "missingT1": [
+        {
+          "name": "The Guardian",
+          "isDualMarket": true
+        },
+        {
+          "name": "Observer",
+          "isDualMarket": true
+        },
+        {
+          "name": "Financial Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Telegraph",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Times (UK)",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Sunday Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Independent",
+          "isDualMarket": true
+        },
+        {
+          "name": "The i",
+          "isDualMarket": false
+        },
+        {
+          "name": "Time Out London",
+          "isDualMarket": false
+        },
+        {
+          "name": "Daily Mail",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Mail on Sunday",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Stage",
+          "isDualMarket": true
+        }
+      ],
+      "missingT2": [
+        {
+          "name": "The New York Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "Variety",
+          "isDualMarket": true
+        },
+        {
+          "name": "BroadwayWorld",
+          "isDualMarket": true
+        },
+        {
+          "name": "New York Theatre Guide",
+          "isDualMarket": true
+        },
+        {
+          "name": "WhatsOnStage",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Arts Desk",
+          "isDualMarket": false
+        },
+        {
+          "name": "British Theatre Guide",
+          "isDualMarket": false
+        },
+        {
+          "name": "BritishTheatre.com",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Spectator (UK)",
+          "isDualMarket": false
+        },
+        {
+          "name": "London Theatre",
+          "isDualMarket": false
+        },
+        {
+          "name": "LondonTheatre1",
+          "isDualMarket": false
+        },
+        {
+          "name": "London Box Office",
+          "isDualMarket": false
+        }
+      ],
+      "timeline": [
+        {
+          "t": "2026-12-08T21:05:11.930Z",
+          "rc": 4,
+          "s": 79.15,
+          "t1": 1,
+          "t2": 1,
+          "t3": 2,
+          "p": 4,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-08T21:21:26.653Z",
+          "rc": 4,
+          "s": 78.3,
+          "t1": 1,
+          "t2": 1,
+          "t3": 2,
+          "p": 4,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        }
+      ]
+    },
+    {
       "id": "divine-beyond-the-flamingos-off-broadway-2026",
       "title": "Divine Beyond The Flamingos",
       "market": "broadway",
       "category": "off-broadway",
       "type": "play",
       "openingDate": "2026-12-08",
-      "status": "previews",
+      "status": "open",
       "slug": "divine-beyond-the-flamingos-off-broadway",
       "thumbnail": "/images/shows/divine-beyond-the-flamingos-off-broadway-2026/thumbnail.jpg",
       "siteScore": null,
@@ -837,34 +1003,448 @@
       ]
     },
     {
-      "id": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
+      "id": "saigon-off-broadway-2026",
+      "title": "Saigon",
       "market": "broadway",
       "category": "off-broadway",
       "type": "play",
       "openingDate": "2026-12-07",
       "status": "open",
-      "slug": "the-conversation-off-broadway",
-      "thumbnail": "/images/shows/the-conversation-off-broadway-2026/thumbnail.jpg",
-      "siteScore": 67.58,
-      "liveScore": 68,
-      "scoreDrift": 0.4200000000000017,
+      "slug": "saigon-off-broadway",
+      "thumbnail": "/images/shows/saigon-off-broadway-2026/thumbnail.webp",
+      "siteScore": 83.3,
+      "liveScore": 83,
+      "scoreDrift": -0.29999999999999716,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 14,
+      "total": 5,
+      "t1": 1,
+      "t2": 2,
+      "t3": 2,
+      "positive": 4,
+      "mixed": 1,
+      "negative": 0,
+      "readiness": {
+        "ready": false,
+        "reasons": [
+          "5/12 total",
+          "T1:1/3",
+          "T2:2/3",
+          "hi-conf:5/8"
+        ],
+        "highConfidence": 5,
+        "thresholds": {
+          "minReviews": 12,
+          "minT1": 3,
+          "minT2": 3,
+          "minHiConf": 8
+        }
+      },
+      "broadcast": {
+        "state": "waiting",
+        "detail": "Not yet broadcast-ready"
+      },
+      "missingT1": [
+        {
+          "name": "Vulture",
+          "isDualMarket": false
+        },
+        {
+          "name": "Variety",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Hollywood Reporter",
+          "isDualMarket": false
+        },
+        {
+          "name": "The New Yorker",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Wall Street Journal",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Washington Post",
+          "isDualMarket": false
+        },
+        {
+          "name": "Associated Press",
+          "isDualMarket": false
+        },
+        {
+          "name": "Deadline",
+          "isDualMarket": false
+        },
+        {
+          "name": "Time Out New York",
+          "isDualMarket": false
+        },
+        {
+          "name": "Los Angeles Times",
+          "isDualMarket": false
+        },
+        {
+          "name": "Newsday",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Guardian",
+          "isDualMarket": true
+        },
+        {
+          "name": "Broadway News",
+          "isDualMarket": false
+        }
+      ],
+      "missingT2": [
+        {
+          "name": "The Baltimore Sun",
+          "isDualMarket": false
+        },
+        {
+          "name": "Entertainment Weekly",
+          "isDualMarket": false
+        },
+        {
+          "name": "New York Post",
+          "isDualMarket": false
+        },
+        {
+          "name": "BroadwayWorld",
+          "isDualMarket": true
+        },
+        {
+          "name": "amNewYork",
+          "isDualMarket": false
+        },
+        {
+          "name": "New York Stage Review",
+          "isDualMarket": false
+        },
+        {
+          "name": "Chicago Tribune",
+          "isDualMarket": false
+        },
+        {
+          "name": "USA Today",
+          "isDualMarket": false
+        },
+        {
+          "name": "New York Daily News",
+          "isDualMarket": false
+        },
+        {
+          "name": "TheWrap",
+          "isDualMarket": false
+        },
+        {
+          "name": "Observer",
+          "isDualMarket": true
+        },
+        {
+          "name": "Playbill",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Daily Beast",
+          "isDualMarket": false
+        },
+        {
+          "name": "New York Theater",
+          "isDualMarket": false
+        },
+        {
+          "name": "Theatrely",
+          "isDualMarket": false
+        },
+        {
+          "name": "Talkin' Broadway",
+          "isDualMarket": false
+        },
+        {
+          "name": "Cititour",
+          "isDualMarket": false
+        },
+        {
+          "name": "Slant Magazine",
+          "isDualMarket": false
+        },
+        {
+          "name": "Lighting & Sound America",
+          "isDualMarket": false
+        },
+        {
+          "name": "The New York Sun",
+          "isDualMarket": false
+        },
+        {
+          "name": "Theater Scene",
+          "isDualMarket": false
+        },
+        {
+          "name": "Village Voice",
+          "isDualMarket": false
+        },
+        {
+          "name": "IndieWire",
+          "isDualMarket": false
+        },
+        {
+          "name": "NorthJersey.com",
+          "isDualMarket": false
+        },
+        {
+          "name": "CurtainUp",
+          "isDualMarket": false
+        },
+        {
+          "name": "DC Theatre Scene",
+          "isDualMarket": false
+        },
+        {
+          "name": "NY1",
+          "isDualMarket": false
+        },
+        {
+          "name": "NJ.com",
+          "isDualMarket": false
+        },
+        {
+          "name": "Financial Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "HuffPost",
+          "isDualMarket": false
+        },
+        {
+          "name": "NBC New York",
+          "isDualMarket": false
+        },
+        {
+          "name": "Time",
+          "isDualMarket": false
+        },
+        {
+          "name": "Backstage",
+          "isDualMarket": false
+        },
+        {
+          "name": "Bloomberg",
+          "isDualMarket": false
+        },
+        {
+          "name": "WNYC",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Telegraph",
+          "isDualMarket": true
+        },
+        {
+          "name": "Rolling Stone",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Philadelphia Inquirer",
+          "isDualMarket": false
+        },
+        {
+          "name": "4Columns",
+          "isDualMarket": false
+        },
+        {
+          "name": "Broadway Blog",
+          "isDualMarket": false
+        },
+        {
+          "name": "Exeunt Magazine",
+          "isDualMarket": false
+        },
+        {
+          "name": "People",
+          "isDualMarket": false
+        },
+        {
+          "name": "Slate",
+          "isDualMarket": false
+        },
+        {
+          "name": "Theater Life",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Globe and Mail",
+          "isDualMarket": false
+        },
+        {
+          "name": "WhatsOnStage",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Arts Desk",
+          "isDualMarket": false
+        },
+        {
+          "name": "CBS News",
+          "isDualMarket": false
+        },
+        {
+          "name": "British Theatre Guide",
+          "isDualMarket": false
+        },
+        {
+          "name": "BritishTheatre.com",
+          "isDualMarket": false
+        },
+        {
+          "name": "Chicago Sun-Times",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Australian",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Age",
+          "isDualMarket": false
+        },
+        {
+          "name": "Herald Sun",
+          "isDualMarket": false
+        },
+        {
+          "name": "Sydney Morning Herald",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Spectator (UK)",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Times (UK)",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Sunday Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "Evening Standard",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Independent",
+          "isDualMarket": true
+        },
+        {
+          "name": "The i",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Reviews Hub",
+          "isDualMarket": false
+        },
+        {
+          "name": "London Theatre",
+          "isDualMarket": false
+        },
+        {
+          "name": "LondonTheatre1",
+          "isDualMarket": false
+        },
+        {
+          "name": "Time Out London",
+          "isDualMarket": false
+        },
+        {
+          "name": "Daily Mail",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Mail on Sunday",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Stage",
+          "isDualMarket": true
+        },
+        {
+          "name": "London Box Office",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Tennessean",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Daily Telegraph (Sydney)",
+          "isDualMarket": false
+        },
+        {
+          "name": "Time Out Sydney",
+          "isDualMarket": false
+        }
+      ],
+      "timeline": [
+        {
+          "t": "2026-12-08T21:05:11.930Z",
+          "rc": 4,
+          "s": 91.33,
+          "t1": 1,
+          "t2": 1,
+          "t3": 2,
+          "p": 4,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-08T21:42:40.519Z",
+          "rc": 5,
+          "s": 83.3,
+          "t1": 1,
+          "t2": 2,
+          "t3": 2,
+          "p": 4,
+          "m": 1,
+          "n": 0,
+          "bc": "waiting"
+        }
+      ]
+    },
+    {
+      "id": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "market": "broadway",
+      "category": "off-broadway",
+      "type": "musical",
+      "openingDate": "2026-12-07",
+      "status": "open",
+      "slug": "the-conversation-off-broadway",
+      "thumbnail": "/images/shows/the-conversation-off-broadway-2026/thumbnail.jpg",
+      "siteScore": 67,
+      "liveScore": 67,
+      "scoreDrift": 0,
+      "belowThreshold": false,
+      "reviewsNeeded": 0,
+      "siteFileExists": true,
+      "total": 15,
       "t1": 2,
       "t2": 7,
-      "t3": 5,
+      "t3": 6,
       "positive": 6,
       "mixed": 8,
-      "negative": 0,
+      "negative": 1,
       "readiness": {
         "ready": false,
         "reasons": [
           "T1:2/3"
         ],
-        "highConfidence": 13,
+        "highConfidence": 14,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -1296,6 +1876,18 @@
           "m": 8,
           "n": 0,
           "bc": "waiting"
+        },
+        {
+          "t": "2026-12-08T22:56:22.843Z",
+          "rc": 15,
+          "s": 67,
+          "t1": 2,
+          "t2": 7,
+          "t3": 6,
+          "p": 6,
+          "m": 8,
+          "n": 1,
+          "bc": "waiting"
         }
       ]
     },
@@ -1720,6 +2312,30 @@
         },
         {
           "t": "2026-12-08T04:54:33.939Z",
+          "rc": 23,
+          "s": 45.31,
+          "t1": 5,
+          "t2": 13,
+          "t3": 5,
+          "p": 2,
+          "m": 8,
+          "n": 13,
+          "bc": "complete"
+        },
+        {
+          "t": "2026-12-08T22:19:12.002Z",
+          "rc": 24,
+          "s": 45.44,
+          "t1": 5,
+          "t2": 13,
+          "t3": 6,
+          "p": 2,
+          "m": 8,
+          "n": 14,
+          "bc": "complete"
+        },
+        {
+          "t": "2026-12-08T22:56:22.843Z",
           "rc": 23,
           "s": 45.31,
           "t1": 5,
@@ -4573,7 +5189,7 @@
       "openingDate": "2026-12-10",
       "status": "upcoming",
       "slug": "the-little-mermaid-regional-2026",
-      "thumbnail": null,
+      "thumbnail": "/images/shows/the-little-mermaid-regional-2026/thumbnail.jpg",
       "daysUntil": 2,
       "readinessChecks": {
         "wrongProduction": {
@@ -4651,7 +5267,7 @@
       "openingDate": "2026-12-11",
       "status": "upcoming",
       "slug": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
-      "thumbnail": null,
+      "thumbnail": "/images/shows/king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026/thumbnail.jpg",
       "daysUntil": 3,
       "readinessChecks": {
         "wrongProduction": {

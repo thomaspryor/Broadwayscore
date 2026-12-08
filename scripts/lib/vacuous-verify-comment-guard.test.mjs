@@ -89,7 +89,10 @@ test('an unresolvable path (no origin/main answer) fails open', () => {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ORIGIN_MAIN_KNOWN = require('./origin-main-path-check.js').pathExistsOnOriginMain('scripts/linear-session.js', { fileOnly: true }) === true;
 const SHIPPED = 'scripts/linear-session.js';
-const ENV = { ...process.env, LINEAR_API_KEY: 'test-key', LINEAR_COMMENT_VACUOUS_VERIFY_REFUSE: '' };
+const ENV = { ...process.env, LINEAR_API_KEY: 'test-key', LINEAR_COMMENT_VACUOUS_VERIFY_REFUSE: '',
+  // BRO-9002's prove-now gate runs first and refuses these fixtures' parked
+  // RECHECK dates (exit 10); this file tests the vacuous-VERIFY guard alone.
+  PROVE_NOW_GATE_DISABLED: '1' };
 
 function runReport({ status, verification, description = 'n/a' }) {
   const issue = { id: 'issue-uuid-7333', identifier: 'BRO-9733', title: 'fixture', description, url: 'https://linear.app/x/BRO-9733',

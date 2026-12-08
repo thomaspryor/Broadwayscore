@@ -72,7 +72,7 @@ function gitCheckpoint(count, total, label) {
     execSync('git add data/shows.json', { stdio: 'pipe' });
     const staged = execSync('git diff --cached --name-only', { stdio: 'pipe' }).toString().trim().split('\n').filter(Boolean).length;
     if (staged > 0) {
-      execSync(`git commit -m "data: Playwright backfill checkpoint ${count}/${total} — ${label}"`, { stdio: 'pipe' });
+      require('./lib/git-commit-safe').gitCommit(`data: Playwright backfill checkpoint ${count}/${total} — ${label}`);
       // Push through the shared helper (task #420). The hand-rolled push →
       // `git pull --rebase -X theirs` retry loop that lived here carried no
       // depth bound; backfill-playwright-credits.yml checks out at the default

@@ -28,7 +28,7 @@
 const fs = require('fs');
 const { buildBundle, isSecretPath, DEFAULT_BUDGET_CHARS } = require('./review-bundle');
 
-// BRO-8108: gemini-3.8-flash (models.js GEMINI_REVIEW). Medium thinking: on real commits it found a
+// BRO-9029: gemini-4-neon (models.js GEMINI_REVIEW; was gemini-3.8-flash, BRO-8108). Medium thinking: on real commits it found a
 // bug low thinking missed and guessed less, at $0.03 to $0.30 a review (BRO-8160 step 0).
 const DEFAULT_MODEL = require('../lib/models').GEMINI_REVIEW;
 const DEFAULT_THINKING = 'medium';

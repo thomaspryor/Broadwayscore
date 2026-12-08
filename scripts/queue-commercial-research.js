@@ -20,6 +20,8 @@ const path = require('path');
 const {
   filterNewBroadwayShows,
   filterPreOpeningShows,
+  filterFirstPreviewShows,
+  filterMonthAfterOpeningShows,
   filterClosingTbdShows,
   addToQueue,
 } = require('./lib/commercial-queue');
@@ -79,6 +81,18 @@ function main() {
       return 0;
     }
     console.log(`Queued ${slugs.length} pre-opening shows: ${slugs.join(', ')}`);
+  } else if (flags['first-preview'] !== undefined) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    slugs = filterFirstPreviewShows(shows, commercial, todayStr);
+    trigger = 'first-preview';
+    if (slugs.length === 0) { console.log('No shows starting previews today'); return 0; }
+    console.log(`Queued ${slugs.length} first-preview shows: ${slugs.join(', ')}`);
+  } else if (flags['month-after-opening'] !== undefined) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    slugs = filterMonthAfterOpeningShows(shows, commercial, todayStr);
+    trigger = 'month-after-opening';
+    if (slugs.length === 0) { console.log('No shows one month past opening'); return 0; }
+    console.log(`Queued ${slugs.length} month-after-opening shows: ${slugs.join(', ')}`);
   } else if (flags['closing'] !== undefined) {
     const weekAgo = new Date();
     weekAgo.setUTCDate(weekAgo.getUTCDate() - 7);
@@ -93,7 +107,7 @@ function main() {
     }
     console.log(`Queued ${slugs.length} closing TBD shows: ${slugs.join(', ')}`);
   } else {
-    console.error('Usage: --new-slugs=a,b,c | --pre-opening | --closing [--dry-run]');
+    console.error('Usage: --new-slugs=a,b,c | --pre-opening | --first-preview | --month-after-opening | --closing [--dry-run]');
     return 2;
   }
 

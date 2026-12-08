@@ -51,6 +51,7 @@ const { isCommercialScope, DESIGNATION_CRITERIA, resolveScopeShow } = require('.
 const { loadCommercial, saveCommercial } = require('./lib/commercial-write-guard');
 const { sanitizeForPublicRecord } = require('./lib/commercial-record-checks');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
+const { isProgressResumable } = require('./lib/batch-progress-resume');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -708,8 +709,14 @@ async function main() {
   let pending = { generatedAt: new Date().toISOString(), shows: {} };
   if (fs.existsSync(PROGRESS_PATH)) {
     try {
-      pending = JSON.parse(fs.readFileSync(PROGRESS_PATH, 'utf8'));
-      console.log(`  📂 Resuming from progress file (${Object.keys(pending.shows).length} shows done)`);
+      const saved = JSON.parse(fs.readFileSync(PROGRESS_PATH, 'utf8'));
+      const verdict = isProgressResumable(saved);
+      if (verdict.ok) {
+        pending = saved;
+        console.log(`  📂 Resuming from progress file (${Object.keys(pending.shows).length} shows done)`);
+      } else {
+        console.log(`  🗑️  Ignoring leftover progress file: ${verdict.reason}`);
+      }
     } catch {
       // Start fresh
     }

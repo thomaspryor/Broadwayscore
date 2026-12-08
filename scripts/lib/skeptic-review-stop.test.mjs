@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  stopHookDecision, buildReviewInput, codeEditIndices, redact, parseGaps, callReviewer, reviewPrompt,
+  stopHookDecision, buildReviewInput, codeEditIndices, redact, parseGaps, callReviewer, reviewPrompt, replyProblem, REVIEW_MAX_COMPLETION_TOKENS,
   bypassReason, roundBudget, blockMessage, digest, main, SKEPTIC_BLOCKING_FROM, MAX_ROUNDS,
   lastSkepticShipCheckIndex, shipCheckReport,
 } from './skeptic-review-stop.mjs';
@@ -329,4 +329,20 @@ test('BRO-8998: callReviewer validates each check (repair a guessed path, demote
   assert.match(blockMessage(r.gaps.filter((g) => g.severity === 'material'), { round: 1, budget: 3 }), /check: node --test scripts\/lib\/recheck-stamp\.test\.mjs/);
   assert.match(calls[0].messages[0].content, /never guess a path/);
   assert.match(calls[0].messages[0].content, /records an owner answer/);
+});
+
+test('replyProblem: a cut-off or empty reply names its cause instead of "not JSON"', async () => {
+  assert.equal(replyProblem({ message: { content: '{"gaps":[]}' }, finish_reason: 'stop' }), null);
+  assert.match(replyProblem({ message: { content: '' }, finish_reason: 'length' }), /finish_reason=length, 0 chars/);
+  assert.match(replyProblem({ message: { content: '{"gaps":[{"wh' }, finish_reason: 'length' }), /cut off/);
+  assert.match(replyProblem({ message: { content: null, refusal: 'no' }, finish_reason: 'stop' }), /empty \(finish_reason=stop, refusal\)/);
+  assert.match(replyProblem(undefined), /empty \(finish_reason=unknown\)/);
+  const calls = [];
+  const cut = async (url, init) => { calls.push(JSON.parse(init.body)); return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '' }, finish_reason: 'length' }], usage: { completion_tokens: 3000 } }) }; };
+  const r = await callReviewer({ files: [], edits: [], commands: [], claim: '' }, { env: CLOUD, fetchImpl: cut });
+  assert.match(r.error, /finish_reason=length/);
+  assert.equal(r.usage.completion_tokens, 3000);
+  assert.equal(calls.length, 1, 'no retry: the Stop hook has a 35s budget');
+  assert.equal(calls[0].max_completion_tokens, REVIEW_MAX_COMPLETION_TOKENS);
+  assert.ok(REVIEW_MAX_COMPLETION_TOKENS >= 3000);
 });

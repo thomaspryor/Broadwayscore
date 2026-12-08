@@ -86,6 +86,13 @@ const ANCHOR_PHRASES = [
   /(?:runs?|running)\s*(?:until|through|thru|to)/i,
   /must\s*end(?:s)?(?:\s*by)?/i,
   /run\s*ends?\s*(?:on)?/i,
+  // BRO-7275 / BRO-8818: westendtheatre.com show pages state the run as a
+  // range field, "Performance dates 11 January 2027 - 18 January 2027", with
+  // no "until" wording. The anchor swallows the START date and the dash so the
+  // date in the 40-char window after it is the END date. Without this the
+  // page read as no_date_found and a show running to its stored close was
+  // carded POSSIBLY-CLOSED (black-is-the-color-of-my-voice-west-end-2026).
+  new RegExp(`performance\\s*dates?:?\\s*(?:[A-Z][a-z]+\\s+)?\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH_RE}(?:\\s+\\d{4})?\\s*(?:-|–|—|\\bto\\b|\\buntil\\b)\\s*`, 'i'),
 ];
 
 function stripHtml(html) {
@@ -144,7 +151,12 @@ function findAnchoredDates(text, now = new Date()) {
   const anchorUnion = new RegExp(ANCHOR_PHRASES.map(r => `(?:${r.source})`).join('|'), 'gi');
   let am;
   while ((am = anchorUnion.exec(text)) !== null) {
-    const windowText = text.slice(am.index, am.index + am[0].length + 40);
+    // The date search starts AFTER the anchor (BRO-7275): the "Performance
+    // dates <start> -" anchor contains a date itself, and searching from the
+    // anchor's start would return that start date instead of the end date.
+    // No other anchor contains a date, so their readings are unchanged.
+    const dateStart = am.index + am[0].length;
+    const windowText = text.slice(dateStart, dateStart + 40);
     let dateMatch = UK_DATE_RE.exec(windowText);
     let date = dateMatch ? parseUkDate(dateMatch, now) : null;
     if (!date) {
@@ -156,14 +168,13 @@ function findAnchoredDates(text, now = new Date()) {
       date = dateMatch ? parseUkDateNoYear(dateMatch, now) : null;
     }
     if (date) {
-      // dateMatch.index is relative to windowText, which itself starts at
-      // am.index (not am.index + am[0].length) — the absolute end of the
-      // date match is am.index + dateMatch.index + dateMatch[0].length.
-      // (An earlier draft double-counted am[0].length here, which padded
-      // `quote` — the only field a human reviewer sees to verify the
-      // extraction — with trailing garbage past the real date.)
+      // dateMatch.index is relative to windowText, which starts at dateStart
+      // (the anchor's end), so the absolute end of the date match is
+      // dateStart + dateMatch.index + dateMatch[0].length. `quote` is the only
+      // field a human reviewer sees to verify the extraction, so it must end
+      // exactly at the date.
       const quoteStart = Math.max(0, am.index - 10);
-      const quoteEnd = am.index + dateMatch.index + dateMatch[0].length;
+      const quoteEnd = dateStart + dateMatch.index + dateMatch[0].length;
       found.push({
         date,
         quote: text.slice(quoteStart, Math.min(text.length, quoteEnd)).trim(),

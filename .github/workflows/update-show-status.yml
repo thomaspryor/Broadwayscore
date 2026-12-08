@@ -62,7 +62,7 @@ jobs:
     # 5 min (hard step cap) + near-opening IBDB refresh 10 min (hard `timeout 600`,
     # BRO-8188, ~9 shows, usually ~1 min) + push retries up to 20 min (PUSH_DEADLINE_SEC=1200
     # below) + setup-node/misc ~5 min ≈ 109-128 min worst case, ~5-24 min margin to 133.
-    timeout-minutes: 133
+    timeout-minutes: 138
     outputs:
       new_shows_count: ${{ steps.discover.outputs.new_shows_count }}
       new_shows: ${{ steps.discover.outputs.new_shows }}
@@ -906,6 +906,21 @@ jobs:
             bash scripts/lib/push-with-retry.sh
           fi
 
+      - name: Queue first-preview and one-month-after-opening shows for commercial research
+        if: always() && steps.commit-gate.outcome == 'success' && steps.commit-public.outcome == 'success'  # BRO-3224, see above
+        continue-on-error: true  # lint-allow-swallow: queueing is best effort, the next daily run retries and research has its own spend guards
+        env:
+          PUSH_RECONCILE_MERGED_JSON: '1'
+        run: |
+          node scripts/queue-commercial-research.js --first-preview
+          node scripts/queue-commercial-research.js --month-after-opening
+          QUEUE_FILE="data/commercial-research-queue.json"
+          git add "$QUEUE_FILE" 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "data: Queue first-preview and one-month-after-opening shows for commercial research"
+            bash scripts/lib/push-with-retry.sh
+          fi
+
       - name: Queue closing TBD shows for commercial research
         if: always() && steps.commit-gate.outcome == 'success' && steps.commit-public.outcome == 'success'  # BRO-3224, see above
         continue-on-error: true
@@ -1685,8 +1700,18 @@ jobs:
               }
             }
 
-      - name: Trigger Deep Research for opened shows
+      - name: Filter opened shows to commercial scope
+        # BRO-9017 item 3: deep-research-commercial skips non-Broadway shows, so
+        # dispatching it for every opened show started runs that researched 0.
+        id: commercial_scope
         if: steps.filter.outputs.opened_shows != ''
+        run: |
+          kept=$(node scripts/lib/commercial-dispatch-filter.js "${{ steps.filter.outputs.opened_shows }}")
+          echo "commercial_shows=$kept" >> $GITHUB_OUTPUT
+          echo "In commercial scope: ${kept:-none}"
+
+      - name: Trigger Deep Research for opened shows
+        if: steps.commercial_scope.outputs.commercial_shows != ''
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           script: |
@@ -1697,12 +1722,12 @@ jobs:
                 workflow_id: 'deep-research-commercial.yml',
                 ref: 'main',
                 inputs: {
-                  shows: '${{ steps.filter.outputs.opened_shows }}',
+                  shows: '${{ steps.commercial_scope.outputs.commercial_shows }}',
                   budget: '20',
                   max_shows: '3'
                 }
               });
-              console.log('Triggered Deep Research for opened shows: ${{ steps.filter.outputs.opened_shows }}');
+              console.log('Triggered Deep Research for opened shows: ${{ steps.commercial_scope.outputs.commercial_shows }}');
             } catch (e) {
               console.log('Deep Research trigger failed:', e.message);
             }

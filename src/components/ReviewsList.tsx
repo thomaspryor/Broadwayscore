@@ -14,7 +14,7 @@ import { TIER_DISPLAY, TIER_LIST, tierPercent, type OutletTier } from '@/config/
 import { TIER_CHIP_BOX, TIER_CHIP_BOX_TIGHT, TierBars, tierChipTextClass } from '@/components/show-cards/OutletTierChip';
 import { nestQuotes } from '@/lib/nest-quotes';
 import { bylineStopLabel } from '@/lib/tour-schedule';
-import { fetchMoreRows, type MoreRowsResult } from '@/lib/reviews-more';
+import { fetchMoreRows, moreButtonLabel, shouldStartMoreLoad, type MoreButtonState, type MoreRowsResult } from '@/lib/reviews-more';
 
 export interface ReviewListItem {
   outletId: string;
@@ -542,6 +542,7 @@ type SortMode = 'score' | 'date' | 'city';
 
 export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, category, showTiers = true, more }: ReviewsListProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [moreState, setMoreState] = useState<MoreButtonState>('idle');
   const [sortMode, setSortMode] = useState<SortMode>('score');
   const [loaded, setLoaded] = useState<{ key: string; rows: ReviewListItem[] } | null>(null);
   const moreUrl = more?.url;
@@ -551,6 +552,8 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
   // The key of the current props, so a late answer for older props is dropped.
   const moreKeyRef = useRef(moreKey);
   moreKeyRef.current = moreKey;
+  // New data (props changed or a live overlay swapped the list): drop a stale loading or error label.
+  useEffect(() => { setMoreState('idle'); }, [moreKey]);
   // BRO-8176 (owner 2026-11-26, option B): a revision mismatch shows no note.
   // The idle prefetch drops mismatched rows (only the inline rows show); a
   // click retries the fetch and, if it is still mismatched, uses the newest
@@ -664,22 +667,22 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
 
       {shouldCollapse && (
         <button
-          onClick={() => { if (isExpanded) setIsExpanded(false); else ensureMore().then(ok => { if (ok) setIsExpanded(true); }); }}
+          onClick={() => {
+            if (isExpanded) { setIsExpanded(false); return; }
+            if (!shouldStartMoreLoad(moreState)) return;
+            setMoreState('loading');
+            ensureMore().then(ok => {
+              setMoreState(ok || moreKeyRef.current !== moreKey ? 'idle' : 'error');
+              if (ok) setIsExpanded(true);
+            });
+          }}
+          aria-busy={moreState === 'loading'}
           className="w-full py-3 px-4 mt-2 flex items-center justify-center gap-2 text-sm font-medium text-brand hover:text-brand-hover bg-surface-overlay/50 hover:bg-surface-overlay rounded-lg transition-all border border-white/5 hover:border-white/10"
           aria-expanded={isExpanded}
           aria-controls="reviews-list"
         >
-          {isExpanded ? (
-            <>
-              Show less
-              <ChevronUpIcon className="w-4 h-4" />
-            </>
-          ) : (
-            <>
-              Show {hiddenCount} more {hiddenCount === 1 ? 'review' : 'reviews'}
-              <ChevronDownIcon className="w-4 h-4" />
-            </>
-          )}
+          {moreButtonLabel(moreState, isExpanded, hiddenCount)}
+          {isExpanded ? <ChevronUpIcon className="w-4 h-4" /> : moreState === 'idle' ? <ChevronDownIcon className="w-4 h-4" /> : null}
         </button>
       )}
       {hasTierChips && (

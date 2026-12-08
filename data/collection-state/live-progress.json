@@ -1,31 +1,71 @@
 {
-  "updatedAt": "2026-12-08T20:52:50.771Z",
-  "processed": 94,
-  "failed": 56,
-  "successRate": "62.7%",
+  "updatedAt": "2026-12-08T22:46:08.954Z",
+  "processed": 131,
+  "failed": 100,
+  "successRate": "56.7%",
   "tierBreakdown": {
-    "playwright": 69,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 102,
+    "amp": 1,
+    "browserbase": 1,
     "directCookies": 0,
-    "scrapingdog": 10,
+    "scrapingdog": 15,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 9,
-    "archive": 13
+    "archiveToday": 3,
+    "archive": 18
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 0,
   "recentActivity": [
     {
-      "t": "2026-12-08T20:49:16.207Z",
+      "t": "2026-12-08T21:15:18.934Z",
       "event": "bb-session",
-      "session": "dfba8bee",
+      "session": "0dbf19ab",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-08T21:15:19.494Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T21:15:53.068Z",
+      "event": "bb-session",
+      "session": "1365d7ed",
+      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
+    },
+    {
+      "t": "2026-12-08T21:15:53.505Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T22:09:42.741Z",
+      "event": "bb-session",
+      "session": "ff2b9843",
       "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
     },
     {
-      "t": "2026-12-08T20:49:17.167Z",
+      "t": "2026-12-08T22:09:43.348Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T22:19:43.977Z",
+      "event": "bb-session",
+      "session": "0db7c143",
+      "url": "https://www.chicagotribune.com/2026/11/30"
+    },
+    {
+      "t": "2026-12-08T22:20:00.570Z",
+      "event": "bb-session",
+      "session": "6ba370b1",
+      "url": "https://www.chicagotribune.com/2026/11/30"
+    },
+    {
+      "t": "2026-12-08T22:34:51.114Z",
+      "event": "bb-session",
+      "session": "0601ab60",
+      "url": "https://frontmezzjunkies.com/2026/10/03/misty-green-breaks-your-heart-one-bad-de"
     }
   ]
 }
