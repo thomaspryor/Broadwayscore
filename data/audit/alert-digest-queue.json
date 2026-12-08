@@ -408,5 +408,28 @@
       }
     ],
     "queuedAt": "2026-12-08T04:34:51.587Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-6866",
+    "title": "Red-first dispatch skipped BRO-6866 — no job spawned (human-gated:ASYNC_WAIT_GATE) (still open — BRO-8207)",
+    "description": "Still firing after 6 notifications since it was filed. Tracked at BRO-8207.\n\nThe BRO-4054 red-first pass skipped \"Scraper workflows failed 21 times this week, find and fix the cause\" (BRO-6866) this tick with reason \"human-gated:ASYNC_WAIT_GATE\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8207",
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-6866"
+      },
+      {
+        "name": "Skip reason",
+        "value": "human-gated:ASYNC_WAIT_GATE"
+      }
+    ],
+    "queuedAt": "2026-12-08T04:49:13.288Z"
   }
 ]
