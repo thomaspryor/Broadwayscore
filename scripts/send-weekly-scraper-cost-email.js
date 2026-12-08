@@ -9,7 +9,13 @@
  *       # them at the top of its Monday report, which is the only scheduled scraper cost email (the owner asked for one).
  * Sends through owner-email-send.js (the allowlisted transactional sender, never a broadcast: CLAUDE.md rule 17).
  * One send per ISO week: an earlier non-bounced copy in Resend's list skips the send.
+ *   --ledger=F reads another ledger file (tests use a fixture).
  */
+const { hasHelpFlag } = require('./lib/cli-help.js');
+if (hasHelpFlag(process.argv.slice(2))) {
+  console.log('Usage: node scripts/send-weekly-scraper-cost-email.js [--dry-run | --html-out=F --subject-out=G [--ledger=F] | --force]');
+  process.exit(0);
+}
 const billed = require('./lib/billed-spend-summary');
 const { buildWeeklyScraperCostEmail } = require('./lib/weekly-scraper-cost-email');
 const { sendOwnerEmail, findEarlierSend } = require('./lib/owner-email-send');
