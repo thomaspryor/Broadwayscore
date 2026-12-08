@@ -21,6 +21,7 @@ const { execFileSync } = require('child_process');
 const lib = require('./lib/automation-freeze.js');
 const store = require('./lib/freeze-ledger-store.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { exitFlushed } = require('./lib/exit-flushed.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
@@ -89,6 +90,6 @@ if (require.main === module) {
       + 'Dispatches automation-freeze.yml action=clock when the freeze ledger is past its expiry (BRO-9000).');
     process.exit(0);
   }
-  process.exit(main());
+  exitFlushed(main());
 }
 module.exports = { main };
