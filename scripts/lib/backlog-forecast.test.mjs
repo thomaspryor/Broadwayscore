@@ -161,3 +161,40 @@ test('PAID_FETCH_K matches route exhaustion, and the nightly plist env parses', 
   assert.match(String(env.BD_REQ_BUDGET), /^\d+$/);
   assert.equal(env.GAP_PAID_ADAPTIVE, undefined, 'the nightly plist must not switch the sized paid budget off');
 });
+
+test('BRO-8949: forecastAlert raises ONE nightly ACTION alert naming every backlog that will not finish, none when all finish', () => {
+  const ok = F.forecast({ name: 'paid-fetch-queue', size: 100, ratePerHour: 10, phases: [{ label: 'n', hoursPerDay: 24, days: Infinity }] });
+  const slow = F.forecast({ name: 'gap-recovery-open', size: 4602, ratePerHour: 3, phases: [{ label: 'n', hoursPerDay: 24, days: Infinity }] });
+  const stalled = F.forecast({ name: 'wayback-prefix-queue', size: 500, ratePerHour: 0, rate24h: 0, phases: [{ label: 'n', hoursPerDay: 1, days: Infinity }] });
+  assert.equal(F.forecastAlert({ thresholdDays: 14, results: [ok] }), null);
+  assert.equal(F.forecastAlert(null), null);
+  const a = F.forecastAlert({ thresholdDays: 14, results: [ok, slow, stalled] });
+  assert.equal(a.key, 'backlog_will_not_finish');
+  assert.deepEqual(a.failing, ['gap-recovery-open', 'wayback-prefix-queue']);
+  assert.match(a.text, /FAIL/);
+  assert.match(a.text, /missing review texts \(4602 left\) will take about 64 days/);
+  assert.match(a.text, /made no progress/);
+  assert.match(a.text, /within 14 days/);
+});
+
+test('BRO-8949: the nightly publishes the forecast alert on its row (wired, not only defined)', () => {
+  const src = fs.readFileSync(path.join(here, '..', 'gap-recovery-nightly.js'), 'utf8');
+  const finish = /function finishRow\([^)]*\) \{\n([^\n]*)\n/.exec(src);
+  assert.ok(finish && /addForecastAlert\(row\)/.test(finish[1]), 'finishRow must add the forecast alert before the row is recorded');
+  assert.match(src, /require\('\.\/lib\/backlog-forecast'\)\.applyForecast\(row, require\('\.\/backlog-forecast'\)\.build\(\)\)/);
+});
+
+test('BRO-8949: the daily health check FAILs a backlog the nightly row forecasts past 14 days, passes one that finishes', () => {
+  const H = require('../health-check.js');
+  const slow = F.forecast({ name: 'gap-recovery-open', size: 4602, ratePerHour: 3, phases: [{ label: 'n', hoursPerDay: 24, days: Infinity }] });
+  const ok = F.forecast({ name: 'paid-fetch-queue', size: 100, ratePerHour: 10, phases: [{ label: 'n', hoursPerDay: 24, days: Infinity }] });
+  const row = F.applyForecast({ ts: '2026-12-08T06:40:00Z', status: 'ran', alerts: [] }, { thresholdDays: 14, results: [slow, ok] });
+  const res = H.backlogForecastResults([{ ts: '2026-12-07T06:40:00Z', status: 'ran' }, row], Date.parse('2026-12-08T08:00:00Z'));
+  const open = res.find((r) => r.name === 'Backlog forecast: missing review texts');
+  assert.equal(open.status, 'error');
+  assert.match(open.message, /^FAIL: 4602 left, about 64 days/);
+  assert.equal(res.find((r) => r.name === 'Backlog forecast: paid-fetch queue').status, 'pass');
+  // A row from before the wiring (no forecast) adds no row; a later dry run is ignored.
+  assert.deepEqual(H.backlogForecastResults([{ ts: 'x', status: 'ran' }]), []);
+  assert.equal(H.backlogForecastResults([row, { ...row, status: 'dry_run', backlogForecast: [] }]).length, 2);
+});

@@ -191,4 +191,37 @@ function plistEnv(text) {
   return out;
 }
 
-module.exports = { DEFAULT_THRESHOLD_DAYS, projectDays, describeSchedule, forecast, forecastBudget, parseLaneEvents, laneRate, serpSpend, serpCap, trendRate, sourceDefault, plistEnv };
+/**
+ * BRO-8949: the nightly health alert for backlogs that will not finish (owner rule: no gap waits for someone to ask).
+ * build = backlog-forecast.js build() output. One ACTION alert naming every failing backlog, or null when all finish.
+ * Pure.
+ */
+const PLAIN = {
+  'wayback-prefix-queue': 'the Wayback archive lookups queue',
+  'gap-recovery-open': 'the missing review texts',
+  'paid-fetch-queue': 'the paid-fetch queue',
+  'sweep-serp-budget': 'the search-budget for the link sweep',
+};
+function forecastAlert(build) {
+  const fails = ((build && build.results) || []).filter((r) => r && r.ok === false);
+  if (!fails.length) return null;
+  const limit = (build && build.thresholdDays) || DEFAULT_THRESHOLD_DAYS;
+  const bits = fails.map((r) => {
+    const what = PLAIN[r.name] || r.name;
+    if (r.verdict === 'exhausted') return `${what} is used up`;
+    if (r.verdict === 'slow') return `${what} (${r.size} left) will take ${r.daysToEmpty === null ? 'forever' : `about ${Math.round(r.daysToEmpty)} days`} at the current pace`;
+    if (r.verdict === 'stalled') return `${what} (${r.size} left) made no progress in the last day`;
+    return `${what} (${r.size} left) has nothing scheduled to work through it`;
+  });
+  return { key: 'backlog_will_not_finish', text: `backlog forecast FAIL: ${bits.join('; ')}, so ${fails.length > 1 ? 'they' : 'it'} will not finish within ${limit} days`, failing: fails.map((r) => r.name) };
+}
+
+/** BRO-8949: put the forecast verdicts and its alert on a nightly row (what scripts/health-check.js reads). Mutates row. */
+function applyForecast(row, build) {
+  row.backlogForecast = ((build && build.results) || []).map((r) => ({ name: r.name, ok: r.ok, verdict: r.verdict, size: r.size ?? null, daysToEmpty: r.daysToEmpty ?? null }));
+  const a = forecastAlert(build);
+  if (a) { row.alerts = row.alerts || []; row.alerts.push({ key: a.key, text: a.text }); }
+  return row;
+}
+
+module.exports = { applyForecast, forecastAlert, DEFAULT_THRESHOLD_DAYS, projectDays, describeSchedule, forecast, forecastBudget, parseLaneEvents, laneRate, serpSpend, serpCap, trendRate, sourceDefault, plistEnv };

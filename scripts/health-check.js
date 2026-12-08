@@ -4676,6 +4676,39 @@ function checkTourAutomation() {
 // scripts/lib/health-row-probe.js's live re-check only re-runs
 // computeCoreHealthResults (task #799 — moved here so the live probe can see
 // it, same file main() and the probe already share for exactly this reason).
+// BRO-8949 (owner 2026-12-08: no backlog may wait for someone to ask). The Mac's gap-recovery nightly runs
+// scripts/backlog-forecast.js and publishes each backlog's verdict on its row in
+// data/audit/gap-recovery-nightly.jsonl; this daily check turns every backlog that will not finish within the
+// forecast limit (14 days) into an error row. Rows without a forecast (older code) add nothing; a stale row is
+// already its own alert (the nightly's missed-run line).
+const BACKLOG_FORECAST_PLAIN = {
+  'wayback-prefix-queue': 'Wayback archive lookups queue',
+  'gap-recovery-open': 'missing review texts',
+  'paid-fetch-queue': 'paid-fetch queue',
+  'sweep-serp-budget': 'link-sweep search budget',
+};
+function backlogForecastResults(rows, now = Date.now()) {
+  const real = (rows || []).filter((r) => r && r.status !== 'dry_run' && Array.isArray(r.backlogForecast));
+  const last = real[real.length - 1];
+  if (!last) return [];
+  const ageH = Math.round((now - Date.parse(last.ts)) / 36e5);
+  return last.backlogForecast.map((f) => {
+    const what = BACKLOG_FORECAST_PLAIN[f.name] || f.name;
+    const name = `Backlog forecast: ${what}`;
+    const size = f.size === null || f.size === undefined ? '' : `${f.size} left, `;
+    if (f.ok) return { name, status: 'pass', message: `${size}finishes within the limit${f.daysToEmpty !== null && f.daysToEmpty !== undefined ? ` (about ${Math.round(f.daysToEmpty)} days)` : ''} (nightly row ${ageH}h old)` };
+    const why = f.verdict === 'slow' ? (f.daysToEmpty === null || f.daysToEmpty === undefined ? 'never empties at the current pace' : `about ${Math.round(f.daysToEmpty)} days at the current pace`)
+      : f.verdict === 'stalled' ? 'no progress in the last day' : f.verdict === 'exhausted' ? 'budget used up' : 'nothing scheduled to drain it';
+    return { name, status: 'error', message: `FAIL: ${size}${why}, over the 14-day limit (nightly row ${ageH}h old)`, hint: 'Run node scripts/backlog-forecast.js on the Mac; fix the slow drainer (BRO-8949).' };
+  });
+}
+function checkBacklogForecast() {
+  try {
+    const N = require('./lib/gap-recovery-nightly.js');
+    return backlogForecastResults(N.readNightlyRows()); // GAP_RECOVERY_NIGHTLY_PATH or data/audit/gap-recovery-nightly.jsonl
+  } catch { return []; }
+}
+
 function checkObClosingBacklog() {
   try {
     const obReport = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/audit/ob-closing-candidates.json'), 'utf8'));
@@ -6480,6 +6513,7 @@ async function computeCoreHealthResults(isCI, { dryRun = false } = {}) {
     ...checkBatchState(),
     ...checkQuality(),
     ...checkObClosingBacklog(),
+    ...checkBacklogForecast(),
     ...checkCloudMemoryDrift(),
     ...checkTourAutomation(),
     ...checkOutletHealth(),
@@ -6746,4 +6780,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { checkCronHealth, checkPipelines, checkPressNightReadiness, invalidWorkflowFileResults, checkBoardDispatchFreshness, checkSync, reviewTextsSkipReason, evaluateOutletFeedHealth, checkScheduledFailureStreak, checkNeverRunWorkflowHealth, checkAPICredits, corpusAuditResults, generateApproveUrl, checkAuditFreshness, checkFreshness, freshnessValue, FRESHNESS_CHECKS, formatResultLine, buildExclusionSummaryHtml, providerSpendLedgerResult, hoursAgo, ghRunsQuery, sortRunsNewestFirst, firstRunCreatedAt, runCacheKey, RUN_CACHE_VERSION, diskSpaceResults, readDiskSpace, buildObCandidatesHtml, censusRecallResult, coverageProbeResult, getWorkflowRunSummary, repeatFailureResults, isRepeatFailureSelfHealed, isGateWorkflowBroken, GATE_WORKFLOWS, summarizeRepeatFailures, effectiveUrgencyLevel, feedbackBacklogResults, obClosingBacklogResults, cloudMemoryDriftResults, tourAutomationResults, neverRunWorkflowResults, silentGapBacklogResults, uncollectedStrandResults, reverseDiscoveryBacklogResults, reverseDiscoveryFreshnessResults, worktreeGcFreshnessResults, notionScheduleCouplingResults, cardVerifiabilityBacklogResults, coverageHolesResults, starBandDriftResults, earlyPublishDatesResults, progressWatchResults, bwwRoundupMissBacklogResults, pushFallbackUsageResults, getDigestSubject, getPlaybookEntry, isActionableResult, errorSetFingerprint, isEscalationDay, updateErrorFingerprint, sendEmailDigest, HEALTH_DIGEST_SNAPSHOT_FILE, batchStateResult, checkBatchState, checkMainRedStreak, checkCiGreenRate, checkCiMidSetupCancels, jobHeadroomRow, checkSharedCheckoutShallow, computeCoreHealthResults, checkQuality, checkStuckPipelineItems, checkDataFreshnessGaps, dataFreshnessGapsResult, DATA_FRESHNESS_GAPS_CHECK, checkAutofixEffectiveness, checkAutofixCanary, checkAutofixThroughput, checkUntrackedPersistentRows, checkUncardedDigestRows, checkDigestInvariantFail, checkAlertRouterDeadman, checkCommercialModelDrift, checkCommercialPendingQueue, checkExemptCronLiveness, checkUncollectedStrands, checkOutletHealth, checkSkepticReview };
+module.exports = { backlogForecastResults, checkBacklogForecast, checkCronHealth, checkPipelines, checkPressNightReadiness, invalidWorkflowFileResults, checkBoardDispatchFreshness, checkSync, reviewTextsSkipReason, evaluateOutletFeedHealth, checkScheduledFailureStreak, checkNeverRunWorkflowHealth, checkAPICredits, corpusAuditResults, generateApproveUrl, checkAuditFreshness, checkFreshness, freshnessValue, FRESHNESS_CHECKS, formatResultLine, buildExclusionSummaryHtml, providerSpendLedgerResult, hoursAgo, ghRunsQuery, sortRunsNewestFirst, firstRunCreatedAt, runCacheKey, RUN_CACHE_VERSION, diskSpaceResults, readDiskSpace, buildObCandidatesHtml, censusRecallResult, coverageProbeResult, getWorkflowRunSummary, repeatFailureResults, isRepeatFailureSelfHealed, isGateWorkflowBroken, GATE_WORKFLOWS, summarizeRepeatFailures, effectiveUrgencyLevel, feedbackBacklogResults, obClosingBacklogResults, cloudMemoryDriftResults, tourAutomationResults, neverRunWorkflowResults, silentGapBacklogResults, uncollectedStrandResults, reverseDiscoveryBacklogResults, reverseDiscoveryFreshnessResults, worktreeGcFreshnessResults, notionScheduleCouplingResults, cardVerifiabilityBacklogResults, coverageHolesResults, starBandDriftResults, earlyPublishDatesResults, progressWatchResults, bwwRoundupMissBacklogResults, pushFallbackUsageResults, getDigestSubject, getPlaybookEntry, isActionableResult, errorSetFingerprint, isEscalationDay, updateErrorFingerprint, sendEmailDigest, HEALTH_DIGEST_SNAPSHOT_FILE, batchStateResult, checkBatchState, checkMainRedStreak, checkCiGreenRate, checkCiMidSetupCancels, jobHeadroomRow, checkSharedCheckoutShallow, computeCoreHealthResults, checkQuality, checkStuckPipelineItems, checkDataFreshnessGaps, dataFreshnessGapsResult, DATA_FRESHNESS_GAPS_CHECK, checkAutofixEffectiveness, checkAutofixCanary, checkAutofixThroughput, checkUntrackedPersistentRows, checkUncardedDigestRows, checkDigestInvariantFail, checkAlertRouterDeadman, checkCommercialModelDrift, checkCommercialPendingQueue, checkExemptCronLiveness, checkUncollectedStrands, checkOutletHealth, checkSkepticReview };

@@ -117,7 +117,17 @@ function runContext() {
   return { trigger, plistDrift };
 }
 
+/**
+ * BRO-8949: the daily backlog forecast rides on the nightly row, so a backlog that will not finish in 14 days becomes
+ * an ACTION alert in the published row and the morning digest without anyone running backlog-forecast.js. Fail-soft.
+ */
+function addForecastAlert(row) {
+  if (row.status === 'dry_run' || row.status === 'disabled') return;
+  try { require('./lib/backlog-forecast').applyForecast(row, require('./backlog-forecast').build()); } catch (e) { log(`backlog forecast skipped: ${String(e.message).slice(0, 120)}`); }
+}
+
 function finishRow(row, nightlyPath, ledgerPath) {
+  addForecastAlert(row);
   log(`summary row: ${JSON.stringify(row)}`);
   if (DRY) { log('dry run: row not recorded, nothing published'); return 0; }
   N.appendNightlyRow(row, nightlyPath);
