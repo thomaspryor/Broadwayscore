@@ -275,7 +275,7 @@ function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}
     let g = groups.get(target);
     if (!g) { g = { rec: null, sources: new Set(), seen: new Map() }; groups.set(target, g); } else st.mergedFiles++;
     g.sources.add(x.queuePath);
-    try { g.seen.set(x.queuePath, fs.statSync(x.queuePath).mtimeMs); } catch { /* gone */ }
+    if (x.mtimeMs !== null && x.mtimeMs !== undefined) g.seen.set(x.queuePath, x.mtimeMs);
     if (!live.length) continue;
     if (!g.rec) g.rec = { host: x.host || queryHost(x.q), queuedAt: x.queuedAt || now, attempts: 0, ...(x.lastTriedAt ? { lastTriedAt: x.lastTriedAt } : {}), ...(x.lastError ? { lastError: x.lastError } : {}), ...(x.split ? { split: true } : {}), group: groupKeyOf(x.q), tries: {}, members: [] };
     else { g.rec.queuedAt = Math.min(g.rec.queuedAt, x.queuedAt || now); if (x.lastTriedAt) g.rec.lastTriedAt = Math.max(g.rec.lastTriedAt || 0, x.lastTriedAt); }
@@ -302,7 +302,15 @@ function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}
 function listQueue({ dir = laneDir() } = {}) {
   const qd = path.join(dir, 'queue');
   let names = []; try { names = fs.readdirSync(qd).filter((n) => n.endsWith('.json')); } catch { return []; }
-  return names.map((n) => ({ ...(readJson(path.join(qd, n)) || {}), queuePath: path.join(qd, n) })).filter((x) => x.q);
+  // mtimeMs is taken BEFORE the read (non-enumerable, so it is never written back): migrateQueue skips a group whose
+  // file changed after this, so a member another process added between the read and the fold is never lost.
+  return names.map((n) => {
+    const p = path.join(qd, n);
+    let m = null; try { m = fs.statSync(p).mtimeMs; } catch { /* gone */ }
+    const x = { ...(readJson(p) || {}), queuePath: p };
+    Object.defineProperty(x, 'mtimeMs', { value: m, enumerable: false });
+    return x;
+  }).filter((x) => x.q);
 }
 
 /**

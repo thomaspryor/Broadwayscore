@@ -191,6 +191,8 @@ test('BRO-8949: the daily health check FAILs a backlog the nightly row forecasts
   assert.deepEqual(broke.map((r) => [r.name, r.status]), [['Backlog forecast: not measured', 'warn']]);
   const old = H.backlogForecastResults([row], Date.parse('2026-12-10T08:00:00Z'));
   assert.deepEqual(old.map((r) => r.status), ['warn']);
+  // A forecast that measured nothing is not "all clear".
+  assert.deepEqual(H.backlogForecastResults([{ ...row, backlogForecast: [] }], now).map((r) => r.status), ['warn']);
   // Internal (agent work), not a visitor-facing row.
   assert.equal(require('./digest-audience.js').classifyHealthCheck({ name: 'Backlog forecast: missing review texts' }), 'internal');
 });

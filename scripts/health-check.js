@@ -4696,8 +4696,8 @@ function backlogForecastResults(rows, now = Date.now()) {
   const ageH = Math.round((now - Date.parse(last.ts)) / 36e5);
   const latest = ran[ran.length - 1];
   // A newer row without a forecast (the forecast threw) or an old forecast row: the verdicts below may be stale.
-  if (latest !== last || !(ageH <= BACKLOG_FORECAST_STALE_H)) {
-    return [{ name: 'Backlog forecast: not measured', status: 'warn', message: `The latest backlog forecast is ${ageH}h old${latest !== last ? ' (the newest nightly row has none: the forecast failed there)' : ''}; backlogs are unmeasured`, hint: 'Check the gap-recovery nightly log for "backlog forecast skipped"; run node scripts/backlog-forecast.js on the Mac (BRO-8949).' }];
+  if (latest !== last || !(ageH <= BACKLOG_FORECAST_STALE_H) || !last.backlogForecast.length) {
+    return [{ name: 'Backlog forecast: not measured', status: 'warn', message: `The latest backlog forecast is ${ageH}h old${latest !== last ? ' (the newest nightly row has none: the forecast failed there)' : ''}${!last.backlogForecast.length ? ' and measured no backlog (its sources were unreadable)' : ''}; backlogs are unmeasured`, hint: 'Check the gap-recovery nightly log for "backlog forecast skipped"; run node scripts/backlog-forecast.js on the Mac (BRO-8949).' }];
   }
   return last.backlogForecast.map((f) => {
     const what = BACKLOG_FORECAST_PLAIN[f.name] || f.name;
