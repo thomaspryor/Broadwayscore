@@ -495,11 +495,13 @@ test('BRO-8597: outlet names, years and play titles from the 15k-headline sweep 
 // which no outlet prints: Google News returned none of the Telegraph/Times/Guardian/FT reviews that `"Adriana Mater"`
 // returns (live, 2026-12-08). FT's headline "Adriana Mater, English National Opera — ..." was also refused as
 // "another staging" because it names the company the listing title itself bills.
-test('BRO-8034: listing-title qualifier is searched without the suffix and not read as another staging', () => {
+test('BRO-8034: listing-title qualifier: recency base drops the suffix; own company is not another staging', () => {
   const { googleNewsRssUrl, baseSearchTitle, headlineNamesShow } = createRequire(import.meta.url)('./google-news-rss.js');
   const { listingSuffixBase } = createRequire(import.meta.url)('./title-normalization.js');
   const show = { id: 'adriana-mater-english-national-opera-west-end-2026', title: 'Adriana Mater - English National Opera', category: 'west-end', akaTitles: [] };
-  assert.equal(new URL(googleNewsRssUrl(show)).searchParams.get('q'), '"Adriana Mater - English National Opera" OR "Adriana Mater" review');
+  // Not widened to "Adriana Mater": the headline check would refuse every result (dash mains need akaTitles,
+  // show-names.js mainTitleSplit), live-checked 2026-12-08: discoverGoogleNewsReviews found 0 either way.
+  assert.equal(new URL(googleNewsRssUrl(show)).searchParams.get('q'), '"Adriana Mater - English National Opera" review');
   assert.equal(baseSearchTitle(show), 'Adriana Mater');
   assert.equal(headlineNamesShow('Adriana Mater, English National Opera — a tough-minded portrayal of war and sexual violence', show), true);
   // The dash main alone is NOT the show's identity here (show-names.js mainTitleSplit: dash/colon mains need an

@@ -60,11 +60,6 @@ function headlineNamesPressTitle(headline, show) {
 function googleNewsRssUrl(show) {
   const london = isLondonMarket(show.category);
   const titles = searchTitles(show);
-  // BRO-8034: the title before a " - Company/Venue" qualifier is searched too: `"Adriana Mater - English National
-  // Opera" review` missed the Telegraph, Times, Guardian and FT reviews that `"Adriana Mater"` returns. Query only:
-  // it is not added to searchTitles, whose extra names the headline/article checks accept as the show's identity.
-  const base = require('./title-normalization').listingSuffixBase(show && show.title);
-  if (base && !titles.some((t) => t.toLowerCase() === base.toLowerCase())) titles.push(base);
   const params = new URLSearchParams({
     q: `${titles.map((t) => `"${t}"`).join(' OR ')} review`,
     hl: london ? 'en-GB' : 'en-US',
