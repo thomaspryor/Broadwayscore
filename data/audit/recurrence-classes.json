@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T04:28:54.640Z",
+  "generatedAt": "2026-12-08T06:41:23.392Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -567,26 +567,26 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 322,
+      "total": 329,
       "root-cause": 51,
-      "system": 131,
-      "instance": 140,
-      "share": 56.5
+      "system": 137,
+      "instance": 141,
+      "share": 57.1
     },
     "lastWeek": {
-      "total": 257,
+      "total": 255,
       "root-cause": 40,
-      "system": 135,
-      "instance": 82,
-      "share": 68.1
+      "system": 132,
+      "instance": 83,
+      "share": 67.5
     }
   },
   "recurringCount": 80,
-  "withRootCause": 79,
+  "withRootCause": 80,
   "preventions": {
     "claimed": 22,
     "failed": 13,
-    "unclaimed": 92
+    "unclaimed": 93
   },
   "classes": [
     {
@@ -3073,6 +3073,34 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "e2e tests run",
+      "slug": "e2e-tests-run",
+      "inWindow": 4,
+      "total": 4,
+      "reasons": [
+        "4 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-09T06:14:14.031Z",
+      "lastSeen": "2026-12-08T05:56:11.101Z",
+      "rootCause": "BRO-3425",
+      "rootCauseState": "completed",
+      "rootCauseStartedNow": false,
+      "rootCauseStartedAt": "2026-11-22T16:58:54.072Z",
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/show-hero-score-cards.spec.ts › hero score cards at 320px › labels and counts stay inside both cards\"",
+      "instances": [
+        "BRO-7201",
+        "BRO-7268",
+        "BRO-8019",
+        "BRO-8977"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": [
+        "BRO-8977"
+      ]
+    },
+    {
       "key": "securityerror attempt use history replacestate more than times",
       "slug": "securityerror-attempt-use-history-replacestate-more-than-times",
       "inWindow": 4,
@@ -3083,10 +3111,10 @@
       "firstSeen": "2026-11-18T00:31:41.389Z",
       "lastSeen": "2026-12-08T02:09:29.547Z",
       "rootCause": "BRO-8971",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "started",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-08T04:29:45.147Z",
-      "rootCauseStartedAt": null,
+      "rootCauseCreatedAt": "2026-12-08T04:29:44.618Z",
+      "rootCauseStartedAt": "2026-12-08T04:50:39.431Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "Sentry regression: SecurityError: Attempt to use history.replaceState() more than 100 times pe",
@@ -3446,7 +3474,7 @@
       "rootCause": "BRO-8972",
       "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-08T04:29:45.516Z",
+      "rootCauseCreatedAt": "2026-12-08T04:29:45.229Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {
@@ -3693,7 +3721,7 @@
       "rootCause": "BRO-8973",
       "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-08T04:29:45.900Z",
+      "rootCauseCreatedAt": "2026-12-08T04:29:45.603Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -3939,31 +3967,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "e2e tests run",
-      "slug": "e2e-tests-run",
-      "inWindow": 3,
-      "total": 3,
-      "reasons": [
-        "3 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-09T06:14:14.031Z",
-      "lastSeen": "2026-11-21T20:28:45.581Z",
-      "rootCause": "BRO-3425",
-      "rootCauseState": "completed",
-      "rootCauseStartedNow": false,
-      "rootCauseStartedAt": "2026-11-22T16:58:54.072Z",
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/smoke.spec.ts › Post-deploy smoke tests › signed-out visitor can open the sign-in options at 1280px\"",
-      "instances": [
-        "BRO-7201",
-        "BRO-7268",
-        "BRO-8019"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "slug mismatch lifetime sweep",
       "slug": "slug-mismatch-lifetime-sweep",
       "inWindow": 3,
@@ -3999,10 +4002,10 @@
       ],
       "firstSeen": "2026-11-19T11:16:57.504Z",
       "lastSeen": "2026-11-20T16:17:12.687Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8979",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-08T06:42:13.584Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {
@@ -4291,6 +4294,22 @@
     "BRO-8166": {
       "rootCause": "BRO-8191",
       "classKey": "score gate undecided"
+    },
+    "BRO-7201": {
+      "rootCause": "BRO-3425",
+      "classKey": "e2e tests run"
+    },
+    "BRO-7268": {
+      "rootCause": "BRO-3425",
+      "classKey": "e2e tests run"
+    },
+    "BRO-8019": {
+      "rootCause": "BRO-3425",
+      "classKey": "e2e tests run"
+    },
+    "BRO-8977": {
+      "rootCause": "BRO-3425",
+      "classKey": "e2e tests run"
     },
     "BRO-7724": {
       "rootCause": "BRO-8971",
@@ -4708,18 +4727,6 @@
       "rootCause": "BRO-8383",
       "classKey": "ugcerror ugc insert reviews failed"
     },
-    "BRO-7201": {
-      "rootCause": "BRO-3425",
-      "classKey": "e2e tests run"
-    },
-    "BRO-7268": {
-      "rootCause": "BRO-3425",
-      "classKey": "e2e tests run"
-    },
-    "BRO-8019": {
-      "rootCause": "BRO-3425",
-      "classKey": "e2e tests run"
-    },
     "BRO-7121": {
       "rootCause": "BRO-7204",
       "classKey": "slug mismatch lifetime sweep"
@@ -4733,15 +4740,15 @@
       "classKey": "slug mismatch lifetime sweep"
     },
     "BRO-7828": {
-      "rootCause": null,
+      "rootCause": "BRO-8979",
       "classKey": "much ado about nothing"
     },
     "BRO-7900": {
-      "rootCause": null,
+      "rootCause": "BRO-8979",
       "classKey": "much ado about nothing"
     },
     "BRO-7905": {
-      "rootCause": null,
+      "rootCause": "BRO-8979",
       "classKey": "much ado about nothing"
     },
     "BRO-7364": {
@@ -4782,6 +4789,11 @@
     }
   },
   "lastSeenByKey": {
+    "ship app phone show page update once mac": "2026-12-08T06:11:51.572Z",
+    "e2e tests run": "2026-12-08T05:56:11.101Z",
+    "auto continue timed out job": "2026-12-08T05:13:03.239Z",
+    "close out batch runnable check": "2026-12-08T05:00:40.468Z",
+    "combine two monday scraper cost emails into one": "2026-12-08T04:43:21.590Z",
     "auto triggers must overwrite deliberate non main demo": "2026-12-08T04:12:28.262Z",
     "background jobs land nothing resumes them": "2026-12-08T04:02:42.608Z",
     "scraper workflows failed times week find cause": "2026-12-08T03:21:05.743Z",
@@ -5149,7 +5161,6 @@
     "ingest cannot file second review same critic sibling": "2026-11-29T19:36:56.467Z",
     "incremental per show rebuild fast": "2026-11-29T19:35:59.438Z",
     "gather reviews exits when every shows unknown": "2026-11-29T19:20:54.420Z",
-    "close out batch runnable check": "2026-11-29T18:54:52.421Z",
     "stale audience mover lede catch ups rave pick": "2026-11-29T18:48:00.837Z",
     "future stamped review counted started idle waiting you": "2026-11-29T18:31:56.888Z",
     "give each handler": "2026-11-29T18:31:55.649Z",
@@ -5440,7 +5451,6 @@
     "times subscriber browser reads real review urls longer": "2026-11-23T01:54:33.448Z",
     "review checker splits commands inside quotes": "2026-11-23T01:10:43.515Z",
     "bro plus live probe etimedout land floor": "2026-11-23T00:55:57.897Z",
-    "gate arming audit misses new hard error checks": "2026-11-23T00:55:57.897Z",
     "bro plus live autoclear ensemble violation": "2026-11-23T00:54:55.540Z",
     "root cause audit gap recovery fixes from session": "2026-11-23T00:53:53.940Z",
     "chained checkpointed subscriber outlets via logged browser": "2026-11-23T00:53:52.581Z",
@@ -5498,7 +5508,6 @@
     "real reviews stuck pending floors report blind them": "2026-11-21T22:13:46.502Z",
     "test flows leave hamilton ratings piling dev account": "2026-11-21T20:48:33.152Z",
     "restored reviews published site": "2026-11-21T20:29:14.854Z",
-    "e2e tests run": "2026-11-21T20:28:45.581Z",
     "expand sourced seating sections from all broadway theaters": "2026-11-21T20:25:06.758Z",
     "rewrite posts refetch new extractor": "2026-11-21T20:14:49.003Z",
     "gemini wrapper carbon codex reviews high effort": "2026-11-21T20:09:14.724Z",
@@ -5554,6 +5563,7 @@
     "credit chris jones review daily news nyc shows": "2026-11-21T10:02:42.063Z",
     "review gate fixup drift accepts verdict recorded main": "2026-11-21T09:01:52.142Z",
     "surface tests fail both branch base": "2026-11-21T08:57:58.022Z",
+    "gate arming audit misses new hard error checks": "2026-11-21T08:55:42.740Z",
     "push review texts owed commits test red every": "2026-11-21T08:46:50.490Z",
     "one shared helper voiceover actions can drift from": "2026-11-21T07:58:58.865Z",
     "scored includable reviews dropped rebuild pending drain fetches": "2026-11-21T07:37:02.442Z",
@@ -6184,8 +6194,6 @@
     "revenue affiliate health": "2026-11-08T12:36:02.422Z",
     "codex runner landing cards": "2026-11-08T12:30:55.797Z",
     "setup local data builds missing cast manifests": "2026-11-08T07:20:56.595Z",
-    "arm auto revert breaking landings": "2026-11-08T05:27:58.103Z",
-    "cut runtime back under min": "2026-11-08T05:19:11.490Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-11-24T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-11-24T21:00:00.000Z",
     "missed-at-first-pass:west-end:financialtimes": "2026-11-28T21:00:00.000Z",
@@ -6598,7 +6606,7 @@
     "update lottery rush",
     "wrongproduction lifetime sweep"
   ],
-  "pendingRootCards": 1,
+  "pendingRootCards": 0,
   "sample": {
     "generatedAt": "2026-12-02T21:25:41.217Z",
     "graded": 8,
