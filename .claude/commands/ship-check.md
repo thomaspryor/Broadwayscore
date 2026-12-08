@@ -190,7 +190,7 @@ Launch reviewers 1 to 4 simultaneously. Save the screenshots to files that can b
      >
      > WHAT WAS BUILT: [describe the change and list key files]
 
-   - **UI files touched**: use the UX/QA prompt:
+   - **UI files touched** (the same UI-file list that makes reviewer 2 required): use the UX/QA prompt below. If the diff also changes non-UI code, run the plain bug-hunt prompt as a second `review-panelist` Agent alongside it, so the backend half keeps the prompt that caught more there.
 
    > You are a QA engineer reviewing a just-completed feature. You have access to the codebase. Your job is to find bugs, edge cases, and UX issues that the developer missed.
    >
