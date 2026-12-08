@@ -543,55 +543,87 @@ test('reconcileFlaglessSessions: never revives (or even attempts) the currently-
   assert.deepEqual(h.revived, []);
 });
 
-// ── collectTimeoutResumeCandidates (task #1184 S1) ─────────────────────────
+// ── continueEndedJobs (task #1184 S1, BRO-8969) ────────────────────────────
+// The planning rules live in tests/unit/job-continuation.test.mjs; these pin
+// the I/O wiring: what gets written, spawned, reported, and what defers.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-const { collectTimeoutResumeCandidates, MAX_RESUME_PER_TASK, sweepUntrackedInProgress } = require('./bsc-reconcile.js');
+const { continueEndedJobs, sweepUntrackedInProgress, MAX_RETRIES_PER_TICK } = require('./bsc-reconcile.js');
 
 const T1184_NOW = Date.parse('2026-08-10T12:00:00.000Z');
 const tsAgo = (h) => new Date(T1184_NOW - h * 3600e3).toISOString();
-const spawned = (taskId, jobId, h = 2) => ({ event: 'job-spawned', taskId: String(taskId), jobId, ts: tsAgo(h) });
+const spawned = (taskId, jobId, h = 2) => ({ event: 'job-spawned', taskId: String(taskId), jobId, ts: tsAgo(h), cwd: `/tmp/wt-${jobId}`, model: 'opus' });
 const timedOut = (taskId, jobId, h = 1, extra = {}) => ({
   event: 'job-failed', stage: 'timeout', taskId: String(taskId), jobId,
   sessionId: `sess-${jobId}`, cwd: `/tmp/wt-${jobId}`, ts: tsAgo(h), ...extra,
 });
+function contHarness(entries, over = {}) {
+  const h = { appended: [], spawned: [], reports: [], comments: [] };
+  const notesPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'cont-notes-')), 'n.json');
+  h.run = () => continueEndedJobs({ nowMs: T1184_NOW, deps: {
+    readEntriesFn: () => entries,
+    appendEntryFn: (e) => { h.appended.push(e); },
+    spawnResumeFn: (d) => { h.spawned.push(d); return '/tmp/log'; },
+    reportFn: (r) => { h.reports.push(r); },
+    diskAdmitsFn: () => ({ ok: true }),
+    cardClosedFn: async () => false,
+    commentFn: async (t, b) => { h.comments.push(b); },
+    readLeaseFn: () => null, leaseLiveFn: () => false,
+    isBranchLandedFn: () => false, isWorkspaceRecoverableFn: () => true,
+    notesPath, ...over,
+  } });
+  return h;
+}
 
-test('collectTimeoutResumeCandidates: a recent timeout with sessionId+cwd is resumable', () => {
-  const out = collectTimeoutResumeCandidates([spawned(7, 'j1'), timedOut(7, 'j1')], { nowMs: T1184_NOW });
-  assert.equal(out.length, 1);
-  assert.equal(out[0].jobId, 'j1');
-  assert.equal(out[0].sessionId, 'sess-j1');
+test('continueEndedJobs: a timeout gets job-retried then a detached resume with its kind', async () => {
+  const h = contHarness([spawned(7, 'j1'), timedOut(7, 'j1')]);
+  await h.run();
+  assert.equal(h.appended.length, 1);
+  assert.equal(h.appended[0].event, 'job-retried');
+  assert.equal(h.appended[0].jobId, 'j1');
+  assert.equal(h.spawned.length, 1);
+  assert.equal(h.spawned[0].kind, 'timeout');
+  assert.equal(h.spawned[0].sessionId, 'sess-j1');
 });
 
-test('collectTimeoutResumeCandidates: pre-#1184 entries (no sessionId/cwd) are unresumable', () => {
-  const bare = { event: 'job-failed', stage: 'timeout', taskId: '7', jobId: 'j1', ts: tsAgo(1) };
-  assert.equal(collectTimeoutResumeCandidates([spawned(7, 'j1'), bare], { nowMs: T1184_NOW }).length, 0);
+test('continueEndedJobs: low disk defers WITHOUT writing job-retried (BRO-8455 never repeats)', async () => {
+  const h = contHarness([spawned(7, 'j1'), timedOut(7, 'j1')], { diskAdmitsFn: () => ({ ok: false, detail: 'Storage deferred: 20.1 GiB free' }) });
+  await h.run();
+  assert.equal(h.appended.length, 0);
+  assert.equal(h.spawned.length, 0);
+  assert.ok(h.reports.some((r) => r.kind === 'continuation-deferred-disk'), JSON.stringify(h.reports));
 });
 
-test('collectTimeoutResumeCandidates: one resume per job — a RETRIED jobId never re-resumes', () => {
-  const entries = [spawned(7, 'j1'), timedOut(7, 'j1'),
-    { event: 'job-retried', taskId: '7', jobId: 'j1', ts: tsAgo(0.5) }];
-  assert.equal(collectTimeoutResumeCandidates(entries, { nowMs: T1184_NOW }).length, 0);
-});
-
-test('collectTimeoutResumeCandidates: per-task resume cap — a card that keeps timing out parks', () => {
-  const entries = [];
-  for (let i = 0; i < MAX_RESUME_PER_TASK; i++) {
-    entries.push({ event: 'job-retried', taskId: '7', jobId: `old-${i}`, ts: tsAgo(10 + i) });
+test('continueEndedJobs: closed card, unknown card and live lease all defer visibly', async () => {
+  for (const [over, kind] of [
+    [{ cardClosedFn: async () => true }, 'continuation-skipped-closed'],
+    [{ cardClosedFn: async () => null }, 'continuation-deferred-linear'],
+    [{ leaseLiveFn: () => true }, 'continuation-deferred-lease'],
+  ]) {
+    const h = contHarness([spawned(7, 'j1'), timedOut(7, 'j1')], over);
+    await h.run();
+    assert.equal(h.spawned.length, 0, kind);
+    assert.ok(h.reports.some((r) => r.kind === kind), `${kind}: ${JSON.stringify(h.reports)}`);
   }
-  entries.push(spawned(7, 'jN'), timedOut(7, 'jN'));
-  assert.equal(collectTimeoutResumeCandidates(entries, { nowMs: T1184_NOW }).length, 0,
-    `task with ${MAX_RESUME_PER_TASK} prior resumes must not get another`);
 });
 
-test('collectTimeoutResumeCandidates: stale timeouts (outside lookback) are worktree-gc territory', () => {
-  assert.equal(collectTimeoutResumeCandidates([spawned(7, 'j1', 50), timedOut(7, 'j1', 49)], { nowMs: T1184_NOW }).length, 0);
+test('continueEndedJobs: an unresumable job is reported and noted on the card once', async () => {
+  const bare = { event: 'job-failed', stage: 'timeout', taskId: 'linear:BRO-1', jobId: 'j1', ts: tsAgo(1) };
+  const h = contHarness([{ ...spawned('linear:BRO-1', 'j1'), cwd: undefined }, bare]);
+  await h.run();
+  await h.run();
+  assert.equal(h.spawned.length, 0);
+  assert.equal(h.comments.length, 1, 'card note is sent once, not every tick');
+  assert.equal(h.reports.filter((r) => r.kind === 'continuation-unresumable').length, 1, 'report row deduped');
 });
 
-test('collectTimeoutResumeCandidates: non-timeout failures are never resumed', () => {
-  const err = { ...timedOut(7, 'j1'), stage: 'implementer-error' };
-  assert.equal(collectTimeoutResumeCandidates([spawned(7, 'j1'), err], { nowMs: T1184_NOW }).length, 0);
+test('continueEndedJobs: per-tick budget is shared with the orphan path', async () => {
+  const entries = [];
+  for (let i = 0; i < MAX_RETRIES_PER_TICK + 2; i++) entries.push(spawned(10 + i, `j${i}`), timedOut(10 + i, `j${i}`));
+  const h = contHarness(entries);
+  await h.run();
+  assert.equal(h.spawned.length, MAX_RETRIES_PER_TICK);
 });
 
 // ── sweepUntrackedInProgress (task #1184 S2) ───────────────────────────────

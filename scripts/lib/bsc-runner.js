@@ -393,8 +393,18 @@ function buildBudgetPreamble(timeoutMs) {
     + `for a new check, gate or rule, its dry run over real past inputs and hit rate> (or NO-EFFECT-CHECK: <reason>).\n\n`;
 }
 
+// BRO-8969: BSC_JOB_TIMEOUT_MIN shortens the wall clock of a job launched from
+// a shell that sets it, so the timeout -> automatic continuation path can be
+// proven on a real job in minutes instead of 2h. Only the default changes (an
+// explicit opts.timeoutMs wins), and bsc-reconcile's continuation runs under
+// launchd without it, so the continuation gets the full budget.
+function envJobTimeoutMs(env = process.env) {
+  const min = Number(env.BSC_JOB_TIMEOUT_MIN);
+  return Number.isFinite(min) && min >= 1 ? Math.round(min * 60000) : null;
+}
+
 async function runJob(opts) {
-  const { taskId, subject = '', prompt, model, isolate = true, timeoutMs = DEFAULT_JOB_TIMEOUT_MS, graceMs, resumeSessionId, killSwitchEnv = 'BSC_RUNNER_DISABLED', isAliveFn } = opts;
+  const { taskId, subject = '', prompt, model, isolate = true, timeoutMs = envJobTimeoutMs() || DEFAULT_JOB_TIMEOUT_MS, graceMs, resumeSessionId, killSwitchEnv = 'BSC_RUNNER_DISABLED', isAliveFn } = opts;
   // Each DISPATCHER is governed by its own kill switch at the runner level
   // (BRO-286): bsc-next-path callers keep the default; linear-next.js passes
   // killSwitchEnv:'LINEAR_NEXT_DISABLED'. Without this, the morning-digest
@@ -637,5 +647,5 @@ module.exports = {
   gitSafeJobId, provisionJobWorktree,
   runJob, shouldRefuseForMemory, currentMemoryVerdict, acquireLease, releaseLease, readLease, updateLease, pidLooksLikeClaude, pidStartedNear, leaseLooksLive, PID_NULL_GRACE_MS,
   LEASE_ROOT, LOG_ROOT, REPO, leaseDir, leaseFile,
-  DEFAULT_JOB_TIMEOUT_MS, buildBudgetPreamble, parseDispatchFloorGB, freeDiskGB, routeDiskPressureAlert,
+  DEFAULT_JOB_TIMEOUT_MS, envJobTimeoutMs, buildBudgetPreamble, parseDispatchFloorGB, freeDiskGB, routeDiskPressureAlert,
 };

@@ -146,41 +146,148 @@ function retriesInLast24h(entries) {
   return entries.filter(e => e.event === ledger.JOB_EVENTS.RETRIED && Date.parse(e.ts) > cutoff).length;
 }
 
-// ── Timed-out job resume candidates (task #1184 S1) ─────────────────────────
-// A job-failed entry with stage 'timeout' now carries sessionId + cwd
-// (bsc-runner keeps the worktree on timeout for exactly this). Those are
-// resumable: the transcript is on disk, the WIP is in the kept worktree.
-// Pure + exported for tests. Caps:
-//  - per-job: one resume ever (a RETRIED entry for the jobId, same rule as
-//    the orphan path)
-//  - per-task: MAX_RESUME_PER_TASK total RETRIED entries — a card that can't
-//    finish in (1 + N) × 120 min is not time-starved, it's a bad brief; more
-//    sessions won't fix it and attempt-memory should park it instead.
-//  - lookback 24h: older timeouts predate today's queue state; their
-//    worktrees belong to worktree-gc, not resurrection.
-const MAX_RESUME_PER_TASK = 2;
-const RESUME_LOOKBACK_MS = 24 * 3600 * 1000;
+// ── Continue ended headless jobs (task #1184 S1, BRO-8969) ─────────────────
+// Which jobs to continue is decided in scripts/lib/job-continuation.js (pure,
+// tests/unit/job-continuation.test.mjs). This tick does the I/O: disk check,
+// card-closed check, the job-retried row, the detached resume, report rows.
+// Before BRO-8969 only timeouts were resumed, a resume refused for low disk
+// was never retried, and every skip was silent; 31 stranded, 11 failed and 13
+// timed-out jobs in two weeks were left for the owner to discover.
+const jobContinuation = require('./lib/job-continuation.js');
+const CONTINUATION_NOTES_PATH = path.join(REPO, 'data', 'audit', 'job-continuation-notes.json');
+const CONTINUATION_NOTE_EVERY_MS = 6 * 3600 * 1000;
 
-function collectTimeoutResumeCandidates(entries, { nowMs, lookbackMs = RESUME_LOOKBACK_MS, maxResumePerTask = MAX_RESUME_PER_TASK } = {}) {
-  if (!Number.isFinite(nowMs)) throw new Error('collectTimeoutResumeCandidates requires nowMs');
-  const retriedJobIds = new Set(entries.filter(e => e.event === ledger.JOB_EVENTS.RETRIED).map(e => e.jobId));
-  const retriesByTask = new Map();
-  for (const e of entries) {
-    if (e.event !== ledger.JOB_EVENTS.RETRIED) continue;
-    const id = String(e.taskId);
-    retriesByTask.set(id, (retriesByTask.get(id) || 0) + 1);
+// Same two admission checks runJob applies (bsc-runner.js disk floor, then the
+// machine-wide storage budget), so a continuation is only handed out when the
+// resume child would actually be admitted. Refused here = no job-retried row,
+// so nothing is used up and the next tick tries again.
+function diskAdmitsContinuation() {
+  const runner = require('./lib/bsc-runner.js');
+  const { shouldRefuseDispatch } = require('./lib/worktree-gc-reclaim.js');
+  const floorGB = runner.parseDispatchFloorGB(process.env.BSC_DISPATCH_DISK_FLOOR_GB);
+  const freeGB = runner.freeDiskGB(REPO);
+  if (freeGB !== null && shouldRefuseDispatch({ freeGB, floorGB })) return { ok: false, detail: `disk free ${freeGB.toFixed(1)}GB < floor ${floorGB}GB` };
+  try {
+    const release = require('./lib/mac-storage-budget.js').acquireStorage({ directory: REPO, sizeGiB: 4, floorGiB: floorGB });
+    release();
+  } catch (e) { return { ok: false, detail: String(e.message).split('\n')[0] }; }
+  return { ok: true };
+}
+
+// A stranded job's branch is on origin/main under rebased shas, and its
+// worktree (if still there) holds no meaningful uncommitted change.
+function strandedBranchLanded(job) {
+  const hud = require('./lib/headless-unlanded-detection.js');
+  const retired = hud.retiredJobBranchCheckout(job.cwd);
+  if (!retired) return false;
+  try {
+    if (fs.existsSync(job.cwd)) {
+      const porcelain = spawnSync('git', ['-C', job.cwd, 'status', '--porcelain'], { encoding: 'utf8', timeout: 20000 });
+      if (porcelain.status !== 0 || hud.hasMeaningfulDirt(porcelain.stdout)) return false;
+    }
+    return hud.branchLandedDespiteRebase({ repo: retired.repo, branch: retired.branch, tips: hud.recentLandingTips(retired.repo) }).landed;
+  } catch { return false; }
+}
+
+function workspaceRecoverable(job) {
+  return fs.existsSync(job.cwd) || !!require('./lib/headless-unlanded-detection.js').retiredJobBranchCheckout(job.cwd);
+}
+
+// Linear card closed (Done/Canceled/Duplicate)? null = could not tell; the
+// caller then skips (never continue a card whose state is unknown).
+async function linearCardClosed(taskId) {
+  const m = /^linear:(BRO-\d+)$/.exec(String(taskId));
+  if (!m) return false; // local task ids have no Linear card
+  try {
+    const { graphql } = require('./lib/linear-client.js');
+    const { issue } = await graphql('query($id:String!){issue(id:$id){state{type}}}', { id: m[1] }, { timeoutMs: 10000, maxAttempts: 1 });
+    const type = issue && issue.state && issue.state.type;
+    return ['completed', 'canceled', 'duplicate'].includes(type);
+  } catch { return null; }
+}
+
+async function postCardComment(taskId, body) {
+  const m = /^linear:(BRO-\d+)$/.exec(String(taskId));
+  if (!m) return;
+  try {
+    const c = require('./lib/linear-client.js');
+    const issue = await c.getIssue(m[1]);
+    if (issue && issue.id) await c.createComment(issue.id, body);
+  } catch (e) { console.error(`[bsc-reconcile] card comment failed for ${taskId}: ${e.message}`); }
+}
+
+function readNotes(p) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return {}; } }
+function writeNotes(p, notes) {
+  try { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify(notes)); } catch (e) { console.error(`[bsc-reconcile] notes write failed: ${e.message}`); }
+}
+
+/**
+ * One pass: plan, then act on each decision. Deps injectable for tests.
+ * Draws from the SAME 24h retry budget as the orphan path in main().
+ */
+async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
+  const {
+    readEntriesFn = ledger.readEntries,
+    appendEntryFn = (e) => ledger.appendEntry(e),
+    spawnResumeFn = spawnDetachedResume,
+    reportFn = report,
+    diskAdmitsFn = diskAdmitsContinuation,
+    cardClosedFn = linearCardClosed,
+    commentFn = postCardComment,
+    readLeaseFn = readLease,
+    leaseLiveFn = leaseLooksLive,
+    isBranchLandedFn = strandedBranchLanded,
+    isWorkspaceRecoverableFn = workspaceRecoverable,
+    notesPath = CONTINUATION_NOTES_PATH,
+  } = deps;
+  const entries = readEntriesFn();
+  const decisions = jobContinuation.planContinuations(entries, {
+    nowMs, isBranchLanded: isBranchLandedFn, isWorkspaceRecoverable: isWorkspaceRecoverableFn,
+  });
+  const notes = readNotes(notesPath);
+  // Each (job, outcome) is reported at most once per 6h; the card note for a
+  // job the runner gives up on goes out once, ever.
+  const noteOnce = (key, everyMs, fn) => {
+    const last = notes[key] || 0;
+    if (everyMs === Infinity ? last : nowMs - last < everyMs) return false;
+    notes[key] = nowMs; fn(); return true;
+  };
+  let budget = Math.min(MAX_RETRIES_PER_TICK, MAX_RETRIES_PER_DAY - retriesInLast24h(entries));
+  let disk = null;
+  const acted = [];
+  for (const d of decisions) {
+    const say = (kind, detail) => noteOnce(`${d.jobId}|${kind}`, CONTINUATION_NOTE_EVERY_MS,
+      () => reportFn({ kind, taskId: d.taskId, jobId: d.jobId, detail }));
+    if (d.action === 'pending') continue;
+    if (d.action !== 'continue') {
+      say(`continuation-${d.action}`, `${d.kind} job for task #${d.taskId} not continued: ${d.reason}`);
+      if (d.action !== 'landed' && await cardClosedFn(d.taskId) === false) {
+        const body = `Headless job ${d.jobId} ended ${d.kind} and the runner will not continue it: ${d.reason}. `
+          + `Worktree: ${d.cwd || 'none'}. Session: ${d.sessionId || 'none'}. Check the branch for unlanded work before redoing it. (BRO-8969)`;
+        if (noteOnce(`${d.jobId}|card-note`, Infinity, () => {})) await commentFn(d.taskId, body);
+      }
+      acted.push(d);
+      continue;
+    }
+    if (budget <= 0) { say('continuation-deferred-budget', `retry budget used (tick ${MAX_RETRIES_PER_TICK}, day ${MAX_RETRIES_PER_DAY}); ${d.kind} job for task #${d.taskId} waits`); continue; }
+    const lease = readLeaseFn(d.taskId);
+    if (leaseLiveFn(lease)) { say('continuation-deferred-lease', `task #${d.taskId} has a live lease (${(lease && lease.jobId) || 'unknown job'}); continuing later`); continue; }
+    const closed = await cardClosedFn(d.taskId);
+    if (closed === true) { say('continuation-skipped-closed', `card for task #${d.taskId} is closed; ${d.kind} job not continued`); continue; }
+    if (closed === null) { say('continuation-deferred-linear', `could not read the card for task #${d.taskId}; continuing later`); continue; }
+    if (!disk) disk = diskAdmitsFn();
+    if (!disk.ok) { say('continuation-deferred-disk', `${disk.detail}; ${d.kind} job for task #${d.taskId} waits for disk to free`); continue; }
+    budget--;
+    // job-retried BEFORE spawn (terminal for the old jobId): a concurrent sweep
+    // between the append and the spawn must see the old job as handed out. If
+    // the child is then refused, job-continuation re-arms it after START_GRACE_MS.
+    appendEntryFn({ event: ledger.JOB_EVENTS.RETRIED, taskId: d.taskId, jobId: d.jobId, sessionId: d.sessionId, kind: d.kind });
+    const logPath = spawnResumeFn(d);
+    reportFn({ kind: `${d.kind}-resume`, taskId: d.taskId, jobId: d.jobId, detail: `continuing ${d.kind} session ${d.sessionId} for task #${d.taskId} in ${d.cwd} (${d.reason}; detached; log: ${logPath})` });
+    acted.push(d);
   }
-  const out = [];
-  for (const job of ledger.foldJobs(entries).values()) {
-    if (job.event !== ledger.JOB_EVENTS.FAILED || job.stage !== 'timeout') continue;
-    if (!job.sessionId || !job.cwd) continue; // pre-#1184 entries: unresumable
-    if (retriedJobIds.has(job.jobId)) continue;
-    if ((retriesByTask.get(String(job.taskId)) || 0) >= maxResumePerTask) continue;
-    const ts = Date.parse(job.ts || '');
-    if (!Number.isFinite(ts) || nowMs - ts > lookbackMs) continue;
-    out.push(job);
-  }
-  return out.sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
+  writeNotes(notesPath, notes);
+  return { decisions, acted };
 }
 
 // Detached on purpose — a resume runs on the full job budget (2h), and this
@@ -194,7 +301,8 @@ function spawnDetachedResume(job) {
   const logPath = path.join(LOG_ROOT, `resume-${job.taskId}-${Date.now()}.log`);
   const logFd = fs.openSync(logPath, 'a');
   const args = [path.join(REPO, 'scripts', 'resume-headless-job.js'),
-    '--task', String(job.taskId), '--session', String(job.sessionId), '--cwd', String(job.cwd)];
+    '--task', String(job.taskId), '--session', String(job.sessionId), '--cwd', String(job.cwd),
+    '--kind', String(job.kind || 'timeout')];
   if (job.model) args.push('--model', String(job.model));
   const child = require('child_process').spawn('node', args,
     { cwd: REPO, detached: true, stdio: ['ignore', logFd, logFd] });
@@ -1586,27 +1694,15 @@ async function main() {
     }
   }
 
-  // Timed-out job resume (task #1184 S1) — same env gate and 24h retry budget
-  // as the orphan path above, but spawned DETACHED (a resume runs on the full
-  // 2h job budget; awaiting it here would block this 5-min tick for hours).
+  // Continue ended headless jobs (task #1184 S1, BRO-8969): timeouts, stranded
+  // and stopped-short jobs. Same env gate and 24h retry budget as the orphan
+  // path above, spawned DETACHED (a resume runs on the full job budget;
+  // awaiting it here would block this 5-min tick for hours).
   if (process.env.BSC_RECONCILE_RETRY === '1' && !DRY) {
-    const entriesNow = ledger.readEntries();
-    const dayCount = retriesInLast24h(entriesNow);
-    let budget = Math.min(MAX_RETRIES_PER_TICK, MAX_RETRIES_PER_DAY - dayCount);
-    for (const job of collectTimeoutResumeCandidates(entriesNow, { nowMs: Date.now() })) {
-      if (budget <= 0) break;
-      if (!fs.existsSync(job.cwd)) continue; // worktree already GC'd — unresumable
-      const lease = readLease(job.taskId);
-      if (leaseLooksLive(lease)) continue; // something live holds this task
-      budget--;
-      // RETRIED before spawn (terminal for the old jobId) — the same
-      // ordering rule every two-write path in dispatch-ledger.js follows: a
-      // concurrent sweep between the append and the spawn must see the old
-      // job as reconciled, never as a fresh orphan.
-      ledger.appendEntry({ event: ledger.JOB_EVENTS.RETRIED, taskId: job.taskId, jobId: job.jobId, sessionId: job.sessionId });
-      const logPath = spawnDetachedResume(job);
-      report({ kind: 'timeout-resume', taskId: job.taskId, jobId: job.jobId, detail: `resuming timed-out session ${job.sessionId} for task #${job.taskId} in ${job.cwd} (detached; log: ${logPath})` });
-    }
+    try {
+      const { acted } = await continueEndedJobs();
+      if (acted.length) console.log(`[bsc-reconcile] continuation decisions acted on: ${acted.length}`);
+    } catch (e) { console.error(`[bsc-reconcile] continuation pass crashed (non-fatal): ${e.message}`); }
   }
 
   // Sweep stale lease dirs (task has no open job → nothing should hold it).
@@ -1761,4 +1857,4 @@ if (require.main === module) {
   main().catch(err => { console.error('bsc-reconcile crashed:', err); process.exit(1); });
 }
 
-module.exports = { main, runRedFirstPassBounded, RED_FIRST_TIMEOUT_MS, retriesInLast24h, reconcileTaskSessions, reconcileStalledTasks, reconcileFlaglessSessions, reconcileCardDrift, redispatchArgv, stallRedispatchArgv, STALL_EVENT, STALL_COOLDOWN_MS, MAX_STALL_ATTEMPTS_PER_TASK, USAGE, REPORT_PATH, MAX_RETRIES_PER_TICK, MAX_RETRIES_PER_DAY, MAX_REDISPATCH_PER_TICK, MAX_REVIVE_PER_TICK, collectTimeoutResumeCandidates, MAX_RESUME_PER_TASK, RESUME_LOOKBACK_MS, sweepUntrackedInProgress, UNTRACKED_SWEEP_STATE_PATH, stripOwnParkNote, UNTRACKED_MARKER, OUTCOME_PARK_MARKER, sweepOrphanedJobs, GRACE_MS, sweepLinearStartedZombies, sweepOrphanedLinearInFlight, LINEAR_ZOMBIE_SWEEP_STATE_PATH, LINEAR_ZOMBIE_LEDGER_PATH, LINEAR_ZOMBIE_MAX_RESETS_PER_DAY, LINEAR_ZOMBIE_MAX_DONES_PER_DAY, readLinearZombieLedger };
+module.exports = { main, runRedFirstPassBounded, RED_FIRST_TIMEOUT_MS, retriesInLast24h, reconcileTaskSessions, reconcileStalledTasks, reconcileFlaglessSessions, reconcileCardDrift, redispatchArgv, stallRedispatchArgv, STALL_EVENT, STALL_COOLDOWN_MS, MAX_STALL_ATTEMPTS_PER_TASK, USAGE, REPORT_PATH, MAX_RETRIES_PER_TICK, MAX_RETRIES_PER_DAY, MAX_REDISPATCH_PER_TICK, MAX_REVIVE_PER_TICK, continueEndedJobs, sweepUntrackedInProgress, UNTRACKED_SWEEP_STATE_PATH, stripOwnParkNote, UNTRACKED_MARKER, OUTCOME_PARK_MARKER, sweepOrphanedJobs, GRACE_MS, sweepLinearStartedZombies, sweepOrphanedLinearInFlight, LINEAR_ZOMBIE_SWEEP_STATE_PATH, LINEAR_ZOMBIE_LEDGER_PATH, LINEAR_ZOMBIE_MAX_RESETS_PER_DAY, LINEAR_ZOMBIE_MAX_DONES_PER_DAY, readLinearZombieLedger };
