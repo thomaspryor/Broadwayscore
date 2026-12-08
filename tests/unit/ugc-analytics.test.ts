@@ -195,6 +195,36 @@ test('a function 500 body.details reaches PostHog and Sentry (BRO-8972: a bare "
   }
 });
 
+// BRO-8972: the 500 body's `details` must never throw or leak a bad type into the payloads.
+// Uses a real HTTP server and the real fetch (no mocked Response), so the body parse is the runtime path.
+for (const [label, details, expectProps, expectSentry] of [
+  ['missing', undefined, undefined, null],
+  ['empty string', '', undefined, null],
+  ['number (non-string)', 42, undefined, null],
+  ['object (non-string)', { a: 1 }, undefined, null],
+  ['long string is cut to 200 in PostHog', 'x'.repeat(500), 'x'.repeat(200), 'x'.repeat(500)],
+] as Array<[string, unknown, string | undefined, string | null]>) {
+  test(`instrumentedFetch against a real server answering 500 with details ${label}: no throw, right payloads`, async () => {
+    const http = await import('node:http');
+    const server = http.createServer((_req, res) => {
+      res.writeHead(500, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'internal', code: `det-${label}`, ...(details === undefined ? {} : { details }) }));
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    try {
+      const { port } = server.address() as { port: number };
+      const res = await ugc.instrumentedFetch(`http://127.0.0.1:${port}/functions/v1/mezzanine-search`, { method: 'POST' });
+      assert.equal(res.status, 500, 'caller still gets the response');
+      const err = captured.find((c) => c.event === 'ugc_error');
+      assert.ok(err, 'ugc_error captured');
+      assert.equal(err.props.error_details, expectProps);
+      assert.equal((sentryCalls[0].ctx.extra as Record<string, unknown>).details, expectSentry);
+    } finally {
+      await new Promise((r) => server.close(r));
+    }
+  });
+}
+
 test('instrumentedFetch reports network failures but not aborts, and rethrows both', async () => {
   const realFetch = globalThis.fetch;
   try {

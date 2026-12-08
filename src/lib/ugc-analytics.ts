@@ -227,7 +227,7 @@ export function reportUgcError(op: string, info: UgcErrorInfo, extra: UgcProps =
     err.name = 'UgcError';
     sentry.captureException(err, {
       tags: { ugc_op: op, ugc_code: code },
-      extra: { message: info.message, status: info.status ?? null, details: info.details ?? null, ...clean(extra) },
+      extra: { message: info.message, status: info.status ?? null, details: info.details || null, ...clean(extra) },
       fingerprint: ['ugc', op, code],
     });
   } catch {
