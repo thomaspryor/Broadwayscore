@@ -82,6 +82,7 @@ const {
   mergeAlwaysOnOutlets,
   parseRssFeed,
   feedItemCritic,
+  collisionBylineRetry, // BRO-7821
   looksLikeFeed,
   looksLikeSitemap,
   parseWpApiPosts,
@@ -1557,7 +1558,21 @@ async function main() {
           : { censusDry, itemDry };
         // BRO-7471: a cross-show article names one critic too; SERP/census items carry no byline (null → Unknown).
         const feedCritic = fromFeed && !viaCensus ? feedItemCritic(outletId, { description, author }) : null;
-        const result = createStub(show.id, outletId, displayName, url, headline, stubDate, isMultiShow, nytCriticsPick, showMode.itemDry, stubCriticName(show.id, outletId, feedCritic, url));
+        let result = createStub(show.id, outletId, displayName, url, headline, stubDate, isMultiShow, nytCriticsPick, showMode.itemDry, stubCriticName(show.id, outletId, feedCritic, url));
+        // BRO-7821: the unknown slot is held by a flagged file with another url. An item naming this show's own
+        // house is filed under the critic read from its page instead of waiting for the sweep.
+        if (result && result.action === 'skipped' && result.reason === 'flagged-filename-collision' && !showMode.censusDry
+            && !isSameUrlFlaggedTarget(show.id, outletId, url)) {
+          const retry = await collisionBylineRetry({
+            show, url, headline,
+            // Plain fetch only: a refused item recurs every run, so this must never spend paid fetches.
+            fetchHtml: (u) => fetchSimple(u, 20000),
+            slotCritic: (name) => stubCriticName(show.id, outletId, name, url),
+            write: (critic) => createStub(show.id, outletId, displayName, url, headline, stubDate, isMultiShow, nytCriticsPick, showMode.itemDry, critic),
+          });
+          console.log(`  Collision retry (BRO-7821) ${show.id}/${outletId}: ${retry.retried ? `page byline "${retry.criticName}" → ${retry.result && retry.result.action}` : `not retried (${retry.reason})`}`);
+          if (retry.retried && retry.result) result = retry.result;
+        }
         if (viaCensus && result && result.action === 'new') {
           console.log(`  CENSUS ${!showMode.itemDry ? 'added' : 'would-add'}: ${show.id} / ${outletId}: ${url}`);
           if (!showMode.itemDry) censusStats.added++; else censusStats.wouldAdd++;
