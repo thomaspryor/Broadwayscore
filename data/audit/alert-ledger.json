@@ -51046,13 +51046,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-08T13:19:59.109Z",
+      "lastSeen": "2026-12-08T14:03:16.980Z",
       "lastNotifiedAt": "2026-12-07T21:36:10.130Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8776",
-      "silentRefires": 54
+      "silentRefires": 55
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -54818,13 +54818,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-08T13:19:59.130Z",
+      "lastSeen": "2026-12-08T14:03:17.003Z",
       "lastNotifiedAt": "2026-12-08T09:49:01.869Z",
       "lastSurfacedAt": "2026-12-08T09:49:01.869Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 11
+      "silentRefires": 12
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -56424,13 +56424,13 @@
       "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
       "firstSeen": "2026-12-07T19:26:21.946Z",
       "incidentOpenedAt": "2026-12-07T19:26:21.946Z",
-      "lastSeen": "2026-12-08T13:19:59.084Z",
+      "lastSeen": "2026-12-08T14:03:16.953Z",
       "lastNotifiedAt": "2026-12-07T19:26:21.946Z",
       "lastSurfacedAt": "2026-12-07T19:26:21.946Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 62
+      "silentRefires": 63
     },
     "land:land/bro-8920": {
       "status": "open",
@@ -57041,6 +57041,19 @@
       "lastSeen": "2026-12-08T13:22:05.546Z",
       "lastNotifiedAt": "2026-12-08T13:22:05.546Z",
       "lastSurfacedAt": "2026-12-08T13:22:05.546Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/codex-bro-8984": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/codex-bro-8984",
+      "firstSeen": "2026-12-08T14:03:16.847Z",
+      "incidentOpenedAt": "2026-12-08T14:03:16.847Z",
+      "lastSeen": "2026-12-08T14:03:16.847Z",
+      "lastNotifiedAt": "2026-12-08T14:03:16.847Z",
+      "lastSurfacedAt": "2026-12-08T14:03:16.847Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
