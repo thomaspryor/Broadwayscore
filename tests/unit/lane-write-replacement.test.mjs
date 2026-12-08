@@ -222,7 +222,7 @@ test('watchdog: a review counts only as a review row with the published score, n
 test('two-show replay of real press nights (Galileo + The Conversation): 0 lost lane writes with the carry, some without', async () => {
   const { replayGroup } = require('../../scripts/lib/show-refresh/group-replay.js');
   const { waves } = require('../../scripts/replay-lane-store-refresh.js');
-  const rec = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'audit', 'press-night', f), 'utf8'));
+  const rec = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'bro-9013', f), 'utf8'));
   const g = waves(rec('galileo-2026-2026-12-06.json'));
   const c = waves(rec('the-conversation-off-broadway-2026-2026-12-07.json'));
   for (const offsetMin of [0, 7, 20]) {
