@@ -40,7 +40,7 @@ const commits = git(['log', 'FETCH_HEAD', `--since=${since}`, '--format=%H %s'])
 // A commit without a readable ledger.json reads as null (reported as a problem below), not a tooling failure: `git` exits 2 on any error, so this
 // calls execFileSync itself (the review-skill test of 2026-12-08 found the old try/catch could never fire).
 const ledgerAt = (sha) => {
-  try { return JSON.parse(execFileSync('git', ['show', `${sha}:ledger.json`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; }
+  try { return JSON.parse(execFileSync('git', ['show', `${sha}:ledger.json`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 })); } catch { return null; }
 };
 
 const cleanCommits = commits

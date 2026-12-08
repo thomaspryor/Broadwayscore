@@ -18,6 +18,8 @@ test('a freeze commit without ledger.json fails the check instead of exiting as 
   try {
     const g = (cwd, ...args) => execFileSync('git', args, { cwd, stdio: 'pipe', env: ENV });
     g(dir, 'init', '-q', '--bare', 'origin.git');
+    const origin = path.join(dir, 'origin.git');
+    for (const [k, v] of [['gc.auto', '0'], ['gc.autoDetach', 'false'], ['maintenance.auto', 'false'], ['receive.autogc', 'false']]) g(origin, 'config', k, v);
     const work = path.join(dir, 'work');
     fs.mkdirSync(work);
     g(work, 'init', '-q');
