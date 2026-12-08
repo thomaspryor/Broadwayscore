@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
 
   const appId = Deno.env.get('MEZZANINE_APP_ID');
   const sessionToken = Deno.env.get('MEZZANINE_SESSION_TOKEN');
-  if (!appId || !sessionToken) return json(req, { ok: false, error: 'internal' }, 500);
+  if (!appId || !sessionToken) return json(req, { ok: false, error: 'internal', details: 'missing MEZZANINE secrets' }, 500);
 
   try {
     const { query: rawQuery, mezzShowId } = await req.json().catch(() => ({ query: '' }));

@@ -17,6 +17,31 @@ function upstreamError(message, cause) {
   return err;
 }
 
+
+/** Parse reports an expired/invalid session token as HTTP 400 with code 209
+ *  (not 401/403), so a bare status check files it as our own bug and answers
+ *  500. Read the Parse error body: auth codes are the handled upstream_auth
+ *  channel; any other 4xx stays a 500 but carries Parse's code and text so the
+ *  Sentry event says what failed (BRO-8972). */
+const PARSE_AUTH_CODES = new Set([209]);
+async function failFromResponse(res) {
+  let parseCode = null;
+  let parseText = '';
+  try {
+    const body = await res.clone().json();
+    parseCode = typeof body.code === 'number' ? body.code : null;
+    parseText = String(body.error || '').slice(0, 120);
+  } catch { /* non-JSON error body */ }
+  if (res.status === 401 || res.status === 403 || (parseCode !== null && PARSE_AUTH_CODES.has(parseCode))) {
+    const err = new Error(`Mezzanine auth failed (${res.status}${parseCode !== null ? `, code ${parseCode}` : ''})`);
+    err.authFailed = true;
+    return err;
+  }
+  const msg = `Mezzanine Parse API HTTP ${res.status}${parseCode !== null ? ` code ${parseCode}` : ''}${parseText ? `: ${parseText}` : ''}`;
+  if (res.status >= 500 || res.status === 429) return upstreamError(msg);
+  return new Error(msg); // other 4xx: our request is malformed, a real bug that must reach Sentry
+}
+
 async function queryParse(className, body, appId, sessionToken) {
   let res;
   try {
@@ -32,16 +57,7 @@ async function queryParse(className, body, appId, sessionToken) {
   } catch (e) {
     throw upstreamError(`Mezzanine Parse API unreachable: ${e instanceof Error ? e.message : String(e)}`, e);
   }
-  if (res.status === 401 || res.status === 403) {
-    const err = new Error(`Mezzanine auth failed (${res.status})`);
-    err.authFailed = true;
-    throw err;
-  }
-  if (!res.ok) {
-    const msg = `Mezzanine Parse API HTTP ${res.status}`;
-    if (res.status >= 500 || res.status === 429) throw upstreamError(msg);
-    throw new Error(msg); // other 4xx: our request is malformed, a real bug that must reach Sentry
-  }
+  if (!res.ok) throw await failFromResponse(res);
   let json;
   try {
     json = await res.json();
@@ -61,7 +77,10 @@ async function queryParse(className, body, appId, sessionToken) {
 export function errorOutcome(e) {
   if (e && e.authFailed) return { status: 200, body: { ok: false, error: 'upstream_auth' } };
   if (e && e.upstreamFailed) return { status: 200, body: { ok: false, error: 'upstream_unavailable' } };
-  return { status: 500, body: { ok: false, error: 'internal' } };
+  // `details` rides to Sentry via the client's instrumentedFetch, so a 500 names
+  // its cause instead of a bare "internal" (BRO-8972: four 500s, cause unknowable).
+  const details = e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 200) : String(e).slice(0, 200);
+  return { status: 500, body: { ok: false, error: 'internal', details } };
 }
 
 /** Search Shows by normalized (searchableName) title substring. */
@@ -93,17 +112,8 @@ export async function getShow(showObjectId, appId, sessionToken) {
   } catch (e) {
     throw upstreamError(`Mezzanine Parse API unreachable: ${e instanceof Error ? e.message : String(e)}`, e);
   }
-  if (res.status === 401 || res.status === 403) {
-    const err = new Error(`Mezzanine auth failed (${res.status})`);
-    err.authFailed = true;
-    throw err;
-  }
   if (res.status === 404) return null;
-  if (!res.ok) {
-    const msg = `Mezzanine Parse API HTTP ${res.status}`;
-    if (res.status >= 500 || res.status === 429) throw upstreamError(msg);
-    throw new Error(msg); // other 4xx: our request is malformed, a real bug that must reach Sentry
-  }
+  if (!res.ok) throw await failFromResponse(res);
   try {
     return await res.json();
   } catch (e) {
