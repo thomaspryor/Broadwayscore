@@ -224,5 +224,8 @@ async function main() {
   return errored.length || report.analysis.failed ? 1 : 0;
 }
 
-if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(1); });
+if (require.main === module) {
+  const { exitFlushed } = require('./lib/exit-flushed');
+  main().then((c) => exitFlushed(c), (e) => { console.error(e); exitFlushed(1); });
+}
 module.exports = { TARGETS, LIVE_FETCH_OPTS, toMarkdown, waybackUrl };
