@@ -717,7 +717,7 @@ const defaultEsc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
  * per-market tally over the snapshot's own range. A missing snapshot says
  * "not checked yet" (never silent); a stale one is flagged by the digest banner.
  */
-function renderOpeningGradesBlock(snapshot, { esc = defaultEsc, nowMs = Date.now(), lineDays = 7 } = {}) {
+function renderOpeningGradesBlock(snapshot, { esc = defaultEsc, nowMs = Date.now(), lineDays = 7, short = false, maxRows = 3 } = {}) {
   const title = 'Did each opening need a person this week?';
   if (!snapshot || !Array.isArray(snapshot.grades)) {
     return `<div style="margin:0 0 16px;font-size:14px;"><b>${title}</b> not checked yet (the daily grade has not run).</div>`;
@@ -728,13 +728,20 @@ function renderOpeningGradesBlock(snapshot, { esc = defaultEsc, nowMs = Date.now
     // opening week already ended (BRO-7161 F18: a closed week with nothing found is a finding).
     && (g.verdict !== 'no-reviews' || (g.known || 0) > 0 || g.windowClosed)
     && (g.verdict !== 'coverage-unknown' || g.windowClosed));
-  const rows = recent.map((g) => `<div style="margin:0 0 6px;font-size:14px;"><span style="color:${DOT[g.verdict] || '#999'};">&#9679;</span> ${esc(gradeLine(g))}</div>`).join('\n    ');
+  // BRO-7075 (owner: "still a wall of text"): the phone body names only the
+  // openings that needed a person (at most maxRows); clean ones and the rest
+  // go to the attached report, which renders this block in full.
+  const shown = short ? recent.filter((g) => g.verdict !== 'on-its-own').slice(0, maxRows) : recent;
+  const hidden = recent.length - shown.length;
+  const moreLine = short && hidden > 0
+    ? `<div style="margin:0 0 6px;font-size:14px;color:#555;">${hidden} more opening${hidden === 1 ? '' : 's'}${shown.length ? '' : ', all of which ran on their own'}: listed in the attached report.</div>` : '';
+  const rows = shown.map((g) => `<div style="margin:0 0 6px;font-size:14px;"><span style="color:${DOT[g.verdict] || '#999'};">&#9679;</span> ${esc(gradeLine(g))}</div>`).join('\n    ');
   const rawDays = Math.round((Date.parse(`${snapshot.to}T00:00:00Z`) - Date.parse(`${snapshot.from}T00:00:00Z`)) / 86400000);
   const days = Number.isFinite(rawDays) && rawDays >= 1 ? rawDays : 14;
   const tally = tallyLine(snapshot.summary || summarize(snapshot.grades), days);
   return `<div style="margin:0 0 16px;">
     <p style="font-size:14px;font-weight:700;margin:0 0 8px;">${title}</p>
-    ${rows || '<div style="margin:0 0 6px;font-size:14px;">No openings with reviews in the last week.</div>'}
+    ${rows || (moreLine ? '' : '<div style="margin:0 0 6px;font-size:14px;">No openings with reviews in the last week.</div>')}${moreLine}
     <div style="margin:0 0 8px;font-size:13px;color:#555;">${esc(tally)}</div>
   </div>`;
 }

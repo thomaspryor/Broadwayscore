@@ -674,21 +674,22 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   const decisionBlocksHtml = [
     renderNeedsAttentionBlock(view.decisionQueued),
     // "Needs You" tab triage (card #870) — the owner's own pending decisions.
-    sections.needsYou ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday }) : '',
+    sections.needsYou ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS }) : '',
     decisionsListLinkHtml(sections.needsYou),
     // Waiting on your approval (BRO-282) — Linear issues carrying the
     // 'awaiting-owner' label (work finished, blocked on a plain-language yes,
     // e.g. the /visual-qa pre-push gate). Distinct from "Needs your decision"
     // above (session-scoped cmux state, dies with the tab): this is
     // issue-scoped and survives the originating session closing.
-    sections.awaitingOwner ? renderNamedDigestBlock('Waiting on your approval', sections.awaitingOwner, { actionCards: true, showBanner: true, compactOld: !view.isMonday }) : '',
+    sections.awaitingOwner ? renderNamedDigestBlock('Waiting on your approval', sections.awaitingOwner, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS }) : '',
     // Parked in review (BRO-3376) — finished work waiting on the owner with
     // no opt-in marker; de-duplicated against awaitingOwner in buildOwnerView.
-    view.reviewQueue ? renderNamedDigestBlock('Review queue', view.reviewQueue, { actionCards: true, showBanner: true, compactOld: !view.isMonday }) : '',
+    view.reviewQueue ? renderNamedDigestBlock('Review queue', view.reviewQueue, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS }) : '',
   ].filter(Boolean).join('\n');
   // Last night's openings (BRO-6645): one grade per press night, reviews live
   // and opening-night emails ready. Nights with no openings render nothing.
   let lastNightHtml = '';
+  let openingGradesFullHtml = '';
   try {
     lastNightHtml = renderPressNightBlock(sections.pressNight, { esc, nowMs: now.getTime() }) || '';
   } catch (err) {
@@ -696,7 +697,9 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   }
   // Opening grades (BRO-7082): did each opening this week need a person or a Claude session.
   try {
-    lastNightHtml += renderOpeningGradesBlock(sections.openingGrades, { esc, nowMs: now.getTime() }) || '';
+    // BRO-7075: the body gets the short form; the full per-opening list rides in the attachment.
+    lastNightHtml += renderOpeningGradesBlock(sections.openingGrades, { esc, nowMs: now.getTime(), short: true }) || '';
+    openingGradesFullHtml = renderOpeningGradesBlock(sections.openingGrades, { esc, nowMs: now.getTime() }) || '';
   } catch (err) {
     console.error(`[digest] WARN opening-grades block failed: ${String(err.message).slice(0, 120)}`);
   }
@@ -716,7 +719,7 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   // Red alarms (dead fix loop, runner/relay/supervisor/watchdog, board gate) must
   // stay visible: they render above the <details>, never inside it.
   const alarms = [];
-  const collapsed = [renderBehindTheScenesLine(view)];
+  const collapsed = [renderBehindTheScenesLine(view), openingGradesFullHtml];
   // Board numbers (BRO-5482). `waiting` and `stuck` are the SAME numbers the sections
   // above/below use (view.decisions, stuckCount): never a second definition.
   if (boardNumbersData) {
@@ -996,6 +999,8 @@ function buildHtml(opts) { return buildHtmlParts(opts).full; }
 // below this size. One choke point instead of 60 inline styles: any smaller
 // font-size the renderers emit is raised here, and a test pins the floor.
 const { enforceTypeFloor: enforceBodyTypeFloor, MIN_FONT_PX: BODY_MIN_FONT_PX } = require('./lib/email-type-floor.js');
+// BRO-7075: per owner block, how many decision/approval cards render in full in the body.
+const BODY_MAX_FULL_CARDS = 3;
 const REPORT_ATTACHED_NOTE = 'The full board, spend and technical report is attached to this email (tap the attachment to open it).';
 const REPORT_NOT_ATTACHED_NOTE = 'The full board, spend and technical report could not be attached this morning.';
 

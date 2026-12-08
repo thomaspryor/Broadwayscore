@@ -1055,7 +1055,7 @@ function healthIssueCount(health) {
 // detail, url?}], moreCount } — routine FYI content, not errors/warnings, so
 // unlike renderHealthDigestBlock this never bumps the "N things to look at"
 // count; it's context, same tier as the overnight digest block below it.
-function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBanner = false, compactOld = false } = {}) {
+function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBanner = false, compactOld = false, maxFull = Infinity } = {}) {
   if (!snapshot) return '';
   // .filter(Boolean): a corrupted/partial snapshot write must not crash the
   // whole email render — same guard as renderHealthDigestBlock's queued items
@@ -1075,7 +1075,17 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
     // look like plain text.
     return `<div style="margin:0 0 14px;">
     <div style="font-size:13px;font-weight:700;color:#333;margin:0 0 8px;">${esc(label)}${showBanner && snapshot.bannerText ? `<span style="font-weight:400;color:#777;"> \u00b7 ${esc(snapshot.bannerText)}</span>` : ''}</div>
-    ${items.map((it) => renderActionCard(it, safeUrl, { compact: compactOld && it.ageDays >= 2 })).join('')}${more}${asOf}
+    ${(() => {
+    // BRO-7075: at most maxFull cards render in full (question, options, answer
+    // buttons); the rest are one line plus an Open button, so a 30-decision
+    // Monday is not a wall of option text on the owner's phone.
+    let full = 0;
+    return items.map((it) => {
+      const compact = (compactOld && it.ageDays >= 2) || full >= maxFull;
+      if (!compact) full += 1;
+      return renderActionCard(it, safeUrl, { compact });
+    }).join('');
+  })()}${more}${asOf}
   </div>`;
   }
   const rows = items.map(it => {

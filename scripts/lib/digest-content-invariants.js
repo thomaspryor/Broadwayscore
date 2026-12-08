@@ -208,7 +208,26 @@ function assertBodyInvariants(bodyHtml) {
     violations.push('technical report content leaked into the email body (it belongs in the attachment)');
   }
   if (/<details/i.test(html)) violations.push('email body uses <details>, which Gmail ignores');
+  const chars = bodyVisibleChars(html);
+  if (chars > BODY_TEXT_BUDGET) {
+    violations.push(`email body is ${chars} readable characters, over the ${BODY_TEXT_BUDGET} budget (a wall of text on a phone; move detail to the attachment)`);
+  }
   return { ok: violations.length === 0, violations };
 }
 
-module.exports = { assertBodyInvariants, assertDigestInvariants, extractActionUrls, countFixThisButtons, DISPATCH_HOST, FORBIDDEN_HEADINGS, OWNER_TOP_FORBIDDEN };
+/**
+ * BRO-7075: readable characters in the body (tags, styles and link targets stripped). The
+ * accepted short body on 2026-11-08 was about 3,800; by 2026-12-07 drift had it at 11,100.
+ */
+const BODY_TEXT_BUDGET = 8000;
+function bodyVisibleChars(html) {
+  const text = String(html || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z#0-9]+;/gi, 'x')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.length;
+}
+
+module.exports = { assertBodyInvariants, bodyVisibleChars, BODY_TEXT_BUDGET, assertDigestInvariants, extractActionUrls, countFixThisButtons, DISPATCH_HOST, FORBIDDEN_HEADINGS, OWNER_TOP_FORBIDDEN };
