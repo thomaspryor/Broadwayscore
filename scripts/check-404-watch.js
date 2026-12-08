@@ -23,6 +23,7 @@
 const fs = require('fs');
 const { analyze, renderSummary, ROUTE_FLOOD_ALERT } = require('./lib/four-oh-four-watch');
 const { exitFlushed } = require('./lib/exit-flushed');
+const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const PROJECT_ID = 'prj_wmBnDUrCQCwabIAYPbnMiIP3wg15'; // Broadway Scorecard (see vercel-deploy.yml)
 const DEFAULT_TEAM = 'team_zvgatcxkXdPbfhtHQMOnjpXo';
@@ -114,6 +115,10 @@ async function routeAlerts(result, meta, runUrl) {
 }
 
 async function main(argv = process.argv.slice(2), env = process.env) {
+  if (hasHelpFlag(argv)) {
+    console.log('Usage: node scripts/check-404-watch.js [--hours=24] [--dry-run] [--route-alerts] [--json=out.json] [--route-flood-alert=60]\nNeeds VERCEL_TOKEN. Exit 0 ran, 3 could not read the logs.');
+    return 0;
+  }
   const args = parseArgs(argv);
   const token = env.VERCEL_TOKEN;
   if (!token) { console.error('404-watch: VERCEL_TOKEN is not set'); return 3; }
