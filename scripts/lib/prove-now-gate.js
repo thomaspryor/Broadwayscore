@@ -26,8 +26,8 @@ const os = require('os');
 const path = require('path');
 const { RECHECK_AFTER_RE } = require('./recheck-stamp');
 
-// Flip to 'block' only in a reviewed commit, after --measure is hand-checked (BRO-9002).
-const PROVE_NOW_DEFAULT_MODE = 'advisory';
+// Armed 2026-12-08 (BRO-9003) after --measure was hand-sampled four times and the false-positive classes were fixed.
+const PROVE_NOW_DEFAULT_MODE = 'block';
 const ADVISORY_MARKER = 'PROVE-NOW-GATE: advisory would-refuse';
 const BLOCKABLE = new Set(['no-proof', 'unverified-proof', 'weak-block', 'late-recheck']);
 const DAY = 24 * 3600 * 1000;
@@ -51,6 +51,27 @@ const BLOCK_CATEGORY_RE = new RegExp([
   String.raw`\b(?:missing|no|without)\s+(?:the\s+|an?\s+)?(?:[\w-]+\s+)?(?:api\s+)?(?:keys?|tokens?|secrets?|access|credentials?)\b`,
   String.raw`\b(?:401|402|403|paywall)\b`,
   String.raw`\bthird[- ]party\b|\bapple\s+(?:review|approval)\b|\bapp store\b|\bcritics?\s+(?:publish|post|file|review)|\bembargo\b|\breviews?\s+(?:are\s+)?not\s+(?:yet\s+)?(?:published|out)\b`,
+].join('|'), 'i');
+// BRO-9003: a deferral that waits on a clock cannot be proven today: a quiet-period count ("needs 21 quiet days",
+// "passes once 21 days pass"), a soak window ("168h with no new fire"), N days after landing, or the system's own next
+// scheduled run. The phrase must name the clock; "later" or "next session" does not.
+// A report that hands the check to a later session or worker is a punt, whatever clock it also names.
+const HANDOFF_PUNT_RE = /\b(?:next|later|another|future)\s+(?:session|worker|agent|firing)\b|\bsomeone\s+(?:else\s+)?(?:will|should)\b/i;
+const TIME_GATE_RE = new RegExp([
+  String.raw`\bneeds?\s+\d+\s*(?:quiet\s+)?(?:days?|d)\b(?!\s+of\s+work)`,
+  String.raw`\b(?:passes|clears|resolves)\s+(?:only\s+)?(?:once|after|when)\s+\d+\s*(?:quiet\s+)?(?:days?|hours?|h)\b`,
+  String.raw`\b\d+\s*(?:days?|hours?|h)\s+(?:after|since)\s+(?:the\s+)?(?:land(?:ing|ed)?|fix|deploy|merge|opening)\b`,
+  String.raw`\b\d+\s*(?:days?|hours?|h)\s+(?:with|of)\s+no\s+(?:new\s+)?(?:fire|case|miss|alert|recurrence)`,
+  String.raw`\blast\s+case\s+\d+\s*d(?:ays?)?\s+ago,?\s+needs?\s+\d+\b`,
+  String.raw`\bfails?\s+only\s+on\s+time\b`,
+  String.raw`\b(?:next|following)\s+(?:(?!session|worker|firing|agent|time)[\w-]+\s+){0,3}?(?:runs?|cron|rebuild|snapshot|digest|refresh|sweep|polls?|poller|probe|pass|openings?|press\s+nights?)\b`,
+  String.raw`\b(?:daily|nightly|weekly|hourly)\s+(?:[\w-]+\s+){0,2}?(?:runs?|cron|audit|snapshot|digest|poll(?:er)?|sweep)\b`,
+  String.raw`\b(?:quiet|soak)\s+(?:window|period)\b|\bstays?\s+quiet\b|\bquiet\s+\d+\s*h\b|\bages?\s+out\b|\b\d+-day\s+window\b`,
+  String.raw`\bclears?\s+only\s+(?:after|as|when|once)\b|\bonly\s+proves\s+itself\b`,
+  String.raw`\bwaiting\s+on\s+the\s+(?:weekly|daily|nightly|next)\b|\b(?:\d{4}-)?\d{2}-\d{2}\s+(?:run|probe|cron)\b`,
+  String.raw`\bpaused\s+on\s+(?:spend|money|budget)\b|\bowner-approved\s+spend\b`,
+  String.raw`\bwaiting\s+on\s+the\s+(?:next\s+)?scheduled\b|\bonly\s+observable\s+on\s+the\s+next\b|\buntil\s+the\s+next\s+(?:opening|press\s+night|run)\b`,
+  String.raw`\blater\s+(?:scheduled\s+)?runs?\b|\bscheduled\s+(?:scoring\s+)?cron\b`,
 ].join('|'), 'i');
 // Exempt blocks pause-report-guard already recognises (one answer to "is this a real block"); 'wait' is the
 // deferral itself, so it never exempts.
@@ -142,7 +163,7 @@ function classifyDeferral({ text, description = '', nowMs, shows = null, session
   const { namedPauseBlocks } = require('./pause-report-guard');
   // Posted text only, fences stripped: a quoted example, or a card description's old DECISION NEEDED, exempts nothing.
   const pauseBlocks = namedPauseBlocks(body, '').filter((b) => EXEMPT_PAUSE_BLOCKS.has(b));
-  const strongBlock = blockLines.some((r) => r.length >= 20 && BLOCK_CATEGORY_RE.test(r));
+  const strongBlock = blockLines.some((r) => r.length >= 20 && (BLOCK_CATEGORY_RE.test(r) || TIME_GATE_RE.test(r)));
   if (proves.length) {
     if (sessionCommands == null) {
       out.proof = citedCommand(proves[0]);
@@ -154,11 +175,20 @@ function classifyDeferral({ text, description = '', nowMs, shows = null, session
       }
     }
   }
+  const firstRealGiven = firstRealDate(body);
+  // The deferral itself must be inside the clock: FIRST-REAL (line or prose) with the RECHECK at most a day after it
+  // is the documented third way out (checked for lateness in B below); a named clock/schedule phrase is the fourth.
+  const firstRealOk = !!firstRealGiven && dayMs(out.deferral) <= dayMs(firstRealGiven.date) + DAY;
+  const timeGated = TIME_GATE_RE.test(body) && !HANDOFF_PUNT_RE.test(body);
   // Proof and block are judged independently: a failed drill plus a real named block still passes.
   if (out.proof) {
     // proven
   } else if (strongBlock) {
     out.notes.push('exempt: names a real block');
+  } else if (firstRealOk) {
+    out.notes.push(`exempt: FIRST-REAL ${firstRealGiven.date}`);
+  } else if (timeGated && !blockLines.length) {
+    out.notes.push('exempt: the check waits on a named clock or scheduled run');
   } else if (proves.length) {
     out.flags.push({ kind: 'unverified-proof', detail: `PROVE-NOW names "${citedCommand(proves[0]).slice(0, 80)}", which is not a command this session ran successfully (looks, static checks, echo and Linear writes do not count; the cited text must appear in the real command)` });
   } else if (blockLines.length) {
@@ -248,6 +278,7 @@ const HOW_TO = [
   '  PROVE-NOW: `<the command you ran this session>` — <what it showed>',
   '  PROVE-NOW-BLOCKED: <why it cannot be proven now: spend, a real send to people, the owner\'s device or login, a classifier refusal, missing access, a third party>',
   '  FIRST-REAL: YYYY-MM-DD   (the first real use; RECHECK-AFTER may be at most one day after it)',
+  'A check that only waits on a clock also passes if the report names it: "needs 21 quiet days", "168h with no new fire", "N days after landing", "next scheduled run".',
 ].join('\n');
 
 /**
