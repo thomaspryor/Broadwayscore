@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-08T01:21:17.988Z",
-  "scanned": 5103,
-  "showsWithViolations": 505,
+  "updatedAt": "2026-12-08T05:02:35.329Z",
+  "scanned": 5107,
+  "showsWithViolations": 506,
   "totalViolations": 685,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "fantasma-off-broadway-2026::bobs-theater-blog--unknown.json"
+  ],
   "actionableViolations": 10,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -331,6 +333,7 @@
     "dear-liar-off-west-end-2026::guardian--david-jays.json",
     "a-slow-fire-off-west-end-2026::thestage--dave-fargnoli.json",
     "top-gunchained-off-west-end-2026::thereviewshub--scott-matthewman.json",
+    "fantasma-off-broadway-2026::bobs-theater-blog--unknown.json",
     "the-world-is-full-of-married-men-off-west-end-2026::thestage--dave-fargnoli.json",
     "a-world-elsewhere-off-west-end-2026::guardian--miriam-gillinson.json",
     "youre-so-special-off-west-end-2026::thestage--holly-omahony.json",
@@ -504,7 +507,6 @@
     "rosmersholm-west-end-2019::metro-uk--john-nathan.json",
     "man-of-la-mancha-west-end-2019::guardian--michael-billington.json",
     "bitter-wheat-west-end-2019::guardian--michael-billington.json",
-    "bitter-wheat-west-end-2019::i-paper--alice-jones.json",
     "on-your-feet-west-end-2019::thestage--tim-bano.json",
     "the-end-of-history-west-end-2019::guardian--michael-billington.json",
     "hansard-west-end-2019::guardian--michael-billington.json",
@@ -7471,6 +7473,30 @@
       ]
     },
     {
+      "showId": "fantasma-off-broadway-2026",
+      "title": "Fantasma",
+      "openingDate": "2026-11-22",
+      "message": "bobs-theater-blog/Unknown (bobs-theater-blog--unknown.json) SHIPPED but fullText never mentions 'Fantasma' (2619 chars): https://gotham-playgoer.blogspot.com/2026/12/fantasma.html",
+      "violations": [
+        {
+          "filename": "bobs-theater-blog--unknown.json",
+          "url": "https://gotham-playgoer.blogspot.com/2026/12/fantasma.html",
+          "outletId": "bobs-theater-blog",
+          "criticName": "Unknown",
+          "haystackLength": 2619,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "the-world-is-full-of-married-men-off-west-end-2026",
       "title": "The World Is Full of Married Men",
       "openingDate": "2026-07-21",
@@ -11130,7 +11156,7 @@
       "showId": "bitter-wheat-west-end-2019",
       "title": "Bitter Wheat",
       "openingDate": "2019-06-18",
-      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Bitter Wheat' (3432 chars): https://www.theguardian.com/stage/2019/jun/19/bitter-wheat-review-malkovich-and-mamets-monstrous-misfire\ni-paper/Alice Jones (i-paper--alice-jones.json) SHIPPED but fullText never mentions 'Bitter Wheat' (246 chars): https://inews.co.uk/culture/bitter-wheat-garrick-theatre-review-mamet-malkovich/\n⚠️  london-theatre/Unknown (london-theatre--unknown.json) also too short to assess (0 chars): https://www.londontheatre.co.uk/reviews/review-bitter-wheat-starring-john-malkovich-at-the-garrick-theatre",
+      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Bitter Wheat' (3432 chars): https://www.theguardian.com/stage/2019/jun/19/bitter-wheat-review-malkovich-and-mamets-monstrous-misfire\n⚠️  london-theatre/Unknown (london-theatre--unknown.json) also too short to assess (0 chars): https://www.londontheatre.co.uk/reviews/review-bitter-wheat-starring-john-malkovich-at-the-garrick-theatre",
       "violations": [
         {
           "filename": "guardian--michael-billington.json",
@@ -11145,22 +11171,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        },
-        {
-          "filename": "i-paper--alice-jones.json",
-          "url": "https://inews.co.uk/culture/bitter-wheat-garrick-theatre-review-mamet-malkovich/",
-          "outletId": "i-paper",
-          "criticName": "Alice Jones",
-          "haystackLength": 246,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -15714,9 +15724,9 @@
   "triage": {
     "total": 685,
     "counts": {
-      "excerpt": 118,
+      "excerpt": 117,
       "wrong-production": 10,
-      "unresolved": 525,
+      "unresolved": 526,
       "truncated": 32
     },
     "outletPlans": [
@@ -16311,9 +16321,9 @@
       },
       {
         "outletId": "bobs-theater-blog",
-        "total": 10,
+        "total": 11,
         "counts": {
-          "unresolved": 9,
+          "unresolved": 10,
           "truncated": 1
         },
         "requiresArticleReview": true,
@@ -16329,6 +16339,15 @@
           },
           {
             "file": "amy-and-the-orphans-off-broadway-2018/bobs-theater-blog--robert-sholiton.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "fantasma-off-broadway-2026/bobs-theater-blog--unknown.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -18583,22 +18602,12 @@
       },
       {
         "outletId": "i-paper",
-        "total": 8,
+        "total": 7,
         "counts": {
-          "unresolved": 7,
-          "excerpt": 1
+          "unresolved": 7
         },
         "requiresArticleReview": true,
         "candidates": [
-          {
-            "file": "bitter-wheat-west-end-2019/i-paper--alice-jones.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
           {
             "file": "guess-how-much-i-love-you-west-end-2026/i-paper--fiona-mountford.json",
             "bucket": "unresolved",
