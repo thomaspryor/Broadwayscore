@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T04:53:08.721Z",
-  "bannerText": "113/136 Done(14d) verified on main · 4 FAILED · 0 vacuous · 20 stuck-but-done · 4 mis-armed, needs re-arming (BRO-7754, BRO-7721, BRO-5283, +1 more)",
+  "generatedAt": "2026-12-08T07:01:58.643Z",
+  "bannerText": "118/140 Done(14d) verified on main · 5 FAILED · 1 vacuous · 16 stuck-but-done · 3 mis-armed, needs re-arming (BRO-7754, BRO-5283, BRO-118)",
   "items": [
     {
       "title": "FAILED BRO-8788 — BSC Daily: Data quality: revival-unverified lifetime sweep",
-      "detail": "[check-health-row-absent] FAIL: \"Data quality: revival-unverified lifetime sweep\" still listed in the 2026-12-08T04:34:51.790Z health snapshot",
+      "detail": "[check-health-row-absent] FAIL: \"Data quality: revival-unverified lifetime sweep\" still listed in the 2026-12-08T06:47:05.660Z health snapshot",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8788/bsc-daily-data-quality-revival-unverified-lifetime-sweep"
     },
     {
@@ -18,8 +18,13 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8615/sibling-misroute-56-un-baselined-hits-left-after-priorruns-fix-jcs"
     },
     {
+      "title": "FAILED BRO-7709 — ReviewsList.tsx:381 ships a literal &mdash; that tests/unit/rendered-copy-voice.test.mjs rejects",
+      "detail": "not ok: on-screen copy in src/app, src/components, src/config and s… | first failure: rewrite with commas, periods or parentheses, and plain wording:",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7709/reviewslisttsx381-ships-a-literal-andmdash-that-testsunitrendered-copy"
+    },
+    {
       "title": "FAILED BRO-6754 — Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-07T22:16:34.256Z (6.7h ago, within 168h)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-07T22:16:34.256Z (8.8h ago, within 168h)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-6754/corpus-drift-same-title-sibling-review-misrouted-to-the-wrong"
     },
     {
@@ -36,12 +41,7 @@
       "title": "STUCK BRO-8809 — P1: create the owner-approved archive.org account and wire IA S3 keys into Wayback CDX searches",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8809/p1-create-the-owner-approved-archiveorg-account-and-wire-ia-s3-keys"
-    },
-    {
-      "title": "STUCK BRO-8739 — P1: review-text backlog needs a full link-search sweep (2,123 of 2,685 older reviews never searched; nightly pace = 30+ nights before any can be closed)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8739/p1-review-text-backlog-needs-a-full-link-search-sweep-2123-of-2685"
     }
   ],
-  "moreCount": 16
+  "moreCount": 14
 }
