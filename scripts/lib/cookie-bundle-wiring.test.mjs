@@ -88,6 +88,15 @@ test('every workflow that reads paywalled outlets wires the saved logins', () =>
   assert.deepEqual(bad, [], bad.join('\n'));
 });
 
+test('test.yml runs this guard when any MUST_WIRE workflow changes', () => {
+  // test.yml's push trigger lists workflow files by name; a workflow-only edit
+  // that drops the logins must still run this test (ship-check BRO-9001).
+  const raw = fs.readFileSync(path.join(WF_DIR, 'test.yml'), 'utf8');
+  const paths = raw.split(/^jobs:/m)[0];
+  const unlisted = MUST_WIRE.filter((n) => !paths.includes(`- '.github/workflows/${n}.yml'`));
+  assert.deepEqual(unlisted, [], `add these to test.yml on.push.paths: ${unlisted.join(', ')}`);
+});
+
 test('a workflow that wires any COOKIES_BUNDLE wires all of them', () => {
   const partial = [];
   for (const { file, raw } of workflows) {
@@ -111,7 +120,7 @@ test('ledger: workflows that fetched a login outlet in the last 30 days (advisor
   for (const line of fs.readFileSync(LEDGER, 'utf8').split('\n')) {
     if (!line) continue;
     let r; try { r = JSON.parse(line); } catch { continue; }
-    if (!r.workflow || Date.parse(r.ts) < since) continue;
+    if (!r.workflow || !(Date.parse(r.ts) >= since)) continue;
     const d = cookieHost(r.host);
     if (!d) continue;
     if (!hits.has(r.workflow)) hits.set(r.workflow, new Set());

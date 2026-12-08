@@ -28,6 +28,25 @@ on:
       # workflow files (re-dispatch opt-in, band, collect run title), so a workflow-only edit must run them.
       - '.github/workflows/outlet-listing-poller-window.yml'
       - '.github/workflows/collect-review-texts.yml'
+      - '.github/workflows/audit-we-closing-dates.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/check-cookie-health.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/close-coverage-gaps.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/collect-hard-paywall.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/collect-outlet-reviews.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/collect-soft-paywall.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/collect-talkinbroadway-index.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/collect-we-ob-reviews.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/commercial-pending-daily.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/enrich-reviews.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/gather-reviews.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/opening-night-express.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/opening-night-reviews.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/outlet-listing-poller.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/overnight-collect.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/recollect-for-scores.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/recover-explicit-ratings.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/weekly-integrity.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/weekly-nyt-critics-picks.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
       - '.github/workflows/check-cron-health.yml'
       - '.github/workflows/cron-redispatch.yml'
       # Project agent definitions and the commands that name them are covered by
