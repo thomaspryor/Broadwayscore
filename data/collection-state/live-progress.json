@@ -1,41 +1,35 @@
 {
-  "updatedAt": "2026-12-08T00:28:19.571Z",
-  "processed": 86,
-  "failed": 64,
-  "successRate": "57.3%",
+  "updatedAt": "2026-12-08T01:05:30.493Z",
+  "processed": 11,
+  "failed": 5,
+  "successRate": "68.8%",
   "tierBreakdown": {
-    "playwright": 51,
+    "playwright": 11,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 17,
+    "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 6,
-    "archiveToday": 5,
-    "archive": 26
+    "brightdata": 0,
+    "archiveToday": 4,
+    "archive": 0
   },
-  "browserbaseSessions": 3,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2026-12-07T23:34:13.162Z",
+      "t": "2026-12-08T00:57:57.513Z",
       "event": "bb-session",
-      "session": "96fb16a7",
-      "url": "http://www.amny.com/entertainment/the-way-we-get-by-theater-review-2-stars-1.104"
+      "session": "efc07163",
+      "url": "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-th"
     },
     {
-      "t": "2026-12-07T23:34:28.127Z",
+      "t": "2026-12-08T01:00:49.030Z",
       "event": "bb-session",
-      "session": "61c22456",
-      "url": "http://www.amny.com/entertainment/the-way-we-get-by-theater-review-2-stars-1.104"
+      "session": "32a5551c",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
     },
     {
-      "t": "2026-12-08T00:12:03.952Z",
-      "event": "bb-session",
-      "session": "5e49075f",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2026-12-08T00:12:04.644Z",
+      "t": "2026-12-08T01:00:49.826Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
