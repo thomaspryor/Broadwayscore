@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8989",
   "planId": "756fb463-4be7-44f9-a777-dab23afb65f2",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T13:00:26.356Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,24 @@
         "description": "shows.json: jest-to-impress-off-broadway-2026.closingDateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T14:20:25.295Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for jest-to-impress-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for jest-to-impress-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for jest-to-impress-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
