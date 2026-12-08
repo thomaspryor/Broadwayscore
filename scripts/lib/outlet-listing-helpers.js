@@ -1044,7 +1044,7 @@ function feedItemCritic(outletId, item) {
  * into another review.
  * Returns { retried: false, reason } or { retried: true, criticName, result }.
  */
-async function collisionBylineRetry({ show, url, headline, fetchHtml, slotCritic, write }) {
+async function collisionBylineRetry({ show, url, headline, outletId, publishDate, fetchHtml, slotCritic, write }) {
   let slug = '';
   try { slug = new URL(url).pathname; } catch { slug = String(url || ''); }
   if (!show || !itemNamesShowHouse(show, headline, slug)) return { retried: false, reason: 'house-not-named' };
@@ -1052,11 +1052,12 @@ async function collisionBylineRetry({ show, url, headline, fetchHtml, slotCritic
   let html = null;
   try { html = await fetchHtml(url); } catch { html = null; }
   if (!html) return { retried: false, reason: 'fetch-failed' };
-  const { extractAuthorFromHtml } = require('./content-quality');
+  // The shared page-byline reader (outlet rules, excludeNames veto), never extractAuthorFromHtml directly (BRO-7792).
+  const { readPageBylineForShow } = require('./page-byline-for-show');
   const { isPlausiblePersonName, isJunkCriticName } = require('./byline-recovery');
   const excludeNames = [...(show.cast || []), ...(show.creativeTeam || [])].map((p) => p && p.name).filter(Boolean);
   let name = null;
-  try { name = extractAuthorFromHtml(String(html), '', { url, excludeNames }); } catch { name = null; }
+  try { name = readPageBylineForShow({ html: String(html), text: '', url, outletId, excludeNames, publishDate }).criticName; } catch { name = null; }
   name = name ? String(name).replace(/\s+/g, ' ').trim() : null;
   if (!name || !isPlausiblePersonName(name) || isJunkCriticName(name)) return { retried: false, reason: 'no-byline' };
   const critic = slotCritic(name);

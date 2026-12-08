@@ -1564,7 +1564,7 @@ async function main() {
         if (result && result.action === 'skipped' && result.reason === 'flagged-filename-collision' && !showMode.censusDry
             && !isSameUrlFlaggedTarget(show.id, outletId, url)) {
           const retry = await collisionBylineRetry({
-            show, url, headline,
+            show, url, headline, outletId, publishDate: stubDate,
             // Plain fetch only: a refused item recurs every run, so this must never spend paid fetches.
             fetchHtml: (u) => fetchSimple(u, 20000),
             slotCritic: (name) => stubCriticName(show.id, outletId, name, url),

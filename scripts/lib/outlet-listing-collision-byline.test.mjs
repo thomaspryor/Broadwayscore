@@ -58,7 +58,7 @@ test('the unresolved-byline write of the Hackney review is refused by the flagge
 test('Hackney review: retried under the page byline and filed as a new file; the flagged slot is untouched', async (t) => {
   const dir = setup(t);
   const retry = await collisionBylineRetry({
-    show, url: HACKNEY, headline: HACKNEY_HEADLINE,
+    show, url: HACKNEY, headline: HACKNEY_HEADLINE, outletId: 'thereviewshub', publishDate: '2026-12-04',
     fetchHtml: async () => page('Clare Doyle'),
     slotCritic: (name) => stubCriticName(show.id, 'thereviewshub', name, HACKNEY, dir),
     write: writeAs(dir, HACKNEY),
@@ -99,7 +99,7 @@ test('news or interview items naming the house are not retried', async (t) => {
 test('no person byline on the page (house account only, or fetch failed): not retried', async (t) => {
   const houseOnly = '<html><head><meta name="author" content="The Reviews Hub - London" /></head><body><h1>x</h1></body></html>';
   for (const [fetchHtml, reason] of [[async () => houseOnly, 'no-byline'], [async () => { throw new Error('403'); }, 'fetch-failed'], [async () => '', 'fetch-failed']]) {
-    const retry = await collisionBylineRetry({ show, url: HACKNEY, headline: HACKNEY_HEADLINE, fetchHtml, slotCritic: (n) => n, write: () => { throw new Error('must not write'); } });
+    const retry = await collisionBylineRetry({ show, url: HACKNEY, headline: HACKNEY_HEADLINE, outletId: 'thereviewshub', publishDate: '2026-12-04', fetchHtml, slotCritic: (n) => n, write: () => { throw new Error('must not write'); } });
     assert.deepEqual([retry.retried, retry.reason], [false, reason]);
   }
 });
@@ -108,7 +108,7 @@ test('a named slot holding a DIFFERENT url is not merged into', async (t) => {
   const dir = setup(t);
   fs.writeFileSync(path.join(dir, show.id, 'thereviewshub--clare-doyle.json'), JSON.stringify({ showId: show.id, outletId: 'thereviewshub', criticName: 'Clare Doyle', url: 'https://www.thereviewshub.com/other-piece/' }));
   const retry = await collisionBylineRetry({
-    show, url: HACKNEY, headline: HACKNEY_HEADLINE, fetchHtml: async () => page('Clare Doyle'),
+    show, url: HACKNEY, headline: HACKNEY_HEADLINE, outletId: 'thereviewshub', publishDate: '2026-12-04', fetchHtml: async () => page('Clare Doyle'),
     slotCritic: (name) => stubCriticName(show.id, 'thereviewshub', name, HACKNEY, dir),
     write: () => { throw new Error('must not write'); },
   });
