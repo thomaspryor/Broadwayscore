@@ -11,7 +11,8 @@
  * nothing (the method answered; an outage, index_down, auth failure, budget skip or
  * fetch error never counts), counted from the review's live ledger rows (a reopen
  * resets them) and since the route's last gain.
- *   URL_FIND      3  each with a trusted SERP answer AND at least one free method answering
+ *   URL_FIND      2  each with a trusted SERP answer AND at least one free method answering (3 until
+ *                    2026-12-08: owner chose 2 on BRO-8949, giving up the ~2 in 100 a third search found)
  *   ARCHIVE       2  archive_empty, or a copy the gate refused
  *   REFETCH_FREE  3  the page answered and the gate refused it
  *   PAID_FETCH    2  same
@@ -32,7 +33,7 @@
 
 const ROUTE_EXHAUSTION_VERSION = 7; // 7: a URL_FIND pass is clean only when Wayback AND Common Crawl answered (error / pending_index never; BRO-8862, 2026-12-07): terminal records written under v6 are voided and re-judged; 6: index LOAD failures (transient / rate_limited tags, unconfirmed 5xx / fetch failed / partials) are never a review's own refusal, only a 'down:' tag or a non-load error is (BRO-8822, 2026-12-06); 5: BRO-8810 blocked_us / auth_required tags count as access too (BRO-8808, 2026-12-05); 4: index lookups blocked by ACCESS (IA needs auth, Common Crawl blocks our IP) never count toward unavailable (BRO-8808, 2026-12-05); 2: a long-failing archive index counts as unavailable (2026-12-03); 3: breaker-skip (index down) nights count too, given one real refusal (2026-12-04)
 const ROUTE_EXHAUSTION = Object.freeze({
-  URL_FIND: Object.freeze({ k: 3, since: '2026-11-09' }),
+  URL_FIND: Object.freeze({ k: 2, since: '2026-11-09' }), // owner decision 2026-12-08 (BRO-8949): 2 clean passes, was 3
   ARCHIVE: Object.freeze({ k: 2, since: '2026-11-09' }),
   REFETCH_FREE: Object.freeze({ k: 3, since: '2026-11-09' }),
   PAID_FETCH: Object.freeze({ k: 2, since: '2026-11-09' }),

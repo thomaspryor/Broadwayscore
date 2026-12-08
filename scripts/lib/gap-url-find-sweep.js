@@ -36,7 +36,7 @@ const DEFAULTS = Object.freeze({
   concurrency: 4,
   serpMax: 3000, // ~ $2.70 at 10 credits x $0.00009 a credit
   bdMax: 300,
-  maxPasses: 4, // 3 clean passes + one for a pass an index outage spoiled
+  maxPasses: 3, // 2 clean passes (URL_FIND k, owner 2026-12-08) + one for a pass an index outage spoiled
   passGapBaseH: 12,
   roundMin: 60, // the run lock is held one round at a time (opening-window lane and nightly get it between)
   acceptMax: 400,
