@@ -7,6 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+// urlFind reads shows.json: point it at a fixture so a bot data commit cannot turn this red.
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([{ id: 'julie-west-end-2018', title: 'Julie' }]));
 const C = require('./gap-reopen-cause.js');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const words = (n) => 'word '.repeat(Math.ceil(n / 5)).slice(0, n);
