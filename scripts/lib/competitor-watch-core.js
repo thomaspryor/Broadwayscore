@@ -54,22 +54,37 @@ function extractStructure(html) {
 }
 
 /** Build a matcher that says whether an item is about a specific show (daily churn). */
+// A show title counts as churn only when the item IS about the show: the title fills most of
+// the item. A substring match would drop "Chicago tickets" or a "Company membership" page.
 function buildChurnFilter(showTitles) {
-  const titles = [...new Set((showTitles || []).map(key).filter((t) => t.length >= 5))];
+  const titles = new Set((showTitles || []).map(key).filter((t) => t.length >= 3));
   return (item) => {
     const k = key(item);
-    if (/\b(19|20)\d\d\b/.test(k) && /review|opens|closing|cast|first look|photos|video/.test(k)) return true;
-    return titles.some((t) => k.includes(t));
+    if (!k) return false;
+    if (titles.has(k)) return true;
+    const words = k.split(' ');
+    for (let i = 0; i < words.length; i++) {
+      for (let j = words.length; j > i; j--) {
+        const sub = words.slice(i, j).join(' ');
+        if (titles.has(sub) && sub.length >= k.length * 0.5) return true;
+      }
+    }
+    return false;
   };
+}
+
+/** A page that rendered as a challenge, JS shell or empty page has almost no structure. */
+function looksBroken(s) {
+  return !s || !(s.title || []).length || ((s.nav || []).length + (s.headings || []).length) < 5;
 }
 
 /** Diff two structures, section by section, after dropping churn. */
 function diffStructures(before, after, isChurn = () => false) {
   const changes = {};
   let total = 0;
-  for (const section of Object.keys(after || {})) {
+  for (const section of new Set([...Object.keys(before || {}), ...Object.keys(after || {})])) {
     const b = new Map((before?.[section] || []).filter((x) => !isChurn(x)).map((x) => [key(x), x]));
-    const a = new Map((after[section] || []).filter((x) => !isChurn(x)).map((x) => [key(x), x]));
+    const a = new Map((after?.[section] || []).filter((x) => !isChurn(x)).map((x) => [key(x), x]));
     const added = [...a.keys()].filter((k) => !b.has(k)).map((k) => a.get(k));
     const removed = [...b.keys()].filter((k) => !a.has(k)).map((k) => b.get(k));
     if (added.length || removed.length) {
@@ -80,4 +95,4 @@ function diffStructures(before, after, isChurn = () => false) {
   return { changes, total };
 }
 
-module.exports = { extractStructure, buildChurnFilter, diffStructures, stripWayback, norm, key };
+module.exports = { extractStructure, buildChurnFilter, diffStructures, looksBroken, stripWayback, norm, key };

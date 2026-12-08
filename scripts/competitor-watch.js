@@ -18,7 +18,7 @@ const path = require('path');
 const https = require('https');
 require('./lib/gemini-usage-ledger').install();
 const { fetchPage } = require('./lib/scraper');
-const { extractStructure, buildChurnFilter, diffStructures } = require('./lib/competitor-watch-core');
+const { extractStructure, buildChurnFilter, diffStructures, looksBroken } = require('./lib/competitor-watch-core');
 const { GPT4O } = require('./lib/models');
 const { openaiChatBody } = require('./lib/llm-batch');
 const { hasHelpFlag } = require('./lib/cli-help');
@@ -61,15 +61,21 @@ async function waybackUrl(url, ts) {
 
 async function structureOf(url, opts = {}) {
   const r = await fetchPage(url, { skipVerify: true, ...opts });
-  return extractStructure(r.content || '');
+  const s = extractStructure(r.content || '');
+  if (looksBroken(s)) throw new Error(`page did not render usable structure (${r.source || 'unknown source'})`);
+  return s;
 }
 
 function showTitles() {
   try {
     const shows = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
     const list = Array.isArray(shows) ? shows : shows.shows || Object.values(shows);
-    return list.map((s) => s.title).filter(Boolean);
-  } catch { return []; }
+    const titles = list.map((s) => s && s.title).filter(Boolean);
+    if (!titles.length) throw new Error('no titles');
+    return titles;
+  } catch (e) {
+    throw new Error(`data/shows.json unreadable (${e.message}): without it daily show churn cannot be filtered`);
+  }
 }
 
 function callOpenAI(prompt) {
@@ -85,6 +91,7 @@ function callOpenAI(prompt) {
         try { resolve(JSON.parse(d).choices?.[0]?.message?.content || ''); } catch (e) { reject(e); }
       });
     });
+    req.setTimeout(180000, () => req.destroy(new Error('OpenAI timeout after 180s')));
     req.on('error', reject);
     req.end(body);
   });
@@ -99,7 +106,7 @@ Pick out only MEANINGFUL product changes: a new or removed feature or section, a
 Return JSON only: {"changes":[{"competitor":"","page":"","observed":"what changed, concrete, with before/after wording quoted from the data","inferred":"your reading, labelled as a guess","confidence":"low|medium|high","implication":"what it might mean for Broadway Scorecard, as a question or option"}],"ignored_count":0,"notes":""}
 
 DATA:
-${JSON.stringify(pages, null, 1).slice(0, 60000)}`;
+${JSON.stringify(pages)}`;
 }
 
 function toMarkdown(report) {
@@ -121,6 +128,11 @@ async function main() {
   const dry = !!arg('dry-run');
   const baseline = arg('baseline', 'wayback:' + new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''));
   const out = arg('out', null);
+  const repoRoot = path.resolve(__dirname, '..');
+  if (out && (path.resolve(out) === repoRoot || path.resolve(out).startsWith(repoRoot + path.sep))) {
+    console.error('--out must be outside the repo (snapshots are not tracked data)');
+    return 2;
+  }
   const isChurn = buildChurnFilter(showTitles());
   const pages = [];
   const snapshots = {};
@@ -149,12 +161,23 @@ async function main() {
     pages.push(page);
   }
   const report = { runAt: new Date().toISOString(), baselineLabel: String(baseline), pages };
+  const capped = (p) => {
+    // Keep each page's diff whole but bounded, instead of cutting the combined JSON mid-object.
+    const diff = {};
+    for (const [sec, v] of Object.entries(p.diff || {})) diff[sec] = { added: v.added.slice(0, 40), removed: v.removed.slice(0, 40) };
+    return diff;
+  };
   const withDiff = pages.filter((p) => p.rawChanges);
+  const errored = pages.filter((p) => p.error);
   if (dry) { console.log(`[competitor-watch] dry run: ${withDiff.length} page(s) with changes, no LLM call, nothing written`); return 0; }
   if (withDiff.length) {
-    const text = await callOpenAI(prompt(withDiff.map(({ competitor, slug, url, diff }) => ({ competitor, page: slug, url, diff }))));
-    try { report.analysis = JSON.parse(text.replace(/^```(json)?|```$/gm, '').trim()); } catch { report.analysis = { changes: [], notes: 'LLM output did not parse: ' + text.slice(0, 300) }; }
-  } else report.analysis = { changes: [], notes: 'No structural changes found.' };
+    if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set');
+    const text = await callOpenAI(prompt(withDiff.map((p) => ({ competitor: p.competitor, page: p.slug, url: p.url, diff: capped(p) }))));
+    try { report.analysis = JSON.parse(text.replace(/^```(json)?|```$/gm, '').trim()); } catch {
+      report.analysis = { changes: [], failed: true, notes: 'ANALYSIS FAILED, LLM output did not parse: ' + text.slice(0, 300) };
+    }
+  } else report.analysis = { changes: [], notes: errored.length ? '' : 'No structural changes found.' };
+  if (errored.length) report.analysis.notes = `${errored.length} of ${pages.length} page(s) could not be compared, so this report is incomplete. ${report.analysis.notes || ''}`.trim();
   if (out) {
     fs.mkdirSync(path.join(out, 'snapshots'), { recursive: true });
     for (const [slug, s] of Object.entries(snapshots)) fs.writeFileSync(path.join(out, 'snapshots', `${slug}.json`), JSON.stringify(s, null, 1));
@@ -162,7 +185,7 @@ async function main() {
     fs.writeFileSync(path.join(out, 'report.md'), toMarkdown(report));
   }
   console.log(toMarkdown(report));
-  return pages.every((p) => p.error) ? 1 : 0;
+  return errored.length || report.analysis.failed ? 1 : 0;
 }
 
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(1); });
