@@ -209,3 +209,34 @@ test('linear-session report: advisory marker on the posted comment; block mode e
     Object.assign(linear, saved);
   }
 });
+
+// Ship-check findings (2026-12-08): each of these slipped past the first version.
+test('exemptions read the posted text only: not fences, not the card description', () => {
+  const now = '2026-12-08T06:30:00Z';
+  assert.deepEqual(kinds(classify('RECHECK-AFTER: 2026-12-18\n```\nno api key\n```', now)), ['no-proof']);
+  assert.deepEqual(kinds(classify('RECHECK-AFTER: 2026-12-18', now, { description: 'DECISION NEEDED: pick a vendor' })), ['no-proof']);
+});
+
+test('a vague block line is still weak; a real block passes even beside a failed drill', () => {
+  const now = '2026-12-08T06:30:00Z';
+  assert.deepEqual(kinds(classify('RECHECK-AFTER: 2026-12-18\nPROVE-NOW-BLOCKED: will do it later, cost of time', now)), ['weak-block']);
+  const both = 'RECHECK-AFTER: 2026-12-18\nPROVE-NOW: `node scripts/failing-drill.js --live` — failed\nPROVE-NOW-BLOCKED: the live check sends a real email to subscribers';
+  assert.deepEqual(kinds(classify(both, now)), []);
+});
+
+test('a citation cannot add arguments the real command never had; a path naming prove-now still counts', () => {
+  const now = '2026-12-08T06:30:00Z';
+  const longer = 'RECHECK-AFTER: 2026-12-18\nPROVE-NOW: `node scripts/freeze-drill.js --live --show=show-a --all-markets` — ok';
+  assert.deepEqual(kinds(classify(longer, now)), ['unverified-proof']);
+  const ran = [{ command: 'node scripts/test-prove-now-drill.js --show=show-a', ok: true }];
+  const own = 'RECHECK-AFTER: 2026-12-18\nPROVE-NOW: `node scripts/test-prove-now-drill.js --show=show-a` — ok';
+  assert.deepEqual(kinds(classify(own, now, { sessionCommands: ran })), []);
+});
+
+test('nextPressNight still reports tonight after tonight\'s kick has fired', () => {
+  const { nextPressNight } = require('./press-night-clock.js');
+  const before = nextPressNight(SHOWS, at('2026-12-09T12:00:00Z'));
+  assert.ok(before, 'fixture has a protected night');
+  const late = nextPressNight(SHOWS, at(`${before.night}T23:59:00Z`));
+  assert.equal(late && late.night, before.night);
+});

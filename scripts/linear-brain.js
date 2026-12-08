@@ -468,7 +468,9 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           }) : '';
         if (text) {
           const pn = await require('./lib/prove-now-gate').checkDeferral({ text, description: issue.description, label: `— ${identifier}` });
-          if (pn.refuse) process.exit(10);
+          // No comment: the stamp may be another session's, so this session cannot fix it in-turn. Warn, never refuse.
+          if (pn.refuse && typeof args.comment === 'string') process.exit(10);
+          if (pn.refuse) console.error(`prove-now: a commentless Paused move is never refused; add a --comment with PROVE-NOW or a block line to record proof (${identifier}).`);
           if (pn.marker && typeof args.comment === 'string') args.comment += `\n\n${pn.marker}`;
         }
       }

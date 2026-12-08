@@ -163,7 +163,10 @@ function inScope(show, scope, sameNightCount) {
  */
 function nextPressNight(shows, nowMs, { scope = 'protect', horizonDays = 60 } = {}) {
   if (!Array.isArray(shows) || !Number.isFinite(nowMs)) return null;
-  const kicks = planKicks(shows, nowMs, { horizonDays }).filter((k) => k.kind === 'kick');
+  // Start a day back: tonight's kick may already have fired while tonight is still the next press night.
+  const today = new Date(nowMs).toISOString().slice(0, 10);
+  const kicks = planKicks(shows, nowMs - 24 * 3600 * 1000, { horizonDays: horizonDays + 1 })
+    .filter((k) => k.kind === 'kick' && k.night >= today);
   const perNight = new Map();
   for (const k of kicks) perNight.set(k.night, (perNight.get(k.night) || 0) + 1);
   const byId = new Map(shows.filter(Boolean).map((s) => [s.id || s.slug, s]));
