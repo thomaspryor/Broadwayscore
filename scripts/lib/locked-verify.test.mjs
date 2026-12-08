@@ -12,7 +12,7 @@ const CMD = 'node --test scripts/lib/a-thing.test.mjs';
 const OTHER = 'node --test scripts/lib/other.test.mjs';
 const lock = lv.buildLockComment(CMD);
 const desc = `## Acceptance criteria\n\nVERIFY: ${CMD}\n`;
-const AFTER = Date.parse('2027-01-05T00:00:00Z');
+const AFTER = Date.parse('2027-01-20T00:00:00Z');
 const BEFORE = Date.parse('2026-12-10T00:00:00Z');
 const gate = (o) => checkLinearDoneTransition({ targetStateType: 'completed', description: desc, existingComments: [lock], nowMs: AFTER, verifyEvidence: () => ({ verified: false, reason: 'none' }), verifyCmdEvidence: () => ({ allowed: true, verdict: 'pass', reason: 'ok' }), ...o });
 
@@ -40,10 +40,24 @@ test('VERIFY changed by a later correction comment, no reason: blocking after ar
   assert.equal(lv.lockedVerifyCloseCheck({ description: desc, existingComments: comments, nowMs: AFTER, env: { LOCKED_VERIFY_GATE: 'advisory' } }).blocking, false);
 });
 
-test('VERIFY retracted counts as removed; owner-judgment does not', () => {
+test('VERIFY retracted or swapped for owner-judgment counts as removed (no one-line bypass)', () => {
   const r = lv.lockedVerifyCloseCheck({ description: desc, existingComments: [lock, 'VERIFY: retracted'], nowMs: AFTER });
   assert.equal(r.status, 'removed');
-  assert.equal(lv.lockedVerifyCloseCheck({ description: 'VERIFY: owner-judgment', existingComments: [lock], nowMs: AFTER }), null);
+  assert.equal(lv.lockedVerifyCloseCheck({ description: desc, existingComments: [lock, 'VERIFY: owner-judgment'], nowMs: AFTER }).status, 'removed');
+});
+
+test('a VERIFY-CHANGE posted BEFORE the lock, or only in the description, does not pre-approve a later change', () => {
+  const ch = `VERIFY (correction): ${OTHER}`;
+  const reason = 'VERIFY-CHANGE: an old unrelated reason line';
+  assert.ok(lv.lockedVerifyCloseCheck({ description: desc, existingComments: [reason, lock, ch], nowMs: AFTER }));
+  assert.ok(lv.lockedVerifyCloseCheck({ description: `${desc}\n${reason}`, existingComments: [lock, ch], nowMs: AFTER }));
+  assert.equal(lv.lockedVerifyCloseCheck({ description: desc, existingComments: [lock, ch], commentText: reason, nowMs: AFTER }), null);
+});
+
+test('lock comments are ignored as the latest update by the board closer and freshness notice', () => {
+  const { landBranchFromComments } = require('./board-closer.js');
+  const land = { body: 'Landing: land/bro-1-x refused', createdAt: '2026-12-08T10:00:00Z' };
+  assert.equal(landBranchFromComments([{ body: lock, createdAt: '2026-12-08T10:00:01Z' }, land]), landBranchFromComments([land]));
 });
 
 test('VERIFY-CHANGE with 15+ char reason clears it; a short one does not', () => {
@@ -128,6 +142,7 @@ test('weakened test inside a locked VERIFY is flagged; one outside it is not', (
   const findings = [{ kind: 'skip-added', file: 'scripts/lib/a-thing.test.mjs', detail: 'x' }, { kind: 'skip-added', file: 'scripts/lib/zzz.test.mjs', detail: 'y' }];
   const hit = lv.weakenedUnderLock(findings, [CMD]);
   assert.deepEqual(hit.map((f) => f.file), ['scripts/lib/a-thing.test.mjs']);
+  assert.equal(lv.weakenedUnderLock([{ kind: 'x', file: 'a-thing.test.mjs' }], [CMD]).length, 0, 'a short path must not match inside a longer one')
   assert.equal(typeof lockedVerifyWeakeningWarning, 'function');
   assert.equal(typeof analyzeDiff, 'function');
 });

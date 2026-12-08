@@ -108,7 +108,7 @@ function recoveredComment(row, evidenceLine) {
  * @returns {string|null}
  */
 function landBranchFromComments(commentsNewestFirst) {
-  const latest = (commentsNewestFirst || [])[0];
+  const latest = (commentsNewestFirst || []).find((c) => !(c && /^\s*LOCKED-VERIFY:/.test(String(c.body || ''))));  // BRO-9010: the filing-time lock is metadata, not an update
   if (!latest || !latest.body) return null;
   const found = unescapeMd(latest.body).match(LAND_BRANCH_RE);
   if (!found) return null;

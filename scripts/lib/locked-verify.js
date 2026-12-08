@@ -8,7 +8,7 @@
 // The lock is a comment the same account could edit: it stops quiet drift, it is not tamper-proof.
 // Tested by scripts/lib/locked-verify.test.mjs (requires this real module, rule 15).
 
-const LOCK_BLOCKING_FROM = '2026-12-22';
+const LOCK_BLOCKING_FROM = '2027-01-05';
 const REASON_MIN_CHARS = 15;
 
 const LOCK_RE = /^[ \t]*LOCKED-VERIFY:[ \t]*`([^`\n]+)`[ \t]*$/gm;
@@ -44,14 +44,17 @@ function findVerifyChange(texts) {
  */
 function evaluateLock({ description = '', commentText = '', existingComments = [], evaluate } = {}) {
   const comments = [...(Array.isArray(existingComments) ? existingComments : []), commentText].filter(Boolean);
-  const lockedList = parseLocks(Array.isArray(existingComments) ? existingComments : []);
+  const existing = Array.isArray(existingComments) ? existingComments : [];
+  const lockedList = parseLocks(existing);
   if (!lockedList.length) return { status: 'no-lock' };
   const locked = lockedList[0];
+  // A VERIFY-CHANGE counts only when posted AFTER the lock (or in this close's own comment): a stale line cannot pre-approve.
+  const lockIdx = existing.findIndex((t) => parseLocks([t]).length > 0);
+  const afterLock = [...existing.slice(lockIdx + 1), commentText];
   const ev = (evaluate || require('./verify-gate.js').evaluateVerifiability)(description, comments);
-  if (ev.ownerJudgment && !ev.cmd) return { status: 'exempt', locked, current: null };
   const current = ev.cmd ? norm(ev.cmd) : null;
   if (current === locked) return { status: 'unchanged', locked, current };
-  if (findVerifyChange([description, ...comments])) return { status: 'exempt', locked, current };
+  if (findVerifyChange(afterLock)) return { status: 'exempt', locked, current };
   return { status: current ? 'changed' : 'removed', locked, current };
 }
 
@@ -78,8 +81,8 @@ function lockedVerifyCloseCheck({ description = '', commentText = '', existingCo
 
 /** PURE. Weakened-test findings in a file the locked check runs. */
 function weakenedUnderLock(findings, lockedCmds) {
-  const cmds = (lockedCmds || []).map(norm);
-  return (findings || []).filter((f) => f && f.file && cmds.some((c) => c.includes(f.file)));
+  const toks = (lockedCmds || []).flatMap((c) => norm(c).split(' ').map((t) => t.replace(/^['"]|['"]$/g, '')));
+  return (findings || []).filter((f) => f && f.file && toks.some((t) => t === f.file || t === `./${f.file}`));
 }
 
 module.exports = { LOCK_BLOCKING_FROM, REASON_MIN_CHARS, norm, buildLockComment, parseLocks, findVerifyChange, evaluateLock, lockedVerifyCloseCheck, weakenedUnderLock };

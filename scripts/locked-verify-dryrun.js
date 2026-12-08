@@ -7,7 +7,7 @@ const lc = require('./lib/linear-client.js');
 const { evaluateVerifiability } = require('./lib/verify-gate.js');
 const { norm, findVerifyChange } = require('./lib/locked-verify.js');
 
-const Q = `query($teamKey:String!,$after:String,$since:DateTimeOrDuration!){ issues(first:50, after:$after, filter:{team:{key:{eq:$teamKey}}, completedAt:{gte:$since}}){ pageInfo{hasNextPage endCursor} nodes{ identifier title description comments(first:100){ nodes{ body createdAt } } } } }`;
+const Q = `query($teamKey:String!,$after:String,$since:DateTimeOrDuration!){ issues(first:50, after:$after, filter:{team:{key:{eq:$teamKey}}, completedAt:{gte:$since}}){ pageInfo{hasNextPage endCursor} nodes{ identifier title description comments(first:250){ nodes{ body createdAt } } } } }`;
 
 async function main(days) {
   const since = new Date(Date.now() - days * 864e5).toISOString();
