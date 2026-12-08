@@ -154,3 +154,12 @@ test('decideAutoClose closes a stamped root-cause card whose detector --check-cl
     assert.equal(core.isStrongAutoCloseCommand(verifyCmd), false, verifyCmd);
   }
 });
+
+test('a --check-class card never closes before its RECHECK-AFTER date, even stamped L1 (BRO-7654 review)', () => {
+  const verifyCmd = 'node scripts/recurrence-detector.js --check-class some-class --quiet';
+  const now = new Date('2026-12-01T12:00:00Z');
+  for (const notes of ['RECHECK-AFTER: 2026-12-20', 'RECHECK-AFTER: 2026-12-20\nLEVEL: L1']) {
+    const d = core.decideAutoClose({ card: { ...goodCard, notes }, target: { ...goodTarget, verifyCmd }, result: pass, now });
+    assert.equal(d.close, false, notes);
+  }
+});
