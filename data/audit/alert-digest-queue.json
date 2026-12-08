@@ -410,6 +410,37 @@
     "queuedAt": "2026-12-08T04:34:51.587Z"
   },
   {
+    "conditionKey": "land:land/bro-8970-demo-pin",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8970-demo-pin",
+    "description": "land.yml did not land land/bro-8970-demo-pin: the unit-tests-node gate went red at 9571fdfa35. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47989795869",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8970-demo-pin"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "9571fdfa356b399614da0bf6b533f5c8a07dff0b"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47989795869"
+      }
+    ],
+    "queuedAt": "2026-12-08T04:58:17.422Z"
+  },
+  {
     "conditionKey": "red-first-skip:BRO-6866",
     "title": "Red-first dispatch skipped BRO-6866 — no job spawned (human-gated:ASYNC_WAIT_GATE) (still open — BRO-8207)",
     "description": "Still firing after 6 notifications since it was filed. Tracked at BRO-8207.\n\nThe BRO-4054 red-first pass skipped \"Scraper workflows failed 21 times this week, find and fix the cause\" (BRO-6866) this tick with reason \"human-gated:ASYNC_WAIT_GATE\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
