@@ -89,6 +89,11 @@ const NOT_VALIDATED_REASONS = {
     why: 'BRO-2560 keeps this non-failing for a SWEEP, where it is one row among many; for a single named show it means zero coverage of the only show you asked about',
     retryable: true,
   },
+  'exempt-no-playbill': {
+    what: 'this show is in a market Playbill does not cover, so it is exempt from the Playbill check (AU or UK regional house, roundup-promoted regional) and no search was run',
+    why: 'the exemption only says where proof cannot come from; read the dated reviews in its evidenceUrls to confirm the title, venue and dates',
+    retryable: false,
+  },
   // Not a `result` value — synthesised below when the run stopped before
   // reaching a named target at all. `if (timeBudget.exceeded()) break;` in
   // validate-show-venue.js's loop is NOT gated on --all-provisional, so a

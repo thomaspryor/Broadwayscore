@@ -84,8 +84,6 @@
  *   2  the run could not START or could not FINISH: no such show, no mode flag
  *      given, or main() threw (see the catch at the bottom of this file).
  *      Never a statement about the show's data — 0, 1 and 3 are the verdicts
- *      A --show run on a show the sweeps exempt (isExemptFromPlaybillCheck)
- *      prints EXEMPT and exits 0 without a Playbill lookup.
  *   3  --show only: the question was NOT answered. No Playbill page was found,
  *      or the lookup/fetch failed, or the environment could not reach Playbill,
  *      or the run ended before reaching the show. Deliberately distinct from 1:
@@ -754,7 +752,10 @@ async function validateOne(show, log) {
   log(`\n${show.id}  "${show.title}"  (${show.venue})`);
   return validateWithVenueOpeningNight(show, {
     fetchPage, log: console.log,
-    validateFallback: s => routeVenueValidation(s, {
+    // A show the sweeps exempt (AU/UK regional houses, roundup-promoted regionals) has no Playbill or London page to find,
+    // so the paid SERP search could only end unresolved. Skip it and say why; the venue's own opening-night check above
+    // still runs, and the named-run verdict stays "not validated" (exit 3) so no gate reads the exemption as a pass.
+    validateFallback: s => isExemptFromPlaybillCheck(s) ? exemptRow(s, log) : routeVenueValidation(s, {
       london: async s => {
         const row = await validateLondonShow(s, { fetchPage, serpQuery, log }, timeBudget);
         log(`  London verdict: ${row.result}`);
@@ -764,6 +765,15 @@ async function validateOne(show, log) {
       playbill: s => validatePlaybillShow(s, log),
     }),
   });
+}
+
+function exemptRow(show, log) {
+  log('  exempt from the Playbill check (isExemptFromPlaybillCheck): no SERP search; its evidenceUrls are the proof to read');
+  return {
+    id: show.id, title: show.title, venue: show.venue,
+    result: 'exempt-no-playbill', urlSource: null, mismatches: [], playbillUrl: null, parsed: null,
+    evidenceUrls: show.evidenceUrls || [],
+  };
 }
 
 async function validatePlaybillShow(show, log) {
@@ -931,13 +941,6 @@ async function main() {
       console.error(`Show not found: ${missing.join(', ')}`);
       process.exit(2);
     }
-    // A named show the sweeps already exempt (AU/UK regional houses, roundup-promoted regionals, reviewed exemptions)
-    // has no Playbill page to match, so a lookup could only end "unresolved" (exit 3) after spending SERP credits on it.
-    // Answer it here instead: exempt is a verdict, the same one --all and --all-provisional apply (BRO-8415 follow-up).
-    const exempt = targets.filter(isExemptFromPlaybillCheck);
-    for (const s of exempt) console.log(`EXEMPT: ${s.id} — exempt from the Playbill check (${s.category}, ${s.venue || 'no venue'}); its own third-party proof stands in for it`);
-    targets = targets.filter((s) => !isExemptFromPlaybillCheck(s));
-    if (!targets.length) process.exit(0);
   } else if (allProvisional) {
     targets = orderProvisionalTargets(provisionalShows, previousResultOnlyById);
   } else if (allMode) {

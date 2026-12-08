@@ -253,22 +253,11 @@ test('scorePlaybillUrl ranks an exact-title candidate above a relaxed one (BRO-2
     `exact (${exact}) must outrank relaxed (${relaxed}) at the same venue and year`);
 });
 
-// ---------------------------------------------------------------------------
-// BRO-2821 suggestion 1 — the WIRING, not just the decision.
-//
-// scripts/lib/named-show-verdict.test.mjs pins the decision function. This
-// spawns the real script end to end, because deleting the call site in
-// validate-show-venue.js while leaving the require in place would not fail a
-// single one of those tests — the exact shape of v38's defect 11 (a guard that
-// detected an IMPORT rather than a call and stayed green at 23/23 with the fix
-// removed). Reverting the `if (!named.validated)` block turns this test red.
-//
-// No network: serpQuery() returns null before touching any provider when
-// neither SCRAPINGBEE_API_KEY nor BRIGHTDATA_TOKEN is set, which lands the show
-// on 'serp-error' — an unresolved class. The fixture id is deliberately absent
-// from data/playbill-urls.json (read from the real repo regardless of
-// --data-dir, by design) so the cache cannot short-circuit ahead of that.
-test('a named --show that the sweeps exempt (AU regional) answers EXEMPT and exits 0 without a lookup (BRO-8415 follow-up)', () => {
+// BRO-8415 follow-up: a named --show the sweeps exempt (an AU regional house here) has no
+// Playbill or London page, so the paid SERP search could only end unresolved. It is skipped
+// and the run says why, but it still exits 3 (not validated): autonomous-data-verify and
+// autonomous-merge read exit 0 as "verified", and an exemption is not verification.
+test('a named --show that the sweeps exempt skips the Playbill search and still exits 3 with its own reason (BRO-8415 follow-up)', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vsv-exempt-'));
   try {
     const au = {
@@ -286,14 +275,30 @@ test('a named --show that the sweeps exempt (AU regional) answers EXEMPT and exi
     });
     if (res.error) throw res.error;
     const out = `${res.stdout || ''}${res.stderr || ''}`;
-    assert.equal(res.status, 0, `an exempt named show is answered, not unresolved (exit 3). Output:\n${out}`);
-    assert.match(out, /EXEMPT: bro-8415-fixture-au-show-regional-2099/);
-    assert.doesNotMatch(out, /was NOT validated/);
+    assert.equal(res.status, 3, `an exemption is not verification: exit 3. Output:\n${out}`);
+    assert.match(out, /exempt from the Playbill check/);
+    assert.match(out, /market Playbill does not cover/, 'the not-validated reason names the exemption, not a SERP failure');
+    assert.doesNotMatch(out, /serp-error|SERP returned/i, 'no paid search was attempted');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
 
+// ---------------------------------------------------------------------------
+// BRO-2821 suggestion 1 — the WIRING, not just the decision.
+//
+// scripts/lib/named-show-verdict.test.mjs pins the decision function. This
+// spawns the real script end to end, because deleting the call site in
+// validate-show-venue.js while leaving the require in place would not fail a
+// single one of those tests — the exact shape of v38's defect 11 (a guard that
+// detected an IMPORT rather than a call and stayed green at 23/23 with the fix
+// removed). Reverting the `if (!named.validated)` block turns this test red.
+//
+// No network: serpQuery() returns null before touching any provider when
+// neither SCRAPINGBEE_API_KEY nor BRIGHTDATA_TOKEN is set, which lands the show
+// on 'serp-error' — an unresolved class. The fixture id is deliberately absent
+// from data/playbill-urls.json (read from the real repo regardless of
+// --data-dir, by design) so the cache cannot short-circuit ahead of that.
 test('validate-show-venue exits non-zero when an explicitly named --show cannot be validated (BRO-2821)', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vsv-named-'));
   try {
