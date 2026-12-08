@@ -169,8 +169,8 @@ test('brief detection: markers anywhere and very long prompts are not owner turn
 });
 
 test('hook wrapper exits 0 on garbage stdin and never prints', async () => {
-  const { spawnSync } = await import('node:child_process');
-  const r = spawnSync('bash', [path.join(ROOT, '.claude/hooks/owner-voice-capture.sh')], { input: 'not json', env: { ...process.env, OWNER_VOICE_NO_SINK: '1', OWNER_VOICE_SPOOL_DIR: fs.mkdtempSync('/tmp/ov-') }, encoding: 'utf8' });
+  const { spawnSyncStdinFile } = await import('../../tests/helpers/spawn-stdin-file.mjs');
+  const r = spawnSyncStdinFile('bash', [path.join(ROOT, '.claude/hooks/owner-voice-capture.sh')], { input: 'not json', env: { ...process.env, OWNER_VOICE_NO_SINK: '1', OWNER_VOICE_SPOOL_DIR: fs.mkdtempSync('/tmp/ov-') }, encoding: 'utf8' });
   assert.equal(r.status, 0);
   assert.equal(r.stdout + r.stderr, '');
 });

@@ -11,6 +11,7 @@ const fs = require('fs');
 const { foldDiacritics } = require('./lib/title-match.js');
 require('./lib/cli-help').exitOnHelp(module);
 const { exitFlushed } = require('./lib/exit-flushed.js');
+const { geminiThinkingOff } = require('./lib/llm-batch.js');
 const OV = require('./lib/owner-voice.js');
 const { GEMINI_FLASH } = require('./lib/models');
 
@@ -27,8 +28,8 @@ ${batch.map((r, i) => `${i + 1}. ${JSON.stringify(String(r.text).slice(0, 600))}
 
 async function labelBatch(batch, apiKey) {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH}:generateContent?key=${apiKey}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt(batch) }] }], generationConfig: { thinkingConfig: { thinkingBudget: 0 }, temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 4000 } }),
+    method: 'POST', signal: AbortSignal.timeout(120000), headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt(batch) }] }], generationConfig: { thinkingConfig: geminiThinkingOff(GEMINI_FLASH), temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 4000 } }),
   });
   if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
   const j = await res.json();
