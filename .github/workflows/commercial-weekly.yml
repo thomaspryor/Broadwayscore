@@ -192,6 +192,23 @@ jobs:
         run: node scripts/reconcile-pending-commercial.js --apply
         continue-on-error: true
 
+      - name: Search EDGAR for Form D capitalizations (uncited productions)
+        # BRO-9017 item 6: for each Broadway production with no capitalization, or one with no citation, search EDGAR
+        # and queue a cited candidate in commercial-pending-review.json. Never writes commercial.json; the daily
+        # pending job verifies the cited sec.gov filing and applies it. The log lists every show searched and each hit.
+        if: inputs.dry_run != true
+        run: node scripts/search-edgar-form-d.js --report=/tmp/edgar-form-d-report.json
+        # lint-allow-swallow: advisory discovery; a failed search leaves the pending queue unchanged and the next weekly run retries
+        continue-on-error: true
+
+      - name: Audit Form D capitalizations stored as fact (advisory)
+        # BRO-9017 item 6: flags records whose capitalization equals a cited Form D's offering maximum while the filing
+        # shows less was sold. Advisory first (rule 19): exits 0 without --strict.
+        if: inputs.dry_run != true
+        run: node scripts/audit-form-d-capitalization.js
+        # lint-allow-swallow: advisory audit, read-only
+        continue-on-error: true
+
       - name: Sweep pending-review
         id: sweep_mutator
         run: |
