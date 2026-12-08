@@ -57,22 +57,23 @@ for (const raw of ['4/5', '3.5 out of 5', 'B+']) {
 }
 
 for (const content of [{ quote: 'A review quote.' }, { summary: 'A review summary.' }, { pullQuote: 'A pull quote.' }]) {
-  test(`phone: date under the score box, critic name leads and rating ends the ${Object.keys(content)[0]}`, () => {
+  test(`phone: critic name leads, rating then date end the ${Object.keys(content)[0]}`, () => {
     const { dom, card } = render(content);
     try {
       const lead = card.querySelector('[data-testid="review-lead-in"]');
       assert.ok(lead.classList.contains('sm:hidden'));
       assert.equal(lead.textContent, 'Test Critic: ');
       const after = card.querySelector('[data-testid="review-rating-after-quote"]');
-      assert.ok(after && after.classList.contains('sm:hidden'));
+      assert.ok(after && after.parentElement.classList.contains('sm:hidden'));
       assert.equal(after.textContent, ' · 4/5 stars');
       assert.ok(after.querySelector('[aria-label="Rated 4/5 stars"]'));
       // BRO-8994: the rating follows the quote text, not the lead-in.
       const body = card.querySelector('[data-testid="review-body"]').textContent;
       assert.ok(body.indexOf('4/5 stars') > body.indexOf(lead.textContent) + lead.textContent.length + 3);
       const date = card.querySelector('[data-testid="review-date-mobile"]');
-      assert.equal(date.textContent, 'Nov \u201925');
-      assert.equal(date.parentElement, card.querySelector('[role="meter"]').parentElement);
+      assert.equal(date.textContent, ' · Nov \u201925');
+      // Owner 2026-12-08: the date follows the rating at the end of the quote.
+      assert.equal(date.previousElementSibling, after);
     } finally { dom.window.close(); }
   });
 }
@@ -83,7 +84,7 @@ test('phone: a review with no quote still shows the critic and the rating', () =
     assert.equal(card.querySelector('[data-testid="review-lead-in"]'), null);
     const byline = card.querySelector('[data-testid="review-byline-mobile"]');
     assert.ok(byline.classList.contains('sm:hidden'));
-    assert.equal(byline.textContent, '\u2014 Test Critic · 4/5 stars');
+    assert.equal(byline.textContent, '\u2014 Test Critic · 4/5 stars · Nov \u201925');
   } finally { dom.window.close(); }
 });
 
@@ -96,7 +97,7 @@ test('tour stop rides with the published rating on phones and desktop', () => {
   } finally { dom.window.close(); }
   const bare = render({ stopLabel: 'Chicago, IL' });
   try {
-    assert.equal(bare.card.querySelector('[data-testid="review-byline-mobile"]').textContent, '— Test Critic (Chicago, IL) · 4/5 stars');
+    assert.equal(bare.card.querySelector('[data-testid="review-byline-mobile"]').textContent, '— Test Critic (Chicago, IL) · 4/5 stars · Nov \u201925');
   } finally { bare.dom.window.close(); }
 });
 
@@ -119,7 +120,9 @@ test('unrated reviews keep their dates without a rating or dangling separator', 
     assert.equal(card.querySelector('[data-testid="review-lead-in"]').textContent, 'Test Critic: ');
     assert.match(card.textContent, /Nov 7, 2025/);
     assert.equal(card.querySelector('[data-testid="review-date-mobile"]').getAttribute('title'), 'Nov 7, 2025');
-    assert.doesNotMatch(card.textContent, /Rated|stars| · /);
+    assert.doesNotMatch(card.textContent, /Rated|stars/);
+    assert.equal(card.querySelector('[data-testid="review-rating-after-quote"]'), null);
+    assert.equal(card.querySelector('[data-testid="review-date-mobile"]').textContent, ' · Nov \u201925');
   } finally { dom.window.close(); }
 });
 

@@ -418,10 +418,13 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
       <span aria-hidden="true">: </span>
     </span>
   ) : null;
-  // Phones: the critic's own rating follows the quote (owner 2026-12-08: "I'd
-  // prefer it to be at the end of the pull quote"), not the lead-in.
-  const quoteRating = rating ? (
-    <span className="sm:hidden whitespace-nowrap text-fg-muted" data-testid="review-rating-after-quote"> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></span>
+  // Phones: the critic's own rating, then the date, follow the quote (owner
+  // 2026-12-08: rating "at the end of the pull quote"; date "at end of quote").
+  const quoteRating = (rating || shortDate) ? (
+    <span className="sm:hidden text-fg-muted">
+      {rating && <span className="whitespace-nowrap" data-testid="review-rating-after-quote"> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></span>}
+      {shortDate && <span className="whitespace-nowrap" title={dateLabel} data-testid="review-date-mobile" suppressHydrationWarning> · {shortDate}</span>}
+    </span>
   ) : null;
   const attribution = (
     <span className={`text-xs sm:text-sm text-fg-muted ${hasCritic ? 'hidden sm:inline' : ''}`}>
@@ -455,8 +458,6 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
       >
         <span aria-hidden="true">{review.reviewScore}</span>
       </div>
-      {/* Phones: the date sits under the score box, freeing the header for the outlet's full name. */}
-      {shortDate && <span className="sm:hidden text-[11px] leading-none text-fg-muted whitespace-nowrap" title={dateLabel} data-testid="review-date-mobile" suppressHydrationWarning>{shortDate}</span>}
       </div>
       <div className="flex-1 min-w-0">
         {/* CRITICAL: flex children here must be <span>s. A Next.js <Link>
@@ -528,7 +529,7 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
               {leadIn}&ldquo;{withEndPunctuation(nestQuotes(review.pullQuote))}&rdquo;{quoteRating}{attribution}
             </ClampedQuote>
           ) : (
-            <p className="leading-snug">{hasCritic && <span className="sm:hidden text-xs text-fg-muted" data-testid="review-byline-mobile">&mdash; {featureFlags.criticPages && review.criticSlug ? <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link> : review.criticName}{stop && <> ({stop})</>}{rating && <> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></>}</span>}{attribution}</p>
+            <p className="leading-snug">{hasCritic && <span className="sm:hidden text-xs text-fg-muted" data-testid="review-byline-mobile">&mdash; {featureFlags.criticPages && review.criticSlug ? <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link> : review.criticName}{stop && <> ({stop})</>}{rating && <> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></>}{shortDate && <span title={dateLabel} data-testid="review-date-mobile" suppressHydrationWarning> · {shortDate}</span>}</span>}{attribution}</p>
           )}
         </div>
       </div>
@@ -618,7 +619,9 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
       {/* Without JavaScript there is no "more" button, so show quotes whole. */}
       <noscript hidden dangerouslySetInnerHTML={{ __html: '<style>[data-testid="review-quote"]{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}</style>' }} />
       {totalCount > 3 && (
-        <div className="flex items-center gap-3 text-xs text-fg-muted mb-1">
+        <div className="flex items-center gap-3 text-xs text-fg-muted -mt-3 -mb-2 sm:mt-0 sm:mb-1">
+          {/* Phones: the 44px tap targets keep their size; the negative margins stop
+              their empty top and bottom showing as a gap (owner 2026-12-08). */}
           <span>Sort:</span>
           <button
             onClick={() => { void ensureMore(); setSortMode('score'); }}
@@ -640,26 +643,6 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
               By City
             </button>
           )}
-        </div>
-      )}
-      {hasTierChips && (
-        // The one tier key: the whole scale at once, so the bars are learned
-        // from one line, and its label links to the methodology (BRO-4905).
-        <div className="flex items-start gap-1.5 sm:gap-3 text-[11px] text-fg-muted mb-1" data-testid="tier-scale">
-          <Link href="/methodology#critic-score" className="leading-[18px] whitespace-nowrap hover:text-brand transition-colors max-[399px]:sr-only max-[399px]:focus-visible:not-sr-only" aria-label="Weighted by outlet tier. How we weight critics">
-            <span className="hidden sm:inline">Weighted by outlet tier · </span>Counts
-          </Link>
-          {/* One row on phones (4 chips wrapped to two rows at 390px): tighter gaps, no wrap. */}
-          <ul className="flex flex-nowrap items-center gap-x-1.5 sm:gap-x-3 min-w-0 whitespace-nowrap" aria-label="How much each tier counts">
-            {TIER_LIST.map(t => (
-              <li key={t} className="inline-flex items-center gap-[3px] sm:gap-1.5 text-[10px] sm:text-[11px]">
-                <span aria-hidden="true" className={`${TIER_CHIP_BOX_TIGHT} border-white/[0.12] ${tierChipTextClass(t)}`}>
-                  T{t}<TierBars tier={t} />
-                </span>
-                <span className="tabular-nums text-gray-400"><span className="sr-only">Tier {t}: </span>{tierPercent(t)}%</span>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
       {displayedReviews.map((review, i) => (
@@ -698,6 +681,28 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
             </>
           )}
         </button>
+      )}
+      {hasTierChips && (
+        // The one tier key: the whole scale at once, so the bars are learned
+        // from one line, and its label links to the methodology (BRO-4905).
+        // Sits under the last review (owner 2026-12-08: "move the tier row
+        // weights to the bottom of the card").
+        <div className="flex items-start gap-1.5 sm:gap-3 text-[11px] text-fg-muted pt-1" data-testid="tier-scale">
+          <Link href="/methodology#critic-score" className="leading-[18px] whitespace-nowrap hover:text-brand transition-colors max-[399px]:sr-only max-[399px]:focus-visible:not-sr-only" aria-label="Weighted by outlet tier. How we weight critics">
+            <span className="hidden sm:inline">Weighted by outlet tier · </span>Counts
+          </Link>
+          {/* One row on phones (4 chips wrapped to two rows at 390px): tighter gaps, no wrap. */}
+          <ul className="flex flex-nowrap items-center gap-x-1.5 sm:gap-x-3 min-w-0 whitespace-nowrap" aria-label="How much each tier counts">
+            {TIER_LIST.map(t => (
+              <li key={t} className="inline-flex items-center gap-[3px] sm:gap-1.5 text-[10px] sm:text-[11px]">
+                <span aria-hidden="true" className={`${TIER_CHIP_BOX_TIGHT} border-white/[0.12] ${tierChipTextClass(t)}`}>
+                  T{t}<TierBars tier={t} />
+                </span>
+                <span className="tabular-nums text-gray-400"><span className="sr-only">Tier {t}: </span>{tierPercent(t)}%</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

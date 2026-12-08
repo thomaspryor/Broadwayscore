@@ -1013,7 +1013,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
         {show.criticScore && show.criticScore.reviews.length > 0 ? (
           <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-20" aria-labelledby="critic-scorecard-heading">
             {/* Unified scorecard chrome: eyebrow + lowercase meta count */}
-            <header className="flex items-center justify-between gap-3 mb-4">
+            <header className="flex items-center justify-between gap-3 mb-2.5 sm:mb-4">
               <h2 id="critic-scorecard-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">Critic Scorecard</h2>
               <span className="text-[11px] font-medium tracking-[0.06em] text-fg-muted lowercase shrink-0">
                 <LiveReviewCount staticCount={show.criticScore.reviewCount} />
@@ -1029,7 +1029,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                   staticTBD={showTBD}
                   reviews={show.criticScore.reviews}
                   category={getTierMarket(show)}
-                  className="sm:hidden mb-4"
+                  className="sm:hidden mb-2.5"
                 />
               </RedesignOn>
             )}

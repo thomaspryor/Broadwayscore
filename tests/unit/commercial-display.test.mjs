@@ -669,7 +669,7 @@ test('BRO-6564: closed winner return survives public projection and renders unde
   assert.match(html, /data-testid="estimated-return"/);
   assert.match(html, /Est\. 1\.3–1\.5x returned/);
   assert.match(html, /Our model/);
-  assert.match(html, /source · filings, press \+ our model/);
+  assert.match(html, /Source: filings, press \+ our model/);
   assert.ok(html.indexOf('Easy Winner') < html.indexOf('data-testid="estimated-return"'));
 });
 
