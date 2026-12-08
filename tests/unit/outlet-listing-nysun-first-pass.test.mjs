@@ -79,3 +79,12 @@ test('the title alone is not enough far from the opening, beside a same-title sh
   assert.equal(titleOnlyHookFor({ strategy: 'listing-html' }, [DEAD_FULL]), null);
   assert.deepEqual((await confirm(meteredPage('2026-12-02T12:08:57.000Z'), [DEAD_FULL], { strategy: 'listing-html' })).map((s) => s.id), []);
 });
+
+test('a closed same-title earlier staging does not block; a page naming only a main title does not confirm', async () => {
+  const old = { ...DEAD_FULL, id: 'the-dead-1904-2024', openingDate: '2024-12-01', closingDate: '2025-01-05', status: 'closed' };
+  assert.deepEqual((await confirm(meteredPage('2026-12-02T12:08:57.000Z'), [DEAD_FULL, old])).map((s) => s.id), [DEAD.id]);
+  const hook = titleOnlyHookFor(OUTLET_STRATEGY_CONFIG['new-york-sun'], []);
+  const show = { id: 'bmg', title: 'Blue Man Group “A New Holiday Surprise”', openingDate: '2026-11-18' };
+  assert.equal(hook(show, { pageDate: '2026-11-18', pageText: 'blue man group is back' }), false);
+  assert.equal(hook(show, { pageDate: '2026-11-18', pageText: 'Blue Man Group “A New Holiday Surprise” review' }), true);
+});

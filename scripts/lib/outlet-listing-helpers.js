@@ -199,24 +199,29 @@ function publishedInRunWindow(show, publishDate) {
 // found 16 minutes after it went up (window run 2026-12-02 12:24 UTC) and refused: the visible text
 // names the title but no cast (shows.json had none), no director and not the venue. The refusal was
 // cached for a week, so every later run skipped it. For an outlet marked titleOnlyAtOpening, a page
-// that names the full title (confirmOnPage checks that) and is dated within days of the show's
+// that names the full title (checked here against the page text) and is dated within days of the show's
 // opening is confirmed: in the pool, near press night, the title names the production. Not when
 // another running show has the same title (two Christmas Carols): only a credit can tell those apart.
 const TITLE_ONLY_BEFORE_OPENING_DAYS = 1;
 const TITLE_ONLY_AFTER_OPENING_DAYS = 14;
-function titleOnlyAtOpening(show, pageDate, rivals = []) {
+function titleOnlyAtOpening(show, pageDate, rivals = [], pageText = null) {
   const opening = Date.parse((show && show.openingDate) || '');
   const pub = toDateMs(pageDate);
   if (Number.isNaN(opening) || !Number.isFinite(pub)) return false;
   if (pub < opening - TITLE_ONLY_BEFORE_OPENING_DAYS * DAY_MS || pub > opening + TITLE_ONLY_AFTER_OPENING_DAYS * DAY_MS) return false;
   const title = hyphenSpaced(show.title);
-  return !!title && !(rivals || []).some((o) => o && o.id !== show.id && hyphenSpaced(o.title) === title);
+  if (!title) return false;
+  // The FULL title must be on the page (pageNamesTitle also accepts a bare main title like "Blue Man Group").
+  if (pageText != null && !` ${hyphenSpaced(pageText)} `.includes(` ${title} `)) return false;
+  // A same-title rival only blocks if it was still running on the page date (a closed earlier staging does not).
+  return !(rivals || []).some((o) => o && o.id !== show.id && hyphenSpaced(o.title) === title
+    && !(Number.isFinite(Date.parse(o.closingDate || '')) && Date.parse(o.closingDate) < pub));
 }
 
 /** The confirmOnPage titleOnly hook for an outlet config marked titleOnlyAtOpening, else null (BRO-8189). */
 function titleOnlyHookFor(outletCfg, rivals = []) {
   if (!outletCfg || !outletCfg.titleOnlyAtOpening) return null;
-  return (show, { pageDate } = {}) => titleOnlyAtOpening(show, pageDate, rivals);
+  return (show, { pageDate, pageText } = {}) => titleOnlyAtOpening(show, pageDate, rivals, pageText);
 }
 
 function headlineIsTitle(headline, show) {

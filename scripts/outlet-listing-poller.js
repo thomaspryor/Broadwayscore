@@ -1210,7 +1210,7 @@ async function confirmOnPage(url, candidates, stats, { fetcher = fetchArticleHtm
   for (const { show, needsPageDate } of candidates) {
     const dated = !needsPageDate || (pageDate && publishedInRunWindow(show, pageDate));
     // titleOnly gets the item's date (feed date, else the page's own) for titleOnlyAtOpening (BRO-8189).
-    if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows }) || (titleOnly && pageNamesTitle(text, show) && titleOnly(show, { pageDate: publishDate || pageDate })))) { out.push(show); stats.confirmed++; }
+    if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows }) || (titleOnly && pageNamesTitle(text, show) && titleOnly(show, { pageDate: publishDate || pageDate, pageText: text })))) { out.push(show); stats.confirmed++; }
     else {
       stats.unconfirmed++;
       if (unconfirmedCache) unconfirmedCache[unconfirmedKey(url, show.id)] = new Date().toISOString();
