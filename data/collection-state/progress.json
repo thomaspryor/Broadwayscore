@@ -121,13 +121,17 @@
     "paddington-the-musical-west-end-2025/rhombus-rota--west-end-live.json",
     "paddington-the-musical-west-end-2025/west-end-wilma--westendwilma.json",
     "water-for-elephants-tour-2025/broadwayworld--christina-mancuso.json",
-    "water-for-elephants-tour-2025/heyrhody--shay-costa.json"
+    "water-for-elephants-tour-2025/heyrhody--shay-costa.json",
+    "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
+    "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json",
+    "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "the-conversation-off-broadway-2026/theconversation--mindy-ptolomey.json",
     "stick-man-off-west-end-2026/a-younger-theatre--unknown.json",
     "stick-man-off-west-end-2026/consequence--liz-shannon-miller.json",
-    "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
     "the-jungle-book-west-end-2026/nytimes--unknown.json",
     "madam-scrooge-a-christmas-carol-musical-regional-2026/la-drama-critics-circle--ladcc-critics.json",
     "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/artsdesk--aleks-sierz.json",
@@ -259,7 +263,10 @@
       "paddington-the-musical-west-end-2025/theatre-news--unknown.json",
       "paddington-the-musical-west-end-2025/londontheatredirect--london-theatre-direct.json",
       "paddington-the-musical-west-end-2025/rhombus-rota--west-end-live.json",
-      "paddington-the-musical-west-end-2025/west-end-wilma--westendwilma.json"
+      "paddington-the-musical-west-end-2025/west-end-wilma--westendwilma.json",
+      "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
+      "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json",
+      "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -313,11 +320,13 @@
       "beetlejuice-tour-2026/boca-magazine--tyler-childress.json",
       "oh-mary-west-end-2025/lbc--johnny-jenkins.json",
       "water-for-elephants-tour-2025/broadwayworld--christina-mancuso.json",
-      "water-for-elephants-tour-2025/heyrhody--shay-costa.json"
+      "water-for-elephants-tour-2025/heyrhody--shay-costa.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-08T06:04:58.597Z",
-  "lastProcessed": "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-08T06:54:50.914Z",
@@ -346,6 +355,20 @@
       "t": "2026-12-08T07:14:57.597Z",
       "event": "bb-cookie-inject",
       "domain": "bloomberg.com"
+    },
+    {
+      "t": "2026-12-08T07:46:25.769Z",
+      "event": "bb-session",
+      "session": "d2673c15",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-08T07:46:26.614Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
+  ],
+  "recoveredAfterFailure": [
+    "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json"
   ]
 }
