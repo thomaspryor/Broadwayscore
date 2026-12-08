@@ -1,23 +1,26 @@
 {
   "processed": [
-    "potted-panto-west-end-2026/south-london--unknown.json"
+    "the-conversation-off-broadway-2026/smh--callum-godde.json"
   ],
-  "failed": [],
+  "failed": [
+    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
+    "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "potted-panto-west-end-2026/south-london--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-08T11:43:30.781Z",
-  "lastProcessed": "potted-panto-west-end-2026/south-london--unknown.json",
+  "startTime": "2026-12-08T12:39:57.619Z",
+  "lastProcessed": "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json",
   "log": []
 }
