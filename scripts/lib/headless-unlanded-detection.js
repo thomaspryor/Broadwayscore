@@ -160,11 +160,16 @@ function retiredJobBranchCheckout(cwd) {
  * them as "unlanded work" stranded the 2026-12-02 canary job although its
  * marker was on origin/main. Only non-ledger changes count as dirt.
  */
+/** A tool-written append-only audit ledger (data/audit/<name>.jsonl): bookkeeping, not work. */
+function isAuditLedgerPath(file) {
+  return /^data\/audit\/[^/]+\.jsonl$/.test(String(file));
+}
+
 function hasMeaningfulDirt(porcelain) {
   return String(porcelain || '').split('\n').some((line) => {
     if (!line.trim()) return false;
     const file = line.slice(3).trim().replace(/^"|"$/g, '');
-    return !/^data\/audit\/[^/]+\.jsonl$/.test(file);
+    return !isAuditLedgerPath(file);
   });
 }
 
@@ -344,8 +349,8 @@ function makeStrandedLandedPredicate({ cwd } = {}) {
  *      its subject names the branch's own BRO id and a distinct origin/main
  *      commit after the merge-base has that exact subject and touches a
  *      subset of its files; a merge commit carries no edits of
- *      its own; a commit touching only STATE.md (headless scratch handoff) is
- *      ignored. Catches landings whose files main has changed since (signal 2
+ *      its own; a commit touching only STATE.md (headless scratch handoff)
+ *      and/or data/audit/*.jsonl ledger rows (BRO-8969) is ignored. Catches landings whose files main has changed since (signal 2
  *      fails) and that predate landings.jsonl tips (signal 1 fails): 7 of 25
  *      job worktrees on 2026-11-23. Generic subjects without the branch's BRO
  *      id never match. Callers keep the branch ref
@@ -390,7 +395,7 @@ function branchLandedDespiteRebase({ repo, branch, tips = [], upstream = 'origin
     return { landed: true, reason: `all ${files.length} changed file(s) identical on ${upstream}` };
   } catch { /* fall through to the subject signal */ }
   const unaccounted = unaccountedBySubject({ git, branch, base, upstream, outstanding: outstanding.split('\n'), broId });
-  if (unaccounted === 0) return { landed: true, reason: `every outstanding commit's ${broId || branchBroId(branch)} subject is on ${upstream}` };
+  if (unaccounted === 0) return { landed: true, reason: `every outstanding commit's ${broId || branchBroId(branch)} subject is on ${upstream} (bookkeeping-only commits ignored)` };
   return { landed: false, reason: `${outstanding.split('\n').length} commit(s) not on ${upstream} and changed files differ` };
 }
 
@@ -423,7 +428,13 @@ function unaccountedBySubject({ git, branch, base, upstream, outstanding, broId 
       continue;
     }
     const touched = git(['diff-tree', '--no-commit-id', '--name-only', '-r', '-z', sha]).split('\0').filter(Boolean);
-    if (touched.length > 0 && touched.every((f) => f === 'STATE.md')) continue;
+    // BRO-8969: a commit holding only STATE.md (headless scratch handoff) or
+    // audit-ledger rows (same rule as hasMeaningfulDirt, BRO-8726) is the
+    // job's bookkeeping, not work: append-only ledgers conflict on every
+    // rebase, so such a commit never lands as-is and would keep the branch
+    // "stranded" forever (BRO-8502, BRO-8866 on 2026-12-08). The branch ref is
+    // kept by every caller, so the row is never deleted.
+    if (touched.length > 0 && touched.every((f) => f === 'STATE.md' || isAuditLedgerPath(f))) continue;
     const candidates = subject.toUpperCase().includes(id) ? mainBySubject.get(subject) : null;
     // The landed copy may touch FEWER files (the rebase drops a file whose
     // change main already had) but never others: main's set must be a

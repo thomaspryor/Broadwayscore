@@ -294,6 +294,31 @@ test('subject signal: landed when main has the same BRO-id subject even after ma
   assert.equal(v('job/linear-BRO-40-z').landed, false, 'a reused subject on a different file is not accounted for');
 });
 
+test('BRO-8969: a commit holding only audit-ledger rows does not keep a landed branch stranded; a mixed one does', () => {
+  const fx = buildFixture();
+  const r = fx.repo;
+  const base = git(r, 'rev-parse', 'origin/main').trim();
+  git(r, 'checkout', '-q', '-b', 'job/linear-BRO-50-x', base);
+  commitFile(r, 'src/bro50.ts', 'p\n', 'BRO-50: add p');
+  commitFile(r, 'data/audit/linear-gate-bypass.jsonl', '{"row":"job"}\n', 'audit: linear gate bypass record (BRO-50)');
+  git(r, 'checkout', '-q', '-b', 'job/linear-BRO-51-x', base);
+  commitFile(r, 'src/bro51.ts', 'm\n', 'BRO-51: add m');
+  writeUnder(r, 'data/audit/linear-gate-bypass.jsonl', '{"row":"job51"}\n');
+  writeUnder(r, 'src/bro51b.ts', 'real work\n');
+  git(r, 'add', '-A');
+  git(r, 'commit', '-q', '-m', 'audit: ledger row plus a stray edit (BRO-51)');
+  git(r, 'checkout', '-q', 'main');
+  // Main lands both cards' code (rebased shas), and gets its own ledger row so the files differ.
+  commitFile(r, 'src/bro50.ts', 'p\n', 'BRO-50: add p');
+  commitFile(r, 'src/bro51.ts', 'm\n', 'BRO-51: add m');
+  commitFile(r, 'data/audit/linear-gate-bypass.jsonl', '{"row":"main"}\n', 'chore: main ledger row');
+  git(r, 'push', '-q', 'origin', 'main');
+  const v = (b) => branchLandedDespiteRebase({ repo: r, branch: b, tips: [] });
+  const landed = v('job/linear-BRO-50-x');
+  assert.equal(landed.landed, true, landed.reason);
+  assert.equal(v('job/linear-BRO-51-x').landed, false, 'a commit mixing a ledger row with a real edit still counts');
+});
+
 test('watchdog re-check still works after GC retires a job worktree (reads the kept job/<x> ref)', () => {
   const fx = buildFixture();
   for (const n of ['job-unlanded', 'job-rebased-tip']) git(fx.repo, 'worktree', 'remove', '--force', fx.wts[n]);
