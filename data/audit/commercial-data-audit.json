@@ -1,12 +1,12 @@
 {
   "_meta": {
     "description": "Commercial data audit report",
-    "generatedAt": "2026-12-06T00:15:40.036Z",
+    "generatedAt": "2026-12-08T23:32:02.902Z",
     "scriptVersion": "1.0.0"
   },
   "summary": {
     "totalEntries": 483,
-    "totalShowsInShowsJson": 6324,
+    "totalShowsInShowsJson": 6347,
     "matchStats": {
       "matchedBySlug": 483,
       "matchedById": 0,
@@ -51,32 +51,34 @@
       "staleExplanations": []
     },
     "dataCompleteness": {
-      "hasCapitalization": 304,
+      "hasCapitalization": 303,
       "hasWeeklyRunningCost": 119,
       "hasCostMethodology": 159,
       "hasSources": 436,
       "hasDeepResearch": 161
     },
     "openShowCoverage": {
-      "totalTrackedStatusShows": 64,
+      "totalTrackedStatusShows": 65,
       "withCommercialData": 64,
-      "withoutCommercialData": 0,
-      "coveragePct": 100
+      "withoutCommercialData": 1,
+      "coveragePct": 98
     },
     "issuesSummary": {
-      "total": 313,
+      "total": 316,
       "bySeverity": {
         "high": 0,
-        "medium": 1,
-        "low": 312
+        "medium": 3,
+        "low": 313
       },
       "byType": {
-        "source-quality": 245,
+        "source-quality": 246,
         "financial-sanity": 1,
-        "methodology": 24,
+        "methodology": 23,
         "stale-data": 3,
+        "no-data-placeholder-note": 2,
         "closed-show-tbd": 4,
         "nonprofit-classification": 26,
+        "coverage-gap": 1,
         "model-false-negative": 10
       }
     }
@@ -1531,6 +1533,12 @@
     {
       "type": "source-quality",
       "severity": "low",
+      "showId": "all-my-sons",
+      "detail": "sources[5] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
       "showId": "birthright",
       "detail": "sources[5] missing date."
     },
@@ -1586,12 +1594,6 @@
       "type": "methodology",
       "severity": "low",
       "showId": "death-becomes-her",
-      "detail": "Has deepResearch verification but costMethodology is still \"reddit-standard\". Consider upgrading to \"deep-research\"."
-    },
-    {
-      "type": "methodology",
-      "severity": "low",
-      "showId": "the-great-gatsby",
       "detail": "Has deepResearch verification but costMethodology is still \"reddit-standard\". Consider upgrading to \"deep-research\"."
     },
     {
@@ -1706,43 +1708,55 @@
       "type": "stale-data",
       "severity": "low",
       "showId": "the-great-gatsby",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-01-28\" (312 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-01-28\" (314 days ago)."
     },
     {
       "type": "stale-data",
       "severity": "low",
       "showId": "stranger-things",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-03\" (306 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-03\" (308 days ago)."
     },
     {
       "type": "stale-data",
       "severity": "low",
       "showId": "buena-vista-social-club",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-18\" (291 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-18\" (293 days ago)."
+    },
+    {
+      "type": "no-data-placeholder-note",
+      "severity": "medium",
+      "showId": "billy-crystal-860",
+      "detail": "Show is open but its note is a \"No public capitalization, weekly cost or recoupment announcement has been located\" research placeholder with no figures. Rewrite or clear it."
+    },
+    {
+      "type": "no-data-placeholder-note",
+      "severity": "medium",
+      "showId": "downstate",
+      "detail": "Show is open but its note is a \"No verified public capitalization or weekly running cost has been located\" research placeholder with no figures. Rewrite or clear it."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "two-strangers",
-      "detail": "Show is closed (closed 7 days ago on 2026-11-29) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 9 days ago on 2026-11-29) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "parade-2023",
-      "detail": "Show is closed (closed 1218 days ago on 2023-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 1220 days ago on 2023-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "indecent-2017",
-      "detail": "Show is closed (closed 3409 days ago on 2017-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 3411 days ago on 2017-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "medium",
       "showId": "springsteen-on-broadway-2021",
-      "detail": "Show is closed (closed 1919 days ago on 2021-09-04) but still designated \"TBD\". Should be resolved to a designation (Miracle/Windfall/Easy Winner/Trickle/Fizzle/Flop/Did Not Recoup); use our model or analyst estimate (designationBasis model-estimate) when nothing is announced."
+      "detail": "Show is closed (closed 1921 days ago on 2021-09-04) but still designated \"TBD\". Should be resolved to a designation (Miracle/Windfall/Easy Winner/Trickle/Fizzle/Flop/Did Not Recoup); use our model or analyst estimate (designationBasis model-estimate) when nothing is announced."
     },
     {
       "type": "nonprofit-classification",
@@ -1899,6 +1913,12 @@
       "severity": "low",
       "showId": "falsettos-2016",
       "detail": "Designated \"Nonprofit\" but venue \"Walter Kerr Theatre\" is not a recognized nonprofit venue. Verify this is correct."
+    },
+    {
+      "type": "coverage-gap",
+      "severity": "low",
+      "showId": "the-heart",
+      "detail": "Open, previews, announced or upcoming show \"The Heart\" at Gerald Schoenfeld Theatre has no commercial data entry."
     },
     {
       "type": "model-false-negative",
