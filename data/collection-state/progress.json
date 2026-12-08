@@ -1,72 +1,28 @@
 {
   "processed": [
-    "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
-    "global-majority-off-west-end-2026/lovelondonloveculture--unknown.json",
-    "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
-    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
-    "the-jungle-book-west-end-2026/theatre-news--unknown.json",
-    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
-    "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
-    "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
-    "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json",
-    "fly-you-fools-off-west-end-2026/north-west-end--prateek-sonny.json",
-    "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json"
+    "galileo-2026/nydailynews--chris-jones.json",
+    "galileo-2026/cititour--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json"
   ],
-  "failed": [
-    "stick-man-off-west-end-2026/a-younger-theatre--unknown.json",
-    "stick-man-off-west-end-2026/consequence--liz-shannon-miller.json",
-    "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json",
-    "the-jungle-book-west-end-2026/nytimes--unknown.json",
-    "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json"
-  ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
-      "global-majority-off-west-end-2026/lovelondonloveculture--unknown.json",
-      "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
-      "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
-      "the-jungle-book-west-end-2026/theatre-news--unknown.json",
-      "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
-      "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
-      "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
-      "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json",
-      "fly-you-fools-off-west-end-2026/north-west-end--prateek-sonny.json",
-      "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json"
+      "galileo-2026/nydailynews--chris-jones.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json"
     ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
-    "brightdata": [],
-    "archiveToday": [
-      "data/review-texts/stick-man-off-west-end-2026/a-younger-theatre--unknown.json",
-      "data/review-texts/fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json",
-      "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json",
-      "data/review-texts/the-jungle-book-west-end-2026/londonlivinglarge--unknown.json"
+    "brightdata": [
+      "galileo-2026/cititour--unknown.json"
     ],
+    "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-08T00:56:09.425Z",
-  "lastProcessed": "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json",
-  "log": [
-    {
-      "t": "2026-12-08T00:57:57.513Z",
-      "event": "bb-session",
-      "session": "efc07163",
-      "url": "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-th"
-    },
-    {
-      "t": "2026-12-08T01:00:49.030Z",
-      "event": "bb-session",
-      "session": "32a5551c",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
-    },
-    {
-      "t": "2026-12-08T01:00:49.826Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "startTime": "2026-12-08T01:12:59.849Z",
+  "lastProcessed": "galileo-2026/one-minute-critic--matthew-wexler.json",
+  "log": []
 }
