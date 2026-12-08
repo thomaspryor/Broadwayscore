@@ -20,8 +20,11 @@
 
 const { parseJsonLd } = require('./jsonld');
 
-/** Lowest real stored Show Score percent across 788 shows was 47 (2026-12-08). */
-const MIN_PLAUSIBLE_PERCENT = 10;
+/**
+ * A 5-star value never exceeds 5, so a stored number at or below 5 cannot be told apart from stars and
+ * is refused; 6 and up passes (lowest real stored Show Score percent across 788 shows was 47, 2026-12-08).
+ */
+const MIN_PLAUSIBLE_PERCENT = 6;
 
 /**
  * @param {{ratingValue?: unknown, bestRating?: unknown, worstRating?: unknown}} agg JSON-LD aggregateRating

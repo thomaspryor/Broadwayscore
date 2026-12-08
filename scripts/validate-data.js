@@ -4886,7 +4886,7 @@ function validateCrossFileKeys(shows) {
           issues++;
         }
       }
-      // BRO-8960: Show Score is a 0-100 percent; a 5-star value (4.3) shows as "4.3%".
+      // BRO-8960: Show Score is a 0-100 percent; a 5-star value (4.3) shows as "4.3%" (anything <= 5 is refused).
       // Advisory first (CLAUDE.md §19); arm once data/audience-buzz.json is clean.
       for (const [key, rec] of Object.entries(audience.shows || {})) {
         const ss = rec && rec.sources && rec.sources.showScore;

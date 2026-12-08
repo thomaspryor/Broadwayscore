@@ -55,9 +55,10 @@ test('junk ratings are rejected, not stored', () => {
 test('write guard: 4.3 is refused, real percents (lowest ever stored: 47) pass', () => {
   assert.equal(isPlausibleShowScorePercent(4.3), false);
   assert.equal(isPlausibleShowScorePercent(0), false);
+  assert.equal(isPlausibleShowScorePercent(5), false); // top of the star scale
   assert.equal(isPlausibleShowScorePercent(null), false);
   assert.equal(isPlausibleShowScorePercent(101), false);
-  for (const v of [47, 86, 100]) assert.equal(isPlausibleShowScorePercent(v), true);
+  for (const v of [6, 47, 86, 100]) assert.equal(isPlausibleShowScorePercent(v), true);
 });
 
 // Class guard: any script that reads a Show Score aggregateRating must go through the helper.
