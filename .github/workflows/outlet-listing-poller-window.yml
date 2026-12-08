@@ -143,7 +143,8 @@ jobs:
           message: 'data: outlet listing poller (opening window) - stub discovery'
 
       - name: Collect and score in-window shows that have uncollected stubs
-        if: success() && github.event.inputs.dry_run != 'true' && !contains(fromJSON('["1","true","TRUE","True"]'), vars.OPENING_WINDOW_DISABLED)
+        # BRO-8125: the hourly NYT-only tick collects only when it created a stub (new_stubs > 0), so it adds no hourly aggressive collects.
+        if: success() && (github.event.schedule != '47 * * * *' || steps.poll.outputs.new_stubs != '0') && github.event.inputs.dry_run != 'true' && !contains(fromJSON('["1","true","TRUE","True"]'), vars.OPENING_WINDOW_DISABLED)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

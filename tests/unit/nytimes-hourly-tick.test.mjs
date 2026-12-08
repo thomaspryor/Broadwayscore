@@ -32,3 +32,10 @@ test('nytimes is a free rss outlet in the poller (hourly tick costs nothing)', (
   const src = fs.readFileSync(path.join(ROOT, 'scripts/outlet-listing-poller.js'), 'utf8');
   assert.match(src, /nytimes:\s*\{\s*strategy:\s*'rss'/);
 });
+
+test('the collect step is gated so the hourly tick only collects when it created a stub', () => {
+  const m = yaml.match(/name: Collect and score in-window shows[^\n]*\n(?:\s*#[^\n]*\n)*\s*if: ([^\n]+)/);
+  assert.ok(m, 'collect step not found');
+  assert.match(m[1], /github\.event\.schedule != '47 \* \* \* \*'/);
+  assert.match(m[1], /steps\.poll\.outputs\.new_stubs != '0'/);
+});
