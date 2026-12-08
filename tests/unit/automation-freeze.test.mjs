@@ -355,7 +355,7 @@ test('catch-up skips every real workflow that runs a send script, whatever its f
 });
 
 // BRO-9000: the expiry kick vercel-deploy.yml runs so an expired freeze is released within ~20 min, not 8-12h.
-test('planExpiryKick: kicks only a frozen, expired ledger with no freeze run in flight, capped after expiry', () => {
+test('planExpiryKick: kicks only a frozen, expired ledger with no freeze run in flight, backing off to hourly after expiry', () => {
   const exp = T0 + 1 * H;
   const frozen = { status: 'frozen', expiresAt: new Date(exp).toISOString(), disabled: ['a.yml'] };
   const iso = (ms) => new Date(ms).toISOString();
@@ -371,8 +371,14 @@ test('planExpiryKick: kicks only a frozen, expired ledger with no freeze run in 
   assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp + 15 * M, runs: [{ status: 'queued', created_at: iso(exp - H) }] }).reason, 'freeze-run-in-flight');
   assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp + 15 * M, runs: [{ status: 'completed', created_at: iso(exp + 10 * M) }] }).reason, 'cooldown');
   const three = [5, 20, 35].map((m) => ({ status: 'completed', created_at: iso(exp + m * M) }));
-  assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp + 60 * M, runs: three }).reason, 'kick-cap-reached', 'an unreleasable expired freeze cannot loop');
+  assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp + 60 * M, runs: three }).reason, 'slow-cooldown', 'an unreleasable expired freeze backs off');
   assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp + 60 * M, runs: three.slice(0, 2) }).kick, true);
+  const slow = f.planExpiryKick({ ledger: frozen, nowMs: exp + 96 * M, runs: three });
+  assert.equal(slow.kick, true, 'after the fast kicks it still retries hourly, so the clock can page STUCK FREEZE');
+  assert.equal(slow.reason, 'expired-unreleased-slow');
+  for (const status of ['in_progress', 'waiting', 'pending', 'requested']) {
+    assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp + 15 * M, runs: [{ status, created_at: iso(exp - H) }] }).reason, 'freeze-run-in-flight', status);
+  }
 });
 
 test('freeze-expiry-kick CLI: dry run against fixtures', async (t) => {

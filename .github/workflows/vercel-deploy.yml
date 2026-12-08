@@ -113,7 +113,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: timeout 25 node scripts/freeze-expiry-kick.js
+        run: timeout 20 node scripts/freeze-expiry-kick.js
       - name: Content-aware deploy gate
         id: check
         if: inputs.wait_for_run == ''

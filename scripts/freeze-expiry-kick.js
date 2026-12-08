@@ -54,7 +54,10 @@ function main() {
   }
   // Cheap pre-check: no REST call unless the ledger is frozen and expired.
   const pre = lib.planExpiryKick({ ledger, nowMs, runs: [] });
-  if (!pre.kick) { console.log(`freeze-expiry-kick: no kick (${pre.reason})`); return 0; }
+  if (!pre.kick) {
+    console.log(`${pre.reason === 'expiry-unreadable' ? '::warning::' : ''}freeze-expiry-kick: no kick (${pre.reason})`);
+    return 0;
+  }
 
   let runs;
   try { runs = readRuns(); } catch (e) {
@@ -64,10 +67,10 @@ function main() {
   const plan = lib.planExpiryKick({ ledger, nowMs, runs });
   if (!plan.kick) {
     const msg = `freeze-expiry-kick: freeze expired at ${ledger.expiresAt}, no kick (${plan.reason})`;
-    console.log(plan.reason === 'kick-cap-reached' ? `::warning::${msg}; the clock's STUCK FREEZE alert is the escalation` : msg);
+    console.log(plan.reason === 'slow-cooldown' ? `::warning::${msg}; ${lib.KICK_MAX}+ freeze runs since expiry did not release it, retrying hourly (the clock pages STUCK FREEZE)` : msg);
     return 0;
   }
-  const what = `freeze expired ${plan.lateMin} min ago (${ledger.expiresAt}), ${plan.sinceExpiry} freeze run(s) since expiry`;
+  const what = `${plan.reason === 'expired-unreleased-slow' ? 'hourly retry: ' : ''}freeze expired ${plan.lateMin} min ago (${ledger.expiresAt}), ${plan.sinceExpiry} freeze run(s) since expiry`;
   if (DRY) { console.log(`freeze-expiry-kick: DRY RUN, would dispatch ${WORKFLOW} action=clock: ${what}`); return 0; }
   try {
     gh(['-X', 'POST', `repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, '-f', 'ref=main', '-f', 'inputs[action]=clock']);

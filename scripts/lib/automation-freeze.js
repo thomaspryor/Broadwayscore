@@ -239,15 +239,17 @@ function stuckFreeze(ledger, nowMs, graceMin = STUCK_GRACE_MIN) {
  * action=clock` now? The freeze workflow's own backstop cron is throttled by GitHub to every 8-12h, so an expired freeze
  * whose release dispatch failed could hold ~130 workflows disabled for most of a day. Kick only when the ledger is frozen
  * and past expiry (+ KICK_GRACE_MIN, so the press-night clock's own release goes first), no freeze run is in flight, the
- * last one is older than KICK_COOLDOWN_MIN, and fewer than KICK_MAX freeze runs started since expiry. The cap ends a
- * loop the clock cannot resolve (an expired ledger inside an active press-night window in shadow mode plans `extend`,
- * not a release; an enable that keeps failing); after it the clock's STUCK FREEZE page (stuckFreeze) is the escalation.
+ * last one is older than KICK_COOLDOWN_MIN. After KICK_MAX freeze runs since expiry the cooldown widens to
+ * KICK_SLOW_COOLDOWN_MIN (= STUCK_GRACE_MIN): a freeze the clock cannot resolve (an expired ledger inside an active
+ * press-night window in shadow mode plans `extend`, not a release; an enable that keeps failing) costs one run an hour,
+ * and each of those runs evaluates stuckFreeze, so the STUCK FREEZE page still fires without the throttled cron.
  * Concurrent callers may both kick: the freeze workflow's concurrency group collapses them to one pending run.
  * runs: [{status, created_at}] of automation-freeze.yml, any order. Pure.
  */
 const KICK_GRACE_MIN = 2;
 const KICK_COOLDOWN_MIN = 10;
 const KICK_MAX = 3;
+const KICK_SLOW_COOLDOWN_MIN = STUCK_GRACE_MIN;
 const IN_FLIGHT = new Set(['queued', 'in_progress', 'waiting', 'pending', 'requested']);
 function planExpiryKick({ ledger, nowMs, runs = [] }) {
   if (!isFrozen(ledger)) return { kick: false, reason: 'not-frozen' };
@@ -256,10 +258,11 @@ function planExpiryKick({ ledger, nowMs, runs = [] }) {
   if (nowMs < expMs + KICK_GRACE_MIN * 60000) return { kick: false, reason: 'not-expired' };
   if (runs.some((r) => IN_FLIGHT.has(r.status))) return { kick: false, reason: 'freeze-run-in-flight' };
   const created = runs.map((r) => Date.parse(r.created_at)).filter(Number.isFinite);
-  if (created.some((t) => nowMs - t < KICK_COOLDOWN_MIN * 60000)) return { kick: false, reason: 'cooldown' };
   const sinceExpiry = created.filter((t) => t >= expMs).length;
-  if (sinceExpiry >= KICK_MAX) return { kick: false, reason: 'kick-cap-reached' };
-  return { kick: true, reason: 'expired-unreleased', lateMin: Math.floor((nowMs - expMs) / 60000), sinceExpiry };
+  const slow = sinceExpiry >= KICK_MAX;
+  const coolMin = slow ? KICK_SLOW_COOLDOWN_MIN : KICK_COOLDOWN_MIN;
+  if (created.some((t) => nowMs - t < coolMin * 60000)) return { kick: false, reason: slow ? 'slow-cooldown' : 'cooldown' };
+  return { kick: true, reason: slow ? 'expired-unreleased-slow' : 'expired-unreleased', lateMin: Math.floor((nowMs - expMs) / 60000), sinceExpiry };
 }
 
 /**
@@ -359,5 +362,5 @@ module.exports = {
   auditDisabled, releaseSome,
   NEVER_FREEZE, NEVER_FREEZE_PATTERN, PRESS_NIGHT_FREEZABLE_CRITICAL, MAX_FREEZE_HOURS, STUCK_GRACE_MIN,
   parseCriticalCrons, planFreeze, restrictToOnly, clampHours, buildLedger, beginFreeze, recordDisabled, recordFailedDisable, ledgerFiles,
-  planUnfreeze, finishUnfreeze, stuckFreeze, planClockFreeze, planExpiryKick, KICK_GRACE_MIN, KICK_COOLDOWN_MIN, KICK_MAX, catchUpTargets, CATCH_UP_CAP,
+  planUnfreeze, finishUnfreeze, stuckFreeze, planClockFreeze, planExpiryKick, KICK_GRACE_MIN, KICK_COOLDOWN_MIN, KICK_MAX, KICK_SLOW_COOLDOWN_MIN, catchUpTargets, CATCH_UP_CAP,
 };
