@@ -23,6 +23,10 @@ const { GPT4O } = require('./lib/models');
 const { openaiChatBody } = require('./lib/llm-batch');
 const { hasHelpFlag } = require('./lib/cli-help');
 
+// Competitor sites localise by visitor country (Show-Score serves a West End menu to UK
+// visitors). Pin live fetches to the US so a proxy's exit country is never read as a change.
+const LIVE_FETCH_OPTS = { countryCode: 'us' };
+
 const TARGETS = [
   { slug: 'show-score-home', competitor: 'Show-Score', url: 'https://www.show-score.com/' },
   { slug: 'show-score-broadway', competitor: 'Show-Score', url: 'https://www.show-score.com/broadway-shows' },
@@ -101,7 +105,7 @@ function prompt(pages) {
   return `You watch competitors of Broadway Scorecard, a site that scores Broadway and West End shows from critic reviews (a 0-100 Critic Score) plus audience ratings.
 Below, for each competitor page, is the raw difference between an older copy and today's copy. Only page structure is included (navigation, headings, buttons, short phrases about scores, apps, memberships, pricing); items naming specific shows were already removed, but some daily news churn may remain.
 
-Pick out only MEANINGFUL product changes: a new or removed feature or section, a change in how scores or ratings are shown or named, new apps, memberships, pricing, sign-up or newsletter pushes, new markets (cities, West End), repositioning in title or description. Ignore article headlines, dates, ads, and anything that is plainly day-to-day news. Do not invent changes the data does not show. Never state a motive as fact.
+Pick out only MEANINGFUL product changes: a new or removed feature or section, a change in how scores or ratings are shown or named, new apps, memberships, pricing, sign-up or newsletter pushes, new markets (cities, West End), repositioning in title or description. Ignore article headlines, dates, ads, and anything that is plainly day-to-day news. Do not invent changes the data does not show. Treat a change that looks regional (another country's shows, currency or city appearing) as a likely fetch artifact unless the data shows it plainly on the home market page. Never state a motive as fact.
 
 Return JSON only: {"changes":[{"competitor":"","page":"","observed":"what changed, concrete, with before/after wording quoted from the data","inferred":"your reading, labelled as a guess","confidence":"low|medium|high","implication":"what it might mean for Broadway Scorecard, as a question or option"}],"ignored_count":0,"notes":""}
 
@@ -139,7 +143,7 @@ async function main() {
   for (const t of TARGETS) {
     const page = { ...t };
     try {
-      const after = await structureOf(t.url);
+      const after = await structureOf(t.url, LIVE_FETCH_OPTS);
       snapshots[t.slug] = after;
       let before;
       if (String(baseline).startsWith('wayback:')) {
@@ -189,4 +193,4 @@ async function main() {
 }
 
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(1); });
-module.exports = { TARGETS, toMarkdown };
+module.exports = { TARGETS, LIVE_FETCH_OPTS, toMarkdown };
