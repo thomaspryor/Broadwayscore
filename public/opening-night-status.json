@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T22:19:12.002Z",
+  "generatedAt": "2026-12-08T22:56:22.843Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -158,10 +158,6 @@
         },
         {
           "name": "The Daily Beast",
-          "isDualMarket": false
-        },
-        {
-          "name": "New York Theater",
           "isDualMarket": false
         },
         {
@@ -1430,25 +1426,25 @@
       "status": "open",
       "slug": "the-conversation-off-broadway",
       "thumbnail": "/images/shows/the-conversation-off-broadway-2026/thumbnail.jpg",
-      "siteScore": 67.58,
-      "liveScore": 68,
-      "scoreDrift": 0.4200000000000017,
+      "siteScore": 67,
+      "liveScore": 67,
+      "scoreDrift": 0,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 14,
+      "total": 15,
       "t1": 2,
       "t2": 7,
-      "t3": 5,
+      "t3": 6,
       "positive": 6,
       "mixed": 8,
-      "negative": 0,
+      "negative": 1,
       "readiness": {
         "ready": false,
         "reasons": [
           "T1:2/3"
         ],
-        "highConfidence": 13,
+        "highConfidence": 14,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -1880,6 +1876,18 @@
           "m": 8,
           "n": 0,
           "bc": "waiting"
+        },
+        {
+          "t": "2026-12-08T22:56:22.843Z",
+          "rc": 15,
+          "s": 67,
+          "t1": 2,
+          "t2": 7,
+          "t3": 6,
+          "p": 6,
+          "m": 8,
+          "n": 1,
+          "bc": "waiting"
         }
       ]
     },
@@ -1893,19 +1901,19 @@
       "status": "open",
       "slug": "galileo",
       "thumbnail": "/images/shows/galileo-2026/thumbnail.webp",
-      "siteScore": 45.44,
+      "siteScore": 45.31,
       "liveScore": 45,
-      "scoreDrift": -0.4399999999999977,
+      "scoreDrift": -0.3100000000000023,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 24,
+      "total": 23,
       "t1": 5,
       "t2": 13,
-      "t3": 6,
+      "t3": 5,
       "positive": 2,
       "mixed": 8,
-      "negative": 14,
+      "negative": 13,
       "readiness": {
         "ready": true,
         "reasons": [],
@@ -2324,6 +2332,18 @@
           "p": 2,
           "m": 8,
           "n": 14,
+          "bc": "complete"
+        },
+        {
+          "t": "2026-12-08T22:56:22.843Z",
+          "rc": 23,
+          "s": 45.31,
+          "t1": 5,
+          "t2": 13,
+          "t3": 5,
+          "p": 2,
+          "m": 8,
+          "n": 13,
           "bc": "complete"
         }
       ]
