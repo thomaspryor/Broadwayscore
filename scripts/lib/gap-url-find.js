@@ -809,7 +809,10 @@ const METHOD_DONE = new Set(['no_candidates', 'not_applicable', 'candidates_refu
 // exhaustion and the complete-pass ceiling, so 846 historic reviews re-found the same page weekly forever.
 // Walled codes (bot_challenge / paywalled / login_required) were NOT read: they stay waits for a login.
 // multi_show_split: our record is one show's section of a multi-show piece (gap-acceptance), so every found link is refused.
-const NO_GAIN_CODES = new Set(['not_longer', 'not_materially_longer', 'too_short', 'garbage', 'multi_show_split']);
+// Not 'garbage': content-quality calls registration walls and subscription prompts garbage (ship-check).
+const NO_GAIN_CODES = new Set(['not_longer', 'not_materially_longer', 'too_short', 'multi_show_split']);
+// Gap classes whose stored text is not the review (a wrong page, junk): "no longer than ours" proves nothing there.
+const NO_GAIN_UNTRUSTED_CLASSES = new Set(['URL_WRONG_PAGE', 'GARBAGE_PAGE']);
 const FOUND_NO_GAIN = 'found_no_gain'; // derived only (urlFindRowMethods), never written to the ledger
 // Codes a free read of a paywall teaser also produces: on a paywalled / metered outlet they prove nothing about the
 // article (thetimes.co.uk free read < our print-archive text = not_longer), so they stay waits for a login read.
@@ -826,6 +829,10 @@ function outletAccessModel(outletId) {
   }
   return accessModels.get(outletId) || null;
 }
+/** Was this found link read and refused as "nothing better than ours" (not a wall, not a teaser)? Pure given the registry. */
+function noGainRefusal(code, outletId, accessModel = outletAccessModel) {
+  return NO_GAIN_CODES.has(code) && !teaserWait(outletId, code, accessModel);
+}
 /** Is this found link's refusal only a teaser read we cannot trust as "no better text"? Pure given the registry. */
 function teaserWait(outletId, code, accessModel = outletAccessModel) {
   if (!TEASER_CODES.has(code)) return false;
@@ -835,10 +842,12 @@ function teaserWait(outletId, code, accessModel = outletAccessModel) {
 function methodAnswered(st) { return METHOD_DONE.has(st) || st === FOUND_NO_GAIN; }
 
 /**
- * A URL_FIND row's method statuses as evidence (BRO-8950). Pure. Each 'found_unreadable' method whose found
- * links (its own, plus any written without a method) were all refused with a NO_GAIN_CODES code becomes
- * 'found_no_gain'. Not for a teaser code (TEASER_CODES) on a login-url-first or paywalled / metered outlet: there
- * the free read is the teaser and a login could read more (teaserWait), so it stays a wait.
+ * A URL_FIND row's method statuses as evidence (BRO-8950). Pure. A 'found_unreadable' method becomes 'found_no_gain'
+ * only when the writer recorded that it finished (detail.methodsIfNoGain[m] === 'candidates_refused': every
+ * candidate read or refused, every query answered, nothing left for a paid read; gap-strategies) AND each of its
+ * found links was refused as no gain (noGainRefusal: no wall, no teaser on a paywalled / login-first outlet).
+ * Rows written before methodsIfNoGain existed never qualify (their found_unreadable hid leftovers and errors), nor
+ * rows of a gap class whose stored text is not the review (NO_GAIN_UNTRUSTED_CLASSES).
  * @param {object} row ledger row
  * @returns {Record<string,string>}
  */
@@ -846,13 +855,16 @@ function urlFindRowMethods(row, { accessModel = outletAccessModel } = {}) {
   const d = (row && row.detail) || {};
   const m = d.methods || {};
   if (!Object.values(m).includes('found_unreadable')) return m;
+  const done = d.methodsIfNoGain || {};
+  if (NO_GAIN_UNTRUSTED_CLASSES.has(row && row.gapClass)) return m;
   const outletId = String((row && row.reviewKey) || '').split('/').pop().split('--')[0] || null;
   const fu = (d.foundUnreadable || []).filter(Boolean);
   const out = { ...m };
   for (const [k, st] of Object.entries(m)) {
     if (st !== 'found_unreadable') continue;
     const mine = fu.filter((u) => !u.method || u.method === k);
-    if (mine.length && mine.every((u) => NO_GAIN_CODES.has(u.code) && !teaserWait(outletId, u.code, accessModel))) out[k] = FOUND_NO_GAIN;
+    if (done[k] !== 'candidates_refused') continue;
+    if (mine.length && mine.every((u) => noGainRefusal(u.code, outletId, accessModel))) out[k] = FOUND_NO_GAIN;
   }
   return out;
 }
@@ -1360,7 +1372,7 @@ module.exports = { onlyWaybackLanePending,
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, candidateFetchOpenReason, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, NO_GAIN_CODES, FOUND_NO_GAIN, TEASER_CODES, teaserWait, urlFindRowMethods, methodAnswered, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, INDEX_BREAKER_WINDOW, INDEX_BREAKER_MIN_RATIO, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
+  CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, candidateFetchOpenReason, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, NO_GAIN_CODES, FOUND_NO_GAIN, TEASER_CODES, teaserWait, noGainRefusal, NO_GAIN_UNTRUSTED_CLASSES, urlFindRowMethods, methodAnswered, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, INDEX_BREAKER_WINDOW, INDEX_BREAKER_MIN_RATIO, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
   resetFailureClassCache, resetCcRoute, ccViaFiles, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,

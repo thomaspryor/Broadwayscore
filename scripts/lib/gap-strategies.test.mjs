@@ -706,3 +706,36 @@ _t62('BRO-7962: the Telegraph Akamai "Access Denied" page (real, 2026-11-21) is 
     } finally { Object.assign(UF, orig); fs.rmSync(tmp, { recursive: true, force: true }); }
   });
 }
+
+// BRO-8950: the writer records methodsIfNoGain, the proof a found_unreadable method finished with only no-gain links.
+test('BRO-8950 urlFind: methodsIfNoGain is candidates_refused only when every candidate was read or refused', async () => {
+  const UF = require('./gap-url-find.js');
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+  const LONG = 'x'.repeat(UF.CANDIDATE_MIN_CHARS + 50);
+  const run = async (outletId, cands, readOf, gateCode = 'not_longer') => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'urlfind8950-'));
+    fs.mkdirSync(path.join(tmp, 'julie-west-end-2018'));
+    const fp = path.join(tmp, 'julie-west-end-2018', `${outletId}--x.json`);
+    fs.writeFileSync(fp, JSON.stringify({ showId: 'julie-west-end-2018', outletId, criticName: 'X Y', url: null, fullText: 'short' }));
+    const orig = { runMethod: UF.runMethod, fetchCandidateText: UF.fetchCandidateText };
+    UF.runMethod = async (m) => ({ candidates: m === 'SLUG_GUESS' ? cands.map((url) => ({ url })) : [], tried: [], error: null });
+    UF.fetchCandidateText = async (url) => readOf(url);
+    try {
+      return await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { dir: tmp, rootDir: root, methods: ['SLUG_GUESS'] }, { gate: async () => ({ ok: false, code: gateCode }) });
+    } finally { Object.assign(UF, orig); fs.rmSync(tmp, { recursive: true, force: true }); }
+  };
+  const read = () => ({ ok: true, rawText: LONG, html: '<html></html>', via: 'free' });
+  const timedOut = () => ({ ok: false, tried: ['free:non_evidence/timeout'] });
+  // one candidate, read, no longer than ours, on a free outlet: finished
+  let r = await run('standard', ['https://www.standard.co.uk/a'], read);
+  assert.equal(r.methods.SLUG_GUESS, 'found_unreadable');
+  assert.deepEqual(r.methodsIfNoGain, { SLUG_GUESS: 'candidates_refused' });
+  // a sibling candidate timed out: the method did not finish (the raw status still hides it)
+  r = await run('standard', ['https://www.standard.co.uk/a', 'https://www.standard.co.uk/b'], (u) => (u.endsWith('/a') ? read() : timedOut()));
+  assert.equal(r.methods.SLUG_GUESS, 'found_unreadable');
+  assert.equal(r.methodsIfNoGain.SLUG_GUESS, 'error');
+  // a paywalled outlet's teaser, or a garbage read (may be a registration wall): still a link to read
+  assert.equal((await run('times-uk', ['https://www.thetimes.com/a'], read)).methodsIfNoGain.SLUG_GUESS, 'found_unreadable');
+  assert.equal((await run('standard', ['https://www.standard.co.uk/a'], read, 'garbage')).methodsIfNoGain.SLUG_GUESS, 'found_unreadable');
+});

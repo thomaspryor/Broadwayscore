@@ -334,54 +334,65 @@ test('BRO-8822: index load failures (transient, rate_limited, unconfirmed 5xx / 
 
 // BRO-8950: a pass whose search re-found a page that is no longer than our text answered "nothing better here".
 // Before, any found_unreadable restarted the count, so 846 historic reviews re-found the same page weekly forever.
-test('BRO-8950: found-but-no-better-text (not_longer / not_materially_longer / too_short / garbage) is a clean pass', () => {
-  const key = 'the-mousetrap-west-end-2021/standard--a.json'; // free outlet
-  const noGain = (d, code, over = {}) => uf(d, { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, {
-    reason: 'url_found_unreadable', reviewKey: key,
-    detail: { ...uf(d).detail, methods: { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, foundUnreadable: [{ url: 'https://www.standard.co.uk/r', code, method: 'SLUG_GUESS' }] }, ...over,
-  });
-  for (const code of ['not_longer', 'not_materially_longer', 'too_short', 'garbage', 'multi_show_split']) {
-    assert.equal(RE.cleanAttempt(noGain(1, code)).clean, true, code);
-    const ex = RE.routeExhaustion([noGain(15, code), noGain(8, code), noGain(1, code)], 'URL_FIND');
+// The writer proves the method finished (detail.methodsIfNoGain[m] === 'candidates_refused'); old rows never qualify.
+const noGainRow = (d, code, { key = 'the-mousetrap-west-end-2021/standard--a.json', methods = { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, ifNoGain = { SLUG_GUESS: 'candidates_refused' }, fu = null, gapClass = 'NO_URL' } = {}) => uf(d, methods, {
+  reason: 'url_found_unreadable', reviewKey: key, gapClass,
+  detail: { ...uf(d).detail, methods, ...(ifNoGain ? { methodsIfNoGain: ifNoGain } : {}), foundUnreadable: fu || [{ url: 'https://www.standard.co.uk/r', code, method: 'SLUG_GUESS' }] },
+});
+
+test('BRO-8950: a finished found-but-no-better-text pass (not_longer / not_materially_longer / too_short / multi_show_split) is clean', () => {
+  for (const code of ['not_longer', 'not_materially_longer', 'too_short', 'multi_show_split']) {
+    assert.equal(RE.cleanAttempt(noGainRow(1, code)).clean, true, code);
+    const ex = RE.routeExhaustion([noGainRow(15, code), noGainRow(8, code), noGainRow(1, code)], 'URL_FIND');
     assert.equal(ex.exhausted, true, code);
     assert.equal(ex.clean, 3);
     // the method is done for progress, and the complete-pass ceiling no longer restarts on it
-    assert.deepEqual(UF.urlFindProgress([noGain(1, code)]).missing, []);
-    assert.equal(UF.urlFindEligibility([noGain(15, code), noGain(8, code), noGain(1, code)], { nowMs: NOW + 8 * DAY }).reason, 'url_find_exhausted');
+    assert.deepEqual(UF.urlFindProgress([noGainRow(1, code)]).missing, []);
+    assert.equal(UF.urlFindEligibility([noGainRow(15, code), noGainRow(8, code), noGainRow(1, code)], { nowMs: NOW + 8 * DAY }).reason, 'url_find_exhausted');
   }
-  // the same review before the fix: never exhausted, waits on the weekly unreadable cooldown forever
-  // (the found_unreadable methods stay missing)
-  const unattributed = noGain(1, 'not_longer');
-  unattributed.detail = { ...unattributed.detail, foundUnreadable: [{ url: 'https://www.standard.co.uk/r', code: 'not_longer' }] };
-  assert.equal(RE.cleanAttempt(unattributed).clean, true, 'rows written before foundUnreadable carried a method');
+  // an unattributed link (rows before foundUnreadable carried a method) counts for the finished method
+  assert.equal(RE.cleanAttempt(noGainRow(1, 'not_longer', { fu: [{ url: 'u', code: 'not_longer' }] })).clean, true);
 });
 
-test('BRO-8950: walled finds stay waits; a mixed find, login-url-first teasers and more_candidates are not clean', () => {
-  const row = (fu, methods = { ...allAnswered, SLUG_GUESS: 'found_unreadable' }, reviewKey = 'x-2018/standard--a.json') => uf(1, methods, {
-    reason: 'url_found_unreadable', reviewKey, detail: { ...uf(1).detail, methods, foundUnreadable: fu },
-  });
-  for (const code of ['bot_challenge', 'login_required', 'paywalled']) {
-    assert.equal(RE.cleanAttempt(row([{ url: 'u', code, method: 'SLUG_GUESS' }])).clean, false, code);
+test('BRO-8950 ship-check: no proof the method finished, an untrusted stored text, walls, teasers, garbage: never clean', () => {
+  // rows written before methodsIfNoGain: their found_unreadable hid leftovers and errored siblings
+  assert.equal(RE.cleanAttempt(noGainRow(1, 'not_longer', { ifNoGain: null })).clean, false);
+  for (const open of ['error', 'more_candidates', 'pending_index', 'found_unreadable']) assert.equal(RE.cleanAttempt(noGainRow(1, 'not_longer', { ifNoGain: { SLUG_GUESS: open } })).clean, false, open);
+  assert.equal(RE.routeExhaustion([noGainRow(15, 'not_longer', { ifNoGain: null }), noGainRow(8, 'not_longer', { ifNoGain: null }), noGainRow(1, 'not_longer', { ifNoGain: null })], 'URL_FIND').exhausted, false);
+  // our stored text is the wrong page / junk: "not longer than ours" proves nothing
+  for (const gapClass of ['URL_WRONG_PAGE', 'GARBAGE_PAGE']) assert.equal(RE.cleanAttempt(noGainRow(1, 'not_longer', { gapClass })).clean, false, gapClass);
+  for (const code of ['bot_challenge', 'login_required', 'paywalled', 'garbage']) {
+    assert.equal(RE.cleanAttempt(noGainRow(1, code)).clean, false, code);
     // and it still restarts the count (the link waits on a login)
-    assert.equal(RE.routeExhaustion([uf(9), uf(8), uf(7), row([{ url: 'u', code, method: 'SLUG_GUESS' }])], 'URL_FIND').clean, 0);
+    assert.equal(RE.routeExhaustion([uf(9), uf(8), uf(7), noGainRow(1, code)], 'URL_FIND').clean, 0, code);
   }
-  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }, { url: 'v', code: 'paywalled', method: 'SLUG_GUESS' }])).clean, false);
+  assert.equal(RE.cleanAttempt(noGainRow(1, null, { fu: [{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }, { url: 'v', code: 'paywalled', method: 'SLUG_GUESS' }] })).clean, false);
   // an unattributed walled link poisons every found_unreadable method
-  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }, { url: 'v', code: 'paywalled' }])).clean, false);
-  // a found_unreadable with no record of what was found is never guessed an answer
-  assert.equal(RE.cleanAttempt(row([])).clean, false);
-  // washpost / newyorker: the free read of a teaser code is the teaser; the login reads it (BRO-8630)
-  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }], undefined, 'x-2018/washpost--a.json')).clean, false);
-  // paywalled outlet (registry accessModel): thetimes.co.uk's free read is a teaser shorter than our print text
-  for (const code of ['not_longer', 'not_materially_longer', 'too_short']) assert.equal(RE.cleanAttempt(row([{ url: 'u', code, method: 'SLUG_GUESS' }], undefined, 'on-bear-ridge-west-end-2019/times-uk--dominic-maxwell.json')).clean, false, code);
-  // ...but junk or our own split record is no gain there too
-  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'garbage', method: 'SLUG_GUESS' }], undefined, 'x-2018/times-uk--a.json')).clean, true);
-  assert.equal(UF.teaserWait('standard', 'not_longer'), false); // free outlet
+  assert.equal(RE.cleanAttempt(noGainRow(1, null, { fu: [{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }, { url: 'v', code: 'paywalled' }] })).clean, false);
+  assert.equal(RE.cleanAttempt(noGainRow(1, null, { fu: [] })).clean, false); // nothing recorded: never guessed
+  // washpost / newyorker (login-url-first) and paywalled outlets (registry): the free read is the teaser
+  assert.equal(RE.cleanAttempt(noGainRow(1, 'not_longer', { key: 'x-2018/washpost--a.json' })).clean, false);
+  for (const code of ['not_longer', 'not_materially_longer', 'too_short']) assert.equal(RE.cleanAttempt(noGainRow(1, code, { key: 'on-bear-ridge-west-end-2019/times-uk--dominic-maxwell.json' })).clean, false, code);
+  assert.equal(UF.teaserWait('standard', 'not_longer'), false);
   assert.equal(UF.teaserWait('x', 'not_longer', () => 'metered'), true);
-  // a method that still had candidates left is not an answer
-  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'SLUG_GUESS' }], { ...allAnswered, SLUG_GUESS: 'found_unreadable', AGG_LINK: 'more_candidates' })).clean, false);
+  // another method still had candidates left
+  assert.equal(RE.cleanAttempt(noGainRow(1, 'not_longer', { methods: { ...allAnswered, SLUG_GUESS: 'found_unreadable', AGG_LINK: 'more_candidates' } })).clean, false);
   // no-gain on an archive index still needs the OTHER archive to have answered (BRO-8862)
-  const ccErr = { ...allAnswered, WAYBACK_CDX: 'found_unreadable', COMMON_CRAWL: 'error' };
-  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'WAYBACK_CDX' }], ccErr)).clean, false);
-  assert.equal(RE.cleanAttempt(row([{ url: 'u', code: 'not_longer', method: 'WAYBACK_CDX' }], { ...allAnswered, WAYBACK_CDX: 'found_unreadable' })).clean, true);
+  const fuW = [{ url: 'u', code: 'not_longer', method: 'WAYBACK_CDX' }];
+  assert.equal(RE.cleanAttempt(noGainRow(1, null, { methods: { ...allAnswered, WAYBACK_CDX: 'found_unreadable', COMMON_CRAWL: 'error' }, ifNoGain: { WAYBACK_CDX: 'candidates_refused' }, fu: fuW })).clean, false);
+  assert.equal(RE.cleanAttempt(noGainRow(1, null, { methods: { ...allAnswered, WAYBACK_CDX: 'found_unreadable' }, ifNoGain: { WAYBACK_CDX: 'candidates_refused' }, fu: fuW })).clean, true);
+});
+
+test('BRO-8950: the paid-step merge keeps methodsIfNoGain per method like methodsIfWalledRefused', () => {
+  const { mergePaidCompletion } = require('./gap-url-find-pool.js');
+  const free = { ok: false, methods: { SLUG_GUESS: 'found_unreadable', SERP: 'skipped_paid' }, methodsIfNoGain: { SLUG_GUESS: 'candidates_refused' }, foundUnreadable: [], refusedCandidates: [] };
+  // SERP set by the paid step; SLUG_GUESS untouched keeps its proof
+  let m = mergePaidCompletion(free, { ok: false, methods: { SERP: 'found_unreadable' }, methodsIfNoGain: { SERP: 'error' }, foundUnreadable: [], refusedCandidates: [] }, UF.urlFindOutcome);
+  assert.deepEqual(m.methodsIfNoGain, { SLUG_GUESS: 'candidates_refused', SERP: 'error' });
+  // a non-seeded method re-run by the paid step without a found_unreadable drops the free proof
+  m = mergePaidCompletion(free, { ok: false, methods: { SLUG_GUESS: 'error' }, foundUnreadable: [], refusedCandidates: [] }, UF.urlFindOutcome);
+  assert.deepEqual(m.methodsIfNoGain, {});
+  // a seeded (re-read) method keeps the free pass's proof
+  m = mergePaidCompletion(free, { ok: false, methods: { SLUG_GUESS: 'error' }, foundUnreadable: [], refusedCandidates: [] }, UF.urlFindOutcome, { seeded: ['SLUG_GUESS'] });
+  assert.deepEqual(m.methodsIfNoGain, { SLUG_GUESS: 'candidates_refused' });
 });

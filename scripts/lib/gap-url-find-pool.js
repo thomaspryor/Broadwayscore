@@ -211,8 +211,11 @@ function mergePaidCompletion(free, paid, outcomeOf, { seeded = [] } = {}) {
   // A re-read method's walled-fallback status stays the free pass's (it saw every candidate; the re-read saw a few).
   const methodsIfWalledRefused = { ...(free.methodsIfWalledRefused || {}) };
   for (const [m, st] of Object.entries(paid.methodsIfWalledRefused || {})) if (!seeded.includes(m)) methodsIfWalledRefused[m] = st;
-  if (paid.ok) return { ...paid, methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused };
-  return { ...free, ...outcomeOf(methods, foundUnreadable), methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused };
+  // BRO-8950: same rule for the no-gain status: a method whose status the paid step set takes the paid step's.
+  const methodsIfNoGain = { ...(free.methodsIfNoGain || {}) };
+  for (const m of Object.keys(paid.methods || {})) if (!seeded.includes(m)) { if (paid.methodsIfNoGain && m in paid.methodsIfNoGain) methodsIfNoGain[m] = paid.methodsIfNoGain[m]; else delete methodsIfNoGain[m]; }
+  if (paid.ok) return { ...paid, methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsIfNoGain };
+  return { ...free, ...outcomeOf(methods, foundUnreadable), methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsIfNoGain };
 }
 
 /**
