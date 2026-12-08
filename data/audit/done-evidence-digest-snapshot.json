@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T01:11:37.184Z",
-  "bannerText": "112/137 Done(14d) verified on main · 5 FAILED · 0 vacuous · 18 stuck-but-done · 5 mis-armed, needs re-arming (BRO-7754, BRO-7721, BRO-6219, +2 more)",
+  "generatedAt": "2026-12-08T04:53:08.721Z",
+  "bannerText": "113/136 Done(14d) verified on main · 4 FAILED · 0 vacuous · 20 stuck-but-done · 4 mis-armed, needs re-arming (BRO-7754, BRO-7721, BRO-5283, +1 more)",
   "items": [
     {
       "title": "FAILED BRO-8788 — BSC Daily: Data quality: revival-unverified lifetime sweep",
-      "detail": "[check-health-row-absent] FAIL: \"Data quality: revival-unverified lifetime sweep\" still listed in the 2026-12-08T00:55:46.104Z health snapshot",
+      "detail": "[check-health-row-absent] FAIL: \"Data quality: revival-unverified lifetime sweep\" still listed in the 2026-12-08T04:34:51.790Z health snapshot",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8788/bsc-daily-data-quality-revival-unverified-lifetime-sweep"
     },
     {
@@ -18,14 +18,14 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8615/sibling-misroute-56-un-baselined-hits-left-after-priorruns-fix-jcs"
     },
     {
-      "title": "FAILED BRO-8555 — Recheck 2026-11-30: 2 done claims no longer hold on main",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-07T22:16:34.256Z (3.0h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8555/recheck-2026-11-30-2-done-claims-no-longer-hold-on-main"
+      "title": "FAILED BRO-6754 — Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-07T22:16:34.256Z (6.7h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-6754/corpus-drift-same-title-sibling-review-misrouted-to-the-wrong"
     },
     {
-      "title": "FAILED BRO-6754 — Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-07T22:16:34.256Z (3.0h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6754/corpus-drift-same-title-sibling-review-misrouted-to-the-wrong"
+      "title": "STUCK BRO-8852 — P1: detect-route function trace now pulls 1GB of data/ (live-data size guard red on main since today; passed at d23655319cd)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8852/p1-detect-route-function-trace-now-pulls-1gb-of-data-live-data-size"
     },
     {
       "title": "STUCK BRO-8826 — P1: shared cross-process web.archive.org rate limiter + local Common Crawl cluster.idx cache (sweep: Wayback ~0/83 answered, CC 28/73 out of time)",
@@ -43,5 +43,5 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8739/p1-review-text-backlog-needs-a-full-link-search-sweep-2123-of-2685"
     }
   ],
-  "moreCount": 15
+  "moreCount": 16
 }
