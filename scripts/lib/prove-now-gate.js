@@ -177,7 +177,10 @@ function classifyDeferral({ text, description = '', nowMs, shows = null, session
   }
   if (!first && shows && PRESS_NIGHT_RE.test(body)) {
     try {
-      const next = require('./press-night-clock').nextPressNight(shows, nowMs, { scope: 'protect' });
+      // Loaded by path, on purpose: press-night-clock reaches the scraper graph (cheerio, playwright, axios), and
+      // linear-session.js is in the morning digest's require graph, which runs without npm ci
+      // (tests/unit/morning-digest-action.test.mjs). Without those packages the require throws and the catch skips the hint.
+      const next = require(path.join(__dirname, 'press-night-clock.js')).nextPressNight(shows, nowMs, { scope: 'protect' });
       if (next && deferMs > dayMs(next.night) + DAY) {
         out.flags.push({ kind: 'late-recheck-calendar', detail: `the next protected press night is ${next.night} (${next.showId}), before RECHECK-AFTER ${out.deferral}; prove it then, or say why that night is not a real use with FIRST-REAL: YYYY-MM-DD` });
       }
