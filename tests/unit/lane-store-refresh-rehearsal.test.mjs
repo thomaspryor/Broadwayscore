@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: the rehearsal reads data/shows.json and data/critic-registry.json (untracked core data). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101), like opening-night-lane-rehearsal.test.mjs.
 // BRO-8909 goal 3: the rehearsal drives the real store-refresh port against a fake store on the virtual clock.
 // Requires the real rehearsal (CLAUDE.md section 15); the fixture is synthetic (no review text from the private repo).
 import { test } from 'node:test';

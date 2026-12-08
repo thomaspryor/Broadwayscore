@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: real-ports reads data/audit/lane-deploy-durations.json (bot ledger). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // BRO-8909 stage 3: the store refresh in mode on. The lane stamps store-live when the store-served page carries a new
 // review (before the deploy's verified-live), the port skips removal-only batches (the publisher's count-drop guard
 // refuses them), and a 15-minute watchdog re-asks once when the reviews never showed up. Mode on stays behind the
