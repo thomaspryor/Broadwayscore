@@ -124,6 +124,8 @@ function planPublish({ manifest, head, prevHome = null, flagged = [], rebuildSte
     for (const [id, e] of Object.entries(prevShows)) {
       const cur = Object.hasOwn(headShows, id) ? headShows[id] : null;
       if (cur && !cur.error && cur.hash === e.hash) shows[id] = { hash: e.hash };
+      // A scoped (--only) run never touches shows outside its list, even when it bails out whole.
+      else if (onlySet && !onlySet.has(id)) shows[id] = { hash: e.hash };
     }
   } else {
     targets = eligible;

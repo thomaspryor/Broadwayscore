@@ -243,3 +243,16 @@ test('only: shows outside the list keep their published entry (never reverted to
   // and an empty/absent list means no scoping
   assert.equal(plan({ manifest: m, head: hd, rebuildStep: true, only: null }).targets.length, 2);
 });
+
+test('only: a whole-run bail-out (registry mismatch) still carries shows outside the list', () => {
+  const m = manifest({ x: mshow(), y: mshow() });
+  const hd = head({ x: hshow({ hash: h('b'), reviewCount: 3, reviewsSig: 'new' }), y: hshow({ hash: h('c'), reviewCount: 3, reviewsSig: 'new2' }) });
+  hd.registrySha = 'different';
+  const prevHome = { manifestId: 'm1', shows: { y: { hash: h('d') } }, pending: {} };
+  const r = plan({ manifest: m, head: hd, prevHome, rebuildStep: true, only: ['x'] });
+  assert.equal(r.outcome, OUTCOMES.REGISTRY_MISMATCH);
+  assert.deepEqual(r.nextHome.shows, { y: { hash: h('d') } });
+  // without a scope the same bail-out reverts y (its HEAD hash moved): today's behavior is unchanged
+  const u = plan({ manifest: m, head: hd, prevHome, rebuildStep: true });
+  assert.deepEqual(u.nextHome.shows, {});
+});

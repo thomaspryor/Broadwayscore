@@ -18,8 +18,12 @@
  *
  * Coalescing: the publisher reads core data when it starts, and the concurrency group show-refresh-publish keeps one
  * pending run, so a second dispatch right behind the first costs nothing. A dispatch inside MIN_GAP_MS of the last one
- * is coalesced into it (the run it started has not reached its data checkout yet). Past the gap a batch always gets
- * its own dispatch: the earlier run may already have read the data.
+ * is coalesced into it, and one trailing dispatch fires when the gap has passed (the earlier run may already have read
+ * its data). Past the gap a batch always gets its own dispatch.
+ *
+ * Known limits (stage 3 must close them before mode on): the concurrency group keeps one pending run, so a dispatch for
+ * another show, a shadow run or a backstop can displace a pending lane run (that show then waits for the full deploy);
+ * a removal-only batch is not carried by this path (the count-drop guard compares against the build).
  */
 const deployPort = require('./deploy-port');
 
@@ -51,14 +55,25 @@ function planStoreRefresh({ mode, show, now, lastDispatchAt = null }) {
  * @param {{show:string, mode?:string, exec?:Function, sleep?:Function, now?:()=>number, log?:(m:string)=>void}} o
  * @returns {{refresh:()=>Promise<{dispatched:boolean, reason:string, write?:boolean, error?:string}>, stats:()=>object}}
  */
-function createStoreRefreshPort({ show, mode = MODES.OFF, exec, sleep, now = () => Date.now(), log = () => {} }) {
+function createStoreRefreshPort({ show, mode = MODES.OFF, exec, sleep, now = () => Date.now(), log = () => {}, setTimer }) {
   let lastDispatchAt = null;
+  let trailing = false;
+  // unref'd: a trailing ask is best effort and must never keep the lane process alive.
+  const timer = setTimer || ((fn, ms) => { const t = setTimeout(fn, ms); if (t && t.unref) t.unref(); });
   const stats = { dispatched: 0, coalesced: 0, failed: 0, skipped: 0 };
   async function refresh() {
     try {
       const plan = planStoreRefresh({ mode, show, now: now(), lastDispatchAt });
       if (plan.action !== 'dispatch') {
-        if (plan.reason === 'coalesced') stats.coalesced++; else stats.skipped++;
+        if (plan.reason === 'coalesced') {
+          stats.coalesced++;
+          // The run the earlier dispatch started may already have read its data, so a batch that landed
+          // inside the gap gets exactly one trailing dispatch once the gap has passed.
+          if (!trailing) {
+            trailing = true;
+            timer(() => { trailing = false; refresh().catch(() => {}); }, Math.max(0, MIN_GAP_MS - (now() - lastDispatchAt)) + 1000);
+          }
+        } else stats.skipped++;
         return { dispatched: false, reason: plan.reason };
       }
       lastDispatchAt = now();

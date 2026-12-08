@@ -198,8 +198,10 @@ test('workflows: writes are on unless SHOW_REFRESH_PUBLISH_WRITES=off; a manual 
     [{ event: 'workflow_dispatch', write: false, redispatched: '', source: 'lane-press-night' }, 'false'],
     [{ event: 'workflow_dispatch', write: false, redispatched: '', source: 'lane-press-night', writesVar: 'off' }, 'false'],
     [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'other', writesVar: 'off' }, 'true'],
+    // A redispatched flag on a lane dispatch must not turn a shadow (write=false) run into a writer.
+    [{ event: 'workflow_dispatch', write: false, redispatched: 'true', source: 'lane-press-night' }, 'false'],
+    [{ event: 'workflow_dispatch', write: true, redispatched: 'true', source: 'lane-press-night' }, 'false'],
     [{ event: 'workflow_dispatch', write: true, redispatched: '', source: '' , writesVar: 'off' }, 'true'],
-    [{ event: 'workflow_dispatch', write: false, redispatched: 'true', source: 'lane-press-night' }, 'true'],
   ];
   for (const [ctx, want] of cases) assert.equal(evalWrite(ctx), want, JSON.stringify(ctx));
 });

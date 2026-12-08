@@ -118,3 +118,14 @@ test('the lane workflow never turns the store refresh on by itself (shadow/on is
   const y = fs.readFileSync(new URL('../../.github/workflows/opening-night-lane-live.yml', import.meta.url), 'utf8');
   assert.doesNotMatch(y, /OPENING_NIGHT_LANE_STORE_REFRESH/);
 });
+
+test('port: a coalesced batch gets exactly one trailing dispatch after the gap', async () => {
+  let t = 1_000_000; const calls = []; const timers = [];
+  const p = createStoreRefreshPort({ show: SHOW, mode: 'shadow', now: () => t, exec: async (c, a) => { calls.push(a); return { status: 0, stdout: '', stderr: '' }; }, sleep: async () => {}, setTimer: (fn, ms) => timers.push({ fn, ms }) });
+  await p.refresh();
+  t += 5000; await p.refresh(); t += 5000; await p.refresh();
+  assert.equal(timers.length, 1, 'one trailing timer however many batches coalesced');
+  assert.ok(timers[0].ms >= 20_000);
+  t += 31_000; timers[0].fn(); await new Promise((r) => setImmediate(r));
+  assert.equal(calls.length, 2, 'initial + one trailing dispatch');
+});

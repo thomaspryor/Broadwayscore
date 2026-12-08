@@ -98,11 +98,11 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           # Plain manual dispatch: the `write` input decides. Schedule, workflow_run and a
           # redispatched dispatch: write unless SHOW_REFRESH_PUBLISH_WRITES=off.
-          WRITE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.redispatched != 'true' && inputs.source != 'lane-press-night' && inputs.write == true) || (github.event_name == 'workflow_dispatch' && inputs.redispatched != 'true' && inputs.source == 'lane-press-night' && inputs.write == true && vars.SHOW_REFRESH_PUBLISH_WRITES != 'off') || ((github.event_name != 'workflow_dispatch' || inputs.redispatched == 'true') && vars.SHOW_REFRESH_PUBLISH_WRITES != 'off')) && 'true' || 'false' }}
+          WRITE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.redispatched != 'true' && inputs.source != 'lane-press-night' && inputs.write == true) || (github.event_name == 'workflow_dispatch' && inputs.redispatched != 'true' && inputs.source == 'lane-press-night' && inputs.write == true && vars.SHOW_REFRESH_PUBLISH_WRITES != 'off') || ((github.event_name != 'workflow_dispatch' || inputs.redispatched == 'true') && inputs.source != 'lane-press-night' && vars.SHOW_REFRESH_PUBLISH_WRITES != 'off')) && 'true' || 'false' }}
           # BRO-8909: the lane's own ledger vouches for the review lists of the shows it just pushed, so a
           # lane run (and only that, and only with a non-empty show list) carries the rebuild step's verdict.
           # The CLI limits it to those shows (--only) and still refuses a review-count drop.
-          LANE_SOURCE: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && 'true' || 'false' }}
+          LANE_SOURCE: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && inputs.redispatched != 'true' && 'true' || 'false' }}
           LANE_SHOWS: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && inputs.shows || '' }}
           SHOW_REFRESH_SAFE: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && inputs.shows != '' && 'true' || 'false' }}
           TRIGGER: ${{ github.event_name }}:${{ github.event.workflow_run.name || '' }}${{ inputs.redispatched == 'true' && ':redispatched' || '' }}${{ inputs.source != '' && format(':{0}', inputs.source) || '' }}
