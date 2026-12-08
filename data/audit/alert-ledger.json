@@ -51048,13 +51048,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-08T15:47:03.290Z",
+      "lastSeen": "2026-12-08T15:50:23.224Z",
       "lastNotifiedAt": "2026-12-07T21:36:10.130Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8776",
-      "silentRefires": 64
+      "silentRefires": 65
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -54820,13 +54820,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-08T15:47:03.311Z",
+      "lastSeen": "2026-12-08T15:50:23.247Z",
       "lastNotifiedAt": "2026-12-08T09:49:01.869Z",
       "lastSurfacedAt": "2026-12-08T09:49:01.869Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 21
+      "silentRefires": 22
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -56426,13 +56426,13 @@
       "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
       "firstSeen": "2026-12-07T19:26:21.946Z",
       "incidentOpenedAt": "2026-12-07T19:26:21.946Z",
-      "lastSeen": "2026-12-08T15:47:03.264Z",
+      "lastSeen": "2026-12-08T15:50:23.197Z",
       "lastNotifiedAt": "2026-12-07T19:26:21.946Z",
       "lastSurfacedAt": "2026-12-07T19:26:21.946Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 72
+      "silentRefires": 73
     },
     "land:land/bro-8920": {
       "status": "open",
@@ -57133,12 +57133,13 @@
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9002-prove-now-gate",
       "firstSeen": "2026-12-08T15:27:07.680Z",
       "incidentOpenedAt": "2026-12-08T15:27:07.680Z",
-      "lastSeen": "2026-12-08T15:27:07.680Z",
+      "lastSeen": "2026-12-08T15:50:23.087Z",
       "lastNotifiedAt": "2026-12-08T15:27:07.680Z",
       "lastSurfacedAt": "2026-12-08T15:27:07.680Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     }
   }
 }
