@@ -23,6 +23,6 @@ test('retry-queue step propagates the script exit code', () => {
   assert.doesNotMatch(step, /continue-on-error/);
   const call = step.slice(step.indexOf('express-retry-queue.js evaluate'));
   const callEnd = call.slice(0, call.indexOf('\n          if '));
-  assert.doesNotMatch(callEnd, /\|\|\s*(true|echo|:)\b/);
+  assert.doesNotMatch(callEnd, /\|\|\s*(?:true|echo|:)(?![\w-])/);
   assert.match(step, /exit "\$rc"/);
 });

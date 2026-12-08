@@ -153,6 +153,11 @@ function retiredJobBranchCheckout(cwd) {
   } catch { return null; }
 }
 
+/** A tool-written audit ledger path (data/audit/<name>.jsonl). */
+function isAuditLedgerPath(file) {
+  return /^data\/audit\/[^/]+\.jsonl$/.test(String(file));
+}
+
 /**
  * BRO-8726: tool-written append-only audit ledgers (data/audit/*.jsonl, e.g.
  * linear-gate-bypass.jsonl written by `linear-session.js report --force`) get
@@ -160,11 +165,6 @@ function retiredJobBranchCheckout(cwd) {
  * them as "unlanded work" stranded the 2026-12-02 canary job although its
  * marker was on origin/main. Only non-ledger changes count as dirt.
  */
-/** A tool-written append-only audit ledger (data/audit/<name>.jsonl): bookkeeping, not work. */
-function isAuditLedgerPath(file) {
-  return /^data\/audit\/[^/]+\.jsonl$/.test(String(file));
-}
-
 function hasMeaningfulDirt(porcelain) {
   return String(porcelain || '').split('\n').some((line) => {
     if (!line.trim()) return false;
@@ -349,8 +349,9 @@ function makeStrandedLandedPredicate({ cwd } = {}) {
  *      its subject names the branch's own BRO id and a distinct origin/main
  *      commit after the merge-base has that exact subject and touches a
  *      subset of its files; a merge commit carries no edits of
- *      its own; a commit touching only STATE.md (headless scratch handoff)
- *      and/or data/audit/*.jsonl ledger rows (BRO-8969) is ignored. Catches landings whose files main has changed since (signal 2
+ *      its own; a commit touching only STATE.md (headless scratch handoff) is
+ *      ignored, and one only appending data/audit/*.jsonl rows is ignored when
+ *      the branch's real work is shown on main (BRO-8969). Catches landings whose files main has changed since (signal 2
  *      fails) and that predate landings.jsonl tips (signal 1 fails): 7 of 25
  *      job worktrees on 2026-11-23. Generic subjects without the branch's BRO
  *      id never match. Callers keep the branch ref
@@ -421,6 +422,8 @@ function unaccountedBySubject({ git, branch, base, upstream, outstanding, broId 
     mainBySubject.get(subj).push(key);
   }
   let missing = 0;
+  let matched = 0;
+  let ledgerOnly = 0;
   for (const sha of outstanding) {
     const [parents, subject] = git(['log', '-1', '--format=%P%x00%s', sha]).replace(/\n$/, '').split('\0');
     if (parents.trim().split(/\s+/).length > 1) {
@@ -428,13 +431,19 @@ function unaccountedBySubject({ git, branch, base, upstream, outstanding, broId 
       continue;
     }
     const touched = git(['diff-tree', '--no-commit-id', '--name-only', '-r', '-z', sha]).split('\0').filter(Boolean);
-    // BRO-8969: a commit holding only STATE.md (headless scratch handoff) or
-    // audit-ledger rows (same rule as hasMeaningfulDirt, BRO-8726) is the
-    // job's bookkeeping, not work: append-only ledgers conflict on every
-    // rebase, so such a commit never lands as-is and would keep the branch
-    // "stranded" forever (BRO-8502, BRO-8866 on 2026-12-08). The branch ref is
-    // kept by every caller, so the row is never deleted.
-    if (touched.length > 0 && touched.every((f) => f === 'STATE.md' || isAuditLedgerPath(f))) continue;
+    if (touched.length > 0 && touched.every((f) => f === 'STATE.md')) continue;
+    // BRO-8969: a commit that only APPENDS audit-ledger rows (plus STATE.md)
+    // is the job's bookkeeping, not work: append-only ledgers conflict on every
+    // rebase, so such a commit never lands as-is and kept the branch
+    // "stranded" forever (BRO-8502, BRO-8866 on 2026-12-08). A ledger commit
+    // that deletes lines (a snapshot rewrite) is work and still counts. It is
+    // only waived when the branch's real work is shown on main (below), and
+    // every caller keeps the branch ref, so the row is never deleted.
+    if (touched.length > 0 && touched.every((f) => f === 'STATE.md' || isAuditLedgerPath(f))) {
+      const appendOnly = git(['diff-tree', '--no-commit-id', '--numstat', '-r', sha]).split('\n').filter(Boolean)
+        .every((l) => { const [, del, f] = l.split('\t'); return f === 'STATE.md' || del === '0'; });
+      if (appendOnly) { ledgerOnly += 1; continue; }
+    }
     const candidates = subject.toUpperCase().includes(id) ? mainBySubject.get(subject) : null;
     // The landed copy may touch FEWER files (the rebase drops a file whose
     // change main already had) but never others: main's set must be a
@@ -443,6 +452,17 @@ function unaccountedBySubject({ git, branch, base, upstream, outstanding, broId 
     const at = candidates ? candidates.findIndex((k) => k !== '' && k.split('\0').every((f) => mine.has(f))) : -1;
     if (at === -1) { missing += 1; continue; }
     candidates.splice(at, 1);
+    matched += 1;
+  }
+  // Positive evidence for a waived ledger commit: a substantive commit matched
+  // on main above, or main already carries a commit whose subject names this
+  // card (the job's code landed by ancestry before the ledger row was added).
+  // A card with nothing on main (a job that recorded a bypass and did no work)
+  // stays unlanded.
+  if (missing === 0 && ledgerOnly > 0 && matched === 0) {
+    const idRe = new RegExp(`(^|[^0-9A-Z])${id}([^0-9]|$)`, 'i');
+    const subjects = git(['log', '-E', '-i', `--grep=${id}([^0-9]|$)`, '--no-merges', '--format=%s', '-n', '50', upstream]).split('\n');
+    if (!subjects.some((subj) => idRe.test(subj))) missing += ledgerOnly;
   }
   return missing;
 }

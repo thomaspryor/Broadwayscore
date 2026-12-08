@@ -317,6 +317,33 @@ test('BRO-8969: a commit holding only audit-ledger rows does not keep a landed b
   const landed = v('job/linear-BRO-50-x');
   assert.equal(landed.landed, true, landed.reason);
   assert.equal(v('job/linear-BRO-51-x').landed, false, 'a commit mixing a ledger row with a real edit still counts');
+  // A card whose only commits are ledger rows (nothing of it on main) stays unlanded.
+  git(r, 'checkout', '-q', '-b', 'job/linear-BRO-52-x', 'main');
+  commitFile(r, 'data/audit/linear-gate-bypass.jsonl', '{"row":"main"}\n{"row":"job52"}\n', 'audit: linear gate bypass record (BRO-52)');
+  git(r, 'checkout', '-q', 'main');
+  commitFile(r, 'data/audit/linear-gate-bypass.jsonl', '{"row":"main"}\n{"row":"main2"}\n', 'chore: main ledger row 2');
+  git(r, 'push', '-q', 'origin', 'main');
+  assert.equal(v('job/linear-BRO-52-x').landed, false, 'ledger rows alone are no evidence the card landed');
+  // Code landed by ancestry (fast-forward), then a ledger row: landed.
+  git(r, 'checkout', '-q', '-b', 'job/linear-BRO-53-x', 'main');
+  commitFile(r, 'src/bro53.ts', 'k\n', 'BRO-53: add k');
+  git(r, 'push', '-q', 'origin', 'HEAD:main');
+  git(r, 'fetch', '-q', 'origin');
+  commitFile(r, 'data/audit/linear-gate-bypass.jsonl', '{"row":"main"}\n{"row":"main2"}\n{"row":"job53"}\n', 'audit: bypass row (BRO-53)');
+  git(r, 'checkout', '-q', 'main');
+  git(r, 'merge', '-q', '--ff-only', 'origin/main');
+  commitFile(r, 'data/audit/linear-gate-bypass.jsonl', '{"row":"main"}\n{"row":"main2"}\n{"row":"main3"}\n', 'chore: main ledger row 3');
+  git(r, 'push', '-q', 'origin', 'main');
+  const ff = v('job/linear-BRO-53-x');
+  assert.equal(ff.landed, true, ff.reason);
+  // A ledger commit that rewrites lines (a snapshot, not an append) is work.
+  git(r, 'checkout', '-q', '-b', 'job/linear-BRO-54-x', 'main');
+  commitFile(r, 'src/bro54.ts', 'n\n', 'BRO-54: add n');
+  commitFile(r, 'data/audit/linear-gate-bypass.jsonl', '{"rewritten":true}\n', 'audit: rewrite snapshot (BRO-54)');
+  git(r, 'checkout', '-q', 'main');
+  commitFile(r, 'src/bro54.ts', 'n\n', 'BRO-54: add n');
+  git(r, 'push', '-q', 'origin', 'main');
+  assert.equal(v('job/linear-BRO-54-x').landed, false, 'a ledger rewrite is not bookkeeping');
 });
 
 test('watchdog re-check still works after GC retires a job worktree (reads the kept job/<x> ref)', () => {
