@@ -369,6 +369,20 @@
     "queuedAt": "2026-12-08T07:38:41.080Z"
   },
   {
+    "conditionKey": "pending-unrecoverable:kilgallen-off-broadway-2026",
+    "title": "1 review(s) for kilgallen-off-broadway-2026 stuck in _pending with no text and no byline",
+    "description": "replay-pending-bylines.js could not recover these _pending stubs (no body, no byline, re-fetch gave nothing usable). Rebuild never reads _pending, so they are missing from the site.\n- prezlymail-com--2253d7c6.json (prezlymail-com): fetch failed: All scraping methods failed https://prezlymail.com/c/09373c69-5b11-4b3a-bdde-141410e0bbd8/09ccdc87/http%3A%2F%2Fyorktheatre.org",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T08:08:02.242Z"
+  },
+  {
     "conditionKey": "corpus-drift:orphan-production-clusters",
     "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
     "description": "check-corpus-drift.js audit \"orphan-production-clusters\" (node scripts/cluster-orphan-productions.js --gate) has been drifting. Latest output:\n\norphan wrongProduction reviews: 528; clusters: 383; clusters >=3: 30 (114 reviews)\nFAIL: 1 orphan production cluster(s) new or grown vs baseline (a production is missing from shows.json):\n  batboy|broadway count=3 baseline=none hosts=bat-boy-regional-2026,bat-boy-the-musical-regional-2026,bat-boy-the-musical-regional-2026-workhouse-arts-center",
