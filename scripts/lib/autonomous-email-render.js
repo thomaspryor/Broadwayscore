@@ -1055,18 +1055,21 @@ function healthIssueCount(health) {
 // detail, url?}], moreCount } — routine FYI content, not errors/warnings, so
 // unlike renderHealthDigestBlock this never bumps the "N things to look at"
 // count; it's context, same tier as the overnight digest block below it.
-function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBanner = false, compactOld = false, maxFull = Infinity } = {}) {
+function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBanner = false, compactOld = false, maxFull = Infinity, maxItems = Infinity } = {}) {
   if (!snapshot) return '';
   // .filter(Boolean): a corrupted/partial snapshot write must not crash the
   // whole email render — same guard as renderHealthDigestBlock's queued items
   // (ship-check follow-up finding, card #497).
-  const items = (Array.isArray(snapshot.items) ? snapshot.items : []).filter(Boolean);
+  const allItems = (Array.isArray(snapshot.items) ? snapshot.items : []).filter(Boolean);
+  // BRO-7075: a row cap for the email body; the overflow joins "+N more waiting".
+  const items = allItems.slice(0, maxItems);
+  const moreCount = (snapshot.moreCount > 0 ? snapshot.moreCount : 0) + (allItems.length - items.length);
   // http(s) only: same guard as renderHealthDigestBlock's safeUrl() above —
   // a malformed/malicious url must not become a live javascript:/data: link
   // in the owner's inbox (ship-check follow-up finding, card #497).
   const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null);
-  const more = snapshot.moreCount > 0
-    ? `<div style="font-size:12px;color:#666;margin-top:4px;">+${snapshot.moreCount} more waiting</div>` : '';
+  const more = moreCount > 0
+    ? `<div style="font-size:12px;color:#666;margin-top:4px;">+${moreCount} more waiting</div>` : '';
   const asOf = snapshot.generatedAt && !Number.isNaN(new Date(snapshot.generatedAt).getTime())
     ? `<div style="font-size:11px;color:#999;margin-top:6px;">as of ${esc(String(snapshot.generatedAt).slice(0, 16).replace('T', ' '))} UTC</div>` : '';
   if (actionCards) {
@@ -1140,11 +1143,16 @@ function renderActionCard(it, safeUrl, { compact = false } = {}) {
   // BRO-7040: a decision the owner has already seen (waiting 2+ days) is one
   // line plus a button on ordinary days; Mondays and new decisions show it in full.
   if (compact) {
-    const openLabel = href ? `<a href="${esc(href)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:5px 14px;border-radius:8px;">Open</a>` : '';
+    // BRO-7075: Open goes to the card (its full question and options), not a signed action URL;
+    // a row with no link at all keeps its one-line context so the question is not lost.
+    const openHref = cardHref;
+    const ctx = !openHref ? cleanOwnerText(d ? (longQuestion ? question : '') : (it.detail || '')) : '';
+    const ctxHtml = ctx ? `<div style="font-size:13px;color:#333;margin:0 0 6px;">${esc(ctx.length > 220 ? `${ctx.slice(0, 217)}...` : ctx)}</div>` : '';
+    const openLabel = openHref ? `<a href="${esc(openHref)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:5px 14px;border-radius:8px;">Open</a>` : '';
     return `<div style="border-left:4px solid ${accent};background-color:${bg};border-radius:6px;padding:8px 12px;margin:0 0 8px;">
     <div style="font-size:14px;font-weight:700;color:#111;margin:0 0 2px;">${esc(title)}</div>
     <div style="font-size:11px;color:${it.stale ? '#b91c1c' : '#92400e'};margin:0 0 6px;">${[ref, it.ageDays >= 1 ? `waiting ${esc(it.ageDays)} days` : ''].filter(Boolean).join(' \u00b7 ')}</div>
-    ${openLabel}${talkLinkHtml(it, { compact: true })}
+    ${ctxHtml}${openLabel}${talkLinkHtml(it, { compact: true })}
   </div>`;
   }
   const pick = d ? recommendedKey(d.recommendation, d.options) : null;

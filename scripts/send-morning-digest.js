@@ -674,17 +674,17 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   const decisionBlocksHtml = [
     renderNeedsAttentionBlock(view.decisionQueued),
     // "Needs You" tab triage (card #870) — the owner's own pending decisions.
-    sections.needsYou ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS }) : '',
+    sections.needsYou ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
     decisionsListLinkHtml(sections.needsYou),
     // Waiting on your approval (BRO-282) — Linear issues carrying the
     // 'awaiting-owner' label (work finished, blocked on a plain-language yes,
     // e.g. the /visual-qa pre-push gate). Distinct from "Needs your decision"
     // above (session-scoped cmux state, dies with the tab): this is
     // issue-scoped and survives the originating session closing.
-    sections.awaitingOwner ? renderNamedDigestBlock('Waiting on your approval', sections.awaitingOwner, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS }) : '',
+    sections.awaitingOwner ? renderNamedDigestBlock('Waiting on your approval', sections.awaitingOwner, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
     // Parked in review (BRO-3376) — finished work waiting on the owner with
     // no opt-in marker; de-duplicated against awaitingOwner in buildOwnerView.
-    view.reviewQueue ? renderNamedDigestBlock('Review queue', view.reviewQueue, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS }) : '',
+    view.reviewQueue ? renderNamedDigestBlock('Review queue', view.reviewQueue, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
   ].filter(Boolean).join('\n');
   // Last night's openings (BRO-6645): one grade per press night, reviews live
   // and opening-night emails ready. Nights with no openings render nothing.
@@ -1001,6 +1001,14 @@ function buildHtml(opts) { return buildHtmlParts(opts).full; }
 const { enforceTypeFloor: enforceBodyTypeFloor, MIN_FONT_PX: BODY_MIN_FONT_PX } = require('./lib/email-type-floor.js');
 // BRO-7075: per owner block, how many decision/approval cards render in full in the body.
 const BODY_MAX_FULL_CARDS = 3;
+// ...and how many rows (full or one-line) before the rest fold into "+N more waiting".
+const BODY_MAX_ROWS = 8;
+/** BRO-7075: the body sent when the attachment is rejected must not point at an attachment. */
+function stripAttachmentClaims(html) {
+  const { ATTACHED_REPORT_POINTER } = require('./lib/opening-grade.js');
+  return String(html).replace(REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE)
+    .split(ATTACHED_REPORT_POINTER).join('not attached this morning');
+}
 const REPORT_ATTACHED_NOTE = 'The full board, spend and technical report is attached to this email (tap the attachment to open it).';
 const REPORT_NOT_ATTACHED_NOTE = 'The full board, spend and technical report could not be attached this morning.';
 
@@ -2106,7 +2114,7 @@ async function main() {
     console.error(`[digest] WARN send with attachment rejected (${res.status} ${JSON.stringify(res.json || {}).slice(0, 160)}); retrying without the attachment`);
     const { attachments: _dropped, ...rest } = payload;
     // The body must not claim an attachment that is not there.
-    const bodyOnly = { ...rest, html: String(rest.html).replace(REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE) };
+    const bodyOnly = { ...rest, html: stripAttachmentClaims(rest.html) };
     res = await httpsJson('POST', 'https://api.resend.com/emails', { Authorization: `Bearer ${apiKey}` }, bodyOnly);
   }
   if (res.status < 200 || res.status >= 300) {
@@ -2137,4 +2145,4 @@ if (require.main === module) {
   main().catch((err) => { console.error(`[digest] fatal: ${err.message}`); process.exit(1); });
 }
 
-module.exports = { decisionsListLinkHtml, buildSubject, buildHtml, buildHtmlParts, buildResendPayload, REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE, enforceBodyTypeFloor, BODY_MIN_FONT_PX, parseArgs, composeDigestEmail, mergeNeedsYouSections, macLabelRetired, localCyrusRelayMessage, localRunnerHealthMessage, localLinearDelegationMessage, localCodexConnectionLine, retiredSyncTags, autofixShouldDryRun, DIGEST_SYNC_TAG, localDispatchWatchdogLeakMessage, macLocalSkippedLine, resendSentToday, fetchBoardTable, boardWaitingFallback, boardStartedIdle, saveBoardTableSnapshot };
+module.exports = { stripAttachmentClaims, decisionsListLinkHtml, buildSubject, buildHtml, buildHtmlParts, buildResendPayload, REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE, enforceBodyTypeFloor, BODY_MIN_FONT_PX, parseArgs, composeDigestEmail, mergeNeedsYouSections, macLabelRetired, localCyrusRelayMessage, localRunnerHealthMessage, localLinearDelegationMessage, localCodexConnectionLine, retiredSyncTags, autofixShouldDryRun, DIGEST_SYNC_TAG, localDispatchWatchdogLeakMessage, macLocalSkippedLine, resendSentToday, fetchBoardTable, boardWaitingFallback, boardStartedIdle, saveBoardTableSnapshot };

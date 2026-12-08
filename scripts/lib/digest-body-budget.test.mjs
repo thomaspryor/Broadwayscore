@@ -53,8 +53,9 @@ test('at most 3 decision cards render in full per block; the rest are one line w
   const parts = buildHtmlParts({ sections: heavySections(), now: MONDAY });
   const fullCards = (parts.body.match(/Why it is yours:/g) || []).length;
   assert.equal(fullCards, 6, `3 needs-you + 3 approvals in full, got ${fullCards}`);
-  // Every decision still reaches the body (as a compact row), none silently dropped.
-  for (let i = 0; i < 10; i += 1) assert.ok(parts.body.includes(`BRO-${9000 + i}`), `BRO-${9000 + i} missing from body`);
+  // The first 8 reach the body (full or one line); the rest are counted, never silently dropped.
+  for (let i = 0; i < 8; i += 1) assert.ok(parts.body.includes(`BRO-${9000 + i}`), `BRO-${9000 + i} missing from body`);
+  assert.match(parts.body, /\+22 more waiting/);
 });
 
 test('openings: body names only the ones that needed a person; the attachment lists every opening', () => {
@@ -70,4 +71,42 @@ test('a body over budget is reported as an invariant violation', () => {
   const wall = `<p>${'word '.repeat(BODY_TEXT_BUDGET)}</p>`;
   const v = assertBodyInvariants(wall).violations;
   assert.ok(v.some((x) => /readable characters, over the/.test(x)), v.join('; '));
+});
+
+test('row cap: a 30-approval backlog shows 8 rows and folds the rest into "+N more waiting"', () => {
+  const s = heavySections();
+  s.awaitingOwner = { generatedAt: MONDAY.toISOString(), bannerText: '30 waiting', items: Array.from({ length: 30 }, (_, i) => decisionItem(100 + i)), moreCount: 0 };
+  const parts = buildHtmlParts({ sections: s, now: MONDAY });
+  assert.match(parts.body, /\+22 more waiting/);
+  assert.ok(!parts.body.includes('BRO-9108'), 'row 9 of the approvals is folded, not rendered');
+  assert.ok(bodyVisibleChars(parts.body) <= BODY_TEXT_BUDGET);
+});
+
+test('compact rows open the card, and a link-less row keeps its question text', () => {
+  const s = heavySections();
+  s.needsYou.items = s.needsYou.items.map((it, i) => ({ ...it, cardUrl: `https://linear.app/x/card/${i}`, url: `https://broadwayscorecard.com/api/act?sig=${i}` }));
+  s.needsYou.items.push({ title: 'cmux tab 4 needs you', detail: 'Should the scraper retry the Telegraph with cookies tonight?' });
+  const parts = buildHtmlParts({ sections: s, now: MONDAY });
+  assert.ok(parts.body.includes('https://linear.app/x/card/5'), 'compact row 6 links its card');
+  assert.ok(!parts.body.includes('api/act?sig=5'), 'compact row 6 does not link the signed action');
+  // the 11th needs-you item is past the 8-row cap, so check the context line on a direct render
+  const { renderNamedDigestBlock } = require('./autonomous-email-render.js');
+  const html = renderNamedDigestBlock('Decisions', { items: [{ title: 'cmux tab', detail: 'Should the scraper retry the Telegraph with cookies tonight?' }] }, { actionCards: true, maxFull: 0 });
+  assert.match(html, /retry the Telegraph with cookies/);
+});
+
+test('openings: a failed opening outranks needed-hands ones for the 3 body rows; singular grammar', () => {
+  const og = require('./opening-grade.js');
+  const grades = [0, 1, 2, 3].map((i) => grade(i, 'needed-hands')).concat([{ ...grade(4, 'incomplete') }]);
+  const html = og.renderOpeningGradesBlock({ from: '2026-11-23', to: '2026-12-07', grades }, { nowMs: MONDAY.getTime(), short: true });
+  assert.ok(html.includes('Opening Show Number 4'), 'incomplete opening is shown');
+  const one = og.renderOpeningGradesBlock({ from: '2026-11-23', to: '2026-12-07', grades: [grade(1, 'on-its-own')] }, { nowMs: MONDAY.getTime(), short: true });
+  assert.match(one, /1 more opening, which ran on its own/);
+});
+
+test('attachment dropped: no line in the body still points at an attachment', () => {
+  const { stripAttachmentClaims } = require('../send-morning-digest.js');
+  const parts = buildHtmlParts({ sections: heavySections(), now: MONDAY });
+  const out = stripAttachmentClaims(parts.body);
+  assert.ok(!/attached report|is attached to this email/.test(out), 'an attachment claim survived');
 });
