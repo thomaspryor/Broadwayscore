@@ -81,26 +81,24 @@ export function ownCards(view) {
 export const UNTRUSTED_DEVICE_RE = /untrusted[_ ]device/i;
 
 /**
- * BRO-9022: a successful REPORT-BACK comment on one of `cards` (this session's own cards): the Linear MCP save_comment, or a
- * `node ... linear-brain.js update BRO-N --comment "REPORT-BACK BRO-N ..."` run as a command (never inside a heredoc body,
- * an echo, or a pipeline whose exit status could hide a failed post). The REPORT-BACK must name the card commented on.
+ * BRO-9022: a REPORT-BACK comment that really posted on one of `cards` (this session's own cards). Judged by what came back,
+ * not by parsing the shell text (pipes, multi-line comments, `|| true`): a linear-brain.js run whose output carries its
+ * success line `ISSUE-UPDATED: BRO-N ... commented` (printed only after the comment posts) for an owned card, or a Linear
+ * MCP save_comment on an owned card named by its BRO id whose body says REPORT-BACK BRO-N for that same card.
  */
+const LINEAR_BRAIN_COMMENTED_RE = /^ISSUE-UPDATED: (BRO-\d+)\b[^\n]*— commented\b/gm;
 export function isCardReportBack(e, cards) {
   if (!e || e.kind !== 'tool' || e.ok !== true) return false;
   const mine = (id) => !!id && cards.has(String(id).toUpperCase());
   if (e.name === 'save_comment') {
     const m = String(e.input.body || '').match(/REPORT-BACK\s+(BRO-\d+)/i);
-    const target = String(e.input.issueId || e.input.issue || '').toUpperCase();
-    return !!m && mine(m[1]) && (!target || !/^BRO-\d+$/.test(target) || target === m[1].toUpperCase());
+    const target = String(e.input.issueId || e.input.issue || e.input.id || '').toUpperCase();
+    return !!m && mine(m[1]) && target === m[1].toUpperCase();
   }
   if (e.name !== 'bash') return false;
-  const cmd = String(e.input.command || '').replace(HEREDOC_BODY_RE, '\n');
-  const m = cmd.match(/(?:^|[\n;&(]\s*)(?:cd\s+\S+\s*&&\s*)?(?:[A-Z_][A-Z0-9_]*=\S*\s+)*node\s+\S*linear-brain\.js\s+update\s+(BRO-\d+)\b([^\n]*)/i);
-  if (!m || !mine(m[1])) return false;
-  const rest = m[2];
-  const c = rest.match(/\s--comment(?:=|\s+)(["'])REPORT-BACK\s+(BRO-\d+)\b[\s\S]*?\1/i);
-  if (!c || c[2].toUpperCase() !== m[1].toUpperCase()) return false;
-  return !/^\s*(?:\||;|&&)/.test(rest.slice(c.index + c[0].length).replace(/^(?:\s+--\S+(?:\s+(["'])[^"']*\1|\s+[^\s|;&-]\S*)?)*/, ''));
+  const cmd = String(e.input.command || '');
+  if (!/linear-brain\.js\b/.test(cmd) || !/REPORT-BACK/i.test(cmd)) return false;
+  return [...String(e.result || '').matchAll(LINEAR_BRAIN_COMMENTED_RE)].some((x) => mine(x[1]));
 }
 
 /** The `<cross-session-message ...>...</cross-session-message>` blocks in a ReadNotifications result, in order. */
