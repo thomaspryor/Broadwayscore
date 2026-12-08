@@ -1,0 +1,28 @@
+{
+  "issueNumber": "bro-6268d",
+  "planId": "c280ff42-0f91-4dd9-bb97-31326186bc6f",
+  "status": "pending",
+  "createdAt": "2026-12-08T06:55:08.756Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct the Three Days of Rain revival IBDB production link",
+    "steps": [
+      "shows.json: three-days-of-rain-2026.ibdbUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "three-days-of-rain-2026",
+        "field": "ibdbUrl",
+        "oldValue": "https://www.ibdb.com/broadway-production/three-days-of-rain-403589",
+        "newValue": "https://www.ibdb.com/broadway-production/three-days-of-rain-548496",
+        "description": "shows.json: three-days-of-rain-2026.ibdbUrl"
+      }
+    ]
+  }
+}
