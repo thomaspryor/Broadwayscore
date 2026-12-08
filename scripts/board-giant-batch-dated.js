@@ -120,7 +120,7 @@ async function main(argv = process.argv.slice(2)) {
       const cmd = verifiabilityForCard(card).cmd || null;
       let result = null;
       if (cmd) {
-        if (!checkout) checkout = makeFreshCheckout({ repo: REPO, prefix: 'giant-dated-' });
+        if (!checkout) checkout = makeFreshCheckout({ repo: REPO });
         result = runVerify(checkout.wt, cmd, { prepared: checkout.prepared, unpreparedReason: checkout.unpreparedReason });
       }
       const sha = checkout ? checkout.sha : null;
