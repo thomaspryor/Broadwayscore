@@ -1,7 +1,7 @@
 {
   "system": "freshness",
   "status": "pass",
-  "lastChecked": "2026-12-08T04:34:50.559Z",
+  "lastChecked": "2026-12-08T06:47:04.764Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -14,7 +14,7 @@
     {
       "name": "Freshness: shows.json",
       "status": "pass",
-      "message": "0h old"
+      "message": "1h old"
     },
     {
       "name": "Freshness: grosses.json",
@@ -29,7 +29,7 @@
     {
       "name": "Freshness: commercial.json",
       "status": "pass",
-      "message": "1h old"
+      "message": "3h old"
     },
     {
       "name": "Freshness: critic-consensus.json",
@@ -39,22 +39,22 @@
     {
       "name": "Freshness: lottery-rush.json",
       "status": "pass",
-      "message": "5h old"
+      "message": "7h old"
     },
     {
       "name": "Freshness: cast-changes.json",
       "status": "pass",
-      "message": "5h old"
+      "message": "7h old"
     },
     {
       "name": "Freshness: nyt-critics-picks.json",
       "status": "pass",
-      "message": "19h old"
+      "message": "21h old"
     },
     {
       "name": "Freshness: video-reviews.json",
       "status": "pass",
-      "message": "13h old"
+      "message": "15h old"
     },
     {
       "name": "Freshness: tony-win-probabilities.json",
@@ -74,17 +74,17 @@
     {
       "name": "Freshness: audit/t1-silent-gaps.json",
       "status": "pass",
-      "message": "1h old"
+      "message": "0h old"
     },
     {
       "name": "Freshness: audit/uncollected-live-reviews.json",
       "status": "pass",
-      "message": "1h old"
+      "message": "0h old"
     },
     {
       "name": "Freshness: audit/imageless-scored-shows.json",
       "status": "pass",
-      "message": "7h old"
+      "message": "10h old"
     },
     {
       "name": "Freshness: audit/venue-date-mismatches.json",
@@ -94,12 +94,12 @@
     {
       "name": "Freshness: audit/alert-sender-inventory.json",
       "status": "pass",
-      "message": "1h old"
+      "message": "3h old"
     },
     {
       "name": "Freshness: audit/ob-closing-candidates.json",
       "status": "pass",
-      "message": "3h old"
+      "message": "6h old"
     },
     {
       "name": "Freshness: audit/same-title-confusion.json",
@@ -114,22 +114,22 @@
     {
       "name": "Freshness: audit/open-backlog-acceptance-sweep.json",
       "status": "pass",
-      "message": "3h old"
+      "message": "2h old"
     },
     {
       "name": "Freshness: audit/progress-watch-state.json",
       "status": "pass",
-      "message": "12h old"
+      "message": "14h old"
     },
     {
       "name": "Freshness: audit/stuck-card-closer.json",
       "status": "pass",
-      "message": "3h old"
+      "message": "2h old"
     },
     {
       "name": "Freshness: board-dispatch ledger",
       "status": "pass",
-      "message": "last scheduled row 3h old"
+      "message": "last scheduled row 2h old"
     }
   ]
 }

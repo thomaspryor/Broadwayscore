@@ -1,7 +1,7 @@
 {
   "system": "autofix",
   "status": "warn",
-  "lastChecked": "2026-12-08T04:34:50.566Z",
+  "lastChecked": "2026-12-08T06:47:04.770Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -14,7 +14,7 @@
     {
       "name": "Autofix: digest rows listed 4+ days with no card",
       "status": "warn",
-      "message": "3 digest row(s) listed 4+ days with no card: Autofix: digest rows listed 4+ days with no card (22d); Data quality: revival-unverified lifetime sweep (14d); Codex runner: landing cards (5d)"
+      "message": "3 digest row(s) listed 4+ days with no card: Autofix: digest rows listed 4+ days with no card (22d); Data quality: revival-unverified lifetime sweep (14d); Autofix: persistent visitor rows with no open card (14d)"
     }
   ]
 }
