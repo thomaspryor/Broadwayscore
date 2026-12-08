@@ -504,9 +504,11 @@
       "lastSurfacedAt": "2026-12-04T04:10:01.791Z",
       "notifyCount": 11,
       "cardId": null,
-      "linearIdentifier": "BRO-8752",
+      "linearIdentifier": null,
       "resolvedAt": "2026-12-08T04:34:50.615Z",
-      "resolveReason": "health-check row passing"
+      "resolveReason": "health-check row passing",
+      "sweptTracker": "BRO-8752",
+      "notifyCountAtRelease": 11
     },
     "health-check:Cron failed: Test Suite": {
       "status": "resolved",
@@ -9999,13 +10001,13 @@
       "title": "Overdue P0/P1 queue: 6 P0 older than 24h, 21 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-08T00:58:39.298Z",
+      "lastSeen": "2026-12-08T04:42:03.893Z",
       "lastNotifiedAt": "2026-12-07T11:40:15.502Z",
       "lastSurfacedAt": "2026-12-01T15:55:54.942Z",
       "notifyCount": 64,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40403,13 +40405,13 @@
       "title": "Same-critic outlet pairs: 6 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-11-09T09:57:37.244Z",
-      "lastSeen": "2026-12-08T00:58:55.776Z",
+      "lastSeen": "2026-12-08T04:42:21.642Z",
       "lastNotifiedAt": "2026-12-07T11:40:27.336Z",
       "lastSurfacedAt": null,
       "notifyCount": 28,
       "cardId": null,
       "linearIdentifier": "BRO-7207",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -40433,7 +40435,7 @@
       "title": "Approved-fix drift: 1 approved exclusion verdict silently undone",
       "firstSeen": "2026-11-09T09:58:29.714Z",
       "incidentOpenedAt": "2026-12-07T11:41:36.350Z",
-      "lastSeen": "2026-12-08T01:00:13.564Z",
+      "lastSeen": "2026-12-08T04:43:41.924Z",
       "lastNotifiedAt": "2026-12-07T11:41:36.350Z",
       "lastSurfacedAt": null,
       "notifyCount": 9,
@@ -40441,7 +40443,7 @@
       "linearIdentifier": "BRO-8888",
       "notifyCountAtRelease": 8,
       "sweptTracker": "BRO-8485",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "express-retry-still-thin:violets-magic-glasses-off-broadway-2026": {
       "status": "resolved",
@@ -56676,12 +56678,13 @@
       "title": "Untracked scrapingdog spend: ledger explains only 72%, 66% of billed",
       "firstSeen": "2026-12-08T01:01:58.643Z",
       "incidentOpenedAt": "2026-12-08T01:01:58.643Z",
-      "lastSeen": "2026-12-08T01:01:58.643Z",
+      "lastSeen": "2026-12-08T04:45:49.808Z",
       "lastNotifiedAt": "2026-12-08T01:01:58.643Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8957"
+      "linearIdentifier": "BRO-8957",
+      "silentRefires": 1
     },
     "feedback-outcomes:2026-12-08T01:04:25.701854+00:00,2026-12-08T01:06:28.916813+00:00": {
       "status": "open",
