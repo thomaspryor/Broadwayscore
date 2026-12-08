@@ -415,9 +415,13 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
         <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link>
       ) : review.criticName}
       {stop && <span className="font-normal text-fg-muted"> ({stop})</span>}
-      {rating && <span className="font-normal text-fg-muted"> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></span>}
       <span aria-hidden="true">: </span>
     </span>
+  ) : null;
+  // Phones: the critic's own rating follows the quote (owner 2026-12-08: "I'd
+  // prefer it to be at the end of the pull quote"), not the lead-in.
+  const quoteRating = rating ? (
+    <span className="sm:hidden whitespace-nowrap text-fg-muted" data-testid="review-rating-after-quote"> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></span>
   ) : null;
   const attribution = (
     <span className={`text-xs sm:text-sm text-fg-muted ${hasCritic ? 'hidden sm:inline' : ''}`}>
@@ -513,15 +517,15 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
         <div className="mt-0.5" data-testid="review-body">
           {review.quote ? (
             <ClampedQuote className={`${quoteClass} text-gray-300`}>
-              {leadIn}&ldquo;{nestQuotes(review.quote)}&rdquo;{attribution}
+              {leadIn}&ldquo;{nestQuotes(review.quote)}&rdquo;{quoteRating}{attribution}
             </ClampedQuote>
           ) : review.summary ? (
             <ClampedQuote className={`${quoteClass} text-gray-400`}>
-              {leadIn}{review.summary}{/[.!?'‘’"“”’]$/.test(review.summary.trim()) ? '' : '.'}{attribution}
+              {leadIn}{review.summary}{/[.!?'‘’"“”’]$/.test(review.summary.trim()) ? '' : '.'}{quoteRating}{attribution}
             </ClampedQuote>
           ) : review.pullQuote ? (
             <ClampedQuote className={`${quoteClass} text-gray-300`}>
-              {leadIn}&ldquo;{withEndPunctuation(nestQuotes(review.pullQuote))}&rdquo;{attribution}
+              {leadIn}&ldquo;{withEndPunctuation(nestQuotes(review.pullQuote))}&rdquo;{quoteRating}{attribution}
             </ClampedQuote>
           ) : (
             <p className="leading-snug">{hasCritic && <span className="sm:hidden text-xs text-fg-muted" data-testid="review-byline-mobile">&mdash; {featureFlags.criticPages && review.criticSlug ? <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link> : review.criticName}{stop && <> ({stop})</>}{rating && <> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></>}</span>}{attribution}</p>
