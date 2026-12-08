@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8636-d-c",
   "planId": "05868cb1-16eb-4019-a898-2e251ae6dea8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T15:42:12.370Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,19 @@
         "description": "paranormal-activity-2026/variety--william-earl.json: Variety pre-opening feature (producer interview, set renderings). No critic review; unscored."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T16:20:00.969Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "paranormal-activity-2026/variety--william-earl.json isNonReviewReason: null -> \"manual (not a review): Variety pre-opening feature (producer interview, set renderings) on variety.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "paranormal-activity-2026/variety--william-earl.json isNonReview: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
