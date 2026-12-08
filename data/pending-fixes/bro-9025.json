@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9025",
   "planId": "39bff51c-5951-43eb-9357-3e7d9017fc10",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T20:41:09.703Z",
   "submitter": {
     "name": null,
@@ -164,5 +164,84 @@
         "description": "shows.json: jacob-mosley-one-night-off-broadway-2026.type"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T21:47:38.253Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for the-conversation-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for a-day-in-hollywood-a-night-in-the-ukraine-1980"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for billy-bishop-goes-to-war-1980"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for labelless-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for msblackforpresident-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for dukes-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for franz-and-marie-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for nero-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for parcel-from-america-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for priscilla-queen-of-the-desert-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for quarter-rican-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for traitorz-the-unauthorized-musical-parody-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for the-book-thief-off-west-end-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for jacob-mosley-one-night-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
