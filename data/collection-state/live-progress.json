@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-08T19:13:01.562Z",
-  "processed": 9,
-  "failed": 8,
-  "successRate": "52.9%",
+  "updatedAt": "2026-12-08T19:56:35.952Z",
+  "processed": 35,
+  "failed": 12,
+  "successRate": "74.5%",
   "tierBreakdown": {
-    "playwright": 6,
+    "playwright": 30,
     "amp": 0,
     "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 6,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 1,
+    "archiveToday": 2,
     "archive": 2
   },
   "browserbaseSessions": 1,
@@ -32,6 +32,17 @@
       "event": "bb-session",
       "session": "9dbddcc6",
       "url": "https://bachtrack.com/review-maria-stuarda-met-opera-oropesa-meade-new-york-dece"
+    },
+    {
+      "t": "2026-12-08T19:50:33.715Z",
+      "event": "bb-session",
+      "session": "fecea83b",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-08T19:50:33.847Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
