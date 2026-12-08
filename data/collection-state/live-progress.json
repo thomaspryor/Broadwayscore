@@ -1,19 +1,135 @@
 {
-  "updatedAt": "2026-12-08T23:23:16.072Z",
-  "processed": 3,
-  "failed": 1,
-  "successRate": "75.0%",
+  "updatedAt": "2026-12-08T23:29:56.452Z",
+  "processed": 193,
+  "failed": 153,
+  "successRate": "55.8%",
   "tierBreakdown": {
-    "playwright": 3,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 142,
+    "amp": 1,
+    "browserbase": 3,
     "directCookies": 0,
     "scrapingdog": 0,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 12,
+    "archive": 38
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-08T22:09:42.741Z",
+      "event": "bb-session",
+      "session": "ff2b9843",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-08T22:09:43.348Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T22:19:43.977Z",
+      "event": "bb-session",
+      "session": "0db7c143",
+      "url": "https://www.chicagotribune.com/2026/11/30"
+    },
+    {
+      "t": "2026-12-08T22:20:00.570Z",
+      "event": "bb-session",
+      "session": "6ba370b1",
+      "url": "https://www.chicagotribune.com/2026/11/30"
+    },
+    {
+      "t": "2026-12-08T22:34:51.114Z",
+      "event": "bb-session",
+      "session": "0601ab60",
+      "url": "https://frontmezzjunkies.com/2026/10/03/misty-green-breaks-your-heart-one-bad-de"
+    },
+    {
+      "t": "2026-12-08T22:50:51.959Z",
+      "event": "bb-session",
+      "session": "cb503a2c",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-08T22:50:52.571Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-08T22:51:56.577Z",
+      "event": "bb-session",
+      "session": "39d98301",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-08T22:52:26.659Z",
+      "event": "bb-session",
+      "session": "e4dc4d38",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-08T22:52:58.121Z",
+      "event": "bb-session",
+      "session": "c6c8cd31",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-08T22:54:08.049Z",
+      "event": "bb-session",
+      "session": "8abef751",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-08T22:55:19.639Z",
+      "event": "bb-session",
+      "session": "87c8a947",
+      "url": "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-"
+    },
+    {
+      "t": "2026-12-08T22:58:59.905Z",
+      "event": "bb-session",
+      "session": "60e30b77",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-08T22:59:00.574Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-08T22:59:17.471Z",
+      "event": "bb-session",
+      "session": "16f27b2c",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-08T22:59:18.046Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-08T23:06:07.052Z",
+      "event": "bb-session",
+      "session": "ca37c0d5",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-08T23:21:49.013Z",
+      "event": "bb-session",
+      "session": "d607c288",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-08T23:21:49.510Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T23:24:09.729Z",
+      "event": "bb-session",
+      "session": "2ea5e23f",
+      "url": "https://bachtrack.com/review-maria-stuarda-met-opera-oropesa-meade-new-york-dece"
+    }
+  ]
 }
