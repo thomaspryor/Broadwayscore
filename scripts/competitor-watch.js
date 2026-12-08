@@ -21,6 +21,7 @@ const { fetchPage } = require('./lib/scraper');
 const { extractStructure, buildChurnFilter, diffStructures } = require('./lib/competitor-watch-core');
 const { GPT4O } = require('./lib/models');
 const { openaiChatBody } = require('./lib/llm-batch');
+const { hasHelpFlag } = require('./lib/cli-help');
 
 const TARGETS = [
   { slug: 'show-score-home', competitor: 'Show-Score', url: 'https://www.show-score.com/' },
@@ -113,6 +114,10 @@ function toMarkdown(report) {
 }
 
 async function main() {
+  if (hasHelpFlag(process.argv)) {
+    console.log('Usage: node scripts/competitor-watch.js [--baseline=wayback:YYYYMMDD|PRIOR_RUN_DIR] [--out=DIR] [--dry-run]');
+    return 0;
+  }
   const dry = !!arg('dry-run');
   const baseline = arg('baseline', 'wayback:' + new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''));
   const out = arg('out', null);
