@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-08T07:02:24.813Z",
-  "processed": 17,
-  "failed": 6,
-  "successRate": "73.9%",
+  "updatedAt": "2026-12-08T07:19:53.237Z",
+  "processed": 130,
+  "failed": 63,
+  "successRate": "67.4%",
   "tierBreakdown": {
-    "playwright": 15,
+    "playwright": 99,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 6,
+    "scrapingdog": 14,
     "scrapingbee": 0,
-    "brightdata": 1,
-    "archiveToday": 4,
-    "archive": 8
+    "brightdata": 2,
+    "archiveToday": 5,
+    "archive": 21
   },
   "browserbaseSessions": 2,
   "recentActivity": [
@@ -32,6 +32,17 @@
       "t": "2026-12-08T06:57:09.777Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T07:14:56.630Z",
+      "event": "bb-session",
+      "session": "5cc6fd53",
+      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
+    },
+    {
+      "t": "2026-12-08T07:14:57.597Z",
+      "event": "bb-cookie-inject",
+      "domain": "bloomberg.com"
     }
   ]
 }
