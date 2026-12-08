@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T18:50:33.451Z",
+  "generatedAt": "2026-12-08T20:02:03.656Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -84,6 +84,11 @@
       "openingDate": "2026-12-02"
     },
     {
+      "id": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+      "title": "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
+      "openingDate": "2026-12-06"
+    },
+    {
       "id": "to-the-playground-off-broadway-2026",
       "title": "To The Playground",
       "openingDate": "2026-12-04"
@@ -107,10 +112,6 @@
   "skipped": [
     {
       "showId": "monument-west-end-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
-      "showId": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
     {
@@ -139,12 +140,25 @@
     {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "fetchPage returned an unexpected page for https://theatreweekly.com/wp-json/wp/v2/posts?per_page=100&_fields=link,date,t"
     }
   ],
-  "itemsScanned": 1124,
-  "matchedGaps": 7,
+  "itemsScanned": 1110,
+  "matchedGaps": 8,
   "possibleGaps": 3,
   "gaps": [
+    {
+      "showId": "cinderella-buttons-undone-off-west-end-2026",
+      "title": "Cinderella: Buttons Undone!",
+      "level": "matched",
+      "outletId": "fairypoweredproductions",
+      "url": "https://fairypoweredproductions.com/cinderella-buttons-undone-review/",
+      "headline": "Cinderella: Buttons Undone! Review",
+      "publishDate": "2026-12-08"
+    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
