@@ -34,7 +34,22 @@
     "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
     "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
     "the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
-    "the-afronauts-west-end-2026/theupcoming--sophia-moss.json"
+    "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
+    "jack-and-the-beanstalk-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+    "fourteen-again-off-west-end-2026/thestage--unknown.json",
+    "fourteen-again-off-west-end-2026/whatsonstage--sarah-crompton.json",
+    "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--michael-worsley.json",
+    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--lucy-popescu.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+    "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
+    "sophies-surprise-christmas-party-off-west-end-2026/londonpubtheatres--albertine-sins.json",
+    "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json"
   ],
   "failed": [
     "the-conversation-off-broadway-2026/theconversation--andrea-hanke.json",
@@ -82,7 +97,18 @@
       "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
       "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
       "the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
-      "the-afronauts-west-end-2026/theupcoming--sophia-moss.json"
+      "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
+      "fourteen-again-off-west-end-2026/thestage--unknown.json",
+      "fourteen-again-off-west-end-2026/whatsonstage--sarah-crompton.json",
+      "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+      "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--michael-worsley.json",
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+      "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+      "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+      "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
+      "sophies-surprise-christmas-party-off-west-end-2026/londonpubtheatres--albertine-sins.json",
+      "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json"
     ],
     "amp": [],
     "browserbase": [
@@ -106,11 +132,15 @@
     ],
     "archive": [
       "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
-      "cinderella-buttons-undone-off-west-end-2026/londontheatredirect--craig-d.json"
+      "cinderella-buttons-undone-off-west-end-2026/londontheatredirect--craig-d.json",
+      "jack-and-the-beanstalk-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--lucy-popescu.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-08T18:41:18.794Z",
-  "lastProcessed": "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
+  "lastProcessed": "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json",
   "log": [
     {
       "t": "2026-12-08T18:41:36.373Z",
@@ -137,6 +167,17 @@
     },
     {
       "t": "2026-12-08T19:50:33.847Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T20:28:26.648Z",
+      "event": "bb-session",
+      "session": "018fe6b4",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-08T20:28:27.550Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
