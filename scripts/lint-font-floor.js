@@ -19,14 +19,14 @@ if (require.main === module) {
   const rootArg = args.find(a => a.startsWith('--root='));
   const root = rootArg ? rootArg.slice(7) : path.resolve(__dirname, '..');
   const res = run(root);
-  if (args.includes('--json')) { console.log(JSON.stringify(res, null, 2)); process.exit(0); }
+  const regress = cleanFileRegressions(root);
+  if (args.includes('--json')) { console.log(JSON.stringify({ ...res, cleanFileRegressions: regress }, null, 2)); process.exit(0); }
   const px = Object.keys(res.byPx).sort((a, b) => a - b).map(k => `${k}px: ${res.byPx[k]}`).join(', ');
   console.log(`ADVISORY font floor (${FLOOR_PX}px): ${res.total} sub-floor use(s) in ${Object.keys(res.byFile).length} file(s)${px ? ` (${px})` : ''}`);
   const files = Object.entries(res.byFile).sort((a, b) => b[1].length - a[1].length);
   for (const [f, v] of (args.includes('--list') ? files : files.slice(0, 15))) {
     console.log(`  ${f}: ${v.length}${args.includes('--list') ? ' @ line ' + v.map(x => x.line).join(',') : ''}`);
   }
-  const regress = cleanFileRegressions(root);
   if (regress.length) {
     console.log(`REGRESSION: ${regress.length} sub-floor use(s) in files already raised to ${FLOOR_PX}px (CLEAN_FILES, BRO-7049):`);
     for (const r of regress) console.log(`  ${r.file}:${r.line} ${r.px}px`);
