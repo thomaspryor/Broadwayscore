@@ -257,10 +257,10 @@ test('only: a whole-run bail-out (registry mismatch) still carries shows outside
   assert.deepEqual(u.nextHome.shows, {});
 });
 
-test('only: an empty list means no scoping; an unknown id selects nothing and keeps published shows', () => {
+test('only: an empty list selects nothing (never widens to all); an unknown id selects nothing and keeps published shows', () => {
   const m = manifest({ x: mshow() });
   const hd = head({ x: hshow({ hash: h('b'), reviewCount: 3, reviewsSig: 'new' }) });
-  assert.equal(plan({ manifest: m, head: hd, rebuildStep: true, only: [] }).targets.length, 1);
+  assert.equal(plan({ manifest: m, head: hd, rebuildStep: true, only: [] }).targets.length, 0);
   const prevHome = { manifestId: 'm1', shows: { x: { hash: h('d') } }, pending: {} };
   const r = plan({ manifest: m, head: hd, prevHome, rebuildStep: true, only: ['missing'] });
   assert.deepEqual(r.targets, []);
