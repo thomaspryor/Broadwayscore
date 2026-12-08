@@ -95,7 +95,6 @@ import type { AudienceGrade } from '@/components/show-cards';
 import type { TicketLinkData } from '@/lib/ticket-utils';
 import type { UserReview, PendingAction } from '@/types/user';
 import type { ShowRanks } from '@/lib/data-show-ranks';
-import HeroRankLine from '@/components/show-page/HeroRankLine';
 import LimitedRunBadge from '@/components/show-page/LimitedRunBadge';
 import { ShowPageAddToListButton } from '@/components/user/ShowPageUserButtons';
 import { scoreGateArg } from '@/config/scoring';
@@ -713,7 +712,6 @@ function Inner({
                   <p className="text-sm text-fg-muted mt-1">
                     {arrivalLine ?? <>Based on {reviewCount} Critic {reviewCount === 1 ? 'Review' : 'Reviews'}</>}
                   </p>
-                  <HeroRankLine ranks={ranks} market={show.category} />
                   {reviewAgeNote && (
                     <p className="text-xs text-fg-muted mt-1 leading-snug" data-testid="hero-review-age-note">
                       {reviewAgeNote}
@@ -744,12 +742,12 @@ function Inner({
       ) : (
         <>
         {/* Phones: label on the left, score box on the right, no divider (owner pick 2026-12-07). */}
-        <a href="#critic-reviews" className="sm:hidden flex items-center gap-3 !mt-1.5" data-testid="hero-critic-row">
+        <a href="#critic-reviews" className="sm:hidden flex items-center gap-3 !mt-5" data-testid="hero-critic-row">
           <div className="flex-1 min-w-0">
-            <p className="text-base font-bold text-white leading-tight">Critic Score</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Critic Score</p>
             {/* The verdict word gets its own large line, as on Metacritic (owner 2026-12-07: "lost, too small"). */}
-            {tier && <p className="text-lg font-extrabold leading-tight mt-0.5" style={{ color: tier.color }} data-testid="hero-critic-verdict">{tier.label}</p>}
-            <p className="text-[13px] mt-0.5 leading-snug text-brand">{arrivalLine ?? <>Based on {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</>}</p>
+            {tier && <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: tier.color }} data-testid="hero-critic-verdict">{tier.label}</p>}
+            <p className="text-[13px] mt-1 leading-snug text-fg-muted underline underline-offset-[3px] decoration-white/25">{arrivalLine ?? <>Based on {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</>}</p>
           </div>
           <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="md" showCrown />
         </a>
@@ -799,9 +797,7 @@ function Inner({
       {/* Mobile-only rank line — sits below the dual score cards and above the
           distribution bar. Desktop's rank line lives inline under "Based on N
           Critic Reviews" in the score block above. */}
-      {hasEnoughCriticReviews && (
-        <HeroRankLine ranks={ranks} market={show.category} className="lg:hidden -mt-1" />
-      )}
+      {/* Rank line removed from the phone hero (owner 2026-12-08: "confusing"). */}
 
       {/* Mobile-only review-age caveat for long-running shows (desktop renders
           it inline in the score block above). */}
@@ -819,9 +815,9 @@ function Inner({
       {!preOpening && hasEnoughCriticReviews && dualScoreCards && (
         <a href="#audience" className="sm:hidden flex items-center gap-3 !mt-3.5" data-testid="hero-audience-row">
           <div className="flex-1 min-w-0">
-            <p className="text-base font-bold text-white leading-tight">Audience Grade</p>
-            <p className="text-lg font-extrabold leading-tight mt-0.5" style={{ color: audienceGrade!.color }} data-testid="hero-audience-verdict">{audienceGrade!.label}</p>
-            {audienceCount > 0 && <p className="text-[13px] mt-0.5 leading-snug text-brand">{audienceCount.toLocaleString('en-US')} {audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? 'ratings (small sample)' : 'ratings'}</p>}
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Audience Grade</p>
+            <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: audienceGrade!.color }} data-testid="hero-audience-verdict">{audienceGrade!.label}</p>
+            {audienceCount > 0 && <p className="text-[13px] mt-1 leading-snug text-fg-muted underline underline-offset-[3px] decoration-white/25">{audienceCount.toLocaleString('en-US')} {audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? 'ratings (small sample)' : 'ratings'}</p>}
           </div>
           <div
             className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 text-2xl font-extrabold"
