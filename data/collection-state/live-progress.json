@@ -1,19 +1,31 @@
 {
-  "updatedAt": "2026-12-08T20:48:49.025Z",
-  "processed": 4,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-08T20:51:19.680Z",
+  "processed": 3,
+  "failed": 4,
+  "successRate": "42.9%",
   "tierBreakdown": {
-    "playwright": 3,
+    "playwright": 2,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 1,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 0,
-    "archive": 1
+    "archive": 0
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-08T20:49:16.207Z",
+      "event": "bb-session",
+      "session": "dfba8bee",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-08T20:49:17.167Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
