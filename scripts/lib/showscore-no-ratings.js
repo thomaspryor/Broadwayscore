@@ -10,7 +10,7 @@ const NO_RATINGS_PHRASES = [
 ];
 
 function isNoRatingsYetPage(html, data) {
-  if (data && data.score) return false;
+  if (data && (data.score || data.reviewCount)) return false;
   const h = String(html || '');
   if (/aggregateRating/i.test(h)) return false;
   return NO_RATINGS_PHRASES.some((re) => re.test(h));

@@ -25,6 +25,10 @@ test('a page with a rating is never zero-ratings', () => {
   assert.equal(isNoRatingsYetPage('{"aggregateRating":{}} Be the first to review', {}), false);
 });
 
+test('a page where a review count was extracted is never zero-ratings', () => {
+  assert.equal(isNoRatingsYetPage(NEW_PHRASING, { score: null, reviewCount: 12 }), false);
+});
+
 test('an unrelated page is not zero-ratings', () => {
   assert.equal(isNoRatingsYetPage('<html>nothing</html>', {}), false);
   assert.equal(isNoRatingsYetPage('', undefined), false);
