@@ -36,7 +36,13 @@ test('cleanFileRegressions catches a reintroduced sub-floor use', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-'));
   const rel = CLEAN_FILES[0];
   fs.mkdirSync(path.join(tmp, path.dirname(rel)), { recursive: true });
-  fs.writeFileSync(path.join(tmp, rel), '<a className="text-xs"/>\n<b className="text-[10px]"/>');
-  assert.deepStrictEqual(cleanFileRegressions(tmp).map(r => [r.file, r.line, r.px]), [[rel, 2, 10]]);
-  fs.rmSync(tmp, { recursive: true, force: true });
+  try {
+    fs.writeFileSync(path.join(tmp, rel), '<a className="text-xs"/>\n<b className="text-[10px]"/>');
+    const got = cleanFileRegressions(tmp).filter(r => r.file === rel);
+    assert.deepStrictEqual(got.map(r => [r.file, r.line, r.px]), [[rel, 2, 10]]);
+    // the other CLEAN_FILES are absent from tmp, so each is reported missing
+    assert.strictEqual(cleanFileRegressions(tmp).filter(r => /missing/.test(r.text)).length, CLEAN_FILES.length - 1);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
