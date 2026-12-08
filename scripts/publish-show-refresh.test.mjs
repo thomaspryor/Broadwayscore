@@ -289,7 +289,7 @@ c=$(sed -n "\${n}p" "${tmp}/codes"); exit \${c:-0}
     } catch (e) { code = e.status; }
     const calls = Number(fs.readFileSync(path.join(tmp, 'calls'), 'utf8'));
     const out = fs.readFileSync(summary, 'utf8');
-    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
     return { calls, code, out };
   };
   const lane = { LANE_SOURCE: 'true', WRITE: 'true' };
