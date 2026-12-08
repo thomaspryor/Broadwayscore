@@ -312,17 +312,19 @@ async function fetchWithBrowserbase(url, { env = process.env } = {}) {
     apiKey: env.BROWSERBASE_API_KEY, projectId: env.BROWSERBASE_PROJECT_ID,
     caller: 'refresh-nyt-critics-picks.js', purpose: "NYT Critic's Pick label check",
     host: new URL(url).hostname, url, category: 'review-text',
-    body: { browserSettings: { solveCaptchas: true } },
+    // timeout (seconds): the session ends itself even if connect or close fails.
+    body: { timeout: 180, browserSettings: { solveCaptchas: true } },
   });
-  const browser = await chromium.connectOverCDP(session.connectUrl);
+  let browser = null;
   try {
+    browser = await chromium.connectOverCDP(session.connectUrl);
     const context = browser.contexts()[0] || await browser.newContext();
     const page = context.pages()[0] || await context.newPage();
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForSelector('[data-testid="headline"]', { timeout: 15000 }).catch(() => {});
     return await page.content();
   } finally {
-    await browser.close().catch(() => {});
+    if (browser) await browser.close().catch(() => {});
   }
 }
 

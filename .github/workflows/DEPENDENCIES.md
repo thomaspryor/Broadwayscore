@@ -358,8 +358,8 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `BRIGHTDATA_SERP_ZONE` | 1 cross-repo writers (of 2 workflows using it): `commercial-rss-poll.yml` |
 | `BRIGHTDATA_TOKEN` | 78 cross-repo writers (of 107 workflows using it) |
 | `BRIGHTDATA_ZONE` | 72 cross-repo writers (of 99 workflows using it) |
-| `BROWSERBASE_API_KEY` | 18 cross-repo writers (of 21 workflows using it) |
-| `BROWSERBASE_PROJECT_ID` | 18 cross-repo writers (of 21 workflows using it) |
+| `BROWSERBASE_API_KEY` | 18 cross-repo writers (of 22 workflows using it) |
+| `BROWSERBASE_PROJECT_ID` | 18 cross-repo writers (of 22 workflows using it) |
 | `COOKIES_BUNDLE_1` | 30 cross-repo writers (of 34 workflows using it) |
 | `COOKIES_BUNDLE_10` | 30 cross-repo writers (of 34 workflows using it) |
 | `COOKIES_BUNDLE_11` | 30 cross-repo writers (of 34 workflows using it) |
