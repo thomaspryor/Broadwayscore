@@ -20,6 +20,7 @@ const { normalizeTitle, foldDiacritics } = require('./title-match');
 const { COMMON_WORD_SHOW_TITLES } = require('./multi-show-splitter');
 const { toDateMs } = require('./date-utils');
 const { decodeHtmlEntities: decodeEntities } = require('./text-cleaning');
+const { listingSuffixBase } = require('./title-normalization');
 
 /**
  * Escape a string for use inside a RegExp.
@@ -1140,10 +1141,38 @@ const PER_SHOW_SERP_MAX = (() => { const n = parseInt(process.env.PER_SHOW_SERP_
 const PER_SHOW_PRIORITY_CATEGORIES = new Set(['west-end', 'off-west-end', 'broadway']);
 const NY_SUN_PRIORITY_CATEGORIES = new Set(['broadway', 'off-broadway']);
 
-/** `site:ft.com "Eurotrash" review`: the show title in quotes carries the identity the opaque URL lacks. */
-function buildPerShowSerpQuery(domain, show) {
-  const title = String((show && show.title) || '').replace(/["\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim();
-  return title ? `site:${domain} "${title}" review` : null;
+/**
+ * BRO-8034 (second pass): the SERP queries for one show on a per-show outlet, in the order to try them. The
+ * first version (`site:ft.com "<full title>" review`, one query) was live when Adriana Mater (2026-11-28) was
+ * missed again. Live probes 2026-12-08 showed no single phrasing finds every FT review:
+ * - the full listing title "Adriana Mater - English National Opera" returns nothing (FT prints "Adriana Mater,
+ *   English National Opera — ..."): the phrase is the title before a " - Company/Venue" qualifier
+ *   (listingSuffixBase), or, for a one-word base ("Tosca - English National Opera"), each part quoted alone;
+ * - "review" in the query drops FT reviews whose headline lacks it ("... The Lives of Others is an unsettling
+ *   must-see", Adriana Mater, Tosca) but is what surfaces others (Eurotrash);
+ * - Desire Under the Elms came back only with the venue named ("Almeida").
+ * fetchViaSerpPerShow tries these in order and stops at the first that names the show on the outlet.
+ */
+function buildPerShowSerpQueries(domain, show) {
+  const raw = String((show && show.title) || '');
+  const clean = (t) => String(t || '').replace(/["\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim();
+  const base = listingSuffixBase(raw);
+  const parts = base ? [] : raw.split(/\s+[-\u2010-\u2015]\s+/).map(clean).filter(Boolean);
+  const phrase = parts.length >= 2 ? parts.map((p) => `"${p}"`).join(' ') : (clean(base || raw) ? `"${clean(base || raw)}"` : '');
+  if (!phrase) return [];
+  const words = clean(base || raw);
+  // A one-word bare title ("Eurotrash", "Cinderella") alone pulls in FT's general news: "review" goes first for it.
+  const distinctive = parts.length >= 2 || (words.split(' ').length >= 2 && words.length >= 6);
+  const venue = clean(String((show && show.venue) || '').replace(/^the\s+/i, '').replace(/\s+(theatre|theater|playhouse)$/i, ''));
+  const qs = distinctive ? [`site:${domain} ${phrase}`, `site:${domain} ${phrase} review`] : [`site:${domain} ${phrase} review`];
+  if (venue.length >= 4 && !phrase.toLowerCase().includes(venue.toLowerCase())) qs.push(`site:${domain} ${phrase} "${venue}"`);
+  return qs;
+}
+/** The first query to try (kept for callers and tests that want one). */
+function buildPerShowSerpQuery(domain, show) { return buildPerShowSerpQueries(domain, show)[0] || null; }
+/** The quoted phrases a hit's headline must all contain for the per-show query loop to stop (lower-cased, folded). */
+function perShowQueryPhrases(query) {
+  return [...String(query || '').matchAll(/"([^"]+)"/g)].map((m) => foldDiacritics(m[1]).toLowerCase());
 }
 
 /**
@@ -1355,6 +1384,8 @@ module.exports = {
   extractListingUrls,
   buildSerpQuery,
   buildPerShowSerpQuery,
+  buildPerShowSerpQueries,
+  perShowQueryPhrases,
   perShowSerpTargets,
   PER_SHOW_SERP_OUTLETS,
   PER_SHOW_SERP_MAX,

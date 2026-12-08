@@ -490,3 +490,22 @@ test('BRO-8597: outlet names, years and play titles from the 15k-headline sweep 
     assert.equal(isListicleHeadline(h, []), false, h);
   }
 });
+
+// BRO-8034: "Adriana Mater - English National Opera" was searched with the " - English National Opera" qualifier,
+// which no outlet prints: Google News returned none of the Telegraph/Times/Guardian/FT reviews that `"Adriana Mater"`
+// returns (live, 2026-12-08). FT's headline "Adriana Mater, English National Opera — ..." was also refused as
+// "another staging" because it names the company the listing title itself bills.
+test('BRO-8034: listing-title qualifier is searched without the suffix and not read as another staging', () => {
+  const { googleNewsRssUrl, baseSearchTitle, headlineNamesShow } = createRequire(import.meta.url)('./google-news-rss.js');
+  const { listingSuffixBase } = createRequire(import.meta.url)('./title-normalization.js');
+  const show = { id: 'adriana-mater-english-national-opera-west-end-2026', title: 'Adriana Mater - English National Opera', category: 'west-end', akaTitles: [] };
+  assert.equal(new URL(googleNewsRssUrl(show)).searchParams.get('q'), '"Adriana Mater - English National Opera" OR "Adriana Mater" review');
+  assert.equal(baseSearchTitle(show), 'Adriana Mater');
+  assert.equal(headlineNamesShow('Adriana Mater, English National Opera — a tough-minded portrayal of war and sexual violence', show), true);
+  assert.equal(headlineNamesShow('Adriana Mater review — a UK first for a powerful opera about rape and war', show), true);
+  assert.equal(headlineNamesShow('Adriana Mater, Opera North review — a different staging', show), false, 'another company is still another staging');
+  assert.equal(listingSuffixBase('Buddy - The Buddy Holly Story'), null, 'a one-word base is too generic to search alone');
+  assert.equal(listingSuffixBase('2:22 - A Ghost Story'), null);
+  assert.equal(listingSuffixBase('Spider-Man'), null, 'an unspaced hyphen is part of the title');
+  assert.equal(listingSuffixBase('Dog Man - The Musical'), 'Dog Man');
+});

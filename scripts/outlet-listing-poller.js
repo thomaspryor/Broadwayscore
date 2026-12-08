@@ -50,6 +50,7 @@ const https = require('https');
 
 const { fetchPage } = require('./lib/scraper');
 const { serpQuery } = require('./lib/url-discovery');
+const { foldDiacritics } = require('./lib/title-match');
 const { createOrMergeReviewFile } = require('./lib/review-file-writer');
 const {
   normalizeOutlet,
@@ -89,6 +90,8 @@ const {
   extractListingUrls,
   buildSerpQuery,
   buildPerShowSerpQuery,
+  buildPerShowSerpQueries,
+  perShowQueryPhrases,
   perShowSerpTargets,
   PER_SHOW_SERP_OUTLETS,
   OUTLET_FEED_HEALTH_REL,
@@ -1023,19 +1026,32 @@ async function fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts,
 // BRO-8034: one SERP query per show for opaque-URL outlets (financialtimes). Results are
 // merged by URL; each item's SERP headline carries the show title, which is what
 // findMatchingShows matches on (the ft.com/content/<uuid> slug has nothing to match).
+function onOutletDomain(url, domain) {
+  try { const h = new URL(url).hostname.replace(/^www\./, ''); const d = String(domain).replace(/^www\./, ''); return h === d || h.endsWith(`.${d}`); } catch { return false; }
+}
 async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp = serpQuery, now = Date.now()) {
   const seen = new Map();
   for (const show of perShowSerpTargets(shows, undefined, now, outletId)) {
-    const query = buildPerShowSerpQuery(domain, show);
-    if (!query) continue;
-    console.log(`  [serp-per-show] Query: ${query}`);
-    let results = null;
-    try {
-      results = await serp(query, { dateRange: { dateMin: cutoff, dateMax: new Date() }, nbResults: 10, log: msg => console.log(`    ${msg}`) });
-    } catch (err) { console.warn(`  ⚠ per-show SERP failed for ${show.id}: ${err.message}`); continue; }
-    for (const r of results || []) {
-      const url = r.url || r.link || '';
-      if (url.startsWith('http') && !seen.has(url)) seen.set(url, { url, headline: r.title || '', publishDate: null });
+    // BRO-8034: up to 3 phrasings per show (bare, + review, + venue); stop at the first whose on-outlet hit names the show.
+    const queries = buildPerShowSerpQueries(domain, show);
+    const titlePhrases = perShowQueryPhrases(queries[0]); // the first query quotes the title only
+    for (const query of queries) {
+      console.log(`  [serp-per-show] Query: ${query}`);
+      let results = null;
+      try {
+        results = await serp(query, { dateRange: { dateMin: cutoff, dateMax: new Date() }, nbResults: 10, log: msg => console.log(`    ${msg}`) });
+      } catch (err) { console.warn(`  ⚠ per-show SERP failed for ${show.id}: ${err.message}`); continue; }
+      let named = false;
+      for (const r of results || []) {
+        const url = r.url || r.link || '';
+        // When the quoted title has no hit on the outlet, Google drops site: and answers with instagram/facebook
+        // pages (Adriana Mater, 2026-11-30 run): those can never be this outlet's review, so they stop here.
+        if (!url.startsWith('http') || !onOutletDomain(url, domain)) continue;
+        if (!seen.has(url)) seen.set(url, { url, headline: r.title || '', publishDate: null });
+        const head = foldDiacritics(String(r.title || '')).toLowerCase();
+        if (titlePhrases.length && titlePhrases.every((p) => head.includes(p))) named = true;
+      }
+      if (named) break;
     }
   }
   console.log(`  [serp-per-show] ${seen.size} results`);

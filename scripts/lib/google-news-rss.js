@@ -17,7 +17,10 @@ const { decodeGoogleNewsLink, fetchGoogleNewsFeed } = require('./google-news-dec
 // quotes missed most of that show's opening-night reviews (2026-10-21).
 function searchTitles(show) {
   const out = [];
-  for (const t of [show && show.title, ...((show && Array.isArray(show.akaTitles)) ? show.akaTitles : [])]) {
+  // BRO-8034: the title before a " - Company/Venue" qualifier is searched too: `"Adriana Mater - English National
+  // Opera" review` missed the Telegraph, Times, Guardian and FT reviews that `"Adriana Mater"` returns.
+  const { listingSuffixBase } = require('./title-normalization');
+  for (const t of [show && show.title, listingSuffixBase(show && show.title), ...((show && Array.isArray(show.akaTitles)) ? show.akaTitles : [])]) {
     const v = typeof t === 'string' ? t.trim() : '';
     if (v.length >= 3 && !out.some((o) => o.toLowerCase() === v.toLowerCase())) out.push(v);
   }
@@ -86,7 +89,8 @@ const QUOTE_CHARS = /[\u201C\u201D\u2018\u2019"]/g;
  * that is too generic to search on ("August", "Art", "Life", "CATS"). */
 function baseSearchTitle(show) {
   const title = String((show && show.title) || '').trim();
-  const base = title.split(/\s*[\u201C\u201D"\u00AB:\u2013\u2014(]\s*/)[0].replace(QUOTE_CHARS, '').trim();
+  // BRO-8034: a spaced ASCII hyphen ("Adriana Mater - English National Opera") splits too.
+  const base = title.split(/\s+-\s+|\s*[\u201C\u201D"\u00AB:\u2013\u2014(]\s*/)[0].replace(QUOTE_CHARS, '').trim();
   return base.split(/\s+/).length >= 2 && base.length >= 6 ? base : null;
 }
 

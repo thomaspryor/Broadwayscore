@@ -181,4 +181,20 @@ function hasSubtitleTail(title) {
   return /^(?:(?:a|an|the|or)\s+\S|part\s+(?:\d+|[ivx]+)\b)/i.test(tail);
 }
 
-module.exports = { hasSubtitleTail, normalizeTitle, titlesMatch, cleanSearchTitle, stripSuffix, stripPrefix, shortTitleCandidate };
+/**
+ * BRO-8034: listing titles that carry a company/venue qualifier after a spaced dash
+ * ("Adriana Mater - English National Opera", "Pride - Bridge Theatre") are never printed
+ * that way by the press: FT ran "Adriana Mater, English National Opera — ...". A quoted
+ * search on the full listing title returns nothing (Google then ignores site: and serves
+ * off-domain pages), so search queries use the part before the dash. Null when there is
+ * no spaced dash or the base is too generic to search alone ("Buddy", "2:22", "Tosca").
+ */
+function listingSuffixBase(title) {
+  const t = String(title || '').trim();
+  const parts = t.split(/\s+[-\u2010-\u2015]\s+/);
+  if (parts.length < 2) return null;
+  const base = parts[0].replace(/[\u201C\u201D"]/g, '').trim();
+  return base.split(/\s+/).length >= 2 && base.length >= 6 && base !== t ? base : null;
+}
+
+module.exports = { listingSuffixBase, hasSubtitleTail, normalizeTitle, titlesMatch, cleanSearchTitle, stripSuffix, stripPrefix, shortTitleCandidate };

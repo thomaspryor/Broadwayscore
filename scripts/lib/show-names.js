@@ -373,7 +373,15 @@ function billedTitleOtherProductionCue(text, name, showTitle, opts = {}) {
   if (/\btransfer(s|red|ring)?\b/i.test(String(text || ''))) return null;
   const cue = otherProductionCue(text, name, { title: showTitle }, { film: false, billed: true });
   // A producer is not a staging ("The Hills of California, Sonia Friedman Productions").
-  return cue && /\b(productions?|producers?)\b/i.test(cue) ? null : cue;
+  if (cue && /\b(productions?|producers?)\b/i.test(cue)) return null;
+  // BRO-8034: the company or house the listing title itself bills ("Adriana Mater - English National Opera") is this
+  // production, not another one: FT's "Adriana Mater, English National Opera — ..." was refused as another staging.
+  if (cue) {
+    const own = new Set(sigWords(showTitle));
+    const cueWords = sigWords(String(cue).replace(/^[a-z-]+:/i, '')).filter((w) => !/^reviews?$/.test(w));
+    if (cueWords.length && cueWords.every((w) => own.has(w))) return null;
+  }
+  return cue;
 }
 
 /** BRO-7785: the text names the show's own house (venue field, press venues or an alias), by billed or press title. */
