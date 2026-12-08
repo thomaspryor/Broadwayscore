@@ -4887,11 +4887,11 @@ function validateCrossFileKeys(shows) {
         }
       }
       // BRO-8960: Show Score is a 0-100 percent; a 5-star value (4.3) shows as "4.3%" (anything <= 5 is refused).
-      // Advisory first (CLAUDE.md §19); arm once data/audience-buzz.json is clean.
+      // Armed 2026-12-08: the 24 raw star values were re-scraped and the file is clean (0 of 812 implausible).
       for (const [key, rec] of Object.entries(audience.shows || {})) {
         const ss = rec && rec.sources && rec.sources.showScore;
         if (ss && typeof ss.score === 'number' && ss.reviewCount > 0 && !isPlausibleShowScorePercent(ss.score)) {
-          warn(`audience-buzz.json "${key}" Show Score ${ss.score} is not a 0-100 percent (5-star value stored raw? BRO-8960)`);
+          error(`audience-buzz.json "${key}" Show Score ${ss.score} is not a 0-100 percent (5-star value stored raw? BRO-8960)`);
           issues++;
         }
       }
