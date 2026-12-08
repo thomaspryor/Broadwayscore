@@ -1,45 +1,23 @@
 {
   "processed": [
-    "the-conversation-off-broadway-2026/smh--callum-godde.json",
-    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
-    "the-conversation-off-broadway-2026/the-recs--unknown.json"
+    "lear-off-west-end-2026/hampstead-highgate-express--unknown.json"
   ],
-  "failed": [
-    "the-conversation-off-broadway-2026/nytimes--new-york-times-games.json",
-    "the-conversation-off-broadway-2026/theconversation--andrea-hanke.json",
-    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
-    "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json"
-  ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
-      "the-conversation-off-broadway-2026/the-recs--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [
-      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+      "lear-off-west-end-2026/hampstead-highgate-express--unknown.json"
     ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-08T23:18:36.448Z",
-  "lastProcessed": "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json",
-  "log": [
-    {
-      "t": "2026-12-08T23:18:49.322Z",
-      "event": "bb-session",
-      "session": "1741ca0a",
-      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
-    },
-    {
-      "t": "2026-12-08T23:18:50.049Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "startTime": "2026-12-08T23:21:25.607Z",
+  "lastProcessed": "lear-off-west-end-2026/hampstead-highgate-express--unknown.json",
+  "log": []
 }
