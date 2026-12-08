@@ -41,6 +41,8 @@ export const SKEPTIC_BLOCKING_FROM = '2026-11-25';
 export const MAX_ROUNDS = 3;
 export const REVIEW_TIMEOUT_MS = 25000;
 export const REVIEW_MODEL = GPT54_MINI;
+// Reasoning tokens count toward this cap; successful replies used up to 1348 of the old 1500, and several hit it.
+export const REVIEW_MAX_COMPLETION_TOKENS = 3000;
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 const CODE_EXT_RE = /\.(?:m?[jt]sx?|cjs|sh|py|ya?ml|sql)$/;
 const CODE_DIR_RE = /^(?:src|scripts|\.github|\.claude\/(?:hooks|commands|skills|agents)|supabase|tests)\//;
@@ -182,6 +184,16 @@ export function reviewPrompt(input) {
   return parts.join('\n\n');
 }
 
+/** PURE. Why a reply has no usable content, or null. A reply cut off at the token cap (reasoning tokens count
+ * toward it) or empty must say so: "not JSON" hid the cause for months. -> string | null */
+export function replyProblem(choice) {
+  const content = String(choice?.message?.content || '');
+  const finish = choice?.finish_reason || 'unknown';
+  if (finish === 'length') return `reviewer reply cut off at the token cap (finish_reason=length, ${content.length} chars)`;
+  if (!content.trim()) return `reviewer reply empty (finish_reason=${finish}${choice?.message?.refusal ? ', refusal' : ''})`;
+  return null;
+}
+
 /** PURE. Parse the reviewer reply. -> { gaps: [{what, why, check, severity}] } | { error } */
 export function parseGaps(text) {
   let j;
@@ -202,7 +214,7 @@ export async function callReviewer(input, { env = process.env, fetchImpl = globa
   const body = {
     model,
     messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: reviewPrompt(input) }],
-    max_completion_tokens: 1500,
+    max_completion_tokens: REVIEW_MAX_COMPLETION_TOKENS,
     response_format: { type: 'json_object' },
   };
   if (/^gpt-5/.test(model)) body.reasoning_effort = 'low';
@@ -218,6 +230,8 @@ export async function callReviewer(input, { env = process.env, fetchImpl = globa
   let json;
   try { json = await res.json(); } catch { return { error: `reviewer HTTP ${res.status}, unreadable body` }; }
   if (!res.ok) return { error: `reviewer HTTP ${res.status}: ${clip(json?.error?.message, 160)}` };
+  const problem = replyProblem(json?.choices?.[0]);
+  if (problem) return { error: problem, usage: json.usage || null };
   const parsed = parseGaps(json?.choices?.[0]?.message?.content);
   if (parsed.error) return parsed;
   const v = validateGaps(parsed.gaps, { root, env });
