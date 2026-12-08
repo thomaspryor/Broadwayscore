@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9016",
   "planId": "29b6dc27-02b6-40ad-9d54-a7b7e364013e",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T17:49:33.409Z",
   "submitter": {
     "name": null,
@@ -58,5 +58,29 @@
         "description": "commercial.json: the-great-gatsby.isEstimate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-08T20:46:47.022Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCost updated for the-great-gatsby"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: costMethodology updated for the-great-gatsby"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCostSource updated for the-great-gatsby"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: isEstimate updated for the-great-gatsby"
+    }
+  ],
+  "executedIn": "ci"
 }
