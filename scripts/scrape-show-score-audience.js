@@ -31,6 +31,7 @@ const { calculateCombinedScore, getDesignation } = require('./lib/audience-weigh
 const { isSourceFresh } = require('./lib/audience-freshness');
 const { validatePageMatchesShow } = require('./lib/page-validator');
 const { checkShowScorePage } = require('./lib/show-score-page-check');
+const { ratingFromJsonLd, isPlausibleShowScorePercent } = require('./lib/show-score-rating-scale'); // BRO-8960
 const { checkPageProductionWindow } = require('./lib/show-score-production-window');
 const { removeWrongProductionShowScore } = require('./lib/show-score-wrong-production');
 const { isLondonMarket } = require('./lib/venue-classification');
@@ -580,22 +581,15 @@ function extractAudienceData(html, showId) {
     reviewCount: null,
   };
 
-  // Method 1: Extract from JSON-LD (most reliable)
-  const jsonLdMatch = html.match(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi);
-  if (jsonLdMatch) {
-    for (const match of jsonLdMatch) {
-      try {
-        const jsonContent = match.replace(/<script[^>]*>/, '').replace(/<\/script>/, '');
-        const data = JSON.parse(jsonContent);
-        if (data.aggregateRating) {
-          result.score = data.aggregateRating.ratingValue;
-          result.reviewCount = data.aggregateRating.reviewCount;
-          break;
-        }
-      } catch (e) {
-        // Skip invalid JSON-LD
-      }
-    }
+  // Method 1: Extract from JSON-LD (most reliable). BRO-8960: Show Score serves
+  // bestRating 100 (86) or bestRating 5 (4.3) for the same page, so the value is
+  // normalized by bestRating, never copied raw.
+  const ld = ratingFromJsonLd(html);
+  if (ld.score != null) {
+    result.score = ld.score;
+    result.reviewCount = ld.reviewCount;
+  } else if (ld.reason) {
+    console.log(`    JSON-LD rating rejected for ${showId}: ${ld.reason}`);
   }
 
   // Method 2: Fallback - look for score in page content
@@ -911,6 +905,11 @@ async function processShow(show, { rediscovered = false } = {}) {
  * Update audience-buzz.json with Show Score data
  */
 function updateAudienceBuzz(showId, showTitle, showScoreData) {
+  // BRO-8960: never store a 5-star value (4.3) where the site expects a percent (86).
+  if (!isPlausibleShowScorePercent(showScoreData.score)) {
+    console.log(`  REFUSED: ${showId} Show Score ${showScoreData.score} is not a 0-100 percent (BRO-8960); keeping the stored value`);
+    return;
+  }
   // Initialize show entry if it doesn't exist
   if (!audienceBuzz.shows[showId]) {
     audienceBuzz.shows[showId] = {

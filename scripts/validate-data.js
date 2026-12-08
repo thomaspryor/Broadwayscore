@@ -23,6 +23,7 @@ const { isCastRole, isPlaceholderCreditName } = require('./lib/creative-roles');
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { ibdbUrlRejectReason } = require('./lib/ibdb-year-guard');
 const { castDisjointFromBilling } = require('./lib/cast-billing-overlap');
+const { isPlausibleShowScorePercent } = require('./lib/show-score-rating-scale'); // BRO-8960
 const fs = require('fs');
 const path = require('path');
 const { showsMissingOrigin, ORIGIN_GRACE_DAYS } = require('./lib/show-origins');
@@ -4882,6 +4883,15 @@ function validateCrossFileKeys(shows) {
           } else {
             warn(`audience-buzz.json key "${key}" not found in shows.json (orphan entry)`);
           }
+          issues++;
+        }
+      }
+      // BRO-8960: Show Score is a 0-100 percent; a 5-star value (4.3) shows as "4.3%".
+      // Advisory first (CLAUDE.md §19); arm once data/audience-buzz.json is clean.
+      for (const [key, rec] of Object.entries(audience.shows || {})) {
+        const ss = rec && rec.sources && rec.sources.showScore;
+        if (ss && typeof ss.score === 'number' && ss.reviewCount > 0 && !isPlausibleShowScorePercent(ss.score)) {
+          warn(`audience-buzz.json "${key}" Show Score ${ss.score} is not a 0-100 percent (5-star value stored raw? BRO-8960)`);
           issues++;
         }
       }

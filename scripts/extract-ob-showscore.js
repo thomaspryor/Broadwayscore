@@ -6,6 +6,7 @@ const { resolveOutletFromCritic, resolveOutletFromUrl } = require('./lib/review-
 // `Array.isArray(x) ? x : [x]` silently misses (scripts/lib/jsonld.js).
 const { parseJsonLd } = require('./lib/jsonld');
 const { isUkPageForShow } = require('./lib/show-score-canonical');
+const { normalizeAggregateRating } = require('./lib/show-score-rating-scale'); // BRO-8960
 
 const archivePath = 'data/aggregator-archive/show-score';
 const urlsData = JSON.parse(fs.readFileSync('data/show-score-urls.json', 'utf8'));
@@ -37,7 +38,8 @@ for (const [showId, url] of Object.entries(urlsData.shows)) {
         if (!data.aggregateRating) continue;
         // BRO-5499 follow-up: a London page served at the NYC slug carries London's rating.
         if (ukPage) continue;
-        audienceScore = data.aggregateRating.ratingValue;
+        // BRO-8960: Show Score serves bestRating 100 or 5; store percent only.
+        audienceScore = normalizeAggregateRating(data.aggregateRating).score;
         audienceReviewCount = data.aggregateRating.reviewCount;
       }
     } catch {}

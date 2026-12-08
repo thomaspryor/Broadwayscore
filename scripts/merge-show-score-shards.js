@@ -18,6 +18,7 @@ const { loadAudienceBuzz, saveAudienceBuzz } = require('./lib/audience-buzz-writ
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { findConflictingShowId, isProductionMismatch } = require('./lib/show-score-url-map');
 const { removeWrongProductionShowScore } = require('./lib/show-score-wrong-production');
+const { isPlausibleShowScorePercent } = require('./lib/show-score-rating-scale'); // BRO-8960
 
 const USAGE = `merge-show-score-shards.js — Merges Show Score shard output files into audience-buzz.json and show-score-urls.json.
 
@@ -185,6 +186,12 @@ function main() {
     // production) page, so it must not be accepted here either.
     if (urlConflictShowIds.has(showId)) {
       console.log(`  SKIP ${showId}: score rejected — url assignment was a cross-show collision`);
+      skippedOlder++;
+      continue;
+    }
+    // BRO-8960: a shard that carried a 5-star value (4.3) must not become "4.3%".
+    if (!isPlausibleShowScorePercent(showScoreData && showScoreData.score)) {
+      console.log(`  SKIP ${showId}: Show Score ${showScoreData && showScoreData.score} is not a 0-100 percent (BRO-8960)`);
       skippedOlder++;
       continue;
     }
