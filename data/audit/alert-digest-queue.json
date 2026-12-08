@@ -711,5 +711,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-08T02:41:49.761Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8965-board-triage",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-8965-board-triage",
+    "description": "land.yml did not land land/bro-8965-board-triage: the scripts-lib-tests gate went red at a02e29cb5f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47976262319",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8965-board-triage"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "a02e29cb5f4be241af758b6abd947e0e53df58b5"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47976262319"
+      }
+    ],
+    "queuedAt": "2026-12-08T03:13:34.738Z"
   }
 ]
