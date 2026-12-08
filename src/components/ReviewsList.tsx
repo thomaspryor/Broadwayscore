@@ -552,6 +552,8 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
   // The key of the current props, so a late answer for older props is dropped.
   const moreKeyRef = useRef(moreKey);
   moreKeyRef.current = moreKey;
+  // New data (props changed or a live overlay swapped the list): drop a stale loading or error label.
+  useEffect(() => { setMoreState('idle'); }, [moreKey]);
   // BRO-8176 (owner 2026-11-26, option B): a revision mismatch shows no note.
   // The idle prefetch drops mismatched rows (only the inline rows show); a
   // click retries the fetch and, if it is still mismatched, uses the newest

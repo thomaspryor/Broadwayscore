@@ -28,5 +28,6 @@ test('ReviewsList wires the helpers into the button', () => {
   const src = fs.readFileSync('src/components/ReviewsList.tsx', 'utf8');
   assert.match(src, /moreButtonLabel\(moreState/);
   assert.match(src, /shouldStartMoreLoad\(moreState\)/);
+  assert.match(src, /setMoreState\('idle'\); \}, \[moreKey\]/, 'stale loading/error resets when the data key changes');
   assert.match(src, /setMoreState\(ok \|\| moreKeyRef\.current !== moreKey \? 'idle' : 'error'\)/);
 });
