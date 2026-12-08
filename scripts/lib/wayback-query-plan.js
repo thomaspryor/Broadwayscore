@@ -332,6 +332,10 @@ async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60
   try { return await drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats, env }); } finally { clearInterval(beat); release(); }
 }
 async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats, env }) {
+  // BRO-8949: fold the queue into one file per prefix before draining (idempotent, under the lane lock). A process
+  // running older code keeps writing one-file-per-review queries and over-broad scans (8899 files for ~5400 prefixes
+  // on 2026-12-08), which the forecast counted as work that could never finish. Never lets a fold error stop the lane.
+  try { const m = migrateQueue({ dir, now: now() }); if (m.mergedFiles || m.droppedOverBroad || m.droppedCached) log(`queue compacted: ${JSON.stringify(m)}`); } catch (e) { log(`queue compaction failed (draining as is): ${String((e && e.message) || e).slice(0, 120)}`); }
   const byHost = new Map();
   // BRO-8866: most reviews unblocked first (a query that keeps failing, 3+ attempts, goes behind the rest), then
   // least-tried, then least recently tried (an outage retry goes behind fresh work).

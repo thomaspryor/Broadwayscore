@@ -137,3 +137,16 @@ test('migration folds per-review files of one prefix into one file without losin
   assert.deepEqual(WQ.migrateQueue({ dir }).groups, 1); // idempotent
   assert.equal(WQ.listQueue({ dir }).length, 1);
 });
+
+test('BRO-8949: the lane folds legacy one-file-per-review queries and drops over-broad scans before it drains', async () => {
+  const dir = tmp();
+  const mk = (n, q, show) => { fs.mkdirSync(path.join(dir, 'queue'), { recursive: true }); fs.writeFileSync(path.join(dir, 'queue', `${n}.json`), JSON.stringify({ q, host: WQ.queryHost(q), queuedAt: 1, attempts: 0, showId: show, outletId: 'v', waiting: [{ showId: show, outletId: 'v' }] })); };
+  const a = Q('newyorktheater.me/2016/', { from: '20161004', to: '20170117', filter: 'original:.*lazarus.*', limit: '2' });
+  const b = Q('newyorktheater.me/2016/', { from: '20161004', to: '20170117', filter: 'original:.*sweat.*', limit: '2' });
+  const broad = Q('theguardian.com/stage/', { from: '2016', to: '2018' });
+  mk('l1', a, 's1'); mk('l2', b, 's2'); mk('l3', broad, 's3');
+  const asked = [];
+  const stats = await WQ.drainPrefixQueue({ dir, hostConcurrency: 1, fetchText: async (u) => { asked.push(u); return ''; }, env: {} });
+  assert.equal(asked.length, 1, 'two same-prefix files answered by ONE merged call; the over-broad scan never asked');
+  assert.equal(stats.left, 0);
+});
