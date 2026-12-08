@@ -206,6 +206,32 @@ test('workflows: writes are on unless SHOW_REFRESH_PUBLISH_WRITES=off; a manual 
   for (const [ctx, want] of cases) assert.equal(evalWrite(ctx), want, JSON.stringify(ctx));
 });
 
+test('publish-show-refresh.yml: only a lane shadow run leaves the shared concurrency group (BRO-8909)', async () => {
+  const yaml = (await import('js-yaml')).default;
+  const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '.github', 'workflows');
+  const wf = yaml.load(fs.readFileSync(path.join(dir, 'publish-show-refresh.yml'), 'utf8'));
+  assert.equal(wf.concurrency['cancel-in-progress'], false);
+  const expr = String(wf.concurrency.group).replace(/^\$\{\{\s*|\s*\}\}$/g, '');
+  const format = (f, ...a) => f.replace(/\{(\d+)\}/g, (_, i) => String(a[Number(i)]));
+  const group = (ctx) => new Function('github', 'inputs', 'format', `return (${expr});`)(
+    { event_name: ctx.event, run_id: 42 }, { write: ctx.write ?? null, redispatched: ctx.redispatched ?? null, source: ctx.source ?? null }, format);
+  const SHARED = 'show-refresh-publish';
+  const cases = [
+    [{ event: 'schedule' }, SHARED],
+    [{ event: 'workflow_run' }, SHARED],
+    [{ event: 'workflow_dispatch', write: false, redispatched: '' }, SHARED],
+    [{ event: 'workflow_dispatch', write: true, redispatched: '' }, SHARED],
+    [{ event: 'workflow_dispatch', write: false, redispatched: 'true' }, SHARED],
+    // A lane write run stays in the shared group (its CAS + one-pending behavior is stage 3's to change).
+    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'lane-press-night' }, SHARED],
+    [{ event: 'workflow_dispatch', write: false, redispatched: 'true', source: 'lane-press-night' }, SHARED],
+    // A lane shadow run writes nothing, so it never displaces a pending writer.
+    [{ event: 'workflow_dispatch', write: false, redispatched: '', source: 'lane-press-night' }, 'show-refresh-lane-shadow-42'],
+    [{ event: 'workflow_dispatch', write: null, redispatched: '', source: 'lane-press-night' }, 'show-refresh-lane-shadow-42'],
+  ];
+  for (const [ctx, want] of cases) assert.equal(group(ctx), want, JSON.stringify(ctx));
+});
+
 test('publish-show-refresh.yml: the DISABLED switch gates work steps, not the job, so a disabled run stays green for check-cron-health', async () => {
   const yaml = (await import('js-yaml')).default;
   const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '.github', 'workflows');

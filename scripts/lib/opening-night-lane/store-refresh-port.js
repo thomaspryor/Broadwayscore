@@ -8,7 +8,8 @@
  * about 3 minutes while the deploy runs in parallel. Browse, lists and the iOS app stay on the deploy.
  *
  * Modes (env OPENING_NIGHT_LANE_STORE_REFRESH):
- *   off     (default) never dispatches. The landing of this file is inert.
+ *   off     (code default) never dispatches. opening-night-lane-live.yml sets shadow unless the repo variable says
+ *           otherwise (BRO-8909 goal 1, 2026-12-08).
  *   shadow  dispatches with write=false: the publisher plans and reports (parity on targets) and writes nothing.
  *   on      dispatches with write=true. The workflow still refuses to write while repo variable
  *           SHOW_REFRESH_PUBLISH_WRITES is 'off' (the kill switch), SHOW_REFRESH_PUBLISH_DISABLED=true disables the
@@ -22,7 +23,8 @@
  * its data). Past the gap a batch always gets its own dispatch.
  *
  * Known limits (stage 3 must close them before mode on): the concurrency group keeps one pending run, so a dispatch for
- * another show, a shadow run or a backstop can displace a pending lane run (that show then waits for the full deploy);
+ * another show or a backstop can displace a pending lane write run, and that show then waits for the full deploy
+ * (shadow runs have their own group since 2026-12-08, so they displace nothing);
  * a removal-only batch is not carried by this path (the count-drop guard compares against the build).
  */
 const deployPort = require('./deploy-port');
