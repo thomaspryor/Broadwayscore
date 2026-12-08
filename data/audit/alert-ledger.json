@@ -51046,13 +51046,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-08T18:52:34.283Z",
+      "lastSeen": "2026-12-08T19:01:17.479Z",
       "lastNotifiedAt": "2026-12-07T21:36:10.130Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8776",
-      "silentRefires": 75
+      "silentRefires": 76
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -54818,13 +54818,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-08T18:52:34.255Z",
+      "lastSeen": "2026-12-08T19:01:17.500Z",
       "lastNotifiedAt": "2026-12-08T09:49:01.869Z",
       "lastSurfacedAt": "2026-12-08T09:49:01.869Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 32
+      "silentRefires": 33
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -56424,13 +56424,13 @@
       "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
       "firstSeen": "2026-12-07T19:26:21.946Z",
       "incidentOpenedAt": "2026-12-07T19:26:21.946Z",
-      "lastSeen": "2026-12-08T18:52:34.223Z",
+      "lastSeen": "2026-12-08T19:01:17.455Z",
       "lastNotifiedAt": "2026-12-07T19:26:21.946Z",
       "lastSurfacedAt": "2026-12-07T19:26:21.946Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 83
+      "silentRefires": 84
     },
     "land:land/bro-8920": {
       "status": "open",
@@ -57318,7 +57318,7 @@
       "silentRefires": 1
     },
     "land:land/bro-7151-annual-docs": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-7151-annual-docs",
       "firstSeen": "2026-12-08T18:13:15.083Z",
@@ -57328,7 +57328,8 @@
       "lastSurfacedAt": "2026-12-08T18:13:15.083Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-08T19:01:17.356Z"
     },
     "land:land/money-email": {
       "status": "open",
