@@ -18,6 +18,8 @@
  * Pure: no I/O (CLAUDE.md §15). Tests: show-score-rating-scale.test.mjs.
  */
 
+const { parseJsonLd } = require('./jsonld');
+
 /** Lowest real stored Show Score percent across 788 shows was 47 (2026-12-08). */
 const MIN_PLAUSIBLE_PERCENT = 10;
 
@@ -53,20 +55,16 @@ function ratingFromJsonLd(html) {
   const out = { score: null, reviewCount: null, scale: null, reason: null };
   const blocks = String(html || '').match(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi) || [];
   for (const block of blocks) {
-    let data;
-    try {
-      data = JSON.parse(block.replace(/<script[^>]*>/i, '').replace(/<\/script>/i, ''));
-    } catch (e) {
-      continue; // invalid JSON-LD
-    }
-    for (const node of Array.isArray(data) ? data : [data]) {
+    // parseJsonLd flattens bare nodes, arrays and @graph wrappers (scripts/lib/jsonld.js).
+    for (const node of parseJsonLd(block.replace(/<script[^>]*>/i, '').replace(/<\/script>/i, ''))) {
       if (!node || !node.aggregateRating) continue;
       const n = normalizeAggregateRating(node.aggregateRating);
-      out.score = n.score;
-      out.scale = n.scale;
-      out.reason = n.reason;
-      out.reviewCount = node.aggregateRating.reviewCount ?? null;
-      return out;
+      if (n.score == null) {
+        // Remember why the first one failed, but let a later, usable rating win.
+        if (!out.reason) out.reason = n.reason;
+        continue;
+      }
+      return { score: n.score, reviewCount: node.aggregateRating.reviewCount ?? null, scale: n.scale, reason: null };
     }
   }
   return out;

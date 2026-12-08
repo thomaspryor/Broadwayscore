@@ -39,7 +39,9 @@ for (const [showId, url] of Object.entries(urlsData.shows)) {
         // BRO-5499 follow-up: a London page served at the NYC slug carries London's rating.
         if (ukPage) continue;
         // BRO-8960: Show Score serves bestRating 100 or 5; store percent only.
-        audienceScore = normalizeAggregateRating(data.aggregateRating).score;
+        const rating = normalizeAggregateRating(data.aggregateRating);
+        if (rating.score == null) continue; // a later node may carry a usable one
+        audienceScore = rating.score;
         audienceReviewCount = data.aggregateRating.reviewCount;
       }
     } catch {}

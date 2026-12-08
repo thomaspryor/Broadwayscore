@@ -592,8 +592,9 @@ function extractAudienceData(html, showId) {
     console.log(`    JSON-LD rating rejected for ${showId}: ${ld.reason}`);
   }
 
-  // Method 2: Fallback - look for score in page content
-  if (!result.score) {
+  // Method 2: Fallback - look for score in page content. Skipped when JSON-LD carried a
+  // rating we rejected (BRO-8960): a loose regex must not overrule that.
+  if (!result.score && !ld.reason) {
     // Show Score displays the score prominently, try to find it
     const scoreMatch = html.match(/class="[^"]*score[^"]*"[^>]*>(\d+)%?</i) ||
                        html.match(/>(\d{2,3})%?\s*<[^>]*class="[^"]*score/i);
@@ -609,6 +610,12 @@ function extractAudienceData(html, showId) {
     if (countMatch) {
       result.reviewCount = parseInt(countMatch[1].replace(/,/g, ''));
     }
+  }
+
+  // BRO-8960: nothing that is not a 0-100 percent leaves this function.
+  if (result.score != null && !isPlausibleShowScorePercent(result.score)) {
+    console.log(`    Rejected Show Score ${result.score} for ${showId}: not a 0-100 percent`);
+    result.score = null;
   }
 
   return result;
@@ -907,7 +914,7 @@ async function processShow(show, { rediscovered = false } = {}) {
 function updateAudienceBuzz(showId, showTitle, showScoreData) {
   // BRO-8960: never store a 5-star value (4.3) where the site expects a percent (86).
   if (!isPlausibleShowScorePercent(showScoreData.score)) {
-    console.log(`  REFUSED: ${showId} Show Score ${showScoreData.score} is not a 0-100 percent (BRO-8960); keeping the stored value`);
+    console.log(`  REFUSED: ${showId} Show Score ${showScoreData.score} is not a 0-100 percent (BRO-8960); not written`);
     return;
   }
   // Initialize show entry if it doesn't exist

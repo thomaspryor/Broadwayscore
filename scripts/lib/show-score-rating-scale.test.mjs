@@ -28,6 +28,15 @@ test('the 24 shows stored on 2026-12-07 would now be stored as percents, never a
   }
 });
 
+test('a @graph-wrapped rating is read, and a rejected rating does not hide a later good one', () => {
+  const graph = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage' }, { '@type': 'TheaterEvent', aggregateRating: { bestRating: 5, ratingValue: 4.3, reviewCount: 21 } }] })}</script>`;
+  assert.equal(ratingFromJsonLd(graph).score, 86);
+  const two = page({ ratingValue: 4.3 }) + page({ bestRating: 100, ratingValue: 86, reviewCount: 21 }); // first block: ambiguous scale
+  assert.deepEqual(ratingFromJsonLd(two), { score: 86, reviewCount: 21, scale: 100, reason: null });
+  const onlyBad = ratingFromJsonLd(page({ ratingValue: 4.3, reviewCount: 21 }));
+  assert.deepEqual(onlyBad, { score: null, reviewCount: null, scale: null, reason: 'ambiguous-scale' });
+});
+
 test('a missing bestRating is never guessed when the value could be stars', () => {
   assert.equal(normalizeAggregateRating({ ratingValue: 4.3 }).score, null);
   assert.equal(normalizeAggregateRating({ ratingValue: 4.3 }).reason, 'ambiguous-scale');

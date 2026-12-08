@@ -179,6 +179,7 @@ function main() {
   let merged = 0;
   let created = 0;
   let skippedOlder = 0;
+  let skippedNotPercent = 0; // BRO-8960
 
   for (const [showId, showScoreData] of Object.entries(allScores)) {
     // BRO-4055: this shard's URL for showId was rejected as a cross-show
@@ -192,7 +193,7 @@ function main() {
     // BRO-8960: a shard that carried a 5-star value (4.3) must not become "4.3%".
     if (!isPlausibleShowScorePercent(showScoreData && showScoreData.score)) {
       console.log(`  SKIP ${showId}: Show Score ${showScoreData && showScoreData.score} is not a 0-100 percent (BRO-8960)`);
-      skippedOlder++;
+      skippedNotPercent++;
       continue;
     }
     // Multi-production guard: older productions only allowed if they have own distinct URL
@@ -231,7 +232,7 @@ function main() {
     merged++;
   }
 
-  console.log(`Merged: ${merged} shows (${created} new entries, ${skippedOlder} older productions skipped)`);
+  console.log(`Merged: ${merged} shows (${created} new entries, ${skippedOlder} older productions skipped, ${skippedNotPercent} non-percent scores refused)`);
 
   // Update metadata
   audienceBuzz._meta.lastUpdated = new Date().toISOString();
