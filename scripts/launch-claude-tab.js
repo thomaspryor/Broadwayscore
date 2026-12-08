@@ -83,7 +83,8 @@ async function main(argv = process.argv.slice(2)) {
 }
 
 if (require.main === module) {
-  main().then((code) => process.exit(code), (e) => { console.error(`launch-claude-tab: crashed: ${e.message}`); process.exit(1); });
+  const { exitFlushed } = require('./lib/exit-flushed.js');
+  main().then((code) => exitFlushed(code), (e) => { console.error(`launch-claude-tab: crashed: ${e.message}`); exitFlushed(1); });
 }
 
 module.exports = { main, parseArgs, DEFAULT_MODEL };
