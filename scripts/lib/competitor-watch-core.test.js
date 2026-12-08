@@ -42,3 +42,23 @@ test('churn filter folds accents, so "Les Misérables" matches a plain-ASCII lis
   assert.ok(isChurn('Les Miserables tickets'));
   assert.ok(isChurn('LES MISÉRABLES'));
 });
+
+test('churn filter keeps product items that merely contain a show name', () => {
+  const isChurn = buildChurnFilter(['Chicago', 'Company', 'Six', 'Hamilton']);
+  assert.ok(isChurn('Chicago'));
+  assert.ok(isChurn('Six'), 'short titles count when the item is the title');
+  assert.ok(isChurn('Hamilton tickets'));
+  assert.ok(!isChurn('Join Company Membership for 20% off all tickets'));
+  assert.ok(!isChurn('Reviews 2026 Critic Score'));
+});
+
+test('looksBroken flags an empty or challenge render', () => {
+  const { looksBroken } = require('./competitor-watch-core');
+  assert.ok(looksBroken(extractStructure('<html><body>Just a moment...</body></html>')));
+  assert.ok(!looksBroken({ title: ['x'], nav: ['a', 'b', 'c'], headings: ['d', 'e'] }));
+});
+
+test('a section missing from today is reported as removed', () => {
+  const d = diffStructures({ nav: ['Broadway', 'West End'] }, {});
+  assert.deepStrictEqual(d.changes.nav.removed, ['Broadway', 'West End']);
+});
