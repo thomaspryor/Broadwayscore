@@ -13,7 +13,16 @@ const { hasCredentials, keyPath, getBuildBetaStatus, SUBMITTED_STATES, EXTERNALL
 test('build 54 submitted for Beta App Review and externally visible', async (t) => {
   if (!hasCredentials()) return t.skip(`no ASC credentials at ${keyPath()}`);
 
-  const status = await getBuildBetaStatus('54');
+  let status;
+  try {
+    status = await getBuildBetaStatus('54');
+  } catch (e) {
+    // An Apple-side 5xx is an outage, not a regression in this repo: it must
+    // not fail every local merge's test floor while it lasts (BRO-8969 hit
+    // "ASC API 500 UNEXPECTED_ERROR" on 2026-12-08). Auth/4xx still fail.
+    if (/ASC API 5\d\d\b/.test(String(e && e.message))) return t.skip(`App Store Connect outage: ${String(e.message).slice(0, 120)}`);
+    throw e;
+  }
   // TestFlight builds expire after 90 days. Build 54 passed this check while
   // live (BRO-88); once Apple expires it, there is nothing left to verify, so
   // skip instead of failing every local merge's test floor forever.
