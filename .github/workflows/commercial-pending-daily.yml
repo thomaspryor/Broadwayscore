@@ -129,6 +129,13 @@ jobs:
         continue-on-error: true  # lint-allow-swallow: report only, never blocks the data commit
         run: node scripts/report-commercial-field-coverage.js
 
+      - name: Commit scraper-spend ledger
+        if: always()
+        continue-on-error: true  # lint-allow-swallow: ledger bookkeeping must not block the data commit
+        uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: commercial-pending-daily
+
       - name: Report pending-review backlog (count + oldest age)
         if: always()
         continue-on-error: true

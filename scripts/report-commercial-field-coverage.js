@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /** Daily per-show commercial coverage (BRO-9017). Writes data/audit/commercial-field-coverage.json for the money email. */
+require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { buildCoverage, summarize } = require('./lib/commercial-field-coverage');

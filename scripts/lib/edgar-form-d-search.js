@@ -4,6 +4,7 @@
  * hands each parsed filing here. A hit becomes a pending-review row, never a commercial.json write.
  */
 const { isOtherMarketCompanyName } = require('./sec-edgar-scraper');
+const { foldDiacritics } = require('./title-match');
 
 const STOP = new Set(['the', 'a', 'an', 'of', 'and', 'on', 'in', 'at', 'for', 'to']);
 const ENTITY_RE = /\b(llc|l\.l\.c|ltd|limited|lp|l\.p|liability|partnership|co)\b/i;
@@ -11,7 +12,7 @@ const ENTITY_RE = /\b(llc|l\.l\.c|ltd|limited|lp|l\.p|liability|partnership|co)\
 const OTHER_RUN_RE = /\b(tour|touring|national|london|west end|uk|off[- ]broadway|workshop|development)\b/i;
 
 function tokens(s) {
-  return String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9\s]/g, ' ')
+  return foldDiacritics(String(s || '').toLowerCase()).replace(/&/g, ' and ').replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/).filter((t) => t && !STOP.has(t));
 }
 

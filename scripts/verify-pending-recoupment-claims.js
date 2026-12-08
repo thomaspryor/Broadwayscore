@@ -12,6 +12,7 @@
  *
  * Usage: node scripts/verify-pending-recoupment-claims.js [--dry-run] [--limit=N]
  */
+require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');

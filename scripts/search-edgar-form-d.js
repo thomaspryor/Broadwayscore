@@ -9,9 +9,11 @@
  *
  * Usage: node scripts/search-edgar-form-d.js [--dry-run] [--limit=N] [--show=id] [--report=path]
  */
+require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { isCommercialScope } = require('./lib/commercial-scope');
+const { carryHumanReviewHold } = require('./lib/commercial-apply-gate');
 const { searchFormDFilings, parseFormDFiling } = require('./lib/sec-edgar-scraper');
 const { needsCapitalization, pickBestFiling, buildPendingRow } = require('./lib/edgar-form-d-search');
 
@@ -51,7 +53,7 @@ async function main() {
     if (!hit) continue;
     report.hits.push({ id: show.id, capitalization: hit.cap.amount, basis: hit.cap.basis, url: hit.filing.filingUrl });
     if (pending.shows[show.id] || (show.slug && pending.shows[show.slug])) { report.skippedPending.push(show.id); continue; }
-    pending.shows[show.id] = buildPendingRow(show, hit);
+    pending.shows[show.id] = carryHumanReviewHold(pending.shows[show.id], buildPendingRow(show, hit));
     report.queued.push(show.id);
   }
 
