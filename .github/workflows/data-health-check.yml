@@ -2296,7 +2296,6 @@ jobs:
             -f alert_context='{"note":"Health check script crashed — BSC Daily email may not have sent."}' \
             -f run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
-
       # BRO-7521: last month's LLM usage ledger vs vendor receipts; ::warning:: on a >20% gap
       # in the first week of the month. Observation only (exit 0).
       - name: Reconcile LLM spend ledger vs receipts

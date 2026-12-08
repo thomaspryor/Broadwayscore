@@ -393,6 +393,7 @@ jobs:
             SUMMARY_HTML=$(cat /tmp/summary.html)
           else
             rm -f /tmp/summary-subject.txt
+            SUMMARY_HTML='<p style="margin:0 0 12px;padding:8px 10px;background:#fef3c7;border-radius:6px;font-size:14px;">The billed cost summary is missing this week: the daily provider spend ledger had no rows. The tables below are traffic samples, not bills.</p>'
           fi
 
           # --- Build HTML email ---

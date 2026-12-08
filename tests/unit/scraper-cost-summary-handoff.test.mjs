@@ -1,30 +1,65 @@
 // BRO-8974: scraper-cost-report.yml leads its Monday email with the billed summary written by
-// send-weekly-scraper-cost-email.js --html-out/--subject-out. Runs the real script (CLAUDE.md rule 15).
+// send-weekly-scraper-cost-email.js --html-out/--subject-out. Runs the real script on fixture ledgers (CLAUDE.md rule 15).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const iso = (d) => d.toISOString().slice(0, 10);
 
-test('--html-out/--subject-out write the summary and print no numbers (public workflow log)', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sc-summary-'));
+function ledger(dir, newestDaysAgo, n = 10) {
+  const rows = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(Date.now() - (newestDaysAgo + i) * 86400000);
+    rows.push(JSON.stringify({ day: iso(d), providers: { brightdata: { status: 'ok', cost: 3 }, browserbase: { status: 'ok', cost: 1 } } }));
+  }
+  const f = path.join(dir, 'ledger.jsonl'); fs.writeFileSync(f, rows.join('\n') + '\n'); return f;
+}
+
+function run(ledgerFile) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sc-summary-out-'));
   const html = path.join(dir, 's.html'); const subj = path.join(dir, 's.txt');
-  const out = execFileSync('node', ['scripts/send-weekly-scraper-cost-email.js', `--html-out=${html}`, `--subject-out=${subj}`], { cwd: root, encoding: 'utf8' });
-  assert.equal(out.trim(), 'Billed summary written.');
-  assert.doesNotMatch(out, /\$\d/);
-  assert.match(fs.readFileSync(subj, 'utf8'), /^Scraper cost: \$[\d,]+ a month$/);
-  assert.match(fs.readFileSync(html, 'utf8'), /Scraper spend runs about \$[\d,]+ a month/);
+  const r = spawnSync('node', ['scripts/send-weekly-scraper-cost-email.js', `--ledger=${ledgerFile}`, `--html-out=${html}`, `--subject-out=${subj}`], { cwd: root, encoding: 'utf8' });
+  return { ...r, html: fs.existsSync(html) ? fs.readFileSync(html, 'utf8') : null, subj: fs.existsSync(subj) ? fs.readFileSync(subj, 'utf8') : null };
+}
+
+test('fresh ledger: writes summary and subject, prints no numbers (public workflow log), no stale warning', () => {
+  const r = run(ledger(fs.mkdtempSync(path.join(os.tmpdir(), 'sc-')), 1));
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout.trim(), 'Billed summary written.');
+  assert.doesNotMatch(r.stdout + r.stderr, /\$\d/);
+  assert.match(r.subj, /^Scraper cost: \$[\d,]+ a month$/);
+  assert.match(r.html, /Scraper spend runs about \$[\d,]+ a month/);
+  assert.doesNotMatch(r.html, /days old/);
 });
 
-test('the report workflow embeds the summary, keeps the SB alert inputs, and is the only scheduled sender', () => {
+test('stale ledger: summary carries a visible warning so an old total never reads as this week', () => {
+  const r = run(ledger(fs.mkdtempSync(path.join(os.tmpdir(), 'sc-')), 6));
+  assert.equal(r.status, 0);
+  assert.match(r.html, /These billed numbers are 6 days old/);
+});
+
+test('empty or missing ledger: exits 1 with a fixed line and writes nothing', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sc-'));
+  const empty = path.join(dir, 'empty.jsonl'); fs.writeFileSync(empty, '');
+  for (const f of [empty, path.join(dir, 'missing.jsonl')]) {
+    const r = run(f);
+    assert.equal(r.status, 1);
+    assert.equal(r.stdout.trim(), 'No billed ledger rows; summary skipped.');
+    assert.equal(r.html, null); assert.equal(r.subj, null);
+  }
+});
+
+test('the report workflow embeds the summary, shows a note when it is missing, keeps SB alerts, and is the only sender', () => {
   const report = fs.readFileSync(path.join(root, '.github/workflows/scraper-cost-report.yml'), 'utf8');
-  assert.match(report, /send-weekly-scraper-cost-email\.js --html-out=\/tmp\/summary\.html --subject-out=\/tmp\/summary-subject\.txt/);
-  assert.match(report, /\$SUMMARY_HTML/);
-  assert.match(report, /COST_SB_PROJECTED/); // SB alert routing still fed
+  assert.match(report, /if node scripts\/send-weekly-scraper-cost-email\.js --html-out=\/tmp\/summary\.html --subject-out=\/tmp\/summary-subject\.txt; then/);
+  assert.match(report, /SUMMARY_HTML='[^']*billed cost summary is missing this week/);
+  assert.match(report, /<\/div>\s*\n\s*\$SUMMARY_HTML|\$SUMMARY_HTML/);
+  assert.match(report, /COST_SB_PROJECTED/);
   assert.match(report, /COST_SB_STATUS/);
   const dhc = fs.readFileSync(path.join(root, '.github/workflows/data-health-check.yml'), 'utf8');
-  assert.doesNotMatch(dhc, /send-weekly-scraper-cost-email/); // one Monday email, not two
+  assert.doesNotMatch(dhc, /send-weekly-scraper-cost-email/);
 });
