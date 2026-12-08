@@ -51040,13 +51040,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-08T01:10:03.409Z",
+      "lastSeen": "2026-12-08T01:37:13.940Z",
       "lastNotifiedAt": "2026-12-07T21:36:10.130Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8776",
-      "silentRefires": 16
+      "silentRefires": 17
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -53742,13 +53742,13 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-08T01:10:03.470Z",
+      "lastSeen": "2026-12-08T01:37:13.976Z",
       "lastNotifiedAt": "2026-12-07T12:04:41.045Z",
       "lastSurfacedAt": "2026-12-07T12:04:41.045Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 54
+      "silentRefires": 55
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53756,13 +53756,13 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-08T01:10:03.499Z",
+      "lastSeen": "2026-12-08T01:37:13.993Z",
       "lastNotifiedAt": "2026-12-07T12:04:41.082Z",
       "lastSurfacedAt": "2026-12-07T12:04:41.082Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 54
+      "silentRefires": 55
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -54451,13 +54451,13 @@
       "title": "Test red on main: real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget [testCodeFailure]",
       "firstSeen": "2026-12-02T17:09:46.968Z",
       "incidentOpenedAt": "2026-12-02T17:09:46.968Z",
-      "lastSeen": "2026-12-08T01:01:22.596Z",
+      "lastSeen": "2026-12-08T01:37:13.893Z",
       "lastNotifiedAt": "2026-12-07T15:48:04.644Z",
       "lastSurfacedAt": "2026-12-07T15:48:04.644Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 14
+      "silentRefires": 15
     },
     "land:land/review-md": {
       "status": "resolved",
@@ -54802,13 +54802,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-08T01:10:03.443Z",
+      "lastSeen": "2026-12-08T01:37:13.958Z",
       "lastNotifiedAt": "2026-12-07T09:07:48.663Z",
       "lastSurfacedAt": "2026-12-07T09:07:48.663Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 64
+      "silentRefires": 65
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -56407,13 +56407,13 @@
       "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
       "firstSeen": "2026-12-07T19:26:21.946Z",
       "incidentOpenedAt": "2026-12-07T19:26:21.946Z",
-      "lastSeen": "2026-12-08T01:10:03.372Z",
+      "lastSeen": "2026-12-08T01:37:13.917Z",
       "lastNotifiedAt": "2026-12-07T19:26:21.946Z",
       "lastSurfacedAt": "2026-12-07T19:26:21.946Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 24
+      "silentRefires": 25
     },
     "land:land/bro-8920": {
       "status": "open",
@@ -56621,7 +56621,7 @@
       "resolvedAt": "2026-12-08T01:01:22.456Z"
     },
     "land:land/bro-8909-replay-guard": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-8909-replay-guard",
       "firstSeen": "2026-12-08T00:52:20.486Z",
@@ -56632,7 +56632,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-08T01:37:13.795Z"
     },
     "land:land/job/linear-BRO-8949-mxdxuqfh": {
       "status": "open",
