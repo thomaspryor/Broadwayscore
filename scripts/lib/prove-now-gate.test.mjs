@@ -2,7 +2,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { guardProcessExit } from '../../tests/helpers/process-exit-guard.mjs';
@@ -135,8 +135,9 @@ test('not a deferral: no stamp, a stamp dated today or earlier, a stamp only ins
   }
 });
 
-test('the session transcript reader keeps Bash commands and their error state', async () => {
+test('the session transcript reader keeps Bash commands and their error state', async (t) => {
   const home = mkdtempSync(join(tmpdir(), 'pn-home-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
   mkdirSync(join(home, '.claude', 'projects', 'p'), { recursive: true });
   const lines = [
     { type: 'assistant', message: { id: 'm1', content: [{ type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'node scripts/a.js --live' } }] } },
