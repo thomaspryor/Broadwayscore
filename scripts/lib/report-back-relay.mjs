@@ -6,7 +6,10 @@
  * paste/relay/forward a report into another session. Kill switch: REPORT_BACK_RELAY_STOP_DISABLED=1.
  */
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { isMainModule } from './is-main-module.mjs';
+
+const { exitFlushed } = createRequire(import.meta.url)('./exit-flushed.js');
 
 const VERB = '(?:paste|relay|forward|copy|pass|send|give|hand|carry|share)';
 const TARGET = '(?:(?:parent|other|another|main|orchestrat\\w*|upstream)\\s+(?:session|tab|chat|conversation|agent)\\b|(?:the\\s+)?parent\\b(?!\\s+(?:dir|folder|path|commit|branch|element|node)))';
@@ -60,6 +63,8 @@ function main(argv) {
   return 2;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try { process.exit(main(process.argv.slice(2))); } catch (e) { console.error(`report-back-relay: ${e?.message || e}`); process.exit(0); }
+if (isMainModule(import.meta.url)) {
+  let code = 0;
+  try { code = main(process.argv.slice(2)); } catch (e) { console.error(`report-back-relay: ${e?.message || e}`); }
+  exitFlushed(code);
 }
