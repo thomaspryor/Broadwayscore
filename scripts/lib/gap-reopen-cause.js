@@ -133,7 +133,9 @@ function planRestores(rows, { readCurrent, readBlob }) {
     if (!gate.skip) continue;
     // 12-08: a shorter text that keeps all the review prose only dropped page
     // chrome (fela newsday 1347 -> 960: a paywall line); restoring it adds junk back.
-    if (lostProse(recovered.fullText, cur).lostChars < RESTORE_MIN_LOST_PROSE) continue;
+    // Only when the shorter text kept most of the length: the prose detector skips short
+    // sentences, so a cut to the opening lines is still restored on length alone (ship-check).
+    if (cur.trim().length >= recovered.fullText.trim().length * 0.5 && lostProse(recovered.fullText, cur).lostChars < RESTORE_MIN_LOST_PROSE) continue;
     out.push({ key, rec, recovered, current, from: cur.trim().length, to: recovered.fullText.trim().length });
   }
   return out;

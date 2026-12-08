@@ -244,3 +244,31 @@ test('planRestores skips a shrink that dropped only page chrome (fela newsday: p
   const proseLost = C.planRestores(rows, { readCurrent: () => ({ url, fullText: prose.slice(0, 200), fetchMethod: 'archive' }), readBlob: () => blob });
   assert.equal(proseLost.length, 1);
 });
+
+test('ship-check: blocked-only method is not done; rejection flags void live-text proof; short-sentence cuts still restore', async () => {
+  // (a) blocked-only search leaves the method open (never METHOD_DONE)
+  const S = require('./gap-strategies.js'); const UF = require('./gap-url-find.js'); const os = require('os');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8632-b-'));
+  fs.mkdirSync(path.join(tmp, 'julie-west-end-2018'));
+  const fp = path.join(tmp, 'julie-west-end-2018', 'guardian--x.json');
+  fs.writeFileSync(fp, JSON.stringify({ showId: 'julie-west-end-2018', outletId: 'guardian', criticName: 'X Y', url: LION, fullText: words(1867), contentTier: 'truncated' }));
+  const origRun = UF.runMethod;
+  UF.runMethod = async () => ({ candidates: [{ url: LION }], tried: [], error: null });
+  try {
+    const r = await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { dir: tmp, rootDir: path.join(here, '..', '..'), methods: ['WAYBACK_CDX'], freeOnly: true, blockedUrls: [LION] }, { indexBreaker: {}, gate: async () => ({ ok: true }) });
+    assert.equal(r.methods.WAYBACK_CDX, 'superseded_only');
+    assert.equal(UF.urlFindOutcome(r.methods, []).reason === 'url_not_found_all_methods', false);
+  } finally { UF.runMethod = origRun; fs.rmSync(tmp, { recursive: true, force: true }); }
+  // (b) a rejection verdict on the record voids the live-text proof
+  const G = require('./review-write-guard.js');
+  const Y = 'https://www.newsday.com/x-y16047'; const OLD = 'http://www.newsday.com/x-1.5075539';
+  const rec = { url: Y, playbillVerdictUrl: OLD, contentTier: 'complete', fullText: words(4965), textFetchedAt: '2026-11-25T00:00:00Z', _urlChangedClear: { to: Y, at: '2026-10-21T00:00:00Z' } };
+  assert.equal(G._flipFlopShouldTakeIncoming(Y, OLD, rec), false);
+  for (const f of ['wrongProduction', 'wrongShow', 'isRoundupArticle']) assert.equal(G._flipFlopShouldTakeIncoming(Y, OLD, { ...rec, [f]: true }), true, f);
+  // (c) a cut to the opening lines of a short-sentence review is still restored
+  const url = 'https://x.example/r';
+  const shortSent = Array.from({ length: 60 }, (_, i) => `Great cast ${i}. `).join('');
+  const rows = [{ ts: '2026-11-25T00:00:00Z', reviewKey: 's/k.json', outcome: 'recovered', strategy: 'ARCHIVE', pushedBlob: 'B', bytesAfter: shortSent.length }];
+  const plan = C.planRestores(rows, { readCurrent: () => ({ url, fullText: shortSent.slice(0, 120), fetchMethod: 'archive' }), readBlob: () => ({ url, fullText: shortSent, fetchMethod: 'gap-recovery-wayback-earliest', sourceMethod: 'gap-recovery-archive' }) });
+  assert.equal(plan.length, 1);
+});

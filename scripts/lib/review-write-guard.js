@@ -4324,7 +4324,9 @@ function _flipFlopShouldTakeIncoming(existingUrl, incomingUrl, existing) {
  */
 function _holdsLiveText(record, url) {
   if (!record || typeof record !== 'object' || !url || record.url !== url) return false;
-  if (record.contentTier !== 'complete' || record.needsRefetch === true || record.wrongArticle === true) return false;
+  if (record.contentTier !== 'complete' || record.needsRefetch === true) return false;
+  // Any rejection verdict on the record means the text proves nothing about the url (ship-check).
+  if (['wrongArticle', 'wrongShow', 'wrongProduction', 'isRoundupArticle', 'nonReview', 'duplicateOf', 'duplicateTextOf'].some((f) => record[f] != null && record[f] !== false && record[f] !== '')) return false;
   if (typeof record.fullText !== 'string' || record.fullText.trim().length < 500) return false;
   const rules = require('./recovered-text-rules');
   if (rules.judgedWrongPage(record.contentVerification)) return false;
