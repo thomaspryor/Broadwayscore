@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T12:16:50.946Z",
+  "generatedAt": "2026-12-08T13:51:27.332Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -159,16 +159,21 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1093,
-  "matchedGaps": 6,
+  "itemsScanned": 1100,
+  "matchedGaps": 7,
   "possibleGaps": 3,
   "gaps": [
+    {
+      "showId": "cinderella-buttons-undone-off-west-end-2026",
+      "title": "Cinderella: Buttons Undone!",
+      "level": "matched",
+      "outletId": "west-end-wilma",
+      "url": "https://westendwilma.com/reviews-cinderella-buttons-undone-charing-cross-theatre/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=reviews-cinderella-buttons-undone-charing-cross-theatre",
+      "headline": "Cinderella: Buttons Undone!, Review, Charing Cross Theatre ★★★★",
+      "publishDate": "2026-12-08"
+    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
