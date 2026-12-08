@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T22:02:03.313Z",
+  "generatedAt": "2026-12-08T22:19:12.002Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1425,7 +1425,7 @@
       "title": "The Conversation",
       "market": "broadway",
       "category": "off-broadway",
-      "type": "play",
+      "type": "musical",
       "openingDate": "2026-12-07",
       "status": "open",
       "slug": "the-conversation-off-broadway",
@@ -1893,19 +1893,19 @@
       "status": "open",
       "slug": "galileo",
       "thumbnail": "/images/shows/galileo-2026/thumbnail.webp",
-      "siteScore": 45.31,
+      "siteScore": 45.44,
       "liveScore": 45,
-      "scoreDrift": -0.3100000000000023,
+      "scoreDrift": -0.4399999999999977,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 23,
+      "total": 24,
       "t1": 5,
       "t2": 13,
-      "t3": 5,
+      "t3": 6,
       "positive": 2,
       "mixed": 8,
-      "negative": 13,
+      "negative": 14,
       "readiness": {
         "ready": true,
         "reasons": [],
@@ -2312,6 +2312,18 @@
           "p": 2,
           "m": 8,
           "n": 13,
+          "bc": "complete"
+        },
+        {
+          "t": "2026-12-08T22:19:12.002Z",
+          "rc": 24,
+          "s": 45.44,
+          "t1": 5,
+          "t2": 13,
+          "t3": 6,
+          "p": 2,
+          "m": 8,
+          "n": 14,
           "bc": "complete"
         }
       ]
