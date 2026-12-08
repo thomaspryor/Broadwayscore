@@ -241,3 +241,21 @@ test('nextPressNight still reports tonight after tonight\'s kick has fired', () 
   const late = nextPressNight(SHOWS, at(`${before.night}T23:59:00Z`));
   assert.equal(late && late.night, before.night);
 });
+
+test('without the scraper packages (no npm ci) the gate still runs, calendar hint included', async () => {
+  // The morning digest workflow skips npm ci and linear-session.js is in its require graph
+  // (tests/unit/morning-digest-action.test.mjs), so a missing vendor package must only drop the advisory hint.
+  const { spawnSync } = await import('node:child_process');
+  const script = `
+    const Module = require('module'); const load = Module._load;
+    Module._load = function (req, ...rest) { if (['cheerio', 'playwright', 'axios'].includes(req)) throw new Error('missing ' + req); return load.call(this, req, ...rest); };
+    const { classifyDeferral } = require(${JSON.stringify(require.resolve('./prove-now-gate.js'))});
+    const shows = ${JSON.stringify(SHOWS)};
+    const r = classifyDeferral({ text: ${JSON.stringify(B8902_1842)}, nowMs: Date.parse('2026-12-07T18:42:00Z'), shows, sessionCommands: [], runsSomething: () => true });
+    console.log(JSON.stringify({ kinds: r.flags.map((f) => f.kind), notes: r.notes }));`;
+  const res = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8' });
+  assert.equal(res.status, 0, res.stderr);
+  const out = JSON.parse(res.stdout.trim());
+  assert.deepEqual(out.kinds.sort(), ['late-recheck-calendar', 'no-proof']);
+  assert.deepEqual(out.notes.filter((n) => /calendar skipped/.test(n)), []);
+});
