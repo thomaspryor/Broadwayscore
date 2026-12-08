@@ -7,7 +7,7 @@ Rule used: a hook is kept only if it blocks an irreversible or costly action *be
 ## Inventory (where hooks live)
 
 - User level: `~/.claude/hooks/*.sh` (44 scripts; the counts in this bullet and in the User-level table are NOT verifiable from this repo, `~/.claude` is a separate private repo) wired in `~/.claude/settings.json` (41 registrations across PreToolUse, PostToolUse, SessionStart, Stop, ConfigChange, FileChanged, Notification, UserPromptSubmit). Library code in `~/.claude/hooks/lib/`, tests in `~/.claude/hooks/tests/`.
-- Project level: `.claude/hooks/*.sh` (20 scripts) wired in `.claude/settings.json`. Most are cloud-only copies that self-skip when the user-level master exists.
+- Project level: `.claude/hooks/*.sh` (22 scripts) wired in `.claude/settings.json`. Most are cloud-only copies that self-skip when the user-level master exists.
 - Git hooks: `scripts/hooks/{pre-commit,commit-msg,pre-push}` via `core.hooksPath=scripts/hooks`.
 - Codex: `.codex/hooks.json` points every event at `scripts/codex/hook-adapter.js`, which runs the Claude hooks above (see the Codex section).
 - Not hooks, so not in the tables: `.claude/hooks/lib/strip-git-commit-noise.js` (helper for block-resend-broadcasts.sh), `scripts/setup-git-hooks.sh` (installs the git hooks), `~/.claude/hooks/lib/` and `~/.claude/hooks/tests/`.
@@ -69,6 +69,8 @@ These run on cloud sessions, where `~/.claude/hooks/` does not exist. Copies tha
 | Hook | Event | Status | Reason (KEEP) / Replacement (DELETE) |
 |---|---|---|---|
 | cloud-bootstrap.sh | SessionStart | KEEP | Cloud-only dataset bootstrap; nothing else provides shows.json in cloud. |
+| owner-voice-capture.sh | UserPromptSubmit | KEEP | BRO-9032: only place the owner's own words are captured as they are typed (transcripts lose them); verbatim text goes to a private spool, never the public repo. |
+| owner-voice-flush.sh | SessionEnd | KEEP | BRO-9032: pushes the spool to the private repo before a cloud container is reclaimed; nothing else flushes it. |
 | worktree-enforce.sh | PreToolUse | KEEP | Cloud copy of the master guard. |
 | pre-push-review-gate.sh | PreToolUse Bash | KEEP | Cloud copy of the master guard. |
 | pre-merge-review-gate.sh | PreToolUse Bash | KEEP | Cloud copy of the master guard. |
