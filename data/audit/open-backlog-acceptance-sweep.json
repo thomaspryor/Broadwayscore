@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-08T04:52:29.300Z",
+  "generatedAt": "2026-12-08T07:01:21.592Z",
   "shadow": true,
-  "checkoutSha": "a40834cc932fdc298dd3fb74ef9848089d8ff02a",
-  "totalCandidates": 381,
-  "eligibleCandidates": 204,
+  "checkoutSha": "3638006b85991764e561f6ccdea75a182a8ee6bd",
+  "totalCandidates": 380,
+  "eligibleCandidates": 208,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 6,
-    "fail": 15,
+    "pass": 5,
+    "fail": 16,
     "unverifiable": 9,
-    "generic": 2,
+    "generic": 1,
     "prepassed": 2
   },
   "genericVerify": [
@@ -20,27 +20,27 @@
       "name": "P2: roundup parsers save sentence fragments as outlets (outlet 'her-voice-is-not-ideally-tuned', critic 'For Wit', score 42); 16 junk review files, some scored",
       "verifyCmd": "node scripts/validate-data.js --strict",
       "status": "fail"
-    },
-    {
-      "id": "BRO-8872",
-      "name": "Main has 8 pre-existing unit-tests-node failures seen by Codex land checks",
-      "verifyCmd": "node scripts/run-unit-tests.js",
-      "status": "unverifiable"
     }
   ],
   "prepassed": [
     {
+      "id": "BRO-8978",
+      "name": "Ship app phone show-page update (BRO-8934 follow-up) once Mac test budget frees",
+      "verifyCmd": "node --test tests/unit/show-page-folding.test.mjs"
+    },
+    {
       "id": "BRO-8961",
       "name": "Sentry regression: UgcError: UGC functions mezzanine-search failed (500)",
       "verifyCmd": "npx tsx --test tests/unit/sentry-7815060800.test.mjs"
-    },
-    {
-      "id": "BRO-8874",
-      "name": "Recheck: data-health-check ran with the BRO-8806 step order (counts audits before the digest)",
-      "verifyCmd": "node --test tests/unit/data-health-check-counts-before-digest.test.mjs"
     }
   ],
   "alreadyDone": [
+    {
+      "id": "BRO-8978",
+      "name": "Ship app phone show-page update (BRO-8934 follow-up) once Mac test budget frees",
+      "verifyCmd": "node --test tests/unit/show-page-folding.test.mjs",
+      "detail": null
+    },
     {
       "id": "BRO-8961",
       "name": "Sentry regression: UgcError: UGC functions mezzanine-search failed (500)",
@@ -60,36 +60,30 @@
       "detail": null
     },
     {
-      "id": "BRO-8908",
-      "name": "Stop long sleeping jobs and duplicate deploy dispatches from holding runner slots on press night",
-      "verifyCmd": "node --test tests/unit/lane-deploy-night-cap.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8898",
-      "name": "P1: web.archive.org refuses this Mac's connections during the sweep; shared limiter keeps no refusal history",
-      "verifyCmd": "node --test scripts/lib/archive-rate-events.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8874",
-      "name": "Recheck: data-health-check ran with the BRO-8806 step order (counts audits before the digest)",
-      "verifyCmd": "node --test tests/unit/data-health-check-counts-before-digest.test.mjs",
+      "id": "BRO-8909",
+      "name": "Cut press-night publish time from 12-16 min to under 5 (reviews found -> live on the site)",
+      "verifyCmd": "node --test tests/unit/vercel-deploy-advisory-order.test.mjs",
       "detail": null
     }
   ],
   "failing": [
     {
+      "id": "BRO-8979",
+      "name": "Root cause: \"Opening night miss: Much Ado About Nothing\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class much-ado-about-nothing --quiet",
+      "detail": "FAIL: last case 17d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-8977",
+      "name": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/show-hero-score-cards.spec.ts › hero score cards at 320px › labels and counts stay inside both cards\"",
+      "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 dGVzdC15bWw6cmVkOkUyRSBUZXN0czoxNWFkZmFlYg",
+      "detail": "[check-alert-condition-absent] FAIL: \"test-yml:red:E2E Tests:15adfaeb\" still firing — open, last fired 2026-12-08T06:48:28.564Z (0.2h ago, within 168h)"
+    },
+    {
       "id": "BRO-8973",
       "name": "Root cause: \"Star-band drift: published score outside the critic's own rating\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class published-score-outside-critic-own-rating --quiet",
       "detail": "FAIL: last case 7d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8972",
-      "name": "Root cause: \"Sentry regression: UgcError: UGC functions mezzanine-search failed\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class ugcerror-ugc-functions-mezzanine-search-failed --quiet",
-      "detail": "FAIL: last case 0d ago, needs 21\n"
     },
     {
       "id": "BRO-8971",
@@ -101,7 +95,7 @@
       "id": "BRO-8968",
       "name": "Scraper workflows failed 7 times this week, find and fix the cause",
       "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 c2NyYXBlci1jb3N0LXJlcG9ydDp3b3JrZmxvdy1mYWlsdXJlcw",
-      "detail": "[check-alert-condition-absent] FAIL: \"scraper-cost-report:workflow-failures\" still firing — open, last fired 2026-12-08T03:21:04.071Z (1.5h ago, within 168h)"
+      "detail": "[check-alert-condition-absent] FAIL: \"scraper-cost-report:workflow-failures\" still firing — open, last fired 2026-12-08T06:28:18.326Z (0.5h ago, within 168h)"
     },
     {
       "id": "BRO-8954",
@@ -172,6 +166,12 @@
   ],
   "unverifiable": [
     {
+      "id": "BRO-8980",
+      "name": "Award card folded categories missing from static HTML (cousin of BRO-8934 discount fix)",
+      "verifyCmd": "node --test tests/unit/award-card-static-html.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/award-card-static-html.test.mjs"
+    },
+    {
       "id": "BRO-8963",
       "name": "Sentry regression: SecurityError: Attempt to use history.replaceState() more than 100 times pe",
       "verifyCmd": "npx tsx --test tests/unit/sentry-7834294511.test.mjs",
@@ -196,12 +196,6 @@
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/scraper-spend-audit.test.mjs"
     },
     {
-      "id": "BRO-8931",
-      "name": "Digest 'Talk to the Claude session' link: skip or flag session URLs that are archived or are 2-hourly board-worker runs",
-      "verifyCmd": "node --test scripts/lib/digest-session-link-liveness.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/digest-session-link-liveness.test.mjs"
-    },
-    {
       "id": "BRO-8924",
       "name": "BRO-7139 acceptance recheck 2026-12-22: land audit-fairness patch, rerun judge",
       "verifyCmd": "node --test scripts/lib/llm-triage-audit-fairness.test.mjs",
@@ -214,16 +208,16 @@
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/opening-night-lane.test.mjs"
     },
     {
+      "id": "BRO-8919",
+      "name": "Cut deploy no-op runs: land.yml skips source=land deploy dispatch when landed files are outside SITE_PATHS (BRO-8913 cut 2)",
+      "verifyCmd": "node --test tests/unit/land-deploy-dispatch-skip.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/land-deploy-dispatch-skip.test.mjs"
+    },
+    {
       "id": "BRO-8902",
       "name": "Make the existing opening-night automation freeze automatic and safe (no more pausing jobs by hand)",
       "verifyCmd": "node scripts/audit-disabled-workflows.js",
       "detail": "the check is not read-only (sandbox denied it): Error: read-only check sandbox refused: execFileSync(gh api repos/thomaspryor/Broadwayscore/actions/workflows --paginate)"
-    },
-    {
-      "id": "BRO-8872",
-      "name": "Main has 8 pre-existing unit-tests-node failures seen by Codex land checks",
-      "verifyCmd": "node scripts/run-unit-tests.js",
-      "detail": "check killed by SIGTERM after 106293ms (timeout — no verdict)"
     }
   ],
   "landedButOpen": [
@@ -242,18 +236,11 @@
       "landedAt": "2026-12-07T18:36:38.541Z"
     },
     {
-      "id": "BRO-8908",
-      "name": "Stop long sleeping jobs and duplicate deploy dispatches from holding runner slots on press night",
-      "branch": "land/bro-8908-final",
-      "sha": "5a887283c59b2ee0508ce2456f413b3b068e5035",
-      "landedAt": "2026-12-08T03:06:29.616Z"
-    },
-    {
-      "id": "BRO-8898",
-      "name": "P1: web.archive.org refuses this Mac's connections during the sweep; shared limiter keeps no refusal history",
-      "branch": "land/bro-8898-backlog-forecast",
-      "sha": "f4a2034793198bbb0f112f23e7094ad05fada4e0",
-      "landedAt": "2026-12-08T00:01:08.031Z"
+      "id": "BRO-8909",
+      "name": "Cut press-night publish time from 12-16 min to under 5 (reviews found -> live on the site)",
+      "branch": "land/bro-8909-w2a",
+      "sha": "e7410ad16066f857c11ca4f13d0d3a582299ed2a",
+      "landedAt": "2026-12-08T03:36:26.070Z"
     }
   ]
 }
