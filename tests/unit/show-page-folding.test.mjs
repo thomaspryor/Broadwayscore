@@ -26,3 +26,16 @@ test('cast rows are one line (name, role) and lists fold early', () => {
 test('ShowMoreButton is exported from the shared show-cards barrel', () => {
   assert.match(read('src/components/show-cards/index.ts'), /export \{ ShowMoreButton \} from '\.\/ShowMoreButton'/);
 });
+
+test('discount details stay in the static HTML and long times are never clipped without a toggle', () => {
+  const src = read('src/components/LotteryRushCard.tsx');
+  assert.doesNotMatch(src, /\{open && hasDetails && \(/, 'details must render always (hidden), not only when open: SEO + find-in-page');
+  assert.match(src, /hidden=\{!open\}/);
+  assert.match(src, /open \|\| !hasDetails \? '' : 'line-clamp-2'/, 'time may clamp only when a Details toggle exists to reveal it');
+  assert.match(src, /aria-controls=\{detailsId\}/);
+});
+
+test('phone review date tolerates a build-year vs visit-year difference', () => {
+  const src = read('src/components/ReviewsList.tsx');
+  assert.match(src, /data-testid="review-date-mobile" suppressHydrationWarning/, 'phoneDate depends on today: without this a New Year visit throws a hydration mismatch');
+});

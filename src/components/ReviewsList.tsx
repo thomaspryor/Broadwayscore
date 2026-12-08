@@ -387,6 +387,8 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
   const dateLabel = formatDate(review.publishDate);
   // Phones show this year's dates without the year so the header line keeps
   // room for the outlet name (BRO-4881 was the name squeezed to a letter).
+  // The year cut depends on today's date, so the static HTML (build day) and the
+  // browser can differ across New Year: the span below keeps the built text.
   const shortDate = phoneDate(dateLabel);
   // National tours: the stop rides in the byline (BRO-6544), and is dropped
   // when the outlet's name already says the city.
@@ -450,7 +452,7 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
         <span aria-hidden="true">{review.reviewScore}</span>
       </div>
       {/* Phones: the date sits under the score box, freeing the header for the outlet's full name. */}
-      {shortDate && <span className="sm:hidden text-[11px] leading-none text-fg-muted whitespace-nowrap" title={dateLabel} data-testid="review-date-mobile">{shortDate}</span>}
+      {shortDate && <span className="sm:hidden text-[11px] leading-none text-fg-muted whitespace-nowrap" title={dateLabel} data-testid="review-date-mobile" suppressHydrationWarning>{shortDate}</span>}
       </div>
       <div className="flex-1 min-w-0">
         {/* CRITICAL: flex children here must be <span>s. A Next.js <Link>
