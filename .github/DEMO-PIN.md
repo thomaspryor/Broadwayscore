@@ -1,40 +1,23 @@
-# Demo subdomain pin
+# Demo pin (BRO-8970)
 
-`demo.broadwayscorecard.com` auto-aliases to whatever was just deployed by
-the `vercel-demo.yml` workflow. That's fine for "keep demo close to main"
-but makes reviewing a feature branch on demo painful — every push to main,
-every cron tick, and every dispatch of main re-aliases demo back to main.
-
-To hold demo on a feature branch:
+`demo.broadwayscorecard.com` normally follows main (push to main touching `src/**`, plus the 8-hourly cron). Deploying a feature branch for review used to be overwritten within hours. Now a deliberate deploy of a non-main ref holds the demo.
 
 ```bash
-# Pin demo to your branch
-echo my-feature-branch > .github/demo-pin.txt
-git add .github/demo-pin.txt
-git commit -m "demo: pin to my-feature-branch"
-git push origin main
-
-# Dispatch a demo deploy of that branch
+# Hold demo on a branch for 48h (default)
 gh workflow run "Deploy Demo Site" --ref main -f ref=my-feature-branch
+# Hold for 6h instead
+gh workflow run "Deploy Demo Site" --ref main -f ref=my-feature-branch -f pin_hours=6
+# Release the hold and deploy main
+gh workflow run "Deploy Demo Site" --ref main -f release_pin=true     # or -f ref=main
 ```
 
-While the pin is set:
+How it works: the dispatch deploys with `--meta demoPinRef=<ref> --meta demoPinUntil=<iso>`. The pin IS the deployment the alias points at, so there is no extra state and no ordering race. `scripts/lib/demo-pin.js` reads it back:
 
-| Trigger | Builds? | Aliases demo? |
+| Trigger | While pin is live | Pin expired / none |
 |---|---|---|
-| dispatch with ref=my-feature-branch | yes | yes |
-| push to main / cron / dispatch with ref=main | yes | no |
-| dispatch with a different ref | yes | no |
+| schedule, push to main | skipped by the `gate` job (no build, no alias); re-checked right before alias | deploys main |
+| dispatch of another branch | replaces the pin | pins that branch |
+| dispatch of main or `release_pin=true` | releases the pin, deploys main | deploys main |
+| `demo-alias-watchdog.yml` | does nothing | heals the alias to latest main build |
 
-Non-aliased deploys still produce a preview URL — just no alias change.
-
-To release the pin:
-
-```bash
-> .github/demo-pin.txt
-git add .github/demo-pin.txt
-git commit -m "demo: unpin"
-git push origin main
-```
-
-The next push / cron / dispatch will alias demo to main as normal.
+If the pin cannot be read (Vercel API error), automatic runs and the watchdog fail safe: they leave the alias alone. The run summary's "Demo pin" section shows the state. The old `.github/demo-pin.txt` mechanism is retired.

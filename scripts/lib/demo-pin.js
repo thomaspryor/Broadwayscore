@@ -4,37 +4,38 @@
  *
  * When someone deploys a non-main ref to demo.broadwayscorecard.com on purpose
  * (vercel-demo.yml workflow_dispatch), the automatic triggers (schedule, push
- * to main) must not overwrite it until it is released or expires.
+ * to main) and the alias watchdog must not overwrite it until it is released
+ * or expires.
  *
- * State lives in pin.json on the orphan branch `demo-pin` (no new secret: the
- * job's GITHUB_TOKEN pushes it). Shape: { ref, sha, expires, pinnedAt, runUrl }.
+ * State = the demo alias itself. A pinned deploy carries two Vercel deployment
+ * metadata keys (set with `vercel deploy --meta`):
+ *   demoPinRef   the branch that was deployed on purpose
+ *   demoPinUntil ISO time the pin expires
+ * "Is demo pinned?" = read the deployment the alias points at and look at those
+ * keys. No extra storage, no write token, and no ordering race between setting
+ * the pin and setting the alias: they are the same act.
  *
- * Pure decision: decide({event, ref, release, pinHours, pin, now}) -> {
- *   skip,        // true: do not build or alias (auto run blocked by a live pin)
- *   effectiveRef,// ref to deploy
- *   pinAction,   // 'none' | 'set' | 'clear'
- *   newPin,      // pin object to write when pinAction === 'set'
- *   reason, summary }
+ * Release: dispatch with ref=main or release_pin=true (deploys main, which
+ * carries no pin keys). Expiry: the keys go stale and are ignored.
  *
- * CLI (used by the workflows; run from a checkout that has git credentials):
- *   node demo-pin.js read                 -> prints pin JSON or {} (fetches branch)
- *   node demo-pin.js decide               -> reads env, prints key=value lines
- *   node demo-pin.js write '<json>'       -> commits pin.json to branch demo-pin
- *   node demo-pin.js clear                -> writes an empty pin ({})
- *   node demo-pin.js active-ref           -> prints pinned ref if live, else main
+ * CLI (needs VERCEL_TOKEN):
+ *   node demo-pin.js current          print {ref,until,live} for the live alias; exit 3 on API error
+ *   node demo-pin.js decide           read DEMO_EVENT/DEMO_REF/DEMO_RELEASE/DEMO_PIN_HOURS, print
+ *                                     key=value lines (also appended to $GITHUB_OUTPUT)
+ *   node demo-pin.js check            exit 0 when an auto deploy may alias, 10 when pinned,
+ *                                     3 when the pin could not be read (fail safe: do not alias)
  */
 'use strict';
 
-const { execFileSync } = require('child_process');
-
-const BRANCH = 'demo-pin';
-const FILE = 'pin.json';
+const DOMAIN = 'demo.broadwayscorecard.com';
 const DEFAULT_HOURS = 48;
 const MAX_HOURS = 24 * 14;
+const META_REF = 'demoPinRef';
+const META_UNTIL = 'demoPinUntil';
 
 function isLive(pin, now) {
-  if (!pin || !pin.ref || !pin.expires) return false;
-  const exp = Date.parse(pin.expires);
+  if (!pin || !pin.ref || !pin.until) return false;
+  const exp = Date.parse(pin.until);
   return Number.isFinite(exp) && exp > now;
 }
 
@@ -44,93 +45,78 @@ function parseHours(v) {
   return Math.min(n, MAX_HOURS);
 }
 
-function decide({ event, ref, release, pinHours, pin, now, sha, runUrl }) {
+// Pin a human can read, from deployment meta (null-safe).
+function pinFromMeta(meta) {
+  if (!meta || !meta[META_REF]) return null;
+  return { ref: String(meta[META_REF]), until: meta[META_UNTIL] ? String(meta[META_UNTIL]) : null };
+}
+
+/**
+ * decide(): what should this run do?
+ *   event   github.event_name
+ *   ref     dispatch input `ref` (ignored for non-dispatch events)
+ *   release dispatch input release_pin
+ *   pinHours dispatch input pin_hours
+ *   pin     {ref, until} read from the live alias, or null
+ *   now     epoch ms
+ * Returns { skip, effectiveRef, newPin, reason, summary }.
+ */
+function decide({ event, ref, release, pinHours, pin, now }) {
   const t = now == null ? Date.now() : now;
-  const dispatch = event === 'workflow_dispatch';
-  const wantRelease = release === true || release === 'true';
   const live = isLive(pin, t);
 
-  if (dispatch) {
+  if (event === 'workflow_dispatch') {
+    const wantRelease = release === true || release === 'true';
     const target = wantRelease || !ref || ref === 'null' ? 'main' : ref;
     if (target === 'main') {
       return {
-        skip: false, effectiveRef: 'main', pinAction: 'clear', newPin: null,
-        reason: wantRelease ? 'release_pin requested' : 'dispatch of main releases any pin',
-        summary: live ? `Pin released (was ${pin.ref}, expired ${pin.expires}); deploying main.` : 'No live pin; deploying main.',
+        skip: false, effectiveRef: 'main', newPin: null,
+        reason: wantRelease ? 'release_pin requested' : 'dispatch of main',
+        summary: live ? `Pin to ${pin.ref} released; deploying main.` : 'No live pin; deploying main.',
       };
     }
     const hours = parseHours(pinHours);
-    const newPin = {
-      ref: target, sha: sha || null,
-      expires: new Date(t + hours * 3600 * 1000).toISOString(),
-      pinnedAt: new Date(t).toISOString(), runUrl: runUrl || null,
-    };
+    const newPin = { ref: target, until: new Date(t + hours * 3600 * 1000).toISOString() };
     return {
-      skip: false, effectiveRef: target, pinAction: 'set', newPin,
+      skip: false, effectiveRef: target, newPin,
       reason: `dispatch of ${target} pins demo for ${hours}h`,
-      summary: `Demo pinned to ${target} until ${newPin.expires}. Automatic deploys will skip until then.`,
+      summary: `Demo will be pinned to ${target} until ${newPin.until}. Automatic deploys skip until then; release with release_pin=true or a dispatch of main.`,
     };
   }
 
-  // Automatic trigger (schedule, push to main, anything else non-dispatch).
-  if (live && pin.ref !== 'main') {
+  // Automatic triggers (schedule, push to main, ...).
+  if (live) {
     return {
-      skip: true, effectiveRef: 'main', pinAction: 'none', newPin: null,
-      reason: `demo pinned to ${pin.ref} until ${pin.expires}`,
-      summary: `Skipped: demo is pinned to ${pin.ref} until ${pin.expires}. Release by dispatching with release_pin=true or ref=main.`,
+      skip: true, effectiveRef: 'main', newPin: null,
+      reason: `demo pinned to ${pin.ref} until ${pin.until}`,
+      summary: `Skipped: demo is pinned to ${pin.ref} until ${pin.until}. Release with a dispatch of release_pin=true or ref=main.`,
     };
   }
   return {
-    skip: false, effectiveRef: 'main', pinAction: 'none', newPin: null,
-    reason: pin && pin.ref ? `pin to ${pin.ref} expired ${pin.expires}` : 'no pin',
-    summary: pin && pin.ref ? `Pin to ${pin.ref} expired ${pin.expires}; deploying main.` : 'No pin; deploying main.',
+    skip: false, effectiveRef: 'main', newPin: null,
+    reason: pin ? `pin to ${pin.ref} expired ${pin.until}` : 'no pin',
+    summary: pin ? `Pin to ${pin.ref} expired ${pin.until}; deploying main.` : 'No pin; deploying main.',
   };
 }
 
-// ---- git storage (plumbing only; never touches the working tree) ----
+// ---- Vercel read (CLI only; decide() stays pure) ----
 
-function git(args, opts = {}) {
-  return execFileSync('git', args, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], ...opts }).trim();
+async function api(path) {
+  const token = process.env.VERCEL_TOKEN;
+  if (!token) throw new Error('VERCEL_TOKEN not set');
+  const r = await fetch(`https://api.vercel.com${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) throw new Error(`${path} -> HTTP ${r.status}`);
+  return r.json();
 }
 
-function fetchBranch() {
-  try {
-    git(['fetch', '--depth=1', 'origin', `+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}`]);
-    return true;
-  } catch (e) {
-    return false; // branch does not exist yet
-  }
-}
-
-function readPin() {
-  if (!fetchBranch()) return {};
-  try {
-    const raw = git(['show', `refs/remotes/origin/${BRANCH}:${FILE}`]);
-    const pin = JSON.parse(raw || '{}');
-    return pin && typeof pin === 'object' ? pin : {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function writePin(pin, attempts = 4) {
-  const body = JSON.stringify(pin || {}, null, 2) + '\n';
-  for (let i = 1; i <= attempts; i++) {
-    const hadBranch = fetchBranch();
-    const blob = git(['hash-object', '-w', '--stdin'], { input: body });
-    const tree = git(['mktree'], { input: `100644 blob ${blob}\t${FILE}\n` });
-    const msg = pin && pin.ref ? `demo-pin: ${pin.ref} until ${pin.expires}` : 'demo-pin: released';
-    const commitArgs = ['-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit-tree', tree, '-m', msg];
-    if (hadBranch) commitArgs.push('-p', `refs/remotes/origin/${BRANCH}`);
-    const commit = git(commitArgs);
-    try {
-      git(['push', 'origin', `${commit}:refs/heads/${BRANCH}`]);
-      return commit;
-    } catch (e) {
-      if (i === attempts) throw e;
-    }
-  }
-  return null;
+// Returns the pin ({ref, until}) or null when the alias deployment has none.
+// Throws on API errors so callers can fail safe.
+async function readCurrentPin() {
+  const a = await api(`/v4/aliases/${DOMAIN}`);
+  const id = a.deploymentId || (a.deployment && a.deployment.id);
+  if (!id) throw new Error('alias has no deployment');
+  const d = await api(`/v13/deployments/${id}`);
+  return pinFromMeta(d.meta);
 }
 
 function out(k, v) {
@@ -139,36 +125,56 @@ function out(k, v) {
   console.log(line);
 }
 
-function main(argv) {
+async function main(argv) {
   const cmd = argv[0];
-  if (cmd === 'read') { console.log(JSON.stringify(readPin())); return; }
-  if (cmd === 'active-ref') {
-    const pin = readPin();
-    console.log(isLive(pin, Date.now()) ? pin.ref : 'main');
+  const e = process.env;
+  if (cmd === 'current') {
+    try {
+      const pin = await readCurrentPin();
+      console.log(JSON.stringify({ ...(pin || {}), live: isLive(pin, Date.now()) }));
+    } catch (err) {
+      console.error(`demo-pin: cannot read pin: ${err.message}`);
+      process.exit(3);
+    }
     return;
   }
-  if (cmd === 'write') { console.log(writePin(JSON.parse(argv[1]))); return; }
-  if (cmd === 'clear') { console.log(writePin({})); return; }
+  if (cmd === 'check') {
+    let pin;
+    try { pin = await readCurrentPin(); } catch (err) {
+      console.error(`demo-pin: cannot read pin (${err.message}); failing safe, not aliasing`);
+      process.exit(3);
+    }
+    if (isLive(pin, Date.now())) { console.log(`pinned to ${pin.ref} until ${pin.until}`); process.exit(10); }
+    console.log('no live pin');
+    return;
+  }
   if (cmd === 'decide') {
-    const e = process.env;
-    const pin = readPin();
-    const d = decide({
-      event: e.DEMO_EVENT, ref: e.DEMO_REF, release: e.DEMO_RELEASE,
-      pinHours: e.DEMO_PIN_HOURS, pin, now: Date.now(), runUrl: e.DEMO_RUN_URL,
-    });
+    const dispatch = e.DEMO_EVENT === 'workflow_dispatch';
+    let pin = null;
+    let readError = '';
+    if (!dispatch) {
+      try { pin = await readCurrentPin(); } catch (err) { readError = err.message; }
+    }
+    if (readError) {
+      // Fail safe: an automatic run that cannot tell must not overwrite a possible pin.
+      out('skip', true); out('ref', 'main'); out('pin_ref', ''); out('pin_until', '');
+      out('reason', `could not read pin (${readError})`);
+      out('summary', `Skipped: could not read the demo pin (${readError}). Failing safe; the next run retries.`);
+      return;
+    }
+    const d = decide({ event: e.DEMO_EVENT, ref: e.DEMO_REF, release: e.DEMO_RELEASE, pinHours: e.DEMO_PIN_HOURS, pin, now: Date.now() });
     out('skip', d.skip);
     out('ref', d.effectiveRef);
-    out('pin_action', d.pinAction);
+    out('pin_ref', d.newPin ? d.newPin.ref : '');
+    out('pin_until', d.newPin ? d.newPin.until : '');
     out('reason', d.reason);
     out('summary', d.summary);
-    out('current_pin', JSON.stringify(pin));
-    if (d.newPin) out('new_pin', JSON.stringify(d.newPin));
     return;
   }
-  console.error('usage: demo-pin.js read|decide|write <json>|clear|active-ref');
+  console.error('usage: demo-pin.js current|check|decide');
   process.exit(2);
 }
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { decide, isLive, parseHours, readPin, writePin, BRANCH, FILE, DEFAULT_HOURS };
+module.exports = { decide, isLive, parseHours, pinFromMeta, META_REF, META_UNTIL, DEFAULT_HOURS };

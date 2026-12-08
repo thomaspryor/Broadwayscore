@@ -49,18 +49,26 @@ jobs:
           PROJECT_ID="prj_wmBnDUrCQCwabIAYPbnMiIP3wg15"
           DEMO_DOMAIN="demo.broadwayscorecard.com"
 
-          # 0. Read demo pin from .github/demo-pin.txt. If set, watchdog
-          # tracks builds of that branch instead of main. See .github/DEMO-PIN.md.
-          # 2026-05-19: demo.broadwayscorecard.com was removed from the Vercel
-          # project's domain list, so prod deploys no longer auto-stomp this
-          # alias. Watchdog stays as a safety net + pin-aware self-healer.
-          PIN=$(tr -d '[:space:]' < .github/demo-pin.txt 2>/dev/null || true)
-          TARGET_REF="${PIN:-main}"
-          if [ -n "$PIN" ]; then
-            echo "Demo pin set to '$PIN' — watchdog tracking that branch."
-          else
-            echo "No demo pin — watchdog tracking main (default)."
+          # 0. Demo pin (BRO-8970). A dispatch of a non-main ref pins demo by
+          # putting demoPinRef/demoPinUntil on the aliased deployment's meta
+          # (scripts/lib/demo-pin.js). While that pin is live the alias is
+          # exactly where it should be, so do nothing. If the pin cannot be
+          # read (API hiccup), also do nothing: healing to main on a read
+          # error would undo a deliberate pin, which is the bug this fixes.
+          # An expired or absent pin falls through to the normal main check.
+          status=0
+          PIN_JSON=$(node scripts/lib/demo-pin.js current) || status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::Could not read the demo pin (exit $status); leaving the alias alone this run."
+            exit 0
           fi
+          echo "Demo pin state: $PIN_JSON"
+          if echo "$PIN_JSON" | node -e "process.exit(JSON.parse(require('fs').readFileSync(0,'utf8')).live ? 0 : 1)"; then
+            echo "Demo is pinned on purpose; watchdog not healing. $PIN_JSON" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          TARGET_REF="main"
+          echo "No live demo pin: watchdog tracking main."
 
           # 1. What deployment does demo currently point to?
           CURRENT_URL=$(curl -s -H "Authorization: Bearer $VERCEL_TOKEN" \
