@@ -1020,5 +1020,36 @@
       }
     ],
     "queuedAt": "2026-12-08T18:13:15.084Z"
+  },
+  {
+    "conditionKey": "land:land/money-email",
+    "title": "Landing blocked: unit-tests-node red on land/money-email",
+    "description": "land.yml did not land land/money-email: the unit-tests-node gate went red at bd311f1c30. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48125304547",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/money-email"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "bd311f1c30a3546b6266847a65ecf877310af6bb"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48125304547"
+      }
+    ],
+    "queuedAt": "2026-12-08T18:33:14.420Z"
   }
 ]
