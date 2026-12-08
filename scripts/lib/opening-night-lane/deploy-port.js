@@ -117,6 +117,7 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
       if (inFlight) {
         let n = null;
         try { n = await inFlight(); } catch { n = null; }
+        if (!Number.isFinite(n)) log('deploy-port: lane build count unreadable; the night cap is off for this dispatch');
         if (Number.isFinite(n) && n < nightMaxOpen) nightHeldSince = 0;
         if (Number.isFinite(n) && n >= nightMaxOpen && !(nightHeldSince && now() - nightHeldSince >= NIGHT_MAX_HOLD_MS)) {
           if (!nightHeldSince) nightHeldSince = now();
