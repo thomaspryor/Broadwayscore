@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-08T22:30:14.551Z",
-  "processed": 95,
-  "failed": 43,
-  "successRate": "68.8%",
+  "updatedAt": "2026-12-08T22:39:39.358Z",
+  "processed": 130,
+  "failed": 100,
+  "successRate": "56.5%",
   "tierBreakdown": {
-    "playwright": 75,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 101,
+    "amp": 1,
+    "browserbase": 1,
     "directCookies": 0,
-    "scrapingdog": 11,
+    "scrapingdog": 15,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 2,
-    "archive": 13
+    "archiveToday": 3,
+    "archive": 18
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
       "t": "2026-12-08T21:15:18.934Z",
@@ -37,6 +37,35 @@
       "t": "2026-12-08T21:15:53.505Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T22:09:42.741Z",
+      "event": "bb-session",
+      "session": "ff2b9843",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-08T22:09:43.348Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T22:19:43.977Z",
+      "event": "bb-session",
+      "session": "0db7c143",
+      "url": "https://www.chicagotribune.com/2026/11/30"
+    },
+    {
+      "t": "2026-12-08T22:20:00.570Z",
+      "event": "bb-session",
+      "session": "6ba370b1",
+      "url": "https://www.chicagotribune.com/2026/11/30"
+    },
+    {
+      "t": "2026-12-08T22:34:51.114Z",
+      "event": "bb-session",
+      "session": "0601ab60",
+      "url": "https://frontmezzjunkies.com/2026/10/03/misty-green-breaks-your-heart-one-bad-de"
     }
   ]
 }
