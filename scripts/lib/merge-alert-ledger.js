@@ -1,5 +1,7 @@
 'use strict';
 
+const { isDeepStrictEqual } = require('util');
+
 // Keyed-object merge for data/audit/alert-ledger.json (BRO-2413).
 //
 // Why this exists: this ledger has 12 independent writers (routeAlert()
@@ -40,32 +42,41 @@
 //     `base` is optional (two-way callers keep prior behavior — every
 //     remote-only key is restored) since not every call site can supply a
 //     merge-base snapshot; three-way callers (push-via-git-api.sh) always can.
-//   * On key collision: keep whichever side's entry has the LATER `lastSeen`
-//     (freshest observed state — an open incident that re-fired more
-//     recently on one side is more accurate than the other side's stale
-//     snapshot). Unparsable/missing lastSeen loses the comparison; an exact
-//     tie or both-unparsable keeps ours, matching this codebase's other
-//     mergers' tie-break convention (mergeReviewsJson's snapshotIsNewer).
-//   * KNOWN LIMITATION (accepted, not fixed here): a collision picks the
-//     WHOLE record from whichever side has the fresher lastSeen, not a
-//     per-field merge — `resolveCondition()` flips `status`/`resolvedAt`
-//     without advancing `lastSeen`, so a concurrent still-open record with a
-//     newer lastSeen can out-select a genuine resolution. This is a
-//     narrower, strictly-better-than-before instance of the SAME whole-
-//     record "ours wins outright on conflict" loss class this file's
-//     divergence was already explicitly accepted for (see push-content-
-//     survival.js's CONTENT_SURVIVAL_EXEMPT_LEDGERS entry and owner-alert-
-//     router.js's own module header) — union-with-base-aware-deletes is a
-//     strict improvement on the OLD whole-file "ours wins outright" default
-//     (which dropped ALL of the losing side's keys, not just one field of
-//     one record), not a new correctness bar the file didn't already clear.
-//     A future per-field reconciliation pass (mirroring reconcile-shows-
-//     fields.js's RECONCILABLE_FIELDS) would close this; out of scope here.
+//   * On key collision (BRO-8555 rewrite, three steps):
+//     1. With a `base` holding the key: if OUR record deep-equals base (key
+//        order ignored) we never touched it, so take remote's whatever its
+//        clocks say; if REMOTE's deep-equals base, keep ours. This carries
+//        changes that advance no clock at all (releaseSweptTracker,
+//        patchCondition) whenever only one side made them.
+//     2. Otherwise keep the side with the later ACTIVITY time =
+//        max(lastSeen, resolvedAt). resolveCondition() flips status and
+//        stamps resolvedAt WITHOUT advancing lastSeen, so comparing lastSeen
+//        alone let a stale writer's untouched "open" copy tie with remote's
+//        fresh resolve and win (2026-12-08, commit 9f246946d12 re-opened
+//        corpus-drift:sibling-title-misroute 15 minutes after it resolved).
+//        routeAlert() rewrites a reopened record with lastSeen=now and no
+//        resolvedAt, so whichever of reopen/resolve happened later wins.
+//     3. Exact tie or both unparsable keeps ours (mergeReviewsJson's
+//        snapshotIsNewer convention).
+//   * KNOWN LIMITATION: when BOTH sides changed the same record, step 2
+//     picks the whole record, so an un-clocked change on the losing side is
+//     lost. Narrower than the old lastSeen-only pick; a per-field overlay
+//     would close it.
 
 function tsOrNull(v) {
   if (typeof v !== 'string') return null;
   const t = Date.parse(v);
   return Number.isNaN(t) ? null : t;
+}
+
+// max(lastSeen, resolvedAt), or null when neither parses (BRO-8555).
+function activityTs(rec) {
+  if (!rec || typeof rec !== 'object') return null;
+  const seen = tsOrNull(rec.lastSeen);
+  const resolved = tsOrNull(rec.resolvedAt);
+  if (seen === null) return resolved;
+  if (resolved === null) return seen;
+  return Math.max(seen, resolved);
 }
 
 function mergeAlertLedger(local, remote, base) {
@@ -77,6 +88,7 @@ function mergeAlertLedger(local, remote, base) {
   let remoteOnly = 0;
   let deletesHonored = 0;
   let conflictsResolvedToRemote = 0;
+  let untouchedTakenFromRemote = 0;
 
   for (const key of Object.keys(remoteConditions)) {
     if (!(key in merged)) {
@@ -90,8 +102,16 @@ function mergeAlertLedger(local, remote, base) {
       remoteOnly++;
       continue;
     }
-    const oursTs = tsOrNull(merged[key] && merged[key].lastSeen);
-    const remoteTs = tsOrNull(remoteConditions[key] && remoteConditions[key].lastSeen);
+    if (baseConditions && key in baseConditions) {
+      if (isDeepStrictEqual(merged[key], baseConditions[key])) {
+        if (!isDeepStrictEqual(merged[key], remoteConditions[key])) untouchedTakenFromRemote++;
+        merged[key] = remoteConditions[key];
+        continue;
+      }
+      if (isDeepStrictEqual(remoteConditions[key], baseConditions[key])) continue;
+    }
+    const oursTs = activityTs(merged[key]);
+    const remoteTs = activityTs(remoteConditions[key]);
     if (remoteTs !== null && (oursTs === null || remoteTs > oursTs)) {
       merged[key] = remoteConditions[key];
       conflictsResolvedToRemote++;
@@ -107,6 +127,7 @@ function mergeAlertLedger(local, remote, base) {
       remoteOnly,
       deletesHonored,
       conflictsResolvedToRemote,
+      untouchedTakenFromRemote,
     },
   };
 }
