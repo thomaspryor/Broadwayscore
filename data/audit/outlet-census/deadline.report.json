@@ -1,23 +1,23 @@
 {
   "outletId": "deadline",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:37:45.002Z",
+  "generatedAt": "2026-12-08T01:05:52.577Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1883,
-    "inWindow": 1883,
+    "enumerated": 1898,
+    "inWindow": 1898,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1773,
-      "held": 97,
+      "not-review": 1786,
+      "held": 99,
       "ambiguous": 1,
       "out-of-window": 2,
       "held-other-market": 1,
@@ -29,13 +29,13 @@
     "viaTitleVariant": {
       "held": 8
     },
-    "recall": 0.98,
-    "recallWithCatalog": 0.961
+    "recall": 0.981,
+    "recallWithCatalog": 0.962
   },
   "seasons": {
     "2026-27": {
-      "not-review": 138,
-      "held": 10
+      "not-review": 151,
+      "held": 12
     },
     "2025-26": {
       "not-review": 515,
@@ -75,7 +75,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 383,
+    "rowsInWindow": 385,
     "heldExcludedRows": 0,
     "notEnumerated": 63,
     "noUrl": 3,

@@ -1,71 +1,72 @@
 {
   "outletId": "timeout",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:43:46.274Z",
+  "generatedAt": "2026-12-08T01:12:31.197Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1105,
-    "inWindow": 1021,
+    "enumerated": 1103,
+    "inWindow": 1020,
     "undated": 0,
     "meta": {
-      "fetched": 1105,
+      "fetched": 1103,
       "failed": 0
     }
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "catalog-gap": 124,
-      "not-review": 690,
-      "held": 155,
+      "catalog-gap": 123,
       "gap": 4,
-      "held-unmatched": 10,
+      "not-review": 690,
+      "ambiguous": 1,
+      "held": 156,
+      "held-unmatched": 9,
       "held-alt-url": 7,
-      "out-of-window": 31
+      "out-of-window": 30
     },
     "viaTitleVariant": {
       "held-alt-url": 2,
       "held": 10
     },
     "recall": 0.976,
-    "recallWithCatalog": 0.559
+    "recallWithCatalog": 0.562
   },
   "seasons": {
     "2026-27": {
       "catalog-gap": 3,
-      "not-review": 69,
-      "held": 18,
       "gap": 1,
+      "not-review": 76,
+      "ambiguous": 1,
+      "held": 20,
       "held-unmatched": 2,
       "held-alt-url": 3,
       "out-of-window": 2
     },
     "2025-26": {
-      "not-review": 170,
+      "not-review": 165,
       "held": 61,
-      "catalog-gap": 8,
+      "catalog-gap": 7,
       "gap": 2,
+      "out-of-window": 2,
       "held-unmatched": 2,
-      "held-alt-url": 1,
-      "out-of-window": 1
+      "held-alt-url": 1
     },
     "2024-25": {
-      "not-review": 342,
+      "not-review": 340,
       "held-alt-url": 2,
-      "held": 49,
+      "held": 48,
       "catalog-gap": 16,
-      "out-of-window": 6,
-      "held-unmatched": 1
+      "out-of-window": 5
     },
     "2021-22": {
       "held-unmatched": 4,
       "catalog-gap": 53,
       "not-review": 43,
-      "out-of-window": 16,
+      "out-of-window": 15,
       "held": 10
     },
     "2022-23": {
@@ -89,9 +90,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 675,
+    "rowsInWindow": 678,
     "heldExcludedRows": 0,
-    "notEnumerated": 139,
+    "notEnumerated": 141,
     "noUrl": 2,
     "samples": [
       {
@@ -170,6 +171,12 @@
         "showId": "bad-cinderella-2023",
         "url": "https://www.timeout.com/newyork/theater/bad-cinderella-broadway-review-musical-andrew-lloyd-webber",
         "publishDate": "2023-03-24",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "bad-krey-l-off-broadway-2026",
+        "url": "https://www.timeout.com/newyork/theater/bad-kreyol-review-haiti",
+        "publishDate": "2024-10-29",
         "why": "not-enumerated"
       },
       {
@@ -327,24 +334,18 @@
         "url": "https://www.timeout.com/newyork/theater/for-colored-girls-who-have-considered-suicide-review-broadway-revival-2022",
         "publishDate": "2022-04-20",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "funny-girl-2022",
-        "url": "https://www.timeout.com/newyork/theater/funny-girl-broadway-review-revival-beanie-feldstein",
-        "publishDate": "2022-04-25",
-        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
     {
-      "url": "https://www.timeout.com/newyork/theater/slam-frank",
-      "headline": "Slam Frank | Orpheum Theater | Theater in New York",
-      "publishDate": "2026-11-09",
+      "url": "https://www.timeout.com/newyork/theater/the-conversation",
+      "headline": "Theater review: The Conversation is musical therapy",
+      "publishDate": "2026-12-07",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "slam-frank-off-broadway-2026"
+        "the-conversation-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -357,7 +358,9 @@
       "matched": [
         "well-ill-let-you-go-off-broadway-2026"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "well-ill-let-you-go-off-broadway-2025"
+      ]
     },
     {
       "url": "https://www.timeout.com/newyork/theater/oratorio-for-living-things",
@@ -523,19 +526,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.timeout.com/newyork/theater/the-dead-1904",
-      "headline": "The Dead, 1904 | Theater in New York",
-      "publishDate": "2024-12-03",
-      "via": null,
-      "held": [
-        "the-dead-1904-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "the-dead-1904-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.timeout.com/newyork/theater/mj-broadway-review-michael-jackson-musical",
       "headline": "The Michael Jackson musical dances around the big question",
       "publishDate": "2022-02-01",
@@ -585,7 +575,27 @@
       ]
     }
   ],
-  "ambiguous": [],
+  "ambiguous": [
+    {
+      "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
+      "headline": "A Christmas Carol the Musical | Players Theatre | Theater in New York",
+      "publishDate": "2026-12-03",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "a-christmas-carol-off-broadway-2026",
+        "a-christmas-carol-the-musical-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "a-christmas-carol-2022",
+        "a-christmas-carol-2019",
+        "a-christmas-carol-2001",
+        "a-christmas-carol-1994",
+        "a-christmas-carol-1991",
+        "players-1978"
+      ]
+    }
+  ],
   "catalogGaps": [
     {
       "url": "https://www.timeout.com/newyork/theater/off-broadway-shows-new-york-theater-reviews-tickets-and-listings",
@@ -618,15 +628,6 @@
       "url": "https://www.timeout.com/newyork/theater/broadway-bound-theatre-festival-2026",
       "headline": "Broadway Bound Theatre Festival 2026 | Theater in New York",
       "publishDate": "2026-07-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.timeout.com/newyork/theater/well-ill-let-you-go",
-      "headline": "Well, I'll Let You Go | Theater in New York",
-      "publishDate": "2026-06-10",
       "via": null,
       "held": [],
       "matched": [],
@@ -1729,6 +1730,17 @@
       ]
     },
     {
+      "url": "https://www.timeout.com/newyork/theater/well-ill-let-you-go",
+      "headline": "Well, I'll Let You Go | Theater in New York",
+      "publishDate": "2026-06-10",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "well-ill-let-you-go-off-broadway-2025"
+      ]
+    },
+    {
       "url": "https://www.timeout.com/newyork/theater/are-the-bennet-girls-ok-bedlam-review-jane-austen-pride-prejudice-emily-breeze",
       "headline": "Review: Are the Bennet Girls Ok? (★★★★) keeps Austen weird",
       "publishDate": "2025-10-22",
@@ -1798,23 +1810,6 @@
       ]
     },
     {
-      "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
-      "headline": "A Christmas Carol the Musical | Theater in New York",
-      "publishDate": "2024-12-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-christmas-carol-2022",
-        "a-christmas-carol-2019",
-        "a-christmas-carol-2001",
-        "a-christmas-carol-1994",
-        "a-christmas-carol-1991",
-        "a-christmas-carol-off-broadway-2026",
-        "a-christmas-carol-the-musical-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.timeout.com/newyork/news/alicia-keys-well-reviewed-musical-hells-kitchen-will-officially-transfer-to-broadway-120523",
       "headline": "Alicia Keys's well-reviewed musical 'Hell's Kitchen' will officially transfer to Broadway",
       "publishDate": "2023-12-05",
@@ -1840,7 +1835,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -1857,24 +1853,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-oy-hanukkah-merry-kwanzaa",
-      "headline": "A Christmas Carol, Oy! Hanukkah, Merry Kwanzaa | Theater in New York",
-      "publishDate": "2021-12-10",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-christmas-carol-2022",
-        "a-christmas-carol-2019",
-        "a-christmas-carol-2001",
-        "a-christmas-carol-1994",
-        "a-christmas-carol-1991",
-        "a-christmas-carol-off-broadway-2026",
-        "a-christmas-carol-the-musical-off-broadway-2026"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {

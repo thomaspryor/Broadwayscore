@@ -1,7 +1,7 @@
 {
   "outletId": "the-interested-bystander",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:46:05.203Z",
+  "generatedAt": "2026-12-08T01:14:47.076Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -13,79 +13,72 @@
     "undated": 0,
     "meta": {
       "fetched": 126,
-      "failed": 32
+      "failed": 73
     }
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 56,
-      "held-unmatched": 13,
-      "not-review": 15,
-      "catalog-gap": 12,
-      "misfile": 3,
-      "gap": 4,
-      "out-of-window": 12,
-      "ambiguous": 11
-    },
-    "viaTitleVariant": {
-      "held": 7,
-      "misfile": 2,
-      "ambiguous": 3,
+      "held": 44,
+      "held-unmatched": 24,
+      "not-review": 27,
+      "misfile": 4,
+      "out-of-window": 9,
+      "ambiguous": 7,
+      "catalog-gap": 10,
       "gap": 1
     },
-    "recall": 0.889,
-    "recallWithCatalog": 0.747
+    "viaTitleVariant": {
+      "held": 6,
+      "misfile": 2,
+      "ambiguous": 2
+    },
+    "recall": 0.898,
+    "recallWithCatalog": 0.746
   },
   "seasons": {
     "2026-27": {
-      "held": 4,
-      "held-unmatched": 1
+      "held": 3,
+      "held-unmatched": 2
     },
     "2025-26": {
-      "held-unmatched": 4,
-      "held": 21,
-      "not-review": 3,
-      "catalog-gap": 1,
+      "held-unmatched": 8,
+      "held": 17,
+      "not-review": 4,
       "misfile": 1
     },
     "2024-25": {
-      "misfile": 1,
-      "gap": 1,
-      "not-review": 1,
-      "held": 15,
+      "misfile": 2,
+      "not-review": 3,
+      "held": 12,
       "out-of-window": 1,
-      "catalog-gap": 1,
-      "held-unmatched": 3,
+      "held-unmatched": 5,
       "ambiguous": 1
     },
     "2023-24": {
-      "catalog-gap": 2,
-      "held": 4,
-      "not-review": 3,
-      "ambiguous": 6,
+      "catalog-gap": 3,
+      "held": 2,
+      "not-review": 5,
+      "ambiguous": 4,
       "misfile": 1,
-      "held-unmatched": 2,
-      "gap": 1,
-      "out-of-window": 1
+      "held-unmatched": 4,
+      "gap": 1
     },
     "2022-23": {
-      "ambiguous": 2,
-      "out-of-window": 4,
-      "held": 2,
-      "not-review": 4,
-      "held-unmatched": 1,
+      "not-review": 7,
+      "held": 1,
+      "held-unmatched": 2,
+      "out-of-window": 3,
       "catalog-gap": 4,
-      "gap": 1
+      "ambiguous": 1
     },
     "2021-22": {
-      "catalog-gap": 4,
-      "out-of-window": 6,
-      "held": 10,
-      "not-review": 4,
-      "ambiguous": 2,
-      "held-unmatched": 2,
-      "gap": 1
+      "not-review": 8,
+      "held-unmatched": 3,
+      "out-of-window": 5,
+      "held": 9,
+      "ambiguous": 1,
+      "catalog-gap": 3
     }
   },
   "corpusSide": {
@@ -122,53 +115,17 @@
   },
   "gaps": [
     {
-      "url": "https://www.interestedbystander.com/2025/06/theater-reviews-catching-up-with.html",
-      "headline": "Theater Reviews:  Catching Up With the Enjoyably Country-Flavored “Beau the Musical” and the Always Excellent Jean Smart in “Call Me Izzy;” Being Introduced to the Flamboyant Life of Rob Madge in “My Son’s a Queer (But What Can You Do?)”",
-      "publishDate": "2025-06-20",
+      "url": "https://www.interestedbystander.com/2024/03/theater-reviews-teeth-is-new-musical.html",
+      "headline": "theater reviews teeth is new musical",
+      "publishDate": "2024-03-19",
       "dateSoft": true,
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "call-me-izzy-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.interestedbystander.com/2023/10/theater-review-playwrights-horizons.html",
-      "headline": "Theater Review:  Playwrights Horizons Presents an Excellent and Absorbing Look at the Making of a Rock Album by a Band Resembling Fleetwood Mac (“Stereophonic’s” Version)",
-      "publishDate": "2023-10-29",
-      "dateSoft": true,
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "stereophonic-off-broadway-2023"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.interestedbystander.com/2022/11/theater-review-almost-famous-and-man-of.html",
-      "headline": "theater review almost famous and man of",
-      "publishDate": "2022-11-16",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "almost-famous-2022"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.interestedbystander.com/2022/04/theater-reviews-what-defines-theater.html",
-      "headline": "Theater Reviews: What Defines Theater? The One-Man “The Patsy,” the Collective Voice of “Oratorio for Living Things” or the Huge Cast of Broadway’s “Paradise Square?”",
-      "publishDate": "2022-04-13",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "paradise-square-2022"
+        "teeth-playwrights-horizons-off-broadway-2024"
       ],
       "outOfWindow": [
-        "oratorio-for-living-things-off-broadway-2026"
+        "teeth-off-broadway-2024"
       ]
     }
   ],
@@ -203,6 +160,20 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.interestedbystander.com/2024/12/theater-reviews-eureka-day-hysterically.html",
+      "headline": "theater reviews eureka day hysterically",
+      "publishDate": "2024-12-30",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [
+        "pen-pals-off-broadway-2025"
+      ],
+      "matched": [
+        "eureka-day-2024"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.interestedbystander.com/2024/06/broadway-rewind-looking-back-at-some-of.html",
       "headline": "Broadway Rewind:  Looking Back at Some of Last Season’s Shows, Including the Sufjan Stevens’ Dance Musical, “Illinoise” and Cinderella, by way of Britney Spears, in “Once Upon a One More Time”",
       "publishDate": "2024-06-07",
@@ -222,6 +193,19 @@
     }
   ],
   "heldUnmatched": [
+    {
+      "url": "https://www.interestedbystander.com/2026/10/theater-reviews-lauren-yees-king-of.html",
+      "headline": "theater reviews lauren yees king of",
+      "publishDate": "2026-10-23",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "king-of-the-yees-off-broadway-2026",
+        "memoirs-of-amorous-gentlemen-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
     {
       "url": "https://www.interestedbystander.com/2026/09/theater-reviews-david-greenspan-shines.html",
       "headline": "theater reviews david greenspan shines",
@@ -251,6 +235,36 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.interestedbystander.com/2026/08/theater-review-thirty-years-later-in.html",
+      "headline": "theater review thirty years later in",
+      "publishDate": "2026-08-12",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "an-american-daughter-off-broadway-2026",
+        "cat-cohen-broad-strokes-off-broadway-2026",
+        "the-pass-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "the-years-de-jaren-off-broadway-2027"
+      ]
+    },
+    {
+      "url": "https://www.interestedbystander.com/2026/06/off-broadway-reviews-some-pride-month.html",
+      "headline": "off broadway reviews some pride month",
+      "publishDate": "2026-06-18",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "encores-la-cage-aux-folles-off-broadway-2026",
+        "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026",
+        "jerome-off-broadway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.interestedbystander.com/2026/04/broadway-reviews-august-wilsons-joe.html",
       "headline": "broadway reviews august wilsons joe",
       "publishDate": "2026-04-27",
@@ -260,6 +274,34 @@
         "fallen-angels-2026",
         "joe-turners-come-and-gone-2026",
         "the-balusters-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.interestedbystander.com/2026/03/theater-reviews-mint-theater-presents.html",
+      "headline": "theater reviews mint theater presents",
+      "publishDate": "2026-03-11",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "bigfoot-off-broadway-2026",
+        "spare-parts-off-broadway-2026",
+        "zack-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.interestedbystander.com/2026/02/theater-reviews-off-broadway-explores.html",
+      "headline": "theater reviews off broadway explores",
+      "publishDate": "2026-02-26",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "chinese-republicans-off-broadway-2026",
+        "mother-russia-off-broadway-2026",
+        "the-monsters-off-broadway-2026"
       ],
       "matched": [],
       "outOfWindow": []
@@ -279,35 +321,21 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.interestedbystander.com/2025/09/off-broadway-reviews-two-young-gay-men.html",
-      "headline": "off broadway reviews two young gay men",
-      "publishDate": "2025-09-20",
+      "url": "https://www.interestedbystander.com/2025/11/theater-reviews-three-visionary.html",
+      "headline": "theater reviews three visionary",
+      "publishDate": "2025-11-14",
       "dateSoft": true,
       "via": null,
       "held": [
-        "house-of-mcqueen-off-broadway-2025",
-        "saturday-church-off-broadway-2025"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.interestedbystander.com/2025/04/theater-reviews-tragedy-of-floyd.html",
-      "headline": "theater reviews tragedy of floyd",
-      "publishDate": "2025-04-21",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "all-the-worlds-a-stage-off-broadway-2025",
-        "floyd-collins-2025",
-        "john-proctor-is-the-villain-2025"
+        "the-burning-cauldron-of-fiery-fire-off-broadway-2025",
+        "the-seat-of-our-pants-off-broadway-2025"
       ],
       "matched": [],
       "outOfWindow": []
     },
     {
       "url": "https://www.interestedbystander.com/2025/04/broadway-two-icons-are-celebrated-in.html",
-      "headline": "Broadway:  Two Icons Are Celebrated in Broadway Musicals — Stephen Sondheim Rhapsodized by New and “Old Friends” and Betty “BOOP!” Unleashed Cleverly in 2025 New York City",
+      "headline": "broadway two icons are celebrated in",
       "publishDate": "2025-04-16",
       "dateSoft": true,
       "via": null,
@@ -325,6 +353,48 @@
       "via": null,
       "held": [
         "redwood-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.interestedbystander.com/2025/02/theater-reviews-three-shows-urinetown.html",
+      "headline": "theater reviews three shows urinetown",
+      "publishDate": "2025-02-06",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "english-2025"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "urinetown-2001"
+      ]
+    },
+    {
+      "url": "https://www.interestedbystander.com/2024/11/theater-reviews-capsule-reviews-of-drag.html",
+      "headline": "theater reviews capsule reviews of drag",
+      "publishDate": "2024-11-20",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "a-wonderful-world-the-louis-armstrong-musical-2024",
+        "drag-the-musical-off-broadway-2024",
+        "mama-im-a-big-girl-now-off-broadway-2024",
+        "sunset-boulevard-2024"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.interestedbystander.com/2024/10/theater-reviews-writers-struggle-with.html",
+      "headline": "theater reviews writers struggle with",
+      "publishDate": "2024-10-16",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "mcneal-2024",
+        "yellow-face-2024"
       ],
       "matched": [],
       "outOfWindow": []
@@ -354,6 +424,42 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.interestedbystander.com/2024/01/theater-kelli-ohara-shines-through-dark.html",
+      "headline": "theater kelli ohara shines through dark",
+      "publishDate": "2024-01-30",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "days-of-wine-and-roses-2024"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.interestedbystander.com/2023/05/theater-review-two-romeo-and-juliets.html",
+      "headline": "theater review two romeo and juliets",
+      "publishDate": "2023-09-25",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "and-juliet-2022"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.interestedbystander.com/2023/05/theater-reviews-musicals-about-young.html",
+      "headline": "theater reviews musicals about young",
+      "publishDate": "2023-05-11",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "new-york-new-york-2023"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.interestedbystander.com/2023/03/theater-review-enjoyable-metaphysical.html",
       "headline": "theater review enjoyable metaphysical",
       "publishDate": "2023-03-29",
@@ -366,13 +472,25 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.interestedbystander.com/2022/06/broadway-reviews-ambitious-choreopoem.html",
-      "headline": "broadway reviews ambitious choreopoem",
-      "publishDate": "2022-06-03",
+      "url": "https://www.interestedbystander.com/2022/07/theater-reviews-enjoyable-new-musicals.html",
+      "headline": "theater reviews enjoyable new musicals",
+      "publishDate": "2022-07-28",
       "dateSoft": true,
       "via": null,
       "held": [
-        "the-minutes-2022"
+        "titanique-off-broadway-2022"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.interestedbystander.com/2022/06/theater-review-sarah-silvermans-new.html",
+      "headline": "theater review sarah silvermans new",
+      "publishDate": "2022-06-23",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-bedwetter-off-broadway-2022"
       ],
       "matched": [],
       "outOfWindow": []
@@ -421,21 +539,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.interestedbystander.com/2024/06/theater-review-off-broadways.html",
-      "headline": "Theater Review:  Off-Broadway’s Fascinating “The Fires” Burns Intensely; “What Became of Us” Is a Universal, Immigration Story as Told by Second Generation Siblings; and “Titanic” Sails Magnificently With Its Cast of Dreams",
-      "publishDate": "2024-06-14",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-fires-off-broadway-2024",
-        "what-became-of-us-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "titanic-1997"
-      ]
-    },
-    {
       "url": "https://www.interestedbystander.com/2024/05/theater-merrily-we-roll-along-and.html",
       "headline": "Theater:  \"Merrily We Roll Along\" and \"Stereophonic\" Lead LGBTQ Critics’ Dorian Theater Award Nominations",
       "publishDate": "2024-05-14",
@@ -450,43 +553,6 @@
         "merrily-we-roll-along-1981",
         "stereophonic-off-broadway-2023",
         "merrily-we-roll-along-off-broadway-2022"
-      ]
-    },
-    {
-      "url": "https://www.interestedbystander.com/2024/04/theater-reviews-eclectic-off-broadway.html",
-      "headline": "Theater Reviews:  Eclectic Off-Broadway Productions Include a Magic Show Worthy of Vegas (“Stalker”); a Fully Stocked, One-Person “Hamlet;” and Drag Superstar Charles Busch Battling “Ibsen’s Ghost”",
-      "publishDate": "2024-04-01",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "ghost-the-musical-2012",
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "the-magic-show-1974",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.interestedbystander.com/2024/03/theater-reviews-teeth-is-new-musical.html",
-      "headline": "Theater Reviews: “Teeth” is a New Musical With a Lot to Chew On; “Corruption” Doesn’t Pull Punches Examining the Rupert Murdoch Empire; and in a Bold Play About Israel and Palestine, What Is the Definition of an “Ally?”",
-      "publishDate": "2024-03-19",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "teeth-playwrights-horizons-off-broadway-2024",
-        "corruption-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "empire-the-musical-off-broadway-2024",
-        "teeth-off-broadway-2024"
       ]
     },
     {
@@ -505,45 +571,31 @@
       ]
     },
     {
-      "url": "https://www.interestedbystander.com/2023/07/theater-reviews-three-one-person-shows.html",
-      "headline": "Theater Reviews: Three One-Person Shows Ingratiate Themselves With Audiences Before Bringing Up Themes of Anti-Semitism (“Just for Us”), Drug Addiction (“Triple Threat”) and Indulgent Monologuists (“One Woman Show”)",
-      "publishDate": "2023-07-06",
-      "dateSoft": true,
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "just-for-us-2023",
-        "triple-threat-off-broadway-2023"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.interestedbystander.com/2023/03/theater-review-first-rate-plays-to.html",
-      "headline": "Theater Review:  First-Rate Plays to Catch This Winter: “Wolf Play” at MCC, “black odyssey” at CSC and “The Wanderers” at Roundabout",
-      "publishDate": "2023-03-03",
+      "url": "https://www.interestedbystander.com/2023/09/theater-reviews-20-seconds-is-absorbing.html",
+      "headline": "Theater Reviews: “20 Seconds” Is an Absorbing Solo Show About Transforming Trauma Into a Calling. Also, a Summer Broadway Catch-Up With the Enjoyable “Here Lies Love” and “Back to the Future”",
+      "publishDate": "2023-09-22",
       "dateSoft": true,
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "black-odyssey-off-broadway-2023",
-        "the-wanderers-off-broadway-2023"
+        "back-to-the-future-2023",
+        "here-lies-love-2023"
       ],
       "outOfWindow": []
     },
     {
-      "url": "https://www.interestedbystander.com/2022/06/theater-reviews-gay-pride-month-on.html",
-      "headline": "Theater Reviews:  Gay Pride Month on Stage Weaves Representation Into the Fabrics of “Snow in Midsummer,” “Fat Ham” and “…What the End Will Be”",
-      "publishDate": "2022-06-16",
+      "url": "https://www.interestedbystander.com/2022/11/theater-review-almost-famous-and-man-of.html",
+      "headline": "Theater Review: “Almost Famous” and “A Man of No Importance” Get Fine Musical Adaptations While “You Will Get Sick” Is a Curious Pandemic Play",
+      "publishDate": "2022-11-16",
       "dateSoft": true,
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "snow-in-midsummer-off-broadway-2022",
-        "what-the-end-will-be-off-broadway-2022"
+        "almost-famous-2022",
+        "you-will-get-sick-off-broadway-2022",
+        "a-man-of-no-importance-off-broadway-2022"
       ],
-      "outOfWindow": [
-        "fat-ham-2023"
-      ]
+      "outOfWindow": []
     },
     {
       "url": "https://www.interestedbystander.com/2022/05/broadway-reviews-capsule-reviews.html",
@@ -564,26 +616,6 @@
   ],
   "catalogGaps": [
     {
-      "url": "https://www.interestedbystander.com/2026/05/theater-recipients-of-80th-theatre.html",
-      "headline": "Theater:  Recipients of The 80th Theatre World Awards",
-      "publishDate": "2026-05-08",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.interestedbystander.com/2025/05/theater-recipients-of-79th-theatre.html",
-      "headline": "Theater:  Recipients of The 79th Theatre World Awards",
-      "publishDate": "2025-05-05",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.interestedbystander.com/2024/08/the-interested-bystanders-broadway-fall.html",
       "headline": "the interested bystanders broadway fall",
       "publishDate": "2024-08-29",
@@ -594,9 +626,19 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.interestedbystander.com/2024/05/theater-recipients-of-78th-theatre.html",
-      "headline": "Theater:  Recipients of The 78th Theatre World Awards",
-      "publishDate": "2024-05-14",
+      "url": "https://www.interestedbystander.com/2024/04/theater-reviews-eclectic-off-broadway.html",
+      "headline": "theater reviews eclectic off broadway",
+      "publishDate": "2024-04-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.interestedbystander.com/2023/10/theater-review-playwrights-horizons.html",
+      "headline": "theater review playwrights horizons",
+      "publishDate": "2023-10-29",
       "dateSoft": true,
       "via": null,
       "held": [],
@@ -605,7 +647,7 @@
     },
     {
       "url": "https://www.interestedbystander.com/2022/12/film-new-documentary-broadway-rising.html",
-      "headline": "film new documentary broadway rising",
+      "headline": "Film: The New Documentary, “Broadway Rising,” About Broadway and the Pandemic Shutdown, Reflects on How Lives Have Changed For Theater Workers and Theatergoers",
       "publishDate": "2022-12-27",
       "dateSoft": true,
       "via": null,
@@ -625,7 +667,7 @@
     },
     {
       "url": "https://www.interestedbystander.com/2022/10/theater-review-at-bam-play-provides.html",
-      "headline": "theater review at bam play provides",
+      "headline": "Theater Review:  At BAM, the Play Provides “A Little Life” That Was Absent In Hanya Yanagihara’s Novel",
       "publishDate": "2022-10-28",
       "dateSoft": true,
       "via": null,
@@ -644,18 +686,8 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.interestedbystander.com/2022/08/theater-review-complex-and-memorable.html",
-      "headline": "Theater Review:  A Complex and Memorable Long Journey “On That Day in Amsterdam”",
-      "publishDate": "2022-08-24",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.interestedbystander.com/2022/05/lost-broadway-review-uzo-adubo-has.html",
-      "headline": "Lost Broadway Review: Uzo Adubo Has a Devilishly Good Time in “Clyde’s”",
+      "headline": "lost broadway review uzo adubo has",
       "publishDate": "2022-05-18",
       "dateSoft": true,
       "via": null,
@@ -665,7 +697,7 @@
     },
     {
       "url": "https://www.interestedbystander.com/2022/01/top-new-york-theater-of-2021.html",
-      "headline": "top new york theater of 2021",
+      "headline": "Top New York Theater of 2021",
       "publishDate": "2022-01-08",
       "dateSoft": true,
       "via": null,
@@ -674,8 +706,8 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.interestedbystander.com/2021/10/six-c-joan-marcus-theater-six-brooks.html",
-      "headline": "Theater: Six",
+      "url": "https://www.interestedbystander.com/2021/10/theater-sanctuary-city.html",
+      "headline": "Theater: Sanctuary City",
       "publishDate": "2021-10-09",
       "dateSoft": true,
       "via": null,
@@ -699,28 +731,15 @@
       ]
     },
     {
-      "url": "https://www.interestedbystander.com/2023/09/theater-review-final-shakespeare-in.html",
-      "headline": "Theater Review:  The Final Shakespeare in the Park Production Before a 20-Month Closure Immerses Us into the Brave New World of an Enjoyable “The Tempest”",
-      "publishDate": "2023-09-08",
+      "url": "https://www.interestedbystander.com/2023/03/theater-review-first-rate-plays-to.html",
+      "headline": "theater review first rate plays to",
+      "publishDate": "2023-03-03",
       "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-tempest-1995"
-      ]
-    },
-    {
-      "url": "https://www.interestedbystander.com/2023/06/theater-review-light-in-piazza-is.html",
-      "headline": "Theater Review: “The Light in the Piazza” Is a Triumph for Actress Ruthie Ann Miles as a Woman Haunted by Statues and Stories in 1950s Italy",
-      "publishDate": "2023-07-06",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-light-in-the-piazza-2005",
-        "triumph-off-broadway-2026"
+        "the-first-1981"
       ]
     },
     {
@@ -750,40 +769,8 @@
       ]
     },
     {
-      "url": "https://www.interestedbystander.com/2022/10/theater-review-raisin-in-sun-revival-is.html",
-      "headline": "Theater Review: “A Raisin in the Sun” Revival Is Eclipsed by Director’s Vision",
-      "publishDate": "2022-10-25",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "eclipsed-2016",
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004",
-        "eclipsed-off-broadway-2015"
-      ]
-    },
-    {
-      "url": "https://www.interestedbystander.com/2022/08/theater-reviews-confronting-tragedies.html",
-      "headline": "Theater Reviews:  Confronting Tragedies in “Oresteia” (Greek), “The Butcher Boy” (Community) and “Cat on a Hot Tin Roof” (Drink)",
-      "publishDate": "2022-08-04",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "cat-on-a-hot-tin-roof-2013",
-        "cat-on-a-hot-tin-roof-2008",
-        "cat-on-a-hot-tin-roof-1990",
-        "cat-on-a-hot-tin-roof-1974",
-        "cat-on-a-hot-tin-roof-2003",
-        "cat-on-a-hot-tin-roof-2027"
-      ]
-    },
-    {
       "url": "https://www.interestedbystander.com/2022/07/theater-review-for-this-richard-iii-our.html",
-      "headline": "theater review for this richard iii our",
+      "headline": "Theater Review: For This “Richard III,” Our Kingdom for Danai Gurira",
       "publishDate": "2022-07-12",
       "dateSoft": true,
       "via": null,
@@ -807,7 +794,7 @@
     },
     {
       "url": "https://www.interestedbystander.com/2021/11/my-play-our-house-in-middle-of-our.html",
-      "headline": "My Play: \"Our House (in the middle of our street)\" to be streamed live",
+      "headline": "my play our house in middle of our",
       "publishDate": "2021-11-08",
       "dateSoft": true,
       "via": null,
@@ -831,7 +818,7 @@
     },
     {
       "url": "https://www.interestedbystander.com/2021/09/theater-last-of-love-letters.html",
-      "headline": "THEATER: The Last of the Love Letters",
+      "headline": "theater last of love letters",
       "publishDate": "2021-10-01",
       "dateSoft": true,
       "via": null,

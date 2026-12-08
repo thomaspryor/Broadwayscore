@@ -1,44 +1,44 @@
 {
   "outletId": "wsj",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:51:15.264Z",
+  "generatedAt": "2026-12-08T01:22:13.029Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1500,
-    "inWindow": 1425,
+    "enumerated": 1501,
+    "inWindow": 1426,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held-unmatched": 192,
+      "held-unmatched": 194,
       "gap": 8,
-      "not-review": 1003,
-      "held": 25,
-      "held-other-market": 4,
-      "out-of-window": 163,
+      "not-review": 1001,
+      "held": 26,
+      "held-other-market": 5,
+      "out-of-window": 162,
       "catalog-gap": 25,
       "misfile": 2,
       "ambiguous": 1,
       "held-alt-url": 2
     },
     "viaTitleVariant": {
-      "held": 2,
+      "held": 3,
       "not-review": 5,
       "gap": 1,
       "held-alt-url": 1
     },
-    "recall": 0.73,
-    "recallWithCatalog": 0.435
+    "recall": 0.737,
+    "recallWithCatalog": 0.444
   },
   "seasons": {
     "2025-26": {
-      "held-unmatched": 58,
+      "held-unmatched": 59,
       "gap": 1,
       "not-review": 40,
       "held": 9,
@@ -48,20 +48,20 @@
     },
     "2024-25": {
       "held-other-market": 1,
-      "not-review": 45,
-      "held-unmatched": 42,
-      "out-of-window": 15,
+      "not-review": 44,
+      "held-unmatched": 43,
+      "out-of-window": 14,
       "gap": 1,
       "catalog-gap": 5,
-      "held": 4
+      "held": 5
     },
     "2023-24": {
       "out-of-window": 18,
       "held-unmatched": 36,
-      "not-review": 40,
+      "not-review": 39,
       "gap": 1,
       "catalog-gap": 2,
-      "held-other-market": 1,
+      "held-other-market": 2,
       "held": 7
     },
     "2022-23": {
@@ -86,9 +86,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 511,
+    "rowsInWindow": 517,
     "heldExcludedRows": 0,
-    "notEnumerated": 34,
+    "notEnumerated": 37,
     "noUrl": 1,
     "samples": [
       {
@@ -194,6 +194,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "king-charles-iii-2015",
+        "url": "https://www.wsj.com/articles/king-charles-iii-review-heavy-lies-the-crown-1446501658",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "la-bete-2010",
         "url": "https://online.wsj.com/article/SB10001424052748704361504575551990855593242.html",
         "publishDate": null,
@@ -203,6 +209,12 @@
         "showId": "la-boheme-off-broadway-2025",
         "url": "https://www.wsj.com/opinion/a-transportive-boheme-returns-to-the-met-01f33e89",
         "publishDate": "2025-10-13",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "leap-of-faith-2012",
+        "url": "http://online.wsj.com/article/SB10001424052702304723304577365743095774200.html",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -298,6 +310,12 @@
       {
         "showId": "wolf-hall-parts-one-and-two-2015",
         "url": "http://www.wsj.com/articles/review-of-wolf-hall-now-on-broadway-1428631502",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "you-cant-take-it-with-you-2014",
+        "url": "https://www.wsj.com/articles/you-cant-take-it-with-you-at-the-longacre-theatre-and-indian-ink-at-the-roundabout-theatre-company-1412129418",
         "publishDate": null,
         "why": "not-enumerated"
       }
@@ -475,6 +493,20 @@
     }
   ],
   "heldUnmatched": [
+    {
+      "url": "https://www.wsj.com/articles/inter-alia-review-rosamund-pikes-dilemma-of-law-and-morality-4bd69863",
+      "headline": "inter alia review rosamund pikes dilemma of law and morality 4bd69863",
+      "publishDate": "2026-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "inter-alia-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "inter-alia-2026"
+      ]
+    },
     {
       "url": "https://www.wsj.com/articles/seven-guitars-review-august-wilsons-bluesman-off-broadway-49a75f4e",
       "headline": "seven guitars review august wilsons bluesman off broadway 49a75f4e",
@@ -1610,6 +1642,21 @@
       "matched": [],
       "outOfWindow": [
         "the-brothers-size-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://www.wsj.com/articles/well-ill-let-you-go-review-a-drama-of-disorienting-grief-bubba-weiler-jack-serio-quincy-tyler-bernstine-0796c485",
+      "headline": "well ill let you go review a drama of disorienting grief bubba weiler jack serio quincy tyler bernstine 0796c485",
+      "publishDate": "2025-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "well-ill-let-you-go-off-broadway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "well-ill-let-you-go-off-broadway-2026",
+        "well-ill-let-you-go-off-broadway-2025"
       ]
     },
     {
@@ -3723,18 +3770,6 @@
       ]
     },
     {
-      "url": "https://www.wsj.com/articles/well-ill-let-you-go-review-a-drama-of-disorienting-grief-bubba-weiler-jack-serio-quincy-tyler-bernstine-0796c485",
-      "headline": "well ill let you go review a drama of disorienting grief bubba weiler jack serio quincy tyler bernstine 0796c485",
-      "publishDate": "2025-01-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "well-ill-let-you-go-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.wsj.com/articles/ta-da-review-josh-sharps-neat-trick-at-greenwich-house-theater-a4d02400",
       "headline": "ta da review josh sharps neat trick at greenwich house theater a4d02400",
       "publishDate": "2025-01-01",
@@ -4189,7 +4224,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -5502,7 +5538,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {

@@ -1,26 +1,26 @@
 {
   "outletId": "one-minute-critic",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:38:36.047Z",
+  "generatedAt": "2026-12-08T01:06:40.917Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 254,
-    "inWindow": 254,
+    "enumerated": 259,
+    "inWindow": 259,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 153,
+      "held": 156,
+      "not-review": 40,
+      "held-other-market": 10,
       "held-unmatched": 9,
-      "held-other-market": 8,
-      "out-of-window": 24,
-      "not-review": 39,
+      "out-of-window": 23,
       "held-alt-url": 2,
       "gap": 8,
       "catalog-gap": 11
@@ -30,16 +30,16 @@
       "not-review": 3,
       "held-alt-url": 1
     },
-    "recall": 0.951,
-    "recallWithCatalog": 0.891
+    "recall": 0.952,
+    "recallWithCatalog": 0.893
   },
   "seasons": {
     "2026-27": {
-      "held": 30,
+      "held": 33,
+      "not-review": 2,
+      "held-other-market": 6,
       "held-unmatched": 5,
-      "held-other-market": 4,
-      "out-of-window": 3,
-      "not-review": 1,
+      "out-of-window": 2,
       "held-alt-url": 1
     },
     "2025-26": {
@@ -62,7 +62,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 164,
+    "rowsInWindow": 167,
     "heldExcludedRows": 0,
     "notEnumerated": 2,
     "noUrl": 0,
@@ -416,17 +416,6 @@
       "matched": [],
       "outOfWindow": [
         "small-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://1minutecritic.com/play-on-chicago-shakespeare-review/",
-      "headline": "If music be the food of love, ‘Play On!’ serves the full Harlem buffet",
-      "publishDate": "2026-09-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "play-on-1997"
       ]
     },
     {

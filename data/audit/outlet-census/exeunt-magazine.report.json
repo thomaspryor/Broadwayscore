@@ -1,18 +1,18 @@
 {
   "outletId": "exeunt-magazine",
   "market": "nyc",
-  "generatedAt": "2026-12-01T00:36:29.553Z",
+  "generatedAt": "2026-12-08T01:04:38.019Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 564,
-    "inWindow": 553,
+    "enumerated": 569,
+    "inWindow": 558,
     "undated": 0,
     "meta": {
-      "fetched": 564,
+      "fetched": 569,
       "failed": 0
     }
   },
@@ -20,9 +20,9 @@
   "summary": {
     "counts": {
       "not-review": 69,
-      "held": 308,
+      "held": 314,
       "catalog-gap": 117,
-      "out-of-window": 47,
+      "out-of-window": 46,
       "gap": 4,
       "held-unmatched": 7,
       "held-alt-url": 1
@@ -33,7 +33,7 @@
       "held-alt-url": 1
     },
     "recall": 0.987,
-    "recallWithCatalog": 0.719
+    "recallWithCatalog": 0.722
   },
   "seasons": {
     "2020-21": {
@@ -63,9 +63,9 @@
       "held-unmatched": 1
     },
     "2024-25": {
-      "held": 71,
+      "held": 72,
       "catalog-gap": 25,
-      "out-of-window": 14,
+      "out-of-window": 13,
       "not-review": 12,
       "held-unmatched": 2
     },
@@ -79,15 +79,15 @@
       "held-unmatched": 3
     },
     "2026-27": {
-      "held": 37,
+      "held": 42,
       "held-unmatched": 1,
       "not-review": 3
     }
   },
   "corpusSide": {
-    "rowsInWindow": 441,
+    "rowsInWindow": 452,
     "heldExcludedRows": 0,
-    "notEnumerated": 42,
+    "notEnumerated": 43,
     "noUrl": 0,
     "samples": [
       {
@@ -289,6 +289,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "the-play-that-goes-wrong-2017",
+        "url": "https://exeuntnyc.com/reviews/review-play-goes-wrong/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "the-rose-tattoo-2019",
         "url": "https://exeuntnyc.com/reviews/review-rose-tattoo-american-airlines-theatre/",
         "publishDate": null,
@@ -321,12 +327,6 @@
       {
         "showId": "travesties-2018",
         "url": "https://exeuntnyc.com/reviews/review-travesties/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "true-west-2019",
-        "url": "https://exeuntnyc.com/reviews/review-true-west-american-airlines-theatre/",
         "publishDate": null,
         "why": "not-enumerated"
       }
@@ -1684,7 +1684,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -1713,7 +1714,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -1843,7 +1845,8 @@
         "hamlet-off-broadway-2026",
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024"
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2035,17 +2038,6 @@
       "matched": [],
       "outOfWindow": [
         "steve-burns-alive-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://exeuntnyc.com/reviews/review-well-ill-let-you-go-at-irondale-center/",
-      "headline": "Review: Well, I'll Let You Go at Irondale Center",
-      "publishDate": "2025-08-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "well-ill-let-you-go-off-broadway-2026"
       ]
     },
     {
