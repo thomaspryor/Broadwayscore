@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-08T05:04:23.994Z",
+  "updatedAt": "2026-12-08T07:13:01.550Z",
   "scanned": 5107,
-  "showsWithViolations": 196,
-  "totalViolations": 216,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "showsWithViolations": 197,
+  "totalViolations": 217,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "aladdin-2014::http://perezhilton.com/2014-04-12-aldaddin-broadway-review"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -47,6 +49,7 @@
     "spring-awakening-2015::http://www.ft.com/cms/s/0/9f9f5c18-65c3-11e5-9846-de406ccb37f2.html",
     "on-the-twentieth-century-2015::https://www.newyorktheatreguide.com/reviews/onthe20thcentury15.htm",
     "les-miserables-2014::https://www.stagezine.com/les-miz-returns-amplified-aiming-to-please/",
+    "aladdin-2014::http://perezhilton.com/2014-04-12-aldaddin-broadway-review",
     "beautiful-the-carole-king-musical-2014::http://www.huffingtonpost.com/danny-groner/ibeautifuli-lives-up-to-i_b_4584984.html",
     "annie-2012::https://www.washingtonpost.com/entertainment/theater_dance/review-bullying-and-climate-change-entwine-in-clever-if-there-is-i-havent-found-it-yet/2012/09/20/154bd592-0387-11e2-9132-f2750cd65f97_story.html",
     "the-mountaintop-2011::https://yonkerstribune.typepad.com/yonkers_tribune/2011/10/eye-on-theatre-actors-in-command-by-john-simon.html",
@@ -663,6 +666,21 @@
           "criticName": "David NouNou",
           "url": "https://www.stagezine.com/les-miz-returns-amplified-aiming-to-please/",
           "urlSlug": "les-miz-returns-amplified-aiming-to-please",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "aladdin-2014",
+      "title": "Aladdin",
+      "openingDate": "2014-03-20",
+      "message": "Review URL for perez-hilton/Perez Hilton does not mention show slug (checked: aladdin, disneys-aladdin, disney-aladdin): http://perezhilton.com/2014-04-12-aldaddin-broadway-review",
+      "violations": [
+        {
+          "outletId": "perez-hilton",
+          "criticName": "Perez Hilton",
+          "url": "http://perezhilton.com/2014-04-12-aldaddin-broadway-review",
+          "urlSlug": "2014-04-12-aldaddin-broadway-review",
           "namesOtherShow": null
         }
       ]

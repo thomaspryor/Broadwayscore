@@ -1,12 +1,10 @@
 {
-  "updatedAt": "2026-12-08T05:02:35.329Z",
+  "updatedAt": "2026-12-08T07:11:40.650Z",
   "scanned": 5107,
   "showsWithViolations": 506,
-  "totalViolations": 685,
-  "newSinceLastRun": 1,
-  "newViolationKeys": [
-    "fantasma-off-broadway-2026::bobs-theater-blog--unknown.json"
-  ],
+  "totalViolations": 684,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 10,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -571,7 +569,6 @@
     "the-weir-west-end-2014::observer--emma-john.json",
     "fatal-attraction-west-end-2014::whatsonstage--michael-coveney.json",
     "bakersfield-mist-west-end-2014::guardian--michael-billington.json",
-    "bakersfield-mist-west-end-2014::whatsonstage--michael-coveney.json",
     "the-importance-of-being-earnest-west-end-2014::guardian--michael-billington.json",
     "daytona-west-end-2014::guardian--unknown.json",
     "daytona-west-end-2014::whatsonstage--unknown.json",
@@ -12556,7 +12553,7 @@
       "showId": "bakersfield-mist-west-end-2014",
       "title": "Bakersfield Mist",
       "openingDate": "2014-05-27",
-      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Bakersfield Mist' (3285 chars, textIssues flag set): https://www.theguardian.com/stage/2014/may/27/bakersfield-mist-review-kathleen-turner-ian-mcdiarmid-duchess\nwhatsonstage/Michael Coveney (whatsonstage--michael-coveney.json) SHIPPED but fullText never mentions 'Bakersfield Mist' (303 chars): https://www.whatsonstage.com/london-theatre/reviews/05-2014/bakersfield-mist-review-kathleen-turner-ian-mcdiarmid_34573.html",
+      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Bakersfield Mist' (3285 chars, textIssues flag set): https://www.theguardian.com/stage/2014/may/27/bakersfield-mist-review-kathleen-turner-ian-mcdiarmid-duchess",
       "violations": [
         {
           "filename": "guardian--michael-billington.json",
@@ -12571,22 +12568,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        },
-        {
-          "filename": "whatsonstage--michael-coveney.json",
-          "url": "https://www.whatsonstage.com/london-theatre/reviews/05-2014/bakersfield-mist-review-kathleen-turner-ian-mcdiarmid_34573.html",
-          "outletId": "whatsonstage",
-          "criticName": "Michael Coveney",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -15676,7 +15657,7 @@
       "showId": "juniper-blood-off-west-end-2025",
       "title": "Juniper Blood",
       "openingDate": "2025-08-26",
-      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Juniper Blood' (3386 chars, textIssues flag set): https://www.theguardian.com/stage/2025/aug/27/juniper-blood-review-donmar-warehouse-london\n⚠️  city-am/Unknown (city-am--unknown.json) also too short to assess (0 chars): https://www.cityam.com/juniper-blood-review-at-donmar-warehouse-mike-bartletts-climate-change-play-lacks-heat/",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Juniper Blood' (3386 chars, textIssues flag set): https://www.theguardian.com/stage/2025/aug/27/juniper-blood-review-donmar-warehouse-london",
       "violations": [
         {
           "filename": "guardian--arifa-akbar.json",
@@ -15722,9 +15703,9 @@
     }
   ],
   "triage": {
-    "total": 685,
+    "total": 684,
     "counts": {
-      "excerpt": 117,
+      "excerpt": 116,
       "wrong-production": 10,
       "unresolved": 526,
       "truncated": 32
@@ -22676,10 +22657,10 @@
       },
       {
         "outletId": "whatsonstage",
-        "total": 33,
+        "total": 32,
         "counts": {
           "unresolved": 30,
-          "excerpt": 3
+          "excerpt": 2
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -22744,15 +22725,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "bakersfield-mist-west-end-2014/whatsonstage--michael-coveney.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
