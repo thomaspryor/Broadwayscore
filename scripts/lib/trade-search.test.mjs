@@ -87,7 +87,7 @@ test('update-commercial-data feeds free hits ahead of paid calls: text is prefil
 });
 
 test('title match respects word boundaries and case (Rent is not "current")', () => {
-  const txt = 'The current investors lost money. Investors in Rent were repaid in full. Parent companies lost the most.';
+  const txt = 'The current investors lost money. Investors in Rent were repaid in full. The show closed in 2008. Parent companies lost the most.';
   const s = ts.extractSentences(txt, 'Rent');
   assert.ok(s.every((x) => /Rent/.test(x)), JSON.stringify(s));
   assert.ok(!s.some((x) => /current|Parent/.test(x)));
