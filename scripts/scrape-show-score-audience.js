@@ -22,6 +22,7 @@
 // renders); these SB-primary scripts used to be unmetered, so raise the default.
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
+const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
 const { servesUkPageForUsShow, allowsUkShowScorePage, isUkPageForShow, pageRatingOf, storedRatingMatchesPage } = require('./lib/show-score-canonical');
 const { removeSourceWithTombstone } = require('./lib/reconcile-audience-buzz');
 const fs = require('fs');
@@ -732,7 +733,7 @@ let showFetchFailed = false;
 // BRO-7023: set when the current show's cached page is London's (no NYC page yet). Stamped as
 // showScoreUkPageAt so the gap detector knows the scraper is watching, not stuck.
 let ukPageServed = false;
-// BRO-7474: set when the validated page is live but shows "Be the first to review" (zero ratings).
+// BRO-7474: set when the validated page is live with zero ratings (phrasings: lib/showscore-no-ratings.js, BRO-8990).
 let noRatingsYet = false;
 
 /**
@@ -873,7 +874,7 @@ async function processShow(show, { rediscovered = false } = {}) {
 
     const data = extractAudienceData(html, show.id);
     const metadata = extractMetadata(html);
-    noRatingsYet = !data.score && !/aggregateRating/i.test(html) && /Be the first to review/i.test(html);
+    noRatingsYet = isNoRatingsYetPage(html, data);
 
     if (metadata.runtime) console.log(`  Runtime: ${metadata.runtime}`);
     if (metadata.synopsis) console.log(`  Synopsis: ${metadata.synopsis.slice(0, 80)}...`);
