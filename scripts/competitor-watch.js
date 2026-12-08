@@ -15,7 +15,6 @@
  */
 const fs = require('fs');
 const path = require('path');
-const https = require('https');
 require('./lib/gemini-usage-ledger').install();
 const { fetchPage } = require('./lib/scraper');
 const { extractStructure, buildChurnFilter, diffStructures, looksBroken } = require('./lib/competitor-watch-core');
@@ -25,7 +24,7 @@ const { hasHelpFlag } = require('./lib/cli-help');
 
 // Competitor sites localise by visitor country (Show-Score serves a West End menu to UK
 // visitors). Pin live fetches to the US so a proxy's exit country is never read as a change.
-const LIVE_FETCH_OPTS = { countryCode: 'us' };
+const LIVE_FETCH_OPTS = { countryCode: 'us', skipVerify: false };
 
 const TARGETS = [
   { slug: 'show-score-home', competitor: 'Show-Score', url: 'https://www.show-score.com/' },
@@ -65,7 +64,9 @@ async function waybackUrl(url, ts) {
 
 async function structureOf(url, opts = {}) {
   const r = await fetchPage(url, { skipVerify: true, ...opts });
+  if (r.format && r.format !== 'html') throw new Error(`got ${r.format}, not HTML (${r.source || 'unknown source'})`);
   const s = extractStructure(r.content || '');
+  s.fetchedVia = r.source || 'unknown';
   if (looksBroken(s)) throw new Error(`page did not render usable structure (${r.source || 'unknown source'})`);
   return s;
 }
@@ -82,24 +83,19 @@ function showTitles() {
   }
 }
 
-function callOpenAI(prompt) {
+async function callOpenAI(prompt) {
   // JSON mode: a free-text answer once came back unparseable and the run's findings were lost.
+  // global fetch (not https) so gemini-usage-ledger's install() meters the spend.
   const body = JSON.stringify({ ...openaiChatBody({ model: GPT4O, temperature: 0.1, maxTokens: null, messages: [{ role: 'user', content: prompt }] }), response_format: { type: 'json_object' } });
-  return new Promise((resolve, reject) => {
-    const req = https.request('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-    }, (res) => {
-      let d = '';
-      res.on('data', (c) => (d += c));
-      res.on('end', () => {
-        if (res.statusCode !== 200) return reject(new Error(`OpenAI HTTP ${res.statusCode}: ${d.slice(0, 200)}`));
-        try { resolve(JSON.parse(d).choices?.[0]?.message?.content || ''); } catch (e) { reject(e); }
-      });
-    });
-    req.setTimeout(180000, () => req.destroy(new Error('OpenAI timeout after 180s')));
-    req.on('error', reject);
-    req.end(body);
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+    body, signal: AbortSignal.timeout(180000),
   });
+  const d = await res.text();
+  if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}: ${d.slice(0, 200)}`);
+  const choice = JSON.parse(d).choices?.[0];
+  if (choice?.finish_reason === 'length') throw new Error('OpenAI answer cut off at the output limit');
+  return choice?.message?.content || '';
 }
 
 function prompt(pages) {
@@ -116,7 +112,7 @@ ${JSON.stringify(pages)}`;
 
 function toMarkdown(report) {
   const lines = [`# Competitor watch: ${report.baselineLabel} vs ${report.runAt.slice(0, 10)}`, ''];
-  for (const p of report.pages) lines.push(`- ${p.competitor} (${p.url}): ${p.error ? `ERROR ${p.error}` : `${p.rawChanges} raw changes${p.baselineTimestamp ? `, baseline ${p.baselineTimestamp}` : ''}`}`);
+  for (const p of report.pages) lines.push(`- ${p.competitor} (${p.url}): ${p.error ? `ERROR ${p.error}` : `${p.rawChanges} raw changes${p.baselineTimestamp ? `, baseline ${p.baselineTimestamp}` : ''}${p.fetchedVia ? `, via ${p.fetchedVia.baseline} / ${p.fetchedVia.live}` : ''}`}`);
   lines.push('', `## Meaningful changes (${report.analysis?.changes?.length || 0})`, '');
   for (const c of report.analysis?.changes || []) {
     lines.push(`### ${c.competitor}: ${c.page}`, `Observed: ${c.observed}`, `Inferred (${c.confidence}): ${c.inferred}`, `For us: ${c.implication}`, '');
@@ -133,6 +129,7 @@ async function main() {
   const dry = !!arg('dry-run');
   const baseline = arg('baseline', 'wayback:' + new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10).replace(/-/g, ''));
   const out = arg('out', null);
+  if (out === true || baseline === true) { console.error('--out and --baseline need a value'); return 2; }
   const repoRoot = path.resolve(__dirname, '..');
   if (out && (path.resolve(out) === repoRoot || path.resolve(out).startsWith(repoRoot + path.sep))) {
     console.error('--out must be outside the repo (snapshots are not tracked data)');
@@ -158,8 +155,7 @@ async function main() {
   for (const t of fromReport ? [] : TARGETS) {
     const page = { ...t };
     try {
-      const after = await structureOf(t.url, LIVE_FETCH_OPTS);
-      snapshots[t.slug] = after;
+      // Find the baseline first so a missing one never costs a paid live fetch.
       let before;
       if (String(baseline).startsWith('wayback:')) {
         const w = await waybackUrl(t.url, String(baseline).slice(8));
@@ -170,7 +166,10 @@ async function main() {
       } else {
         before = JSON.parse(fs.readFileSync(path.join(baseline, 'snapshots', `${t.slug}.json`), 'utf8'));
       }
+      const after = await structureOf(t.url, LIVE_FETCH_OPTS);
+      page.fetchedVia = { baseline: before.fetchedVia || 'unknown', live: after.fetchedVia };
       const d = diffStructures(before, after, isChurn);
+      snapshots[t.slug] = after; // only a cleanly compared page becomes the next baseline
       page.rawChanges = d.total;
       page.diff = d.changes;
     } catch (e) {
@@ -183,19 +182,29 @@ async function main() {
   const capped = (p) => {
     // Keep each page's diff whole but bounded, instead of cutting the combined JSON mid-object.
     const diff = {};
-    for (const [sec, v] of Object.entries(p.diff || {})) diff[sec] = { added: v.added.slice(0, 40), removed: v.removed.slice(0, 40) };
+    for (const [sec, v] of Object.entries(p.diff || {})) {
+      const added = v.added || [], removed = v.removed || [];
+      diff[sec] = { added: added.slice(0, 40), removed: removed.slice(0, 40) };
+      const cut = Math.max(0, added.length - 40) + Math.max(0, removed.length - 40);
+      if (cut) { diff[sec].omitted = cut; p.truncated = (p.truncated || 0) + cut; }
+    }
     return diff;
   };
   const withDiff = pages.filter((p) => p.rawChanges);
   const errored = pages.filter((p) => p.error);
-  if (dry) { console.log(`[competitor-watch] dry run: ${withDiff.length} page(s) with changes, no LLM call, nothing written`); return 0; }
+  if (dry) { console.log(`[competitor-watch] dry run: ${withDiff.length} page(s) with changes, no LLM call, nothing written`); return errored.length ? 1 : 0; }
   if (withDiff.length) {
     if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set');
     const text = await callOpenAI(prompt(withDiff.map((p) => ({ competitor: p.competitor, page: p.slug, url: p.url, diff: capped(p) }))));
-    try { report.analysis = JSON.parse(text.replace(/^```(json)?|```$/gm, '').trim()); } catch {
+    try {
+      report.analysis = JSON.parse(text.replace(/^```(json)?|```$/gm, '').trim());
+      if (!Array.isArray(report.analysis.changes)) throw new Error('no changes array');
+    } catch {
       report.analysis = { changes: [], failed: true, notes: 'ANALYSIS FAILED, LLM output did not parse: ' + text.slice(0, 300) };
     }
   } else report.analysis = { changes: [], notes: errored.length ? '' : 'No structural changes found.' };
+  const cutPages = pages.filter((p) => p.truncated);
+  if (cutPages.length) report.analysis.notes = `${cutPages.map((p) => `${p.slug}: ${p.truncated}`).join(', ')} diff item(s) were not shown to the analysis (40 per section cap). ${report.analysis.notes || ''}`.trim();
   if (errored.length) report.analysis.notes = `${errored.length} of ${pages.length} page(s) could not be compared, so this report is incomplete. ${report.analysis.notes || ''}`.trim();
   if (out) {
     fs.mkdirSync(path.join(out, 'snapshots'), { recursive: true });
