@@ -1223,6 +1223,10 @@ jobs:
         env:
           SHOWS: ${{ steps.find.outputs.shows }}
           # Union-merge the append-only spend ledger on push conflicts
+          # NYT review pages are read through Browserbase first (BRO-9035).
+          BROWSERBASE_API_KEY: ${{ secrets.BROWSERBASE_API_KEY }}
+          BROWSERBASE_PROJECT_ID: ${{ secrets.BROWSERBASE_PROJECT_ID }}
+          BROWSERBASE_KILL_SWITCH: ${{ vars.BROWSERBASE_KILL_SWITCH }}
           # (reconcile-coverage.js requires it for scraper-spend-ledger.jsonl).
           PUSH_RECONCILE_MERGED_JSON: '1'
           SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}

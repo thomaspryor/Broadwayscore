@@ -12,6 +12,7 @@ const { leaseSkipReason } = require('./opening-night-lane/lease-guard');
 const { safeWriteReview } = require('./review-write-guard');
 const { recoverScoreFromHtml, existingHasScoreSignal } = require('./ingest-html-score');
 const { setExtractedScore } = require('./score-routing');
+const { isPlaceholderByline } = require('./placeholder-byline');
 
 function needsEmptyBodyRetry(review) {
   return !!review && (!review.fullText || (typeof review.fullText === 'string' && !review.fullText.trim()))
@@ -55,6 +56,49 @@ function recoveryPatch(review, result, show, now = new Date().toISOString()) {
     ...(publishDate && !review.publishDate ? { publishDate } : {}),
     ...publishedStarPatch(review, result.content, fullText, show),
   };
+}
+
+// The same page names the critic. An unnamed record ("Unknown", outlet
+// placeholder) recovered here used to keep its placeholder until the
+// 4x/day backfill-unknown-critics run re-fetched the page, so an opening-night
+// TheaterMania review showed as "TheaterMania Staff" for hours (BRO-9035).
+// Same reader and cast/creative veto as collect-review-texts' 1B-iii
+// enrichment; never replaces a real name or a manual one. Called by the sweep
+// only: recoveryPatch stays body-only because replay-pending-bylines judges the
+// byline itself before rebuilding a pending stub from that patch.
+function pageBylinePatch(review, html, fullText, show) {
+  if (review.criticNameManual || review._locked) return {};
+  if (!isPlaceholderByline(review.criticName || '', review.outlet || review.outletId)) return {};
+  let name = null;
+  try {
+    const { readPageBylineForShow } = require('./page-byline-for-show');
+    const excludeNames = [...(show.cast || []), ...(show.creativeTeam || [])].map(c => c && c.name).filter(Boolean);
+    const outletId = review.outletId && review.outletId !== 'unknown' ? review.outletId : undefined;
+    name = readPageBylineForShow({ html, text: fullText, url: review.url, outletId, excludeNames,
+      publishDate: review.publishDate }).criticName;
+  } catch { name = null; }
+  if (!name || isPlaceholderByline(name, review.outlet || review.outletId)) return {};
+  const { isNotACriticName } = require('./byline-extraction');
+  if (isNotACriticName(name)) return {};
+  // As 1B-iii does: a byline mismatch judged against "Unknown" is stale.
+  return { criticName: name, criticEnrichedFrom: 'text-retry-html',
+    misattributedFullText: undefined, extractedByline: undefined, expectedCritic: undefined };
+}
+
+// A record named by the patch moves from outlet--unknown.json to
+// outlet--<critic>.json, as backfill-unknown-critics does. Taken target: keep
+// the file where it is (the rebuild reads criticName, not the file name).
+function renameForNamedCritic(filepath, record) {
+  const { normalizeOutlet, normalizeCritic } = require('./review-normalization');
+  const { safeRenameReview } = require('./review-write-guard');
+  const next = path.join(path.dirname(filepath), `${normalizeOutlet(record.outletId || 'unknown')}--${normalizeCritic(record.criticName)}.json`);
+  if (next === filepath) return filepath;
+  if (fs.existsSync(next)) {
+    console.log(`[text-retry] ${path.basename(next)} already exists; ${path.basename(filepath)} keeps its name (criticName is set)`);
+    return filepath;
+  }
+  const r = safeRenameReview(filepath, next, { newData: record });
+  return r && r.wrote ? next : filepath;
 }
 
 // The page this patch was built from also carries the critic's printed star
@@ -138,6 +182,7 @@ async function retryEmptyBodyReviews({ root, shows, showIds, dryRun = false, lim
     try {
       const result = await fetchPage(review.url);
       patch = recoveryPatch(review, result, showById.get(id), attemptedAt);
+      if (patch) Object.assign(patch, pageBylinePatch(review, result.content, patch.fullText, showById.get(id)));
     } catch {
       // Do not log provider errors: they can contain credential-bearing request URLs.
     }
@@ -150,11 +195,22 @@ async function retryEmptyBodyReviews({ root, shows, showIds, dryRun = false, lim
       if (existingHasScoreSignal(current) || current.originalScoreCleared === true) {
         for (const k of PUBLISHED_STAR_FIELDS) delete patch[k];
       }
+      // Likewise a name another writer gave the record meanwhile wins.
+      if (patch.criticName && (current.criticNameManual || current._locked
+        || !isPlaceholderByline(current.criticName || '', current.outlet || current.outletId))) {
+        for (const k of ['criticName', 'criticEnrichedFrom', 'misattributedFullText', 'extractedByline', 'expectedCritic']) delete patch[k];
+      }
       const recovered = { ...current, ...patch, needsTextRetry: false };
+      for (const k of Object.keys(recovered)) if (recovered[k] === undefined) delete recovered[k];
       const result = safeWriteReview(filepath, recovered);
       if (result.wrote && !result.autoFlaggedWrongProduction) {
         summary.recovered++;
-        log(`[text-retry] recovered ${id}/${file}: ${patch.fullText.length} chars, ${patch.contentTier}`);
+        let named = '';
+        if (patch.criticName) {
+          const moved = renameForNamedCritic(filepath, JSON.parse(fs.readFileSync(filepath, 'utf8')));
+          named = `, critic ${patch.criticName}${moved !== filepath ? ` (now ${path.basename(moved)})` : ''}`;
+        }
+        log(`[text-retry] recovered ${id}/${file}: ${patch.fullText.length} chars, ${patch.contentTier}${named}`);
       } else {
         summary.failed++;
         log(`[text-retry] recovery refused by write guard: ${id}/${file}`);
@@ -169,4 +225,4 @@ async function retryEmptyBodyReviews({ root, shows, showIds, dryRun = false, lim
   return summary;
 }
 
-module.exports = { needsEmptyBodyRetry, markEmptyBodyForRetry, recoveryPatch, retryEmptyBodyReviews };
+module.exports = { needsEmptyBodyRetry, markEmptyBodyForRetry, recoveryPatch, pageBylinePatch, retryEmptyBodyReviews };

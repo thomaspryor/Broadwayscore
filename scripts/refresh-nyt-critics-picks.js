@@ -56,7 +56,7 @@ const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { findUnpickedNytUrls, readShowReviews, canonicalPickUrl } = require('./lib/nyt-pick-refresh-needed');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const {
-  selectUrlsToCheck, classifyReviewPages, recordChecks,
+  selectUrlsToCheck, classifyReviewPages, recordChecks, looksLikeArticlePage,
 } = require('./lib/nyt-review-page-pick');
 
 const OUTPUT_PATH = path.join(__dirname, '../data/nyt-critics-picks.json');
@@ -296,12 +296,65 @@ function findUnpickedCandidates(pickUrls, now = new Date()) {
   return findUnpickedNytUrls({ shows, pickUrls, now });
 }
 
-async function fetchReviewPage(url) {
-  if (!_scraper) _scraper = require('./lib/scraper');
-  const result = await _scraper.fetchPage(url);
-  const content = (result && (result.content || result.html)) || '';
-  if (!content) throw new Error('empty response');
-  return content;
+// NYT blocks the fetchPage() chain (Scrapingdog 400/500, ScrapingBee 500,
+// Playwright challenge page): on Saigon (2026-12-08) both passes failed while
+// collect-review-texts read the same page through its Browserbase tier (a late
+// tier there, after the free ones). This pass reads at most MAX_URLS_PER_RUN
+// pages a run, so it goes to Browserbase first and keeps fetchPage() as the
+// fallback (BRO-9035). Each URL gets at most 2 verdicts and 4 failed tries
+// (nyt-review-page-pick.js); createBbSession enforces the daily caps and the
+// kill switch.
+async function fetchWithBrowserbase(url, { env = process.env } = {}) {
+  if (!env.BROWSERBASE_API_KEY || !env.BROWSERBASE_PROJECT_ID) throw new Error('Browserbase not configured');
+  const { chromium } = require('playwright');
+  const { createBbSession } = require('./lib/browserbase-session');
+  const session = await createBbSession({
+    apiKey: env.BROWSERBASE_API_KEY, projectId: env.BROWSERBASE_PROJECT_ID,
+    caller: 'refresh-nyt-critics-picks.js', purpose: "NYT Critic's Pick label check",
+    host: new URL(url).hostname, url, category: 'review-text',
+    body: { browserSettings: { solveCaptchas: true } },
+  });
+  const browser = await chromium.connectOverCDP(session.connectUrl);
+  try {
+    const context = browser.contexts()[0] || await browser.newContext();
+    const page = context.pages()[0] || await context.newPage();
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForSelector('[data-testid="headline"]', { timeout: 15000 }).catch(() => {});
+    return await page.content();
+  } finally {
+    await browser.close().catch(() => {});
+  }
+}
+
+async function fetchReviewPage(url, { browserbase = fetchWithBrowserbase, fetchPage = null } = {}) {
+  const errors = [];
+  try {
+    const html = await browserbase(url);
+    if (looksLikeArticlePage(html, url)) {
+      console.log(`    review page read via Browserbase: ${url}`);
+      return html;
+    }
+    errors.push('browserbase: page is not the article');
+  } catch (err) {
+    errors.push(`browserbase: ${err && err.message ? err.message : err}`);
+  }
+  try {
+    let fp = fetchPage;
+    if (!fp) {
+      if (!_scraper) _scraper = require('./lib/scraper');
+      fp = _scraper.fetchPage;
+    }
+    const result = await fp(url);
+    const content = (result && (result.content || result.html)) || '';
+    if (content) {
+      console.log(`    review page read via fetchPage (${errors.join('; ')}): ${url}`);
+      return content;
+    }
+    errors.push('fetchPage: empty response');
+  } catch (err) {
+    errors.push(`fetchPage: ${err && err.message ? err.message : err}`);
+  }
+  throw new Error(errors.join('; '));
 }
 
 /**
@@ -343,7 +396,7 @@ async function reviewPagePass({ urls, pageState, budget, argv, now = new Date(),
   };
 }
 
-module.exports = { extractReviewUrls, looksLikeSpotlightPage, evaluateScrape, mergePicks, parseMaxPages, parseReviewUrlArgs, reviewPagePass, MAX_NEW_PER_RUN, MAX_PAGES };
+module.exports = { fetchReviewPage, extractReviewUrls, looksLikeSpotlightPage, evaluateScrape, mergePicks, parseMaxPages, parseReviewUrlArgs, reviewPagePass, MAX_NEW_PER_RUN, MAX_PAGES };
 
 if (require.main === module) {
   main().catch(err => {
