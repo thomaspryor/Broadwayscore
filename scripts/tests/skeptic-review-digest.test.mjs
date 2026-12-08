@@ -65,9 +65,19 @@ test('BRO-7872: digest shows ship-check skeptic outcomes (runs, gaps found/answe
     { sessionId: 'c', recordedAt: '2026-11-19T11:00:00Z', gates: {}, skeptic: { runs: 0, gapsFound: 0, gapsAnswered: 0, errors: 0 } },
     { sessionId: 'old', recordedAt: '2026-11-01T12:00:00Z', skeptic: { runs: 9, gapsFound: 9, gapsAnswered: 0, errors: 0 } },
   ];
-  assert.deepEqual(skepticOutcomesFromRetro(rows, now), { sessions: 2, runs: 4, gapsFound: 4, gapsAnswered: 2, gapsRanBeforeLastEdit: 1, errors: 1, sessionsWithUnanswered: 1 }, 'latest row per session (a row without gapsRanBeforeLastEdit reads as 0)');
+  assert.deepEqual(skepticOutcomesFromRetro(rows, now), { sessions: 2, runs: 4, gapsFound: 4, gapsAnswered: 2, gapsRanBeforeLastEdit: 1, gapsUnrunnable: 0, errors: 1, sessionsWithUnanswered: 1 }, 'latest row per session (a row without gapsRanBeforeLastEdit reads as 0)');
   assert.match(computeSkepticFromRetro(rows, now).message, /ship-check skeptic runs: 4 runs in 2 sessions, 4 gaps found, 2 answered \(1 sessions left gaps unanswered; 1 "ran" answers older than a later code edit\), 1 errors/);
   assert.match(computeSkepticReviewDigest([], skepticOutcomesFromRetro(rows, now)).message, /4 gaps found, 2 answered/);
   assert.doesNotMatch(computeSkepticReviewDigest([]).message, /ship-check skeptic/, 'log-only call unchanged');
   assert.ok(healthSrc.includes('skepticOutcomesFromRetro'), 'health-check log path no longer reports outcomes');
+});
+
+test('BRO-8998: a gap with no runnable check is not counted as left unanswered', () => {
+  const now = Date.parse('2026-12-08T12:00:00Z');
+  const rows = [{ sessionId: 'u', recordedAt: '2026-12-08T11:00:00Z', gates: {}, skeptic: { runs: 1, gapsFound: 2, gapsAnswered: 1, gapsUnrunnable: 1, errors: 0 } }];
+  const { skepticOutcomesFromRetro } = require('../lib/skeptic-review-digest.js');
+  const o = skepticOutcomesFromRetro(rows, now);
+  assert.equal(o.sessionsWithUnanswered, 0);
+  assert.equal(o.gapsUnrunnable, 1);
+  assert.match(computeSkepticReviewDigest([], o).message, /1 had no runnable check/);
 });

@@ -881,6 +881,7 @@ test('BRO-8998: a listed gap whose check cannot run (made-up flag, unsafe write)
   const cov = evaluateCoverage(events);
   assert.deepEqual(cov.unansweredGaps.map((g) => g.n), [3], 'only the gap with a runnable check needs an answer');
   assert.equal(cov.unansweredGaps[0].check, 'node --test scripts/lib/recheck-stamp.test.mjs', 'the repaired path is what the session is told to run');
+  assert.deepEqual(cov.unrunnableGaps, [1, 2], 'the dropped gaps are listed as not runnable, not silently lost');
   const run = tool('Bash', { command: 'node --test scripts/lib/recheck-stamp.test.mjs' });
   assert.deepEqual(evaluateCoverage([...events, ...ev(run), text('GAP 3: ran node --test scripts/lib/recheck-stamp.test.mjs')]).unansweredGaps, []);
   assert.deepEqual(evaluateCoverage(events, { env: { SKEPTIC_CHECK_VALIDATE_DISABLE: '1' } }).unansweredGaps.map((g) => g.n), [1, 2, 3], 'kill switch');

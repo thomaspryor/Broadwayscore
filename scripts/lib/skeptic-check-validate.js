@@ -59,19 +59,37 @@ function nodeScript(toks, at) {
   return { script: null, scriptAt: -1 };
 }
 
-const READ_VERBS = new Set(['find', 'get', 'show', 'list', 'view', 'search', 'status', '--probe', '--help', '-h']);
+const READ_VERBS = new Set(['find', 'get', 'show', 'list', 'view', 'search', 'status', '--probe', '--list', '--help', '-h']);
+/** First non-option word after `git`/`gh` (skips `-C dir`, `-c k=v`, `--git-dir=x`, `-R repo`). */
+function subcommand(toks, at) {
+  for (let i = at + 1; i < toks.length; i++) {
+    const v = toks[i].v;
+    if (/^(?:-C|-c|-R|--repo)$/.test(v)) { i++; continue; }
+    if (v.startsWith('-')) continue;
+    return { word: v, at: i };
+  }
+  return { word: '', at: toks.length };
+}
 /** Why running this segment would change something outside the container, or null. */
 function unsafeReason(seg, toks, at) {
   if (/\bapi\.linear\.app\b/.test(seg) && !/^\s*(?:grep|rg|cat|echo)\b/.test(seg)) return 'it would call the Linear API';
   if (/\bapi\.resend\.com\b|\/broadcasts\b[^\s]*\/send\b/.test(seg)) return 'it would send email';
   const cmd = toks[at]?.v || '';
   const base = path.basename(cmd);
-  if (base === 'git' && toks[at + 1]?.v === 'push') return 'it would push to GitHub';
-  if (base === 'gh' && /\b(?:workflow run|pr merge|pr create|issue create|release create)\b/.test(toks.slice(at + 1).map((t) => t.v).join(' '))) return 'it would change GitHub';
-  if (base === 'gh' && toks[at + 1]?.v === 'api' && toks.some((t) => /^(?:-X|--method)$/.test(t.v)) && toks.some((t) => /^(?:POST|PUT|PATCH|DELETE)$/i.test(t.v))) return 'it would change GitHub';
+  if (base === 'git' && subcommand(toks, at).word === 'push') return 'it would push to GitHub';
+  if (base === 'gh') {
+    const sub = subcommand(toks, at);
+    const rest = toks.slice(sub.at).map((t) => t.v).join(' ');
+    if (/^(?:workflow run|run (?:rerun|cancel)|pr (?:merge|create|close|comment|edit|review|ready|reopen)|issue (?:create|close|comment|edit|reopen)|release (?:create|edit|delete)|repo (?:create|delete|edit)|secret|variable)\b/.test(rest)) return 'it would change GitHub';
+    // `gh api` sends a POST as soon as it has a field or a body, not only with an explicit -X.
+    if (sub.word === 'api' && toks.some((t, i) => (/^(?:-X|--method)$/.test(t.v) && /^(?:POST|PUT|PATCH|DELETE)$/i.test(toks[i + 1]?.v || '')) || /^(?:-f|-F|--field|--raw-field|--input)$/.test(t.v) || /^--(?:field|raw-field|input|method)=/.test(t.v) && !/^--method=GET$/i.test(t.v))) return 'it would change GitHub';
+  }
   if ((base === 'vercel' && /\b(?:deploy|--prod|promote|alias|redeploy)\b/.test(seg)) || (base === 'supabase' && /\b(?:db push|functions deploy)\b/.test(seg))) return 'it would deploy';
   if (base === 'curl') {
-    const write = toks.some((t, i) => (/^(?:-X|--request)$/.test(t.v) && /^(?:POST|PUT|PATCH|DELETE)$/i.test(toks[i + 1]?.v || '')) || /^-X(?:POST|PUT|PATCH|DELETE)$/i.test(t.v) || /^(?:-d|--data|--data-raw|--data-binary|--json|-F|--form)$/.test(t.v) || /^--data(?:-raw|-binary)?=/.test(t.v));
+    const write = toks.some((t, i) => (/^(?:-X|--request)$/.test(t.v) && /^(?:POST|PUT|PATCH|DELETE)$/i.test(toks[i + 1]?.v || ''))
+      || /^-[a-zA-Z]*X(?:POST|PUT|PATCH|DELETE)$/i.test(t.v) || /^--request=(?:POST|PUT|PATCH|DELETE)$/i.test(t.v)
+      || /^-[a-zA-Z]*[dFT]$/.test(t.v) || /^-[a-zA-Z]*[dFT]./.test(t.v) && !/^-[a-zA-Z]*X/.test(t.v)
+      || /^--(?:data|data-raw|data-binary|data-urlencode|data-ascii|json|form|form-string|upload-file)(?:=|$)/.test(t.v));
     if (write) return 'it would send data to a live service (writes or spends money)';
   }
   if (base === 'node' || base === 'npx' || base === 'bash' || base === 'sh' || /\.(?:m?js|cjs|sh)$/.test(base)) {
@@ -79,7 +97,7 @@ function unsafeReason(seg, toks, at) {
     const sb = path.basename(String(script || ''));
     const verb = toks.find((t, i) => i > at && toks[i - 1]?.v === script)?.v;
     if (sb === 'record-owner-answer.js') return 'it would record an owner answer';
-    if (/^linear-(?:brain|session|next)\.js$/.test(sb) && !READ_VERBS.has(verb)) return 'it would write to Linear';
+    if (/^linear-(?:brain|session|next)\.js$/.test(sb) && !READ_VERBS.has(verb) && !toks.some((t) => t.v === '--dry-run')) return 'it would write to Linear';
     if (sb === 'notion-tasks-sync.js') return 'it would write to the board';
     if (sb === 'visual-approval.js' && verb === 'request') return 'it would ask the owner for an approval';
     if (/^send-[\w-]*\.js$/.test(sb) || /broadcast/.test(sb)) return 'it would send email';
@@ -159,6 +177,8 @@ function validateCheck(check, opts = {}) {
   if (!text || env.SKEPTIC_CHECK_VALIDATE_DISABLE === '1') return { status: 'ok', check: text };
   const root = opts.root || process.cwd();
   const io = { ...realFs, ...opts };
+  // Not this repo's checkout (a parent folder, another repo): paths cannot be judged, so only the safety rules apply.
+  const pathsJudged = io.exists(path.join(root, 'scripts'));
   // A backticked command inside prose ("Run `node x.js` and confirm ...") is what gets judged.
   const cmds = [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
   const looksLikeCommand = /^(?:[A-Z_]+=\S+\s+)*(?:node|npx|npm|bash|sh|git|gh|curl|grep|rg|cat|ls|jq|python3?|cd|tsc|vercel|supabase)\b/.test(text);
@@ -173,7 +193,7 @@ function validateCheck(check, opts = {}) {
     for (const raw of prose.split(/\s+/)) {
       const v = raw.replace(/^[("'[]+|[)"'\],.;:!?]+$/g, '');
       const pm = PATH_RE.exec(v);
-      if (!pm || /[*?$<{]/.test(v) || io.exists(path.join(root, pm[1]))) continue;
+      if (!pm || !pathsJudged || /[*?$<{]/.test(v) || io.exists(path.join(root, pm[1]))) continue;
       const hits = basenameIndex(root, io.listDir).get(path.basename(pm[1])) || [];
       if (hits.length !== 1) return { status: 'dropped', check: text, reason: 'it names a file that does not exist' };
       out = out.split(v).join(hits[0]);
@@ -182,16 +202,22 @@ function validateCheck(check, opts = {}) {
   }
   if (!judged.length) return repaired ? { status: 'repaired', check: out } : { status: 'not-a-command', check: text };
   for (const cmd of judged) {
-    let cdSeen = false;
-    for (const rawSeg of splitUnquoted(cmd)) {
+    let base = root; // where relative paths resolve; null once a `cd` goes somewhere this cannot follow
+    for (const rawSeg of splitUnquoted(cmd, { newline: true, background: true })) {
       const seg = rawSeg.trim();
       if (!seg) continue;
       const toks = tokens(seg);
       const at = commandStart(toks);
-      if (toks[at]?.v === 'cd') { cdSeen = true; continue; }
+      if (toks[at]?.v === 'cd') {
+        const dest = toks[at + 1]?.v || '';
+        // A relative `cd scripts` is followed; an absolute, home or variable target is not (nothing after it is judged).
+        base = base && dest && !/^[/~$-]/.test(dest) && !/[*?$]/.test(dest) ? path.join(base, dest) : null;
+        continue;
+      }
       const unsafe = unsafeReason(seg, toks, at);
       if (unsafe) return { status: 'dropped', check: text, reason: unsafe };
-      if (cdSeen) continue; // relative paths after a `cd` are not repo-root paths
+      if (!pathsJudged || !base) continue;
+      const moved = base !== root;
       const cmdWord = path.basename(toks[at]?.v || '');
       let patternSkipped = !/^(?:grep|rg|sed|awk)$/.test(cmdWord);
       for (let i = at + 1; i < toks.length; i++) {
@@ -204,7 +230,8 @@ function validateCheck(check, opts = {}) {
         const pm = PATH_RE.exec(t.v);
         if (!pm) continue;
         const rel = pm[1];
-        if (io.exists(path.join(root, rel))) continue;
+        if (io.exists(path.join(base, rel))) continue;
+        if (moved) return { status: 'dropped', check: text, reason: 'it names a file that does not exist' };
         const hits = basenameIndex(root, io.listDir).get(path.basename(rel)) || [];
         if (hits.length !== 1) return { status: 'dropped', check: text, reason: hits.length ? 'it names a file that does not exist (several files share that name)' : 'it names a file that does not exist' };
         out = out.split(t.v).join(hits[0]);
@@ -214,7 +241,10 @@ function validateCheck(check, opts = {}) {
       // Flags of `node <script>`: each long flag must be one the script (or a file it imports) mentions.
       if (cmdWord === 'node') {
         const { script, scriptAt } = nodeScript(toks, at);
-        const sm = script && PATH_RE.exec(script);
+        // After `cd scripts`, `node lib/x.js` is scripts/lib/x.js: judge it from the repo root.
+        const fromRoot = script && moved ? path.relative(root, path.join(base, script)) : script;
+        if (moved && script && /\.(?:m?[jt]sx?|cjs)$/.test(script) && !fromRoot.startsWith('..') && !io.exists(path.join(root, fromRoot))) return { status: 'dropped', check: text, reason: 'it names a file that does not exist' };
+        const sm = fromRoot && PATH_RE.exec(fromRoot);
         if (sm && SOURCE_EXT_RE.test(sm[1])) {
           const flags = [];
           for (let i = scriptAt + 1; i < toks.length; i++) {

@@ -234,12 +234,14 @@ export function evaluateCoverage(events, { requireBuild = false, now = new Date(
   // BRO-7872: each material gap in the latest skeptic report needs an answer (a command that ran, or a concrete reason).
   // Kept apart from `missing` so each caller can say what to do (re-running /ship-check would only renumber the gaps).
   let unansweredGaps = [];
+  let unrunnableGaps = [];
   let ranBeforeLastEdit = null; // BRO-7887 advisory: only measured when the caller passes editIndices
   if (skeptic.length && env.SKEPTIC_GAP_ANSWERS_DISABLE !== '1') {
     const idx = (e) => events.indexOf(e);
     const lastSk = skeptic[skeptic.length - 1];
     const ga = evaluateGapAnswers(events, { firstIdx: idx(skeptic[0]), lastIdx: idx(lastSk), reportText: String(results.get(lastSk.id)?.content || ''), lastMessage, editIndices, checkOf: checkOf || ((c) => validateCheck(c, { root: sessionRoot(), env })) });
     unansweredGaps = ga.unanswered;
+    unrunnableGaps = ga.unrunnable || [];
     ranBeforeLastEdit = ga.ranBeforeLastEdit;
   }
   // land.yml runs tsc + lint but NOT `next build`; a src/ change needs the build run by the session.
@@ -265,7 +267,7 @@ export function evaluateCoverage(events, { requireBuild = false, now = new Date(
       checks: [`claude-subagent-review x${claude.length}`, ...(external.length ? [`external-review x${external.length}`] : []), ...(gemini.length ? [`gemini-review x${gemini.length}`] : []), ...(skeptic.length ? [`skeptic-review x${skeptic.length}`] : [])],
     };
   }
-  return { ran: true, complete, skill: last.skill, missing, advisory, evidence, unansweredGaps, ranBeforeLastEdit };
+  return { ran: true, complete, skill: last.skill, missing, advisory, evidence, unansweredGaps, unrunnableGaps, ranBeforeLastEdit };
 }
 
 /**
@@ -633,6 +635,7 @@ async function main(argv) {
   if (!argv.includes('--json')) {
     process.stdout.write(cov.complete ? `coverage complete (${cov.skill})\n` : `coverage incomplete:\n${cov.missing.map((m) => `  - ${m}`).join('\n')}\n`);
     if (cov.unansweredGaps?.length) process.stdout.write(`skeptic gaps unanswered:\n${answerInstructions(cov.unansweredGaps)}\n`);
+    if (cov.unrunnableGaps?.length) process.stdout.write(`skeptic gaps with no runnable check (not blocking, BRO-8998): ${cov.unrunnableGaps.map((n) => `GAP ${n}`).join(', ')}\n`);
   }
   return cov.complete && !cov.unansweredGaps?.length ? 0 : 3;
 }

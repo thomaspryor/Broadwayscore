@@ -84,8 +84,8 @@ test('skepticStats counts runs, gaps found/answered and unavailable runs', () =>
   const events = [call('1'), out('1', 'SKEPTIC REVIEW UNAVAILABLE (timeout); this does not count as a review.'), call('2'), out('2', two),
     { kind: 'assistant_text', text: 'GAP 2: cannot run here: the full run spends real money on paid image APIs' }];
   const opts = { isSkepticCall: isSkepticReviewCall, codeEditIndices };
-  assert.deepEqual(skepticStats(events, opts), { runs: 2, gapsFound: 2, gapsAnswered: 1, gapsRanBeforeLastEdit: 0, errors: 1 });
-  assert.deepEqual(skepticStats([], opts), { runs: 0, gapsFound: 0, gapsAnswered: 0, gapsRanBeforeLastEdit: 0, errors: 0 });
+  assert.deepEqual(skepticStats(events, opts), { runs: 2, gapsFound: 2, gapsAnswered: 1, gapsRanBeforeLastEdit: 0, gapsUnrunnable: 1, errors: 1 });
+  assert.deepEqual(skepticStats([], opts), { runs: 0, gapsFound: 0, gapsAnswered: 0, gapsRanBeforeLastEdit: 0, gapsUnrunnable: 0, errors: 0 });
   assert.throws(() => skepticStats(events), /pass isSkepticCall/, 'no silent loose fallback matcher');
   assert.throws(() => skepticStats(events, { isSkepticCall: isSkepticReviewCall }), /pass codeEditIndices/, 'no weaker default edit matcher');
 });

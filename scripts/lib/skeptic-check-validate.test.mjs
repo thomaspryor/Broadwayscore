@@ -42,7 +42,11 @@ test('valid checks pass through unchanged', () => {
     'node --test scripts/lib/recheck-stamp.test.mjs',
     'node scripts/lib/skeptic-review-stop.mjs --ship-check --transcript=/tmp/t.jsonl',
     'npx tsc --noEmit',
-    'cd scripts && node lib/whatever.js',
+    'cd scripts && node lib/skeptic-review-stop.mjs --ship-check',
+    'cd /tmp && node anything.js --whatever',
+    'node scripts/linear-brain.js list',
+    'git -C . status',
+    'gh api repos/o/r/pulls/1',
     'grep -n "scripts/not-a-file.js" scripts/lib/skeptic-review-stop.mjs',
     'curl -s https://broadwayscorecard.com/ | head',
     'node scripts/linear-brain.js get BRO-1',
@@ -73,7 +77,7 @@ test('injected fs: repairs, ambiguity and the kill switch', () => {
   for (const f of Object.keys(files)) { const parts = f.split('/'); for (let i = 1; i <= parts.length; i++) { const d = parts.slice(0, i - 1).join('/'); (tree[d] ||= new Map()).set(parts[i - 1], i < parts.length); } }
   const root = '/fake-root-8998';
   const rel = (p) => path.relative(root, p);
-  const io = { root, env: ENV, exists: (p) => rel(p) in files, read: (p) => files[rel(p)] ?? null, listDir: (p) => (tree[rel(p)] ? [...tree[rel(p)]].map(([name, dir]) => ({ name, dir })) : null) };
+  const io = { root, env: ENV, exists: (p) => rel(p) in files || rel(p) in tree, read: (p) => files[rel(p)] ?? null, listDir: (p) => (tree[rel(p)] ? [...tree[rel(p)]].map(([name, dir]) => ({ name, dir })) : null) };
   assert.equal(validateCheck('node --test tests/a.test.mjs', io).check, 'node --test scripts/lib/a.test.mjs');
   assert.equal(validateCheck('node scripts/dup.js', io).status, 'dropped');
   assert.equal(validateCheck('node scripts/dup.js', { ...io, env: { SKEPTIC_CHECK_VALIDATE_DISABLE: '1' } }).status, 'ok');
@@ -92,4 +96,34 @@ test('validateGaps: a dropped check demotes its gap to minor and keeps the conce
   assert.deepEqual([gaps[1].severity, gaps[1].check], ['material', 'node --test scripts/lib/recheck-stamp.test.mjs']);
   assert.deepEqual(gaps[2], { what: 'fine', why: 'z', check: 'npx tsc --noEmit', severity: 'material' });
   assert.deepEqual(results.map((r) => r.status), ['dropped', 'repaired', 'ok']);
+});
+
+test('ship-check findings: hidden writes are dropped (gh api fields, git -C push, curl short flags, --list, dry runs)', () => {
+  for (const c of [
+    'gh api repos/o/r/issues/1/comments -f body=x',
+    'gh api repos/o/r/dispatches --input body.json',
+    'gh run rerun 123',
+    'gh pr comment 5 --body hi',
+    'git -C . push origin HEAD',
+    'git -c user.name=x push',
+    'curl -sXPOST https://example.com/hook',
+    'curl -s --data-urlencode q=1 https://example.com/',
+    'curl -T file.txt https://example.com/up',
+    'curl -sd @x.json https://example.com/',
+    'node scripts/board-report.js --markdown\nnode scripts/record-owner-answer.js BRO-1 --choice a',
+    'sleep 1 & node scripts/linear-brain.js update BRO-1 --state Done',
+  ]) assert.equal(v(c).status, 'dropped', c);
+  for (const c of ['node scripts/linear-next.js --list', 'curl -s -o /tmp/x https://broadwayscorecard.com/', 'curl -sI https://broadwayscorecard.com/']) assert.equal(v(c).status, 'ok', c);
+});
+
+test('a relative cd is followed: a made-up file or flag after it is still caught', () => {
+  assert.equal(v('cd scripts && node lib/definitely-not-real-8998.js').status, 'dropped');
+  assert.equal(v('cd scripts && node board-report.js --live').status, 'dropped');
+  assert.equal(v('cd scripts && node board-report.js --markdown').status, 'ok');
+});
+
+test('a root that is not this repo checkout judges safety only, never paths', () => {
+  const io = { root: '/not-a-repo-8998', env: ENV, exists: () => false, read: () => null, listDir: () => null };
+  assert.equal(validateCheck('node --test scripts/lib/nope.test.mjs', io).status, 'ok');
+  assert.equal(validateCheck('node scripts/record-owner-answer.js BRO-1 --choice a', io).status, 'dropped');
 });

@@ -236,7 +236,7 @@ function answerInstructions(unanswered) {
  *    gapsAnswered = how many of those have an accepted answer; gapsRanBeforeLastEdit = accepted "ran" answers whose run
  *    is older than the session's last code edit (advisory); errors = UNAVAILABLE reports.
  */
-function skepticStats(events, { isSkepticCall, codeEditIndices, lastMessage = '' } = {}) {
+function skepticStats(events, { isSkepticCall, codeEditIndices, lastMessage = '', checkOf = null } = {}) {
   if (typeof isSkepticCall !== 'function') throw new TypeError('skepticStats: pass isSkepticCall (review-coverage.mjs isSkepticReviewCall)');
   if (typeof codeEditIndices !== 'function') throw new TypeError('skepticStats: pass codeEditIndices (skeptic-review-stop.mjs codeEditIndices)');
   const results = new Map();
@@ -252,9 +252,11 @@ function skepticStats(events, { isSkepticCall, codeEditIndices, lastMessage = ''
     if (first < 0) first = i;
     last = i; lastText = text;
   });
-  if (last < 0) return { runs, gapsFound: 0, gapsAnswered: 0, gapsRanBeforeLastEdit: 0, errors };
-  const ev = evaluateGapAnswers(events, { firstIdx: first, lastIdx: last, reportText: lastText, lastMessage, editIndices: codeEditIndices(events, -1) });
-  return { runs, gapsFound: ev.report.count, gapsAnswered: ev.answered.length, gapsRanBeforeLastEdit: ev.ranBeforeLastEdit.length, errors };
+  if (last < 0) return { runs, gapsFound: 0, gapsAnswered: 0, gapsRanBeforeLastEdit: 0, gapsUnrunnable: 0, errors };
+  // BRO-8998: the same check validation the land gate uses, so a gap whose check was dropped is not counted as ignored.
+  const { validateCheck, sessionRoot } = require('./skeptic-check-validate.js');
+  const ev = evaluateGapAnswers(events, { firstIdx: first, lastIdx: last, reportText: lastText, lastMessage, editIndices: codeEditIndices(events, -1), checkOf: checkOf || ((c) => validateCheck(c, { root: sessionRoot() })) });
+  return { runs, gapsFound: ev.report.count, gapsAnswered: ev.answered.length, gapsRanBeforeLastEdit: ev.ranBeforeLastEdit.length, gapsUnrunnable: ev.unrunnable.length, errors };
 }
 
 module.exports = {
