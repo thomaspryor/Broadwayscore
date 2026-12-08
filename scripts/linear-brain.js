@@ -458,12 +458,13 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       }
 
       // BRO-9002: proof parked behind a RECHECK-AFTER stamp needs a PROVE-NOW record or a named block.
-      // A Paused move with no comment is read against the card's newest stamp block. Never throws.
+      // A Paused move with no comment is read against the newest stamp in the card's comments. Never throws.
       {
         const pausing = !!target && /^paused$/i.test(target.name);
         const text = typeof args.comment === 'string' ? args.comment
+          // Comments only: a description often quotes an old stamp as an example (BRO-9002's own does).
           : pausing ? require('./lib/recheck-stamp').recheckStampBlockFromCard({
-            notes: issue.description, comments: require('./lib/linear-dispatch.js').sortedCommentBodies(issue),
+            comments: require('./lib/linear-dispatch.js').sortedCommentBodies(issue),
           }) : '';
         if (text) {
           const pn = await require('./lib/prove-now-gate').checkDeferral({ text, description: issue.description, label: `— ${identifier}` });
