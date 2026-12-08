@@ -1,18 +1,18 @@
 // BRO-9017 items 1+2 class guards.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const { isProgressResumable } = require(path.join(ROOT, 'scripts/lib/batch-progress-resume.js'));
 const { gitCommit } = require(path.join(ROOT, 'scripts/lib/git-commit-safe.js'));
+const { makeTmpDir } = require(path.join(ROOT, 'scripts/lib/tmpdir-for-tests.js'));
 
 function tmpRepo() {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9017-'));
+  const d = makeTmpDir(after, 'bro9017-');
   const g = (...a) => execFileSync('git', a, { cwd: d, encoding: 'utf8' });
   g('init', '-q'); g('config', 'user.email', 't@t'); g('config', 'user.name', 't');
   return { d, g };
