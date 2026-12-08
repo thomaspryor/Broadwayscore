@@ -131,3 +131,10 @@ test('a hit that names the show stops the loop; one that does not tries the next
   await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date('2026-10-01'), {}, [live[2]], liveSerp(q2), Date.parse('2026-11-17'));
   assert.equal(q2.length, 3);
 });
+
+test('an outlet hit that does not name the queried show is dropped (FT podcast matched to KEVIN!!!!!, dry run 2026-12-08)', async () => {
+  const warsh = { url: FT('ee3ba72b-1c34-4bba-9289-c1d92fe27459'), title: 'Transcript: Will Kevin Warsh ruin Christmas? - Financial Times' };
+  const serp = async (q) => (q.includes('"Adriana Mater"') ? [warsh, LIVE_HITS['site:ft.com "Adriana Mater"']] : []);
+  const items = await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date('2026-10-01'), {}, [live[0]], serp, Date.parse('2026-12-01'));
+  assert.deepEqual(items.map((i) => i.url), [LIVE_HITS['site:ft.com "Adriana Mater"'].url]);
+});

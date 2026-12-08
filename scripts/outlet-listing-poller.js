@@ -1047,9 +1047,13 @@ async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp =
         // When the quoted title has no hit on the outlet, Google drops site: and answers with instagram/facebook
         // pages (Adriana Mater, 2026-11-30 run): those can never be this outlet's review, so they stop here.
         if (!url.startsWith('http') || !onOutletDomain(url, domain)) continue;
-        if (!seen.has(url)) seen.set(url, { url, headline: r.title || '', publishDate: null });
+        // Only a hit whose headline names the queried show is kept. The bare-title phrasings also return the
+        // outlet's unrelated pieces, and the matcher would file them on any show a word fits: the 2026-12-08 dry
+        // run matched FT's "Transcript: Will Kevin Warsh ruin Christmas?" to KEVIN!!!!!.
         const head = foldDiacritics(String(r.title || '')).toLowerCase();
-        if (titlePhrases.length && titlePhrases.every((p) => head.includes(p))) named = true;
+        if (!titlePhrases.length || !titlePhrases.every((p) => head.includes(p))) continue;
+        named = true;
+        if (!seen.has(url)) seen.set(url, { url, headline: r.title || '', publishDate: null });
       }
       if (named) break;
     }
