@@ -43,7 +43,8 @@
     "jumpers-off-west-end-2026/london-box-office--stuart-king.json",
     "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
     "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
-    "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+    "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+    "hole-off-broadway-2026/nytg--christian-lewis.json"
   ],
   "failed": [
     "the-conversation-off-broadway-2026/theconversation--andrea-hanke.json",
@@ -54,7 +55,9 @@
     "a-christmas-carol-off-broadway-2026/broadwayworld--unknown.json",
     "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
     "the-jungle-book-west-end-2026/nytimes--unknown.json",
-    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json"
+    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
+    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
+    "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -96,7 +99,8 @@
       "jumpers-off-west-end-2026/london-box-office--stuart-king.json",
       "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
       "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
-      "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+      "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+      "hole-off-broadway-2026/nytg--christian-lewis.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -119,7 +123,7 @@
     ]
   },
   "startTime": "2026-12-08T15:58:25.560Z",
-  "lastProcessed": "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+  "lastProcessed": "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
   "log": [
     {
       "t": "2026-12-08T15:58:43.480Z",
@@ -160,6 +164,12 @@
       "t": "2026-12-08T17:03:11.345Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T17:52:01.313Z",
+      "event": "bb-session",
+      "session": "fac48c2d",
+      "url": "https://bachtrack.com/review-maria-stuarda-met-opera-oropesa-meade-new-york-dece"
     }
   ]
 }

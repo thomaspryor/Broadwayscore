@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-08T17:10:33.752Z",
-  "processed": 44,
-  "failed": 9,
-  "successRate": "83.0%",
+  "updatedAt": "2026-12-08T17:52:27.215Z",
+  "processed": 45,
+  "failed": 11,
+  "successRate": "80.4%",
   "tierBreakdown": {
-    "playwright": 38,
+    "playwright": 39,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
@@ -55,6 +55,12 @@
       "t": "2026-12-08T17:03:11.345Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T17:52:01.313Z",
+      "event": "bb-session",
+      "session": "fac48c2d",
+      "url": "https://bachtrack.com/review-maria-stuarda-met-opera-oropesa-meade-new-york-dece"
     }
   ]
 }
