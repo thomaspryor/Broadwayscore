@@ -37,6 +37,16 @@ test('over-broad and already-answered member queries are never asked; the same q
   assert.equal(W.pendingCalls(items, { cacheRead: (q) => cache.get(q) || null }), 1);
 });
 
+test('parked (failed) and refused cache entries and refused hosts are never asked, as in the drain', () => {
+  const parked = Q('variety.com/2015/');
+  const refusedQ = Q('observer.com/2016/');
+  const onRefusedHost = Q('nytimes.com/2016/theater/');
+  const live = Q('vulture.com/2016/');
+  const cache = new Map([[parked, { status: 'failed' }], [refusedQ, { status: 'refused' }]]);
+  const items = [legacy(parked, 'a'), legacy(refusedQ, 'b'), legacy(onRefusedHost, 'c'), legacy(live, 'd')];
+  assert.equal(W.pendingCalls(items, { cacheRead: (q) => cache.get(q) || null, refused: new Set(['nytimes.com']) }), 1);
+});
+
 test('backlog-forecast build() reports calls, not files, from a real queue directory', () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-calls-'));
   const qd = path.join(home, '.broadwayscore-state', 'wayback-prefix', 'queue');

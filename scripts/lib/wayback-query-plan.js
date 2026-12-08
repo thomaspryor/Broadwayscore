@@ -303,19 +303,20 @@ function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}
 /**
  * BRO-8949: how many CDX calls the lane still has to make for these queue files (listQueue output), the unit its
  * "cached N" rate is in. Files are folded by prefix group as the drain folds them; over-broad and already-answered
- * member queries are never asked; a split group asks each query alone, otherwise one call per merge key. Counting
- * files instead overstated the queue ~16% (6449 files = 5554 calls, live 2026-12-08). Pure apart from cacheRead.
+ * member queries (any live cache entry: ok, refused or parked failed) and refused hosts are never asked, as in the
+ * drain; a split group asks each query alone, otherwise one call per merge key. A merged call that later truncates
+ * splits into more calls, so this is a floor. Counting files instead overstated the queue ~16% (6449 files = 5554
+ * calls, live 2026-12-08). Pure apart from cacheRead.
  */
-function pendingCalls(items, { cacheRead = () => null } = {}) {
+function pendingCalls(items, { cacheRead = () => null, refused = new Set() } = {}) {
   const groups = new Map();
   for (const x of items || []) {
     const k = x.group || groupKeyOf(x.q);
     const g = groups.get(k) || { split: false, qs: new Set() };
     if (x.split) g.split = true;
     for (const m of membersOf(x)) {
-      if (isOverBroadPrefix(m.q)) continue;
-      const c = cacheRead(m.q);
-      if (c && c.status === 'ok') continue;
+      if (isOverBroadPrefix(m.q) || refused.has(queryHost(m.q))) continue;
+      if (cacheRead(m.q)) continue; // the drain drops every live cache entry, whatever its status
       g.qs.add(m.q);
     }
     groups.set(k, g);

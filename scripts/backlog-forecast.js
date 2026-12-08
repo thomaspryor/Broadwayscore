@@ -87,7 +87,7 @@ function build({ extraRows = [], env = process.env, now = Date.now(), sweepSrc =
   const laneDir = path.join(state, 'wayback-prefix');
   try { queued = fs.readdirSync(path.join(laneDir, 'queue')).filter((f) => f.endsWith('.json')).length; } catch { notes.push('wayback prefix queue dir unreadable'); }
   if (queued) {
-    try { const W = require('./lib/wayback-query-plan'); queued = W.pendingCalls(W.listQueue({ dir: laneDir }), { cacheRead: (q) => W.readPrefixCache(q, { dir: laneDir, now }) }); } catch (e) { notes.push(`wayback queue counted as files (${String((e && e.message) || e).slice(0, 80)})`); }
+    try { const W = require('./lib/wayback-query-plan'); queued = W.pendingCalls(W.listQueue({ dir: laneDir }), { cacheRead: (q) => W.readPrefixCache(q, { dir: laneDir, now }), refused: W.refusedHosts({ dir: laneDir, now }) }); } catch (e) { notes.push(`wayback queue counted as files (${String((e && e.message) || e).slice(0, 80)})`); }
   }
   const laneRate = sweepRate.ratePerLaneHour > 0 ? sweepRate.ratePerLaneHour : nightlyRate.ratePerLaneHour;
   const duty = sweepRate.duty !== null ? sweepRate.duty : 2 / 3; // 30-min chunks with 15-min rests
