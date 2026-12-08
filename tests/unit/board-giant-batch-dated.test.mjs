@@ -71,3 +71,10 @@ test('exclusionReason: owner and money cards are skipped', () => {
   assert.ok(rules.exclusionReason({ ...base, id: 'BRO-8774' }));
   assert.ok(rules.exclusionReason({ ...base, stateType: 'started', status: 'In Review' }));
 });
+
+test('a batch "left it open" note does not block the nightly auto-close later', () => {
+  const core = require(path.join(ROOT, 'scripts/lib/autonomous-recheck-core.js'));
+  const note = rules.buildKeepComment({ cmd: 'node --test a.test.mjs', sha: 'abc', detail: 'x', why: 'needs time' });
+  assert.ok(core.commentsAfterStampBlockClose([note]) === false, 'the batch note blocks the nightly auto-close');
+  assert.ok(core.commentsAfterStampBlockClose(['A person wrote this']) === true);
+});
