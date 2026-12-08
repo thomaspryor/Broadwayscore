@@ -19,7 +19,7 @@ name: Publish Show Refresh
 #
 # Triggers: after a data rebuild or deploy (completed, any conclusion: a rebuild
 # can push core data and then fail a later step), plus a 10-minute backstop.
-# One run at a time here (concurrency group, no cancel; lane shadow and lane write runs have their own groups, BRO-8909); the pointer write is a
+# One run at a time here (concurrency group, no cancel; only lane shadow runs get a per-run group, lane writes stay here, BRO-8909); the pointer write is a
 # compare-and-swap on home.generation, so rebuild-fast's own publish step (the
 # only run that passes --rebuild-step, i.e. may publish a changed review list)
 # can race this one safely. This backstop never passes --rebuild-step; it keeps
