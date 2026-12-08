@@ -560,5 +560,24 @@
       }
     ],
     "queuedAt": "2026-12-08T00:52:18.788Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Collect Review Texts",
+    "title": "Cron's latest run failed (not yet stale): Collect Review Texts",
+    "description": "Collect Review Texts: Latest run failed (last success 4h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47959149599",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/47959149599)"
+      }
+    ],
+    "queuedAt": "2026-12-08T01:04:30.434Z"
   }
 ]

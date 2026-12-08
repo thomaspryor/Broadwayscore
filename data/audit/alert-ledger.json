@@ -56351,13 +56351,13 @@
       "title": "Cron's latest run failed (not yet stale): NYT Critics Picks",
       "firstSeen": "2026-12-07T18:40:45.849Z",
       "incidentOpenedAt": "2026-12-07T18:40:45.849Z",
-      "lastSeen": "2026-12-07T20:53:13.621Z",
+      "lastSeen": "2026-12-08T01:04:30.475Z",
       "lastNotifiedAt": "2026-12-07T18:40:45.849Z",
       "lastSurfacedAt": "2026-12-07T18:40:45.849Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-8903-press-hold": {
       "status": "resolved",
@@ -56642,6 +56642,19 @@
       "lastSeen": "2026-12-08T00:52:18.788Z",
       "lastNotifiedAt": "2026-12-08T00:52:18.788Z",
       "lastSurfacedAt": "2026-12-08T00:52:18.788Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-health-failed:Collect Review Texts": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Collect Review Texts",
+      "firstSeen": "2026-12-08T01:04:30.433Z",
+      "incidentOpenedAt": "2026-12-08T01:04:30.433Z",
+      "lastSeen": "2026-12-08T01:04:30.433Z",
+      "lastNotifiedAt": "2026-12-08T01:04:30.433Z",
+      "lastSurfacedAt": "2026-12-08T01:04:30.433Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
