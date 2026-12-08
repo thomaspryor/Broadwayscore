@@ -306,8 +306,9 @@ const OUTLET_STRATEGY_CONFIG = {
   theupcoming:               { strategy: 'rss', url: 'https://www.theupcoming.co.uk/feed/' },
   // BRO-8216: Theatre and Tonic (Squarespace, live on the .co.uk alias) posts press-night reviews
   // 0-6 days late and SERP never surfaced them (Desire Under the Elms, Eurotrash, A Homo Alone 2).
-  // /blog?format=rss lists every review; urlFilter keeps reviews only (interviews/features dropped).
-  theatreandtonic:           { strategy: 'rss', url: 'https://theatreandtonic.co.uk/blog?format=rss', extraUrls: squarespaceDeepPages('https://theatreandtonic.co.uk/blog?format=rss'), urlFilter: /review/i }, // BRO-8828: 20 items = 1.5 days, read ?page=2..4
+  // /blog?format=rss lists every review; the filter keeps reviews only (interviews/features dropped). Headline OR
+  // slug: "Are You Even Indian? at Riverside Studios Review" has a slug with no "review" (/are-you-even-indian-at-riverside-studios).
+  theatreandtonic:           { strategy: 'rss', url: 'https://theatreandtonic.co.uk/blog?format=rss', extraUrls: squarespaceDeepPages('https://theatreandtonic.co.uk/blog?format=rss'), titleOrUrlFilter: /review/i }, // BRO-8828: 20 items = 1.5 days, read ?page=2..4
   // BRO-8509: London Living Large (Blogger) posts press-night reviews days late and SERP never
   // surfaced them (Desire Under the Elms, Eurotrash, The Afronauts all arrived via audit-aggregator-gap).
   // The Blogger Atom feed lists every post with the show and star rating in the title.

@@ -342,8 +342,80 @@ function itemNamesShowHouse(show, headline, urlSlug, hay = itemHay(headline, url
   return venueForms(show).some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${f} `));
 }
 
+// BRO-8216: a "<Title> at <House> Review" headline names the house of the production it reviews, even when that
+// house has no shows.json row. Theatre & Tonic reviewed four Jack and the Beanstalk pantos (Hackney Empire,
+// Theatre Royal Nottingham, Mercury Theatre Colchester, Greenwich Theatre) in one week; all four matched our Hackney
+// show by title, took turns in its one theatreandtonic slot, and the Hackney review was overwritten (2026-12-04
+// 14:42 and 19:18 window runs), so the sweep found it later. Rule (3) below: when the headline is this show's title
+// followed by "at <house>", and no distinctive word of that house is in the show's venue (or a recorded former
+// name), the item is another production's. The house is the phrase up to its first house word ("Old Vic",
+// "Hackney Empire"), or "Theatre Royal <Town>". Generic house words never decide it, and a house with no
+// distinctive word ("at the London Palladium") or no house word ("at The Yard") leaves the match unchanged.
+// London shows only: US headlines name the producing company as often as the building ("at Roundabout
+// Theatre", "at Porchlight Music Theatre"), which a 8,053-slug backtest showed would drop real reviews.
+const AT_HOUSE_WORD_RE = /^(?:theatre|theater|empire|playhouse|hall|studios?|palladium|coliseum|hippodrome|centre|center|pavilion|lyceum|vic|opera|rep)$/;
+const AT_HOUSE_GENERIC = new Set(['the', 'a', 'of', 'and', 'at', 'on', 'in', 'theatre', 'theater', 'theatres', 'royal', 'empire', 'playhouse',
+  'hall', 'music', 'studio', 'studios', 'house', 'main', 'opera', 'arts', 'art', 'centre', 'center', 'london', 'londons', 'new', 'old', 'grand',
+  'city', 'national', 'palladium', 'coliseum', 'hippodrome', 'pavilion', 'lyceum', 'vic', 'rep', 'space', 'stage', 'company', 'uk', 'tour', 'west', 'end', 'wests']);
+// Words too common across houses to say two names are one building ("Theatre Royal", "Empire").
+const AT_KEEP_IGNORED = new Set(['the', 'and', 'theatre', 'theater', 'theatres', 'royal', 'empire', 'playhouse', 'hall', 'music', 'studio',
+  'studios', 'house', 'main', 'centre', 'center', 'arts', 'art', 'stage', 'space', 'company', 'london', 'londons', 'new', 'city', 'west', 'end', 'tour', 'review']);
+const stemWord = (w) => w.replace(/s$/, '');
+const distinctHouseWords = (text) => text.split(/\s+/).filter((w) => w.length >= 3 && !/\d/.test(w) && !AT_HOUSE_GENERIC.has(w)).map(stemWord);
+// Words of every name the show's house goes by: the venue as written (stage in brackets kept), recorded
+// renames (Duke of York's / Tom Stoppard), the building a stage is in (The Maria / Young Vic), and the stages
+// of a building (Shakespeare's Globe / Sam Wanamaker Playhouse).
+function venueWordsOf(show) {
+  const va = require('./venue-aliases');
+  const venue = show.venue, market = show.market || show.category;
+  const parent = va.parentBuildingOf(venue, market);
+  const names = [venue, ...va.otherVenueNames(venue, market), ...(parent ? parent.parentNames : []), ...va.stagesOfBuilding(venue, market)];
+  const fold = (n) => foldDiacritics(String(n || '')).toLowerCase().replace(/['‘’]/g, '').replace(/[^a-z0-9]+/g, ' ');
+  return new Set(names.flatMap((n) => fold(n).split(/\s+/)).filter(Boolean).map(stemWord));
+}
+// The house an "at ..." phrase names: its words up to the last house word in the next five ("Hackney Empire",
+// "Young Vic Maria Theatre"), or "Theatre Royal <Town>". null when no house word follows.
+function atHousePhrase(rest) {
+  const words = rest.split(/\s(?:review|reviews|reviewed)(?:\s|$)/)[0].trim().split(/\s+/).filter((w) => w && w !== 'the').slice(0, 5);
+  let i = -1;
+  words.forEach((w, k) => { if (AT_HOUSE_WORD_RE.test(w)) i = k; });
+  // "and" joins titles in a roundup ("Taken at Midnight and The Ruling Class"), never a house name.
+  if (i < 0 || words.slice(0, i + 1).includes('and')) return null;
+  if (words[0] === 'theatre' && words[1] === 'royal') return words.slice(0, Math.max(3, i + 1)).join(' ');
+  return words.slice(0, i + 1).join(' ');
+}
+function headlineNamesOtherHouse(show, headline) {
+  if (!show || !headline || !require('./venue-classification').isLondonMarket(show.category) || !venuePhrase(show)) return false;
+  // A spaced dash separates title and house like "at" does: The Reviews Hub's "<Show> – <House>, <Town>".
+  const hay = ` ${hyphenSpaced(decodeEntities(String(headline)).replace(/\s[-\u2013\u2014]\s/g, ' at '))} `;
+  const mine = venueWordsOf(show);
+  for (const f of titleForms(show)) {
+    const at = hay.indexOf(` ${f} `);
+    if (at < 0) continue;
+    // "<Title> at <house>", or a subtitle of up to five words between ("Cinderella: A Fairytale at Bristol Old
+    // Vic", "Cinderella – An Immersive Pantomime Experience – East Riddlesden Hall"): the first "at" a house follows.
+    const words = hay.slice(at + f.length + 2).trim().split(/\s+/);
+    for (let k = 0; k <= 5 && k < words.length; k++) {
+      if (words[k] !== 'at') continue;
+      if (words.slice(0, k).some((w) => /^review/.test(w))) break;
+      const rest = words.slice(k + 1).join(' ');
+      const house = atHousePhrase(rest);
+      if (!house) continue;
+      const distinct = distinctHouseWords(house);
+      // Any word of ours anywhere after "at" keeps it: "Sam Wanamaker Playhouse at Shakespeare's Globe", and
+      // "National Theatre" for a Lyttelton show (only words every house shares are ignored here).
+      const ours = rest.split(/\s+/).filter((w) => w.length >= 3 && !/\d/.test(w) && !AT_KEEP_IGNORED.has(w)).map(stemWord);
+      if (distinct.length && !ours.some((w) => mine.has(w))) return true;
+      break;
+    }
+  }
+  return false;
+}
+
 function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate = null } = {}) {
   if (!Array.isArray(shows) || shows.length === 0) return shows;
+  shows = shows.filter((s) => !headlineNamesOtherHouse(s, headline)); // rule (3), BRO-8216
+  if (shows.length === 0) return shows;
   const hay = itemHay(headline, urlSlug);
   const namesHouse = (s) => itemNamesShowHouse(s, headline, urlSlug, hay);
   const named = shows.filter(namesHouse);
@@ -1430,6 +1502,7 @@ module.exports = {
   headlineIsTitleAtVenue,
   preferNamedMarket,
   preferNamedVenue,
+  headlineNamesOtherHouse,
   findPageConfirmCandidates,
   titleLedHeadline,
   itemReadsAsReview,
