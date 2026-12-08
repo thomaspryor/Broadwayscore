@@ -22,8 +22,10 @@
  * is coalesced into it, and one trailing dispatch fires when the gap has passed (the earlier run may already have read
  * its data). Past the gap a batch always gets its own dispatch.
  *
- * Stage 3 (BRO-8909): a lane write run has a concurrency group per show (publish-show-refresh.yml), so a backstop or
- * another show can no longer displace it, and it retries a lost compare-and-swap; shadow runs have a group per run.
+ * Stage 3 (BRO-8909): a lane write run stays in the shared group (run beside a backstop with older data, its slice
+ * would be dropped as unchanged), retries a CAS lost to rebuild-fast's inline publish, and shadow runs have a group per
+ * run. A write for another show that replaces a pending one is caught by the watchdog, which keeps every URL any write
+ * dispatch promised until it sees them; coalesced batches merge their URLs into the one trailing dispatch.
  * A removal-only batch is skipped here (removal-only-waits-for-deploy): the publisher's count-drop guard refuses it.
  * In mode on, a watchdog re-dispatches once when the reviews are not on the store-served page WATCHDOG_MS later.
  */
@@ -65,10 +67,20 @@ function planStoreRefresh({ mode, show, now, lastDispatchAt = null, expectedUrls
  * @param {{show:string, mode?:string, exec?:Function, sleep?:Function, now?:()=>number, log?:(m:string)=>void}} o
  * @returns {{refresh:()=>Promise<{dispatched:boolean, reason:string, write?:boolean, error?:string}>, stats:()=>object}}
  */
+/** Union of two refresh() argument sets (expectedUrls / absentUrls), keeping null when neither side had a list. Pure. */
+function mergeArgs(a, b) {
+  const out = {};
+  for (const k of ['expectedUrls', 'absentUrls']) {
+    if (Array.isArray(a[k]) || Array.isArray(b[k])) out[k] = [...new Set([...(a[k] || []), ...(b[k] || [])])];
+  }
+  return out;
+}
+
 function createStoreRefreshPort({ show, mode = MODES.OFF, exec, sleep, now = () => Date.now(), log = () => {}, setTimer, checkLive = null, watchdogMs = WATCHDOG_MS }) {
   let lastDispatchAt = null;
-  let trailing = false;
+  let trailing = null; // merged args of every batch coalesced since the last dispatch (null = no trailing ask queued)
   let watchGen = 0;
+  const watchUrls = new Set(); // every URL a write dispatch promised and the watchdog has not yet seen
   // unref'd: a trailing ask is best effort and must never keep the lane process alive.
   const timer = setTimer || ((fn, ms) => { const t = setTimeout(fn, ms); if (t && t.unref) t.unref(); });
   const stats = { dispatched: 0, coalesced: 0, failed: 0, skipped: 0, watchdogRedispatched: 0, watchdogOk: 0 };
@@ -80,14 +92,16 @@ function createStoreRefreshPort({ show, mode = MODES.OFF, exec, sleep, now = () 
   }
   // Watchdog (mode on only, needs checkLive(urls) -> true|false|null): one timer per latest write dispatch; a newer
   // dispatch supersedes it. Not seen after watchdogMs -> one re-dispatch past the coalescing gap, and a warning.
+  // A newer dispatch restarts the timer but keeps the older dispatches' URLs in the watched set (BRO-8909 review).
   function armWatchdog(urls) {
     if (typeof checkLive !== 'function' || !Array.isArray(urls) || !urls.length) return;
+    for (const u of urls) watchUrls.add(u);
     const gen = ++watchGen;
     timer(async () => {
       if (gen !== watchGen) return;
       let seen = null;
-      try { seen = await checkLive(urls); } catch { seen = null; }
-      if (seen !== false) { if (seen === true) stats.watchdogOk++; return; }
+      try { seen = await checkLive([...watchUrls]); } catch { seen = null; }
+      if (seen !== false) { if (seen === true) { stats.watchdogOk++; watchUrls.clear(); } return; }
       if (gen !== watchGen) return;
       stats.watchdogRedispatched++;
       log(`::warning::store-refresh: ${show} reviews not on the store-served page ${Math.round(watchdogMs / 60000)} min after the write dispatch; re-dispatching once (the deploy still ships them)`);
@@ -102,9 +116,11 @@ function createStoreRefreshPort({ show, mode = MODES.OFF, exec, sleep, now = () 
           stats.coalesced++;
           // The run the earlier dispatch started may already have read its data, so a batch that landed
           // inside the gap gets exactly one trailing dispatch once the gap has passed.
-          if (!trailing) {
-            trailing = true;
-            timer(() => { trailing = false; refresh(args).catch(() => {}); }, Math.max(0, MIN_GAP_MS - (now() - lastDispatchAt)) + 1000);
+          // Every coalesced batch's URLs ride the one trailing ask, so the watchdog covers all of them.
+          if (trailing) trailing = mergeArgs(trailing, args);
+          else {
+            trailing = mergeArgs({}, args);
+            timer(() => { const merged = trailing; trailing = null; refresh(merged).catch(() => {}); }, Math.max(0, MIN_GAP_MS - (now() - lastDispatchAt)) + 1000);
           }
         } else stats.skipped++;
         return { dispatched: false, reason: plan.reason };
@@ -124,4 +140,4 @@ function createStoreRefreshPort({ show, mode = MODES.OFF, exec, sleep, now = () 
   return { refresh, stats: () => ({ ...stats }) };
 }
 
-module.exports = { WORKFLOW, SOURCE, MODES, MIN_GAP_MS, WATCHDOG_MS, modeFromEnv, planStoreRefresh, createStoreRefreshPort };
+module.exports = { WORKFLOW, SOURCE, MODES, MIN_GAP_MS, WATCHDOG_MS, modeFromEnv, planStoreRefresh, mergeArgs, createStoreRefreshPort };

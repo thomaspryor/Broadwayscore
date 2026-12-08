@@ -206,7 +206,7 @@ test('workflows: writes are on unless SHOW_REFRESH_PUBLISH_WRITES=off; a manual 
   for (const [ctx, want] of cases) assert.equal(evalWrite(ctx), want, JSON.stringify(ctx));
 });
 
-test('publish-show-refresh.yml: only lane shadow and lane write runs leave the shared concurrency group (BRO-8909)', async () => {
+test('publish-show-refresh.yml: only lane shadow runs leave the shared concurrency group; lane writes stay serialized (BRO-8909)', async () => {
   const yaml = (await import('js-yaml')).default;
   const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '.github', 'workflows');
   const wf = yaml.load(fs.readFileSync(path.join(dir, 'publish-show-refresh.yml'), 'utf8'));
@@ -222,9 +222,10 @@ test('publish-show-refresh.yml: only lane shadow and lane write runs leave the s
     [{ event: 'workflow_dispatch', write: false, redispatched: '' }, SHARED],
     [{ event: 'workflow_dispatch', write: true, redispatched: '' }, SHARED],
     [{ event: 'workflow_dispatch', write: false, redispatched: 'true' }, SHARED],
-    // Stage 3: a lane write run queues only behind its own show's lane runs, so a backstop cannot displace it.
-    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'lane-press-night', shows: 'galileo-2026' }, 'show-refresh-lane-write-galileo-2026'],
-    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'lane-press-night', shows: '' }, 'show-refresh-lane-write-'],
+    // Stage 3: a lane write run stays serialized with every other writer. Beside a backstop holding older core data it
+    // would have its slice dropped as unchanged-vs-build, and two writers race the revalidate queue (BRO-8909 review).
+    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'lane-press-night', shows: 'galileo-2026' }, SHARED],
+    [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'lane-press-night', shows: '' }, SHARED],
     [{ event: 'workflow_dispatch', write: true, redispatched: 'true', source: 'lane-press-night', shows: 'galileo-2026' }, SHARED],
     [{ event: 'workflow_dispatch', write: true, redispatched: '', source: 'other', shows: 'galileo-2026' }, SHARED],
     [{ event: 'workflow_dispatch', write: false, redispatched: 'true', source: 'lane-press-night' }, SHARED],

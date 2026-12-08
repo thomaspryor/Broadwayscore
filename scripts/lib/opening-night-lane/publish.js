@@ -257,7 +257,9 @@ async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = (
     if (storePending.size) {
       let st = null;
       try { st = await ports.fetchStoreLive(show); } catch { st = null; } // a failed probe is a missed probe
-      if (st && st.urls) for (const [url, key] of [...storePending]) if (st.urls.has(url)) { log(key, 'store-live', { via: st.via }); storeLive.push(key); storePending.delete(url); }
+      // Only a store-served response counts: via 'build' means the deploy served it (verified-live will say so), and
+      // 'unknown' cannot be attributed. Counting either would credit the store path with the deploy's work.
+      if (st && st.urls && st.via === 'store') for (const [url, key] of [...storePending]) if (st.urls.has(url)) { log(key, 'store-live', { via: st.via }); storeLive.push(key); storePending.delete(url); }
       for (const url of [...storePending.keys()]) if (!pending.has(url)) storePending.delete(url); // the deploy got there first
     }
     // Absence needs a live document that answered: a failed poll (live === null) says nothing about the review.
@@ -298,12 +300,12 @@ function fetchLiveShowFrom(baseUrl, { fetchImpl = globalThis.fetch } = {}) {
  * hash when the store's copy is. Returns { via: 'store'|'build'|'unknown', urls: Set<canonical url> }; throws when the
  * page did not answer (a missed probe, never "absent").
  */
-function fetchStoreLiveFrom(baseUrl, { fetchImpl = globalThis.fetch } = {}) {
+function fetchStoreLiveFrom(baseUrl, { fetchImpl = globalThis.fetch, timeoutMs = 15000 } = {}) {
   const root = baseUrl.replace(/\/$/, '');
   return async (slug) => {
     if (typeof slug !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new Error(`store probe: bad slug "${slug}"`);
     const cb = Date.now();
-    const page = await fetchImpl(`${root}/show/${slug}?cb=${cb}`, { headers: { 'cache-control': 'no-cache' } });
+    const page = await fetchImpl(`${root}/show/${slug}?cb=${cb}`, { headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(timeoutMs) });
     if (!page.ok) throw new Error(`store probe ${slug}: HTTP ${page.status}`);
     const html = await page.text();
     const urls = new Set();
@@ -311,7 +313,7 @@ function fetchStoreLiveFrom(baseUrl, { fetchImpl = globalThis.fetch } = {}) {
     for (const m of text.matchAll(/https?:\/\/[^\s"'<>\\]+/g)) { const c = canonicalUrl(m[0]); if (c) urls.add(c); }
     let via = 'unknown';
     try {
-      const rv = await fetchImpl(`${root}/show/${slug}/reviews.json?cb=${cb}`, { headers: { 'cache-control': 'no-cache' } });
+      const rv = await fetchImpl(`${root}/show/${slug}/reviews.json?cb=${cb}`, { headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(timeoutMs) });
       if (rv.ok) {
         const hash = rv.headers && typeof rv.headers.get === 'function' ? rv.headers.get('x-show-refresh-hash') : null;
         via = hash === 'base' ? 'build' : hash ? 'store' : 'unknown';

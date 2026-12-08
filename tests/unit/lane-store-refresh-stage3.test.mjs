@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 const ledger = require('../../scripts/lib/opening-night-lane/ledger.js');
 const publish = require('../../scripts/lib/opening-night-lane/publish.js');
 const trust = require('../../scripts/lib/opening-night-lane/trust-model.js');
-const { MODES, WATCHDOG_MS, planStoreRefresh, createStoreRefreshPort } = require('../../scripts/lib/opening-night-lane/store-refresh-port.js');
+const { MODES, WATCHDOG_MS, MIN_GAP_MS, planStoreRefresh, mergeArgs, createStoreRefreshPort } = require('../../scripts/lib/opening-night-lane/store-refresh-port.js');
 const { createRealPublishPorts, laneShowSlug } = require('../../scripts/lib/opening-night-lane/real-ports.js');
 const { canonicalUrl } = require('../../scripts/lib/opening-night-lane/discovery.js');
 
@@ -204,4 +204,62 @@ test('real ports: the store probe exists only in mode on with a deploy dispatche
     await on.settleStoreRefresh();
     assert.equal(gh.filter((a) => a.includes('publish-show-refresh.yml') && a.includes('write=true')).length, before + 1);
   } finally { fs.rmSync(repo, { recursive: true, force: true }); }
+});
+
+// Ship-check review (BRO-8909): Codex and the Claude reviewer both found these.
+test('publish: a probe that sees the review via the build (deploy) or with no provenance never stamps store-live', async () => {
+  for (const via of ['build', 'unknown']) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `bro8909-via-${via}-`));
+    try {
+      const row = { url: ONE, outletId: 'nytimes', outlet: 'The New York Times', criticName: 'Critic One', assignedScore: 70, publishDate: NIGHT, showId: SHOW,
+        productionVerified: trust.PRODUCTION_VERIFIED, [trust.PROVENANCE_KEY]: { show: SHOW, night: NIGHT, source: 'aggregator', seenAt: new Date().toISOString() } };
+      let doc = { reviews: [] };
+      let polls = 0;
+      const res = await publish.publishLaneReviews({
+        show: SHOW, showRecord: { id: SHOW, title: 'Test Show', openingDate: NIGHT }, night: NIGHT, openingDate: NIGHT, rows: [{ key: ONE, row }], ledgerDir: dir, dryRun: true, pollMs: 1, timeoutMs: 5000,
+        ports: {
+          updateReviews: async (fn) => { const out = fn(doc); doc = out.doc; return out; }, regenShow: async () => ({}), deploy: async () => {},
+          fetchLiveShow: async () => { polls++; return { rv: polls > 3 ? doc.reviews.map((r) => ({ u: r.url })) : [] }; },
+          fetchStoreLive: async () => ({ via, urls: new Set([canonicalUrl(ONE)]) }),
+        },
+      });
+      assert.deepEqual(res.storeLive, [], via);
+      assert.deepEqual(res.verified, [ONE], via);
+      assert.equal(ledger.readLedger(dir, SHOW, NIGHT).events.some((e) => e.stage === 'store-live'), false, via);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  }
+});
+
+test('fetchStoreLiveFrom: both probe requests carry an abort signal so a stalled response cannot hold the verify loop', async () => {
+  const signals = [];
+  const fetchImpl = async (url, opts) => { signals.push(opts && opts.signal); return url.includes('reviews.json')
+    ? { ok: true, headers: { get: () => 'abc' }, json: async () => [] } : { ok: true, text: async () => '' }; };
+  await publish.fetchStoreLiveFrom('https://x.test', { fetchImpl, timeoutMs: 1000 })('s');
+  assert.equal(signals.length, 2);
+  for (const s of signals) assert.ok(s && typeof s.aborted === 'boolean', 'an AbortSignal is passed');
+});
+
+test('coalescing: the trailing dispatch carries every coalesced batch, and the watchdog checks all URLs any write promised', async () => {
+  assert.deepEqual(mergeArgs({}, {}), {});
+  assert.deepEqual(mergeArgs({ expectedUrls: [ONE] }, { expectedUrls: [ONE, TWO], absentUrls: [] }), { expectedUrls: [ONE, TWO], absentUrls: [] });
+  const timers = fakeTimers();
+  let t = 50_000_000;
+  const checked = [];
+  const calls = [];
+  const p = createStoreRefreshPort({ show: SHOW, mode: MODES.ON, exec: (cmd, args) => { calls.push(args.at(-1)); return ''; }, now: () => t, setTimer: timers.setTimer, checkLive: async (urls) => { checked.push([...urls].sort()); return false; } });
+  const THREE = 'https://www.vulture.com/article/test-show-review.html';
+  assert.equal((await p.refresh({ expectedUrls: [ONE] })).dispatched, true);
+  t += 1000;
+  assert.equal((await p.refresh({ expectedUrls: [TWO] })).reason, 'coalesced');
+  assert.equal((await p.refresh({ expectedUrls: [THREE] })).reason, 'coalesced');
+  const trailing = timers.q.find((x) => x.ms !== WATCHDOG_MS);
+  assert.ok(trailing && trailing.ms <= MIN_GAP_MS + 1000, 'one trailing ask queued');
+  assert.equal(timers.q.filter((x) => x.ms !== WATCHDOG_MS).length, 1, 'only one trailing ask for both coalesced batches');
+  t += MIN_GAP_MS;
+  timers.q.splice(timers.q.indexOf(trailing), 1);
+  await trailing.fn();
+  await new Promise((r) => setTimeout(r, 10)); // the trailing refresh is fire-and-forget
+  assert.equal(calls.length, 2, 'first dispatch plus the trailing one');
+  await timers.fire(WATCHDOG_MS);
+  assert.deepEqual(checked, [[ONE, TWO, THREE].sort()], 'the superseding watchdog still watches the first dispatch URL and both coalesced batches');
 });

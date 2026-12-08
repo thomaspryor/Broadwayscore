@@ -65,14 +65,14 @@ permissions:
   contents: read
 
 # BRO-8909: a lane shadow run (source=lane-press-night, write=false) writes nothing, so it gets a group of its own: queued
-# in the shared group it would replace a pending backstop or post-deploy write run. A lane WRITE run (stage 3) gets a group
-# per show list: it queues only behind that show's own lane runs (the newest pending wins; it checks out newer main) and
-# runs beside the backstop, the home-pointer CAS settles the race and the Publish step retries a lost CAS. Accepted risk
-# (also true of rebuild-fast's inline publish today): covered.json and the revalidate queue are last-writer-wins, so a
-# parallel run can overwrite the other's stamp; covered.json checks generation against live home, so it fails safe.
-# Every other run keeps the shared group.
+# in the shared group it would replace a pending backstop or post-deploy write run. A lane WRITE run stays in the shared
+# group on purpose: run beside the backstop, a backstop that checked out older core data plans that show as unchanged
+# against the build and drops the slice the lane just published (publish-plan.js skipReason UNCHANGED, then row 11), and
+# two writers can overwrite each other's revalidate queue. Serialized, the newest pending write wins and it checks out
+# newer main; a lane write for another show that replaces it is caught by the lane's 15-min store watchdog. The Publish
+# step still retries a CAS lost to rebuild-fast's inline publish, which has its own group.
 concurrency:
-  group: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && inputs.redispatched != 'true' && (inputs.write == true && format('show-refresh-lane-write-{0}', inputs.shows) || format('show-refresh-lane-shadow-{0}', github.run_id)) || 'show-refresh-publish' }} # workflow-line-length-ok: one expression, pinned by the truth table in scripts/publish-show-refresh.test.mjs (BRO-8909)
+  group: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'lane-press-night' && inputs.redispatched != 'true' && inputs.write != true && format('show-refresh-lane-shadow-{0}', github.run_id) || 'show-refresh-publish' }} # workflow-line-length-ok: one expression, pinned by the truth table in scripts/publish-show-refresh.test.mjs (BRO-8909)
   cancel-in-progress: false
 
 jobs:
