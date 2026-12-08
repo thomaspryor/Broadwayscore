@@ -19,7 +19,7 @@ function norm(s) {
 }
 
 function key(s) {
-  return norm(s).toLowerCase().replace(/[^a-z0-9$% ]+/g, '').trim();
+  return norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9$% ]+/g, '').trim();
 }
 
 /** Strip the Wayback Machine toolbar/rewrites if the HTML came from web.archive.org. */
