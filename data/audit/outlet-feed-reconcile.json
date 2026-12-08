@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T06:23:39.162Z",
+  "generatedAt": "2026-12-08T07:42:35.642Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -138,10 +138,26 @@
     {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
+    },
+    {
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1121,
-  "matchedGaps": 6,
+  "itemsScanned": 1104,
+  "matchedGaps": 5,
   "possibleGaps": 2,
   "gaps": [
     {
@@ -187,15 +203,6 @@
       "outletId": "a-youngish-perspective",
       "url": "https://ayoungishperspective.co.uk/2026/12/07/in-conversation-with-liv-morris/",
       "headline": "IN CONVERSATION WITH: Liv Morris",
-      "publishDate": "2026-12-07"
-    },
-    {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "level": "matched",
-      "outletId": "stageandcinema",
-      "url": "https://stageandcinema.com/2026/12/07/the-conversation-astor-place-theatre-review/",
-      "headline": "Off-Broadway Review: THE CONVERSATION (Astor Place Theatre)",
       "publishDate": "2026-12-07"
     },
     {
