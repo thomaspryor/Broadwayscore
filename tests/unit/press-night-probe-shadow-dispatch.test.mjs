@@ -1,4 +1,5 @@
 // BRO-6074: press-night-probe.yml starts the opening-night lane shadow for Broadway press nights.
+// LIVE-DATA-LANE: reads the bot-maintained test-bench ledgers (nights.json, publish-times) to plan shadow dispatches; grandfathered read, surfaced when this file was touched for BRO-8967.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
