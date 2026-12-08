@@ -232,7 +232,8 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
   if (stateType !== 'started' && !traits.has('owner-gated-no-question') && !traits.has('needs-safe-check') && isMacOnlyCard(issue)) traits.add('mac-lane');
 
   const reason = skip || history || (bounced ? 'codex-bounced' : null) || `state-${stateType || 'unknown'}`;
-  return { traits, reason };
+  // BRO-8964: the date a waiting card's check is due (ms, UTC day start), so the board health summary can say how many come due this week.
+  return { traits, reason, dueMs: stamp != null && Number.isFinite(stamp) ? stamp : null };
 }
 
 function emptyPriorities() { return { urgent: 0, high: 0, medium: 0, low: 0, none: 0 }; }
@@ -252,8 +253,9 @@ function categorizeBoard(issues, { now = new Date(), secret = null, lastRecheckS
   for (const issue of list) {
     let traits;
     let reason;
+    let dueMs = null;
     try {
-      ({ traits, reason } = cardTraits(issue, { nowMs, secret, lastRecheckStatus: lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) || null }));
+      ({ traits, reason, dueMs } = cardTraits(issue, { nowMs, secret, lastRecheckStatus: lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) || null }));
     } catch (err) {
       // One malformed card must not blank the whole report.
       traits = new Set(['other']);
@@ -273,6 +275,7 @@ function categorizeBoard(issues, { now = new Date(), secret = null, lastRecheckS
       state: issue.state && issue.state.name || null,
       // BRO-7137: the digest's stuck-pile count reads card age from this same report.
       createdAt: issue.createdAt || null,
+      dueMs,
       category,
       reason: category === 'other' ? reason : null,
       traits: CATEGORIES.map((c) => c.key).filter((k) => k !== 'other' && traits.has(k)),
@@ -495,9 +498,13 @@ async function fetchOpenBoard({ graphql, teamKey = 'BRO', maxPages = MAX_PAGES }
   throw new Error(`more than ${maxPages * 100} open cards; refusing to report a partial board`);
 }
 
-async function fetchFlow24h({ graphql, now = new Date() } = {}) {
+async function fetchFlowWindow({ graphql, now = new Date(), windowDays = 1 } = {}) {
   const { fetchBoardInflowCounts } = require('./board-numbers.js');
-  return flowFromInflow(await fetchBoardInflowCounts({ graphql, now, windowDays: 1 }));
+  return flowFromInflow(await fetchBoardInflowCounts({ graphql, now, windowDays }));
+}
+
+async function fetchFlow24h({ graphql, now = new Date() } = {}) {
+  return fetchFlowWindow({ graphql, now, windowDays: 1 });
 }
 
 /** board-report.js flags (kept here so the CLI is a printer and its parsing is tested with the lib). */
@@ -522,5 +529,5 @@ module.exports = {
   CATEGORIES, GROUPS, groupBoard, REAL_BLOCK_RE, lastRecheckStatuses, readRecheckLedgerStatuses, readDoneHeldLine,
   cardTraits, unclearOwnerQuestion, categorizeBoard, importantAndStuck, ownerGatedNoQuestion, flowFromInflow, snapshotOf, compareReports,
   countUncategorizable, flowLine, formatMarkdown, formatCompareMarkdown, parseReportArgs,
-  fetchOpenBoard, fetchFlow24h,
+  fetchOpenBoard, fetchFlow24h, fetchFlowWindow,
 };

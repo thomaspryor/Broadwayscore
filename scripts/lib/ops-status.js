@@ -79,6 +79,7 @@ function buildBoard(report) {
     waitingOnYouCards: pick('waiting-owner'),
     beingWorkedCards: pick('being-worked'),
     flow24h: report.flow ? { added: report.flow.created, done: report.flow.done } : null,
+    health: report.health || null,
   };
 }
 
