@@ -41,6 +41,7 @@ const LOOKBACK_MS = 24 * 3600 * 1000;
 // Jobs that ended longer ago than this are history: no decision, no report,
 // no card note (one window past the lookback, so an expiry is still reported once).
 const REPORT_WINDOW_MS = 72 * 3600 * 1000;
+const MAX_REHANDS_PER_JOB = 3;
 // A continuation that passed runJob's disk/memory/lease checks writes
 // job-spawned within seconds; 15 min without one means it never started.
 const START_GRACE_MS = 15 * 60 * 1000;
@@ -142,6 +143,12 @@ function planContinuations(entries, {
     // at all, so a tick never re-walks (git checks, card reads) old ledger rows.
     const age = nowMs - ms(cause);
     if (age > reportWindowMs) continue;
+    // A continuation handed out this many times that never started (refused
+    // at disk/lease/memory each time) stops spending the shared retry budget.
+    if (retried.length >= MAX_REHANDS_PER_JOB) {
+      out.push({ ...base, action: 'exhausted', reason: `continuation handed out ${retried.length} times and never started` });
+      continue;
+    }
     if (kind === 'stranded' && isBranchLanded(base)) {
       out.push({ ...base, action: 'landed', reason: 'branch work is already on origin/main (rebased shas)' });
       continue;
@@ -218,7 +225,7 @@ function summarizeUnlandedJobs({ rate, reportRows = [], nowMs, windowMs = 24 * 3
 }
 
 module.exports = {
-  REPORT_WINDOW_MS,
+  REPORT_WINDOW_MS, MAX_REHANDS_PER_JOB,
   planContinuations, CONTINUATION_PROMPTS, summarizeUnlandedJobs, GAVE_UP_KINDS, UNLANDED_DIGEST_NAME,
   LOOKBACK_MS, START_GRACE_MS, MAX_CONTINUATIONS_PER_TASK, CAP_WINDOW_MS,
 };

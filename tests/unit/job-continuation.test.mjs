@@ -133,3 +133,12 @@ test('digest row: gave-up jobs are an error naming the cards; continued-only is 
   assert.equal(summarizeUnlandedJobs({ rate, reportRows: rows.slice(0, 2), nowMs }).status, 'warn');
   assert.equal(summarizeUnlandedJobs({ rate: { failed: 0, stranded: 0, stoppedShort: 0 }, reportRows: [], nowMs }).status, 'ok');
 });
+
+test('ship-check: a continuation refused 3 times stops being handed out (no budget runaway)', () => {
+  const twice = [spawned('j1', 300), timedOut('j1', 280), retried('j1', 200), abandonedDisk('r1', 200), retried('j1', 100), abandonedDisk('r2', 100)];
+  assert.equal(only(twice).action, 'continue', 'two refusals still re-arm');
+  const thrice = [...twice, retried('j1', 30), abandonedDisk('r3', 30)];
+  const d = only(thrice);
+  assert.equal(d.action, 'exhausted');
+  assert.match(d.reason, /handed out 3 times and never started/);
+});
