@@ -1275,6 +1275,7 @@ on:
       # BRO-934: workflow dependency graph + freeze; DEPENDENCIES.md must match the workflow files. Registered in tests/unit-test-manifest.txt (outside every glob), so path-listed.
       - 'scripts/generate-workflow-dependencies.js'
       - 'scripts/automation-freeze.js'
+      - 'scripts/freeze-expiry-kick.js'
       - 'scripts/lib/workflow-dependency-graph.js'
       - 'scripts/lib/automation-freeze.js'
       - 'scripts/lib/freeze-ledger-store.js'

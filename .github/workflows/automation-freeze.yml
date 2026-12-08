@@ -8,7 +8,9 @@ name: Automation Freeze
 #
 # Driven by the press-night clock: press-night-clock.yml dispatches `action=clock` at the -3h preflight (the window opens
 # there) and after the post-lane sweeps. The 2-hourly cron below is a backstop that runs the SAME clock decision (starts a
-# missed freeze, releases an expired one, pages a stuck one). The clock only STARTS or EXTENDS a freeze when the repo
+# missed freeze, releases an expired one, pages a stuck one). GitHub throttles that cron to every 8-12h, so the timely
+# release backstop is vercel-deploy.yml's preflight (BRO-9000, scripts/freeze-expiry-kick.js): it dispatches action=clock
+# within ~20 min of an expiry. The clock only STARTS or EXTENDS a freeze when the repo
 # variable FREEZE_CLOCK_LIVE is `true` (shadow ramp, BRO-8902: until the 2027-01-07 press night proves it, it prints the
 # plan); releasing is always live. `freeze` / `unfreeze` are the manual overrides.
 # Manual recovery if this workflow itself is broken: see the header of scripts/automation-freeze.js.

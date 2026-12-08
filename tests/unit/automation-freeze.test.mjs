@@ -353,3 +353,37 @@ test('catch-up skips every real workflow that runs a send script, whatever its f
   assert.deepEqual(r.targets, [], `send jobs a catch-up would fire: ${r.targets.join(', ')}`);
   assert.equal(f.sendsToPeople('update-x.yml', 'run: node scripts/update-x.js'), false, 'an ordinary job still catches up');
 });
+
+// BRO-9000: the expiry kick vercel-deploy.yml runs so an expired freeze is released within ~20 min, not 8-12h.
+test('planExpiryKick: kicks only a frozen, expired ledger with no freeze run in flight, capped after expiry', () => {
+  const exp = T0 + 1 * H;
+  const frozen = { status: 'frozen', expiresAt: new Date(exp).toISOString(), disabled: ['a.yml'] };
+  const iso = (ms) => new Date(ms).toISOString();
+  const M = 60000;
+  assert.equal(f.planExpiryKick({ ledger: null, nowMs: exp + H }).reason, 'not-frozen');
+  assert.equal(f.planExpiryKick({ ledger: { status: 'released', expiresAt: iso(exp) }, nowMs: exp + H }).reason, 'not-frozen');
+  assert.equal(f.planExpiryKick({ ledger: { status: 'frozen', expiresAt: 'garbage' }, nowMs: exp + H }).reason, 'expiry-unreadable');
+  assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp - M }).reason, 'not-expired');
+  assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp + M }).reason, 'not-expired', 'grace lets the clock release first');
+  const k = f.planExpiryKick({ ledger: frozen, nowMs: exp + 15 * M, runs: [{ status: 'completed', created_at: iso(exp - 30 * M) }] });
+  assert.equal(k.kick, true);
+  assert.equal(k.lateMin, 15);
+  assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp + 15 * M, runs: [{ status: 'queued', created_at: iso(exp - H) }] }).reason, 'freeze-run-in-flight');
+  assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp + 15 * M, runs: [{ status: 'completed', created_at: iso(exp + 10 * M) }] }).reason, 'cooldown');
+  const three = [5, 20, 35].map((m) => ({ status: 'completed', created_at: iso(exp + m * M) }));
+  assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp + 60 * M, runs: three }).reason, 'kick-cap-reached', 'an unreleasable expired freeze cannot loop');
+  assert.equal(f.planExpiryKick({ ledger: frozen, nowMs: exp + 60 * M, runs: three.slice(0, 2) }).kick, true);
+});
+
+test('freeze-expiry-kick CLI: dry run against fixtures', async (t) => {
+  const { execFileSync } = await import('node:child_process');
+  const dir = makeTmpDir(t, 'freeze-kick-');
+  const ledgerFile = path.join(dir, 'ledger.json');
+  const runsFile = path.join(dir, 'runs.json');
+  fs.writeFileSync(ledgerFile, JSON.stringify({ status: 'frozen', expiresAt: '2026-12-08T14:22:13Z', disabled: ['a.yml'] }));
+  fs.writeFileSync(runsFile, JSON.stringify([{ status: 'completed', created_at: '2026-12-08T14:07:00Z' }]));
+  const cli = path.join(path.dirname(new URL(import.meta.url).pathname), '../../scripts/freeze-expiry-kick.js');
+  const run = (now) => execFileSync('node', [cli, '--dry-run', `--ledger=${ledgerFile}`, `--runs=${runsFile}`, `--now=${now}`], { encoding: 'utf8' });
+  assert.match(run('2026-12-08T14:40:00Z'), /DRY RUN, would dispatch automation-freeze\.yml action=clock: freeze expired 17 min ago/);
+  assert.match(run('2026-12-08T14:20:00Z'), /no kick \(not-expired\)/);
+});

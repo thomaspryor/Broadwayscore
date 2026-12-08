@@ -104,6 +104,16 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
+      # BRO-9000: release backstop for an expired automation freeze. automation-freeze.yml's own cron is throttled to
+      # every 8-12h; this workflow runs every <=20 min and is never frozen. Zero REST calls unless the ledger is frozen
+      # and expired; then it dispatches automation-freeze.yml action=clock (capped, scripts/lib/automation-freeze.js
+      # planExpiryKick). Placed before the gate and time-boxed so it never delays a deploy; failure never blocks one.
+      - name: Expired-freeze release kick
+        if: inputs.wait_for_run == ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: timeout 25 node scripts/freeze-expiry-kick.js
       - name: Content-aware deploy gate
         id: check
         if: inputs.wait_for_run == ''
