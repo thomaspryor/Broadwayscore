@@ -178,6 +178,8 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error('show-score-proxy error:', e);
-    return json(req, { ok: false, error: 'internal' }, 500);
+    // `details` rides to Sentry via the client's instrumentedFetch, so a 500 names its cause (BRO-8972).
+    const details = e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 200) : String(e).slice(0, 200);
+    return json(req, { ok: false, error: 'internal', details }, 500);
   }
 });

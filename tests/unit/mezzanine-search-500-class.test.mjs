@@ -51,3 +51,18 @@ test('index.ts never answers a bare 500 without details', () => {
   const src = fs.readFileSync(new URL('../../supabase/functions/mezzanine-search/index.ts', import.meta.url), 'utf8');
   for (const m of src.matchAll(/json\(req, (\{[^}]*\}), 500\)/g)) assert.match(m[1], /details/, m[0]);
 });
+
+test('every edge function that answers a 500 with error internal also carries details (BRO-8972 cousin sweep)', () => {
+  const dir = new URL('../../supabase/functions/', import.meta.url);
+  let seen = 0;
+  for (const name of fs.readdirSync(dir)) {
+    const f = new URL(`${name}/index.ts`, dir);
+    if (!fs.existsSync(f)) continue;
+    const src = fs.readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/json\(req, (\{[^\n]*error: 'internal'[^\n]*\}), 500\)/g)) {
+      seen++;
+      assert.match(m[1], /details/, `${name}: ${m[0]}`);
+    }
+  }
+  assert.ok(seen >= 3, `expected to see the 500 sites, saw ${seen}`);
+});
