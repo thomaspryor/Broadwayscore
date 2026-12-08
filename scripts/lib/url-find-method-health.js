@@ -50,7 +50,7 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
     for (const [m, st] of Object.entries(ms)) {
       // BRO-8827: 'pending_index' = Wayback prefix work waiting on the slow lane: neither a run nor a failure,
       // unless its exact lookups failed too (methodErrors set): then it is a real (partial) failure.
-      if (st === 'skipped_paid' || st === 'not_run' || (st === 'pending_index' && !errs[m])) continue;
+      if (st === 'skipped_paid' || st === 'not_run' || ((st === 'pending_index' || st === 'prefix_refused') && !errs[m])) continue; // BRO-8949: a host refusing prefix scans is not a failing method
       const b = by[m] || (by[m] = { method: m, runs: 0, errored: 0, partial: 0, blocked: 0, breakerSkipped: 0, lastError: null, classes: {} });
       const failed = METHOD_FAIL_STATUS.has(st) || (errs[m] && !METHOD_DONE.has(st));
       if (failed && isBreakerSkip(errs[m])) { b.breakerSkipped++; continue; }

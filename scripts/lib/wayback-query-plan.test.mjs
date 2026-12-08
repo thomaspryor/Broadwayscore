@@ -156,7 +156,7 @@ test('slow lane: 2xx cached + dequeued; 403 refuses the host (rest of host dropp
 
 test('pending Wayback work reads pending_index in the URL_FIND result, never error or done', () => {
   const src = fs.readFileSync(new URL('./gap-strategies.js', import.meta.url), 'utf8');
-  assert.match(src, /r\.pending && !r\.candidates\.length[^\n]*status\[m\] = 'pending_index'/);
+  assert.match(src, /r\.pending && !r\.candidates\.length[^\n]*status\[m\] = r\.pending === UF\.PREFIX_REFUSED \? UF\.PREFIX_REFUSED : 'pending_index'/); // BRO-8949: a refusing host alone reads prefix_refused, never an answer
   assert.match(src, /r\.pending && st === 'candidates_refused'\) st = 'pending_index'/);
   // pending_index is neither a finished status nor a failure status
   assert.ok(!UF.METHOD_DONE.has('pending_index'));

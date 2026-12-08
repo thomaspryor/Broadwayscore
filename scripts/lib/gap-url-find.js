@@ -499,7 +499,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       if (plan.notApplicable.length) res.tried.push(`${plan.notApplicable.length} prefix quer${plan.notApplicable.length === 1 ? 'y' : 'ies'} not applicable (host-wide or section-wide scan too broad to answer): exact lookups only`);
       if (plan.parked.length) { res.pending = 'prefix_parked'; res.tried.push(`${plan.parked.length} prefix quer${plan.parked.length === 1 ? 'y' : 'ies'} the lane gave up on for now (re-queued after a cooldown)`); }
       if (plan.pending.length) { res.pending = 'prefix_queued'; res.tried.push(`${plan.pending.length} prefix quer${plan.pending.length === 1 ? 'y' : 'ies'} queued for the slow lane`); }
-      if (plan.refused.length) { res.pending = res.pending || 'prefix_refused'; res.tried.push(`prefix refused for ${plan.refused.join(', ')}: exact lookups only`); }
+      if (plan.refused.length) { res.pending = res.pending || PREFIX_REFUSED; res.tried.push(`prefix refused for ${plan.refused.join(', ')}: exact lookups only`); }
       if (overCap > 0) { res.pending = res.pending || 'prefix_over_cap'; res.tried.push(`${overCap} prefix queries over the per-review cap unsearched`); }
       // Exact lookups that partly failed: the method answered; a pure failure (nothing else answered) stays the error.
       if (errors && (errors < ran || plan.cached.length) && !res.blocked && !breakerErr) res.error = `${method} partial: ${errors}/${ran} queries failed`;
@@ -839,6 +839,10 @@ function teaserWait(outletId, code, accessModel = outletAccessModel) {
   return require('./gap-login-url-first').teaserHandoffCode(outletId, code) || TEASER_ACCESS_MODELS.has(accessModel(outletId));
 }
 /** A method that ran to the end on a urlFindRowMethods() status (METHOD_DONE, or a found link with no gain). Pure. */
+// BRO-8949: WAYBACK_CDX status when the only open Wayback work is a host that refuses prefix scans. Never an answer
+// (methodAnswered false); gap-route-exhaustion counts each such night as a refusal toward 'unavailable' (>= 4 nights
+// over >= 14 days, never answered), the same rule a long-failing index already has.
+const PREFIX_REFUSED = 'prefix_refused';
 function methodAnswered(st) { return METHOD_DONE.has(st) || st === FOUND_NO_GAIN; }
 
 /**
@@ -1008,7 +1012,7 @@ function urlFindDone(tries) {
     if (Object.values(m).some((st) => METHOD_FOUND.has(st))) { complete = 0; continue; } // a found link restarts the count
     if (!URL_FIND_EVIDENCE.has(t.outcome) || (t.detail && t.detail.policy) !== URL_FIND_POLICY) continue;
     // BRO-8827: a pass with Wayback prefix work still pending (queued, parked, host-refused) is not complete.
-    if (methodAnswered(m.SERP) && METHODS.every((k) => k in m) && !Object.values(m).includes('pending_index')) complete++;
+    if (methodAnswered(m.SERP) && METHODS.every((k) => k in m) && !Object.values(m).includes('pending_index') && !Object.values(m).includes(PREFIX_REFUSED)) complete++;
   }
   return complete >= URL_FIND_MAX_COMPLETE_PASSES;
 }
@@ -1368,7 +1372,7 @@ function recommendUrlFindBudget({ backlog, serpYield, minSample = 40, floor = 0.
   return { multiplier, why, slots: base.slots * multiplier, serpInvocations: base.serpInvocations * multiplier, serpQueries: base.serpQueries * multiplier };
 }
 
-module.exports = { onlyWaybackLanePending,
+module.exports = { PREFIX_REFUSED, onlyWaybackLanePending,
   stripDefaultPort, urlFindSerpYield, recommendUrlFindBudget, URL_FIND_BASE_BUDGET,
   urlFindPriority, serpQueryVariants,
   planUrlFindWork,

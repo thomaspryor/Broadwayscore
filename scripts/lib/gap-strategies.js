@@ -433,7 +433,10 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     // A typed blocked route (IA CDX needs auth) is not evidence: its own status, never done.
     if (r.blocked && !r.candidates.length) { status[m] = r.blocked; continue; }
     // BRO-8827: Wayback prefix work queued for the slow lane (or a host that refuses prefix queries): open, not an error.
-    if (r.pending && !r.candidates.length && !r.blocked && !(r.error && !/partial:/.test(r.error))) { status[m] = 'pending_index'; continue; }
+    // BRO-8949: when the ONLY open Wayback work is a host that refuses prefix scans (wayback-query-plan refusedHosts, recorded
+    // only with IA keys sent), the method is not waiting on the lane: 'prefix_refused' is never an answer, but each such
+    // night is a real refusal that the multi-night 'unavailable' rule (gap-route-exhaustion indexLookupFailed) may count.
+    if (r.pending && !r.candidates.length && !r.blocked && !(r.error && !/partial:/.test(r.error))) { status[m] = r.pending === UF.PREFIX_REFUSED ? UF.PREFIX_REFUSED : 'pending_index'; continue; }
     if (r.error && !r.candidates.length) { status[m] = /no_serp_key/.test(r.error) ? 'skipped_paid' : 'error'; continue; }
     if (!r.candidates.length) {
       status[m] = UF.methodNotApplicable(m, r, ctx) ? 'not_applicable' : 'no_candidates';

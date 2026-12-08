@@ -89,6 +89,9 @@ function isAccessBlockedLookup(status, err) {
 }
 function indexLookupFailed(status, err) {
   if (isAccessBlockedLookup(status, err)) return null;
+  // BRO-8949: the host refused the prefix scan this review needs (recorded by the lane only with IA keys sent): a real
+  // refusal on this night. Never an answer; 'unavailable' still needs INDEX_UNAVAILABLE_MIN_NIGHTS over the span.
+  if (status === 'prefix_refused') return 'sent';
   if (status !== 'error') return null;
   const H = require('./url-find-method-health');
   const e = String(err || '');
@@ -113,6 +116,8 @@ function indexLookupFailed(status, err) {
 // network, timeouts, partials; and a Common Crawl prefix too broad to scan (BRO-8822: never searched, not a refusal).
 const UNCONFIRMED_LOAD_RE = /^(?:(?:[\w.-]+ )?HTTP 5\d\d\b|cc_prefix_too_broad\b|(?:proxy )?fetch failed|partial: |method_time_budget|.*\b(?:timeout|timed out|aborted|ECONNRESET|ETIMEDOUT|socket hang up|other side closed)\b)/i;
 const INDEX_UNAVAILABLE_MIN_NIGHTS = 4;
+// BRO-8949: an ARCHIVE try whose capture lookup the Internet Archive refused (auth-style or plain CDX 403).
+const ARCHIVE_REFUSED_RE = /^archive_unavailable: (?:archive_auth_required|CDX HTTP 403)\b/;
 const INDEX_UNAVAILABLE_SPAN_DAYS = 14;
 const INDEX_MIN_SENT_NIGHTS = 2; // v3: own refusals needed before index-down nights count
 
@@ -241,6 +246,18 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   // ledger (2026-12-03): every link found after an earlier failed search came on a night the
   // Wayback / Common Crawl index had errored on the earlier passes. (answered is a subset of answeredAny,
   // so `unavailable`, computed above from answeredAny, never names an answered method.)
+  // BRO-8949: ARCHIVE on a site the Internet Archive refuses outright (CDX 403 for this url, auth body or plain: guardian,
+  // nbcnewyork, womanaroundtown...; 0 answers in ~4,100 tries since 11-20) never had a clean try, so it was retried
+  // nightly forever. Same bar as an archive index: refused on INDEX_UNAVAILABLE_MIN_NIGHTS nights over
+  // INDEX_UNAVAILABLE_SPAN_DAYS, and no try on this url ever answered (no clean try, no gain since `start`).
+  if (strategy === 'ARCHIVE' && clean === 0) {
+    const days = [...new Set(live.filter((r) => r.outcome === 'non_evidence' && ARCHIVE_REFUSED_RE.test(String(r.reason || '')) && ms(r.ts) >= ms(cfg.since))
+      .map((r) => new Date(ms(r.ts)).toISOString().slice(0, 10)))].sort();
+    if (days.length >= INDEX_UNAVAILABLE_MIN_NIGHTS && ms(days[days.length - 1]) - ms(days[0]) >= INDEX_UNAVAILABLE_SPAN_DAYS * 864e5) {
+      const ev = `ARCHIVE: unavailable, the Internet Archive refused this url's capture lookup on ${days.length} nights from ${days[0]} to ${days[days.length - 1]} and never answered`;
+      return { tracked: true, exhausted: true, clean: 0, k: cfg.k, lastCleanTs: `${days[days.length - 1]}T00:00:00.000Z`, unanswered: [], unavailable: ['ARCHIVE'], evidence: [ev] };
+    }
+  }
   const unanswered = strategy === 'URL_FIND' ? urlFindLib().METHODS.filter((m) => !answered.has(m) && !unavailable.includes(m)) : [];
   const exhausted = clean >= cfg.k && current >= 1 && !unanswered.length;
   return { tracked: true, exhausted, clean, k: cfg.k, lastCleanTs, unanswered, unavailable, evidence: [...evidence.slice(-cfg.k), ...unavailableEvidence] };
@@ -263,4 +280,4 @@ function exhaustionGate(liveRows, strategy, { recency = null, reviewUrl = null, 
   return { ok: false, reason: RECHECK_REASON };
 }
 
-module.exports = { ARCHIVE_METHODS, ARCHIVE_ANSWERS, archivesAnswered, indexLookupFailed, ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_CLASSES, isAccessBlockedLookup, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
+module.exports = { ARCHIVE_REFUSED_RE, ARCHIVE_METHODS, ARCHIVE_ANSWERS, archivesAnswered, indexLookupFailed, ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_CLASSES, isAccessBlockedLookup, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
