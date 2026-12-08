@@ -38,13 +38,6 @@ on:
         required: false
         default: 'false'
         type: string
-      send_scraper_cost_email:
-        # BRO-8933: send the weekly billed scraper cost email now (one transactional send to OWNER_EMAIL, bypasses the
-        # once-a-week dedupe). Leave 'false' for the cron, which sends only on Mondays.
-        description: 'Send the weekly scraper cost email now (BRO-8933)'
-        required: false
-        default: 'false'
-        type: string
 
 # Ship-check finding (card #374): a manual workflow_dispatch overlapping the
 # 02:15 cron would let two runs read-modify-write data/audit/alert-router-attempts.jsonl
@@ -359,8 +352,9 @@ jobs:
     # BRO-8449: 382->385 for the 3-min url-place included-review audit step (job-timeout-margin gate).
     # BRO-8395: 385->389 for the 3-min land-timing invariants step (job-timeout-margin gate).
     # BRO-8498: 389->392 for the 3-min dead-end card handler step (job-timeout-margin gate).
-    # BRO-8933: 392->396 for the 3-min weekly scraper cost email step (job-timeout-margin gate).
-    timeout-minutes: 396
+    # BRO-8933: 392->396 for the 3-min weekly scraper cost email step; BRO-8974 moved that email into
+    # scraper-cost-report.yml, so 396->392.
+    timeout-minutes: 392
     permissions:
       contents: write
       issues: write
@@ -2317,28 +2311,6 @@ jobs:
         with:
           workflow-name: data-health-check-health-check
 
-      # BRO-8933: weekly billed scraper cost email (replaces the owner routine that extrapolated sampled logs).
-      # Reads data/audit/provider-spend-daily.jsonl as committed by "Commit provider spend ledger" above. Sends only on
-      # Monday (UTC) from the cron or its redispatch, or on a manual dispatch with send_scraper_cost_email=true (forced).
-      # One transactional send to OWNER_EMAIL through owner-email-send.js, once per ISO week, never a broadcast.
-      # Advisory (CLAUDE.md rule 19): a failed send must not turn the health check red.
-      - name: Weekly scraper cost email
-        if: always() && (github.event_name == 'schedule' || inputs.redispatched == 'true' || inputs.send_scraper_cost_email == 'true')
-        # lint-allow-swallow: advisory weekly email (CLAUDE.md rule 19); the next Monday run retries and the ledger it reads is untouched
-        continue-on-error: true
-        timeout-minutes: 3
-        env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          FORCE_SEND: ${{ inputs.send_scraper_cost_email }}
-        run: |
-          if [ "$FORCE_SEND" = "true" ]; then
-            node scripts/send-weekly-scraper-cost-email.js --force
-          elif [ "$(date -u +%u)" = "1" ]; then
-            node scripts/send-weekly-scraper-cost-email.js
-          else
-            echo "Not Monday (UTC); the weekly scraper cost email goes out on Mondays."
-          fi
 
   # BRO-7329: quiet review-forecast pilot. Appends one dated row per upcoming Broadway show to
   # ledger/YYYY-MM-DD.jsonl in the PRIVATE core-data repo (a committed forecast in this public repo
