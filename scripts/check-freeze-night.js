@@ -16,6 +16,10 @@
 'use strict';
 const { execFileSync } = require('child_process');
 
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+  console.log('usage: node scripts/check-freeze-night.js --since=ISO [--repo=owner/name] [--allow-manual]\nexit 0 pass, 1 fail, 2 tooling error, 3 pending (still frozen)');
+  process.exit(0);
+}
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const since = arg('since');
 const repo = arg('repo', process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore'); // must be the repo `origin` points at (the ledger is read from origin)
