@@ -24,7 +24,7 @@ if (hasHelpFlag(process.argv.slice(2))) {
 }
 
 const REPO = 'thomaspryor/broadwayscore';
-const OUT = path.join(__dirname, '..', 'data', 'audit', 'lane-deploy-durations.json');
+const OUT = process.env.LANE_DEPLOY_DURATIONS_OUT || path.join(__dirname, '..', 'data', 'audit', 'lane-deploy-durations.json');
 const arg = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').slice(k.length + 3);
 const gh = (args) => execFileSync('gh', ['api', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 
