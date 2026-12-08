@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T22:10:25.713Z",
+  "generatedAt": "2026-12-08T00:50:19.462Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -567,22 +567,22 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 321,
-      "root-cause": 52,
+      "total": 317,
+      "root-cause": 49,
       "system": 130,
-      "instance": 139,
-      "share": 56.7
+      "instance": 138,
+      "share": 56.5
     },
     "lastWeek": {
-      "total": 275,
-      "root-cause": 39,
+      "total": 271,
+      "root-cause": 41,
       "system": 141,
-      "instance": 95,
-      "share": 65.5
+      "instance": 89,
+      "share": 67.2
     }
   },
   "recurringCount": 78,
-  "withRootCause": 73,
+  "withRootCause": 76,
   "preventions": {
     "claimed": 19,
     "failed": 10,
@@ -1399,9 +1399,9 @@
       "firstSeen": "2026-10-29T21:00:00.000Z",
       "lastSeen": "2026-12-01T22:00:00.000Z",
       "rootCause": "BRO-8944",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-07T22:11:20.333Z",
+      "rootCauseCreatedAt": "2026-12-07T22:11:19.860Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1709,9 +1709,9 @@
       "firstSeen": "2026-11-03T03:00:00.000Z",
       "lastSeen": "2026-12-04T03:00:00.000Z",
       "rootCause": "BRO-8945",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-07T22:11:20.653Z",
+      "rootCauseCreatedAt": "2026-12-07T22:11:20.412Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1870,10 +1870,10 @@
       ],
       "firstSeen": "2026-11-05T22:00:00.000Z",
       "lastSeen": "2026-12-03T22:00:00.000Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8952",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-08T00:51:09.469Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -3083,10 +3083,10 @@
       "firstSeen": "2026-11-13T12:36:43.899Z",
       "lastSeen": "2026-12-07T12:33:59.511Z",
       "rootCause": "BRO-8883",
-      "rootCauseState": "started",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-07T11:32:43.603Z",
-      "rootCauseStartedAt": "2026-12-07T20:53:47.998Z",
+      "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {
         "scripts/audit-cross-outlet-attributions.test.mjs": 4
@@ -3112,9 +3112,9 @@
       "firstSeen": "2026-11-22T13:06:00.475Z",
       "lastSeen": "2026-12-07T11:37:04.623Z",
       "rootCause": "BRO-8946",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-07T22:11:21.534Z",
+      "rootCauseCreatedAt": "2026-12-07T22:11:20.727Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -3383,10 +3383,10 @@
       ],
       "firstSeen": "2026-11-09T09:58:31.714Z",
       "lastSeen": "2026-12-07T11:41:37.841Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8953",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-08T00:51:10.262Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -3543,10 +3543,10 @@
       ],
       "firstSeen": "2026-11-10T23:03:24.060Z",
       "lastSeen": "2026-11-30T23:37:27.051Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8954",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-08T00:51:10.663Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {
@@ -4392,15 +4392,15 @@
       "classKey": "archive coverage 2026q2 2026q3 baseline"
     },
     "BRO-7209": {
-      "rootCause": null,
+      "rootCause": "BRO-8953",
       "classKey": "approved exclusion verdict silently undone"
     },
     "BRO-8485": {
-      "rootCause": null,
+      "rootCause": "BRO-8953",
       "classKey": "approved exclusion verdict silently undone"
     },
     "BRO-8888": {
-      "rootCause": null,
+      "rootCause": "BRO-8953",
       "classKey": "approved exclusion verdict silently undone"
     },
     "BRO-7383": {
@@ -4464,15 +4464,15 @@
       "classKey": "fulltext mentions show lifetime sweep"
     },
     "BRO-7331": {
-      "rootCause": null,
+      "rootCause": "BRO-8954",
       "classKey": "add truncation guard before letting excerpt sourced scores"
     },
     "BRO-8135": {
-      "rootCause": null,
+      "rootCause": "BRO-8954",
       "classKey": "add truncation guard before letting excerpt sourced scores"
     },
     "BRO-8581": {
-      "rootCause": null,
+      "rootCause": "BRO-8954",
       "classKey": "add truncation guard before letting excerpt sourced scores"
     },
     "BRO-7906": {
@@ -4677,6 +4677,11 @@
     }
   },
   "lastSeenByKey": {
+    "roundup parsers save sentence fragments outlets junk review": "2026-12-08T00:16:59.461Z",
+    "url find keeps finding link longer than our": "2026-12-08T00:16:23.348Z",
+    "missing review backlog closes day continue batch from": "2026-12-08T00:05:33.469Z",
+    "opening date previews start should dec": "2026-12-07T23:48:44.844Z",
+    "owner answer superseded comments clear gate record fallback": "2026-12-07T22:15:14.311Z",
     "expo free plan struggling move back starter": "2026-12-07T22:02:36.107Z",
     "merge three repo variable toggle workflows into one": "2026-12-07T21:47:24.384Z",
     "missing show into breeches": "2026-12-07T21:45:32.758Z",
@@ -6073,15 +6078,6 @@
     "non live tests use escape hatch": "2026-11-08T01:14:01.836Z",
     "arm live data lane land check after clean": "2026-11-08T01:13:57.380Z",
     "e2e smoke land gauntlet src tests diffs": "2026-11-08T01:13:52.915Z",
-    "group files touched root lookup past days local": "2026-11-08T00:46:11.445Z",
-    "find similar problems site data root cause continuous": "2026-11-07T23:47:34.750Z",
-    "detect recurring problem classes escalate class one root": "2026-11-07T23:40:09.174Z",
-    "escalation dispatches auto revert breaking landings per spec": "2026-11-07T23:38:02.539Z",
-    "live data tests out blocking guarded auto healed": "2026-11-07T23:37:53.940Z",
-    "speculations off west end missing type junk outlet": "2026-11-07T22:51:50.722Z",
-    "data validation validate market expansion": "2026-11-07T22:37:44.280Z",
-    "auto release date passed cards give every owner": "2026-11-07T22:14:00.821Z",
-    "check out slim worktrees slots fit replace disk": "2026-11-07T22:13:40.215Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-11-24T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-11-24T21:00:00.000Z",
     "missed-at-first-pass:west-end:financialtimes": "2026-11-28T21:00:00.000Z",
@@ -6492,7 +6488,7 @@
     "update lottery rush",
     "wrongproduction lifetime sweep"
   ],
-  "pendingRootCards": 5,
+  "pendingRootCards": 2,
   "sample": {
     "generatedAt": "2026-12-02T21:25:41.217Z",
     "graded": 8,

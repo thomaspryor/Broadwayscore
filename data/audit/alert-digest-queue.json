@@ -310,39 +310,6 @@
     "queuedAt": "2026-12-07T21:43:55.202Z"
   },
   {
-    "conditionKey": "health-check:Progress watch: needsRescore queue (unblocked) stalled",
-    "title": "BSC Daily: Progress watch: needsRescore queue (unblocked) stalled",
-    "description": "needsRescore queue (unblocked) is at 11 and hasn't moved in 3 consecutive check(s). Context: {\"needsRescoreUnblocked\":11,\"needsRescoreRaw\":83,\"needsRescoreNotScoreable\":22,\"needsRescoreBlocked\":50}\n\nnode scripts/audit-stuck-rescore-flags.js --json for a byReason breakdown; if this is pinned, confirm llm-ensemble-score.yml's \"Drain needsRescore backlog\" step actually ran (not just scheduled) and that markRescoreComplete/stampTerminalScoringFailure are being called on every scoring outcome.",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Progress watch: needsRescore queue (unblocked) stalled"
-      }
-    ],
-    "queuedAt": "2026-12-07T22:16:39.548Z"
-  },
-  {
-    "conditionKey": "traffic:ga4-engaged-sessions",
-    "title": "Traffic (7d): 5,437 engaged sessions; 6.7x raw-session inflation (36,208 raw sessions). Weekly update 2026-12-07.",
-    "description": "GA4 engaged sessions across all channels for the seven completed days ending yesterday. Inflation is raw sessions divided by engaged sessions.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-07T22:29:05.444Z"
-  },
-  {
     "conditionKey": "land:land/bro-8909-publish-speed",
     "title": "Landing blocked: unit-tests-node red on land/bro-8909-publish-speed",
     "description": "land.yml did not land land/bro-8909-publish-speed: the unit-tests-node gate went red at 6a3ce0db39. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47934244952",
@@ -405,65 +372,6 @@
     "queuedAt": "2026-12-07T22:56:38.130Z"
   },
   {
-    "conditionKey": "land:land/scraper-email-sd-total",
-    "title": "Landing blocked: unit-tests-node red on land/scraper-email-sd-total",
-    "description": "land.yml did not land land/scraper-email-sd-total: the unit-tests-node gate went red at c86da27c30. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47939843106",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/scraper-email-sd-total"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "c86da27c30b35e2e9d8e584d93f99d9f31d5e836"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47939843106"
-      }
-    ],
-    "queuedAt": "2026-12-07T23:05:28.006Z"
-  },
-  {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-08.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-08T00:09:31.357Z"
-  },
-  {
-    "conditionKey": "watchdog-park:linear:BRO-8946",
-    "title": "Watchdog parked #linear:BRO-8946 — redispatch never produced a launch",
-    "description": "Watchdog: card \"Root cause: \"Commercial: rows held for a person\" keeps coming back (4 cards in 30 days)\" was claimed for redispatch at 2026-12-07T22:55:32.170Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8946), then re-arm with node scripts/linear-next.js --id BRO-8946 --force once fixed.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-07T23:11:56.128Z"
-  },
-  {
     "conditionKey": "land:land/bro-8947",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-8947",
     "description": "land.yml did not land land/bro-8947: the scripts-lib-tests gate went red at 87cd981a61. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47942306821",
@@ -493,6 +401,44 @@
       }
     ],
     "queuedAt": "2026-12-07T23:23:06.744Z"
+  },
+  {
+    "conditionKey": "health-check:Dispatch: owner-judgment cards without owner notification",
+    "title": "BSC Daily: Dispatch: owner-judgment cards without owner notification — still happening after 3 days",
+    "description": "Filed BRO-8956: this has been happening for 3+ days without clearing.\n\n1 Todo/Backlog card(s) need human-territory triage or a person's judgment with no check command and no owner-notification route. First: BRO-8733\n\nTriage data/audit/card-verifiability-linear.json ownerJudgmentLimbo.cards, one card at a time. First check the card's premise against live state (run the commands, read the code, use the session's tools and keys; never write \"no access\" before trying them). If the work is doable, add a safe-form check line as a comment and do it, or cancel the card with evidence. Only when a real choice remains for the person who runs the site, put a plain-English question on its own line starting with DECISION NEEDED and a colon in the description, with the options and your recommendation (docs/owner-email-guidelines.md). That line is what emails them.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8956",
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Dispatch: owner-judgment cards without owner notification"
+      }
+    ],
+    "queuedAt": "2026-12-08T00:55:43.897Z"
+  },
+  {
+    "conditionKey": "health-check:Data freshness: shows missing poster/synopsis/tickets",
+    "title": "BSC Daily: Data freshness: shows missing poster/synopsis/tickets — already tracked at BRO-7976",
+    "description": "This condition already has an open tracker (BRO-7976); not filing a duplicate. It will go quiet in the digest from here.\n\n37 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-7976",
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Data freshness: shows missing poster/synopsis/tickets"
+      }
+    ],
+    "queuedAt": "2026-12-08T00:55:46.045Z"
   },
   {
     "conditionKey": "land:land/bro-8909-replay-guard",
