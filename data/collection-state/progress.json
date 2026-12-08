@@ -1,30 +1,27 @@
 {
   "processed": [
-    "jumpers-off-west-end-2026/timeout-london--unknown.json",
-    "jumpers-off-west-end-2026/thestage--unknown.json",
-    "jumpers-off-west-end-2026/whatsonstage--sarah-crompton.json"
+    "the-conversation-off-broadway-2026/smh--callum-godde.json"
   ],
   "failed": [
-    "jumpers-off-west-end-2026/standard--unknown.json"
+    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
+    "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "jumpers-off-west-end-2026/timeout-london--unknown.json",
-      "jumpers-off-west-end-2026/thestage--unknown.json",
-      "jumpers-off-west-end-2026/whatsonstage--sarah-crompton.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-08T13:54:32.938Z",
-  "lastProcessed": "jumpers-off-west-end-2026/whatsonstage--sarah-crompton.json",
+  "startTime": "2026-12-08T13:54:32.098Z",
+  "lastProcessed": "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json",
   "log": []
 }
