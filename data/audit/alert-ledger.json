@@ -39980,7 +39980,7 @@
       "resolvedAt": "2026-11-09T02:23:27.087Z"
     },
     "test-yml:data-validation-red:run-data-validation": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Run data validation",
       "firstSeen": "2026-11-09T03:33:12.490Z",
@@ -39994,7 +39994,9 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-08T20:42:21.627Z",
+      "resolveReason": "step passed"
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -40706,7 +40708,7 @@
       "firstSeen": "2026-11-09T20:22:26.713Z",
       "incidentOpenedAt": "2026-12-08T16:57:46.004Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-08T20:25:06.924Z",
+      "lastSeen": "2026-12-08T20:42:21.664Z",
       "lastNotifiedAt": "2026-12-08T16:34:50.843Z",
       "lastSurfacedAt": "2026-12-08T16:34:50.843Z",
       "notifyCount": 9,
@@ -40714,7 +40716,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-7500",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
