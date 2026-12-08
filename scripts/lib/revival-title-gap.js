@@ -30,13 +30,19 @@
 
 const { sameMarketTitleSiblings, hasSameMarketTitleMatch, isTourShow } = require('./opening-night-completeness.js');
 const { syncRevivalTags } = require('./revival-tags.js');
-const { writersConflict } = require('./revival-cross-reference.js');
+const { writersConflict, describesNewWork } = require('./revival-cross-reference.js');
 
 const MIN_GAP_YEARS = 3;
 const REVIVAL_SOURCE = 'same-title-prior';
 const YEAR_MS = 365.25 * 24 * 3600 * 1000;
 
-const startOf = s => (s && (s.openingDate || s.previewsStartDate)) || null;
+// First parseable of openingDate / previewsStartDate: a junk openingDate
+// ("TBA") must not hide a real previews date.
+const startOf = s => {
+  if (!s) return null;
+  for (const d of [s.openingDate, s.previewsStartDate]) if (!Number.isNaN(toTime(d))) return d;
+  return null;
+};
 
 function toTime(d) {
   if (!d || typeof d !== 'string') return NaN;
@@ -62,11 +68,13 @@ function decideRevivalByTitleGap(show, shows, opts = {}) {
   // An explicit false with provenance (Playbill "new work" tag, a manual
   // transfer note) is a deliberate call, not a default.
   if (show.isRevival === false && (show.revivalSource || show.isRevivalNote)) return { revival: false, reason: 'deliberate-false' };
+  // Billed as a world premiere / new work: a reused title, not a revival.
+  if (describesNewWork(show)) return { revival: false, reason: 'new-work' };
   if (!hasSameMarketTitleMatch(show, shows)) return { revival: false, reason: 'no-title-match' };
 
   // A sibling by different writers is a different work that shares the name.
   const siblings = sameMarketTitleSiblings(show, shows)
-    .filter(s => !writersConflict(show.creativeTeam, s.creativeTeam));
+    .filter(s => !isTourShow(s) && !writersConflict(show.creativeTeam, s.creativeTeam));
   const ownStart = toTime(startOf(show));
   const targetTime = Number.isNaN(ownStart) ? now.getTime() : ownStart;
   const dated = siblings.filter(s => !Number.isNaN(toTime(startOf(s))));

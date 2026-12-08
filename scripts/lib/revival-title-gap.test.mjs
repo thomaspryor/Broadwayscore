@@ -150,3 +150,38 @@ test('kill switch leaves the row for the sweep', () => {
   g.saveShows(g.loadShows());
   assert.equal(onDisk().find((s) => s.id === 'c-2026').isRevival, undefined);
 });
+
+// Ship-check fixes (BRO-7354 review).
+test('a show billed as a new work is never flagged, even after an old same-title run', () => {
+  const old = show('w-1990', 'Echo', '1990-01-01', { status: 'closed', isRevival: true });
+  const target = show('w-2026', 'Echo', '2026-01-01', { synopsis: 'The world premiere of a new play by a young writer.' });
+  assert.equal(decideRevivalByTitleGap(target, [old, target], { now: NOW }).reason, 'new-work');
+});
+
+test('a tour row is never the earlier revival', () => {
+  const tour = show('t-tour', 'T', '2024-01-01', { isRevival: true, tourOf: 'x', category: 'west-end' });
+  const target = show('t-2026', 'T', '2026-01-01');
+  assert.equal(decideRevivalByTitleGap(target, [tour, target], { now: NOW }).revival, false);
+});
+
+test('a junk openingDate falls back to the previews date', () => {
+  const old = show('j-2025', 'J', '2025-06-01', { status: 'closed' });
+  const target = show('j-2026', 'J', 'TBA', { previewsStartDate: '2026-01-01' });
+  // Read as undated, "now" (2031) would stand in: a 5.6y long-gap revival.
+  // The real previews date gives 0.6y: short-gap.
+  const d = decideRevivalByTitleGap(target, [old, target], { now: new Date('2031-01-01') });
+  assert.equal(d.reason, 'short-gap');
+});
+
+test('an approved plan setting isRevival false is not undone by the next save', () => {
+  const { applyDataEdit } = require('./data-edit-action.js');
+  const data = { shows: [
+    show('h-2018', 'Hadestown', '2018-11-01', { status: 'closed' }),
+    show('h-2024', 'Hadestown', '2024-03-27', { isRevival: true }),
+  ] };
+  const r = applyDataEdit(data, { file: 'shows.json', showId: 'h-2024', field: 'isRevival', oldValue: true, newValue: false });
+  assert.equal(r.ok, true, r.reason);
+  assert.equal(data.shows[1].revivalVerifiedNot, true);
+  assert.deepEqual(resolveTitleGapRevivals(data.shows, { now: NOW }), []);
+  assert.equal(data.shows[1].isRevival, false);
+});
