@@ -1,15 +1,15 @@
 {
   "system": "feedback",
-  "status": "pass",
-  "lastChecked": "2026-12-08T00:55:40.076Z",
+  "status": "warn",
+  "lastChecked": "2026-12-08T04:34:50.566Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Feedback: needs-manual-review backlog",
-      "status": "pass",
-      "message": "No open user-feedback issues awaiting manual review"
+      "status": "warn",
+      "message": "2 open user-feedback issue(s) awaiting manual review (oldest 0d). Newest: #1223 Bug Diagnosis: Duplicate report of the same issue as Submission 1: the"
     }
   ]
 }

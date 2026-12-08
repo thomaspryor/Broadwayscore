@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-08T00:55:40.069Z",
+  "lastChecked": "2026-12-08T04:34:50.560Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -84,27 +84,27 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "4 of 411 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8678 Pull quotes: 23 reviews whose LLM quote was rejected too-long ship a fallback line (Inter Alia Talkin' Broadway showed plot summary)"
+      "message": "4 of 422 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8678 Pull quotes: 23 reviews whose LLM quote was rejected too-long ship a fallback line (Inter Alia Talkin' Broadway showed plot summary)"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-07"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-08"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 111 review(s) with no usable text, 37 rejected although verified as a review, 21 never scored; 19 with a blocked URL (0 published on the site), across 833 current shows"
+      "message": "Unexplained: 100 review(s) with no usable text, 37 rejected although verified as a review, 28 never scored; 19 with a blocked URL (0 published on the site), across 833 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (53621 checked)"
+      "message": "No published review score contradicts the critic's rating (53637 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "2 early publish date(s) awaiting recheck (limit 40); 267 already attempted and not yet confirmed"
+      "message": "3 early publish date(s) awaiting recheck (limit 40); 267 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
