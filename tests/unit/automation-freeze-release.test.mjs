@@ -63,10 +63,12 @@ test('manual freeze with neither --only nor --all is refused (exit 2) before any
   assert.match(all.stdout, /workflows to disable/);
 });
 
-test('the workflow passes --all only from the all input, and the clock path needs no flag', () => {
+test('the workflow passes --all only from the all input, and the clock path needs no flag', (t) => {
   const text = fs.readFileSync(path.join(root, '.github/workflows/automation-freeze.yml'), 'utf8');
   assert.match(text, /ALL: \$\{\{ github\.event\.inputs\.all == 'true' && '--all' \|\| '' \}\}/);
   assert.match(text, /--only="\$ONLY" \$ALL \$DRY/);
-  const r = require('node:child_process').spawnSync('node', ['scripts/automation-freeze.js', 'clock', '--dry-run', `--ledger=${makeTmpDir(test, 'x') + '/l.json'}`, '--shows=data/shows.json'], { encoding: 'utf8', cwd: root });
+  const dir = makeTmpDir(t, 'freeze-clock-');
+  fs.writeFileSync(path.join(dir, 'shows.json'), '[]');
+  const r = require('node:child_process').spawnSync('node', ['scripts/automation-freeze.js', 'clock', '--dry-run', `--ledger=${path.join(dir, 'l.json')}`, `--shows=${path.join(dir, 'shows.json')}`], { encoding: 'utf8', cwd: root });
   assert.notEqual(r.status, 2, r.stderr);
 });
