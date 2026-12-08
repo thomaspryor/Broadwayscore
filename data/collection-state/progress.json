@@ -1,25 +1,83 @@
 {
   "processed": [
-    "saigon-off-broadway-2026/nytimes--unknown.json"
+    "saigon-off-broadway-2026/nytimes--unknown.json",
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026/timeout-london--unknown.json",
+    "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
+    "global-majority-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+    "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
+    "cinderella-buttons-undone-off-west-end-2026/londontheatredirect--craig-d.json",
+    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
+    "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json",
+    "the-jungle-book-west-end-2026/theatre-news--unknown.json",
+    "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
+    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
+    "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
+    "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
+    "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json",
+    "fly-you-fools-off-west-end-2026/north-west-end--prateek-sonny.json",
+    "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json",
+    "ebony-scrooge-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
+    "ebony-scrooge-off-west-end-2026/whatsonstage--unknown.json",
+    "santas-first-christmas-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
+    "club-nvrlnd-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+    "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json",
+    "jumpers-off-west-end-2026/timeout-london--unknown.json",
+    "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
+    "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
+    "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+    "the-afronauts-west-end-2026/londonlivinglarge--unknown.json"
   ],
-  "failed": [],
+  "failed": [
+    "the-jungle-book-west-end-2026/nytimes--unknown.json",
+    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026/timeout-london--unknown.json",
+      "global-majority-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+      "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
+      "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
+      "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json",
+      "the-jungle-book-west-end-2026/theatre-news--unknown.json",
+      "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
+      "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
+      "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
+      "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
+      "dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json",
+      "fly-you-fools-off-west-end-2026/north-west-end--prateek-sonny.json",
+      "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json",
+      "ebony-scrooge-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
+      "ebony-scrooge-off-west-end-2026/whatsonstage--unknown.json",
+      "santas-first-christmas-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
+      "club-nvrlnd-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+      "jumpers-off-west-end-2026/timeout-london--unknown.json",
+      "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
+      "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
+      "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+      "the-afronauts-west-end-2026/londonlivinglarge--unknown.json"
+    ],
     "amp": [],
     "browserbase": [
       "data/review-texts/saigon-off-broadway-2026/nytimes--unknown.json",
       "saigon-off-broadway-2026/nytimes--unknown.json"
     ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
-    "archive": []
+    "archiveToday": [
+      "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json"
+    ],
+    "archive": [
+      "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
+      "cinderella-buttons-undone-off-west-end-2026/londontheatredirect--craig-d.json"
+    ]
   },
   "startTime": "2026-12-08T18:41:18.794Z",
-  "lastProcessed": "saigon-off-broadway-2026/nytimes--unknown.json",
+  "lastProcessed": "the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
   "log": [
     {
       "t": "2026-12-08T18:41:36.373Z",
@@ -29,6 +87,17 @@
     },
     {
       "t": "2026-12-08T18:41:36.713Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-08T18:56:39.073Z",
+      "event": "bb-session",
+      "session": "d5a9036e",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-08T18:56:39.771Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
