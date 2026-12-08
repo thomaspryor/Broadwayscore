@@ -269,7 +269,7 @@ const ShowListCard = memo(function ShowListCard({
     // Default variant (Home, OB, WE): formatOpeningDate style
     <div className="flex-1 min-w-0">
       {showCategoryBadge && category === 'off-broadway' && showsMarketBadge(category, isOpera) && (
-        <span className="inline-block mb-1 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider text-purple-300 bg-purple-500/15 border border-purple-500/20 rounded whitespace-nowrap">Off-Broadway</span>
+        <span className="inline-block mb-1 px-1.5 py-0.5 text-xs font-semibold text-purple-300 bg-purple-500/15 border border-purple-500/20 rounded whitespace-nowrap">Off-Broadway</span>
       )}
       <h3 className="font-bold text-white text-base leading-snug sm:text-lg sm:leading-normal group-hover:text-brand transition-colors line-clamp-2">
         {show.title}
