@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-07T22:37:18.927Z",
-  "bannerText": "133/154 Done(14d) verified on main · 4 FAILED · 0 vacuous · 13 stuck-but-done · 5 mis-armed, needs re-arming (BRO-7754, BRO-7721, BRO-6219, +2 more)",
+  "generatedAt": "2026-12-08T01:11:37.184Z",
+  "bannerText": "112/137 Done(14d) verified on main · 5 FAILED · 0 vacuous · 18 stuck-but-done · 5 mis-armed, needs re-arming (BRO-7754, BRO-7721, BRO-6219, +2 more)",
   "items": [
     {
-      "title": "FAILED BRO-6754 — Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-07T22:16:34.256Z (0.4h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6754/corpus-drift-same-title-sibling-review-misrouted-to-the-wrong"
+      "title": "FAILED BRO-8788 — BSC Daily: Data quality: revival-unverified lifetime sweep",
+      "detail": "[check-health-row-absent] FAIL: \"Data quality: revival-unverified lifetime sweep\" still listed in the 2026-12-08T00:55:46.104Z health snapshot",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8788/bsc-daily-data-quality-revival-unverified-lifetime-sweep"
     },
     {
       "title": "FAILED BRO-8773 — Stop sessions carding work they could do now (BACKLOG-OK must name a blocker)",
@@ -19,29 +19,29 @@
     },
     {
       "title": "FAILED BRO-8555 — Recheck 2026-11-30: 2 done claims no longer hold on main",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-07T22:16:34.256Z (0.4h ago, within 168h)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-07T22:16:34.256Z (3.0h ago, within 168h)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8555/recheck-2026-11-30-2-done-claims-no-longer-hold-on-main"
     },
     {
-      "title": "STUCK BRO-8241 — P1: Opening night miss: Seven Guitars (2026-11-23)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8241/p1-opening-night-miss-seven-guitars-2026-11-23"
+      "title": "FAILED BRO-6754 — Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-07T22:16:34.256Z (3.0h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-6754/corpus-drift-same-title-sibling-review-misrouted-to-the-wrong"
     },
     {
-      "title": "STUCK BRO-8237 — Land push with [skip ci] in the commit message never starts land.yml; wait-for-land waits silently",
+      "title": "STUCK BRO-8826 — P1: shared cross-process web.archive.org rate limiter + local Common Crawl cluster.idx cache (sweep: Wayback ~0/83 answered, CC 28/73 out of time)",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8237/land-push-with-skip-ci-in-the-commit-message-never-starts-landyml-wait"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8826/p1-shared-cross-process-webarchiveorg-rate-limiter-local-common-crawl"
     },
     {
-      "title": "STUCK BRO-7139 — Board invariant sweep: every open card is ready, machine-rechecked, asked where the owner sees it (with a default), or closed",
+      "title": "STUCK BRO-8809 — P1: create the owner-approved archive.org account and wire IA S3 keys into Wayback CDX searches",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7139/board-invariant-sweep-every-open-card-is-ready-machine-rechecked-asked"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8809/p1-create-the-owner-approved-archiveorg-account-and-wire-ia-s3-keys"
     },
     {
-      "title": "STUCK BRO-8885 — BSC Daily: Commercial: rows held for a person",
+      "title": "STUCK BRO-8739 — P1: review-text backlog needs a full link-search sweep (2,123 of 2,685 older reviews never searched; nightly pace = 30+ nights before any can be closed)",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8885/bsc-daily-commercial-rows-held-for-a-person"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8739/p1-review-text-backlog-needs-a-full-link-search-sweep-2123-of-2685"
     }
   ],
-  "moreCount": 9
+  "moreCount": 15
 }
