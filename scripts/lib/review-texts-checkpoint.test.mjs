@@ -512,3 +512,26 @@ test('BRO-8276: text already on the successor upstream: reported landed with ren
   assert.equal(r.renamed.length, 1);
   assert.deepEqual(readPending(env.pendingPath), []);
 });
+
+test('BRO-8949: git waits out a brief index.lock held by another process instead of failing the round', async () => {
+  const { _gitForTest: git } = require('./review-texts-checkpoint.js');
+  const { spawn } = await import('node:child_process');
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rtc-lock-'));
+  execFileSync('git', ['init', '-q'], { cwd: repo });
+  fs.writeFileSync(path.join(repo, 'a.json'), '{}');
+  const lock = path.join(repo, '.git', 'index.lock');
+  fs.writeFileSync(lock, '');
+  // Another process releases the lock after ~0.6s (the sync retry blocks this process's event loop).
+  spawn('sh', ['-c', `sleep 0.6; rm -f '${lock}'`], { stdio: 'ignore', detached: true }).unref();
+  git(repo, ['add', '-A', '--', 'a.json']);
+  assert.match(execFileSync('git', ['diff', '--cached', '--name-only'], { cwd: repo, encoding: 'utf8' }), /a\.json/);
+  // A lock that never clears still fails (bounded), and other errors are not retried.
+  fs.writeFileSync(lock, '');
+  const t0 = Date.now();
+  assert.throws(() => git(repo, ['add', '-A', '--', 'a.json']), /index\.lock/);
+  assert.ok(Date.now() - t0 < 12000);
+  fs.unlinkSync(lock);
+  const t1 = Date.now();
+  assert.throws(() => git(repo, ['no-such-subcommand']));
+  assert.ok(Date.now() - t1 < 1000, 'a non-lock error fails at once');
+});

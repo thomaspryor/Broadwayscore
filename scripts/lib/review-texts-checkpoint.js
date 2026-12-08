@@ -93,8 +93,19 @@ function contentKey(text) {
   }
 }
 
+// BRO-8949: a git command outside the review-texts lock (an editor, a status refresh) holds index.lock for a moment;
+// the sweep lost a whole shard's round to it twice in 50 rounds (2026-12-08). Retry that one error, briefly.
+const INDEX_LOCK_RE = /index\.lock': File exists/;
+const INDEX_LOCK_WAITS_MS = [250, 500, 1000, 2000, 4000];
 function git(repo, args, opts = {}) {
-  return execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024, ...opts });
+  for (let i = 0; ; i++) {
+    try {
+      return execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024, ...opts });
+    } catch (e) {
+      if (i >= INDEX_LOCK_WAITS_MS.length || !INDEX_LOCK_RE.test(String((e && e.stderr) || (e && e.message) || ''))) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, INDEX_LOCK_WAITS_MS[i]);
+    }
+  }
 }
 
 function gitOk(repo, args) {
@@ -628,6 +639,7 @@ function logRenameOutcomes(res, prefix = '  ') {
 }
 
 module.exports = {
+  _gitForTest: git,
   logRenameOutcomes,
   checkpointReviewTexts,
   retryPendingPushes,
