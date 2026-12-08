@@ -185,3 +185,19 @@ test('an approved plan setting isRevival false is not undone by the next save', 
   assert.deepEqual(resolveTitleGapRevivals(data.shows, { now: NOW }), []);
   assert.equal(data.shows[1].isRevival, false);
 });
+
+test('a same-house return takes its own run\'s flag, never an older revival\'s (Codex review)', () => {
+  const venue = 'Bloomsbury Theatre';
+  const r1990 = show('r-1990', 'R', '1990-01-01', { status: 'closed', isRevival: true, venue });
+  const jun = show('r-2026a', 'R', '2026-06-01', { status: 'closed', isRevival: false, venue });
+  const dec = show('r-2026b', 'R', '2026-12-01', { venue });
+  assert.equal(decideRevivalByTitleGap(dec, [r1990, jun, dec], { now: NOW }).reason, 'return-of-original');
+  jun.isRevival = true;
+  assert.equal(decideRevivalByTitleGap(dec, [r1990, jun, dec], { now: NOW }).rule, 'return-of-revival');
+});
+
+test('the decision is recorded on the row so it can be found and undone', () => {
+  const shows = [show('a-1990', 'A', '1990-01-01', { status: 'closed' }), show('a-2026', 'A', '2026-01-01')];
+  resolveTitleGapRevivals(shows, { now: NOW });
+  assert.equal(shows[1].revivalSourceDetail, 'long-gap: after a-1990');
+});

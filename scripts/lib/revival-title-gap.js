@@ -20,7 +20,8 @@
  *  2. the most recent earlier sibling started MIN_GAP_YEARS+ before: 348 of
  *     349 were called revivals; the 1 exception (Hadestown West End 2024)
  *     carries revivalVerifiedNot and is skipped.
- * Anything else (a short gap after an original: return runs, continuing
+ * A same-house return within a year (BRO-7080) is checked first and only
+ * inherits that run's flag. Anything else (a short gap after an original: return runs, continuing
  * runs, new panto scripts) stays with the sweep for a person.
  *
  * decideRevivalByTitleGap is pure. resolveTitleGapRevivals applies it and runs
@@ -30,7 +31,7 @@
 
 const { sameMarketTitleSiblings, hasSameMarketTitleMatch, isTourShow } = require('./opening-night-completeness.js');
 const { syncRevivalTags } = require('./revival-tags.js');
-const { writersConflict, describesNewWork } = require('./revival-cross-reference.js');
+const { writersConflict, describesNewWork, isReturnEngagement } = require('./revival-cross-reference.js');
 
 const MIN_GAP_YEARS = 3;
 const REVIVAL_SOURCE = 'same-title-prior';
@@ -79,6 +80,18 @@ function decideRevivalByTitleGap(show, shows, opts = {}) {
   const targetTime = Number.isNaN(ownStart) ? now.getTime() : ownStart;
   const dated = siblings.filter(s => !Number.isNaN(toTime(startOf(s))));
   const byRecent = (a, b) => toTime(startOf(b)) - toTime(startOf(a));
+
+  // A same-house return within a year is the same production coming back: it
+  // takes that run's flag, never an older revival's (BRO-7080's rule in
+  // revival-cross-reference.js). A return of an original stays with a person.
+  const returnOf = dated
+    .filter(s => toTime(startOf(s)) < targetTime && isReturnEngagement(show, s))
+    .sort(byRecent)[0];
+  if (returnOf) {
+    if (returnOf.isRevival !== true) return { revival: false, reason: 'return-of-original' };
+    const gapYears = (targetTime - toTime(startOf(returnOf))) / YEAR_MS;
+    return { revival: true, rule: 'return-of-revival', priorId: returnOf.id, gapYears: Math.round(gapYears * 10) / 10 };
+  }
 
   // Rule 1: an earlier production that was itself a revival.
   const earlierRevival = dated
@@ -129,6 +142,8 @@ function resolveTitleGapRevivals(shows, opts = {}) {
       if (!d.revival) continue;
       show.isRevival = true;
       show.revivalSource = REVIVAL_SOURCE;
+      // Which rule and run decided it, so a bad call can be found and undone.
+      show.revivalSourceDetail = `${d.rule}: after ${d.priorId}`;
       // The flag now has evidence; "no evidence found" no longer holds.
       delete show.revivalStatusUnconfirmed;
       syncRevivalTags(show);
