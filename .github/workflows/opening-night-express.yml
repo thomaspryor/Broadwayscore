@@ -347,9 +347,10 @@ jobs:
           INPUT_SHOW_ID: ${{ inputs.show_id }}
         run: |
           echo "=== Collecting review texts for ${INPUT_SHOW_ID} ==="
-          node scripts/collect-review-texts.js \
-            --aggressive \
-            --max-reviews=50
+          # BRO-8998: there is no --max-reviews flag (the script ignored it). The cap is the
+          # MAX_REVIEWS env var (default 1000); SHOW_FILTER already limits the run to one show,
+          # so every review of that show is collected, which is what these runs have always done.
+          node scripts/collect-review-texts.js --aggressive
           echo "Collection complete."
 
       # Card #1889: Express auto-fires once, immediately, on the previews->open
