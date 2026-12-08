@@ -1,51 +1,78 @@
 {
-  "discoveredAt": "2026-12-07T21:14:03.724Z",
+  "discoveredAt": "2026-12-08T20:04:38.880Z",
   "shows": [
     {
-      "title": "Johanna D'Arc!",
-      "venue": "The Doxsee Theater @ Target Margin",
-      "slug": "johanna-darc-off-broadway",
-      "openingDate": null,
-      "previewsStartDate": "2027-01-28",
-      "closingDate": "2027-02-14",
-      "category": "off-broadway",
-      "description": "",
-      "todayTixCategory": "Plays",
-      "todaytixId": 48620,
-      "id": "johanna-darc-off-broadway-2027",
-      "isRevival": false,
-      "revivalStatusUnconfirmed": true
-    },
-    {
-      "title": "I Got 13 Lobotomies & I Feel Fine",
-      "venue": "East Village Basement",
-      "slug": "i-got-13-lobotomies-and-i-feel-fine-off-broadway",
+      "title": "The Heart",
+      "venue": "Gerald Schoenfeld Theatre",
+      "slug": "the-heart",
       "openingDate": null,
       "previewsStartDate": null,
-      "closingDate": "2027-04-11",
+      "closingDate": "2027-09-12",
+      "description": "",
+      "todayTixCategory": "Musicals",
+      "todaytixId": 48774,
+      "unconfirmedStartDate": "2027-05-02",
+      "id": "the-heart-2027",
+      "isRevival": false
+    },
+    {
+      "title": "Old Fools",
+      "venue": "Court Square Theater",
+      "slug": "old-fools-off-broadway",
+      "openingDate": null,
+      "previewsStartDate": "2026-12-04",
+      "closingDate": "2026-12-20",
       "category": "off-broadway",
       "description": "",
       "todayTixCategory": "Plays",
-      "todaytixId": 48621,
-      "unconfirmedStartDate": "2027-04-08",
-      "id": "i-got-13-lobotomies-and-i-feel-fine-off-broadway-2027",
+      "todaytixId": 48758,
+      "id": "old-fools-off-broadway-2026",
       "isRevival": false,
       "revivalStatusUnconfirmed": true
     },
     {
-      "title": "Uncle Glen's Menagerie",
-      "venue": "Duchess Theatre",
-      "slug": "uncle-glens-menagerie-west-end",
-      "openingDate": null,
-      "previewsStartDate": "2027-01-25",
+      "title": "EVITA",
+      "venue": "Gerald Schoenfeld Theatre",
+      "slug": "evita-2027",
+      "openingDate": "2027-03-25",
+      "openingDateSource": "ibdb",
+      "previewsStartDate": "2027-02-27",
       "closingDate": null,
-      "category": "west-end",
-      "description": "The theatrical comedy experience with a cult following, thanks to sell-out performances across London’s hottest theatres, is now playing in the West End. In each scene, two performers are thrown together for the first time. And only one knows what’s happening.",
-      "todayTixCategory": "Comedy Shows",
-      "todaytixId": 48767,
-      "id": "uncle-glens-menagerie-west-end-2027",
-      "isRevival": false,
-      "revivalStatusUnconfirmed": true
+      "description": "",
+      "source": "playbill-broadway",
+      "id": "evita-2027",
+      "ibdbUrl": "https://www.ibdb.com/broadway-production/evita-547026",
+      "creativeTeam": [
+        {
+          "name": "Jamie Lloyd",
+          "role": "Director",
+          "_source": "serp-verified-ibdb-discovery"
+        },
+        {
+          "name": "Tim Rice",
+          "role": "Lyrics",
+          "_source": "serp-verified-ibdb-discovery"
+        },
+        {
+          "name": "Andrew Lloyd Webber",
+          "role": "Music",
+          "_source": "serp-verified-ibdb-discovery"
+        }
+      ],
+      "isRevival": true
+    },
+    {
+      "title": "Carmen",
+      "venue": "Sadler's Wells",
+      "slug": "carmen-off-west-end",
+      "openingDate": null,
+      "previewsStartDate": "2027-04-07",
+      "closingDate": "2027-04-17",
+      "genre": "dance",
+      "category": "off-west-end",
+      "description": "In this reimagined version, choreographer Johan Inger takes audiences deep into the passions and dark undercurrents of the original story.",
+      "id": "carmen-off-west-end-2027",
+      "isRevival": false
     }
   ]
 }
