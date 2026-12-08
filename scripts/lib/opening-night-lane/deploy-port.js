@@ -33,7 +33,7 @@ const MAX_OPEN = 3; // open dispatches per show; a burst beyond this queues for 
 // pool. The count comes from the Actions API (lane-press-night runs are titled LANE_RUN_TITLE_MARK, vercel-deploy.yml
 // run-name). Soft cap: two shows can read the same count at once, so it can overshoot by up to the number of shows.
 const NIGHT_MAX_OPEN = 6;
-const NIGHT_MAX_HOLD_MS = 15 * 60 * 1000; // a held review never waits longer than this: past it the dispatch goes ahead even over the cap
+const NIGHT_MAX_HOLD_MS = 8 * 60 * 1000; // a held review never waits longer than this: past it the dispatch goes ahead even over the cap. 8 min hold + ~9 min build stays inside the 20-minute live-verification budget
 const NIGHT_RECHECK_MS = 60 * 1000; // after the cap holds a dispatch, look again no sooner than this (bounds API calls)
 const LANE_RUN_TITLE_MARK = 'lane press-night';
 const MAX_DISPATCHES_PER_URL = 3; // a URL that is still not live after this many builds is not a deploy problem; the live-timeout page covers it
@@ -74,7 +74,7 @@ function ghInFlightCounter({ exec = execFileSync, repo = process.env.GITHUB_REPO
     let total = 0;
     for (const status of ['queued', 'in_progress']) {
       try {
-        const out = exec('gh', ['api', `repos/${repo}/actions/workflows/${WORKFLOW}/runs?status=${status}&per_page=100`,
+        const out = exec('gh', ['api', `repos/${repo}/actions/workflows/${WORKFLOW}/runs?event=workflow_dispatch&status=${status}&per_page=100`,
           '--jq', `[.workflow_runs[] | select(((.display_title // "") | contains("${LANE_RUN_TITLE_MARK}")) and ((.created_at // "") >= "${cutoff}"))] | length`],
         { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: EXEC_TIMEOUT_MS });
         const n = Number(String(out).trim());
@@ -121,6 +121,7 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
       if (inFlight) {
         let n = null;
         try { n = await inFlight(); } catch { n = null; }
+        if (!Number.isFinite(n)) log('deploy-port: lane build count unreadable; the night cap is off for this dispatch');
         if (Number.isFinite(n) && n < nightMaxOpen) nightHeldSince = 0;
         if (Number.isFinite(n) && n >= nightMaxOpen && !(nightHeldSince && now() - nightHeldSince >= NIGHT_MAX_HOLD_MS)) {
           if (!nightHeldSince) nightHeldSince = now();
