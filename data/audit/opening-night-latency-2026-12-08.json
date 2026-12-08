@@ -1,26 +1,26 @@
 {
-  "generatedAt": "2026-12-08T01:07:42.343Z",
+  "generatedAt": "2026-12-08T02:10:50.748Z",
   "date": "2026-12-08",
   "logFile": "/home/runner/work/Broadwayscore/Broadwayscore/data/audit/stage-latency.jsonl",
-  "entryCount": 213867,
+  "entryCount": 216650,
   "shows": [
     {
       "showId": "cinderella-buttons-undone-off-west-end-2026",
       "reviewCount": 18,
-      "median_e2e_ms": 274520003,
-      "p90_e2e_ms": 274520003,
+      "median_e2e_ms": 277656003,
+      "p90_e2e_ms": 277656003,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 824566,
         "scored-to-rebuilt": 527843,
-        "rebuilt-to-deployed": 248760691
+        "rebuilt-to-deployed": 251896691
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "flicker-magazine:simon-worrell:https://www.flickermagazine.art/post/cinderella-buttons-undone-review-charing-cross-theatre-simon-worrell",
-          "e2e_ms": 274520003,
+          "e2e_ms": 277656003,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -34,7 +34,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 443453,
         "scored-to-rebuilt": 722317,
-        "rebuilt-to-deployed": 141227968
+        "rebuilt-to-deployed": 144363968
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -49,7 +49,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171929,
-        "rebuilt-to-deployed": 210144823
+        "rebuilt-to-deployed": 213280823
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -109,7 +109,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 348406,
         "scored-to-rebuilt": 427593,
-        "rebuilt-to-deployed": 102714230
+        "rebuilt-to-deployed": 105850230
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -124,7 +124,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 133902,
-        "rebuilt-to-deployed": 188495439
+        "rebuilt-to-deployed": 191631439
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -169,7 +169,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 129519483,
         "scored-to-rebuilt": 448192,
-        "rebuilt-to-deployed": 146898765
+        "rebuilt-to-deployed": 150034765
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -184,7 +184,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 1923797,
         "scored-to-rebuilt": 494336,
-        "rebuilt-to-deployed": 274432301
+        "rebuilt-to-deployed": 277568301
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -199,7 +199,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 701776,
         "scored-to-rebuilt": 126848,
-        "rebuilt-to-deployed": 269806164
+        "rebuilt-to-deployed": 272942164
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -304,7 +304,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 13712956,
         "scored-to-rebuilt": 594745,
-        "rebuilt-to-deployed": 262232235
+        "rebuilt-to-deployed": 265368235
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -319,7 +319,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 14129226,
         "scored-to-rebuilt": 1272157,
-        "rebuilt-to-deployed": 73178233
+        "rebuilt-to-deployed": 76314233
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -334,7 +334,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 13585837,
         "scored-to-rebuilt": 594755,
-        "rebuilt-to-deployed": 262232223
+        "rebuilt-to-deployed": 265368223
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -484,7 +484,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272160,
-        "rebuilt-to-deployed": 73178227
+        "rebuilt-to-deployed": 76314227
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -499,7 +499,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 64865227,
         "scored-to-rebuilt": 1172056,
-        "rebuilt-to-deployed": 210144826
+        "rebuilt-to-deployed": 213280826
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -514,7 +514,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 10801503,
         "scored-to-rebuilt": 1272154,
-        "rebuilt-to-deployed": 73178232
+        "rebuilt-to-deployed": 76314232
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -634,7 +634,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511295,
-        "rebuilt-to-deployed": 275965638
+        "rebuilt-to-deployed": 279101638
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -673,20 +673,20 @@
     {
       "showId": "kilgallen-off-broadway-2026",
       "reviewCount": 10,
-      "median_e2e_ms": 240003736,
-      "p90_e2e_ms": 240003736,
+      "median_e2e_ms": 243139736,
+      "p90_e2e_ms": 243139736,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 432130,
         "scored-to-rebuilt": 446833,
-        "rebuilt-to-deployed": 189825912
+        "rebuilt-to-deployed": 192961912
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "lighting-and-sound-america:david-barbour:http://www.lightingandsoundamerica.com/news/story.asp?ID=TPJMSH",
-          "e2e_ms": 240003736,
+          "e2e_ms": 243139736,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -700,7 +700,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212689,
-        "rebuilt-to-deployed": 275264243
+        "rebuilt-to-deployed": 278400243
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -715,7 +715,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511294,
-        "rebuilt-to-deployed": 275965637
+        "rebuilt-to-deployed": 279101637
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -730,7 +730,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511293,
-        "rebuilt-to-deployed": 275965637
+        "rebuilt-to-deployed": 279101637
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -745,7 +745,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511280,
-        "rebuilt-to-deployed": 275965649
+        "rebuilt-to-deployed": 279101649
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -760,7 +760,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212678,
-        "rebuilt-to-deployed": 275264246
+        "rebuilt-to-deployed": 278400246
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -775,7 +775,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511265,
-        "rebuilt-to-deployed": 275965639
+        "rebuilt-to-deployed": 279101639
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -790,7 +790,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511258,
-        "rebuilt-to-deployed": 275965637
+        "rebuilt-to-deployed": 279101637
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -805,7 +805,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511247,
-        "rebuilt-to-deployed": 275965645
+        "rebuilt-to-deployed": 279101645
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -820,7 +820,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212639,
-        "rebuilt-to-deployed": 275264252
+        "rebuilt-to-deployed": 278400252
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -835,7 +835,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212641,
-        "rebuilt-to-deployed": 275264249
+        "rebuilt-to-deployed": 278400249
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -850,7 +850,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212646,
-        "rebuilt-to-deployed": 275264244
+        "rebuilt-to-deployed": 278400244
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -865,7 +865,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212639,
-        "rebuilt-to-deployed": 275264246
+        "rebuilt-to-deployed": 278400246
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -880,7 +880,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212636,
-        "rebuilt-to-deployed": 275264248
+        "rebuilt-to-deployed": 278400248
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -895,7 +895,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212631,
-        "rebuilt-to-deployed": 275264253
+        "rebuilt-to-deployed": 278400253
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -910,7 +910,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212633,
-        "rebuilt-to-deployed": 275264250
+        "rebuilt-to-deployed": 278400250
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -925,7 +925,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212638,
-        "rebuilt-to-deployed": 275264245
+        "rebuilt-to-deployed": 278400245
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -940,7 +940,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511238,
-        "rebuilt-to-deployed": 211377844
+        "rebuilt-to-deployed": 214513844
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -955,7 +955,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212638,
-        "rebuilt-to-deployed": 275264243
+        "rebuilt-to-deployed": 278400243
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -970,7 +970,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212635,
-        "rebuilt-to-deployed": 275264245
+        "rebuilt-to-deployed": 278400245
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -985,7 +985,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212637,
-        "rebuilt-to-deployed": 275264243
+        "rebuilt-to-deployed": 278400243
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1000,7 +1000,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212626,
-        "rebuilt-to-deployed": 275264251
+        "rebuilt-to-deployed": 278400251
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1015,7 +1015,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212623,
-        "rebuilt-to-deployed": 275264253
+        "rebuilt-to-deployed": 278400253
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1030,7 +1030,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 717774,
-        "rebuilt-to-deployed": 243321049
+        "rebuilt-to-deployed": 246457049
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1045,7 +1045,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511228,
-        "rebuilt-to-deployed": 275965647
+        "rebuilt-to-deployed": 279101647
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1060,7 +1060,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511230,
-        "rebuilt-to-deployed": 275965644
+        "rebuilt-to-deployed": 279101644
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1075,7 +1075,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212627,
-        "rebuilt-to-deployed": 275264247
+        "rebuilt-to-deployed": 278400247
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1090,7 +1090,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212625,
-        "rebuilt-to-deployed": 275264248
+        "rebuilt-to-deployed": 278400248
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1105,7 +1105,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212631,
-        "rebuilt-to-deployed": 275264242
+        "rebuilt-to-deployed": 278400242
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1120,7 +1120,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212627,
-        "rebuilt-to-deployed": 275264245
+        "rebuilt-to-deployed": 278400245
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1135,7 +1135,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511234,
-        "rebuilt-to-deployed": 275965638
+        "rebuilt-to-deployed": 279101638
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1150,7 +1150,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212624,
-        "rebuilt-to-deployed": 275264247
+        "rebuilt-to-deployed": 278400247
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1165,7 +1165,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212625,
-        "rebuilt-to-deployed": 275264246
+        "rebuilt-to-deployed": 278400246
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1180,7 +1180,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212620,
-        "rebuilt-to-deployed": 275264250
+        "rebuilt-to-deployed": 278400250
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1195,7 +1195,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212621,
-        "rebuilt-to-deployed": 275264249
+        "rebuilt-to-deployed": 278400249
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1210,7 +1210,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212621,
-        "rebuilt-to-deployed": 275264248
+        "rebuilt-to-deployed": 278400248
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1225,7 +1225,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 941708,
-        "rebuilt-to-deployed": 152260448
+        "rebuilt-to-deployed": 155396448
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1240,7 +1240,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511219,
-        "rebuilt-to-deployed": 275965649
+        "rebuilt-to-deployed": 279101649
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1255,7 +1255,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212621,
-        "rebuilt-to-deployed": 275264247
+        "rebuilt-to-deployed": 278400247
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1270,7 +1270,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 574755,
-        "rebuilt-to-deployed": 261283526
+        "rebuilt-to-deployed": 264419526
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1285,7 +1285,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511221,
-        "rebuilt-to-deployed": 275965646
+        "rebuilt-to-deployed": 279101646
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1300,7 +1300,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212614,
-        "rebuilt-to-deployed": 275264252
+        "rebuilt-to-deployed": 278400252
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1315,7 +1315,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1192297,
-        "rebuilt-to-deployed": 242704533
+        "rebuilt-to-deployed": 245840533
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1330,7 +1330,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511227,
-        "rebuilt-to-deployed": 275965638
+        "rebuilt-to-deployed": 279101638
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1345,7 +1345,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 623749,
-        "rebuilt-to-deployed": 234019149
+        "rebuilt-to-deployed": 237155149
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1360,7 +1360,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 511214,
-        "rebuilt-to-deployed": 275965650
+        "rebuilt-to-deployed": 279101650
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1375,7 +1375,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171969,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1390,7 +1390,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1212612,
-        "rebuilt-to-deployed": 275264251
+        "rebuilt-to-deployed": 278400251
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1405,7 +1405,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1192280,
-        "rebuilt-to-deployed": 242704541
+        "rebuilt-to-deployed": 245840541
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1420,7 +1420,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1240071,
-        "rebuilt-to-deployed": 174221233
+        "rebuilt-to-deployed": 177357233
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1435,7 +1435,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 839282,
-        "rebuilt-to-deployed": 243055238
+        "rebuilt-to-deployed": 246191238
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1450,7 +1450,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1208012,
-        "rebuilt-to-deployed": 275264251
+        "rebuilt-to-deployed": 278400251
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1465,7 +1465,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171949,
-        "rebuilt-to-deployed": 210144825
+        "rebuilt-to-deployed": 213280825
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1480,7 +1480,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1208016,
-        "rebuilt-to-deployed": 275264246
+        "rebuilt-to-deployed": 278400246
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1495,7 +1495,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1189976,
-        "rebuilt-to-deployed": 242704540
+        "rebuilt-to-deployed": 245840540
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1510,7 +1510,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1208016,
-        "rebuilt-to-deployed": 275264245
+        "rebuilt-to-deployed": 278400245
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1525,7 +1525,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 506623,
-        "rebuilt-to-deployed": 275965637
+        "rebuilt-to-deployed": 279101637
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1540,7 +1540,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1189973,
-        "rebuilt-to-deployed": 242704540
+        "rebuilt-to-deployed": 245840540
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1555,7 +1555,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 506614,
-        "rebuilt-to-deployed": 275965644
+        "rebuilt-to-deployed": 279101644
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1570,7 +1570,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1208004,
-        "rebuilt-to-deployed": 275264253
+        "rebuilt-to-deployed": 278400253
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1585,7 +1585,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1208006,
-        "rebuilt-to-deployed": 275264251
+        "rebuilt-to-deployed": 278400251
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1600,7 +1600,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 506612,
-        "rebuilt-to-deployed": 275965644
+        "rebuilt-to-deployed": 279101644
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1615,7 +1615,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 506613,
-        "rebuilt-to-deployed": 275965637
+        "rebuilt-to-deployed": 279101637
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1630,7 +1630,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 506608,
-        "rebuilt-to-deployed": 275965638
+        "rebuilt-to-deployed": 279101638
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1645,7 +1645,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1207999,
-        "rebuilt-to-deployed": 275264243
+        "rebuilt-to-deployed": 278400243
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1660,7 +1660,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 506595,
-        "rebuilt-to-deployed": 275965645
+        "rebuilt-to-deployed": 279101645
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1675,7 +1675,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 7952555,
         "scored-to-rebuilt": 1110406,
-        "rebuilt-to-deployed": 275264253
+        "rebuilt-to-deployed": 278400253
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1690,7 +1690,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1102982,
-        "rebuilt-to-deployed": 275264247
+        "rebuilt-to-deployed": 278400247
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1699,20 +1699,20 @@
     {
       "showId": "a-christmas-carol-west-end-2026",
       "reviewCount": 21,
-      "median_e2e_ms": 274647718,
-      "p90_e2e_ms": 274647718,
+      "median_e2e_ms": 277783718,
+      "p90_e2e_ms": 277783718,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1166854,
-        "rebuilt-to-deployed": 151751403
+        "rebuilt-to-deployed": 154887403
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "nysr:michael-sommers:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
-          "e2e_ms": 274647718,
+          "e2e_ms": 277783718,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -1726,7 +1726,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 154302951,
         "scored-to-rebuilt": 48309,
-        "rebuilt-to-deployed": 121257295
+        "rebuilt-to-deployed": 124393295
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1741,7 +1741,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 64279261,
         "scored-to-rebuilt": 1172063,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1786,7 +1786,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272135,
-        "rebuilt-to-deployed": 73178230
+        "rebuilt-to-deployed": 76314230
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -2221,7 +2221,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 244033959,
         "scored-to-rebuilt": 857028,
-        "rebuilt-to-deployed": 29070499
+        "rebuilt-to-deployed": 32206499
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -2251,7 +2251,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 152591638,
         "scored-to-rebuilt": 48294,
-        "rebuilt-to-deployed": 121257299
+        "rebuilt-to-deployed": 124393299
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -2296,7 +2296,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 152502548,
         "scored-to-rebuilt": 48301,
-        "rebuilt-to-deployed": 121257291
+        "rebuilt-to-deployed": 124393291
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -2335,20 +2335,20 @@
     {
       "showId": "a-christmas-carol-off-broadway-2026",
       "reviewCount": 2,
-      "median_e2e_ms": 271365930,
-      "p90_e2e_ms": 271365930,
+      "median_e2e_ms": 274501930,
+      "p90_e2e_ms": 274501930,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 760842,
         "scored-to-rebuilt": 538715,
-        "rebuilt-to-deployed": 270681628
+        "rebuilt-to-deployed": 273817628
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "nysr:michael-sommers:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
-          "e2e_ms": 271365930,
+          "e2e_ms": 274501930,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -2362,7 +2362,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 698880,
         "scored-to-rebuilt": 822033,
-        "rebuilt-to-deployed": 215074557
+        "rebuilt-to-deployed": 218210557
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -2392,7 +2392,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 859182,
         "scored-to-rebuilt": 162220,
-        "rebuilt-to-deployed": 274432302
+        "rebuilt-to-deployed": 277568302
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -2407,7 +2407,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 695771,
         "scored-to-rebuilt": 312691,
-        "rebuilt-to-deployed": 274432301
+        "rebuilt-to-deployed": 277568301
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -2956,20 +2956,20 @@
     {
       "showId": "global-majority-off-west-end-2026",
       "reviewCount": 22,
-      "median_e2e_ms": 208372243,
-      "p90_e2e_ms": 208372243,
+      "median_e2e_ms": 211508243,
+      "p90_e2e_ms": 211508243,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 483532,
         "scored-to-rebuilt": 432604,
-        "rebuilt-to-deployed": 207024374
+        "rebuilt-to-deployed": 210160374
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "london-box-office:stuart-king:https://www.londonboxoffice.co.uk/news/post/global-majority-bush-theatre-review",
-          "e2e_ms": 208372243,
+          "e2e_ms": 211508243,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -2983,7 +2983,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 490516,
         "scored-to-rebuilt": 266620,
-        "rebuilt-to-deployed": 265269282
+        "rebuilt-to-deployed": 268405282
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -2998,7 +2998,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 756857,
         "scored-to-rebuilt": 249527,
-        "rebuilt-to-deployed": 270681625
+        "rebuilt-to-deployed": 273817625
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3006,14 +3006,14 @@
     },
     {
       "showId": "little-shop-of-horrors-biograph-regional-2026",
-      "reviewCount": 10,
+      "reviewCount": 11,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 7757941,
         "scored-to-rebuilt": 594749,
-        "rebuilt-to-deployed": 262232230
+        "rebuilt-to-deployed": 265368230
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3028,7 +3028,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 7665807,
         "scored-to-rebuilt": 594747,
-        "rebuilt-to-deployed": 262232231
+        "rebuilt-to-deployed": 265368231
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3036,14 +3036,14 @@
     },
     {
       "showId": "the-jungle-book-west-end-2026",
-      "reviewCount": 31,
+      "reviewCount": 32,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 523827,
-        "scored-to-rebuilt": 803017,
-        "rebuilt-to-deployed": 206996061
+        "scored-to-rebuilt": 696664,
+        "rebuilt-to-deployed": 146446499
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3058,7 +3058,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 424705,
         "scored-to-rebuilt": 462370,
-        "rebuilt-to-deployed": 187621214
+        "rebuilt-to-deployed": 190757214
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3073,7 +3073,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 426912,
-        "rebuilt-to-deployed": 153881668
+        "rebuilt-to-deployed": 157017668
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3103,7 +3103,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 573923,
         "scored-to-rebuilt": 1153680,
-        "rebuilt-to-deployed": 29070498
+        "rebuilt-to-deployed": 32206498
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3118,7 +3118,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 971659,
-        "rebuilt-to-deployed": 270681626
+        "rebuilt-to-deployed": 273817626
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3538,7 +3538,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 56956926,
         "scored-to-rebuilt": 1172047,
-        "rebuilt-to-deployed": 210144826
+        "rebuilt-to-deployed": 213280826
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3553,7 +3553,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 146964225,
         "scored-to-rebuilt": 48298,
-        "rebuilt-to-deployed": 121257294
+        "rebuilt-to-deployed": 124393294
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3748,7 +3748,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 453416,
         "scored-to-rebuilt": 682344,
-        "rebuilt-to-deployed": 216008688
+        "rebuilt-to-deployed": 219144688
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3823,7 +3823,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 48295,
-        "rebuilt-to-deployed": 121257296
+        "rebuilt-to-deployed": 124393296
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -3913,7 +3913,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 55803077,
         "scored-to-rebuilt": 1172051,
-        "rebuilt-to-deployed": 210144820
+        "rebuilt-to-deployed": 213280820
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -4033,7 +4033,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 55541462,
         "scored-to-rebuilt": 1172051,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -4108,7 +4108,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 621993,
-        "rebuilt-to-deployed": 267335641
+        "rebuilt-to-deployed": 270471641
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -4123,7 +4123,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 461261,
-        "rebuilt-to-deployed": 266606950
+        "rebuilt-to-deployed": 269742950
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -4153,7 +4153,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1711165,
-        "rebuilt-to-deployed": 265269283
+        "rebuilt-to-deployed": 268405283
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -4828,7 +4828,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 744923,
-        "rebuilt-to-deployed": 262082044
+        "rebuilt-to-deployed": 265218044
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -4843,7 +4843,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 744918,
-        "rebuilt-to-deployed": 262082044
+        "rebuilt-to-deployed": 265218044
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -4858,7 +4858,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 744917,
-        "rebuilt-to-deployed": 262082044
+        "rebuilt-to-deployed": 265218044
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -4873,7 +4873,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 958457,
-        "rebuilt-to-deployed": 236113435
+        "rebuilt-to-deployed": 239249435
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5098,7 +5098,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 14238910,
         "scored-to-rebuilt": 638276,
-        "rebuilt-to-deployed": 246601419
+        "rebuilt-to-deployed": 249737419
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5158,7 +5158,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372247,
-        "rebuilt-to-deployed": 28555262
+        "rebuilt-to-deployed": 31691262
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5188,7 +5188,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 50069212,
         "scored-to-rebuilt": 1172044,
-        "rebuilt-to-deployed": 210144820
+        "rebuilt-to-deployed": 213280820
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5263,7 +5263,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 314675,
         "scored-to-rebuilt": 106109,
-        "rebuilt-to-deployed": 194619649
+        "rebuilt-to-deployed": 197755649
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5278,7 +5278,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 601114,
-        "rebuilt-to-deployed": 218213659
+        "rebuilt-to-deployed": 221349659
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5293,7 +5293,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1104935,
-        "rebuilt-to-deployed": 246134764
+        "rebuilt-to-deployed": 249270764
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5308,7 +5308,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1104933,
-        "rebuilt-to-deployed": 246134761
+        "rebuilt-to-deployed": 249270761
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5323,7 +5323,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171950,
-        "rebuilt-to-deployed": 210144820
+        "rebuilt-to-deployed": 213280820
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5353,7 +5353,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1603419,
-        "rebuilt-to-deployed": 222424526
+        "rebuilt-to-deployed": 225560526
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5368,7 +5368,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 493417,
         "scored-to-rebuilt": 1035244,
-        "rebuilt-to-deployed": 168392183
+        "rebuilt-to-deployed": 171528183
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5383,7 +5383,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1187851,
-        "rebuilt-to-deployed": 29070495
+        "rebuilt-to-deployed": 32206495
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5398,7 +5398,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 862937,
-        "rebuilt-to-deployed": 211195227
+        "rebuilt-to-deployed": 214331227
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5413,7 +5413,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1379139,
-        "rebuilt-to-deployed": 211377845
+        "rebuilt-to-deployed": 214513845
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5443,7 +5443,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272171,
-        "rebuilt-to-deployed": 73178230
+        "rebuilt-to-deployed": 76314230
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5488,7 +5488,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172063,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5503,7 +5503,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 53448,
-        "rebuilt-to-deployed": 106435138
+        "rebuilt-to-deployed": 109571138
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5548,7 +5548,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1455967,
-        "rebuilt-to-deployed": 210144828
+        "rebuilt-to-deployed": 213280828
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5563,7 +5563,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 222932,
-        "rebuilt-to-deployed": 211377848
+        "rebuilt-to-deployed": 214513848
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5578,7 +5578,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 222932,
-        "rebuilt-to-deployed": 211377847
+        "rebuilt-to-deployed": 214513847
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5593,7 +5593,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1455951,
-        "rebuilt-to-deployed": 210144827
+        "rebuilt-to-deployed": 213280827
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5608,7 +5608,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1455953,
-        "rebuilt-to-deployed": 210144823
+        "rebuilt-to-deployed": 213280823
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5623,7 +5623,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1455948,
-        "rebuilt-to-deployed": 210144827
+        "rebuilt-to-deployed": 213280827
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5638,7 +5638,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 161347,
-        "rebuilt-to-deployed": 151222689
+        "rebuilt-to-deployed": 154358689
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5653,7 +5653,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1014541,
-        "rebuilt-to-deployed": 119607655
+        "rebuilt-to-deployed": 122743655
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5668,7 +5668,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172061,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5683,7 +5683,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172054,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5698,7 +5698,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172048,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5713,7 +5713,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172044,
-        "rebuilt-to-deployed": 210144824
+        "rebuilt-to-deployed": 213280824
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5728,7 +5728,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172048,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5743,7 +5743,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 857014,
-        "rebuilt-to-deployed": 29070503
+        "rebuilt-to-deployed": 32206503
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5758,7 +5758,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172038,
-        "rebuilt-to-deployed": 210144826
+        "rebuilt-to-deployed": 213280826
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5773,7 +5773,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172045,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5788,7 +5788,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172044,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5803,7 +5803,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172043,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5818,7 +5818,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1014557,
-        "rebuilt-to-deployed": 119607655
+        "rebuilt-to-deployed": 122743655
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5833,7 +5833,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172041,
-        "rebuilt-to-deployed": 210144820
+        "rebuilt-to-deployed": 213280820
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5848,7 +5848,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172037,
-        "rebuilt-to-deployed": 210144823
+        "rebuilt-to-deployed": 213280823
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5863,7 +5863,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172033,
-        "rebuilt-to-deployed": 210144826
+        "rebuilt-to-deployed": 213280826
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5878,7 +5878,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172037,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5893,7 +5893,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1014513,
-        "rebuilt-to-deployed": 119607666
+        "rebuilt-to-deployed": 122743666
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5908,7 +5908,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172037,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5923,7 +5923,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172028,
-        "rebuilt-to-deployed": 210144827
+        "rebuilt-to-deployed": 213280827
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5938,7 +5938,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172038,
-        "rebuilt-to-deployed": 210144816
+        "rebuilt-to-deployed": 213280816
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5953,7 +5953,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172025,
-        "rebuilt-to-deployed": 210144820
+        "rebuilt-to-deployed": 213280820
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5968,7 +5968,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172019,
-        "rebuilt-to-deployed": 210144825
+        "rebuilt-to-deployed": 213280825
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5983,7 +5983,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172026,
-        "rebuilt-to-deployed": 210144817
+        "rebuilt-to-deployed": 213280817
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5998,7 +5998,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172017,
-        "rebuilt-to-deployed": 210144826
+        "rebuilt-to-deployed": 213280826
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6013,7 +6013,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172024,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6028,7 +6028,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172023,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6043,7 +6043,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172018,
-        "rebuilt-to-deployed": 210144823
+        "rebuilt-to-deployed": 213280823
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6058,7 +6058,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172024,
-        "rebuilt-to-deployed": 210144817
+        "rebuilt-to-deployed": 213280817
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6073,7 +6073,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172017,
-        "rebuilt-to-deployed": 210144823
+        "rebuilt-to-deployed": 213280823
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6088,7 +6088,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 610151,
-        "rebuilt-to-deployed": 165701056
+        "rebuilt-to-deployed": 168837056
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6103,7 +6103,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172018,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6118,7 +6118,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172015,
-        "rebuilt-to-deployed": 210144824
+        "rebuilt-to-deployed": 213280824
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6133,7 +6133,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172022,
-        "rebuilt-to-deployed": 210144816
+        "rebuilt-to-deployed": 213280816
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6148,7 +6148,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172010,
-        "rebuilt-to-deployed": 210144826
+        "rebuilt-to-deployed": 213280826
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6163,7 +6163,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1014502,
-        "rebuilt-to-deployed": 119607657
+        "rebuilt-to-deployed": 122743657
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6178,7 +6178,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172013,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6193,7 +6193,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172016,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6208,7 +6208,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172016,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6223,7 +6223,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172009,
-        "rebuilt-to-deployed": 210144825
+        "rebuilt-to-deployed": 213280825
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6238,7 +6238,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172015,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6253,7 +6253,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172010,
-        "rebuilt-to-deployed": 210144823
+        "rebuilt-to-deployed": 213280823
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6268,7 +6268,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172010,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6283,7 +6283,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172010,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6298,7 +6298,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172012,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6313,7 +6313,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172009,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6328,7 +6328,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 610138,
-        "rebuilt-to-deployed": 165701059
+        "rebuilt-to-deployed": 168837059
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6343,7 +6343,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1014487,
-        "rebuilt-to-deployed": 119607663
+        "rebuilt-to-deployed": 122743663
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6358,7 +6358,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172006,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6373,7 +6373,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172005,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6388,7 +6388,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172002,
-        "rebuilt-to-deployed": 210144824
+        "rebuilt-to-deployed": 213280824
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6403,7 +6403,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172004,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6418,7 +6418,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172005,
-        "rebuilt-to-deployed": 210144820
+        "rebuilt-to-deployed": 213280820
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6433,7 +6433,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1172002,
-        "rebuilt-to-deployed": 210144817
+        "rebuilt-to-deployed": 213280817
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6448,7 +6448,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 857060,
-        "rebuilt-to-deployed": 121257294
+        "rebuilt-to-deployed": 124393294
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6463,7 +6463,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 610132,
-        "rebuilt-to-deployed": 165701057
+        "rebuilt-to-deployed": 168837057
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6478,7 +6478,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171993,
-        "rebuilt-to-deployed": 210144825
+        "rebuilt-to-deployed": 213280825
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6493,7 +6493,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171995,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6508,7 +6508,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171997,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6523,7 +6523,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171991,
-        "rebuilt-to-deployed": 210144825
+        "rebuilt-to-deployed": 213280825
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6538,7 +6538,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1014477,
-        "rebuilt-to-deployed": 119607658
+        "rebuilt-to-deployed": 122743658
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6553,7 +6553,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171989,
-        "rebuilt-to-deployed": 210144820
+        "rebuilt-to-deployed": 213280820
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6568,7 +6568,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171984,
-        "rebuilt-to-deployed": 210144824
+        "rebuilt-to-deployed": 213280824
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6583,7 +6583,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1014472,
-        "rebuilt-to-deployed": 119607662
+        "rebuilt-to-deployed": 122743662
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6598,7 +6598,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171986,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6613,7 +6613,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171982,
-        "rebuilt-to-deployed": 210144825
+        "rebuilt-to-deployed": 213280825
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6628,7 +6628,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171985,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6643,7 +6643,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 610122,
-        "rebuilt-to-deployed": 165701058
+        "rebuilt-to-deployed": 168837058
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6658,7 +6658,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171983,
-        "rebuilt-to-deployed": 210144823
+        "rebuilt-to-deployed": 213280823
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6673,7 +6673,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171982,
-        "rebuilt-to-deployed": 210144823
+        "rebuilt-to-deployed": 213280823
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6688,7 +6688,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171983,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6703,7 +6703,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171953,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6718,7 +6718,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171986,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6733,7 +6733,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171976,
-        "rebuilt-to-deployed": 210144827
+        "rebuilt-to-deployed": 213280827
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6748,7 +6748,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171985,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6763,7 +6763,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171980,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6778,7 +6778,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171977,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6793,7 +6793,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171974,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6808,7 +6808,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171976,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6823,7 +6823,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171974,
-        "rebuilt-to-deployed": 210144820
+        "rebuilt-to-deployed": 213280820
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6838,7 +6838,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171966,
-        "rebuilt-to-deployed": 210144827
+        "rebuilt-to-deployed": 213280827
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6853,7 +6853,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171973,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6868,7 +6868,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171966,
-        "rebuilt-to-deployed": 210144824
+        "rebuilt-to-deployed": 213280824
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6883,7 +6883,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171965,
-        "rebuilt-to-deployed": 210144824
+        "rebuilt-to-deployed": 213280824
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6898,7 +6898,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171962,
-        "rebuilt-to-deployed": 210144826
+        "rebuilt-to-deployed": 213280826
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6913,7 +6913,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171971,
-        "rebuilt-to-deployed": 210144816
+        "rebuilt-to-deployed": 213280816
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6928,7 +6928,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171966,
-        "rebuilt-to-deployed": 210144820
+        "rebuilt-to-deployed": 213280820
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6943,7 +6943,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171958,
-        "rebuilt-to-deployed": 210144825
+        "rebuilt-to-deployed": 213280825
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6958,7 +6958,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171959,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6973,7 +6973,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171957,
-        "rebuilt-to-deployed": 210144824
+        "rebuilt-to-deployed": 213280824
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -6988,7 +6988,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171958,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7003,7 +7003,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171952,
-        "rebuilt-to-deployed": 210144826
+        "rebuilt-to-deployed": 213280826
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7018,7 +7018,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171955,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7033,7 +7033,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171949,
-        "rebuilt-to-deployed": 210144825
+        "rebuilt-to-deployed": 213280825
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7048,7 +7048,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171944,
-        "rebuilt-to-deployed": 210144826
+        "rebuilt-to-deployed": 213280826
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7063,7 +7063,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171948,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7078,7 +7078,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171941,
-        "rebuilt-to-deployed": 210144828
+        "rebuilt-to-deployed": 213280828
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7093,7 +7093,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171940,
-        "rebuilt-to-deployed": 210144828
+        "rebuilt-to-deployed": 213280828
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7108,7 +7108,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171947,
-        "rebuilt-to-deployed": 210144820
+        "rebuilt-to-deployed": 213280820
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7123,7 +7123,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171942,
-        "rebuilt-to-deployed": 210144825
+        "rebuilt-to-deployed": 213280825
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7138,7 +7138,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171937,
-        "rebuilt-to-deployed": 210144825
+        "rebuilt-to-deployed": 213280825
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7153,7 +7153,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171938,
-        "rebuilt-to-deployed": 210144824
+        "rebuilt-to-deployed": 213280824
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7168,7 +7168,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171931,
-        "rebuilt-to-deployed": 210144828
+        "rebuilt-to-deployed": 213280828
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7183,7 +7183,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171934,
-        "rebuilt-to-deployed": 210144824
+        "rebuilt-to-deployed": 213280824
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7198,7 +7198,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171941,
-        "rebuilt-to-deployed": 210144817
+        "rebuilt-to-deployed": 213280817
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7213,7 +7213,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171934,
-        "rebuilt-to-deployed": 210144824
+        "rebuilt-to-deployed": 213280824
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7228,7 +7228,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171930,
-        "rebuilt-to-deployed": 210144827
+        "rebuilt-to-deployed": 213280827
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7243,7 +7243,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171929,
-        "rebuilt-to-deployed": 210144828
+        "rebuilt-to-deployed": 213280828
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7258,7 +7258,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171929,
-        "rebuilt-to-deployed": 210144828
+        "rebuilt-to-deployed": 213280828
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7273,7 +7273,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171937,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7288,7 +7288,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171931,
-        "rebuilt-to-deployed": 210144824
+        "rebuilt-to-deployed": 213280824
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7303,7 +7303,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171932,
-        "rebuilt-to-deployed": 210144823
+        "rebuilt-to-deployed": 213280823
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7318,7 +7318,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171932,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7333,7 +7333,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171921,
-        "rebuilt-to-deployed": 210144828
+        "rebuilt-to-deployed": 213280828
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7348,7 +7348,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171927,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7363,7 +7363,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171927,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7378,7 +7378,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171922,
-        "rebuilt-to-deployed": 210144826
+        "rebuilt-to-deployed": 213280826
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7393,7 +7393,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171930,
-        "rebuilt-to-deployed": 210144817
+        "rebuilt-to-deployed": 213280817
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7408,7 +7408,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171925,
-        "rebuilt-to-deployed": 210144822
+        "rebuilt-to-deployed": 213280822
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7423,7 +7423,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171930,
-        "rebuilt-to-deployed": 210144817
+        "rebuilt-to-deployed": 213280817
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7438,7 +7438,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171927,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7453,7 +7453,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171927,
-        "rebuilt-to-deployed": 210144819
+        "rebuilt-to-deployed": 213280819
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7468,7 +7468,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171919,
-        "rebuilt-to-deployed": 210144827
+        "rebuilt-to-deployed": 213280827
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7483,7 +7483,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1982555,
-        "rebuilt-to-deployed": 193042051
+        "rebuilt-to-deployed": 196178051
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7498,7 +7498,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171925,
-        "rebuilt-to-deployed": 210144820
+        "rebuilt-to-deployed": 213280820
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7513,7 +7513,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171917,
-        "rebuilt-to-deployed": 210144827
+        "rebuilt-to-deployed": 213280827
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7528,7 +7528,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171917,
-        "rebuilt-to-deployed": 210144827
+        "rebuilt-to-deployed": 213280827
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7543,7 +7543,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171926,
-        "rebuilt-to-deployed": 210144818
+        "rebuilt-to-deployed": 213280818
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7558,7 +7558,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171922,
-        "rebuilt-to-deployed": 210144821
+        "rebuilt-to-deployed": 213280821
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7573,7 +7573,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171920,
-        "rebuilt-to-deployed": 210144823
+        "rebuilt-to-deployed": 213280823
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7588,7 +7588,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171914,
-        "rebuilt-to-deployed": 210144828
+        "rebuilt-to-deployed": 213280828
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7768,7 +7768,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 87455041,
         "scored-to-rebuilt": 48305,
-        "rebuilt-to-deployed": 121257299
+        "rebuilt-to-deployed": 124393299
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7873,7 +7873,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 53443,
-        "rebuilt-to-deployed": 106435136
+        "rebuilt-to-deployed": 109571136
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7978,7 +7978,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 937630,
         "scored-to-rebuilt": 421917,
-        "rebuilt-to-deployed": 204017623
+        "rebuilt-to-deployed": 207153623
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7987,40 +7987,40 @@
     {
       "showId": "lear-off-west-end-2026",
       "reviewCount": 39,
-      "median_e2e_ms": 205198053,
-      "p90_e2e_ms": 205199152,
+      "median_e2e_ms": 208334053,
+      "p90_e2e_ms": 208335152,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 431276,
         "scored-to-rebuilt": 307639,
-        "rebuilt-to-deployed": 201535049
+        "rebuilt-to-deployed": 204671049
       },
       "reviews_over_15min": 5,
       "reviews_over_60min": 5,
       "slowest_reviews": [
         {
           "reviewKey": "london-theatre:matt-wolf:https://www.londontheatre.co.uk/reviews/lear-review-yard-theatre",
-          "e2e_ms": 205199152,
+          "e2e_ms": 208335152,
           "stuck_at_stage": "rebuilt"
         },
         {
           "reviewKey": "standard:nick-curtis:https://www.standard.co.uk/culture/theatre/lear-the-yard-review-b1307480.html",
-          "e2e_ms": 205198793,
+          "e2e_ms": 208334793,
           "stuck_at_stage": "rebuilt"
         },
         {
           "reviewKey": "guardian:arifa-akbar:https://www.theguardian.com/stage/2026/dec/02/ian-mckellen-lear-yard-theatre-london",
-          "e2e_ms": 205198053,
+          "e2e_ms": 208334053,
           "stuck_at_stage": "rebuilt"
         },
         {
           "reviewKey": "artsdesk:tom-birchenough:https://theartsdesk.com/theatre/lear-yard-theatre-review-existential-questions-and-personal-stories-remarkable-and-moving-evening",
-          "e2e_ms": 205197708,
+          "e2e_ms": 208333708,
           "stuck_at_stage": "rebuilt"
         },
         {
           "reviewKey": "london-box-office:stuart-king:https://www.londonboxoffice.co.uk/news/post/lear-yard-theatre-review",
-          "e2e_ms": 205197361,
+          "e2e_ms": 208333361,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -8103,20 +8103,20 @@
     {
       "showId": "2-22-a-ghost-story-west-end-2021",
       "reviewCount": 1,
-      "median_e2e_ms": 196672096,
-      "p90_e2e_ms": 196672096,
+      "median_e2e_ms": 199808096,
+      "p90_e2e_ms": 199808096,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": 196384709
+        "rebuilt-to-deployed": 199520709
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "times-uk:quentin-letts:https://www.thetimes.co.uk/article/2-22-a-ghost-story-review-lily-allen-is-no-glenda-jackson-but-shes-no-theatrical-disaster-9q8x7rjht",
-          "e2e_ms": 196672096,
+          "e2e_ms": 199808096,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -8124,20 +8124,20 @@
     {
       "showId": "lazarus-off-broadway-2015",
       "reviewCount": 37,
-      "median_e2e_ms": 196641198,
-      "p90_e2e_ms": 196641198,
+      "median_e2e_ms": 199777198,
+      "p90_e2e_ms": 199777198,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": 196384703
+        "rebuilt-to-deployed": 199520703
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "abc-news:jennifer-farrar:http://abcnews.go.com/Entertainment/wireStory/review-david-bowie-classics-propel-imaginative-lazarus-35635585",
-          "e2e_ms": 196641198,
+          "e2e_ms": 199777198,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -8145,20 +8145,20 @@
     {
       "showId": "ruthless-the-musical-off-broadway-2015",
       "reviewCount": 16,
-      "median_e2e_ms": 196625253,
-      "p90_e2e_ms": 196625253,
+      "median_e2e_ms": 199761253,
+      "p90_e2e_ms": 199761253,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": 196384700
+        "rebuilt-to-deployed": 199520700
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "stagezine:scott-harrah:http://www.stagezine.com/ruthless-is-back-with-a-vengeance/",
-          "e2e_ms": 196625253,
+          "e2e_ms": 199761253,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -8166,20 +8166,20 @@
     {
       "showId": "spring-awakening-2015",
       "reviewCount": 46,
-      "median_e2e_ms": 196621661,
-      "p90_e2e_ms": 196621661,
+      "median_e2e_ms": 199757661,
+      "p90_e2e_ms": 199757661,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": 196384700
+        "rebuilt-to-deployed": 199520700
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "washington-times:mark-kennedy:http://www.washingtontimes.com/news/2015/sep/27/review-new-spring-awakening-opens-its-arms-to-all/",
-          "e2e_ms": 196621661,
+          "e2e_ms": 199757661,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -8187,20 +8187,20 @@
     {
       "showId": "steve-off-broadway-2015",
       "reviewCount": 30,
-      "median_e2e_ms": 196620751,
-      "p90_e2e_ms": 196620751,
+      "median_e2e_ms": 199756751,
+      "p90_e2e_ms": 199756751,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": 196384699
+        "rebuilt-to-deployed": 199520699
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "abc-news:jennifer-farrar:http://abcnews.go.com/Entertainment/wireStory/review-blithe-approach-middle-aged-gay-angst-steve-35301185",
-          "e2e_ms": 196620751,
+          "e2e_ms": 199756751,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -8208,20 +8208,20 @@
     {
       "showId": "the-book-of-mormon-west-end-2024",
       "reviewCount": 25,
-      "median_e2e_ms": 196617117,
-      "p90_e2e_ms": 196617117,
+      "median_e2e_ms": 199753117,
+      "p90_e2e_ms": 199753117,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": 196384699
+        "rebuilt-to-deployed": 199520699
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "guardian:euan-ferguson:https://www.theguardian.com/stage/2013/mar/24/book-of-mormon-review",
-          "e2e_ms": 196617117,
+          "e2e_ms": 199753117,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -8229,30 +8229,30 @@
     {
       "showId": "the-lion-king-1997",
       "reviewCount": 25,
-      "median_e2e_ms": 196611801,
-      "p90_e2e_ms": 196611842,
+      "median_e2e_ms": 199747801,
+      "p90_e2e_ms": 199747842,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": 196384698
+        "rebuilt-to-deployed": 199520698
       },
       "reviews_over_15min": 3,
       "reviews_over_60min": 3,
       "slowest_reviews": [
         {
           "reviewKey": "jasonraize:frank-scheck:http://www.jasonraize.net/pr_tlk_spt112197.html",
-          "e2e_ms": 196611842,
+          "e2e_ms": 199747842,
           "stuck_at_stage": "rebuilt"
         },
         {
           "reviewKey": "jasonraize:michael-sommers:http://www.jasonraize.net/pr_tlk_njsl111497.html",
-          "e2e_ms": 196611801,
+          "e2e_ms": 199747801,
           "stuck_at_stage": "rebuilt"
         },
         {
           "reviewKey": "jasonraize:michael-kuchwara:http://www.jasonraize.net/pr_tlk_ftu112397.html",
-          "e2e_ms": 196611757,
+          "e2e_ms": 199747757,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -8266,7 +8266,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736290,
-        "rebuilt-to-deployed": 192072659
+        "rebuilt-to-deployed": 195208659
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8281,7 +8281,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736298,
-        "rebuilt-to-deployed": 192072650
+        "rebuilt-to-deployed": 195208650
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8296,7 +8296,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736294,
-        "rebuilt-to-deployed": 192072653
+        "rebuilt-to-deployed": 195208653
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8311,7 +8311,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736288,
-        "rebuilt-to-deployed": 192072658
+        "rebuilt-to-deployed": 195208658
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8326,7 +8326,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736288,
-        "rebuilt-to-deployed": 192072658
+        "rebuilt-to-deployed": 195208658
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8341,7 +8341,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736290,
-        "rebuilt-to-deployed": 192072655
+        "rebuilt-to-deployed": 195208655
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8356,7 +8356,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736286,
-        "rebuilt-to-deployed": 192072658
+        "rebuilt-to-deployed": 195208658
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8371,7 +8371,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736284,
-        "rebuilt-to-deployed": 192072659
+        "rebuilt-to-deployed": 195208659
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8386,7 +8386,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 796671,
-        "rebuilt-to-deployed": 110571578
+        "rebuilt-to-deployed": 113707578
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8401,7 +8401,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736284,
-        "rebuilt-to-deployed": 192072658
+        "rebuilt-to-deployed": 195208658
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8410,20 +8410,20 @@
     {
       "showId": "the-way-we-get-by-off-broadway-2015",
       "reviewCount": 19,
-      "median_e2e_ms": 110640293,
-      "p90_e2e_ms": 110640293,
+      "median_e2e_ms": 113776293,
+      "p90_e2e_ms": 113776293,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 30888324,
         "scored-to-rebuilt": 736272,
-        "rebuilt-to-deployed": 192072650
+        "rebuilt-to-deployed": 195208650
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "abc-news:jennifer-farrar:http://abcnews.go.com/Entertainment/wireStory/review-morning-minefield-31162837",
-          "e2e_ms": 110640293,
+          "e2e_ms": 113776293,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -8437,7 +8437,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736288,
-        "rebuilt-to-deployed": 192072651
+        "rebuilt-to-deployed": 195208651
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8452,7 +8452,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736287,
-        "rebuilt-to-deployed": 192072651
+        "rebuilt-to-deployed": 195208651
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8467,7 +8467,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736278,
-        "rebuilt-to-deployed": 192072659
+        "rebuilt-to-deployed": 195208659
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8482,7 +8482,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736281,
-        "rebuilt-to-deployed": 192072656
+        "rebuilt-to-deployed": 195208656
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8497,7 +8497,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1497199,
-        "rebuilt-to-deployed": 157168477
+        "rebuilt-to-deployed": 160304477
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8512,7 +8512,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736279,
-        "rebuilt-to-deployed": 192072652
+        "rebuilt-to-deployed": 195208652
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8527,7 +8527,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736277,
-        "rebuilt-to-deployed": 192072654
+        "rebuilt-to-deployed": 195208654
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8542,7 +8542,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736279,
-        "rebuilt-to-deployed": 192072651
+        "rebuilt-to-deployed": 195208651
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8557,7 +8557,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736272,
-        "rebuilt-to-deployed": 192072658
+        "rebuilt-to-deployed": 195208658
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8572,7 +8572,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 736274,
-        "rebuilt-to-deployed": 192072650
+        "rebuilt-to-deployed": 195208650
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8587,7 +8587,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1028535,
-        "rebuilt-to-deployed": 190668403
+        "rebuilt-to-deployed": 193804403
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8602,7 +8602,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1046839,
-        "rebuilt-to-deployed": 190668405
+        "rebuilt-to-deployed": 193804405
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8617,7 +8617,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1021020,
-        "rebuilt-to-deployed": 190668402
+        "rebuilt-to-deployed": 193804402
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8632,7 +8632,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 347131,
         "scored-to-rebuilt": 273725,
-        "rebuilt-to-deployed": 145848494
+        "rebuilt-to-deployed": 148984494
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8640,14 +8640,14 @@
     },
     {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
-      "reviewCount": 10,
+      "reviewCount": 11,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
-        "scored-to-rebuilt": 544913,
-        "rebuilt-to-deployed": 189825914
+        "scored-to-rebuilt": 354638,
+        "rebuilt-to-deployed": 96809185
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8662,7 +8662,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1171460,
-        "rebuilt-to-deployed": 29070502
+        "rebuilt-to-deployed": 32206502
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8677,7 +8677,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1513874,
-        "rebuilt-to-deployed": 186508608
+        "rebuilt-to-deployed": 189644608
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8692,7 +8692,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 15158471,
         "scored-to-rebuilt": 179143,
-        "rebuilt-to-deployed": 161920232
+        "rebuilt-to-deployed": 165056232
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8707,7 +8707,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 2793206,
-        "rebuilt-to-deployed": 175939274
+        "rebuilt-to-deployed": 179075274
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8722,7 +8722,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1824837,
-        "rebuilt-to-deployed": 174341199
+        "rebuilt-to-deployed": 177477199
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8737,7 +8737,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 10680151,
         "scored-to-rebuilt": 179142,
-        "rebuilt-to-deployed": 161920231
+        "rebuilt-to-deployed": 165056231
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8767,7 +8767,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1305270,
-        "rebuilt-to-deployed": 171206468
+        "rebuilt-to-deployed": 174342468
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8782,7 +8782,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1933553,
-        "rebuilt-to-deployed": 160165809
+        "rebuilt-to-deployed": 163301809
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8797,7 +8797,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 179130,
-        "rebuilt-to-deployed": 161920231
+        "rebuilt-to-deployed": 165056231
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8812,7 +8812,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 235208,
         "scored-to-rebuilt": 244929,
-        "rebuilt-to-deployed": 80071183
+        "rebuilt-to-deployed": 83207183
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8827,7 +8827,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 362175,
         "scored-to-rebuilt": 595343,
-        "rebuilt-to-deployed": 33029202
+        "rebuilt-to-deployed": 36165202
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8857,7 +8857,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 3265178,
-        "rebuilt-to-deployed": 121257298
+        "rebuilt-to-deployed": 124393298
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8872,7 +8872,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 3265178,
-        "rebuilt-to-deployed": 121257293
+        "rebuilt-to-deployed": 124393293
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8887,7 +8887,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 2258172,
-        "rebuilt-to-deployed": 122264297
+        "rebuilt-to-deployed": 125400297
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8902,7 +8902,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 3265170,
-        "rebuilt-to-deployed": 121257298
+        "rebuilt-to-deployed": 124393298
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8917,7 +8917,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 3265159,
-        "rebuilt-to-deployed": 121257292
+        "rebuilt-to-deployed": 124393292
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8932,7 +8932,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 3265140,
-        "rebuilt-to-deployed": 121257296
+        "rebuilt-to-deployed": 124393296
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8947,7 +8947,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 857075,
-        "rebuilt-to-deployed": 29070493
+        "rebuilt-to-deployed": 32206493
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8962,7 +8962,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 857014,
-        "rebuilt-to-deployed": 29070499
+        "rebuilt-to-deployed": 32206499
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8977,7 +8977,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 3265131,
-        "rebuilt-to-deployed": 121257295
+        "rebuilt-to-deployed": 124393295
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -8992,7 +8992,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 2061075,
-        "rebuilt-to-deployed": 75163892
+        "rebuilt-to-deployed": 78299892
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9007,7 +9007,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 2258127,
-        "rebuilt-to-deployed": 122264298
+        "rebuilt-to-deployed": 125400298
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9022,7 +9022,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 3265132,
-        "rebuilt-to-deployed": 121257292
+        "rebuilt-to-deployed": 124393292
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9037,7 +9037,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 3265129,
-        "rebuilt-to-deployed": 121257295
+        "rebuilt-to-deployed": 124393295
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9052,7 +9052,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 3265130,
-        "rebuilt-to-deployed": 121257293
+        "rebuilt-to-deployed": 124393293
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9067,7 +9067,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 2258121,
-        "rebuilt-to-deployed": 122264296
+        "rebuilt-to-deployed": 125400296
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9082,7 +9082,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463654,
-        "rebuilt-to-deployed": 119841960
+        "rebuilt-to-deployed": 122977960
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9097,7 +9097,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463646,
-        "rebuilt-to-deployed": 119841967
+        "rebuilt-to-deployed": 122977967
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9112,7 +9112,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463669,
-        "rebuilt-to-deployed": 119841944
+        "rebuilt-to-deployed": 122977944
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9127,7 +9127,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463667,
-        "rebuilt-to-deployed": 119841944
+        "rebuilt-to-deployed": 122977944
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9142,7 +9142,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463669,
-        "rebuilt-to-deployed": 119841941
+        "rebuilt-to-deployed": 122977941
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9157,7 +9157,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463625,
-        "rebuilt-to-deployed": 119841965
+        "rebuilt-to-deployed": 122977965
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9172,7 +9172,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463627,
-        "rebuilt-to-deployed": 119841963
+        "rebuilt-to-deployed": 122977963
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9187,7 +9187,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463645,
-        "rebuilt-to-deployed": 119841944
+        "rebuilt-to-deployed": 122977944
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9202,7 +9202,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463632,
-        "rebuilt-to-deployed": 119841957
+        "rebuilt-to-deployed": 122977957
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9217,7 +9217,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463646,
-        "rebuilt-to-deployed": 119841939
+        "rebuilt-to-deployed": 122977939
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9232,7 +9232,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463634,
-        "rebuilt-to-deployed": 119841950
+        "rebuilt-to-deployed": 122977950
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9247,7 +9247,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463633,
-        "rebuilt-to-deployed": 119841942
+        "rebuilt-to-deployed": 122977942
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9262,7 +9262,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463623,
-        "rebuilt-to-deployed": 119841951
+        "rebuilt-to-deployed": 122977951
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9277,7 +9277,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463606,
-        "rebuilt-to-deployed": 119841968
+        "rebuilt-to-deployed": 122977968
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9292,7 +9292,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463629,
-        "rebuilt-to-deployed": 119841944
+        "rebuilt-to-deployed": 122977944
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9307,7 +9307,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463631,
-        "rebuilt-to-deployed": 119841940
+        "rebuilt-to-deployed": 122977940
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9322,7 +9322,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1351543,
-        "rebuilt-to-deployed": 74456216
+        "rebuilt-to-deployed": 77592216
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9337,7 +9337,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463608,
-        "rebuilt-to-deployed": 119841962
+        "rebuilt-to-deployed": 122977962
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9352,7 +9352,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463593,
-        "rebuilt-to-deployed": 119841968
+        "rebuilt-to-deployed": 122977968
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9367,7 +9367,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463594,
-        "rebuilt-to-deployed": 119841966
+        "rebuilt-to-deployed": 122977966
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9382,7 +9382,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1160278,
-        "rebuilt-to-deployed": 74456230
+        "rebuilt-to-deployed": 77592230
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9397,7 +9397,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1160291,
-        "rebuilt-to-deployed": 74456216
+        "rebuilt-to-deployed": 77592216
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9412,7 +9412,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 48252,
-        "rebuilt-to-deployed": 121257292
+        "rebuilt-to-deployed": 124393292
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9427,7 +9427,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 48243,
-        "rebuilt-to-deployed": 121257295
+        "rebuilt-to-deployed": 124393295
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9442,7 +9442,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 48240,
-        "rebuilt-to-deployed": 121257297
+        "rebuilt-to-deployed": 124393297
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9457,7 +9457,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 745182,
         "scored-to-rebuilt": 592808,
-        "rebuilt-to-deployed": 100772414
+        "rebuilt-to-deployed": 103908414
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9487,7 +9487,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 4561971,
         "scored-to-rebuilt": 1463939,
-        "rebuilt-to-deployed": 105024635
+        "rebuilt-to-deployed": 108160635
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9502,7 +9502,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 4464661,
         "scored-to-rebuilt": 53423,
-        "rebuilt-to-deployed": 106435144
+        "rebuilt-to-deployed": 109571144
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9517,7 +9517,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 4440053,
         "scored-to-rebuilt": 1463929,
-        "rebuilt-to-deployed": 105024637
+        "rebuilt-to-deployed": 108160637
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9532,7 +9532,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 4350753,
         "scored-to-rebuilt": 1463927,
-        "rebuilt-to-deployed": 105024636
+        "rebuilt-to-deployed": 108160636
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9547,7 +9547,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 4249985,
         "scored-to-rebuilt": 1463912,
-        "rebuilt-to-deployed": 105024636
+        "rebuilt-to-deployed": 108160636
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9562,7 +9562,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 4037755,
         "scored-to-rebuilt": 1463910,
-        "rebuilt-to-deployed": 105024636
+        "rebuilt-to-deployed": 108160636
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9577,7 +9577,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 3971889,
         "scored-to-rebuilt": 1463909,
-        "rebuilt-to-deployed": 105024636
+        "rebuilt-to-deployed": 108160636
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9592,7 +9592,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 3910689,
         "scored-to-rebuilt": 1463909,
-        "rebuilt-to-deployed": 105024635
+        "rebuilt-to-deployed": 108160635
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9607,7 +9607,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 496754,
         "scored-to-rebuilt": 814680,
-        "rebuilt-to-deployed": 103657551
+        "rebuilt-to-deployed": 106793551
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9622,7 +9622,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463931,
-        "rebuilt-to-deployed": 105024634
+        "rebuilt-to-deployed": 108160634
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9637,7 +9637,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463929,
-        "rebuilt-to-deployed": 105024635
+        "rebuilt-to-deployed": 108160635
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9652,7 +9652,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1463908,
-        "rebuilt-to-deployed": 105024636
+        "rebuilt-to-deployed": 108160636
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9660,14 +9660,14 @@
     },
     {
       "showId": "a-kidman-carol-off-broadway-2026",
-      "reviewCount": 12,
+      "reviewCount": 13,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
-        "collected-to-scored": 448598,
-        "scored-to-rebuilt": 146565,
-        "rebuilt-to-deployed": 102714240
+        "collected-to-scored": 445354,
+        "scored-to-rebuilt": 142328,
+        "rebuilt-to-deployed": 32206503
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9682,7 +9682,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 976878,
-        "rebuilt-to-deployed": 101466452
+        "rebuilt-to-deployed": 104602452
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9697,7 +9697,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 994779,
-        "rebuilt-to-deployed": 91067517
+        "rebuilt-to-deployed": 94203517
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9712,7 +9712,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 994773,
-        "rebuilt-to-deployed": 91067522
+        "rebuilt-to-deployed": 94203522
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9721,25 +9721,25 @@
     {
       "showId": "sing-street-off-west-end-2025",
       "reviewCount": 15,
-      "median_e2e_ms": 91247606,
-      "p90_e2e_ms": 91247617,
+      "median_e2e_ms": 94383606,
+      "p90_e2e_ms": 94383617,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 41018097,
         "scored-to-rebuilt": 857027,
-        "rebuilt-to-deployed": 29070495
+        "rebuilt-to-deployed": 32206495
       },
       "reviews_over_15min": 2,
       "reviews_over_60min": 2,
       "slowest_reviews": [
         {
           "reviewKey": "standard:nick-curtis:https://www.standard.co.uk/culture/theatre/sing-street-lyric-hammersmith-review-b1239022.html",
-          "e2e_ms": 91247617,
+          "e2e_ms": 94383617,
           "stuck_at_stage": "rebuilt"
         },
         {
           "reviewKey": "financialtimes:sarah-hemming:https://www.ft.com/content/827a6010-8b1e-4118-a4c3-bdee18433242",
-          "e2e_ms": 91247595,
+          "e2e_ms": 94383595,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -9747,20 +9747,20 @@
     {
       "showId": "second-best-off-west-end-2025",
       "reviewCount": 13,
-      "median_e2e_ms": 91230080,
-      "p90_e2e_ms": 91230080,
+      "median_e2e_ms": 94366080,
+      "p90_e2e_ms": 94366080,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272113,
-        "rebuilt-to-deployed": 81828497
+        "rebuilt-to-deployed": 84964497
       },
       "reviews_over_15min": 1,
       "reviews_over_60min": 1,
       "slowest_reviews": [
         {
           "reviewKey": "i-paper:fiona-mountford:https://inews.co.uk/culture/arts/second-best-review-asa-butterfield-nowhere-hide-stage-debut-3517794",
-          "e2e_ms": 91230080,
+          "e2e_ms": 94366080,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -9768,40 +9768,40 @@
     {
       "showId": "a-face-in-the-crowd-off-west-end-2024",
       "reviewCount": 9,
-      "median_e2e_ms": 91218811,
-      "p90_e2e_ms": 91218878,
+      "median_e2e_ms": 94354811,
+      "p90_e2e_ms": 94354878,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272101,
-        "rebuilt-to-deployed": 81828508
+        "rebuilt-to-deployed": 84964508
       },
       "reviews_over_15min": 8,
       "reviews_over_60min": 8,
       "slowest_reviews": [
         {
           "reviewKey": "telegraph:lindsay-johns:https://www.telegraph.co.uk/theatre/what-to-see/a-face-in-the-crowd-young-vic-review/",
-          "e2e_ms": 91218878,
+          "e2e_ms": 94354878,
           "stuck_at_stage": "rebuilt"
         },
         {
           "reviewKey": "standard:nick-curtis:https://www.standard.co.uk/culture/theatre/a-face-in-the-crowd-at-young-vic-review-elvis-costello-b1183524.html",
-          "e2e_ms": 91218862,
+          "e2e_ms": 94354862,
           "stuck_at_stage": "rebuilt"
         },
         {
           "reviewKey": "timeout-london:andrzej-lukowski:https://www.timeout.com/london/theatre/a-face-in-the-crowd-review",
-          "e2e_ms": 91218843,
+          "e2e_ms": 94354843,
           "stuck_at_stage": "rebuilt"
         },
         {
           "reviewKey": "independent:tim-bano:https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/a-face-in-the-crowd-elvis-costello-young-vic-b2616603.html",
-          "e2e_ms": 91218822,
+          "e2e_ms": 94354822,
           "stuck_at_stage": "rebuilt"
         },
         {
           "reviewKey": "i-paper:fiona-mountford:https://inews.co.uk/culture/a-face-in-the-crowd-is-a-cautionary-tale-of-our-era-but-ultimately-fails-to-deliver-3288965",
-          "e2e_ms": 91218800,
+          "e2e_ms": 94354800,
           "stuck_at_stage": "rebuilt"
         }
       ]
@@ -9809,8 +9809,8 @@
     {
       "showId": "the-white-factory-off-west-end-2026",
       "reviewCount": 3,
-      "median_e2e_ms": 91212574,
-      "p90_e2e_ms": 91212603,
+      "median_e2e_ms": 94348574,
+      "p90_e2e_ms": 94348603,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
@@ -9822,17 +9822,17 @@
       "slowest_reviews": [
         {
           "reviewKey": "guardian:mark-lawson:https://www.theguardian.com/stage/2023/sep/21/the-white-factory-review-marylebone-theatre-london-dmitry-glukhovsky",
-          "e2e_ms": 91212603,
+          "e2e_ms": 94348603,
           "stuck_at_stage": "review-first-seen"
         },
         {
           "reviewKey": "timeout-london:andrzej-lukowski:https://www.timeout.com/london/theatre/the-white-factory-review",
-          "e2e_ms": 91212574,
+          "e2e_ms": 94348574,
           "stuck_at_stage": "review-first-seen"
         },
         {
           "reviewKey": "thestage:holly-omahony:https://www.thestage.co.uk/reviews/the-white-factory-review-marylebone-theatre-london-by-dmitry-glukhovsky",
-          "e2e_ms": 91212561,
+          "e2e_ms": 94348561,
           "stuck_at_stage": "review-first-seen"
         }
       ]
@@ -9861,7 +9861,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 14385009,
         "scored-to-rebuilt": 1272178,
-        "rebuilt-to-deployed": 73178222
+        "rebuilt-to-deployed": 76314222
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9876,7 +9876,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 13829818,
         "scored-to-rebuilt": 1272163,
-        "rebuilt-to-deployed": 73178225
+        "rebuilt-to-deployed": 76314225
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9891,7 +9891,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 733381,
         "scored-to-rebuilt": 643410,
-        "rebuilt-to-deployed": 85243564
+        "rebuilt-to-deployed": 88379564
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9921,7 +9921,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272156,
-        "rebuilt-to-deployed": 73178228
+        "rebuilt-to-deployed": 76314228
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9936,7 +9936,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272127,
-        "rebuilt-to-deployed": 73178232
+        "rebuilt-to-deployed": 76314232
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9951,7 +9951,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272128,
-        "rebuilt-to-deployed": 73178226
+        "rebuilt-to-deployed": 76314226
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9966,7 +9966,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272130,
-        "rebuilt-to-deployed": 73178223
+        "rebuilt-to-deployed": 76314223
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9981,7 +9981,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272125,
-        "rebuilt-to-deployed": 73178227
+        "rebuilt-to-deployed": 76314227
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -9996,7 +9996,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272124,
-        "rebuilt-to-deployed": 73178227
+        "rebuilt-to-deployed": 76314227
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10011,7 +10011,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272119,
-        "rebuilt-to-deployed": 73178232
+        "rebuilt-to-deployed": 76314232
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10026,7 +10026,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272116,
-        "rebuilt-to-deployed": 73178234
+        "rebuilt-to-deployed": 76314234
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10041,7 +10041,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272123,
-        "rebuilt-to-deployed": 73178226
+        "rebuilt-to-deployed": 76314226
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10056,7 +10056,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272117,
-        "rebuilt-to-deployed": 73178231
+        "rebuilt-to-deployed": 76314231
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10071,7 +10071,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272116,
-        "rebuilt-to-deployed": 73178232
+        "rebuilt-to-deployed": 76314232
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10086,7 +10086,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272122,
-        "rebuilt-to-deployed": 73178225
+        "rebuilt-to-deployed": 76314225
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10101,7 +10101,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272110,
-        "rebuilt-to-deployed": 73178232
+        "rebuilt-to-deployed": 76314232
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10116,7 +10116,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272110,
-        "rebuilt-to-deployed": 73178230
+        "rebuilt-to-deployed": 76314230
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10131,7 +10131,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1272117,
-        "rebuilt-to-deployed": 73178222
+        "rebuilt-to-deployed": 76314222
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10140,8 +10140,8 @@
     {
       "showId": "the-conversation-off-broadway-2026",
       "reviewCount": 1,
-      "median_e2e_ms": 73096494,
-      "p90_e2e_ms": 73096494,
+      "median_e2e_ms": 76232494,
+      "p90_e2e_ms": 76232494,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
@@ -10153,7 +10153,7 @@
       "slowest_reviews": [
         {
           "reviewKey": "theconversation:hm-dika-sembiring:https://theconversation.com/soon-the-tax-office-will-have-to-tell-businesses-more-about-how-it-uses-ai-but-theres-a-catch-296679",
-          "e2e_ms": 73096494,
+          "e2e_ms": 76232494,
           "stuck_at_stage": "review-first-seen"
         }
       ]
@@ -10165,9 +10165,9 @@
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
-        "collected-to-scored": 338718,
-        "scored-to-rebuilt": 564754,
-        "rebuilt-to-deployed": 20575899
+        "collected-to-scored": 315412,
+        "scored-to-rebuilt": 204425,
+        "rebuilt-to-deployed": 15732533
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10182,7 +10182,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 880480,
-        "rebuilt-to-deployed": 58182113
+        "rebuilt-to-deployed": 61318113
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10197,7 +10197,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 613605,
-        "rebuilt-to-deployed": 37256697
+        "rebuilt-to-deployed": 40392697
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10212,7 +10212,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 990099,
-        "rebuilt-to-deployed": 36867396
+        "rebuilt-to-deployed": 40003396
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10227,7 +10227,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1754739,
-        "rebuilt-to-deployed": 28555262
+        "rebuilt-to-deployed": 31691262
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10242,7 +10242,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1754741,
-        "rebuilt-to-deployed": 28555259
+        "rebuilt-to-deployed": 31691259
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10257,7 +10257,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1754678,
-        "rebuilt-to-deployed": 28555269
+        "rebuilt-to-deployed": 31691269
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10272,7 +10272,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1754683,
-        "rebuilt-to-deployed": 28555263
+        "rebuilt-to-deployed": 31691263
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10287,7 +10287,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1754682,
-        "rebuilt-to-deployed": 28555262
+        "rebuilt-to-deployed": 31691262
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10302,7 +10302,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1754681,
-        "rebuilt-to-deployed": 28555262
+        "rebuilt-to-deployed": 31691262
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10317,7 +10317,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1754679,
-        "rebuilt-to-deployed": 28555263
+        "rebuilt-to-deployed": 31691263
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10332,7 +10332,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372309,
-        "rebuilt-to-deployed": 28555261
+        "rebuilt-to-deployed": 31691261
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10347,7 +10347,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372305,
-        "rebuilt-to-deployed": 28555265
+        "rebuilt-to-deployed": 31691265
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10362,7 +10362,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372303,
-        "rebuilt-to-deployed": 28555262
+        "rebuilt-to-deployed": 31691262
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10377,7 +10377,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372290,
-        "rebuilt-to-deployed": 28555269
+        "rebuilt-to-deployed": 31691269
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10392,7 +10392,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372298,
-        "rebuilt-to-deployed": 28555260
+        "rebuilt-to-deployed": 31691260
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10407,7 +10407,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372294,
-        "rebuilt-to-deployed": 28555263
+        "rebuilt-to-deployed": 31691263
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10422,7 +10422,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372296,
-        "rebuilt-to-deployed": 28555259
+        "rebuilt-to-deployed": 31691259
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10437,7 +10437,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372292,
-        "rebuilt-to-deployed": 28555261
+        "rebuilt-to-deployed": 31691261
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10452,7 +10452,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372279,
-        "rebuilt-to-deployed": 28555270
+        "rebuilt-to-deployed": 31691270
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10467,7 +10467,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372289,
-        "rebuilt-to-deployed": 28555259
+        "rebuilt-to-deployed": 31691259
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10482,7 +10482,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372286,
-        "rebuilt-to-deployed": 28555261
+        "rebuilt-to-deployed": 31691261
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10497,7 +10497,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372282,
-        "rebuilt-to-deployed": 28555264
+        "rebuilt-to-deployed": 31691264
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10512,7 +10512,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372273,
-        "rebuilt-to-deployed": 28555263
+        "rebuilt-to-deployed": 31691263
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10527,7 +10527,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372267,
-        "rebuilt-to-deployed": 28555269
+        "rebuilt-to-deployed": 31691269
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10542,7 +10542,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372266,
-        "rebuilt-to-deployed": 28555259
+        "rebuilt-to-deployed": 31691259
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10557,7 +10557,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372255,
-        "rebuilt-to-deployed": 28555269
+        "rebuilt-to-deployed": 31691269
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10572,7 +10572,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372254,
-        "rebuilt-to-deployed": 28555270
+        "rebuilt-to-deployed": 31691270
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10587,7 +10587,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372253,
-        "rebuilt-to-deployed": 28555263
+        "rebuilt-to-deployed": 31691263
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10602,7 +10602,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1058660,
-        "rebuilt-to-deployed": 14738691
+        "rebuilt-to-deployed": 17874691
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10617,7 +10617,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372249,
-        "rebuilt-to-deployed": 28555259
+        "rebuilt-to-deployed": 31691259
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10632,7 +10632,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372238,
-        "rebuilt-to-deployed": 28555269
+        "rebuilt-to-deployed": 31691269
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10647,7 +10647,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372241,
-        "rebuilt-to-deployed": 28555265
+        "rebuilt-to-deployed": 31691265
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10662,7 +10662,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372246,
-        "rebuilt-to-deployed": 28555259
+        "rebuilt-to-deployed": 31691259
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10677,7 +10677,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372243,
-        "rebuilt-to-deployed": 28555259
+        "rebuilt-to-deployed": 31691259
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10692,7 +10692,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372239,
-        "rebuilt-to-deployed": 28555261
+        "rebuilt-to-deployed": 31691261
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10707,7 +10707,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372235,
-        "rebuilt-to-deployed": 28555264
+        "rebuilt-to-deployed": 31691264
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10722,7 +10722,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372223,
-        "rebuilt-to-deployed": 28555264
+        "rebuilt-to-deployed": 31691264
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10737,7 +10737,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372228,
-        "rebuilt-to-deployed": 28555259
+        "rebuilt-to-deployed": 31691259
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10752,7 +10752,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372216,
-        "rebuilt-to-deployed": 28555270
+        "rebuilt-to-deployed": 31691270
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10767,7 +10767,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372222,
-        "rebuilt-to-deployed": 28555263
+        "rebuilt-to-deployed": 31691263
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10782,7 +10782,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372224,
-        "rebuilt-to-deployed": 28555259
+        "rebuilt-to-deployed": 31691259
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10797,7 +10797,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372212,
-        "rebuilt-to-deployed": 28555270
+        "rebuilt-to-deployed": 31691270
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10812,7 +10812,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372213,
-        "rebuilt-to-deployed": 28555268
+        "rebuilt-to-deployed": 31691268
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10827,7 +10827,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372211,
-        "rebuilt-to-deployed": 28555269
+        "rebuilt-to-deployed": 31691269
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10842,7 +10842,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372217,
-        "rebuilt-to-deployed": 28555261
+        "rebuilt-to-deployed": 31691261
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10857,7 +10857,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372217,
-        "rebuilt-to-deployed": 28555261
+        "rebuilt-to-deployed": 31691261
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10872,7 +10872,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372218,
-        "rebuilt-to-deployed": 28555259
+        "rebuilt-to-deployed": 31691259
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10887,7 +10887,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372217,
-        "rebuilt-to-deployed": 28555260
+        "rebuilt-to-deployed": 31691260
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10902,7 +10902,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372211,
-        "rebuilt-to-deployed": 28555265
+        "rebuilt-to-deployed": 31691265
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10917,7 +10917,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372214,
-        "rebuilt-to-deployed": 28555260
+        "rebuilt-to-deployed": 31691260
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10932,7 +10932,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372214,
-        "rebuilt-to-deployed": 28555259
+        "rebuilt-to-deployed": 31691259
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10947,7 +10947,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372202,
-        "rebuilt-to-deployed": 28555270
+        "rebuilt-to-deployed": 31691270
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10962,7 +10962,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372208,
-        "rebuilt-to-deployed": 28555262
+        "rebuilt-to-deployed": 31691262
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10977,7 +10977,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372200,
-        "rebuilt-to-deployed": 28555265
+        "rebuilt-to-deployed": 31691265
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -10992,7 +10992,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372194,
-        "rebuilt-to-deployed": 28555269
+        "rebuilt-to-deployed": 31691269
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -11007,7 +11007,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372189,
-        "rebuilt-to-deployed": 28555270
+        "rebuilt-to-deployed": 31691270
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -11022,7 +11022,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372190,
-        "rebuilt-to-deployed": 28555265
+        "rebuilt-to-deployed": 31691265
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -11037,7 +11037,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372188,
-        "rebuilt-to-deployed": 28555265
+        "rebuilt-to-deployed": 31691265
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -11052,7 +11052,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372183,
-        "rebuilt-to-deployed": 28555269
+        "rebuilt-to-deployed": 31691269
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -11067,7 +11067,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 1372187,
-        "rebuilt-to-deployed": 28555263
+        "rebuilt-to-deployed": 31691263
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -11112,7 +11112,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": 289731,
         "scored-to-rebuilt": 675327,
-        "rebuilt-to-deployed": 22184941
+        "rebuilt-to-deployed": 25320941
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -11127,7 +11127,7 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 745077,
-        "rebuilt-to-deployed": 922111
+        "rebuilt-to-deployed": 4058111
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -11142,7 +11142,37 @@
         "first-seen-to-collected": null,
         "collected-to-scored": null,
         "scored-to-rebuilt": 745080,
-        "rebuilt-to-deployed": 922108
+        "rebuilt-to-deployed": 4058108
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
+      "showId": "saigon-off-broadway-2026",
+      "reviewCount": 1,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": 682966,
+        "rebuilt-to-deployed": 656451
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
+      "showId": "big-fish-regional-2026",
+      "reviewCount": 1,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": 1295577,
+        "rebuilt-to-deployed": 7577
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
