@@ -24,6 +24,7 @@ on:
       - 'data/theater-metadata.json' # BRO-8018: seating-data-coverage.test.mjs guards the seating sections
       - 'scripts/bww-regional-coverage.js'
       - 'scripts/bww-regional-add-plan.js'
+      - 'scripts/competitor-watch.js'
       - 'src/**'
       - 'data/city-hubs.json' # BRO-6833: city-hub-wiring.test.ts
       - 'tests/**'
