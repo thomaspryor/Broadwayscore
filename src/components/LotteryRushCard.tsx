@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { ensureHttps } from '@/lib/url-utils';
@@ -78,11 +78,13 @@ function DiscountOption({ tone, icon, title, price, time, location, instructions
   time?: string | null; location?: string | null; instructions?: string | null; link?: OptionLink | null;
 }) {
   const [open, setOpen] = useState(false);
+  const detailsId = useId();
   const t = TONES[tone];
   const hasDetails = !!(location || instructions);
   const toggle = hasDetails ? (
-    <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
-      className="inline-flex items-center justify-end gap-1 text-xs font-semibold text-gray-300 hover:text-white"
+    <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={detailsId}
+      aria-label={`${open ? 'Hide' : 'Show'} ${title} details`}
+      className="relative inline-flex items-center justify-end gap-1 text-xs font-semibold text-gray-300 hover:text-white before:content-[''] before:absolute before:-inset-x-3 before:-inset-y-3.5"
       data-testid="discount-option-toggle">
       {open ? 'Less' : 'Details'}
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" className={open ? 'rotate-180' : ''}>
@@ -105,12 +107,12 @@ function DiscountOption({ tone, icon, title, price, time, location, instructions
       {time && (
         <div className="flex items-start gap-2 text-gray-400 text-sm mt-1.5">
           <span className="shrink-0 mt-0.5"><ClockIcon /></span>
-          <span className={`flex-1 min-w-0 ${open ? '' : 'line-clamp-2'}`}>{time}</span>
+          <span className={`flex-1 min-w-0 ${open || !hasDetails ? '' : 'line-clamp-2'}`}>{time}</span>
           {toggleOnTimeLine && <span className="shrink-0 self-end -my-3">{toggle}</span>}
         </div>
       )}
-      {open && hasDetails && (
-        <div className="space-y-1.5 text-sm text-gray-400 mt-1.5" data-testid="discount-option-details">
+      {hasDetails && (
+        <div id={detailsId} hidden={!open} className="space-y-1.5 text-sm text-gray-400 mt-1.5" data-testid="discount-option-details">
           {location && (
             <div className="flex items-start gap-2">
               <span className="shrink-0 mt-0.5"><LocationIcon /></span>
