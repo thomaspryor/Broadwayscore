@@ -9,6 +9,8 @@
 require('./lib/llm-usage-install'); // before any client is built (BRO-5043)
 const fs = require('fs');
 const { foldDiacritics } = require('./lib/title-match.js');
+require('./lib/cli-help').exitOnHelp(module);
+const { exitFlushed } = require('./lib/exit-flushed.js');
 const OV = require('./lib/owner-voice.js');
 const { GEMINI_FLASH } = require('./lib/models');
 
@@ -26,7 +28,7 @@ ${batch.map((r, i) => `${i + 1}. ${JSON.stringify(String(r.text).slice(0, 600))}
 async function labelBatch(batch, apiKey) {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH}:generateContent?key=${apiKey}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt(batch) }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 4000 } }),
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt(batch) }] }], generationConfig: { thinkingConfig: { thinkingBudget: 0 }, temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 4000 } }),
   });
   if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
   const j = await res.json();
@@ -53,5 +55,5 @@ async function main() {
   console.log(JSON.stringify({ labeled: out.length, labels: counts }));
   return 0;
 }
-if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(String(e.message).replace(/key=[^&\s]+/g, 'key=***')); process.exit(1); });
+if (require.main === module) main().then((c) => exitFlushed(c), (e) => { console.error(String(e.message).replace(/key=[^&\s]+/g, 'key=***')); exitFlushed(1); });
 module.exports = { labelBatch, prompt };

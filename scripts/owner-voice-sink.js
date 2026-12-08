@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 'use strict';
+require('./lib/cli-help').exitOnHelp(module);
+const { exitFlushed } = require('./lib/exit-flushed.js');
 /**
  * BRO-9032: move spooled owner messages into the PRIVATE repo thomaspryor/broadway-scorecard-data
  * (owner-voice/YYYY-MM.jsonl). Never touches the public repo. Clone route = scripts/lib/private-repo-clone.js.
  *   node scripts/owner-voice-sink.js [--if-due] [--dry-run]
- * --if-due: no-op unless the spool has rows and the last attempt was over 10 min ago (the hook runs it per prompt).
+ * --if-due: no-op unless the spool has rows and the last attempt was over 2 min ago; with --wait it sleeps out the window (the hook spawns it detached per prompt, there is no SessionEnd hook).
  * Exit 0 always except on a real push failure (1) so wrap-up can see it; rows stay in the spool until pushed.
  */
+const DUE_MS = 2 * 60e3;
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -56,7 +59,13 @@ function main(argv) {
   }
   if (!fs.existsSync(spool) || !fs.statSync(spool).size) return 0;
   if (argv.includes('--if-due')) {
-    try { if (Date.now() - fs.statSync(stamp).mtimeMs < 10 * 60e3) return 0; } catch { /* never ran */ }
+    // no SessionEnd hook: a prompt typed inside the window waits (detached, --wait) instead of being left for a next prompt that may never come
+    let left = 0;
+    try { left = DUE_MS - (Date.now() - fs.statSync(stamp).mtimeMs); } catch { /* never ran */ }
+    if (left > 0) {
+      if (!argv.includes('--wait')) return 0;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.min(left, DUE_MS));
+    }
   }
   fs.writeFileSync(stamp, String(Date.now()));
   // claim the spool atomically so prompts typed during the push land in a fresh spool, never erased
@@ -94,5 +103,5 @@ function main(argv) {
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 
-if (require.main === module) process.exit(main(process.argv.slice(2)));
+if (require.main === module) exitFlushed(main(process.argv.slice(2)));
 module.exports = { mergeRows, authEnv, main };
