@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T20:02:03.656Z",
+  "generatedAt": "2026-12-08T21:14:55.939Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -22,6 +22,11 @@
       "id": "kilgallen-off-broadway-2026",
       "title": "Kilgallen",
       "openingDate": "2026-12-03"
+    },
+    {
+      "id": "saigon-off-broadway-2026",
+      "title": "Saigon",
+      "openingDate": "2026-12-07"
     },
     {
       "id": "jack-and-the-beanstalk-off-west-end-2026",
@@ -57,6 +62,11 @@
       "id": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
       "openingDate": "2026-12-07"
+    },
+    {
+      "id": "potted-panto-west-end-2026",
+      "title": "Potted Panto",
+      "openingDate": "2026-12-08"
     },
     {
       "id": "pinocchio-globe-off-west-end-2026",
@@ -127,6 +137,10 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
+      "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
       "showId": "human-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -142,23 +156,22 @@
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "theatre-weekly",
-      "error": "fetchPage returned an unexpected page for https://theatreweekly.com/wp-json/wp/v2/posts?per_page=100&_fields=link,date,t"
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1110,
-  "matchedGaps": 8,
-  "possibleGaps": 3,
+  "itemsScanned": 1067,
+  "matchedGaps": 7,
+  "possibleGaps": 4,
   "gaps": [
-    {
-      "showId": "cinderella-buttons-undone-off-west-end-2026",
-      "title": "Cinderella: Buttons Undone!",
-      "level": "matched",
-      "outletId": "fairypoweredproductions",
-      "url": "https://fairypoweredproductions.com/cinderella-buttons-undone-review/",
-      "headline": "Cinderella: Buttons Undone! Review",
-      "publishDate": "2026-12-08"
-    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
@@ -248,6 +261,15 @@
       "url": "https://www.thereviewshub.com/rapunzel-city-varieties-leeds/",
       "headline": "Rapunzel: The Rock ‘n’ Roll Panto – City Varieties Music Hall, Leeds",
       "publishDate": "2026-12-04"
+    },
+    {
+      "showId": "saigon-off-broadway-2026",
+      "title": "Saigon",
+      "level": "possible",
+      "outletId": "london-theatre-reviews",
+      "url": "https://londontheatrereviews.co.uk/post.cfm?p=29745",
+      "headline": "Miss Saigon: the cast - News",
+      "publishDate": null
     }
   ]
 }
