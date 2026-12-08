@@ -1,5 +1,5 @@
 // BRO-9031: weekly competitor watch, delivered inside the Monday growth brief.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,7 +12,8 @@ const { buildHtml } = require('./traffic-report-email.js');
 const { carryForwardSnapshot } = require('../competitor-watch.js');
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'cww-'));
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
+const tmp = () => makeTmpDir(after, 'cww-');
 const write = (dir, obj) => { const p = path.join(dir, 'report.json'); fs.writeFileSync(p, JSON.stringify(obj)); return p; };
 const page = (extra = {}) => ({ slug: 'a', competitor: 'Show-Score', ...extra });
 
