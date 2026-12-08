@@ -562,6 +562,33 @@
     "queuedAt": "2026-12-08T00:52:18.788Z"
   },
   {
+    "conditionKey": "feedback-outcomes:2026-12-08T01:04:25.701854+00:00,2026-12-08T01:06:28.916813+00:00",
+    "title": "Feedback: 2 submission(s), all handled automatically",
+    "description": "2 messages from users came in. All of them are being handled automatically. Nothing needs you.\n\nGalileo — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Under show score it shows a 4% in reviews however the actually show score website shows 4/5 ratings\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1222\n\nGalileo (Broadway) — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Show-Score is showing 4% for audience rating, but on the Show Score website, it’s showing 4/5 stars. \"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1223",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47959389825",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "2"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-08T01:07:51.987Z"
+  },
+  {
     "conditionKey": "cron-health-failed:Collect Review Texts",
     "title": "Cron's latest run failed (not yet stale): Collect Review Texts",
     "description": "Collect Review Texts: Latest run failed (last success 4h ago). Not stale yet; fix it before it is.",
