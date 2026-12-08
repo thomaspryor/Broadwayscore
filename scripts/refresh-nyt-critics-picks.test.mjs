@@ -212,11 +212,17 @@ const spotlight = '<title>Theater Critic’s Picks</title><a href="https://www.n
 const blocked = async () => { throw new Error('HTTP 403'); };
 
 test('fetchSpotlightPage: page 1 reads Browserbase when plain and fetchPage are blocked', async () => {
-  let bb = 0;
-  const html = await fetchSpotlightPage('u', { page: 1, plain: blocked, fetchPage: async () => { throw new Error('All scraping methods failed'); },
-    browserbase: async () => { bb++; return spotlight; } });
+  let bb = 0; let opts = null;
+  // page omitted: defaults to 1, so the fallback still applies.
+  const html = await fetchSpotlightPage('u', { plain: blocked, fetchPage: async () => { throw new Error('All scraping methods failed'); },
+    browserbase: async (_u, o) => { bb++; opts = o; return spotlight; } });
   assert.equal(html, spotlight);
   assert.equal(bb, 1);
+  // The wait must target a review link on the list (the default headline
+  // testid never appears on the spotlight), and spend is logged as discovery.
+  assert.match(opts.waitFor, /theater/);
+  assert.notEqual(opts.waitFor, '[data-testid="headline"]');
+  assert.equal(opts.category, 'discovery');
 });
 
 test('fetchSpotlightPage: Browserbase is never paid for when a cheaper path works, or past page 1', async () => {

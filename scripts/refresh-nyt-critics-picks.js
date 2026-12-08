@@ -103,6 +103,10 @@ let _scraper = null;
 // chain is blocked too: on 2026-12-08 Scrapingdog 400/500, Bright Data
 // budget-capped and Playwright challenged, and the whole refresh failed
 // (BRO-9035). Later pages stay on the free/proxy chain to bound spend.
+// A review link on the list (dated /YYYY/MM/DD/theater/...html), not the
+// section nav's /section/theater link, so the wait ends when the list renders.
+const SPOTLIGHT_READY_SELECTOR = 'a[href*="/theater/"][href$=".html"]';
+
 async function fetchSpotlightPage(url, { page = 1, plain = fetchPlain, fetchPage = null, browserbase = fetchWithBrowserbase } = {}) {
   try {
     const html = await plain(url);
@@ -129,7 +133,7 @@ async function fetchSpotlightPage(url, { page = 1, plain = fetchPlain, fetchPage
   console.log(`    fetchPage() failed (${chainError}), trying Browserbase`);
   let html;
   try {
-    html = await browserbase(url, { waitFor: 'a[href*="/theater/"]' });
+    html = await browserbase(url, { waitFor: SPOTLIGHT_READY_SELECTOR, purpose: "NYT Critic's Picks spotlight page 1", category: 'discovery' });
   } catch (err) {
     throw new Error(`${chainError}; browserbase: ${err && err.message ? err.message : err}`);
   }
@@ -326,14 +330,14 @@ function findUnpickedCandidates(pickUrls, now = new Date()) {
 // fallback (BRO-9035). Each URL gets at most 2 verdicts and 4 failed tries
 // (nyt-review-page-pick.js); createBbSession enforces the daily caps and the
 // kill switch.
-async function fetchWithBrowserbase(url, { env = process.env, waitFor = '[data-testid="headline"]' } = {}) {
+async function fetchWithBrowserbase(url, { env = process.env, waitFor = '[data-testid="headline"]', purpose = "NYT Critic's Pick label check", category = 'review-text' } = {}) {
   if (!env.BROWSERBASE_API_KEY || !env.BROWSERBASE_PROJECT_ID) throw new Error('Browserbase not configured');
   const { chromium } = require('playwright');
   const { createBbSession } = require('./lib/browserbase-session');
   const session = await createBbSession({
     apiKey: env.BROWSERBASE_API_KEY, projectId: env.BROWSERBASE_PROJECT_ID,
-    caller: 'refresh-nyt-critics-picks.js', purpose: "NYT Critic's Pick label check",
-    host: new URL(url).hostname, url, category: 'review-text',
+    caller: 'refresh-nyt-critics-picks.js', purpose,
+    host: new URL(url).hostname, url, category,
     // timeout (seconds): the session ends itself even if connect or close fails.
     body: { timeout: 180, browserSettings: { solveCaptchas: true } },
   });
