@@ -1,6 +1,6 @@
 # Spec: Share My Theater Plans
 
-**Status:** Revised after `/plan-review` (6 reviewers, 2026-10-01). Pre-build. Changes from the first draft are marked `[CHANGED: reason — source]`.
+**Status:** Web implemented. The owner modal (`src/components/user/SharePlansModal.tsx`) and its My Shows toolbar button (`src/app/my-shows/MyShowsClient.tsx`) are present on main, including preview, stop and reset. BRO-4481's 2026-10-31 comment records iOS delivery under BRO-6680; this web checkout does not verify that release or the owner trial. Revised after `/plan-review` (6 reviewers, 2026-10-01). Historical design changes below keep their `[CHANGED: ...]` annotations.
 **Linear:** BRO-4481
 **Author:** Claude (session 2026-10-01), from owner request
 **Scope:** Web (Next.js on Vercel) and iOS (`BroadwayScorecard-app`, Expo)
