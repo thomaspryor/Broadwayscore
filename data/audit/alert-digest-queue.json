@@ -1051,5 +1051,36 @@
       }
     ],
     "queuedAt": "2026-12-08T18:33:14.420Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9005-retro-row",
+    "title": "Landing blocked: e2e-local red on land/bro-9005-retro-row",
+    "description": "land.yml did not land land/bro-9005-retro-row: the e2e-local gate went red at 02d88b4b05. The branch ref was left in place and nothing was pushed to main. First failure: land/bro-9005-retro-row was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: cancelled; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-48130597275). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48130597275",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9005-retro-row"
+      },
+      {
+        "name": "gate",
+        "value": "e2e-local"
+      },
+      {
+        "name": "tip",
+        "value": "02d88b4b058ff8cdc31e857aa76f33e607da4f61"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48130597275"
+      }
+    ],
+    "queuedAt": "2026-12-08T18:38:28.236Z"
   }
 ]
