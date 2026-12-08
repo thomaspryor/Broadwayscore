@@ -19,7 +19,7 @@ test('window poller has an hourly cron tick besides the 3h one', () => {
 test('the hourly tick runs nytimes only with zero paid fetches', () => {
   const hourly = crons.find((c) => /^\d+ \* \* \* \*$/.test(c));
   assert.ok(hourly);
-  const re = new RegExp(`"\\$\\{EVENT_SCHEDULE\\}" = "${hourly.replace(/[*]/g, '\\*')}"\\s*\\]; then\\s*ARGS="([^"]+)"`);
+  const re = new RegExp(`"\\$\\{EVENT_SCHEDULE\\}" = "${hourly.replace(/[*]/g, '\\*')}"[^\\n]*; then\\s*ARGS="([^"]+)"`);
   const m = yaml.match(re);
   assert.ok(m, 'no EVENT_SCHEDULE branch for the hourly cron');
   assert.match(m[1], /--outlets nytimes\b/);

@@ -117,6 +117,7 @@ jobs:
           INPUT_OUTLETS: ${{ github.event.inputs.outlets }}
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
           EVENT_SCHEDULE: ${{ github.event.schedule }}
+          REDISPATCHED: ${{ github.event.inputs.redispatched }}
         run: |
           # Inputs arrive via env (no shell interpolation); validate shape so a stray value cannot add flags.
           MAX_PAID="${INPUT_MAX_PAID:-8}"
@@ -129,7 +130,7 @@ jobs:
           if [ -n "${INPUT_OUTLETS}" ]; then
             ARGS="$ARGS --outlets ${INPUT_OUTLETS}"
           fi
-          if [ "${EVENT_SCHEDULE}" = "47 * * * *" ]; then
+          if [ "${EVENT_SCHEDULE}" = "47 * * * *" ] && [ "${REDISPATCHED}" != "true" ]; then
             ARGS="--opening-window --max-paid 0 --outlets nytimes"
           fi
           echo "Running: node scripts/outlet-listing-poller.js $ARGS"
