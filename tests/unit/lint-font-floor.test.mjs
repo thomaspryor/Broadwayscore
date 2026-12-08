@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { findViolations, run } = require('../../scripts/lib/font-floor.js');
+const { findViolations, run, cleanFileRegressions, CLEAN_FILES } = require('../../scripts/lib/font-floor.js');
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 test('flags 9/10/11px, not 12px or text-xs', () => {
@@ -23,4 +23,20 @@ test('font-floor-ok on the same or previous line exempts', () => {
 test('run() counts sub-floor uses on the real tree without throwing', () => {
   const res = run(REPO);
   assert.ok(Number.isInteger(res.total) && res.total >= 0);
+});
+
+test('files already raised to the floor stay there (BRO-7049 ratchet)', () => {
+  assert.ok(CLEAN_FILES.length > 0);
+  assert.deepStrictEqual(cleanFileRegressions(REPO), []);
+});
+
+test('cleanFileRegressions catches a reintroduced sub-floor use', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-'));
+  const rel = CLEAN_FILES[0];
+  fs.mkdirSync(path.join(tmp, path.dirname(rel)), { recursive: true });
+  fs.writeFileSync(path.join(tmp, rel), '<a className="text-xs"/>\n<b className="text-[10px]"/>');
+  assert.deepStrictEqual(cleanFileRegressions(tmp).map(r => [r.file, r.line, r.px]), [[rel, 2, 10]]);
+  fs.rmSync(tmp, { recursive: true, force: true });
 });
