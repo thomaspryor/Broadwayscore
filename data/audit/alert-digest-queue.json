@@ -495,6 +495,37 @@
     "queuedAt": "2026-12-07T23:23:06.744Z"
   },
   {
+    "conditionKey": "land:land/bro-8909-replay-guard",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-8909-replay-guard",
+    "description": "land.yml did not land land/bro-8909-replay-guard: the scripts-lib-tests gate went red at 238982aa2f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47956156868",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8909-replay-guard"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "238982aa2f4d7b153080c439ffca3e2d84b1c242"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47956156868"
+      }
+    ],
+    "queuedAt": "2026-12-08T00:52:20.487Z"
+  },
+  {
     "conditionKey": "land:land/job/linear-BRO-8949-mxdxuqfh",
     "title": "Landing blocked: unit-tests-node red on land/job/linear-BRO-8949-mxdxuqfh",
     "description": "land.yml did not land land/job/linear-BRO-8949-mxdxuqfh: the unit-tests-node gate went red at 450604a53b. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47954426728",
