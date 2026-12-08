@@ -51048,7 +51048,7 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-08T15:36:21.778Z",
+      "lastSeen": "2026-12-08T15:47:03.290Z",
       "lastNotifiedAt": "2026-12-07T21:36:10.130Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 9,
@@ -54469,13 +54469,13 @@
       "title": "Test red on main: real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget [testCodeFailure]",
       "firstSeen": "2026-12-02T17:09:46.968Z",
       "incidentOpenedAt": "2026-12-02T17:09:46.968Z",
-      "lastSeen": "2026-12-08T15:04:29.990Z",
+      "lastSeen": "2026-12-08T15:47:03.236Z",
       "lastNotifiedAt": "2026-12-07T15:48:04.644Z",
       "lastSurfacedAt": "2026-12-07T15:48:04.644Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "land:land/review-md": {
       "status": "resolved",
@@ -54820,7 +54820,7 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-08T15:36:21.809Z",
+      "lastSeen": "2026-12-08T15:47:03.311Z",
       "lastNotifiedAt": "2026-12-08T09:49:01.869Z",
       "lastSurfacedAt": "2026-12-08T09:49:01.869Z",
       "notifyCount": 6,
@@ -56426,7 +56426,7 @@
       "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
       "firstSeen": "2026-12-07T19:26:21.946Z",
       "incidentOpenedAt": "2026-12-07T19:26:21.946Z",
-      "lastSeen": "2026-12-08T15:36:21.743Z",
+      "lastSeen": "2026-12-08T15:47:03.264Z",
       "lastNotifiedAt": "2026-12-07T19:26:21.946Z",
       "lastSurfacedAt": "2026-12-07T19:26:21.946Z",
       "notifyCount": 1,
@@ -57088,7 +57088,7 @@
       "resolvedAt": "2026-12-08T15:36:21.602Z"
     },
     "land:land/worktree-cookie-bundle-wiring": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/worktree-cookie-bundle-wiring",
       "firstSeen": "2026-12-08T15:04:29.875Z",
@@ -57098,7 +57098,8 @@
       "lastSurfacedAt": "2026-12-08T15:04:29.875Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-08T15:47:03.098Z"
     },
     "land:land/bro-8998-skeptic-checks": {
       "status": "open",
