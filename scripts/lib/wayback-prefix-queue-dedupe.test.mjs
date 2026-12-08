@@ -167,3 +167,19 @@ test('BRO-8949: folding the queue keeps per-query failure counts, so a failing q
   assert.equal(q[0].tries[a], 4);
   assert.equal(q[0].attempts, 4);
 });
+
+test('BRO-8949: a group file another process creates during the fold is never overwritten', () => {
+  const dir = tmp();
+  const a = Q('newyorktheater.me/2016/', { from: '20161004', to: '20170117', filter: 'original:.*lazarus.*', limit: '2' });
+  fs.mkdirSync(path.join(dir, 'queue'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'queue', 'legacy.json'), JSON.stringify({ q: a, host: WQ.queryHost(a), queuedAt: 1, attempts: 0, showId: 'old', outletId: 'v', waiting: [{ showId: 'old', outletId: 'v' }] }));
+  // Simulate the race: the snapshot sees only the legacy file; the group file appears before the write.
+  const real = WQ.listQueue({ dir });
+  WQ.enqueuePrefix(a, { showId: 'new', outletId: 'v' }, { dir, now: 2 });
+  const fsMod = require('node:fs'); const orig = fsMod.readdirSync;
+  let once = true;
+  fsMod.readdirSync = (p, ...r) => { if (once && String(p).endsWith('queue')) { once = false; return real.map((x) => path.basename(x.queuePath)); } return orig(p, ...r); };
+  try { WQ.migrateQueue({ dir }); } finally { fsMod.readdirSync = orig; }
+  const shows = WQ.listQueue({ dir }).flatMap((x) => WQ.waitingOf(x).map((r) => r.showId)).sort();
+  assert.ok(shows.includes('new'), `the concurrently queued member survives (got ${shows})`);
+});

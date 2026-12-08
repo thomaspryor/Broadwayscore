@@ -194,6 +194,10 @@ test('BRO-8949: the daily health check FAILs a backlog the nightly row forecasts
   // A backlog the forecast could not measure warns (its notes ride the row).
   const noted = F.applyForecast({ ts: '2026-12-08T06:40:00Z', status: 'ran' }, { results: [ok], notes: ['wayback prefix queue dir unreadable'] });
   assert.deepEqual(H.backlogForecastResults([noted], now).map((r) => [r.name, r.status]), [['Backlog forecast: not measured', 'warn'], ['Backlog forecast: paid-fetch queue', 'pass']]);
+  // The drain-progress note is information, not a gap.
+  assert.equal(F.applyForecast({ ts: 't', status: 'ran' }, { results: [ok], notes: ['final drain in progress (300h left)'] }).backlogForecastNotes, undefined);
+  // After the wiring landed, a nightly with no forecast at all warns instead of saying nothing.
+  assert.deepEqual(H.backlogForecastResults([{ ts: '2026-12-09T06:40:00Z', status: 'ran' }], Date.parse('2026-12-09T08:00:00Z')).map((r) => r.status), ['warn']);
   // A forecast that measured nothing is not "all clear".
   assert.deepEqual(H.backlogForecastResults([{ ...row, backlogForecast: [] }], now).map((r) => r.status), ['warn']);
   // Internal (agent work), not a visitor-facing row.

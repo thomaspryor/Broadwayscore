@@ -197,7 +197,8 @@ function plistEnv(text) {
  */
 function applyForecast(row, build) {
   row.backlogForecast = ((build && build.results) || []).map((r) => ({ name: r.name, ok: r.ok, verdict: r.verdict, size: r.size ?? null, daysToEmpty: r.daysToEmpty ?? null }));
-  if (build && Array.isArray(build.notes) && build.notes.length) row.backlogForecastNotes = build.notes.slice(0, 10);
+  const unmeasured = ((build && build.notes) || []).filter((n) => /unreadable|unknown|^no /.test(n));
+  if (unmeasured.length) row.backlogForecastNotes = unmeasured.slice(0, 10);
   return row;
 }
 

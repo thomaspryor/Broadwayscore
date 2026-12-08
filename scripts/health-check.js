@@ -4688,11 +4688,17 @@ const BACKLOG_FORECAST_PLAIN = {
   'sweep-serp-budget': 'link-sweep search budget',
 };
 const BACKLOG_FORECAST_STALE_H = 36;
+const BACKLOG_FORECAST_WIRED_AT = Date.parse('2026-12-08T12:00:00Z'); // first nightly after the wiring landed
 function backlogForecastResults(rows, now = Date.now()) {
   const ran = (rows || []).filter((r) => r && r.status !== 'dry_run' && r.status !== 'disabled' && r.status !== 'busy');
   const withF = ran.filter((r) => Array.isArray(r.backlogForecast));
   const last = withF[withF.length - 1];
-  if (!last) return [];
+  if (!last) {
+    const newest = ran[ran.length - 1];
+    return newest && Date.parse(newest.ts) > BACKLOG_FORECAST_WIRED_AT
+      ? [{ name: 'Backlog forecast: not measured', status: 'warn', message: 'The nightly ran but published no backlog forecast (it failed or the Mac runs old code)', hint: 'Check the gap-recovery nightly log for "backlog forecast skipped" (BRO-8949).' }]
+      : [];
+  }
   const ageH = Math.round((now - Date.parse(last.ts)) / 36e5);
   const latest = ran[ran.length - 1];
   // A newer row without a forecast (the forecast threw) or an old forecast row: the verdicts below may be stale.

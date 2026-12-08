@@ -292,6 +292,7 @@ function migrateQueue({ dir = laneDir(), now = Date.now(), dryRun = false } = {}
     // member lost: leave this group for the next drain.
     let changed = false;
     for (const [f, m] of g.seen) { try { if (fs.statSync(f).mtimeMs !== m) changed = true; } catch { /* gone: nothing to lose */ } }
+    if (!g.seen.has(target) && fs.existsSync(target)) changed = true;
     if (changed) { st.skippedChanged = (st.skippedChanged || 0) + 1; continue; }
     if (g.rec) writeGroup(target, g.rec);
     for (const f of g.sources) if (f !== target || !g.rec) { try { fs.unlinkSync(f); } catch { /* gone */ } }
