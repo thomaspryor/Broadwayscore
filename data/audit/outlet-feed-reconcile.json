@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T00:09:52.252Z",
+  "generatedAt": "2026-12-08T01:02:21.320Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -44,6 +44,11 @@
       "openingDate": "2026-12-05"
     },
     {
+      "id": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
+      "title": "Bigfoot Ripped My Dog In Half I Saw It",
+      "openingDate": "2026-12-02"
+    },
+    {
       "id": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
       "openingDate": "2026-12-07"
@@ -82,6 +87,16 @@
       "id": "frozen-marriott-regional-2026",
       "title": "Frozen",
       "openingDate": "2026-12-02"
+    },
+    {
+      "id": "henchmen-regional-2026",
+      "title": "Henchmen",
+      "openingDate": "2026-12-06"
+    },
+    {
+      "id": "big-fish-regional-2026",
+      "title": "Big Fish",
+      "openingDate": "2026-12-06"
     }
   ],
   "skipped": [
@@ -121,10 +136,6 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -143,13 +154,9 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1094,
+  "itemsScanned": 1104,
   "matchedGaps": 5,
   "possibleGaps": 2,
   "gaps": [

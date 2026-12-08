@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-08T00:09:51.860Z",
+  "generatedAt": "2026-12-08T01:02:20.861Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 362,
-  "clean": 361,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
-      "title": "It’s a Wonderful Life: A Live Radio Play",
-      "openingDate": "2026-11-27",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 64.78)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 0,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-08T00:09:48.054Z"
-    }
-  ],
+  "checked": 364,
+  "clean": 364,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
