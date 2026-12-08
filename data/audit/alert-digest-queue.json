@@ -1109,5 +1109,19 @@
       }
     ],
     "queuedAt": "2026-12-08T19:32:00.085Z"
+  },
+  {
+    "conditionKey": "404-watch:null-slug",
+    "title": "Visitors may be landing on missing pages from broken links",
+    "description": "Missing-page requests were seen for addresses with \"null\" or \"undefined\" in them (likely a link built from a missing value, though a bot can request these directly). Pages affected: /award-score/[season], /biz/season/[season], /browse/[slug], /cast/[slug], /compare/[shows], /creative/[slug], /critics/[slug], /critics/outlets/[slug], /guides/[slug], /off-broadway/theater/[slug], /opera/[slug], /show/[slug], /theater/[slug], /video-critics/[slug], /west-end/theater/[slug].\n\n/show/null (72 hits)\n/cast/null (32 hits)\n/critics/null (14 hits)\n/critics/outlets/null (12 hits)\n/creative/null (10 hits)\n/compare/null (9 hits)\n/browse/null (7 hits)\n/theater/null (6 hits)",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48142636304",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T19:31:55.027Z"
   }
 ]
