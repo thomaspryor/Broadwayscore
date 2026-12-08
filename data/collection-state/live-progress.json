@@ -1,29 +1,35 @@
 {
-  "updatedAt": "2026-12-08T06:49:39.449Z",
-  "processed": 2,
-  "failed": 1,
-  "successRate": "66.7%",
+  "updatedAt": "2026-12-08T07:02:24.813Z",
+  "processed": 17,
+  "failed": 6,
+  "successRate": "73.9%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 15,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 6,
     "scrapingbee": 0,
     "brightdata": 1,
-    "archiveToday": 2,
+    "archiveToday": 4,
     "archive": 8
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2026-12-08T06:21:44.686Z",
+      "t": "2026-12-08T06:54:50.914Z",
       "event": "bb-session",
-      "session": "68e1c87d",
+      "session": "88807984",
+      "url": "https://concerts.consequence.net/events/stick-man-live-on-stage-at-bloomsbury-th"
+    },
+    {
+      "t": "2026-12-08T06:57:09.546Z",
+      "event": "bb-session",
+      "session": "2080775e",
       "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
     },
     {
-      "t": "2026-12-08T06:21:45.594Z",
+      "t": "2026-12-08T06:57:09.777Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
