@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T09:21:44.354Z",
+  "generatedAt": "2026-12-08T10:32:27.799Z",
   "windowDays": 45,
   "showsScanned": 285,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 698.3262730555556,
+      "fileAgeHours": 699.5048747222222,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 675.7777925,
+      "nonTerminalAgeHours": 676.9565275,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 277.14570333333336,
+      "fileAgeHours": 278.32432916666664,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 206.95738666666668,
+      "nonTerminalAgeHours": 208.13612166666667,
       "needsManualRecovery": true
     },
     {
@@ -58,9 +58,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 667.5580705555556,
+      "fileAgeHours": 668.7367175,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 666.4133475,
+      "nonTerminalAgeHours": 667.5920825,
       "needsManualRecovery": true
     }
   ],
