@@ -1,28 +1,26 @@
 {
-  "generatedAt": "2026-12-08T07:01:21.592Z",
+  "generatedAt": "2026-12-08T13:30:56.245Z",
   "shadow": true,
-  "checkoutSha": "3638006b85991764e561f6ccdea75a182a8ee6bd",
-  "totalCandidates": 380,
-  "eligibleCandidates": 208,
+  "checkoutSha": "2e1e9b6ab77ac61b698186bae0bdb10143787781",
+  "totalCandidates": 376,
+  "eligibleCandidates": 203,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 5,
-    "fail": 16,
-    "unverifiable": 9,
-    "generic": 1,
-    "prepassed": 2
+    "pass": 6,
+    "fail": 14,
+    "unverifiable": 10,
+    "generic": 0,
+    "prepassed": 3
   },
-  "genericVerify": [
-    {
-      "id": "BRO-8951",
-      "name": "P2: roundup parsers save sentence fragments as outlets (outlet 'her-voice-is-not-ideally-tuned', critic 'For Wit', score 42); 16 junk review files, some scored",
-      "verifyCmd": "node scripts/validate-data.js --strict",
-      "status": "fail"
-    }
-  ],
+  "genericVerify": [],
   "prepassed": [
+    {
+      "id": "BRO-8982",
+      "name": "Gap-audit drop filter reads URL slug and month: use publish date, add tie tests",
+      "verifyCmd": "node --test scripts/audit-identical-text-across-critics.test.mjs scripts/lib/gap-census-noise.test.mjs scripts/lib/prior-run-sibling.test.mjs"
+    },
     {
       "id": "BRO-8978",
       "name": "Ship app phone show-page update (BRO-8934 follow-up) once Mac test budget frees",
@@ -35,6 +33,12 @@
     }
   ],
   "alreadyDone": [
+    {
+      "id": "BRO-8982",
+      "name": "Gap-audit drop filter reads URL slug and month: use publish date, add tie tests",
+      "verifyCmd": "node --test scripts/audit-identical-text-across-critics.test.mjs scripts/lib/gap-census-noise.test.mjs scripts/lib/prior-run-sibling.test.mjs",
+      "detail": null
+    },
     {
       "id": "BRO-8978",
       "name": "Ship app phone show-page update (BRO-8934 follow-up) once Mac test budget frees",
@@ -68,34 +72,34 @@
   ],
   "failing": [
     {
+      "id": "BRO-8990",
+      "name": "Root cause: \"Quality: Show Score gap\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class show-score-gap --quiet",
+      "detail": "FAIL: last case 0d ago, needs 21\n"
+    },
+    {
       "id": "BRO-8979",
       "name": "Root cause: \"Opening night miss: Much Ado About Nothing\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class much-ado-about-nothing --quiet",
       "detail": "FAIL: last case 17d ago, needs 21\n"
     },
     {
-      "id": "BRO-8977",
-      "name": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/show-hero-score-cards.spec.ts › hero score cards at 320px › labels and counts stay inside both cards\"",
-      "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 dGVzdC15bWw6cmVkOkUyRSBUZXN0czoxNWFkZmFlYg",
-      "detail": "[check-alert-condition-absent] FAIL: \"test-yml:red:E2E Tests:15adfaeb\" still firing — open, last fired 2026-12-08T06:48:28.564Z (0.2h ago, within 168h)"
-    },
-    {
       "id": "BRO-8973",
       "name": "Root cause: \"Star-band drift: published score outside the critic's own rating\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class published-score-outside-critic-own-rating --quiet",
-      "detail": "FAIL: last case 7d ago, needs 21\n"
+      "detail": "FAIL: last case 8d ago, needs 21\n"
     },
     {
-      "id": "BRO-8971",
-      "name": "Root cause: \"Sentry regression: SecurityError: Attempt to use history.replaceState more than times pe\" keeps coming back (4 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class securityerror-attempt-use-history-replacestate-more-than-times --quiet",
+      "id": "BRO-8972",
+      "name": "Root cause: \"Sentry regression: UgcError: UGC functions mezzanine-search failed\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class ugcerror-ugc-functions-mezzanine-search-failed --quiet",
       "detail": "FAIL: last case 0d ago, needs 21\n"
     },
     {
       "id": "BRO-8968",
       "name": "Scraper workflows failed 7 times this week, find and fix the cause",
       "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 c2NyYXBlci1jb3N0LXJlcG9ydDp3b3JrZmxvdy1mYWlsdXJlcw",
-      "detail": "[check-alert-condition-absent] FAIL: \"scraper-cost-report:workflow-failures\" still firing — open, last fired 2026-12-08T06:28:18.326Z (0.5h ago, within 168h)"
+      "detail": "[check-alert-condition-absent] FAIL: \"scraper-cost-report:workflow-failures\" still firing — open, last fired 2026-12-08T06:28:18.326Z (7.0h ago, within 168h)"
     },
     {
       "id": "BRO-8954",
@@ -107,7 +111,7 @@
       "id": "BRO-8953",
       "name": "Root cause: \"Approved-fix drift: approved exclusion verdict silently undone\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class approved-exclusion-verdict-silently-undone --quiet",
-      "detail": "FAIL: last case 0d ago, needs 21\n"
+      "detail": "FAIL: last case 1d ago, needs 21\n"
     },
     {
       "id": "BRO-8952",
@@ -116,16 +120,10 @@
       "detail": "FAIL: last case 4d ago, needs 28\n"
     },
     {
-      "id": "BRO-8951",
-      "name": "P2: roundup parsers save sentence fragments as outlets (outlet 'her-voice-is-not-ideally-tuned', critic 'For Wit', score 42); 16 junk review files, some scored",
-      "verifyCmd": "node scripts/validate-data.js --strict",
-      "detail": "⚠️  WARNING: Tour \"the-bodyguard-tour-2026\" has no tourOf but 2 non-tour show(s) share its title (the-bodyguard-west-end-2016, the-bodyguard-west-end-2012); set tourOf if it tours one of them\n❌ ERROR: Shared ibdbUrl https://www.ibdb.com/broadway-production/three-days-of-rain-403589 across 2 shows: three-days-of-rain-2006, three-days-of-rain-2026 — each IBDB production maps to one show; null the st"
-    },
-    {
       "id": "BRO-8946",
       "name": "Root cause: \"Commercial: rows held for a person\" keeps coming back (4 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class rows-held-person --quiet",
-      "detail": "FAIL: last case 0d ago, needs 21\n"
+      "detail": "FAIL: last case 1d ago, needs 21\n"
     },
     {
       "id": "BRO-8945",
@@ -149,19 +147,13 @@
       "id": "BRO-8883",
       "name": "Root cause: \"Live-data test failing: no unreviewed cross-outlet attribution suspects remain\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class unreviewed-cross-outlet-attribution-suspects-remain --quiet",
-      "detail": "FAIL: last case 0d ago, needs 21\n"
+      "detail": "FAIL: last case 1d ago, needs 21\n"
     },
     {
       "id": "BRO-8882",
       "name": "Root cause: \"Quality: expected critics missing\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class expected-critics-missing --quiet",
       "detail": "FAIL: last case 5d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8881",
-      "name": "Root cause: \"Data audit failing: Audit outlet-registry gaps\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class audit-outlet-registry-gaps --quiet",
-      "detail": "FAIL: last case 1d ago, needs 21\n"
     }
   ],
   "unverifiable": [
@@ -194,6 +186,12 @@
       "name": "Scraping efficiency audit: cut Scrapingdog searches enough to drop a plan size, trim Bright Data further",
       "verifyCmd": "node --test scripts/lib/scraper-spend-audit.test.mjs",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/scraper-spend-audit.test.mjs"
+    },
+    {
+      "id": "BRO-8931",
+      "name": "Digest 'Talk to the Claude session' link: skip or flag session URLs that are archived or are 2-hourly board-worker runs",
+      "verifyCmd": "node --test scripts/lib/digest-session-link-liveness.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/digest-session-link-liveness.test.mjs"
     },
     {
       "id": "BRO-8924",
