@@ -93,6 +93,7 @@ const NOT_VALIDATED_REASONS = {
     what: 'the show is exempt from the Playbill check (a regional house, roundup regional, tour or reviewed exemption) and nothing cached named its Playbill page, so the paid search was skipped (rerun with --search-exempt to search)',
     why: 'an exemption only says where proof is not expected; check the title, venue and dates against the show\'s own sources (its evidenceUrls or statusBackfillSource)',
     retryable: false,
+    confirmAgainst: "the show's own sources",
   },
   // Not a `result` value — synthesised below when the run stopped before
   // reaching a named target at all. `if (timeBudget.exceeded()) break;` in
@@ -211,7 +212,7 @@ function classifyNamedShowRun({ showFilter, results, targetCount }) {
     message: `validate-show-venue: ${ids} was NOT validated — ${reason.what}. This is not a pass: ${reason.why}.${otherText}`
       + (anyRetryable
         ? ' Retry once the provider or environment recovers; do not read this run as a clean cross-check.'
-        : ` Confirm the title, venue and year against ${sourceName} by hand before committing this entry (CLAUDE.md rule 3).`)
+        : ` Confirm the title, venue and year against ${reason.confirmAgainst || sourceName} by hand before committing this entry (CLAUDE.md rule 3).`)
       + tail,
   };
 }

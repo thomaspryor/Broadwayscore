@@ -182,4 +182,6 @@ test('a mixed named batch names each reason against its own shows (BRO-8415 foll
   assert.equal(single.exitCode, EXIT_NOT_VALIDATED, 'an exemption is never a pass');
   assert.equal(single.retryable, false);
   assert.doesNotMatch(single.message, /Also not validated/);
+  assert.doesNotMatch(single.message, /against Playbill by hand/, 'an exempt show is not sent back to Playbill');
+  assert.match(single.message, /against the show's own sources by hand/);
 });
