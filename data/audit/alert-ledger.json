@@ -51951,7 +51951,7 @@
       "resolveReason": "absent"
     },
     "cookie-health:t1-auth-expired:thetimes": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "thetimes auth cookies expire in 0.9d: reviews will score on paywall-truncated text",
       "firstSeen": "2026-11-27T05:31:20.231Z",
@@ -51962,7 +51962,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-8390",
-      "silentRefires": 4
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-08T02:05:55.694Z",
+      "resolveReason": "cookies healthy again"
     },
     "land-preexisting:tests/unit/uk-regional-placement.test.mjs::the Pre-Broadway list and the UK list split every regiona#d40714428a": {
       "status": "open",
