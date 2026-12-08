@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: the class guard reads the committed public ledgers in data/audit, which bot commits change; it must run in the data-drift lane, not the blocking batch.
 // BRO-9032. VERIFY: node --test scripts/lib/owner-voice.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
