@@ -30,6 +30,7 @@ const { execFileSync } = require('child_process');
 const { SITE_PATHS } = require('./should-deploy-gate.js');
 
 const DEFAULT_MAX_DEPLOY_AGE_MIN = 45;
+const SMOKE_STEP = 'Smoke test production';
 const COMPARE_FILE_CAP = 300; // GitHub compare returns at most 300 files
 
 function isSitePath(file) {
@@ -75,12 +76,24 @@ function newestDeploy(runs, jobsFor, nowMs = Date.now()) {
     if (String(run.display_title || '').includes('pre-warm')) continue; // builds a newer main than its head_sha
     let jobs;
     try { jobs = jobsFor(run); } catch { return null; }
-    if (!(jobs || []).some((j) => j.name === 'deploy' && j.conclusion === 'success')) continue;
+    // `deploy` can succeed while Vercel superseded its build (exit 0, later steps skipped), so its sha proves
+    // nothing. The smoke test only runs when this run was not superseded (vercel-deploy.yml, steps.deploy.outputs.superseded).
+    const ok = (jobs || []).some((j) => j.name === 'deploy' && j.conclusion === 'success'
+      && (j.steps || []).some((st) => st.name === SMOKE_STEP && st.conclusion === 'success'));
+    if (!ok) continue;
     const t = Date.parse(run.updated_at || run.run_started_at || '');
     if (!Number.isFinite(t)) return null;
     return { sha: run.head_sha, ageMin: (nowMs - t) / 60000 };
   }
   return null;
+}
+
+/** Files differing between live and main from a GitHub compare payload; null (fail open) when unusable. */
+function pendingFromCompare(cmp) {
+  // A rename shows both names (previous_filename), so a site file moved out of a site path still counts.
+  if (!cmp || !(cmp.status === 'ahead' || cmp.status === 'identical') || !Array.isArray(cmp.files)) return null;
+  if (cmp.files.length >= COMPARE_FILE_CAP) return null;
+  return cmp.files.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean));
 }
 
 function gh(path) {
@@ -92,7 +105,7 @@ function main() {
   try { result = JSON.parse(fs.readFileSync(process.env.LAND_RESULT_FILE || '/tmp/land-result.json', 'utf8')); } catch { /* fail open */ }
   const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
   const files = landedFiles(result);
-  const disabled = process.env.LAND_DEPLOY_PATH_FILTER_DISABLED === 'true';
+  const disabled = process.env.LAND_DEPLOY_PATH_FILTER_DISABLED === 'true' || process.env.GATE_DISABLED === 'true';
   let deploy = null;
   let pendingFiles = null;
   // Only look up the deploy when the file test alone would skip (saves API calls).
@@ -100,24 +113,23 @@ function main() {
     try {
       const runs = gh(`repos/${repo}/actions/workflows/vercel-deploy.yml/runs?branch=main&status=completed&per_page=20`).workflow_runs || [];
       deploy = newestDeploy(runs, (run) => gh(`repos/${repo}/actions/runs/${run.id}/jobs?per_page=50`).jobs);
-      const base = result && (result.baseSha || null);
-      if (deploy && base) {
-        const cmp = gh(`repos/${repo}/compare/${deploy.sha}...${base}`);
-        // A rename shows both names (previous_filename), so a site file moved out of a site path still counts.
-        const list = cmp && (cmp.status === 'ahead' || cmp.status === 'behind') && Array.isArray(cmp.files)
-          ? cmp.files.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean))
-          : null;
-        pendingFiles = list && Number(cmp.total_commits) >= 0 && cmp.files.length < COMPARE_FILE_CAP ? list : null;
+      if (deploy) {
+        // Against current main, not the landing's baseSha: a site change that landed after our mutex release counts.
+        const cmp = gh(`repos/${repo}/compare/${deploy.sha}...main`);
+        pendingFiles = pendingFromCompare(cmp);
       }
     } catch (e) {
       console.log(`[land-deploy-relevance] lookup failed (${String(e.message).split('\n')[0]}); dispatching`);
     }
   }
-  const maxAgeMin = Number(process.env.LAND_DEPLOY_MAX_AGE_MIN) > 0 ? Number(process.env.LAND_DEPLOY_MAX_AGE_MIN) : DEFAULT_MAX_DEPLOY_AGE_MIN;
+  // Honor the gate's own settings: its kill switch means "build every dispatch", and a shorter configured
+  // min interval means it would ship sooner than our default bound.
+  const gateMin = process.env.GATE_MIN_INTERVAL_MIN === undefined || process.env.GATE_MIN_INTERVAL_MIN === '' ? NaN : Number(process.env.GATE_MIN_INTERVAL_MIN);
+  const maxAgeMin = Number.isFinite(gateMin) && gateMin >= 0 ? Math.min(DEFAULT_MAX_DEPLOY_AGE_MIN, gateMin) : DEFAULT_MAX_DEPLOY_AGE_MIN;
   const d = decideLandDeploy({ files, disabled, deploy, pendingFiles, maxAgeMin });
   console.log(`[land-deploy-relevance] dispatch=${d.dispatch} (${d.reason})`);
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `dispatch=${d.dispatch}\nreason=${d.reason.replace(/\r?\n/g, ' ')}\n`);
 }
 
 if (require.main === module) main();
-module.exports = { decideLandDeploy, isSitePath, landedFiles, newestDeploy, DEFAULT_MAX_DEPLOY_AGE_MIN };
+module.exports = { pendingFromCompare, decideLandDeploy, isSitePath, landedFiles, newestDeploy, DEFAULT_MAX_DEPLOY_AGE_MIN };

@@ -1790,6 +1790,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LAND_DEPLOY_PATH_FILTER_DISABLED: ${{ vars.LAND_DEPLOY_PATH_FILTER_DISABLED }}
+          GATE_DISABLED: ${{ vars.DEPLOY_GATE_DISABLED }}
+          GATE_MIN_INTERVAL_MIN: ${{ vars.DEPLOY_MIN_INTERVAL_MIN }}
         run: |
           if [ ! -f /tmp/land-result.json ] || [ ! -f scripts/lib/land-deploy-relevance.js ]; then
             echo "::notice::deploy relevance unknown (no result file or helper); dispatching"

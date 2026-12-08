@@ -52,8 +52,15 @@ test('newestDeploy needs a successful deploy job, skips gate skips and pre-warm 
     { id: 1, status: 'completed', conclusion: 'success', head_sha: 'skipme', updated_at: '2026-12-08T11:59:00Z' },
     { id: 2, status: 'completed', conclusion: 'success', display_title: 'pre-warm x', head_sha: 'prewarm', updated_at: '2026-12-08T11:58:00Z' },
     { id: 3, status: 'completed', conclusion: 'success', head_sha: 'real', updated_at: '2026-12-08T11:50:00Z' },
+    { id: 4, status: 'completed', conclusion: 'success', head_sha: 'superseded', updated_at: '2026-12-08T11:49:00Z' },
   ];
-  const jobs = { 1: [{ name: 'deploy', conclusion: 'skipped' }], 2: [{ name: 'deploy', conclusion: 'success' }], 3: [{ name: 'deploy', conclusion: 'success' }] };
+  const smoke = (c) => [{ name: 'Smoke test production', conclusion: c }];
+  const jobs = {
+    1: [{ name: 'deploy', conclusion: 'skipped', steps: [] }],
+    2: [{ name: 'deploy', conclusion: 'success', steps: smoke('success') }],
+    3: [{ name: 'deploy', conclusion: 'success', steps: smoke('success') }],
+    4: [{ name: 'deploy', conclusion: 'success', steps: smoke('skipped') }], // superseded run
+  };
   const d = newestDeploy(runs, (r) => jobs[r.id], now);
   assert.equal(d.sha, 'real');
   assert.equal(Math.round(d.ageMin), 10);
@@ -79,4 +86,19 @@ test('land-branch computes landed files with --no-renames so a rename shows both
 test('relevance helper reads previous_filename from compare', () => {
   const y = fs.readFileSync(new URL('../../scripts/lib/land-deploy-relevance.js', import.meta.url), 'utf8');
   assert.match(y, /previous_filename/);
+});
+test('workflow passes the gate settings and the helper compares against current main', () => {
+  const y = fs.readFileSync(new URL('../../.github/workflows/land.yml', import.meta.url), 'utf8');
+  assert.match(y, /GATE_DISABLED: \$\{\{ vars\.DEPLOY_GATE_DISABLED \}\}/);
+  assert.match(y, /GATE_MIN_INTERVAL_MIN: \$\{\{ vars\.DEPLOY_MIN_INTERVAL_MIN \}\}/);
+  const h = fs.readFileSync(new URL('../../scripts/lib/land-deploy-relevance.js', import.meta.url), 'utf8');
+  assert.match(h, /compare\/\$\{deploy\.sha\}\.\.\.main/);
+  assert.match(h, /'identical'/);
+});
+test('pendingFromCompare: identical is a clean skip case, renames show both names, unusable fails open', async () => {
+  const { pendingFromCompare } = require('../../scripts/lib/land-deploy-relevance.js');
+  assert.deepEqual(pendingFromCompare({ status: 'identical', files: [] }), []);
+  assert.deepEqual(pendingFromCompare({ status: 'ahead', files: [{ filename: 'docs/x.tsx', previous_filename: 'src/x.tsx' }] }), ['docs/x.tsx', 'src/x.tsx']);
+  assert.equal(decideLandDeploy({ files: docs, deploy: fresh, pendingFiles: pendingFromCompare({ status: 'ahead', files: [{ filename: 'docs/x.tsx', previous_filename: 'src/x.tsx' }] }) }).dispatch, true);
+  for (const bad of [null, {}, { status: 'diverged', files: [] }, { status: 'behind', files: [] }, { status: 'ahead' }, { status: 'ahead', files: new Array(300).fill({ filename: 'a' }) }]) assert.equal(pendingFromCompare(bad), null);
 });
