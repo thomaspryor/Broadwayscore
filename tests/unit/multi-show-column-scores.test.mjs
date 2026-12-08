@@ -162,3 +162,16 @@ test('audit: every scored, included Finkle column the divider splits was scored 
   if (!columns) return t.skip('no Finkle columns in local review texts');
   assert.deepEqual(wrong, [], `scored on the whole column: ${wrong.join(', ')}`);
 });
+
+test('the rescore flag accepts the real Ava column only given the catalogue row (BRO-7877 requeue)', (t) => {
+  const { flagMultiShowRescore } = require('../../scripts/lib/multishow-rescore-flag.js');
+  const file = path.join(TEXTS, 'ava-the-secret-conversations-off-broadway-2025/vulture--jackson-mchenry.json');
+  if (!fs.existsSync(file)) return t.skip('review texts not available');
+  const show = SHOWS.find((s) => s.id === 'ava-the-secret-conversations-off-broadway-2025');
+  const fresh = () => { const d = JSON.parse(fs.readFileSync(file, 'utf8')); delete d.needsRescore; delete d.humanReviewScore; return d; };
+  assert.equal(flagMultiShowRescore(fresh()).ok, false, 'without the catalogue row it is refused, as before');
+  const d = fresh();
+  const r = flagMultiShowRescore(d, '2026-12-08T00:00:00Z', { show, allShows: SHOWS });
+  assert.equal(r.ok, true, r.reason);
+  assert.equal(d.needsRescore, true);
+});

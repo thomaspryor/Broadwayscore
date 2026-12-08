@@ -22,3 +22,9 @@ test('refuses excluded, incomplete, unscored or human-locked rows', () => {
     assert.equal(d.needsRescore, undefined);
   }
 });
+
+test('BRO-7877: a plain single-show review with the catalogue row is still refused', () => {
+  const shows = [{ id: 'a', title: 'Some Show Title', openingDate: '2025-12-01' }];
+  const d = { contentTier: 'complete', fullText: 'Some Show Title is a play. '.repeat(120), llmScore: { score: 70 }, url: 'https://www.vulture.com/article/x.html' };
+  assert.equal(flagMultiShowRescore(d, undefined, { show: shows[0], allShows: shows }).ok, false);
+});
