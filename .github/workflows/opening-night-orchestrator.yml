@@ -302,9 +302,11 @@ jobs:
           NEXT=$(node scripts/lib/press-night-clock.js next --shows-file=data/shows.json --categories=broadway,off-broadway,west-end,off-west-end) \
             || { echo "::warning::press-night clock plan failed"; exit 0; }
           if [ -z "$NEXT" ]; then echo "No press-night kick planned."; exit 0; fi
+          # A queued or pending hop older than 3h is a GitHub ghost (queued with zero jobs): one held the clock dead from
+          # 2026-12-07T19:16Z. in_progress hops are not filtered (a hop sleeps ~5h). An evicted pending hop loses nothing.
           HOPS=$( (gh run list --workflow=press-night-clock.yml --status in_progress --json databaseId --jq '.[].databaseId'; \
-                   gh run list --workflow=press-night-clock.yml --status queued --json databaseId --jq '.[].databaseId'; \
-                   gh run list --workflow=press-night-clock.yml --status pending --json databaseId --jq '.[].databaseId') 2>/dev/null) \
+                   gh run list --workflow=press-night-clock.yml --status queued --json databaseId,createdAt --jq '.[] | select(.createdAt > (now - 10800 | todate)) | .databaseId'; \
+                   gh run list --workflow=press-night-clock.yml --status pending --json databaseId,createdAt --jq '.[] | select(.createdAt > (now - 10800 | todate)) | .databaseId') 2>/dev/null) \
             || { echo "::warning::could not list press-night clock runs; not re-seeding"; exit 0; }
           if [ -n "$HOPS" ]; then echo "Press-night clock already running ($NEXT)."; exit 0; fi
           echo "Press-night clock not running; re-seeding for: $NEXT"
