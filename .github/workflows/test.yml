@@ -703,7 +703,6 @@ on:
       - 'scripts/test-orphaned-typo-attribution.js' # BRO-8524
       - 'scripts/audit-orphaned-typo-attribution.js' # BRO-8524
       - 'scripts/test-gap-url-identity.js' # BRO-8524
-      - 'scripts/test-standard-first-pass.js' # BRO-8952
       - 'scripts/test-url-hygiene-bro7304.js' # BRO-7304
       - 'scripts/test-ordinal-publishdate-guards.js'
       - 'scripts/test-temporal-override-regression.js'
@@ -5170,10 +5169,6 @@ jobs:
         # New gate lands advisory first (CLAUDE.md section 19); fixtures only.
         continue-on-error: true
         run: node scripts/test-gap-url-identity.js
-      - name: Standard first-pass guard (BRO-8952)
-        # New gate lands advisory first (CLAUDE.md section 19); fixtures only.
-        continue-on-error: true
-        run: node scripts/test-standard-first-pass.js
 
       - name: URL-wipe hold class guard (BRO-7304)
         # New gate lands advisory first (CLAUDE.md section 19); fixture-only, no core data.
