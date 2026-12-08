@@ -83,6 +83,8 @@ function diffStructures(before, after, isChurn = () => false) {
   const changes = {};
   let total = 0;
   for (const section of new Set([...Object.keys(before || {}), ...Object.keys(after || {})])) {
+    // Only list sections are compared; scalar fields (fetchedVia) are run metadata.
+    if (!Array.isArray(before?.[section]) && !Array.isArray(after?.[section])) continue;
     const b = new Map((before?.[section] || []).filter((x) => !isChurn(x)).map((x) => [key(x), x]));
     const a = new Map((after?.[section] || []).filter((x) => !isChurn(x)).map((x) => [key(x), x]));
     const added = [...a.keys()].filter((k) => !b.has(k)).map((k) => a.get(k));

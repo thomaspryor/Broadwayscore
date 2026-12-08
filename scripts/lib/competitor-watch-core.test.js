@@ -67,3 +67,29 @@ test('live competitor fetches are pinned to the US (a UK proxy exit once read as
   const { LIVE_FETCH_OPTS } = require('../competitor-watch');
   assert.strictEqual(LIVE_FETCH_OPTS.countryCode, 'us');
 });
+
+test('competitor-watch files reference no undefined names (a dropped https import once read as "no Wayback copy")', async () => {
+  const { ESLint } = require('eslint');
+  const eslint = new ESLint({
+    cwd: require('path').join(__dirname, '..', '..'),
+    overrideConfigFile: true,
+    overrideConfig: { languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: require('globals').node }, rules: { 'no-undef': 'error' } },
+  });
+  const results = await eslint.lintFiles(['scripts/competitor-watch.js', 'scripts/lib/competitor-watch-core.js']);
+  const errs = results.flatMap((r) => r.messages.map((m) => `${r.filePath}:${m.line} ${m.message}`));
+  assert.deepStrictEqual(errs, []);
+});
+
+test('run metadata on a structure (fetchedVia) is not diffed as a section', () => {
+  const d = diffStructures({ nav: ['A'], fetchedVia: 'scrapingdog' }, { nav: ['A'], fetchedVia: 'playwright' });
+  assert.deepStrictEqual(d, { changes: {}, total: 0 });
+});
+
+test('Wayback lookup: an archive.org error reply is a failure, a clean empty reply is "no copy"', async () => {
+  const { waybackUrl } = require('../competitor-watch');
+  const timeout = async () => ({ archived_snapshots: {}, error: { code: 'timeout', message: 'client timeout at 5.0 seconds' } });
+  await assert.rejects(waybackUrl('https://x.test/', '20261108', timeout, 0), /archive\.org timeout/);
+  assert.strictEqual(await waybackUrl('https://x.test/', '20261108', async () => ({ archived_snapshots: {} }), 0), null);
+  const hit = await waybackUrl('https://x.test/', '20261108', async () => ({ archived_snapshots: { closest: { available: true, url: 'http://web.archive.org/web/20261101000000/https://x.test/', timestamp: '20261101000000' } } }), 0);
+  assert.strictEqual(hit.url, 'https://web.archive.org/web/20261101000000id_/https://x.test/');
+});

@@ -15,6 +15,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const https = require('https');
 require('./lib/gemini-usage-ledger').install();
 const { fetchPage } = require('./lib/scraper');
 const { extractStructure, buildChurnFilter, diffStructures, looksBroken } = require('./lib/competitor-watch-core');
@@ -50,15 +51,21 @@ function getJson(url) {
   });
 }
 
-async function waybackUrl(url, ts) {
+async function waybackUrl(url, ts, get = getJson, pauseMs = 3000) {
+  let lastErr = null;
   for (let i = 0; i < 3; i++) {
     try {
-      const j = await getJson(`https://archive.org/wayback/available?url=${encodeURIComponent(url)}&timestamp=${ts}`);
+      const j = await get(`https://archive.org/wayback/available?url=${encodeURIComponent(url)}&timestamp=${ts}`);
+      // archive.org reports its own timeouts inside a 200 reply; that is a failed lookup, not "no copy".
+      if (j?.error) throw new Error(`archive.org ${j.error.code || 'error'}: ${j.error.message || ''}`.trim());
+      lastErr = null; // archive.org answered
       const c = j?.archived_snapshots?.closest;
       if (c?.available) return { url: c.url.replace(/\/web\/(\d+)\//, '/web/$1id_/').replace(/^http:/, 'https:'), timestamp: c.timestamp };
-    } catch { /* retry */ }
-    await new Promise((r) => setTimeout(r, 3000));
+    } catch (e) { lastErr = e; } // network or rate-limit: retry
+    await new Promise((r) => setTimeout(r, pauseMs));
   }
+  // A lookup that never got an answer is a failure, not "no copy" (a missing import hid here once).
+  if (lastErr) throw new Error(`Wayback lookup failed: ${lastErr.message}`);
   return null;
 }
 
@@ -158,6 +165,7 @@ async function main() {
       // Find the baseline first so a missing one never costs a paid live fetch.
       let before;
       if (String(baseline).startsWith('wayback:')) {
+        if (t !== TARGETS[0]) await new Promise((r) => setTimeout(r, 15000)); // space lookups: archive.org answers bursts with no copy
         const w = await waybackUrl(t.url, String(baseline).slice(8));
         if (!w) throw new Error('no Wayback copy');
         page.baselineTimestamp = w.timestamp;
@@ -217,4 +225,4 @@ async function main() {
 }
 
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(1); });
-module.exports = { TARGETS, LIVE_FETCH_OPTS, toMarkdown };
+module.exports = { TARGETS, LIVE_FETCH_OPTS, toMarkdown, waybackUrl };
