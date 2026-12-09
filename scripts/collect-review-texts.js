@@ -947,65 +947,11 @@ async function autoScroll(page) {
  * Handles common paywall patterns from NYT, Vulture/Condé Nast, WSJ, WaPo.
  */
 async function dismissPaywallOverlays(page) {
+  // BRO-8349: logic lives in scripts/lib/dismiss-paywall-overlays.js (jsdom-tested).
+  // The old inline copy clicked Squarespace "summary-read-more-link" anchors and
+  // navigated to a different review before the text was read.
   try {
-    await page.evaluate(() => {
-      // Remove common paywall overlay elements
-      const overlaySelectors = [
-        // NYT
-        '[data-testid="paywall"]', '[data-testid="inline-message"]',
-        '#gateway-content', '.css-mcm29f', '[class*="paywall"]',
-        // Condé Nast (Vulture, New Yorker, NY Mag)
-        '[class*="PaywallBarrier"]', '[class*="paywall-bar"]',
-        '[data-testid="PaywallBarrier"]', '.paywall-bar',
-        '[class*="PaywallModal"]', '.paywall-modal',
-        '[class*="consumer-marketing-unit"]',
-        '[class*="RecircList"]', '.recirc-list-wrapper',
-        // WSJ
-        '.wsj-snippet-login', '#cx-snippet-overlay', '[class*="snippet"]',
-        // WaPo
-        '[data-qa="subscribe-promo"]', '.paywall-overlay',
-        // Generic
-        '[id*="paywall"]', '[class*="subscription-wall"]',
-        '[class*="meter-"]', '.overlay-gate', '#piano-modal',
-        '[class*="PianoBarrier"]',
-      ];
-
-      for (const sel of overlaySelectors) {
-        document.querySelectorAll(sel).forEach(el => el.remove());
-      }
-
-      // Unhide article content that may be CSS-hidden behind paywall
-      const hiddenContentSelectors = [
-        // NYT: article body paragraphs after paywall cutoff
-        'article p[style*="display: none"]',
-        'article p[style*="visibility: hidden"]',
-        // Generic hidden sections
-        '[class*="article-body"] [hidden]',
-        '[class*="ArticleBody"] [hidden]',
-        '[data-testid="article-body"] [hidden]',
-      ];
-
-      for (const sel of hiddenContentSelectors) {
-        document.querySelectorAll(sel).forEach(el => {
-          el.style.display = '';
-          el.style.visibility = '';
-          el.removeAttribute('hidden');
-        });
-      }
-
-      // Remove overflow:hidden from body (some paywalls lock scrolling)
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-
-      // Try to expand "continue reading" or "read more" sections
-      const expandButtons = document.querySelectorAll(
-        '[class*="continue-reading"], [class*="read-more"], [class*="expand"], [data-testid="continue-reading"]'
-      );
-      expandButtons.forEach(btn => {
-        try { btn.click(); } catch(e) {}
-      });
-    });
-
+    await page.evaluate(`(${dismissPaywallOverlaysInDocument.toString()})(document)`);
     // Brief wait for any content expansion to render
     await page.waitForTimeout(500);
   } catch (e) {
@@ -1092,7 +1038,13 @@ async function fetchWithPlaywright(url, review) {
       await page.waitForTimeout(2000);
 
       // Dismiss paywall overlays and expand hidden content
+      const urlBeforeDismiss = page.url();
       await dismissPaywallOverlays(page);
+      // BRO-8349 backstop: any click that still navigated (to another post on the
+      // same site) must not be saved as this review's text.
+      if (!samePageUrl(urlBeforeDismiss, page.url())) {
+        throw new Error(`Navigated away during overlay dismissal: ${urlBeforeDismiss} -> ${page.url()}`);
+      }
 
       // Verify we're on the expected domain (prevents cross-domain contamination
       // from redirects, ad interstitials, or stale page state)
@@ -1132,6 +1084,9 @@ async function fetchWithPlaywright(url, review) {
 
       // Extract text
       const text = await extractArticleText(page);
+      if (!samePageUrl(urlBeforeDismiss, page.url())) {
+        throw new Error(`Navigated away before text extraction: ${urlBeforeDismiss} -> ${page.url()}`);
+      }
 
       if (text && text.length > 500) {
         stats.tier1Success++;
@@ -4193,6 +4148,8 @@ function isPaywalled(html) {
 // it lived inline). The function is serialized and injected into the
 // Playwright browser context via page.evaluate.
 const { extractArticleTextFromDocument } = require('./lib/dom-article-extractor');
+const { dismissPaywallOverlaysInDocument } = require('./lib/dismiss-paywall-overlays');
+const { samePageUrl } = require('./lib/same-page-url');
 const { decodeBloxRot47, decodeBloxRot47InDocument } = require('./lib/blox-rot47-decode');
 const { isChromeParagraph } = require('./lib/chrome-paragraph');
 
