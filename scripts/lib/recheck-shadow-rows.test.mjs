@@ -44,7 +44,7 @@ test('a run that crosses UTC midnight is one night', () => {
 
 test('CLI exit codes: 1 under 7 nights, 0 at 7, 2 with no ledger', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-'));
-  const run = (file) => spawnSync('node', [path.join(here, '..', 'check-recheck-shadow-rows.js')], { env: { ...process.env, RECHECK_LEDGER_PATH: file }, encoding: 'utf8' }).status;
+  const run = (file) => spawnSync('node', [path.join(here, 'check-recheck-shadow-rows.js')], { env: { ...process.env, RECHECK_LEDGER_PATH: file }, encoding: 'utf8' }).status;
   const write = (n) => { const f = path.join(dir, `l${n}.jsonl`); fs.writeFileSync(f, days(n).map((d) => JSON.stringify(row(d, { runId: `recheck-${d}T23-00-00-000Z` }))).join('\n') + '\n'); return f; };
   assert.equal(run(write(6)), 1);
   assert.equal(run(write(7)), 0);
