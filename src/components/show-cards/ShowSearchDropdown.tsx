@@ -73,12 +73,15 @@ export default function ShowSearchDropdown({
   // no built-in guard — track it here so a rapid double-click can't fire the
   // stub-write + add twice (ship-check finding).
   const [addingLiveId, setAddingLiveId] = useState<string | null>(null);
+  // Bumped per add attempt (and when a new query resets it), so a stale
+  // attempt's failure cannot reset a newer one, even for the same show.
+  const addAttemptRef = useRef(0);
 
   // A fresh keystroke invalidates any live-search results shown for the
   // previous query — otherwise "Cocktail Magique" results would linger
   // under a query the user has since edited to something else.
   useEffect(() => {
-    if (query !== liveQueryRef.current) { setLiveState('idle'); setAddingLiveId(null); }
+    if (query !== liveQueryRef.current) { setLiveState('idle'); setAddingLiveId(null); addAttemptRef.current += 1; }
   }, [query]);
 
   const runLiveSearch = async () => {
@@ -223,9 +226,10 @@ export default function ShowSearchDropdown({
               onClick={() => {
                 if (addingLiveId) return;
                 setAddingLiveId(candidate.id);
-                // Clear only if this row is still the one adding (a stale promise
-                // must not reset a newer add).
-                const clearAdding = () => setAddingLiveId(prev => (prev === candidate.id ? null : prev));
+                // Clear only if this attempt is still the current one (a stale
+                // promise must not reset a newer add, even of the same show).
+                const attempt = ++addAttemptRef.current;
+                const clearAdding = () => { if (addAttemptRef.current === attempt) setAddingLiveId(null); };
                 Promise.resolve()
                   .then(() => onLiveSelect?.(candidate))
                   .then((ok) => { if (ok === false) clearAdding(); }, clearAdding);

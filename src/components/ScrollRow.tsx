@@ -40,8 +40,14 @@ export default function ScrollRow({
       // An absorbing arrow turns disabled when the window closes, which would
       // drop a keyboard user's focus to the top of the page. Hand focus to
       // the other arrow first (it can scroll back the way they came).
+      // Keyboard focus only (:focus-visible): a mouse click also focuses the
+      // button, and moving that would make a later Enter scroll backwards.
+      // If the row shrank and the other arrow is gone too, use the first poster.
       const [mine, other] = dir === 1 ? [rightBtn.current, leftBtn.current] : [leftBtn.current, rightBtn.current];
-      if (mine && document.activeElement === mine && mine.dataset.state === 'absorbing' && other?.dataset.state === 'shown') other.focus();
+      if (mine && document.activeElement === mine && mine.dataset.state === 'absorbing' && mine.matches(':focus-visible')) {
+        const target = other?.dataset.state === 'shown' ? other : trackRef.current?.querySelector<HTMLElement>('a[href], button:not([disabled])');
+        target?.focus();
+      }
       recentTapRef.current = null;
       setRecentTap(null);
     }, SCROLL_ARROW_GRACE_MS);

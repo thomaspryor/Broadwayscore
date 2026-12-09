@@ -34,7 +34,9 @@ test('ScrollRow draws both arrows through scrollArrowState; an absorbing arrow r
   assert.match(src, /data-state=\{left\.state\}/);
   assert.match(src, /data-state=\{right\.state\}/);
   // Focus handoff before an absorbing arrow disables (Claude ship-check review).
-  assert.match(src, /document\.activeElement === mine && mine\.dataset\.state === 'absorbing'/);
+  assert.match(src, /document\.activeElement === mine && mine\.dataset\.state === 'absorbing' && mine\.matches\(':focus-visible'\)/);
+  // Fallback when the other arrow is gone too (row shrank): the first poster.
+  assert.match(src, /querySelector<HTMLElement>\('a\[href\], button:not\(\[disabled\]\)'\)/);
   assert.match(src, /'aria-disabled': state === 'absorbing'/);
   assert.match(src, /scrollByPage\(dir\) : armGrace\(dir\)/);
   // The window is re-armed from the scroll handler, so it counts from when the row stops.

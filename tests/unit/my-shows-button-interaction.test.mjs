@@ -30,7 +30,10 @@ test('a failed live-catalog add leaves "Adding..." so the row can be tapped agai
   const dropdown = readFileSync(new URL('../../src/components/show-cards/ShowSearchDropdown.tsx', import.meta.url), 'utf8');
   assert.match(dropdown, /\.then\(\(ok\) => \{ if \(ok === false\) clearAdding\(\); \}, clearAdding\)/);
   // A stale promise only clears its own row, never a newer add (Gemini review).
-  assert.match(dropdown, /setAddingLiveId\(prev => \(prev === candidate\.id \? null : prev\)\)/);
+  assert.match(dropdown, /const attempt = \+\+addAttemptRef\.current;/);
+  assert.match(dropdown, /if \(addAttemptRef\.current === attempt\) setAddingLiveId\(null\)/);
+  // A new query invalidates the pending attempt too (same show re-added after a re-search).
+  assert.match(dropdown, /setAddingLiveId\(null\); addAttemptRef\.current \+= 1;/);
   const client = readFileSync(new URL('../../src/app/my-shows/MyShowsClient.tsx', import.meta.url), 'utf8');
   assert.match(client, /\)\) return false;/);
   assert.match(client, /return handleSelect\(\{ id: candidate\.id/);

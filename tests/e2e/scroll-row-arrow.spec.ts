@@ -61,3 +61,19 @@ test('a keyboard user who presses the arrow to the end of a row keeps focus on t
   await expect.poll(() => handle!.evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
   expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Scroll left');
 });
+
+test('a mouse user clicking to the end of a row does not get focus moved to the other arrow', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'load' });
+  const arrow = page.locator('button[aria-label="Scroll right"]:not([disabled])').first();
+  await expect(arrow).toBeVisible({ timeout: 20000 });
+  await arrow.scrollIntoViewIfNeeded();
+  const box = (await arrow.boundingBox())!;
+  const handle = await arrow.elementHandle();
+  for (let i = 0; i < 30 && (await handle!.getAttribute('data-state')) === 'shown'; i++) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(450);
+  }
+  await expect.poll(() => handle!.evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
+  // A later Enter must not scroll the row backwards for a mouse user.
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? null)).not.toBe('Scroll left');
+});
