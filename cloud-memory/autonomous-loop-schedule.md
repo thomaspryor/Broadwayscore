@@ -93,7 +93,7 @@ Because :00 / :17 / :37 fire every hour, the largest possible distance from a su
 | 06:00 | Wed | update-show-status.yml | weekly deep status pass |
 | 06:00 | Sun | regenerate-tier-configs.yml | tier config regeneration |
 | 06:00 | Sun | audit-cross-production.yml | cross-production contamination audit |
-| 06:00 | Sun | submit-indexnow.yml | IndexNow SEO submission |
+| 00,06,12,18 (:23) + Sun 06:17 | daily | submit-indexnow.yml | IndexNow SEO submission (sitemap 4x/day, full weekly) |
 | 06:00 | Sat | purge-archives-history.yml | archive history purge |
 | 06:00 | 1st | scrape-alltime-grosses.yml | all-time grosses scrape |
 | 06:00 | 1st of Jan/Apr/Jul/Oct | generate-theater-tips.yml | quarterly theater tips |

@@ -1,16 +1,6 @@
 name: Submit to IndexNow
 
 on:
-  # Trigger when shows.json or reviews change
-  push:
-    branches: [main]
-    paths:
-      - 'data/shows.json'
-      - 'data/reviews.json'
-      - 'data/lottery-rush.json'
-      - 'data/grosses.json'
-      - 'data/audience-buzz.json'
-
   # Manual trigger
   workflow_dispatch:
     inputs:
@@ -27,9 +17,12 @@ on:
         required: false
         type: string
 
-  # Weekly full submission (Sundays at 6 AM UTC)
+  # BRO-8011: 4x/day sitemap ping instead of one run per core-data push (~200/day),
+  # plus a weekly full submission (Sundays 06:17 UTC). Offset minutes avoid the
+  # concurrency-group collision and GitHub's top-of-hour delays.
   schedule:
-    - cron: '0 6 * * 0'
+    - cron: '23 */6 * * *'
+    - cron: '17 6 * * 0'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -42,6 +35,7 @@ permissions:
   contents: read
   actions: read
 
+# runs-budget: 5/day
 jobs:
   submit-indexnow:
     runs-on: ubuntu-latest
@@ -63,9 +57,14 @@ jobs:
         id: mode
         env:
           INPUT_SHOWS: ${{ inputs.shows }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            echo "mode=all" >> $GITHUB_OUTPUT
+            if [ "$EVENT_SCHEDULE" = "17 6 * * 0" ]; then
+              echo "mode=all" >> $GITHUB_OUTPUT
+            else
+              echo "mode=sitemap" >> $GITHUB_OUTPUT
+            fi
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             if [ -n "${INPUT_SHOWS}" ]; then
               echo "mode=shows" >> $GITHUB_OUTPUT
@@ -74,7 +73,7 @@ jobs:
               echo "mode=${{ inputs.mode }}" >> $GITHUB_OUTPUT
             fi
           else
-            # Push event - submit key pages plus any changed show pages
+            # Unreachable fallback (no push trigger since BRO-8011)
             echo "mode=sitemap" >> $GITHUB_OUTPUT
           fi
 
