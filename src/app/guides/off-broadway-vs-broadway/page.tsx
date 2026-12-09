@@ -209,6 +209,13 @@ export default function OffBroadwayVsBroadwayGuide() {
               is. A show in a 1,500-seat Theater District house is Broadway regardless of its
               reviews.
             </p>
+
+            <p className="text-gray-300 leading-relaxed mt-4">
+              One note on how Broadway Scorecard applies this: we do not have a separate
+              Off-Off-Broadway category yet. New York shows below Broadway that critics review, including
+              some in rooms under 100 seats such as East Village Basement, are listed under Off-Broadway,
+              the same label TheaterMania and most ticket listings use for them.
+            </p>
           </div>
         </section>
 
