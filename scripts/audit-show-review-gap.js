@@ -1745,7 +1745,10 @@ async function auditShow(show, opts = {}) {
         result.dedupedVariants.push({ url: aggUrl, host: aggHost, matchedUrl: reprint.matchedUrl, outletId: null, reason: reprint.reason });
         continue;
       }
-      result.missing.push({ url: aggUrl, host: aggHost, knownOutletId });
+      // BRO-8982: carry the stored publishDate so the merge-time and grade-time noise gates (which see
+      // only this row, no ctx.dateOf) decide on it instead of the URL month.
+      const storedDate = storedPublishDateOf(show, aggUrl);
+      result.missing.push(storedDate ? { url: aggUrl, host: aggHost, knownOutletId, publishDate: storedDate } : { url: aggUrl, host: aggHost, knownOutletId });
     } else {
       const clean = dirFiles.filter(d => isCoveredFile(d, show));
       if (clean.length === 0) {
