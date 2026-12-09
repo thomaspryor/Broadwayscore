@@ -1940,5 +1940,19 @@
       }
     ],
     "queuedAt": "2026-12-09T07:38:06.220Z"
+  },
+  {
+    "conditionKey": "opening-night-remediation-exhausted-empty-cast:potted-panto-west-end-2026",
+    "title": "Auto-remediation gave up on potted-panto-west-end-2026",
+    "description": "empty-cast keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: backfill-cast-web.yml {\"show_filter\":\"potted-panto-west-end-2026\",\"force\":\"true\"}",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-09T07:42:58.310Z"
   }
 ]
