@@ -122,12 +122,19 @@ function createLedger({ caller = callerKey(), now = () => Date.now() } = {}) {
  * land in the worktree's own ledger, which the report never read and which is
  * deleted with the worktree (5778 requests across 38 worktrees on 2026-12-09).
  * Any read or parse failure returns the dir unchanged. Pure apart from readFile.
+ * Note: rows are also skipped under node --test (see flush), so a test that
+ * drives a real script against the live API is not counted.
  */
 function mainRepoRoot(dir, readFile = (f) => fs.readFileSync(f, 'utf8')) {
   try {
     const m = /^gitdir:\s*(.+?)\s*$/m.exec(readFile(path.join(dir, '.git')));
-    const w = m && /^(.*)[\\/]\.git[\\/]worktrees[\\/][^\\/]+$/.exec(m[1]);
-    return w ? w[1] : dir;
+    if (!m) return dir;
+    // Relative gitdirs (worktree.useRelativePaths) are relative to the worktree.
+    const gitdir = path.resolve(dir, m[1]);
+    if (path.basename(path.dirname(gitdir)) !== 'worktrees') return dir; // submodule etc.
+    const common = path.dirname(path.dirname(gitdir));
+    // <main>/.git -> <main>; a bare repo's common dir is itself the root.
+    return path.basename(common) === '.git' ? path.dirname(common) : common;
   } catch {
     return dir; // .git is a directory (main checkout) or absent
   }

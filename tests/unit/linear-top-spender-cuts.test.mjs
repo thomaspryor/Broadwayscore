@@ -158,6 +158,10 @@ test('ledgerFile from a git worktree resolves to the main checkout ledger', () =
   // main checkout: .git is a directory, readFileSync throws EISDIR -> unchanged
   const isDir = () => { throw Object.assign(new Error('EISDIR'), { code: 'EISDIR' }); };
   assert.equal(ledger.ledgerFile({}, { repoDir: '/main', readFile: isDir }), '/main/.linear-usage-ledger.jsonl');
+  // relative gitdir (git worktree.useRelativePaths) resolves against the worktree, not cwd
+  assert.equal(ledger.mainRepoRoot('/Users/x/Broadwayscore/.claude/worktrees/w', () => 'gitdir: ../../../.git/worktrees/w'), '/Users/x/Broadwayscore');
+  assert.equal(ledger.mainRepoRoot('/wt', () => 'gitdir: /Users/x/Broadwayscore/.git/worktrees/w/\n'), '/Users/x/Broadwayscore');
+  assert.equal(ledger.mainRepoRoot('/wt', () => 'gitdir: /srv/repo.git/worktrees/w'), '/srv/repo.git');
   // a submodule-style gitdir is not a worktree -> unchanged
   assert.equal(ledger.mainRepoRoot('/sub', () => 'gitdir: ../.git/modules/sub'), '/sub');
   assert.equal(ledger.ledgerFile({ LINEAR_USAGE_LEDGER_FILE: '/explicit.jsonl' }, { repoDir: '/wt', readFile }), '/explicit.jsonl');
