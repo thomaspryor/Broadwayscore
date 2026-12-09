@@ -13,7 +13,8 @@
  * record-owner-answer.yml, which runs this script with --execute in CI.
  * --check stops after the card check. Cards carrying a VISUAL-APPROVAL line are
  * refused unless --choice void (the change shipped another way, e.g. a VISUAL-OK
- * commit): approving a visual change ships it. BRO-8462: a Void is refused while the
+ * commit): approving a visual change ships it. BRO-8801: --choice approve is accepted too when the held change is
+ * already on main (rebased commits count), and is then recorded as a Void. BRO-8462: a Void is refused while the
  * held branch still has a diff against origin/main (nothing shipped yet). The owner's tap on the email approves it; so does their plain yes in the chat, in which case the session lands the held change itself and then voids the ask. Exit 0 recorded (or already answered), 1 refused or
  * failed, 2 bad usage.
  */
@@ -62,9 +63,12 @@ function parseArgs(argv, { readEvent = eventInputs } = {}) {
  * The card's open decision and the choice key to record, or {error}.
  * Pure: takes the fetched issue.
  */
-function resolveDecision(issue, choice, facts = {}) {
+function resolveDecision(issue, requested, facts = {}) {
   if (!issue) return { error: 'card not found' };
   const visual = link.parseVisualApproval(issue.description);
+  // BRO-8801: an owner yes (approve) on a visual card whose held change already shipped (rebased commits, so no
+  // ancestry) is recorded as a Void: never an Approved marker, so the lander cannot ship the hold a second time.
+  const choice = requested === 'approve' && visual && facts.holdSettled === true && !facts.holdGone ? 'void' : requested;
   // BRO-6411: void closes a visual ask whose change shipped another way. It never approves.
   if (choice === 'void' && !visual) return { error: 'void is only for a card with a visual ask (VISUAL-APPROVAL line)' };
   // BRO-8462: a Void while the held change still has code main lacks is false ("shipped another way" when nothing
@@ -103,7 +107,8 @@ async function voidFacts(issue, text, deps = {}) {
   const hold = visual.hold;
   if (!/^visual-hold\/[a-z0-9][a-z0-9-]{0,60}$/.test(String(hold || ''))) return { error: `the card names no valid hold branch (${hold})` };
   let affirmative = false;
-  try { affirmative = (await import('./lib/owner-reply-classifier.mjs')).classifyOwnerReply(String(text || '')) === 'approve'; } catch { /* wording only */ }
+  if (deps.forceAffirmative) affirmative = true;
+  else try { affirmative = (await import('./lib/owner-reply-classifier.mjs')).classifyOwnerReply(String(text || '')) === 'approve'; } catch { /* wording only */ }
   const first = (e) => String(e && e.message || e).split('\n')[0];
   const since = Math.floor(askedSince(issue) / 1000);
   const askedOn = new Date(since * 1000).toISOString().slice(0, 10);
@@ -167,7 +172,8 @@ async function voidFacts(issue, text, deps = {}) {
  * --execute run go through here, so neither can record a Void the other would refuse. `deps` is for tests.
  */
 async function decide(issue, choice, text, deps) {
-  const facts = choice === 'void' && issue && link.parseVisualApproval(issue.description) ? await voidFacts(issue, text, deps) : {};
+  // BRO-8801: approve gets the same git proof; its words are forced affirmative so a gone hold needs the card on main.
+  const facts = (choice === 'void' || choice === 'approve') && issue && link.parseVisualApproval(issue.description) ? await voidFacts(issue, text, { ...deps, forceAffirmative: choice === 'approve' }) : {};
   if (facts.error) return { error: `could not check the held change against main (${facts.error}); a Void is only recorded once that check passes.` };
   return resolveDecision(issue, choice, facts);
 }
