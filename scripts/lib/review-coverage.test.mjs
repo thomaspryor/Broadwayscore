@@ -886,3 +886,16 @@ test('BRO-8998: a listed gap whose check cannot run (made-up flag, unsafe write)
   assert.deepEqual(evaluateCoverage([...events, ...ev(run), text('GAP 3: ran node --test scripts/lib/recheck-stamp.test.mjs')]).unansweredGaps, []);
   assert.deepEqual(evaluateCoverage(events, { env: { SKEPTIC_CHECK_VALIDATE_DISABLE: '1' } }).unansweredGaps.map((g) => g.n), [1, 2, 3], 'kill switch');
 });
+
+test('BRO-9048: a paused report whose marker is hidden gets a message naming the marker', () => {
+  const base = fullChain();
+  const mk = (cmd) => tool('Bash', { command: cmd });
+  const done = mk('node scripts/linear-brain.js update BRO-1 --state Done --comment x');
+  const land = mk('git push origin HEAD:refs/heads/land/bro-2-x');
+  const rep = mk('node scripts/linear-session.js report --issue=BRO-2 --status=paused --summary="RECHECK-AFTER: 2026-11-25" > /tmp/out.txt');
+  const hidden = evaluateChain([...base, ...ev(done, land), ...ev(rep)]).join('|');
+  assert.match(hidden, /close-out was posted before the last landing/);
+  assert.match(hidden, /marker/, 'names the hidden-marker case');
+  const plain = evaluateChain([...base, ...ev(done), ...ev(land)]).join('|');
+  assert.doesNotMatch(plain, /marker/, 'no hint when no paused report followed the landing');
+});

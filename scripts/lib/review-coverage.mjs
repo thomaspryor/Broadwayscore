@@ -449,6 +449,8 @@ export function evaluateChain(events, { lastMessage = '' } = {}) {
     // BRO-8072: a fix whose effect shows later is paused with a RECHECK-AFTER report, never Done.
     // Posted after the last landing, that report is the close-out; before it, it is not one.
     let lastPaused = -1;
+    // BRO-9048: a paused report after the landing whose output never showed the marker (redirected, or cut by a pipe).
+    let hiddenMarker = false;
     const answers = new Map(events.filter((e) => e.kind === 'tool_result').map((e) => [e.tool_use_id, e]));
     // Proof it posted: the report prints its issue marker only once the comment exists. A refused report
     // (exit 6 or 7) never prints it, and neither does one whose refusal a pipe turned into exit 0.
@@ -460,9 +462,14 @@ export function evaluateChain(events, { lastMessage = '' } = {}) {
         (script === 'linear-brain.js' && verb === 'update' && /^BRO-\d+$/i.test(args._[0] || '') && /^done$/i.test(args.state)) ||
         (script === 'linear-session.js' && verb === 'report' && /^done$/i.test(args.status))
       ))) lastDone = i;
-      if (posted(e) && cmds.some(({ script, verb, args }) => script === 'linear-session.js' && verb === 'report' && /^paused$/i.test(args.status))) lastPaused = i;
+      const isPausedReport = cmds.some(({ script, verb, args }) => script === 'linear-session.js' && verb === 'report' && /^paused$/i.test(args.status));
+      if (isPausedReport && posted(e)) lastPaused = i;
+      else if (isPausedReport && i > lastLand) hiddenMarker = true;
     });
-    if (lastLand >= 0 && lastDone >= 0 && lastDone < lastLand && lastPaused <= lastLand) problems.push('the Linear close-out was posted before the last landing; post it again now that the landing is verified');
+    if (lastLand >= 0 && lastDone >= 0 && lastDone < lastLand && lastPaused <= lastLand) {
+      problems.push('the Linear close-out was posted before the last landing; post it again now that the landing is verified'
+        + (hiddenMarker ? ' (a paused report after the landing did not show its __LINEAR_ISSUE_ID__= marker in that same command\'s own output: do not redirect or cut the report output, run it so the marker prints)' : ''));
+    }
   }
   return problems;
 }
