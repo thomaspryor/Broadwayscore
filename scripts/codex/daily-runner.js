@@ -249,22 +249,23 @@ function standDown(cls, why, { holderStartedMs = NaN, loginExpiresMs = NaN, exit
  * Post one comment to the runner's log card (rotating to a new card when Linear's 2000-comment cap is hit) through
  * scripts/codex/post-runner-note.js. Sync, so a signal handler can use it. Never throws; the caller must say so when ok is false.
  */
-function postRunnerNote(body, { attempts = 3, timeoutMs = 1_200_000 } = {}) {
-  const file = path.join(LOG_DIR, `runner-note-${process.pid}-${Date.now()}.md`);
+function postRunnerNote(note, { attempts = 3, timeoutMs = 1_200_000 } = {}) {
+  let noteDir = '';
   let r = { ok: false, code: -1, out: '' };
   try {
+    noteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'runner-note-'));
+    const notePath = `${noteDir}/note.md`;
     // The old path redacted every --comment in linearBrain(); the poster reads a file, so redact here (BRO-9058 review).
-    fs.mkdirSync(LOG_DIR, { recursive: true });
-    fs.writeFileSync(file, R.redactSecrets(body, process.env));
+    fs.writeFileSync(notePath, R.redactSecrets(note, process.env));
     for (let i = 0; i < attempts; i++) {
-      const x = sh('node', ['scripts/codex/post-runner-note.js', `--file=${file}`], { timeoutMs });
+      const x = sh('node', ['scripts/codex/post-runner-note.js', `--file=${notePath}`], { timeoutMs });
       r = { ok: x.code === 0, code: x.code, out: x.out };
       if (r.ok) break;
       log(`runner note post failed (attempt ${i + 1}/${attempts}): ${tail(x.out, 300)}`);
       if (i + 1 < attempts) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30_000 * (i + 1));
     }
   } catch (e) { r = { ok: false, code: -1, out: `could not write the note file: ${e.message}` }; }
-  finally { try { fs.unlinkSync(file); } catch { /* temp file */ } }
+  finally { if (noteDir) { try { fs.rmSync(noteDir, { recursive: true, force: true }); } catch { /* temp dir */ } } }
   return r;
 }
 // A failure that ends the run before it starts; main() turns it into a stand-down note.

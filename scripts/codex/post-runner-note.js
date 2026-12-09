@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { exitFlushed } = require('../lib/exit-flushed');
 const { graphql } = require('../lib/linear-client.js');
 const C = require('../lib/codex-runner-card.js');
 
@@ -42,4 +43,4 @@ async function main() {
   return 0;
 }
 
-main().then((c) => process.exit(c), (e) => { console.error(`post-runner-note: NOT posted: ${e && e.message ? e.message : e}`); process.exit(1); });
+main().then((c) => exitFlushed(c), (e) => { console.error(`post-runner-note: NOT posted: ${e && e.message ? e.message : e}`); exitFlushed(1); });

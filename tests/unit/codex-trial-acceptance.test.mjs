@@ -12,7 +12,7 @@ test('daily runner posts its summaries through the rotating log-card poster (BRO
   assert.match(runner, /scripts\/codex\/post-runner-note\.js/);
   assert.match(runner, /RUN SUMMARY NOT POSTED/);
   // The poster reads a file, so secrets must be redacted before it is written (the old linearBrain() redacted every --comment).
-  assert.match(runner, /writeFileSync\(file, R\.redactSecrets\(body/);
+  assert.match(runner, /writeFileSync\(notePath, R\.redactSecrets\(note/);
 });
 
 test('the trial has a runner workflow, instructions file and a trust ladder', () => {
