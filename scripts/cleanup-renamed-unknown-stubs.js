@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+'use strict';
+// BRO-9023: delete text-less <outlet>--unknown.json stubs that sit beside the file
+// enrich-reviews renamed from them. Dry run by default; --apply deletes via
+// safeUnlinkReview. Usage: node scripts/cleanup-renamed-unknown-stubs.js [--apply] [--root=<review-texts dir>] [--show=ID]
+const fs = require('fs');
+const path = require('path');
+const { findRenamedSuccessor } = require('./lib/stub-rename-recreate');
+const { isReviewTextFile } = require('./lib/review-text-sidecars');
+
+const arg = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').split('=')[1];
+const APPLY = process.argv.includes('--apply');
+const ROOT = arg('root') || path.join(__dirname, '..', 'data', 'review-texts');
+const ONLY = arg('show');
+
+function scanShowDir(dir) {
+  const siblings = [];
+  for (const f of fs.readdirSync(dir)) {
+    if (!isReviewTextFile(f)) continue;
+    try { siblings.push({ file: f, data: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }); } catch { /* skip unreadable */ }
+  }
+  return siblings.filter((s) => /--unknown\.json$/i.test(s.file))
+    .map((s) => ({ stub: s, hit: findRenamedSuccessor(s.file, s.data, siblings) })).filter((x) => x.hit);
+}
+
+function main() {
+  if (!fs.existsSync(ROOT)) { console.error(`review-texts not found at ${ROOT}`); process.exit(2); }
+  let n = 0;
+  for (const show of fs.readdirSync(ROOT)) {
+    if (show.startsWith('_') || show.startsWith('.') || (ONLY && show !== ONLY)) continue;
+    const dir = path.join(ROOT, show);
+    if (!fs.statSync(dir).isDirectory()) continue;
+    for (const { stub, hit } of scanShowDir(dir)) {
+      n++;
+      console.log(`${APPLY ? 'DELETE' : 'would delete'} ${show}/${stub.file} (already ${hit.file}, ${hit.reason})`);
+      if (APPLY) require('./lib/review-write-guard').safeUnlinkReview(path.join(dir, stub.file), { reason: 'BRO-9023 renamed-successor stub' });
+    }
+  }
+  console.log(`${n} stale stub(s) ${APPLY ? 'deleted' : 'found (dry run)'}`);
+}
+if (require.main === module) main();
+module.exports = { scanShowDir };
