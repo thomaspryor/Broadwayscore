@@ -138,7 +138,9 @@ function isAutomatedTextRejection(d) {
  */
 function isNonReviewUrlRecord(d) {
   if (!d || typeof d.url !== 'string' || d.listingPageUrlManualClear === true) return false;
-  return !!require('./non-review-url-patterns').listingPageUrlReason(d.url);
+  const reason = require('./non-review-url-patterns').listingPageUrlReason(d.url);
+  // 'bare-host' (a homepage url) is exempt at ingest too (review-file-writer): the body may be a real review.
+  return !!reason && reason !== 'bare-host';
 }
 
 /**
@@ -386,7 +388,6 @@ function clearAutomatedTextRejectionOnRefetch(d, now) {
  */
 function voidRejectionOnBodyReplacement(d, now, clearedBy = 'junk-body-replacement', { allowCvNonReview = false } = {}) {
   if (!d || typeof d !== 'object') return false;
-  if (isNonReviewUrlRecord(d)) return false; // BRO-9024: the url, not the body, makes it a non-review
   // BRO-6716: a wrong-article swap replaces the very text an automated
   // isNonReview verdict (model-classified, never manualNonReviewSet) judged,
   // so that flag is not a human verdict here.
@@ -395,7 +396,8 @@ function voidRejectionOnBodyReplacement(d, now, clearedBy = 'junk-body-replaceme
   const at = now || new Date().toISOString();
   const prior = { clearedAt: at, clearedBy };
   let touched = false;
-  const rejectionVoid = isAutomatedRejecter(d.rejectedBy)
+  // BRO-9024: on a non-review url the url, not the body, made it a non-review; keep the verdict (score parking still runs).
+  const rejectionVoid = !isNonReviewUrlRecord(d) && isAutomatedRejecter(d.rejectedBy)
     && (d.rejectionReason == null || TEXT_QUALITY_REASONS.has(d.rejectionReason));
   if (rejectionVoid) {
     _clearInto(d, REJECTION_FIELDS, prior);

@@ -51,8 +51,18 @@ test('the daily stale-verdict backstop and body replacement leave it alone', () 
 });
 
 test('consent-layer refetch cannot release an aggregator record', () => {
-  const d = ground({ isNonReview: true, isNonReviewReason: 'cv:not_a_review', contentVerification: { verdict: 'clear', articleType: 'review', articleTypeConfidence: 'high' } });
+  const d = ground({ isNonReview: true, isNonReviewReason: 'CV-promoted (not a review): aggregator', fullText: 'x'.repeat(800), contentVerification: { verdict: 'clear', articleType: 'review', articleTypeConfidence: 'high' } });
   assert.equal(shouldReleaseConsentLayerNonReview(d), false);
+  // same record on a real outlet url IS releasable, so the assertion above exercises the new guard
+  assert.equal(shouldReleaseConsentLayerNonReview({ ...d, url: 'https://www.theguardian.com/stage/2025/jan/01/aladdin-review' }), true);
+});
+
+test('a bare-host (homepage) url is not held; body replacement still parks a scored record on a listing url', () => {
+  assert.equal(isNonReviewUrlRecord(ground({ url: 'https://www.nytimes.com/' })), false);
+  const d = ground({ rejectedBy: undefined, rejectionReason: undefined, rejectedAt: undefined });
+  const before = JSON.stringify({ r: d.rejectionReason });
+  voidRejectionOnBodyReplacement(d);
+  assert.equal(JSON.stringify({ r: d.rejectionReason }), before);
 });
 
 test('a human-verified listingPageUrlManualClear lifts the hold', () => {
