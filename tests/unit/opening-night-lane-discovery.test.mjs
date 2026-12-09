@@ -1091,6 +1091,8 @@ const LANE_SOURCE_SAMPLE_REVIEW = {
   theverdictnyc: 'https://theverdictnyc.wixsite.com/theverdict/post/review-much-ado-about-nothing',
   // BRO-8396
   stagebuddy: 'https://stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play',
+  // BRO-8776
+  adriandimanlig: 'https://www.adriandimanlig.com/the-hangover-report-raul-esparza-gives-it-his-all-in-the-title-role-of-the-sensationalized-but-unsteady-new-pop-rock-musical-galileo/',
 };
 test('guard: every lane index and feed outlet has a real review URL the path gate admits as its adapter offers it', () => {
   const ls = require('../../scripts/lib/opening-night-lane/lane-sources.js');
