@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T10:52:31.501Z",
+  "generatedAt": "2026-12-09T11:35:04.263Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -153,14 +153,23 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     },
     {
-      "outletId": "londonpubtheatres",
-      "error": "Client network socket disconnected before secure TLS connection was established"
+      "outletId": "onceaweektheatre",
+      "error": "Timeout fetching https://onceaweektheatre.com/feed/"
     }
   ],
-  "itemsScanned": 1135,
-  "matchedGaps": 7,
+  "itemsScanned": 1150,
+  "matchedGaps": 8,
   "possibleGaps": 5,
   "gaps": [
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "matched",
+      "outletId": "monstagigz",
+      "url": "https://monstagigz.com/2026/12/09/theatre-review-jack-and-the-beanstalk-starring-kate-butch-at-the-emerald-theatre/",
+      "headline": "THEATRE REVIEW: Jack and the Beanstalk starring Kate Butch at the Emerald Theatre",
+      "publishDate": "2026-12-09"
+    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
