@@ -336,6 +336,15 @@ for (const [id, info] of Object.entries(outletRegistry.outlets || {})) {
 // Load critic registry for resolving "unknown" outlet reviews
 const criticRegistry = loadCriticRegistry();
 const { criticAffiliation } = require('./lib/critic-registry-reads');
+// BRO-9044: the registry says this person writes for this outlet (tracked lookup, counts excluded).
+function registryAttestsCriticAtOutlet(name, outletId) {
+  if (!criticRegistry) return false;
+  const slug = normalizeCriticCanonical(name || '');
+  const e = slug && criticAffiliation(slug);
+  if (!e) return false;
+  const o = String(outletId || '').toLowerCase();
+  return e.primaryOutlet === o || (Array.isArray(e.knownOutlets) && e.knownOutlets.includes(o));
+}
 
 // Human review queue — flagged items written to data/audit/needs-human-review.json
 const humanReviewQueue = [];
@@ -3169,6 +3178,7 @@ const processShowBody = (showId) => {
         // it from the gate-5 collision check below and letting a recovered name
         // collide with it undetected (adversarial review finding, card #190).
         flagged: !isIncludableForRebuild(d, showById[showId], path.join(showDir, f)),
+        wrongShowFlag: !!(d.wrongProduction || d.wrongShow || d.isNonReview || d.contentVerification?.wrongProduction === true || d.suspectedMisattribution === true || d.fullTextWrongAuthor || d.wrongAttribution), // BRO-9044: a twin the pipeline distrusts never lends its name
       });
     } catch { /* defaults are conservative */ }
     sortMeta.set(f, meta);
@@ -3198,7 +3208,8 @@ const processShowBody = (showId) => {
   // the same way regardless of platform or readdir order.
   const recoveredNameByFile = new Map(
     recoverDisplayBylinesForShow(
-      [...bylineRecoveryRecords].sort((a, b) => a.file.localeCompare(b.file))
+      [...bylineRecoveryRecords].sort((a, b) => a.file.localeCompare(b.file)),
+      { attestedByRegistry: registryAttestsCriticAtOutlet } // BRO-9044
     ).map((r) => [r.file, r.recoveredName])
   );
 

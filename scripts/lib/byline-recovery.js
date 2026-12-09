@@ -324,7 +324,18 @@ function recoverBylinesForShow(records, opts) {
     const nameFold = foldDiacritics(name).trim().toLowerCase();
     const surnameKey = nameFold.split(/\s+/).pop();
     const allowHonorific = (surnameNames.get(surnameKey)?.size || 0) <= 1;
-    const corroborated = group.some((r) => nameCorroboratedBy(name, r.fullText, { allowHonorific }));
+    let corroborated = group.some((r) => nameCorroboratedBy(name, r.fullText, { allowHonorific }));
+    // BRO-9044: a name an aggregator listing supplied for this URL is rarely
+    // printed in the scraped body (TheaterMania prints no byline in the text),
+    // so Gate 4 can never pass for it. Accept the critic registry instead: the
+    // name must be a registered critic who writes for THIS outlet, and the
+    // named twin must not be a wrong-show record (its URL would not belong to
+    // this show at all). Callers that do not pass opts.attestedByRegistry keep
+    // the body-only rule.
+    if (!corroborated && opts && typeof opts.attestedByRegistry === 'function') {
+      const attester = named.find((r) => r.criticName && r.criticName.trim() === name && !r.wrongShowFlag);
+      corroborated = !!attester && opts.attestedByRegistry(name, attester.outletId) === true;
+    }
     if (!corroborated) continue;
     for (const u of unknowns) out.push({ file: u.file, recoveredName: name });
   }
@@ -359,9 +370,9 @@ function recoverBylinesForShow(records, opts) {
  * @param {Array<{file:string, outletId:string, url?:string, criticName?:string, fullText?:string, flagged?:boolean}>} records
  * @returns {Array<{file:string, recoveredName:string}>}
  */
-function recoverDisplayBylinesForShow(records) {
+function recoverDisplayBylinesForShow(records, opts) {
   const list = Array.isArray(records) ? records : [];
-  const recovered = recoverBylinesForShow(list, { requireCleanSource: false });
+  const recovered = recoverBylinesForShow(list, { requireCleanSource: false, attestedByRegistry: opts && opts.attestedByRegistry });
   const foldKey = (n) => foldDiacritics(n || '').trim().toLowerCase();
   // Tracks (outletId, foldedName, url) already accepted in THIS pass — catches
   // two different Unknown files independently recovering to the same critic at

@@ -232,3 +232,40 @@ test('glued "Runs" suffix is junk at display and stripped at capture (BRO-7080)'
   assert.equal(normalizeBylineCapture('Emma KaabachiRuns'), 'Emma Kaabachi');
   assert.equal(normalizeBylineCapture('Jo Runs'), 'Jo Runs');
 });
+
+// BRO-9044: purpose-2025 TheaterMania. The named twin's name came from an aggregator
+// listing and is not printed in the scraped body, so body corroboration (Gate 4) can
+// never pass; the registry attests the critic writes for the outlet instead.
+const purposeLike = (over = {}) => [
+  { file: 'theatermania--unknown.json', outletId: 'theatermania', url: 'https://www.theatermania.com/news/review-purpose_1/', criticName: 'Unknown', fullText: 'Branden Jacobs-Jenkins returns to the Helen Hayes Theater.', flagged: false },
+  { file: 'theatermania--zachary-stewart.json', outletId: 'theatermania', url: 'https://www.theatermania.com/news/review-purpose_1/', criticName: 'Zachary Stewart', fullText: 'Branden Jacobs-Jenkins returns to the Helen Hayes Theater.', flagged: true, wrongShowFlag: false, ...over },
+];
+const attests = (name, outlet) => name === 'Zachary Stewart' && outlet === 'theatermania';
+
+test('BRO-9044: registry attestation recovers a name the body never prints', () => {
+  assert.deepEqual(recoverDisplayBylinesForShow(purposeLike()), []);
+  assert.deepEqual(
+    recoverDisplayBylinesForShow(purposeLike(), { attestedByRegistry: attests }),
+    [{ file: 'theatermania--unknown.json', recoveredName: 'Zachary Stewart' }]
+  );
+});
+
+test('BRO-9044: registry attestation is outlet-specific and refuses wrong-show twins', () => {
+  assert.deepEqual(recoverDisplayBylinesForShow(purposeLike(), { attestedByRegistry: () => false }), []);
+  assert.deepEqual(recoverDisplayBylinesForShow(purposeLike({ wrongShowFlag: true }), { attestedByRegistry: attests }), []);
+  const other = purposeLike().map(r => ({ ...r, outletId: 'variety' }));
+  assert.deepEqual(recoverDisplayBylinesForShow(other, { attestedByRegistry: attests }), []);
+});
+
+test('BRO-9044: the write-path recovery never uses registry attestation', () => {
+  assert.deepEqual(recoverBylinesForShow(purposeLike(), { requireCleanSource: false, attestedByRegistry: attests }).length, 1);
+  assert.deepEqual(recoverBylinesForShow(purposeLike()), []);
+});
+
+// BRO-9044 review: the on-disk write path must never receive the registry callback
+// (a registry-only name written onto a source file is the #27-style hazard).
+test('BRO-9044: recover-unknown-bylines.js (write path) does not pass attestedByRegistry', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../recover-unknown-bylines.js', import.meta.url), 'utf8');
+  assert.equal(/attestedByRegistry/.test(src), false);
+});
