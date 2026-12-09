@@ -49,6 +49,15 @@ jobs:
           ref: main
           fetch-depth: 300
 
+      # BRO-6866: shows.json lets the picker skip renamed/removed ids, which made
+      # gather-reviews exit 2. Fails open: without it the slice is unfiltered.
+      - name: Checkout core data (shows.json)
+        continue-on-error: true
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          sparse: 'true'
+
       - name: Pick next slice
         id: pick
         env:
