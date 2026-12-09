@@ -118,8 +118,22 @@ async function fetchOpenIssues(graphql, teamKey) {
   throw new Error('too many open issues; refusing to treat a partial list as complete');
 }
 
+// {talks} on success, {error} on a bad flag. A bad --talks is an error, not a silent skip: ignoring it makes every card ask for a new talk session each run.
+function loadTalks(argv) {
+  const i = argv.indexOf('--talks');
+  if (i < 0) return { talks: null };
+  const file = argv[i + 1];
+  if (!file || file.startsWith('--')) return { error: '--talks needs a file path' };
+  let talks;
+  try { talks = JSON.parse(require('fs').readFileSync(file, 'utf8')); } catch (err) { return { error: `unreadable --talks file: ${err.message}` }; }
+  if (!talks || typeof talks !== 'object' || Array.isArray(talks)) return { error: '--talks file must be a JSON object {"BRO-N": session url}' };
+  return { talks };
+}
+
 async function main(argv = process.argv.slice(2)) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
+  const { talks, error: talksError } = loadTalks(argv);
+  if (talksError) { console.error(`[call-sheet-rows] ${talksError}`); return 2; }
   const linear = require('./lib/linear-client');
   let issues;
   try {
@@ -128,11 +142,6 @@ async function main(argv = process.argv.slice(2)) {
   } catch (err) {
     console.error(`[call-sheet-rows] could not read Linear: ${err.message}`);
     return 3;
-  }
-  const talksArg = argv.indexOf('--talks');
-  let talks = null;
-  if (talksArg >= 0 && argv[talksArg + 1]) {
-    try { talks = JSON.parse(require('fs').readFileSync(argv[talksArg + 1], 'utf8')); } catch (err) { console.error(`[call-sheet-rows] ignoring unreadable --talks file: ${err.message}`); }
   }
   const rows = buildRows(issues, { talks });
   // A zero-row JSON run still says how many open cards it read, so "nothing waiting" is distinguishable from a broken filter.
@@ -145,4 +154,4 @@ async function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) main().then((code) => exitFlushed(code), (err) => { console.error(err); exitFlushed(1); });
 
-module.exports = { buildRows, rowId, revisionOf, deepenComments, fetchOpenIssues, main };
+module.exports = { buildRows, rowId, revisionOf, deepenComments, fetchOpenIssues, main, loadTalks };

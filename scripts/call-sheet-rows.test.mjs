@@ -145,3 +145,29 @@ test('an ask in the card description with a marker gives the row an asking sessi
   assert.equal(buildRows([marked], { now })[0].talkUrl, SESS);
   assert.equal(buildRows([bare], { now })[0].sessionUrl, null);
 });
+
+// Review fixes: --talks is validated, and the email sender reads the card description for the asking session.
+test('loadTalks rejects a missing, unreadable or non-object --talks and accepts a plain map', async () => {
+  const { loadTalks } = require('./call-sheet-rows.js');
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'talks-'));
+  const write = (name, body) => { const f = path.join(dir, name); fs.writeFileSync(f, body); return f; };
+  assert.deepEqual(loadTalks(['--json']), { talks: null });
+  assert.match(loadTalks(['--talks']).error, /needs a file path/);
+  assert.match(loadTalks(['--talks', '--json']).error, /needs a file path/);
+  assert.match(loadTalks(['--talks', path.join(dir, 'nope.json')]).error, /unreadable/);
+  assert.match(loadTalks(['--talks', write('bad.json', '{oops')]).error, /unreadable/);
+  assert.match(loadTalks(['--talks', write('arr.json', '[]')]).error, /JSON object/);
+  assert.match(loadTalks(['--talks', write('null.json', 'null')]).error, /JSON object/);
+  assert.deepEqual(loadTalks(['--talks', write('ok.json', '{"BRO-1":"https://claude.ai/code/session_01X"}')]).talks, { 'BRO-1': 'https://claude.ai/code/session_01X' });
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('send-owner-decision-emails resolves the asking session from the whole issue (description counts), not comments alone', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('./send-owner-decision-emails.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /findAskingSessionUrl\(/, 'comments-only lookup misses asks parked in the description');
+  assert.ok((src.match(/askingSessionUrlOfIssue\(/g) || []).length >= 3);
+});

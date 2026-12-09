@@ -35,9 +35,10 @@ function findAskingSessionUrl(comments = [], opts = {}) {
   // line and a session marker (create now stamps one); a later DECISION NEEDED comment still replaces it.
   const all = [...comments];
   const desc = typeof opts.description === 'string' ? opts.description : '';
-  const dm = /^[#*\s>-]*DECISION NEEDED:[^\n]*/im.exec(desc);
+  // The pseudo-comment starts AT "DECISION NEEDED:" so it passes DECISION_BLOCK_RE whatever bullet or quote prefix the line had.
+  const dm = /^[#*\s>-]*(?=DECISION NEEDED:)/im.exec(desc);
   const dMarker = /<!-- session: .+? -->/.exec(desc);
-  if (dm && dMarker) all.push({ body: `${desc.slice(dm.index)}\n${dMarker[0]}`, createdAt: opts.descriptionAt || '' });
+  if (dm && dMarker) all.push({ body: `${desc.slice(dm.index + dm[0].length)}\n${dMarker[0]}`, createdAt: opts.descriptionAt || '' });
   const sorted = all.filter((c) => c && c.body).sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
   // The latest DECISION NEEDED comment is the live ask: if it has no session marker, an older ask's session is not its.
   let latest = null;

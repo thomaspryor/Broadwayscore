@@ -24,7 +24,7 @@ const { TERMINAL_STATE_TYPES } = require('./lib/linear-state-types.js');
 const { AWAITING_OWNER_LABEL } = require('./lib/owner-approval-channel.js');
 const { openOwnerDecisions, emailableOwnerDecisions, planNotification } = require('./lib/owner-decision-notify.js');
 const link = require('../src/lib/owner-decision-link.js');
-const { findAskingSessionUrl } = require('./lib/owner-decision-session-link.js');
+const { askingSessionUrlOfIssue } = require('./lib/owner-decision-session-link.js');
 const { buildDecisionEmail, buildRoundupEmail, buildBacklogEmail, pictureHold, clarityHold } = require('./lib/owner-decision-email.js');
 const { holdReason, sendMode } = require('./lib/owner-decision-quiet-period.js');
 
@@ -173,7 +173,7 @@ async function main(argv = process.argv.slice(2)) {
     // A decision emailed before BRO-8199 that now reads as unclear drops out of reminders; say so on its card.
     if (!opts.dryRun) for (const { d, muddled } of roundupUnclear) { if (!(await noteUnclear(d, muddled))) failures++; }
     if (!stale.length) { console.log('[roundup] nothing has waited more than 3 days'); return 0; }
-    const email = buildRoundupEmail({ decisions: stale.map((d) => ({ ...d, sessionUrl: findAskingSessionUrl((((byId.get(d.identifier) || {}).comments || {}).nodes) || []) })), secret });
+    const email = buildRoundupEmail({ decisions: stale.map((d) => ({ ...d, sessionUrl: askingSessionUrlOfIssue(byId.get(d.identifier)) })), secret });
     if (opts.dryRun) { console.log(`[roundup] would email: ${email.subject}`); return 0; }
     const { sendEmailAlert } = require('./lib/discord-notify.js');
     const day = new Date().toISOString().slice(0, 10);
@@ -247,7 +247,7 @@ async function main(argv = process.argv.slice(2)) {
   // same told marker the per-decision path writes (the ANSWER: sweep and the
   // roundup both key on it).
   if (sendMode(fresh, { backlogMin: BACKLOG_MIN }) === 'backlog') {
-    const email = buildBacklogEmail({ decisions: fresh.map((d) => ({ ...d, sessionUrl: findAskingSessionUrl((((byId.get(d.identifier) || {}).comments || {}).nodes) || []) })), secret });
+    const email = buildBacklogEmail({ decisions: fresh.map((d) => ({ ...d, sessionUrl: askingSessionUrlOfIssue(byId.get(d.identifier)) })), secret });
     if (opts.dryRun) { console.log(`[dry-run] would send ONE backlog email "${email.subject}" covering ${fresh.map((d) => d.identifier).join(', ')}`); return 0; }
     // Keyed on the exact set of cards, so a partly failed marker write cannot re-send the same list inside Resend's 24h dedupe window.
     const day = new Date().toISOString().slice(0, 10);
@@ -258,7 +258,7 @@ async function main(argv = process.argv.slice(2)) {
     return failures ? 1 : 0;
   }
   for (const d of fresh.slice(0, opts.max)) {
-    const sessionUrl = findAskingSessionUrl(((byId.get(d.identifier).comments || {}).nodes) || []);
+    const sessionUrl = askingSessionUrlOfIssue(byId.get(d.identifier));
     const email = buildDecisionEmail({ decision: d, description: byId.get(d.identifier).description, related: relatedOf(d), secret, sessionUrl });
     if (opts.dryRun) { console.log(`[dry-run] would email "${email.subject}" (${d.identifier}) session link: ${sessionUrl || 'none'}`); continue; }
     // Resend dedupes this key for 24h, so a failed marker write below cannot double-send within a day.

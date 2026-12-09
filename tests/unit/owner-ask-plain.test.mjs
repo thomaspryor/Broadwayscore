@@ -10,10 +10,10 @@ import { spawnSyncStdinFile } from '../helpers/spawn-stdin-file.mjs';
 const REPO_ROOT = path.resolve(new URL('.', import.meta.url).pathname, '..', '..');
 const HOOK = path.join(REPO_ROOT, '.claude', 'hooks', 'verify-edits.sh');
 
-function runHook(closing, env = {}) {
+function runHook(closing, env = {}, firstPrompt = 'Tell me what you found.') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ownerplain-'));
   const tp = path.join(dir, 'transcript.jsonl');
-  fs.writeFileSync(tp, JSON.stringify({ type: 'user', timestamp: new Date().toISOString(), message: { role: 'user', content: 'Tell me what you found.' } }) + '\n');
+  fs.writeFileSync(tp, JSON.stringify({ type: 'user', timestamp: new Date().toISOString(), message: { role: 'user', content: firstPrompt } }) + '\n');
   const r = spawnSyncStdinFile('bash', [HOOK], {
     input: JSON.stringify({ transcript_path: tp, session_id: 'ownerplain-test', stop_hook_active: false, last_assistant_message: closing }),
     encoding: 'utf8',
@@ -48,13 +48,25 @@ test('"Nothing needed from you" is exempt, and so is a card id outside the ask l
   assert.doesNotMatch(r.stderr, FLAG);
 });
 
-test('a REPORT-BACK line is not a bare id, and OWNERASK_PLAIN_MODE=off silences the check', () => {
-  const bad = 'DECISION NEEDED: ship BRO-1?\nWhy this is your call: taste.\nDefault: no.\n\nACTION NEEDED FROM YOU — answer';
-  assert.match(runHook(bad).stderr, FLAG);
-  assert.doesNotMatch(runHook(bad, { OWNERASK_PLAIN_MODE: 'off' }).stderr, FLAG);
+const BAD = 'DECISION NEEDED: ship BRO-123?\nWhy this is your call: taste.\nDefault: no.\n\nACTION NEEDED FROM YOU — answer';
+
+test('a bare id in a "You need to:" line is flagged too', () => {
+  const r = runHook(`Fixed the header.\n\nYou need to: reply to BRO-4567 in the Call Sheet (${LINK}).\n\nACTION NEEDED FROM YOU — reply`);
+  assert.match(r.stderr, /bare card id/);
 });
 
-test('it never blocks: exit 0 and no block code on stdout', () => {
-  const r = runHook('DECISION NEEDED: ship BRO-1?\nWhy this is your call: taste.\nDefault: no.\n\nACTION NEEDED FROM YOU — answer');
-  assert.doesNotMatch(r.stdout, /OWNERASKPLAIN/);
+test('OWNERASK_PLAIN_MODE=off silences the check', () => {
+  assert.match(runHook(BAD).stderr, FLAG);
+  assert.doesNotMatch(runHook(BAD, { OWNERASK_PLAIN_MODE: 'off' }).stderr, FLAG);
+});
+
+test('a worker session (first prompt carries REPORT-BACK and BUDGET) is exempt: it reports to its parent, not the owner', () => {
+  const prompt = 'Do the thing.\nBUDGET: 2h\nREPORT-BACK: as your final action send a line starting REPORT-BACK BRO-1: ...';
+  assert.doesNotMatch(runHook(BAD, {}, prompt).stderr, FLAG);
+});
+
+test('it never blocks: exit 0 and no block decision on stdout', () => {
+  const r = runHook(BAD);
+  assert.equal(r.status, 0);
+  assert.doesNotMatch(r.stdout, /"decision"\s*:\s*"block"/);
 });
