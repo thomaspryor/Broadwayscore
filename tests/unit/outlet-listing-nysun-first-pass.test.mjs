@@ -90,3 +90,11 @@ test('a closed same-title earlier staging does not block; a page naming only a m
   assert.equal(hook(show, { pageDate: '2026-11-18', pageText: 'blue man group is back' }), false);
   assert.equal(hook(show, { pageDate: '2026-11-18', pageText: 'Blue Man Group “A New Holiday Surprise” review' }), true);
 });
+
+test('the full title must be in the headline/deck, not a passing mention further down the page', () => {
+  const hook = titleOnlyHookFor(OUTLET_STRATEGY_CONFIG['new-york-sun'], []);
+  const show = { id: 'dead', title: 'The Dead, 1904', openingDate: '2026-12-02' };
+  const filler = 'A film essay about memory and winter. '.repeat(30);
+  assert.equal(hook(show, { pageDate: '2026-12-02', pageText: `A film essay. ${filler} Also in town: The Dead, 1904.` }), false);
+  assert.equal(hook(show, { pageDate: '2026-12-02', pageText: "‘The Dead, 1904’ Is a Feast for the Senses. Irish Rep's staging." }), true);
+});

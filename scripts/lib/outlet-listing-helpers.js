@@ -204,6 +204,7 @@ function publishedInRunWindow(show, publishDate) {
 // another running show has the same title (two Christmas Carols): only a credit can tell those apart.
 const TITLE_ONLY_BEFORE_OPENING_DAYS = 1;
 const TITLE_ONLY_AFTER_OPENING_DAYS = 14;
+const TITLE_ONLY_HEAD_CHARS = 400;
 function titleOnlyAtOpening(show, pageDate, rivals = [], pageText = null) {
   const opening = Date.parse((show && show.openingDate) || '');
   const pub = toDateMs(pageDate);
@@ -212,7 +213,8 @@ function titleOnlyAtOpening(show, pageDate, rivals = [], pageText = null) {
   const title = hyphenSpaced(show.title);
   if (!title) return false;
   // The FULL title must be on the page (pageNamesTitle also accepts a bare main title like "Blue Man Group").
-  if (pageText != null && !` ${hyphenSpaced(pageText)} `.includes(` ${title} `)) return false;
+  // ...in the headline and deck (the first TITLE_ONLY_HEAD_CHARS of text), not a caption or a passing mention further down.
+  if (pageText != null && !` ${hyphenSpaced(String(pageText).slice(0, TITLE_ONLY_HEAD_CHARS))} `.includes(` ${title} `)) return false;
   // A same-title rival only blocks if it was still running on the page date (a closed earlier staging does not).
   return !(rivals || []).some((o) => o && o.id !== show.id && hyphenSpaced(o.title) === title
     && !(Number.isFinite(Date.parse(o.closingDate || '')) && Date.parse(o.closingDate) < pub));
