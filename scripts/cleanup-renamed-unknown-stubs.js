@@ -31,9 +31,10 @@ function main() {
     const dir = path.join(ROOT, show);
     if (!fs.statSync(dir).isDirectory()) continue;
     for (const { stub, hit } of scanShowDir(dir)) {
-      n++;
-      console.log(`${APPLY ? 'DELETE' : 'would delete'} ${show}/${stub.file} (already ${hit.file}, ${hit.reason})`);
-      if (APPLY) require('./lib/review-write-guard').safeUnlinkReview(path.join(dir, stub.file), { reason: 'BRO-9023 renamed-successor stub' });
+      let ok = true;
+      if (APPLY) { const r = require('./lib/review-write-guard').safeUnlinkReview(path.join(dir, stub.file)); ok = !!(r && (r.unlinked || r.wrote)); }
+      if (ok) n++;
+      console.log(`${APPLY ? (ok ? 'DELETE' : 'SKIPPED (locked/failed)') : 'would delete'} ${show}/${stub.file} (already ${hit.file}, ${hit.reason})`);
     }
   }
   console.log(`${n} stale stub(s) ${APPLY ? 'deleted' : 'found (dry run)'}`);

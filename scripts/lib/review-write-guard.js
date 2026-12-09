@@ -1874,8 +1874,8 @@ function safeWriteReview(filePath, newData, options = {}) {
 
   // BRO-9023: never re-create a text-less <outlet>--unknown.json beside the file
   // enrich-reviews already renamed from it (url variants slipped checkUrlCollision).
-  if (newData && typeof newData === 'object' && path.isAbsolute(filePath) && !fs.existsSync(filePath) && /--unknown\.json$/i.test(filePath)) {
-    const dir = path.dirname(filePath);
+  if (newData && typeof newData === 'object' && !fs.existsSync(filePath) && /--unknown\.json$/i.test(filePath)) {
+    const dir = path.dirname(path.resolve(filePath));
     if (!path.basename(dir).startsWith('_') && !path.basename(dir).startsWith('.')) {
       const siblings = [];
       try {

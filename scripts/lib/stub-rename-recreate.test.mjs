@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { findRenamedSuccessor, urlVariantKey } = require('./stub-rename-recreate.js');
+const { findRenamedSuccessor, urlVariantMatch } = require('./stub-rename-recreate.js');
 const { safeWriteReview } = require('./review-write-guard.js');
 
 const renamed = (from, url) => ({ file: 'thestage--jane-doe.json', data: { url, fullText: 'x'.repeat(500), _renamedFrom: { file: `aladdin-2014/${from}`, at: '2026-12-01' } } });
@@ -28,7 +28,7 @@ test('path-variant url on same outlet is refused (british-theatre /reviews/ segm
 });
 
 test('different article on same outlet is allowed', () => {
-  const sib = { file: 'operawire--a.json', data: { url: 'https://operawire.com/much-ado', fullText: 'q'.repeat(300), _renamedFrom: { file: 'x/operawire--old.json', at: 'z' } } };
+  const sib = { file: 'operawire--a.json', data: { url: 'https://operawire.com/much-ado', fullText: 'q'.repeat(300), _renamedFrom: { file: 'x/operawire--unknown.json', at: 'z' } } };
   assert.equal(findRenamedSuccessor('operawire--unknown.json', { url: 'https://operawire.com/another-review' }, [sib]), null);
 });
 
@@ -40,9 +40,21 @@ test('a stub that carries text, a non-unknown file, and an un-renamed sibling ar
   assert.equal(findRenamedSuccessor('thestage--unknown.json', { url: 'https://thestage.co.uk/reviews/aladdin' }, [plain]), null);
 });
 
-test('urlVariantKey ignores www and protocol', () => {
-  assert.equal(urlVariantKey('http://www.A.com/x/slug/'), urlVariantKey('https://a.com/slug'));
-  assert.equal(urlVariantKey(''), null);
+test('urlVariantMatch: www/protocol/dropped prefix match; other articles do not', () => {
+  assert.ok(urlVariantMatch('http://www.a.com/x/slug/', 'https://a.com/slug'));
+  assert.ok(!urlVariantMatch('https://x.com/hamilton/review', 'https://x.com/aladdin/review'));
+  assert.ok(!urlVariantMatch('https://outlet.com/?p=999', 'https://outlet.com/?p=1'));
+  assert.ok(urlVariantMatch('https://outlet.com/?p=1', 'https://www.outlet.com/?p=1'));
+});
+
+test('same filename but a different article url is a legitimate new stub', () => {
+  const sib = renamed('thestage--unknown.json', 'https://thestage.co.uk/reviews/aladdin');
+  assert.equal(findRenamedSuccessor('thestage--unknown.json', { url: 'https://thestage.co.uk/reviews/other' }, [sib]), null);
+});
+
+test('root/query url on the stub is not treated as url-less', () => {
+  const sib = { file: 'outlet--a.json', data: { url: 'https://outlet.com/some-review', fullText: 'q'.repeat(300), _renamedFrom: { file: 'x/outlet--unknown.json', at: 'z' } } };
+  assert.equal(findRenamedSuccessor('outlet--unknown.json', { url: 'https://outlet.com/?p=999' }, [sib]), null);
 });
 
 test('safeWriteReview refuses to re-create the stub on disk, still writes an unrelated new file', () => {
@@ -56,6 +68,9 @@ test('safeWriteReview refuses to re-create the stub on disk, still writes an unr
   assert.equal(r.wrote, false);
   assert.equal(r.skipped, 'renamed-successor-exists');
   assert.equal(fs.existsSync(stubPath), false);
+  // an existing stub is updated, and a different article's new stub is written
+  const other = safeWriteReview(path.join(dir, 'thestage--unknown.json'), { showId: 'aladdin-2014', outletId: 'thestage', url: 'https://thestage.co.uk/reviews/something-else' });
+  assert.equal(other.wrote, true);
 });
 
 test('cleanup scan finds stale stubs only', () => {
@@ -68,4 +83,11 @@ test('cleanup scan finds stale stubs only', () => {
   w('vulture--unknown.json', { url: 'https://vulture.com/a' }); // no renamed sibling: keep
   const found = scanShowDir(dir).map((x) => x.stub.file);
   assert.deepEqual(found, ['thestage--unknown.json']);
+});
+
+test('a stub carrying a score or aggregator excerpt is evidence, never disposable', () => {
+  const sib = renamed('thestage--unknown.json', 'https://thestage.co.uk/reviews/aladdin');
+  assert.equal(findRenamedSuccessor('thestage--unknown.json', { url: 'https://thestage.co.uk/reviews/aladdin', assignedScore: 80 }, [sib]), null);
+  assert.equal(findRenamedSuccessor('thestage--unknown.json', { url: 'https://thestage.co.uk/reviews/aladdin', bwwExcerpt: 'great' }, [sib]), null);
+  assert.ok(findRenamedSuccessor('THESTAGE--UNKNOWN.json', { url: 'https://thestage.co.uk/reviews/aladdin' }, [sib]));
 });
