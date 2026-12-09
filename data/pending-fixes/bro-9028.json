@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9028",
   "planId": "992c80cd-145a-4f4f-8890-7067c3b5c988",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T03:36:38.695Z",
   "submitter": {
     "name": null,
@@ -26,5 +26,14 @@
         "description": "shows.json: anthony-devito-jersey-boy-off-broadway-2026.akaTitles"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T04:55:07.276Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: akaTitles updated for anthony-devito-jersey-boy-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
