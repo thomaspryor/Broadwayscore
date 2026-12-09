@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T13:47:47.122Z",
+  "generatedAt": "2026-12-09T15:18:05.861Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -129,10 +129,6 @@
   "feedsChecked": 98,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -151,14 +147,10 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "londonpubtheatres",
-      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 1131,
-  "matchedGaps": 8,
+  "itemsScanned": 1146,
+  "matchedGaps": 9,
   "possibleGaps": 5,
   "gaps": [
     {
@@ -168,6 +160,15 @@
       "outletId": "monstagigz",
       "url": "https://monstagigz.com/2026/12/09/theatre-review-jack-and-the-beanstalk-starring-kate-butch-at-the-emerald-theatre/",
       "headline": "THEATRE REVIEW: Jack and the Beanstalk starring Kate Butch at the Emerald Theatre",
+      "publishDate": "2026-12-09"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "matched",
+      "outletId": "north-west-end",
+      "url": "https://northwestend.com/jack-and-the-beanstalk-the-met/",
+      "headline": "Jack and the Beanstalk – The Met",
       "publishDate": "2026-12-09"
     },
     {
