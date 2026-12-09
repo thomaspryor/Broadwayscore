@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T23:10:31.283Z",
+  "generatedAt": "2026-12-09T00:13:05.812Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -44,19 +44,9 @@
       "openingDate": "2026-12-03"
     },
     {
-      "id": "cinderella-buttons-undone-off-west-end-2026",
-      "title": "Cinderella: Buttons Undone!",
-      "openingDate": "2026-12-02"
-    },
-    {
       "id": "kevin-off-broadway-2026",
       "title": "KEVIN!!!!!",
       "openingDate": "2026-12-05"
-    },
-    {
-      "id": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
-      "title": "Bigfoot Ripped My Dog In Half I Saw It",
-      "openingDate": "2026-12-02"
     },
     {
       "id": "hole-off-broadway-2026",
@@ -79,11 +69,6 @@
       "openingDate": "2026-12-06"
     },
     {
-      "id": "fourteen-again-off-west-end-2026",
-      "title": "Fourteen Again",
-      "openingDate": "2026-12-02"
-    },
-    {
       "id": "the-little-match-girl-off-west-end-2026",
       "title": "The Little Match Girl",
       "openingDate": "2026-12-05"
@@ -94,11 +79,6 @@
       "openingDate": "2026-12-06"
     },
     {
-      "id": "diana-the-untold-and-untrue-story-off-broadway-2026",
-      "title": "Diana: The Untold and Untrue Story",
-      "openingDate": "2026-12-02"
-    },
-    {
       "id": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
       "title": "The Matter of the Disappearance of Michael Anthony Smith, Jr.",
       "openingDate": "2026-12-06"
@@ -107,11 +87,6 @@
       "id": "to-the-playground-off-broadway-2026",
       "title": "To The Playground",
       "openingDate": "2026-12-04"
-    },
-    {
-      "id": "frozen-marriott-regional-2026",
-      "title": "Frozen",
-      "openingDate": "2026-12-02"
     },
     {
       "id": "henchmen-regional-2026",
@@ -126,6 +101,14 @@
   ],
   "skipped": [
     {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "that-tap-dance-show-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
       "showId": "divine-beyond-the-flamingos-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -134,15 +117,7 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "sacrifices-the-musical-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
-      "showId": "human-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
     {
@@ -175,9 +150,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "londonpubtheatres",
+      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 1110,
+  "itemsScanned": 1095,
   "matchedGaps": 7,
   "possibleGaps": 4,
   "gaps": [

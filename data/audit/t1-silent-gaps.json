@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-08T23:09:13.114Z",
+  "generatedAt": "2026-12-09T00:11:44.348Z",
   "windowDays": 45,
-  "showsScanned": 285,
+  "showsScanned": 286,
   "gaps": [
     {
       "showId": "msblackforpresident-off-broadway-2026",
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 712.0908444444444,
+      "fileAgeHours": 713.1572247222222,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 689.569115,
+      "nonTerminalAgeHours": 690.6111241666666,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 290.9327577777778,
+      "fileAgeHours": 291.9766691666667,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 220.74870916666666,
+      "nonTerminalAgeHours": 221.79071833333333,
       "needsManualRecovery": true
     },
     {
@@ -58,57 +58,10 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 681.3451436111111,
+      "fileAgeHours": 682.3890480555556,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 680.20467,
+      "nonTerminalAgeHours": 681.2466791666667,
       "needsManualRecovery": true
-    },
-    {
-      "showId": "other-bodies-off-broadway-2026",
-      "title": "Other Bodies",
-      "openingDate": "2026-11-23",
-      "file": "theater-scene--unknown.json",
-      "outletId": "theater-scene",
-      "tier": 2,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.theaterscene.net/plays/offbway-plays/other-bodies/christopher-caz/",
-      "recovery": {
-        "attempted": true,
-        "ok": false,
-        "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
-      },
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=other-bodies-off-broadway-2026 --url=https://www.theaterscene.net/plays/offbway-plays/other-bodies/christopher-caz/ --outlet=theater-scene   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2026-12-08T22:12:35.476Z",
-      "fileAgeHours": 0.9436841666666667,
-      "gapSeenAt": "2026-12-08T23:09:13.114Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
-    },
-    {
-      "showId": "candide-regional-2026",
-      "title": "Candide",
-      "openingDate": "2026-11-22",
-      "file": "theatermania--unknown.json",
-      "outletId": "theatermania",
-      "tier": 2,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.theatermania.com/news/review-patti-lupone-cant-make-the-garden-grow-in-candide_1861504/",
-      "recovery": {
-        "attempted": false,
-        "reason": "circuit-breaker:daily-global-cap"
-      },
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=candide-regional-2026 --url=https://www.theatermania.com/news/review-patti-lupone-cant-make-the-garden-grow-in-candide_1861504/ --outlet=theatermania   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2026-12-08T22:12:23.535Z",
-      "fileAgeHours": 0.9470747222222222,
-      "gapSeenAt": "2026-12-08T23:09:13.114Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
     }
   ],
   "contradictions": []
