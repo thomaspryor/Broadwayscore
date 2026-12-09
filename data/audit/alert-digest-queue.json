@@ -1596,7 +1596,7 @@
   {
     "conditionKey": "land-preexisting:lint-workflows::lint-committed-pii",
     "title": "Test red on main: lint-committed-pii",
-    "description": "lint-workflows::lint-committed-pii fails on origin/main itself (lint-workflows), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8941-retire. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48205991026",
+    "description": "lint-workflows::lint-committed-pii fails on origin/main itself (lint-workflows), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-7049-list-long-word. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48206063044",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -1615,9 +1615,9 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48205991026"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48206063044"
       }
     ],
-    "queuedAt": "2026-12-09T02:35:48.312Z"
+    "queuedAt": "2026-12-09T02:43:29.723Z"
   }
 ]
