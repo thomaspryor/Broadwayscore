@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T07:00:51.786Z",
+  "generatedAt": "2026-12-09T07:58:24.059Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -142,7 +142,15 @@
     },
     {
       "outletId": "this-week-in-new-york",
-      "error": "HTTP 503 for https://twi-ny.com/feed/"
+      "error": "HTTP 403 for https://twi-ny.com/feed/"
+    },
+    {
+      "outletId": "london-unattached",
+      "error": "HTTP 401 for https://www.london-unattached.com/feed/"
+    },
+    {
+      "outletId": "musical-theatre-review",
+      "error": "HTTP 401 for https://musicaltheatrereview.com/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -157,9 +165,9 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1141,
+  "itemsScanned": 1121,
   "matchedGaps": 7,
-  "possibleGaps": 4,
+  "possibleGaps": 5,
   "gaps": [
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -232,6 +240,15 @@
       "url": "https://standard.co.uk/culture/theatre/global-majority-review-bush-theatre-b1307654.html",
       "headline": "Global Majority at Bush Theatre: Polished, hectic and provoking",
       "publishDate": null
+    },
+    {
+      "showId": "hole-off-broadway-2026",
+      "title": "Hole!",
+      "level": "possible",
+      "outletId": "stageandcinema",
+      "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
+      "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
+      "publishDate": "2026-12-08"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
