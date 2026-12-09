@@ -174,7 +174,7 @@ test('e2e from an app-repo cwd: a closing that trips only non-stall gates passes
     { type: 'assistant', timestamp: ts(1), message: { role: 'assistant', content: [{ type: 'tool_use', id: 't9', name: 'mcp__claude-code-remote__send_message', input: { session_id: '@parent', message: 'REPORT-BACK BRO-6854: landed abc' } }] } },
     { type: 'user', timestamp: ts(1), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't9', content: 'ok', is_error: false }] } },
   ];
-  const offer = 'Landed. Say the word and I will run Boston.\n\nSAFE TO ARCHIVE — done';
+  const offer = 'Landed. Want me to run Boston?\n\nSAFE TO ARCHIVE — done';
   const r = stopThroughApp(offer, {}, report);
   assert.equal(r.status, 0, r.stderr + r.stdout);
   // control: the full chain (no VE_ONLY_CODES) does block this closing, so the pass above is the mode's doing

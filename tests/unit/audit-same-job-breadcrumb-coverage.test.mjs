@@ -602,7 +602,7 @@ test('auditRepo against the real repo: zero same-job breadcrumb gaps (full resul
   const { gaps } = auditRepo({
     workflowDir: path.join(repoRoot, '.github/workflows'),
     scriptsDir: path.join(repoRoot, 'scripts'),
-    protectedFields: PROTECTED_FIELDS,
+    protectedFields: [...PROTECTED_FIELDS, ...ACTION_EXTRA_PROTECTED], // the CLI's full field set
     breadcrumbKeys: new Set(Object.keys(CLEAR_BREADCRUMBS)),
   });
   assert.deepEqual(gaps, [], `same-job breadcrumb gaps (add a CLEAR_BREADCRUMBS entry in scripts/lib/review-write-guard.js, or '# breadcrumb-coverage-ok: <reason>' in the workflow): ${JSON.stringify(gaps)}`);
