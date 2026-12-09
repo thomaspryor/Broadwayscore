@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { resolveIngestPublishDate } = require('./ingest-publish-date.js');
+const { resolveIngestPublishDate, visiblePageDate } = require('./ingest-publish-date.js');
 
 const URL_ = 'https://www.thewrap.com/a-few-good-men-broadway-review-sean-hayes/';
 const body = (s) => `${s} ${'The production holds the courtroom tension well. '.repeat(10)}`;
@@ -98,7 +98,7 @@ test('BRO-7565: a visible page timestamp is used before any archive or listing g
     <body><article><p>By Julia Kinion</p><p>Nov. 21, 2026 1:41 p.m.</p><p>${'Purpose weighs faith and legacy. '.repeat(12)}</p></article></body></html>`;
   const r = resolveIngestPublishDate({ html, url: 'https://dailybruin.com/2026/11/21/theater-review-purpose/', text: 'short' });
   assert.equal(r.publishDate, '2026-11-21');
-  assert.equal(r.dateSource, 'html-page');
+  assert.equal(r.dateSource, null); // the caller labels an archived copy html-archive
   assert.equal(r.from, 'page');
 });
 
@@ -113,4 +113,13 @@ test('BRO-7565: a visible page date that contradicts the URL date path is refuse
   const html = `<html><body><article><p>By Julia Kinion</p><p>Nov. 23, 2026 1:41 p.m.</p><p>${'Review text. '.repeat(20)}</p></article></body></html>`;
   const r = resolveIngestPublishDate({ html, url: 'https://dailybruin.com/2026/11/21/theater-review-purpose/', text: 'short' });
   assert.equal(r.publishDate, null);
+});
+
+test('BRO-7565: visible-page step matches a month-only URL path and ignores a related-article meta date', () => {
+  const body = `<article><p>By A Critic</p><p>July 9, 2025</p><p>${'A review of the show. '.repeat(12)}</p></article>`;
+  const html = `<html><head><meta itemprop="datePublished" content="2024-01-02"></head><body>${body}</body></html>`;
+  // The related-article meta (2024-01-02) must not win; the article dateline does.
+  assert.equal(visiblePageDate(html, 'https://x.blogspot.com/2025/07/review.html'), '2025-07-09');
+  assert.equal(visiblePageDate(html, 'https://x.blogspot.com/2025/08/review.html'), null);
+  assert.equal(visiblePageDate(html, 'https://example.com/review/'), '2025-07-09');
 });

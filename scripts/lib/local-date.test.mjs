@@ -124,3 +124,9 @@ test('BRO-7565: a local stamp for a different instant (an updated time) is not a
   assert.equal(localTwinDate(Date.parse('2025-07-10T04:52:10Z'), pageOffsetStamps('x 2025-07-09T23:52:10-05:00 y 2025-07-10T00:52:10-04:00')), null); // twins disagree: abstain
   assert.deepEqual(pageOffsetStamps('2025-07-10T04:52:10+00:00 2025-07-10T04:52:10+0000'), []); // UTC is not a local print
 });
+
+test('BRO-7565: a midnight-UTC stamp with a page twin takes the twin day (8pm EDT post)', () => {
+  const twins = pageOffsetStamps('<time datetime="2025-07-09T20:00:00-04:00">');
+  assert.equal(publishedStampToLocalDate('2025-07-10T00:00:00+00:00', 'https://example.com/x', { twins }), '2025-07-09');
+  assert.equal(publishedStampToLocalDate('2025-07-10T00:00:00+00:00', 'https://example.com/x', {}), '2025-07-10');
+});

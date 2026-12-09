@@ -82,15 +82,19 @@ function headlineVenueDate(html, { showTitle = null, showVenue = null, showOpeni
   return String(showOpeningDate).slice(0, 10);
 }
 
-const PAGE_SCOPED_METHODS = new Set(['meta', 'html-dateline-element', 'html-dateline-timestamp', 'html-dateline-byline', 'html-dateline-label']);
-/** BRO-7565: a page-scoped visible/meta date that does not contradict the URL's date path, or null. */
+/**
+ * BRO-7565: the article's own visible dateline (comment, related-post and site-header blocks stripped), or null.
+ * Never a page-wide first match (meta, <time>, JSON-LD): those can be a related article's date. Refused when
+ * the URL's date path (day, month or year) disagrees; the URL is never the source of the date.
+ */
 function visiblePageDate(html, url) {
-  const r = require('./html-publish-date').extractPublishDateDetailed(html, url);
-  if (!r || !PAGE_SCOPED_METHODS.has(r.method)) return null;
-  if (r.date < '2000-01-01' || r.date > new Date().toISOString().slice(0, 10)) return null;
+  const r = require('./html-publish-date').fromVisibleDateline(html);
+  const date = r && typeof r === 'object' ? r.date : r;
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  if (date < '2000-01-01' || date > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) return null;
   const u = url ? extractDateFromUrl(url) : null;
-  const urlDate = u && typeof u === 'object' ? u.date : u;
-  return urlDate && urlDate !== r.date ? null : r.date;
+  const urlDate = u && typeof u === 'object' ? (u.date || (u.yearOnly ? String(u.yearOnly) : null)) : u;
+  return urlDate && !date.startsWith(urlDate) ? null : date;
 }
 
 function resolveIngestPublishDate({ publishDateArg = null, html = null, url, text = null, stagePublishDate = null, showOpeningDate = null, showTitle = null, showVenue = null, otherVenues = [] } = {}) {
@@ -119,7 +123,7 @@ function resolveIngestPublishDate({ publishDateArg = null, html = null, url, tex
   // a showtime), and a date that disagrees with the URL's own date path is refused, not stored.
   if (html && fallback.reason !== 'body-url-conflict') {
     const visible = visiblePageDate(html, url);
-    if (visible) return { publishDate: visible, dateSource: 'html-page', from: 'page' };
+    if (visible) return { publishDate: visible, dateSource: null, from: 'page' }; // caller labels an archived copy html-archive
   }
   // body-url-conflict: neither date wins; the rebuild's backfill settles it (BRO-5351).
   return { publishDate: null, dateSource: null, from: null, reason: fallback.reason };

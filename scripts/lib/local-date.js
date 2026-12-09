@@ -106,10 +106,10 @@ function pageOffsetStamps(html) {
   return out;
 }
 
-/** The local date of the page's own offset stamp for the same instant (within 2 minutes), or null; null when twins disagree. */
+/** The local date of the page's own offset stamp for the same instant (same second), or null; null when twins disagree. */
 function localTwinDate(utcMs, twins) {
   if (!Array.isArray(twins) || !twins.length || !Number.isFinite(utcMs)) return null;
-  const dates = new Set(twins.filter((t) => Math.abs(t.ms - utcMs) <= 120000).map((t) => t.date));
+  const dates = new Set(twins.filter((t) => Math.abs(t.ms - utcMs) < 1000).map((t) => t.date));
   return dates.size === 1 ? [...dates][0] : null;
 }
 
@@ -133,10 +133,14 @@ function publishedStampToLocalDate(raw, url, opts = {}) {
     const zone = iso[3];
     if (!zone) return iso[1]; // zone-less: a local wall-clock stamp
     if (!/^(Z|[+-]00(?::?00)?)$/i.test(zone)) return iso[1]; // explicit local offset
-    if (/^0?0:00(?::00(?:\.0+)?)?$/.test(iso[2])) return iso[1]; // midnight UTC = a date-only value
     const hhmmss = iso[2].replace(/^(\d):/, '0$1:');
     const instant = new Date(`${iso[1]}T${hhmmss.length === 5 ? hhmmss + ':00' : hhmmss}Z`);
-    return localTwinDate(instant.getTime(), opts && opts.twins) || localDateString(instant, tzName); // twins read only here (may be a lazy getter)
+    // The page printing this same instant with its own offset beats every guess, midnight included
+    // (a post scheduled for 8pm EDT is 00:00Z next day). Twins are read only here (may be a lazy getter).
+    const twin = localTwinDate(instant.getTime(), opts && opts.twins);
+    if (twin) return twin;
+    if (/^0?0:00(?::00(?:\.0+)?)?$/.test(iso[2])) return iso[1]; // midnight UTC = a date-only value
+    return localDateString(instant, tzName);
   }
   const parsed = new Date(s);
   if (Number.isNaN(parsed.getTime())) return null;

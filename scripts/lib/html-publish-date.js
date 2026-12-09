@@ -376,6 +376,7 @@ module.exports = {
   resolveMissingPublishDate,
   extractPublishDateFromHtml,
   extractPublishDateDetailed,
+  fromVisibleDateline,
   normalizeExtractedDate,
   parseWrittenDate,
 };
