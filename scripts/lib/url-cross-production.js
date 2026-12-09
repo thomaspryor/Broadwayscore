@@ -163,7 +163,7 @@ function sameShowTitle(a, b) {
  * @returns {boolean}
  */
 function existingCopyYieldsUrl(existingData) {
-  const { shouldSkipWrongProductionAudit, wrongShowExplicitlyCleared } = require('./review-guards');
+  const { shouldSkipWrongProductionAudit } = require('./review-guards');
   const d = existingData;
   if (!d || typeof d !== 'object') return false;
   if (d.contentTier === 'invalid'
@@ -171,9 +171,6 @@ function existingCopyYieldsUrl(existingData) {
     || d.incompleteReason === 'wrong_content'
     || d.incompleteReason === 'scraper_garbage'
     || (d.contentVerification && d.contentVerification.wrongArticle === true)) return true;
-  // BRO-7756: an ensemble wrong_show rejection (hard flag not applied, e.g.
-  // ob-exempt) disowns the copy too, unless a person cleared it.
-  if (d.rejectionReason === 'wrong_show' && !wrongShowExplicitlyCleared(d)) return true;
   const disowned = d.wrongProduction === true || d.rejectionReason === 'wrong_production';
   // A person cleared or overrode the verdict: the copy stays the URL's owner.
   return disowned && !shouldSkipWrongProductionAudit(d);

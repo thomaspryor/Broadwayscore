@@ -76,17 +76,19 @@ function _isBlockingOwnerCopy(data, showId = null, filePath = null) {
 // owner and block the correct show (the NYSR PAC NYC "A Christmas Carol"
 // review sat under the Players Theatre musical and was refused under
 // a-christmas-carol-off-broadway-2026 as cross-show-url-owned). Non-blocking
-// ONLY when the canonical includability check agrees it is excluded from its
-// own show; unknown show, missing path or a throwing check fail closed
-// (still blocking), the old behaviour.
+// ONLY when the canonical exclusion reason IS that rejection
+// (explainExclusion === 'rejectionReason'): a copy excluded for some other
+// reason (syndication secondary, date window) while a person overrode the
+// rejection keeps its URL. Unknown show, missing path or a throwing check
+// fail closed (still blocking), the old behaviour.
 function _isEnsembleRejectedAndExcluded(data, showId, filePath) {
   if (data.rejectionReason !== 'wrong_show' && data.rejectionReason !== 'wrong_production') return false;
   if (!showId || !filePath) return false;
   const show = _showMeta(showId);
   if (!show) return false;
   try {
-    const { isIncludableForRebuild } = require('./review-guards');
-    return isIncludableForRebuild(data, show, filePath) === false;
+    const { explainExclusion } = require('./review-guards');
+    return explainExclusion(data, show, filePath) === 'rejectionReason';
   } catch {
     return false;
   }

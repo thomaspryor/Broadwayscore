@@ -16,7 +16,6 @@ const {
   _isBlockingOwnerCopy, _isLiveSameShowCopy, findCrossShowOwners, shouldBlockCrossShowCreate,
   _resetUrlOwnershipIndex, _setShowsForTest, recordUrlOwner, buildUrlOwnershipIndex,
 } = require('./url-ownership.js');
-const { existingCopyYieldsUrl } = require('./url-cross-production.js');
 
 const URL_ = 'https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/';
 const MUSICAL = {
@@ -104,9 +103,8 @@ test('recordUrlOwner indexes a rejected+excluded create as non-blocking', () => 
   }
 });
 
-test('gather path cousin: existingCopyYieldsUrl yields on a wrong_show rejection unless a person cleared it', () => {
-  const ws = { ...base(), rejectionReason: 'wrong_show' };
-  assert.equal(existingCopyYieldsUrl(ws), true);
-  assert.equal(existingCopyYieldsUrl({ ...ws, wrongShowOverride: true }), false);
-  assert.equal(existingCopyYieldsUrl(base()), false);
+test('excluded for another reason while a person overrode the rejection: keeps the URL', () => {
+  // rejection waived (wrongProductionOverride) but the copy is a syndication duplicate
+  const d = { ...rejected(), wrongProductionOverride: true, duplicateTextOf: undefined, isSyndicatedDuplicate: true };
+  assert.equal(_isBlockingOwnerCopy(d, MUSICAL.id, fp(MUSICAL.id)), true);
 });
