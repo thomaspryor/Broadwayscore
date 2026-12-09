@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
 import Link from 'next/link';
 import type { ShowCommercial, RecoupmentTrend, ClosingOutlook } from '@/lib/data-types';
@@ -206,6 +206,7 @@ function TrendIndicator({ trend }: { trend: RecoupmentTrend }) {
 
 export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross, showStatus, allTimeGross, breakEvenCard = null, closingDate, closingExtensions, closingExtensionCount, closingOutlook = null }: BizBuzzCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const detailsId = useId();
   void showTitle;
 
   // Don't render if we have no useful data
@@ -564,14 +565,15 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
           <div>
             <button
               onClick={() => setIsExpanded(!isExpanded)}
+              aria-expanded={isExpanded}
+              aria-controls={detailsId}
               className="flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors"
             >
               <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
               {isExpanded ? 'Hide details' : 'Show details'}
             </button>
 
-            {isExpanded && (
-              <div className="mt-3 p-3 rounded-lg bg-surface-overlay border border-white/5">
+            <div id={detailsId} hidden={!isExpanded} className="mt-3 p-3 rounded-lg bg-surface-overlay border border-white/5">
                 {notesText && (
                   <p className="text-sm text-gray-400 leading-relaxed mb-2">
                     {notesText}
@@ -588,8 +590,7 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
                     Weekly cost source: <SourceText text={weeklyCostSourceText} />
                   </p>
                 )}
-              </div>
-            )}
+            </div>
           </div>
         )}
         {/* Confidence label: how firmly to read the recoupment line above */}
