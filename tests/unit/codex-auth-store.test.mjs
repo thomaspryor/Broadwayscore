@@ -9,8 +9,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { makeTmpDir } = require('../lib/tmpdir-for-tests.js');
-const linearPath = require.resolve('../lib/linear-client.js');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+const linearPath = require.resolve('../../scripts/lib/linear-client.js');
 
 const OLD = JSON.stringify({ auth_mode: 'chatgpt', last_refresh: '2026-10-05T00:00:00Z', tokens: { id_token: 'old' } });
 const NEW = JSON.stringify({ auth_mode: 'chatgpt', last_refresh: '2026-10-06T00:00:00Z', tokens: { id_token: 'new' } });
@@ -34,8 +34,8 @@ function setup() {
       createComment: async (_issueId, body) => { comments.push({ id: `c${comments.length}`, body }); },
     },
   };
-  delete require.cache[require.resolve('./auth-store.js')];
-  const store = require('./auth-store.js');
+  delete require.cache[require.resolve('../../scripts/codex/auth-store.js')];
+  const store = require('../../scripts/codex/auth-store.js');
   const quiet = async (cmd) => { const log = console.log; console.log = () => {}; try { return await store.run(cmd); } finally { console.log = log; } };
   return { home, comments, store, quiet };
 }
