@@ -29,5 +29,8 @@ test('ReviewsList wires the helpers into the button', () => {
   assert.match(src, /moreButtonLabel\(moreState/);
   assert.match(src, /shouldStartMoreLoad\(moreState\)/);
   assert.match(src, /setMoreState\('idle'\); \}, \[moreKey\]/, 'stale loading/error resets when the data key changes');
-  assert.match(src, /setMoreState\(ok \|\| moreKeyRef\.current !== moreKey \? 'idle' : 'error'\)/);
+  // BRO-9037: a late answer for an old key must not touch the new state; success clears, failure shows the retry label.
+  assert.match(src, /if \(moreKeyRef\.current !== moreKey\) return;\s*setMoreState\(ok \? 'idle' : 'error'\)/);
+  assert.match(src, /if \(rest\) setMoreState\('idle'\); \}, \[rest\]/, 'a prefetch that fills the list drops a stale error label');
+  assert.match(src, /id="reviews-list"/, 'aria-controls="reviews-list" must point at an element');
 });
