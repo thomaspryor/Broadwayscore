@@ -229,8 +229,9 @@ test('asking session: prefers the comment carrying the DECISION NEEDED block, sk
     { createdAt: '2026-11-03', body: `Emailed the owner this decision with answer buttons.\n<!-- session: https://claude.ai/code/session_EMAILER -->` },
     { createdAt: '2026-11-04', body: 'Claimed by a session on Toms-Mac at now' },
   ];
-  assert.equal(findAskingSessionUrl(comments), S2);
-  assert.equal(findAskingSessionUrl(comments.slice(0, 1)), S1);
+  const opts = { now: '2026-11-05' };
+  assert.equal(findAskingSessionUrl(comments, opts), S2);
+  assert.equal(findAskingSessionUrl(comments.slice(0, 1), opts), null, 'BRO-8931: a bare Claimed-by never links');
 });
 
 test('asking session: null when none is known', () => {
@@ -249,13 +250,14 @@ test('email renders the session link only when found, always the paths line', ()
   assert.doesNotMatch(c, /evil\.example/);
 });
 
-test('asking session: the latest session comment wins when no comment holds the block; "no DECISION NEEDED here" is not a block', () => {
+test('asking session: no fallback to the latest session comment; "no DECISION NEEDED here" is not a block', () => {
+  const opts = { now: '2026-11-05' };
   const comments = [
     { createdAt: '2026-11-01', body: `Session report (paused)\n<!-- session: ${S1} -->` },
     { createdAt: '2026-11-02', body: `Claimed by ${S2} at later` },
   ];
-  assert.equal(findAskingSessionUrl(comments), S2);
-  assert.equal(findAskingSessionUrl([{ createdAt: '1', body: `no DECISION NEEDED here <!-- session: ${S2} -->` }, { createdAt: '2', body: `DECISION NEEDED: q <!-- session: ${S1} -->` }]), S1);
+  assert.equal(findAskingSessionUrl(comments, opts), null);
+  assert.equal(findAskingSessionUrl([{ createdAt: '2026-11-01', body: `no DECISION NEEDED here <!-- session: ${S2} -->` }, { createdAt: '2026-11-02', body: `DECISION NEEDED: q <!-- session: ${S1} -->` }], opts), S1);
 });
 
 test('roundup rows carry the session link only when known', () => {

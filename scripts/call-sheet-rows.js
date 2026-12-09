@@ -77,7 +77,7 @@ function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Da
       recommendation: card.recommendation || null,
       defaultLine: card.defaultLine || null,
       cardUrl: d.url || issue.url || null,
-      sessionUrl: findAskingSessionUrl(comments),
+      sessionUrl: findAskingSessionUrl(comments, { now }),
       actionLink: d.actionLink || null,
       priority: d.priority,
       createdAt: d.createdAt,

@@ -15,19 +15,34 @@ function sessionUrlOf(body, withKind = false) {
   return withKind ? { url: m[0], isReport: Boolean(marker) } : m[0];
 }
 
-/** URL of the session that asked, or null. Prefers the latest session comment that itself carries the DECISION NEEDED block, else the latest session comment. */
-function findAskingSessionUrl(comments = []) {
+// BRO-8931: no sender can call get_session, so "is the asking session still alive" cannot be read.
+// A session that asked more than this long ago is probably archived (the owner cannot type into it),
+// so the link is dropped rather than sent dead. Named so the stand-in is easy to find and tune.
+const ASKING_SESSION_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
+// The comment must START with the block (a session marker line may come first); a quote mid-body does not count.
+const DECISION_BLOCK_RE = /^\s*(?:<!--.*?-->\s*)*(?:\*\*)?DECISION NEEDED:/i;
+
+/**
+ * URL of the session that asked, or null. Only a comment that itself carries the DECISION NEEDED block and a
+ * `<!-- session: URL -->` marker counts (the writer is a live session). No latest-comment or `Claimed by`
+ * fallback: those pick idle board-worker runs. Returns null when that comment is older than
+ * ASKING_SESSION_MAX_AGE_MS (stand-in for "probably archived"). opts.now overrides the clock.
+ */
+function findAskingSessionUrl(comments = [], opts = {}) {
+  const nowMs = opts.now ? new Date(opts.now).getTime() : Date.now();
   const sorted = [...comments].filter((c) => c && c.body).sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  // The latest DECISION NEEDED comment is the live ask: if it has no session marker, an older ask's session is not its.
   let latest = null;
-  let withBlock = null;
   for (const c of sorted) {
+    if (!DECISION_BLOCK_RE.test(String(c.body))) continue;
     const hit = sessionUrlOf(c.body, true);
-    if (!hit) continue;
-    latest = hit.url;
-    if (/^\s*(?:\*\*)?DECISION NEEDED:/im.test(c.body)) withBlock = hit.url;
+    latest = hit && hit.isReport ? { url: hit.url, createdAt: c.createdAt } : null;
   }
-  // No block in a comment: the most recently active session knows the card's state best.
-  return withBlock || latest;
+  if (!latest) return null;
+  // Fail closed: an undated comment or an unreadable clock cannot prove the session is fresh.
+  const at = latest.createdAt ? new Date(latest.createdAt).getTime() : NaN;
+  if (!Number.isFinite(at) || !Number.isFinite(nowMs) || nowMs - at > ASKING_SESSION_MAX_AGE_MS) return null;
+  return latest.url;
 }
 
 const SESSION_URL_STRICT = /^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9_-]+$/;
@@ -35,9 +50,9 @@ const SESSION_URL_STRICT = /^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9_-]+$
 function isSessionUrl(url) { return typeof url === 'string' && SESSION_URL_STRICT.test(url); }
 
 /** Session URL for an issue shaped like the digest's rows (comments.nodes), or null. */
-function askingSessionUrlOfIssue(issue) {
+function askingSessionUrlOfIssue(issue, opts = {}) {
   // Fail soft: a bad comment shape must cost the owner one link, never the whole digest section.
-  try { return findAskingSessionUrl(((issue && issue.comments && issue.comments.nodes) || [])); } catch { return null; }
+  try { return findAskingSessionUrl(((issue && issue.comments && issue.comments.nodes) || []), opts); } catch { return null; }
 }
 
-module.exports = { findAskingSessionUrl, sessionUrlOf, isSessionUrl, askingSessionUrlOfIssue };
+module.exports = { ASKING_SESSION_MAX_AGE_MS, findAskingSessionUrl, sessionUrlOf, isSessionUrl, askingSessionUrlOfIssue };

@@ -120,7 +120,7 @@ function buildAwaitingOwnerRows(issues, { now = new Date(), secret = process.env
         cardUrl: issue.url,
         decision: decision || null,
         answerButtons: answerButtonsFor(issue, { secret, now: now.getTime() }),
-        sessionUrl: require('./owner-decision-session-link.js').askingSessionUrlOfIssue(issue), // BRO-8921
+        sessionUrl: require('./owner-decision-session-link.js').askingSessionUrlOfIssue(issue, { now }), // BRO-8921
         detail: stale
           ? `⚠ Waiting on your approval — ${ageLabel} (stale)`
           : ageLabel

@@ -17,7 +17,7 @@ const card = (id, comments, createdAt = '2026-12-06T00:00:00Z') => ({
   identifier: id, title: `DECISION NEEDED: ${id}`, url: `https://linear.app/x/issue/${id}`, createdAt, description,
   comments: { nodes: comments },
 });
-const withSession = [{ body: `Claimed by ${SESSION}\nworking on it`, createdAt: '2026-12-06T01:00:00Z' }];
+const withSession = [{ body: `DECISION NEEDED: Keep the rule?\n<!-- session: ${SESSION} -->`, createdAt: '2026-12-06T01:00:00Z' }];
 
 test('isSessionUrl accepts only plain claude.ai/code/session_ URLs', () => {
   assert.equal(isSessionUrl(SESSION), true);
@@ -74,14 +74,14 @@ test('an item with a session but no card URL and no answer buttons still shows t
   assert.ok(html.includes(`href="${SESSION}"`));
 });
 
-test('session choice: the comment that carries the DECISION NEEDED block wins, then the latest session comment', () => {
+test('session choice: only the comment carrying the DECISION NEEDED block and a session marker counts (BRO-8931)', () => {
   const A = 'https://claude.ai/code/session_AAAA';
   const B = 'https://claude.ai/code/session_BBBB';
-  const C = 'https://claude.ai/code/session_CCCC';
-  const asked = { body: `<!-- session: ${A} -->\nDECISION NEEDED: Keep the rule?`, createdAt: '2026-12-01T00:00:00Z' };
-  const laterWorker = { body: `Claimed by ${B}`, createdAt: '2026-12-05T00:00:00Z' };
-  assert.equal(askingSessionUrlOfIssue(card('BRO-20', [laterWorker, asked])), A, 'asking comment beats a later worker claim, whatever the order Linear returned');
-  assert.equal(askingSessionUrlOfIssue(card('BRO-21', [{ body: `Claimed by ${A}`, createdAt: '2026-12-01T00:00:00Z' }, { body: `Claimed by ${C}`, createdAt: '2026-12-04T00:00:00Z' }])), C, 'no block: latest session comment');
+  const asked = { body: `<!-- session: ${A} -->\nDECISION NEEDED: Keep the rule?`, createdAt: '2026-12-05T00:00:00Z' };
+  const laterWorker = { body: `Claimed by ${B}`, createdAt: '2026-12-06T00:00:00Z' };
+  const opts = { now: NOW };
+  assert.equal(askingSessionUrlOfIssue(card('BRO-20', [laterWorker, asked]), opts), A, 'asking comment beats a later worker claim, whatever the order Linear returned');
+  assert.equal(askingSessionUrlOfIssue(card('BRO-21', [{ body: `Claimed by ${A}`, createdAt: '2026-12-05T00:00:00Z' }]), opts), null, 'a bare Claimed-by is a worker run, no link');
 });
 
 test('batch and robot comments never supply the link, even when they contain a session URL', () => {

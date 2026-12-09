@@ -37,7 +37,7 @@ test('only cards waiting on the owner become rows', () => {
 });
 
 test('a row links the card and the session that asked the decision', () => {
-  const [row] = buildRows([decisionCard]);
+  const [row] = buildRows([decisionCard], { now: Date.parse('2026-11-05T00:00:00Z') });
   assert.equal(row.id, 'c-bro-1');
   assert.equal(row.cardUrl, 'https://linear.app/x/issue/BRO-1');
   // The comment carrying the DECISION NEEDED block wins; batch-sender comments are skipped.
@@ -90,7 +90,7 @@ test('a decision card with a full comment page is re-read whole; other cards are
   const asked = [];
   const out = await deepenComments([busy, busyPlain], async (ids) => { asked.push(...ids); return new Map([['BRO-1', decisionCard.comments.nodes]]); }, 'BRO');
   assert.deepEqual(asked, ['BRO-1']);
-  assert.equal(buildRows(out)[0].sessionUrl, 'https://claude.ai/code/session_01BBB');
+  assert.equal(buildRows(out, { now: Date.parse('2026-11-05T00:00:00Z') })[0].sessionUrl, 'https://claude.ai/code/session_01BBB');
 });
 
 test('open issues are read across pages, and a runaway list is refused rather than cut short', async () => {
