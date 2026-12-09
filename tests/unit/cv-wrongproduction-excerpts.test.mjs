@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-const { snippets } = createRequire(import.meta.url)('../../scripts/cv-wrongproduction-excerpts.js');
+const { snippets } = createRequire(import.meta.url)('../../scripts/lib/cv-wrongproduction-excerpts.js');
 
 test('BRO-9038: snippets return windows around venue wording, spaced apart', () => {
   const t = 'x'.repeat(50) + ' at the Off-Broadway venue ' + 'y'.repeat(600) + ' the West End transfer ' + 'z'.repeat(50);
@@ -26,7 +26,7 @@ test('BRO-9038: the CLI prints lede, reasoning and snippets, and fails loudly on
   fs.mkdirSync(path.join(d, 'demo-1'));
   const body = 'A fine review of the show. '.repeat(20) + 'It first ran in the West End before this run. ' + 'pad '.repeat(50);
   fs.writeFileSync(path.join(d, 'demo-1', 'a.json'), JSON.stringify({ fullText: body, publishDate: '2026-01-02', contentVerification: { wrongProduction: true, confidence: 'high', reasoning: 'marker-reason' } }));
-  const run = (args, env = {}) => spawnSync('node', ['scripts/cv-wrongproduction-excerpts.js', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, AUDIT_PATH: audit, REVIEW_TEXTS_DIR: d, ...env } });
+  const run = (args, env = {}) => spawnSync('node', ['scripts/lib/cv-wrongproduction-excerpts.js', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, AUDIT_PATH: audit, REVIEW_TEXTS_DIR: d, ...env } });
   const r = run(['demo-1']);
   assert.equal(r.status, 1, 'one file is missing so the run must not exit 0');
   assert.match(r.stdout, /marker-reason/);

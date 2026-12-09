@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 'use strict';
 // BRO-9038..9042: compact excerpts for triaging CV.wrongProduction hits. Cloud sessions have no
-// review-texts, so run this through `node scripts/cloud-run-script.js --review-texts scripts/cv-wrongproduction-excerpts.js <showId...>`.
+// review-texts, so run this through `node scripts/cloud-run-script.js --review-texts scripts/lib/cv-wrongproduction-excerpts.js <showId...>`.
 // Prints, per hit file: outlet/critic/date, the verifier's reasoning, the lede, and short snippets around
 // Broadway / West End / venue wording, so a human can say false positive or genuinely another production.
 // Never writes anything. Output stays private (sealed run output); do not paste it into Linear or a plan.
 const fs = require('fs');
 const path = require('path');
 
-const AUDIT = process.env.AUDIT_PATH || path.join(__dirname, '..', 'data', 'audit', 'cv-wrongproduction-lifetime.json'); // env override: tests only
-const TEXTS = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 'review-texts');
+const AUDIT = process.env.AUDIT_PATH || path.join(__dirname, '..', '..', 'data', 'audit', 'cv-wrongproduction-lifetime.json'); // env override: tests only
+const TEXTS = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', '..', 'data', 'review-texts');
 // Venue-specific wording only. Generic words (theatre, tour, previews, revival) match nearly every review and crowd out the real evidence.
 const SNIP_RE = /\b(off-?broadway|west end|broadway|london|transfer(?:red)?|original (?:cast|production)|national tour|touring production|regional production)\b/ig;
 
