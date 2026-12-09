@@ -929,3 +929,47 @@ test('waitForLaunchOutcome: seed probe is never asked without a signature, a liv
   assert.equal(healthy.res.action, 'ok');
   assert.equal(healthy.seedCalls.length, 0);
 });
+
+// BRO-2885 end-to-end: a REAL process named claude, started with the seed the
+// way buildLaunchCommand passes it ("$(cat seedFile)", multi-line), and the
+// REAL ps-based seed probe (probes.seedProcessAlive left unstubbed). Only cmux
+// (tag) and the wrapper probe are faked. Also proves an unrelated seed — whose
+// text sits in THIS test process's own argv-free memory, not a claude argv —
+// is not matched.
+test('waitForLaunchOutcome: real process table, real seed probe (BRO-2885 e2e)', { skip: process.platform === 'win32' }, async () => {
+  const { spawn, spawnSync } = await import('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro2885-'));
+  const bin = path.join(dir, 'claude');
+  fs.writeFileSync(bin, '#!/bin/sh\nsleep 30\n', { mode: 0o755 });
+  const seed = `[#BRO-2885-E2E-${process.pid}] Real ps seed signature check line\nWork on this card as this session focus.\nthird line\n`;
+  const child = spawn(bin, ['--model', 'sonnet', '--dangerously-skip-permissions', seed.replace(/\n+$/, '')], { stdio: 'ignore' });
+  try {
+    // Wait until the shim is visible in ps (spawn returns before exec).
+    for (let i = 0; i < 50; i += 1) {
+      const r = spawnSync('ps', ['-ww', '-o', 'command=', '-p', String(child.pid)], { encoding: 'utf8' });
+      if ((r.stdout || '').includes('BRO-2885-E2E')) break;
+      spawnSync('sleep', ['0.1']);
+    }
+    const run = s => { let t = 0; return waitForLaunchOutcome({
+      ws: { ref: 'workspace:2885' }, marker: 'bsc-cmd-2885-none.sh', attempt: 1, maxAttempts: 2,
+      injectionGraceSec: 90, slowBootCapSec: 360, seed: s,
+      probes: {
+        intervalSec: 0, now: () => { const v = t; t += 5000; return v; },
+        wrapperAlive: () => false, wrapperStarted: () => true,
+        claudeTagAlive: () => t / 1000 >= 15,
+        wake: () => {}, surfaceConfirmedMissing: () => false,
+      },
+    }); };
+    const live = run(seed);
+    assert.equal(live.action, 'ok', 'a live claude carrying this seed verifies');
+    assert.equal(live.state, STATES.REGISTERED);
+    assert.equal(live.seedProcessAlive, true);
+    const other = run(`[#BRO-2885-E2E-${process.pid}-OTHER] No claude process carries this first line\nx`);
+    assert.equal(other.action, 'fail');
+    assert.equal(other.state, STATES.WRAPPER_GONE_TAG_ALIVE);
+    assert.equal(other.seedProcessAlive, false);
+  } finally {
+    child.kill('SIGKILL');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
