@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { openKeysWithPrefix, resolveOpenWithPrefix } = createRequire(import.meta.url)('./resolve-open-conditions.js');
+const req = createRequire(import.meta.url);
+const { openKeysWithPrefix, resolveOpenWithPrefix } = req('./resolve-open-conditions.js');
+const { makeTmpDir } = req('./tmpdir-for-tests.js');
 
 const ledger = { conditions: {
   'regional-promotion:validate-failed:a,b': { status: 'open' },
@@ -23,12 +25,11 @@ test('resolveOpenWithPrefix resolves each open key and reports only those that p
 });
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, chmodSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync, readFileSync, chmodSync } from 'node:fs';
 import { join } from 'node:path';
 
-test('CLI with the real router: resolves on disk, exits 0, and exits 1 when the write cannot persist', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'roc-'));
+test('CLI with the real router: resolves on disk, exits 0, and exits 1 when the write cannot persist', (t) => {
+  const dir = makeTmpDir(t, 'roc-');
   const f = join(dir, 'ledger.json');
   const seed = { conditions: { 'regional-promotion:validate-failed:x': { status: 'open', lastSeen: '2026-11-25T00:00:00Z' } } };
   writeFileSync(f, JSON.stringify(seed));
