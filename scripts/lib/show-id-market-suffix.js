@@ -68,4 +68,21 @@ function offWestEndIdFor(id) {
   return m ? `${m[1]}-off-west-end${m[2] || ''}` : null;
 }
 
-module.exports = { marketSuffixMismatch, findMarketSuffixMismatches, offWestEndIdFor };
+/**
+ * BRO-9066: the category an orphan-production spec will be written with
+ * (mirrors scripts/apply-orphan-production.js entryFrom), checked against its id.
+ * Returns null when fine, else {id, category, reason}. proposeEntry mints
+ * `-west-end-YYYY` for every West End cluster, but an Off West End row needs
+ * `-off-west-end-YYYY`, so the applier must refuse the raw proposal id.
+ */
+function orphanSpecIdProblem(spec) {
+  if (!spec || typeof spec.id !== 'string') return null;
+  const west = spec.market === 'west-end';
+  const category = west ? (spec.category || 'off-west-end') : (spec.category || 'off-broadway');
+  const hit = marketSuffixMismatch({ id: spec.id, category });
+  if (!hit) return null;
+  const fix = category === 'off-west-end' ? offWestEndIdFor(spec.id) : null;
+  return fix ? { ...hit, suggestedId: fix } : hit;
+}
+
+module.exports = { marketSuffixMismatch, findMarketSuffixMismatches, offWestEndIdFor, orphanSpecIdProblem };

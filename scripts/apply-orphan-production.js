@@ -24,6 +24,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { orphanSpecIdProblem } = require('./lib/show-id-market-suffix');
 const { createShowsWriteGuard } = require('./lib/shows-write-guard');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
@@ -83,6 +84,8 @@ if (ARGV.includes('--add')) {
   const data = guard.loadShows();
   let added = 0;
   for (const s of specs) {
+    const bad = orphanSpecIdProblem(s);
+    if (bad) { console.error(`refused: ${s.id}: ${bad.reason}${bad.suggestedId ? ` (use ${bad.suggestedId})` : ''}`); process.exit(1); }
     if (data.shows.some((x) => x.id === s.id)) { console.log(`exists: ${s.id}`); continue; }
     data.shows.push(entryFrom(s, new Set(data.shows.map((x) => x.slug))));
     added++;
