@@ -14,15 +14,41 @@ function walk(d, out = []) {
   for (const n of readdirSync(d)) {
     const p = join(d, n);
     if (statSync(p).isDirectory()) walk(p, out);
-    else if (/\.(ts|tsx)$/.test(n)) out.push(p);
+    else if (/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(n)) out.push(p);
   }
   return out;
 }
 
-test('no raw history.replaceState( calls in src/ outside safe-replace-state.ts', () => {
+// Any reference to replaceState counts (a call, `.call(`, `history['replaceState']`, an alias or a
+// destructure): each would write outside the shared budget. Comments are stripped; `//` after a ':'
+// (a URL inside a string) is not treated as a comment.
+function rawReplaceStateRefs(text) {
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  return code.split('\n').filter((l) => /\breplaceState\b|['"`]replaceState['"`]/.test(l));
+}
+
+test('no raw replaceState reference in src/ outside safe-replace-state.ts', () => {
   const offenders = walk(srcDir).filter((f) => !f.endsWith('safe-replace-state.ts'))
-    .filter((f) => /history\.replaceState\s*\(/.test(readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));
+    .filter((f) => rawReplaceStateRefs(readFileSync(f, 'utf8')).length > 0);
   assert.deepEqual(offenders, []);
+});
+
+test('the raw-reference scan catches every bypass form and skips comments', () => {
+  for (const bad of [
+    'window.history.replaceState({}, "", u);',
+    'window.history.replaceState.call(window.history, {}, "", u);',
+    "history['replaceState']({}, '', u);",
+    'const rs = history.replaceState;',
+    'const { replaceState } = window.history;',
+    'history.replaceState?.({}, "", u);',
+    'const u = "https://x.test"; history.replaceState({}, "", u);',
+  ]) assert.equal(rawReplaceStateRefs(bad).length, 1, bad);
+  for (const ok of [
+    '// window.history.replaceState is capped',
+    '/* history.replaceState(...) */',
+    'safeReplaceState(u);',
+    'replaceLocationSearch(u);',
+  ]) assert.equal(rawReplaceStateRefs(ok).length, 0, ok);
 });
 
 test('safeReplaceState caps writes under the browser limit and keeps the newest URL', async () => {

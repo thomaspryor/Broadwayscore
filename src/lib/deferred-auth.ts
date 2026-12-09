@@ -115,7 +115,8 @@ export function takeSignInParam(): string | null {
     if (!source) return null;
     const url = new URL(window.location.href);
     url.searchParams.delete('signin');
-    safeReplaceState(url.pathname + url.search + url.hash, window.history.state, { immediate: true });
+    // A failed cleanup must not open the modal: signin=1 would stay in the URL and reopen it on reload.
+    if (!safeReplaceState(url.pathname + url.search + url.hash, window.history.state, { immediate: true })) return null;
     return source;
   } catch {
     return null;
