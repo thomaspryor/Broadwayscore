@@ -554,6 +554,8 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
   moreKeyRef.current = moreKey;
   // New data (props changed or a live overlay swapped the list): drop a stale loading or error label.
   useEffect(() => { setMoreState('idle'); }, [moreKey]);
+  // The idle prefetch can fill the list after a failed click: drop the stale error label.
+  useEffect(() => { if (rest) setMoreState('idle'); }, [rest]);
   // BRO-8176 (owner 2026-11-26, option B): a revision mismatch shows no note.
   // The idle prefetch drops mismatched rows (only the inline rows show); a
   // click retries the fetch and, if it is still mismatched, uses the newest
@@ -618,7 +620,7 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
   const hiddenCount = totalCount - initialCount;
 
   return (
-    <div className="space-y-2" role="feed" aria-label="Critic reviews" data-testid="reviews-list">
+    <div id="reviews-list" className="space-y-2" role="feed" aria-label="Critic reviews" data-testid="reviews-list">
       {/* Without JavaScript there is no "more" button, so show quotes whole. */}
       <noscript hidden dangerouslySetInnerHTML={{ __html: '<style>[data-testid="review-quote"]{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}</style>' }} />
       {totalCount > 3 && (
@@ -672,7 +674,9 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
             if (!shouldStartMoreLoad(moreState)) return;
             setMoreState('loading');
             ensureMore().then(ok => {
-              setMoreState(ok || moreKeyRef.current !== moreKey ? 'idle' : 'error');
+              // Props changed mid-flight: the reset effect owns the state now, so a late answer must not touch it.
+              if (moreKeyRef.current !== moreKey) return;
+              setMoreState(ok ? 'idle' : 'error');
               if (ok) setIsExpanded(true);
             });
           }}
