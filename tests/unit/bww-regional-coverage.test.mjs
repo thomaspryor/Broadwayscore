@@ -1,4 +1,5 @@
 // BRO-7683: BroadwayWorld local-review coverage audit + the add step for the US city hubs.
+// LIVE-DATA-LANE: reads data/city-hubs.json (hub slugs must be in the BWW coverage list). Runs in check-corpus-drift.yml, not test.yml blocking batch.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
