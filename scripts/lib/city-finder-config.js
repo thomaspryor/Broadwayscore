@@ -24,6 +24,7 @@ const FINDERS = {
     key: 'san-diego',
     bwwRegion: 'san-diego',
     state: 'CA',
+    defaultCity: 'San Diego',
     outlets: [
       { id: 'sandiegouniontribune', name: 'San Diego Union-Tribune', kind: 'sitemap', base: 'https://www.sandiegouniontribune.com', slugPrefix: 'review-' },
       { id: 'broadwayworld-sd', name: 'BroadwayWorld San Diego', kind: 'bww', region: 'san-diego' },
@@ -76,6 +77,7 @@ const FINDERS = {
     key: 'boston',
     bwwRegion: 'boston',
     state: 'MA',
+    defaultCity: 'Boston',
     outlets: [
       { id: 'sleeplesscritic', name: 'Sleepless Critic', kind: 'wp', base: 'https://sleeplesscritic.com' },
       { id: 'netheatregeek', name: 'New England Theatre Geek', kind: 'wp', base: 'https://www.netheatregeek.com' },
@@ -124,6 +126,60 @@ const FINDERS = {
       { name: 'Treehouse Collective', city: 'Chelsea', pro: false },
     ],
   },
+  // BRO-9052: San Francisco Bay Area. No roundup site; reviews come from the Bay Area WordPress outlets the census
+  // (data/audit/us-city-census-2026.json, sf-bay-area) found, plus BroadwayWorld's regional listing.
+  'sf-bay-area': {
+    key: 'sf-bay-area',
+    bwwRegion: 'san-francisco',
+    state: 'CA',
+    defaultCity: 'San Francisco',
+    outlets: [
+      { id: 'theatrius', name: 'Theatrius', kind: 'wp', base: 'https://theatrius.com' },
+      // Theatre Eddys (theatreeddys.com) has no usable search: its wp-json answers with another site's posts and its
+      // month archives time out through every fetch tier (2026-12-09), so only census seed URLs reach it.
+      { id: 'stageandcinema', name: 'Stage and Cinema', kind: 'wp', base: 'https://stageandcinema.com' },
+      { id: 'piedmontexedra', name: 'Bay City News (via Piedmont Exedra)', kind: 'wp', base: 'https://piedmontexedra.com' },
+      { id: 'paloaltoonline', name: 'Palo Alto Online', kind: 'wp', base: 'https://www.paloaltoonline.com' },
+      { id: 'mercurynews', name: 'San Jose Mercury News', kind: 'wp', base: 'https://www.mercurynews.com' },
+      { id: 'broadwayworld-sf', name: 'BroadwayWorld San Francisco', kind: 'bww', region: 'san-francisco' },
+    ],
+    theatres: [
+      { name: 'American Conservatory Theater', city: 'San Francisco', aliases: ['act', 'a.c.t.', 'toni rembe theater', 'american conservatory theater (strand)'], pro: true },
+      { name: 'Berkeley Repertory Theatre', city: 'Berkeley', aliases: ['berkeley rep', 'roda theatre', 'peets theatre'], pro: true },
+      { name: 'San Francisco Playhouse', city: 'San Francisco', aliases: ['sf playhouse'], pro: true },
+      { name: 'Magic Theatre', city: 'San Francisco', pro: true },
+      { name: 'Marin Theatre Company', city: 'Mill Valley', aliases: ['marin theatre'], pro: true },
+      { name: 'TheatreWorks Silicon Valley', city: 'Palo Alto', aliases: ['theatreworks'], pro: true },
+      { name: 'Shotgun Players', city: 'Berkeley', pro: true },
+      { name: 'Aurora Theatre Company', city: 'Berkeley', aliases: ['aurora theatre'], pro: true },
+      { name: 'California Shakespeare Theater', city: 'Orinda', aliases: ['cal shakes'], pro: true },
+      { name: 'The Marsh', city: 'San Francisco', aliases: ['the marsh berkeley', 'marsh san francisco'], pro: true },
+      { name: 'Oakland Theater Project', city: 'Oakland', aliases: ['oakland theater project / z space'], pro: true },
+      { name: 'Center REP', city: 'Walnut Creek', aliases: ['center repertory company', 'center rep (walnut creek)'], pro: true },
+      { name: 'San Jose Stage Company', city: 'San Jose', aliases: ['san jose stage'], pro: true },
+      { name: 'New Conservatory Theatre Center', city: 'San Francisco', aliases: ['nctc'], pro: true },
+      { name: 'Theatre Rhinoceros', city: 'San Francisco', pro: true },
+      { name: 'City Lights Theater Company', city: 'San Jose', pro: true },
+      { name: 'Marin Shakespeare Company', city: 'San Rafael', pro: true },
+      { name: 'Central Works', city: 'Berkeley', pro: true },
+      { name: 'Z Space', city: 'San Francisco', aliases: ['word for word at z space'], pro: true },
+      { name: 'Crowded Fire Theater', city: 'San Francisco', pro: true },
+      { name: 'Lorraine Hansberry Theatre', city: 'San Francisco', pro: true },
+      { name: 'Golden Thread Productions', city: 'San Francisco', aliases: ['golden thread', 'sf bay area theatre company'], pro: true },
+      { name: 'African-American Shakespeare Company', city: 'San Francisco', pro: true },
+      { name: 'San Francisco Mime Troupe', city: 'San Francisco', pro: true },
+      { name: 'inkBoat', city: 'Oakland', pro: true },
+      { name: 'The Freight', city: 'Berkeley', aliases: ['the freight and salvage'], pro: true },
+      { name: 'Palo Alto Players', city: 'Palo Alto', pro: false },
+      { name: 'The Pear Theatre', city: 'Mountain View', aliases: ['pear theatre'], pro: false },
+      { name: 'Los Altos Stage Company', city: 'Los Altos', pro: false },
+      { name: 'Hillbarn Theatre', city: 'Foster City', pro: false },
+      { name: 'Ray of Light Theatre', city: 'San Francisco', pro: false },
+      { name: 'Masquers Playhouse', city: 'Point Richmond', pro: false },
+      { name: 'Berkeley Playhouse', city: 'Berkeley', pro: false },
+      { name: 'Woodminster Summer Musicals', city: 'Oakland', pro: false },
+    ],
+  },
 };
 
 /** Finder outlet id -> id in data/outlet-registry.json (what ingest-urls takes); ids not listed are the same in both. */
@@ -132,6 +188,7 @@ const REGISTRY_ID = {
   sandiegostory: 'san-diego-story', sdjewishworld: 'san-diego-jewish-world', fromanotherzero: 'from-another-zero',
   kurahashi: 'theatrereviewskurahashi', culturevulture: 'culture-vulture', cambridgeday: 'cambridge-day',
   theatermirror: 'theater-mirror', bostonglobe: 'boston-globe', metromag: 'metrmag',
+  'broadwayworld-sf': 'broadwayworld', paloaltoonline: 'palo-alto-online', mercurynews: 'san-jose-mercury-news',
 };
 const registryId = (finderId) => REGISTRY_ID[finderId] || finderId;
 
@@ -184,6 +241,8 @@ const SEASON_SOURCES = {
  * theatre's own page again.
  */
 const SEASON_SOURCE_OPT_OUT = new Set([
+  // BRO-9052: SF Bay Area pro houses read from BroadwayWorld's regional listing until each season page is verified.
+  'American Conservatory Theater', 'Berkeley Repertory Theatre', 'San Francisco Playhouse', 'Magic Theatre', 'Marin Theatre Company', 'TheatreWorks Silicon Valley', 'Shotgun Players', 'Aurora Theatre Company', 'California Shakespeare Theater', 'The Marsh', 'Oakland Theater Project', 'Center REP', 'San Jose Stage Company', 'New Conservatory Theatre Center', 'Theatre Rhinoceros', 'City Lights Theater Company', 'Marin Shakespeare Company', 'Central Works', 'Z Space', 'Crowded Fire Theater', 'Lorraine Hansberry Theatre', 'Golden Thread Productions', 'African-American Shakespeare Company', 'San Francisco Mime Troupe', 'inkBoat', 'The Freight',
   'Ion Theatre', 'Intrepid Shakespeare Company', 'The Roustabouts Theatre Co', 'Welk Resort Theatre',
   // BRO-8711: the home page has no dated upcoming season; use the regional listing until one is published.
   'OnWord Theatre',

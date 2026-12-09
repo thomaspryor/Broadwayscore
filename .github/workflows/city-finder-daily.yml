@@ -77,7 +77,7 @@ jobs:
       - name: List finder cities
         id: cities
         run: |
-          CITIES=$(node -e "const h=require('./data/city-hubs.json').hubs;console.log(Object.values(h).filter(x=>x.finder&&x.finder.key).map(x=>x.finder.key).join(' '))")
+          CITIES=$(node -e "const h=require('./data/city-hubs.json').hubs;console.log(Object.values(h).filter(x=>x.finder&&x.finder.key&&x.launched===true).map(x=>x.finder.key).join(' '))")
           [ -n "$CITIES" ] || { echo "::error::no hub with finder.key in data/city-hubs.json"; exit 1; }
           echo "cities=$CITIES" >> "$GITHUB_OUTPUT"
 

@@ -52,6 +52,10 @@
     "boston": {
       "name": "Boston",
       "country": "US"
+    },
+    "san-francisco": {
+      "name": "San Francisco Bay Area",
+      "country": "US"
     }
   },
   "metros": {
@@ -197,7 +201,8 @@
     },
     "san-francisco-ca": {
       "name": "San Francisco",
-      "country": "US"
+      "country": "US",
+      "hub": "san-francisco"
     },
     "laguna-beach-ca": {
       "name": "Laguna Beach",
@@ -381,7 +386,46 @@
     "Venice, CA": "los-angeles-ca",
     "Topanga, CA": "los-angeles-ca",
     "Tysons, VA": "washington-dc",
-    "Lorton, VA": "washington-dc"
+    "Lorton, VA": "washington-dc",
+    "San Francisco, CA": "san-francisco-ca",
+    "Oakland, CA": "san-francisco-ca",
+    "San Jose, CA": "san-francisco-ca",
+    "Palo Alto, CA": "san-francisco-ca",
+    "Mountain View, CA": "san-francisco-ca",
+    "Los Altos, CA": "san-francisco-ca",
+    "Walnut Creek, CA": "san-francisco-ca",
+    "Mill Valley, CA": "san-francisco-ca",
+    "San Rafael, CA": "san-francisco-ca",
+    "Novato, CA": "san-francisco-ca",
+    "Orinda, CA": "san-francisco-ca",
+    "Lafayette, CA": "san-francisco-ca",
+    "Foster City, CA": "san-francisco-ca",
+    "Point Richmond, CA": "san-francisco-ca",
+    "Richmond, CA": "san-francisco-ca",
+    "Emeryville, CA": "san-francisco-ca",
+    "Alameda, CA": "san-francisco-ca",
+    "San Mateo, CA": "san-francisco-ca",
+    "Redwood City, CA": "san-francisco-ca",
+    "Menlo Park, CA": "san-francisco-ca",
+    "Santa Clara, CA": "san-francisco-ca",
+    "Sunnyvale, CA": "san-francisco-ca",
+    "Cupertino, CA": "san-francisco-ca",
+    "Saratoga, CA": "san-francisco-ca",
+    "Los Gatos, CA": "san-francisco-ca",
+    "Campbell, CA": "san-francisco-ca",
+    "Fremont, CA": "san-francisco-ca",
+    "Hayward, CA": "san-francisco-ca",
+    "San Leandro, CA": "san-francisco-ca",
+    "Pleasanton, CA": "san-francisco-ca",
+    "Livermore, CA": "san-francisco-ca",
+    "Larkspur, CA": "san-francisco-ca",
+    "Sausalito, CA": "san-francisco-ca",
+    "Belvedere, CA": "san-francisco-ca",
+    "Rohnert Park, CA": "san-francisco-ca",
+    "Daly City, CA": "san-francisco-ca",
+    "South San Francisco, CA": "san-francisco-ca",
+    "Burlingame, CA": "san-francisco-ca",
+    "Moraga, CA": "san-francisco-ca"
   },
   "venues": [
     {
