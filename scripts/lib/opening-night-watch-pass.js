@@ -28,14 +28,29 @@ function passDue(lastPostMs, nowMs, everyMin = PASS_EVERY_MIN) {
   return nowMs - lastPostMs >= everyMin * MIN;
 }
 
+// Whether this tick posts a pass: posting is on, and a pass is due or this is the watch's last tick.
+function shouldPost({ posting, lastPassMs, nowMs, last }) {
+  return !!posting && (last || passDue(lastPassMs, nowMs));
+}
+
+// The pass counter after one post attempt. outcome: 'ok' (recorded), 'timeout' (Linear did not
+// answer in time; the comment may still land, so it counts as posted to avoid a duplicate next
+// tick) or 'failed' (not recorded; the next tick retries under the same number).
+function afterPost({ lastPassMs, passN }, outcome, nowMs) {
+  if (outcome === 'ok' || outcome === 'timeout') return { lastPassMs: nowMs, passN: passN + 1 };
+  return { lastPassMs, passN };
+}
+
 // The ledger comment body for one pass. `row` is the watchdog's tick summary
-// ({ at, sinceEmbargoMin, found, live, pending[], pipelineActive }) plus its actions and notes.
+// ({ at, sinceEmbargoMin, found, live, pending[], dropped[], pipelineActive }) plus its actions and notes.
 function formatPass({ showId, night, n, row, actions = [], notes = [], final = false }) {
   const pending = Array.isArray(row.pending) && row.pending.length ? row.pending.join(', ') : 'none';
+  const dropped = Array.isArray(row.dropped) && row.dropped.length ? row.dropped.join(', ') : '';
   const lines = [
     `WATCHDOG PASS ${n}${final ? ' (final)' : ''}: ${showId} ${night}`,
     `At ${row.at} (${row.sinceEmbargoMin >= 0 ? '+' : ''}${row.sinceEmbargoMin} min from the embargo).`,
     `Review files found: ${row.found}. Live on the site: ${row.live}. Still waiting: ${pending}.`,
+    ...(dropped ? [`DROPPED after scoring (scored, then gone after a rebuild): ${dropped}.`] : []),
     `Pipeline running: ${row.pipelineActive ? 'yes' : 'no'}. Actions: ${actions.length ? actions.join('; ') : 'none'}.`,
   ];
   if (notes.length) lines.push(`Notes: ${notes.join('; ')}.`);
@@ -43,4 +58,4 @@ function formatPass({ showId, night, n, row, actions = [], notes = [], final = f
   return lines.join('\n');
 }
 
-module.exports = { PASS_EVERY_MIN, ledgerTitle, passDue, formatPass };
+module.exports = { PASS_EVERY_MIN, ledgerTitle, passDue, shouldPost, afterPost, formatPass };
