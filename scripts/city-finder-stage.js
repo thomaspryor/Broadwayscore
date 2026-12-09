@@ -135,7 +135,9 @@ function emit() {
   const skipped = [];
   // BRO-9052: hand-added regional rows of this hub's city (discoverySource manual-*, no localOnly) count as already-shows too.
   const isHave = buildHaveProd(shows, hubSlug, F.norm);
-  for (const p of staged.productions) {
+  for (const p0 of staged.productions) {
+    // Census disambiguation suffixes like "(NCTC)" are not part of the public title.
+    const p = { ...p0, title: p0.title.replace(/\s*\([^)]*\)\s*$/, '').trim() || p0.title };
     if (isHave(p)) { skipped.push(`${p.title} (already a show)`); continue; }
     const decision = emitDecision(p, { min, today });
     if (!decision.emit) { skipped.push(`${p.title} (${decision.reason})`); continue; }
@@ -146,7 +148,7 @@ function emit() {
     taken.add(id);
     const closed = p.end ? p.end < today : (Date.parse(today) - Date.parse(opening)) / 86400000 > ESTIMATED_RUN_DAYS;
     const show = {
-      id, title: stagedTitleLogged(id, p.title.replace(/\s*\([^)]*\)\s*$/, '').trim() || p.title), slug: id,
+      id, title: stagedTitleLogged(id, p.title), slug: id,
       venue: sanitizeVenueForWrite(`${p.theatre}, ${p.city || city.defaultCity || (() => { throw new Error(`finder config ${city.key} needs defaultCity`); })()}, ${city.state}`),
       status: closed ? 'closed' : 'open',
       type: typeForTitle(p.title),
