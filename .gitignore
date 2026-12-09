@@ -425,6 +425,8 @@ BroadwayScorecard/data/theatr-refresh-token.tmp
 # `!/docs/experiments/` a no-op (git never traverses into an excluded dir).
 /docs/*
 !/docs/bro-8710-publish-dates.md
+# BRO-9053: social video and copy review findings (no review text).
+!/docs/social-video-review-2026-12.md
 !/docs/bro-6751-cadence-recheck.md
 # BRO-7328: retain the approved prediction design reference on main.
 !/docs/designs/
