@@ -26,7 +26,7 @@ function walk(dir, rel, out) {
     if (name === '.git' || name === 'node_modules') continue;
     const full = path.join(dir, name);
     let st;
-    try { st = fs.lstatSync(full); } catch { continue; }
+    try { st = fs.lstatSync(full); } catch (e) { out.errors.push(`${rel ? rel + '/' : ''}${name}: ${e.code}`); continue; }
     if (st.isSymbolicLink()) continue;
     if (st.isDirectory()) walk(full, rel ? `${rel}/${name}` : name, out);
     else if (name.endsWith('.json') && name !== 'failed-fetches.json') out.files.push([rel ? `${rel}/${name}` : name, full]);
@@ -47,11 +47,12 @@ function scan(dir) {
     rows.push({
       file: rel,
       pending: rel.startsWith('_pending/'),
+      live: /^[^_\/][^/]*\/[^/]+$/.test(rel), // <show>/<file>; deeper or _-prefixed paths never reach the site
       criticName: name,
       prior: j._priorCriticName || null,
       outlet: j.outlet || j.outletId || null,
       url: j.url || null,
-      excluded: EXCLUDE_FLAGS.filter(k => j[k]),
+      excluded: EXCLUDE_FLAGS.filter(k => j[k] && !j[`${k}ManualClear`]),
       textLen: (j.fullText || '').length,
     });
   }
@@ -64,12 +65,13 @@ function main() {
   if (maxArg && !/^--max=\d+$/.test(maxArg)) { console.error(`Invalid ${maxArg} (use --max=N)`); process.exit(2); }
   const dir = resolveReviewTextsDir();
   if (!dir || !fs.existsSync(dir)) { console.error('no review-texts corpus'); process.exit(2); }
+  console.log(`corpus: ${dir}`);
   const { rows, total, errors } = scan(dir);
   if (total < 1000) { console.error(`corpus too small (${total} files)`); process.exit(2); }
   for (const r of rows) {
-    console.log(`${r.pending ? 'PENDING' : 'LIVE   '} ${r.file} | ${r.criticName} | prior=${r.prior || '-'} | ${r.outlet || '-'} | excl=${r.excluded.join(',') || '-'} | len=${r.textLen} | ${r.url || '-'}`);
+    console.log(`${r.pending ? 'PENDING' : r.live ? 'LIVE   ' : 'OTHER  '} ${r.file} | ${r.criticName} | prior=${r.prior || '-'} | ${r.outlet || '-'} | excl=${r.excluded.join(',') || '-'} | len=${r.textLen} | ${r.url || '-'}`);
   }
-  const live = rows.filter(r => !r.pending && !r.excluded.length);
+  const live = rows.filter(r => r.live && !r.excluded.length);
   console.log(`\n${rows.length} admin-handle rows in ${total} files; ${live.length} live and not excluded; ${rows.filter(r => r.pending).length} pending.`);
   if (errors.length) { console.error(`${errors.length} unreadable file(s), the count above may be low:\n${errors.slice(0, 20).join('\n')}`); process.exit(2); }
   if (maxArg) process.exit(live.length > Number(maxArg.slice(6)) ? 1 : 0);

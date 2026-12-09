@@ -36,6 +36,7 @@ test('flags admin handles on live and _pending rows, not real critics', () => {
   assert.deepStrictEqual(errors, []);
   assert.strictEqual(total, 7);
   assert.deepStrictEqual(rows.map(r => r.criticName).sort(), ['OperaWireAdmin2', 'Pat - Admin', 'Ri-admin', 'Sam - Admin', 'Vivantadmin']);
+  assert.deepStrictEqual(rows.filter(r => r.live).map(r => r.criticName).sort(), ['Ri-admin', 'Sam - Admin', 'Vivantadmin']);
   assert.deepStrictEqual(rows.filter(r => r.pending).map(r => r.criticName), ['OperaWireAdmin2']);
   assert.deepStrictEqual(rows.find(r => r.criticName === 'Ri-admin').excluded, ['wrongProduction']);
 });
