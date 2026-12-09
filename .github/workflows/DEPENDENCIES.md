@@ -381,7 +381,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `FORMSPREE_WESTEND_SUBSCRIBER_FORM_ID` | 2 cross-repo writers (of 3 workflows using it): `opening-night-broadcast.yml`, `sync-followers.yml` |
 | `FT_EMAIL` | 4 cross-repo writers (of 4 workflows using it) |
 | `FT_PASSWORD` | 4 cross-repo writers (of 4 workflows using it) |
-| `GEMINI_API_KEY` | 32 cross-repo writers (of 50 workflows using it) |
+| `GEMINI_API_KEY` | 34 cross-repo writers (of 52 workflows using it) |
 | `GHA_BILLING_PAT` | 1 cross-repo writers (of 1 workflows using it): `opening-night-orchestrator.yml` |
 | `GH_DISPATCH_TOKEN` | 3 cross-repo writers (of 4 workflows using it): `process-feedback.yml`, `process-review-submission.yml`, `rebuild-fast.yml` |
 | `GITHUB_TOKEN` | 101 cross-repo writers (of 159 workflows using it) |
