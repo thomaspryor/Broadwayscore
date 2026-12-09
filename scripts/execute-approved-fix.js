@@ -585,9 +585,9 @@ async function main() {
   // plan nobody reviewed. Refuse on any mismatch.
   const expectedPlanId = process.env.PLAN_ID || null;
   if ((planData.planId || null) !== expectedPlanId) {
-    console.error(`Plan ID mismatch: link carries ${expectedPlanId || '(none)'}, ` +
-      `current plan is ${planData.planId || '(unversioned)'} — the plan was ` +
-      `regenerated after this link was issued. Refusing to execute.`);
+    console.error(require('./lib/plan-resolution').planMismatchMessage({
+      expectedPlanId, planData, issue: issueNumber, dir: path.join(ROOT, 'data/pending-fixes'),
+    }));
     output('result', 'error');
     return;
   }
