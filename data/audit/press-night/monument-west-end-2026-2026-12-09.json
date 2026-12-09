@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "showId": "monument-west-end-2026",
+  "night": "2026-12-09",
+  "market": "west-end",
+  "embargoAt": "2026-12-09T21:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-09T20:30:04.954Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-09T22:55:36.507Z",
+    "lastOkSampleAt": "2026-12-09T22:55:36.507Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-09T22:00:24.787Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-09T23:00:32.123Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-09T23:00:32.183Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "market not lane-only"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-09T23:00:32.551Z",
+    "files": [
+      {
+        "file": "boston-globe--unknown.json",
+        "outletId": "boston-globe",
+        "outlet": "Boston Globe",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-08T22:16:36.967Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "bostonglobe.com/2026/12/03/arts/embrace-boston-monument-commission-frederick-douglass",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      }
+    ]
+  }
+}
