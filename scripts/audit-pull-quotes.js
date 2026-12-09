@@ -95,6 +95,9 @@ function classifyBadQuote(quote, sources) {
   if (PUNCT_FRAGMENT_START_RE.test(quote)) return 'punctuation-start-fragment';
   // A quote that opens on a parenthetical aside or photo credit.
   if (PAREN_ASIDE_START_RE.test(quote)) return 'parenthetical-start';
+  // A quote whose first quote mark is a closing \u201d: it opens inside a quotation, or lost the opening mark of a
+  // title (\u201c13\u201d ... shipped as 13\u201d ..., 2026-12-09). A straight " first (mixed typography) is not flagged.
+  if (/^[^"\u201c\u201d]*\u201d/.test(quote)) return 'starts-inside-quotation';
   return null;
 }
 
