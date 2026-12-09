@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8884",
   "planId": "2d68d132-5336-4701-bec7-de1d3ea9da72",
-  "status": "applied",
+  "status": "partial",
   "createdAt": "2026-12-09T06:14:52.295332Z",
   "submitter": {
     "name": null,
@@ -32,17 +32,17 @@
       }
     ]
   },
-  "executedAt": "2026-12-09T07:44:46.122Z",
+  "executedAt": "2026-12-09T08:10:07.458Z",
   "results": [
     {
       "action": "review-field-edit",
-      "ok": true,
-      "msg": "man-to-man-west-end-2026/whatsonstage--jim-keaveney.json wrongProduction: null -> true"
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
     },
     {
       "action": "review-field-edit",
-      "ok": true,
-      "msg": "man-to-man-west-end-2026/whatsonstage--jim-keaveney.json wrongProductionReason: null -> \"url_names_other_show\""
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
     }
   ],
   "executedIn": "ci"
