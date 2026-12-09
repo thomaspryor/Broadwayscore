@@ -71,9 +71,10 @@ test('targeted-only SERP stays behind the --shows flag', () => {
   assert.match(src.slice(Math.max(0, at - 1500), at), /if \(targetShowIds && SCRAPINGBEE_KEY\)/, 'the LBO SERP loop is inside the targeted-mode branch');
 });
 
-test('batch gate: closed shows never qualify, except regional shows inside the post-close window', () => {
+test('batch gate: closed shows never qualify, except regional and broadway shows inside the post-close window', () => {
   const closedAgo = (days, category) => ({ status: 'closed', category, closingDate: new Date(NOW - days * DAY).toISOString().slice(0, 10) });
-  assert.equal(isClosedShowEligibleForBatchDiscovery(closedAgo(1, 'broadway'), NOW), false);
+  assert.equal(isClosedShowEligibleForBatchDiscovery(closedAgo(1, 'broadway'), NOW), true, 'BRO-6463 owner decision 2026-11-30');
+  assert.equal(isClosedShowEligibleForBatchDiscovery(closedAgo(91, 'broadway'), NOW), false);
   assert.equal(isClosedShowEligibleForBatchDiscovery(closedAgo(400, 'off-broadway'), NOW), false);
   assert.equal(isClosedShowEligibleForBatchDiscovery(closedAgo(30, 'west-end'), NOW), false);
   assert.equal(isClosedShowEligibleForBatchDiscovery(closedAgo(REGIONAL_RETRY_WINDOW_DAYS - 1, 'regional'), NOW), true);
@@ -82,9 +83,9 @@ test('batch gate: closed shows never qualify, except regional shows inside the p
   for (const status of ['open', 'upcoming', 'previews']) assert.equal(isClosedShowEligibleForBatchDiscovery({ status, category: 'broadway' }, NOW), true);
 });
 
-test('the gate is stricter than the 180-day rule the card proposed: no closed non-regional show is ever batch-searched', () => {
+test('the gate is stricter than the 180-day rule the card proposed: a closed show 181 days out is never batch-searched', () => {
   const old = { status: 'closed', category: 'broadway', closingDate: new Date(NOW - 181 * DAY).toISOString().slice(0, 10) };
-  const recent = { ...old, closingDate: new Date(NOW - 2 * DAY).toISOString().slice(0, 10) };
+  const offB = { status: 'closed', category: 'off-broadway', closingDate: new Date(NOW - 2 * DAY).toISOString().slice(0, 10) };
   assert.equal(isClosedShowEligibleForBatchDiscovery(old, NOW), false);
-  assert.equal(isClosedShowEligibleForBatchDiscovery(recent, NOW), false);
+  assert.equal(isClosedShowEligibleForBatchDiscovery(offB, NOW), false);
 });
