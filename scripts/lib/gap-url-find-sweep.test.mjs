@@ -265,3 +265,15 @@ test('BRO-8856: pass gap 0 never zeroes the per-review backoff', () => {
   assert.equal(W.backoffBaseH(0), W.DEFAULTS.passGapBaseH);
   assert.equal(W.backoffBaseH(3), 3);
 });
+
+test('SWEEP_NO_WAIT=1 (BRO-9097 one-off batch): shards ignore per-review waits; default keeps them', () => {
+  const base = { slice: { serp: 750, bd: 75 }, parentPid: 1, budgetMin: 60, backoffBaseH: 12, acceptMax: 400, n: 4 };
+  const e = W.shardEnv({ ...base, noWait: W.config({ SWEEP_NO_WAIT: '1' }).noWait });
+  assert.equal(e.GAP_URL_FIND_COOLDOWN_H, '0');
+  assert.equal(e.GAP_NON_EVIDENCE_COOLDOWN_MIN, '0');
+  assert.ok(Number(e.GAP_BACKOFF_BASE_H) < 0.1);
+  const d = W.shardEnv({ ...base, noWait: W.config({}).noWait });
+  assert.equal(d.GAP_URL_FIND_COOLDOWN_H, '12');
+  assert.equal(d.GAP_BACKOFF_BASE_H, '12');
+  assert.equal(d.GAP_NON_EVIDENCE_COOLDOWN_MIN, undefined);
+});

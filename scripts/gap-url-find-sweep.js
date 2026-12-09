@@ -27,7 +27,7 @@
  *
  * Env: SWEEP_CONCURRENCY (4)  SWEEP_SERP_MAX (3000 live SERP queries)  SWEEP_BD_MAX (300 Bright Data requests)
  *      SWEEP_LIMIT (0 = all)  SWEEP_MAX_PASSES (3)  SWEEP_PASS_GAP_H (12)  SWEEP_ROUND_MIN (60)  SWEEP_OPENING_YIELD_MIN (20)
- *      SWEEP_ACCEPT_MAX (400 accepted reviews, split across shards)  SWEEP_STATE_PATH
+ *      SWEEP_ACCEPT_MAX (400 accepted reviews, split across shards)  SWEEP_STATE_PATH  SWEEP_NO_WAIT (1 = ignore per-review waits, BRO-9097)
  * Log (--detach): ~/Library/Logs/broadwayscore/gap-url-find-sweep.log
  * Exit: 0 ok, 1 failed, 3 kill switch / lock never free.
  */
@@ -93,7 +93,7 @@ async function takeLock(label, { waitMaxMs = 6 * 3600e3 } = {}) {
 }
 
 function runShard({ i, n, slice, cfg, budgetMin, summaryPath }) {
-  const env = { ...process.env, ...W.shardEnv({ slice, parentPid: process.pid, budgetMin, backoffBaseH: W.backoffBaseH(cfg.passGapBaseH), acceptMax: cfg.acceptMax, n }) };
+  const env = { ...process.env, ...W.shardEnv({ slice, parentPid: process.pid, budgetMin, backoffBaseH: W.backoffBaseH(cfg.passGapBaseH), acceptMax: cfg.acceptMax, n, noWait: cfg.noWait }) };
   const args = W.shardArgs({ i, n, limit: cfg.limit, summaryPath });
   log(`shard ${i}/${n} start (${budgetMin} min): serp<=${slice.serp} bd<=${slice.bd} ${args.join(' ')}`);
   return new Promise((resolve) => {

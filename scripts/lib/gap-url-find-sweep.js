@@ -168,7 +168,7 @@ function backoffBaseH(passGapBaseH) {
 }
 
 /** The driver env for one shard. Every cap the URL_FIND path reads gets the shard's slice. */
-function shardEnv({ slice, parentPid, budgetMin, backoffBaseH, acceptMax, n }) {
+function shardEnv({ slice, parentPid, budgetMin, backoffBaseH, acceptMax, n, noWait = false }) {
   const perShardAccepts = Math.max(1, Math.ceil(acceptMax / n));
   return {
     GAP_RECOVERY_RUN_LOCK_PARENT: String(parentPid), // children run under the sweep's run lock
@@ -190,6 +190,9 @@ function shardEnv({ slice, parentPid, budgetMin, backoffBaseH, acceptMax, n }) {
     // web.archive.org requests across all shards, shared backoff on refusal), so each keeps the nightly per-process gap.
     // (The old N x 4s per-process stretch made a review wait ~64s a query and run out its method budget: 28/73 method_time_budget.)
     GAP_URL_FIND_INDEX_GAP_MS: String(require('./gap-url-find').INDEX_MIN_GAP_MS),
+    // BRO-9097 (owner 2026-12-09, "one-off big batch"): SWEEP_NO_WAIT=1 searches every due review now, ignoring the
+    // per-review backoff and cooldowns (a manual override, GAP_URL_FIND_COOLDOWN_H=0), so two passes run back to back.
+    ...(noWait ? { GAP_URL_FIND_COOLDOWN_H: '0', GAP_BACKOFF_BASE_H: '0.01', GAP_NON_EVIDENCE_COOLDOWN_MIN: '0' } : {}),
   };
 }
 
@@ -274,6 +277,7 @@ function config(env = process.env) {
     roundMin: Math.max(10, envInt(env, 'SWEEP_ROUND_MIN', DEFAULTS.roundMin)),
     openingYieldMin: envInt(env, 'SWEEP_OPENING_YIELD_MIN', 20),
     acceptMax: envInt(env, 'SWEEP_ACCEPT_MAX', DEFAULTS.acceptMax),
+    noWait: env.SWEEP_NO_WAIT === '1',
   };
 }
 
