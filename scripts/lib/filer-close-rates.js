@@ -59,6 +59,10 @@ function makeFilerEvidenceVerifier({ cwd = process.cwd(), originRepo = evidence.
   );
 }
 
+// Probes that file a card and cancel or archive it on purpose (scripts/e2e-canary-alert-chain.js). Zero landings is
+// their normal state, so the below-25% measurement must never nominate them for shutdown (BRO-5673, 2026-12-09: 0 of 36).
+const SYNTHETIC_SOURCES = new Set(['e2e-canary']);
+
 /** Pure apart from the injected evidence verifier. Unknown evidence suppresses
  * the rate, rather than turning a GitHub outage into a zero-performing filer. */
 async function summarizeFilerCloseRates(cards, { now = new Date(), verifyEvidence = null } = {}) {
@@ -84,7 +88,7 @@ async function summarizeFilerCloseRates(cards, { now = new Date(), verifyEvidenc
     if (!source || source === 'unknown') { report.unattributed++; continue; }
     if (!sources.has(source)) sources.set(source, {
       source, filed: 0, completed: 0, landed: 0, unverified: 0,
-      protected: source === 'digest-autofix', examples: [],
+      protected: source === 'digest-autofix', synthetic: SYNTHETIC_SOURCES.has(source), examples: [],
     });
     const row = sources.get(source);
     row.filed++;
@@ -113,7 +117,7 @@ async function summarizeFilerCloseRates(cards, { now = new Date(), verifyEvidenc
   report.bySource = [...sources.values()].map((row) => ({
     ...row,
     landRate: row.unverified ? null : row.landed / row.filed,
-    below25Percent: row.unverified ? null : row.landed / row.filed < 0.25,
+    below25Percent: row.unverified || row.synthetic ? null : row.landed / row.filed < 0.25,
   })).sort((a, b) => b.filed - a.filed || a.source.localeCompare(b.source));
   return report;
 }

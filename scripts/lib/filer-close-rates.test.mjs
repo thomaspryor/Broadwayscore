@@ -29,7 +29,7 @@ test('only verified, issue-attributed landings count; a Done state alone is unkn
   assert.match(calls[0][0], /a1234567890/);
   assert.deepEqual(result.bySource[0], {
     source: 'audit-one', filed: 4, completed: 3, landed: 1, unverified: 1,
-    protected: false, examples: ['BRO-1', 'BRO-2', 'BRO-3'], landRate: null, below25Percent: null,
+    protected: false, synthetic: false, examples: ['BRO-1', 'BRO-2', 'BRO-3'], landRate: null, below25Percent: null,
   });
 });
 
@@ -42,6 +42,19 @@ test('threshold is strictly below 25%; digest-autofix stays protected', async ()
   const protectedRow = (await summarize([card(6, { description: 'Filed by: digest-autofix' })])).bySource[0];
   assert.equal(protectedRow.protected, true);
   assert.equal(protectedRow.landRate, 0);
+});
+
+test('synthetic probe filers are never a shutdown candidate (e2e-canary cancels its own cards, 0 of 36 landed on 2026-12-09)', async () => {
+  const cards = [1, 2, 3, 4].map((n) => card(n, { description: 'Filed by: e2e-canary', state: { name: 'Canceled', type: 'canceled' } }));
+  const row = (await summarize(cards)).bySource[0];
+  assert.equal(row.source, 'e2e-canary');
+  assert.equal(row.synthetic, true);
+  assert.equal(row.landRate, 0);
+  assert.equal(row.below25Percent, null, 'a canary that cancels its own cards must not read as a dead filer');
+  // A real filer with the same numbers is still measured.
+  const real = (await summarize(cards.map((c) => ({ ...c, description: 'Filed by: audit-one' })))).bySource[0];
+  assert.equal(real.synthetic, false);
+  assert.equal(real.below25Percent, true);
 });
 
 test('requires attribution footers, never guesses a filer from a BSC Daily title', async () => {
