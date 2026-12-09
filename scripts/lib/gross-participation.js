@@ -11,7 +11,7 @@
 //                    'grossAbove' = share of the gross above `threshold`
 //   weeklyGuarantee  the weekly floor the star is paid against the percentage
 //   inRunningCost    required (double-counting ruling, BRO-5123): true when the
-//                    show's reported weeklyRunningCost already includes the
+//                    show's reported weekly running cost already includes the
 //                    star's guarantee, so only the percentage above it is
 //                    charged; false when the cost excludes the star, so the
 //                    whole deal is charged on top. An entry that does not say
