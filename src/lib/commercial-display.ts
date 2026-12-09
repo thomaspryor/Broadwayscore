@@ -262,15 +262,16 @@ export function applyModelDisplayGuard(
     // Far below 0 (Schmigadoon -169) hides the number, not the fact.
     const below = g.reason === 'out-of-bounds' && pct[1] < 0;
     // Star deal unknown (BRO-5123): every figure from this run leaves the
-    // star's pay out, so none of them may rank At Risk or count in a season.
-    if (g.reason === 'star-deal-unknown') {
+    // star's pay out, so none of them may rank At Risk or count in a season,
+    // whichever hold fired first (a young show reads "Too early").
+    if (data.modelStarDealUnknown === true) {
       return {
         ...data,
         modelRecoupmentPct: null,
         modelRecoupmentPctV2: null,
         modelReturnedExCreditPct: null,
         modelInvestorMultiple: null,
-        modelDisplayHold: 'star-deal-unknown',
+        modelDisplayHold: g.reason ?? 'star-deal-unknown',
       };
     }
     return {

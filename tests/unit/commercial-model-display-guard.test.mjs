@@ -213,5 +213,9 @@ test('a star-driven show with no sourced deal is held as star-deal-unknown', () 
   assert.equal(getAtRiskModelRange({ ...full, status: 'open' }), null);
   // A young running show still reads "Too early" first.
   const young = { previewsStartDate: '2026-09-20', openingDate: '2026-10-01' };
-  assert.equal(applyModelDisplayGuard(rec({ modelRecoupmentPct: [30, 45, 60], modelStarDealUnknown: true }), young, now).modelDisplayHold, 'few-weeks');
+  const youngHeld = applyModelDisplayGuard(rec({ modelRecoupmentPct: [-40, -20, 5], modelReturnedExCreditPct: [-40, -20, 5], modelStarDealUnknown: true }), young, now);
+  assert.equal(youngHeld.modelDisplayHold, 'few-weeks');
+  // ...and still carries no unpriced figure.
+  assert.equal(youngHeld.modelHeldRange, undefined);
+  assert.equal(youngHeld.modelReturnedExCreditPct, null);
 });

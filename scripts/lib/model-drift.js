@@ -15,6 +15,7 @@
 // liveModelRun mirrors merge-model-recoupment.js's tier choice and calls;
 // modelDrift compares one record's stored values with a fresh run.
 
+const { SOURCED_STAR_DEALS_LIVE } = require('./model-run-fields');
 const { calculateRecoupment, calculateLifetimeRecoupment } = require('./recoupment-model');
 const { classifyTier } = require('./model-return-v2');
 const { optsWithCapEstimate, makeCapEstimator } = require('./cap-comparables');
@@ -88,7 +89,7 @@ function scanModelDrift(shows, commercialShows, lookup, today) {
   const by = {};
   for (const s of shows) { if (s.slug) by[s.slug] = s; if (s.id) by[s.id] = s; }
   // Same inputs as merge-model-recoupment.js, which runs the comparables fallback live (BRO-5849).
-  const runOpts = { capComparables: true, capEstimator: makeCapEstimator(shows, commercialShows) };
+  const runOpts = { capComparables: true, capEstimator: makeCapEstimator(shows, commercialShows), ...(SOURCED_STAR_DEALS_LIVE ? { sourcedStarDeals: true } : {}) };
   let checked = 0;
   const flagged = [];
   for (const [key, comm] of Object.entries(commercialShows)) {
