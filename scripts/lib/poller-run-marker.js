@@ -19,7 +19,7 @@ function isPollerRunFor(run, showId) {
 
 /** Exact-or-marked title of a dispatch aimed at showId (the watchdog's "did GitHub accept it" check). */
 function isTargetedPollerTitle(title, showId) {
-  return isPollerRunFor({ displayTitle: title }, showId) && String(title).includes(` ${DASH} `);
+  return isPollerRunFor({ displayTitle: title }, showId) && String(title).includes(` ${DASH} `) && !isSweepRun({ displayTitle: title });
 }
 
 /** The post-lane sweep's runs carry collect_existing=true, which the run-name renders as a tag. */

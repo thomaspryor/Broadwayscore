@@ -211,11 +211,12 @@ test('every title consumer still reads a marked title', () => {
   const t = `Opening Night Poller [collect_existing] [o9-1-1] — ${SHOW}`;
   assert.equal(marker.isPollerRunFor(R(1, t), SHOW), true);
   assert.equal(embargoShot.isPollerRunFor(R(1, t), SHOW), true);
-  assert.equal(marker.isTargetedPollerTitle(t, SHOW), true);
+  const tm = `Opening Night Poller [o9-1-1] \u2014 ${SHOW}`;
+  assert.equal(marker.isTargetedPollerTitle(tm, SHOW), true);
   assert.equal(marker.isTargetedPollerTitle(`Opening Night Poller — ${SHOW}`, SHOW), true);
   assert.equal(marker.isTargetedPollerTitle(`Opening Night Poller — x-${SHOW}`, SHOW), false);
-  assert.deepEqual(preemption.planRedispatch('opening-night-poller.yml', t).fields, { show_id: SHOW });
-  const found = wd.findDispatchedRun([{ workflow: 'opening-night-poller.yml', displayTitle: t, createdAt: '2026-12-10T01:30:00Z' }], { workflow: 'opening-night-poller.yml', showId: SHOW, sinceMs: 0 });
+  assert.deepEqual(preemption.planRedispatch('opening-night-poller.yml', tm).fields, { show_id: SHOW });
+  const found = wd.findDispatchedRun([{ workflow: 'opening-night-poller.yml', displayTitle: tm, createdAt: '2026-12-10T01:30:00Z' }], { workflow: 'opening-night-poller.yml', showId: SHOW, sinceMs: 0 });
   assert.ok(found, 'the watchdog recognises a marked dispatch');
 });
 
@@ -225,6 +226,7 @@ test('run-name renders the tags before the dash and the workflow declares the in
   assert.match(y, /run-name: Opening Night Poller\$\{\{ inputs\.collect_existing && ' \[collect_existing\]' \|\| '' \}\}\$\{\{ inputs\.dispatch_marker && format\(' \[\{0\}\]', inputs\.dispatch_marker\) \|\| '' \}\} — \$\{\{ inputs\.show_id \|\| 'auto' \}\}/);
   assert.match(y, /\n {6}dispatch_marker:/);
   const o = fs.readFileSync(new URL('../../.github/workflows/opening-night-orchestrator.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(o, /\$\(next_marker\)/, 'next_marker in a subshell never advances its counter');
   assert.match(o, /find_new_run "\$pre" "\$id" "\$mk"/);
   assert.match(o, /-f dispatch_marker="\$mk"/);
 });

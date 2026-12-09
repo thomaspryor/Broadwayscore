@@ -841,7 +841,8 @@ jobs:
           # BRO-9020: each dispatch carries its own marker (run title "... [<marker>] — <show>") so find_new_run adopts only the
           # run THIS dispatcher started, never another dispatcher's run on the same per-show group. DISPATCH_N is unique per attempt.
           DISPATCH_N=0
-          next_marker() { DISPATCH_N=$((DISPATCH_N + 1)); node -e 'console.log(require("./scripts/lib/poller-run-marker").makeMarker(process.argv[1], process.argv[2], process.argv[3]))' "${GITHUB_RUN_ID:-0}" "${ITERATION:-0}" "$DISPATCH_N"; }
+          # next_marker sets MK (never via command substitution: that is a subshell and the counter would not advance).
+          next_marker() { DISPATCH_N=$((DISPATCH_N + 1)); MK=$(node -e 'console.log(require("./scripts/lib/poller-run-marker").makeMarker(process.argv[1], process.argv[2], process.argv[3]))' "${GITHUB_RUN_ID:-0}" "${ITERATION:-0}" "$DISPATCH_N" 2>/dev/null || echo "o${GITHUB_RUN_ID:-0}-${ITERATION:-0}-$DISPATCH_N"); }
           # find_new_run <pre-dispatch id> <title suffix> <marker>: the run newer than <pre> carrying <marker> whose title ends with the suffix
           find_new_run() {
             local pre="$1" suffix="$2" marker="$3" found="" w
@@ -865,7 +866,7 @@ jobs:
               echo "⏳ auto poller run $PREV_POLLER_RUN_ID still active — not stacking another (BRO-2358)"
             else
               pre=$(gh run list --workflow=opening-night-poller.yml --limit=1 --json databaseId -q '.[0].databaseId' 2>/dev/null || echo "")
-              mk=$(next_marker)
+              next_marker; mk="$MK"
               gh workflow run opening-night-poller.yml -f lookback_days=$FIND_LOOKBACK -f dispatch_marker="$mk" $POLLER_ARGS || {
                 echo "⚠️ Failed to dispatch auto poller, retrying in 30s..."; sleep 30
                 gh workflow run opening-night-poller.yml -f lookback_days=$FIND_LOOKBACK -f dispatch_marker="$mk" $POLLER_ARGS || true
@@ -880,7 +881,7 @@ jobs:
                 echo "⏳ targeted poll $rid for $id still active — waiting on it, not stacking"
               else
                 pre=$(gh run list --workflow=opening-night-poller.yml --limit=1 --json databaseId -q '.[0].databaseId' 2>/dev/null || echo "")
-                mk=$(next_marker)
+                next_marker; mk="$MK"
                 gh workflow run opening-night-poller.yml -f show_id="$id" -f dispatch_marker="$mk" $POLLER_ARGS || {
                   echo "⚠️ Failed to dispatch targeted poller for $id, retrying in 30s..."; sleep 30
                   gh workflow run opening-night-poller.yml -f show_id="$id" -f dispatch_marker="$mk" $POLLER_ARGS || true

@@ -66,7 +66,10 @@ function planRedispatch(workflow, displayTitle) {
   if (workflow === POLLER) {
     const m = title.match(/—\s*(\S+)\s*$/);
     const showId = m && m[1] !== 'auto' ? m[1] : '';
-    return { workflow, fields: showId ? { show_id: showId } : {} };
+    const fields = showId ? { show_id: showId } : {};
+    // BRO-9020: a cancelled post-lane sweep run is re-dispatched as a sweep, so its slot stays spent.
+    if (showId && title.includes(' [collect_existing]')) Object.assign(fields, { collect_existing: 'true', fast_path: 'true', force_serp: 'true' });
+    return { workflow, fields };
   }
   if (workflow === SCORING) {
     // BRO-7419: a chained needs_rescore batch has no later trigger, so a cancel
