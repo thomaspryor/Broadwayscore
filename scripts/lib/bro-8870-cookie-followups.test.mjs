@@ -64,3 +64,10 @@ test('checkStaleness: 28d-old extraction passes when renewal confirmed logged-in
   assert.equal(fresh.status, 'pass');
   assert.ok(fresh.staleDays <= 1.1);
 });
+
+test('wiring: wsj-otp-login.js launches only through launchWsjContext (no inline unlocked fallback)', () => {
+  const src = fs.readFileSync(path.resolve('scripts/wsj-otp-login.js'), 'utf8');
+  assert.match(src, /require\('\.\/lib\/wsj-launch-context'\)\.launchWsjContext\(/);
+  assert.doesNotMatch(src, /launchPersistentContext\(/);
+  assert.doesNotMatch(src, /\bPROFILE_DIR\b/);
+});

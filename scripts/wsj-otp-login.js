@@ -81,7 +81,6 @@ function backupPreviousJar() {
 // BRO-7171 plan item 8: the outlet's shared persistent profile (outside /tmp,
 // shared with renew-cookies.js and the recover scripts). claimProfile() takes
 // the renew lock and migrates the old /tmp profile once.
-const PROFILE_DIR = require('./lib/cookie-renew').profileDir('wsj');
 const claimProfile = () => require('./lib/cookie-renew').claimOutletProfile('wsj', { legacy: ['/tmp/wsj-otp-browser-profile', '/tmp/wsj-recovery-browser-profile', '/tmp/wsj-browser-profile'] }).dir;
 
 // Reuses the shared ~/.claude/bin/gmail helper (read-only IMAP wrapper around
