@@ -300,5 +300,36 @@
     "tracked": "BRO-5613",
     "fields": [],
     "queuedAt": "2026-12-09T14:24:38.228Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9074-decision-claude-links",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9074-decision-claude-links",
+    "description": "land.yml did not land land/bro-9074-decision-claude-links: the unit-tests-node gate went red at 20b350abcf. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48323070146",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9074-decision-claude-links"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "20b350abcf183558b683dbee738a6560cc3b5fca"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48323070146"
+      }
+    ],
+    "queuedAt": "2026-12-09T14:32:27.806Z"
   }
 ]
