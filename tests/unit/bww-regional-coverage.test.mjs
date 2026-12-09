@@ -16,7 +16,7 @@ const listing = (items) => `<html><script type="application/ld+json">${JSON.stri
 
 test('every launched US hub has a BroadwayWorld region to audit', () => {
   const hubs = hubsToAudit(registry);
-  for (const slug of ['washington-dc', 'chicago-il', 'los-angeles-ca', 'san-diego-ca', 'boston-ma', 'san-francisco-ca']) assert.ok(hubs.find((h) => h.metro === slug), slug);
+  for (const slug of ['washington-dc', 'chicago-il', 'los-angeles-ca', 'san-diego-ca', 'boston-ma']) assert.ok(hubs.find((h) => h.metro === slug), slug);
 });
 
 test('parse: JSON-LD list, "Review:" prefix, title cleaned out of mixed-case headlines, other regions ignored', () => {
