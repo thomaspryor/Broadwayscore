@@ -28,7 +28,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: repo-variable-toggle-${{ inputs.name }}
+  # Same groups as the three legacy flag workflows, so a run of either serializes against the other.
+  group: ${{ inputs.name == 'FREEZE_CLOCK_LIVE' && 'freeze-clock-flag' || inputs.name == 'LAND_PRESS_HOLD' && 'land-press-hold-flag' || 'show-refresh-skip-flag' }}
   cancel-in-progress: false
 
 jobs:
@@ -50,7 +51,8 @@ jobs:
           VALUE: ${{ inputs.value }}
         run: |
           set -euo pipefail
-          echo "mode=$(node scripts/lib/repo-variable-toggle.js "$NAME" "$VALUE")" >> "$GITHUB_OUTPUT"
+          MODE=$(node scripts/lib/repo-variable-toggle.js "$NAME" "$VALUE")
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
       - name: Set the variable and read it back
         env:
           GH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
@@ -72,3 +74,4 @@ jobs:
             fi
           fi
           if [ "$MODE" = "set" ] && [ "$NOW" != "$WANT" ]; then echo "::error::$NAME is '$NOW', wanted '$WANT'"; exit 1; fi
+          echo "Shows repo-level variables only (an org-level value of the same name is not listed). Runs already started keep the value they read; the next run reads the new one." >> "$GITHUB_STEP_SUMMARY"

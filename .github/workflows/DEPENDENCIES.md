@@ -8,7 +8,7 @@ writer needs a known place in this graph.
 
 | Repo | Role | Workflows | Reached from this repo via |
 |---|---|---|---|
-| `thomaspryor/Broadwayscore` (main) | code + all pipelines (338 workflows here) | this directory | n/a |
+| `thomaspryor/Broadwayscore` (main) | code + all pipelines (339 workflows here) | this directory | n/a |
 | `thomaspryor/broadway-scorecard-data` (private) | core data: shows.json, reviews.json, commercial.json | `submit-indexnow.yml`, `theatr-review-discovery.yml` (own repo) | `checkout-core-data` (read), `push-core-data` (write) |
 | `thomaspryor/broadway-review-texts` (private) | review texts + aggregator archive | none checked in locally | `checkout-review-texts`/`checkout-aggregator-archive` (read), `push-review-texts`/`push-aggregator-archive` (write) |
 
@@ -332,11 +332,13 @@ Groups shared by 2+ workflows:
 | `commercial-data-write` | false | `commercial-friday.yml`, `commercial-pending-daily.yml`, `commercial-release-held.yml`, `commercial-rss-poll.yml`, `commercial-stale-closures.yml`, `commercial-weekly.yml`, `deep-research-commercial.yml`, `scrape-waltz-costs.yml`, `update-commercial.yml` |
 | `data-grosses-writers` | false | `backfill-grosses.yml`, `scrape-alltime-grosses.yml`, `weekly-grosses.yml` |
 | `data-health-check` | false | `affiliate-link-integrity.yml`, `check-cookie-health.yml`, `commercial-broadway-journal-sweep.yml`, `data-health-check.yml` |
+| `land-press-hold-flag` | false | `land-press-hold-flag.yml`, `repo-variable-toggle.yml` |
 | `newsletter-draft-*` | false | `newsletter-draft-refresh.yml`, `newsletter-draft.yml` |
 | `rebuild-reviews` | false | `gather-reviews.yml`, `rebuild-reviews.yml`, `scoring-audit.yml` |
 | `reconcile-broadcast-state` | false | `discard-broadcast-draft.yml`, `reconcile-broadcast-state.yml` |
 | `reverify-cv-promoted-nonreview` | false | `reverify-cv-promoted-nonreview.yml`, `reverify-cv-promoted-weekly.yml` |
 | `review-texts-backfill-write` | false | `audit-cross-production.yml`, `recover-wayback-reviews.yml` |
+| `show-refresh-skip-flag` | false | `repo-variable-toggle.yml`, `show-refresh-skip-flag.yml` |
 | `shows-json-writer` | false | `audit-closing-dates.yml`, `audit-cross-production-weekly.yml`, `audit-we-closing-dates.yml`, `backfill-historical-metadata.yml`, `backfill-playwright-credits.yml`, `check-show-freshness.yml`, `detect-ob-closings.yml`, `detect-revivals-ibdb.yml`, `enrich-ibdb-dates.yml`, `enrich-off-broadway-dates.yml`, `enrich-west-end-dates.yml`, `fix-platform-ticket-links.yml`, `promote-owe-venue-candidates.yml`, `update-show-status.yml`, `weekly-stubhub-validate.yml` |
 | `theatr` | false | `rotate-theatr-token.yml`, `update-theatr.yml` |
 
@@ -419,7 +421,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `REDDIT_CLIENT_SECRET` | 4 cross-repo writers (of 5 workflows using it) |
 | `RESEND_API_KEY` | 77 cross-repo writers (of 169 workflows using it) |
 | `RESEND_WE_AUDIENCE_ID` | 2 cross-repo writers (of 2 workflows using it): `opening-night-broadcast.yml`, `recreate-broadcast-draft.yml` |
-| `REVIEW_TEXTS_TOKEN` | 144 cross-repo writers (of 264 workflows using it) |
+| `REVIEW_TEXTS_TOKEN` | 144 cross-repo writers (of 265 workflows using it) |
 | `SCRAPINGBEE_API_KEY` | 82 cross-repo writers (of 111 workflows using it) |
 | `SCRAPINGDOG_API_KEY` | 85 cross-repo writers (of 114 workflows using it) |
 | `SUPABASE_SERVICE_ROLE_KEY` | 4 cross-repo writers (of 21 workflows using it) |
