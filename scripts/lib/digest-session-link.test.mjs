@@ -170,7 +170,10 @@ test('BRO-9074: decisions past the row cap get one Claude chat that names them',
   const prompt = decodeURIComponent(m[1].split('q=')[1]);
   for (let i = 3; i < 7; i += 1) assert.ok(prompt.includes(`BRO-${700 + i}`), `cut BRO-${700 + i} is named`);
   assert.ok(!prompt.includes('BRO-700'), 'shown cards are not in the more chat');
-  assert.match(prompt, /every Linear card still waiting on my decision/, 'it also finds ones the email never held');
+  assert.match(prompt, /Start with these, oldest first: BRO-703, BRO-704, BRO-705, BRO-706\./, 'the folded cards come first');
+  assert.match(prompt, /any other Linear card still waiting on my decision that the email did not show/, 'it also finds ones the email never held');
+  const tabsOnly = renderNamedDigestBlock('Decisions', { bannerText: '3', items: [{ title: 'tab a' }, { title: 'tab b' }, { title: 'tab c' }] }, { actionCards: true, maxItems: 1 });
+  assert.match(tabsOnly, /\+2 more waiting<\/div>/, 'folded items with no card get no chat link that would promise to find them');
 });
 
 test('BRO-9074: a non-action block keeps its plain "+N more" count with no link', () => {

@@ -36,10 +36,11 @@ function newChatUrl(identifier, title = '') {
  */
 function moreChatUrl(identifiers = []) {
   const ids = [...new Set((identifiers || []).map((x) => String(x || '').trim()).filter((x) => CARD_ID_RE.test(x)))].slice(0, 40);
-  const prompt = `My morning email had more decisions waiting on me than it could show${ids.length ? ` (including ${ids.join(', ')})` : ''}. `
-    + `Find every Linear card still waiting on my decision, then take me through them one at a time, oldest first: `
-    + `for each, in plain English short enough for my phone, what it needs from me, the options with upside and downside, your recommendation, and what happens if I do nothing. `
-    + `Answer my questions. When I pick, record it with scripts/record-owner-answer.js, tell me it was saved (or plainly what is still blocked), carry it out, then move to the next.`;
+  const prompt = `My morning email had more decisions waiting on me than it could show. `
+    + (ids.length ? `Start with these, oldest first: ${ids.join(', ')}. Then look for any other Linear card still waiting on my decision that the email did not show. ` : `Find the Linear cards still waiting on my decision, oldest first. `)
+    + `Take me through them one at a time: for each, in plain English short enough for my phone, what it needs from me, the options with upside and downside, your recommendation, and what happens if I do nothing. `
+    + `If one has no card (for example a question left in a session on my Mac), say so plainly instead of guessing. `
+    + `Answer my questions. When I pick, record it with scripts/record-owner-answer.js and tell me it was saved, or plainly what is still blocked, then carry it out and move to the next.`;
   try { return CHAT_BASE + encodeURIComponent(prompt).replace(/'/g, '%27'); } catch { return null; }
 }
 

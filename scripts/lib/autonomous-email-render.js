@@ -980,7 +980,7 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
     // BRO-7040: the how-to-answer paragraph only on Mondays (a weekly nudge),
     // otherwise one short line. Lettered answers: comment with just the letter.
     parts.push(view.isMonday
-      ? `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude on an item: a chat opens with the question typed in. Send it, ask anything, and give your answer there. Claude saves it and starts the work. Each one says what happens if you do nothing.</p>`
+      ? `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude on an item: a chat opens with the question typed in. Send it, ask anything, and give your answer there. Claude tells you when it is saved. Each one says what happens if you do nothing.</p>`
       : `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude: a chat opens with the question typed in. Send it, ask anything, and tell it your answer.</p>`);
     if (decisionsUnknown) parts.push(`<p style="font-size:12px;font-weight:700;color:#b45309;margin:0 0 8px;">Couldn't check every source this morning, so this list may be incomplete.</p>`);
     if (decisionBlocksHtml) parts.push(decisionBlocksHtml);
@@ -1075,7 +1075,9 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
   if (actionCards && moreCount > 0) {
     try {
       const cut = allItems.slice(items.length).map((it) => it.identifier || ((String(it.title || '').match(/\bBRO-\d+\b/) || [])[0])).filter(Boolean);
-      const url = require('../../src/lib/owner-decision-chat-link.js').moreChatUrl(cut);
+      // Only when a folded card is known, or the count came from the snapshot itself: a link for folded items
+      // that have no card at all (Mac tabs, review rows) would promise what a Linear search cannot find.
+      const url = cut.length || snapshot.moreCount > 0 ? require('../../src/lib/owner-decision-chat-link.js').moreChatUrl(cut) : null;
       if (url && require('./owner-decision-session-link.js').isChatUrl(url)) moreChat = url;
     } catch { moreChat = null; }
   }
