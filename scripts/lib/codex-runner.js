@@ -2033,12 +2033,17 @@ function holdsIgnoredWork(wt) {
 const FULL_WORKTREE_BYTES = 1773 * 1048576;
 // BRO-7097: a slim worktree skips these image trees (show images 808 MB, video-review images 128 MB, transcripts 116 MB, deleted-images archive 19 MB of a 1,773 MB tree, measured 2026-11-07).
 // Re-measured 2026-11-20: 722 MB of 1,773 MB (40.7%), just over the card's 40% bar, so the unreferenced 2026-04-29 audit snapshots and the 2015 census join the list (about 20 MB, nothing in tests/ scripts/ src/ reads them).
-const SLIM_EXCLUDED_DIRS = ['public/images/shows', 'public/images/video-reviews', 'data/video-reviews-transcripts', 'data/audit/deleted-images', 'data/audit/outlet-census-2015'];
+// BRO-8113: re-measured 2026-12-09 at 810 MiB (the audit ledgers grew), over the card's 700 MB bar. These CI-only ledgers (37 + 33 + 24 MB, appended by
+// workflows, never by a job), the 24 MB gap audit, a 13 MB stray reviews.json backup nothing reads, and the downloadable brand kit (18 MB zip, served as a static file, not built from) leave a tree
+// of about 664 MiB (679,000 kB by du -sk, under 700 MB read either way). Every test that reads one skips when it is absent, as bro3887-cache-fix-acceptance already did for the spend ledger.
+const SLIM_EXCLUDED_DIRS = ['public/images/shows', 'public/images/video-reviews', 'data/video-reviews-transcripts', 'data/audit/deleted-images', 'data/audit/outlet-census-2015', 'public/brand-kit'];
 const SLIM_EXCLUDED_FILES = ['data/audit/shows-pre-backfill-2026-04-29.json', 'data/audit/shows-pre-ob-backfill-v2-2026-04-29.json'];
+// Files that CI scripts and workflows name (so the BRO-7097 "nothing reads it" guard cannot cover them) but no job writes or needs; their tests skip when absent.
+const SLIM_EXCLUDED_CI_FILES = ['data/audit/gap-recovery-attempts.jsonl', 'data/audit/scraper-spend-ledger.jsonl', 'data/audit/stage-latency.jsonl', 'data/audit/show-review-gap.json', 'data/reviews.json.pre-symlink-backup'];
 // Non-cone sparse-checkout patterns: everything, minus the excluded directories and files.
-const SLIM_SPARSE_PATTERNS = ['/*', ...SLIM_EXCLUDED_DIRS.map((d) => `!/${d}/`), ...SLIM_EXCLUDED_FILES.map((f) => `!/${f}`)];
+const SLIM_SPARSE_PATTERNS = ['/*', ...SLIM_EXCLUDED_DIRS.map((d) => `!/${d}/`), ...SLIM_EXCLUDED_FILES.map((f) => `!/${f}`), ...SLIM_EXCLUDED_CI_FILES.map((f) => `!/${f}`)];
 // What the slim estimate is when nothing was measured: the full size less the excluded images.
-const SLIM_WORKTREE_BYTES = 701 * 1048576; // du -sm of a real slim tree, 2026-11-20
+const SLIM_WORKTREE_BYTES = 664 * 1048576; // du of a real slim tree with the BRO-8113 exclusions, 2026-12-09 (701 MiB on 2026-11-20 before the ledgers grew)
 // Card text that means the card reads or edits show images, or runs a script that does: it gets a full tree.
 const IMAGE_CARD_RE = /public\/images|\bimages?\b|\bhero\b|\bposter\b|\bthumbnail|\bvideo[- ]?reviews?\b|\btranscripts?\b|deleted-images|rename[- ]show|show[- ]id|retitle|validate-data|image-pointer|image-null|\bphotos?\b/i;
 /** Does this card need the image trees? text = title + description + verify command. A conservative match: a false yes only costs disk. */
@@ -2371,7 +2376,7 @@ module.exports = {
   CODEX_SLOT_WORKTREE,
   LATER_CARD_DISCOUNT_MS,
   slotsForDisk,
-  SLIM_SPARSE_PATTERNS, SLIM_EXCLUDED_DIRS, SLIM_EXCLUDED_FILES, SLIM_WORKTREE_BYTES, FULL_WORKTREE_BYTES,
+  SLIM_SPARSE_PATTERNS, SLIM_EXCLUDED_DIRS, SLIM_EXCLUDED_FILES, SLIM_EXCLUDED_CI_FILES, SLIM_WORKTREE_BYTES, FULL_WORKTREE_BYTES,
   cardNeedsImages, treeModeArgs, isSlimTree, worktreeSummaryLine, worktreeBytesFor, measureTreeBytes,
   isDiskFailure,
   DISK_FULL_RE, DISK_STOP_RE, runStoppedForDisk,

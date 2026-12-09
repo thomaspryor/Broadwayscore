@@ -28,7 +28,7 @@ const REPLAY = ['the-heart-off-broadway-2026', 'in-the-heights-off-broadway-2026
 // land.js runs every changed *.test.mjs, so the cron-dependent checks skip
 // until a day of gap-audit runs has had the change.
 const PENDING = Date.now() < Date.parse('2026-11-01T12:00:00Z')
-  ? 'waits for a day of gap-audit runs with the BRO-6687 changes' : false;
+  ? 'waits for a day of gap-audit runs with the BRO-6687 changes' : (fs.existsSync(path.join(ROOT, 'data', 'audit', 'show-review-gap.json')) ? false : 'data/audit/show-review-gap.json absent (slim job checkout, BRO-8113)');
 
 const readJson = (...p) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), 'utf8'));
 

@@ -1069,13 +1069,13 @@ test('slim sparse patterns: a real git worktree drops the image trees, keeps the
   try {
     sh(dir, 'init', '-q');
     sh(dir, 'config', 'user.email', 't@t.t'); sh(dir, 'config', 'user.name', 't');
-    for (const f of [...r.SLIM_EXCLUDED_DIRS.map((d) => `${d}/a.txt`), ...r.SLIM_EXCLUDED_FILES, 'data/audit/keep.json', 'public/data/keep.json', 'public/images/theaters/t.txt', 'README.md']) {
+    for (const f of [...r.SLIM_EXCLUDED_DIRS.map((d) => `${d}/a.txt`), ...r.SLIM_EXCLUDED_FILES, ...r.SLIM_EXCLUDED_CI_FILES, 'data/audit/keep.json', 'public/data/keep.json', 'public/images/theaters/t.txt', 'README.md']) {
       fs.mkdirSync(join(dir, dirname(f)), { recursive: true }); writeFileSync(join(dir, f), 'x');
     }
     sh(dir, 'add', '-A'); sh(dir, 'commit', '-qm', 'x');
     sh(dir, ...r.treeModeArgs('slim'));
     for (const d of r.SLIM_EXCLUDED_DIRS) assert.equal(fs.existsSync(join(dir, d)), false, d);
-    for (const f of r.SLIM_EXCLUDED_FILES) assert.equal(fs.existsSync(join(dir, f)), false, f);
+    for (const f of [...r.SLIM_EXCLUDED_FILES, ...r.SLIM_EXCLUDED_CI_FILES]) assert.equal(fs.existsSync(join(dir, f)), false, f);
     for (const f of ['data/audit/keep.json', 'public/data/keep.json', 'public/images/theaters/t.txt', 'README.md']) assert.equal(fs.existsSync(join(dir, f)), true, f);
     // Repeating the setup on a slim tree is a no-op (setupWorktree runs it every card).
     sh(dir, ...r.treeModeArgs('slim'));
@@ -1089,8 +1089,35 @@ test('slim sparse patterns: a real git worktree drops the image trees, keeps the
     sh(dir, ...r.treeModeArgs('full'));
     assert.equal(r.isSlimTree(dir), false);
     for (const d of r.SLIM_EXCLUDED_DIRS) assert.equal(fs.existsSync(join(dir, d, 'a.txt')), true, d);
-    for (const f of r.SLIM_EXCLUDED_FILES) assert.equal(fs.existsSync(join(dir, f)), true, f);
+    for (const f of [...r.SLIM_EXCLUDED_FILES, ...r.SLIM_EXCLUDED_CI_FILES]) assert.equal(fs.existsSync(join(dir, f)), true, f);
   } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+test('BRO-8113: a slim linked worktree is status-clean and removes with the plain `git worktree remove` gc-merged-worktrees.sh uses', () => {
+  const sh = (cwd, ...args) => { const x = spawnSync('git', args, { cwd, encoding: 'utf8' }); assert.equal(x.status, 0, x.stderr); return x.stdout; };
+  const dir = mkdtempSync(join(tmpdir(), 'slim-gc-'));
+  const wt = join(dir, 'wt');
+  try {
+    sh(dir, 'init', '-q'); sh(dir, 'config', 'user.email', 't@t.t'); sh(dir, 'config', 'user.name', 't');
+    for (const f of [...r.SLIM_EXCLUDED_DIRS.map((d) => `${d}/a.txt`), ...r.SLIM_EXCLUDED_FILES, ...r.SLIM_EXCLUDED_CI_FILES, 'README.md']) { fs.mkdirSync(join(dir, dirname(f)), { recursive: true }); writeFileSync(join(dir, f), 'x'); }
+    sh(dir, 'add', '-A'); sh(dir, 'commit', '-qm', 'x');
+    sh(dir, 'worktree', 'add', '--detach', '-q', wt);
+    sh(wt, ...r.treeModeArgs('slim'));
+    assert.equal(r.isSlimTree(wt), true);
+    assert.equal(sh(wt, 'status', '--porcelain').trim(), '', 'excluded paths must not read as deleted, or gc refuses to remove the tree');
+    sh(dir, 'worktree', 'remove', wt); // no --force: the gc script's only removal path
+    assert.equal(fs.existsSync(wt), false);
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+test('BRO-8113: the slim estimate stays under the 700 MB card bar, and every excluded path is a real tracked path (a typo would exclude nothing)', () => {
+  assert.ok(r.SLIM_WORKTREE_BYTES < 700e6, `slim estimate ${(r.SLIM_WORKTREE_BYTES / 1e6).toFixed(0)} MB`);
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const tracked = spawnSync('git', ['ls-files'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
+  if (tracked.status !== 0) return; // not a git checkout (a source tarball)
+  const files = tracked.stdout.split('\n');
+  for (const d of r.SLIM_EXCLUDED_DIRS) assert.ok(files.some((f) => f.startsWith(`${d}/`)), `no tracked file under excluded dir ${d}`);
+  for (const f of [...r.SLIM_EXCLUDED_FILES, ...r.SLIM_EXCLUDED_CI_FILES]) assert.ok(files.includes(f), `excluded file ${f} is not tracked`);
 });
 
 test('worktreeSummaryLine prints the measured size and its share of a full tree', () => {
