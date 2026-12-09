@@ -58,7 +58,7 @@ const { assessFullText, getBestTextForScoring } = require('./text-quality');
  */
 // BRO-8117: text-quality.js photo-credit corruption regex tightened (114 complete full texts were read as 'corrupted').
 const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
-const TEXT_SELECTOR_SOURCE_SHA256 = 'cbdef9a53509ca240eaacdfcd3e10f57edbbf425f5a68989a9257c995cf79237';
+const TEXT_SELECTOR_SOURCE_SHA256 = 'f3acfb5cedd2b3fb8191f94a85c8a00d1e7eef955bb248c4665f03fa504f69df';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks
