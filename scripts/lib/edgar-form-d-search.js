@@ -145,9 +145,18 @@ function orderTargets(shows, searchedAt = {}) {
   return [...shows].sort((a, b) => (last(a) - last(b)) || (open(b) - open(a)) || 0);
 }
 
-/** A search counts as done (stamped in the ledger) unless EDGAR listed filings and every one failed to load. */
-function searchCompleted(filingCount, loadedCount) {
-  return filingCount === 0 || loadedCount > 0;
+/** Filings read per show (newest first). */
+const MAX_FILINGS_READ = 4;
+
+/**
+ * A search counts as done (stamped in the ledger, and allowed to queue a hit) only
+ * when nothing failed: scraping was on, every EDGAR name search answered, and every
+ * filing we tried to read loaded. Anything less is retried first next run, so an SEC
+ * outage or a half-read filing set is never recorded as a clean miss or a stale pick.
+ */
+function searchCompleted({ filingCount = 0, loadedCount = 0, failedRequests = 0, disabled = false } = {}) {
+  if (disabled || failedRequests > 0) return false;
+  return loadedCount === Math.min(filingCount, MAX_FILINGS_READ);
 }
 
 /** True once maxMinutes have passed since startMs. */
@@ -157,5 +166,5 @@ function deadlinePassed(startMs, maxMinutes, nowMs = Date.now()) {
 
 module.exports = {
   entityMatchesShow, filingInWindow, filingCapitalization, needsCapitalization, pickBestFiling, buildPendingRow, tokens,
-  BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed, searchable, searchCompleted,
+  BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed, searchable, searchCompleted, MAX_FILINGS_READ,
 };

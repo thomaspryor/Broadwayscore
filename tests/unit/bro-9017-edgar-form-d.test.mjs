@@ -109,8 +109,28 @@ test('the search patterns are Broadway production names only (no tour or develop
     assert.doesNotMatch(p, /tour|development|national/i);
   }
 });
-test('a show whose every filing failed to load is not marked searched (it is retried first next week)', () => {
-  assert.equal(m.searchCompleted(0, 0), true);
-  assert.equal(m.searchCompleted(3, 1), true);
-  assert.equal(m.searchCompleted(3, 0), false);
+test('a search is complete only when nothing failed (else it is retried first and queues nothing)', () => {
+  const c = m.searchCompleted;
+  assert.equal(c({ filingCount: 0, loadedCount: 0 }), true, 'clean miss');
+  assert.equal(c({ filingCount: 3, loadedCount: 3 }), true, 'all filings read');
+  assert.equal(c({ filingCount: 9, loadedCount: m.MAX_FILINGS_READ }), true, 'only the newest MAX are read');
+  assert.equal(c({ filingCount: 3, loadedCount: 0 }), false, 'every filing failed to load');
+  assert.equal(c({ filingCount: 3, loadedCount: 1 }), false, 'partial read: the newest filing may be the one that failed');
+  assert.equal(c({ filingCount: 9, loadedCount: m.MAX_FILINGS_READ - 1 }), false);
+  assert.equal(c({ filingCount: 0, loadedCount: 0, failedRequests: 2 }), false, 'EDGAR name searches failed: not a clean miss');
+  assert.equal(c({ filingCount: 2, loadedCount: 2, failedRequests: 1 }), false, 'an earlier pattern failed');
+  assert.equal(c({ filingCount: 0, loadedCount: 0, disabled: true }), false, 'scraping disabled');
+  assert.equal(c(), true);
+});
+test('searchFormDFilings reports a disabled scraper through stats (so the caller does not stamp a clean miss)', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const out = execFileSync(process.execPath, ['-e', `
+    const { searchFormDFilings } = require('./scripts/lib/sec-edgar-scraper');
+    const stats = {};
+    searchFormDFilings({ showName: 'Anything', stats }).then((r) => console.log(JSON.stringify({ n: r.length, stats })));
+  `], { env: { ...process.env, SEC_EDGAR_ENABLED: 'false' }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const res = JSON.parse(out.trim().split('\n').pop());
+  assert.equal(res.n, 0);
+  assert.equal(res.stats.disabled, true);
+  assert.equal(m.searchCompleted({ filingCount: 0, loadedCount: 0, ...res.stats }), false);
 });

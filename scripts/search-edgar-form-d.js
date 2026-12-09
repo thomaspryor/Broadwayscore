@@ -20,7 +20,7 @@ const { isCommercialScope } = require('./lib/commercial-scope');
 const { carryHumanReviewHold } = require('./lib/commercial-apply-gate');
 const { searchFormDFilings, parseFormDFiling } = require('./lib/sec-edgar-scraper');
 const {
-  needsCapitalization, pickBestFiling, buildPendingRow, BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed, searchable, searchCompleted,
+  needsCapitalization, pickBestFiling, buildPendingRow, BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed, searchable, searchCompleted, MAX_FILINGS_READ,
 } = require('./lib/edgar-form-d-search');
 
 const DATA = path.join(__dirname, '..', 'data');
@@ -75,29 +75,33 @@ async function main() {
       break;
     }
     let filings = [];
+    const stats = { failedRequests: 0, disabled: false };
     try {
-      filings = await searchFormDFilings({ showName: show.title, patterns: BROADWAY_PRODUCTION_PATTERNS });
+      filings = await searchFormDFilings({ showName: show.title, patterns: BROADWAY_PRODUCTION_PATTERNS, stats });
     } catch (e) {
       report.searched.push({ id: show.id, error: e.message });
       console.log(`  searched ${show.id}: ERROR ${e.message}`);
       continue;
     }
     const candidates = [];
-    for (const filing of filings.slice(0, 4)) {
+    for (const filing of filings.slice(0, MAX_FILINGS_READ)) {
       try { candidates.push({ filing, parsed: await parseFormDFiling(filing.filingUrl) }); } catch { /* unreadable filing: skip */ }
     }
-    report.searched.push({ id: show.id, title: show.title, filings: filings.length });
-    // Every filing fetch failing (SEC throttling) is a failed search too: leave it unstamped so it is retried first.
-    if (searchCompleted(filings.length, candidates.length)) stampSearched(show.id);
-    console.log(`  searched ${show.id}: ${filings.length} Form D filing(s) under the show name`);
+    const complete = searchCompleted({ filingCount: filings.length, loadedCount: candidates.length, ...stats });
+    report.searched.push({ id: show.id, title: show.title, filings: filings.length, complete, failedRequests: stats.failedRequests });
+    console.log(`  searched ${show.id}: ${filings.length} Form D filing(s) under the show name${complete ? '' : ` (incomplete: ${stats.disabled ? 'EDGAR disabled' : `${stats.failedRequests} failed name search(es), ${candidates.length} of ${Math.min(filings.length, MAX_FILINGS_READ)} filing(s) read`}; retried first next run)`}`);
+    // An incomplete search neither queues a hit (it may be an older filing than the one that failed
+    // to load) nor stamps the ledger, so it stays at the front of the rotation.
+    if (!complete) continue;
     const hit = pickBestFiling(show, candidates);
-    if (!hit) continue;
+    if (!hit) { stampSearched(show.id); continue; }
     report.hits.push({ id: show.id, capitalization: hit.cap.amount, basis: hit.cap.basis, url: hit.filing.filingUrl });
     console.log(`  HIT ${show.id}: $${hit.cap.amount.toLocaleString('en-US')} (${hit.cap.basis}) ${hit.filing.filingUrl}`);
-    if (pending.shows[show.id] || (show.slug && pending.shows[show.slug])) { report.skippedPending.push(show.id); continue; }
+    if (pending.shows[show.id] || (show.slug && pending.shows[show.slug])) { report.skippedPending.push(show.id); stampSearched(show.id); continue; }
     pending.shows[show.id] = carryHumanReviewHold(pending.shows[show.id], buildPendingRow(show, hit));
     report.queued.push(show.id);
     savePending(); // saved as found, so a later stop keeps it
+    stampSearched(show.id); // only after the pending row is on disk: a stop in between re-searches, never loses the hit
     saveReport();
   }
 
