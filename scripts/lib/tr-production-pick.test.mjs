@@ -152,3 +152,26 @@ test('malformed and off-site links cannot stand in for TR productions', () => {
     assert.equal(pickTrProduction([{ ...WYNDHAMS, link }], wyndhamsShow, { isLondonVenue }), null);
   }
 });
+
+// BRO-6268 pilot run 48316224397: the 2012 Palace row (closed 2013-06-08)
+// took TR's 2021 Sadler's Wells issue and saved 11 wrong-production reviews.
+test('closed show never takes a TR result dated after it closed', () => {
+  const show = { id: 'singin-in-the-rain-west-end-2012', title: "Singin' in the Rain", venue: 'Palace Theatre', previewsStartDate: '2012-06-01', openingDate: '2012-06-01', closingDate: '2013-06-08', status: 'closed' };
+  const sadlers2021 = { title: 'SINGIN’ IN THE RAIN', venue: 'Sadler’s Wells, London', link: 'https://www.theatrerecord.com/archive/volume/41/dest/15_singin__in_the_rain' };
+  assert.equal(pickTrProduction([sadlers2021], show, { isLondonVenue }), null);
+  const html2024 = { title: "Singin' in the Rain", venue: 'Palace Theatre, London', link: 'https://www.theatrerecord.com/archive/2024/5/1-singin-in-the-rain' };
+  assert.equal(pickTrProduction([html2024], show, { isLondonVenue }), null);
+  const page2021 = { title: "Singin' in the Rain", venue: 'Palace, London', link: 'https://www.theatrerecord.com/archive/volume/41/page/10' };
+  assert.equal(pickTrProduction([page2021], show, { isLondonVenue }), null);
+  // An undated result, or one dated before closing, is still allowed.
+  const undated = { title: "Singin' in the Rain", venue: 'Palace, London', link: 'https://www.theatrerecord.com/archive/issue/640#page=3' };
+  assert.equal(pickTrProduction([sadlers2021, undated], show, { isLondonVenue }), undated);
+  const pal2012 = { title: "Singin' in the Rain", venue: 'Palace Theatre, London', link: 'https://www.theatrerecord.com/archive/volume/32/dest/04_singin__in_the_rain' };
+  assert.equal(pickTrProduction([sadlers2021, pal2012], show, { isLondonVenue }), pal2012);
+});
+
+test('the Pretty Woman reopening fallback (earlier PDF issue) survives the closing guard', () => {
+  const only = { title: 'Pretty Woman', venue: 'Savoy Theatre, London', link: 'https://www.theatrerecord.com/archive/volume/40/dest/05_pretty_woman__the_musical' };
+  const show = { title: 'Pretty Woman: The Musical', venue: 'Savoy Theatre', openingDate: '2021-07-08', closingDate: '2022-01-08', status: 'closed' };
+  assert.equal(pickTrProduction([only], show, { isLondonVenue }), only);
+});
