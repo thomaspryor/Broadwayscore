@@ -45,6 +45,7 @@ const NEEDS_A_HUMAN = new Set([
   'export-cookies.js',
   'newspapers-com-extract.js',
   'recover-wsj-browser.js',
+  'wsj-launch-context.js', // BRO-8870: the headed WSJ launch, extracted from wsj-otp-login.js
   'wsj-otp-login.js',
 ]);
 
