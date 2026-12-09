@@ -20,7 +20,7 @@ function sessionUrlOf(body, withKind = false) {
 // so the link is dropped rather than sent dead. Named so the stand-in is easy to find and tune.
 const ASKING_SESSION_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
 // The comment must START with the block (a session marker line may come first); a quote mid-body does not count.
-const DECISION_BLOCK_RE = /^\s*(?:<!--.*?-->\s*)*(?:\*\*)?DECISION NEEDED:/i;
+const DECISION_BLOCK_RE = /^\s*(?:<!--.*?-->\s*)*[#>*\s]*DECISION NEEDED:/i;
 
 /**
  * URL of the session that asked, or null. Only a comment that itself carries the DECISION NEEDED block and a
