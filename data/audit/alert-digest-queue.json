@@ -153,5 +153,28 @@
       }
     ],
     "queuedAt": "2026-12-09T15:13:15.208Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-8968",
+    "title": "Red-first dispatch skipped BRO-8968 — no job spawned (cap-reached)",
+    "description": "The BRO-4054 red-first pass skipped \"Scraper workflows failed 7 times this week, find and fix the cause\" (BRO-8968) this tick with reason \"cap-reached\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-8968"
+      },
+      {
+        "name": "Skip reason",
+        "value": "cap-reached"
+      }
+    ],
+    "queuedAt": "2026-12-09T15:41:27.484Z"
   }
 ]
