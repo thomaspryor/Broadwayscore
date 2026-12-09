@@ -30,6 +30,7 @@ function countTooLongWithoutQuote(root) {
 if (require.main === module) {
   const maxArg = process.argv.find((a) => a.startsWith('--max='));
   const max = maxArg ? Number(maxArg.slice(6)) : 5;
+  if (!Number.isFinite(max)) { console.error('--max must be a number'); process.exit(3); }
   const root = path.join(__dirname, '..', 'data', 'review-texts');
   if (!fs.existsSync(root)) { console.error('data/review-texts is not available here (private repo): cannot verify.'); process.exit(3); }
   const { n, files } = countTooLongWithoutQuote(root);

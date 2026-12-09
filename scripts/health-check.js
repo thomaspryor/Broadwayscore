@@ -2567,6 +2567,7 @@ function checkSEO() {
       // BRO-5405: stale past 10 days is an error (the weekly check is red or not running).
       const stale = require('./lib/seo-health-staleness').seoStalenessResult(data, hoursAgo, formatAge);
       if (stale) return stale;
+      const age = hoursAgo(data.timestamp || data.lastChecked);
       // Check for anomalies flagged by the SEO health script.
       // Anomaly objects are { type, severity, message } — there is NO `metric`
       // field, so the alert MUST render `message` (or `type`), not `a.metric`,

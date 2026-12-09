@@ -30,3 +30,12 @@ test('validate-data.js wires the guard in', () => {
   const src = fs.readFileSync(new URL('../../scripts/validate-data.js', import.meta.url), 'utf8');
   assert.match(src, /tourClosureProblems\(/);
 });
+
+test('a tour whose last stop ends today is not flagged (closing day)', async () => {
+  const { createRequire } = await import('node:module');
+  const { tourClosureProblems } = createRequire(import.meta.url)('../../scripts/lib/tour-closure-guards.js');
+  const shows = [{ id: 'x-tour-2026', status: 'closed', closingDate: '2026-12-09' }];
+  const sched = { 'x-tour-2026': { stops: [{ start: '2026-12-01', end: '2026-12-09' }] } };
+  assert.deepEqual(tourClosureProblems(shows, sched, '2026-12-09').futureStops, []);
+  assert.equal(tourClosureProblems(shows, sched, '2026-12-08').futureStops.length, 1);
+});

@@ -16,3 +16,7 @@ test('reads a ramp record and ignores non-DMARC TXT', () => {
   assert.equal(parseDmarc('v=spf1 include:x ~all'), null);
   assert.equal(parseDmarc(''), null);
 });
+test('joins multi-string TXT answers', () => {
+  const r = parseDmarc('"v=DMARC1; p=reject; ru" "a=mailto:a@example.com"');
+  assert.equal(r.rua, 'mailto:a@example.com');
+});

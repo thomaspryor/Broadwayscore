@@ -1,7 +1,8 @@
 'use strict';
 // BRO-2593: pure parser for a DMARC TXT record, so the policy check is testable offline.
 function parseDmarc(txt) {
-  const rec = String(txt || '').replace(/^"|"$/g, '').trim();
+  // DoH joins long TXT strings as "a" "b": drop the inner quotes before parsing.
+  const rec = String(txt || '').replace(/"\s+"/g, '').replace(/^"|"$/g, '').trim();
   if (!/^v=DMARC1\b/i.test(rec)) return null;
   const tags = {};
   for (const part of rec.split(';')) {

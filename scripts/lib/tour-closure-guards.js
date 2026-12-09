@@ -20,7 +20,7 @@ function tourClosureProblems(shows, schedules, today) {
     const stops = (schedules && schedules[s.id] && schedules[s.id].stops) || [];
     const ends = stops.map((st) => st.end || st.start).filter(Boolean).sort();
     const lastEnd = ends[ends.length - 1];
-    if (lastEnd && lastEnd >= today) futureStops.push({ id: s.id, lastEnd });
+    if (lastEnd && lastEnd > today) futureStops.push({ id: s.id, lastEnd });
   }
   return { noClosingDate, futureStops };
 }

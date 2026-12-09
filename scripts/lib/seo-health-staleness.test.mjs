@@ -29,3 +29,15 @@ test('health-check.js uses the helper instead of its own 14-day warn', () => {
   assert.match(src, /seoStalenessResult\(/);
   assert.doesNotMatch(src, /Last SEO check \$\{formatAge\(age\)\} ago \(>14d\)/);
 });
+
+import { createRequire as _cr } from 'node:module';
+test('unparseable timestamp is an error, not fresh', () => {
+  const { seoStalenessResult } = _cr(import.meta.url)('./seo-health-staleness.js');
+  assert.equal(seoStalenessResult({ timestamp: 'garbage' }, () => NaN, String).status, 'error');
+});
+test('health-check keeps an age for the healthy message', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../health-check.js', import.meta.url), 'utf8');
+  const i = src.indexOf("seoStalenessResult(data");
+  assert.match(src.slice(i, i + 400), /const age = hoursAgo\(/);
+});

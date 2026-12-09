@@ -20,6 +20,7 @@ if (require.main === module) {
   if (!fs.existsSync(file)) { console.error('data/reviews.json missing: run ./scripts/setup-local-data.sh --link-only'); process.exit(3); }
   const maxArg = process.argv.find((a) => a.startsWith('--max='));
   const max = maxArg ? Number(maxArg.slice(6)) : 0;
+  if (!Number.isFinite(max)) { console.error('--max must be a number'); process.exit(3); }
   const { total, undated } = countUndated(JSON.parse(fs.readFileSync(file, 'utf8')));
   console.log(`undated reviews: ${undated} of ${total} (max allowed ${max})`);
   process.exit(undated <= max ? 0 : 1);

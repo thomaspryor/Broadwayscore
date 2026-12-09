@@ -13,7 +13,7 @@ const STALE_ERROR_HOURS = 10 * 24;
 function seoStalenessResult(data, hoursAgo, formatAge) {
   const stamp = data && (data.timestamp || data.lastChecked);
   const age = stamp ? hoursAgo(stamp) : Infinity;
-  if (!(age > STALE_ERROR_HOURS)) return null;
+  if (Number.isFinite(age) && age <= STALE_ERROR_HOURS) return null;
   return {
     name: 'SEO: health',
     status: 'error',
