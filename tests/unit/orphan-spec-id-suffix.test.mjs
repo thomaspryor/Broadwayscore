@@ -21,3 +21,7 @@ test('matching ids pass', () => {
 test('off-broadway spec with a west-end suffix is refused', () => {
   assert.ok(orphanSpecIdProblem({ id: 'x-west-end-2025', market: 'broadway' }));
 });
+test('west-end category with an -off-west-end id is refused unless idSuffixOk', () => {
+  assert.ok(orphanSpecIdProblem({ id: 'x-off-west-end-2026', market: 'west-end', category: 'west-end' }));
+  assert.equal(orphanSpecIdProblem({ id: 'noises-off-west-end-2023', market: 'west-end', category: 'west-end', idSuffixOk: true }), null);
+});

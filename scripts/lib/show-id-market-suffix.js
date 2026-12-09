@@ -80,7 +80,15 @@ function orphanSpecIdProblem(spec) {
   const west = spec.market === 'west-end';
   const category = west ? (spec.category || 'off-west-end') : (spec.category || 'off-broadway');
   const hit = marketSuffixMismatch({ id: spec.id, category });
-  if (!hit) return null;
+  if (!hit) {
+    // `-off-west-end[-YYYY]` also ends `-west-end`, so the corpus rule (which must keep
+    // noises-off-west-end-2023 valid) lets it through a west-end category. For a NEW row
+    // that is the mis-minted shape, so refuse unless the spec says it is a real title.
+    if (category === 'west-end' && CATEGORY_ID_RE['off-west-end'].test(spec.id) && !spec.idSuffixOk) {
+      return { id: spec.id, category, reason: 'a west-end row id ends -off-west-end (set idSuffixOk: true if the title really ends "Off")' };
+    }
+    return null;
+  }
   const fix = category === 'off-west-end' ? offWestEndIdFor(spec.id) : null;
   return fix ? { ...hit, suggestedId: fix } : hit;
 }
