@@ -18,14 +18,14 @@ test('EPROFILEBUSY aborts: no launch at all, no unlocked fallback', async () => 
   const launches = [];
   const chromium = { launchPersistentContext: async (d, o) => { launches.push([d, o]); return {}; } };
   const busy = Object.assign(new Error('another browser run holds the wsj profile'), { code: 'EPROFILEBUSY' });
-  await assert.rejects(launchWsjContext({ chromium, claim: () => { throw busy; }, launchOpts: opts, log: quiet }), { code: 'EPROFILEBUSY' });
+  await assert.rejects(launchWsjContext({ launch: (d, o) => chromium.launchPersistentContext(d, o), claim: () => { throw busy; }, launchOpts: opts, log: quiet }), { code: 'EPROFILEBUSY' });
   assert.equal(launches.length, 0);
 });
 
 test('Chrome launch error falls back to bundled chromium on the SAME claimed dir', async () => {
   const launches = [];
   const chromium = { launchPersistentContext: async (d, o) => { launches.push([d, o.channel]); if (o.channel === 'chrome') throw new Error('no chrome\nstack'); return { ok: 1 }; } };
-  const ctx = await launchWsjContext({ chromium, claim: () => '/claimed/wsj', launchOpts: opts, log: quiet });
+  const ctx = await launchWsjContext({ launch: (d, o) => chromium.launchPersistentContext(d, o), claim: () => '/claimed/wsj', launchOpts: opts, log: quiet });
   assert.deepEqual(ctx, { ok: 1 });
   assert.deepEqual(launches, [['/claimed/wsj', 'chrome'], ['/claimed/wsj', undefined]]);
 });
@@ -68,6 +68,7 @@ test('checkStaleness: 28d-old extraction passes when renewal confirmed logged-in
 test('wiring: wsj-otp-login.js launches only through launchWsjContext (no inline unlocked fallback)', () => {
   const src = fs.readFileSync(path.resolve('scripts/wsj-otp-login.js'), 'utf8');
   assert.match(src, /require\('\.\/lib\/wsj-launch-context'\)\.launchWsjContext\(/);
-  assert.doesNotMatch(src, /launchPersistentContext\(/);
+  assert.match(src, /launch: \(d, o\) => chromium\.launchPersistentContext\(d, o\)/);
+  assert.doesNotMatch(src, /launchPersistentContext\(claimProfile/);
   assert.doesNotMatch(src, /\bPROFILE_DIR\b/);
 });

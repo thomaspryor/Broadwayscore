@@ -6,16 +6,18 @@
  * Chrome unavailable" and relaunching the same profile dir unlocked. The
  * bundled-chromium fallback only covers a Chrome launch error, and reuses the
  * dir the claim returned (lock still held).
+ * `launch(dir, opts)` is supplied by the headed caller (wsj-otp-login.js), which
+ * owns the chromium handle, so this helper never calls chromium itself.
  */
-async function launchWsjContext({ chromium, claim, launchOpts, log = console.log }) {
+async function launchWsjContext({ launch, claim, launchOpts, log = console.log }) {
   const dir = claim(); // may throw EPROFILEBUSY: deliberately not caught here
   try {
-    const context = await chromium.launchPersistentContext(dir, { ...launchOpts, channel: 'chrome' });
+    const context = await launch(dir, { ...launchOpts, channel: 'chrome' });
     log('  -> using installed Google Chrome (channel: chrome)');
     return context;
   } catch (err) {
     log(`  -> real Chrome unavailable (${String(err.message).split('\n')[0]}); falling back to bundled chromium`);
-    return chromium.launchPersistentContext(dir, launchOpts);
+    return launch(dir, launchOpts);
   }
 }
 module.exports = { launchWsjContext };

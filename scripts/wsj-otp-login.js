@@ -189,7 +189,7 @@ async function main() {
   };
 
   // BRO-8870: claim first; EPROFILEBUSY aborts instead of relaunching unlocked.
-  const context = await require('./lib/wsj-launch-context').launchWsjContext({ chromium, claim: claimProfile, launchOpts });
+  const context = await require('./lib/wsj-launch-context').launchWsjContext({ chromium, claim: claimProfile, launchOpts, launch: (d, o) => chromium.launchPersistentContext(d, o) });
 
   const page = context.pages()[0] || (await context.newPage());
 
