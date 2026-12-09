@@ -17,7 +17,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { calculateRecoupment, calculateLifetimeRecoupment, classifyShow } = require('./lib/recoupment-model');
+const { calculateRecoupment, calculateLifetimeRecoupment, classifyShow, STAR_LED_SHOWS } = require('./lib/recoupment-model');
 const { createCommercialWriteGuard } = require('./lib/commercial-write-guard');
 const { classifyTier } = require('./lib/model-return-v2');
 const { clearStaleModelFields, applyShadowReturnFields, applyReturnedSoFarFields, RETURNED_SO_FAR_OPTS, SOURCED_STAR_DEALS_LIVE } = require('./lib/model-run-fields');
@@ -62,6 +62,12 @@ const SOURCED_STAR_DEALS = args.includes('--opt=sourcedStarDeals=true') ? true
 
 const showsData = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8'));
 const allShows = Object.values(showsData.shows);
+// BRO-9056: a typo in STAR_LED_SHOWS silently drops a star-deal hold; say so on every run.
+{
+  const keys = new Set(allShows.flatMap((s) => [s.slug, s.id]));
+  const unknown = Object.keys(STAR_LED_SHOWS).filter((slug) => !keys.has(slug));
+  if (unknown.length) console.warn(`WARNING: STAR_LED_SHOWS names ${unknown.length} slug(s) not in shows.json: ${unknown.join(', ')}`);
+}
 const grosses = JSON.parse(fs.readFileSync(GROSSES_PATH, 'utf8'));
 const commercial = loadCommercial();
 

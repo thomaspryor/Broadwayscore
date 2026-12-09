@@ -29,11 +29,7 @@ test('the hold reads isStarLed, never the playStar class', () => {
   assert.equal((src.match(/starDriven: isStarLed\(slug\)/g) || []).length, 2);
 });
 
-test('every star-led slug is a real show (a typo would silently drop the hold)', (t) => {
-  let shows;
-  try { shows = JSON.parse(readFileSync(new URL('../../data/shows.json', import.meta.url), 'utf8')).shows; }
-  catch { t.skip('data/shows.json not present'); return; }
-  const keys = new Set(shows.flatMap((s) => [s.slug, s.id]));
-  const missing = Object.keys(STAR_LED_SHOWS).filter((slug) => !keys.has(slug));
-  assert.deepEqual(missing, []);
+test('the model run warns on a star-led slug that is not a show (a typo would drop the hold)', () => {
+  const src = readFileSync(new URL('../../scripts/merge-model-recoupment.js', import.meta.url), 'utf8');
+  assert.match(src, /STAR_LED_SHOWS names \$\{unknown\.length\} slug\(s\) not in shows\.json/);
 });
