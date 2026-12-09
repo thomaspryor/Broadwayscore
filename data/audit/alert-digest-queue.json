@@ -509,5 +509,42 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-09T20:11:57.673Z"
+  },
+  {
+    "conditionKey": "dispatch-launch-refusals",
+    "title": "Dispatch paused: the Mac keeps refusing new workers",
+    "description": "launch refusals: the last 3 launches were all refused by the runner (newest 2026-12-09T20:58:54.882Z: disk-pressure: Storage deferred: 17.3 GiB free, 18.0 GiB needed (3 this job + 0 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-09T21:00:59.196Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-9091",
+    "title": "Red-first dispatch skipped BRO-9091 — no job spawned (cap-reached)",
+    "description": "The BRO-4054 red-first pass skipped \"maria-stuarda-off-broadway-2026: 1 real review(s) the servers cannot fetch\" (BRO-9091) this tick with reason \"cap-reached\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-9091"
+      },
+      {
+        "name": "Skip reason",
+        "value": "cap-reached"
+      }
+    ],
+    "queuedAt": "2026-12-09T21:17:42.834Z"
   }
 ]
