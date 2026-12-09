@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { judgeSkillAdds, thirdPartySkillWarnings } from './third-party-skill-check.mjs';
 
@@ -42,8 +42,10 @@ test('a new script in any skill dir is flagged, including a dir that already exi
   assert.deepEqual(two.flagged.map((d) => d.dir), ['.claude/skills/bb']);
 });
 
-function repo() {
-  const d = mkdtempSync(path.join(tmpdir(), 'skill-'));
+const { makeTmpDir } = createRequire(import.meta.url)('./tmpdir-for-tests.js');
+
+function repo(t) {
+  const d = makeTmpDir(t, 'skill-');
   const g = (...a) => execFileSync('git', a, { cwd: d, encoding: 'utf8', stdio: 'pipe' });
   g('init', '-q', '-b', 'main'); g('config', 'user.email', 't@t'); g('config', 'user.name', 't');
   mkdirSync(path.join(d, '.claude/skills/mine'), { recursive: true });
@@ -59,8 +61,8 @@ function addLast30daysShape(d) {
   }
 }
 
-test('git dry-run: last30days-shaped add is flagged, then cleared by the review line', () => {
-  const { d, g } = repo();
+test('git dry-run: last30days-shaped add is flagged, then cleared by the review line', (t) => {
+  const { d, g } = repo(t);
   addLast30daysShape(d);
   g('add', '-A'); g('commit', '-q', '-m', 'add outside skill');
   const flagged = thirdPartySkillWarnings({ base: 'main', src: 'feat', cwd: d });
@@ -70,8 +72,8 @@ test('git dry-run: last30days-shaped add is flagged, then cleared by the review 
   assert.equal(thirdPartySkillWarnings({ base: 'main', src: 'feat', cwd: d }).warnings.length, 0);
 });
 
-test('git dry-run: a branch adding only a markdown skill is not flagged; bad ref fails open', () => {
-  const { d, g } = repo();
+test('git dry-run: a branch adding only a markdown skill is not flagged; bad ref fails open', (t) => {
+  const { d, g } = repo(t);
   mkdirSync(path.join(d, '.claude/skills/docsonly'), { recursive: true });
   writeFileSync(path.join(d, '.claude/skills/docsonly/SKILL.md'), '# d\n');
   g('add', '-A'); g('commit', '-q', '-m', 'docs skill');
@@ -79,8 +81,8 @@ test('git dry-run: a branch adding only a markdown skill is not flagged; bad ref
   assert.equal(thirdPartySkillWarnings({ base: 'nope', src: 'feat', cwd: d }).warnings.length, 0);
 });
 
-test('git dry-run: non-ASCII script names, renames into a new skill, and merge-only receipts do not evade it', () => {
-  const { d, g } = repo();
+test('git dry-run: non-ASCII script names, renames into a new skill, and merge-only receipts do not evade it', (t) => {
+  const { d, g } = repo(t);
   mkdirSync(path.join(d, '.claude/skills/uni'), { recursive: true });
   writeFileSync(path.join(d, '.claude/skills/uni/\u00e9.py'), 'x\n');
   g('add', '-A'); g('commit', '-q', '-m', 'unicode name');
@@ -99,8 +101,8 @@ test('review line must lead with the skill name (no substring clearing) and exte
   assert.equal(judgeSkillAdds({ added: ['.claude/skills/evil/bin/run'], messages: [] }).warnings.length, 0);
 });
 
-test('git dry-run: extensionless executable-mode file is flagged', () => {
-  const { d, g } = repo();
+test('git dry-run: extensionless executable-mode file is flagged', (t) => {
+  const { d, g } = repo(t);
   mkdirSync(path.join(d, '.claude/skills/xm/bin'), { recursive: true });
   writeFileSync(path.join(d, '.claude/skills/xm/bin/run'), '#!/bin/sh\necho\n', { mode: 0o755 });
   g('add', '-A'); g('commit', '-q', '-m', 'extensionless exec');
