@@ -85,7 +85,7 @@ function isUrlMonthBeforeRun(url, show, publishDate = null) {
   if (!Number.isFinite(start)) return false;
   const d = new Date(start);
   const runMonth = d.getUTCFullYear() * 12 + d.getUTCMonth();
-  const pub = publishDate ? Date.parse(publishDate) : NaN;
+  const pub = publishDate ? toDateMs(publishDate) : NaN;
   let month;
   if (Number.isFinite(pub)) {
     const p = new Date(pub);
@@ -403,6 +403,7 @@ function resetPendingUrlDateIndex() { _pendingDateIndex = null; }
 // _pending dir), so URL-month gates can prefer the file's date over the URL path (CLAUDE.md §3).
 // Only this show's unflagged files: another show's park is not trusted (BRO-8440). Cached per show.
 const _storedDateIndex = new Map();
+function resetStoredPublishDateIndex() { _storedDateIndex.clear(); }
 function storedPublishDateIndex(reviewTextsDir, showId, normalize = (u) => u) {
   const key = `${reviewTextsDir}\0${showId}`;
   if (_storedDateIndex.has(key)) return _storedDateIndex.get(key);
@@ -410,21 +411,22 @@ function storedPublishDateIndex(reviewTextsDir, showId, normalize = (u) => u) {
   const map = new Map();
   for (const dir of [path.join(reviewTextsDir, showId), path.join(reviewTextsDir, '_pending', showId)]) {
     let files = [];
-    try { files = fs.readdirSync(dir); } catch { continue; }
+    try { files = fs.readdirSync(dir).sort(); } catch { continue; } // sorted: same answer on APFS and ext4
     for (const f of files) {
       if (!f.endsWith('.json')) continue;
       try {
         const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-        if (!d || !d.url || !d.publishDate || !Number.isFinite(Date.parse(d.publishDate))) continue;
+        if (!d || !d.url || !d.publishDate || !Number.isFinite(toDateMs(d.publishDate))) continue;
         // A file already flagged as another production or show carries no trusted date for this run
         // (Archduke 2026: the 2025 NYT review's flagged copy is stamped 2026-06-26).
-        if (d.wrongProduction || d.wrongShow) continue;
+        if (d.wrongProduction || d.wrongShow || d.isRoundupArticle) continue;
         const k = normalize(d.url);
-        if (!map.has(k)) map.set(k, d.publishDate);
+        // Copies that disagree: the LATEST date wins (keeps the URL owed rather than hiding it), as pendingUrlDateIndex does.
+        if (!map.has(k) || toDateMs(d.publishDate) > toDateMs(map.get(k))) map.set(k, d.publishDate);
       } catch { /* unreadable file: no evidence */ }
     }
   }
-  _storedDateIndex.set(key, map);
+  if (map.size) _storedDateIndex.set(key, map); // never cache an empty index: a file ingested later must be seen
   return map;
 }
 
@@ -556,4 +558,4 @@ function orderIngestCandidates(rows, priorIngestResults = [], priorSkippedByCap 
     .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.i - b.i).map(x => x.m);
 }
 
-module.exports = { isFarBeforeRun, pendingUrlDateIndex, storedPublishDateIndex, resetPendingUrlDateIndex, isUrlDatedPathBeforeRun, tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, showScoreUrlBlockReason, isShowScoreTileDateOutOfRun, partitionShowScoreReviews, isPublishDateBeforeRun, pendingPriorRunUrls, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates };
+module.exports = { isFarBeforeRun, pendingUrlDateIndex, storedPublishDateIndex, resetStoredPublishDateIndex, resetPendingUrlDateIndex, isUrlDatedPathBeforeRun, tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, showScoreUrlBlockReason, isShowScoreTileDateOutOfRun, partitionShowScoreReviews, isPublishDateBeforeRun, pendingPriorRunUrls, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates };

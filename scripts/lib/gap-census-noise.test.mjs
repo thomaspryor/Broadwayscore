@@ -465,3 +465,19 @@ test("census: a company review at <company> for a show on that company own stage
   assert.equal(own('https://example.com/the-weir-at-the-irish-rep', 'The Weir', 'off-broadway', 'Irish Repertory Theatre'), null);
   assert.equal(own('https://example.com/review-much-ado-at-the-public', 'Much Ado About Nothing', 'off-broadway', 'Delacorte Theater'), null);
 });
+
+test('BRO-8982: storedPublishDateIndex disagreeing copies keep the latest date, empty is not cached, roundups skipped', () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const { storedPublishDateIndex, resetStoredPublishDateIndex } = require('./gap-ingest-policy.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8982-'));
+  const dir = path.join(root, 'show-z');
+  assert.equal(storedPublishDateIndex(root, 'show-z').size, 0);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'a.json'), JSON.stringify({ url: 'https://x.com/r', publishDate: '2026-02-01' }));
+  fs.writeFileSync(path.join(dir, 'b.json'), JSON.stringify({ url: 'https://x.com/r', publishDate: '2026-10-05' }));
+  fs.writeFileSync(path.join(dir, 'c.json'), JSON.stringify({ url: 'https://x.com/round', publishDate: '2026-10-05', isRoundupArticle: true }));
+  resetStoredPublishDateIndex();
+  const idx = storedPublishDateIndex(root, 'show-z');
+  assert.equal(idx.get('https://x.com/r'), '2026-10-05');
+  assert.equal(idx.has('https://x.com/round'), false);
+});
