@@ -32,6 +32,7 @@ export default defineConfig({
       ? []
       : [
           '**/my-shows-mock*',
+          '**/scroll-row-arrow*',
           '**/my-shows-functional*',
           '**/rating-editor*',
           '**/lazy-panel-guard*',

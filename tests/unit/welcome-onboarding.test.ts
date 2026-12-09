@@ -258,18 +258,11 @@ test('welcomeTapAction: a second tap on the poster being rated keeps the pick (B
   assert.equal(welcomeTapAction({ picked: true, active: false }), 'focus');
   assert.equal(welcomeTapAction({ picked: true, active: true }), 'keep');
 
-  // Replays the PostHog session from 2026-12-01: Gypsy picked, rated 2 stars,
-  // then "tap to rate" and a quick second tap. The pick and its stars survive.
-  const picks = new Map<string, number | null>();
-  let active: string | null = null;
-  const tap = (id: string) => {
-    const a = welcomeTapAction({ picked: picks.has(id), active: active === id });
-    if (a === 'pick') { picks.set(id, null); active = id; } else if (a === 'focus') active = id;
-  };
-  tap('gypsy'); picks.set('gypsy', 2); tap('hadestown');
-  tap('gypsy'); tap('gypsy'); tap('gypsy');
-  assert.equal(picks.get('gypsy'), 2);
-  assert.equal(active, 'gypsy');
+  // No input ever maps a tap to removal: the e2e test in welcome-setup.spec.ts
+  // replays the 2026-12-01 session against the real sheet.
+  for (const picked of [true, false]) for (const active of [true, false]) {
+    assert.notEqual(welcomeTapAction({ picked, active }) as string, 'remove');
+  }
 });
 
 test('WelcomeSheet routes poster taps through welcomeTapAction and never removes on tap', () => {
