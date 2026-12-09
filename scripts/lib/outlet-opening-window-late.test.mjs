@@ -95,3 +95,15 @@ test('theater-scene is polled and matched at +6 days (BRO-7436 cousin)', () => {
   assert.deepEqual(ow.lateOutletsToPoll(late, { 'theater-scene': { strategy: 'rss', url: 'https://www.theaterscene.net/feed/' } }, {}), ['theater-scene']);
   assert.deepEqual(ow.poolForOutlet('theater-scene', win, late, t).map((s) => s.id), [show.id]);
 });
+
+// BRO-9079: The Stage reviewed The Lives of Others (West End, opened 2026-10-29) on 2026-11-02, day 4, past the 3-day West End
+// window; the audit sweep found it. Reverting thestage in LATE_PUBLISHER_WINDOW_DAYS fails this.
+test('thestage is polled and matched against The Lives of Others at +4 days (BRO-9079)', () => {
+  const lives = [{ id: 'the-lives-of-others-west-end-2026', category: 'west-end', openingDate: '2026-10-29' }];
+  const at = Date.parse('2026-11-02T09:00:00Z');
+  const win = ow.selectWindowShows(lives, at);
+  const late = ow.selectLateWindowShows(lives, at);
+  assert.equal(win.length, 0);
+  assert.deepEqual(ow.lateOutletsToPoll(late, { thestage: { strategy: 'listing-html', url: 'https://www.thestage.co.uk/reviews' } }, {}), ['thestage']);
+  assert.deepEqual(ow.poolForOutlet('thestage', win, late, at).map((s) => s.id), ['the-lives-of-others-west-end-2026']);
+});
