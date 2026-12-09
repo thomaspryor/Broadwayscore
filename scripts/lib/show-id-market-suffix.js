@@ -79,6 +79,9 @@ function orphanSpecIdProblem(spec) {
   if (!spec || typeof spec.id !== 'string') return null;
   const west = spec.market === 'west-end';
   const category = west ? (spec.category || 'off-west-end') : (spec.category || 'off-broadway');
+  if (!west && (category === 'west-end' || category === 'off-west-end')) {
+    return { id: spec.id, category, reason: `a ${category} row needs market: "west-end" (spec market is ${JSON.stringify(spec.market)})` };
+  }
   const hit = marketSuffixMismatch({ id: spec.id, category });
   if (!hit) {
     // `-off-west-end[-YYYY]` also ends `-west-end`, so the corpus rule (which must keep
