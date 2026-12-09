@@ -21,3 +21,15 @@ test('lenient stamps (+00, single-digit hour) still resolve instead of returning
   assert.equal(extractPublishDate(meta('2026-05-27T02:00:00+00'), 'https://x.com/a'), '2026-05-26');
   assert.equal(extractPublishDate(meta('2026-05-27T25:61:00Z'), 'https://x.com/a'), '2026-05-27');
 });
+
+// BRO-9101: londontheatre.co.uk's 2022 re-platform stamped every old review's JSON-LD datePublished with
+// the import day (2022-01-25 / 2021-12-23) while the page's og published_time kept the review's own date.
+// Fifteen reviews were stored with the import day, so 2018-20 shows had reviews "after closing".
+test('a re-platformed page keeps its og date over a later JSON-LD import date', () => {
+  const url = 'https://www.londontheatre.co.uk/reviews/review-x-at-the-garrick-theatre';
+  const html = `<html><head><meta content="2018-11-09" property="article:published_time" data-next-head=""/>`
+    + `<link href="${url}" rel="canonical"/>`
+    + `<script type="application/ld+json">{"@type":"NewsArticle","url":"${url}","datePublished":"2022-01-25T19:43:33.904Z","dateModified":"2018-11-09"}</script>`
+    + `</head><body><time dateTime="2022-01-25T19:43:33.904Z">Jan 25, 2022</time></body></html>`;
+  assert.equal(extractPublishDate(html, url), '2018-11-09');
+});
