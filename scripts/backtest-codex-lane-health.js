@@ -32,7 +32,7 @@ const EPISODES = [
 const HEALTHY = { from: U('10-19T00:00'), to: U('10-21T06:00') };
 // The gha lane ran 2-3 min (a silent stand-down) on 10-18 23:06, 10-19 06:08/13:01/21:01 and resumed real
 // work at 10-20 00:17. Stand-down notes (BRO-6139) did not exist yet, so why is unrecorded: those hours are
-// UNDETERMINED for gha, not asserted healthy. Alarms there are not false alarms.
+// UNDETERMINED for gha stand-down only, not asserted healthy; any other gha class there still counts.
 const GHA_UNDETERMINED = { from: U('10-18T23:00'), to: U('10-20T00:17') };
 const GHA_ENROLLED = U('10-18T00:00'); // codex-runner.yml's gha lane first ran 10-18; earlier runs list is a single failed trial
 
@@ -72,7 +72,7 @@ function replay({ summaries, landed, runs }, { start = U('10-10T13:37'), end = U
   });
   const healthyChecks = timeline.filter((x) => x.t >= HEALTHY.from && x.t < HEALTHY.to);
   const byClass = (xs, key) => { const m = {}; for (const x of xs) for (const b of x[key]) (m[`${b.lane}:${b.cls}`] ??= []).push(x.t); return m; };
-  const gone = (x) => ({ ...x, confirmed: x.confirmed.filter((b) => !(b.lane === 'gha' && x.t >= GHA_UNDETERMINED.from && x.t <= GHA_UNDETERMINED.to)) });
+  const gone = (x) => ({ ...x, confirmed: x.confirmed.filter((b) => !(b.lane === 'gha' && b.cls === 'stand-down' && x.t >= GHA_UNDETERMINED.from && x.t <= GHA_UNDETERMINED.to)) });
   const falseAlarm = healthyChecks.map(gone).filter((x) => x.confirmed.length && !inEpisode(x.t));
   const outside = timeline.filter((x) => x.confirmed.length && !inEpisode(x.t) && !(x.t >= HEALTHY.from && x.t < HEALTHY.to));
   return {

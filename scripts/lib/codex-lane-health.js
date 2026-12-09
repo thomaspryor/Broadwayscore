@@ -145,7 +145,7 @@ function codexLaneHealth({ nowMs, landed = null, summaries = null, ghRuns = null
     const worked = win.reduce((a, r) => a + r.worked, 0);
     // "Working but landing nothing" needs a lane that is working NOW: when its newest run is old the lane is
     // quiet, which cloud:no-run judges (the 10-20 03:37 false alarm judged 4h-old runs, BRO-6134).
-    const activeNow = win.length && nowMs - win[0].ms <= floors.cloudLandFreshH * HOUR;
+    const activeNow = win.length > 0 && nowMs - win[0].ms <= floors.cloudLandFreshH * HOUR;
     if (cloud.length && activeNow && win.length >= 2 && worked >= floors.cloudLandMinWorked && win.every((r) => r.f.landed === 0)) {
       breach('cloud', 'landed-none', `the cloud lane worked ${worked} card(s) in ${win.length} runs over ${floors.cloudLandWindowH}h and landed none`);
     }
@@ -167,7 +167,8 @@ function codexLaneHealth({ nowMs, landed = null, summaries = null, ghRuns = null
         // the two finished runs before it did (BRO-6134: the 10-20 00:17 run resumed work mid-stand-down).
         const workingNow = !runs[0].conclusion && nowMs - runs[0].startMs >= floors.ghaStandDownMin * 60_000;
         if (workingNow) facts.ghaWorkingNow = true;
-        else if (done.length === 2 && done.every((r) => r.conclusion === 'success' && r.durationMin < floors.ghaStandDownMin)) {
+        // Only the stand-down verdict yields to it: two finished failures stay a failing lane until a run succeeds.
+        if (!workingNow && done.length === 2 && done.every((r) => r.conclusion === 'success' && r.durationMin < floors.ghaStandDownMin)) {
           // The run's own stand-down note says why (BRO-6139). Deliberate (the login may refresh during
           // the run, so the gha lane steps aside) only while the stored login's expiry is within one run
           // of that firing: E6 was this very stand-down stuck on for days by a gate that never cleared.

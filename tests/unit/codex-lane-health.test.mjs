@@ -130,3 +130,9 @@ test('gha: a run in progress past the stand-down length is the lane working, wha
   const justStarted = { startMs: NOW - 2 * 60_000, durationMin: null, conclusion: null };
   assert.ok(classes(h.codexLaneHealth({ ...healthy(), ghRuns: [justStarted, run(8, 3), run(13, 2)] })).includes('gha:stand-down'));
 });
+
+test('gha: an in-progress newest run does not hide two finished failures (BRO-6134 ship-check)', () => {
+  const going = { startMs: ago(1), durationMin: null, conclusion: null };
+  const r = h.codexLaneHealth({ ...healthy(), ghRuns: [going, run(8, 30, 'failure'), run(13, 30, 'failure')] });
+  assert.ok(classes(r).includes('gha:failing'));
+});
