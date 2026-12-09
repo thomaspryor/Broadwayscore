@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-09T15:24:28.693Z",
+  "generatedAt": "2026-12-09T16:21:51.826Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-09T15:15:25.051Z",
+  "auditGeneratedAt": "2026-12-09T16:12:28.666Z",
   "counts": {
-    "skip:command-shared-with-another-card": 3,
+    "skip:command-shared-with-another-card": 2,
     "skip:command-multi-file-test": 1,
     "bounce:recent-activity": 3,
-    "bounce:recheck-after-pending": 1,
-    "recent-activity": 11,
+    "recent-activity": 8,
     "gate-refused": 1,
     "no-landing-naming-card": 1,
-    "sweep:eligible": 0,
+    "sweep:eligible": 1,
+    "sweep:recheck-after-pending": 1,
     "backlog:skip:not-a-single-test-file": 1,
     "backlog:state-Paused": 3,
     "backlog:recheck-stamped": 1
@@ -35,20 +35,8 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-7277",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recheck-after-pending"
-    },
-    {
       "id": "BRO-9045",
       "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9036",
-      "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
     },
@@ -80,7 +68,7 @@
       "id": "BRO-8826",
       "state": "In Review",
       "action": "gate-refused",
-      "reason": " [linear-ledger] caller=linear-brain.js|Daily Data Health Check#health-check requests=2 429s=0 remaining=2285/2500 min=2285 top=query issue=1,query teams=1"
+      "reason": " [linear-ledger] caller=linear-brain.js|Daily Data Health Check#health-check requests=2 429s=0 remaining=2012/2500 min=2012 top=query issue=1,query teams=1"
     },
     {
       "id": "BRO-8809",
@@ -107,16 +95,10 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-7207",
+      "id": "BRO-7277",
       "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-5405",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
+      "action": "sweep-leave",
+      "reason": "recheck-after-pending"
     },
     {
       "id": "BRO-9062",
@@ -143,5 +125,5 @@
       "reason": "recheck-stamped"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-09T15:15:16.716Z"
+  "backlogSweepGeneratedAt": "2026-12-09T16:12:16.550Z"
 }
