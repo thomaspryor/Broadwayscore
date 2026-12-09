@@ -507,10 +507,31 @@ function normalizeQuoteWrapping(text) {
   if (!text) return text;
   let result = text.trim();
   if ((result.startsWith('"') || result.startsWith('\u201c')) &&
-      (result.endsWith('"') || result.endsWith('\u201d'))) {
+      (result.endsWith('"') || result.endsWith('\u201d')) &&
+      quoteMarksBalanced(result.slice(1, -1))) {
     result = result.slice(1, -1).trim();
   }
   return result;
+}
+
+/**
+ * True when the quote marks inside `inner` open and close in order, so the outer pair really wraps the whole text.
+ * "\u201c13\u201d ... \u201cHigh School Musical.\u201d" is two quotations, not one wrapped quote: stripping its ends shipped
+ * 65 pull quotes as "13\u201d ... \u201cHigh School Musical." (2026-12-09). Straight marks have no direction, so a " after a
+ * non-space character and before whitespace, punctuation or the end counts as closing. Order matters, not counts.
+ */
+function quoteMarksBalanced(inner) {
+  let curly = 0; let straight = 0;
+  for (let i = 0; i < inner.length; i++) {
+    const ch = inner[i];
+    if (ch === '\u201c') curly++;
+    else if (ch === '\u201d') { if (--curly < 0) return false; }
+    else if (ch === '"') {
+      const closing = i > 0 && !/\s/.test(inner[i - 1]) && (i === inner.length - 1 || /[\s.,;:!?)\]\u2013\u2014\u2019'-]/.test(inner[i + 1]));
+      if (closing) { if (--straight < 0) return false; } else straight++;
+    }
+  }
+  return curly === 0 && straight === 0;
 }
 
 // ===================================================
