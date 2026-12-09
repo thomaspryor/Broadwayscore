@@ -421,19 +421,25 @@ function citedThumbs(scopedHtml, pageUrl) {
   const pageHost = hostOf(pageUrl);
   const keyOf = (el) => { const u = resolveUrl($(el).attr('href') || '', pageUrl); const h = u && hostOf(u); return h && h !== pageHost ? canonicalUrl(u) : null; };
   const out = new Map();
+  const conflicted = new Set(); // a URL the page cites twice with different verdicts: no thumb, never the first one
   $('a[href]').each((_, el) => {
     const key = keyOf(el);
-    if (!key || out.has(key)) return;
+    if (!key) return;
     for (const block of [$(el).closest('p, li, blockquote'), $(el).closest('div[class*="review" i]')]) {
       if (!block.length) continue;
       const cited = new Set(block.find('a[href]').map((__, a) => keyOf(a)).get().filter(Boolean));
       if (cited.size !== 1) continue;
+      // A wrapper wider than any one entry (a page-level div that happens to match "review") is not an entry.
+      if (block.text().replace(/\s+/g, ' ').trim().length > EXCERPT_MAX_CHARS) continue;
       const thumbs = new Set(block.find('img').map((__, img) => thumbFromImage($(img).attr('src'), $(img).attr('alt'))).get().filter(Boolean));
       if (thumbs.size !== 1) continue;
-      out.set(key, [...thumbs][0]);
+      const t = [...thumbs][0];
+      if (out.has(key) && out.get(key) !== t) conflicted.add(key);
+      else out.set(key, t);
       return;
     }
   });
+  for (const k of conflicted) out.delete(k);
   return out;
 }
 

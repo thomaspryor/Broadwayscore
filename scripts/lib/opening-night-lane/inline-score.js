@@ -218,7 +218,7 @@ function createInlineScoring({
       // candidate exists only for this pass, so an excerpt seen while the score is backing off would otherwise be lost.
       const more = usableExcerpts(candidate.excerpts);
       if (Object.keys(more).length) out.excerpts = { ...(out.excerpts || {}), ...more };
-      if (candidate.aggregatorThumbs) out.aggregator = { ...candidate.aggregatorThumbs, ...(out.aggregator || {}) }; // a later pass fills a verdict the first sighting lacked, never overwrites one
+      if (candidate.aggregatorThumbs) out.aggregator = { ...(out.aggregator || {}), ...candidate.aggregatorThumbs }; // a later sighting fills a verdict the first lacked, and a corrected one replaces it (as discovery's merge does)
       gate('score', key);
       // A teaser the scorer judged, held for an excerpt: with none yet, wait again here, before the runner logs a fetch
       // or pays a scorer call for it (BRO-7159).
@@ -257,6 +257,8 @@ function createInlineScoring({
       awaitingExcerpt.delete(key);
       failures.appendFailure(ledgerDir, { show: show.id, night, reviewKey: key, stage: 'fetch', reason: `${held.why}; ${thumbScore ? 'aggregator score' : 'aggregator excerpt'} arrived, scoring it`, attempt: Math.max(1, (state.get(`fetch:${key}`) || {}).attempts || 0), terminal: false, at: now() });
       const out = { ...fallback('paywall-teaser-held'), outlet: held.outlet, criticName: held.criticName, publishDate: held.publishDate, ...(held.bylineConflict ? { bylineConflict: held.bylineConflict } : {}), ...(held.rating ? { rating: held.rating } : {}) };
+      // thumbs seen when the teaser was first held survive a later pass that no longer carries them; a newer verdict wins
+      if (held.aggregatorThumbs) out.aggregator = { ...held.aggregatorThumbs, ...(out.aggregator || {}) };
       fetched.set(key, out);
       return out;
     }
@@ -282,7 +284,7 @@ function createInlineScoring({
       // existing no-LLM aggregator rating path, including ratings arriving later.
       if (require('../paywall-detector').detectSubscriberPaywall(html, candidate.url).detected) {
         const why = 'subscriber-paywall: publisher requires paid access';
-        if (!thumbScore) return awaitEvidence('fetch', key, why, { why, ...meta, rating });
+        if (!thumbScore) return awaitEvidence('fetch', key, why, { why, ...meta, rating, aggregatorThumbs: candidate.aggregatorThumbs });
         const out = { ...fallback('subscriber-paywall'), ...meta, ...(rating ? { rating } : {}) };
         fetched.set(key, out);
         return out;
@@ -321,7 +323,7 @@ function createInlineScoring({
         const partialOk = !paywallTeaser && text.length >= MIN_SHORT_PARTIAL_CHARS;
         // Retries spent (or the page gives the same length again): a teaser is HELD, never terminal, so an excerpt or rating
         // a roundup prints at +90 minutes still scores it (BRO-7159: the URL went into `seen` and discovery skipped it).
-        if (!partialOk && !canFallBack && paywallTeaser) awaitEvidence('fetch', key, `${why}: a paywall teaser`, { why: `${why}: a paywall teaser`, outlet: meta.outlet, criticName: meta.criticName || null, bylineConflict: meta.bylineConflict || null, publishDate: meta.publishDate || null, rating });
+        if (!partialOk && !canFallBack && paywallTeaser) awaitEvidence('fetch', key, `${why}: a paywall teaser`, { why: `${why}: a paywall teaser`, outlet: meta.outlet, criticName: meta.criticName || null, bylineConflict: meta.bylineConflict || null, publishDate: meta.publishDate || null, rating, aggregatorThumbs: candidate.aggregatorThumbs });
         if (!partialOk && !canFallBack) fail('fetch', key, new Error(`${why}, under the ${MIN_SHORT_PARTIAL_CHARS} a partial copy needs, and no aggregator score or paywall excerpt`), true);
         const using = partialOk ? 'scoring it as a partial copy' : (thumbScore ? 'using the aggregator score' : 'scoring the aggregator excerpt');
         failures.appendFailure(ledgerDir, { show: show.id, night, reviewKey: key, stage: 'fetch', reason: `${why}; ${using}`, attempt, terminal: false, at: now() });

@@ -117,3 +117,46 @@ test('the fetched review carries the thumbs in aggregator, and the scorer sees t
   assert.equal(seen[0].bwwThumb, 'Up');
   assert.equal(seen[0].dtliThumb, 'Meh');
 });
+
+test('the same review cited twice with different verdicts gets no thumb; a wide review-class wrapper is not an entry', () => {
+  const dup = `<article><p><img src="x/uptrans2.png">A, <a href="${NYT}">NYT:</a> ${QUOTE}</p><p><img src="x/downtrans2.png">A, <a href="${NYT}">NYT:</a> ${QUOTE}</p></article>`;
+  assert.equal(d.extractCitedLinks(dup, BWW_PAGE)[0].thumb, null);
+  const same = `<article><p><img src="x/uptrans2.png">A, <a href="${NYT}">NYT:</a> ${QUOTE}</p><p><img src="x/uptrans2.png">A, <a href="${NYT}">NYT:</a> ${QUOTE}</p></article>`;
+  assert.equal(d.extractCitedLinks(same, BWW_PAGE)[0].thumb, 'Up');
+  const wide = `<article><div class="review-summary"><img src="x/BigThumbs_UP.png"><span>${'Show-wide summary words. '.repeat(100)}</span><a href="${NYT}">NYT</a></div></article>`;
+  assert.equal(d.extractCitedLinks(wide, DTLI_PAGE)[0].thumb, null);
+});
+
+test('the lane row keeps the verdicts the scorer was shown, and a later sighting replaces an earlier one', async () => {
+  const trust = require('../../scripts/lib/opening-night-lane/trust-model.js');
+  const row = trust.buildLaneReview({ showId: SHOW.id, night: '2026-10-22', source: 'aggregator', seenAt: '2026-10-22T23:00:00Z', outletId: 'nytimes', url: NYT, fullText: '', aggregator: { bwwThumb: 'Up', dtliThumb: 'MEH' } });
+  assert.equal(row.bwwThumb, 'Up');
+  assert.equal(row.dtliThumb, 'Meh');
+  assert.equal(row.assignedScore, undefined, 'context only: no thumb-derived score');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9088b-'));
+  const sc = inl.createInlineScoring({ show: SHOW, night: '2026-10-22', ledgerDir: dir, now: () => Date.parse('2026-10-22T23:30:00Z'), retryMs: [1000],
+    fetchPage: async () => ({ content: '<html>x</html>' }), extractArticle: () => 'The production is a delight. '.repeat(60), scoreText: async () => ({ score: 80 }) });
+  const first = await sc.fetchReview({ url: NYT, key: d.canonicalUrl(NYT), aggregatorThumbs: { bwwThumb: 'Up' } });
+  assert.equal(first.aggregator.bwwThumb, 'Up');
+  const again = await sc.fetchReview({ url: NYT, key: d.canonicalUrl(NYT), aggregatorThumbs: { bwwThumb: 'Down', dtliThumb: 'Meh' } });
+  assert.equal(again.aggregator.bwwThumb, 'Down');
+  assert.equal(again.aggregator.dtliThumb, 'Meh');
+});
+
+test('a paywall teaser held with a thumb keeps it when a later pass brings an excerpt without one', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9088c-'));
+  try {
+    let t = Date.parse('2026-10-22T23:00:00Z');
+    const text = 'A short teaser of the review that the paywall lets through. '.repeat(4).slice(0, 250);
+    const sc = inl.createInlineScoring({ show: SHOW, night: '2026-10-22', ledgerDir: dir, now: () => t, retryMs: [1000],
+      fetchPage: async () => ({ content: 'x' }), extractArticle: () => text, scoreText: async () => ({ score: 70 }) });
+    const url = 'https://www.wsj.com/arts-culture/theater/x-review-11111111';
+    const base = { url, key: d.canonicalUrl(url), outletId: 'wsj' };
+    await assert.rejects(sc.fetchReview({ ...base, aggregatorThumbs: { bwwThumb: 'Up' } }), inl.LaneRetryError);
+    t += 1000;
+    await assert.rejects(sc.fetchReview({ ...base, aggregatorThumbs: { bwwThumb: 'Up' } }), (e) => e.awaiting === true);
+    t += 1000;
+    const out = await sc.fetchReview({ ...base, excerpts: { dtliExcerpt: 'A sharp, funny, moving night at the theater with a standout lead performance throughout.' } });
+    assert.equal(out.aggregator.bwwThumb, 'Up');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
