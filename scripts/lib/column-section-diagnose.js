@@ -43,7 +43,11 @@ function main(argv) {
     const show = allShows.find((s) => s && s.id === id);
     const dir = path.join(TEXTS, id);
     if (!show || !fs.existsSync(dir)) { console.log(`## ${id}: ${show ? 'no review-texts dir' : 'show not in shows.json'}`); bad++; continue; }
-    const files = fs.readdirSync(dir).filter((x) => /^washingtonpost--.*\.json$/.test(x));
+    // The outlet id in the file name varies (washington-post, wapo, ...), so match on the review URL host.
+    const files = fs.readdirSync(dir).filter((x) => {
+      if (!/\.json$/.test(x)) return false;
+      try { return /(^|\.)washingtonpost\.com$/i.test(new URL(JSON.parse(fs.readFileSync(path.join(dir, x), 'utf8')).url).hostname); } catch { return false; }
+    });
     if (!files.length) { console.log(`## ${id}: no washingtonpost rows`); bad++; continue; }
     for (const f of files) {
       let d;
