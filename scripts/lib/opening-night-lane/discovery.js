@@ -393,6 +393,50 @@ function citedExcerpts(scopedHtml, pageUrl) {
   return out;
 }
 
+/** The verdict one aggregator thumb image shows ('Up' | 'Meh' | 'Down'), or null. BWW prints an <img> beside each
+ *  critic (uptrans/middletrans/downtrans, or like-button-icon/midlike-button-icon/dislike-button-icon, alt "Thumbs Up");
+ *  DTLI prints BigThumbs_UP/MEH/DOWN. Same mapping as scrape-bww-reviews.js and re-extract-aggregator-reviews.js. */
+function thumbFromImage(src, alt) {
+  const s = String(src || '').toLowerCase();
+  const big = s.match(/bigthumbs_(up|meh|down)/);
+  if (big) return { up: 'Up', meh: 'Meh', down: 'Down' }[big[1]];
+  if (s.includes('downtrans') || s.includes('dislike-button-icon')) return 'Down';
+  if (s.includes('middletrans') || s.includes('midlike-button-icon')) return 'Meh';
+  if (s.includes('uptrans') || s.includes('like-button-icon')) return 'Up';
+  const a = String(alt || '').toLowerCase();
+  if (a.includes('thumbs up')) return 'Up';
+  if (a.includes('thumbs sideways') || a.includes('thumbs mid')) return 'Meh';
+  if (a.includes('thumbs down')) return 'Down';
+  return null;
+}
+
+/**
+ * The verdict an aggregator prints beside each review it cites, keyed by canonical URL: the thumb image inside the
+ * anchor's own entry block (the same single-citation <p>/<li>/<blockquote>/review-card rule as citedExcerpts). A block
+ * that cites more than one review, or shows two different thumbs, gives nothing. The scorer reads it as context for a
+ * partial copy (inline-score.js aggregatorThumbs; BRO-6626 wired that side, BRO-9088 this one).
+ */
+function citedThumbs(scopedHtml, pageUrl) {
+  const $ = require('cheerio').load(String(scopedHtml || ''));
+  const pageHost = hostOf(pageUrl);
+  const keyOf = (el) => { const u = resolveUrl($(el).attr('href') || '', pageUrl); const h = u && hostOf(u); return h && h !== pageHost ? canonicalUrl(u) : null; };
+  const out = new Map();
+  $('a[href]').each((_, el) => {
+    const key = keyOf(el);
+    if (!key || out.has(key)) return;
+    for (const block of [$(el).closest('p, li, blockquote'), $(el).closest('div[class*="review" i]')]) {
+      if (!block.length) continue;
+      const cited = new Set(block.find('a[href]').map((__, a) => keyOf(a)).get().filter(Boolean));
+      if (cited.size !== 1) continue;
+      const thumbs = new Set(block.find('img').map((__, img) => thumbFromImage($(img).attr('src'), $(img).attr('alt'))).get().filter(Boolean));
+      if (thumbs.size !== 1) continue;
+      out.set(key, [...thumbs][0]);
+      return;
+    }
+  });
+  return out;
+}
+
 /**
  * The outbound links an aggregator page cites, within its article body: other hosts only, none from the non-review
  * host list or redirect wrappers, no bare homepages. Returned canonical, in order, without duplicates, each with the
@@ -407,13 +451,15 @@ function extractCitedLinks(html, pageUrl, { excludeHosts = [], preScoped = false
   const scoped = preScoped ? stripChrome(html) : bodyScope(html);
   let excerpts = new Map();
   try { excerpts = citedExcerpts(scoped, pageUrl); } catch { /* an excerpt is a bonus; the links still count */ }
+  let thumbs = new Map();
+  try { thumbs = citedThumbs(scoped, pageUrl); } catch { /* so is a thumb */ }
   for (const a of extractAnchors(scoped, pageUrl)) {
     const host = hostOf(a.url);
     if (!host || host === pageHost || hostMatches(host, NON_REVIEW_HOSTS) || hostMatches(host, excludeHosts)) continue;
     const key = canonicalUrl(a.url);
     if (!key || seen.has(key) || nonReviewReason(key) === 'homepage') continue;
     seen.add(key);
-    out.push({ url: key, rawUrl: a.url, text: a.text, excerpt: excerpts.get(key) || null });
+    out.push({ url: key, rawUrl: a.url, text: a.text, excerpt: excerpts.get(key) || null, thumb: thumbs.get(key) || null });
   }
   return out;
 }
@@ -475,8 +521,10 @@ function extractPublishDate(html) {
 // candidate: { url, source: 'aggregator'|'outlet-index', aggregatorCited?, publishDate?, title?, needsDate?, via, outletId? }
 
 /** An aggregator page's cited links as candidates; `excerptField` is the review-file field (excerpt-fields.js) its quotes go in. */
-function citedCandidates(links, via, excerptField, aggregatorDate = null) {
-  return links.map((l) => ({ url: l.url, fetchUrl: l.rawUrl, title: l.text, source: 'aggregator', aggregatorCited: true, via, ...(aggregatorDate ? { aggregatorDate } : {}), ...(l.excerpt ? { excerpts: { [excerptField]: l.excerpt } } : {}) }));
+// `thumbField` is the review-file field the aggregator's verdict goes in (bwwThumb / dtliThumb); null for an aggregator the
+// scorer has no thumb field for (Playbill Verdict).
+function citedCandidates(links, via, excerptField, aggregatorDate = null, thumbField = null) {
+  return links.map((l) => ({ url: l.url, fetchUrl: l.rawUrl, title: l.text, source: 'aggregator', aggregatorCited: true, via, ...(aggregatorDate ? { aggregatorDate } : {}), ...(l.excerpt ? { excerpts: { [excerptField]: l.excerpt } } : {}), ...(thumbField && l.thumb ? { aggregatorThumbs: { [thumbField]: l.thumb } } : {}) }));
 }
 
 /**
@@ -579,7 +627,7 @@ function bwwRoundupAdapter({ homeUrl = 'https://www.broadwayworld.com/', discove
       }
       const pageHtml = html || await fetchText(roundup);
       const links = requireKnownOutletLinks(storyCitedLinks(pageHtml, roundup, BWW_STORY), roundup, 'bww-roundup');
-      return citedCandidates(links, roundup, 'bwwExcerpt', roundupPageDate(pageHtml, roundup, timeZone));
+      return citedCandidates(links, roundup, 'bwwExcerpt', roundupPageDate(pageHtml, roundup, timeZone), 'bwwThumb');
     },
   };
 }
@@ -688,7 +736,7 @@ function dtliAdapter({ homeUrl = 'https://didtheylikeit.com/', findInSitemap } =
       const linked = findDTLIShowLinkOnHomepage(await fetchText(homeUrl), show);
       const page = linked || (await fromSitemap(show, fetchText) || {}).page;
       if (!page) return [];
-      return citedCandidates(extractCitedLinks(await fetchText(page), page), page, 'dtliExcerpt');
+      return citedCandidates(extractCitedLinks(await fetchText(page), page), page, 'dtliExcerpt', null, 'dtliThumb');
     },
   };
 }
@@ -1604,6 +1652,8 @@ async function runDiscoveryPass({
       const kept = (!prior || (!prior.aggregatorCited && c.aggregatorCited)) ? next : prior;
       const other = kept === next ? prior : next;
       if (excerpts) kept.excerpts = excerpts;
+      // Every aggregator's verdict is kept too (BWW and DTLI each print one), whichever claim wins.
+      if (prior && (prior.aggregatorThumbs || c.aggregatorThumbs)) kept.aggregatorThumbs = { ...(prior.aggregatorThumbs || {}), ...(c.aggregatorThumbs || {}) };
       // What one source vouches for about the URL holds whichever source's claim is kept: a Google News sighting of an L&SA
       // story first must not drop the L&SA parser's outletListed and turn the find into a night-long 'non-review-path'.
       if (other) {
@@ -1660,7 +1710,7 @@ async function runDiscoveryPass({
   const judge = (c, key, publishDate, page = c[PREFETCHED_PAGE], dateFromPage = false) => {
     pending.delete(key);
     const verdict = admitLaneCandidate({ source: c.source, aggregatorCited: c.aggregatorCited === true, publishDate, night, ...(timeZone ? { timeZone } : {}) });
-    if (verdict.admit) admitted.push({ url: c.fetchUrl || c.url, key, source: c.source, adapter: c.adapter, via: c.via, publishDate, outletId: c.outletId || (resolveOutletFromUrl(c.url) || {}).outletId || null, reason: verdict.reason, ...(dateFromPage === true && typeof page === 'string' && page && publishDate ? { publishDateFromPage: true } : {}), ...(c.aggregatorDate ? { aggregatorDate: c.aggregatorDate } : {}), ...(c.excerpts ? { excerpts: c.excerpts } : {}), ...(typeof page === 'string' && page ? { [PREFETCHED_PAGE]: page } : {}) });
+    if (verdict.admit) admitted.push({ url: c.fetchUrl || c.url, key, source: c.source, adapter: c.adapter, via: c.via, publishDate, outletId: c.outletId || (resolveOutletFromUrl(c.url) || {}).outletId || null, reason: verdict.reason, ...(dateFromPage === true && typeof page === 'string' && page && publishDate ? { publishDateFromPage: true } : {}), ...(c.aggregatorDate ? { aggregatorDate: c.aggregatorDate } : {}), ...(c.excerpts ? { excerpts: c.excerpts } : {}), ...(c.aggregatorThumbs ? { aggregatorThumbs: c.aggregatorThumbs } : {}), ...(typeof page === 'string' && page ? { [PREFETCHED_PAGE]: page } : {}) });
     // BRO-7779 item 6: how many days off tonight an outside-window find is dated, so near-miss.js can tell a wrong
     // openingDate (a review dated days off the night) from an old production's review.
     else reject(c, key, verdict.reason, verdict.reason === 'outside-night-window' ? nightDayOffset(publishDate, night, timeZone) : null);
@@ -1889,7 +1939,7 @@ function recordDiscovered(ledgerDir, { show, night, admitted, now = Date.now() }
 module.exports = {
   SERP_AFTER_MS, SERP_COOLDOWN_MS, SERP_NIGHT_MAX, defaultLaneMissingOutlets, defaultLaneSectionIndexes, laneMissingOutlets,
   NON_REVIEW_HOSTS, WRAPPER_HOSTS, canonicalUrl, bodyScope, playbillArticleBody, bwwRoundupBody, storyCitedLinks, extractAnchors, citedExcerpts, extractCitedLinks, extractPublishDate, roundupPageDate, MAX_FEEDS_PER_PASS, MAX_DIRECT_FEEDS_PER_PASS, looksReviewLike,
-  nonReviewReason, nearMissFind, SECTION_INDEX_PARSERS, pageTagsSayReview, pageTagDecides, PAGE_TAGGED_REVIEW_HOSTS, headlineIsShowTitle, hasReviewSignal, hostSignalsReview, REVIEW_WITHOUT_WORD_HOSTS, pageDatedNear, dtliSitemapPages, defaultLaneFeeds, bwwRoundupAdapter, BWW_DISCOVER_RETRY_PASSES, dtliAdapter, rssAdapter, PAID_FEED_REST_PASSES, PAID_FEED_MAX_FAILS, PAID_FEED_RUN_MAX, CHAIN_FEED_MAX_FAILS, CHAIN_FEED_REST_PASSES, unreachableFromRunner, sectionIndexAdapter, showScoreAdapter, playbillVerdictAdapter, googleNewsAdapter, googleNewsSiteQueries, GOOGLE_NEWS_SITE_QUERY_HOSTS, GOOGLE_NEWS_FETCH_TIMEOUT_MS, GOOGLE_NEWS_SEARCH_TIMEOUT_MS, GOOGLE_NEWS_MIN_UNWRAP_MS, GOOGLE_NEWS_UNWRAP_CONCURRENCY, talkinBroadwayAdapter, TB_PROBE_BATCH, TB_MAX_CARRIES, tbFetchWasBlocked, serpAdapter,
+  citedThumbs, thumbFromImage, nonReviewReason, nearMissFind, SECTION_INDEX_PARSERS, pageTagsSayReview, pageTagDecides, PAGE_TAGGED_REVIEW_HOSTS, headlineIsShowTitle, hasReviewSignal, hostSignalsReview, REVIEW_WITHOUT_WORD_HOSTS, pageDatedNear, dtliSitemapPages, defaultLaneFeeds, bwwRoundupAdapter, BWW_DISCOVER_RETRY_PASSES, dtliAdapter, rssAdapter, PAID_FEED_REST_PASSES, PAID_FEED_MAX_FAILS, PAID_FEED_RUN_MAX, CHAIN_FEED_MAX_FAILS, CHAIN_FEED_REST_PASSES, unreachableFromRunner, sectionIndexAdapter, showScoreAdapter, playbillVerdictAdapter, googleNewsAdapter, googleNewsSiteQueries, GOOGLE_NEWS_SITE_QUERY_HOSTS, GOOGLE_NEWS_FETCH_TIMEOUT_MS, GOOGLE_NEWS_SEARCH_TIMEOUT_MS, GOOGLE_NEWS_MIN_UNWRAP_MS, GOOGLE_NEWS_UNWRAP_CONCURRENCY, talkinBroadwayAdapter, TB_PROBE_BATCH, TB_MAX_CARRIES, tbFetchWasBlocked, serpAdapter,
   publisherUrlFromWrapperPage, parseFeedEntries, fetchTextFrom, serpAllowed, memoPath, loadMemo, saveMemo,
   runDiscoveryPass, LATE_DATE_CHECK_STARTS, loadSeen, recordDiscovered, PREFETCHED_PAGE,
 };

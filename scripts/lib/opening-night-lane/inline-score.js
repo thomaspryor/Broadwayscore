@@ -218,13 +218,18 @@ function createInlineScoring({
       // candidate exists only for this pass, so an excerpt seen while the score is backing off would otherwise be lost.
       const more = usableExcerpts(candidate.excerpts);
       if (Object.keys(more).length) out.excerpts = { ...(out.excerpts || {}), ...more };
+      if (candidate.aggregatorThumbs) out.aggregator = { ...candidate.aggregatorThumbs, ...(out.aggregator || {}) }; // a later pass fills a verdict the first sighting lacked, never overwrites one
       gate('score', key);
       // A teaser the scorer judged, held for an excerpt: with none yet, wait again here, before the runner logs a fetch
       // or pays a scorer call for it (BRO-7159).
       if (teaserVerdict.has(key) && !Object.keys(usableExcerpts(out.excerpts)).length) awaitEvidence('score', key, `scorer rejected the paywall teaser (${teaserVerdict.get(key)})`);
       return out;
     }
-    const aggregator = { ...(candidate.excerpts ? { excerpts: candidate.excerpts } : {}), ...(aggregatorFor(candidate) || {}) };
+    // `aggregatorThumbs` (discovery: the BWW / DTLI verdict printed beside the cited link) is context for the scorer
+    // (bwwThumb / dtliThumb, see aggregatorThumbs below). It is NOT the trust model's `thumb` key: that one stands in for
+    // the score of a review with no text, so setting it here would score a paywalled review off the thumb and skip the
+    // excerpt the scorer reads. aggregatorFor may still supply either.
+    const aggregator = { ...(candidate.excerpts ? { excerpts: candidate.excerpts } : {}), ...(candidate.aggregatorThumbs || {}), ...(aggregatorFor(candidate) || {}) };
     // An aggregator excerpt stands in for the review only on a paywall host (EXCERPT_FALLBACK_HOSTS: WSJ, NYT, Times, ...), where the page
     // will never give the text. On an open site a failed or short fetch is a block or an extractor miss, and a one-line
     // excerpt scored 20 points off the full review (BRO-6872: Talkin' Broadway 71 vs 91, the Independent 42 vs 55, The
