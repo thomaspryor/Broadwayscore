@@ -43,14 +43,14 @@ test('BRO-9047: plan families (github-issue style ids too)', () => {
 test('BRO-9047: the executor itself refuses naming the sibling (real run, real plan files)', async () => {
   const { spawnSync } = await import('node:child_process');
   const root = new URL('../../', import.meta.url).pathname;
-  const d = path.join(root, 'data/pending-fixes');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'exec-plans-'));
   const fx = [['bro-90471', 'aaaa1111-test'], ['bro-90471-b', 'bbbb2222-test']];
   for (const [n, id] of fx) fs.writeFileSync(path.join(d, `${n}.json`), JSON.stringify({ planId: id, status: 'pending', actions: [] }));
   try {
-    const r = spawnSync('node', ['scripts/execute-approved-fix.js'], { cwd: root, encoding: 'utf8', env: { ...process.env, ISSUE_NUMBER: 'bro-90471', PLAN_ID: 'bbbb2222-test' } });
+    const r = spawnSync('node', ['scripts/execute-approved-fix.js'], { cwd: root, encoding: 'utf8', env: { ...process.env, PENDING_FIXES_DIR: d, ISSUE_NUMBER: 'bro-90471', PLAN_ID: 'bbbb2222-test' } });
     assert.match(r.stderr, /issue_number=bro-90471-b/);
     fs.unlinkSync(path.join(d, 'bro-90471.json'));
-    const r2 = spawnSync('node', ['scripts/execute-approved-fix.js'], { cwd: root, encoding: 'utf8', env: { ...process.env, ISSUE_NUMBER: 'bro-90471', PLAN_ID: 'bbbb2222-test' } });
+    const r2 = spawnSync('node', ['scripts/execute-approved-fix.js'], { cwd: root, encoding: 'utf8', env: { ...process.env, PENDING_FIXES_DIR: d, ISSUE_NUMBER: 'bro-90471', PLAN_ID: 'bbbb2222-test' } });
     assert.match(r2.stderr, /Plan file not found[\s\S]*issue_number=bro-90471-b/);
   } finally { for (const [n] of fx) fs.rmSync(path.join(d, `${n}.json`), { force: true }); }
 });
