@@ -325,6 +325,8 @@ export interface ScoredReviewFile extends ReviewTextFile {
       confidence: string;
       /** Explanation for why this source was chosen */
       reasoning: string;
+      /** BRO-5318: curated excerpts were appended to a short fullText when scoring */
+      excerptsAppended?: boolean;
     };
     /** Previous score for rollback capability (v5+) */
     previousScore?: number;

@@ -92,6 +92,8 @@ export interface ScoringInput {
   confidence: 'high' | 'medium' | 'low';
   reasoning: string;
   includesAggregatorContext: boolean;
+  /** BRO-5318: curated excerpts were appended to a short fullText (text-quality 2A). */
+  excerptsAppended?: boolean;
 }
 
 // ========================================
@@ -359,7 +361,8 @@ export function buildScoringInput(review: ReviewInputData): ScoringInput {
     textQuality: textQualityStatus,
     confidence,
     reasoning: textResult.reasoning,
-    includesAggregatorContext
+    includesAggregatorContext,
+    excerptsAppended: textResult.augmented === true
   };
 }
 
