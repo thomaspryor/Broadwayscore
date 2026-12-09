@@ -24,6 +24,24 @@ test('counts only too-long rejects with no llmPullQuote', () => {
   assert.deepEqual(files, ['show-a/a.json']);
 });
 
+test('files the site already excludes are not counted (their quote never ships)', () => {
+  const root = makeTmpDir(after, 'ptl-');
+  fs.mkdirSync(path.join(root, 'show-b'));
+  const w = (f, o) => fs.writeFileSync(path.join(root, 'show-b', f), JSON.stringify(o));
+  w('live.json', { llmPullQuoteRejectReason: 'too-long' });
+  w('wrong.json', { llmPullQuoteRejectReason: 'too-long', wrongProduction: true });
+  const excludedBy = (r) => (r.wrongProduction ? 'wrongProduction' : null);
+  const { n, files } = countTooLongWithoutQuote(root, { excludedBy });
+  assert.equal(n, 1);
+  assert.deepEqual(files, ['show-b/live.json']);
+});
+
+test('the real exclusion rule flags a wrongProduction record', () => {
+  const excludedBy = require('../../scripts/audit-pull-quote-too-long.js').liveSiteExclusion([{ id: 'into-the-woods-2002', title: 'Into the Woods', openingDate: '2002-04-30' }]);
+  assert.equal(typeof excludedBy, 'function');
+  assert.ok(excludedBy({ wrongProduction: true, wrongProductionReason: 'x', llmPullQuoteRejectReason: 'too-long' }, 'into-the-woods-2002', 'into-the-woods-2002/amny--matt-windman.json'));
+});
+
 test('CLI exits 3 (cannot verify), never 0, when review-texts is absent', () => {
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
   if (fs.existsSync(path.join(root, 'data', 'review-texts'))) return;
