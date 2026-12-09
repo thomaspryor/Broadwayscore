@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9101-baba",
   "planId": "820067fb-98cb-4063-a3eb-b855855008ca",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T19:49:20.659Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,24 @@
         "description": "shows.json: the-secret-lives-of-baba-segis-wives-off-west-end-2025.closingDate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T20:28:09.372Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-secret-lives-of-baba-segis-wives-off-west-end-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for the-secret-lives-of-baba-segis-wives-off-west-end-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for the-secret-lives-of-baba-segis-wives-off-west-end-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
