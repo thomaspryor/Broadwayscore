@@ -17,7 +17,8 @@ on:
     - cron: '17 */3 * * *'
     # BRO-8125: NYT posts reviews at any hour, often the day after press night (A Kidman Carol, 2026-12-01 16:00 UTC),
     # and the 3h tick above lost the race to the hourly sweeps, so each one graded as a first-pass miss. This hourly
-    # tick reads only NYT's free Theater RSS feed (no paid fetch). Guard: tests/unit/nytimes-hourly-tick.test.mjs.
+    # tick reads only free feeds (no paid fetch): NYT's Theater RSS and, since BRO-8348 (Robin Hood and Fly You Fools
+    # lost the same race), Time Out London's plain-fetched reviews listing. Guard: tests/unit/nytimes-hourly-tick.test.mjs.
     - cron: '47 * * * *'
   workflow_dispatch:
     inputs:
@@ -131,7 +132,7 @@ jobs:
             ARGS="$ARGS --outlets ${INPUT_OUTLETS}"
           fi
           if [ "${EVENT_SCHEDULE}" = "47 * * * *" ] && [ "${REDISPATCHED}" != "true" ]; then
-            ARGS="--opening-window --max-paid 0 --outlets nytimes"
+            ARGS="--opening-window --max-paid 0 --outlets nytimes,timeout-london"
           fi
           echo "Running: node scripts/outlet-listing-poller.js $ARGS"
           node scripts/outlet-listing-poller.js $ARGS

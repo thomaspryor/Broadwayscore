@@ -1,10 +1,13 @@
 // BRO-8125: NYT publishes reviews at any hour (A Kidman Carol, 2026-12-01 16:00 UTC, 13h after press night).
 // The 3h window-poller tick lost the race to the hourly sweeps three-plus times, each graded a first-pass miss.
-// Rule: the window poller has an hourly tick that reads only nytimes' free feed (no paid fetches).
+// Rule: the window poller has an hourly tick that reads only free feeds (no paid fetches).
+// BRO-8348: Time Out London lost the same race (Robin Hood posted between the 16:05 and 18:27 window runs on
+// 2026-12-01, sweep found it 18:08; Fly You Fools 2026-11-30), so its plain-fetched listing joins the hourly tick.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const yaml = fs.readFileSync(path.join(ROOT, '.github/workflows/outlet-listing-poller-window.yml'), 'utf8');
@@ -16,16 +19,48 @@ test('window poller has an hourly cron tick besides the 3h one', () => {
   assert.ok(crons.includes('17 */3 * * *'));
 });
 
-test('the hourly tick runs nytimes only with zero paid fetches', () => {
+function hourlyArgs() {
   const hourly = crons.find((c) => /^\d+ \* \* \* \*$/.test(c));
   assert.ok(hourly);
   const re = new RegExp(`"\\$\\{EVENT_SCHEDULE\\}" = "${hourly.replace(/[*]/g, '\\*')}"[^\\n]*; then\\s*ARGS="([^"]+)"`);
   const m = yaml.match(re);
   assert.ok(m, 'no EVENT_SCHEDULE branch for the hourly cron');
-  assert.match(m[1], /--outlets nytimes\b/);
-  assert.match(m[1], /--max-paid 0\b/);
-  assert.match(m[1], /--opening-window/);
+  return m[1];
+}
+const hourlyOutlets = () => (hourlyArgs().match(/--outlets ([a-z0-9,_-]+)/) || [, ''])[1].split(',').filter(Boolean);
+
+const require = createRequire(import.meta.url);
+const poller = require('../../scripts/outlet-listing-poller.js');
+
+test('the hourly tick runs nytimes and timeout-london with zero paid fetches', () => {
+  const args = hourlyArgs();
+  assert.deepEqual(hourlyOutlets().sort(), ['nytimes', 'timeout-london']);
+  assert.match(args, /--max-paid 0\b/);
+  assert.match(args, /--opening-window/);
   assert.ok(/EVENT_SCHEDULE:\s*\$\{\{\s*github\.event\.schedule\s*\}\}/.test(yaml));
+});
+
+test('every hourly outlet reads a free source (rss, or a plain-fetched listing)', () => {
+  for (const id of hourlyOutlets()) {
+    const sc = poller.OUTLET_STRATEGY_CONFIG[id];
+    assert.ok(sc, `${id} has no strategy config`);
+    const free = sc.strategy === 'rss' || (sc.strategy === 'listing-html' && sc.usePlainFetch === true);
+    assert.ok(free, `${id} needs a paid fetch (${sc.strategy}, usePlainFetch=${sc.usePlainFetch}); the hourly tick runs --max-paid 0`);
+  }
+});
+
+test('timeout-london listing is read by plain fetch and yields the Robin Hood review (BRO-8348 replay)', async () => {
+  const sc = poller.OUTLET_STRATEGY_CONFIG['timeout-london'];
+  assert.equal(sc.usePlainFetch, true, 'timeout-london must plain-fetch, or the --max-paid 0 hourly tick reads nothing');
+  const html = `<html><body>${'x'.repeat(600)}<article><a href="https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem-review"><h3>Robin Hood and the Merry Mandem</h3></a></article></body></html>`;
+  let calls = 0;
+  const log = console.log; console.log = () => {};
+  let items;
+  try {
+    items = await poller.fetchViaListingHtml('timeout-london', sc.url, sc.urlFilter, sc.usePlainFetch, { plainFetch: async () => { calls++; return html; } });
+  } finally { console.log = log; }
+  assert.equal(calls, 1);
+  assert.ok(items.some((i) => /robin-hood-and-the-merry-mandem-review$/.test(i.url)), JSON.stringify(items));
 });
 
 test('nytimes is a free rss outlet in the poller (hourly tick costs nothing)', () => {
