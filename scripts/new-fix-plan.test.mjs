@@ -187,7 +187,9 @@ test('reviewCloneVerdict: unknown distrusts null, unsafe refuses only plans that
   assert.deepEqual(reviewCloneVerdict({ status: 'unknown', actions: reads, force: true }), { refuse: false, unverified: false });
   assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: reads, force: false }), { refuse: true, unverified: true });
   assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: reads, force: true }), { refuse: false, unverified: true });
-  assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: explicit, force: false }), { refuse: false, unverified: false });
+  assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: explicit, force: false }), { refuse: true, unverified: false });
+  const fileOp = [{ type: 'review-file-op', operation: 'delete', file: 'a/x.json' }];
+  assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: fileOp, force: false }), { refuse: true, unverified: false });
   assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: dataOnly, force: false }), { refuse: false, unverified: false });
   for (const status of ['current', 'fast-forwarded', 'skipped']) assert.deepEqual(reviewCloneVerdict({ status, actions: reads, force: false }), { refuse: false, unverified: false });
 });
