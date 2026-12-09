@@ -75,13 +75,16 @@ export default function ScrollRow({
 
   // Props for one arrow. 'absorbing' stays enabled so an extra tap lands on
   // it (and re-arms the window) instead of the poster underneath; it is
-  // transparent and hidden from screen readers and the tab order.
+  // transparent and out of the tab order. It keeps no aria-hidden: it can
+  // still hold focus (a keyboard user just pressed it), and a focused
+  // aria-hidden element is an a11y error. Only 'hidden' (disabled) is hidden.
   const arrowProps = (canScroll: boolean, dir: 1 | -1) => {
     const state = scrollArrowState({ canScroll, recentlyTapped: recentTap === dir });
     return {
+      state,
       disabled: state === 'hidden',
       tabIndex: state === 'shown' ? 0 : -1,
-      'aria-hidden': state === 'shown' ? undefined : true,
+      'aria-hidden': state === 'hidden' ? true : undefined,
       onClick: () => (state === 'shown' ? scrollByPage(dir) : armGrace(dir)),
       stateClass: state === 'shown' ? '' : state === 'absorbing' ? 'opacity-0 cursor-default' : 'invisible',
     };
@@ -98,10 +101,10 @@ export default function ScrollRow({
         {children}
       </div>
       {/* Always mounted (hidden via invisible+disabled) so focus is not dropped at either end. */}
-      <button type="button" aria-label="Scroll left" disabled={left.disabled} tabIndex={left.tabIndex} aria-hidden={left['aria-hidden']} onClick={left.onClick} className={`${arrowBase} left-1 ${left.stateClass}`}>
+      <button type="button" aria-label="Scroll left" disabled={left.disabled} tabIndex={left.tabIndex} aria-hidden={left['aria-hidden']} data-state={left.state} onClick={left.onClick} className={`${arrowBase} left-1 ${left.stateClass}`}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
       </button>
-      <button type="button" aria-label="Scroll right" disabled={right.disabled} tabIndex={right.tabIndex} aria-hidden={right['aria-hidden']} onClick={right.onClick} className={`${arrowBase} right-1 ${right.stateClass}`}>
+      <button type="button" aria-label="Scroll right" disabled={right.disabled} tabIndex={right.tabIndex} aria-hidden={right['aria-hidden']} data-state={right.state} onClick={right.onClick} className={`${arrowBase} right-1 ${right.stateClass}`}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
       </button>
     </div>

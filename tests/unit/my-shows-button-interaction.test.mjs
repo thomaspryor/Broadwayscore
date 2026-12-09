@@ -28,7 +28,9 @@ test('the search selection uses the guarded add and stays open on failure', () =
 
 test('a failed live-catalog add leaves "Adding..." so the row can be tapped again (BRO-6843 ship-check)', () => {
   const dropdown = readFileSync(new URL('../../src/components/show-cards/ShowSearchDropdown.tsx', import.meta.url), 'utf8');
-  assert.match(dropdown, /\.then\(\(ok\) => \{ if \(ok === false\) setAddingLiveId\(null\); \}, \(\) => setAddingLiveId\(null\)\)/);
+  assert.match(dropdown, /\.then\(\(ok\) => \{ if \(ok === false\) clearAdding\(\); \}, clearAdding\)/);
+  // A stale promise only clears its own row, never a newer add (Gemini review).
+  assert.match(dropdown, /setAddingLiveId\(prev => \(prev === candidate\.id \? null : prev\)\)/);
   const client = readFileSync(new URL('../../src/app/my-shows/MyShowsClient.tsx', import.meta.url), 'utf8');
   assert.match(client, /\)\) return false;/);
   assert.match(client, /return handleSelect\(\{ id: candidate\.id/);

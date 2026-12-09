@@ -223,9 +223,12 @@ export default function ShowSearchDropdown({
               onClick={() => {
                 if (addingLiveId) return;
                 setAddingLiveId(candidate.id);
+                // Clear only if this row is still the one adding (a stale promise
+                // must not reset a newer add).
+                const clearAdding = () => setAddingLiveId(prev => (prev === candidate.id ? null : prev));
                 Promise.resolve()
                   .then(() => onLiveSelect?.(candidate))
-                  .then((ok) => { if (ok === false) setAddingLiveId(null); }, () => setAddingLiveId(null));
+                  .then((ok) => { if (ok === false) clearAdding(); }, clearAdding);
               }}
               disabled={!!addingLiveId}
               className="w-full flex items-center gap-2.5 px-3 py-2 text-left hover:bg-white/5 transition-colors disabled:opacity-50"

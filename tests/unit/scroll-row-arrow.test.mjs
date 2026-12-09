@@ -29,7 +29,10 @@ test('ScrollRow draws both arrows through scrollArrowState; an absorbing arrow r
   assert.doesNotMatch(src, /canRight \? '' : 'invisible'/);
   assert.match(src, /'absorbing' \? 'opacity-0/);
   assert.match(src, /disabled: state === 'hidden'/);
-  assert.match(src, /'aria-hidden': state === 'shown' \? undefined : true/);
+  // Only the disabled arrow is aria-hidden: an absorbing arrow can hold focus.
+  assert.match(src, /'aria-hidden': state === 'hidden' \? true : undefined/);
+  assert.match(src, /data-state=\{left\.state\}/);
+  assert.match(src, /data-state=\{right\.state\}/);
   assert.match(src, /scrollByPage\(dir\) : armGrace\(dir\)/);
   // The window is re-armed from the scroll handler, so it counts from when the row stops.
   assert.match(src, /if \(recentTapRef\.current\) armGrace\(recentTapRef\.current\)/);
