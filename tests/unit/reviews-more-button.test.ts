@@ -32,5 +32,6 @@ test('ReviewsList wires the helpers into the button', () => {
   // BRO-9037: a late answer for an old key must not touch the new state; success clears, failure shows the retry label.
   assert.match(src, /if \(moreKeyRef\.current !== moreKey\) return;\s*setMoreState\(ok \? 'idle' : 'error'\)/);
   assert.match(src, /if \(rest\) setMoreState\('idle'\); \}, \[rest\]/, 'a prefetch that fills the list drops a stale error label');
-  assert.match(src, /id="reviews-list"/, 'aria-controls="reviews-list" must point at an element');
+  assert.match(src, /if \(!rows\) return loadedKeyRef\.current === key;/, 'a failed click fetch after the prefetch landed still has the list: not an error');
+  assert.match(src, /id=\{listId\}/, 'aria-controls={listId} must point at an element');
 });
