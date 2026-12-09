@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8884",
   "planId": "2d68d132-5336-4701-bec7-de1d3ea9da72",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T06:14:52.295332Z",
   "submitter": {
     "name": null,
@@ -31,5 +31,19 @@
         "description": "man-to-man-west-end-2026/whatsonstage--jim-keaveney.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T07:44:46.122Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-to-man-west-end-2026/whatsonstage--jim-keaveney.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-to-man-west-end-2026/whatsonstage--jim-keaveney.json wrongProductionReason: null -> \"url_names_other_show\""
+    }
+  ],
+  "executedIn": "ci"
 }
