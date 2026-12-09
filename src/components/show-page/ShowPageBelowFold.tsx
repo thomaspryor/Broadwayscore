@@ -343,30 +343,30 @@ export default function ShowPageBelowFold({
         ) : null;
       })()}
 
+      {/* Showtimes — directly below the Audience Grade card (owner, 2026-12-09).
+          All markets (Broadway via bwayrush, WE/OB via TodayTix). */}
+      <div id="showtimes" className="scroll-mt-20" />
+      {showSchedule &&
+        (show.status === 'open' || show.status === 'previews' || show.status === 'upcoming') && (
+        <ShowtimesCard
+          schedule={showSchedule}
+          currentMonday={currentMonday}
+          showStatus={show.status}
+          ticketLinks={sortedTicketLinks}
+          todaytixShowtimes={showtimeIds}
+          showName={show.title}
+          showId={show.id}
+          showSlug={show.slug}
+          market={show.category}
+          venue={show.venue}
+        />
+      )}
+
       {/* Awards Scorecard */}
       <div id="awards" className="scroll-mt-20" />
       {awards && awardsSummary && <AwardsCard showId={show.id} awards={awards} summary={awardsSummary} openingDate={show.openingDate} category={show.category} tonyNamesByCategory={tonyNamesByCategory ?? undefined} />}
 
-      {/* Box Office Scorecard — Broadway only (no public OB/WE gross data).
-          NOTE: the approved mockup showed BO + Commercial side by side on
-          desktop; tried and reverted — the show page's max-w-3xl (768px)
-          column crushes both cards' stat tiles at 3/5 + 2/5 widths. Cards
-          stay stacked, mockup order preserved (facts first, then model). */}
-      <div id="box-office" className="scroll-mt-20" />
-      {featureFlags.boxOffice && !isWestEnd && !isOffBroadway && (
-        featureFlags.commercial && featureFlags.boxOfficeV2 && boxOfficeFacts ? (
-          <LazyChunkBoundary><BoxOfficeScorecard card={boxOfficeFacts} grosses={grosses} history={boxOfficeHistory} /></LazyChunkBoundary>
-        ) : grosses && ((show.status !== 'previews' && show.status !== 'upcoming') || grosses.thisWeek) ? (
-          <BoxOfficeStats grosses={grosses} weekEnding={weekEnding ?? ''} history={boxOfficeHistory} />
-        ) : !preOpening && (show.status === 'previews' || show.status === 'upcoming') ? (
-          <section className="card p-5 sm:p-6 mb-6">
-            <h2 className="text-lg font-bold text-white mb-3">Box Office</h2>
-            <p className="text-gray-400 text-sm">Box office data starts one week after previews begin.</p>
-          </section>
-        ) : null
-      )}
-
-      {/* Profitability Scorecard — Broadway only */}
+      {/* Profitability Scorecard — Broadway only. Above Box Office (owner, 2026-12-09). */}
       <div id="commercial" className="scroll-mt-20" />
       {featureFlags.commercial && !isWestEnd && !isOffBroadway && (
         commercial ? (
@@ -391,36 +391,30 @@ export default function ShowPageBelowFold({
         ) : null
       )}
 
+      {/* Box Office Scorecard — Broadway only (no public OB/WE gross data).
+          NOTE: the approved mockup showed BO + Commercial side by side on
+          desktop; tried and reverted — the show page's max-w-3xl (768px)
+          column crushes both cards' stat tiles at 3/5 + 2/5 widths. Cards
+          stay stacked. Since 2026-12-09 Profitability sits above Box Office (owner). */}
+      <div id="box-office" className="scroll-mt-20" />
+      {featureFlags.boxOffice && !isWestEnd && !isOffBroadway && (
+        featureFlags.commercial && featureFlags.boxOfficeV2 && boxOfficeFacts ? (
+          <LazyChunkBoundary><BoxOfficeScorecard card={boxOfficeFacts} grosses={grosses} history={boxOfficeHistory} /></LazyChunkBoundary>
+        ) : grosses && ((show.status !== 'previews' && show.status !== 'upcoming') || grosses.thisWeek) ? (
+          <BoxOfficeStats grosses={grosses} weekEnding={weekEnding ?? ''} history={boxOfficeHistory} />
+        ) : !preOpening && (show.status === 'previews' || show.status === 'upcoming') ? (
+          <section className="card p-5 sm:p-6 mb-6">
+            <h2 className="text-lg font-bold text-white mb-3">Box Office</h2>
+            <p className="text-gray-400 text-sm">Box office data starts one week after previews begin.</p>
+          </section>
+        ) : null
+      )}
+
       {/* Where it ranks */}
       <div id="where-it-ranks" className="scroll-mt-20" />
       {featureFlags.showRanks && (ranks || ranksByFormat) && (
         <WhereItRanks ranks={ranks} ranksByFormat={ranksByFormat} show={show} />
       )}
-
-      {/* Showtimes — all markets (Broadway via bwayrush, WE/OB via TodayTix) */}
-      <div id="showtimes" className="scroll-mt-20" />
-      {showSchedule &&
-        (show.status === 'open' || show.status === 'previews' || show.status === 'upcoming') && (
-        <ShowtimesCard
-          schedule={showSchedule}
-          currentMonday={currentMonday}
-          showStatus={show.status}
-          ticketLinks={sortedTicketLinks}
-          todaytixShowtimes={showtimeIds}
-          showName={show.title}
-          showId={show.id}
-          showSlug={show.slug}
-          market={show.category}
-          venue={show.venue}
-        />
-      )}
-
-      {/* PAA-style Q&A block — sits below Showtimes per owner, 2026-08-02 (it
-          used to render directly under the Critic Scorecard, which pushed the
-          actual scorecards down the page). Component lives in its own module so
-          the loader's ErrorBoundary can render it standalone when this chunk
-          fails — see ShowFAQSection.tsx for why that matters. */}
-      <ShowFAQSection faqs={faqs} />
 
       {/* Theater Scorecard */}
       <div id="theater-scorecard" className="scroll-mt-20" />
@@ -444,6 +438,13 @@ export default function ShowPageBelowFold({
           variant="show"
         />
       )}
+
+      {/* PAA-style Q&A block — below the Theater and Seating cards (owner,
+          2026-12-09). Earlier homes: under the Critic Scorecard (pushed the
+          scorecards down), then below Showtimes (2026-08-02). Component lives in its own module so
+          the loader's ErrorBoundary can render it standalone when this chunk
+          fails — see ShowFAQSection.tsx for why that matters. */}
+      <ShowFAQSection faqs={faqs} />
 
       {/* Discount Tickets (Lottery / Rush / Standing Room) */}
       <div id="discount-tickets" className="scroll-mt-20" />

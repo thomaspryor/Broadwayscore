@@ -176,3 +176,20 @@ test('review edit: empty field in an unverified clone is refused, in a verified 
   assert.deepEqual(fresh.problems, []);
   assert.equal(fresh.actions[0].oldValue, null);
 });
+
+// BRO-9060: the status -> refuse/unverified decision main() wires up, tested on the real function.
+test('reviewCloneVerdict: unknown distrusts null, unsafe refuses only plans that read the clone, --force lifts only the refusal', () => {
+  const { reviewCloneVerdict } = require('./lib/review-clone-refresh-policy.js');
+  const reads = [{ type: 'review-field-edit', file: 'a/x.json', field: 'llmPullQuote', newValue: 'q' }];
+  const explicit = [{ type: 'review-field-edit', file: 'a/x.json', field: 'llmPullQuote', oldValue: null, newValue: 'q' }];
+  const dataOnly = [{ type: 'data-edit', file: 'shows.json', showId: 'a', field: 'venue', newValue: 'V' }];
+  assert.deepEqual(reviewCloneVerdict({ status: 'unknown', actions: reads, force: false }), { refuse: false, unverified: true });
+  assert.deepEqual(reviewCloneVerdict({ status: 'unknown', actions: reads, force: true }), { refuse: false, unverified: false });
+  assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: reads, force: false }), { refuse: true, unverified: true });
+  assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: reads, force: true }), { refuse: false, unverified: true });
+  assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: explicit, force: false }), { refuse: true, unverified: false });
+  const fileOp = [{ type: 'review-file-op', operation: 'delete', file: 'a/x.json' }];
+  assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: fileOp, force: false }), { refuse: true, unverified: false });
+  assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: dataOnly, force: false }), { refuse: false, unverified: false });
+  for (const status of ['current', 'fast-forwarded', 'skipped']) assert.deepEqual(reviewCloneVerdict({ status, actions: reads, force: false }), { refuse: false, unverified: false });
+});

@@ -1,42 +1,55 @@
 {
-  "generatedAt": "2026-12-08T13:30:56.245Z",
+  "generatedAt": "2026-12-09T15:15:16.716Z",
   "shadow": true,
-  "checkoutSha": "2e1e9b6ab77ac61b698186bae0bdb10143787781",
-  "totalCandidates": 376,
-  "eligibleCandidates": 203,
+  "checkoutSha": "1f355b9ec905eefe5146abee29dbae771eb71d39",
+  "totalCandidates": 316,
+  "eligibleCandidates": 165,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 6,
-    "fail": 14,
-    "unverifiable": 10,
+    "pass": 5,
+    "fail": 16,
+    "unverifiable": 9,
     "generic": 0,
-    "prepassed": 3
+    "prepassed": 2
   },
   "genericVerify": [],
   "prepassed": [
     {
-      "id": "BRO-8982",
-      "name": "Gap-audit drop filter reads URL slug and month: use publish date, add tie tests",
-      "verifyCmd": "node --test scripts/audit-identical-text-across-critics.test.mjs scripts/lib/gap-census-noise.test.mjs scripts/lib/prior-run-sibling.test.mjs"
+      "id": "BRO-9015",
+      "name": "Profitability Scorecard: audit data freshness + monthly money email content",
+      "verifyCmd": "node --test tests/unit/money-monthly.test.mjs tests/unit/alltime-attribution.test.mjs"
     },
     {
       "id": "BRO-8978",
       "name": "Ship app phone show-page update (BRO-8934 follow-up) once Mac test budget frees",
       "verifyCmd": "node --test tests/unit/show-page-folding.test.mjs"
-    },
-    {
-      "id": "BRO-8961",
-      "name": "Sentry regression: UgcError: UGC functions mezzanine-search failed (500)",
-      "verifyCmd": "npx tsx --test tests/unit/sentry-7815060800.test.mjs"
     }
   ],
   "alreadyDone": [
     {
-      "id": "BRO-8982",
-      "name": "Gap-audit drop filter reads URL slug and month: use publish date, add tie tests",
-      "verifyCmd": "node --test scripts/audit-identical-text-across-critics.test.mjs scripts/lib/gap-census-noise.test.mjs scripts/lib/prior-run-sibling.test.mjs",
+      "id": "BRO-9062",
+      "name": "Ready add-show plans from feedback requests only reach a red run summary; file them as a Linear card",
+      "verifyCmd": "node --test tests/unit/add-requested-show-workflow-exit3.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9032",
+      "name": "Retro: capture and theme what the owner says to Claude (private storage, test first)",
+      "verifyCmd": "node --test scripts/lib/owner-voice.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9031",
+      "name": "Competitor watch: run weekly, email owner only on meaningful changes",
+      "verifyCmd": "node --test scripts/lib/competitor-watch-weekly.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9015",
+      "name": "Profitability Scorecard: audit data freshness + monthly money email content",
+      "verifyCmd": "node --test tests/unit/money-monthly.test.mjs tests/unit/alltime-attribution.test.mjs",
       "detail": null
     },
     {
@@ -44,201 +57,183 @@
       "name": "Ship app phone show-page update (BRO-8934 follow-up) once Mac test budget frees",
       "verifyCmd": "node --test tests/unit/show-page-folding.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-8961",
-      "name": "Sentry regression: UgcError: UGC functions mezzanine-search failed (500)",
-      "verifyCmd": "npx tsx --test tests/unit/sentry-7815060800.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8917",
-      "name": "Rebuild keeps both Sheward copies on downstate-2026 (theater-life and totaltheater1); lane says totaltheater1 is the copy",
-      "verifyCmd": "node scripts/lane-rebuild-primary-parity-check.js --strict --show=downstate-2026",
-      "detail": null
-    },
-    {
-      "id": "BRO-8913",
-      "name": "Cut everyday GitHub Actions volume: chain reactions, do-nothing deploy runs, run budgets",
-      "verifyCmd": "node --test tests/unit/actions-volume-budget.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8909",
-      "name": "Cut press-night publish time from 12-16 min to under 5 (reviews found -> live on the site)",
-      "verifyCmd": "node --test tests/unit/vercel-deploy-advisory-order.test.mjs",
-      "detail": null
     }
   ],
   "failing": [
     {
+      "id": "BRO-9091",
+      "name": "maria-stuarda-off-broadway-2026: 1 real review(s) the servers cannot fetch",
+      "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 YWJhbmRvbmVkLXJldmlldy1yZXNjdWU6bWFyaWEtc3R1YXJkYS1vZmYtYnJvYWR3YXktMjAyNg",
+      "detail": "[check-alert-condition-absent] FAIL: \"abandoned-review-rescue:maria-stuarda-off-broadway-2026\" still firing — open, last fired 2026-12-09T15:10:33.955Z (0.1h ago, within 168h)"
+    },
+    {
+      "id": "BRO-9087",
+      "name": "Root cause: \"Close-out batch: card with no runnable check\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class close-out-batch-runnable-check --quiet",
+      "detail": "FAIL: last case 0d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9080",
+      "name": "Root cause: \"Data: approved-fix drift\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class data-approved-drift --quiet",
+      "detail": "FAIL: last case 0d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9079",
+      "name": "Root cause: first pass keeps missing thestage reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-thestage --quiet",
+      "detail": "FAIL: last case 6d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9055",
+      "name": "Orphan productions: research the 7 Broadway/Off-Broadway pending clusters",
+      "verifyCmd": "node scripts/check-orphan-clusters-researched.js --ids=...",
+      "detail": "FAIL: 1/1 cluster(s) not yet researched: ...\n"
+    },
+    {
       "id": "BRO-8990",
       "name": "Root cause: \"Quality: Show Score gap\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class show-score-gap --quiet",
-      "detail": "FAIL: last case 0d ago, needs 21\n"
+      "detail": "FAIL: last case 1d ago, needs 21\n"
     },
     {
       "id": "BRO-8979",
       "name": "Root cause: \"Opening night miss: Much Ado About Nothing\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class much-ado-about-nothing --quiet",
-      "detail": "FAIL: last case 17d ago, needs 21\n"
+      "detail": "FAIL: last case 18d ago, needs 21\n"
     },
     {
       "id": "BRO-8973",
       "name": "Root cause: \"Star-band drift: published score outside the critic's own rating\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class published-score-outside-critic-own-rating --quiet",
-      "detail": "FAIL: last case 8d ago, needs 21\n"
+      "detail": "FAIL: last case 9d ago, needs 21\n"
     },
     {
       "id": "BRO-8972",
       "name": "Root cause: \"Sentry regression: UgcError: UGC functions mezzanine-search failed\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class ugcerror-ugc-functions-mezzanine-search-failed --quiet",
-      "detail": "FAIL: last case 0d ago, needs 21\n"
+      "detail": "FAIL: last case 1d ago, needs 21\n"
     },
     {
       "id": "BRO-8968",
       "name": "Scraper workflows failed 7 times this week, find and fix the cause",
       "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 c2NyYXBlci1jb3N0LXJlcG9ydDp3b3JrZmxvdy1mYWlsdXJlcw",
-      "detail": "[check-alert-condition-absent] FAIL: \"scraper-cost-report:workflow-failures\" still firing — open, last fired 2026-12-08T06:28:18.326Z (7.0h ago, within 168h)"
+      "detail": "[check-alert-condition-absent] FAIL: \"scraper-cost-report:workflow-failures\" still firing — open, last fired 2026-12-08T06:28:18.326Z (32.8h ago, within 168h)"
     },
     {
       "id": "BRO-8954",
       "name": "Root cause: \"CV not-a-review verdicts on truncated fullText: add a truncation guard before letting exce\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class add-truncation-guard-before-letting-excerpt-sourced-scores --quiet",
-      "detail": "FAIL: last case 7d ago, needs 21\n"
+      "detail": "FAIL: last case 8d ago, needs 21\n"
     },
     {
       "id": "BRO-8953",
       "name": "Root cause: \"Approved-fix drift: approved exclusion verdict silently undone\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class approved-exclusion-verdict-silently-undone --quiet",
-      "detail": "FAIL: last case 1d ago, needs 21\n"
+      "detail": "FAIL: last case 2d ago, needs 21\n"
     },
     {
       "id": "BRO-8952",
       "name": "Root cause: first pass keeps missing standard reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-standard --quiet",
-      "detail": "FAIL: last case 4d ago, needs 28\n"
+      "detail": "FAIL: last case 5d ago, needs 28\n"
     },
     {
       "id": "BRO-8946",
       "name": "Root cause: \"Commercial: rows held for a person\" keeps coming back (4 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class rows-held-person --quiet",
-      "detail": "FAIL: last case 1d ago, needs 21\n"
+      "detail": "FAIL: last case 2d ago, needs 21\n"
     },
     {
       "id": "BRO-8945",
       "name": "Root cause: first pass keeps missing cititour reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-cititour --quiet",
-      "detail": "FAIL: last case 4d ago, needs 28\n"
+      "detail": "FAIL: last case 5d ago, needs 28\n"
     },
     {
       "id": "BRO-8944",
       "name": "Root cause: first pass keeps missing plays-international reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-plays-international --quiet",
-      "detail": "FAIL: last case 6d ago, needs 28\n"
-    },
-    {
-      "id": "BRO-8927",
-      "name": "Send held reviews-in push right after the prod deploy, not at the next hourly run",
-      "verifyCmd": "node scripts/check-reviews-in-push-after-deploy.js",
-      "detail": "FAIL: vercel-deploy.yml never runs scripts/dispatch-reviews-in-push.js\n"
-    },
-    {
-      "id": "BRO-8883",
-      "name": "Root cause: \"Live-data test failing: no unreviewed cross-outlet attribution suspects remain\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class unreviewed-cross-outlet-attribution-suspects-remain --quiet",
-      "detail": "FAIL: last case 1d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8882",
-      "name": "Root cause: \"Quality: expected critics missing\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class expected-critics-missing --quiet",
-      "detail": "FAIL: last case 5d ago, needs 21\n"
+      "detail": "FAIL: last case 7d ago, needs 28\n"
     }
   ],
   "unverifiable": [
     {
-      "id": "BRO-8980",
-      "name": "Award card folded categories missing from static HTML (cousin of BRO-8934 discount fix)",
-      "verifyCmd": "node --test tests/unit/award-card-static-html.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/award-card-static-html.test.mjs"
+      "id": "BRO-9088",
+      "name": "Opening-night lane: populate aggregator thumbs (bwwThumb/dtliThumb) from the aggregator page into fetched reviews",
+      "verifyCmd": "node --test tests/unit/opening-night-lane-aggregator-thumbs-discovery.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/opening-night-lane-aggregator-thumbs-discovery.test.mjs"
     },
     {
-      "id": "BRO-8963",
-      "name": "Sentry regression: SecurityError: Attempt to use history.replaceState() more than 100 times pe",
-      "verifyCmd": "npx tsx --test tests/unit/sentry-7834294511.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/sentry-7834294511.test.mjs"
+      "id": "BRO-9076",
+      "name": "Skeptic gap answers: 'ran' matcher rejects a command that did run, with no hint why",
+      "verifyCmd": "node --test tests/unit/review-coverage-answers.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/review-coverage-answers.test.mjs"
     },
     {
-      "id": "BRO-8941",
-      "name": "Merge the three repo-variable toggle workflows into one allowlisted toggle",
-      "verifyCmd": "node --test tests/unit/repo-variable-toggle.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/repo-variable-toggle.test.mjs"
+      "id": "BRO-9075",
+      "name": "Skeptic gap answers: 'ran' matcher rejects a command that did run, with no hint why",
+      "verifyCmd": "node --test tests/unit/review-coverage-answers.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/review-coverage-answers.test.mjs"
     },
     {
-      "id": "BRO-8937",
-      "name": "\"Show 14 more reviews\" button broken on Galileo show page",
-      "verifyCmd": "node --test tests/unit/show-galileo-reviews-button.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/show-galileo-reviews-button.test.mjs"
+      "id": "BRO-9072",
+      "name": "Show the model's capitalization range (low to high) for musicals with no disclosed figure",
+      "verifyCmd": "node --test tests/unit/cap-range-display.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/cap-range-display.test.mjs"
+    },
+    {
+      "id": "BRO-9064",
+      "name": "Repair 33 stored pull quotes that start inside a quotation",
+      "verifyCmd": "node --test tests/unit/stored-pull-quotes-mid-quotation.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/stored-pull-quotes-mid-quotation.test.mjs"
+    },
+    {
+      "id": "BRO-9059",
+      "name": "BRO-5813 follow-up: run deep-link Maestro (suite=show) and ship OTA once Mac budget frees",
+      "verifyCmd": "node --test tests/unit/startup-link.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/startup-link.test.mjs"
+    },
+    {
+      "id": "BRO-9046",
+      "name": "Remove wrong-production review files from cinderella-west-end-2026 and jack-and-the-beanstalk-off-west-end-2026",
+      "verifyCmd": "node scripts/verify-review-recovery.js --show=jack-and-the-beanstalk-off-west-end-2026 --production",
+      "detail": "the check is not read-only (sandbox denied it): a refused call was swallowed by the check (exit 97)"
+    },
+    {
+      "id": "BRO-9012",
+      "name": "One-time SEO and conversion audit against the open-source marketing skill checklists",
+      "verifyCmd": "node --test tests/unit/seo-cro-audit-2026-12.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/seo-cro-audit-2026-12.test.mjs"
     },
     {
       "id": "BRO-8932",
       "name": "Scraping efficiency audit: cut Scrapingdog searches enough to drop a plan size, trim Bright Data further",
       "verifyCmd": "node --test scripts/lib/scraper-spend-audit.test.mjs",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/scraper-spend-audit.test.mjs"
-    },
-    {
-      "id": "BRO-8931",
-      "name": "Digest 'Talk to the Claude session' link: skip or flag session URLs that are archived or are 2-hourly board-worker runs",
-      "verifyCmd": "node --test scripts/lib/digest-session-link-liveness.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/digest-session-link-liveness.test.mjs"
-    },
-    {
-      "id": "BRO-8924",
-      "name": "BRO-7139 acceptance recheck 2026-12-22: land audit-fairness patch, rerun judge",
-      "verifyCmd": "node --test scripts/lib/llm-triage-audit-fairness.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/llm-triage-audit-fairness.test.mjs"
-    },
-    {
-      "id": "BRO-8920",
-      "name": "Cut Bright Data spend ~60%: DTLI direct fetch in lane, Talkin' Broadway retry cap, route spare hosts to prepaid Scrapingdog",
-      "verifyCmd": "node --test scripts/lib/opening-night-lane.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/opening-night-lane.test.mjs"
-    },
-    {
-      "id": "BRO-8919",
-      "name": "Cut deploy no-op runs: land.yml skips source=land deploy dispatch when landed files are outside SITE_PATHS (BRO-8913 cut 2)",
-      "verifyCmd": "node --test tests/unit/land-deploy-dispatch-skip.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/land-deploy-dispatch-skip.test.mjs"
-    },
-    {
-      "id": "BRO-8902",
-      "name": "Make the existing opening-night automation freeze automatic and safe (no more pausing jobs by hand)",
-      "verifyCmd": "node scripts/audit-disabled-workflows.js",
-      "detail": "the check is not read-only (sandbox denied it): Error: read-only check sandbox refused: execFileSync(gh api repos/thomaspryor/Broadwayscore/actions/workflows --paginate)"
     }
   ],
   "landedButOpen": [
     {
-      "id": "BRO-8917",
-      "name": "Rebuild keeps both Sheward copies on downstate-2026 (theater-life and totaltheater1); lane says totaltheater1 is the copy",
-      "branch": "land/bro-8917-chain",
-      "sha": "713dfb1a609e95f1a45cd98e55528420a115e186",
-      "landedAt": "2026-12-07T18:33:31.065Z"
+      "id": "BRO-9062",
+      "name": "Ready add-show plans from feedback requests only reach a red run summary; file them as a Linear card",
+      "branch": "land/cost-bro-9062",
+      "sha": "cfb920be81d7047bae6295de2f49b35a51408b72",
+      "landedAt": "2026-12-09T15:06:28.360Z"
     },
     {
-      "id": "BRO-8913",
-      "name": "Cut everyday GitHub Actions volume: chain reactions, do-nothing deploy runs, run budgets",
-      "branch": "land/bro-8913-cost",
-      "sha": "9035011acfc8f075ae2d0961a1012f8d97c18725",
-      "landedAt": "2026-12-07T18:36:38.541Z"
+      "id": "BRO-9032",
+      "name": "Retro: capture and theme what the owner says to Claude (private storage, test first)",
+      "branch": "land/bro-9032-owner-voice",
+      "sha": "8186d3a02d0872cf589111728242b408a545f9fd",
+      "landedAt": "2026-12-08T23:26:56.148Z"
     },
     {
-      "id": "BRO-8909",
-      "name": "Cut press-night publish time from 12-16 min to under 5 (reviews found -> live on the site)",
-      "branch": "land/bro-8909-w2a",
-      "sha": "e7410ad16066f857c11ca4f13d0d3a582299ed2a",
-      "landedAt": "2026-12-08T03:36:26.070Z"
+      "id": "BRO-9031",
+      "name": "Competitor watch: run weekly, email owner only on meaningful changes",
+      "branch": "land/bro-9031-cost",
+      "sha": "89e6a07d2a9b80a3af1bbbef9e4f7e33fed39979",
+      "landedAt": "2026-12-09T05:23:20.047Z"
     }
   ]
 }

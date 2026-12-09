@@ -38,7 +38,7 @@ function AllTimeFooter({ grosses, hasCommercial }: { grosses: ShowGrosses | null
       ) : null}
       <span className="flex flex-wrap gap-x-4">
         {hasCommercial && (
-          <a href="#commercial" className="text-brand hover:text-brand-hover min-h-[44px] sm:min-h-0 inline-flex items-center">Is it covering its costs? ↓</a>
+          <a href="#commercial" className="text-brand hover:text-brand-hover min-h-[44px] sm:min-h-0 inline-flex items-center">Is it covering its costs? ↑</a>
         )}
         <Link href="/box-office" className="text-brand hover:text-brand-hover min-h-[44px] sm:min-h-0 inline-flex items-center">All shows →</Link>
       </span>

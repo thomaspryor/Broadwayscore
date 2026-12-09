@@ -71,7 +71,9 @@ test('digest section carries the parsed card, and every row renders a visible li
   assert.match(html, /waiting 4d/);
   // One real button per card, titles are visibly links (blue, underlined).
   assert.equal((html.match(/background-color:#1d4ed8/g) || []).length, 2);
-  assert.match(html, /href="https:\/\/linear\.app\/x\/issue\/BRO-6111"[^>]*text-decoration:underline/);
+  // BRO-9074: the headline opens a Claude chat about the card; Linear is only a small "see the card" link.
+  assert.match(html, /href="https:\/\/claude\.ai\/code\/new\?repo=thomaspryor\/Broadwayscore&amp;q=[^"]*BRO-6111[^"]*"[^>]*text-decoration:underline/);
+  assert.match(html, /href="https:\/\/linear\.app\/x\/issue\/BRO-6111"[^>]*>see the card</);
   assert.doesNotMatch(html, /color:#333;text-decoration:none/);
 });
 
@@ -85,7 +87,9 @@ test('non-decision rows (review queue) split the id, show a button, and drop uns
     moreCount: 0,
   }, { actionCards: true, showBanner: true });
   assert.match(html, />BRO-5596<\/span>/);
-  assert.match(html, />Open →<\/a>/);
+  // BRO-9074: the button opens Claude; the Linear card is a small text link.
+  assert.match(html, />Chat with Claude about this<\/a>/);
+  assert.match(html, /href="https:\/\/linear\.app\/x\/issue\/BRO-5596"[^>]*>see the card</);
   assert.doesNotMatch(html, /javascript:/);
   assert.match(html, /2 finished items waiting for your review/);
 });

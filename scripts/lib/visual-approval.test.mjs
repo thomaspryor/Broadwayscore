@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -279,4 +279,48 @@ test('verdictForRef (real git + log): none, sha hit, tree fallback after an amen
   lcl.recordVerdict(dir, 1, { head: g('rev-parse', 'HEAD') });
   assert.equal(lcl.verdictForRef(dir, 'HEAD').status, 'new-failures');
   assert.equal(lcl.verdictForRef(dir, 'nope').status, 'unknown');
+});
+
+// BRO-9065: UI work waiting on the owner's yes is parked off the container (a reclaimed container lost BRO-7692's branch).
+test('parkHeld pushes the branch to parked/<branch> on a real origin, never a land ref; skips main and hold refs', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'park-'));
+  try {
+    const g = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+    const origin = path.join(root, 'origin.git');
+    g(root, 'init', '-q', '--bare', '-b', 'main', origin);
+    const work = path.join(root, 'work');
+    g(root, 'clone', '-q', origin, work);
+    for (const [k, v] of [['user.email', 't@t'], ['user.name', 't'], ['commit.gpgsign', 'false'], ['core.hooksPath', '/dev/null']]) g(work, 'config', k, v);
+    g(work, 'checkout', '-q', '-b', 'main');
+    writeFileSync(path.join(work, 'a.txt'), '1\n'); g(work, 'add', '.'); g(work, 'commit', '-qm', 'base'); g(work, 'push', '-q', 'origin', 'main');
+    // Nothing ahead of main: not parked.
+    g(work, 'checkout', '-q', '-b', 'claude/bro-7692-popup');
+    assert.equal(va.parkHeld({ cwd: work }).ok, false);
+    writeFileSync(path.join(work, 'Popup.tsx'), 'x\n'); g(work, 'add', '.'); g(work, 'commit', '-qm', 'ui');
+    const r = va.parkHeld({ cwd: work });
+    assert.deepEqual(r, { ok: true, ref: 'parked/claude/bro-7692-popup', reason: null });
+    const refs = g(work, 'ls-remote', origin);
+    assert.match(refs, new RegExp(`^${g(work, 'rev-parse', 'HEAD')}\\trefs/heads/parked/claude/bro-7692-popup$`, 'm'));
+    assert.doesNotMatch(refs, /refs\/heads\/(land|visual-hold)\//);
+    // A new commit on top fast-forwards the same parked ref.
+    const parked1 = g(work, 'rev-parse', 'HEAD');
+    writeFileSync(path.join(work, 'Popup.tsx'), 'y\n'); g(work, 'commit', '-qam', 'ui2');
+    assert.equal(va.parkHeld({ cwd: work }).ref, 'parked/claude/bro-7692-popup');
+    assert.match(g(work, 'ls-remote', origin, 'refs/heads/parked/claude/bro-7692-popup'), new RegExp(g(work, 'rev-parse', 'HEAD')));
+    // A diverged tip (amend, or a same-named branch in another container) never overwrites: it gets its own ref.
+    const parked2 = g(work, 'rev-parse', 'HEAD');
+    writeFileSync(path.join(work, 'Popup.tsx'), 'z\n'); g(work, 'commit', '-qam', 'ui3', '--amend');
+    const dv = va.parkHeld({ cwd: work });
+    assert.equal(dv.ok, true);
+    assert.equal(dv.ref, `parked/claude/bro-7692-popup-${g(work, 'rev-parse', '--short=10', 'HEAD')}`);
+    assert.match(g(work, 'ls-remote', origin, 'refs/heads/parked/claude/bro-7692-popup'), new RegExp(`^${parked2}`), 'old parked tip kept');
+    assert.notEqual(parked1, parked2);
+    for (const b of ['main', 'land/x', 'visual-hold/bro-1', 'parked/y', '', 'detached']) assert.equal(va.parkRef(b), null, b);
+    // A push failure is reported, never thrown.
+    g(work, 'remote', 'set-url', 'origin', path.join(root, 'missing.git'));
+    const bad = va.parkHeld({ cwd: work });
+    assert.equal(bad.ok, false); assert.ok(bad.reason);
+  } finally {
+    rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
 });

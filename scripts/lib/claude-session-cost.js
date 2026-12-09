@@ -126,7 +126,7 @@ function parseGetSession(result) {
   const session = String(ccr.id || ccr.session_id || '');
   if (!SESSION_RE.test(session)) return { error: 'get_session result has no session id' };
   const meta = ccr.external_metadata || {};
-  const usage = meta.usage || {};
+  const usage = meta.usage || ccr.usage || {};
   const field = usage.cost_usd !== undefined ? 'cost_usd' : usage.total_cost_usd !== undefined ? 'total_cost_usd' : null;
   if (!field) return { session, error: 'no external_metadata.usage.cost_usd' };
   const raw = usage[field];

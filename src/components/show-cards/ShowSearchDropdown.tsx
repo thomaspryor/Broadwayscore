@@ -39,9 +39,11 @@ interface ShowSearchDropdownProps {
    *  nothing — for a show in neither the scored nor diary-only catalog
    *  (card 174, Phase 2 of the self-heal loop). Selecting a live result
    *  calls onLiveSelect instead of onSelect (the caller owns writing the
-   *  stub row and injecting it into local state). */
+   *  stub row and injecting it into local state). Resolving to false (or
+   *  rejecting) means the add failed: the row leaves "Adding..." so the
+   *  person can tap it again (BRO-6843). */
   enableLiveLookup?: boolean;
-  onLiveSelect?: (candidate: MezzanineCandidate) => void;
+  onLiveSelect?: (candidate: MezzanineCandidate) => void | boolean | Promise<void | boolean>;
 }
 
 type LiveLookupState = 'idle' | 'searching' | 'results' | 'error' | 'empty';
@@ -218,7 +220,13 @@ export default function ShowSearchDropdown({
           {enableLiveLookup && liveState === 'results' && liveCandidates.map(candidate => (
             <button
               key={candidate.id}
-              onClick={() => { if (addingLiveId) return; setAddingLiveId(candidate.id); onLiveSelect?.(candidate); }}
+              onClick={() => {
+                if (addingLiveId) return;
+                setAddingLiveId(candidate.id);
+                Promise.resolve()
+                  .then(() => onLiveSelect?.(candidate))
+                  .then((ok) => { if (ok === false) setAddingLiveId(null); }, () => setAddingLiveId(null));
+              }}
               disabled={!!addingLiveId}
               className="w-full flex items-center gap-2.5 px-3 py-2 text-left hover:bg-white/5 transition-colors disabled:opacity-50"
             >

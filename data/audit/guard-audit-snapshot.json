@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-08T13:26:52.183Z",
+  "generatedAt": "2026-12-09T15:13:09.348Z",
   "window": {
-    "since": "2026-12-02",
-    "until": "2026-12-08"
+    "since": "2026-12-03",
+    "until": "2026-12-09"
   },
   "bannerText": "Spend guard audit (last 7 days): no defects.",
   "items": [
@@ -51,7 +51,7 @@
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 162,
+        "median14d": 159,
         "drift": false,
         "note": null
       }
@@ -64,11 +64,11 @@
       "verdict": "ACCEPTED",
       "days": 5,
       "dayList": [
-        "2026-12-02",
         "2026-12-03",
         "2026-12-04",
         "2026-12-05",
-        "2026-12-07"
+        "2026-12-07",
+        "2026-12-08"
       ],
       "lowerBound": false,
       "spend": {
@@ -111,7 +111,7 @@
         "source": "plan+opening-window-reserve+median-floor",
         "from": "state",
         "currentZero": false,
-        "median14d": 131,
+        "median14d": 107,
         "drift": false,
         "note": "not enforcing (shadow)"
       }
@@ -138,7 +138,7 @@
         "source": null,
         "from": null,
         "currentZero": false,
-        "median14d": 131,
+        "median14d": 107,
         "drift": false,
         "note": "n/a"
       }
@@ -161,21 +161,17 @@
         "caveat": null
       },
       "drift": {
-        "ceiling": 199103,
+        "ceiling": 194255,
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 109538,
+        "median14d": 111978,
         "drift": false,
         "note": null
       }
     }
   ],
   "spendByDay": {
-    "2026-11-25": {
-      "partial": false,
-      "guards": {}
-    },
     "2026-11-26": {
       "partial": false,
       "guards": {}
@@ -225,25 +221,29 @@
       "guards": {}
     },
     "2026-12-08": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-09": {
       "partial": true,
       "guards": {}
     }
   },
   "dailyBreakerPattern": {
     "window": {
-      "sinceDay": "2026-12-02",
-      "untilDay": "2026-12-08",
+      "sinceDay": "2026-12-03",
+      "untilDay": "2026-12-09",
       "days": 7
     },
     "providers": {
       "web": {
         "days": 5,
         "dayList": [
-          "2026-12-02",
           "2026-12-03",
           "2026-12-04",
           "2026-12-05",
-          "2026-12-07"
+          "2026-12-07",
+          "2026-12-08"
         ],
         "lowerBound": false
       },

@@ -94,7 +94,7 @@ test('decisions: long how-to paragraph only on Mondays', () => {
   const weekday = html(healthWith(), { sections });
   const monday = html(healthWith(), { now: MONDAY, sections });
   assert.ok(!weekday.includes('Twice a day your answer is read'));
-  assert.match(weekday, /Tap Open/);
+  assert.match(weekday, /Tap Chat with Claude/); // BRO-9074
   assert.match(monday, /Twice a day your answer is read/);
 });
 

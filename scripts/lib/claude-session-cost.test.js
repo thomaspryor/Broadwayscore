@@ -158,3 +158,9 @@ test('parseGetSession: model comes from session_context.model / configured_model
   const b = C.parseGetSession({ ccr: { id: S1, configured_model: 'claude-sonnet-5-5', external_metadata: { usage: { cost_usd: 1 } } } });
   assert.equal(b.model, 'claude-sonnet-5-5');
 });
+
+test('parseGetSession: usage sitting directly on ccr (the live get_session shape) is read too', () => {
+  const p = C.parseGetSession({ ccr: { id: S1, session_context: { model: 'claude-sonnet-5-5' }, usage: { cost_usd: 8.36 } } });
+  assert.equal(p.error, undefined);
+  assert.equal(p.costUsd, 8.36);
+});

@@ -30,6 +30,7 @@ import { useToastSafe } from '@/components/ui/Toast';
 import { useLocalWatchlist } from '@/hooks/useLocalWatchlist';
 import YourPredictions from '@/components/my-shows/YourPredictions';
 import { selectDeviceSavedShows } from '@/lib/device-saved-shows';
+import { addShowWithFeedback } from '@/lib/my-shows-add-feedback';
 import type { UserReview, WatchlistEntry, ShowLookup } from '@/types/user';
 import dynamic from 'next/dynamic';
 import { createLazyChunk, LazyChunkBoundary, LAZY_PANEL_ERROR_MESSAGE } from '@/components/ui/LazyChunk';
@@ -1858,6 +1859,7 @@ function AddShowSearch({
   onLiveShowAdded: (show: ShowLookup) => void;
 }) {
   const router = useRouter();
+  const { showToast } = useToastSafe();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
@@ -1874,15 +1876,16 @@ function AddShowSearch({
     return () => document.removeEventListener('mousedown', handleClick);
   }, [isOpen]);
 
-  const handleSelect = async (show: { id: string; slug: string; title: string; dy?: boolean }) => {
+  // Resolves false when the add failed (the search stays open for a retry).
+  const handleSelect = async (show: { id: string; slug: string; title: string; dy?: boolean }): Promise<boolean> => {
     if (context === 'watchlist') {
       if (!existingWatchlistIds.has(show.id)) {
         setAddingId(show.id);
-        try {
-          await onAddToWatchlist(show.id, show.title);
-        } finally {
-          setAddingId(null);
-        }
+        if (!await addShowWithFeedback(
+          () => onAddToWatchlist(show.id, show.title),
+          () => showToast?.('Could not add. Please try again.', 'error'),
+          () => setAddingId(null),
+        )) return false;
       }
     } else if (show.dy) {
       onRateDiaryOnly(show);
@@ -1890,6 +1893,7 @@ function AddShowSearch({
       router.push(`/show/${show.slug}?rate=1`);
     }
     setIsOpen(false);
+    return true;
   };
 
   // A show in neither catalog: write the stub row (best-effort — the
@@ -1898,8 +1902,8 @@ function AddShowSearch({
   // until the user retries), inject it into showMap so the card the user
   // just picked renders immediately, then proceed exactly like a normal
   // diary-only selection.
-  const handleLiveSelect = async (candidate: MezzanineCandidate) => {
-    if (!userId) return;
+  const handleLiveSelect = async (candidate: MezzanineCandidate): Promise<boolean> => {
+    if (!userId) return false;
     supabaseRestInsert('user_show_stubs', stubRowFromCandidate(candidate, userId), { returning: 'minimal' }).catch(() => {});
     onLiveShowAdded({
       id: candidate.id,
@@ -1916,7 +1920,7 @@ function AddShowSearch({
       posterUrl: candidate.posterUrl,
       diaryOnly: true,
     });
-    await handleSelect({ id: candidate.id, slug: candidate.id, title: candidate.title, dy: true });
+    return handleSelect({ id: candidate.id, slug: candidate.id, title: candidate.title, dy: true });
   };
 
   if (!isOpen) {
