@@ -16,6 +16,7 @@ export const REGION_METRO: Record<string, string> = {
   'los-angeles': 'los-angeles-ca',
   'san-diego': 'san-diego-ca',
   boston: 'boston-ma',
+  'san-francisco': 'san-francisco-ca',
 };
 
 export function outletMetro(entry: OutletMetroEntry | null | undefined): string | null {

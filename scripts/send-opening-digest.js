@@ -239,7 +239,7 @@ function loadExcludedMap() {
 }
 
 // City hubs that get their own block (src/lib/city-hub.ts HUB_CITIES).
-const CITY_REGIONS = { 'chicago-il': 'chicago', 'washington-dc': 'dc', 'los-angeles-ca': 'la', 'san-diego-ca': 'sandiego', 'boston-ma': 'boston' };
+const CITY_REGIONS = { 'chicago-il': 'chicago', 'washington-dc': 'dc', 'los-angeles-ca': 'la', 'san-diego-ca': 'sandiego', 'boston-ma': 'boston', 'san-francisco-ca': 'sf' };
 
 function regionOf(market, show = {}) {
   if (market === 'broadway' || market === 'off-broadway') return 'nyc';
@@ -766,6 +766,7 @@ const REGION_BRAND = {
   la:       { label: 'Los Angeles', color: '#fbbf24', subtitle: 'Tryouts · Local', hub: 'los-angeles-ca' },
   sandiego: { label: 'San Diego', color: '#2dd4bf', subtitle: 'Tryouts · Local', hub: 'san-diego-ca' },
   boston:   { label: 'Boston', color: '#fb923c', subtitle: 'Tryouts · Local', hub: 'boston-ma' },
+  sf:       { label: 'Bay Area', color: '#a78bfa', subtitle: 'Tryouts · Local', hub: 'san-francisco-ca' },
   tour:     { label: '🚌 National Tours', color: '#34d399', subtitle: 'Tour launches' },
   other:    { label: 'Other', color: '#9ca3af', subtitle: 'Other markets' },
 };

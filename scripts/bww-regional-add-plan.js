@@ -39,6 +39,7 @@ const HUB_HOME = {
   'los-angeles-ca': { town: 'Los Angeles', state: 'CA' },
   'san-diego-ca': { town: 'San Diego', state: 'CA' },
   'boston-ma': { town: 'Boston', state: 'MA' },
+  'san-francisco-ca': { town: 'San Francisco', state: 'CA' },
 };
 
 async function askGemini(prompt) {
