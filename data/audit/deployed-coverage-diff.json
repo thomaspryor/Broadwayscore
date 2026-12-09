@@ -1,13 +1,39 @@
 {
-  "generatedAt": "2026-12-09T12:47:01.174Z",
+  "generatedAt": "2026-12-09T13:47:36.528Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 370,
-  "clean": 370,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 369,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1,
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-11-21",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: stagetopage"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 72.47 vs local 72.64 (Δ0.17)"
+        }
+      ],
+      "missingFromProd": [
+        "stagetopage"
+      ],
+      "localCount": 19,
+      "deployedCount": 18,
+      "firstDefectAt": "2026-12-09T13:47:27.989Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
