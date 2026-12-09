@@ -18,12 +18,14 @@ const R = require(path.join(ROOT, 'scripts/lib/codex-runner.js'));
 const HIST = B.fromFixture(JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/codex-lane-history.json'), 'utf8')));
 
 // Hours from onset to the first confirmed alarm, and confirmed alarms in the healthy window
-// (10-19 00:00 .. 10-21 12:00), as of BRO-6139. Delays may only shrink; false alarms may only fall.
+// (10-19 00:00 .. 10-21 06:00), as of BRO-6139. Delays may only shrink; false alarms may only fall.
 const BASELINE = {
-  delayH: { E1: 0.6, E2: 2.6, E3: 5.6, E4: 0.6, E5: 5.6, E6: 0.6, E7: 0.7 },
+  // BRO-6134: E3 6.6 (cloudSilentH 3.5 -> 4.5 tolerates one dropped firing); E4 6.1 (onset corrected 12:00 -> 06:30,
+  // the cloud lane posted nothing from 06:24; the alarm itself still fires 10-21 12:37).
+  delayH: { E1: 0.6, E2: 2.6, E3: 6.6, E4: 6.1, E5: 5.6, E6: 0.6, E7: 0.7 },
   // The class that first catches each episode: any other confirmed breach overlapping it must not stand in.
   cls: { E1: 'codex:landed-low', E2: 'codex:landed-low', E3: 'cloud:no-run', E4: 'cloud:no-run', E5: 'cloud:landed-none', E6: 'cloud:landed-none', E7: 'gha:stand-down' },
-  healthyFalseAlarms: 22,
+  healthyFalseAlarms: 0,
 };
 
 const result = B.replay(HIST);
@@ -37,7 +39,7 @@ test('replay: every known Codex-lane regression is still caught, no later than b
 });
 
 test('replay: no more false alarms on the healthy days than before', () => {
-  assert.ok(result.healthy.checks >= 60, 'the healthy window is covered');
+  assert.ok(result.healthy.checks >= 50, 'the healthy window is covered');
   assert.ok(result.healthy.falseAlarms <= BASELINE.healthyFalseAlarms, `${result.healthy.falseAlarms} confirmed false alarms (was ${BASELINE.healthyFalseAlarms}):\n${B.report(result)}`);
 });
 
