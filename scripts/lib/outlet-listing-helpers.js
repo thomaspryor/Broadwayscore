@@ -406,7 +406,7 @@ function headlineNamesOtherHouse(show, headline) {
       const distinct = distinctHouseWords(house);
       // Any word of ours anywhere after "at" keeps it: "Sam Wanamaker Playhouse at Shakespeare's Globe", and
       // "National Theatre" for a Lyttelton show (only words every house shares are ignored here).
-      const ours = rest.split(/\s+/).filter((w) => w.length >= 3 && !/\d/.test(w) && !AT_KEEP_IGNORED.has(w)).map(stemWord);
+      const ours = house.split(/\s+/).filter((w) => w.length >= 3 && !/\d/.test(w) && !AT_KEEP_IGNORED.has(w)).map(stemWord);
       if (distinct.length && !ours.some((w) => mine.has(w))) return true;
       break;
     }
@@ -416,7 +416,11 @@ function headlineNamesOtherHouse(show, headline) {
 
 function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate = null } = {}) {
   if (!Array.isArray(shows) || shows.length === 0) return shows;
-  shows = shows.filter((s) => !headlineNamesOtherHouse(s, headline)); // rule (3), BRO-8216
+  shows = shows.filter((s) => {
+    const other = headlineNamesOtherHouse(s, headline);
+    if (other) console.log(`  [venue-veto] ${s.id}: headline names another house, item dropped: ${String(headline).slice(0, 100)}`); // visible, so a wrong drop can be found
+    return !other;
+  }); // rule (3), BRO-8216
   if (shows.length === 0) return shows;
   const hay = itemHay(headline, urlSlug);
   const namesHouse = (s) => itemNamesShowHouse(s, headline, urlSlug, hay);
