@@ -5,7 +5,7 @@
 // --baseline=<git sha> it also loads the extractor as it was at that commit (written beside it as a throwaway copy)
 // and prints "old=... new=..." plus a CHANGED line for every file whose outcome differs, so one run shows what an
 // extractor change did to the whole corpus. It never prints review text and never writes review data.
-// Cloud use: node scripts/cloud-run-script.js --review-texts --timeout=30 scripts/audit-flat-column-corpus.js --baseline=<sha>
+// Cloud use: node scripts/cloud-run-script.js --review-texts --timeout=30 scripts/flat-column-corpus-sweep.js --baseline=<sha>
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -29,6 +29,7 @@ function summarize(r) {
 }
 
 function main(argv) {
+  if (argv.includes('--help') || argv.includes('-h')) { console.log('Usage: node scripts/flat-column-corpus-sweep.js [--baseline=<git sha>]  (read-only; needs data/review-texts)'); return 0; }
   const baseArg = (argv.find((a) => a.startsWith('--baseline=')) || '').slice('--baseline='.length);
   const baselineScore = baseArg ? loadBaseline(baseArg) : null;
   if (!fs.existsSync(TEXTS)) { console.error(`ERROR: review texts dir not found: ${TEXTS}`); return 1; }
