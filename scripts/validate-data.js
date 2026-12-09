@@ -491,6 +491,7 @@ function validateNoDuplicates(shows) {
   // (wanted-2022 listed a 1928 play's cast, reader report #1186). Blocking since BRO-7302 (0 hits over
   // a week of clean runs); writer-side guards (ibdb-year-guard.js) are the prevention, this is the net.
   const { badIbdb, disjointCast } = findWrongProductionShows(shows);
+  // gate-arm-ok: node scripts/validate-data.js on live data/shows.json reports 0 ibdb/cast hits (BRO-7302, 2026-12-09)
   // One error per show with the id in parentheses, so the discovery set-diff attributes each to its show.
   for (const x of badIbdb) error(`Show "${x.show.title}" (${x.show.id}): ibdbUrl points at a different/older production (${x.why})`);
   if (badIbdb.length === 0) ok('No ibdbUrl points at an older production');
