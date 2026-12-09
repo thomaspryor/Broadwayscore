@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const { snippets } = createRequire(import.meta.url)('../../scripts/cv-wrongproduction-excerpts.js');
 
 test('BRO-9038: snippets return windows around venue wording, spaced apart', () => {
@@ -16,16 +17,25 @@ test('BRO-9038: snippets return windows around venue wording, spaced apart', () 
   assert.deepEqual(snippets('nothing relevant here'), []);
 });
 
-test('BRO-9038: the CLI prints lede and reasoning for a hit file, and needs a show id', () => {
-  const root = new URL('../../', import.meta.url).pathname;
-  const audit = JSON.parse(fs.readFileSync(path.join(root, 'data/audit/cv-wrongproduction-lifetime.json'), 'utf8'));
-  const h = audit.hits[0];
+test('BRO-9038: the CLI prints lede, reasoning and snippets, and fails loudly on missing input', (t) => {
+  const root = fileURLToPath(new URL('../../', import.meta.url));
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'cvx-'));
-  fs.mkdirSync(path.join(d, h.showId));
-  fs.writeFileSync(path.join(d, h.showId, h.violations[0].filename), JSON.stringify({ fullText: 'A fine review of the show at the Broadway house. '.repeat(20), publishDate: '2026-01-02', contentVerification: { wrongProduction: true, confidence: 'high', reasoning: 'marker-reason' } }));
-  const r = spawnSync('node', ['scripts/cv-wrongproduction-excerpts.js', h.showId], { cwd: root, encoding: 'utf8', env: { ...process.env, REVIEW_TEXTS_DIR: d } });
-  assert.equal(r.status, 0);
+  t.after(() => fs.rmSync(d, { recursive: true, force: true }));
+  const audit = path.join(d, 'audit.json');
+  fs.writeFileSync(audit, JSON.stringify({ hits: [{ showId: 'demo-1', openingDate: '2026-01-01', violations: [{ filename: 'a.json', cvReasoning: 'x' }, { filename: 'gone.json' }] }] }));
+  fs.mkdirSync(path.join(d, 'demo-1'));
+  const body = 'A fine review of the show. '.repeat(20) + 'It first ran in the West End before this run. ' + 'pad '.repeat(50);
+  fs.writeFileSync(path.join(d, 'demo-1', 'a.json'), JSON.stringify({ fullText: body, publishDate: '2026-01-02', contentVerification: { wrongProduction: true, confidence: 'high', reasoning: 'marker-reason' } }));
+  const run = (args, env = {}) => spawnSync('node', ['scripts/cv-wrongproduction-excerpts.js', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, AUDIT_PATH: audit, REVIEW_TEXTS_DIR: d, ...env } });
+  const r = run(['demo-1']);
+  assert.equal(r.status, 1, 'one file is missing so the run must not exit 0');
   assert.match(r.stdout, /marker-reason/);
   assert.match(r.stdout, /lede: A fine review/);
-  assert.equal(spawnSync('node', ['scripts/cv-wrongproduction-excerpts.js'], { cwd: root, encoding: 'utf8' }).status, 2);
+  assert.match(r.stdout, /snip: .*West End/);
+  assert.match(r.stdout, /gone\.json \| FILE MISSING/);
+  const u = run(['nope-1']);
+  assert.equal(u.status, 1);
+  assert.match(u.stderr, /not in audit hits: nope-1/);
+  assert.equal(run(['demo-1'], { REVIEW_TEXTS_DIR: path.join(d, 'absent') }).status, 1);
+  assert.equal(run([]).status, 2);
 });

@@ -8,9 +8,10 @@
 const fs = require('fs');
 const path = require('path');
 
-const AUDIT = path.join(__dirname, '..', 'data', 'audit', 'cv-wrongproduction-lifetime.json');
+const AUDIT = process.env.AUDIT_PATH || path.join(__dirname, '..', 'data', 'audit', 'cv-wrongproduction-lifetime.json'); // env override: tests only
 const TEXTS = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 'review-texts');
-const SNIP_RE = /(off-?broadway|broadway|west end|off west end|tour|transfer|revival|original (?:cast|production)|previews?|theat(?:re|er)\b)/ig;
+// Venue-specific wording only. Generic words (theatre, tour, previews, revival) match nearly every review and crowd out the real evidence.
+const SNIP_RE = /\b(off-?broadway|west end|broadway|london|transfer(?:red)?|original (?:cast|production)|national tour|touring production|regional production)\b/ig;
 
 function snippets(text, max = 2, w = 110) {
   const out = [];
@@ -29,12 +30,16 @@ function main(argv) {
   const ids = new Set(argv.filter((a) => !a.startsWith('--')));
   if (!ids.size) { console.error('usage: cv-wrongproduction-excerpts.js <showId...>'); return 2; }
   const audit = JSON.parse(fs.readFileSync(AUDIT, 'utf8'));
+  let problems = 0;
+  const seen = new Set();
+  if (!fs.existsSync(TEXTS)) { console.error(`ERROR: review texts dir not found: ${TEXTS} (run with --review-texts)`); return 1; }
   for (const h of audit.hits) {
     if (!ids.has(h.showId)) continue;
+    seen.add(h.showId);
     for (const v of h.violations) {
       const f = path.join(TEXTS, h.showId, v.filename);
       let d = null;
-      try { d = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { /* missing */ }
+      try { d = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { problems++; console.log(`### ${h.showId} | ${v.filename} | FILE MISSING OR UNREADABLE (${e.code || e.name})\n`); continue; }
       const text = String((d && d.fullText) || '');
       const cv = (d && d.contentVerification) || {};
       console.log(`### ${h.showId} | ${v.filename.replace(/\.json$/, '')} | open ${h.openingDate} | pub ${d ? d.publishDate : '?'} | cv ${cv.wrongProduction}/${cv.confidence} | len ${text.length}`);
@@ -44,7 +49,8 @@ function main(argv) {
       console.log('');
     }
   }
-  return 0;
+  for (const id of ids) if (!seen.has(id)) { problems++; console.error(`WARN: show id not in audit hits: ${id}`); }
+  return problems ? 1 : 0;
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
