@@ -89,7 +89,7 @@ function typeChangeProblem(a) {
   return `${a.field} would change from ${from} to ${to}${hint}`;
 }
 
-function completeActions(actions, { loadData, readReview, loadImageSources = () =>
+function completeActions(actions, { loadData, readReview, reviewCloneUnverified = () => false, loadImageSources = () =>
   JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'image-sources.json'), 'utf8')) }) {
   const problems = [];
   const reviewNow = new Map(); // `${file}|${field}` -> value after earlier edits
@@ -117,6 +117,9 @@ function completeActions(actions, { loadData, readReview, loadImageSources = () 
           const rec = readReview(a.file);
           if (!rec) { problems.push(`${where}: review file not found: ${a.file}`); return a; }
           a.oldValue = rec[a.field] ?? null;
+          // A null read from a clone that could not be checked against origin is the stale-clone failure (BRO-8983):
+          // refuse it rather than write a plan CI will reject.
+          if (a.oldValue === null && reviewCloneUnverified()) { problems.push(`${where}: ${a.field} reads as empty in a review-texts clone that could not be verified current; refusing to write oldValue=null (re-run when the clone can fetch, or pass --force)`); return a; }
         }
       }
       const typeProblem = typeChangeProblem(a);
@@ -249,6 +252,16 @@ function main(argv) {
     else if (fresh.status === 'fast-forwarded') console.log(`core data clone fast-forwarded to origin/main`);
   }
   const reviewTextsDir = pickReviewTextsTree();
+  let reviewCloneUnverified = false;
+  // BRO-8983: the review-texts clone was never refreshed like core data above, so a plan read oldValue=null for a
+  // pull quote that had landed hours earlier and CI refused it. Same refresh, same refusal rules.
+  if (fs.existsSync(path.join(reviewTextsDir, '.git'))) {
+    const freshRt = refreshDataClone(ROOT, { dataRepo: reviewTextsDir, memoize: false });
+    if (freshRt.status === 'unsafe') { console.error(`REFUSED review texts clone ${reviewTextsDir} is behind origin and cannot be fast-forwarded: ${freshRt.detail}`); return 1; }
+    reviewCloneUnverified = freshRt.status === 'unknown';
+    if (freshRt.status === 'unknown') console.error(`warning: could not check ${reviewTextsDir} against origin (${freshRt.detail}); review oldValues may be stale`);
+    else if (freshRt.status === 'fast-forwarded') console.log('review texts clone fast-forwarded to origin/main');
+  }
   const cache = {};
   const loadData = (file) => (cache[file] ||= JSON.parse(fs.readFileSync(path.join(coreDataDir, file), 'utf8')));
   const readReview = (rel) => { try { return JSON.parse(fs.readFileSync(path.join(reviewTextsDir, rel), 'utf8')); } catch { return null; } };
@@ -270,7 +283,7 @@ function main(argv) {
     }
     if (refused) return 1;
   }
-  const { actions, problems } = completeActions(raw, { loadData, readReview });
+  const { actions, problems } = completeActions(raw, { loadData, readReview, reviewCloneUnverified: () => reviewCloneUnverified && !argv.includes("--force") });
   if (problems.length) { for (const p of problems) console.error(`  REFUSED ${p}`); return 1; }
 
   const plans = buildPlans(id, summary, actions, { risk: get('risk') || 'low' });

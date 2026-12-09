@@ -151,3 +151,15 @@ test('ordinary edits never read image sources', () => {
   });
   assert.deepEqual(result.problems, []);
 });
+
+// BRO-8983: a null oldValue read from a review-texts clone that could not be verified current is the stale-clone
+// failure (CI refused the plan). It must be refused at plan time; a field that really is absent in a verified clone is fine.
+test('review edit: empty field in an unverified clone is refused, in a verified clone it is allowed', () => {
+  const act = () => [{ type: 'review-field-edit', file: 'a-2026/x.json', field: 'llmPullQuote', newValue: 'A verdict line that is comfortably longer than thirty characters.' }];
+  const base = { loadData: shows, readReview: () => ({ criticName: 'X' }) };
+  const stale = completeActions(act(), { ...base, reviewCloneUnverified: () => true });
+  assert.match(stale.problems.join('\n'), /could not be verified current/);
+  const fresh = completeActions(act(), { ...base, reviewCloneUnverified: () => false });
+  assert.deepEqual(fresh.problems, []);
+  assert.equal(fresh.actions[0].oldValue, null);
+});
