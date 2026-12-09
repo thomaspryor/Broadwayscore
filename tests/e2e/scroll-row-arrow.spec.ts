@@ -77,3 +77,23 @@ test('a mouse user clicking to the end of a row does not get focus moved to the 
   // A later Enter must not scroll the row backwards for a mouse user.
   expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? null)).not.toBe('Scroll left');
 });
+
+test('if the row shrinks while the arrow is fading, keyboard focus lands on a poster, not the page', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'load' });
+  const arrow = page.locator('button[aria-label="Scroll right"]:not([disabled])').first();
+  await expect(arrow).toBeVisible({ timeout: 20000 });
+  await arrow.scrollIntoViewIfNeeded();
+  await arrow.focus();
+  const handle = await arrow.elementHandle();
+  for (let i = 0; i < 30 && (await handle!.getAttribute('data-state')) === 'shown'; i++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(450);
+  }
+  // Within the window, the row reflows so it fits: neither arrow can scroll.
+  await handle!.evaluate((el) => {
+    const track = el.parentElement!.firstElementChild!;
+    while (track.children.length > 1) track.lastElementChild!.remove();
+  });
+  await expect.poll(() => handle!.evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('A');
+});
