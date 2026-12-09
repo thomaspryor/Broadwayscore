@@ -3524,6 +3524,21 @@ function validateTourSweepPending(shows = []) {
   if (pending === 0) ok('No tour reviews waiting to move to a tour entry');
 }
 
+/**
+ * Closed tours must carry a closingDate and have no stop ahead (BRO-4939: Mincemeat was closed with
+ * no date while it still had stops). Warning only (new check lands advisory first).
+ */
+function validateTourClosureInvariants(shows = []) {
+  let schedules = {};
+  try { schedules = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'tour-schedules.json'), 'utf8')).tours || {}; } catch { return; }
+  const { tourClosureProblems } = require('./lib/tour-closure-guards');
+  const today = new Date().toISOString().slice(0, 10);
+  const { noClosingDate, futureStops } = tourClosureProblems(shows || [], schedules, today);
+  for (const id of noClosingDate) warn(`Tour "${id}" is status=closed with no closingDate: some job closed it without dating the close. Reopen it or set closingDate.`);
+  for (const f of futureStops) warn(`Tour "${f.id}" is status=closed but data/tour-schedules.json has a stop ending ${f.lastEnd} (today or later): it is probably still running.`);
+  if (!noClosingDate.length && !futureStops.length) ok('Closed tours all carry a closingDate and have no stops ahead');
+}
+
 function validateTourReviewContamination(shows = []) {
   info('Checking for unflagged tour/regional review contamination...');
 
@@ -5901,6 +5916,7 @@ function runValidation() {
   validateTourReviewContamination(shows);
   console.log('');
   validateTourSweepPending(shows);
+  validateTourClosureInvariants(shows);
   console.log('');
   validateCrossMarketSourceFiles();
   console.log('');
