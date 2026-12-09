@@ -60,6 +60,9 @@ const { shouldRefuseDispatch } = require('./worktree-gc-reclaim.js');
 // job. Exported so contradicted-dead-rows.js can tell this AUTOMATION report
 // apart from a worker's own report without copying the literal.
 const WATCHDOG_SAFETY_NET_PREFIX = 'Watchdog safety net:';
+// BRO-3467: this many job-blocked verdicts in a row on one task (distinct
+// jobIds, no non-blocked job between them) escalate past the silent re-park.
+const REPEATED_BLOCK_THRESHOLD = 3;
 
 const WATCHDOG_EVENTS = Object.freeze({
   REDISPATCH: 'watchdog-redispatch',
@@ -998,6 +1001,21 @@ function planSweep(entries, tasks, opts) {
     const cur = latestJobByTask.get(id);
     if (!cur || ts >= cur.ts) latestJobByTask.set(id, { ...job, ts });
   }
+  // BRO-3467: consecutive trailing BLOCKED jobs per task (read-side count over
+  // existing rows; a later non-blocked job resets the run).
+  const jobsByTask = new Map();
+  for (const job of foldJobs(entries).values()) {
+    if (!job || job.taskId == null) continue;
+    const id = String(job.taskId);
+    if (!jobsByTask.has(id)) jobsByTask.set(id, []);
+    jobsByTask.get(id).push({ ...job, ts: Date.parse(job.ts || '') || 0 });
+  }
+  const consecutiveBlocksFor = (id) => {
+    const jobs = (jobsByTask.get(id) || []).sort((a, b) => a.ts - b.ts);
+    let n = 0;
+    for (let i = jobs.length - 1; i >= 0 && jobs[i].event === JOB_EVENTS.BLOCKED; i--) n++;
+    return n;
+  };
   const jobBlocked = [];
   for (const [id, job] of latestJobByTask) {
     if (job.event !== JOB_EVENTS.BLOCKED) continue;
@@ -1014,7 +1032,11 @@ function planSweep(entries, tasks, opts) {
     // the gap — jobBlocked folds every job-lifecycle ledger row regardless
     // of which board originally dispatched it.
     if (!isLiveBoardTaskId(id)) continue;
-    jobBlocked.push({ taskId: id, subject: task.subject, jobId: job.jobId, reason: job.reason || null });
+    const consecutiveBlocks = consecutiveBlocksFor(id);
+    jobBlocked.push({
+      taskId: id, subject: task.subject, jobId: job.jobId, reason: job.reason || null,
+      consecutiveBlocks, escalate: consecutiveBlocks >= REPEATED_BLOCK_THRESHOLD,
+    });
   }
   jobBlocked.sort((a, b) => compareTaskIds(a.taskId, b.taskId));
   const blockedTaskIds = new Set(jobBlocked.map((j) => j.taskId));
@@ -1480,6 +1502,7 @@ module.exports = {
   ABANDONED_BACKOFF_MS, recentAbandonment, REFUSAL_STREAK_N, launchRefusalStreak,
   NO_FURTHER_DISPATCH_EVENTS,
   WATCHDOG_SAFETY_NET_PREFIX,
+  REPEATED_BLOCK_THRESHOLD,
   WATCHDOG_EVENTS, structuralGuardRefusal, CAPS, WATCHDOG_TAB_PREFIX, WATCHDOG_TAB_MARKER, LAUNCHER_LEAK_HOLD_PREFIX,
   KILL_SWITCH_STALE_MS, killSwitchStaleness,
   REDISPATCH_REARM_MS, CLAIM_LABEL_GRACE_MS, CLAIM_OUTAGE_MIN, CLAIM_OUTAGE_WINDOW_MS,

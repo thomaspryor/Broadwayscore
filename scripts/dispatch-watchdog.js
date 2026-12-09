@@ -658,6 +658,15 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true } = {}) {
       event: core.WATCHDOG_EVENTS.PARK, taskId: item.taskId, subject: item.subject,
       reason: `headless job ${item.jobId} blocked: ${item.reason || 'no reason given'}`,
     });
+    // BRO-3467: the same task blocked REPEATED_BLOCK_THRESHOLD times in a row on different
+    // jobs is not a one-off blocker; page instead of re-parking silently.
+    if (item.escalate) {
+      pageOwner({
+        conditionKey: `watchdog-repeat-block:${item.taskId}`,
+        title: `${item.taskId} blocked ${item.consecutiveBlocks} headless jobs in a row`,
+        description: `Watchdog: "${item.subject}" ended ${item.consecutiveBlocks} consecutive headless jobs on THIS SESSION: CLOSE ME|IDLE — BLOCKED (latest: ${item.reason || 'no reason given'}). Re-dispatching will not help until the blocker itself is fixed.`,
+      });
+    }
     results.parked.push(item.taskId);
   }
 
