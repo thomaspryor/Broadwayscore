@@ -47,6 +47,7 @@ const {
   CREDITS_HEADER_RE,
   isTagCloudExcerpt,
   isMidWordTruncation,
+  hasDanglingEndReference,
   hasCopyrightChrome,
   isPromoTeaser,
   isInternalNote,
@@ -91,6 +92,7 @@ function classifyBadQuote(quote, sources) {
   if (CREDITS_HEADER_RE.test(String(quote).trim())) return 'credits-header';
   if (isTagCloudExcerpt(quote)) return 'tag-cloud';
   if (isMidWordTruncation(quote, sources)) return 'mid-word-truncation';
+  if (hasDanglingEndReference(quote)) return 'dangling-reference';
   // A quote that opens on a stray , ; or : (split at a "!" inside a title).
   if (PUNCT_FRAGMENT_START_RE.test(quote)) return 'punctuation-start-fragment';
   // A quote that opens on a parenthetical aside or photo credit.

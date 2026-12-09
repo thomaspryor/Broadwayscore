@@ -206,3 +206,11 @@ test('classifyBadQuote flags a quote that starts inside a quotation', () => {
     null,
   );
 });
+
+// BRO-8983: the NYT quote on The Conversation ended on a bare "that" and shipped because no guard saw it.
+test('classifyBadQuote flags a quote that ends on a dangling "that"/"this", and leaves verdict lines alone', () => {
+  const { classifyBadQuote } = require('./audit-pull-quotes.js');
+  assert.equal(classifyBadQuote('“The Conversation” does not entirely avoid that.', []), 'dangling-reference');
+  assert.equal(classifyBadQuote('Lyrically, it is not a memorable show. But the music is warm, comfortable, almost nostalgic.', []), null);
+  assert.equal(classifyBadQuote('A tender, beautifully sung two-hander that few shows could avoid being moved by.', []), null);
+});

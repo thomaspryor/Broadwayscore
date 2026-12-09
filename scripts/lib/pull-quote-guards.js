@@ -274,6 +274,18 @@ function namesShowTitle(quote, showTitle) {
   return at >= 0 && /[A-Z0-9]/.test(q[at + 1]);
 }
 
+// BRO-8983 (BRO-9060): a quote that ends on a bare "that"/"this" as the object of a verb points back at the sentence
+// before it and says nothing alone. NYT on The Conversation shipped "\u201cThe Conversation\u201d does not entirely avoid
+// that." Naming the show does not rescue it (unlike a leading "That makes X"), so this is its own check. Narrow on
+// purpose: a short single sentence ending verb + that/this, no comma clause carrying the verdict.
+const DANGLING_END_RE = /^[^,;:!?\u2014]{0,120}\b(?:avoid|escape|overcome|fix|solve|match|achieve|resolve|earn|justify|shake|transcend|survive)\s+(?:that|this)[.!]?['"\u2019\u201d]*\s*$/i;
+function hasDanglingEndReference(quote) {
+  if (!quote || typeof quote !== 'string') return false;
+  const q = quote.trim();
+  if ((q.match(/[.!?]['"\u2019\u201d]*\s/g) || []).length > 0) return false; // more than one sentence: not this shape
+  return DANGLING_END_RE.test(q);
+}
+
 function isContextDependentQuote(quote, { showTitle } = {}) {
   if (!quote || typeof quote !== 'string') return false;
   const s = quote.replace(/^[\s"“‘'`(\[]+/, '');
@@ -1580,6 +1592,7 @@ const FALLBACK_ONLY_REASONS = new Set(['lowercase-fragment', 'overlong', 'sentim
 const DEFERRAL_REASON_TIER = { overlong: 1, 'non-contiguous': 2, 'source-truncated': 2.5, 'sentiment-mismatch': 3, 'page-chrome': 4, 'parenthetical-aside': 5 };
 
 module.exports = {
+  hasDanglingEndReference,
   combinedColumnQuoteLacksOwnShow,
   isContextDependentQuote,
   CONTEXT_DEPENDENT_PATTERNS,
