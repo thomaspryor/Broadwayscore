@@ -524,11 +524,16 @@ function parseEtimeSec(etime) {
 function claudeProcessHasSignature(psText, signature, maxAgeSec = null) {
   if (!signature) return false;
   return String(psText).split('\n').some(line => {
-    // "claude" must come BEFORE the signature, i.e. in the executable and
-    // flags, not inside the seed text itself: a seed titled "Fix claude
-    // auth…" would otherwise satisfy the check for any process holding it.
-    const at = line.indexOf(signature);
-    if (at < 0 || !line.slice(0, at).includes('claude')) return false;
+    // The EXECUTABLE must be claude: the first argv token, or the second when
+    // an interpreter runs it (`node …/claude`, `sh …/claude`). A bare
+    // "claude" anywhere before the signature is not enough: a seed titled
+    // "Fix claude auth…", or any script whose own argv mentions claude and
+    // the seed text, would otherwise verify (ship-check end-to-end catch).
+    if (!line.includes(signature)) return false;
+    const tokens = line.trim().split(/\s+/);
+    const argv = parseEtimeSec(tokens[0]) !== null ? tokens.slice(1) : tokens; // skip the etime column
+    const isClaude = tok => typeof tok === 'string' && path.basename(tok) === 'claude';
+    if (!isClaude(argv[0]) && !isClaude(argv[1])) return false;
     if (maxAgeSec === null) return true;
     const m = /^\s*(\S+)\s/.exec(line);
     const age = m ? parseEtimeSec(m[1]) : null;
