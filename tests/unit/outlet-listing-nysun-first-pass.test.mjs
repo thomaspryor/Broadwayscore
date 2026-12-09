@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// No live data: every show row is declared inline (live-data-lane gate).
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const { extractListingUrls, findMatchingShows } = require('../../scripts/lib/outlet-listing-helpers.js');
 const { OUTLET_STRATEGY_CONFIG } = require('../../scripts/outlet-listing-poller.js');
 
