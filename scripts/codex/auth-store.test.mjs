@@ -1,7 +1,7 @@
 // BRO-4799 acceptance: the Codex login storage mechanism (scripts/codex/auth-store.js)
 // round-trips through the storage card comment. Linear is stubbed; the real
 // auth-store run() and the real codex-runner crypto/parse helpers are exercised.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -9,13 +9,14 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('../lib/tmpdir-for-tests.js');
 const linearPath = require.resolve('../lib/linear-client.js');
 
 const OLD = JSON.stringify({ auth_mode: 'chatgpt', last_refresh: '2026-10-05T00:00:00Z', tokens: { id_token: 'old' } });
 const NEW = JSON.stringify({ auth_mode: 'chatgpt', last_refresh: '2026-10-06T00:00:00Z', tokens: { id_token: 'new' } });
 
 function setup() {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-auth-'));
+  const home = makeTmpDir(after, 'codex-auth-');
   process.env.CODEX_HOME = home;
   process.env.CODEX_AUTH_KEY = 'test-key-not-real';
   const comments = [];

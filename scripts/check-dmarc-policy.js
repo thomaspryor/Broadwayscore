@@ -5,6 +5,7 @@
  *   node scripts/check-dmarc-policy.js --expect=reject [--domain=broadwayscorecard.com]
  * Exit 0 policy matches, 1 differs, 3 cannot verify (network or no record).
  */
+require('./lib/cli-help').exitOnHelp(module);
 const { parseDmarc } = require('./lib/dmarc-policy.js');
 const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || `--${n}=${d}`).split('=').slice(1).join('=');
 (async () => {

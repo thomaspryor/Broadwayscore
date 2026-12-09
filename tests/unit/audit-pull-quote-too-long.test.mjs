@@ -1,5 +1,5 @@
 // BRO-8678: the audit counts too-long rejects that shipped no LLM quote, and refuses to pass without data.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -7,10 +7,11 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const { countTooLongWithoutQuote } = require('../../scripts/audit-pull-quote-too-long.js');
 
 test('counts only too-long rejects with no llmPullQuote', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ptl-'));
+  const root = makeTmpDir(after, 'ptl-');
   fs.mkdirSync(path.join(root, 'show-a'));
   const w = (f, o) => fs.writeFileSync(path.join(root, 'show-a', f), JSON.stringify(o));
   w('a.json', { llmPullQuoteRejectReason: 'too-long' });
