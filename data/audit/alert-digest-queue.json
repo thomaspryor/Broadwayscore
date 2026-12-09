@@ -1490,20 +1490,6 @@
     "queuedAt": "2026-12-09T00:47:12.759Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-09.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-09T01:35:07.800Z"
-  },
-  {
     "conditionKey": "opening-night-placeholder-synopsis-penelope-an-epic-new-musical-off-broadway-2026",
     "title": "Placeholder synopsis on Penelope: An Epic New Musical",
     "description": "synopsis for penelope-an-epic-new-musical-off-broadway-2026 is empty — write a specific 2-3 sentence synopsis from the show's press materials",
@@ -1592,6 +1578,20 @@
       }
     ],
     "queuedAt": "2026-12-09T01:21:06.078Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-09.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-09T02:51:51.094Z"
   },
   {
     "conditionKey": "land-preexisting:lint-workflows::lint-committed-pii",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T01:36:31.036Z",
+  "generatedAt": "2026-12-09T02:56:05.140Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -89,6 +89,11 @@
       "openingDate": "2026-12-04"
     },
     {
+      "id": "divine-beyond-the-flamingos-off-broadway-2026",
+      "title": "Divine Beyond The Flamingos",
+      "openingDate": "2026-12-08"
+    },
+    {
       "id": "henchmen-regional-2026",
       "title": "Henchmen",
       "openingDate": "2026-12-06"
@@ -109,10 +114,6 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "divine-beyond-the-flamingos-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "a-christmas-carol-a-musical-ghost-story-regional-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -125,12 +126,8 @@
       "reason": "no data/review-texts directory for this show"
     }
   ],
-  "feedsChecked": 97,
+  "feedsChecked": 98,
   "feedsFailed": [
-    {
-      "outletId": "thereviewshub",
-      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
-    },
     {
       "outletId": "theater-life",
       "error": "Timeout fetching https://theaterlife.com/feed"
@@ -140,20 +137,8 @@
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "theater-pizzazz",
-      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
-    },
-    {
-      "outletId": "london-theatre-reviews",
-      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "seeing-dance",
-      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -168,21 +153,13 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     },
     {
-      "outletId": "exeunt-magazine",
-      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
-    },
-    {
-      "outletId": "fringereview",
-      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
-    },
-    {
-      "outletId": "theatre-weekly",
-      "error": "All scraping methods failed"
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 952,
-  "matchedGaps": 6,
-  "possibleGaps": 1,
+  "itemsScanned": 1144,
+  "matchedGaps": 7,
+  "possibleGaps": 4,
   "gaps": [
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -201,6 +178,15 @@
       "url": "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-jack-and-the-beanstalk-the-all-drag-panto-star-ophelia-lo",
       "headline": "The Pantoland Diaries: An Interview with Jack and the Beanstalk - The All-Drag Panto star Ophelia Love (London)",
       "publishDate": "2026-12-07"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/jack-and-the-beanstalk-greenwich-theatre-london/",
+      "headline": "Jack and the Beanstalk – Greenwich Theatre, London",
+      "publishDate": "2026-12-05"
     },
     {
       "showId": "the-conversation-off-broadway-2026",
@@ -245,6 +231,33 @@
       "outletId": "standard",
       "url": "https://standard.co.uk/culture/theatre/global-majority-review-bush-theatre-b1307654.html",
       "headline": "Global Majority at Bush Theatre: Polished, hectic and provoking",
+      "publishDate": null
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "possible",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/26-potted-panto-apollo-theatre-london-2/",
+      "headline": "Potted Panto – Apollo Theatre, London",
+      "publishDate": "2026-12-08"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "possible",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/rapunzel-city-varieties-leeds/",
+      "headline": "Rapunzel: The Rock ‘n’ Roll Panto – City Varieties Music Hall, Leeds",
+      "publishDate": "2026-12-04"
+    },
+    {
+      "showId": "saigon-off-broadway-2026",
+      "title": "Saigon",
+      "level": "possible",
+      "outletId": "london-theatre-reviews",
+      "url": "https://londontheatrereviews.co.uk/post.cfm?p=29745",
+      "headline": "Miss Saigon: the cast - News",
       "publishDate": null
     }
   ]

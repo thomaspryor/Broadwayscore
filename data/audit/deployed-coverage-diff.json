@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-09T01:36:09.876Z",
+  "generatedAt": "2026-12-09T02:55:54.704Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 368,
-  "clean": 367,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "saigon-off-broadway-2026",
-      "title": "Saigon",
-      "openingDate": "2026-12-07",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 84.21 vs local 83.3 (Δ0.91)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 5,
-      "deployedCount": 5,
-      "firstDefectAt": "2026-12-09T01:36:02.280Z"
-    }
-  ],
+  "clean": 368,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
