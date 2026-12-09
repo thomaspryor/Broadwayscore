@@ -30,7 +30,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { parseHistoricalDate, maxPlausibleYear } = require('./lib/date-utils');
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -293,6 +293,7 @@ for (const dir of dirs) {
 }
 
 function doUnflag(showId, dirPath, file, data, show, reason) {
+  if (clearHeldReason(data)) { console.log(`HELD ${showId}/${file}: approved fix or _locked record (BRO-9093); not unflagging`); return; }
   const openDate = show.openingDate ? new Date(show.openingDate) : null;
   const closeDate = show.closingDate ? new Date(show.closingDate) : null;
 

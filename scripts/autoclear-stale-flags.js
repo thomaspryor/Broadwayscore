@@ -29,7 +29,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { wouldAutoClear } = require('./lib/autoclear-shadow');
 const { assessBatchClearGate } = require('./lib/autoclear-batch-gate');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -150,6 +150,7 @@ function main() {
     if (flag !== 'wrongProduction' && flag !== 'wrongShow') {
       throw new Error(`autoclear-stale-flags.js: unrecognized flag "${flag}" for ${showId}/${file}`);
     }
+    if (clearHeldReason(d, { wrongShowOnly: flag === 'wrongShow' })) { console.log(`  HELD ${showId}/${file}: approved fix or _locked record (BRO-9093); not clearing`); continue; }
     clearWrongProductionFlags(d, {
       source: 'autoclear-stale-flags.js',
       reason: 'shadow-gated-contradiction',

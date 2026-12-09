@@ -45,7 +45,7 @@ const fs = require('fs');
 const path = require('path');
 const { isLikelyStaleWrongShow } = require('./lib/review-guards');
 const { CLAUDE_SONNET } = require('./lib/models');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { shouldRefuseSurge } = require('./lib/wrong-show-blocker-cleanup');
 const { hasApprovedFlag } = require('./lib/review-field-edit');
 const { isStaleScoreInput, markRescoreNeeded } = require('./lib/rescore-flagging');
@@ -229,6 +229,7 @@ Reply with JSON only: {"isThisProduction": true|false, "confidence": "high"|"med
     const note = USE_LLM
       ? `[${today} cleared stale wrongShow — predicate + Sonnet confirmed real review of ${d.c.show.title} — Notion 34e637c5-416f-8121]`
       : `[${today} cleared stale wrongShow — predicate-only — Notion 34e637c5-416f-8121]`;
+    if (clearHeldReason(d.c.data, { wrongShowOnly: true })) { console.log(`  HELD ${d.c.show.id}: approved fix or _locked record (BRO-9093); not clearing`); continue; }
     clearWrongProductionFlags(d.c.data, { source: 'clear-stale-wrong-show-flags.js', reason: note, wrongShowOnly: true });
     d.c.data.wrongShowClearedNote = note;
     // BRO-4681 (BRO-2407 cousin): re-queue an already-scored review instead of

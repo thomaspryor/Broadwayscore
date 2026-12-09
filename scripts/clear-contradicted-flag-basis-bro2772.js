@@ -51,7 +51,7 @@
 const fs = require('fs');
 const path = require('path');
 const { detectContradictedFlagBasis } = require('./lib/contradicted-flag-basis');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -120,6 +120,8 @@ for (const rel of TARGETS) {
     skipped++;
     continue;
   }
+
+  if (clearHeldReason(data)) { console.log(`HELD ${rel} — approved fix or _locked (BRO-9093)`); skipped++; continue; }
 
   console.log(`CLEAR ${rel} — cited ${verdict.citedDates.join(',')}, record dated ${verdict.currentDate}, run window ${verdict.windowStart}..${verdict.windowEnd || 'open'}`);
   cleared++;

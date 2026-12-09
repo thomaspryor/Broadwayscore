@@ -58,7 +58,7 @@ const {
 } = require('./lib/collector-wp-release');
 const { buildPriorRunHint } = require('./lib/content-verifier');
 const { CLAUDE_SONNET } = require('./lib/models');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { textNamesEarlierRun } = require('./lib/run-contamination');
 const { splitSurge } = require('./lib/surge-drain');
 const { isStaleScoreInput, markRescoreNeeded } = require('./lib/rescore-flagging');
@@ -457,6 +457,7 @@ Reply with JSON only: {"isThisProduction": true|false, "isReview": true|false, "
       const re = classifyPriorRunWrongProduction(data, d.c.show, { isGarbage: (t) => isGarbageContent(t).isGarbage });
       if (!re || re.bucket !== 'candidate' || re.textField !== d.c.textField || re.text !== d.c.text) continue;
     }
+    if (clearHeldReason(data)) continue; // BRO-9093: approved fix / _locked
     clearWrongProductionFlags(data, { source: 'clear-stale-wrong-production-flags.js', reason: clearNote });
     data.wrongProductionManualClear = true;
     data.wrongProductionClearedNote = clearNote;

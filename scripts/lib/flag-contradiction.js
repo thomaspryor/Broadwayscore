@@ -53,7 +53,7 @@
 'use strict';
 
 const { wrongShowCleared, isStaleCvPromotedWrongShow, computeCvIsStale, isIncludableForRebuild, isRoundupPageAsReview, wrongShowExplicitlyCleared } = require('./review-guards');
-const { clearWrongProductionFlags } = require('./wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./wrong-production-clear');
 const { hasApprovedFlag } = require('./approved-fix-flag');
 const { DATE_ONLY_AUTO_REASONS } = require('./wrong-production-autoclear');
 const { getBestScore } = require('./rebuild-helpers');
@@ -569,6 +569,7 @@ function demoteStaleWrongShowPromotion(file, contradiction, now = new Date()) {
 
   const freshReasoning = file.contentVerification && file.contentVerification.reasoning;
 
+  if (clearHeldReason(file, { wrongShowOnly: true })) return false; // BRO-9093: approved fix / _locked
   clearWrongProductionFlags(file, {
     source: 'flag-contradiction.js#1022',
     reason: 'own current contentVerification affirms valid — stale CV-promotion never demoted (BRO-168)',

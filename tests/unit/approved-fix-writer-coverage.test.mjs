@@ -14,7 +14,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const FIELDS = 'wrongShow|wrongProduction|isNonReview|isRoundupArticle|duplicateOf';
 const CLEARS = new RegExp(
   `(delete [A-Za-z_.'"]*[.\\[]['"]?(${FIELDS})\\b|\\.(${FIELDS}) *= *(false|null|undefined|''))`);
-const GUARD = /approved-fix|approvedFix|canChangeApprovedField|canRecoverReview|hasApprovedFlag|holdsApproved|assessClearSafety/;
+const GUARD = /approved-fix|approvedFix|canChangeApprovedField|canRecoverReview|hasApprovedFlag|holdsApproved|assessClearSafety|clearHeldReason/;
 
 // Writers that clear exclusion flags without referencing the approved-fix layer
 // as of BRO-9080. Do NOT add to this list: import approved-fix-writer-guards
@@ -29,7 +29,6 @@ scripts/fix-unknown-critics.js
 scripts/clear-stale-roundup-flags.js
 scripts/rebuild-all-reviews.js
 scripts/audit-corpus-contamination.js
-scripts/audit-review-url-clusters.js
 scripts/audit-same-job-breadcrumb-coverage.js
 scripts/unflag-content-reviewed.js
 scripts/backfill-timeout-london-mislabels.js
@@ -48,7 +47,6 @@ scripts/lib/duplicate-of-url-mismatch.js
 scripts/lib/stale-flag-neutralization.js
 scripts/lib/wrongproduction-provenance.js
 scripts/lib/multi-show-review-fanout.js
-scripts/lib/wrong-production-clear.js
 scripts/one-off/sweep-revival-wrong-production.js
 scripts/one-off/clear-mincemeat-wrongprod.js
 scripts/video-reviews/verify-productions.js

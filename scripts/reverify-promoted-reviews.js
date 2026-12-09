@@ -22,7 +22,7 @@ const { isLondonMarket } = require("./lib/venue-classification");
 const { hasApprovedFlag } = require("./lib/review-field-edit");
 const { isLongRunningProduction } = require('./lib/long-runner-registry');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 
 const dir = path.join(__dirname, "..", "data", "review-texts");
 const showsData = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "shows.json"), "utf8"));
@@ -128,7 +128,7 @@ async function main() {
       };
 
       // If the new verification says the content IS valid, clear wrongShow
-      if (result.isValid && !result.wrongArticle && !result.wrongProduction && !result.isFilmTv) {
+      if (result.isValid && !result.wrongArticle && !result.wrongProduction && !result.isFilmTv && !clearHeldReason(c.data, { wrongShowOnly: true })) { // BRO-9093
         console.log(`  >>> CLEARING wrongShow — fullText is valid!`);
         clearWrongProductionFlags(c.data, {
           source: 'reverify-promoted-reviews.js',

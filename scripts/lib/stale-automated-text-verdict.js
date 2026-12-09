@@ -41,7 +41,7 @@
 const { hasHumanAssertedFlag } = require('./contradicted-flag-basis');
 const { isTimestampAfter } = require('./review-guards');
 const { findMatchingPriorRun, isWithinTourLeg, isWithinOptOutPriorRun } = require('./wrong-production-autoclear');
-const { clearWrongProductionFlags } = require('./wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./wrong-production-clear');
 const { setScoreSourcePreservingProvenance } = require('./score-source-provenance');
 
 const TEXT_QUALITY_REASONS = new Set(['not_a_review', 'garbage_text', 'truncated_text']);
@@ -332,6 +332,7 @@ function isPreContextWrongProduction(d, show) {
  */
 function neutralizePreContextWrongProduction(d, show, now) {
   if (!isPreContextWrongProduction(d, show)) return false;
+  if (clearHeldReason(d)) return false; // BRO-9093: approved fix / _locked
   const at = now || new Date().toISOString();
   const prior = {
     clearedAt: at, clearedBy: 'pre-context-wrong-production-recheck', textFetchedAt: d.textFetchedAt,

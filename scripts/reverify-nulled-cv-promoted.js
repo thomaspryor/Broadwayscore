@@ -41,7 +41,7 @@ const { verificationPublishDate } = require('./lib/verification-publish-date');
 const path = require('path');
 const { verifyContent, resolveCvMarket } = require('./lib/content-verifier');
 const { isLongRunningProduction } = require('./lib/long-runner-registry');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { classifyContentTier } = require('./lib/content-quality');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { audit } = require('./audit-stale-cv-hash');
@@ -267,7 +267,7 @@ async function main() {
           delete data.wrongFullText;
           clearQuarantineBookkeeping(data);
 
-          if (data.wrongShow || data.wrongProduction) {
+          if ((data.wrongShow || data.wrongProduction) && !clearHeldReason(data, { wrongShowOnly: !data.wrongProduction })) { // BRO-9093
             clearWrongProductionFlags(data, {
               source: 'reverify-nulled-cv-promoted.js',
               reason: result.reasoning || 'wrongFullText restored + re-verified clean (task #1618)',

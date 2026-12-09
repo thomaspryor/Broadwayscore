@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { invalidateWrongProductionAutoClear, invalidateWrongShowAutoClear } = require('./lib/review-write-guard');
 
@@ -188,6 +188,7 @@ for (const entry of manifest) {
 
     // Read, update, move
     const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (clearHeldReason(data)) { console.error(`HELD ${entry.showId}/${entry.file}: approved fix or _locked record (BRO-9093); not moving`); errors++; continue; }
     clearWrongProductionFlags(data, { source: 'fix-wrong-reviews.js:move', reason: entry.reason });
     data.showId = entry.targetShowId; // Update internal showId to match new directory
     data.movedFrom = entry.showId;
@@ -250,6 +251,7 @@ for (const entry of manifest) {
       break;
 
     case 'unflag':
+      if (clearHeldReason(data)) { console.error(`HELD ${entry.showId}/${entry.file}: approved fix or _locked record (BRO-9093); not unflagging`); break; }
       clearWrongProductionFlags(data, { source: 'fix-wrong-reviews.js:unflag', reason: entry.reason });
       unflagged++;
       console.log(`✓ unflag ${entry.showId}/${entry.file} | ${entry.reason}`);

@@ -55,6 +55,28 @@
 
 const { WRONG_PRODUCTION_PROVENANCE_FIELDS } = require('./wrongproduction-provenance');
 const { classifyContentTier } = require('./content-quality');
+const { canChangeApprovedField, canRecoverReview } = require('./approved-fix-writer-guards');
+
+/**
+ * BRO-9093: why a clear must not happen, or null when it may. A human-approved
+ * wrongShow/wrongProduction fix bound to this very content (or a `_locked`
+ * record) is not an automated writer's to undo (BRO-9073: the 2026-12-06 sweep
+ * cleared an approved wrongProduction). wrongShowOnly callers never touch
+ * wrongProduction, so only a held wrongShow approval blocks them.
+ * Callers MUST check this BEFORE any side effect of their own (stamping a
+ * manual-clear breadcrumb, counting, queueing a rescore): the helper below
+ * also refuses, but a refusal it cannot report to a caller that then stamps
+ * anyway would leave a clear breadcrumb on a flag that is still standing.
+ *
+ * @returns {'record-locked'|'approved-fix-held'|null}
+ */
+function clearHeldReason(data, opts = {}) {
+  if (data && data._locked === true) return 'record-locked';
+  const ok = opts.wrongShowOnly
+    ? canChangeApprovedField(data, 'wrongShow', null)
+    : canRecoverReview(data);
+  return ok ? null : 'approved-fix-held';
+}
 
 /**
  * Clear wrongProduction/wrongShow flags (top-level + embedded contentVerification)
@@ -81,6 +103,10 @@ const { classifyContentTier } = require('./content-quality');
 function clearWrongProductionFlags(data, opts = {}) {
   const { source, reason = '', wrongShowOnly = false, noOverrideStamp = false } = opts;
   if (!source) throw new Error('clearWrongProductionFlags: opts.source is required');
+
+  // BRO-9093: refuse here too, so a caller that forgot clearHeldReason() still
+  // cannot erase an approved flag. Returns data untouched.
+  if (clearHeldReason(data, opts)) return data;
 
   // 1. Top-level flags
   if (!wrongShowOnly) {
@@ -152,4 +178,4 @@ function clearWrongProductionFlags(data, opts = {}) {
   return data;
 }
 
-module.exports = { clearWrongProductionFlags };
+module.exports = { clearWrongProductionFlags, clearHeldReason };

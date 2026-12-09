@@ -13,7 +13,7 @@ const path = require('path');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { baseSlug, normalizeArticleUrl, shouldClearUnjoinedCombinedFlag, computeCombinedWith, shouldRecoverJointWrongShow } = require('./lib/combined-review-utils');
 const { isCombinedReviewOfOtherMemberOnly } = require('./lib/review-guards');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { buildSiblingIndex } = require('./lib/market-routing');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -191,7 +191,7 @@ function main() {
         // it through the same predicate.
         const otherMemberOnly = isCombinedReviewOfOtherMemberOnly(data, showRecordById.get(entry.showId));
         if (otherMemberOnly) console.log(`  [not joint: url names only a co-member] ${entry.showId}/${entry.file}`);
-        if (!otherMemberOnly && shouldRecoverJointWrongShow(data, titleById.get(entry.showId) || null)) {
+        if (!otherMemberOnly && !clearHeldReason(data, { wrongShowOnly: true }) && shouldRecoverJointWrongShow(data, titleById.get(entry.showId) || null)) { // BRO-9093
           clearWrongProductionFlags(data, {
             source: 'flag-combined-reviews.js',
             reason: 'URL co-occurs across ' + (newCombinedWith.length + 1) + ' show dirs — joint review',

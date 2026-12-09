@@ -34,7 +34,7 @@
 const fs = require('fs');
 const path = require('path');
 const { detectContradictedFlagBasis } = require('./lib/contradicted-flag-basis');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -105,6 +105,7 @@ for (const rel of TARGETS) {
   if (!APPLY) continue;
 
   const clearNote = `[2026-08-17 cleared contradicted wrongProduction — flag basis cited ${verdict.citedDates.join(',')} but record is dated ${verdict.currentDate}, inside run ${verdict.windowStart}..${verdict.windowEnd || 'open'} — card #1589]`;
+  if (clearHeldReason(data)) { console.log(`HELD ${rel} — approved fix or _locked (BRO-9093)`); skipped++; cleared--; continue; }
   clearWrongProductionFlags(data, { source: 'clear-contradicted-flag-basis.js', reason: clearNote });
   data.wrongProductionManualClear = true;
   data.wrongProductionClearedNote = clearNote;

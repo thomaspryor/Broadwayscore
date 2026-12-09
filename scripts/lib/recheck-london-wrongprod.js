@@ -64,7 +64,7 @@ function listFlags(since) {
  */
 // --apply: heal the audit's findings (review-texts is the private repo: commit + push it afterwards).
 function applyOwnVenueHeal(items) {
-  const { clearWrongProductionFlags } = require('./wrong-production-clear');
+  const { clearWrongProductionFlags, clearHeldReason } = require('./wrong-production-clear');
   const { classifyContentTier } = require('./content-quality');
   const { restoreQuarantinedText, resetWrongContentTier } = require('./collector-wp-release');
   const { isStaleScoreInput, markRescoreNeeded } = require('./rescore-flagging');
@@ -85,6 +85,7 @@ function applyOwnVenueHeal(items) {
     if (ok && field === 'wrongFullText' && textNamesEarlierRun({ ...data, fullText: data.wrongFullText }, show)) { console.log(`  skipped (restored text names an earlier run) ${show.id}/${file}`); continue; }
     if (!ok || !field) { console.log(`  skipped ${show.id}/${file}`); continue; }
     const note = `[${nowIso.slice(0, 10)} cleared collector wrongProduction: critic attended this record's own venue (${cv.reviewedVenue}); own-venue carve-out applied to the stored verdict${field === 'wrongFullText' ? '; text restored' : ''} (BRO-7932)]`;
+    if (clearHeldReason(data)) { console.log(`  skipped ${show.id}/${file} (approved fix / _locked, BRO-9093)`); continue; }
     clearWrongProductionFlags(data, { source: 'recheck-london-wrongprod.js', reason: note });
     data.wrongProductionManualClear = true;
     data.wrongProductionClearedNote = note;

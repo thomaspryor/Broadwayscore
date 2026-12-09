@@ -28,7 +28,7 @@ const { orphanSpecIdProblem } = require('./lib/show-id-market-suffix');
 const { createShowsWriteGuard } = require('./lib/shows-write-guard');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const L = require('./lib/orphan-production-clusters');
 const { sanitizeVenueForWrite } = require('./lib/venue-classification');
 
@@ -167,6 +167,7 @@ if (ARGV.includes('--rehome')) {
         const dest = path.join(dir, s.id, f);
         if (fs.existsSync(dest)) { dupeLeft++; continue; }
         const d = { ...j };
+        if (clearHeldReason(d, { noOverrideStamp: true })) { dupeLeft++; continue; } // BRO-9093: approved fix / _locked stays put
         clearWrongProductionFlags(d, { source: 'apply-orphan-production.js', reason: `BRO-7929 rehomed to ${s.id}`, noOverrideStamp: true });
         d.reroutedFrom = host;
         d.reroutedAt = new Date().toISOString();

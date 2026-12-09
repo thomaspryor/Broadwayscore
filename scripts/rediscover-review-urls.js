@@ -26,7 +26,7 @@ const { OUTLET_DOMAINS, DOMAIN_REDIRECTS, discoverCorrectUrl } = require('./lib/
 const { shouldRetryUrlDiscovery, recordSerpAttempt } = require('./lib/review-guards');
 const { updateFileUrlWithInvariant } = require('./lib/url-change-invariant');
 const { isCrossOutletUrl } = require('./lib/review-normalization');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { pushWithRetry } = require('./lib/push-with-retry.js');
 const { markReviewTextsPushed } = require('./lib/review-texts-pushed-marker.js'); // BRO-5308
 const { listUnpushedReviewFiles, startPressNightScoring } = require('./lib/press-night-scoring-trigger'); // BRO-6886
@@ -211,7 +211,7 @@ function updateReviewUrl(candidate, newUrl, method) {
     data.urlDiscoveredAt = metadata.urlDiscoveredAt;
     data.urlDiscoveryMethod = method;
     delete data.fetchPrePubFailures;
-    if (data.wrongProduction || data.wrongShow) {
+    if ((data.wrongProduction || data.wrongShow) && !clearHeldReason(data)) { // BRO-9093: held approved fix stays flagged
       data._previousWrongFlags = {
         wrongProduction: data.wrongProduction,
         wrongShow: data.wrongShow,

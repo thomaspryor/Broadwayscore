@@ -32,7 +32,7 @@ const fs = require('fs');
 const path = require('path');
 const { pickRerouteTarget, buildShowKeywordSet, findShowKeywordInText, buildMultiProdYearGuard } = require('./lib/review-guards');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { crossMarketDateGate, stripBypassFlags } = require('./lib/reroute-stamp-policy');
 // BRO-4204 audit S6-T2: a cross-market move needs a dual-market outlet URL AND
 // the review naming the target production's venue/director (or a human
@@ -484,6 +484,13 @@ if (MODE === 'execute') {
     try {
       // Re-read fresh from disk
       const sourceData = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
+
+      // BRO-9093: a human-approved flag (or _locked record) is not the migration's to clear.
+      if (clearHeldReason(sourceData)) {
+        console.log(`  HELD ${sourceShowId}/${file}: approved fix or _locked record; not moving`);
+        skipped++;
+        continue;
+      }
 
       // Cross-market pre-flight (S6-T2): re-run the guard on the fresh file
       // even though the dry run already applied it — plans are editable JSON

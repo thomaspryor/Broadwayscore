@@ -35,7 +35,7 @@ const { decideClusterAction } = require('./lib/cluster-canonical');
 const { contentMatchesFiledUnderVenue } = require('./lib/cross-production-guards');
 const { verifyAggregatorUrl } = require('./lib/show-match-verifier');
 const { venueSlug } = require('./lib/venue-classification');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const {
   planCanonicalPointerClear,
@@ -261,7 +261,7 @@ function applyRecover(clusterCtx, decision) {
   const prot = new Set(canonData.protectedFields || []);
   // Clear a stale wrongShow ONLY when the body named the venue (decideClusterAction
   // already required venueMatch to keep a wrongShow file as a candidate).
-  if (canonData.wrongShow === true) {
+  if (canonData.wrongShow === true && !clearHeldReason(merged, { wrongShowOnly: true })) { // BRO-9093: held approved fix stays
     clearWrongProductionFlags(merged, {
       source: 'audit-review-url-clusters.js',
       reason: `byline-explosion-canonical, venue-body-matched (${STAMP})`,
@@ -279,7 +279,7 @@ function applyRecover(clusterCtx, decision) {
   if (canonData.contentTier === 'invalid') {
     merged.manualContentTier = 'complete';
     prot.add('manualContentTier');
-    if (venueMatch) {
+    if (venueMatch && !clearHeldReason(merged)) { // BRO-9093: a held approved wrongProduction is not ours to exempt
       merged.wrongProductionManualClear = true;
       merged.wrongProductionOverrideSetBy = 'audit-review-url-clusters.js';
       prot.add('wrongProductionManualClear');

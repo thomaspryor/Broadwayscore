@@ -24,7 +24,7 @@ const { hasExcerpt } = require('./lib/excerpt-fields');
 const path = require('path');
 const { verifyFullTextContent } = require('./lib/content-quality');
 const { parseHistoricalDate } = require('./lib/date-utils');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -119,7 +119,7 @@ if (!TASK_FILTER || TASK_FILTER === '1A') {
           console.log(`  UNFLAG: ${showDir}/${file} (score ${result.score}, ${result.verdict})`);
           console.log(`    Reason: ${result.positiveSignals.join(', ')}`);
 
-          if (!DRY_RUN) {
+          if (!DRY_RUN && !clearHeldReason(data)) { // BRO-9093
             const prevNote = data.wrongProductionNote;
             clearWrongProductionFlags(data, { source: 'cleanup-data-integrity.js:1A', reason: result.positiveSignals.join(', ') });
             if (prevNote) data.unflaggedNote = `Previously flagged: ${prevNote}`;
@@ -145,7 +145,7 @@ if (!TASK_FILTER || TASK_FILTER === '1A') {
 
           if (!otherExists) {
             console.log(`  UNFLAG: ${showDir}/${file} (URL-year flag, no competing production)`);
-            if (!DRY_RUN) {
+            if (!DRY_RUN && !clearHeldReason(data)) { // BRO-9093
               const prevNote = data.wrongProductionNote;
               clearWrongProductionFlags(data, { source: 'cleanup-data-integrity.js:1A', reason: 'URL-year flag, no competing production' });
               if (prevNote) data.unflaggedNote = `Previously flagged: ${prevNote}`;
@@ -170,7 +170,7 @@ if (!TASK_FILTER || TASK_FILTER === '1A') {
           if (!otherExists && data.assignedScore) {
             // Has a score but no note and no competing production — likely false positive
             console.log(`  UNFLAG: ${showDir}/${file} (no note, has score, no competing production)`);
-            if (!DRY_RUN) {
+            if (!DRY_RUN && !clearHeldReason(data)) { // BRO-9093
               clearWrongProductionFlags(data, { source: 'cleanup-data-integrity.js:1A', reason: 'no note, has score, no competing production' });
               fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
             }

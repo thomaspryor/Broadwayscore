@@ -38,7 +38,7 @@ const { verificationPublishDate } = require('./lib/verification-publish-date');
 const path = require('path');
 const { verifyContent, resolveCvMarket } = require('./lib/content-verifier');
 const { isLongRunningProduction } = require('./lib/long-runner-registry');
-const { clearWrongProductionFlags } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -291,7 +291,7 @@ async function main() {
         if (plan.heldBack) {
           console.log(`  (clean but a flag family is below the high-confidence bar — clearing none; hash still corrected)`);
         }
-        if (plan.clearWrong) {
+        if (plan.clearWrong && !clearHeldReason(data, { wrongShowOnly: plan.wrongShowOnly })) { // BRO-9093
           const wantsFullClear = !plan.wrongShowOnly;
           if (result.confidence === 'high') {
             clearWrongProductionFlags(data, {
