@@ -264,10 +264,19 @@ test('roundup rows carry the session link only when known', () => {
   const { buildRoundupEmail } = require('./owner-decision-email.js');
   const html = buildRoundupEmail({ decisions: [{ identifier: 'BRO-1', title: 'a', sessionUrl: S1 }, { identifier: 'BRO-2', title: 'b' }], secret, now: 0 }).html;
   assert.equal(html.split('Talk to the Claude session that asked').length - 1, 1);
+  assert.equal(html.split('Chat with Claude about this').length - 1, 1, 'BRO-9074: the other row gets a new chat');
 });
 
 test('backlog rows carry the session link only when known', () => {
   const { buildBacklogEmail } = require('./owner-decision-email.js');
   const html = buildBacklogEmail({ decisions: [{ identifier: 'BRO-1', title: 'a', sessionUrl: S1 }, { identifier: 'BRO-2', title: 'b' }], secret, now: 0 }).html;
   assert.equal(html.split('talk to the session that asked').length - 1, 1);
+  assert.equal(html.split('chat with Claude about this').length - 1, 1, 'BRO-9074: the other row gets a new chat');
+});
+
+test('BRO-9074: a decision email with no live session still links a Claude chat about the card', () => {
+  const { buildDecisionEmail } = require('./owner-decision-email.js');
+  const description = 'DECISION NEEDED: Keep the rule?\nWhy this is your call: standing rule.\nOption A - allow: unlocks / risk\nOption B - keep: safe / slow\nMy recommendation: A because coverage.\nDefault: nothing changes.';
+  const { html } = buildDecisionEmail({ decision: { identifier: 'BRO-6710', title: 'UK regional lift', question: 'Keep the rule?' }, description, secret, now: 0 });
+  assert.match(html, /href="https:\/\/claude\.ai\/code\/new\?repo=thomaspryor\/Broadwayscore&amp;q=[^"]*BRO-6710[^"]*"[^>]*>Chat with Claude about this</);
 });

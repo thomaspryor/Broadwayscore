@@ -1,6 +1,14 @@
 import { NextRequest } from 'next/server';
 import * as linkModule from '@/lib/owner-decision-link';
 import { esc, page, notice, linearGraphql, rateLimited, evidenceHtml } from '@/lib/owner-decision-page';
+import * as chatLinkModule from '@/lib/owner-decision-chat-link';
+
+// BRO-9074: each decision offers a Claude chat about it; Linear is only a small link.
+const chatLink = chatLinkModule as unknown as { newChatUrl: (id: string, title?: string) => string | null };
+function askClaudeHtml(d: { identifier?: string; title?: string }): string {
+  const u = chatLink.newChatUrl(String(d.identifier || ''), String(d.title || ''));
+  return u ? `<p><a class="see" href="${esc(u)}" rel="noreferrer">Chat with Claude about this</a></p>` : '';
+}
 
 // BRO-6235: one private page listing every decision waiting on the owner.
 // Read-only. Each option is a GET link to the existing confirm page
@@ -80,7 +88,7 @@ ${options}
 ${b.recommendation ? `<p><strong>My recommendation:</strong> ${esc(b.recommendation)}</p>` : ''}
 ${b.defaultText ? `<p class="small"><strong>If you do not answer:</strong> ${esc(b.defaultText)}</p>` : ''}
 <a class="btn alt" href="${base}&o=own">Reply in my own words</a>
-${d.url ? `<p class="small"><a href="${esc(d.url)}" rel="noreferrer">Open the card for the full background</a></p>` : ''}</section>`;
+${askClaudeHtml(d)}${d.url ? `<p class="small"><a href="${esc(d.url)}" rel="noreferrer">see the card</a></p>` : ''}</section>`;
   }).join('');
   const n = decisions.length;
   return page('Decisions', `<h1>${n} ${n === 1 ? 'decision is' : 'decisions are'} waiting on you</h1><p class="small">Most urgent first. Tapping an option opens a page that asks you to confirm before anything is saved.</p>${cards}${decisions.omitted ? `<p class="small">${decisions.omitted} more not shown here. Answer these first and refresh.</p>` : ''}`);

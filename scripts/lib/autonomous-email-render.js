@@ -980,8 +980,8 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
     // BRO-7040: the how-to-answer paragraph only on Mondays (a weekly nudge),
     // otherwise one short line. Lettered answers: comment with just the letter.
     parts.push(view.isMonday
-      ? `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap a button to open the item. To answer a decision with lettered options, comment on it with just the letter (for example "A"). Twice a day your answer is read: the work is queued, or you get a short question back if it was unclear. Each one says what happens if you do nothing.</p>`
-      : `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Open to read the options and answer.</p>`);
+      ? `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude on an item: a chat opens with the question typed in, so you can ask questions and give your answer there. To answer a decision with lettered options, comment on it with just the letter (for example "A"). Twice a day your answer is read: the work is queued, or you get a short question back if it was unclear. Each one says what happens if you do nothing.</p>`
+      : `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude: a chat opens with the question typed in. Send it, ask anything, and tell it your answer.</p>`);
     if (decisionsUnknown) parts.push(`<p style="font-size:12px;font-weight:700;color:#b45309;margin:0 0 8px;">Couldn't check every source this morning, so this list may be incomplete.</p>`);
     if (decisionBlocksHtml) parts.push(decisionBlocksHtml);
   } else if (decisionsUnknown) {
@@ -1104,14 +1104,22 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
   </div>`;
 }
 
-// BRO-8921: link to the Claude session that asked, so the owner can ask it questions
-// (Linear cards do not answer). Only a plain claude.ai/code/session_* URL is ever linked.
+// BRO-8921 / BRO-9074: every owner card links to Claude, so the owner can ask questions and answer
+// there instead of in Linear. The live asking session when known, else a new chat already briefed on
+// the card (owner-decision-session-link.js chatUrlFor). Only claude.ai/code URLs are ever linked.
+function chatLinkOf(it) {
+  try {
+    const m = require('./owner-decision-session-link.js');
+    const url = m.chatUrlFor(it);
+    return url && m.isChatUrl(url) ? { url, live: m.isSessionUrl(url) } : null;
+  } catch { return null; }
+}
 function talkLinkHtml(it, { compact = false } = {}) {
-  let ok = false;
-  try { ok = Boolean(it) && require('./owner-decision-session-link.js').isSessionUrl(it.sessionUrl); } catch { ok = false; }
-  if (!ok) return '';
-  const size = compact ? '12px' : '14px';
-  return `<div style="margin:${compact ? '4px' : '8px'} 0 0;font-size:${size};"><a href="${esc(it.sessionUrl)}" style="color:#1d4ed8;font-weight:600;">Talk to the Claude session on this card</a> <span style="color:#666;">(opens the chat; type your question there, and say 'record my answer' to save one)</span></div>`;
+  const chat = chatLinkOf(it);
+  if (!chat) return '';
+  const label = chat.live ? 'Talk to Claude about this' : 'Chat with Claude about this';
+  const note = chat.live ? "opens the chat that asked; type your question, and say 'record my answer' to save one" : 'opens a Claude chat with the question typed in; tap send';
+  return `<div style="margin:${compact ? '6px' : '10px'} 0 0;"><a href="${esc(chat.url)}" style="display:inline-block;font-size:${compact ? '13px' : '14px'};font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:${compact ? '5px 14px' : '8px 16px'};border-radius:8px;">${label}</a> <span style="font-size:11px;color:#666;">(${note})</span></div>`;
 }
 
 // One owner-action card (BRO-6131). A parsed DECISION NEEDED card (`it.decision`,
@@ -1137,8 +1145,11 @@ function renderActionCard(it, safeUrl, { compact = false } = {}) {
   const headline = cleanOwnerText(it.headline || '');
   const longQuestion = d && question.length > 110 && headline && headline !== question;
   const title = longQuestion ? headline : cleanOwnerText(d ? question : (split ? split[2] : it.title));
-  const titleHtml = href
-    ? `<a href="${esc(href)}" style="color:#1d4ed8;text-decoration:underline;">${esc(title)}</a>`
+  // BRO-9074: the headline opens Claude, not Linear, whenever a chat link exists.
+  const titleChat = href && /^https:\/\/linear\.app\//.test(href) ? chatLinkOf(it) : null;
+  const titleHref = titleChat ? titleChat.url : href;
+  const titleHtml = titleHref
+    ? `<a href="${esc(titleHref)}" style="color:#1d4ed8;text-decoration:underline;">${esc(title)}</a>`
     : esc(title);
   // BRO-7040: a decision the owner has already seen (waiting 2+ days) is one
   // line plus a button on ordinary days; Mondays and new decisions show it in full.
@@ -1148,11 +1159,16 @@ function renderActionCard(it, safeUrl, { compact = false } = {}) {
     const openHref = cardHref;
     const ctx = !openHref ? cleanOwnerText(d ? (longQuestion ? question : '') : (it.detail || '')) : '';
     const ctxHtml = ctx ? `<div style="font-size:13px;color:#333;margin:0 0 6px;">${esc(ctx.length > 220 ? `${ctx.slice(0, 217)}...` : ctx)}</div>` : '';
-    const openLabel = openHref ? `<a href="${esc(openHref)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:5px 14px;border-radius:8px;">Open</a>` : '';
+    // BRO-9074: when a Claude link exists it is the button; the card itself is a small text link.
+    // Only a Linear link is demoted; a signed one-tap action link stays the button.
+    const hasChat = Boolean(chatLinkOf(it)) && (!openHref || /^https:\/\/linear\.app\//.test(openHref));
+    const openLabel = !openHref ? '' : hasChat
+      ? `<div style="margin:4px 0 0;"><a href="${esc(openHref)}" style="font-size:11px;color:#666;">see the card</a></div>`
+      : `<a href="${esc(openHref)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:5px 14px;border-radius:8px;">Open</a>`;
     return `<div style="border-left:4px solid ${accent};background-color:${bg};border-radius:6px;padding:8px 12px;margin:0 0 8px;">
     <div style="font-size:14px;font-weight:700;color:#111;margin:0 0 2px;">${esc(title)}</div>
     <div style="font-size:11px;color:${it.stale ? '#b91c1c' : '#92400e'};margin:0 0 6px;">${[ref, it.ageDays >= 1 ? `waiting ${esc(it.ageDays)} days` : ''].filter(Boolean).join(' \u00b7 ')}</div>
-    ${ctxHtml}${openLabel}${talkLinkHtml(it, { compact: true })}
+    ${ctxHtml}${hasChat ? `${talkLinkHtml(it, { compact: true })}${openLabel}` : openLabel}
   </div>`;
   }
   const pick = d ? recommendedKey(d.recommendation, d.options) : null;
@@ -1183,7 +1199,11 @@ function renderActionCard(it, safeUrl, { compact = false } = {}) {
       return `<a href="${esc(b.url)}" style="display:block;text-align:center;text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px;margin:0 0 6px;${style}">${esc(cleanOwnerText(b.label))}</a>`;
     }).join('')}${cardHref ? `<div style="margin:2px 0 0;"><a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;">see the full card</a></div>` : ''}${talkLinkHtml(it)}</div>`
     : '';
-  const button = answerHtml ? answerHtml : href
+  // BRO-9074: a plain Linear link is never the big button when a Claude chat is offered.
+  const linearOnly = href && /^https:\/\/linear\.app\//.test(href) && chatLinkOf(it);
+  const button = answerHtml ? answerHtml : linearOnly
+    ? `${talkLinkHtml(it)}<div style="margin:4px 0 0;"><a href="${esc(href)}" style="font-size:11px;color:#666;">see the card</a></div>`
+    : href
     ? `<div style="margin:8px 0 0;"><a href="${esc(href)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:7px 16px;border-radius:8px;">${esc(label)}</a>${cardHref && cardHref !== href ? ` <a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;margin-left:10px;">see the full card</a>` : ''}${talkLinkHtml(it)}</div>`
     : talkLinkHtml(it);
   return `<div style="border-left:4px solid ${accent};background-color:${bg};border-radius:6px;padding:10px 14px;margin:0 0 10px;">

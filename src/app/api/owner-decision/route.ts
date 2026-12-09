@@ -3,6 +3,14 @@ import { CONFIRM_FIELD_HTML, readConfirmedForm } from '@/lib/confirm-post';
 import * as linkModule from '@/lib/owner-decision-link';
 import { esc, page, notice, linearGraphql, rateLimited, evidenceHtml } from '@/lib/owner-decision-page';
 import { wakeBoardWorker } from '@/lib/board-worker-wake';
+import * as chatLinkModule from '@/lib/owner-decision-chat-link';
+
+// BRO-9074: a Claude chat about the card, so the owner reads and asks in Claude, not Linear.
+const chatLink = chatLinkModule as unknown as { newChatUrl: (id: string, title?: string) => string | null };
+function askClaudeHtml(issue: { identifier?: string; title?: string } | undefined): string {
+  const u = issue ? chatLink.newChatUrl(String(issue.identifier || ''), String(issue.title || '')) : null;
+  return u ? `<p><a class="see" href="${esc(u)}" rel="noreferrer">Chat with Claude about this</a> <span class="small">(opens a Claude chat with the question typed in; tap send, then ask anything)</span></p>` : '';
+}
 
 // The shared module is plain CJS JavaScript (scripts require it too), so its
 // return shapes are typed here instead of inferred from every branch.
@@ -47,7 +55,7 @@ type Loaded = any;
 
 // BRO-7578: the mockups (on this card or the cards it names) and the card itself,
 // above the Confirm button, so the owner can look before saving an answer.
-async function seeLinksHtml(issue: { identifier?: string; url?: string; description?: string } | undefined): Promise<string> {
+async function seeLinksHtml(issue: { identifier?: string; url?: string; description?: string; title?: string } | undefined): Promise<string> {
   if (!issue) return '';
   const own = String(issue.description || '');
   let related: string[] = [];
@@ -62,8 +70,8 @@ async function seeLinksHtml(issue: { identifier?: string; url?: string; descript
   } catch { related = []; }
   const shots = link.mockupLinks(own, ...related)
     .map((u, i, all) => `<p><a class="see" href="${esc(u)}" rel="noreferrer">${all.length > 1 ? `See the mockups (${i + 1})` : 'See the mockups'}</a></p>`).join('');
-  const card = typeof issue.url === 'string' && issue.url.startsWith('https://linear.app/') ? `<p><a href="${esc(issue.url)}" rel="noreferrer">Open the card for the full background</a></p>` : '';
-  return shots + card;
+  const card = typeof issue.url === 'string' && issue.url.startsWith('https://linear.app/') ? `<p class="small"><a href="${esc(issue.url)}" rel="noreferrer">see the card</a></p>` : '';
+  return shots + askClaudeHtml(issue as { identifier?: string; title?: string }) + card;
 }
 
 function recordedPage(l: Loaded): Response {
