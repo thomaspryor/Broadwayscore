@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T21:17:06.755Z",
+  "generatedAt": "2026-12-09T22:08:52.278Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -134,61 +134,14 @@
   "feedsChecked": 98,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
-    },
-    {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
-    },
-    {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1139,
-  "matchedGaps": 12,
+  "itemsScanned": 1159,
+  "matchedGaps": 9,
   "possibleGaps": 6,
   "gaps": [
-    {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "level": "matched",
-      "outletId": "nysr",
-      "url": "https://nystagereview.com/2026/12/09/imitation-of-life-mothers-and-daughters-and-waffles-and-music/",
-      "headline": "Imitation of Life: Mothers and Daughters and Waffles and Music",
-      "publishDate": "2026-12-09"
-    },
-    {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "level": "matched",
-      "outletId": "nysr",
-      "url": "https://nystagereview.com/2026/12/09/imitation-of-life-musical-melodrama-suffers-from-excess/",
-      "headline": "Imitation of Life: Musical Melodrama Suffers from Excess",
-      "publishDate": "2026-12-09"
-    },
-    {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "level": "matched",
-      "outletId": "thewrap",
-      "url": "https://www.thewrap.com/creative-content/theater/imitation-of-life-review-john-legend-musical-off-broadway/",
-      "headline": "‘Imitation of Life’ Off Broadway Review: John Legend Delivers the Real Thing, This Year’s Best New Musical by Far",
-      "publishDate": "2026-12-09"
-    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
@@ -289,15 +242,6 @@
       "publishDate": "2026-12-08"
     },
     {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "level": "possible",
-      "outletId": "nytg",
-      "url": "https://newyorktheatreguide.com/reviews/imitation-of-life-off-broadway-review-john-legend-lynn-nottage",
-      "headline": "'Imitation of Life' Off-Broadway review — John Legend and Lynn Nottage musicalize a classic story",
-      "publishDate": null
-    },
-    {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
       "level": "possible",
@@ -323,6 +267,15 @@
       "url": "https://londontheatrereviews.co.uk/post.cfm?p=29745",
       "headline": "Miss Saigon: the cast - News",
       "publishDate": null
+    },
+    {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "level": "possible",
+      "outletId": "theupcoming",
+      "url": "https://www.theupcoming.co.uk/2026/12/09/dune-part-three-movie-review/",
+      "headline": "Dune: Part Three | Movie review",
+      "publishDate": "2026-12-09"
     }
   ]
 }

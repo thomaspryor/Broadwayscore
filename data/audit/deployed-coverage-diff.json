@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T21:16:45.604Z",
+  "generatedAt": "2026-12-09T22:08:37.627Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -11,20 +11,20 @@
   },
   "shows": [
     {
-      "showId": "whispering-jack-regional-2026",
-      "title": "Whispering Jack: The John Farnham Musical",
-      "openingDate": "2026-11-25",
+      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+      "title": "Miss Bennet Christmas At Pemberley",
+      "openingDate": "2026-12-02",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 89.79 vs local 88.87 (Δ0.92)"
+          "detail": "deployed cs 78.97 vs local 79.12 (Δ0.15)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 10,
-      "deployedCount": 11,
-      "firstDefectAt": "2026-12-09T21:16:38.050Z"
+      "localCount": 8,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-09T22:08:28.813Z"
     }
   ],
   "persistentDefective": 0,
