@@ -11,7 +11,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const FILE = path.join(__dirname, '..', 'data', 'audit', 'orphan-production-parked-clusters.json');
+// ORPHAN_CLUSTERS_FILE: test-only override so tests read a fixture, never the live bot ledger.
+const FILE = process.env.ORPHAN_CLUSTERS_FILE || path.join(__dirname, '..', 'data', 'audit', 'orphan-production-parked-clusters.json');
 
 /** Pure: ids still unresearched (no row, or a row still pending-research). */
 function unresearched(rows, ids) {
