@@ -351,6 +351,45 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
     expect(be.tables.seen_unrated.length).toBe(1);
   });
 
+  test('tapping the poster being rated again keeps the pick and its stars; Remove removes it (BRO-6843)', async ({ page }) => {
+    const be = newBackend();
+    await installBackend(page, be);
+    await signInAs(page);
+    const sheet = await openSheet(page);
+    const ids = await idsByTitle(page);
+
+    const posters = seenPosters(sheet);
+    await expect(posters.nth(1)).toBeVisible({ timeout: 20_000 });
+    const firstId = ids.get(await titleOf(posters.nth(0)));
+
+    // The PostHog rage-click sequence: pick, rate, move away, come back, then tap twice more quickly.
+    await posters.nth(0).click();
+    const fourth = sheet.getByTestId('welcome-rate-row').getByRole('button', { name: '4 stars' });
+    const box = await fourth.boundingBox();
+    await fourth.click({ position: { x: Math.round(box!.width * 0.8), y: Math.round(box!.height / 2) } });
+    await posters.nth(1).click();
+    await posters.nth(0).click();
+    await posters.nth(0).click();
+    await posters.nth(0).click();
+    await expect(sheet.getByText('2 picked')).toBeVisible();
+    await expect(posters.nth(0)).toHaveAttribute('aria-pressed', 'true');
+    await expect(posters.nth(0)).toContainText('★ 4');
+
+    // Remove in the star row is the way to unpick.
+    await sheet.getByTestId('welcome-rate-row').getByRole('button', { name: 'Remove' }).click();
+    await expect(sheet.getByText('1 picked')).toBeVisible();
+    await expect(posters.nth(0)).toHaveAttribute('aria-pressed', 'false');
+
+    // Put it back with stars and save: the rating is written, not lost.
+    await posters.nth(0).click();
+    await fourth.click({ position: { x: Math.round(box!.width * 0.8), y: Math.round(box!.height / 2) } });
+    await posters.nth(0).click();
+    await sheet.getByTestId('welcome-next').click();
+    await expect(sheet).toHaveAttribute('data-step', 'want');
+    const reviewWrite = be.writes.find(w => w.table === 'reviews' && w.method === 'POST');
+    expect(reviewWrite!.body).toMatchObject({ user_id: USER_ID, show_id: firstId, rating: 4 });
+  });
+
   test('a partly failed save is shown, keeps only the failed pick, and the counts add up after the retry', async ({ page }) => {
     const be = newBackend();
     be.failNext.seen_unrated = 1; // the first of two inserts fails, the second goes through

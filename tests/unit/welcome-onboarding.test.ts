@@ -18,6 +18,7 @@ import {
   welcomeSaveStep,
   welcomeSeenKey,
   welcomeSummary,
+  welcomeTapAction,
   welcomeWriteFor,
   type WelcomeShowSource,
 } from '../../src/lib/welcome-onboarding';
@@ -250,4 +251,30 @@ test('importSourceNames: one list names every import source', () => {
   assert.equal(importSourceNames([{ name: 'Show Score' }]), 'Show Score');
   assert.equal(importSourceNames(), IMPORT_SOURCES.map(s => s.name).join(' or ').replace(/ or (?=.* or )/g, ', '));
   assert.ok(IMPORT_SOURCES.every(s => s.id && s.name && s.hint), 'every source has a card hint for the welcome sheet');
+});
+
+test('welcomeTapAction: a second tap on the poster being rated keeps the pick (BRO-6843)', () => {
+  assert.equal(welcomeTapAction({ picked: false, active: false }), 'pick');
+  assert.equal(welcomeTapAction({ picked: true, active: false }), 'focus');
+  assert.equal(welcomeTapAction({ picked: true, active: true }), 'keep');
+
+  // Replays the PostHog session from 2026-12-01: Gypsy picked, rated 2 stars,
+  // then "tap to rate" and a quick second tap. The pick and its stars survive.
+  const picks = new Map<string, number | null>();
+  let active: string | null = null;
+  const tap = (id: string) => {
+    const a = welcomeTapAction({ picked: picks.has(id), active: active === id });
+    if (a === 'pick') { picks.set(id, null); active = id; } else if (a === 'focus') active = id;
+  };
+  tap('gypsy'); picks.set('gypsy', 2); tap('hadestown');
+  tap('gypsy'); tap('gypsy'); tap('gypsy');
+  assert.equal(picks.get('gypsy'), 2);
+  assert.equal(active, 'gypsy');
+});
+
+test('WelcomeSheet routes poster taps through welcomeTapAction and never removes on tap', () => {
+  const src = readFileSync(join(__dirname, '../../src/components/onboarding/WelcomeSheet.tsx'), 'utf8');
+  const body = src.slice(src.indexOf('const tapPoster'), src.indexOf('const removePick'));
+  assert.match(body, /welcomeTapAction\(/);
+  assert.doesNotMatch(body, /removePick\(/);
 });

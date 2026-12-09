@@ -251,6 +251,23 @@ export function welcomeClosesLabel(closingDate: string | null | undefined): stri
   return formatClosingLabel({ closingDate }, short);
 }
 
+// ─── Tapping a poster ───────────────────────────────────────────────────
+
+export type WelcomeTap = 'pick' | 'focus' | 'keep';
+
+/**
+ * What a tap on a seen-it poster does. Not picked: pick it and open its star
+ * row. Picked but another poster has the star row: move the row here. Already
+ * the one being rated: keep it. A second tap on the poster being rated used to
+ * remove the pick and drop its stars, so people who tapped twice to "confirm"
+ * lost the pick, tapped a third time to get it back and rated again (BRO-6843:
+ * PostHog rage clicks on these posters). Removing is the Remove button's job.
+ */
+export function welcomeTapAction(input: { picked: boolean; active: boolean }): WelcomeTap {
+  if (!input.picked) return 'pick';
+  return input.active ? 'keep' : 'focus';
+}
+
 // ─── Saving a pick ──────────────────────────────────────────────────────
 
 export interface WelcomePick {
