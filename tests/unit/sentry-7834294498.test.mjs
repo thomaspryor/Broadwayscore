@@ -1,5 +1,5 @@
 // BRO-7724 / Sentry 7834294498: history writes must not run in React updaters.
-import test, { after } from 'node:test';
+import test, { after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +50,9 @@ const { AppRouterContext } = require('next/dist/shared/lib/app-router-context.sh
 const { PathnameContext } = require('next/dist/shared/lib/hooks-client-context.shared-runtime');
 const HomePageClient = require('../../src/components/HomePageClient.tsx').default;
 const { ProGateProvider } = require('../../src/contexts/ProGateContext.tsx');
+
+// The write budget is module state shared across tests: start each test fresh.
+beforeEach(() => { require('../../src/lib/safe-replace-state.ts')._resetSafeReplaceState(); });
 
 // RULE21: exercise the real page handlers under React updater replay. No
 // filter implementation is duplicated here. StrictMode repeats updaters just

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { OutletPickLogo } from '@/components/tony/OutletPickLogo';
+import { safeReplaceState } from '@/lib/safe-replace-state';
 
 export interface BoardNominee {
   key: string;
@@ -45,7 +46,7 @@ export function PressPicksBoard({ categories, sources }: { categories: BoardCate
       const url = new URL(window.location.href);
       if (m === 'should') url.searchParams.set('view', 'should');
       else url.searchParams.delete('view');
-      window.history.replaceState(null, '', url);
+      safeReplaceState(url.toString(), null);
     }
   };
 
