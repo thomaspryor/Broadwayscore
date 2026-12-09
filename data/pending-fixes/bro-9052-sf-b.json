@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9052-sf-b",
   "planId": "0933cd6f-7e0b-4b06-a9d3-f2c2a3a2aba4",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-09T14:56:40.312Z",
   "submitter": {
     "name": null,
@@ -457,5 +457,94 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T16:50:09.163Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-prince-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added little-big-mouth-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added iphigenia-in-splott-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-prince-part-2-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added orpheus-descending-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added r-o-i-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added julius-caesar-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-white-chip-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added crushing-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added african-stew-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added manning-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-glass-menagerie-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added little-shop-of-horrors-new-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added king-lear-oakland-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added covenant-berkeley-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added clue-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": false,
+      "reason": "add-show: fields not allowed: image"
+    }
+  ],
+  "executedIn": "ci"
 }
