@@ -59,13 +59,18 @@ function pickLiveBackfillSlice(all, cursor, count, liveIds) {
   let cur = cursor || {};
   const dropped = [];
   let scanned = 0;
+  let from = null;
   for (;;) {
     const slice = nextBackfillSlice(all, cur, count);
+    if (from === null) {
+      const n0 = Number.isInteger(cur.next) ? cur.next : 0;
+      from = n0 >= 0 && n0 < total ? n0 : 0;
+    }
     const { kept, dropped: gone } = filterToLiveShowIds(slice.shows, liveIds);
     dropped.push(...gone);
     scanned += slice.shows.length;
     if (kept.length > 0 || slice.shows.length === 0 || scanned >= total) {
-      return { shows: kept, dropped: [...new Set(dropped)], next: slice.next, cycle: slice.cycle };
+      return { shows: kept, dropped: [...new Set(dropped)], next: slice.next, cycle: slice.cycle, from };
     }
     cur = { next: slice.next, cycle: slice.cycle };
   }
@@ -153,9 +158,8 @@ function main() {
   }
   const liveIds = loadLiveShowIds(path.join(ROOT, 'data', 'shows.json'));
   if (!liveIds) console.log('::warning::historical-backfill: data/shows.json not found, so stale ids are not filtered (BRO-6866)');
-  const { shows, dropped, next, cycle } = pickLiveBackfillSlice(all, cursor, count, liveIds);
+  const { shows, dropped, next, cycle, from } = pickLiveBackfillSlice(all, cursor, count, liveIds);
   if (dropped.length) console.log(`Skipped ${dropped.length} id(s) no longer in shows.json (renamed or removed; prune them from scripts/backfill-batches.json): ${dropped.join(',')}`);
-  const from = (next - shows.length + all.length) % all.length;
   console.log(`Historical backfill: ${shows.length} show(s) from position ${from} of ${all.length} (cycle ${cycle}); next position ${next}`);
   console.log(shows.join(','));
   // BRO-7551: make the cycle and cursor visible in the job summary. Cost per

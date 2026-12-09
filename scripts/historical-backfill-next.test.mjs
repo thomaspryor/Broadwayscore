@@ -62,4 +62,15 @@ test('pickLiveBackfillSlice with every id stale returns nothing after one full p
   const r = pickLiveBackfillSlice(['x', 'y', 'z'], { next: 1 }, 2, bigLive([]));
   assert.deepEqual(r.shows, []);
   assert.equal(r.dropped.length, 3);
+  assert.equal(r.next, 1, 'cursor still advances a full pass');
+});
+
+test('pickLiveBackfillSlice reports the window start (from), not next minus kept count', () => {
+  // 3 of 4 ids in the window are stale: the old log said position 3 instead of 5.
+  const all = ['a','b','c','d','e','x1','x2','x3','f','g'];
+  const r = pickLiveBackfillSlice(all, { next: 5 }, 4, bigLive(['a','b','c','d','e','f','g']));
+  assert.deepEqual(r.shows, ['f']);
+  assert.equal(r.from, 5);
+  const w = pickLiveBackfillSlice(all, { next: 9 }, 3, bigLive(['a','b','c','d','e','f','g']));
+  assert.equal(w.from, 9);
 });
