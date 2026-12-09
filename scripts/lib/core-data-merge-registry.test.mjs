@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CORE_DATA_MERGE_REGISTRY, findEntry, activeEntriesFor, apiFallbackSafeEntriesFor, apiFallbackMergeEntriesFor } from './core-data-merge-registry.js';
+import { CORE_DATA_MERGE_REGISTRY, findEntry, activeEntriesFor, apiFallbackSafeEntriesFor, apiFallbackMergeEntriesFor, alwaysReconcileEntriesFor } from './core-data-merge-registry.js';
+import { explicitMergerFor } from './reconcile-merged-json.js';
 
 test('every entry has a file, surface, and valid status', () => {
   const validStatuses = new Set(['active', 'special', 'deferred', 'single-writer']);
@@ -173,4 +174,29 @@ test('every json apiFallbackMerge fn survives an absent side or base (the fallba
       assert.ok(r && typeof r === 'object' && 'merged' in r, `${e.file}: merge(${JSON.stringify([ours, remote, base])}) returned no {merged}`);
     }
   }
+});
+
+// BRO-2469: push-with-retry.sh's unconditional post-rebase reconcile used to
+// hardcode these eight paths. The set is pinned here so a change is deliberate
+// (adding a file means updating this list), and each must resolve to a merger
+// via --always or the call would silently skip it.
+test('alwaysReconcile selects exactly the files push-with-retry.sh reconciled before BRO-2469', () => {
+  const expected = [
+    'audit/alert-digest-queue.json', 'audit/feedback-request-ledger.json', 'audit/alert-ledger.json',
+    'audit/guard-escalation-state.json', 'audit/alert-router-attempts.jsonl', 'audit/breaker-transitions.jsonl',
+    'audit/express-retry-queue.json', 'audit/opening-night-express-completed.json',
+  ];
+  assert.deepEqual(alwaysReconcileEntriesFor('public-repo').map((e) => e.file).sort(), expected.slice().sort());
+  assert.deepEqual(alwaysReconcileEntriesFor('private-repo'), []);
+  for (const e of alwaysReconcileEntriesFor('public-repo')) {
+    assert.equal(e.status, 'active', `${e.file} must be active`);
+    assert.equal(typeof e.merge, 'function', `${e.file} needs a merge fn`);
+    assert.ok(explicitMergerFor('data/' + e.file), `${e.file} does not resolve through explicitMergerFor`);
+  }
+});
+
+test('alwaysReconcile ignores non-active and unflagged entries', () => {
+  const flagged = CORE_DATA_MERGE_REGISTRY.filter((e) => e.alwaysReconcile === true);
+  assert.equal(flagged.length, alwaysReconcileEntriesFor('public-repo').length);
+  assert.ok(!alwaysReconcileEntriesFor('public-repo').some((e) => e.file === 'commercial.json'));
 });

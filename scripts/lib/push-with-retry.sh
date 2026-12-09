@@ -2169,7 +2169,7 @@ reconcile_merged_json() {
   # Invalid's 03:15Z retry). The queue uses its three-way merge (honours
   # pruneStale), the completed file runs additions-only under `shows`.
   local ledger_out
-  ledger_out=$(PUSH_RECONCILE_BASE="$SCRIPT_ENTRY_BASE" node "$SCRIPT_DIR/reconcile-merged-json.js" "origin/$PULL_BRANCH" data/audit/alert-digest-queue.json data/audit/feedback-request-ledger.json data/audit/alert-ledger.json data/audit/guard-escalation-state.json data/audit/alert-router-attempts.jsonl data/audit/breaker-transitions.jsonl data/audit/express-retry-queue.json data/audit/opening-night-express-completed.json) || ledger_out=""
+  ledger_out=$(PUSH_RECONCILE_BASE="$SCRIPT_ENTRY_BASE" node "$SCRIPT_DIR/reconcile-merged-json.js" "origin/$PULL_BRANCH" --always) || ledger_out=""
   if [ -n "$ledger_out" ]; then
     out="${out}${out:+$'\n'}${ledger_out}"
   fi

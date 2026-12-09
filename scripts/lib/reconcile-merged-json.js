@@ -80,7 +80,7 @@ function repoRoot() {
 }
 
 const { registryPathMatches } = require('./registry-path-match');
-const { activeEntriesFor, apiFallbackSafeEntriesFor, apiFallbackMergeEntriesFor, findEntry } = require('./core-data-merge-registry');
+const { activeEntriesFor, apiFallbackSafeEntriesFor, apiFallbackMergeEntriesFor, alwaysReconcileEntriesFor, findEntry } = require('./core-data-merge-registry');
 
 // Kept in sync with resolve_conflicts() in push-with-retry.sh. `newline: false`
 // matches diary-shows.json's producers, which write no trailing newline — so a
@@ -300,8 +300,17 @@ function main() {
   // regardless of optInReconcile" behavior — deliberate, not scoped to one
   // filename, since a caller that names a specific file is making its own
   // explicit choice, distinct from the opt-in whole-sweep default below.
-  const targets = only.length
-    ? only.map((f) => explicitMergerFor(f)).filter(Boolean)
+  // BRO-2469: `--always` expands to every registry entry flagged
+  // alwaysReconcile (push-with-retry.sh's unconditional post-rebase call), so
+  // that file list lives in the registry, not in the shell script. It resolves
+  // through explicitMergerFor like any named file. Combines with named files.
+  const wantAlways = only.includes('--always');
+  const named = only.filter((f) => f !== '--always');
+  const explicitFiles = wantAlways
+    ? [...new Set([...alwaysReconcileEntriesFor('public-repo').map((e) => 'data/' + e.file), ...named])]
+    : named;
+  const targets = (explicitFiles.length || wantAlways)
+    ? explicitFiles.map((f) => explicitMergerFor(f)).filter(Boolean)
     : MANAGED;
 
   const changedFiles = [];

@@ -25,13 +25,14 @@ const CASES = [
   { file: 'data/audit/breaker-transitions.jsonl', jsonl: true, mk: (id) => ({ ts: '2026-10-13T00:00:00Z', conditionKey: id, from: 'ok', to: 'tripped', prevTs: null }) },
 ];
 
+const alwaysFiles = () => require('../../scripts/lib/core-data-merge-registry.js').alwaysReconcileEntriesFor('public-repo').map((e) => 'data/' + e.file);
 const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
 for (const c of CASES) {
   test(`push-with-retry.sh reconciles ${c.file} unconditionally`, () => {
-    const line = PUSH.split('\n').find((l) => l.includes('reconcile-merged-json.js') && l.includes('"origin/$PULL_BRANCH"') && l.includes('data/audit/alert-digest-queue.json'));
+    const line = PUSH.split('\n').find((l) => l.includes('reconcile-merged-json.js') && l.includes('"origin/$PULL_BRANCH"') && l.includes('--always'));
     assert.ok(line, 'targeted reconcile call not found');
-    assert.ok(line.includes(c.file), `${c.file} missing from the targeted reconcile call`);
+    assert.ok(alwaysFiles().includes(c.file), `${c.file} not flagged alwaysReconcile in the registry`);
   });
 
   for (const prune of c.prunes ? [false, true] : [false]) {
@@ -104,9 +105,9 @@ test('mergeExpressRetryQueue: without a base it is the old two-way union (BRO-59
 });
 
 test('push-with-retry.sh reconciles both Express hand-off files after the rebase (BRO-5955)', () => {
-  const line = PUSH.split('\n').find((l) => l.includes('reconcile-merged-json.js') && l.includes('"origin/$PULL_BRANCH"') && l.includes('data/audit/alert-digest-queue.json'));
+  const line = PUSH.split('\n').find((l) => l.includes('reconcile-merged-json.js') && l.includes('"origin/$PULL_BRANCH"') && l.includes('--always'));
   assert.ok(line, 'targeted reconcile call not found');
-  for (const f of ['data/audit/express-retry-queue.json', 'data/audit/opening-night-express-completed.json']) assert.ok(line.includes(f), `${f} missing`);
+  for (const f of ['data/audit/express-retry-queue.json', 'data/audit/opening-night-express-completed.json']) assert.ok(alwaysFiles().includes(f), `${f} missing`);
 });
 
 test('the BRO-5955 incident replay: the real fork point brings back the Imaginary Invalid and Queeney Todd entries', () => {
@@ -158,8 +159,8 @@ function keyedRepo(c, { local, remote }) {
 
 for (const c of KEYED) {
   test(`push-with-retry.sh reconciles ${c.file} unconditionally (BRO-5204)`, () => {
-    const line = PUSH.split('\n').find((l) => l.includes('reconcile-merged-json.js') && l.includes('"origin/$PULL_BRANCH"') && l.includes('data/audit/alert-digest-queue.json'));
-    assert.ok(line && line.includes(c.file), `${c.file} missing from the targeted reconcile call`);
+    const line = PUSH.split('\n').find((l) => l.includes('reconcile-merged-json.js') && l.includes('"origin/$PULL_BRANCH"') && l.includes('--always'));
+    assert.ok(line && alwaysFiles().includes(c.file), `${c.file} missing from the targeted reconcile call`);
   });
 
   test(`reconcile restores the remote's appended key a clean -X theirs rebase drops (${c.file})`, () => {

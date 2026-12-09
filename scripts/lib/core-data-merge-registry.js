@@ -188,6 +188,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     file: 'audit/feedback-request-ledger.json',
     surface: 'public-repo',
     status: 'active',
+    alwaysReconcile: true, // BRO-2469: named by push-with-retry.sh post-rebase reconcile (--always)
     merge: mergeFeedbackLedger,
     format: 'json',
     newline: true,
@@ -235,6 +236,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     file: 'audit/express-retry-queue.json',
     surface: 'public-repo',
     status: 'active',
+    alwaysReconcile: true, // BRO-2469: named by push-with-retry.sh post-rebase reconcile (--always)
     merge: mergeExpressRetryQueue,
     format: 'json',
     newline: true,
@@ -258,6 +260,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     file: 'audit/opening-night-express-completed.json',
     surface: 'public-repo',
     status: 'active',
+    alwaysReconcile: true, // BRO-2469: named by push-with-retry.sh post-rebase reconcile (--always)
     merge: mergeExpressCompleted,
     format: 'json',
     newline: true,
@@ -2048,6 +2051,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     file: 'audit/alert-ledger.json',
     surface: 'public-repo',
     status: 'active',
+    alwaysReconcile: true, // BRO-2469: named by push-with-retry.sh post-rebase reconcile (--always)
     merge: mergeAlertLedger,
     format: 'json',
     newline: true,
@@ -2073,6 +2077,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     file: 'audit/alert-digest-queue.json',
     surface: 'public-repo',
     status: 'active',
+    alwaysReconcile: true, // BRO-2469: named by push-with-retry.sh post-rebase reconcile (--always)
     merge: mergeAlertDigestQueue,
     format: 'json',
     newline: true,
@@ -2084,6 +2089,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     file: 'audit/alert-router-attempts.jsonl',
     surface: 'public-repo',
     status: 'active',
+    alwaysReconcile: true, // BRO-2469: named by push-with-retry.sh post-rebase reconcile (--always)
     merge: mergeAlertRouterAttempts,
     format: 'jsonl',
     apiFallbackMerge: true,
@@ -2094,6 +2100,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     file: 'audit/guard-escalation-state.json',
     surface: 'public-repo',
     status: 'active',
+    alwaysReconcile: true, // BRO-2469: named by push-with-retry.sh post-rebase reconcile (--always)
     merge: mergeGuardEscalationState,
     format: 'json',
     newline: true,
@@ -2107,6 +2114,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     file: 'audit/breaker-transitions.jsonl',
     surface: 'public-repo',
     status: 'active',
+    alwaysReconcile: true, // BRO-2469: named by push-with-retry.sh post-rebase reconcile (--always)
     merge: mergeBreakerTransitions,
     format: 'jsonl',
     apiFallbackMerge: true,
@@ -2395,6 +2403,15 @@ function activeEntriesFor(surface) {
   return CORE_DATA_MERGE_REGISTRY.filter((e) => e.surface === surface && e.status === 'active' && e.optInReconcile !== false);
 }
 
+/** BRO-2469: entries push-with-retry.sh reconciles after EVERY rebase, not just
+ * for callers that set PUSH_RECONCILE_MERGED_JSON=1 (`alwaysReconcile: true`).
+ * Independent of optInReconcile: these are mostly optInReconcile:false, since
+ * that flag only gates the opt-in whole-sweep. Reached via
+ * `reconcile-merged-json.js <ref> --always`. */
+function alwaysReconcileEntriesFor(surface) {
+  return CORE_DATA_MERGE_REGISTRY.filter((e) => e.surface === surface && e.status === 'active' && e.alwaysReconcile === true);
+}
+
 /** Entries explicitly marked `apiFallbackSafe: true` for one surface — see
  * the header comment on the first such entry above for what this claim
  * means and why it is a SEPARATE, narrower field from `status`. Returns
@@ -2419,4 +2436,4 @@ function apiFallbackMergeEntriesFor(surface) {
   return CORE_DATA_MERGE_REGISTRY.filter((e) => e.surface === surface && e.apiFallbackMerge === true);
 }
 
-module.exports = { CORE_DATA_MERGE_REGISTRY, findEntry, activeEntriesFor, apiFallbackSafeEntriesFor, apiFallbackMergeEntriesFor };
+module.exports = { CORE_DATA_MERGE_REGISTRY, findEntry, activeEntriesFor, alwaysReconcileEntriesFor, apiFallbackSafeEntriesFor, apiFallbackMergeEntriesFor };
