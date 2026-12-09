@@ -233,7 +233,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // timeout-london: SSR reviews index (~36 links). BRO-8348: plain fetch (same host as NY timeout, which plain-reads
   // in every CI run) so the hourly window tick reads it at no cost. The 3h tick lost Robin Hood (posted between the
   // 16:05 and 18:27 runs on 2026-12-01) and Fly You Fools (11-30) to the hourly sweep. Guard: tests/unit/nytimes-hourly-tick.test.mjs.
-  'timeout-london':  { strategy: 'listing-html', url: 'https://www.timeout.com/london/theatre/london-theatre-reviews', usePlainFetch: true },
+  'timeout-london':  { strategy: 'listing-html', url: 'https://www.timeout.com/london/theatre/london-theatre-reviews', usePlainFetch: true, paidFallback: true },
   // londontheatre.co.uk (BRO-7470): SSR /reviews index, plain fetch OK; lists West End AND fringe/Off-West-End
   // reviews as /reviews/<show>-review-<venue>. Page 1 carries the newest 10. Served with stale-while-revalidate,
   // so plain reads go through fetchFreshPlain (re-read on a STALE copy, BRO-7470 Nine Night).
@@ -950,10 +950,27 @@ function recordSitemapHealth(health, xml, urlFilter) {
   health.filteredCount = (health.filteredCount || 0) + matching.length;
 }
 
-async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetch, { plainFetch = fetchFreshPlain, altHeadline = false } = {}) {
+async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetch, { plainFetch = fetchFreshPlain, paidFetch = paidFetchPage, paidFallback = false, altHeadline = false } = {}) {
   console.log(`  [listing-html] Fetching ${listingUrl}`);
   let html;
-  if (usePlainFetch) {
+  if (usePlainFetch && paidFallback) {
+    // BRO-8348: plain first (free, so the --max-paid 0 hourly tick can read it), but keep the paid path the
+    // 3h/daily ticks had before: a throw or a short body retries via paidFetch, which the budget refuses at
+    // --max-paid 0 (then the plain failure propagates as before).
+    let plainErr = null;
+    try { html = await plainFetch(listingUrl, 20000); } catch (e) { plainErr = e; }
+    if (!html || html.length < 500) {
+      console.log(`  [listing-html] plain read ${plainErr ? 'failed (' + plainErr.message + ')' : 'too short'}; trying paid fetch`);
+      try {
+        const result = await paidFetch(listingUrl, { timeout: 25000 });
+        html = result && typeof result === 'object' ? result.content : result;
+      } catch (e) {
+        if (e.code !== 'PAID_BUDGET') throw e;
+        console.log(`  [listing-html] paid fallback refused (budget)`);
+        if (plainErr) throw plainErr;
+      }
+    }
+  } else if (usePlainFetch) {
     // SSR pages accessible without JS rendering — skip BD/SB/Playwright overhead.
     // Let errors propagate — the try/catch in fetchOutlet handles them and
     // falls back to SERP. Swallowing here would prevent that fallback.
@@ -977,11 +994,11 @@ async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetc
 // A listing-html config: its main url, then any extraUrls (deduped). The main
 // url's errors propagate (SERP fallback); an extra list failing only warns.
 async function fetchViaListingConfig(outletId, sc) {
-  const articles = await fetchViaListingHtml(outletId, sc.url, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline });
+  const articles = await fetchViaListingHtml(outletId, sc.url, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback });
   const seen = new Set(articles.map(a => a.url));
   for (const extra of sc.extraUrls || []) {
     try {
-      for (const a of await fetchViaListingHtml(outletId, extra, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline })) {
+      for (const a of await fetchViaListingHtml(outletId, extra, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback })) {
         if (!seen.has(a.url)) { seen.add(a.url); articles.push(a); }
       }
     } catch (err) { console.warn(`  ⚠ extra listing ${extra} failed: ${err.message}`); }

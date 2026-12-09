@@ -74,3 +74,28 @@ test('the collect step is gated so the hourly tick only collects when it created
   assert.match(m[1], /github\.event\.schedule != '47 \* \* \* \*'/);
   assert.match(m[1], /steps\.poll\.outputs\.new_stubs != '0'/);
 });
+
+// BRO-8348 review: the 3h/daily ticks must keep the paid path they had before plain-first.
+const ROBIN = `<html><body>${'x'.repeat(600)}<article><a href="https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem-review"><h3>Robin Hood</h3></a></article></body></html>`;
+async function quiet(fn) { const log = console.log; console.log = () => {}; try { return await fn(); } finally { console.log = log; } }
+
+test('timeout-london: a blocked plain read falls back to the paid fetch when budget allows (3h tick)', async () => {
+  const sc = poller.OUTLET_STRATEGY_CONFIG['timeout-london'];
+  assert.equal(sc.paidFallback, true);
+  for (const plain of [async () => { throw new Error('HTTP 403'); }, async () => '<html>consent</html>']) {
+    let paid = 0;
+    const items = await quiet(() => poller.fetchViaListingHtml('timeout-london', sc.url, sc.urlFilter, true,
+      { paidFallback: true, plainFetch: plain, paidFetch: async () => { paid++; return { content: ROBIN }; } }));
+    assert.equal(paid, 1);
+    assert.ok(items.some((i) => /robin-hood/.test(i.url)));
+  }
+});
+
+test('timeout-london: at --max-paid 0 the fallback is refused and costs nothing (hourly tick)', async () => {
+  const refuse = async () => { const e = new Error('paid fetch budget exhausted'); e.code = 'PAID_BUDGET'; throw e; };
+  await assert.rejects(quiet(() => poller.fetchViaListingHtml('timeout-london', 'https://www.timeout.com/london/x', null, true,
+    { paidFallback: true, plainFetch: async () => { throw new Error('HTTP 403'); }, paidFetch: refuse })), /HTTP 403/);
+  const items = await quiet(() => poller.fetchViaListingHtml('timeout-london', 'https://www.timeout.com/london/x', null, true,
+    { paidFallback: true, plainFetch: async () => 'short', paidFetch: refuse }));
+  assert.deepEqual(items, []);
+});
