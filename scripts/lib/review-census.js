@@ -162,7 +162,14 @@ function parseDtli(content, showId, show) {
   // Score tiles use; an undated entry or an undated show fails open.
   let outOfRun = () => false;
   if (show) {
-    try { const { isShowScoreTileDateOutOfRun } = require('./gap-ingest-policy'); outOfRun = (r) => isShowScoreTileDateOutOfRun(r.publishDate, show); } catch (_) { /* fail open */ }
+    try {
+      const { isShowScoreTileDateOutOfRun } = require('./gap-ingest-policy');
+      const { exemptionFor } = require('./show-score-production-window');
+      // Same rule the Show Score path uses: a production listed as continuing the earlier staging keeps its older
+      // notices unless it declares priorRuns (a transfer or remount whose earlier notices ARE this production's).
+      const declared = Array.isArray(show.priorRuns) && show.priorRuns.length > 0;
+      if (declared || !exemptionFor(show)) outOfRun = (r) => isShowScoreTileDateOutOfRun(r.publishDate, show);
+    } catch (_) { /* fail open */ }
   }
   const kept = raw.filter((r) => r && r.outlet && !isJunkOutlet(r.outlet));
   const rows = kept

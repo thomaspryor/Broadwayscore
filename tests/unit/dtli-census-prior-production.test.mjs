@@ -54,3 +54,10 @@ test('buildCensusFromArchives: an archive page of only prior-staging notices giv
     assert.deepEqual(run().entries.map((e) => e.outletId), ['theatermania']);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('a production listed as continuing its earlier staging keeps its older DTLI notices (Drunk Shakespeare); declared priorRuns turn the gate back on', () => {
+  const old = item('The New York Times', 'November 24, 2014', 'http://www.nytimes.com/2014/11/25/theater/old-run.html');
+  const cont = { id: 'drunk-shakespeare-off-broadway-2022', title: 'Drunk Shakespeare', openingDate: '2022-10-01', previewsStartDate: '2022-09-20', status: 'open' };
+  assert.equal(parseDtli(old, cont.id, cont).length, 1);
+  assert.equal(parseDtli(old, cont.id, { ...cont, priorRuns: [{ openingDate: '2019-01-01', closingDate: '2019-06-01' }] }).length, 0);
+});
