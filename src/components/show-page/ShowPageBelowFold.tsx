@@ -343,6 +343,25 @@ export default function ShowPageBelowFold({
         ) : null;
       })()}
 
+      {/* Showtimes — directly below the Audience Grade card (owner, 2026-12-09).
+          All markets (Broadway via bwayrush, WE/OB via TodayTix). */}
+      <div id="showtimes" className="scroll-mt-20" />
+      {showSchedule &&
+        (show.status === 'open' || show.status === 'previews' || show.status === 'upcoming') && (
+        <ShowtimesCard
+          schedule={showSchedule}
+          currentMonday={currentMonday}
+          showStatus={show.status}
+          ticketLinks={sortedTicketLinks}
+          todaytixShowtimes={showtimeIds}
+          showName={show.title}
+          showId={show.id}
+          showSlug={show.slug}
+          market={show.category}
+          venue={show.venue}
+        />
+      )}
+
       {/* Awards Scorecard */}
       <div id="awards" className="scroll-mt-20" />
       {awards && awardsSummary && <AwardsCard showId={show.id} awards={awards} summary={awardsSummary} openingDate={show.openingDate} category={show.category} tonyNamesByCategory={tonyNamesByCategory ?? undefined} />}
@@ -397,25 +416,8 @@ export default function ShowPageBelowFold({
         <WhereItRanks ranks={ranks} ranksByFormat={ranksByFormat} show={show} />
       )}
 
-      {/* Showtimes — all markets (Broadway via bwayrush, WE/OB via TodayTix) */}
-      <div id="showtimes" className="scroll-mt-20" />
-      {showSchedule &&
-        (show.status === 'open' || show.status === 'previews' || show.status === 'upcoming') && (
-        <ShowtimesCard
-          schedule={showSchedule}
-          currentMonday={currentMonday}
-          showStatus={show.status}
-          ticketLinks={sortedTicketLinks}
-          todaytixShowtimes={showtimeIds}
-          showName={show.title}
-          showId={show.id}
-          showSlug={show.slug}
-          market={show.category}
-          venue={show.venue}
-        />
-      )}
-
-      {/* PAA-style Q&A block — sits below Showtimes per owner, 2026-08-02 (it
+      {/* PAA-style Q&A block — sat below Showtimes per owner, 2026-08-02; it
+          stayed after Where it ranks when Showtimes moved up on 2026-12-09 (it
           used to render directly under the Critic Scorecard, which pushed the
           actual scorecards down the page). Component lives in its own module so
           the loader's ErrorBoundary can render it standalone when this chunk

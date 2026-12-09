@@ -1135,11 +1135,11 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
             BELOW FOLD (ShowPageBelowFold lazy chunk):
               2. Video Score (VideoReviewsShelf)
               3. Audience Scorecard
+              3.5. Showtimes (owner move, 2026-12-09 — was 8)
               4. Awards Scorecard
               5. Box Office Scorecard
               6. Profitability Scorecard
               7. Where it ranks
-              8. Showtimes
               8.5. FAQ / PAA block (owner move, 2026-08-02 — was 1.5)
               9. Socials Scorecard
              10. Theater Scorecard
