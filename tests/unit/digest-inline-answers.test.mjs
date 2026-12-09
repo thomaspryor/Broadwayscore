@@ -68,10 +68,14 @@ test('the rendered email carries the answer links, the recommended pick filled i
   assert.match(html, /Reply in my own words/);
 });
 
-test('without buttons the old single link is unchanged', () => {
+// BRO-9074: without answer buttons the card's one action is a Claude chat, and Linear is only a small link.
+test('without buttons the card links a Claude chat, Linear only as a small link', () => {
   const sec = buildAwaitingOwnerSection([issue('BRO-15', 'Needs a yes.', label)], { now: NOW, secret: '' });
   const html = renderNamedDigestBlock('Waiting on your approval', sec, { actionCards: true, showBanner: true });
-  assert.match(html, /Open →/);
+  assert.match(html, /claude\.ai\/code\/new\?repo=thomaspryor\/Broadwayscore&amp;q=[^"]*BRO-15/);
+  assert.match(html, />Chat with Claude about this</);
+  assert.match(html, />see the card</);
+  assert.doesNotMatch(html, /Open →/);
 });
 
 // BRO-6715: BRO-6176 wrote its decision as a heading with the question on the next line. The Linear
