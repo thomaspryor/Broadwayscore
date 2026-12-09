@@ -29,6 +29,7 @@
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
+// venue-write-guard-ok: the only venue key here is a SERP query hint for findPlaybillUrl; the show row itself is written by applyAddShow, which runs sanitizeVenueForWrite (BRO-5678).
 const { fetchPage } = require('./lib/scraper');
 const { serpQuery } = require('./lib/url-discovery');
 const { classifyCandidate, classifyTitleDelta } = require('./lib/aggregator-candidate-extract');
@@ -176,7 +177,7 @@ function loadShows() {
  */
 async function playbillFallback({ title, venueHint, shows, planOut, today = new Date().toISOString().slice(0, 10), log = console.log, deps = {} }) {
   const findUrl = deps.findPlaybillUrl || require('./validate-show-venue').findPlaybillUrl;
-  const fetch = deps.fetchPage || fetchPage;
+  const fetchPlaybill = deps.fetchPage || fetchPage;
   const writeFile = deps.writeFile || ((f, body) => fs.writeFileSync(f, body));
   const appendSummary = deps.appendSummary || ((md) => {
     if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
@@ -195,7 +196,7 @@ async function playbillFallback({ title, venueHint, shows, planOut, today = new 
   }
   log(`Found Playbill page: ${found}`);
   let page;
-  try { page = await fetch(found); } catch (err) { log(`Playbill fetch failed: ${err.message}`); return 1; }
+  try { page = await fetchPlaybill(found); } catch (err) { log(`Playbill fetch failed: ${err.message}`); return 1; }
   if (!page || page.format !== 'html' || !page.content) {
     log(`Playbill fetch returned ${page ? `'${page.format}'` : 'nothing'}, not html.`);
     return 1;
