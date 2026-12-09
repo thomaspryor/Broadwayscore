@@ -29,10 +29,20 @@ test('flags admin handles on live and _pending rows, not real critics', () => {
     'show-b/burgh--v.json': { criticName: 'Vivantadmin' },
     '_pending/show-c/x--op.json': { criticName: 'OperaWireAdmin2' },
     'show-d/nyt--real.json': { criticName: 'Jesse Green' },
+    'show-d/deep/er/x.json': { criticName: 'Pat - Admin' },
     'show-d/odd.json': { criticName: 'Admiral Ackbar' },
   });
-  const { rows, total } = scan(dir);
-  assert.strictEqual(total, 6);
-  assert.deepStrictEqual(rows.map(r => r.criticName).sort(), ['OperaWireAdmin2', 'Ri-admin', 'Sam - Admin', 'Vivantadmin']);
+  const { rows, total, errors } = scan(dir);
+  assert.deepStrictEqual(errors, []);
+  assert.strictEqual(total, 7);
+  assert.deepStrictEqual(rows.map(r => r.criticName).sort(), ['OperaWireAdmin2', 'Pat - Admin', 'Ri-admin', 'Sam - Admin', 'Vivantadmin']);
+  assert.deepStrictEqual(rows.filter(r => r.pending).map(r => r.criticName), ['OperaWireAdmin2']);
   assert.deepStrictEqual(rows.find(r => r.criticName === 'Ri-admin').excluded, ['wrongProduction']);
+});
+
+test('an unreadable (corrupt) file is reported, not silently skipped', () => {
+  const dir = fixture({});
+  fs.mkdirSync(path.join(dir, 'show-a'));
+  fs.writeFileSync(path.join(dir, 'show-a', 'bad.json'), '{ truncated');
+  assert.strictEqual(scan(dir).errors.length, 1);
 });

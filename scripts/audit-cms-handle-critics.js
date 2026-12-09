@@ -20,22 +20,28 @@ const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 const EXCLUDE_FLAGS = ['wrongProduction', 'wrongShow', 'isRoundupArticle', 'unverifiableWebSearchRow'];
 
 function walk(dir, rel, out) {
-  for (const name of fs.readdirSync(dir)) {
+  let names;
+  try { names = fs.readdirSync(dir); } catch (e) { out.errors.push(`${rel || '.'}: ${e.code}`); return; }
+  for (const name of names) {
+    if (name === '.git' || name === 'node_modules') continue;
     const full = path.join(dir, name);
     let st;
-    try { st = fs.statSync(full); } catch { continue; }
+    try { st = fs.lstatSync(full); } catch { continue; }
+    if (st.isSymbolicLink()) continue;
     if (st.isDirectory()) walk(full, rel ? `${rel}/${name}` : name, out);
-    else if (name.endsWith('.json') && name !== 'failed-fetches.json') out.push([rel ? `${rel}/${name}` : name, full]);
+    else if (name.endsWith('.json') && name !== 'failed-fetches.json') out.files.push([rel ? `${rel}/${name}` : name, full]);
   }
 }
 
 function scan(dir) {
   const rows = [];
-  const files = [];
-  walk(dir, '', files);
+  const acc = { files: [], errors: [] };
+  walk(dir, '', acc);
+  const files = acc.files;
+  const errors = acc.errors;
   for (const [rel, full] of files) {
     let j;
-    try { j = JSON.parse(fs.readFileSync(full, 'utf8')); } catch { continue; }
+    try { j = JSON.parse(fs.readFileSync(full, 'utf8')); } catch (e) { errors.push(`${rel}: ${e.code || 'bad JSON'}`); continue; }
     const name = j && typeof j.criticName === 'string' ? j.criticName.trim() : '';
     if (!name || !CMS_ADMIN_HANDLE_RE.test(name)) continue;
     rows.push({
@@ -49,20 +55,23 @@ function scan(dir) {
       textLen: (j.fullText || '').length,
     });
   }
-  return { rows, total: files.length };
+  return { rows, total: files.length, errors };
 }
 
 function main() {
-  const maxArg = process.argv.slice(2).find(a => a.startsWith('--max='));
+  const args = process.argv.slice(2);
+  const maxArg = args.find(a => a === '--max' || a.startsWith('--max='));
+  if (maxArg && !/^--max=\d+$/.test(maxArg)) { console.error(`Invalid ${maxArg} (use --max=N)`); process.exit(2); }
   const dir = resolveReviewTextsDir();
   if (!dir || !fs.existsSync(dir)) { console.error('no review-texts corpus'); process.exit(2); }
-  const { rows, total } = scan(dir);
+  const { rows, total, errors } = scan(dir);
   if (total < 1000) { console.error(`corpus too small (${total} files)`); process.exit(2); }
   for (const r of rows) {
     console.log(`${r.pending ? 'PENDING' : 'LIVE   '} ${r.file} | ${r.criticName} | prior=${r.prior || '-'} | ${r.outlet || '-'} | excl=${r.excluded.join(',') || '-'} | len=${r.textLen} | ${r.url || '-'}`);
   }
   const live = rows.filter(r => !r.pending && !r.excluded.length);
   console.log(`\n${rows.length} admin-handle rows in ${total} files; ${live.length} live and not excluded; ${rows.filter(r => r.pending).length} pending.`);
+  if (errors.length) { console.error(`${errors.length} unreadable file(s), the count above may be low:\n${errors.slice(0, 20).join('\n')}`); process.exit(2); }
   if (maxArg) process.exit(live.length > Number(maxArg.slice(6)) ? 1 : 0);
 }
 
