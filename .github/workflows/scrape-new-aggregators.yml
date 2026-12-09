@@ -200,6 +200,10 @@ jobs:
           # arms the push-refusal sentinel on failure so a bad shows.json can
           # never reach the private repo.
           if node scripts/validate-data.js; then
+            # BRO-8338: validate passed, so any earlier "promotion failed validate-data" alert is over.
+            # The key carries the promoted ids, so clear by prefix (nothing else ever resolved it).
+            node scripts/lib/resolve-open-conditions.js regional-promotion:validate-failed: "validate-data passed" || echo "::warning::could not resolve stale validate-failed alerts"
+            git add data/audit/alert-ledger.json 2>/dev/null || true
             if [ -n "$IDS" ]; then
               echo "validate-data passed — same-run targeted review scrape"
               node scripts/scrape-playbill-verdict.js --shows="$IDS" || true
