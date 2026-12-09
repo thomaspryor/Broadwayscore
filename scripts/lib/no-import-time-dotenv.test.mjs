@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: requires send-morning-digest.js and the autonomous-* scripts, which read data/city-hubs.json at load. Runs in check-corpus-drift.yml (BRO-7101).
 // BRO-9102: a module that a test imports must not load .env into process.env at
 // require time. send-morning-digest.js did, so on the Mac (which has a real .env)
 // every test that imported it inherited APPROVAL_HMAC_SECRET and rendered signed
