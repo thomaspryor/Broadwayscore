@@ -511,13 +511,19 @@ function hardCutExcerpt(text, limit = EXCERPT_MAX_LENGTH) {
  */
 function repairStrayOpeningQuotes(text) {
   if (!text) return text;
-  return text.replace(/(^|[\s(\[])\u201d(?=[A-Za-z0-9\u2018'\u201c])/g, (m, pre, offset, whole) => {
-    // A real closer after a spaced gap (“Hello, ”World): an opener is still unclosed before it, so leave it.
-    const before = whole.slice(0, offset);
-    const opens = (before.match(/\u201c/g) || []).length;
-    const closes = (before.match(/\u201d/g) || []).length;
-    return opens > closes ? m : pre + '\u201c';
-  });
+  // Scan left to right on the OUTPUT so each balance check sees earlier repairs.
+  let out = '';
+  let last = 0;
+  const re = /(^|[\s(\[])\u201d(?=[A-Za-z0-9\u2018'\u201c])/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const sofar = out + text.slice(last, m.index);
+    const opens = (sofar.match(/\u201c/g) || []).length;
+    const closes = (sofar.match(/\u201d/g) || []).length;
+    out = sofar + m[1] + (opens > closes ? '\u201d' : '\u201c');
+    last = m.index + m[0].length;
+  }
+  return out + text.slice(last);
 }
 
 function normalizeQuoteWrapping(text) {

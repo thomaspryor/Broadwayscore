@@ -959,7 +959,7 @@ function selectBestExcerpt(data, showTitle) {
     }
     // BRO-9064: a candidate that opens inside a quotation ("... back?\u201d That's one of the questions ...") is a cut
     // sentence, not a quote. Stray closing marks typed as openers are repaired first; what still starts inside is deferred (a last resort, never a first choice).
-    excerpt = repairStrayOpeningQuotes(excerpt);
+    excerpt = repairStrayOpeningQuotes(decodeHtmlEntities(excerpt));
     if (startsInsideQuotationShipped(excerpt)) {
       deferred.push({ rank, excerpt: hardCutExcerpt(excerpt), reason: 'starts-inside-quotation', source });
       return null;

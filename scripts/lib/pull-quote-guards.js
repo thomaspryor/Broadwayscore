@@ -1621,7 +1621,7 @@ function pickExcerptCandidate({ accepted = null, deferred = [], rawSourceRank = 
 // 'source-truncated' (BRO-6631) is deliberately NOT fallback-only: a clipped
 // curated blurb still beats a raw body slice, but loses to any complete
 // critic sentence that was only hedge- or contiguity-deferred (tier below).
-const FALLBACK_ONLY_REASONS = new Set(['lowercase-fragment', 'overlong', 'sentiment-mismatch', 'page-chrome', 'parenthetical-aside']);
+const FALLBACK_ONLY_REASONS = new Set(['lowercase-fragment', 'overlong', 'sentiment-mismatch', 'page-chrome', 'parenthetical-aside', 'starts-inside-quotation']);
 // When nothing was accepted: lower tier wins, then source rank.
 // 'parenthetical-aside' (BRO-7675) ranks last: an aside is never the verdict.
 const DEFERRAL_REASON_TIER = { overlong: 1, 'non-contiguous': 2, 'source-truncated': 2.5, 'sentiment-mismatch': 3, 'page-chrome': 4, 'parenthetical-aside': 5 };
