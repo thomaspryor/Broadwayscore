@@ -491,8 +491,9 @@ function validateNoDuplicates(shows) {
   // (wanted-2022 listed a 1928 play's cast, reader report #1186). Blocking since BRO-7302 (0 hits over
   // a week of clean runs); writer-side guards (ibdb-year-guard.js) are the prevention, this is the net.
   const { badIbdb, disjointCast } = findWrongProductionShows(shows);
-  if (badIbdb.length > 0) error(`${badIbdb.length} show(s) carry an ibdbUrl for a different/older production: ${badIbdb.slice(0, 8).map(x => `${x.show.id} (${x.why})`).join(', ')}`);
-  else ok('No ibdbUrl points at an older production');
+  // One error per show with the id in parentheses, so the discovery set-diff attributes each to its show.
+  for (const x of badIbdb) error(`Show "${x.show.title}" (${x.show.id}): ibdbUrl points at a different/older production (${x.why})`);
+  if (badIbdb.length === 0) ok('No ibdbUrl points at an older production');
   // Work identity (BRO-7429). A title is not a work: a row with no writers and no workKey beside a
   // same-title musical/play sibling that lists writers (the Galileo shape) is listed under the
   // sibling's Other Productions. Advisory first (CLAUDE.md §19), scoped to rows discovered on or after
@@ -509,8 +510,8 @@ function validateNoDuplicates(shows) {
     if (indistinct.length > 0) warn(`${indistinct.length} new show(s) cannot be told apart from a same-title musical/play (no writers, no workKey): ${indistinct.slice(0, 8).map(x => `${x.s.id} vs ${x.sib}`).join(', ')}. Add creativeTeam writers (cited), workKey or sameWorkAs.`);
     else ok('No new same-title row is indistinguishable from a different kind of work');
   }
-  if (disjointCast.length > 0) error(`${disjointCast.length} show(s) have a cast array with zero overlap with their Playbill castBilling (wrong-production cast): ${disjointCast.slice(0, 8).map(s => s.id).join(', ')}`);
-  else ok('Every cast array overlaps its Playbill billing');
+  for (const s of disjointCast) error(`Show "${s.title}" (${s.id}): cast array has zero overlap with its Playbill castBilling (wrong-production cast)`);
+  if (disjointCast.length === 0) ok('Every cast array overlaps its Playbill billing');
 
   // Market-specific slug validation
   const weShowsMissing = shows.filter(s => s.category === 'west-end' && !s.slug.includes('west-end'));
