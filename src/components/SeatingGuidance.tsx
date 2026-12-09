@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { SeatingSection, SeatingVerdict, SeatingPriceTier } from '@/lib/data-types';
 
 interface SeatingGuidanceProps {
@@ -87,6 +87,7 @@ function SectionRow({
   startOpen?: boolean;
 }) {
   const [open, setOpen] = useState(startOpen);
+  const panelId = useId();
 
   const priceLabel = section.priceTier ? PRICE_TIER_LABEL[section.priceTier] : null;
   const nameClass = isHero ? 'text-base font-bold text-white' : 'text-sm font-semibold text-gray-100';
@@ -183,6 +184,7 @@ function SectionRow({
         onClick={() => hasExpandContent && setOpen((v) => !v)}
         className={`w-full text-left ${hasExpandContent ? 'cursor-pointer' : 'cursor-default'}`}
         aria-expanded={hasExpandContent ? open : undefined}
+        aria-controls={hasExpandContent ? panelId : undefined}
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap leading-tight min-w-0">
@@ -204,8 +206,8 @@ function SectionRow({
         )}
       </button>
 
-      {open && (
-        <div className="mt-2.5 space-y-2 border-t border-white/5 pt-2.5">
+      {hasExpandContent && (
+        <div id={panelId} hidden={!open} className="mt-2.5 space-y-2 border-t border-white/5 pt-2.5">
           {section.rationale && (
             <p className="text-sm text-gray-300 leading-relaxed">{section.rationale}</p>
           )}
@@ -250,6 +252,7 @@ function SectionRow({
 
 export default function SeatingGuidance({ sections, bestSeats: _bestSeats, compactRationale = false }: SeatingGuidanceProps) {
   const [expanded, setExpanded] = useState(false);
+  const solidsId = useId();
 
   const validSections = (sections ?? []).filter(isValidSection);
   if (!validSections.length) return null;
@@ -260,7 +263,6 @@ export default function SeatingGuidance({ sections, bestSeats: _bestSeats, compa
   const solidsExclValue = validSections.filter((s) => s.verdict === 'solid' && s !== valuePickSection);
 
   const shouldCollapseSolids = solidsExclValue.length > 2;
-  const visibleSolids = shouldCollapseSolids && !expanded ? [] : solidsExclValue;
   const hiddenSolidCount = shouldCollapseSolids && !expanded ? solidsExclValue.length : 0;
 
   const heroRow = valuePickSection ?? sweetSpots[0] ?? validSections[0];
@@ -286,9 +288,12 @@ export default function SeatingGuidance({ sections, bestSeats: _bestSeats, compa
         <SectionRow key={`sk-${i}`} section={s} compactRationale={compactRationale} />
       ))}
 
-      {visibleSolids.map((s, i) => (
-        <SectionRow key={`so-${i}`} section={s} compactRationale={compactRationale} />
-      ))}
+      {/* Always rendered so the extra sections are in the static HTML (BRO-9036); hidden until asked for. */}
+      <div id={solidsId} hidden={shouldCollapseSolids && !expanded}>
+        {solidsExclValue.map((s, i) => (
+          <SectionRow key={`so-${i}`} section={s} compactRationale={compactRationale} />
+        ))}
+      </div>
 
       {hiddenSolidCount > 0 && (
         <button
@@ -296,6 +301,7 @@ export default function SeatingGuidance({ sections, bestSeats: _bestSeats, compa
           onClick={() => setExpanded(true)}
           className="mt-3 text-xs text-brand hover:text-brand-light underline decoration-dotted underline-offset-2"
           aria-expanded={expanded}
+          aria-controls={solidsId}
         >
           Show {hiddenSolidCount} more good seat{hiddenSolidCount === 1 ? '' : 's'}
         </button>
