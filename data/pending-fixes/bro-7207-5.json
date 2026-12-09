@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7207-5",
   "planId": "d66653e2-7259-4280-bfd3-1ea1c95a9852",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T08:23:11.533Z",
   "submitter": {
     "name": null,
@@ -76,5 +76,45 @@
         "description": "Phil Willmott's review is dated 31 May 2018 (NT Olivier 2018 run); it belongs on translations-west-end-2018, not the 2019 return"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T09:54:24.476Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "east-is-east-west-end-2021/london-box-office--phil-willmott.json wrongProduction: null -> true (retracted wrongProductionAutoCleared, wrongProductionAutoClearedAt)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "east-is-east-west-end-2021/london-box-office--phil-willmott.json wrongProductionReason: null -> \"review dated 22 Oct 2014, Trafalgar Studios (Whitehall) run; show is the 2021 NT Lyttelton production. Was flipping back on via the UK-URL auto-clear because publishDate is empty (BRO-7207)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jerker-off-west-end-2026/boxofficeradio--unknown.json wrongProduction: null -> true (retracted wrongProductionAutoCleared, wrongProductionAutoClearedAt)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jerker-off-west-end-2026/boxofficeradio--unknown.json wrongProductionReason: null -> \"review dated 9 Jul 2024 (earlier run); show opened 2026-09-30 with no priorRuns. Was flipping back on via the UK-URL auto-clear because publishDate is empty (BRO-7207)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-virtuous-burglar-off-west-end-2026/broadway-baby--unknown.json wrongProduction: null -> true (retracted wrongProductionAutoCleared, wrongProductionAutoClearedAt)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-virtuous-burglar-off-west-end-2026/broadway-baby--unknown.json wrongProductionReason: null -> \"Edinburgh Fringe 2014 student production (Paradise in Augustines, 5-9 Aug 2014); show is the 2026 Riverside Studios run (BRO-7207)\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved translations-west-end-2019/london-box-office--phil-willmott.json → translations-west-end-2018/london-box-office--phil-willmott.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
