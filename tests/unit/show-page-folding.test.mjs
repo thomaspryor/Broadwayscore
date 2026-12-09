@@ -9,7 +9,7 @@ const read = (p) => fs.readFileSync(new URL(`../../${p}`, import.meta.url), 'utf
 
 test('theater summary is clamped to three lines until "Show more"', () => {
   const src = read('src/components/TheaterScorecardCard.tsx');
-  assert.match(src, /expanded \? '' : 'line-clamp-3'/);
+  assert.match(src, /expanded \? '' : 'line-clamp-3( break-words)?'/);
   assert.match(src, /<ShowMoreButton[\s\S]*?testId="theater-scorecard-toggle"/);
 });
 
@@ -31,7 +31,7 @@ test('discount details stay in the static HTML and long times are never clipped 
   const src = read('src/components/LotteryRushCard.tsx');
   assert.doesNotMatch(src, /\{open && hasDetails && \(/, 'details must render always (hidden), not only when open: SEO + find-in-page');
   assert.match(src, /hidden=\{!open\}/);
-  assert.match(src, /open \|\| !hasDetails \? '' : 'line-clamp-2'/, 'time may clamp only when a Details toggle exists to reveal it');
+  assert.match(src, /open \|\| !hasDetails \? '' : 'line-clamp-2( break-words)?'/, 'time may clamp only when a Details toggle exists to reveal it');
   assert.match(src, /aria-controls=\{detailsId\}/);
 });
 
