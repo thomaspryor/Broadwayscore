@@ -38,6 +38,19 @@ test('two-word protagonist-style titles are NOT excluded (Space Dogs class)', ()
   }
 });
 
+test('BRO-6724: real productions the corpus audit flagged are no longer excluded by bare substrings', () => {
+  const real = [
+    'Meet the Cartozians',
+    'Celebration of San Diego Playwrights',
+  ];
+  for (const title of real) {
+    assert.equal(shouldExcludeVenueShow(title), false, `"${title}" must not be excluded`);
+  }
+  for (const noise of ['Meet the Cast Evening', 'Work in Progress Showing']) {
+    assert.equal(shouldExcludeVenueShow(noise), true, `"${noise}" must still be excluded`);
+  }
+});
+
 test('genuine non-show venue-page noise is still excluded', () => {
   const noise = [
     'Big Finish: A Celebration of Shaiman & Wittman',

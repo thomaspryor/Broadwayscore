@@ -219,7 +219,10 @@ const NON_THEATER_PATTERNS = [
   'royal opera', 'opera house', // London opera
   'selected shorts', 'book club', 'in conversation with',
   'nt live:', 'london\'s west end:',
-  'dance company', 'dance +', 'ballet',
+  // NOT bare 'ballet' (BRO-6724: matched the plays "Ballet Shoes" and "The Magnolia
+  // Ballet"). Named companies and venues carry the real dance listings.
+  'dance company', 'dance +', 'ballet company', 'ballet theatre', 'ballet theater',
+  'national ballet', 'royal ballet', 'city ballet', 'american ballet', 'state ballet',
   'lottery', 'accessible lottery',
   'meet the music', 'lyrics & lyricists',
   'uptown showdown', 'amateur night',
@@ -237,14 +240,19 @@ const NON_THEATER_PATTERNS = [
   // so no title-substring gate is needed for that source. No historical log
   // of the noise titles this bare token was originally added to catch
   // exists, so it's removed rather than replaced with a guessed list.
-  'in concert', 'concert performance',
+  // 'in concert' lives in NON_THEATRE_TITLE_RE (applied alongside this list on every
+  // path); a bare substring here also matched the staged "Jekyll and Hyde in Concert"
+  // in the corpus audit (BRO-6724).
+  'concert performance',
   'company xiv', // burlesque/cabaret company
   'rakugo', // Japanese storytelling
   'museum of', 'exhibit', 'exhibition', // museums/exhibits, not shows
   'immersive experience', // non-theatrical experiences
   'game show', 'gameshow', 'punishment game', // game shows (BATSU etc.)
   'jazz at lincoln center', // jazz concerts, not theater
-  'convention', 'festival of', // festivals/conventions (Breakin' Convention etc.)
+  // BRO-6724: bare 'convention' hit "Our Lady of the San Diego Convention Center" and
+  // bare 'festival of' hit "Lamb's Festival of Christmas" (both real productions).
+  "breakin' convention", 'fan convention', 'comic convention', 'festival of lights',
   // Non-profit OB venue page noise: galas, fundraisers, readings, education
   // programs. Use multi-word phrases only — a plain 'gala' substring
   // matches "Via Galactica" (1972 Broadway show) via " gala" → " gala"-ctica.
@@ -1409,14 +1417,18 @@ const VENUE_PAGE_EXCLUDE_PATTERNS = [
   // NOT bare 'tour' alone (false-positive: "Armory Public Tours",
   // "September L. Davis: The Apology Tour" — corpus-audited, task BRO-181).
   // 'walking tour' above already covers the literal backstage-tour case.
-  'work in progress', 'scratch night', 'open mic', 'poetry slam',
+  // BRO-6724: bare 'work in progress' hit "Aasif Mandvi: A Work in Progress" (a real
+  // show); the junk shapes are the hyphenated and showing/night forms.
+  'work-in-progress', 'work in progress showing', 'work in progress night', 'scratch night', 'open mic', 'poetry slam',
   // Bare 'gala' substring-matches "Via Galactica" (1972 Broadway show) — use the
   // multi-word variants, matching the NON_THEATER_PATTERNS precedent above.
   'fundraiser', 'spring gala', 'annual gala', 'gala benefit', 'gala fundraiser',
-  'in conversation', 'q&a', 'meet the',
+  // BRO-6724: bare 'meet the' hit the play "Meet the Cartozians".
+  'in conversation', 'q&a', 'meet the cast', 'meet the company', 'meet the artist', 'meet the director',
   // Other Palace Studio one-night tribute concerts ("Big Finish: A Celebration of
   // Shaiman & Wittman", "Songs from the Musicals") — concerts, not productions.
-  'celebration of', 'songs from the musicals',
+  // BRO-6724: bare 'celebration of' hit "Celebration of San Diego Playwrights".
+  'a celebration of', 'songs from the musicals',
   // Orange Tree non-production listings (seminars, youth programmes, cinema
   // screenings, concerts). Corpus-audited 2026-07-31: zero title collisions.
   'saturday seminar', 'holiday club', 'young company', 'young creatives',
