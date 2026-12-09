@@ -66,6 +66,6 @@ export function resetReplaceLocationSearchLimiter() {
  */
 export function replaceLocationSearch(url: string) {
   // Rate-capped by safeReplaceState; a write that would not change the address bar is skipped.
-  if (!safeReplaceState(url, {}) && isSameLocation(url, window.location.href)) return;
-  window.dispatchEvent(new Event(CHANGE_EVENT));
+  // A held write dispatches CHANGE_EVENT itself when it lands.
+  if (safeReplaceState(url, {})) window.dispatchEvent(new Event(CHANGE_EVENT));
 }

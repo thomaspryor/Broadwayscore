@@ -108,7 +108,7 @@ test('a write held past the cap is flushed later, wakes subscribers, and is drop
   }
 });
 
-test('immediate writes bypass the cap, and a held write is dropped on same-path navigation', () => {
+test('immediate writes bypass the cap (credential cleanup cannot wait)', () => {
   const { JSDOM } = require('jsdom');
   const dom = new JSDOM('', { url: 'http://localhost/nvp?a=1' });
   globalThis.window = dom.window;
