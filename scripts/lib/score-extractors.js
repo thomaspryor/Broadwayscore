@@ -1504,6 +1504,24 @@ function extractLeadEmojiStars(text) {
   const runs = [...lead.matchAll(re)];
   if (runs.length !== 1) return null;
   const run = runs[0];
+  // BRO-8985: the WordPress/Jetpack rating block prints whole emoji stars
+  // then its own label, "⭐ ⭐ ⭐ ⭐ Rating: 3.5 out of 5." The half star is an
+  // image, so counting emoji read 3.5 as 4 (and 4.5 as 5): Lilithia's Elf
+  // (3.5, "one of the worst") was stored as 4/5. The printed label wins.
+  const emojiCount = (run[0].match(/⭐/gu) || []).length;
+  const label = /^\s*Rating:\s*(\d(?:\.5)?)\s*out\s+of\s+5(?:\.0)?(?![\d.]*\d)/i.exec(String(text).slice(run.index + run[0].length, run.index + run[0].length + 60));
+  if (label && emojiCount >= 2 && emojiCount <= 5) {
+    const rating = Number(label[1]);
+    // The half star is an image, so the label is the emoji count or half a star
+    // under it; a label that disagrees with the stars is not this block.
+    if (rating >= 0.5 && rating <= 5 && Math.abs(rating - emojiCount) <= 0.5) {
+      return {
+        originalScore: `${rating}/5 stars`,
+        normalizedScore: starsToNumeric(rating, 5),
+        source: 'unicode-stars',
+      };
+    }
+  }
   let count = (run[0].match(/⭐/gu) || []).length;
   if (count === 1) {
     const num = /^\s*([1-5])(?:\.0)?\s*(?:\/\s*5\s*)?stars?\b/i.exec(lead.slice(run.index + run[0].length));
