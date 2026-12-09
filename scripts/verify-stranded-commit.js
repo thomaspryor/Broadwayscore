@@ -19,6 +19,7 @@
 
 const fs = require('fs');
 const { spawnSync } = require('child_process');
+require('./lib/cli-help').exitOnHelp(module);
 const { testsForPaths } = require('./lib/stranded-commit-tests');
 
 function changedPaths(spec, run = spawnSync) {
