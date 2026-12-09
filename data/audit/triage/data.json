@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-08T13:18:55.624Z",
+  "lastChecked": "2026-12-09T14:20:25.110Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Data: UK regional opening dates",
-      "status": "pass",
-      "message": "No UK regional opening date sits after its earliest review"
+      "status": "warn",
+      "message": "1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026)."
     },
     {
       "name": "Data: OB shows no closing signal can detect",
@@ -84,7 +84,7 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "3 of 381 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8678 Pull quotes: 23 reviews whose LLM quote was rejected too-long ship a fallback line (Inter Alia Talkin' Broadway showed plot summary)"
+      "message": "5 of 368 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8835 Landed changes without run proof"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
@@ -94,22 +94,22 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 87 review(s) with no usable text, 36 rejected although verified as a review, 23 never scored; 18 with a blocked URL (0 published on the site), across 833 current shows"
+      "message": "Unexplained: 2 review(s) with no usable text, 1 rejected although verified as a review, 0 never scored; 19 with a blocked URL (0 published on the site), across 835 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (53695 checked)"
+      "message": "No published review score contradicts the critic's rating (53793 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "1 early publish date(s) awaiting recheck (limit 40); 266 already attempted and not yet confirmed"
+      "message": "7 early publish date(s) awaiting recheck (limit 40); 265 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "warn",
-      "message": "1 unexplained approved-fix drift(s) across 5540 files with approvals"
+      "message": "1 unexplained approved-fix drift(s) across 5817 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -119,12 +119,12 @@
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 595 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 589 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
       "status": "warn",
-      "message": "1 aggregator-reviewed show(s) not in the catalogue. Oldest: \"Donna Vivino-Led KILGALLEN is Now Playing\" (bww-roundup — missing 0d)"
+      "message": "1 aggregator-reviewed show(s) not in the catalogue. Oldest: \"Donna Vivino-Led KILGALLEN is Now Playing\" (bww-roundup — missing 1d)"
     }
   ]
 }
