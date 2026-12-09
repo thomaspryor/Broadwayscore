@@ -7,15 +7,15 @@
  * plan can be written per outlet.
  *
  * Usage:
- *   node scripts/audit-cms-handle-critics.js             # report, exit 0
- *   node scripts/audit-cms-handle-critics.js --max=N     # exit 1 when live (non-_pending, not excluded) rows > N
+ *   node scripts/lib/audit-cms-handle-critics.js             # report, exit 0
+ *   node scripts/lib/audit-cms-handle-critics.js --max=N     # exit 1 when live (non-_pending, not excluded) rows > N
  */
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
-const { CMS_ADMIN_HANDLE_RE } = require('./lib/byline-recovery');
-const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
+const { CMS_ADMIN_HANDLE_RE } = require('./byline-recovery');
+const { resolveReviewTextsDir } = require('./review-texts-dir');
 
 const EXCLUDE_FLAGS = ['wrongProduction', 'wrongShow', 'isRoundupArticle', 'unverifiableWebSearchRow'];
 

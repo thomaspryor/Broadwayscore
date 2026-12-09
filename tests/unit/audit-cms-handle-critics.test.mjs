@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
-const { scan } = require('../../scripts/audit-cms-handle-critics.js');
+const { scan } = require('../../scripts/lib/audit-cms-handle-critics.js');
 
 function fixture(rows) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cms-handle-'));
