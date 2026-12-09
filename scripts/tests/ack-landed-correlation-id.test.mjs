@@ -164,3 +164,16 @@ test('idempotency: a landed-acked row from a correlationId-scoped ack carries th
   assert.equal(second.ok, false);
   assert.match(second.refusals.join('\n'), /already landed-acked.*do not double-ack/);
 });
+
+// BRO-3094: prune-close-confirmed follows prune-closed; it must not make the
+// newest row look non-terminal and block the ack.
+test('ledgerPrecondition: prune-close-confirmed as newest row is still ackable', async () => {
+  const core = await import('../lib/ack-landed-core.js');
+  const rows = [
+    { ts: '2026-12-01T00:00:00.000Z', event: 'launch', taskId: 'T', workspaceRef: 'workspace:9' },
+    { ts: '2026-12-01T00:05:00.000Z', event: 'prune-closed', taskId: 'T', workspaceRef: 'workspace:9' },
+    { ts: '2026-12-01T00:05:01.000Z', event: 'prune-close-confirmed', taskId: 'T', workspaceRef: 'workspace:9' },
+  ];
+  const r = (core.ledgerPrecondition || core.default?.ledgerPrecondition)(rows);
+  assert.deepEqual(r.refusals, []);
+});

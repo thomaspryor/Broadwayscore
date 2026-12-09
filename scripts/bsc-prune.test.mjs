@@ -200,6 +200,7 @@ test('prune-close-confirmed is written only for tabs pruneDone actually closed',
       { event: 'launch', taskId: '12', subject: 'still working', workspaceRef: 'workspace:2', ts: '2026-12-01T00:00:00.000Z' },
     ],
     appendLedgerEntry: (e) => appended.push(e),
+    acquireRunLock: () => true, releaseRunLock: () => {},
   };
   const origLog = console.log;
   console.log = () => {};
@@ -210,6 +211,33 @@ test('prune-close-confirmed is written only for tabs pruneDone actually closed',
   assert.equal(confirmed.length, 1);
   assert.equal(confirmed[0].workspaceRef, 'workspace:1');
   assert.equal(confirmed[0].taskId, '11');
+});
+
+// Delayed close: the tab was skipped on an earlier tick (prune-closed already
+// on the ledger, so no new attempt row) and closes now. It must still be confirmed.
+test('prune-close-confirmed is written when a previously skipped tab closes on a later tick', () => {
+  const ws = { ref: 'workspace:5', title: '✅ later close' };
+  const appended = [];
+  const deps = {
+    cmuxAvailable: () => true,
+    listWorkspaces: () => [ws],
+    pruneDone: () => ({ closed: [ws], skipped: [] }),
+    isDoneTitle: t => t.startsWith('✅'),
+    claudeAliveIn: () => false,
+    readLedgerEntries: () => [
+      { event: 'launch', taskId: '55', subject: 'later close', workspaceRef: 'workspace:5', ts: '2026-12-01T00:00:00.000Z' },
+      { event: 'prune-closed', taskId: '55', subject: 'later close', workspaceRef: 'workspace:5', ts: '2026-12-01T00:05:00.000Z' },
+    ],
+    appendLedgerEntry: (e) => appended.push(e),
+    acquireRunLock: () => true, releaseRunLock: () => {},
+  };
+  const origLog = console.log;
+  console.log = () => {};
+  try { main([], deps); } finally { console.log = origLog; }
+  assert.equal(appended.filter(e => e.event === 'prune-closed').length, 0);
+  const confirmed = appended.filter(e => e.event === 'prune-close-confirmed');
+  assert.equal(confirmed.length, 1);
+  assert.equal(confirmed[0].taskId, '55');
 });
 
 // Belt-and-suspenders: actually run the real CLI. If the --help guard were

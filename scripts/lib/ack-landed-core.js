@@ -67,7 +67,7 @@ function messageNamesRef(message, ref) {
 // ackable; see isAckableAbandon.
 const ACKABLE_TERMINAL_EVENTS = new Set([
   'job-stopped-short', 'job-stranded', 'job-blocked', 'job-failed',
-  'job-orphaned', 'prune-closed', 'dead', 'vanished', 'watchdog-park',
+  'job-orphaned', 'prune-closed', 'prune-close-confirmed', 'dead', 'vanished', 'watchdog-park',
 ]);
 // Reasons bsc-runner.js writes on job-abandoned when THIS attempt never ran
 // for an infra reason. Anything else (a lease holder) stays unackable. The
