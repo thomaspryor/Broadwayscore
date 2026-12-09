@@ -53,7 +53,7 @@ function competitorHtml(report, now = Date.now()) {
     return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN;
   };
   const old = pages.filter((p) => !p.error && !p.baselineStarted && now - baselineAt(p) > OLD_BASELINE_MS);
-  if (old.length) notes.push(`Compared with an older copy for ${old.map((p) => p.competitor || p.slug).join(', ')}, so some changes may be more than a week old.`);
+  if (old.length) notes.push(`Compared with an older copy for ${[...new Set(old.map((p) => p.competitor || p.slug))].join(', ')}, so some changes may be more than a week old.`);
   const partial = notes.join(' ');
   const changes = Array.isArray(a.changes) ? a.changes : [];
   if (!changes.length) return grayLine(`No meaningful competitor changes this week.${partial ? ' ' + partial : ''}`);

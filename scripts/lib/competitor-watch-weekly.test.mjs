@@ -105,6 +105,9 @@ test('a comparison against an old copy says the changes may be older than a week
   assert.match(wayback, /older copy/);
   const weekOld = competitorHtml({ pages: [page({ baselineCapturedAt: '2026-12-07T16:00:00Z' })], analysis: { changes: [] } }, now);
   assert.ok(!weekOld.includes('older copy'));
+  // two pages of one competitor name it once (live run 48193909251 printed "Show-Score, Show-Score")
+  const twoPages = competitorHtml({ pages: [page({ slug: 'a', baselineTimestamp: '20261101120000' }), page({ slug: 'b', baselineTimestamp: '20261101120000' })], analysis: { changes: [] } }, now);
+  assert.match(twoPages, /older copy for Show-Score, so/);
 });
 
 test('a page with no baseline starts one instead of failing every week (source guard)', () => {
