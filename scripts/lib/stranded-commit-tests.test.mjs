@@ -38,5 +38,19 @@ test('a changed test file runs itself; a deleted one is not unmapped code', () =
 test('live-world probe tests are never mapped (red by design); their script reads as unmapped', () => {
   const r = testsForPaths(['scripts/verify-we-backfill.js', 'scripts/_skip-verify-we-backfill.test.mjs'], { exists: () => true, listDir: () => [] });
   assert.deepEqual(r.tests, []);
-  assert.deepEqual(r.unmapped, ['scripts/verify-we-backfill.js']);
+  assert.deepEqual(r.unmapped.sort(), ['scripts/_skip-verify-we-backfill.test.mjs', 'scripts/verify-we-backfill.js']);
+});
+
+test('unknown config paths read as unverified, not silently fine; docs and data are skipped', () => {
+  const r = testsForPaths(['tailwind.config.ts', '.github/actions/x/action.yml', 'README.md', 'data/shows.json'], { exists: () => false, listDir: () => [] });
+  assert.deepEqual(r.unmapped, ['tailwind.config.ts', '.github/actions/x/action.yml']);
+});
+
+test('a quarantined tests/unit test is never mapped to a lib file', () => {
+  const { TESTS_UNIT_QUARANTINE } = require('./unit-test-collection');
+  const q = [...TESTS_UNIT_QUARANTINE.keys()].find((k) => /^tests\/unit\//.test(k));
+  assert.ok(q, 'fixture: a quarantined tests/unit entry exists');
+  const base = q.split('/').pop().replace(/\.test\..*$/, '');
+  const r = testsForPaths([`scripts/lib/${base}.js`], { exists: () => false, listDir: (d) => (d === 'tests/unit' ? [q.split('/').pop()] : []) });
+  assert.deepEqual(r.tests, []);
 });

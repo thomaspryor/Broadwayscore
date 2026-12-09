@@ -19,11 +19,14 @@
 'use strict';
 
 const path = require('path');
+const { exclusionReason } = require('./unit-test-collection');
 
 const TEST_RE = /\.test\.(?:mjs|js|cjs)$/;
-const CODE_RE = /^(?:src\/|tests\/|scripts\/|\.claude\/hooks\/|supabase\/|\.github\/workflows\/|package\.json$|next\.config\.js$|tsconfig\.json$)/;
-// Live-world probes (RECHECK-AFTER / acceptance): red by design, kept out of the unit batch (unit-test-collection.js).
-const PROBE_RE = /^scripts\/(?:_skip-|verify-)[^/]*\.test\./;
+// Anything that is not data/docs/an asset is code: an unknown path (tailwind.config.*, .github/actions/**) must read
+// as unverified, never as silently fine.
+const NON_CODE_EXT_RE = /\.(?:md|txt|png|jpe?g|gif|svg|ico|webp|woff2?|csv|lock)$/i;
+// The repo's own rule for what the unit batch skips: live-world probes, quarantined tests (unit-test-collection.js).
+const skippedByCollection = (rel) => exclusionReason(rel) !== null;
 const DATA_ONLY_RE = /^(?:data\/|public\/data\/|cloud-memory\/|memory\/|docs\/)/;
 
 /**
@@ -35,11 +38,13 @@ function testsForPaths(changed, fsx) {
   const tests = new Set();
   const unmapped = [];
   for (const p of changed) {
-    if (DATA_ONLY_RE.test(p) || !CODE_RE.test(p)) continue;
+    if (DATA_ONLY_RE.test(p) || NON_CODE_EXT_RE.test(p)) continue;
     let mapped = false;
     if (TEST_RE.test(p)) {
-      if (fsx.exists(p) && !PROBE_RE.test(p)) tests.add(p);
-      continue; // a deleted test maps to nothing and is not "unmapped code"
+      if (!fsx.exists(p)) continue; // deleted test: nothing to run
+      if (skippedByCollection(p)) unmapped.push(p); // a probe/quarantined test is not run here, and must not read as verified
+      else tests.add(p);
+      continue;
     }
     if (p.startsWith('.github/workflows/')) {
       for (const f of fsx.listDir('tests/unit')) if (/^workflow-.*\.test\.mjs$/.test(f)) { tests.add(`tests/unit/${f}`); mapped = true; }
@@ -48,15 +53,15 @@ function testsForPaths(changed, fsx) {
       const name = path.posix.basename(p).replace(/\.(?:js|mjs|cjs)$/, '');
       for (const ext of ['js', 'mjs', 'cjs']) {
         const t = `${dir}/${name}.test.${ext}`;
-        if (fsx.exists(t) && !PROBE_RE.test(t)) { tests.add(t); mapped = true; }
+        if (fsx.exists(t) && !skippedByCollection(t)) { tests.add(t); mapped = true; }
       }
       for (const f of fsx.listDir('tests/unit')) {
-        if (TEST_RE.test(f) && (f.startsWith(`${name}.`) || f.startsWith(`${name}-`))) { tests.add(`tests/unit/${f}`); mapped = true; }
+        if (TEST_RE.test(f) && !skippedByCollection(`tests/unit/${f}`) && (f.startsWith(`${name}.`) || f.startsWith(`${name}-`))) { tests.add(`tests/unit/${f}`); mapped = true; }
       }
     }
     if (!mapped) unmapped.push(p);
   }
-  return { tests: [...tests].sort(), unmapped };
+  return { tests: [...tests].sort(), unmapped: [...new Set(unmapped)] };
 }
 
 module.exports = { testsForPaths, TEST_RE };
