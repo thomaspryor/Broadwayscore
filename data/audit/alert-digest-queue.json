@@ -546,5 +546,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-09T23:08:24.113Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9104-cms-handle-audit",
+    "title": "Landing blocked: rebase red on land/bro-9104-cms-handle-audit",
+    "description": "land.yml did not land land/bro-9104-cms-handle-audit: the rebase gate went red at 78f56f4755. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-9104-cms-handle-audit @ 78f56f4755 (origin/land/bro-9104-cms-handle-audit) → origin/main @ eebecf31f1 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ eebecf31f1: Rebasing (1/4) Rebasing (2/4) Rebasing (3/4) error: could not apply 8b67f3278bd... health: raise health-check job timeout 392->396 for the BRO-9104 audit step (job-timeout-margin gate) hint: Resolve all Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48427388344",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9104-cms-handle-audit"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "78f56f47554b79c6750c9e54925529a06b26bffb"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48427388344"
+      }
+    ],
+    "queuedAt": "2026-12-09T23:29:58.422Z"
   }
 ]
