@@ -1,43 +1,30 @@
 {
-  "generatedAt": "2026-12-09T14:48:42.025Z",
+  "generatedAt": "2026-12-09T15:28:17.586Z",
   "workflow": "test.yml",
   "branch": "main",
-  "latestRunHeadSha": "cad29d1ad29f0b4817f100d34269c36489b34ff9",
-  "state": "RED",
-  "consecutiveFailures": 7,
-  "consecutiveSuccesses": 0,
-  "greenSince": null,
-  "greenForHours": null,
+  "latestRunHeadSha": "1072384ef1e138e1fe94ba5639e427417ba78cd1",
+  "state": "GREEN",
+  "consecutiveFailures": 0,
+  "consecutiveSuccesses": 1,
+  "greenSince": "2026-12-09T14:03:13Z",
+  "greenForHours": 1.4179405555555555,
   "greenDurationIsFloor": false,
-  "redSince": "2026-12-09T12:53:05Z",
-  "redForHours": 1.926951388888889,
+  "redSince": null,
+  "redForHours": null,
   "redDurationIsFloor": false,
-  "lastSuccessAt": "2026-12-09T12:45:40Z",
-  "latestFailedRunId": "48315006501",
-  "latestFailedRunUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48315006501",
-  "decidedRuns": 92,
+  "lastSuccessAt": "2026-12-09T14:03:13Z",
+  "latestFailedRunId": null,
+  "latestFailedRunUrl": null,
+  "decidedRuns": 90,
   "verdictLag": {
-    "verdictSha": "cad29d1ad29f0b4817f100d34269c36489b34ff9",
-    "verdictAt": "2026-12-09T13:40:58Z",
-    "verdictAgeHours": 1.1288958333333334,
-    "newerHeads": 8,
-    "runsInFlight": 8,
+    "verdictSha": "1072384ef1e138e1fe94ba5639e427417ba78cd1",
+    "verdictAt": "2026-12-09T14:03:13Z",
+    "verdictAgeHours": 1.4179405555555555,
+    "newerHeads": 10,
+    "runsInFlight": 10,
     "lagging": true
   },
-  "failingJobs": [
-    {
-      "name": "Lint Workflows",
-      "steps": [
-        "Audit — no submitter PII in committed data/audit files"
-      ]
-    },
-    {
-      "name": "Test Summary",
-      "steps": [
-        "Check results"
-      ]
-    }
-  ],
+  "failingJobs": [],
   "failingPaths": [],
-  "topFailingJob": "Lint Workflows"
+  "topFailingJob": null
 }
