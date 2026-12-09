@@ -1,0 +1,218 @@
+{
+  "issueNumber": "bro-6268-pn-d",
+  "planId": "25661243-d6a3-4de7-8396-e5efa0ad5aa9",
+  "status": "pending",
+  "createdAt": "2026-12-09T17:19:39.665Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-6268 option B: sourced West End press nights for 2010-11/2011-12 rows whose opening was a Theatricalia first performance, set d of 4",
+    "steps": [
+      "shows.json: gatz-west-end-2012.openingDate",
+      "shows.json: gatz-west-end-2012.openingDateSource",
+      "shows.json: the-last-of-the-haussmans-west-end-2012.openingDate",
+      "shows.json: the-last-of-the-haussmans-west-end-2012.openingDateSource",
+      "shows.json: a-walk-on-part-west-end-2012.openingDate",
+      "shows.json: a-walk-on-part-west-end-2012.openingDateSource",
+      "shows.json: chariots-of-fire-west-end-2012.openingDateSource",
+      "shows.json: spamalot-west-end-2012.openingDate",
+      "shows.json: spamalot-west-end-2012.openingDateSource",
+      "shows.json: the-curious-incident-of-the-dog-in-the-night-time-west-end-2012.openingDate",
+      "shows.json: the-curious-incident-of-the-dog-in-the-night-time-west-end-2012.openingDateSource",
+      "shows.json: london-road-west-end-2012.openingDateSource",
+      "shows.json: julius-caesar-west-end-2012.openingDate",
+      "shows.json: julius-caesar-west-end-2012.openingDateSource",
+      "shows.json: much-ado-about-nothing-west-end-2012.previewsStartDate",
+      "shows.json: much-ado-about-nothing-west-end-2012.openingDate",
+      "shows.json: much-ado-about-nothing-west-end-2012.closingDate",
+      "shows.json: much-ado-about-nothing-west-end-2012.season",
+      "shows.json: much-ado-about-nothing-west-end-2012.openingDateSource",
+      "shows.json: jumpy-west-end-2012.openingDateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "gatz-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-06-08",
+        "newValue": "2012-06-13",
+        "description": "shows.json: gatz-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "gatz-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-06-13 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: gatz-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-last-of-the-haussmans-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-06-12",
+        "newValue": "2012-06-19",
+        "description": "shows.json: the-last-of-the-haussmans-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-last-of-the-haussmans-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-06-19 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: the-last-of-the-haussmans-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-walk-on-part-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-06-19",
+        "newValue": "2012-06-26",
+        "description": "shows.json: a-walk-on-part-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-walk-on-part-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-06-26 (broadwayworld.com; BRO-6268)",
+        "description": "shows.json: a-walk-on-part-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "chariots-of-fire-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-07-03 (broadwayworld.com; BRO-6268)",
+        "description": "shows.json: chariots-of-fire-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spamalot-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-07-25",
+        "newValue": "2012-07-31",
+        "description": "shows.json: spamalot-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spamalot-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-07-31 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: spamalot-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-curious-incident-of-the-dog-in-the-night-time-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-07-30",
+        "newValue": "2012-08-02",
+        "description": "shows.json: the-curious-incident-of-the-dog-in-the-night-time-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-curious-incident-of-the-dog-in-the-night-time-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-08-02 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: the-curious-incident-of-the-dog-in-the-night-time-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "london-road-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-08-01 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: london-road-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "julius-caesar-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-08-08",
+        "newValue": "2012-08-15",
+        "description": "shows.json: julius-caesar-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "julius-caesar-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-08-15 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: julius-caesar-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "much-ado-about-nothing-west-end-2012",
+        "field": "previewsStartDate",
+        "oldValue": "2012-08-08",
+        "newValue": "2012-09-22",
+        "description": "shows.json: much-ado-about-nothing-west-end-2012.previewsStartDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "much-ado-about-nothing-west-end-2012",
+        "field": "openingDate",
+        "oldValue": "2012-08-08",
+        "newValue": "2012-09-27",
+        "description": "shows.json: much-ado-about-nothing-west-end-2012.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "much-ado-about-nothing-west-end-2012",
+        "field": "closingDate",
+        "oldValue": "2012-09-15",
+        "newValue": "2012-10-27",
+        "description": "shows.json: much-ado-about-nothing-west-end-2012.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "much-ado-about-nothing-west-end-2012",
+        "field": "season",
+        "oldValue": "2011-2012",
+        "newValue": "2012-2013",
+        "description": "shows.json: much-ado-about-nothing-west-end-2012.season"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "much-ado-about-nothing-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-09-27 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: much-ado-about-nothing-west-end-2012.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jumpy-west-end-2012",
+        "field": "openingDateSource",
+        "oldValue": "theatricalia-first-performance",
+        "newValue": "press night 2012-08-28 (whatsonstage.com; BRO-6268)",
+        "description": "shows.json: jumpy-west-end-2012.openingDateSource"
+      }
+    ]
+  }
+}
