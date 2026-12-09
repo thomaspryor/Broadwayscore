@@ -60,11 +60,16 @@ function dismissPaywallOverlaysInDocument(document) {
   if (document.documentElement) document.documentElement.style.overflow = '';
 
   // Expand "continue reading" / "read more" sections, but never follow a link.
+  // Same rule as scripts/lib/same-page-url.js pageKey (kept in step by the test).
+  const IGNORED_PARAM = /^(utm_.*|fbclid|gclid|mc_cid|mc_eid|ref|amp|page|output)$/i;
+  const pageKey = (u, base) => {
+    const p = new URL(u, base);
+    const q = Array.from(p.searchParams.entries()).filter((kv) => !IGNORED_PARAM.test(kv[0]))
+      .map((kv) => `${kv[0]}=${kv[1]}`).sort().join('&');
+    return `${p.origin.toLowerCase()}${p.pathname.replace(/\/+$/, '')}${q ? `?${q}` : ''}`;
+  };
   const here = (() => {
-    try {
-      const u = new URL(document.location.href);
-      return `${u.origin}${u.pathname.replace(/\/+$/, '')}`;
-    } catch (e) { return null; }
+    try { return pageKey(document.location.href); } catch (e) { return null; }
   })();
   const leavesPage = (el) => {
     const link = el.closest ? el.closest('a[href], area[href]') : null;
@@ -73,15 +78,15 @@ function dismissPaywallOverlaysInDocument(document) {
       const form = el.closest ? el.closest('form') : null;
       const tag = (el.tagName || '').toLowerCase();
       const type = (el.getAttribute && (el.getAttribute('type') || '')).toLowerCase();
-      if (form && (tag === 'input' || (tag === 'button' && (type === '' || type === 'submit')))) return true;
+      if (form && ((tag === 'input' && (type === 'submit' || type === 'image'))
+        || (tag === 'button' && (type === '' || type === 'submit')))) return true;
       return false;
     }
     const raw = (link.getAttribute('href') || '').trim();
     if (raw === '' || raw.startsWith('#') || /^javascript:/i.test(raw)) return false;
     if (!here) return true;
     try {
-      const t = new URL(raw, document.location.href);
-      return `${t.origin}${t.pathname.replace(/\/+$/, '')}` !== here;
+      return pageKey(raw, document.location.href) !== here;
     } catch (e) { return true; }
   };
   const expandButtons = document.querySelectorAll(

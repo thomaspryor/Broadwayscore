@@ -7,7 +7,7 @@
  * A Christmas Carol review (2026-11-25) then sat uncollected until a rebuild
  * cleared the flag. The writer now stamps _recreatedAfterDelete, which
  * committedHistoryFor honors. This test drives the real writer and then the
- * action's exact restore loop against the retired record as HEAD.
+ * restore-source lookup (committedHistoryFor) with the retired record as HEAD.
  *
  * Run: node --test tests/unit/superseded-slot-push-restore.test.mjs
  */
@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { createOrMergeReviewFile } = require('../../scripts/lib/review-file-writer.js');
 const { committedHistoryFor } = require('../../scripts/lib/rename-identity.js');
-const { PROTECTED_FIELDS, isIntentionalClear } = require('../../scripts/lib/review-write-guard.js');
+const { resolveModifyDelete } = require('../../scripts/lib/resolve-modify-delete.js');
 
 const SHOW = {
   id: 'a-christmas-carol-west-end-2026', title: 'A Christmas Carol', venue: 'The Old Vic',
@@ -39,19 +39,6 @@ const RETIRED = {
 };
 const NEW_URL = 'https://theatreandtonic.co.uk/blog/a-christmas-carol-the-old-vic-london-review-2026';
 
-// Mirror of .github/actions/push-review-texts/action.yml's restore decision.
-function pushRestore(local, head) {
-  const committed = committedHistoryFor(`${SHOW.id}/${FILE}`, local, () => head);
-  if (!committed) return [];
-  const isEmpty = (v) => v === undefined || v === null || (typeof v === 'string' && v.length === 0) || (Array.isArray(v) && v.length === 0);
-  const restored = [];
-  for (const f of PROTECTED_FIELDS) {
-    if (isEmpty(local[f]) && isIntentionalClear(f, local, committed)) continue;
-    if (!isEmpty(committed[f]) && isEmpty(local[f])) restored.push(f);
-  }
-  return restored;
-}
-
 test('replacement of a retired flagged slot is not re-flagged by the push restore', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-8349-'));
   const showDir = path.join(root, SHOW.id);
@@ -67,11 +54,22 @@ test('replacement of a retired flagged slot is not re-flagged by the push restor
     assert.equal(local.url, NEW_URL);
     assert.notEqual(local.wrongProduction, true);
     assert.ok(local._recreatedAfterDelete, 'supersede create must carry the recreate stamp');
-    const restored = pushRestore(local, RETIRED);
-    assert.deepEqual(restored.filter((f) => /^wrongProduction/.test(f)), [], `push restore re-applied ${restored.join(', ')}`);
+    // The push action and restore-protected-fields.js both take their restore
+    // source from committedHistoryFor: null means nothing is copied back.
+    assert.equal(committedHistoryFor(`${SHOW.id}/${FILE}`, local, () => RETIRED), null,
+      'push restore would read the retired record as this file\'s history');
     // Once committed, HEAD carries the same stamp and normal protection resumes.
     assert.equal(committedHistoryFor(`${SHOW.id}/${FILE}`, local, () => ({ ...local })) !== null, true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('modify/delete resolver keeps a stamp only while it is new relative to the base', () => {
+  const stamp = { fixId: 'flagged-slot-superseded', at: '2026-11-25T19:19:35.000Z' };
+  const rec = (extra) => JSON.stringify({ fullText: 'same text', _recreatedAfterDelete: stamp, ...extra });
+  // Fresh stamp (base is the retired record): keep.
+  assert.equal(resolveModifyDelete({ baseRaw: JSON.stringify(RETIRED), oursRaw: rec({}) }), 'keep');
+  // Stamp already committed, workflow only touched metadata, upstream deleted: the delete wins.
+  assert.equal(resolveModifyDelete({ baseRaw: rec({}), oursRaw: rec({ llmScore: 80 }) }), 'delete');
 });

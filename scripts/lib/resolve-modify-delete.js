@@ -62,8 +62,12 @@ function _fullText(raw) {
 function resolveModifyDelete({ baseRaw, oursRaw }) {
   // execute-approved-fix stamps a deliberate delete-then-rewrite
   // `_recreatedAfterDelete` (rename-identity.js): never discard that.
+  // Only a stamp NEW since the base counts (BRO-8349 review): an old stamp that
+  // was already committed would otherwise make every later workflow edit beat a
+  // deliberate upstream delete, forever.
   const o = _parse(oursRaw);
-  if (o && o._recreatedAfterDelete) return 'keep';
+  if (o && o._recreatedAfterDelete
+      && require('./rename-identity').recreatedSinceCommit(o, _parse(baseRaw))) return 'keep';
   const ours = _fullText(oursRaw);
   if (!_hasFullText(o) && !_hasFullText(_parse(baseRaw))) return 'skip';
   if (!ours) return 'delete';

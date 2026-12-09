@@ -20,7 +20,7 @@ import { JSDOM } from 'jsdom';
 
 const require = createRequire(import.meta.url);
 const { dismissPaywallOverlaysInDocument } = require('../../scripts/lib/dismiss-paywall-overlays.js');
-const { samePageUrl } = require('../../scripts/lib/same-page-url.js');
+const { samePageUrl, pageKey } = require('../../scripts/lib/same-page-url.js');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 const BRIDGE_URL = 'https://theatreandtonic.co.uk/blog/the-bridge-bush-theatre-london-review';
@@ -47,7 +47,9 @@ function bridgeDom() {
     <button class="article-expand-button" id="same-page-button">Continue</button>
     <a href="#more" class="continue-reading-toggle" id="hash-link">Continue reading</a>
     <a href="${BRIDGE_URL}/" class="read-more-inline" id="self-link">Read more</a>
-    <form action="/subscribe"><button class="expand-form">Expand</button></form>
+    <form action="/subscribe"><button class="expand-form">Expand</button>
+      <input type="button" class="read-more-input" id="input-button" value="More"></form>
+    <a href="${BRIDGE_URL}?utm_source=x" class="read-more-tracked" id="tracked-self">More</a>
   </body></html>`;
   const dom = new JSDOM(html, { url: BRIDGE_URL });
   const clicked = [];
@@ -71,7 +73,7 @@ describe('dismissPaywallOverlaysInDocument (BRO-8349)', () => {
   test('still clicks expand controls that stay on the page', () => {
     const { dom, clicked } = bridgeDom();
     dismissPaywallOverlaysInDocument(dom.window.document);
-    for (const id of ['same-page-button', 'hash-link', 'self-link']) {
+    for (const id of ['same-page-button', 'hash-link', 'self-link', 'input-button', 'tracked-self']) {
       assert.ok(clicked.includes(id), `${id} should be clicked; clicked=${clicked.join(',')}`);
     }
   });
@@ -95,7 +97,35 @@ describe('dismissPaywallOverlaysInDocument (BRO-8349)', () => {
   });
 });
 
+test('an article-id query link (post.cfm?p=N) to another article is not clicked', () => {
+  const url = 'https://example.org/post.cfm?p=29281';
+  const dom = new JSDOM(`<body><a href="/post.cfm?p=29282" class="read-more" id="other">More</a>
+    <a href="/post.cfm?p=29281&utm_medium=x" class="read-more" id="self">More</a></body>`, { url });
+  const clicked = [];
+  dom.window.document.addEventListener('click', (e) => { clicked.push(e.target.id); e.preventDefault(); }, true);
+  dismissPaywallOverlaysInDocument(dom.window.document);
+  assert.deepStrictEqual(clicked, ['self']);
+});
+
 describe('samePageUrl', () => {
+  test('article-id queries stay distinct; tracking params do not', () => {
+    assert.ok(!samePageUrl('https://example.org/post.cfm?p=29281', 'https://example.org/post.cfm?p=29282'));
+    assert.ok(samePageUrl('https://example.org/post.cfm?p=29281', 'https://example.org/post.cfm?utm_source=a&p=29281'));
+  });
+  test('browser copy of pageKey agrees with the lib (they must stay in step)', () => {
+    const src = dismissPaywallOverlaysInDocument.toString();
+    const m = src.match(/const IGNORED_PARAM = (\/.*\/i);/);
+    const lib = require('fs').readFileSync(path.join(ROOT, 'scripts/lib/same-page-url.js'), 'utf8').match(/const IGNORED_PARAM = (\/.*\/i);/);
+    assert.ok(m && lib, 'IGNORED_PARAM not found');
+    assert.strictEqual(m[1], lib[1]);
+    for (const u of ['https://a.org/x/?utm_x=1&b=2&a=1#h', 'https://A.org/x?page=2']) {
+      const dom = new JSDOM('<body></body>', { url: u });
+      const a = dom.window.document.createElement('a');
+      a.className = 'read-more'; a.setAttribute('href', pageKey(u));
+      dom.window.document.body.appendChild(a);
+      assert.strictEqual(dismissPaywallOverlaysInDocument(dom.window.document).skipped, 0, u);
+    }
+  });
   test('ignores hash and trailing slash, catches a different post', () => {
     assert.ok(samePageUrl(BRIDGE_URL, `${BRIDGE_URL}/#comments`));
     assert.ok(!samePageUrl(BRIDGE_URL, 'https://theatreandtonic.co.uk/blog/ceilidh-a-new-musical-shoreditch-town-hall-review'));
