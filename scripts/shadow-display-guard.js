@@ -36,7 +36,7 @@ for (const [key, comm] of Object.entries(commercial)) {
   const reported = independentEstimate(comm);
   const running = isRunning(show);
   // closed as the site passes it (applyModelDisplayGuard, BRO-5502).
-  const g = modelDisplayGuard({ pct: comm.modelRecoupmentPct, playedWeeks: weeks, independent: reported, running, closed: !running, showType: show.type ?? null });
+  const g = modelDisplayGuard({ pct: comm.modelRecoupmentPct, playedWeeks: weeks, independent: reported, running, closed: !running, showType: show.type ?? null, starDealUnknown: comm.modelStarDealUnknown === true });
   rows.push({ slug: key, status: show.status, weeks, pct: comm.modelRecoupmentPct, reported, ...g });
 }
 

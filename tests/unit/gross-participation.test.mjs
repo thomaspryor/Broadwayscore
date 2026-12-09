@@ -17,7 +17,7 @@ const weekly = {};
 for (let i = 0; i < 59; i++) weekly[iso(weeksFrom(first, i + 0.5))] = { gross: 1_400_000, performances: 8 };
 const musical = { slug: 'x', title: 'X', type: 'musical', previewsStartDate: iso(first), openingDate: iso(weeksFrom(first, 4)) };
 const comm = { capitalization: 20_000_000, weeklyRunningCost: 800_000 };
-const sourced = { who: 'Star', pct: 10, basis: 'grossAbove', threshold: 1_000_000, weeklyGuarantee: 50_000, asOf: '2025-01-01', sourceType: 'trade', sourceUrl: 'https://example.com/deal' };
+const sourced = { who: 'Star', pct: 10, basis: 'grossAbove', threshold: 1_000_000, weeklyGuarantee: 50_000, asOf: '2025-01-01', sourceType: 'trade', sourceUrl: 'https://example.com/deal', inRunningCost: false };
 
 describe('sourcedGrossParticipation', () => {
   test('keeps trade/producer/sec entries with an http source', () => {

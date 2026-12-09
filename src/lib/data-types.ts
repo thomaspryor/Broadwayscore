@@ -549,6 +549,8 @@ export interface ShowCommercial {
   modelInvestorMultiple?: [number, number, number] | null;
   /** NY tax credit inside modelReturnedExCreditPct ($); above 0 = post-credit. */
   modelTaxCreditCounted?: number | null;
+  /** Star-driven show with no sourced gross-participation deal (BRO-5123): the display guard holds it. */
+  modelStarDealUnknown?: boolean;
   /** Tax-credit basis of the displayed model figure (displayBasis, BRO-5073); null/absent while running bars are off. */
   modelCreditBasis?: 'pre-credit' | 'post-credit' | null;
   /** The model central is below 0 (lost money running so far): shown as 0% with "losing money so far". */

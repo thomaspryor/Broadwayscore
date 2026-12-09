@@ -256,6 +256,7 @@ export function applyModelDisplayGuard(
     running,
     closed,
     showType: show ? show.type ?? null : undefined,
+    starDealUnknown: data.modelStarDealUnknown === true,
   });
   if (!g.show) {
     // Far below 0 (Schmigadoon -169) hides the number, not the fact.
@@ -291,6 +292,8 @@ export function getModelHoldLabel(
   if (hold === 'estimates-disagree') return 'Estimates disagree';
   if (hold === 'too-uncertain') return 'Too uncertain to estimate';
   if (hold === 'awaiting-truth') return 'Not enough reported data yet';
+  // No published deal for the star's share of the gross (BRO-5123).
+  if (hold === 'star-deal-unknown') return 'Star pay terms not public';
   // Never hint at a recoupment the producers have not announced (BRO-5073).
   if (hold === 'past-100-unannounced') return 'Recoupment not announced';
   // Low end of the range at 100%+: say so, as an estimate (owner, BRO-5073).

@@ -10,6 +10,15 @@
 //   basis            'gross' = share of the whole weekly gross;
 //                    'grossAbove' = share of the gross above `threshold`
 //   weeklyGuarantee  the weekly floor the star is paid against the percentage
+//   inRunningCost    required (double-counting ruling, BRO-5123): true when the
+//                    show's reported weeklyRunningCost already includes the
+//                    star's guarantee, so only the percentage above it is
+//                    charged; false when the cost excludes the star, so the
+//                    whole deal is charged on top. An entry that does not say
+//                    is ignored: the model never guesses which. The playStar
+//                    variable rate holds royalties and other gross-linked
+//                    costs, not a star's share, so a deal is charged on top
+//                    of it.
 //
 // The model reads only entries a trade outlet, the producers or a filing
 // stated, with an http(s) source. An entry missing either is ignored, never
@@ -30,6 +39,7 @@ function entryProblem(e) {
   if (!(typeof e.pct === 'number' && Number.isFinite(e.pct) && e.pct > 0 && e.pct <= 100)) return 'pct is not in (0, 100]';
   if (e.basis === 'grossAbove' && !(finiteNonNeg(e.threshold) && e.threshold > 0)) return 'grossAbove needs a threshold';
   if (e.weeklyGuarantee != null && !finiteNonNeg(e.weeklyGuarantee)) return 'weeklyGuarantee is not a number >= 0';
+  if (typeof e.inRunningCost !== 'boolean') return 'inRunningCost is not true/false (does the reported running cost already pay the star?)';
   return null;
 }
 
@@ -56,7 +66,10 @@ function weeklyParticipationCost(entries, weeklyGross) {
   let cost = 0;
   for (const e of entries) {
     const base = e.basis === 'grossAbove' ? Math.max(0, gross - e.threshold) : gross;
-    cost += Math.max(e.weeklyGuarantee || 0, base * e.pct / 100);
+    const guarantee = e.weeklyGuarantee || 0;
+    const owed = Math.max(guarantee, base * e.pct / 100);
+    // The guarantee is already in a running cost that includes the star.
+    cost += e.inRunningCost ? owed - guarantee : owed;
   }
   return cost;
 }

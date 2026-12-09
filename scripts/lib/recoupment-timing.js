@@ -165,7 +165,7 @@ function displayableAt({ comm, tier, result, playedWeeks }, guard) {
   const quality = result.dataQuality === 'low' && result.weeklyFixedCostSource === 'reported' ? 'medium' : result.dataQuality;
   if (quality === 'low') return false;
   const pct = [result.recoupmentPctLow, result.recoupmentPctCentral, result.recoupmentPctHigh];
-  return guard.modelDisplayGuard({ pct, playedWeeks, independent: guard.independentEstimate(comm), running: true, runningEnabled: true }).show;
+  return guard.modelDisplayGuard({ pct, playedWeeks, independent: guard.independentEstimate(comm), running: true, runningEnabled: true, starDealUnknown: result.starDealUnknown === true }).show;
 }
 
 module.exports = {

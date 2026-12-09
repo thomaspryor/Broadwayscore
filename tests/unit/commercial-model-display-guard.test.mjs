@@ -124,6 +124,7 @@ test('held model says why, never on a settled or untrusted record', () => {
   assert.equal(getModelHoldLabel({ ...base, modelDisplayHold: 'estimates-disagree' }), 'Estimates disagree');
   assert.equal(getModelHoldLabel({ ...base, modelDisplayHold: 'too-uncertain' }), 'Too uncertain to estimate');
   assert.equal(getModelHoldLabel({ ...base, modelDisplayHold: 'past-100-unannounced' }), 'Recoupment not announced');
+  assert.equal(getModelHoldLabel({ ...base, modelDisplayHold: 'star-deal-unknown' }), 'Star pay terms not public');
   assert.equal(getModelHoldLabel({ ...base, modelDisplayHold: 'out-of-bounds' }), 'Estimate unavailable');
   assert.equal(getModelHoldLabel({ ...base, modelDisplayHold: 'out-of-bounds', modelBelowCosts: true }), 'Losing money so far');
   assert.equal(getModelHoldLabel({ ...base }), null);
@@ -191,4 +192,18 @@ test('running shows are judged on the pre-credit figure now the bar is on (BRO-5
   assert.equal(out.modelCreditBasis, 'pre-credit');
   // closed shows keep the live figure
   assert.deepEqual(applyModelDisplayGuard(rec({ modelRecoupmentPct: [10, 20, 30], modelReturnedExCreditPct: [0, 5, 10] }), closedTbd, now).modelRecoupmentPct, [10, 20, 30]);
+});
+
+// BRO-5123: the sourced star-deal switch. merge-model-recoupment.js writes
+// modelStarDealUnknown; the site guard must hold the bar on it, with its own label.
+test('a star-driven show with no sourced deal is held as star-deal-unknown', () => {
+  const shown = applyModelDisplayGuard(rec({ modelRecoupmentPct: [30, 45, 60] }), closedTbd, now);
+  assert.deepEqual(shown.modelRecoupmentPct, [30, 45, 60]);
+  const held = applyModelDisplayGuard(rec({ modelRecoupmentPct: [30, 45, 60], modelStarDealUnknown: true }), closedTbd, now);
+  assert.equal(held.modelRecoupmentPct, null);
+  assert.equal(held.modelDisplayHold, 'star-deal-unknown');
+  assert.equal(getRecoupmentDisplayMode({ ...held, status: 'closed' }), 'none');
+  assert.equal(getModelHoldLabel({ ...held, status: 'closed' }), 'Star pay terms not public');
+  // Only a true flag holds: a missing or false field leaves the bar alone.
+  assert.deepEqual(applyModelDisplayGuard(rec({ modelRecoupmentPct: [30, 45, 60], modelStarDealUnknown: false }), closedTbd, now).modelRecoupmentPct, [30, 45, 60]);
 });

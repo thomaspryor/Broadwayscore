@@ -50,6 +50,11 @@ const SINGLE = args.find(a => a.startsWith('--show='))?.split('=')[1];
 // modelCapitalizationEstimate and labelled an estimate. `capitalization` itself is never written.
 // --opt=capComparables=false turns it off.
 const CAP_COMPARABLES = !args.includes('--opt=capComparables=false');
+// Star deals from sourced grossParticipation entries only (BRO-5029 switch,
+// BRO-5123): a star-driven show with none is held as star-deal-unknown.
+// Off until the owner rules (BRO-5123: on, it hides 5 bars the site shows
+// today); --opt=sourcedStarDeals=true runs it. Off keeps KNOWN_STAR_DEALS.
+const SOURCED_STAR_DEALS = args.includes('--opt=sourcedStarDeals=true');
 
 // ---------------------------------------------------------------------------
 // Data Loading
@@ -94,9 +99,10 @@ function main() {
     if (show.id) showBySlug[show.id] = show;
   }
 
-  const runOpts = CAP_COMPARABLES
-    ? { capComparables: true, capEstimator: makeCapEstimator(allShows, commercial.shows) }
-    : {};
+  const runOpts = {
+    ...(CAP_COMPARABLES ? { capComparables: true, capEstimator: makeCapEstimator(allShows, commercial.shows) } : {}),
+    ...(SOURCED_STAR_DEALS ? { sourcedStarDeals: true } : {}),
+  };
   const keys = SINGLE ? [SINGLE] : Object.keys(commercial.shows);
 
   for (const key of keys) {
@@ -169,6 +175,8 @@ function main() {
     comm.modelCategory = result.category;
     comm.modelLastRun = today;
     comm.modelWarnings = result.warnings;
+    // The display guard holds a star-driven show with no sourced deal (BRO-5123).
+    if (result.starDealUnknown) comm.modelStarDealUnknown = true; else delete comm.modelStarDealUnknown;
     // Which inputs are guesses (BRO-5849): separate from dataQuality, which the display floor reads.
     const basis = modelInputBasis(comm, result);
     if (basis.length) comm.modelInputBasis = basis; else delete comm.modelInputBasis;
@@ -177,8 +185,8 @@ function main() {
     // Nothing reads them yet; modelRecoupmentPct above stays the live value.
     applyShadowReturnFields(comm, result, show);
     applyReturnedSoFarFields(comm, tier === 'weekly-model'
-      ? calculateRecoupment(show, comm, grossAllTime, weeklyData, { ...RETURNED_SO_FAR_OPTS, capEstimate: rowOpts.capEstimate })
-      : calculateLifetimeRecoupment(show, comm, grossAllTime, { ...RETURNED_SO_FAR_OPTS, capEstimate: rowOpts.capEstimate }), show);
+      ? calculateRecoupment(show, comm, grossAllTime, weeklyData, { ...RETURNED_SO_FAR_OPTS, capEstimate: rowOpts.capEstimate, sourcedStarDeals: SOURCED_STAR_DEALS })
+      : calculateLifetimeRecoupment(show, comm, grossAllTime, { ...RETURNED_SO_FAR_OPTS, capEstimate: rowOpts.capEstimate, sourcedStarDeals: SOURCED_STAR_DEALS }), show);
 
     if (DRY_RUN) {
       console.log(`${key}: ${tier} | ${result.recoupmentPctLow}–${result.recoupmentPctCentral}–${result.recoupmentPctHigh}%`);

@@ -40,6 +40,7 @@ function clearStaleModelFields(comm) {
   delete comm.modelCapitalizationEstimate;
   // A contradiction belongs to the discarded run, not the AI fallback.
   delete comm.modelDesignationFlag;
+  delete comm.modelStarDealUnknown;
   // A run that now errors (a split run, BRO-5515) must not keep the old
   // run's grade; the ai-estimated passthrough sets its own.
   delete comm.modelDataQuality;
