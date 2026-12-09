@@ -1,34 +1,13 @@
 {
-  "generatedAt": "2026-12-09T07:57:59.539Z",
+  "generatedAt": "2026-12-09T10:52:10.046Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 370,
-  "clean": 369,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "jumpers-off-west-end-2026",
-      "title": "Jumpers",
-      "openingDate": "2026-11-25",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: guardian"
-        }
-      ],
-      "missingFromProd": [
-        "guardian"
-      ],
-      "localCount": 15,
-      "deployedCount": 14,
-      "firstDefectAt": "2026-12-09T07:57:57.633Z"
-    }
-  ],
+  "clean": 370,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

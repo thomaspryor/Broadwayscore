@@ -1838,20 +1838,6 @@
     "queuedAt": "2026-12-09T07:01:51.096Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-09.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-09T07:56:54.309Z"
-  },
-  {
     "conditionKey": "land:land/retro-bro8011",
     "title": "Landing blocked: resolve red on land/retro-bro8011",
     "description": "land.yml did not land land/retro-bro8011: the resolve gate went red at 81e6fc66d6. The branch ref was left in place and nothing was pushed to main. First failure: REFUSED: resolve: land/retro-bro8011 tip is 23e1257fba (origin/land/retro-bro8011), not the verified tip 81e6fc66d6 — a newer push superseded this landing; nothing pushed (attempts 0, 2.3s) Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48241825405",
@@ -2105,5 +2091,19 @@
       }
     ],
     "queuedAt": "2026-12-09T10:01:24.613Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-09.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-09T10:47:15.711Z"
   }
 ]

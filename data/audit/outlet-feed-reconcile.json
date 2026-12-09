@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T07:58:24.059Z",
+  "generatedAt": "2026-12-09T10:52:31.501Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -141,18 +141,6 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "this-week-in-new-york",
-      "error": "HTTP 403 for https://twi-ny.com/feed/"
-    },
-    {
-      "outletId": "london-unattached",
-      "error": "HTTP 401 for https://www.london-unattached.com/feed/"
-    },
-    {
-      "outletId": "musical-theatre-review",
-      "error": "HTTP 401 for https://musicaltheatrereview.com/feed/"
-    },
-    {
       "outletId": "theartsdispatch",
       "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
@@ -163,9 +151,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "londonpubtheatres",
+      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 1121,
+  "itemsScanned": 1135,
   "matchedGaps": 7,
   "possibleGaps": 5,
   "gaps": [
