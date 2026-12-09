@@ -233,6 +233,9 @@ on:
       - 'scripts/audit-approved-fix-drift.js'
       - 'scripts/audit-aggregator-health.js' # BRO-6098: audit-aggregator-health.test.mjs
       - 'scripts/audit-review-crossmodel.js' # BRO-6018: scripts/audit-review-crossmodel.test.mjs covers it
+      - 'scripts/audit-pull-quote-too-long.js' # BRO-8678: tests/unit/audit-pull-quote-too-long.test.mjs
+      - 'scripts/audit-undated-reviews.js' # BRO-4799: tests/unit/audit-undated-reviews.test.mjs
+      - 'scripts/check-dmarc-policy.js' # BRO-2593: tests/unit/dmarc-reject.test.mjs
       - 'scripts/audit-provider-retirements.js' # BRO-7342: provider-deprecations.test.mjs
       - 'scripts/audit-actions-volume.js' # BRO-8913: actions-volume-budget.test.mjs
       - 'scripts/audit-artsdesk-banner.js'
