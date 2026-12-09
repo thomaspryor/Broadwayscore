@@ -501,8 +501,11 @@ function makeSeedProcessProbe(sampleFn = null, nowFn = Date.now) {
 // aged, letting a later re-dispatch of the same card (same first line, newer
 // claude) vouch for a dead husk (second-opinion, 2026-12-09).
 const SEED_MARKER_PREFIX = 'claude-seed:v1:';
-// ps etime floors to whole seconds on each side of the comparison.
-const SEED_START_TOLERANCE_MS = 5000;
+// ps etime floors to whole seconds on each side of the comparison (<1s each)
+// plus the gap between the ps sample and the clock read: ~2.2s worst case.
+// Same-seed claudes that started closer together than this are
+// indistinguishable; real re-dispatches are minutes apart.
+const SEED_START_TOLERANCE_MS = 3000;
 
 function encodeSeedMarker(signature, startMs) {
   if (typeof signature !== 'string' || !signature || !Number.isFinite(startMs)) return null;
@@ -1725,7 +1728,7 @@ module.exports = {
   waitForLaunchOutcome,
   hasSeedProcess, osProcessAliveForSeed, makeSeedProcessProbe, verifiedAlive, shouldRefuseForAuth,
   seedSignatureOf, claudeProcessHasSignature, parseEtimeSec,
-  encodeSeedMarker, decodeSeedMarker, claudeStartTimes, claudeStartedAt,
+  encodeSeedMarker, decodeSeedMarker, claudeStartTimes, claudeStartedAt, osClaudeStartForSeedSignature,
   buildLaunchCommand, isUsableString, describeLaunchArgError,
   MAX_ATTEMPTS, PROBE_INTERVAL_SEC, WRAPPER_MISS_STREAK, WAKE_AFTER_SEC,
   REWAKE_INTERVAL_SEC,

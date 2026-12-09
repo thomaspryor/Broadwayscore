@@ -58,6 +58,15 @@ test('an OLDER claude with the same first line cannot vouch either', () => {
   assert.equal(probe(marker), false);
 });
 
+test('start-time tolerance: 2s apart vouches, 4s apart does not', () => {
+  const marker = cl.encodeSeedMarker(SIG, NOW - 600 * 1000);
+  const at = etime => cl.makeSeedProcessProbe(() => claudeLine(etime), () => NOW)(marker);
+  assert.equal(at('09:58'), true);  // started 2s after the journaled instant
+  assert.equal(at('10:02'), true);  // 2s before
+  assert.equal(at('09:56'), false); // 4s after
+  assert.equal(at('10:04'), false); // 4s before
+});
+
 test('picks the right claude out of a table holding several', () => {
   const marker = cl.encodeSeedMarker(SIG, NOW - 600 * 1000);
   const table = [claudeLine('02:00:00'), claudeLine('10:01'), claudeLine('00:30')].join('\n');
