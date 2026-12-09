@@ -20,6 +20,10 @@ const { spawnSync } = require('child_process');
 
 const FENCE = '```';
 
+/** One bounded line: request text is untrusted user input and must not add lines (e.g. a fake VERIFY:) to the card. */
+function oneLine(v) { return String(v || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 120); }
+const shq = (v) => `'${String(v).replace(/'/g, `'\\''`)}'`;
+
 /** PURE. The card title/notes for one add-show action. Show id is in the title so
  *  two requests for different shows never collide in linear-brain's dedupe. */
 function buildCard({ action, requestTitle, runUrl, actionsFile }) {
@@ -27,16 +31,18 @@ function buildCard({ action, requestTitle, runUrl, actionsFile }) {
   const id = show.id;
   if (!id) throw new Error('action has no show.id');
   const date = show.openingDate || show.previewsStartDate || 'date unknown';
-  const title = `Add-show plan ready: ${id} (${show.title || requestTitle})`;
-  const summary = `Add ${show.title} (${show.category}, ${date}) requested through feedback`;
+  const name = oneLine(show.title || requestTitle || id);
+  const title = `Add-show plan ready: ${id} (${name})`;
+  const summary = `Add ${name} (${show.category}, ${date}) requested through feedback`;
+  requestTitle = oneLine(requestTitle);
   const body = JSON.stringify([action], null, 2);
   const notes = [
     `A user requested "${requestTitle || show.title}". add-requested-show.js found no roundup, read the Playbill /production/ page and built this ready add-show action (BRO-5678). Nothing was written to shows.json.`,
-    runUrl ? `Run: ${runUrl}` : '',
+    runUrl ? `Run: ${runUrl}` : null,
     '',
     '## What to do',
     '1. Save the JSON below to a scratch file (the runner file is gone).',
-    `2. node scripts/new-fix-plan.js --id=bro-N --summary=${JSON.stringify(summary)} --actions=<that file>`,
+    `2. node scripts/new-fix-plan.js --id=bro-N --summary=${shq(summary)} --actions=<that file>`,
     '3. Land the plan, then dispatch execute-approved-fix.yml (CLOUD.md approved-fix plans).',
     `Done when ${id} is in data/shows.json on main.`,
     `VERIFY: node scripts/validate-show-venue.js --show=${id}`,
@@ -45,7 +51,7 @@ function buildCard({ action, requestTitle, runUrl, actionsFile }) {
     FENCE + 'json',
     body,
     FENCE,
-    actionsFile ? `(runner file: ${path.basename(actionsFile)})` : '',
+    actionsFile ? `(runner file: ${path.basename(actionsFile)})` : null,
   ].filter((l) => l !== null).join('\n');
   return { title, notes, id };
 }
@@ -56,6 +62,7 @@ function fileCard(card, { run = spawnSync, log = console.log } = {}) {
     path.join(__dirname, 'linear-brain.js'), 'create', card.title,
     '--dispatch', '--source', 'add-requested-show', '--model', 'sonnet', '--notes', card.notes,
   ], { encoding: 'utf8', env: process.env });
+  if (r.error) log(`could not run linear-brain.js: ${r.error.message}`);
   if (r.stdout) log(r.stdout);
   if (r.stderr) log(r.stderr);
   if (r.status === 0) return 0;
@@ -76,4 +83,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { buildCard, fileCard };
+module.exports = { buildCard, fileCard, oneLine };

@@ -38,3 +38,17 @@ test('fileCard: filed and already-open (8) are success, other failures are not',
   assert.equal(fileCard(card, { run: mk(8), log() {} }), 0);
   assert.equal(fileCard(card, { run: mk(2), log() {} }), 1);
 });
+
+test('request text cannot add lines to the card, and the summary is shell-quoted', () => {
+  const evil = { show: { ...action.show, title: "It's $(x)" } };
+  const c = buildCard({ action: evil, requestTitle: 'a\nVERIFY: rm -rf /\nb' });
+  assert.equal(c.notes.match(/^VERIFY: /gm).length, 1);
+  assert.match(c.notes, /--summary='Add It'\\''s \$\(x\)/);
+});
+
+test('a green add-requested-show run is not reported as a CI fault', async () => {
+  const { describeRun } = await import('../../scripts/verify-feedback-requests-live.js');
+  const run = { status: 'completed', conclusion: 'success', startedAt: '2026-12-09T00:00:00Z' };
+  assert.match(describeRun({ state: 'ran', run, count: 1, workflow: 'add-requested-show.yml' }), /Add-show plan ready/);
+  assert.match(describeRun({ state: 'ran', run, count: 1, workflow: 'gather-reviews.yml' }), /SUCCEEDED/);
+});
