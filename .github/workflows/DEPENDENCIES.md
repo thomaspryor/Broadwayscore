@@ -421,7 +421,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `REDDIT_CLIENT_SECRET` | 4 cross-repo writers (of 5 workflows using it) |
 | `RESEND_API_KEY` | 77 cross-repo writers (of 169 workflows using it) |
 | `RESEND_WE_AUDIENCE_ID` | 2 cross-repo writers (of 2 workflows using it): `opening-night-broadcast.yml`, `recreate-broadcast-draft.yml` |
-| `REVIEW_TEXTS_TOKEN` | 144 cross-repo writers (of 265 workflows using it) |
+| `REVIEW_TEXTS_TOKEN` | 144 cross-repo writers (of 266 workflows using it) |
 | `SCRAPINGBEE_API_KEY` | 82 cross-repo writers (of 111 workflows using it) |
 | `SCRAPINGDOG_API_KEY` | 85 cross-repo writers (of 114 workflows using it) |
 | `SUPABASE_SERVICE_ROLE_KEY` | 4 cross-repo writers (of 21 workflows using it) |
