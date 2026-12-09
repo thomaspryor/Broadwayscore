@@ -1319,15 +1319,6 @@
     },
     {
       "class": "A",
-      "file": "the-unbelievers-off-broadway-2026/bobs-theater-blog--unknown.json",
-      "verdict": "recollect-dispatched",
-      "reason": "re-fetch planned in data/pending-fixes/bro-5825.json (page loads and extracts cleanly in a dry run)",
-      "card": "BRO-5825",
-      "date": "2026-12-09",
-      "recheckAfter": "2026-12-23"
-    },
-    {
-      "class": "A",
       "file": "the-cherry-orchard-west-end-2026/theatre-south-east--unknown.json",
       "verdict": "extractor-gap",
       "reason": "page loads but the article extractor finds no body for this outlet; needs an extractor pattern",
@@ -1387,15 +1378,6 @@
     },
     {
       "class": "A",
-      "file": "the-visitors-off-broadway-2026/bobs-theater-blog--unknown.json",
-      "verdict": "recollect-dispatched",
-      "reason": "re-fetch planned in data/pending-fixes/bro-5825.json (page loads and extracts cleanly in a dry run)",
-      "card": "BRO-5825",
-      "date": "2026-12-09",
-      "recheckAfter": "2026-12-23"
-    },
-    {
-      "class": "A",
       "file": "the-human-voice-the-seven-deadly-sins-off-west-end-2026/london-theatre-reviews--unknown.json",
       "verdict": "url-content-mismatch",
       "reason": "the URL serves different content than the review (checked by the collector); needs a corrected URL, none known",
@@ -1409,15 +1391,6 @@
       "reason": "stored URL returns 404 (checked 2026-12-09); the address looks guessed by discovery; needs a real URL",
       "card": "BRO-5825",
       "date": "2026-12-09"
-    },
-    {
-      "class": "A",
-      "file": "i-became-we-off-broadway-2026/bobs-theater-blog--unknown.json",
-      "verdict": "recollect-dispatched",
-      "reason": "re-fetch planned in data/pending-fixes/bro-5825.json (page loads and extracts cleanly in a dry run)",
-      "card": "BRO-5825",
-      "date": "2026-12-09",
-      "recheckAfter": "2026-12-23"
     },
     {
       "class": "A",
@@ -1528,6 +1501,42 @@
       "recheckAfter": "2026-12-23",
       "card": "BRO-5825",
       "date": "2026-12-09"
+    },
+    {
+      "class": "C",
+      "file": "the-unbelievers-off-broadway-2026/bobs-theater-blog--unknown.json",
+      "verdict": "queued",
+      "reason": "text re-fetched 2026-12-09 by the bro-5825 fix plan; the next scoring pass scores it",
+      "card": "BRO-5825",
+      "date": "2026-12-09",
+      "recheckAfter": "2026-12-16"
+    },
+    {
+      "class": "C",
+      "file": "the-visitors-off-broadway-2026/bobs-theater-blog--unknown.json",
+      "verdict": "queued",
+      "reason": "text re-fetched 2026-12-09 by the bro-5825 fix plan; the next scoring pass scores it",
+      "card": "BRO-5825",
+      "date": "2026-12-09",
+      "recheckAfter": "2026-12-16"
+    },
+    {
+      "class": "C",
+      "file": "i-became-we-off-broadway-2026/bobs-theater-blog--unknown.json",
+      "verdict": "queued",
+      "reason": "text re-fetched 2026-12-09 by the bro-5825 fix plan; the next scoring pass scores it",
+      "card": "BRO-5825",
+      "date": "2026-12-09",
+      "recheckAfter": "2026-12-16"
+    },
+    {
+      "class": "A",
+      "file": "jumpers-off-west-end-2026/telegraph--unknown.json",
+      "verdict": "awaiting-first-fetch",
+      "reason": "URL found 2026-12-09 by the web search; the collector has not fetched the text yet",
+      "card": "BRO-5825",
+      "date": "2026-12-09",
+      "recheckAfter": "2026-12-16"
     }
   ]
 }
