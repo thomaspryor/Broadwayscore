@@ -1,0 +1,47 @@
+{
+  "processed": [
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json"
+  ],
+  "failed": [
+    "the-conversation-off-broadway-2026/nytimes--new-york-times-games.json",
+    "the-conversation-off-broadway-2026/theconversation--andrea-hanke.json",
+    "the-conversation-off-broadway-2026/theconversation--derek-wilding.json",
+    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
+    "the-conversation-off-broadway-2026/theconversation--neville-crossman.json",
+    "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json"
+  ],
+  "skipped": [],
+  "tierBreakdown": {
+    "playwright": [
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json"
+    ],
+    "amp": [],
+    "browserbase": [],
+    "directCookies": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
+    "scrapingbee": [],
+    "brightdata": [],
+    "archiveToday": [],
+    "archive": []
+  },
+  "startTime": "2026-12-09T10:39:47.863Z",
+  "lastProcessed": "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json",
+  "log": [
+    {
+      "t": "2026-12-09T10:39:57.381Z",
+      "event": "bb-session",
+      "session": "4948b7ed",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-09T10:39:58.033Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
+}
