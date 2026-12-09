@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9101-lt-b",
   "planId": "a169f07f-fe54-4362-996e-4f08f397af8b",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T19:51:09.809Z",
   "submitter": {
     "name": null,
@@ -140,5 +140,79 @@
         "description": "waitress-west-end-2019/london-theatre--mark-shenton.json: dateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T20:28:22.071Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mary-poppins-west-end-2019/london-theatre--mark-shenton.json publishDate: \"2022-01-25\" -> \"2019-11-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mary-poppins-west-end-2019/london-theatre--mark-shenton.json dateSource: null -> \"html-direct\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-brilliant-friend-part-1-part-2-west-end-2019/london-theatre--mark-shenton.json publishDate: \"2022-01-25\" -> \"2019-11-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-brilliant-friend-part-1-part-2-west-end-2019/london-theatre--mark-shenton.json dateSource: null -> \"html-direct\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-book-of-mormon-west-end-2024/london-theatre--peter-brown.json publishDate: \"2022-01-25\" -> \"2016-06-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-book-of-mormon-west-end-2024/london-theatre--peter-brown.json dateSource: \"extracted-from-html-json-ld\" -> \"html-direct\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lion-king-west-end-2021/london-theatre--dom-ohanlon.json publishDate: \"2022-01-25\" -> \"2015-09-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lion-king-west-end-2021/london-theatre--dom-ohanlon.json dateSource: \"extracted-from-html-json-ld\" -> \"html-direct\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mousetrap-west-end-2021/london-theatre--alan-bird.json publishDate: \"2022-01-25\" -> \"2016-06-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mousetrap-west-end-2021/london-theatre--alan-bird.json dateSource: \"extracted-from-html-json-ld\" -> \"html-direct\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-price-west-end-2019/london-theatre--mark-shenton.json publishDate: \"2022-01-25\" -> \"2019-02-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-price-west-end-2019/london-theatre--mark-shenton.json dateSource: null -> \"html-direct\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "waitress-west-end-2019/london-theatre--mark-shenton.json publishDate: \"2021-12-23\" -> \"2019-03-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "waitress-west-end-2019/london-theatre--mark-shenton.json dateSource: null -> \"html-direct\""
+    }
+  ],
+  "executedIn": "ci"
 }
