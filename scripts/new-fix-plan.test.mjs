@@ -176,3 +176,14 @@ test('review edit: empty field in an unverified clone is refused, in a verified 
   assert.deepEqual(fresh.problems, []);
   assert.equal(fresh.actions[0].oldValue, null);
 });
+
+// BRO-9060: the status -> refuse/unverified decision main() wires up, tested on the real function.
+test('reviewCloneVerdict: unknown distrusts null, unsafe refuses only review edits, --force overrides', () => {
+  const { reviewCloneVerdict } = require('./lib/review-clone-refresh-policy.js');
+  assert.deepEqual(reviewCloneVerdict({ status: 'unknown', hasReviewEdit: true, force: false }), { refuse: false, unverified: true });
+  assert.deepEqual(reviewCloneVerdict({ status: 'unknown', hasReviewEdit: true, force: true }), { refuse: false, unverified: false });
+  assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', hasReviewEdit: true, force: false }), { refuse: true, unverified: false });
+  assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', hasReviewEdit: false, force: false }), { refuse: false, unverified: false });
+  assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', hasReviewEdit: true, force: true }), { refuse: false, unverified: false });
+  for (const status of ['current', 'fast-forwarded', 'skipped']) assert.deepEqual(reviewCloneVerdict({ status, hasReviewEdit: true, force: false }), { refuse: false, unverified: false });
+});

@@ -28,10 +28,11 @@ const { MAX_PLAN_ACTIONS } = require('./lib/pending-fix-limits');
 const { preflight, pickReviewTextsTree, pickCoreDataDir } = require('./lib/preflight-review-fix-plan');
 const { isReviewTextsCheckout } = require('./lib/review-texts-dir');
 const { refreshDataClone } = require('./lib/data-clone-refresh');
+const { reviewCloneVerdict } = require('./lib/review-clone-refresh-policy');
 
 const ROOT = path.join(__dirname, '..');
 const PLAN_DIR = path.join(ROOT, 'data', 'pending-fixes');
-const USAGE = 'Usage: node scripts/new-fix-plan.js --id=bro-N --summary="..." (--edit=<showId>.<field>=VALUE | --commercial-edit=... | --buzz-edit=... | --review-edit=<show>/<file>.json:<field>=VALUE | --actions=<file.json>)... [--risk=low] [--dry-run] [--force] [--after-lane]';
+const USAGE = 'Usage: node scripts/new-fix-plan.js --id=bro-N --summary="..." (--edit=<showId>.<field>=VALUE | --commercial-edit=... | --buzz-edit=... | --review-edit=<show>/<file>.json:<field>=VALUE | --actions=<file.json>)... [--risk=low] [--dry-run] [--force (also overwrites a draft plan with the same id, and plans despite an unverifiable review-texts clone)] [--after-lane]';
 
 function parseValue(raw) {
   try { return JSON.parse(raw); } catch { return raw; }
@@ -123,7 +124,7 @@ function completeActions(actions, { loadData, readReview, reviewCloneUnverified 
           a.oldValue = rec[a.field] ?? null;
           // A null read from a clone that could not be checked against origin is the stale-clone failure (BRO-8983):
           // refuse it rather than write a plan CI will reject.
-          if (a.oldValue === null && reviewCloneUnverified()) { problems.push(`${where}: ${a.field} reads as empty in a review-texts clone that could not be verified current; refusing to write oldValue=null (re-run when the clone can fetch, or pass --force)`); return a; }
+          if (a.oldValue === null && reviewCloneUnverified()) { problems.push(`${where}: ${a.field} reads as empty in a review-texts clone that could not be verified current; refusing to write oldValue=null (re-run when the clone can fetch, pass --force, or give oldValue explicitly via --actions)`); return a; }
         }
       }
       const typeProblem = typeChangeProblem(a);
@@ -261,8 +262,9 @@ function main(argv) {
   // pull quote that had landed hours earlier and CI refused it. Same refresh, same refusal rules.
   if (fs.existsSync(path.join(reviewTextsDir, '.git'))) {
     const freshRt = refreshDataClone(ROOT, { dataRepo: reviewTextsDir, memoize: false });
-    if (freshRt.status === 'unsafe') { console.error(`REFUSED review texts clone ${reviewTextsDir} is behind origin and cannot be fast-forwarded: ${freshRt.detail}`); return 1; }
-    reviewCloneUnverified = freshRt.status === 'unknown';
+    const verdict = reviewCloneVerdict({ status: freshRt.status, hasReviewEdit: raw.some((x) => x.type === 'review-field-edit'), force: argv.includes('--force') });
+    if (verdict.refuse) { console.error(`REFUSED review texts clone ${reviewTextsDir} is behind origin and cannot be fast-forwarded: ${freshRt.detail} (pass --force to plan anyway, or give oldValue explicitly via --actions)`); return 1; }
+    reviewCloneUnverified = verdict.unverified;
     if (freshRt.status === 'unknown') console.error(`warning: could not check ${reviewTextsDir} against origin (${freshRt.detail}); review oldValues may be stale`);
     else if (freshRt.status === 'fast-forwarded') console.log('review texts clone fast-forwarded to origin/main');
   }
@@ -288,7 +290,7 @@ function main(argv) {
     if (refused) return 1;
   }
   const snapshotTree = !fs.existsSync(path.join(reviewTextsDir, '.git'));
-  const { actions, problems } = completeActions(raw, { loadData, readReview, snapshotTree, reviewCloneUnverified: () => reviewCloneUnverified && !argv.includes("--force") });
+  const { actions, problems } = completeActions(raw, { loadData, readReview, snapshotTree, reviewCloneUnverified: () => reviewCloneUnverified });
   if (problems.length) { for (const p of problems) console.error(`  REFUSED ${p}`); return 1; }
 
   const plans = buildPlans(id, summary, actions, { risk: get('risk') || 'low' });
