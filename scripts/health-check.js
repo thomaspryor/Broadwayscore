@@ -2564,10 +2564,9 @@ function checkSEO() {
         return { name: 'SEO: health', status: 'warn', message: 'No SEO data (check-seo-health may not have run)' };
       }
       const data = readJSON(seoFile);
-      const age = (data.timestamp || data.lastChecked) ? hoursAgo(data.timestamp || data.lastChecked) : Infinity;
-      if (age > 336) { // 14 days
-        return { name: 'SEO: health', status: 'warn', message: `Last SEO check ${formatAge(age)} ago (>14d)`, hint: 'Trigger check-seo-health workflow manually' };
-      }
+      // BRO-5405: stale past 10 days is an error (the weekly check is red or not running).
+      const stale = require('./lib/seo-health-staleness').seoStalenessResult(data, hoursAgo, formatAge);
+      if (stale) return stale;
       // Check for anomalies flagged by the SEO health script.
       // Anomaly objects are { type, severity, message } — there is NO `metric`
       // field, so the alert MUST render `message` (or `type`), not `a.metric`,
