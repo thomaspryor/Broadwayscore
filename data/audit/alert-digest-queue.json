@@ -1619,5 +1619,36 @@
       }
     ],
     "queuedAt": "2026-12-09T02:43:29.723Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9035-close",
+    "title": "Landing blocked: resolve red on land/bro-9035-close",
+    "description": "land.yml did not land land/bro-9035-close: the resolve gate went red at cf9568bf36. The branch ref was left in place and nothing was pushed to main. First failure: REFUSED: resolve: land/bro-9035-close tip is 49f3889679 (origin/land/bro-9035-close), not the verified tip cf9568bf36 — a newer push superseded this landing; nothing pushed (attempts 0, 2.5s) Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48209965140",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9035-close"
+      },
+      {
+        "name": "gate",
+        "value": "resolve"
+      },
+      {
+        "name": "tip",
+        "value": "cf9568bf36e5cbcb53529e2645edae3692dc3388"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48209965140"
+      }
+    ],
+    "queuedAt": "2026-12-09T03:03:18.091Z"
   }
 ]
