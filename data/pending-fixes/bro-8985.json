@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8985",
   "planId": "7a9be68b-eeca-44be-b579-c687056a7f51",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T19:07:38.740Z",
   "submitter": {
     "name": null,
@@ -95,5 +95,54 @@
         "description": "waiting-for-godot-citizens-regional-2026/a-youngish-perspective--unknown.json: originalScore"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T20:55:50.728Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "elf-the-musical-melbourne-regional-2026/lilithia--stephanie-chin.json originalScore: \"4/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "harry-potter-and-the-cursed-child-one-part-west-end-2026/a-youngish-perspective--tabitha-james.json originalScore: \"5/5 stars\" -> \"4.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "saint-joan-citizens-regional-2026/a-youngish-perspective--unknown.json originalScore: \"4/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "scots-the-musical-dundee-rep-regional-2026/a-youngish-perspective--ross-bevan.json originalScore: \"5/5 stars\" -> \"4.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-afronauts-west-end-2026/a-youngish-perspective--lucy-holz.json originalScore: \"4/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-revlon-girl-off-west-end-2026/a-youngish-perspective--holly-a-coombes.json originalScore: \"5/5 stars\" -> \"4.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-trials-tron-regional-2026/a-youngish-perspective--unknown.json originalScore: \"4/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "twelfth-night-royal-shakespeare-regional-2025/a-youngish-perspective--unknown.json originalScore: \"5/5 stars\" -> \"4.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "waiting-for-godot-citizens-regional-2026/a-youngish-perspective--unknown.json originalScore: \"5/5 stars\" -> \"4.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    }
+  ],
+  "executedIn": "ci"
 }
