@@ -206,4 +206,12 @@ test('a star-driven show with no sourced deal is held as star-deal-unknown', () 
   assert.equal(getModelHoldLabel({ ...held, status: 'closed' }), 'Star pay terms not public');
   // Only a true flag holds: a missing or false field leaves the bar alone.
   assert.deepEqual(applyModelDisplayGuard(rec({ modelRecoupmentPct: [30, 45, 60], modelStarDealUnknown: false }), closedTbd, now).modelRecoupmentPct, [30, 45, 60]);
+  // No figure from the run survives to rank At Risk or count in a season profile.
+  const full = applyModelDisplayGuard(rec({ modelRecoupmentPct: [-40, -20, 5], modelRecoupmentPctV2: [-40, -20, 5], modelReturnedExCreditPct: [-40, -20, 5], modelInvestorMultiple: [0, 0.1, 0.3], modelStarDealUnknown: true }), closedTbd, now);
+  for (const f of ['modelRecoupmentPctV2', 'modelReturnedExCreditPct', 'modelInvestorMultiple']) assert.equal(full[f], null, f);
+  assert.equal(full.modelHeldRange, undefined);
+  assert.equal(getAtRiskModelRange({ ...full, status: 'open' }), null);
+  // A young running show still reads "Too early" first.
+  const young = { previewsStartDate: '2026-09-20', openingDate: '2026-10-01' };
+  assert.equal(applyModelDisplayGuard(rec({ modelRecoupmentPct: [30, 45, 60], modelStarDealUnknown: true }), young, now).modelDisplayHold, 'few-weeks');
 });

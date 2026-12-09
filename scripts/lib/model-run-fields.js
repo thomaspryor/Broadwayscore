@@ -23,6 +23,14 @@ const { modelReturnV2 } = require('./model-return-v2');
 const SHADOW_RETURN_FIELDS = ['modelRecoupmentPctV2', 'modelInvestorMultiple', 'modelReturnedExCreditPct', 'modelTaxCreditExcluded', 'modelTaxCreditCounted'];
 /** Model options for the "% returned so far" shadow run. */
 const RETURNED_SO_FAR_OPTS = Object.freeze({ playedWeeksOnly: true, taxCreditCitedOnly: true });
+/**
+ * The sourced star-deal switch (BRO-5029/BRO-5123), one setting every writer
+ * of the model fields reads, so a scheduled run never undoes a manual one.
+ * Off: on, it hides 5 bars the site shows today and worsens hells-kitchen in
+ * backtest --strict; the owner decides (BRO-5123). merge-model-recoupment.js
+ * --opt=sourcedStarDeals=true|false overrides it for one scratch run.
+ */
+const SOURCED_STAR_DEALS_LIVE = false;
 
 /**
  * On any fall-back to ai-estimated, fields from a prior weekly/lifetime run
@@ -121,5 +129,5 @@ function applyReturnedSoFarFields(comm, returned, show) {
 
 module.exports = {
   clearStaleModelFields, applyShadowReturnFields, applyReturnedSoFarFields, closedCreditFloor, isClosedShow,
-  SHADOW_RETURN_FIELDS, RETURNED_SO_FAR_OPTS,
+  SHADOW_RETURN_FIELDS, RETURNED_SO_FAR_OPTS, SOURCED_STAR_DEALS_LIVE,
 };

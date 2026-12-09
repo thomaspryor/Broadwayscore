@@ -9,7 +9,8 @@ import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const { calculateRecoupment, calculateLifetimeRecoupment, KNOWN_STAR_DEALS } = require('../../scripts/lib/recoupment-model');
 const { weeklyParticipationCost, sourcedGrossParticipation } = require('../../scripts/lib/gross-participation');
-const { clearStaleModelFields } = require('../../scripts/lib/model-run-fields');
+const { clearStaleModelFields, SOURCED_STAR_DEALS_LIVE } = require('../../scripts/lib/model-run-fields');
+const { canResizeByModel } = require('../../scripts/lib/model-input-basis');
 
 const WEEK = 7 * 86400000;
 const iso = (d) => d.toISOString().slice(0, 10);
@@ -41,6 +42,21 @@ test('double counting: an entry must say whether the running cost already pays t
   // 10% of $2M = $200K: only the $50K above the guarantee is new when the cost includes it.
   assert.equal(weeklyParticipationCost([outside], 2_000_000), 200_000);
   assert.equal(weeklyParticipationCost([inside], 2_000_000), 50_000);
+  // Included in the cost but no stated guarantee: cannot tell what is already paid, so ignored.
+  const { weeklyGuarantee, ...noFloor } = inside;
+  assert.match(sourcedGrossParticipation({ grossParticipation: [noFloor] }).ignored[0].reason, /weeklyGuarantee/);
+});
+
+test('the lifetime tier, which never charges a deal, holds a show that has one', () => {
+  const show = { slug: 'long-run', title: 'Long Run', type: 'musical', previewsStartDate: '2005-01-01', openingDate: '2005-02-01' };
+  const comm = { capitalization: 20_000_000, weeklyRunningCost: 800_000, grossParticipation: [{ ...deal, inRunningCost: false }] };
+  const r = calculateLifetimeRecoupment(show, comm, { gross: 600_000_000 }, { sourcedStarDeals: true });
+  assert.equal(r.starDealUnknown, true);
+});
+
+test('a run held for an unknown star deal never resizes a public label', () => {
+  assert.equal(canResizeByModel({ modelStarDealUnknown: true }), false);
+  assert.equal(canResizeByModel({}), true);
 });
 
 test('the merge run wires the switch and writes and clears modelStarDealUnknown', () => {
@@ -48,6 +64,9 @@ test('the merge run wires the switch and writes and clears modelStarDealUnknown'
   assert.match(src, /SOURCED_STAR_DEALS \? \{ sourcedStarDeals: true \}/);
   assert.match(src, /--opt=sourcedStarDeals=true/);
   assert.match(src, /comm\.modelStarDealUnknown = true/);
+  assert.match(src, /: SOURCED_STAR_DEALS_LIVE;/);
+  // Off until the owner rules on BRO-5123 (it hides bars the site shows today).
+  assert.equal(SOURCED_STAR_DEALS_LIVE, false);
   const comm = { modelRecoupmentPct: [1, 2, 3], modelStarDealUnknown: true };
   clearStaleModelFields(comm);
   assert.equal('modelStarDealUnknown' in comm, false);

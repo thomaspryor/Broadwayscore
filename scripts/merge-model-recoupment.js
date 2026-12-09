@@ -20,7 +20,7 @@ const os = require('os');
 const { calculateRecoupment, calculateLifetimeRecoupment, classifyShow } = require('./lib/recoupment-model');
 const { createCommercialWriteGuard } = require('./lib/commercial-write-guard');
 const { classifyTier } = require('./lib/model-return-v2');
-const { clearStaleModelFields, applyShadowReturnFields, applyReturnedSoFarFields, RETURNED_SO_FAR_OPTS } = require('./lib/model-run-fields');
+const { clearStaleModelFields, applyShadowReturnFields, applyReturnedSoFarFields, RETURNED_SO_FAR_OPTS, SOURCED_STAR_DEALS_LIVE } = require('./lib/model-run-fields');
 const { makeGrossesLookup } = require('./lib/grosses-lookup');
 const { makeCapEstimator, optsWithCapEstimate } = require('./lib/cap-comparables');
 const { modelInputBasis, canResizeByModel } = require('./lib/model-input-basis');
@@ -52,9 +52,9 @@ const SINGLE = args.find(a => a.startsWith('--show='))?.split('=')[1];
 const CAP_COMPARABLES = !args.includes('--opt=capComparables=false');
 // Star deals from sourced grossParticipation entries only (BRO-5029 switch,
 // BRO-5123): a star-driven show with none is held as star-deal-unknown.
-// Off until the owner rules (BRO-5123: on, it hides 5 bars the site shows
-// today); --opt=sourcedStarDeals=true runs it. Off keeps KNOWN_STAR_DEALS.
-const SOURCED_STAR_DEALS = args.includes('--opt=sourcedStarDeals=true');
+// SOURCED_STAR_DEALS_LIVE is the setting; --opt=sourcedStarDeals=true|false overrides it.
+const SOURCED_STAR_DEALS = args.includes('--opt=sourcedStarDeals=true') ? true
+  : args.includes('--opt=sourcedStarDeals=false') ? false : SOURCED_STAR_DEALS_LIVE;
 
 // ---------------------------------------------------------------------------
 // Data Loading

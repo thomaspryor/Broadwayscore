@@ -122,7 +122,8 @@ describe('star-play category and lifetime tier', () => {
     assert.ok(!('starDealUnknown' in live));
     assert.equal(calculateLifetimeRecoupment(show, comm, allTime, { sourcedStarDeals: true }).starDealUnknown, true);
     const withDeal = calculateLifetimeRecoupment(show, { ...comm, grossParticipation: [sourced] }, allTime, { sourcedStarDeals: true });
-    assert.equal(withDeal.starDealUnknown, false);
+    // BRO-5123: the lifetime tier never charges the deal, so it holds the show anyway.
+    assert.equal(withDeal.starDealUnknown, true);
     assert.ok(withDeal.warnings.some((w) => /not charged on the lifetime tier/.test(w)));
   });
 });

@@ -1516,7 +1516,8 @@ function calculateLifetimeRecoupment(show, commercial, grossesAllTime, opts = {}
     weeksToRecoupEstimate: scenarios.central.recoupWeek,
     dataQuality: commercial.weeklyRunningCost ? 'medium' : 'low',
     grossDataSource: 'alltime-lifetime',
-    ...(lifetimeDeals ? { starDealUnknown: starDealUnknown({ starDriven: category === 'playStar' || !!KNOWN_STAR_DEALS[slug], entries: lifetimeDeals.entries }) } : {}),
+    // The lifetime tier never charges a sourced deal, so a deal it holds is as unknown to it as none (BRO-5123).
+    ...(lifetimeDeals ? { starDealUnknown: lifetimeDeals.entries.length > 0 || starDealUnknown({ starDriven: category === 'playStar' || !!KNOWN_STAR_DEALS[slug], entries: lifetimeDeals.entries }) } : {}),
     warnings,
   };
 }

@@ -544,6 +544,8 @@ export interface ShowCommercial {
   /** Set when the display guard hid the model bar (BRO-4989): why. */
   modelDisplayHold?: 'no-model' | 'star-deal-unknown' | 'few-weeks' | 'out-of-bounds' | 'estimates-disagree' | 'too-uncertain' | 'awaiting-truth' | 'past-100-unannounced' | 'estimated-recouped';
   /** "% returned so far" run (scripts/lib/model-run-fields.js): a running show's NY tax credit only once cited. */
+  /** Shadow SVOG-fixed estimate (BRO-4989 G); season profiles read it. */
+  modelRecoupmentPctV2?: [number, number, number] | null;
   modelReturnedExCreditPct?: [number, number, number] | null;
   /** Investor return multiple after the producers' share, same order (scripts/lib/model-run-fields.js). */
   modelInvestorMultiple?: [number, number, number] | null;

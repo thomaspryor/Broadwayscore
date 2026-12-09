@@ -40,6 +40,7 @@ function entryProblem(e) {
   if (e.basis === 'grossAbove' && !(finiteNonNeg(e.threshold) && e.threshold > 0)) return 'grossAbove needs a threshold';
   if (e.weeklyGuarantee != null && !finiteNonNeg(e.weeklyGuarantee)) return 'weeklyGuarantee is not a number >= 0';
   if (typeof e.inRunningCost !== 'boolean') return 'inRunningCost is not true/false (does the reported running cost already pay the star?)';
+  if (e.inRunningCost && !(finiteNonNeg(e.weeklyGuarantee) && e.weeklyGuarantee > 0)) return 'inRunningCost needs the weeklyGuarantee the cost already pays';
   return null;
 }
 

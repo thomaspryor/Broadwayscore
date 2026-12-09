@@ -60,6 +60,8 @@ function decidedByGuess(entry) {
  * decided the estimate; the record's own analyst/outside estimate still can.
  */
 function canResizeByModel(entry) {
+  // A run held for an unknown star deal left the star's pay out (BRO-5123).
+  if (entry?.modelStarDealUnknown === true) return false;
   return !decidedByGuess(entry) || ownReturnedEstimatePct(entry) !== null;
 }
 
