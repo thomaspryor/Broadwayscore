@@ -22,8 +22,13 @@ function sameLocation(url: string, currentHref: string): boolean {
   }
 }
 
-if (typeof window !== 'undefined') {
-  // Back/forward restores its own URL: a held write must not overwrite it (BRO-8963).
+let popstateHooked = false;
+
+// Back/forward restores its own URL: a held write must not overwrite it (BRO-8963).
+// Hooked lazily, the first time a write is held, so importing this module has no side effects.
+function hookPopstate() {
+  if (popstateHooked || typeof window.addEventListener !== 'function') return;
+  popstateHooked = true;
   window.addEventListener('popstate', () => {
     pending = null;
     if (timer) clearTimeout(timer);
@@ -35,8 +40,9 @@ function prune(now: number) {
   stamps = stamps.filter((t) => now - t < WINDOW_MS);
 }
 
-// Same name as useLocationSearch's CHANGE_EVENT: a deferred write must wake its subscribers.
-const CHANGE_EVENT = 'bsc:location-search';
+// useLocationSearch() listens for this: a deferred write must wake its subscribers.
+export const LOCATION_SEARCH_CHANGE_EVENT = 'bsc:location-search';
+const CHANGE_EVENT = LOCATION_SEARCH_CHANGE_EVENT;
 
 function write(url: string, state: unknown, now: number): boolean {
   stamps.push(now);
@@ -88,6 +94,7 @@ export function safeReplaceState(
   prune(now);
   if (stamps.length >= MAX_WRITES) {
     pending = { url, state, from: window.location.href };
+    hookPopstate();
     if (!timer) timer = setTimeout(flush, WINDOW_MS - (now - stamps[0]) + 1);
     return false;
   }
@@ -97,6 +104,7 @@ export function safeReplaceState(
 
 /** Test hook. */
 export function _resetSafeReplaceState() {
+  popstateHooked = false;
   stamps = [];
   pending = null;
   if (timer) clearTimeout(timer);

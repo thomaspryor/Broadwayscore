@@ -6,6 +6,7 @@ import {
   _resetSafeReplaceState,
   SAFE_REPLACE_WINDOW_MS,
   SAFE_REPLACE_MAX_WRITES,
+  LOCATION_SEARCH_CHANGE_EVENT,
 } from '../safe-replace-state';
 
 // window.location.search as React state, without useSearchParams().
@@ -18,7 +19,7 @@ import {
 //
 // URL writes that this hook must see go through replaceLocationSearch().
 
-const CHANGE_EVENT = 'bsc:location-search';
+const CHANGE_EVENT = LOCATION_SEARCH_CHANGE_EVENT;
 
 function subscribe(onChange: () => void) {
   window.addEventListener('popstate', onChange);
