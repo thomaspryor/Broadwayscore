@@ -31,7 +31,7 @@
  * on a recent show is re-checked at most every RECENT_RECHECK_DAYS days.
  */
 
-const ROUTE_EXHAUSTION_VERSION = 7; // 7: a URL_FIND pass is clean only when Wayback AND Common Crawl answered (error / pending_index never; BRO-8862, 2026-12-07): terminal records written under v6 are voided and re-judged; 6: index LOAD failures (transient / rate_limited tags, unconfirmed 5xx / fetch failed / partials) are never a review's own refusal, only a 'down:' tag or a non-load error is (BRO-8822, 2026-12-06); 5: BRO-8810 blocked_us / auth_required tags count as access too (BRO-8808, 2026-12-05); 4: index lookups blocked by ACCESS (IA needs auth, Common Crawl blocks our IP) never count toward unavailable (BRO-8808, 2026-12-05); 2: a long-failing archive index counts as unavailable (2026-12-03); 3: breaker-skip (index down) nights count too, given one real refusal (2026-12-04)
+const ROUTE_EXHAUSTION_VERSION = 7; // (BRO-9097, 2026-12-09, no bump: only adds exhaustions, as k 3->2 did; a Wayback pass with every query queued counts as answered, flagged in the evidence) 7: a URL_FIND pass is clean only when Wayback AND Common Crawl answered (error / pending_index never; BRO-8862, 2026-12-07): terminal records written under v6 are voided and re-judged; 6: index LOAD failures (transient / rate_limited tags, unconfirmed 5xx / fetch failed / partials) are never a review's own refusal, only a 'down:' tag or a non-load error is (BRO-8822, 2026-12-06); 5: BRO-8810 blocked_us / auth_required tags count as access too (BRO-8808, 2026-12-05); 4: index lookups blocked by ACCESS (IA needs auth, Common Crawl blocks our IP) never count toward unavailable (BRO-8808, 2026-12-05); 2: a long-failing archive index counts as unavailable (2026-12-03); 3: breaker-skip (index down) nights count too, given one real refusal (2026-12-04)
 const ROUTE_EXHAUSTION = Object.freeze({
   URL_FIND: Object.freeze({ k: 2, since: '2026-11-09' }), // owner decision 2026-12-08 (BRO-8949): 2 clean passes, was 3
   ARCHIVE: Object.freeze({ k: 2, since: '2026-11-09' }),
@@ -131,20 +131,26 @@ function urlFindLib() { return require('./gap-url-find'); }
 // BRO-8862: the archive indexes a clean URL_FIND pass needs an answer from, and what counts as one.
 const ARCHIVE_METHODS = Object.freeze(['WAYBACK_CDX', 'COMMON_CRAWL']);
 const ARCHIVE_ANSWERS = new Set(['no_candidates', 'candidates_refused', 'not_applicable', 'found_no_gain']); // BRO-8950: found_no_gain = read, nothing better
-// BRO-9097 (owner 2026-12-09, "one-off big batch, don't wait"): a Wayback prefix query QUEUED for the slow lane
-// (pending_index with no method error: every query was planned and none failed) counts as Wayback's answer. The lane
-// drains ~43 calls/h (archive.org throttles), so waiting for it held ~800 historic reviews open for ~13 days, and
-// WAYBACK_CDX found 16 of the reviews recovered Dec 4-9 (vs ~600 by the other methods). The lane keeps answering
-// for reviews still open. 'error' (a query that failed, nothing queued) is still not an answer (BRO-8862).
+// BRO-9097 (owner 2026-12-09, "one-off big batch, don't wait"): a Wayback pass whose prefix queries were ALL queued for
+// the slow lane counts as Wayback's answer. The lane drains ~43 calls/h (archive.org throttles), so waiting for it held
+// ~800 historic reviews open for ~13 days, and WAYBACK_CDX found 16 of the reviews recovered Dec 4-9 (vs ~600 by the
+// other methods). The lane keeps answering for reviews still open. Only a row carrying detail.waybackQueue (written
+// since BRO-9097) with every query queued counts: a query parked after failing, over the per-review cap, or on a host
+// that refuses prefix scans is never asked, and an older row cannot tell those apart ('pending_index' covered all).
+// 'error' / a partial failure is still not an answer (BRO-8862).
 const QUEUED_WAYBACK = 'pending_index';
-/** Did archive method `k` answer on a pass with status `st` (method error `err`)? Pure. */
-function archiveAnswered(k, st, err) {
-  return ARCHIVE_ANSWERS.has(st) || (k === 'WAYBACK_CDX' && st === QUEUED_WAYBACK && !err);
+/** Was every open Wayback query of this pass queued for the lane (so the lane will ask it)? Pure. */
+function waybackAllQueued(wq) {
+  return !!wq && wq.queued > 0 && !wq.parked && !wq.overCap && !wq.refused;
 }
-/** Did every archive method answer on this pass (no error; Wayback may be queued, BRO-9097)? Pure. */
-function archivesAnswered(methods, exempt = [], errs = {}) {
+/** Did archive method `k` answer on a pass with status `st` (method error `err`, Wayback breakdown `wq`)? Pure. */
+function archiveAnswered(k, st, err, wq) {
+  return ARCHIVE_ANSWERS.has(st) || (k === 'WAYBACK_CDX' && st === QUEUED_WAYBACK && !err && waybackAllQueued(wq));
+}
+/** Did every archive method answer on this pass (no error; Wayback may be all-queued, BRO-9097)? Pure. */
+function archivesAnswered(methods, exempt = [], errs = {}, wq = null) {
   const m = methods || {};
-  return ARCHIVE_METHODS.every((k) => exempt.includes(k) || archiveAnswered(k, m[k], (errs || {})[k]));
+  return ARCHIVE_METHODS.every((k) => exempt.includes(k) || archiveAnswered(k, m[k], (errs || {})[k], wq));
 }
 
 /**
@@ -176,7 +182,7 @@ function cleanAttempt(row, { exempt = [] } = {}) {
     // BRO-8862: every archive index must have answered too. The 16-shard sweep wrote 2,491 rows with COMMON_CRAWL
     // 'error' on 1,865 and WAYBACK_CDX out of time on 1,079, and an AGG_LINK no_candidates was enough to count them
     // clean: K such passes closed reviews the archives never searched. 'error' / 'pending_index' / missing are not answers.
-    if (!archivesAnswered(m, exempt, d.methodErrors)) return no;
+    if (!archivesAnswered(m, exempt, d.methodErrors, d.waybackQueue)) return no;
     // A search answered under an older SERP_POLICY (before the BRO-8721 fix) still counts toward K,
     // but only a pass under today's search code makes the verdict current: one more pass after a fix.
     return { clean: true, current: sinceOk && UF.serpEvidenceTrusted(r) && UF.METHODS.every((k) => k in m) };
@@ -249,14 +255,15 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
     // `unanswered` still names the index that never answered rather than every method.
     if (strategy === 'URL_FIND' && cleanAttempt(r, { exempt: ARCHIVE_METHODS }).clean) {
       const errs = (r.detail && r.detail.methodErrors) || {};
-      for (const [m, st] of Object.entries(urlFindLib().urlFindRowMethods(r))) if (urlFindLib().methodAnswered(st) || (ARCHIVE_METHODS.includes(m) && archiveAnswered(m, st, errs[m]))) answered.add(m);
+      for (const [m, st] of Object.entries(urlFindLib().urlFindRowMethods(r))) if (urlFindLib().methodAnswered(st) || (ARCHIVE_METHODS.includes(m) && archiveAnswered(m, st, errs[m], r.detail && r.detail.waybackQueue))) answered.add(m);
     }
     const a = cleanAttempt(r, { exempt: unavailable });
     if (!a.clean) continue;
     clean++;
     if (a.current) current++;
     if (!lastCleanTs || ms(r.ts) > ms(lastCleanTs)) lastCleanTs = r.ts;
-    evidence.push(`${strategy}: ${r.outcome} (${r.reason || '?'}) ${String(r.ts || '').slice(0, 10)} run ${r.runId || '?'}`);
+    const queuedNote = strategy === 'URL_FIND' && urlFindLib().urlFindRowMethods(r).WAYBACK_CDX === QUEUED_WAYBACK ? ' (Wayback queued for the slow lane, not yet answered: BRO-9097)' : '';
+    evidence.push(`${strategy}: ${r.outcome} (${r.reason || '?'}) ${String(r.ts || '').slice(0, 10)} run ${r.runId || '?'}${queuedNote}`);
   }
   // URL_FIND: every method must have answered on at least one of the passes. Replay of the
   // ledger (2026-12-03): every link found after an earlier failed search came on a night the
@@ -296,4 +303,4 @@ function exhaustionGate(liveRows, strategy, { recency = null, reviewUrl = null, 
   return { ok: false, reason: RECHECK_REASON };
 }
 
-module.exports = { ARCHIVE_REFUSED_RE, ARCHIVE_METHODS, ARCHIVE_ANSWERS, QUEUED_WAYBACK, archiveAnswered, archivesAnswered, indexLookupFailed, ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_CLASSES, isAccessBlockedLookup, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
+module.exports = { ARCHIVE_REFUSED_RE, ARCHIVE_METHODS, ARCHIVE_ANSWERS, QUEUED_WAYBACK, waybackAllQueued, archiveAnswered, archivesAnswered, indexLookupFailed, ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_CLASSES, isAccessBlockedLookup, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };

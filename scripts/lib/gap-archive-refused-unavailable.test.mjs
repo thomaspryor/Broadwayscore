@@ -41,10 +41,7 @@ test('URL_FIND: prefix refused on too few nights or too short a span stays open'
 
 test('URL_FIND: pending_index (lane still working) never counts as a refusal', () => {
   const rows = [uf(15, 'pending_index'), uf(10, 'pending_index'), uf(5, 'pending_index'), uf(0, 'pending_index')];
-  const ex = RE.routeExhaustion(rows, 'URL_FIND');
-  // BRO-9097: a queued Wayback query is Wayback's answer (so these passes are clean), never "unavailable"
-  assert.deepEqual(ex.unavailable || [], []);
-  assert.equal(ex.exhausted, true);
+  assert.equal(RE.routeExhaustion(rows, 'URL_FIND').exhausted, false);
 });
 
 test('a host refusing prefix scans is not a failing method in health', () => {

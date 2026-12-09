@@ -78,6 +78,7 @@ test('an uncached prefix query is queued for the slow lane, never fetched in bud
   assert.equal(seen.length, 0);
   assert.equal(r.pending, 'prefix_queued');
   assert.equal(r.error, null, 'pending is not an error (never counted against the method)');
+  assert.deepEqual(r.pendingParts, { queued: 2, parked: 0, refused: 0, overCap: 0 }, 'BRO-9097: the breakdown a clean pass needs');
   const q = WQ.listQueue({ dir });
   assert.equal(q.length, 2);
   for (const x of q) { const u = new URL(x.q); for (const k of ['from', 'to', 'limit']) assert.ok(u.searchParams.get(k), `${k} missing`); }

@@ -12,9 +12,9 @@ const UF = require('./gap-url-find.js');
 
 const NOW = Date.parse('2026-12-09T18:00:00Z');
 const answered = { AGG_LINK: 'no_candidates', OUTLET_SITEMAP: 'not_applicable', WAYBACK_CDX: 'no_candidates', COMMON_CRAWL: 'no_candidates', SERP: 'no_candidates', SLUG_GUESS: 'not_applicable' };
-const pass = (hoursAgo, methods, methodErrors = {}) => ({
+const pass = (hoursAgo, methods, methodErrors = {}, waybackQueue = methods.WAYBACK_CDX === 'pending_index' ? { queued: 2, parked: 0, refused: 0, overCap: 0 } : undefined) => ({
   strategy: 'URL_FIND', outcome: 'no_evidence', reason: 'url_not_found', ts: new Date(NOW - hoursAgo * 3600e3).toISOString(), runId: `r${hoursAgo}`,
-  detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods, methodErrors },
+  detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods, methodErrors, ...(waybackQueue ? { waybackQueue } : {}) },
 });
 const queued = { ...answered, WAYBACK_CDX: 'pending_index' };
 
@@ -46,8 +46,42 @@ test('a queued Wayback pass that is not clean otherwise (no free method looked) 
   assert.equal(e.reason, 'url_find_waiting_wayback_lane');
 });
 
-test('Common Crawl has no lane: pending is never its answer', () => {
-  assert.equal(RE.archiveAnswered('COMMON_CRAWL', 'pending_index', null), false);
-  assert.equal(RE.archiveAnswered('WAYBACK_CDX', 'pending_index', null), true);
-  assert.equal(RE.archiveAnswered('WAYBACK_CDX', 'error', null), false);
+test('only an all-queued Wayback pass counts: parked, over-cap, refused and un-itemized (older) rows never do', () => {
+  const all = { queued: 2, parked: 0, refused: 0, overCap: 0 };
+  assert.equal(RE.archiveAnswered('WAYBACK_CDX', 'pending_index', null, all), true);
+  for (const [why, wq] of [['parked after failing', { ...all, parked: 1 }], ['over the per-review cap, never searched', { ...all, overCap: 3 }],
+    ['host refuses prefix scans', { ...all, refused: 1 }], ['nothing queued', { ...all, queued: 0, parked: 2 }], ['older row, no breakdown', null]]) {
+    assert.equal(RE.archiveAnswered('WAYBACK_CDX', 'pending_index', null, wq), false, why);
+    const ex = RE.routeExhaustion([pass(30, queued, {}, wq), pass(2, queued, {}, wq)], 'URL_FIND');
+    assert.equal(ex.exhausted, false, `two passes ${why} must not exhaust`);
+  }
+  assert.equal(RE.archiveAnswered('COMMON_CRAWL', 'pending_index', null, all), false, 'Common Crawl has no lane');
+  assert.equal(RE.archiveAnswered('WAYBACK_CDX', 'error', null, all), false);
+});
+
+test('the closing evidence says Wayback was queued, not answered', () => {
+  const ex = RE.routeExhaustion([pass(30, queued), pass(2, queued)], 'URL_FIND');
+  assert.ok(ex.evidence.some((e) => /Wayback queued for the slow lane, not yet answered/.test(e)), ex.evidence.join(' | '));
+});
+
+// Drive the REAL urlFind (production entry): the Wayback breakdown reaches the result the driver writes as detail.waybackQueue.
+test('urlFind carries the Wayback pending breakdown into its result', async () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const GS = require('./gap-strategies.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'uf-wq-'));
+  fs.mkdirSync(path.join(tmp, 'julie-west-end-2018'));
+  const fp = path.join(tmp, 'julie-west-end-2018', 'telegraph--x.json');
+  fs.writeFileSync(fp, JSON.stringify({ showId: 'julie-west-end-2018', outletId: 'telegraph', criticName: 'X Y', url: null, fullText: 'short' }));
+  const root = path.join(tmp, 'root'); // self-contained: a worktree / CI checkout has no data/shows.json
+  fs.mkdirSync(path.join(root, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'data', 'shows.json'), JSON.stringify([{ id: 'julie-west-end-2018', title: 'Julie' }]));
+  fs.writeFileSync(path.join(root, 'data', 'outlet-registry.json'), JSON.stringify({ outlets: { telegraph: { name: 'The Telegraph', domains: ['telegraph.co.uk'] } } }));
+  const origRun = UF.runMethod;
+  const parts = { queued: 3, parked: 0, refused: 0, overCap: 0 };
+  UF.runMethod = async (m) => (m === 'WAYBACK_CDX' ? { candidates: [], tried: [], error: null, pending: 'prefix_queued', pendingParts: parts } : { candidates: [], tried: [], error: null });
+  try {
+    const r = await GS.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { dir: tmp, rootDir: root, methods: ['WAYBACK_CDX'], freeOnly: true }, { indexBreaker: {}, gate: async () => ({ ok: false }) });
+    assert.equal(r.methods.WAYBACK_CDX, 'pending_index');
+    assert.deepEqual(r.waybackQueue, parts);
+  } finally { UF.runMethod = origRun; fs.rmSync(tmp, { recursive: true, force: true }); }
 });

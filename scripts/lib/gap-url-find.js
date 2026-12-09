@@ -501,6 +501,9 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       if (plan.pending.length) { res.pending = 'prefix_queued'; res.tried.push(`${plan.pending.length} prefix quer${plan.pending.length === 1 ? 'y' : 'ies'} queued for the slow lane`); }
       if (plan.refused.length) { res.pending = res.pending || PREFIX_REFUSED; res.tried.push(`prefix refused for ${plan.refused.join(', ')}: exact lookups only`); }
       if (overCap > 0) { res.pending = res.pending || 'prefix_over_cap'; res.tried.push(`${overCap} prefix queries over the per-review cap unsearched`); }
+      // BRO-9097: what the open Wayback work is. Only an all-queued pass (the lane will ask every query) may count as
+      // Wayback's answer (gap-route-exhaustion archiveAnswered); parked / over-cap / refused queries are never asked.
+      if (res.pending) res.pendingParts = { queued: plan.pending.length, parked: plan.parked.length, refused: plan.refused.length, overCap: Math.max(0, overCap) };
       // Exact lookups that partly failed: the method answered; a pure failure (nothing else answered) stays the error.
       if (errors && (errors < ran || plan.cached.length) && !res.blocked && !breakerErr) res.error = `${method} partial: ${errors}/${ran} queries failed`;
     } else if (method === 'COMMON_CRAWL') {

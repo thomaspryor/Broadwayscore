@@ -408,6 +408,8 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
   const foundUnreadable = [];
   // BRO-8000: each errored method's error text (the ledger kept none, so a week-long outage was invisible).
   const methodErrors = {};
+  // BRO-9097: the Wayback pending breakdown (queued / parked / refused / over cap) when WAYBACK_CDX ends 'pending_index'.
+  let waybackQueue = null;
   // BRO-7962 review: each method's status if its walled links turn out dead,
   // so a browser 404 never marks a method done that had unread or errored links.
   const methodsIfWalledRefused = {};
@@ -445,7 +447,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     // BRO-8949: when the ONLY open Wayback work is a host that refuses prefix scans (wayback-query-plan refusedHosts, recorded
     // only with IA keys sent), the method is not waiting on the lane: 'prefix_refused' is never an answer, but each such
     // night is a real refusal that the multi-night 'unavailable' rule (gap-route-exhaustion indexLookupFailed) may count.
-    if (r.pending && !r.candidates.length && !r.blocked && !(r.error && !/partial:/.test(r.error))) { status[m] = r.pending === UF.PREFIX_REFUSED ? UF.PREFIX_REFUSED : 'pending_index'; continue; }
+    if (r.pending && !r.candidates.length && !r.blocked && !(r.error && !/partial:/.test(r.error))) { status[m] = r.pending === UF.PREFIX_REFUSED ? UF.PREFIX_REFUSED : 'pending_index'; if (m === 'WAYBACK_CDX' && status[m] === 'pending_index' && r.pendingParts) waybackQueue = r.pendingParts; continue; }
     if (r.error && !r.candidates.length) { status[m] = /no_serp_key/.test(r.error) ? 'skipped_paid' : 'error'; continue; }
     if (!r.candidates.length) {
       status[m] = UF.methodNotApplicable(m, r, ctx) ? 'not_applicable' : 'no_candidates';
@@ -493,7 +495,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       if (d.ok || d.code === 'dry_run_needs_llm') {
         status[m] = 'found';
         timings[m] = Date.now() - mStart;
-        return { ok: true, rawText: got.rawText, url: cand.url, html: got.html, via: `url-find:${m}:${got.via}`, methods: status, foundBy: m, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen, methodErrors, timings, paidRetry };
+        return { ok: true, rawText: got.rawText, url: cand.url, html: got.html, via: `url-find:${m}:${got.via}`, methods: status, foundBy: m, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen, methodErrors, waybackQueue, timings, paidRetry };
       }
       if (URL_IDENTITY_REFUSALS.has(d.code)) { refusedCandidates.push(cand.url); continue; }
       // BRO-7986: the record's url is pinned and this link is not a cosmetic
@@ -526,7 +528,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     if (status[m] === 'found_unreadable') methodsOpen[m] = open;
     } finally { if (!(m in timings)) timings[m] = Date.now() - mStart; }
   }
-  return { ok: false, ...UF.urlFindOutcome(status, foundUnreadable), methods: status, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen, methodErrors, timings, paidRetry };
+  return { ok: false, ...UF.urlFindOutcome(status, foundUnreadable), methods: status, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodsOpen, methodErrors, waybackQueue, timings, paidRetry };
 }
 
 // BRO-8542 (COMMON_CRAWL half): one failed collinfo fetch used to fail Common
