@@ -95,6 +95,7 @@ if (!TASK_FILTER || TASK_FILTER === '1A') {
       try { data = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { continue; }
 
       if (!data.wrongProduction) continue;
+      const held = !!clearHeldReason(data); // BRO-9093
       checked++;
 
       const note = (data.wrongProductionNote || '').toLowerCase();
@@ -119,14 +120,13 @@ if (!TASK_FILTER || TASK_FILTER === '1A') {
           console.log(`  UNFLAG: ${showDir}/${file} (score ${result.score}, ${result.verdict})`);
           console.log(`    Reason: ${result.positiveSignals.join(', ')}`);
 
-          if (!DRY_RUN && !clearHeldReason(data)) { // BRO-9093
+          if (!DRY_RUN && !held) {
             const prevNote = data.wrongProductionNote;
             clearWrongProductionFlags(data, { source: 'cleanup-data-integrity.js:1A', reason: result.positiveSignals.join(', ') });
             if (prevNote) data.unflaggedNote = `Previously flagged: ${prevNote}`;
             fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
           }
-          unflagged++;
-          stats['1A_unflagged']++;
+          if (!held) { unflagged++; stats['1A_unflagged']++; }
         }
       } else if (!data.fullText || data.fullText.length < 50) {
         // No fullText — check by category
@@ -145,14 +145,13 @@ if (!TASK_FILTER || TASK_FILTER === '1A') {
 
           if (!otherExists) {
             console.log(`  UNFLAG: ${showDir}/${file} (URL-year flag, no competing production)`);
-            if (!DRY_RUN && !clearHeldReason(data)) { // BRO-9093
+            if (!DRY_RUN && !held) {
               const prevNote = data.wrongProductionNote;
               clearWrongProductionFlags(data, { source: 'cleanup-data-integrity.js:1A', reason: 'URL-year flag, no competing production' });
               if (prevNote) data.unflaggedNote = `Previously flagged: ${prevNote}`;
               fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
             }
-            unflagged++;
-            stats['1A_unflagged']++;
+            if (!held) { unflagged++; stats['1A_unflagged']++; }
           }
         }
         // "no note" flags with no fullText and no competing production — unflag
@@ -170,12 +169,11 @@ if (!TASK_FILTER || TASK_FILTER === '1A') {
           if (!otherExists && data.assignedScore) {
             // Has a score but no note and no competing production — likely false positive
             console.log(`  UNFLAG: ${showDir}/${file} (no note, has score, no competing production)`);
-            if (!DRY_RUN && !clearHeldReason(data)) { // BRO-9093
+            if (!DRY_RUN && !held) {
               clearWrongProductionFlags(data, { source: 'cleanup-data-integrity.js:1A', reason: 'no note, has score, no competing production' });
               fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
             }
-            unflagged++;
-            stats['1A_unflagged']++;
+            if (!held) { unflagged++; stats['1A_unflagged']++; }
           }
         }
       }

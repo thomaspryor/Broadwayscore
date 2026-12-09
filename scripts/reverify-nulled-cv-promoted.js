@@ -217,7 +217,9 @@ async function main() {
       // (GUARD 3) applies the high-confidence bar to every clear path.
       const wrongProductionClearable = !data.wrongProduction || result.confidence === 'high';
       const isNonReviewClearable = !data.isNonReview || articleConfidence === 'high';
-      const fullyClean = clean && wrongProductionClearable && isNonReviewClearable;
+      // BRO-9093: a record holding an approved fix (or locked) is never recovered here.
+      const heldByApprovedFix = !!((data.wrongShow || data.wrongProduction) && clearHeldReason(data, { wrongShowOnly: !data.wrongProduction }));
+      const fullyClean = clean && wrongProductionClearable && isNonReviewClearable && !heldByApprovedFix;
 
       console.log(`  New: isValid=${result.isValid} wrongArticle=${result.wrongArticle} wrongProduction=${result.wrongProduction} isFilmTv=${result.isFilmTv} confidence=${result.confidence} articleTypeConfidence=${articleConfidence} -> fullyClean=${fullyClean}`);
       if (clean && !fullyClean) {
@@ -267,7 +269,7 @@ async function main() {
           delete data.wrongFullText;
           clearQuarantineBookkeeping(data);
 
-          if ((data.wrongShow || data.wrongProduction) && !clearHeldReason(data, { wrongShowOnly: !data.wrongProduction })) { // BRO-9093
+          if (data.wrongShow || data.wrongProduction) {
             clearWrongProductionFlags(data, {
               source: 'reverify-nulled-cv-promoted.js',
               reason: result.reasoning || 'wrongFullText restored + re-verified clean (task #1618)',

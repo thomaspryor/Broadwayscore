@@ -137,7 +137,7 @@ if (ARGV.includes('--rehome')) {
     if (Number.isNaN(lo) || Number.isNaN(hi)) { console.error(`${s.id}: spec has no usable openingDate/previewsStartDate; refusing to rehome`); process.exit(1); }
     const needles = (s.venueNeedles && s.venueNeedles.length ? s.venueNeedles : [s.venue]).map((n) => n.toLowerCase());
     const seen = new Set();
-    let moved = 0, dupeLeft = 0, rejected = 0;
+    let moved = 0, dupeLeft = 0, rejected = 0, heldLeft = 0;
     if (!DRY) fs.mkdirSync(path.join(dir, s.id), { recursive: true });
     for (const host of listShowDirs(dir, { silent: true, skipHolding: true })) {
       const hs = showById.get(host);
@@ -163,11 +163,11 @@ if (ARGV.includes('--rehome')) {
         if (j.url && liveUrls.has(L.urlKey(j.url))) { dupeLeft++; continue; }
         const key = `${f}|${ms}`;
         if (seen.has(key)) { dupeLeft++; continue; }
-        seen.add(key);
         const dest = path.join(dir, s.id, f);
         if (fs.existsSync(dest)) { dupeLeft++; continue; }
         const d = { ...j };
-        if (clearHeldReason(d, { noOverrideStamp: true })) { dupeLeft++; continue; } // BRO-9093: approved fix / _locked stays put
+        if (clearHeldReason(d, { noOverrideStamp: true })) { heldLeft++; continue; } // BRO-9093: approved fix / _locked stays put
+        seen.add(key);
         clearWrongProductionFlags(d, { source: 'apply-orphan-production.js', reason: `BRO-7929 rehomed to ${s.id}`, noOverrideStamp: true });
         d.reroutedFrom = host;
         d.reroutedAt = new Date().toISOString();
@@ -180,7 +180,7 @@ if (ARGV.includes('--rehome')) {
         moved++;
       }
     }
-    report[s.id] = { moved, dupeLeft, rejected };
-    console.log(`${DRY ? 'DRY ' : ''}${s.id}: moved=${moved} duplicatesLeftOnHosts=${dupeLeft} rejected(market/venue)=${rejected}`);
+    report[s.id] = { moved, dupeLeft, rejected, heldLeft };
+    console.log(`${DRY ? 'DRY ' : ''}${s.id}: moved=${moved} duplicatesLeftOnHosts=${dupeLeft} rejected(market/venue)=${rejected} heldApprovedFix=${heldLeft}`);
   }
 }

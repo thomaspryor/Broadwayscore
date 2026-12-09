@@ -99,13 +99,13 @@ for (const rel of TARGETS) {
     continue;
   }
 
+  if (clearHeldReason(data)) { console.log(`HELD ${rel} — approved fix or _locked (BRO-9093)`); skipped++; continue; }
   console.log(`CLEAR ${rel} — cited ${verdict.citedDates.join(',')}, record dated ${verdict.currentDate}, run window ${verdict.windowStart}..${verdict.windowEnd || 'open'}`);
   cleared++;
 
   if (!APPLY) continue;
 
   const clearNote = `[2026-08-17 cleared contradicted wrongProduction — flag basis cited ${verdict.citedDates.join(',')} but record is dated ${verdict.currentDate}, inside run ${verdict.windowStart}..${verdict.windowEnd || 'open'} — card #1589]`;
-  if (clearHeldReason(data)) { console.log(`HELD ${rel} — approved fix or _locked (BRO-9093)`); skipped++; cleared--; continue; }
   clearWrongProductionFlags(data, { source: 'clear-contradicted-flag-basis.js', reason: clearNote });
   data.wrongProductionManualClear = true;
   data.wrongProductionClearedNote = clearNote;

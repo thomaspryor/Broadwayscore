@@ -251,7 +251,7 @@ for (const entry of manifest) {
       break;
 
     case 'unflag':
-      if (clearHeldReason(data)) { console.error(`HELD ${entry.showId}/${entry.file}: approved fix or _locked record (BRO-9093); not unflagging`); break; }
+      if (clearHeldReason(data)) { console.error(`HELD ${entry.showId}/${entry.file}: approved fix or _locked record (BRO-9093); not unflagging`); continue; }
       clearWrongProductionFlags(data, { source: 'fix-wrong-reviews.js:unflag', reason: entry.reason });
       unflagged++;
       console.log(`✓ unflag ${entry.showId}/${entry.file} | ${entry.reason}`);
