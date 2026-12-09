@@ -1053,6 +1053,52 @@ function expandToSentenceStart(quote, fullText, { maxLen = MAX_QUOTE_LENGTH } = 
   return raw;
 }
 
+
+// BRO-8678: the LLM quote is still over MAX_QUOTE_LENGTH after the length-hint retry
+// (20+ files, negative-cached as "too-long", so the review shipped a heuristic
+// fallback such as a plot-summary sentence). When the over-long quote is a verbatim
+// run of the critic's sentences, ship the one whole sentence in it that fits the
+// bounds and carries the most evaluative language. Verbatim and whole-sentence only:
+// no words are cut, so the result still passes verifyInText. Returns null when the
+// quote is not found once in the source, or no single sentence in it fits.
+function shortenToEvaluativeSentence(quote, fullText, { maxLen = MAX_QUOTE_LENGTH, minLen = MIN_QUOTE_LENGTH } = {}) {
+  if (!quote || !fullText) return null;
+  const q = normalizeForContiguity(quote).replace(/^['(\[\s]+/, '').replace(/['")\]\s]+$/, '');
+  if (!q) return null;
+  const { list, joined } = sourceSentences(contiguityViews(fullText));
+  const at = joined.indexOf(q);
+  if (at === -1 || joined.indexOf(q, at + 1) !== -1) return null;
+  const first = sentenceIndexAt(list, at);
+  const { EVALUATIVE } = require('./serp-non-review-url');
+  let best = null;
+  for (let i = first; i < list.length && list[i].start < at + q.length; i++) {
+    const raw = list[i].raw.trim().replace(/^[“"](?![^”"]*[”"])/, '');
+    if (raw.length < minLen || raw.length > maxLen) continue;
+    if (!/[.!?]["'”’)\]]*$/.test(raw) || SNAP_CHROME_RE.test(raw)) continue;
+    const score = (raw.match(EVALUATIVE) || []).length;
+    if (!best || score > best.score) best = { raw, score };
+  }
+  return best ? best.raw : null;
+}
+
+// BRO-8678: the whole source sentences that fit the pull-quote bounds, for the pick-list
+// step (the model returned one sentence over MAX_QUOTE_LENGTH twice, so it chooses from
+// sentences that already fit). Verbatim and whole-sentence; ranked by evaluative words,
+// capped, then put back in reading order. The extractor applies the per-quote guards.
+function fittingSourceSentences(fullText, { limit = 40, maxLen = MAX_QUOTE_LENGTH, minLen = MIN_QUOTE_LENGTH } = {}) {
+  if (!fullText) return [];
+  const { list } = sourceSentences(contiguityViews(fullText));
+  const { EVALUATIVE } = require('./serp-non-review-url');
+  const rows = [];
+  list.forEach((sent, i) => {
+    const raw = sent.raw.trim().replace(/^[“"](?![^”"]*[”"])/, '');
+    if (raw.length < minLen || raw.length > maxLen) return;
+    if (!/[.!?]["'”’)\]]*$/.test(raw) || SNAP_CHROME_RE.test(raw)) return;
+    rows.push({ raw, i, score: (raw.match(EVALUATIVE) || []).length });
+  });
+  return rows.sort((a, b) => b.score - a.score || a.i - b.i).slice(0, limit).sort((a, b) => a.i - b.i).map(r => r.raw);
+}
+
 // Anchors are short word runs from the start and end of the quote; a few
 // alternative offsets tolerate a transcription slip right at either end
 // ("performance" for "performances" in an aggregator copy).
@@ -1590,6 +1636,8 @@ module.exports = {
   PAREN_ASIDE_START_RE,
   stripLeadingParenAside,
   expandToSentenceStart,
+  shortenToEvaluativeSentence,
+  fittingSourceSentences,
   endsWithSourceEllipsis,
   isClippedAggregatorBlurb,
   llmQuoteHardRejectReason,
