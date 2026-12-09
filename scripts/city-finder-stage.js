@@ -133,9 +133,18 @@ function emit() {
   const actions = [];
   const skipped = [];
   // BRO-9052: hand-added regional rows of this hub's city (discoverySource manual-*, no localOnly) count as already-shows too.
-  const haveProd = new Set(shows.filter((s) => s.localOnly || s.city === hubSlug).map((s) => `${F.norm(s.title)}|${F.norm(s.venue || '').split(' ').slice(0, 2).join(' ')}`));
+  // Key on the venue name before the first comma (a one-word house like "inkBoat, Oakland, CA" must match "inkBoat"), and
+  // only treat a same-title row as the same production when its opening is within 150 days (a remount a year later is new).
+  const venueKey = (v) => F.norm(String(v || '').split(',')[0]).split(' ').slice(0, 2).join(' ');
+  const haveProd = new Map();
+  for (const s of shows.filter((x) => x.localOnly || x.city === hubSlug)) {
+    const k = `${F.norm(s.title)}|${venueKey(s.venue)}`;
+    if (!haveProd.has(k)) haveProd.set(k, []);
+    haveProd.get(k).push(s.openingDate || null);
+  }
+  const isHave = (p) => (haveProd.get(`${F.norm(p.title)}|${venueKey(p.theatre)}`) || []).some((d) => !d || !p.start || Math.abs(Date.parse(d) - Date.parse(p.start)) < 150 * 86400000);
   for (const p of staged.productions) {
-    if (haveProd.has(`${F.norm(p.title)}|${F.norm(p.theatre).split(' ').slice(0, 2).join(' ')}`)) { skipped.push(`${p.title} (already a show)`); continue; }
+    if (isHave(p)) { skipped.push(`${p.title} (already a show)`); continue; }
     const decision = emitDecision(p, { min, today });
     if (!decision.emit) { skipped.push(`${p.title} (${decision.reason})`); continue; }
     const opening = p.firstReview && p.firstReview < p.start && p.startSource !== 'bww' ? p.firstReview : p.start;
@@ -145,7 +154,7 @@ function emit() {
     taken.add(id);
     const closed = p.end ? p.end < today : (Date.parse(today) - Date.parse(opening)) / 86400000 > ESTIMATED_RUN_DAYS;
     const show = {
-      id, title: stagedTitleLogged(id, p.title), slug: id,
+      id, title: stagedTitleLogged(id, p.title.replace(/\s*\([^)]*\)\s*$/, '').trim() || p.title), slug: id,
       venue: sanitizeVenueForWrite(`${p.theatre}, ${p.city || city.defaultCity || (() => { throw new Error(`finder config ${city.key} needs defaultCity`); })()}, ${city.state}`),
       status: closed ? 'closed' : 'open',
       type: typeForTitle(p.title),
@@ -155,11 +164,11 @@ function emit() {
       discoverySource: hub.discoverySource,
       localOnly: true, city: hubSlug,
       discoveredAt: today,
-      evidenceUrls: [p.bwwUrl, ...p.reviews.slice(0, 2).map((r) => r.url)].filter(Boolean).slice(0, 3),
+      evidenceUrls: [p.bwwUrl, ...p.reviews.map((r) => r.url).filter((u) => !/best-bets|things-to-do|weekend-guide/i.test(u || '')).slice(0, 2)].filter(Boolean).slice(0, 3),
     };
     // BRO-7239: a closing date is only written with its source; no source means the run length is a guess, flagged as such.
     Object.assign(show, closingFields(p.end, p.end ? 'broadwayworld-regional-listing' : null));
-    if (p.image) show.image = p.image;
+    if (p.image) show.image = p.image.replace(/&amp;/g, '&');
     actions.push({ type: 'add-show', show, description: `add ${id}` });
   }
   const out = arg('out', path.join('/tmp', `${arg('id', 'plan')}-actions.json`));

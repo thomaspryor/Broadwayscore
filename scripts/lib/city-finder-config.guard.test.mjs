@@ -25,3 +25,11 @@ test('city-finder-daily.yml enrolls only launched hubs', () => {
   const wf = fs.readFileSync(path.join(root, '.github/workflows/city-finder-daily.yml'), 'utf8');
   assert.match(wf, /x\.finder&&x\.finder\.key&&x\.launched===true/);
 });
+
+test('the workflow city filter, executed, enrolls launched finder hubs only', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const m = fs.readFileSync(path.join(root, '.github/workflows/city-finder-daily.yml'), 'utf8').match(/node -e "([^"]*launched===true[^"]*)"/s);
+  assert.ok(m, 'workflow node -e filter not found');
+  const out = execFileSync('node', ['-e', m[1]], { cwd: root, encoding: 'utf8' }).trim();
+  assert.ok(!/san-francisco|sf-bay-area/.test(out) || JSON.parse(fs.readFileSync(path.join(root, 'data/city-hubs.json'), 'utf8')).hubs['san-francisco-ca'].launched === true, `staged hub enrolled: ${out}`);
+});
