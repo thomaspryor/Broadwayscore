@@ -854,8 +854,22 @@ function resolveLiveWorkspaces(listWorkspacesFn = listWorkspaces) {
   }
 }
 
+// BRO-3217: the fail-closed sibling of listWorkspaces() for SAFETY callers (a
+// reclaim guard that must prove no live tab holds a task). listWorkspaces()
+// stays never-throwing because the dispatch path calls it with no local catch;
+// this one throws when ANY listed line failed to parse, so a degraded snapshot
+// can never read as "no live tab". A genuinely empty cmux (zero raw lines)
+// still returns [].
+function listWorkspacesStrict({ runFn = run } = {}) {
+  const { workspaces, rawLineCount, parseFailures } = parseWorkspacesWithFailures(runFn(['list-workspaces'], { retryTimeouts: LIST_RETRY_TIMEOUTS }));
+  if (parseFailures > 0) {
+    throw new Error(`cmux list-workspaces: ${parseFailures} of ${rawLineCount} line(s) did not parse as a workspace, so the open-workspace list may be incomplete`);
+  }
+  return workspaces;
+}
+
 module.exports = {
-  resolveLiveWorkspaces,
+  resolveLiveWorkspaces, listWorkspacesStrict,
   CMUX, cmuxAvailable, run, _resetRunWarnings, LIST_RETRY_TIMEOUTS, RUN_RETRY_BUDGET_MS,
   parseWorkspaces, parseWorkspacesJson, parseWorkspacesWithFailures, isDoneTitle, hasRunningClaude, hasLiveClaude, liveAgentIn, AGENT_TAG_RE, anyAgentAliveInTsv,
   hasClaudeChrome, isNotFoundError, isValidWorkspaceRef, assertValidWorkspaceRef, flattenToSingleLine,

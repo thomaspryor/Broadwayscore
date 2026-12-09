@@ -182,6 +182,36 @@ test('a dry-run sweep journals nothing at all', () => {
   assert.deepEqual(appended, []);
 });
 
+// BRO-3094: 'prune-closed' is written for every ✅ tab BEFORE pruneDone decides,
+// so it never proves a close. Only a tab pruneDone really closed gets the
+// 'prune-close-confirmed' event; a skipped (still-working) tab gets none.
+test('prune-close-confirmed is written only for tabs pruneDone actually closed', () => {
+  const closedWs = { ref: 'workspace:1', title: '✅ done thing' };
+  const skippedWs = { ref: 'workspace:2', title: '✅ still working' };
+  const appended = [];
+  const deps = {
+    cmuxAvailable: () => true,
+    listWorkspaces: () => [closedWs, skippedWs],
+    pruneDone: () => ({ closed: [closedWs], skipped: [skippedWs] }),
+    isDoneTitle: t => t.startsWith('✅'),
+    claudeAliveIn: () => false,
+    readLedgerEntries: () => [
+      { event: 'launch', taskId: '11', subject: 'done thing', workspaceRef: 'workspace:1', ts: '2026-12-01T00:00:00.000Z' },
+      { event: 'launch', taskId: '12', subject: 'still working', workspaceRef: 'workspace:2', ts: '2026-12-01T00:00:00.000Z' },
+    ],
+    appendLedgerEntry: (e) => appended.push(e),
+  };
+  const origLog = console.log;
+  console.log = () => {};
+  try { main([], deps); } finally { console.log = origLog; }
+  const attempts = appended.filter(e => e.event === 'prune-closed').map(e => e.workspaceRef).sort();
+  const confirmed = appended.filter(e => e.event === 'prune-close-confirmed');
+  assert.deepEqual(attempts, ['workspace:1', 'workspace:2']);
+  assert.equal(confirmed.length, 1);
+  assert.equal(confirmed[0].workspaceRef, 'workspace:1');
+  assert.equal(confirmed[0].taskId, '11');
+});
+
 // Belt-and-suspenders: actually run the real CLI. If the --help guard were
 // ever removed, this would fall through to `cmuxAvailable()`/`listWorkspaces()`
 // (or, in bsc-conductor's case, an interactive `claude` launch) instead of

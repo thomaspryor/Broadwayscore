@@ -361,7 +361,9 @@ function runFix(argv, { dir, repoRoot, trapped, dispatched }) {
   try {
     const cmuxws = require('./lib/cmux-workspaces.js');
     const ledger = require('./lib/dispatch-ledger.js');
-    const workspaces = cmuxws.listWorkspaces() || [];
+    // BRO-3217: strict listing, so a partly-unparseable cmux snapshot refuses the run
+    // (fail closed) instead of reading as "no live tab holds this task".
+    const workspaces = cmuxws.listWorkspacesStrict() || [];
     liveTabOf = (task) => {
       const w = workspaces.find((ws) => ledger.titleMatchesSubject(ws.title, task.subject));
       return w ? w.ref : null;

@@ -195,10 +195,15 @@ function mainLocked({ dryRun, deps }) {
   // sweep seeing a closed, absent, unreconciled ref and parking finished work.
   let entriesBeforePrune;
   try { entriesBeforePrune = readLedgerEntriesFn(); } catch { entriesBeforePrune = []; }
+  // BRO-3094: 'prune-closed' above is only an ATTEMPT marker (written before
+  // pruneDone decides to skip). Remember who got one so the close that really
+  // happened can be journaled as 'prune-close-confirmed' below.
+  const attemptedByRef = new Map();
   if (!dryRun) {
     for (const w of all.filter(w => isDoneTitleFn(w.title))) {
       const entry = dispatchLedger.pruneClosedEntry(w, entriesBeforePrune);
       if (!entry) continue;
+      attemptedByRef.set(w.ref, entry);
       try { appendLedgerEntryFn(entry); }
       catch (e) { console.error(`[bsc-prune] WARN prune-closed write failed for ${w.ref} (non-fatal): ${e.message}`); }
     }
@@ -211,6 +216,14 @@ function mainLocked({ dryRun, deps }) {
   // the ledger file twice (harmless but wasteful) and a test injecting a fake
   // readLedgerEntriesFn here silently would NOT reach pruneDone's own check.
   const { closed, skipped, disagreements = [] } = pruneDoneFn({ dryRun, readLedgerEntries: readLedgerEntriesFn });
+  if (!dryRun) {
+    for (const w of closed) {
+      const attempted = attemptedByRef.get(w.ref);
+      if (!attempted) continue; // not a bsc-next dispatch, nothing to confirm
+      try { appendLedgerEntryFn({ event: 'prune-close-confirmed', taskId: attempted.taskId, subject: attempted.subject, workspaceRef: w.ref, title: w.title || null }); }
+      catch (e) { console.error(`[bsc-prune] WARN prune-close-confirmed write failed for ${w.ref} (non-fatal): ${e.message}`); }
+    }
+  }
   if (closed.length) {
     console.log(`${dryRun ? '[dry-run] would close' : 'Closed'} ${closed.length} ✅ workspace(s):`);
     closed.forEach(w => console.log(`  ${w.ref}  ${w.title}`));
