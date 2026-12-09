@@ -1,25 +1,47 @@
 {
   "processed": [
-    "hole-off-broadway-2026/lighting-and-sound-america--unknown.json",
-    "hole-off-broadway-2026/nysr--unknown.json"
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json"
+  ],
+  "failed": [
+    "the-conversation-off-broadway-2026/nytimes--new-york-times-games.json",
+    "the-conversation-off-broadway-2026/theconversation--andrea-hanke.json",
+    "the-conversation-off-broadway-2026/theconversation--derek-wilding.json",
+    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
+    "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "hole-off-broadway-2026/lighting-and-sound-america--unknown.json",
-      "hole-off-broadway-2026/nysr--unknown.json"
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-09T17:46:46.389Z",
-  "lastProcessed": "hole-off-broadway-2026/nysr--unknown.json",
-  "log": []
+  "startTime": "2026-12-09T17:44:19.736Z",
+  "lastProcessed": "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json",
+  "log": [
+    {
+      "t": "2026-12-09T17:44:35.891Z",
+      "event": "bb-session",
+      "session": "b0318630",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-09T17:44:36.809Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
