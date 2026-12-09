@@ -17,12 +17,13 @@ module.exports = { deployJobMinutes };
 
 if (require.main === module) {
   let buf = '';
+  process.stdin.setEncoding('utf8');
   process.stdin.on('data', (d) => (buf += d));
   process.stdin.on('end', () => {
     let jobs = null;
     try { jobs = JSON.parse(buf); } catch { /* unparseable: skip */ }
     const m = deployJobMinutes(jobs);
-    if (m === null) process.exit(1);
+    if (m === null) process.exit(3); // 3 = not measurable (skipped job); other non-zero = real error
     console.log(m);
   });
 }

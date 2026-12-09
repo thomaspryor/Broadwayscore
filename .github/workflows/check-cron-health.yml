@@ -749,7 +749,7 @@ jobs:
           # A failed query used to collapse to '[]', print "no recent successful
           # deploys" and exit 0 — i.e. an API error was reported as a clean bill of
           # health for the deploy pipeline. Separate the two.
-          if ! RUNS=$(gh_runs_query "$GITHUB_REPOSITORY" vercel-deploy.yml 40 status=success 2>/dev/null); then
+          if ! RUNS=$(gh_runs_query "$GITHUB_REPOSITORY" vercel-deploy.yml 100 status=success 2>/dev/null); then
             echo "::warning::deploy-duration check SKIPPED — run-history query failed (auth/rate-limit/network). This is NOT a statement that deploy durations are healthy."
             exit 0
           fi
@@ -766,12 +766,23 @@ jobs:
           TOTAL_MINS=0
           SLOW_RUNS=""
           MEASURED=0
+          API_ERRORS=0
 
           for i in $(seq 0 $((COUNT - 1))); do
             [ "$MEASURED" -ge 5 ] && break
             RUN_ID=$(echo "$RUNS" | jq -r ".[$i].databaseId")
             # A run whose deploy job cannot be measured is skipped, never counted by wall time.
-            DURATION_MINS=$(gh_run_deploy_minutes "$GITHUB_REPOSITORY" "$RUN_ID" 2>/dev/null) || continue
+            RC=0
+            DURATION_MINS=$(gh_run_deploy_minutes "$GITHUB_REPOSITORY" "$RUN_ID" 2>/dev/null) || RC=$?
+            if [ "$RC" -eq 1 ]; then
+              API_ERRORS=$((API_ERRORS + 1))
+              if [ "$API_ERRORS" -ge 3 ]; then
+                echo "::warning::deploy-duration check SKIPPED — jobs API failed ${API_ERRORS} times (auth/rate-limit/network). This is NOT a statement that deploy durations are healthy."
+                exit 0
+              fi
+              continue
+            fi
+            [ "$RC" -ne 0 ] && continue
 
             MEASURED=$((MEASURED + 1))
             TOTAL_MINS=$((TOTAL_MINS + DURATION_MINS))

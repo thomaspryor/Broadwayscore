@@ -21,7 +21,10 @@ test('deploy duration step measures the deploy job and never run createdAt/updat
   const rest = y.slice(i + 10);
   const next = rest.search(/\n      - name: /);
   const block = next < 0 ? rest : rest.slice(0, next);
-  assert.match(block, /gh_run_deploy_minutes/);
-  assert.doesNotMatch(block, /\.createdAt|\.updatedAt/);
+  const code = block.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+  assert.match(code, /DURATION_MINS=\$\(gh_run_deploy_minutes/);
+  assert.doesNotMatch(code, /created_?at|updated_?at/i);
+  assert.match(code, /\[ "\$RC" -ne 0 \] && continue/);
+  assert.match(code, /API_ERRORS/);
   assert.match(block, /MEASURED" -lt 3/);
 });

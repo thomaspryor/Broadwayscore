@@ -16,3 +16,13 @@ test('returns null for skipped, failed, missing or malformed deploy jobs', () =>
   assert.equal(deployJobMinutes([job({ completed_at: '2026-12-08T22:00:00Z' })]), null);
   assert.equal(deployJobMinutes(null), null);
 });
+
+test('CLI exits 3 for an unmeasurable run, 0 with minutes for a measurable one', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const cli = new URL('./deploy-job-minutes.js', import.meta.url).pathname;
+  const a = spawnSync('node', [cli], { input: JSON.stringify([job({ conclusion: 'skipped' })]) });
+  assert.equal(a.status, 3);
+  const b = spawnSync('node', [cli], { input: JSON.stringify([job()]) });
+  assert.equal(b.status, 0);
+  assert.equal(b.stdout.toString().trim(), '13');
+});
