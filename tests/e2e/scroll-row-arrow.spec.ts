@@ -78,7 +78,7 @@ test('a mouse user clicking to the end of a row does not get focus moved to the 
   expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? null)).not.toBe('Scroll left');
 });
 
-test('if the row shrinks while the arrow is fading, keyboard focus lands on a poster, not the page', async ({ page }) => {
+test('if the row reflows (shrinks) while the arrow is fading, keyboard focus lands on a poster, not the page', async ({ page }) => {
   await page.goto('/', { waitUntil: 'load' });
   const arrow = page.locator('button[aria-label="Scroll right"]:not([disabled])').first();
   await expect(arrow).toBeVisible({ timeout: 20000 });
