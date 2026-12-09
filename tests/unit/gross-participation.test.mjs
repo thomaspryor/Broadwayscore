@@ -110,10 +110,13 @@ describe('star-play category and lifetime tier', () => {
   // Synthetic star play (short run, no venue): the classifier's own rule, no data file needed.
   const playOpen = weeksFrom(now, -30);
   const starPlay = { slug: 'star-play', title: 'P', type: 'play', previewsStartDate: iso(weeksFrom(playOpen, -3)), openingDate: iso(playOpen), closingDate: iso(weeksFrom(playOpen, 20)) };
-  test('a playStar show is held only with a named star (BRO-9056)', () => {
+  test('a playStar show is held with a named star or until reviewed (BRO-9056)', () => {
     assert.equal(classifyShow(starPlay), 'playStar');
-    // No named star: the cost class alone does not hold it.
-    assert.equal(calculateRecoupment(starPlay, comm, null, weekly, { sourcedStarDeals: true }).starDealUnknown, false);
+    // Not yet reviewed for a star: held, as before BRO-9056.
+    assert.equal(calculateRecoupment(starPlay, comm, null, weekly, { sourcedStarDeals: true }).starDealUnknown, true);
+    // Reviewed, no star: the cost class alone does not hold it.
+    const noStar = { ...starPlay, slug: 'life-of-pi-2023' };
+    assert.equal(calculateRecoupment(noStar, comm, null, weekly, { sourcedStarDeals: true }).starDealUnknown, false);
     const named = { ...starPlay, slug: 'our-town' };
     assert.equal(calculateRecoupment(named, comm, null, weekly, { sourcedStarDeals: true }).starDealUnknown, true);
     assert.equal(calculateRecoupment(named, { ...comm, grossParticipation: [sourced] }, null, weekly, { sourcedStarDeals: true }).starDealUnknown, false);

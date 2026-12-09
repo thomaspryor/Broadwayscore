@@ -294,7 +294,7 @@ const STAR_LED_SHOWS = Object.freeze({
 
 /** playStar shows whose full cast was read and has no marquee star (BRO-9056).
  *  The model run warns about any playStar show in neither this set nor
- *  STAR_LED_SHOWS, so a new star play cannot slip past the hold unreviewed. */
+ *  STAR_LED_SHOWS, and holds it (starHoldApplies) until someone reviews it. */
 const REVIEWED_NO_STAR = new Set([
   'liberation', 'patriots', 'dana-h-2021', 'a-christmas-carol-2019', 'the-lyons-2012', 'the-skin-of-our-teeth-2022',
   'junk-2017', 'oslo-2017', 'celebrity-autobiography', 'here-there-are-blueberries', 'the-hills-of-california-2024',
@@ -307,6 +307,18 @@ const REVIEWED_NO_STAR = new Set([
 /** True when the star-deal hold may fire: a named star or a known deal (BRO-9056). */
 function isStarLed(slug) {
   return !!KNOWN_STAR_DEALS[slug] || Object.prototype.hasOwnProperty.call(STAR_LED_SHOWS, slug);
+}
+
+/** A playStar show nobody has read the cast of for a star (BRO-9056). */
+function isUnreviewedStarPlay(slug, category) {
+  return category === 'playStar' && !isStarLed(slug) && !REVIEWED_NO_STAR.has(slug);
+}
+
+/** Whether the star-deal hold applies: a named star or a known deal, or a
+ *  playStar show not yet reviewed (held until someone checks its cast, as
+ *  before BRO-9056). A reviewed play with no star keeps its estimate. */
+function starHoldApplies(slug, category) {
+  return isStarLed(slug) || isUnreviewedStarPlay(slug, category);
 }
 
 /** Closing costs: strike, crew buyout, contract termination.
@@ -837,7 +849,7 @@ function calculateRecoupment(show, commercial, grossesAllTime, grossesWeekly, op
   // causes false negatives for shows that actually recouped.
   const sourcedDeals = opts.sourcedStarDeals ? sourcedGrossParticipation(commercial) : null;
   const starDeal = sourcedDeals ? null : KNOWN_STAR_DEALS[slug] || null;
-  const dealUnknown = !!sourcedDeals && starDealUnknown({ starDriven: isStarLed(slug), entries: sourcedDeals.entries });
+  const dealUnknown = !!sourcedDeals && starDealUnknown({ starDriven: starHoldApplies(slug, category), entries: sourcedDeals.entries });
   if (sourcedDeals) {
     for (const { reason } of sourcedDeals.ignored) warnings.push(`grossParticipation entry ignored: ${reason}`);
     if (sourcedDeals.entries.length) warnings.push(`Star deal: ${sourcedDeals.entries.length} sourced grossParticipation entr${sourcedDeals.entries.length === 1 ? 'y' : 'ies'}`);
@@ -1574,7 +1586,7 @@ function calculateLifetimeRecoupment(show, commercial, grossesAllTime, opts = {}
     dataQuality: commercial.weeklyRunningCost ? 'medium' : 'low',
     grossDataSource: 'alltime-lifetime',
     // The lifetime tier never charges a sourced deal, so a deal it holds is as unknown to it as none (BRO-5123).
-    ...(lifetimeDeals ? { starDealUnknown: lifetimeDeals.entries.length > 0 || starDealUnknown({ starDriven: isStarLed(slug), entries: lifetimeDeals.entries }) } : {}),
+    ...(lifetimeDeals ? { starDealUnknown: lifetimeDeals.entries.length > 0 || starDealUnknown({ starDriven: starHoldApplies(slug, category), entries: lifetimeDeals.entries }) } : {}),
     warnings,
   };
 }
@@ -1586,6 +1598,8 @@ function calculateLifetimeRecoupment(show, commercial, grossesAllTime, opts = {}
 module.exports = {
   venueSizeFactor,
   isStarLed,
+  isUnreviewedStarPlay,
+  starHoldApplies,
   REVIEWED_NO_STAR,
   STAR_LED_SHOWS,
   LONG_RUN_WEEKS,
