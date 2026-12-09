@@ -76,6 +76,18 @@ function ratingFields(rating) {
   return f;
 }
 
+/**
+ * The aggregator verdicts (BroadwayWorld, Did They Like It) an aggregator record carries, as the review-file fields the
+ * scorer reads (bwwThumb / dtliThumb; input-builder.ts shows them as context for a partial copy). BRO-6626.
+ */
+function aggregatorThumbs(aggregator) {
+  const a = aggregator || {};
+  const out = {};
+  if (typeof a.bwwThumb === 'string' && a.bwwThumb) out.bwwThumb = a.bwwThumb;
+  if (typeof a.dtliThumb === 'string' && a.dtliThumb) out.dtliThumb = a.dtliThumb;
+  return out;
+}
+
 const DEFAULT_RETRY_MS = [30 * 1000, 2 * 60 * 1000, 5 * 60 * 1000, 10 * 60 * 1000];
 
 class LaneRetryError extends Error { constructor(msg) { super(msg); this.name = 'LaneRetryError'; } }
@@ -350,7 +362,7 @@ function createInlineScoring({
     const column = multiShowColumnReason(row, otherTitles);
     if (column) return fail('score', key, new Error(column), true);
     const excerpts = usableExcerpts((fetchedReview && fetchedReview.excerpts) || {});
-    const ctx = { showId: row.showId, showTitle: show.title, category: show.category, venue: show.venue, type: show.type, outletId: row.outletId, outlet: row.outlet, criticName: row.criticName, publishDate: row.publishDate, url: row.url, contentTier: (fetchedReview && fetchedReview.contentTier) || 'complete', ...(fetchedReview && fetchedReview.rating ? { rating: fetchedReview.rating } : {}) };
+    const ctx = { showId: row.showId, showTitle: show.title, category: show.category, venue: show.venue, type: show.type, outletId: row.outletId, outlet: row.outlet, criticName: row.criticName, publishDate: row.publishDate, url: row.url, contentTier: (fetchedReview && fetchedReview.contentTier) || 'complete', ...(fetchedReview && fetchedReview.rating ? { rating: fetchedReview.rating } : {}), ...aggregatorThumbs(fetchedReview && fetchedReview.aggregator) };
     // The excerpt is the scorer's text only when there is no page text to score: page text is scored as it always was,
     // with no aggregator quote mixed in (text-quality.js would append it to a short body).
     // Excerpts score a review only on a hard-paywall host (see fetchReview): an open site's page text the scorer refused
@@ -418,6 +430,7 @@ function ensembleScoreText(scorer) {
       fullText: text, contentTier: ctx.contentTier || 'complete', // 'truncated': a partial copy, scored at low confidence
       ...usableExcerpts(ctx.excerpts), // aggregator quotes: context for a partial copy, the only text for an excerpt-only review
       ...(ctx.rating || {}), // the printed rating (originalScore + its extractor source): anchored mode keys on it
+      ...(ctx.bwwThumb ? { bwwThumb: ctx.bwwThumb } : {}), ...(ctx.dtliThumb ? { dtliThumb: ctx.dtliThumb } : {}), // aggregator verdicts: the scorer's context for a partial copy (input-builder.ts)
     };
     const res = await scorer.scoreReviewFile(file);
     if (res && res.rejected) return { rejected: true, rejection: res.rejection || 'rejected' };
@@ -467,4 +480,4 @@ function realFetchPorts({ fetchPage = require('../scraper').fetchPage } = {}) {
 }
 
 module.exports = {
-  DEFAULT_RETRY_MS, usableExcerpts, ratingFields, excerptMayScore, EXCERPT_FALLBACK_HOSTS, isTeaserNotAReview, LaneRetryError, LanePermanentError, LaneAwaitingEvidenceError, createInlineScoring, ensembleScoreText, realFetchPorts };
+  DEFAULT_RETRY_MS, usableExcerpts, ratingFields, aggregatorThumbs, excerptMayScore, EXCERPT_FALLBACK_HOSTS, isTeaserNotAReview, LaneRetryError, LanePermanentError, LaneAwaitingEvidenceError, createInlineScoring, ensembleScoreText, realFetchPorts };
