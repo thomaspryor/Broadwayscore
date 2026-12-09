@@ -144,7 +144,7 @@ const FINDERS = {
       { id: 'broadwayworld-sf', name: 'BroadwayWorld San Francisco', kind: 'bww', region: 'san-francisco' },
     ],
     theatres: [
-      { name: 'American Conservatory Theater', city: 'San Francisco', aliases: ['act', 'a.c.t.', 'toni rembe theater', 'american conservatory theater (strand)'], pro: true },
+      { name: 'American Conservatory Theater', city: 'San Francisco', aliases: ['a.c.t.', 'toni rembe theater', 'american conservatory theater (strand)'], pro: true },
       { name: 'Berkeley Repertory Theatre', city: 'Berkeley', aliases: ['berkeley rep', 'roda theatre', 'peets theatre'], pro: true },
       { name: 'San Francisco Playhouse', city: 'San Francisco', aliases: ['sf playhouse'], pro: true },
       { name: 'Magic Theatre', city: 'San Francisco', pro: true },
