@@ -47,17 +47,23 @@ const REPO = path.join(__dirname, '..');
 
 // .env preamble (same pattern as the other launchd-run senders — launchd
 // does not inherit shell env, so keys must come from the repo's .env).
-for (const envPath of [path.join(REPO, '.env'), path.join(MAIN_REPO_ROOT, '.env')]) {
-  if (!fs.existsSync(envPath)) continue;
-  for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
-    const t = line.trim();
-    if (!t || t.startsWith('#')) continue;
-    const eq = t.indexOf('=');
-    if (eq === -1) continue;
-    if (!process.env[t.slice(0, eq)]) process.env[t.slice(0, eq)] = t.slice(eq + 1);
+// BRO-9102: only when run as the sender. Loading it on require leaked the real
+// APPROVAL_HMAC_SECRET into every test that imports this module, so Mac-only
+// test runs rendered signed answer buttons that CI (no .env) never sees.
+function loadDotEnv() {
+  for (const envPath of [path.join(REPO, '.env'), path.join(MAIN_REPO_ROOT, '.env')]) {
+    if (!fs.existsSync(envPath)) continue;
+    for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq === -1) continue;
+      if (!process.env[t.slice(0, eq)]) process.env[t.slice(0, eq)] = t.slice(eq + 1);
+    }
+    break;
   }
-  break;
 }
+if (require.main === module) loadDotEnv();
 
 const { readAllSnapshots, describeProblems, readFreshnessReport, summarizeFreshnessHighSeverity, readSyncRefused, SYNC_REFUSED_READ_FAILED } = require('./lib/digest-snapshots.js');
 const { renderTrunkDigestLine } = require('./lib/trunk-status.js');

@@ -21,6 +21,8 @@
 const fs = require('fs');
 const path = require('path');
 const { triageCard, decide } = require('./lib/autonomous-triage-core.js');
+// BRO-9102: autonomous-triage.js no longer loads .env on require; callSonnet needs ANTHROPIC_API_KEY.
+if (require.main === module) require('./lib/load-env').loadEnv();
 const { callSonnet } = require('./autonomous-triage.js');
 const { DENY_TAGS, EXCLUDED_CATEGORIES } = require('./lib/autonomous-eligibility.js');
 

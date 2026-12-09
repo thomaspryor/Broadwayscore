@@ -48,16 +48,20 @@ const FETCH_MAX = 120;
 
 // .env may be absent in a worktree (gitignored) — fall back to the primary
 // checkout so ANTHROPIC_API_KEY / NOTION_API_KEY resolve either way.
-for (const envPath of [path.join(REPO, '.env'), path.join(MAIN_REPO_ROOT, '.env')]) {
-  if (!fs.existsSync(envPath)) continue;
-  for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
-    const t = line.trim();
-    if (!t || t.startsWith('#')) continue;
-    const eq = t.indexOf('=');
-    if (eq === -1) continue;
-    if (!process.env[t.slice(0, eq)]) process.env[t.slice(0, eq)] = t.slice(eq + 1);
+// BRO-9102: load .env only when run as a script, never on require (a test that
+// imports this module must not inherit the Mac's real secrets).
+if (require.main === module) {
+  for (const envPath of [path.join(REPO, '.env'), path.join(MAIN_REPO_ROOT, '.env')]) {
+    if (!fs.existsSync(envPath)) continue;
+    for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq === -1) continue;
+      if (!process.env[t.slice(0, eq)]) process.env[t.slice(0, eq)] = t.slice(eq + 1);
+    }
+    break;
   }
-  break;
 }
 
 function parseArgs(argv) {

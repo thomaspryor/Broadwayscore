@@ -78,16 +78,20 @@ function isHumanTerritory(card) {
 const REPO = path.join(__dirname, '..');
 const MODEL = process.env.AUTONOMOUS_TRIAGE_MODEL || TRIAGE_SONNET;
 
-for (const envPath of [path.join(REPO, '.env'), path.join(MAIN_REPO_ROOT, '.env')]) {
-  if (!fs.existsSync(envPath)) continue;
-  for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
-    const t = line.trim();
-    if (!t || t.startsWith('#')) continue;
-    const eq = t.indexOf('=');
-    if (eq === -1) continue;
-    if (!process.env[t.slice(0, eq)]) process.env[t.slice(0, eq)] = t.slice(eq + 1);
+// BRO-9102: load .env only when run as a script, never on require (a test that
+// imports this module must not inherit the Mac's real secrets).
+if (require.main === module) {
+  for (const envPath of [path.join(REPO, '.env'), path.join(MAIN_REPO_ROOT, '.env')]) {
+    if (!fs.existsSync(envPath)) continue;
+    for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq === -1) continue;
+      if (!process.env[t.slice(0, eq)]) process.env[t.slice(0, eq)] = t.slice(eq + 1);
+    }
+    break;
   }
-  break;
 }
 
 const USAGE = `autonomous-shadow-run.js — proves attempt-memory park logic via the real triageCard() path. NO Notion writes, NO implementer spend.
