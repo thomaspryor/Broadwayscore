@@ -85,3 +85,9 @@ test('a roundup lead-in that names another show is not stripped', () => {
   const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
   assert.notEqual(r.action, 'isolated');
 });
+
+test('a capitalized unquoted word and a quoted phrase starting with it never own a one-word-title section', () => {
+  const sec = `${intro} Proof of the pudding is in the eating, and \u201cProof is elusive,\u201d says one critic. Proof of the pudding again. ${prose(150)} ${FOOT(1)}`;
+  const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
+  assert.equal(r.action, 'refuse');
+});

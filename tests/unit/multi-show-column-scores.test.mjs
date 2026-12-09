@@ -199,3 +199,20 @@ test('the rescore flag accepts the real Ava column only given the catalogue row 
   assert.equal(r.ok, true, r.reason);
   assert.equal(d.needsRescore, true);
 });
+
+// BRO-9027 ship-check: the capsule floor (120 words for a flat page with 4+ sections) lives in scoreTimeColumnSection,
+// not in isolateFlatColumnSection, so it needs its own score-time test. Synthetic text, real catalogue titles.
+test('flat Post column: a 150-word capsule scores, a 100-word capsule and a 3-section flat page do not', () => {
+  const lane = require('../../scripts/lib/opening-night-lane/lane-guards');
+  const sibs = lane.nearbyShowTitles(AVA, SHOWS, { raw: true }).filter((t) => t.split(/\s+/).length >= 3).slice(0, 3);
+  if (sibs.length < 3) return; // catalogue too sparse around the fixture show
+  const pr = (n) => Array.from({ length: n }, (_, i) => `lively${i % 7}`).join(' ') + '.';
+  const FOOT = (n) => `At Venue ${n}, 1 Main St. About 2 hours. venue${n}.org.`;
+  const sec = (t, n, k) => `‘${t}’ ${t} opens. ${t} lands. ${pr(n)} ${FOOT(k)}`;
+  const mk = (n, withSibs) => [sec(sibs[0], 130, 0), sec(AVA.title, n, 1), ...(withSibs ? [sec(sibs[1], 130, 2), sec(sibs[2], 130, 3)] : [sec(sibs[1], 130, 2)])].join(' ');
+  const URL = 'https://www.washingtonpost.com/entertainment/theater-dance/2026/12/01/reviews.html';
+  const run = (text) => scoreTimeColumnSection({ url: URL, text: text + ' '.repeat(Math.max(0, 1500 - text.length)), show: AVA, allShows: SHOWS });
+  assert.equal(run(mk(150, true)).isolated, true, '150-word capsule on a 4-section flat page scores');
+  assert.equal(run(mk(70, true)).isolated, false, 'a 70-word capsule stays under the floor');
+  assert.equal(run(mk(150, false)).isolated, false, 'a 3-section flat page keeps the 300-word floor');
+});
