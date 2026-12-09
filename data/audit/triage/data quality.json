@@ -1,7 +1,7 @@
 {
   "system": "data quality",
   "status": "warn",
-  "lastChecked": "2026-12-09T14:20:25.111Z",
+  "lastChecked": "2026-12-09T15:07:27.681Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Data quality: provider spend ledger",
       "status": "pass",
-      "message": "Newest entry (day=2026-12-07) 2d past its end-of-day"
+      "message": "Newest entry (day=2026-12-08) 15h past its end-of-day"
     },
     {
       "name": "Data quality: cross-outlet attribution drift",

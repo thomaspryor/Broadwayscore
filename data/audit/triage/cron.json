@@ -1,7 +1,7 @@
 {
   "system": "cron",
   "status": "warn",
-  "lastChecked": "2026-12-09T14:20:25.113Z",
+  "lastChecked": "2026-12-09T15:07:27.683Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Cron: Update Show Status",
       "status": "pass",
-      "message": "18h ago, success"
+      "message": "19h ago, success"
     },
     {
       "name": "Cron: Rebuild Reviews",
       "status": "pass",
-      "message": "0h ago, success"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Collect Review Texts",
@@ -34,7 +34,7 @@
     {
       "name": "Cron: Opening Night Broadcast",
       "status": "pass",
-      "message": "1h ago, success (newest run in progress)"
+      "message": "0h ago, success"
     },
     {
       "name": "Cron: Update Lottery/Rush",
@@ -44,17 +44,17 @@
     {
       "name": "Cron: Weekly Grosses",
       "status": "pass",
-      "message": "13h ago, success"
+      "message": "14h ago, success"
     },
     {
       "name": "Cron: Update Show Score",
       "status": "pass",
-      "message": "3h ago, success"
+      "message": "4h ago, success"
     },
     {
       "name": "Cron: Update Mezzanine",
       "status": "pass",
-      "message": "3h ago, success"
+      "message": "4h ago, success"
     },
     {
       "name": "Cron: Update Cast Changes",
@@ -64,7 +64,7 @@
     {
       "name": "Cron: NYT Critics Picks",
       "status": "pass",
-      "message": "8h ago, success"
+      "message": "9h ago, success"
     },
     {
       "name": "Cron: Weekly Video Reviews",
@@ -79,7 +79,7 @@
     {
       "name": "Cron: Reverse Discovery",
       "status": "pass",
-      "message": "5h ago, success"
+      "message": "6h ago, success"
     },
     {
       "name": "Cron: Cron Health Watchdog",
@@ -89,17 +89,17 @@
     {
       "name": "Cron: Affiliate Link Integrity",
       "status": "pass",
-      "message": "1d ago, success"
+      "message": "2d ago, success"
     },
     {
       "name": "Cron: Cloud Memory Reconcile",
       "status": "pass",
-      "message": "5h ago, success"
+      "message": "6h ago, success"
     },
     {
       "name": "Cron: exempt-cron liveness",
       "status": "warn",
-      "message": "17 of 144 exempt scheduled workflow(s) stopped starting: audit-cross-production-weekly.yml (last start 571h ago, limit 192h); audit-imageless-scored-shows.yml (last start 29h ago, limit 28h); audit-time-bomb-tests.yml (last start 879h ago, limit 192h); detect-revivals-ibdb.yml (no scheduled start in last 5 runs, limit 192h); detect-star-band-regressions.yml (last start 36h ago, limit 30h); evidence-review-catchup.yml (last start 33h ago, limit 26h); main-infra-rerun.yml (last start 26h ago, limit 24h); mirror-data-to-gitlab.yml (last start 37h ago, limit 30h); mirror-review-texts-to-gitlab.yml (last start 37h ago, limit 30h); money-signup-notify.yml (last start 30h ago, limit 24h); money-welcome.yml (last start 35h ago, limit 25h); ops-status-snapshot.yml (last start 27h ago, limit 25h); self-heal-orphan-show-files.yml (last start 49h ago, limit 48h); sentry-triage.yml (last start 36h ago, limit 30h); submit-indexnow.yml (last start 71h ago, limit 30h); vercel-build-guard.yml (last start 34h ago, limit 25h); vercel-demo.yml (last start 35h ago, limit 32h)."
+      "message": "18 of 144 exempt scheduled workflow(s) stopped starting: audit-cross-production-weekly.yml (last start 571h ago, limit 192h); audit-imageless-scored-shows.yml (last start 30h ago, limit 28h); audit-time-bomb-tests.yml (last start 880h ago, limit 192h); detect-revivals-ibdb.yml (no scheduled start in last 5 runs, limit 192h); detect-star-band-regressions.yml (last start 36h ago, limit 30h); evidence-review-catchup.yml (last start 34h ago, limit 26h); main-infra-rerun.yml (last start 27h ago, limit 24h); mirror-data-to-gitlab.yml (last start 38h ago, limit 30h); mirror-review-texts-to-gitlab.yml (last start 37h ago, limit 30h); money-signup-notify.yml (last start 30h ago, limit 24h); money-welcome.yml (last start 35h ago, limit 25h); ops-status-snapshot.yml (last start 28h ago, limit 25h); self-heal-orphan-show-files.yml (last start 50h ago, limit 48h); sentry-triage.yml (last start 37h ago, limit 30h); social-video.yml (last start 28h ago, limit 27h); submit-indexnow.yml (last start 72h ago, limit 30h); vercel-build-guard.yml (last start 35h ago, limit 25h); vercel-demo.yml (last start 36h ago, limit 32h)."
     },
     {
       "name": "Cron: failing every scheduled run",
