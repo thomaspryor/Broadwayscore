@@ -162,14 +162,14 @@ function gateRollup(rows) {
 function preBlockLabel(text, tool, script) {
   const body = String(text).replace(/^PreToolUse:\S+ hook error:\s*(?:\[[^\]\n]*\]:?\s*)?/, '');
   if (/LAND BLOCKED|LAND PREFLIGHT/.test(text)) return 'pre:land-preflight';
-  if (/outside a worktree/.test(text)) return 'pre:worktree-enforce';
-  if (/visual-qa verdict|verdict\.json/.test(body)) return 'pre:Bash:visual-gate';
-  if (/merging '[^']*' into main/.test(body)) return 'pre:Bash:merge-review-gate';
-  if (/never-cancel|cancel command|belongs to another session/.test(body)) return 'pre:Bash:land-cancel-guard';
-  if (/unreviewed code lines|never push main directly/.test(body)) return 'pre:Bash:push-review-gate';
+  if (/outside a worktree/.test(body)) return 'pre:worktree-enforce';
   if (script) return `pre:${tool}:${script}`;
+  if (/visual-qa verdict|verdict\.json/.test(body)) return `pre:${tool}:visual-gate`;
+  if (/merging '[^']*' into main/.test(body)) return `pre:${tool}:merge-review-gate`;
+  if (/never-cancel|cancel command|belongs to another session/.test(body)) return `pre:${tool}:land-cancel-guard`;
+  if (/unreviewed code lines|never push main directly/.test(body)) return `pre:${tool}:push-review-gate`;
   const words = body.replace(/^\W*(?:BLOCKED|Blocked|REFUSED|DENIED)\b(?:\s*\([^)]*\))?\W*/, '').replace(/[^A-Za-z ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
-  return words.length >= 3 ? `pre:${tool}:msg-${words.slice(0, 3).join('-').toLowerCase()}` : `pre:${tool}`;
+  return words.length >= 3 ? `pre:${tool}:msg-${words.slice(0, 3).map((w) => w.slice(0, 12)).join('-').toLowerCase()}` : `pre:${tool}`;
 }
 
 /**
@@ -178,13 +178,16 @@ function preBlockLabel(text, tool, script) {
  * classifier does not know.
  */
 function preBashLabelCoverage(rows, since) {
+  const last = new Map();
+  for (const r of rows) if (r && !r.rollup && r.sessionId) last.set(r.sessionId, r); // last row per session, as rollup() does
   let withBash = 0, unnamed = 0;
-  for (const r of rows) {
-    if (r.rollup || String(r.endAt || r.recordedAt || '') < since) continue;
+  for (const r of last.values()) {
+    if (String(r.endAt || r.recordedAt || '') < since) continue;
     const sig = (r.signals || []).filter((x) => /^hook:pre:Bash(:|$)/.test(x));
     if (!sig.length) continue;
     withBash++;
-    if (sig.includes('hook:pre:Bash')) unnamed++;
+    // a bare bucket or a free-text slug means no known hook was identified
+    if (sig.some((x) => x === 'hook:pre:Bash' || x.startsWith('hook:pre:Bash:msg-'))) unnamed++;
   }
   return { withBash, unnamed, share: withBash ? +(unnamed / withBash).toFixed(3) : 0 };
 }

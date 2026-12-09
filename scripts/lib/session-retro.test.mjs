@@ -210,16 +210,26 @@ test('each Bash hook is named from its message, not the [command hook N] index (
   assert.ok(R.signals(r).includes('hook:pre:Bash:visual-gate'));
 });
 
-test('preBashLabelCoverage counts the unnamed pre:Bash share of Bash-blocked rows since a date (BRO-8704)', () => {
+test('preBashLabelCoverage counts unnamed and slug-only Bash blocks once per session (BRO-8704)', () => {
   const rows = [
-    { endAt: '2026-12-01T00:00:00Z', signals: ['hook:pre:Bash'] },
-    { endAt: '2026-12-10T00:00:00Z', signals: ['hook:pre:Bash:visual-gate'] },
-    { endAt: '2026-12-11T00:00:00Z', signals: ['hook:pre:Bash', 'hook:pre:Bash:visual-gate'] },
-    { endAt: '2026-12-12T00:00:00Z', signals: ['hook:pre:land-preflight'] },
+    { sessionId: 'a', endAt: '2026-12-01T00:00:00Z', signals: ['hook:pre:Bash'] },
+    { sessionId: 'b', endAt: '2026-12-10T00:00:00Z', signals: ['hook:pre:Bash:visual-gate'] },
+    { sessionId: 'c', endAt: '2026-12-11T00:00:00Z', signals: ['hook:pre:Bash', 'hook:pre:Bash:visual-gate'] },
+    { sessionId: 'd', endAt: '2026-12-12T00:00:00Z', signals: ['hook:pre:land-preflight'] },
+    { sessionId: 'e', endAt: '2026-12-12T00:00:00Z', signals: ['hook:pre:Bash:msg-some-new-gate'] },
+    // two rows for one session (record, then close): only the last counts
+    { sessionId: 'f', endAt: '2026-12-12T00:00:00Z', signals: ['hook:pre:Bash:visual-gate'] },
+    { sessionId: 'f', endAt: '2026-12-12T01:00:00Z', signals: ['hook:pre:Bash:visual-gate'] },
     { rollup: true, recordedAt: '2026-12-12T00:00:00Z' },
   ];
-  assert.deepEqual(R.preBashLabelCoverage(rows, '2026-12-10'), { withBash: 2, unnamed: 1, share: 0.5 });
+  // b named, c unnamed, e slug-only (unclassified), f named once
+  assert.deepEqual(R.preBashLabelCoverage(rows, '2026-12-10'), { withBash: 4, unnamed: 2, share: 0.5 });
   assert.deepEqual(R.preBashLabelCoverage([], '2026-12-10'), { withBash: 0, unnamed: 0, share: 0 });
+});
+
+test('preBlockLabel keeps tool identity and prefers a known script over message text (BRO-8704)', () => {
+  assert.equal(R.preBlockLabel("PreToolUse:Edit hook error: [command hook 3]: see verdict.json", 'Edit', null), 'pre:Edit:visual-gate');
+  assert.equal(R.preBlockLabel("PreToolUse:Bash hook error: [x.sh]: see verdict.json", 'Bash', 'other-gate.sh'), 'pre:Bash:other-gate.sh');
 });
 
 test('PreToolUse blocks count (is_error only), the land preflight is a hook block, git-check stop blocks are labelled (BRO-7701)', () => {
