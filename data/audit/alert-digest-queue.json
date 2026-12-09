@@ -433,5 +433,36 @@
       }
     ],
     "queuedAt": "2026-12-09T18:00:17.263Z"
+  },
+  {
+    "conditionKey": "land:land/sf-hub-bro9052-b-2",
+    "title": "Landing blocked: unit-tests-node red on land/sf-hub-bro9052-b-2",
+    "description": "land.yml did not land land/sf-hub-bro9052-b-2: the unit-tests-node gate went red at 416df8c112. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48366419338",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/sf-hub-bro9052-b-2"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "416df8c112dbfb1b0517e72f83dc97be9be698af"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48366419338"
+      }
+    ],
+    "queuedAt": "2026-12-09T18:08:52.302Z"
   }
 ]
