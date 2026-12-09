@@ -23,7 +23,14 @@ function classify(records) {
     // The real heal (findDirectionFlips) skips a pair whose winner points back at the loser; that case
     // belongs to fix-circular-duplicate-pairs.js, so report it separately instead of calling it FLIPPABLE.
     const veto = !winner ? 'winner-missing' : winner.duplicateOf === file ? 'mutual-pair' : explainFlipVeto(data, winner);
-    rows.push({ file, winner: data.duplicateOf, named, veto: veto === null ? 'FLIPPABLE' : veto });
+    const nm = String(data.criticName || '').trim();
+    const detail = {
+      flags: ['wrongProduction', 'wrongShow', 'isNonReview'].filter((k) => data[k]).concat(data.contentTier ? [`tier:${data.contentTier}`] : [], data.rejectionReason ? [`rej:${data.rejectionReason}`] : []),
+      loserLen: String(data.fullText || '').length, winnerLen: winner ? String(winner.fullText || '').length : null,
+      loserScore: data.assignedScore ?? (data.llmScore && data.llmScore.score) ?? null, winnerScore: winner ? (winner.assignedScore ?? (winner.llmScore && winner.llmScore.score) ?? null) : null,
+      winnerName: winner ? winner.criticName || null : null, nameInWinnerText: !!(winner && nm && String(winner.fullText || '').includes(nm)),
+    };
+    rows.push({ file, winner: data.duplicateOf, named, veto: veto === null ? 'FLIPPABLE' : veto, detail });
   }
   return rows;
 }
