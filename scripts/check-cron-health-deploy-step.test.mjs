@@ -13,3 +13,15 @@ test('deploy frequency step in check-cron-health.yml is advisory and time-boxed,
   assert.match(block, /timeout-minutes: 2/);
   assert.match(block, /continue-on-error: true/);
 });
+
+// BRO-8812: duration is the deploy JOB's time, never run wall time (queue wait inflated it 62 vs 13 min).
+test('deploy duration step measures the deploy job and never run createdAt/updatedAt', () => {
+  const i = y.indexOf('- name: Check deploy duration regression');
+  assert.ok(i > 0);
+  const rest = y.slice(i + 10);
+  const next = rest.search(/\n      - name: /);
+  const block = next < 0 ? rest : rest.slice(0, next);
+  assert.match(block, /gh_run_deploy_minutes/);
+  assert.doesNotMatch(block, /\.createdAt|\.updatedAt/);
+  assert.match(block, /MEASURED" -lt 3/);
+});

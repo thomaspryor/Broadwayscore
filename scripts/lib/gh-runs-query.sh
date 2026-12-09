@@ -106,3 +106,17 @@ gh_runs_query() {
   fi
   printf '%s\n' "$out"
 }
+
+# gh_run_deploy_minutes <repo> <run_id>
+# BRO-8812: minutes the run's `deploy` job took (jobs API), via scripts/lib/deploy-job-minutes.js.
+# Prints the integer on success. Non-zero and NOTHING on stdout when the jobs query fails or the
+# job is not a measurable success, so a caller skips that run and never falls back to run wall
+# time (which includes concurrency-queue wait). Output is buffered for the same reason as above.
+gh_run_deploy_minutes() {
+  local repo="$1" run_id="$2" jobs mins
+  if ! jobs=$(gh api "repos/${repo}/actions/runs/${run_id}/jobs?filter=latest&per_page=30" --jq '.jobs'); then
+    return 1
+  fi
+  mins=$(printf '%s' "$jobs" | node "$(dirname "${BASH_SOURCE[0]}")/deploy-job-minutes.js") || return 1
+  printf '%s\n' "$mins"
+}
