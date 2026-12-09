@@ -133,6 +133,19 @@ function scoreOutsideBand(d, publishedScore) {
   return v && v.kind === 'star-band' ? { score: publishedScore, band: `${v.floor}-${v.ceiling}`, rating: v.detail, queued: d.needsRescore === true } : null;
 }
 
+/**
+ * BRO-5825: a Talkin' Broadway forum announcement thread (allthatchat_new/d.php) is a teaser plus a "Link" to the real
+ * review page, never the review itself. When the show already holds an INCLUDED file from the same outlet at a non-forum
+ * URL, the review it announces is on the site and the thread file is a leftover, not a hole. 21 of the 24 such A rows
+ * on 2026-12-09 were exactly this; the other 3 (no real page on file yet) stay A rows for the t1-silent-gaps recovery.
+ * `includedSiblings`: the show's other files the rebuild includes, as { outletId, url }.
+ */
+function supersededForumHusk(d, includedSiblings) {
+  const { isForumThreadUrl } = require('./talkinbroadway-forum-link');
+  if (!d || !isForumThreadUrl(d.url)) return false;
+  return (includedSiblings || []).some((e) => e && e.outletId && e.outletId === d.outletId && e.url && !isForumThreadUrl(e.url));
+}
+
 /** Which classes a record falls in, for the audit. `publishedScore`: the reviews.json score for this file, if any. */
 function classify(d, show, filePath, publishedScore) {
   const out = {};
@@ -187,4 +200,4 @@ function teaserTwin(d, included) {
   return twin ? { twin: twin.file, twinOutlet: twin.outletId } : null;
 }
 
-module.exports = { isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };
+module.exports = { supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };

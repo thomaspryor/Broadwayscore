@@ -261,3 +261,23 @@ test('C rows carry the scorer\'s own verdict; F is judged only on the file that 
     assert.equal(out.F.length, 0, 'the duplicate does not inherit the published score');
   } finally { c.cleanup(); }
 });
+
+// BRO-5825: a Talkin' Broadway forum-thread leftover beside the real, included TB review page is not a coverage hole.
+test('A: a forum-thread husk is superseded by the same outlet\'s included review page; alone it stays a hole', () => {
+  const forum = { outletId: 'talkinbroadway', url: 'https://www.talkinbroadway.com/allthatchat_new/d.php?id=1' };
+  const page = { outletId: 'talkinbroadway', url: 'https://www.talkinbroadway.com/page/ob/11_02_26.html' };
+  assert.equal(h.supersededForumHusk(forum, [page]), true);
+  assert.equal(h.supersededForumHusk(forum, []), false, 'no real page on file: still a hole');
+  assert.equal(h.supersededForumHusk(forum, [{ ...forum, url: forum.url.replace('=1', '=2') }]), false, 'another forum thread is not the review');
+  assert.equal(h.supersededForumHusk(forum, [{ outletId: 'variety', url: 'https://variety.com/x' }]), false, 'another outlet does not cover it');
+  assert.equal(h.supersededForumHusk({ outletId: 'talkinbroadway', url: page.url }, [page]), false, 'only forum threads qualify');
+  const husk = base({ outletId: 'talkinbroadway', outlet: "Talkin' Broadway", criticName: 'Unknown', url: forum.url, incompleteReason: 'scraper_garbage', contentTier: 'stub' });
+  const real = base({ outletId: 'talkinbroadway', outlet: "Talkin' Broadway", criticName: 'Howard Miller', url: page.url, fullText: longText, assignedScore: 80 });
+  const both = corpus({ 'talkinbroadway--unknown.json': husk, 'talkinbroadway--howard-miller.json': real }, [SHOW], []);
+  const alone = corpus({ 'talkinbroadway--unknown.json': husk }, [SHOW], []);
+  try {
+    const now = Date.parse('2026-10-08T00:00:00Z');
+    assert.equal(sweep({ root: both.root, now }).A.length, 0, 'the real page is on file: the thread is a leftover');
+    assert.equal(sweep({ root: alone.root, now }).A.length, 1, 'no real page: the thread stays an A row for recovery');
+  } finally { both.cleanup(); alone.cleanup(); }
+});

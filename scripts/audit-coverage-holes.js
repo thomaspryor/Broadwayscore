@@ -102,7 +102,7 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
     if (out.unreadable === unreadableBefore && entries.length > 0 && !publishedUnreadable) out.scannedShows.push(show.id);
     // G pairs files, so it needs the show's included set before the per-file pass (BRO-7131).
     const included = entries.filter((e) => !excludedBy(e.d, show, e.filePath))
-      .map((e) => ({ file: e.f, outletId: e.d.outletId || null, criticName: e.d.criticName || null, teaser: holes.isTeaserPointer(e.d) }));
+      .map((e) => ({ file: e.f, outletId: e.d.outletId || null, criticName: e.d.criticName || null, url: e.d.url || null, teaser: holes.isTeaserPointer(e.d) }));
     const includedFiles = new Set(included.map((e) => e.file));
     for (const { f, filePath, d } of entries) {
       const row = d.url ? published.get(`${show.id}|${normUrl(d.url)}`) : null;
@@ -111,6 +111,8 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
       // copy's stored rating (BRO-4849: 9 of 29 F rows). Only a file the rebuild includes owns the published score.
       const owns = row && typeof row.assignedScore === 'number' && includedFiles.has(f);
       const c = holes.classify(d, show, filePath, owns ? row.assignedScore : undefined);
+      // BRO-5825: a forum-thread leftover beside the real, included review page of the same outlet is not a hole.
+      if (c.A && holes.supersededForumHusk(d, included.filter((e) => e.file !== f))) delete c.A;
       if (includedFiles.has(f)) {
         const g = holes.teaserTwin(d, included.filter((e) => e.file !== f));
         if (g) c.G = g;
