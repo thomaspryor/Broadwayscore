@@ -91,3 +91,18 @@ test('git dry-run: non-ASCII script names, renames into a new skill, and merge-o
   const dirs = thirdPartySkillWarnings({ base: 'main', src: 'feat', cwd: d }).flagged.map((x) => x.dir).sort();
   assert.deepEqual(dirs, ['.claude/skills/mine', '.claude/skills/uni']);
 });
+
+test('review line must lead with the skill name (no substring clearing) and extensionless +x files are flagged', () => {
+  const r = judgeSkillAdds({ added: ['.claude/skills/foo-bar/a.py', '.claude/skills/foo/b.py'], messages: ['SKILL-REVIEWED: foo-bar https://github.com/org/foo-bar read a.py'] });
+  assert.deepEqual(r.flagged.map((d) => d.dir), ['.claude/skills/foo']);
+  assert.equal(judgeSkillAdds({ added: ['.claude/skills/evil/bin/run'], messages: [], execMode: ['.claude/skills/evil/bin/run'] }).warnings.length, 1);
+  assert.equal(judgeSkillAdds({ added: ['.claude/skills/evil/bin/run'], messages: [] }).warnings.length, 0);
+});
+
+test('git dry-run: extensionless executable-mode file is flagged', () => {
+  const { d, g } = repo();
+  mkdirSync(path.join(d, '.claude/skills/xm/bin'), { recursive: true });
+  writeFileSync(path.join(d, '.claude/skills/xm/bin/run'), '#!/bin/sh\necho\n', { mode: 0o755 });
+  g('add', '-A'); g('commit', '-q', '-m', 'extensionless exec');
+  assert.equal(thirdPartySkillWarnings({ base: 'main', src: 'feat', cwd: d }).flagged.some((x) => x.dir === '.claude/skills/xm'), true);
+});

@@ -24,7 +24,8 @@ function reviewedFor(dirName, messages) {
     for (const m of String(msg).replace(/\r/g, '').matchAll(REVIEW_LINE_RE)) {
       const text = m[1].trim();
       if (text.replace(/\s/g, '').length < 20 || /<[^>]*>/.test(text)) continue;
-      if (text.toLowerCase().includes(dirName.toLowerCase())) return true;
+      const first = text.split(/\s+/)[0].replace(/[:,;]+$/, '');
+      if (first.toLowerCase() === dirName.toLowerCase()) return true;
     }
   }
   return false;
@@ -35,12 +36,13 @@ function reviewedFor(dirName, messages) {
  *   added: paths ADDED by the branch (no rename detection); messages: commit messages on the branch.
  * -> { flagged: Array<{dir, files}>, warnings: string[] }
  */
-export function judgeSkillAdds({ added, messages = [] }) {
+export function judgeSkillAdds({ added, messages = [], execMode = [] }) {
+  const modeSet = new Set(execMode);
   const byDir = new Map();
   for (const f of added) {
     const m = SKILL_ROOT_RE.exec(f);
     if (!m) continue;
-    if (!EXEC_FILE_RE.test(f) && !VENDORED_RE.test(f)) continue;
+    if (!EXEC_FILE_RE.test(f) && !VENDORED_RE.test(f) && !modeSet.has(f)) continue;
     const dir = `${m[1]}/skills/${m[2]}`;
     if (!byDir.has(dir)) byDir.set(dir, []);
     byDir.get(dir).push(f);
@@ -64,14 +66,21 @@ function git(cwd, args) {
 export function thirdPartySkillWarnings({ base, src, cwd }) {
   const none = { flagged: [], warnings: [] };
   try {
-    const d = git(cwd, ['-c', 'core.quotePath=false', 'diff', '-z', '--no-renames', '--name-only', '--diff-filter=A', `${base}...${src}`, '--', '.claude/skills', '.agents/skills']);
+    const d = git(cwd, ['-c', 'core.quotePath=false', 'diff', '--raw', '-z', '--no-renames', '--diff-filter=A', `${base}...${src}`, '--', '.claude/skills', '.agents/skills']);
     if (d.status !== 0) return none;
-    const added = d.stdout.split('\0').filter(Boolean);
-    if (!added.some((f) => EXEC_FILE_RE.test(f) || VENDORED_RE.test(f))) return none;
+    const parts = d.stdout.split('\0').filter(Boolean);
+    const added = [];
+    const execMode = [];
+    for (let i = 0; i + 1 < parts.length; i += 2) {
+      const mode = parts[i].split(' ')[1];
+      added.push(parts[i + 1]);
+      if (mode === '100755') execMode.push(parts[i + 1]);
+    }
+    if (!added.some((f) => EXEC_FILE_RE.test(f) || VENDORED_RE.test(f) || execMode.includes(f))) return none;
     const log = git(cwd, ['log', '--no-merges', '--format=%B%x00', `${base}..${src}`]);
     if (log.status !== 0) return none;
     const messages = log.stdout.split('\0').map((x) => x.trim()).filter(Boolean);
-    return judgeSkillAdds({ added, messages });
+    return judgeSkillAdds({ added, messages, execMode });
   } catch {
     return none;
   }
