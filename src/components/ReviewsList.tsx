@@ -542,6 +542,7 @@ type SortMode = 'score' | 'date' | 'city';
 
 export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, category, showTiers = true, more }: ReviewsListProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const listId = useId();
   const [moreState, setMoreState] = useState<MoreButtonState>('idle');
   const [sortMode, setSortMode] = useState<SortMode>('score');
   const [loaded, setLoaded] = useState<{ key: string; rows: ReviewListItem[] } | null>(null);
@@ -552,6 +553,9 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
   // The key of the current props, so a late answer for older props is dropped.
   const moreKeyRef = useRef(moreKey);
   moreKeyRef.current = moreKey;
+  // The key of the rows already loaded: a click whose own fetch fails after the idle prefetch landed still has the list.
+  const loadedKeyRef = useRef(loaded?.key ?? null);
+  loadedKeyRef.current = loaded?.key ?? null;
   // New data (props changed or a live overlay swapped the list): drop a stale loading or error label.
   useEffect(() => { setMoreState('idle'); }, [moreKey]);
   // The idle prefetch can fill the list after a failed click: drop the stale error label.
@@ -581,7 +585,8 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
     const key = moreKey;
     return loadMore(moreUrl, moreRev).then(d => {
       const rows = d.state === 'ok' ? d.rows : d.state === 'mismatch' ? d.latestRows : null;
-      if (!rows || moreKeyRef.current !== key) return false;
+      if (moreKeyRef.current !== key) return false;
+      if (!rows) return loadedKeyRef.current === key;
       setLoaded({ key, rows });
       return true;
     });
@@ -620,7 +625,7 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
   const hiddenCount = totalCount - initialCount;
 
   return (
-    <div id="reviews-list" className="space-y-2" role="feed" aria-label="Critic reviews" data-testid="reviews-list">
+    <div id={listId} className="space-y-2" role="feed" aria-label="Critic reviews" data-testid="reviews-list">
       {/* Without JavaScript there is no "more" button, so show quotes whole. */}
       <noscript hidden dangerouslySetInnerHTML={{ __html: '<style>[data-testid="review-quote"]{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}</style>' }} />
       {totalCount > 3 && (
@@ -683,7 +688,7 @@ export default function ReviewsList({ reviews: inlineReviews, initialCount = 5, 
           aria-busy={moreState === 'loading'}
           className="w-full py-3 px-4 mt-2 flex items-center justify-center gap-2 text-sm font-medium text-brand hover:text-brand-hover bg-surface-overlay/50 hover:bg-surface-overlay rounded-lg transition-all border border-white/5 hover:border-white/10"
           aria-expanded={isExpanded}
-          aria-controls="reviews-list"
+          aria-controls={listId}
         >
           {moreButtonLabel(moreState, isExpanded, hiddenCount)}
           {isExpanded ? <ChevronUpIcon className="w-4 h-4" /> : moreState === 'idle' ? <ChevronDownIcon className="w-4 h-4" /> : null}
