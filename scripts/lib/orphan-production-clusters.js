@@ -193,13 +193,20 @@ function findOrphans(records, shows, outlets, now) {
     }
   }
   const orphans = [];
+  // BRO-7959: one review copied onto several same-title hosts (all flagged) is ONE hidden review. Counting each copy
+  // made a single NYT Bat Boy review on three regional hosts a 3-review "missing production" and failed the gate.
+  const seenOrphanUrls = new Set();
   for (const [id, f, j] of records) {
     const show = showById.get(id);
     if (!show) continue;
     const c = orphanCandidate(j, show, ctx);
     if (!c) continue;
     if ((j.url && live.has(urlKey(j.url))) || (liveFiles.get(`${f}|${c.ms}`) || []).some((t) => titlesCompatible(t, normTitle(show.title)))) continue; // duplicate of a live review
-    orphans.push({ hostId: id, title: show.title, file: f, ms: c.ms, outletId: j.outletId, market: reviewMarket(j, outlets) });
+    const market = reviewMarket(j, outlets);
+    // Scoped by title+market: the same URL on a different-title host (a roundup) is a different production's orphan.
+    // Records with no URL cannot be matched and still count once per copy.
+    if (j.url) { const k = `${normTitle(show.title)}|${market}|${urlKey(j.url)}`; if (seenOrphanUrls.has(k)) continue; seenOrphanUrls.add(k); }
+    orphans.push({ hostId: id, title: show.title, file: f, ms: c.ms, outletId: j.outletId, market });
   }
   return orphans;
 }

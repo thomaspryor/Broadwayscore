@@ -22,7 +22,7 @@ test('non-flagged, cross-market-noted, too-old and wrongShow reviews are not orp
   assert.equal(L.orphanCandidate(rv('2023-08-08'), old, c), null);
   assert.equal(L.orphanCandidate(rv('2025-08-08', { wrongShow: true }), old, c), null);
 });
-test('clusters split on date gap, group by title+market, count duplicates across hosts', () => {
+test('clusters split on date gap, group by title+market, count every orphan it is given (URL dedupe happens in findOrphans)', () => {
   const mk = (hostId, d, market = 'west-end') => ({ hostId, title: 'Cat on a Hot Tin Roof', file: 'f', ms: Date.parse(d), outletId: 'o', market });
   const cl = L.clusterOrphans([mk('h1', '2024-12-17'), mk('h2', '2024-12-18'), mk('h1', '2026-05-01'), mk('h3', '2024-12-19', 'broadway')]);
   assert.equal(cl.length, 3);
@@ -113,4 +113,24 @@ test('gate: a flagged copy whose URL is live elsewhere is not counted; baseline 
   const totals = L.gateKeyTotals(L.clusterOrphans(L.findOrphans(recs, [host, other], {}, nowG)), 3);
   assert.deepEqual(L.gateFailures(totals, { 'whenwearemarried|west-end': 3 }), []);
   assert.equal(L.gateFailures(totals, { 'whenwearemarried|west-end': 2 }).length, 1);
+});
+
+test('gate: one review copied (all flagged) onto several same-title hosts counts once (BRO-7959 Bat Boy)', () => {
+  const nowG = Date.parse('2026-12-09');
+  const hosts = ['bat-boy-regional-2026', 'bat-boy-the-musical-regional-2026', 'bat-boy-the-musical-regional-2026-workhouse'].map((id) => ({ id, title: 'Bat Boy: The Musical', openingDate: '2026-09-27', closingDate: '2026-11-08' }));
+  const recs = hosts.map((h, i) => [h.id, 'nytimes--elisabeth-vincentelli.json', { wrongProduction: true, publishDate: '2025-10-30', outletId: 'nytimes', url: i ? 'https://www.nytimes.com/2025/10/30/theater/bat-boy-the-musical-review.html' : 'https://nytimes.com/2025/10/30/theater/bat-boy-the-musical-review.html?smid=x' }]);
+  const orphans = L.findOrphans(recs, hosts, {}, nowG);
+  assert.equal(orphans.length, 1);
+  assert.deepEqual(L.gateFailures(L.gateKeyTotals(L.clusterOrphans(orphans), 3), {}), []);
+  // three distinct reviews still make a cluster that fails the gate
+  const distinct = recs.map(([id, f, j], i) => [id, f, { ...j, url: `https://a.com/r${i}` }]);
+  assert.equal(L.gateFailures(L.gateKeyTotals(L.clusterOrphans(L.findOrphans(distinct, hosts, {}, nowG)), 3), {}).length, 1);
+});
+
+test('the same URL flagged on two different-title hosts (a roundup) stays two orphans (BRO-7959)', () => {
+  const nowG = Date.parse('2026-12-09');
+  const a = { id: 'bat-boy-regional-2026', title: 'Bat Boy', openingDate: '2026-09-27' };
+  const b = { id: 'urinetown-regional-2026', title: 'Urinetown', openingDate: '2026-09-27' };
+  const j = { wrongProduction: true, publishDate: '2025-10-30', outletId: 'o', url: 'https://a.com/fall-roundup' };
+  assert.equal(L.findOrphans([[a.id, 'o--x.json', j], [b.id, 'o--x.json', j]], [a, b], {}, nowG).length, 2);
 });
