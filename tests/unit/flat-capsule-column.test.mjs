@@ -91,3 +91,9 @@ test('a capitalized unquoted word and a quoted phrase starting with it never own
   const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
   assert.equal(r.action, 'refuse');
 });
+
+test('a roundup lead-in that runs on to a colon (no full stop before the first review) is still stripped', () => {
+  const sec = `Here’s a roundup of four more productions now on Broadway, with ${filler('and', 75)} reviews of each: ‘Proof’ “Proof,” returns. ${prose(150)} ${FOOT(1)}`;
+  const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
+  assert.equal(r.action, 'isolated');
+});
