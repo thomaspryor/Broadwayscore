@@ -248,5 +248,19 @@
       }
     ],
     "queuedAt": "2026-12-09T15:05:24.522Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8827",
+    "title": "Watchdog parked #linear:BRO-8827 — redispatch never produced a launch",
+    "description": "Watchdog: card \"P1: Wayback CDX prefix queries take ~40s even with IA auth, so 12/20 historic reviews hit WAYBACK_CDX method_time_budget (answered 1/20 live)\" was claimed for redispatch at 2026-12-09T14:44:39.182Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8827), then re-arm with node scripts/linear-next.js --id BRO-8827 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-09T15:00:10.633Z"
   }
 ]
