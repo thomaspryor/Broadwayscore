@@ -842,6 +842,15 @@ jobs:
         timeout-minutes: 3
         run: node scripts/audit-printed-byline-conflicts.js --tier=known --limit=40 --cache-out=data/audit/outlet-corpus-critics.json
 
+      # BRO-9104: a live critic whose name is a CMS account handle ("Sam - Admin", "OperaWireAdmin2") would show
+      # on the site unseen. Advisory first (CLAUDE.md rule 19): exit 1 = more than 1 live admin-handle row (1 today);
+      # exit 2 = corpus missing/too small/unreadable (NOT a clean pass). continue-on-error keeps the job green.
+      - name: CMS admin-handle critic audit
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node scripts/lib/audit-cms-handle-critics.js --max=1
+
       # BRO-6682: WET roundup archives filed under a non-London show or a pre-run post (e.g. the 2015 London
       # In the Heights roundup on the 2026 NYC production). Advisory first (CLAUDE.md rule 19).
       - name: WET archive market audit
