@@ -22,7 +22,7 @@ export default function ReviewCard({ review }: { review: BlogReview }) {
     <div className="card card-interactive relative p-5 sm:p-6 group">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="text-base sm:text-lg font-bold text-white group-hover:text-brand transition-colors line-clamp-2">
+          <h2 className="text-base sm:text-lg font-bold text-white group-hover:text-brand transition-colors line-clamp-2 break-words">
             <Link
               href={`/reviews/${review.slug}`}
               className="static after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-brand focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-surface"
@@ -44,7 +44,7 @@ export default function ReviewCard({ review }: { review: BlogReview }) {
             <time dateTime={review.publishDate}>{formattedDate}</time>
             <span>{review.readingTime} min read</span>
           </div>
-          <p className="mt-3 text-sm text-gray-400 line-clamp-2 leading-relaxed">
+          <p className="mt-3 text-sm text-gray-400 line-clamp-2 break-words leading-relaxed">
             {review.excerpt}
           </p>
         </div>

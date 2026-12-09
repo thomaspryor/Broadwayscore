@@ -107,7 +107,7 @@ function DiscountOption({ tone, icon, title, price, time, location, instructions
       {time && (
         <div className="flex items-start gap-2 text-gray-400 text-sm mt-1.5">
           <span className="shrink-0 mt-0.5"><ClockIcon /></span>
-          <span className={`flex-1 min-w-0 ${open || !hasDetails ? '' : 'line-clamp-2'}`}>{time}</span>
+          <span className={`flex-1 min-w-0 ${open || !hasDetails ? '' : 'line-clamp-2 break-words'}`}>{time}</span>
           {toggleOnTimeLine && <span className="shrink-0 self-end -my-3">{toggle}</span>}
         </div>
       )}

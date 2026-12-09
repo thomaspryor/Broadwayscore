@@ -1578,7 +1578,7 @@ function DiaryGridCard({ review, show, showYear = false }: { review: UserReview;
       {review.review_text && (
         <div className="absolute inset-x-0 bottom-0 z-[1] hidden sm:block opacity-0 group-hover/grid:opacity-100 transition-opacity pointer-events-none">
           <div className="bg-gradient-to-t from-black/95 via-black/80 to-transparent px-2.5 pt-10 pb-2.5">
-            <p className="text-xs text-gray-200 italic leading-snug line-clamp-4">{review.review_text}</p>
+            <p className="text-xs text-gray-200 italic leading-snug line-clamp-4 break-words">{review.review_text}</p>
           </div>
         </div>
       )}

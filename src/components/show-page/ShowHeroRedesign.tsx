@@ -1166,7 +1166,7 @@ function YourRatingInline({
           )}
           {review.review_text && (
             <span className="block mt-1">
-              <span className="ph-mask text-sm text-gray-400 italic leading-snug line-clamp-2">
+              <span className="ph-mask text-sm text-gray-400 italic leading-snug line-clamp-2 break-words">
                 {`\u201C${review.review_text}\u201D`}
               </span>
             </span>

@@ -467,7 +467,7 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
               </span>
             </div>
             {attribution.sourceText && (
-              <p className="text-xs text-fg-muted mt-1 line-clamp-2">
+              <p className="text-xs text-fg-muted mt-1 line-clamp-2 break-words">
                 Source:{' '}
                 {attributionLink?.href ? (
                   <a

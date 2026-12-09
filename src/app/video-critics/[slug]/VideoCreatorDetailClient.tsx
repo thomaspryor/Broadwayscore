@@ -139,7 +139,7 @@ function ReviewCard({ review, showYear, loading = 'lazy' }: { review: VideoCreat
         </div>
 
         {review.keyQuote && (
-          <p className="text-fg-muted text-sm mt-2 line-clamp-2 italic leading-relaxed">
+          <p className="text-fg-muted text-sm mt-2 line-clamp-2 break-words italic leading-relaxed">
             &ldquo;{nestQuotes(review.keyQuote)}&rdquo;
           </p>
         )}

@@ -335,7 +335,7 @@ function SharedListItem({
           <p className="text-xs text-fg-muted truncate">{show.venue}</p>
         )}
         {item.note && (
-          <p className="text-xs text-gray-400 mt-1 line-clamp-2 italic">&ldquo;{item.note}&rdquo;</p>
+          <p className="text-xs text-gray-400 mt-1 line-clamp-2 break-words italic">&ldquo;{item.note}&rdquo;</p>
         )}
       </div>
 

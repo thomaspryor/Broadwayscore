@@ -406,7 +406,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
                   {/* Critic Consensus or Synopsis fallback — clamped so long
                       press copy doesn't balloon one card vs its neighbors */}
                   {displayText && (
-                    <p className={`text-sm leading-relaxed mt-3 line-clamp-3 ${criticsTakeMode === 'coming-soon' ? 'text-fg-muted italic' : 'text-gray-400'}`}>
+                    <p className={`text-sm leading-relaxed mt-3 line-clamp-3 break-words ${criticsTakeMode === 'coming-soon' ? 'text-fg-muted italic' : 'text-gray-400'}`}>
                       {displayText}
                     </p>
                   )}
