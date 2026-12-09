@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: audits the committed session-retro ledger, which grows with every session; it must not gate main on a bot data commit.
 // BRO-7330: guardrail slim-down round 2. Counts [VE:<CODE>] Stop blocks over the sessions recorded since the tags landed.
 // Source: data/audit/session-retro.jsonl (committed, one row per session), not the session API (not callable from a test).
 import { test } from 'node:test';
