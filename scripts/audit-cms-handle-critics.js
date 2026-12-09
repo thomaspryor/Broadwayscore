@@ -19,35 +19,37 @@ const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 
 const EXCLUDE_FLAGS = ['wrongProduction', 'wrongShow', 'isRoundupArticle', 'unverifiableWebSearchRow'];
 
+function walk(dir, rel, out) {
+  for (const name of fs.readdirSync(dir)) {
+    const full = path.join(dir, name);
+    let st;
+    try { st = fs.statSync(full); } catch { continue; }
+    if (st.isDirectory()) walk(full, rel ? `${rel}/${name}` : name, out);
+    else if (name.endsWith('.json') && name !== 'failed-fetches.json') out.push([rel ? `${rel}/${name}` : name, full]);
+  }
+}
+
 function scan(dir) {
   const rows = [];
-  let total = 0;
-  for (const show of fs.readdirSync(dir)) {
-    const showDir = path.join(dir, show);
-    let st;
-    try { st = fs.statSync(showDir); } catch { continue; }
-    if (!st.isDirectory()) continue;
-    for (const f of fs.readdirSync(showDir)) {
-      if (!f.endsWith('.json') || f === 'failed-fetches.json') continue;
-      total++;
-      let j;
-      try { j = JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf8')); } catch { continue; }
-      const name = j && typeof j.criticName === 'string' ? j.criticName.trim() : '';
-      if (!name || !CMS_ADMIN_HANDLE_RE.test(name)) continue;
-      const excluded = EXCLUDE_FLAGS.filter(k => j[k]);
-      rows.push({
-        file: `${show}/${f}`,
-        pending: show === '_pending',
-        criticName: name,
-        prior: j._priorCriticName || null,
-        outlet: j.outlet || j.outletId || null,
-        url: j.url || null,
-        excluded,
-        textLen: (j.fullText || '').length,
-      });
-    }
+  const files = [];
+  walk(dir, '', files);
+  for (const [rel, full] of files) {
+    let j;
+    try { j = JSON.parse(fs.readFileSync(full, 'utf8')); } catch { continue; }
+    const name = j && typeof j.criticName === 'string' ? j.criticName.trim() : '';
+    if (!name || !CMS_ADMIN_HANDLE_RE.test(name)) continue;
+    rows.push({
+      file: rel,
+      pending: rel.startsWith('_pending/'),
+      criticName: name,
+      prior: j._priorCriticName || null,
+      outlet: j.outlet || j.outletId || null,
+      url: j.url || null,
+      excluded: EXCLUDE_FLAGS.filter(k => j[k]),
+      textLen: (j.fullText || '').length,
+    });
   }
-  return { rows, total };
+  return { rows, total: files.length };
 }
 
 function main() {
