@@ -57,6 +57,9 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   // BRO-8666: TodayTix listing ids that belong to another production; findTicketIdentityHolder refuses to re-pin them.
   'todaytixRejectedIds',
   // BRO-8709: the city-hub flag a regional show was staged without (Gloucester Stage 2026 shows). Plan-only, boolean-checked below.
+  // BRO-6268: a West End row's season cohort (the season audit filters on it). Plan-only; the value
+  // must be the season of the row's own opening (else previews) date, checked below.
+  'season',
   'localOnly', 'reviewEmbargoAt'];
 
 // BRO-6191: plan-only (owner-approved) commercial.json extras with value checks
@@ -99,6 +102,15 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
     }
     // Validators that diff against the old value see what is stored, not the stale plan value.
     const prevValue = already ? currentVal : oldValue;
+    if (field === 'season') {
+      const row = shows[idx];
+      if (row.market !== 'west-end') return { ok: false, reason: 'season: plan edits are West End only' };
+      const anchor = row.openingDate || row.previewsStartDate;
+      if (!anchor) return { ok: false, reason: 'season: the row has no openingDate or previewsStartDate to check it against' };
+      let expected;
+      try { expected = require('./we-seasons.js').getSeasonForDate(anchor); } catch (e) { return { ok: false, reason: `season: ${e.message}` }; }
+      if (newValue !== expected) return { ok: false, reason: `season: ${JSON.stringify(newValue)} does not match the row's dates (${anchor} is season ${expected})` };
+    }
     if (field === 'reviewEmbargoAt') {
       const problem = require('./press-night-record').embargoOverrideProblem({ ...shows[idx], reviewEmbargoAt: newValue });
       if (problem) return { ok: false, reason: problem };

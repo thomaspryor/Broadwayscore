@@ -303,3 +303,21 @@ test('BRO-8666: a rejected TodayTix id is never re-pinned by the enrichers (find
   assert.equal(applyDataEdit(d, { file: 'shows.json', showId: 'c-2026', field: 'todaytixRejectedIds', oldValue: null, newValue: [45788] }).ok, true);
   assert.equal(applyDataEdit(d, { file: 'shows.json', showId: 'c-2026', field: 'todaytixRejectedIds', oldValue: [45788], newValue: ['x'] }).ok, false);
 });
+
+test('season (BRO-6268): a plan may set a West End row\'s season only to the season of its own dates', () => {
+  const row = () => ({ shows: [{ id: 'm-2012', market: 'west-end', season: '2011-2012', previewsStartDate: '2012-08-08', openingDate: '2012-08-08' }] });
+  const edit = (data, newValue) => applyDataEdit(data, { file: 'shows.json', showId: 'm-2012', field: 'season', oldValue: '2011-2012', newValue });
+  // Dates corrected earlier in the same plan: the season check reads the updated row.
+  const data = row();
+  assert.equal(applyDataEdit(data, { file: 'shows.json', showId: 'm-2012', field: 'openingDate', oldValue: '2012-08-08', newValue: '2012-09-27' }).ok, true);
+  assert.equal(edit(data, '2012-2013').ok, true);
+  assert.equal(data.shows[0].season, '2012-2013');
+  // Opening date wins over previews: previews in August, opening in September is the later season.
+  const split = row(); split.shows[0].openingDate = '2012-09-03';
+  assert.equal(edit(split, '2012-2013').ok, true);
+  for (const bad of ['2013-2014', '2012-13', null, 2012]) assert.equal(edit(row(), bad).ok, false, String(bad));
+  const bway = row(); bway.shows[0].market = 'broadway';
+  assert.match(edit(bway, '2011-2012').reason, /West End only/);
+  const noDates = row(); delete noDates.shows[0].openingDate; delete noDates.shows[0].previewsStartDate;
+  assert.match(edit(noDates, '2011-2012').reason, /no openingDate/);
+});
