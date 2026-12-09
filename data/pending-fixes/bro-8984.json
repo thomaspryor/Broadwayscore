@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8984",
   "planId": "e299757c-e253-4985-9f34-c71994c6c72a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T12:54:10.745Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,15 @@
         "description": "shows.json: stick-man-off-west-end-2026.isRevival"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T07:44:46.429Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival already true, pins refreshed for stick-man-off-west-end-2026 (tags: [\"revival\"])",
+      "noop": true
+    }
+  ],
+  "executedIn": "ci"
 }
