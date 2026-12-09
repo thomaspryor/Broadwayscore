@@ -1020,35 +1020,31 @@ jobs:
             PRE_DISPATCH_ID=$(gh run list --workflow=opening-night-poller.yml --limit=1 --json databaseId -q '.[0].databaseId' 2>/dev/null || echo "")
 
             # Use comma-separated shows for single-show dispatch, or let poller auto-discover
+            # BRO-9020: marker-tagged dispatch + marker-matched adoption (was "newest run != pre", which could adopt another dispatcher's run).
             IFS=',' read -ra SHOW_ARRAY <<< "$SHOWS"
+            next_marker; MK_LOOP="$MK"
             if [ ${#SHOW_ARRAY[@]} -eq 1 ]; then
-              gh workflow run opening-night-poller.yml -f show_id="${SHOW_ARRAY[0]}" $POLLER_ARGS || {
-                echo "⚠️ Failed to dispatch poller, retrying in 30s..."
-                sleep 30
-                gh workflow run opening-night-poller.yml -f show_id="${SHOW_ARRAY[0]}" $POLLER_ARGS || true
-              }
+              LOOP_SUFFIX="${SHOW_ARRAY[0]}"
+              POLLER_TARGET_ARGS=(-f show_id="${SHOW_ARRAY[0]}")
             else
-              # Multiple shows — let poller auto-discover
-              gh workflow run opening-night-poller.yml -f lookback_days=$FIND_LOOKBACK $POLLER_ARGS || {
-                echo "⚠️ Failed to dispatch poller, retrying in 30s..."
-                sleep 30
-                gh workflow run opening-night-poller.yml -f lookback_days=$FIND_LOOKBACK $POLLER_ARGS || true
-              }
+              # Multiple shows: let poller auto-discover
+              LOOP_SUFFIX="auto"
+              POLLER_TARGET_ARGS=(-f lookback_days=$FIND_LOOKBACK)
             fi
+            gh workflow run opening-night-poller.yml "${POLLER_TARGET_ARGS[@]}" -f dispatch_marker="$MK_LOOP" $POLLER_ARGS || {
+              echo "⚠️ Failed to dispatch poller, retrying in 30s..."
+              sleep 30
+              gh workflow run opening-night-poller.yml "${POLLER_TARGET_ARGS[@]}" -f dispatch_marker="$MK_LOOP" $POLLER_ARGS || true
+            }
 
-            # Wait for the dispatched poller run to appear and complete
+            # Wait for the dispatched poller run (carrying our marker) to appear and complete
             echo "Pre-dispatch latest poller run: ${PRE_DISPATCH_ID:-none}"
             echo "Waiting for new poller run to appear..."
-
-            for WAIT in $(seq 1 24); do
-              sleep 5
-              LATEST_ID=$(gh run list --workflow=opening-night-poller.yml --limit=1 --json databaseId -q '.[0].databaseId' 2>/dev/null || echo "")
-              if [ -n "$LATEST_ID" ] && [ "$LATEST_ID" != "$PRE_DISPATCH_ID" ]; then
-                RUN_ID="$LATEST_ID"
-                echo "Found new poller run: $RUN_ID"
-                break
-              fi
-            done
+            LATEST_ID=$(find_new_run "$PRE_DISPATCH_ID" "$LOOP_SUFFIX" "$MK_LOOP")
+            if [ -n "$LATEST_ID" ]; then
+              RUN_ID="$LATEST_ID"
+              echo "Found new poller run: $RUN_ID (marker $MK_LOOP)"
+            fi
             fi
 
             if [ -n "$RUN_ID" ]; then
