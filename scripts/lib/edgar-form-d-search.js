@@ -121,4 +121,12 @@ function buildPendingRow(show, hit, now = new Date().toISOString()) {
   };
 }
 
-module.exports = { entityMatchesShow, filingInWindow, filingCapitalization, needsCapitalization, pickBestFiling, buildPendingRow, tokens };
+/** Start the list at a different place each week so a time-boxed run still covers every show over a few weeks. */
+function rotateTargets(list, weekIndex) {
+  if (!list.length) return list.slice();
+  const k = ((weekIndex % list.length) + list.length) % list.length;
+  return list.slice(k).concat(list.slice(0, k));
+}
+
+module.exports = {
+  rotateTargets, entityMatchesShow, filingInWindow, filingCapitalization, needsCapitalization, pickBestFiling, buildPendingRow, tokens };

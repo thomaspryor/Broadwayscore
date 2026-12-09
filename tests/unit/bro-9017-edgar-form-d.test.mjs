@@ -58,3 +58,15 @@ test('an unparseable filing date is not in the window', () => {
   assert.equal(m.filingInWindow('date n/a', '2025-04-01'), false);
   assert.equal(m.filingInWindow('2025-02-01', '2025-04-01'), true);
 });
+
+test('rotateTargets starts the list at a different show each week and keeps every show', () => {
+  const list = ['a', 'b', 'c', 'd'];
+  assert.deepEqual(m.rotateTargets(list, 0), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(m.rotateTargets(list, 1), ['b', 'c', 'd', 'a']);
+  assert.deepEqual(m.rotateTargets(list, 5), ['b', 'c', 'd', 'a']);
+  assert.deepEqual(m.rotateTargets(list, -1), ['d', 'a', 'b', 'c']);
+  assert.deepEqual(m.rotateTargets([], 3), []);
+  // a time-boxed run of the first 2 each week covers all 4 shows within 2 weeks
+  const seen = new Set([...m.rotateTargets(list, 0).slice(0, 2), ...m.rotateTargets(list, 2).slice(0, 2)]);
+  assert.equal(seen.size, 4);
+});

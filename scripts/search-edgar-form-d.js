@@ -7,7 +7,7 @@
  * EDGAR for its Form D and queue a cited candidate in data/commercial-pending-review.json. It never writes
  * commercial.json: the pending path (commercial-pending-daily) verifies the cited filing and applies it.
  *
- * Usage: node scripts/search-edgar-form-d.js [--dry-run] [--limit=N] [--show=id] [--report=path]
+ * Usage: node scripts/search-edgar-form-d.js [--dry-run] [--limit=N] [--show=id] [--report=path] [--budget-min=N]
  */
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
@@ -15,7 +15,7 @@ const path = require('path');
 const { isCommercialScope } = require('./lib/commercial-scope');
 const { carryHumanReviewHold } = require('./lib/commercial-apply-gate');
 const { searchFormDFilings, parseFormDFiling } = require('./lib/sec-edgar-scraper');
-const { needsCapitalization, pickBestFiling, buildPendingRow } = require('./lib/edgar-form-d-search');
+const { needsCapitalization, pickBestFiling, buildPendingRow, rotateTargets } = require('./lib/edgar-form-d-search');
 
 const DATA = path.join(__dirname, '..', 'data');
 const PENDING = path.join(DATA, 'commercial-pending-review.json');
@@ -37,11 +37,15 @@ async function main() {
   try { pending = JSON.parse(fs.readFileSync(PENDING, 'utf8')); if (!pending.shows) pending.shows = {}; } catch { /* none yet */ }
 
   const targets = shows.filter((s) => (!only || s.id === only) && inScope(s))
-    .filter((s) => needsCapitalization(commercial[s.id] || commercial[s.slug]))
-    .slice(0, limit);
-  const report = { searched: [], hits: [], queued: [], skippedPending: [] };
+    .filter((s) => needsCapitalization(commercial[s.id] || commercial[s.slug]));
+  const ordered = rotateTargets(targets, Math.floor(Date.now() / (7 * 86400000))).slice(0, limit);
+  const budgetMs = (parseFloat(arg('budget-min')) || 9) * 60000; // the weekly step has a 15 min limit; stop cleanly before it
+  const started = Date.now();
+  const report = { searched: [], hits: [], queued: [], skippedPending: [], stoppedEarly: false, eligible: targets.length };
 
-  for (const show of targets) {
+  for (const show of ordered) {
+    if (Date.now() - started > budgetMs) { report.stoppedEarly = true; break; }
+    console.log(`  searching ${show.id} (${report.searched.length + 1}/${ordered.length})`);
     let filings = [];
     try { filings = await searchFormDFilings({ showName: show.title }); } catch (e) { report.searched.push({ id: show.id, error: e.message }); continue; }
     const candidates = [];
@@ -63,7 +67,7 @@ async function main() {
   }
   for (const s of report.searched) console.log(`  searched ${s.id}: ${s.error ? 'ERROR ' + s.error : s.filings + ' Form D filing(s) under the show name'}`);
   for (const h of report.hits) console.log(`  HIT ${h.id}: $${h.capitalization.toLocaleString('en-US')} (${h.basis}) ${h.url}`);
-  console.log(`[search-edgar-form-d] searched ${report.searched.length} uncited production(s), ${report.hits.length} cited hit(s), ${report.queued.length} queued for pending review${DRY ? ' (dry run, nothing written)' : ''}`);
+  console.log(`[search-edgar-form-d] searched ${report.searched.length} of ${report.eligible} uncited production(s)${report.stoppedEarly ? ' (stopped at the time budget; the next weekly run starts at a different show)' : ''}, ${report.hits.length} cited hit(s), ${report.queued.length} queued for pending review${DRY ? ' (dry run, nothing written)' : ''}`);
   if (arg('report')) fs.writeFileSync(arg('report'), JSON.stringify(report, null, 1));
 }
 
