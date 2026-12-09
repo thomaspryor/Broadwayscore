@@ -23,19 +23,28 @@ test('BRO-9044: classify lists only named files stamped duplicateOf an --unknown
   ]);
 });
 
-test('BRO-9044: shouldFlipDuplicateDirection is exactly explainFlipVeto === null (report and heal cannot disagree)', () => {
+test('BRO-9044: classify marks a mutual pair and a missing winner instead of calling them FLIPPABLE', () => {
+  const rows = classify([
+    { file: 'theatermania--zachary-stewart.json', data: named() },
+    { file: 'theatermania--unknown.json', data: unknown({ duplicateOf: 'theatermania--zachary-stewart.json' }) },
+    { file: 'ew--x-y.json', data: named({ duplicateOf: 'ew--unknown.json' }) },
+  ]);
+  assert.deepEqual(rows.map((r) => r.veto), ['mutual-pair', 'winner-missing']);
+});
+
+test('BRO-9044: explainFlipVeto returns the expected code for each guard, null only when flippable', () => {
   const cases = [
-    [named(), unknown()],
-    [named({ assignedScore: undefined }), unknown()],
-    [named({ wrongShow: true }), unknown()],
-    [named({ criticName: 'Staff' }), unknown()],
-    [named(), unknown({ criticName: 'Jane Roe' })],
+    [named(), unknown(), null],
+    [named({ assignedScore: undefined }), unknown(), 'loser-unscored'],
+    [named({ wrongShow: true }), unknown(), 'loser-flagged'],
+    [named({ criticName: 'Staff' }), unknown(), 'loser-name-not-person'],
+    [named(), unknown({ criticName: 'Jane Roe' }), 'winner-has-name'],
+    [named({ fullText: 'short' }), unknown(), 'loser-body-short'],
   ];
-  const seen = new Set();
-  for (const [l, w] of cases) {
+  for (const [l, w, want] of cases) {
     const v = explainFlipVeto(l, w);
-    seen.add(v);
-    assert.equal(shouldFlipDuplicateDirection(l, w), v === null);
+    assert.equal(shouldFlipDuplicateDirection(l, w), want === null);
+    if (want !== 'loser-name-not-person') assert.equal(v, want);
+    else assert.notEqual(v, null);
   }
-  assert.ok(seen.has(null) && seen.has('loser-unscored') && seen.has('loser-flagged') && seen.has('winner-has-name'));
 });

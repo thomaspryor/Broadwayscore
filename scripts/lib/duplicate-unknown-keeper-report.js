@@ -20,7 +20,9 @@ function classify(records) {
     if (/--unknown\.json$/.test(file)) continue;
     const winner = byFile.get(data.duplicateOf);
     const named = isPlausiblePersonName(String(data.criticName || '').trim());
-    const veto = winner ? explainFlipVeto(data, winner) : 'winner-missing';
+    // The real heal (findDirectionFlips) skips a pair whose winner points back at the loser; that case
+    // belongs to fix-circular-duplicate-pairs.js, so report it separately instead of calling it FLIPPABLE.
+    const veto = !winner ? 'winner-missing' : winner.duplicateOf === file ? 'mutual-pair' : explainFlipVeto(data, winner);
     rows.push({ file, winner: data.duplicateOf, named, veto: veto === null ? 'FLIPPABLE' : veto });
   }
   return rows;
@@ -30,20 +32,30 @@ function main(argv) {
   const only = (argv.find((a) => a.startsWith('--show=')) || '').slice(7);
   if (!fs.existsSync(TEXTS)) { console.error(`ERROR: review texts dir not found: ${TEXTS}`); return 1; }
   const all = [];
+  let scanned = 0;
+  let unreadable = 0;
   for (const show of fs.readdirSync(TEXTS)) {
     if (only && show !== only) continue;
     const dir = path.join(TEXTS, show);
     let names;
-    try { names = fs.readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { continue; }
+    try { names = fs.readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { unreadable++; continue; }
+    scanned++;
     const records = [];
-    for (const f of names) { try { records.push({ file: f, data: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }); } catch { /* unreadable file: skip */ } }
+    for (const f of names) { try { records.push({ file: f, data: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }); } catch { unreadable++; } }
     for (const r of classify(records)) all.push({ show, ...r });
   }
+  if (only && scanned === 0) { console.error(`ERROR: show not found in ${TEXTS}: ${only}`); return 1; }
+  const json = argv.includes('--json');
+  const info = json ? console.error : console.log; // keep stdout a pure JSON document under --json
   const tally = {};
-  for (const r of all) tally[`${r.veto}${r.named ? '' : ' (name not plausible)'}`] = (tally[`${r.veto}${r.named ? '' : ' (name not plausible)'}`] || 0) + 1;
-  console.log(`total ${all.length}`);
-  for (const [k, v] of Object.entries(tally).sort((a, b) => b[1] - a[1])) console.log(`${String(v).padStart(4)}  ${k}`);
-  if (argv.includes('--json')) console.log(JSON.stringify(all));
+  for (const r of all) {
+    const key = `${r.veto}${r.named ? '' : ' (name not plausible)'}`;
+    tally[key] = (tally[key] || 0) + 1;
+  }
+  info(`shows scanned ${scanned}, unreadable entries skipped ${unreadable}`);
+  info(`total ${all.length}`);
+  for (const [k, v] of Object.entries(tally).sort((a, b) => b[1] - a[1])) info(`${String(v).padStart(4)}  ${k}`);
+  if (json) console.log(JSON.stringify(all));
   else for (const r of all) console.log(`${r.veto}\t${r.show}/${r.file}`);
   return 0;
 }
