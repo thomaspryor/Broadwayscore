@@ -34,6 +34,7 @@ const RATE_BUMP_DATE = new Date('2026-04-07T00:00:00Z'); // TodayTix 2% -> 5% cu
 const AFFILIATE_PLATFORM_CONFIG = require('../../src/config/affiliate-platforms.json').platforms;
 const { isPromoCodeZeroPayout } = require('./affiliate-anomaly');
 const { fetchWithOneRetry } = require('./provider-fetch-retry');
+const { fetchSurfaceBreakdown } = require('./affiliate-surfaces');
 const AFFILIATE_PLATFORMS = new Set(
   Object.entries(AFFILIATE_PLATFORM_CONFIG)
     .filter(([, cfg]) => cfg.revenueReporting)
@@ -516,9 +517,10 @@ function buildWindow(days, { completeDays = false, now = new Date() } = {}) {
  * @param {boolean} [opts.includeWoW=false] - Fetch prior equivalent window for delta
  * @param {boolean} [opts.completeDays=false] - Whole Pacific days ending yesterday (see buildWindow)
  * @param {Date} [opts.now] - Injectable clock
+ * @param {boolean} [opts.includeSurfaces=false] - Attribute Impact sales by ticket_click page_type (weekly report)
  * @returns {Promise<object>} stats
  */
-async function getAffiliateStats({ days = 7, includeWoW = false, completeDays = false, now, retry = false, sleep } = {}) {
+async function getAffiliateStats({ days = 7, includeWoW = false, completeDays = false, includeSurfaces = false, now, retry = false, sleep } = {}) {
   const clampedDays = clampDays(days);
   // retry: one retry on a transient provider error (5xx/429/timeout/network).
   // Off by default: the admin API route runs under Vercel's 10s cap and a
@@ -562,6 +564,18 @@ async function getAffiliateStats({ days = 7, includeWoW = false, completeDays = 
     posthog = results[2].value;
   } else {
     errors.push({ provider: 'posthog', message: results[2].reason?.message || String(results[2].reason) });
+  }
+
+  let surfaceBreakdown = null;
+  if (includeSurfaces) {
+    surfaceBreakdown = { unavailable: true };
+    if (rawActions) {
+      try {
+        surfaceBreakdown = await withRetry(() => fetchSurfaceBreakdown(rawActions, fetchWithTimeout), 'posthog-surfaces');
+      } catch (err) {
+        errors.push({ provider: 'posthog-surfaces', message: err.message });
+      }
+    }
   }
 
   // Top-line totals (sum of program commissions)
@@ -773,6 +787,7 @@ async function getAffiliateStats({ days = 7, includeWoW = false, completeDays = 
     funnel,
     unitEconomics,
     perPlatform,
+    surfaceBreakdown,
     wowDelta,
     context,
     impact,
@@ -801,3 +816,15 @@ module.exports = {
   IMPACT_MAX_DAYS,
   RATE_BUMP_DATE,
 };
+
+if (require.main === module && process.argv.includes('--help')) {
+  console.log(`Affiliate statistics (shared report module)
+Usage: node scripts/lib/affiliate-stats.js --help
+Report: node scripts/affiliate-report.js [--days N] [--html | --json]
+getAffiliateStats({ includeSurfaces: true }) adds sales and commission by site surface.
+Attribution: non-reversed Impact actions matched to the last ticket_click with
+the same SubId1/distinct_id and platform at or before ReferringDate.
+No visitor id, unmatched and unknown page type remain separate buckets.
+Requires IMPACT_ACCOUNT_SID, IMPACT_AUTH_TOKEN, POSTHOG_PERSONAL_API_KEY,
+and POSTHOG_PROJECT_ID. Missing attribution data is reported as unavailable.`);
+}

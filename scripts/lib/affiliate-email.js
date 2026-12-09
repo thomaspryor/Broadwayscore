@@ -8,6 +8,7 @@
 
 const FONT = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
 const DASHBOARD_URL = 'https://broadwayscorecard.com/admin/affiliate';
+const { SURFACE_NOTE } = require('./affiliate-surfaces');
 
 function esc(str) {
   if (str == null) return '';
@@ -189,6 +190,18 @@ function buildAffiliateReportHtml(stats) {
     `);
   }
 
+  let surfaceHtml = '';
+  const surfaces = stats.surfaceBreakdown;
+  if (surfaces) {
+    const body = surfaces.unavailable
+      ? '<p>UNAVAILABLE: Impact or PostHog attribution data missing.</p>'
+      : `<table width="100%" cellpadding="4" cellspacing="0" style="font-size:12px;color:inherit;">
+          <tr><th align="left">Surface</th><th>Orders</th><th>Sales</th><th>Commission</th><th>Share</th></tr>
+          ${surfaces.rows.map(r => `<tr><td>${esc(r.label)}</td><td align="right">${htmlInt(r.conversions)}</td><td align="right">${formatUsd(r.revenue)}</td><td align="right">${formatUsd(r.commission)}</td><td align="right">${r.commissionShare == null ? 'n/a' : htmlPct(r.commissionShare)}</td></tr>`).join('')}
+        </table><p style="font-size:11px;line-height:1.5;">${esc(SURFACE_NOTE)} Share is of non-reversed Impact commission. Excluded reversed actions: ${htmlInt(surfaces.excludedReversed)}.</p>`;
+    surfaceHtml = card('By site surface', `<div style="color:rgba(255,255,255,0.85);font-family:${FONT};">${body}</div>`);
+  }
+
   // TodayTix customer mix
   let todaytixMixHtml = '';
   if (impact && !impact.skipped && impact.todaytixMix) {
@@ -239,6 +252,7 @@ function buildAffiliateReportHtml(stats) {
     ${funnelHtml}
     ${unitHtml}
     ${platformHtml}
+    ${surfaceHtml}
     ${todaytixMixHtml}
     ${errorsHtml}
   </td></tr>
