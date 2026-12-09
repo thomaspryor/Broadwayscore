@@ -18,6 +18,7 @@
 
 const { canonicalReviewUrl } = require('./review-url-clusters');
 const { foldDiacritics } = require('./title-match');
+const { isPlaceholderByline } = require('./placeholder-byline');
 
 // Tokens that appear inside a mis-extracted byline but are never a real critic
 // name: outlet/section words, byline chrome ("Reviewed by"), and CMS date
@@ -425,7 +426,38 @@ function resolveCriticName(normalizedCriticName, recoveredName) {
   return { name: trimmed || null, recovered: false };
 }
 
+/**
+ * BRO-9049: the person a review FILENAME names, when the stored criticName is a
+ * placeholder ("Editorial Staff", "Staff", "Unknown", the outlet's own name).
+ * html-extraction writes the page's generic byline over a file whose slug
+ * (outlet--first-last.json) already names the critic. Display-only credit, and
+ * only when the critic registry attests that person for THIS outlet (the same
+ * rule BRO-9044 uses), so a slug that is merely a title or a desk never lends a name.
+ *
+ * @param {string} file review filename, e.g. "theatermania--pete-hempstead.json"
+ * @param {string|null|undefined} criticName stored criticName
+ * @param {string|null|undefined} outlet stored outlet display name
+ * @param {string} outletId canonical outlet id
+ * @param {(name:string, outletId:string)=>boolean} attestedByRegistry
+ * @returns {string|null} Title Cased name to display, or null
+ */
+function nameFromPlaceholderSlug(file, criticName, outlet, outletId, attestedByRegistry) {
+  if (typeof attestedByRegistry !== 'function') return null;
+  const trimmed = (criticName || '').trim();
+  if (!trimmed || /^unknown$/i.test(trimmed)) return null; // the Unknown path owns these
+  if (!isPlaceholderByline(trimmed, outlet || '')) return null;
+  const base = String(file || '').replace(/\.json$/i, '');
+  const idx = base.indexOf('--');
+  if (idx === -1) return null;
+  const slug = base.slice(idx + 2);
+  if (!/^[a-z]+(?:-[a-z]+){1,3}$/.test(slug)) return null; // 2-4 plain words; no digits, no "-2" dup suffix
+  const name = slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+  if (!isPlausiblePersonName(name)) return null;
+  return attestedByRegistry(name, outletId) === true ? name : null;
+}
+
 module.exports = {
+  nameFromPlaceholderSlug,
   isPlausiblePersonName,
   isJunkCriticName,
   nameFromJunkCriticName,

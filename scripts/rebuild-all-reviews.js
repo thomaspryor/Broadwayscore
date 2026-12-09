@@ -101,7 +101,7 @@ const { isPlaceholderByline } = require('./lib/placeholder-byline');
 const { isBylineAttestedInText } = require('./lib/byline-attestation');
 const { normalizeThumb, normalizePublishDate, fixMojibake, fixMissingPeriods, isJunkExcerpt, isGenericQuote, trimToCompleteSentence, normalizeQuoteWrapping, cleanExcerpt, truncateAtSentenceBoundary, isOverlongExcerpt, hardCutExcerpt, isContentVerificationActive, getBestScore: _getBestScoreCore, scoreToBucket, scoreToThumb, extractDateFromUrl, compareFilesForDedupPriority, applyScoreRelevantMigrations, SCORE_SOURCE_LABELS } = require('./lib/rebuild-helpers');
 const { normalizeCriticName } = require('./lib/byline-normalization');
-const { recoverDisplayBylinesForShow, resolveCriticName } = require('./lib/byline-recovery');
+const { recoverDisplayBylinesForShow, resolveCriticName, nameFromPlaceholderSlug } = require('./lib/byline-recovery');
 const { displayCriticName, isPlaceholderCritic } = require('./lib/critic-display-name');
 const { mergeManualEntries, loadManualEntryBaseline } = require('./lib/manual-entry-merge');
 const { isStaleScoreInput, markRescoreNeeded, queueRescoreForCvPartialWindow } = require('./lib/rescore-flagging');
@@ -6184,7 +6184,11 @@ const processShowBody = (showId) => {
         // rebuild-display-critic-name-call-site.test.mjs pins this as the only
         // call in the file.
         criticName: (() => {
-          const resolved = resolveCriticName(normalizeCriticName(data.criticName), recoveredNameByFile.get(file));
+          // BRO-9049: a placeholder byline ("Editorial Staff") on a file whose slug names a registry-attested critic.
+          const slugName = nameFromPlaceholderSlug(file, data.criticName, data.outlet, canonicalOutletId, registryAttestsCriticAtOutlet);
+          const resolved = slugName
+            ? { name: slugName, recovered: true }
+            : resolveCriticName(normalizeCriticName(data.criticName), recoveredNameByFile.get(file));
           if (resolved.recovered) {
             stats.bylineRecoveredFromSibling = (stats.bylineRecoveredFromSibling || 0) + 1;
           }
