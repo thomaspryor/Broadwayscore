@@ -101,3 +101,46 @@ test('void without allowVoid (the web link path) is refused and writes nothing',
   assert.equal(b.issue.comments.nodes.length, 0);
   assert.equal(b.updates.length, 0);
 });
+
+// BRO-9061: a CLI Void and an email Approve racing on one card: exactly one answer comment survives, and the signed
+// approval (the lander's trigger) exists only when the surviving answer is the Approve.
+for (const order of ['void-first', 'approve-first']) {
+  test(`racing Void and Approve (${order}): one answer stands, a signed approval only if Approve won`, async () => {
+    const d = block();
+    const b = fakeBoard(d);
+    const hash = hashOf(d);
+    const void_ = () => link.recordAnswer({ graphql: b.graphql, id: 'BRO-7', hash, secret: S, choiceKey: 'void', allowVoid: true, text: 'shipped', via: 'chat' });
+    const approve = () => link.recordAnswer({ graphql: b.graphql, id: 'BRO-7', hash, secret: S, choiceKey: 'a', text: '', via: 'the email link' });
+    const [r1, r2] = await Promise.all(order === 'void-first' ? [void_(), approve()] : [approve(), void_()]);
+    const answers = b.issue.comments.nodes.filter((c) => /Decision ref ODA/.test(c.body));
+    assert.equal(answers.length, 1, 'exactly one answer comment survives');
+    const approvedWon = /Option A|approve/i.test(answers[0].body) && !/Void:/.test(answers[0].body);
+    const signed = link.hasVisualApproval({ comments: b.issue.comments, secret: S, id: 'BRO-7', patch: PATCH, verdict: VERDICT });
+    assert.equal(signed, approvedWon, 'signed approval only when the Approve answer is the one standing');
+    assert.deepEqual([r1.status, r2.status].sort(), ['answered', 'recorded']);
+  });
+}
+
+// BRO-9061: the re-read before the signed approval is what stops a stale first read from signing. The first read
+// after Approve's own create hides a rival Void comment that was created EARLIER; the second read shows it.
+test('Approve whose first re-read missed an earlier Void does not write the signed approval', async () => {
+  const d = block();
+  const b = fakeBoard(d);
+  const hash = hashOf(d);
+  const rival = { id: 'rival', body: '', createdAt: new Date(Date.now() - 60000).toISOString() };
+  let reads = 0;
+  const graphql = async (query, vars) => {
+    const out = await b.graphql(query, vars);
+    if (/commentCreate/.test(query) && /Decision ref ODA/.test(vars.input.body) && !rival.body) {
+      rival.body = vars.input.body.replace(/Chose:.*/, 'Chose: Void: the change shipped another way, nothing to approve');
+    }
+    if (out && out.issue && /comments/.test(query)) {
+      reads += 1;
+      if (reads >= 3) return { issue: { ...b.issue, comments: { nodes: [rival, ...b.issue.comments.nodes] } } };
+    }
+    return out;
+  };
+  const r = await link.recordAnswer({ graphql, id: 'BRO-7', hash, secret: S, choiceKey: 'a', text: '', via: 'the email link' });
+  assert.equal(r.status, 'answered');
+  assert.equal(link.hasVisualApproval({ comments: b.issue.comments, secret: S, id: 'BRO-7', patch: PATCH, verdict: VERDICT }), false);
+});

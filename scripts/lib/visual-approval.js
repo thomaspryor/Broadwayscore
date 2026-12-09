@@ -286,10 +286,22 @@ const SHALLOW_WINDOW_MAX_SEC = 16 * 3600;
 function shallowWindowStart(sinceSec, nowSec = Math.floor(Date.now() / 1000)) {
   return Math.max(sinceSec - 6 * 3600, nowSec - SHALLOW_WINDOW_MAX_SEC);
 }
-function landedSameChange(holdRef, issueId, sinceSec, cwd, main = 'origin/main') {
+function landedSameChange(holdRef, issueId, sinceSec, cwd, main = 'origin/main', { signedPatch = null } = {}) {
   const id = String(issueId || '').replace(/[^A-Za-z0-9-]/g, '');
   if (!id) return false;
-  const want = changeSignature(`${holdRef}~1`, holdRef, cwd);
+  // BRO-9061: the proof is the hold's WHOLE range against main, never its tip alone. A two-commit hold whose last commit
+  // landed on its own would otherwise read as shipped. One named main commit must carry the whole range's signature
+  // (a hold that shipped as several commits and was edited since is refused: composing per-commit signatures is unsound
+  // because other sessions' commits interleave on main).
+  let want;
+  try { want = changeSignature(main, holdRef, cwd); } catch (e) {
+    if (!/no merge base/i.test(String(e && (e.stderr || e.message)))) throw e;
+    // No merge base (a shallow depth-2 fetch): the range cannot be read, so the tip stands in for it only when the tip
+    // IS the whole signed change (the card's signed patch is over the whole range). Without a signed patch: no proof.
+    const tip = patchId(`${holdRef}~1`, holdRef, cwd);
+    if (!signedPatch || !tip || tip !== signedPatch) return false;
+    want = changeSignature(`${holdRef}~1`, holdRef, cwd);
+  }
   if (!want) return false;
   const named = new RegExp(`\\b${id}(?![0-9])`, 'i');
   // (git reads --since=@0 as unset, intermittently: never pass 0.)

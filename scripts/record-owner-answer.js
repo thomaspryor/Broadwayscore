@@ -99,6 +99,21 @@ function resolveDecision(issue, requested, facts = {}) {
   return { decision, choiceKey: choice };
 }
 
+/**
+ * BRO-9061: is the hold still the change the card's signed patch covers? true / false when the whole range can be read
+ * (patch id of main...hold vs the signed one); null when it cannot (no merge base), which the tip-only check in
+ * landedSameChange then covers. A card with no signed patch cannot be bound: false.
+ */
+function holdBoundToSignedPatch(holdRef, signedPatch, deps = {}) {
+  if (!signedPatch) return false;
+  if (deps.holdBound) return deps.holdBound(holdRef, signedPatch);
+  const va = require('./lib/visual-approval.js');
+  try { const id = va.patchId('origin/main', holdRef); return Boolean(id) && id === signedPatch; } catch (e) {
+    if (/no merge base/i.test(String(e && (e.stderr || e.message)))) return null;
+    throw e;
+  }
+}
+
 /** BRO-8462: git facts for a Void: is the held change already on main (or gone)? Does the owner's quote read as a yes? */
 async function voidFacts(issue, text, deps = {}) {
   const va = require('./lib/visual-approval.js');
@@ -163,7 +178,15 @@ async function voidFacts(issue, text, deps = {}) {
   try {
     let settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: !deps.forceAffirmative }); // approve: no tip-only proof
     // Shipped as its own commit and edited since: the reverse-apply above cannot say so, an identical named commit can.
-    if (!settled) { try { settled = landedSameChange(`origin/${hold}`, issue.identifier, since); } catch { /* a second proof only: its failure leaves the Void refused, as before */ } }
+    // BRO-9061: this second proof is bound to the card's signed patch. When the whole range is readable, the hold must still
+    // BE the signed change (a hold re-pushed with other edits is not what the owner was asked about); when it is not (no merge
+    // base), landedSameChange accepts only a tip that is itself the signed patch.
+    if (!settled) {
+      try {
+        const bound = holdBoundToSignedPatch(`origin/${hold}`, visual.patch, deps);
+        if (bound !== false) settled = landedSameChange(`origin/${hold}`, issue.identifier, since, undefined, undefined, { signedPatch: visual.patch || null });
+      } catch { /* a second proof only: its failure leaves the Void refused, as before */ }
+    }
     // windowCapped: the search of main was cut at the CI window, so "not found" may only mean "older than the window".
     const windowCapped = !settled && deepen.length > 0 && va.shallowWindowStart(since) > since - 6 * 3600;
     return windowCapped ? { holdSettled: settled, affirmative, windowCapped } : { holdSettled: settled, affirmative };
@@ -220,6 +243,15 @@ async function execute(opts) {
   const via = run ? `${opts.via} (recorded by ${run}${process.env.GITHUB_ACTOR ? `, dispatched by ${process.env.GITHUB_ACTOR}` : ''})` : opts.via;
   const out = await link.recordAnswer({ graphql: linear.graphql, id: opts.id, hash: r.decision.hash, secret, choiceKey: r.choiceKey, allowVoid: true, text: opts.text, via });
   console.log(`[record-owner-answer] ${opts.id}: ${out.status}`);
+  // BRO-9061: 'answered' means an earlier answer already stood. If it is a different kind than the one asked for
+  // (a Void that lost to an email Approve), say so and fail rather than report success.
+  if (out.status === 'answered') {
+    const want = r.choiceKey === 'void' ? link.VOID_LABEL : ((r.decision.choices || []).find((c) => c.key === r.choiceKey) || {}).label;
+    if (want && out.recorded && !String(out.recorded).trim().startsWith(want)) {
+      console.error(`[record-owner-answer] ${opts.id}: an earlier, different answer already stands, so this ${opts.choice} was not recorded`);
+      return 1;
+    }
+  }
   return out.status === 'recorded' || out.status === 'answered' ? 0 : 1;
 }
 
