@@ -163,7 +163,9 @@ test('the digest and email stop telling the owner a false thing and drop "tell C
   assert.match(description, /Twice a day/);
   assert.doesNotMatch(description, /claude/i);
   const src = require('fs').readFileSync(new URL('../../scripts/lib/autonomous-email-render.js', import.meta.url), 'utf8');
-  assert.match(src, /comment on it with just the letter/);
+  // BRO-9074: the digest now sends the owner to a Claude chat to answer, never to a Linear comment.
+  assert.doesNotMatch(src, /comment on it with just the letter/);
+  assert.match(src, /Chat with Claude/);
   assert.doesNotMatch(src, /reply on it with your pick/);
 });
 
