@@ -450,7 +450,7 @@ function nameFromPlaceholderSlug(file, criticName, outlet, outletId, attestedByR
   const idx = base.indexOf('--');
   if (idx === -1) return null;
   const slug = base.slice(idx + 2);
-  if (!/^[a-z]+(?:-[a-z]+){1,3}$/.test(slug)) return null; // 2-4 plain words; no digits, no "-2" dup suffix
+  if (!/^[a-z]{2,}(?:-[a-z]{2,}){1,3}$/.test(slug)) return null; // 2-4 plain words of 2+ letters; no digits, no "-2" dup suffix, no initials
   const name = slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
   if (!isPlausiblePersonName(name)) return null;
   return attestedByRegistry(name, outletId) === true ? name : null;

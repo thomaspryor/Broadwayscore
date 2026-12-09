@@ -102,6 +102,7 @@ const { isBylineAttestedInText } = require('./lib/byline-attestation');
 const { normalizeThumb, normalizePublishDate, fixMojibake, fixMissingPeriods, isJunkExcerpt, isGenericQuote, trimToCompleteSentence, normalizeQuoteWrapping, cleanExcerpt, truncateAtSentenceBoundary, isOverlongExcerpt, hardCutExcerpt, isContentVerificationActive, getBestScore: _getBestScoreCore, scoreToBucket, scoreToThumb, extractDateFromUrl, compareFilesForDedupPriority, applyScoreRelevantMigrations, SCORE_SOURCE_LABELS } = require('./lib/rebuild-helpers');
 const { normalizeCriticName } = require('./lib/byline-normalization');
 const { recoverDisplayBylinesForShow, resolveCriticName, nameFromPlaceholderSlug } = require('./lib/byline-recovery');
+const { canonicalReviewUrl } = require('./lib/review-url-clusters'); // BRO-9049
 const { displayCriticName, isPlaceholderCritic } = require('./lib/critic-display-name');
 const { mergeManualEntries, loadManualEntryBaseline } = require('./lib/manual-entry-merge');
 const { isStaleScoreInput, markRescoreNeeded, queueRescoreForCvPartialWindow } = require('./lib/rescore-flagging');
@@ -6185,11 +6186,24 @@ const processShowBody = (showId) => {
         // call in the file.
         criticName: (() => {
           // BRO-9049: a placeholder byline ("Editorial Staff") on a file whose slug names a registry-attested critic.
-          const slugName = nameFromPlaceholderSlug(file, data.criticName, data.outlet, canonicalOutletId, registryAttestsCriticAtOutlet);
+          // A same-URL sibling's name wins; the filename prefix must be this outlet; and the name must not collide
+          // with another live review at the same outlet (post-processing collapses (show, outlet, critic) twins).
+          let slugName = recoveredNameByFile.get(file) ? null
+            : nameFromPlaceholderSlug(file, data.criticName, data.outlet, canonicalOutletId, registryAttestsCriticAtOutlet);
+          if (slugName) {
+            const prefix = file.slice(0, file.indexOf('--'));
+            const fold = (n) => String(n || '').trim().toLowerCase();
+            const myUrl = canonicalReviewUrl(data.url);
+            if (prefix !== canonicalOutletId && normalizeOutletCanonical(prefix) !== canonicalOutletId) slugName = null;
+            else if (bylineRecoveryRecords.some((r) => r.file !== file && !r.flagged && r.outletId === canonicalOutletId &&
+              fold(r.criticName) === fold(slugName) && canonicalReviewUrl(r.url) !== myUrl)) slugName = null;
+          }
           const resolved = slugName
-            ? { name: slugName, recovered: true }
+            ? { name: slugName, recovered: true, fromSlug: true }
             : resolveCriticName(normalizeCriticName(data.criticName), recoveredNameByFile.get(file));
-          if (resolved.recovered) {
+          if (resolved.fromSlug) {
+            stats.bylineRecoveredFromSlug = (stats.bylineRecoveredFromSlug || 0) + 1;
+          } else if (resolved.recovered) {
             stats.bylineRecoveredFromSibling = (stats.bylineRecoveredFromSibling || 0) + 1;
           }
           const registryEntry = outletRegistry.outlets[canonicalOutletId];
