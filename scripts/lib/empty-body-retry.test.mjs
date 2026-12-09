@@ -146,6 +146,7 @@ test('an Unknown or empty-named record is named from the recovered page; a real 
   }
   assert.equal(bp(stub()), null);
   assert.equal(bp({ ...stub(), criticName: 'Unknown', criticNameManual: true }), null);
+  assert.equal(bp({ ...stub(), criticName: 'Unknown', _locked: true }), null);
   // A name in the show's cast or creative team is never the critic.
   const castShow = { ...show, creativeTeam: [{ name: 'Zachary Stewart', role: 'Director' }] };
   assert.equal(bp({ ...stub(), criticName: 'Unknown' }, castShow), null);
