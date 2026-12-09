@@ -23,13 +23,14 @@ function scanShowDir(dir) {
     .map((s) => ({ stub: s, hit: findRenamedSuccessor(s.file, s.data, siblings) })).filter((x) => x.hit);
 }
 
+const { listShowDirs } = require('./lib/list-show-dirs');
+
 function main() {
   if (!fs.existsSync(ROOT)) { console.error(`review-texts not found at ${ROOT}`); process.exit(2); }
   let n = 0;
-  for (const show of fs.readdirSync(ROOT)) {
-    if (show.startsWith('_') || show.startsWith('.') || (ONLY && show !== ONLY)) continue;
+  for (const show of listShowDirs(ROOT, { silent: true, skipHolding: true })) {
+    if (ONLY && show !== ONLY) continue;
     const dir = path.join(ROOT, show);
-    if (!fs.statSync(dir).isDirectory()) continue;
     for (const { stub, hit } of scanShowDir(dir)) {
       let ok = true;
       if (APPLY) { const r = require('./lib/review-write-guard').safeUnlinkReview(path.join(dir, stub.file)); ok = !!(r && (r.unlinked || r.wrote)); }
