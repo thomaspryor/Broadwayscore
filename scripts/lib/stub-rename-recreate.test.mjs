@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([{ id: 'aladdin-2014', title: 'Aladdin' }]));
 const { findRenamedSuccessor, urlVariantMatch } = require('./stub-rename-recreate.js');
 const { safeWriteReview } = require('./review-write-guard.js');
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
