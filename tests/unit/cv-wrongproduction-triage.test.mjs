@@ -7,7 +7,7 @@
  *    headline about some other show ("... now officially open at the Tom Stoppard
  *    Theatre!") followed by the site's legal disclaimer. The verifier read the promo
  *    as the review's venue. stripWhatsOnStageFooter removes both, and the verifier
- *    applies it to its input.
+ *    applies it to its input only (saved text and scoring are unchanged).
  * 2. The handled classes the triage plans rely on: a written-up clear on the shipped
  *    file turns its flagged same-url copy into 'duplicate-not-shipped'.
  * 3. The plans themselves stay well formed (booleans only for the clear, and the
@@ -54,8 +54,30 @@ test('text without the disclaimer is untouched', () => {
   assert.equal(stripWhatsOnStageFooter(null), null);
 });
 
-test('saved-text path strips it for the whatsonstage outlet', () => {
-  assert.equal(stripOutletTrailer(`${BODY} ${PROMO} ${DISCLAIMER}`, 'whatsonstage'), BODY);
+test('verifier-only: not registered for saved text or the scoring selector', () => {
+  const t = `${BODY} ${PROMO} ${DISCLAIMER}`;
+  assert.equal(stripOutletTrailer(t, 'whatsonstage'), t);
+});
+
+test('a long review whose own closing line ends in "!" keeps it', () => {
+  const t = `${BODY} Go and see it, it is a joy to behold and the best night out of the year! ${DISCLAIMER}`;
+  assert.ok(stripWhatsOnStageFooter(t).endsWith('best night out of the year!'));
+});
+
+test('a review closing line without punctuation and no promo wording is kept', () => {
+  const t = `${BODY} Although the play is baggy this is a valuable chance to see it ${DISCLAIMER}`;
+  assert.ok(stripWhatsOnStageFooter(t).endsWith('valuable chance to see it'));
+});
+
+test('unpunctuated promo headlines, two in a row, and the newsletter line all go', () => {
+  const t = `${BODY} Performances begin at the Example Playhouse in February The hit show is heading down the river after its Example Theatre debut Stay updated with the latest productions, exclusive interviews, and behind-the-scenes insights. ${DISCLAIMER}`;
+  assert.equal(stripWhatsOnStageFooter(t), BODY);
+  const two = `${BODY} One revival is now officially open at the Alpha Theatre! Another production transfers to the Beta Theatre! ${DISCLAIMER}`;
+  assert.equal(stripWhatsOnStageFooter(two), BODY);
+});
+
+test('a disclaimer with a long tail after it is still stripped', () => {
+  assert.equal(stripWhatsOnStageFooter(`${BODY} ${PROMO} ${DISCLAIMER} ${'Footer link '.repeat(150)}`), BODY);
 });
 
 test('content verifier applies the footer strip to its input', () => {
