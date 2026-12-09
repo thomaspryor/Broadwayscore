@@ -6,10 +6,6 @@
       "cycles": 3,
       "history": [
         {
-          "value": 3777,
-          "ts": "2026-11-08T12:20:34.594Z"
-        },
-        {
           "value": 4089,
           "ts": "2026-11-09T13:42:09.700Z"
         },
@@ -124,6 +120,10 @@
         {
           "value": 11,
           "ts": "2026-12-08T16:13:18.692Z"
+        },
+        {
+          "value": 11,
+          "ts": "2026-12-09T18:39:24.928Z"
         }
       ],
       "stalled": true,
@@ -132,11 +132,11 @@
       "value": 11
     }
   },
-  "lastRunAt": "2026-12-08T16:13:18.692Z",
+  "lastRunAt": "2026-12-09T18:39:24.929Z",
   "lastSummary": {
     "needsRescoreUnblocked": 11,
-    "needsRescoreRaw": 78,
-    "needsRescoreNotScoreable": 17,
+    "needsRescoreRaw": 66,
+    "needsRescoreNotScoreable": 5,
     "needsRescoreBlocked": 50
   },
   "priorLedgerAlert": null
