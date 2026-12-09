@@ -508,32 +508,29 @@ function normalizeQuoteWrapping(text) {
   let result = text.trim();
   if ((result.startsWith('"') || result.startsWith('\u201c')) &&
       (result.endsWith('"') || result.endsWith('\u201d')) &&
-      quoteMarksBalanced(result.slice(1, -1))) {
+      !startsInsideQuotation(result.slice(1, -1))) {
     result = result.slice(1, -1).trim();
   }
   return result;
 }
 
 /**
- * True when the quote marks inside `inner` open and close in order, so the outer pair really wraps the whole text.
- * "\u201c13\u201d ... \u201cHigh School Musical.\u201d" is two quotations, not one wrapped quote: stripping its ends shipped
- * 65 pull quotes as "13\u201d ... \u201cHigh School Musical." (2026-12-09). Straight marks have no direction, so a " after a
- * non-space character and before whitespace, punctuation or the end counts as closing. Order matters, not counts.
+ * True when the first quote mark in `inner` is a closing one, so the outer pair does not wrap the whole text:
+ * "\u201c13\u201d ... \u201cHigh School Musical.\u201d" is two quotations, and stripping its ends shipped pull quotes as
+ * "13\u201d ... \u201cHigh School Musical." (2026-12-09). Only the first mark is checked: a full balance check also refused
+ * ~60 real quotes with messy source typography (\u201c1984\u2019) that the strip handles fine. A straight " counts as closing
+ * when it follows a non-space character and precedes whitespace, punctuation or the end.
  */
-function quoteMarksBalanced(inner) {
-  let curly = 0; let straight = 0;
+function startsInsideQuotation(inner) {
   for (let i = 0; i < inner.length; i++) {
     const ch = inner[i];
-    if (ch === '\u201c') curly++;
-    else if (ch === '\u201d') { if (--curly < 0) return false; }
-    else if (ch === '"') {
-      // An inch mark (6" tall) is not a quotation mark.
-      if (i > 0 && /\d/.test(inner[i - 1])) continue;
-      const closing = i > 0 && !/\s/.test(inner[i - 1]) && (i === inner.length - 1 || /[\s.,;:!?)\]\u2013\u2014\u2019'-]/.test(inner[i + 1]));
-      if (closing) { if (--straight < 0) return false; } else straight++;
+    if (ch === '\u201c') return false;
+    if (ch === '\u201d') return true;
+    if (ch === '"') {
+      return i > 0 && !/\s/.test(inner[i - 1]) && (i === inner.length - 1 || /[\s.,;:!?)\]\u2013\u2014\u2019'-]/.test(inner[i + 1]));
     }
   }
-  return curly === 0 && straight === 0;
+  return false;
 }
 
 // ===================================================

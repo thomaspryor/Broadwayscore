@@ -566,7 +566,9 @@ describe('normalizeQuoteWrapping', () => {
   test('still strips a wrapping quote around a nested quotation', () => {
     assert.strictEqual(normalizeQuoteWrapping('\u201cHe said \u201chi\u201d to me\u201d'), 'He said \u201chi\u201d to me');
     assert.strictEqual(normalizeQuoteWrapping('"He said "hi" to me"'), 'He said "hi" to me');
-    assert.strictEqual(normalizeQuoteWrapping('"He\u2019s 6" tall and funny"'), 'He\u2019s 6" tall and funny');
+    assert.strictEqual(normalizeQuoteWrapping('\u201cIt\u2019s as if \u201c1984\u2019 the play reflects its society.\u201d'), 'It\u2019s as if \u201c1984\u2019 the play reflects its society.');
+    // A title ending in a digit still closes its quotation.
+    assert.strictEqual(normalizeQuoteWrapping('\u201cThe slickest version of "1776" ever!\u201d'), 'The slickest version of "1776" ever!');
     assert.strictEqual(normalizeQuoteWrapping('\u201cHe said "hi" to me\u201d'), 'He said "hi" to me');
   });
 
