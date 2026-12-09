@@ -99,9 +99,20 @@ function parkHeld({ cwd = process.cwd(), branch = null, run = git } = {}) {
   try {
     if (run(['rev-list', '--count', 'origin/main..HEAD'], { cwd }) === '0') return { ok: false, ref, reason: 'no commits ahead of main (commit the change first)' };
   } catch { /* no origin/main locally: push anyway */ }
+  // Never force (ship-check BRO-9065): a parked ref may be another container's only copy. A fast-forward updates it;
+  // a diverged tip (amend, rebase, a same-named branch elsewhere) gets its own ref named after this HEAD instead.
+  let target = ref;
   try {
-    run(['push', '--no-verify', '--force', '--quiet', 'origin', `HEAD:refs/heads/${ref}`], { cwd });
-    return { ok: true, ref, reason: null };
+    const remote = (run(['ls-remote', 'origin', `refs/heads/${ref}`], { cwd }) || '').split(/\s+/)[0];
+    if (remote) {
+      let ff = false;
+      try { run(['merge-base', '--is-ancestor', remote, 'HEAD'], { cwd }); ff = true; } catch { ff = false; }
+      if (!ff) target = `${ref}-${run(['rev-parse', '--short=10', 'HEAD'], { cwd })}`;
+    }
+  } catch { /* ls-remote failed: the plain push below fails safe (no force) */ }
+  try {
+    run(['push', '--no-verify', '--quiet', 'origin', `HEAD:refs/heads/${target}`], { cwd });
+    return { ok: true, ref: target, reason: null };
   } catch (e) {
     return { ok: false, ref, reason: String((e && (e.stderr || e.message)) || e).trim().split('\n')[0] };
   }

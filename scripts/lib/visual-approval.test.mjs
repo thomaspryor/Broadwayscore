@@ -302,10 +302,19 @@ test('parkHeld pushes the branch to parked/<branch> on a real origin, never a la
     const refs = g(work, 'ls-remote', origin);
     assert.match(refs, new RegExp(`^${g(work, 'rev-parse', 'HEAD')}\\trefs/heads/parked/claude/bro-7692-popup$`, 'm'));
     assert.doesNotMatch(refs, /refs\/heads\/(land|visual-hold)\//);
-    // An amended tip re-parks (force) instead of failing.
-    writeFileSync(path.join(work, 'Popup.tsx'), 'y\n'); g(work, 'commit', '-qam', 'ui', '--amend');
-    assert.equal(va.parkHeld({ cwd: work }).ok, true);
+    // A new commit on top fast-forwards the same parked ref.
+    const parked1 = g(work, 'rev-parse', 'HEAD');
+    writeFileSync(path.join(work, 'Popup.tsx'), 'y\n'); g(work, 'commit', '-qam', 'ui2');
+    assert.equal(va.parkHeld({ cwd: work }).ref, 'parked/claude/bro-7692-popup');
     assert.match(g(work, 'ls-remote', origin, 'refs/heads/parked/claude/bro-7692-popup'), new RegExp(g(work, 'rev-parse', 'HEAD')));
+    // A diverged tip (amend, or a same-named branch in another container) never overwrites: it gets its own ref.
+    const parked2 = g(work, 'rev-parse', 'HEAD');
+    writeFileSync(path.join(work, 'Popup.tsx'), 'z\n'); g(work, 'commit', '-qam', 'ui3', '--amend');
+    const dv = va.parkHeld({ cwd: work });
+    assert.equal(dv.ok, true);
+    assert.equal(dv.ref, `parked/claude/bro-7692-popup-${g(work, 'rev-parse', '--short=10', 'HEAD')}`);
+    assert.match(g(work, 'ls-remote', origin, 'refs/heads/parked/claude/bro-7692-popup'), new RegExp(`^${parked2}`), 'old parked tip kept');
+    assert.notEqual(parked1, parked2);
     for (const b of ['main', 'land/x', 'visual-hold/bro-1', 'parked/y', '', 'detached']) assert.equal(va.parkRef(b), null, b);
     // A push failure is reported, never thrown.
     g(work, 'remote', 'set-url', 'origin', path.join(root, 'missing.git'));

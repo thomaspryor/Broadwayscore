@@ -836,9 +836,10 @@ Then re-run this command.`);
     try {
       const park = createRequire(import.meta.url)('./lib/visual-approval.js').parkHeld({ cwd: process.cwd() });
       console.error(park.ok
-        ? `[visual-qa] parked the committed work on origin ${park.ref}, so it survives the container (restore: git fetch origin ${park.ref})`
-        : `[visual-qa] not parked: ${park.reason}`);
-      const dirtyUi = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).split('\n').some((l) => /^.. src\/.*\.(tsx|jsx|css|scss)$/.test(l));
+        ? `[visual-qa] parked the committed work on origin ${park.ref}, so it survives the container (restore: git fetch origin ${park.ref} && git checkout -b <branch> FETCH_HEAD)`
+        : `[visual-qa] WARN: not parked, this work lives only in this container: ${park.reason}`);
+      const { UI_RE } = createRequire(import.meta.url)('./lib/visual-approval-durable.js');
+      const dirtyUi = execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { encoding: 'utf8' }).split('\n').some((l) => l && UI_RE.test(l.slice(3)));
       if (dirtyUi) console.error('[visual-qa] WARN: uncommitted UI changes are not parked. Commit them and re-run so the work survives the container.');
     } catch { /* best effort */ }
   }
