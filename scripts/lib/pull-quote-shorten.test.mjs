@@ -37,3 +37,12 @@ describe('shortenToEvaluativeSentence', () => {
     assert.equal(shortenToEvaluativeSentence(LONG, ''), null);
   });
 });
+
+describe('shortenToEvaluativeSentence with no verdict word', () => {
+  it('returns null so the pick-list runs instead of shipping a plot sentence', () => {
+    const PLOT = 'The story follows a young clerk who moves to the city and takes a room above a bakery.';
+    const FILL = 'Then more happens in the second act as the family gathers round the long table '.repeat(4).trim() + '.';
+    const text = `${PLOT} ${FILL}`;
+    assert.equal(shortenToEvaluativeSentence(text, text), null);
+  });
+});

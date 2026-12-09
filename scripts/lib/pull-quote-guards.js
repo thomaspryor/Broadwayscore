@@ -1078,7 +1078,8 @@ function shortenToEvaluativeSentence(quote, fullText, { maxLen = MAX_QUOTE_LENGT
     const score = (raw.match(EVALUATIVE) || []).length;
     if (!best || score > best.score) best = { raw, score };
   }
-  return best ? best.raw : null;
+  // A sentence with no evaluative word is plot or chrome, not a verdict: let the pick-list choose.
+  return best && best.score > 0 ? best.raw : null;
 }
 
 // BRO-8678: the whole source sentences that fit the pull-quote bounds, for the pick-list

@@ -23,6 +23,13 @@ describe('parsePickReply', () => {
   });
 });
 
+describe('parsePickReply strictness', () => {
+  it('ignores a reply that explains itself instead of answering with a bare number', () => {
+    assert.equal(parsePickReply('Option 2 is weak, 5 is better', 6), null);
+    assert.equal(parsePickReply('Between 3 and 4', 6), null);
+  });
+});
+
 describe('buildPickUserPrompt', () => {
   it('numbers the sentences from 1 and names the production', () => {
     const p = buildPickUserPrompt('Our Town', ['First one here.', 'Second one here.']);

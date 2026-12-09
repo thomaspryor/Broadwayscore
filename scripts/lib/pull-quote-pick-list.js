@@ -24,7 +24,7 @@ function buildPickUserPrompt(showTitle, sentences) {
 
 /** @returns {number|null} 0-based index into the list, or null when the reply picks none / is unreadable. */
 function parsePickReply(reply, count) {
-  const m = String(reply == null ? '' : reply).trim().match(/^\D{0,12}(\d{1,3})\b/);
+  const m = String(reply == null ? '' : reply).trim().match(/^(?:answer\s*:?\s*)?(\d{1,3})\.?$/i);
   if (!m) return null;
   const n = parseInt(m[1], 10);
   return n >= 1 && n <= count ? n - 1 : null;

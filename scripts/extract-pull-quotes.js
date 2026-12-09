@@ -128,6 +128,7 @@ const PROMPT_VERSION = negCache.promptVersionFor([
   verifyInText.toString(),
   fs.readFileSync(require.resolve('./lib/pull-quote-guards'), 'utf8'),
   fs.readFileSync(require.resolve('./lib/pull-quote-llm-gate'), 'utf8'), // BRO-8334
+  fs.readFileSync(require.resolve('./lib/pull-quote-pick-list'), 'utf8'), // BRO-8678
   PROVIDER === 'openai' ? GPT4O_MINI : GEMINI_FLASH,
 ].join('\n#--\n'));
 // Kill switch: PULL_QUOTE_NEGATIVE_CACHE_OFF=1 ignores rejection stamps (still writes them)
@@ -655,24 +656,34 @@ async function processReview(entry) {
       // same free guards the other recoveries use (the LLM show gate still runs below).
       if (quote.length > MAX_QUOTE_LENGTH) {
         const short = shortenToEvaluativeSentence(quote, sourceText);
-        if (short && !isBadCandidateLength(short) && !isContextDependentQuote(short, { showTitle: data.showTitle })
-            && !startsMidClause(short, sourceText) && !isPromoTeaser(short) && !isInServiceSection(short, sourceText)
-            && !shouldRejectAsReservation(short, score)) {
+        // One guard list for both recoveries so they cannot drift (the other-show check
+        // the main loop runs on the model's quote applies to a recovered sentence too).
+        const passesFree = (c) => !isBadCandidateLength(c) && !isContextDependentQuote(c, { showTitle: data.showTitle })
+          && !startsMidClause(c, sourceText) && !isPromoTeaser(c) && !isInServiceSection(c, sourceText)
+          && !shouldRejectAsReservation(c, score) && !quoteFromOtherShowPassage(c, data);
+        if (short && passesFree(short)) {
           stats.shortenedToSentence = (stats.shortenedToSentence || 0) + 1;
           if (VERBOSE) console.log(`  SHORTENED (${quote.length} -> ${short.length}): "${short.slice(0, 80)}..."`);
           quote = short;
         } else {
           // One sentence over the bound (the usual case): the model picks from the
           // review's sentences that already fit. Same free guards on its pick.
-          const fits = fittingSourceSentences(sourceText).filter(c => !isContextDependentQuote(c, { showTitle: data.showTitle })
-            && !startsMidClause(c, sourceText) && !isPromoTeaser(c) && !isInServiceSection(c, sourceText) && !shouldRejectAsReservation(c, score));
+          const fits = fittingSourceSentences(sourceText).filter(passesFree);
           if (fits.length) {
             let pick = null;
+            let reply = null;
             try {
-              pick = pickList.parsePickReply(await callLLMWithRetry(pickList.PICK_SYSTEM_PROMPT, pickList.buildPickUserPrompt(data.showTitle || data.showId, fits)), fits.length);
+              reply = await callLLMWithRetry(pickList.PICK_SYSTEM_PROMPT, pickList.buildPickUserPrompt(data.showTitle || data.showId, fits));
             } catch (e) {
               if (VERBOSE) console.log(`  PICK-LIST error: ${e.message}`);
             }
+            if (reply == null) {
+              // Transient failure (API error or rate limit): not a verdict on the review,
+              // so do not stamp it (same rule as the first call, see reject() above).
+              stats.errors++;
+              return;
+            }
+            pick = pickList.parsePickReply(reply, fits.length);
             if (pick != null) {
               stats.pickedFromList = (stats.pickedFromList || 0) + 1;
               if (VERBOSE) console.log(`  PICKED from ${fits.length} fitting sentences: "${fits[pick].slice(0, 80)}..."`);
