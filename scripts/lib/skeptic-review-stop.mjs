@@ -189,7 +189,7 @@ export function reviewPrompt(input) {
 export function replyProblem(choice) {
   const content = String(choice?.message?.content || '');
   const finish = choice?.finish_reason || 'unknown';
-  if (finish === 'length') return `reviewer reply cut off at the token cap (finish_reason=length, ${content.length} chars)`;
+  if (finish === 'length') return `reviewer reply cut off at a length limit, usually the max_completion_tokens cap (finish_reason=length, ${content.length} chars)`;
   if (!content.trim()) return `reviewer reply empty (finish_reason=${finish}${choice?.message?.refusal ? ', refusal' : ''})`;
   return null;
 }
@@ -230,10 +230,10 @@ export async function callReviewer(input, { env = process.env, fetchImpl = globa
   let json;
   try { json = await res.json(); } catch { return { error: `reviewer HTTP ${res.status}, unreadable body` }; }
   if (!res.ok) return { error: `reviewer HTTP ${res.status}: ${clip(json?.error?.message, 160)}` };
-  const problem = replyProblem(json?.choices?.[0]);
-  if (problem) return { error: problem, usage: json.usage || null };
+  // Parse first: a complete JSON object that ends exactly at the cap is still a review. Only an unparseable
+  // reply gets the named cause (cut off / empty) instead of "not JSON"; usage rides along so the log shows the spend.
   const parsed = parseGaps(json?.choices?.[0]?.message?.content);
-  if (parsed.error) return parsed;
+  if (parsed.error) return { error: replyProblem(json?.choices?.[0]) || parsed.error, usage: json.usage || null };
   const v = validateGaps(parsed.gaps, { root, env });
   const checks = v.results.filter((r) => r.status === 'repaired' || r.status === 'dropped');
   return { gaps: v.gaps, usage: json.usage || null, ...(checks.length ? { checks } : {}) };
@@ -378,7 +378,7 @@ export async function main(argv, { env = process.env, now = new Date(), stdin = 
     const reviewInput = buildReviewInput(events, from, claim, []);
     if (!reviewInput.files.length && !reviewInput.edits.length) { process.stdout.write('SKEPTIC REVIEW: no material gaps. (No code edits since the last landed push.)\n'); return 0; }
     const r = await callReviewer(reviewInput, { env, fetchImpl, timeoutMs: 60000 });
-    logHit({ session: env.CLAUDE_CODE_SESSION_ID || null, outcome: 'ship-check', ...(r.error ? { reason: r.error } : { gaps: r.gaps, usage: r.usage, ...(r.checks ? { checks: r.checks } : {}) }), files: reviewInput.files.length, commands: reviewInput.commands.length });
+    logHit({ session: env.CLAUDE_CODE_SESSION_ID || null, outcome: 'ship-check', ...(r.error ? { reason: r.error, usage: r.usage || null } : { gaps: r.gaps, usage: r.usage, ...(r.checks ? { checks: r.checks } : {}) }), files: reviewInput.files.length, commands: reviewInput.commands.length });
     process.stdout.write(shipCheckReport(r) + '\n');
     return 0;
   }
@@ -417,7 +417,7 @@ export async function main(argv, { env = process.env, now = new Date(), stdin = 
   const previous = validateGaps(st.lastGaps?.length ? st.lastGaps : (evaluateCoverage(events, { lastMessage, env }).unansweredGaps || []).map((g) => ({ what: g.what, check: g.check })), { root, env }).gaps;
   const reviewInput = buildReviewInput(events, d.from, lastMessage, previous);
   const r = await callReviewer(reviewInput, { env, fetchImpl, root });
-  if (r.error) { logHit({ session, chunk: d.chunkKey, outcome: 'error', reason: r.error }); return 0; }
+  if (r.error) { logHit({ session, chunk: d.chunkKey, outcome: 'error', reason: r.error, usage: r.usage || null }); return 0; }
   const material = r.gaps.filter((g) => g.severity === 'material');
   const base = { session, chunk: d.chunkKey, round: st.rounds + 1, budget, files: reviewInput.files.length, commands: reviewInput.commands.length, gaps: r.gaps, usage: r.usage, ...(r.checks ? { checks: r.checks } : {}) };
   if (!material.length) {

@@ -12,6 +12,7 @@ const { leaseSkipReason } = require('./opening-night-lane/lease-guard');
 const { safeWriteReview } = require('./review-write-guard');
 const { recoverScoreFromHtml, existingHasScoreSignal } = require('./ingest-html-score');
 const { setExtractedScore } = require('./score-routing');
+const { isPlaceholderByline } = require('./placeholder-byline');
 
 function needsEmptyBodyRetry(review) {
   return !!review && (!review.fullText || (typeof review.fullText === 'string' && !review.fullText.trim()))
@@ -55,6 +56,31 @@ function recoveryPatch(review, result, show, now = new Date().toISOString()) {
     ...(publishDate && !review.publishDate ? { publishDate } : {}),
     ...publishedStarPatch(review, result.content, fullText, show),
   };
+}
+
+// The same page names the critic. An unnamed record recovered here used to
+// keep "Unknown" until the 4x/day backfill-unknown-critics run re-fetched the
+// page, so an opening-night TheaterMania review showed as "TheaterMania Staff"
+// for hours (BRO-9035). This only reads the name, with the same reader and
+// cast/creative veto as collect-review-texts' 1B-iii enrichment; the write goes
+// through applyPageByline, the guarded --unknown rename backfill-unknown-critics
+// uses (aggregator/other-outlet URLs, rotating bylines, sibling with the same
+// critic or URL, taken target). Sweep-only: recoveryPatch stays body-only because
+// replay-pending-bylines judges the byline itself.
+function pageBylineName(review, html, fullText, show) {
+  if (review.criticNameManual || review._locked) return null;
+  if (!isPlaceholderByline(review.criticName || '', review.outlet || review.outletId)) return null;
+  let name = null;
+  try {
+    const { readPageBylineForShow } = require('./page-byline-for-show');
+    const excludeNames = [...((show && show.cast) || []), ...((show && show.creativeTeam) || [])].map(c => c && c.name).filter(Boolean);
+    const outletId = review.outletId && review.outletId !== 'unknown' ? review.outletId : undefined;
+    name = readPageBylineForShow({ html, text: fullText, url: review.url, outletId, excludeNames,
+      publishDate: review.publishDate }).criticName;
+  } catch { name = null; }
+  if (!name || isPlaceholderByline(name, review.outlet || review.outletId)) return null;
+  const { isNotACriticName } = require('./byline-extraction');
+  return isNotACriticName(name) ? null : name;
 }
 
 // The page this patch was built from also carries the critic's printed star
@@ -135,9 +161,11 @@ async function retryEmptyBodyReviews({ root, shows, showIds, dryRun = false, lim
     review = JSON.parse(fs.readFileSync(filepath, 'utf8'));
     if (!needsEmptyBodyRetry(review)) continue;
     let patch = null;
+    let pageName = null;
     try {
       const result = await fetchPage(review.url);
       patch = recoveryPatch(review, result, showById.get(id), attemptedAt);
+      if (patch) pageName = pageBylineName(review, result.content, patch.fullText, showById.get(id));
     } catch {
       // Do not log provider errors: they can contain credential-bearing request URLs.
     }
@@ -154,7 +182,16 @@ async function retryEmptyBodyReviews({ root, shows, showIds, dryRun = false, lim
       const result = safeWriteReview(filepath, recovered);
       if (result.wrote && !result.autoFlaggedWrongProduction) {
         summary.recovered++;
-        log(`[text-retry] recovered ${id}/${file}: ${patch.fullText.length} chars, ${patch.contentTier}`);
+        let named = '';
+        if (pageName) {
+          // Re-read: applyPageByline refuses a record another writer named meanwhile.
+          const { applyPageByline } = require('./review-file-writer');
+          const r = applyPageByline(filepath, JSON.parse(fs.readFileSync(filepath, 'utf8')),
+            { showId: id, criticName: pageName, source: 'text-retry-html', pageText: patch.fullText });
+          named = r.applied ? `, critic ${pageName} (now ${path.basename(r.newPath)})` : `, page byline ${pageName} not applied: ${r.reason}`;
+          if (r.applied) summary.named = (summary.named || 0) + 1;
+        }
+        log(`[text-retry] recovered ${id}/${file}: ${patch.fullText.length} chars, ${patch.contentTier}${named}`);
       } else {
         summary.failed++;
         log(`[text-retry] recovery refused by write guard: ${id}/${file}`);
@@ -169,4 +206,4 @@ async function retryEmptyBodyReviews({ root, shows, showIds, dryRun = false, lim
   return summary;
 }
 
-module.exports = { needsEmptyBodyRetry, markEmptyBodyForRetry, recoveryPatch, retryEmptyBodyReviews };
+module.exports = { needsEmptyBodyRetry, markEmptyBodyForRetry, recoveryPatch, pageBylineName, retryEmptyBodyReviews };

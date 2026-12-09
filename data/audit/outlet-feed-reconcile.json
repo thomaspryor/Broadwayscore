@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T21:14:55.939Z",
+  "generatedAt": "2026-12-08T23:10:31.283Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -12,6 +12,11 @@
       "id": "imitation-of-life-off-broadway-2026",
       "title": "Imitation of Life",
       "openingDate": "2026-12-03"
+    },
+    {
+      "id": "monument-west-end-2026",
+      "title": "Monument",
+      "openingDate": "2026-12-09"
     },
     {
       "id": "maria-stuarda-off-broadway-2026",
@@ -121,10 +126,6 @@
   ],
   "skipped": [
     {
-      "showId": "monument-west-end-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "divine-beyond-the-flamingos-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -152,23 +153,31 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "times-square-chronicles",
-      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
     {
-      "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1067,
+  "itemsScanned": 1110,
   "matchedGaps": 7,
   "possibleGaps": 4,
   "gaps": [

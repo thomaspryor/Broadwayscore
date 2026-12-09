@@ -197,7 +197,7 @@
   {
     "conditionKey": "dispatch-launch-refusals",
     "title": "Dispatch paused: the Mac keeps refusing new workers",
-    "description": "launch refusals: the last 3 launches were all refused by the runner (newest 2026-12-08T17:08:07.430Z: disk-pressure: Storage deferred: 20.1 GiB free, 22.0 GiB needed (4 this job + 3 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
+    "description": "launch refusals: the last 3 launches were all refused by the runner (newest 2026-12-08T23:07:26.403Z: disk-pressure: Storage deferred: 19.0 GiB free, 21.0 GiB needed (3 this job + 3 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
     "severity": "error",
     "url": null,
     "decision": false,
@@ -206,7 +206,7 @@
     "model": null,
     "tracked": null,
     "fields": [],
-    "queuedAt": "2026-12-08T17:13:34.245Z"
+    "queuedAt": "2026-12-08T23:13:36.479Z"
   },
   {
     "conditionKey": "opening-night-remediation-exhausted-empty-cast:the-rise-and-fall-of-little-voice-west-end-2026",
@@ -1357,5 +1357,88 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-08T22:22:25.072Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-08.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-08T23:09:13.115Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Sweep WE Aggregators",
+    "title": "Cron's latest run failed (not yet stale): Sweep WE Aggregators",
+    "description": "Sweep WE Aggregators: Latest run failed (last success 3h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48181211774",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/48181211774)"
+      }
+    ],
+    "queuedAt": "2026-12-08T23:03:50.119Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:NYT Critics Picks",
+    "title": "Cron's latest run failed (not yet stale): NYT Critics Picks",
+    "description": "NYT Critics Picks: Latest run failed (last success 56h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48181211774",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/48181211774)"
+      }
+    ],
+    "queuedAt": "2026-12-08T23:03:50.158Z"
+  },
+  {
+    "conditionKey": "land:land/bro-7842-wos-footer",
+    "title": "Landing blocked: unit-tests-node red on land/bro-7842-wos-footer",
+    "description": "land.yml did not land land/bro-7842-wos-footer: the unit-tests-node gate went red at 21dae4f0cd. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48191557972",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-7842-wos-footer"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "21dae4f0cde56042ba13e606fad4fec8c2200002"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48191557972"
+      }
+    ],
+    "queuedAt": "2026-12-09T00:10:51.257Z"
   }
 ]

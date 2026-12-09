@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { needsEmptyBodyRetry, markEmptyBodyForRetry, recoveryPatch, retryEmptyBodyReviews } = require('./empty-body-retry');
+const { needsEmptyBodyRetry, markEmptyBodyForRetry, recoveryPatch, pageBylineName, retryEmptyBodyReviews } = require('./empty-body-retry');
 const { createRunBudget } = require('./run-budget');
 const show = { id: 'test-show', title: 'Test Show', openingDate: '2026-09-21', category: 'west-end' };
 const stub = () => ({ url: 'https://example.com/review', fullText: null, contentTier: 'stub',
@@ -131,4 +131,57 @@ test('the canonical write guard prevents spending on an unmarked duplicate', asy
     fetchPage: async () => { assert.fail('duplicate must not fetch'); } });
   assert.equal(read('empty.json').duplicateOf, 'complete.json');
   assert.equal(read('empty.json').fullText, null);
+});
+
+// BRO-9035: the recovered page names the critic; an unnamed record takes that name.
+const bylinePage = (by = 'Zachary Stewart') => ({ format: 'html', source: 'cookies-plain',
+  content: `<title>Test Show review</title><meta property="article:published_time" content="2026-09-21">`
+    + `<meta name="author" content="${by}"><script type="application/ld+json">{"@type":"NewsArticle","author":{"@type":"Person","name":"${by}"}}</script>`
+    + `<article><p class="byline">By ${by}</p><p>${text}</p></article>` });
+
+test('an Unknown or empty-named record is named from the recovered page; a real or manual name is kept', () => {
+  const bp = (r, sh = show) => pageBylineName(r, bylinePage().content, text, sh);
+  for (const criticName of ['Unknown', '', 'unknown']) {
+    assert.equal(bp({ ...stub(), criticName, outlet: 'Example' }), 'Zachary Stewart', JSON.stringify(criticName));
+  }
+  assert.equal(bp(stub()), null);
+  assert.equal(bp({ ...stub(), criticName: 'Unknown', criticNameManual: true }), null);
+  // A name in the show's cast or creative team is never the critic.
+  const castShow = { ...show, creativeTeam: [{ name: 'Zachary Stewart', role: 'Director' }] };
+  assert.equal(bp({ ...stub(), criticName: 'Unknown' }, castShow), null);
+  // recoveryPatch stays body-only: replay-pending-bylines rebuilds pending stubs from it.
+  assert.equal(recoveryPatch({ ...stub(), criticName: 'Unknown' }, bylinePage(), show).criticName, undefined);
+});
+
+test('a sweep-recovered Unknown file is renamed to its critic', async t => {
+  const { root } = corpus(t, { 'example--unknown.json': { ...stub(), criticName: 'Unknown' } });
+  const summary = await retryEmptyBodyReviews({ root, shows: [show], isLeased: () => null, log: () => {},
+    fetchPage: async () => bylinePage() });
+  assert.equal(summary.recovered, 1);
+  const dir = path.join(root, show.id);
+  assert.ok(!fs.existsSync(path.join(dir, 'example--unknown.json')));
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, 'example--zachary-stewart.json'), 'utf8'));
+  assert.equal(saved.criticName, 'Zachary Stewart');
+  assert.equal(saved.criticEnrichedFrom, 'page-byline:text-retry-html');
+  assert.match(saved.fullText, /brilliant play/);
+});
+
+test('the sweep never renames over an existing file, and a name given during the fetch wins', async t => {
+  const { root } = corpus(t, { 'example--unknown.json': { ...stub(), criticName: 'Unknown' },
+    'example--zachary-stewart.json': { ...stub(), url: 'https://example.com/another', fullText: text, contentTier: 'complete', criticName: 'Zachary Stewart' } });
+  await retryEmptyBodyReviews({ root, shows: [show], isLeased: () => null, log: () => {}, fetchPage: async () => bylinePage() });
+  const dir = path.join(root, show.id);
+  // The body is recovered; the name is refused (a sibling already holds that critic), so no duplicate.
+  const kept = JSON.parse(fs.readFileSync(path.join(dir, 'example--unknown.json'), 'utf8'));
+  assert.equal(kept.criticName, 'Unknown');
+  assert.match(kept.fullText, /brilliant play/);
+
+  const second = corpus(t, { 'example--unknown.json': { ...stub(), criticName: 'Unknown' } });
+  await retryEmptyBodyReviews({ root: second.root, shows: [show], isLeased: () => null, log: () => {},
+    fetchPage: async () => {
+      fs.writeFileSync(path.join(second.root, show.id, 'example--unknown.json'), JSON.stringify({ ...stub(), criticName: 'Jane Doe' }));
+      return bylinePage();
+    } });
+  const raced = second.read('example--unknown.json');
+  assert.equal(raced.criticName, 'Jane Doe');
 });

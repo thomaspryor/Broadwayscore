@@ -89,6 +89,9 @@ const {
   extractListingUrls,
   buildSerpQuery,
   buildPerShowSerpQuery,
+  buildPerShowSerpQueries,
+  perShowHeadlineNamesShow,
+  PER_SHOW_SERP_QUERY_MAX,
   perShowSerpTargets,
   PER_SHOW_SERP_OUTLETS,
   OUTLET_FEED_HEALTH_REL,
@@ -1023,22 +1026,45 @@ async function fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts,
 // BRO-8034: one SERP query per show for opaque-URL outlets (financialtimes). Results are
 // merged by URL; each item's SERP headline carries the show title, which is what
 // findMatchingShows matches on (the ft.com/content/<uuid> slug has nothing to match).
-async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp = serpQuery, now = Date.now()) {
+function onOutletDomain(url, domain) {
+  try { const h = new URL(url).hostname.replace(/^www\./, ''); const d = String(domain).replace(/^www\./, ''); return h === d || h.endsWith(`.${d}`); } catch { return false; }
+}
+async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp = serpQuery, now = Date.now(), queryMax = PER_SHOW_SERP_QUERY_MAX) {
   const seen = new Map();
-  for (const show of perShowSerpTargets(shows, undefined, now, outletId)) {
-    const query = buildPerShowSerpQuery(domain, show);
-    if (!query) continue;
-    console.log(`  [serp-per-show] Query: ${query}`);
-    let results = null;
-    try {
-      results = await serp(query, { dateRange: { dateMin: cutoff, dateMax: new Date() }, nbResults: 10, log: msg => console.log(`    ${msg}`) });
-    } catch (err) { console.warn(`  ⚠ per-show SERP failed for ${show.id}: ${err.message}`); continue; }
-    for (const r of results || []) {
-      const url = r.url || r.link || '';
-      if (url.startsWith('http') && !seen.has(url)) seen.set(url, { url, headline: r.title || '', publishDate: null });
+  const targets = perShowSerpTargets(shows, undefined, now, outletId);
+  let budget = Math.max(queryMax, 0);
+  for (let i = 0; i < targets.length; i++) {
+    const show = targets[i];
+    // BRO-8034: up to 3 phrasings per show (bare, + review, + venue); stop at the first whose on-outlet hit names
+    // the show. Every show keeps its first query (shows left after this one each hold one back); fallbacks spend the rest.
+    const queries = buildPerShowSerpQueries(domain, show);
+    for (let q = 0; q < queries.length; q++) {
+      if (q > 0 && budget - (targets.length - i - 1) <= 0) break;
+      if (budget <= 0) break;
+      budget--;
+      const query = queries[q];
+      console.log(`  [serp-per-show] Query: ${query}`);
+      let results = null;
+      try {
+        results = await serp(query, { dateRange: { dateMin: cutoff, dateMax: new Date() }, nbResults: 10, log: msg => console.log(`    ${msg}`) });
+      } catch (err) { console.warn(`  ⚠ per-show SERP failed for ${show.id}: ${err.message}`); break; } // a failing vendor fails every phrasing
+      let named = false;
+      for (const r of results || []) {
+        const url = r.url || r.link || '';
+        // When the quoted title has no hit on the outlet, Google drops site: and answers with instagram/facebook
+        // pages (Adriana Mater, 2026-11-30 run): those can never be this outlet's review, so they stop here.
+        if (!url.startsWith('http') || !onOutletDomain(url, domain)) continue;
+        // Only a hit whose headline names the queried show is kept. The bare-title phrasings also return the
+        // outlet's unrelated pieces, and the matcher would file them on any show a word fits: the 2026-12-08 dry
+        // run matched FT's "Transcript: Will Kevin Warsh ruin Christmas?" to KEVIN!!!!!.
+        if (!perShowHeadlineNamesShow(r.title, show)) continue;
+        named = true;
+        if (!seen.has(url)) seen.set(url, { url, headline: r.title || '', publishDate: null });
+      }
+      if (named) break;
     }
   }
-  console.log(`  [serp-per-show] ${seen.size} results`);
+  console.log(`  [serp-per-show] ${seen.size} results (${Math.max(queryMax, 0) - budget} queries)`);
   return [...seen.values()];
 }
 

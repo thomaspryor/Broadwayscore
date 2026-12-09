@@ -182,3 +182,26 @@ test('review-page pass backs off a blocked review page instead of retrying every
   await poll(400); await poll(600);
   assert.equal(fetched, 4);
 });
+
+// BRO-9035: NYT blocks the fetchPage() chain, so the review-page pass reads
+// through Browserbase first (as collect-review-texts does for nytimes.com).
+const { fetchReviewPage: fetchRP } = require('./refresh-nyt-critics-picks.js');
+const nytUrl = 'https://www.nytimes.com/2026/12/08/theater/saigon-review-caroline-guiela-nguyen.html';
+const article = `<div><p>Critic's Pick</p></div><div><h1 data-testid="headline">Saigon</h1></div> saigon-review-caroline-guiela-nguyen`;
+test('fetchReviewPage: uses the Browserbase page and never pays for fetchPage when it is the article', async () => {
+    let fp = 0;
+    const html = await fetchRP(nytUrl, { browserbase: async () => article, fetchPage: async () => { fp++; return { content: 'x' }; } });
+    assert.equal(html, article);
+    assert.equal(fp, 0);
+  });
+test('fetchReviewPage: falls back to fetchPage when Browserbase fails or returns a challenge page', async () => {
+    for (const browserbase of [async () => { throw new Error('cap reached'); }, async () => '<html>challenge</html>']) {
+      const html = await fetchRP(nytUrl, { browserbase, fetchPage: async () => ({ content: article }) });
+      assert.equal(html, article);
+    }
+  });
+test('fetchReviewPage: reports both failures when neither path reads the page', async () => {
+    await assert.rejects(
+      fetchRP(nytUrl, { browserbase: async () => { throw new Error('no key'); }, fetchPage: async () => { throw new Error('All scraping methods failed'); } }),
+      /browserbase: no key; fetchPage: All scraping methods failed/);
+  });

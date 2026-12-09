@@ -6,6 +6,8 @@
  * (validate-data.js, board-numbers.js) carry no write path into data/audit.
  */
 
+// BRO-9029: the same-key rule lives in the merge driver, which land-rebase.sh copies alone to a temp dir.
+const { combineSameKey } = require('./merge-keyed-jsonl.js');
 const fs = require('fs');
 const path = require('path');
 const { validateRow, ledgerPath } = require('./claude-session-cost.js');
@@ -29,7 +31,12 @@ function appendRows(newRows, { file = ledgerPath(), fsImpl = fs } = {}) {
     if (!raw.trim()) continue;
     let row = null;
     try { row = JSON.parse(raw); } catch { /* keep unparseable lines as-is so validate-data reports them */ }
-    if (row && incoming.has(keyOf(row))) { replaced += 1; continue; }
+    if (row && incoming.has(keyOf(row))) {
+      // BRO-9029: a same-day re-record (e.g. a trimmed get_session copy) must not wipe what the
+      // earlier row knew: keep its origin when the new one is empty, and union the cards.
+      incoming.set(keyOf(row), combineSameKey(row, incoming.get(keyOf(row))));
+      replaced += 1; continue;
+    }
     kept.push(raw);
   }
   const lines = [...kept, ...[...incoming.values()].map((r) => JSON.stringify(r))];
@@ -38,4 +45,4 @@ function appendRows(newRows, { file = ledgerPath(), fsImpl = fs } = {}) {
   return { written: incoming.size, replaced };
 }
 
-module.exports = { appendRows };
+module.exports = { appendRows, combineSameKey };

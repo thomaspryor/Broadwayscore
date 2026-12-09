@@ -94,6 +94,15 @@ const VENUE_ITEM_WORST_MS = 150_000;
 // BRO-7668 official-page item: at most one listing read (fetchPage direct, 10s)
 // plus probeFirstPartyUrl and then probeSameSiteUrl (4 hops x 15s each, BRO-7368): ~130s, rounded up.
 const OFFICIAL_ITEM_WORST_MS = 135_000;
+// BRO-7976 company-site item: up to 2 season-page reads (10s each, cached per
+// company) plus probeCompanyPage (3 hops x 15s): ~65s, rounded up. Charged per
+// show only when the show has that source, so a company-only show does not
+// need the hub item's 135s on top.
+const COMPANY_ITEM_WORST_MS = 70_000;
+function officialItemWorstMs(show) {
+  const hub = pickFirstPartyVenueUrl(show) || hubDetailUrl(show) ? OFFICIAL_ITEM_WORST_MS : 0;
+  return hub + (companySitePages(show).length ? COMPANY_ITEM_WORST_MS : 0);
+}
 const MAX_VENUE_FETCHES = 8;
 // Politeness gap between consecutive reads of one venue host.
 const VENUE_REQUEST_GAP_MS = 500;
@@ -403,6 +412,163 @@ async function discoverOfficialPage(show, { fetchText = fetchVenueText, fetchSta
   return null;
 }
 
+// ---------------------------------------------------------------------------
+// BRO-7976: the producing company's own site, as curated in
+// city-finder-config.js SEASON_SOURCES.
+// ---------------------------------------------------------------------------
+//
+// City-finder and BWW-local-review rows at an allowlisted company carry only
+// BroadwayWorld evidence (or the company's own page on an acronym domain such
+// as sdmt.org / mrt.org that isFirstPartyVenueUrl cannot spell), so phase 2
+// had nothing to read for them and they sat at high missing_tickets every day
+// (9 of 27 on 2026-12-08). The company's season page is hand-configured and
+// lists what it is selling now, so a link on it, on a configured host, whose
+// path spells the title is this production's page. Nothing is inferred from a
+// URL alone: an evidence URL counts only when the live season page links it.
+
+/** The configured season source of the allowlisted company this show's venue names, or null. */
+function companySeasonSource(show) {
+  const { companyForVenue, SEASON_SOURCES } = require('./lib/city-finder-config');
+  const company = companyForVenue(show && show.venue);
+  const src = company && SEASON_SOURCES[company.name];
+  return src && Array.isArray(src.pages) && src.pages.length ? src : null;
+}
+
+/** The configured season pages for this show's company, or []. */
+function companySitePages(show) {
+  const src = companySeasonSource(show);
+  return src ? src.pages : [];
+}
+
+const bareHost = (url) => {
+  try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; }
+};
+
+/**
+ * The hosts a company's production pages may live on: each configured season
+ * page's host plus the source's explicit `siteHosts` aliases, www. ignored.
+ * Never "any TLD or subdomain of the label" (tickets., shop., a squatter TLD).
+ */
+function companySiteHosts(src) {
+  const hosts = new Set();
+  for (const p of (src && src.pages) || []) { const h = bareHost(p); if (h) hosts.add(h); }
+  for (const h of (src && src.siteHosts) || []) hosts.add(String(h).toLowerCase().replace(/^www\./, ''));
+  return hosts;
+}
+
+/** Links on a season page whose host is one of `hosts` (http upgraded, query and fragment dropped). */
+function companySiteLinks(html, pageUrl, hosts) {
+  const out = new Set();
+  for (const m of String(html || '').matchAll(/href\s*=\s*["']([^"'#]+)[^"']*["']/gi)) {
+    let u;
+    try { u = new URL(m[1].replace(/&amp;/g, '&').trim(), pageUrl); } catch { continue; }
+    if (!/^https?:$/.test(u.protocol) || !hosts.has(bareHost(u.href))) continue;
+    out.add(`https://${u.hostname}${u.pathname}`);
+  }
+  return [...out];
+}
+
+// One page seen via www. and the bare host, or with a trailing slash, is one page.
+const pageKey = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/i, '').split(/[?#]/)[0].replace(/\/+$/, '').toLowerCase();
+
+/**
+ * Pure: this show's page among the season-page links, or null. A link must
+ * spell the title (scoreVenuePage) and not be a season page itself. When an
+ * evidence URL is among the listed links it wins; otherwise a tie between two
+ * different pages, or a "-2"-suffixed twin (two runs of one title on the
+ * listing), picks nothing.
+ */
+function pickCompanySitePage(links, show, pages = companySitePages(show)) {
+  const { scoreVenuePage } = require('./lib/ticket-link-discovery');
+  const roots = new Set(pages.map(pageKey));
+  const evidence = new Set(((show && show.evidenceUrls) || []).map(pageKey));
+  const scored = [];
+  const seen = new Set();
+  let otherRuns = 0;
+  for (const raw of links || []) {
+    const url = String(raw || '').replace(/^http:/, 'https:').split(/[?#]/)[0];
+    const k = pageKey(url);
+    if (!url || seen.has(k) || roots.has(k)) continue;
+    seen.add(k);
+    const s = scoreVenuePage(url, show);
+    if (s) { scored.push({ ...s, evidence: evidence.has(k) }); continue; }
+    // A CMS de-duplication suffix ("a-christmas-carol-2" next to last
+    // season's "a-christmas-carol") is another listed run of this title:
+    // never picked, but it makes the plain-slug page ambiguous.
+    const unsuffixed = url.replace(/-\d{1,2}(\/?)$/, '$1');
+    if (unsuffixed !== url && scoreVenuePage(unsuffixed, show)) otherRuns++;
+  }
+  // The twin guard runs first: a stale evidence slug (last season's plain
+  // page) must not bypass it.
+  if (scored.length === 0 || otherRuns > 0) return null;
+  const listedEvidence = scored.filter((s) => s.evidence);
+  if (listedEvidence.length === 1) return listedEvidence[0].url;
+  scored.sort((a, b) => a.extras - b.extras || Number(b.inShowSection) - Number(a.inShowSection));
+  if (scored.length > 1 && scored[1].extras === scored[0].extras
+    && Number(scored[1].inShowSection) === Number(scored[0].inShowSection)) return null;
+  return scored[0].url;
+}
+
+/**
+ * Liveness for a company-site page: 2xx (or 403, bot-blocked) at the URL
+ * itself. A redirect counts only when it lands on the same page (http/https,
+ * www, trailing slash); a redirect to another page or the homepage means this
+ * is not (or no longer) the production's page.
+ */
+async function probeCompanyPage(url, timeout = 15000, fetchStatusFn = fetchStatus) {
+  const start = String(url || '').trim().replace(/^http:/i, 'https:');
+  let current = start;
+  for (let hop = 0; hop < 3; hop++) {
+    if (pageKey(current) !== pageKey(start)) return null;
+    let res;
+    try { res = await fetchStatusFn(current, timeout); } catch { return null; }
+    const { status, location } = res || {};
+    if ((status >= 200 && status < 300) || status === 403) return start;
+    if (status >= 300 && status < 400 && location) {
+      try { current = new URL(location, current).toString().replace(/^http:/i, 'https:'); } catch { return null; }
+      continue;
+    }
+    return null;
+  }
+  return null;
+}
+
+/**
+ * One show: { url, host } for its page on the configured company site, or
+ * null. Reads the season pages (cached across shows of one company); a failed
+ * read is logged, never silently treated as an empty listing.
+ */
+async function discoverCompanySitePage(show, { fetchText = fetchVenueText, fetchStatusFn = fetchStatus, cache = new Map(), log = console.log } = {}) {
+  const src = companySeasonSource(show);
+  if (!src) return null;
+  const hosts = companySiteHosts(src);
+  const links = [];
+  for (const page of src.pages) {
+    if (!cache.has(page)) {
+      cache.set(page, (async () => {
+        try {
+          const html = await fetchText(page);
+          if (!html) log(`  ⚠ season page read returned nothing: ${page}`);
+          return companySiteLinks(html, page, hosts);
+        } catch (err) {
+          log(`  ⚠ season page read failed: ${page} (${(err && err.message) || err})`);
+          return [];
+        }
+      })());
+    }
+    links.push(...(await cache.get(page)));
+  }
+  const pick = pickCompanySitePage(links, show, src.pages);
+  if (!pick) return null;
+  const url = await probeCompanyPage(pick, 15000, fetchStatusFn);
+  return url ? { url, host: bareHost(url) } : null;
+}
+
+/** Another row already uses this officialUrl (another run of the title at the company): not evidence for this one. */
+function officialUrlHolder(shows, show, url) {
+  return (shows || []).find((o) => o && o !== show && o.id !== show.id && o.officialUrl && pageKey(o.officialUrl) === pageKey(url)) || null;
+}
+
 function loadRegionalTickets() {
   try {
     return JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'tour-tickets.json'), 'utf8')).regional || {};
@@ -465,21 +631,35 @@ async function main() {
   // Phase 2 (BRO-7668): the theatre's own page as officialUrl.
   // Only shows with a source to read (a first-party evidenceUrl or a theatreinX
   // listing); the cap then never spends itself on shows with nothing to read.
+  // BRO-7976: or an allowlisted company's configured site (companySitePages).
   const officialTargets = targets
-    .filter((s) => needsOfficialPage(s) && (pickFirstPartyVenueUrl(s) || hubDetailUrl(s)))
+    .filter((s) => needsOfficialPage(s) && (pickFirstPartyVenueUrl(s) || hubDetailUrl(s) || companySitePages(s).length > 0))
     .slice(0, VENUE_LIMIT);
   console.log(`\nFirst-party official page: ${officialTargets.length} show(s) with no ticket or official link and a page to read.`);
   let officialAdded = 0;
+  const seasonCache = new Map();
   for (const show of officialTargets) {
-    if (!timeBudget.canStartItem(SERP_PHASE_RESERVE_MS + OFFICIAL_ITEM_WORST_MS)) {
-      console.log('\n⏱ Official-page phase stopped to leave the SERP phase its time budget.');
-      break;
+    if (!timeBudget.canStartItem(SERP_PHASE_RESERVE_MS + officialItemWorstMs(show))) {
+      console.log(`\n⏱ Official-page phase skipped ${show.id} to leave the SERP phase its time budget.`);
+      continue;
     }
-    const url = await discoverOfficialPage(show);
+    let url = await discoverOfficialPage(show);
+    let source = null;
+    if (!url) {
+      // BRO-7976: the company's own season listing, after the hub/first-party paths.
+      const hit = await discoverCompanySitePage(show, { cache: seasonCache });
+      if (hit) {
+        const holder = officialUrlHolder(shows, show, hit.url);
+        if (holder) { console.log(`  ✗ ${show.id}: ${hit.url} is already ${holder.id}'s official page`); continue; }
+        url = hit.url;
+        source = `company-site:${hit.host}`;
+      }
+    }
     if (!url) { console.log(`  ✗ ${show.id}: no live first-party page`); continue; }
-    console.log(`  ✓ ${show.id}: officialUrl ${url}`);
+    console.log(`  ✓ ${show.id}: officialUrl ${url}${source ? ` (${source})` : ''}`);
     if (!DRY_RUN) {
       show.officialUrl = url;
+      if (source) show.officialUrlSource = source;
     }
     officialAdded++;
   }
@@ -559,6 +739,8 @@ module.exports = {
   probeUrl, isVenueSiteHost, collectVenueUrls, discoverVenuePage,
   needsOfficialPage, hubDetailUrl, parseHubWebsite, probeFirstPartyUrl, discoverOfficialPage,
   parseHubTicketsUrl, hubTicketsUrlMatchesTitle, probeSameSiteUrl,
+  companySitePages, companySiteHosts, companySiteLinks, pickCompanySitePage, probeCompanyPage,
+  discoverCompanySitePage, officialUrlHolder,
 };
 
 if (require.main === module) {

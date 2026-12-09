@@ -1,30 +1,94 @@
 {
-  "generatedAt": "2026-12-08T21:14:41.337Z",
+  "generatedAt": "2026-12-08T23:10:10.144Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 371,
-  "clean": 370,
-  "defective": 1,
+  "clean": 366,
+  "defective": 5,
   "byType": {
-    "score-drift": 1
+    "score-drift": 5
   },
   "shows": [
     {
-      "showId": "potted-panto-west-end-2026",
-      "title": "Potted Panto",
-      "openingDate": "2026-12-08",
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "openingDate": "2026-12-07",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 79.15)"
+          "detail": "deployed cs 67 vs local 67.58 (Δ0.58)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 13,
+      "deployedCount": 14,
+      "firstDefectAt": "2026-12-08T23:10:06.410Z"
+    },
+    {
+      "showId": "galileo-2026",
+      "title": "Galileo",
+      "openingDate": "2026-12-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 45.31 vs local 45.44 (Δ0.13)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 22,
+      "deployedCount": 22,
+      "firstDefectAt": "2026-12-08T23:10:06.410Z"
+    },
+    {
+      "showId": "the-jungle-book-west-end-2026",
+      "title": "The Jungle Book",
+      "openingDate": "2026-11-30",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 68.35 vs local 68.24 (Δ0.11)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 31,
+      "deployedCount": 32,
+      "firstDefectAt": "2026-12-08T23:10:06.410Z"
+    },
+    {
+      "showId": "jumpers-off-west-end-2026",
+      "title": "Jumpers",
+      "openingDate": "2026-11-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 64.64 vs local 63.32 (Δ1.32)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 13,
+      "firstDefectAt": "2026-12-08T23:10:06.410Z"
+    },
+    {
+      "showId": "cult-of-love-regional-2026",
+      "title": "Cult of Love",
+      "openingDate": "2026-11-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 75.11 vs local 77.59 (Δ2.48)"
         }
       ],
       "missingFromProd": [],
       "localCount": 4,
-      "deployedCount": 4,
-      "firstDefectAt": "2026-12-08T21:14:37.608Z"
+      "deployedCount": 5,
+      "firstDefectAt": "2026-12-08T23:10:06.410Z"
     }
   ],
   "persistentDefective": 0,

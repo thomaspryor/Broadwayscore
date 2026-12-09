@@ -8,6 +8,8 @@ on:
       - 'scripts/enrich-olivier-awards.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/scrape-tony-nominees.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/send-weekly-scraper-cost-email.js' # BRO-8974: tests/unit/scraper-cost-summary-handoff.test.mjs covers it
+      - 'scripts/owner-voice-capture.js' # BRO-9032: scripts/lib/owner-voice.test.mjs covers it
+      - 'scripts/owner-voice-sink.js' # BRO-9032: scripts/lib/owner-voice.test.mjs covers it
       - 'scripts/call-sheet-rows.js' # BRO-8681: scripts/call-sheet-rows.test.mjs covers it
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
       - 'scripts/check-prod-deploy.js'
@@ -25,6 +27,7 @@ on:
       - 'scripts/bww-regional-coverage.js'
       - 'scripts/bww-regional-add-plan.js'
       - 'scripts/competitor-watch.js'
+      - 'scripts/weekly-growth-brief.js' # BRO-9031: scripts/lib/competitor-watch-weekly.test.mjs checks its SENT marker and --competitors flag
       - 'src/**'
       - 'data/city-hubs.json' # BRO-6833: city-hub-wiring.test.ts
       - 'tests/**'

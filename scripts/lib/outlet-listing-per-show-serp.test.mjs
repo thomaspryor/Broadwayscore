@@ -74,7 +74,89 @@ test('the missed openings are queried and future openings are not (fixture, not 
 
 test('a failing query for one show does not drop the others', async () => {
   let n = 0;
-  const serp = async () => { n++; if (n === 1) throw new Error('boom'); return [{ url: FT(`id-${n}`), title: 'x' }]; };
+  // Each hit's headline names the queried show, so one hit per show ends that show's query loop.
+  const serp = async (q) => { n++; if (n === 1) throw new Error('boom'); return [{ url: FT(`id-${n}`), title: `${q.match(/"([^"]+)"/)[1]} review` }]; };
   const items = await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date(), {}, shows, serp, Date.parse('2026-11-22'));
-  assert.equal(items.length, 2);
+  assert.equal(items.length, 2, 'the other two shows are still found');
+});
+
+// ---------------------------------------------------------------------------
+// BRO-8034 second pass: Adriana Mater - English National Opera (opened 2026-11-28) was missed with the first
+// version live. Each fake SERP below answers exactly as the live Scrapingdog probes did on 2026-12-08:
+// a query only returns the FT review for the phrasing that found it live, and nothing otherwise.
+// ---------------------------------------------------------------------------
+const live = [
+  { id: 'adriana-mater-english-national-opera-west-end-2026', title: 'Adriana Mater - English National Opera', venue: 'London Coliseum', category: 'west-end', openingDate: '2026-11-28', status: 'open' },
+  { id: 'the-lives-of-others-west-end-2026', title: 'The Lives of Others', venue: 'Hampstead Theatre', category: 'west-end', openingDate: '2026-10-29', status: 'open' },
+  { id: 'desire-under-the-elms-off-west-end-2026', title: 'Desire Under the Elms', venue: 'Almeida Theatre', category: 'off-west-end', openingDate: '2026-11-14', status: 'open' },
+  { id: 'eurotrash-off-west-end-2026', title: 'Eurotrash', venue: 'Young Vic', category: 'off-west-end', openingDate: '2026-11-17', status: 'open' },
+];
+const LIVE_HITS = {
+  'site:ft.com "Adriana Mater"': { url: FT('e732cc28-2796-453f-886b-6cceca85503d'), title: 'Adriana Mater, English National Opera — a tough-minded portrayal ...' },
+  'site:ft.com "The Lives of Others"': { url: FT('a6bec1d4-a9c1-4542-8c9d-95a8a61c48fb'), title: 'Keira Knightley-starring surveillance drama The Lives of Others is ...' },
+  'site:ft.com "Desire Under the Elms" "Almeida"': { url: FT('120080ce-e654-46cf-94f0-a458ece5d5fd'), title: 'Desire Under the Elms — an imaginative but overwrought staging of ...' },
+  'site:ft.com "Eurotrash" review': { url: FT('688949b0-f395-4d56-82ea-b55789849c33'), title: 'Eurotrash theatre review — Ben Whishaw and Kathryn Hunter lead ...' },
+};
+// Live, a query with no FT hit came back with off-domain pages (Google ignored site:).
+const liveSerp = (queries) => async (q) => { queries.push(q); return LIVE_HITS[q] ? [LIVE_HITS[q], { url: 'https://www.ft.com/news-feed', title: 'News Feed | Financial Times' }] : [{ url: 'https://www.instagram.com/p/x/', title: 'Adriana Mater at ENO' }]; };
+
+for (const show of live) {
+  test(`${show.id}: the first pass finds the FT review the live SERP returns, matched to the show`, async () => {
+    const queries = [];
+    const items = await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date('2026-10-01'), {}, [show], liveSerp(queries), Date.parse(show.openingDate) + 3 * 864e5);
+    const hit = items.find((i) => i.url.includes('/content/'));
+    assert.ok(hit, `no FT review among ${JSON.stringify(items)} (queries: ${queries.join(' | ')})`);
+    const m = helpers.findMatchingShows(hit.headline, new URL(hit.url).pathname, live, '', { publishDate: null });
+    assert.deepEqual(m.map((x) => x.id), [show.id]);
+    assert.ok(queries.length <= 3, 'at most three phrasings per show');
+    assert.ok(!items.some((i) => !/ft\.com/.test(new URL(i.url).hostname)), 'off-domain results are dropped');
+  });
+}
+
+test('query phrasing: suffix qualifier dropped, one-word base quoted in parts, generic title keeps "review" first', () => {
+  assert.equal(helpers.buildPerShowSerpQuery('ft.com', live[0]), 'site:ft.com "Adriana Mater"');
+  assert.equal(helpers.buildPerShowSerpQuery('ft.com', { title: 'Tosca - English National Opera' }), 'site:ft.com "Tosca" "English National Opera"');
+  assert.equal(helpers.buildPerShowSerpQuery('ft.com', { title: 'Eurotrash' }), 'site:ft.com "Eurotrash" review');
+  assert.deepEqual(helpers.buildPerShowSerpQueries('ft.com', live[2]), [
+    'site:ft.com "Desire Under the Elms"', 'site:ft.com "Desire Under the Elms" review', 'site:ft.com "Desire Under the Elms" "Almeida"',
+  ]);
+  assert.deepEqual(helpers.buildPerShowSerpQueries('ft.com', { title: '' }), []);
+});
+
+test('a hit that names the show stops the loop; one that does not tries the next phrasing', async () => {
+  const queries = [];
+  await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date('2026-10-01'), {}, [live[0]], liveSerp(queries), Date.parse('2026-12-01'));
+  assert.deepEqual(queries, ['site:ft.com "Adriana Mater"']);
+  const q2 = [];
+  await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date('2026-10-01'), {}, [live[2]], liveSerp(q2), Date.parse('2026-11-17'));
+  assert.equal(q2.length, 3);
+});
+
+test('an outlet hit that does not name the queried show is dropped (FT podcast matched to KEVIN!!!!!, dry run 2026-12-08)', async () => {
+  const warsh = { url: FT('ee3ba72b-1c34-4bba-9289-c1d92fe27459'), title: 'Transcript: Will Kevin Warsh ruin Christmas? - Financial Times' };
+  const serp = async (q) => (q.includes('"Adriana Mater"') ? [warsh, LIVE_HITS['site:ft.com "Adriana Mater"']] : []);
+  const items = await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date('2026-10-01'), {}, [live[0]], serp, Date.parse('2026-12-01'));
+  assert.deepEqual(items.map((i) => i.url), [LIVE_HITS['site:ft.com "Adriana Mater"'].url]);
+});
+
+test('the fallback phrasings are capped per run; every show keeps its first query', async () => {
+  const queries = [];
+  const many = Array.from({ length: 6 }, (_, i) => ({ id: `s${i}`, title: `Show Number ${i}`, venue: `Venue ${i}`, openingDate: '2026-11-20', status: 'open' }));
+  await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date('2026-10-01'), {}, many, async (q) => { queries.push(q); return []; }, Date.parse('2026-11-22'), 9);
+  assert.equal(queries.length, 9, '6 first queries + 3 fallbacks, not 18');
+  for (const s of many) assert.ok(queries.includes(`site:ft.com "${s.title}"`), `${s.id} keeps its first query`);
+});
+
+test('a vendor error ends that show\'s phrasings (a failing SERP fails every one)', async () => {
+  const queries = [];
+  await poller.fetchViaSerpPerShow('financialtimes', 'ft.com', new Date('2026-10-01'), {}, [live[2]], async (q) => { queries.push(q); throw new Error('quota'); }, Date.parse('2026-11-17'));
+  assert.equal(queries.length, 1);
+});
+
+test('the headline gate normalizes like the matcher and wants only the main title', () => {
+  assert.ok(helpers.perShowHeadlineNamesShow('Tosca review — English National Opera’s political production', { title: 'Tosca - English National Opera' }));
+  assert.ok(helpers.perShowHeadlineNamesShow('Romeo and Juliet review', { title: 'Romeo &amp; Juliet' }));
+  assert.ok(helpers.perShowHeadlineNamesShow('It&#39;s a Wonderful Life review', { title: 'It’s a Wonderful Life: A Live Radio Play' }));
+  assert.ok(!helpers.perShowHeadlineNamesShow('Transcript: Will Kevin Warsh ruin Christmas?', live[0]));
+  assert.ok(!helpers.perShowHeadlineNamesShow('Cloud 99 problems', { title: 'Cloud 9' }), 'whole words only');
 });

@@ -38,7 +38,20 @@ function parseRows(text, keyFields) {
   return rows;
 }
 
-function mergeKeyed(base, ours, theirs, keyFields) {
+/**
+ * One (date, session) recorded twice: the newer row wins, but an empty origin does not erase the
+ * older one and cards are unioned (BRO-9029). Lives here (not in the writer) because land-rebase.sh copies this file
+ * alone into a temp dir; claude-session-cost-writer.js imports it, so a rebase cannot undo what the writer keeps.
+ */
+function combineSameKey(older, newer) {
+  return {
+    ...newer,
+    origin: (newer && newer.origin) || (older && older.origin) || '',
+    cards: [...new Set([...(older && Array.isArray(older.cards) ? older.cards : []), ...(newer && Array.isArray(newer.cards) ? newer.cards : [])])].sort(),
+  };
+}
+
+function mergeKeyed(base, ours, theirs, keyFields, combine = null) {
   const o = parseRows(base, keyFields);
   const a = parseRows(ours, keyFields);
   const b = parseRows(theirs, keyFields);
@@ -49,7 +62,10 @@ function mergeKeyed(base, ours, theirs, keyFields) {
     if (av === bv) return av;
     if (av === ov) return bv; // only theirs changed (or deleted: undefined)
     if (bv === ov) return av; // only ours changed or deleted
-    if (process.env.KEYED_JSONL_QUIET !== '1') console.error(`::notice::merge-keyed-jsonl: both sides changed key ${k.split('\u0002')[0]}; the replayed commit's row won (BRO-7631)`);
+    if (process.env.KEYED_JSONL_QUIET !== '1') console.error(`::notice::merge-keyed-jsonl: both sides changed key ${k.split('\u0002')[0]}; the replayed commit's row won (BRO-7631; the cost ledger keeps a non-empty origin and unions cards, BRO-9029)`);
+    if (combine && av !== undefined && bv !== undefined) {
+      try { return JSON.stringify(combine(JSON.parse(av), JSON.parse(bv))); } catch { /* unparseable: fall through */ }
+    }
     return bv === undefined ? av : bv; // both changed: the replayed commit wins
   };
   for (const k of [...a.keys(), ...b.keys()]) {
@@ -77,8 +93,10 @@ if (require.main === module) {
   if (!fields) { console.error(`merge-keyed-jsonl: no keyed-jsonl attribute on ${p}; leaving the file for a text merge`); process.exit(1); }
   // base may legitimately be absent (add/add); an unreadable ours or theirs must not look like an empty file.
   const rd = (f, required) => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { if (required) { console.error(`merge-keyed-jsonl: cannot read ${f}: ${e.message}`); process.exit(1); } return ''; } };
-  fs.writeFileSync(curF, mergeKeyed(rd(baseF, false), rd(curF, true), rd(otherF, true), fields));
+  // BRO-9029: the cost ledger's same-key rule (keep a non-empty origin, union cards) also holds at merge time.
+  const combine = /(^|\/)claude-session-cost\.jsonl$/.test(p || '') ? combineSameKey : null;
+  fs.writeFileSync(curF, mergeKeyed(rd(baseF, false), rd(curF, true), rd(otherF, true), fields, combine));
   console.error(`::notice::merge-keyed-jsonl: merged ${p} by (${fields.join(', ')}) (BRO-7631)`);
 }
 
-module.exports = { mergeKeyed, parseRows };
+module.exports = { mergeKeyed, parseRows, combineSameKey };

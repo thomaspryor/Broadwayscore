@@ -86,7 +86,8 @@ const QUOTE_CHARS = /[\u201C\u201D\u2018\u2019"]/g;
  * that is too generic to search on ("August", "Art", "Life", "CATS"). */
 function baseSearchTitle(show) {
   const title = String((show && show.title) || '').trim();
-  const base = title.split(/\s*[\u201C\u201D"\u00AB:\u2013\u2014(]\s*/)[0].replace(QUOTE_CHARS, '').trim();
+  // BRO-8034: a spaced ASCII hyphen ("Adriana Mater - English National Opera") splits too.
+  const base = title.split(/\s+-\s+|\s*[\u201C\u201D"\u00AB:\u2013\u2014(]\s*/)[0].replace(QUOTE_CHARS, '').trim();
   return base.split(/\s+/).length >= 2 && base.length >= 6 ? base : null;
 }
 

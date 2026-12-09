@@ -9,7 +9,7 @@
  *   node scripts/weekly-growth-brief.js --send [--to=a@b.c] [--force-resend]
  * Flags: --now=YYYY-MM-DD (pretend today), --out=DIR, --shows=PATH,
  *   --accounts=PATH --social=PATH (sections carried over from the old traffic
- *   email).
+ *   email), --competitors=PATH (competitor-watch report.json, BRO-9031).
  *
  * Sources: PostHog sessions (core; no PostHog, no brief), affiliate stats,
  * Search Console (needs GOOGLE_INDEXING_KEY). A source that fails is named in
@@ -165,7 +165,8 @@ async function main() {
   }
   const accounts = T.loadAccountsSection(typeof args.accounts === 'string' ? args.accounts : null, 'https://broadwayscorecard.com/admin/accounts');
   const social = T.loadSocialSection(typeof args.social === 'string' ? args.social : null);
-  let html = T.buildHtml(markdown + (chartsMissing ? '\n_Charts were unavailable this week._\n' : ''), { images, accounts, social, dashboardUrl: 'https://broadwayscorecard.com/admin/traffic' });
+  const competitors = require('./lib/competitor-watch-section').loadCompetitorSection(typeof args.competitors === 'string' ? args.competitors : null);
+  let html = T.buildHtml(markdown + (chartsMissing ? '\n_Charts were unavailable this week._\n' : ''), { images, accounts, social, competitors, dashboardUrl: 'https://broadwayscorecard.com/admin/traffic' });
   html = require('./lib/email-type-floor.js').enforceTypeFloor(html);
   fs.writeFileSync(path.join(out, 'growth-brief.md'), markdown);
   fs.writeFileSync(path.join(out, 'growth-brief.html'), html);

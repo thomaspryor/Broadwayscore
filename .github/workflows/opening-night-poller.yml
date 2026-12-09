@@ -1222,6 +1222,10 @@ jobs:
         timeout-minutes: 15  # spotlight (<=2 min budget, one ~2.5 min fetch overrun) + review-page pass (3 min budget + one fetch overrun) + push-with-retry (240s) + buffer (BRO-8286)
         env:
           SHOWS: ${{ steps.find.outputs.shows }}
+          # NYT review pages are read through Browserbase first (BRO-9035).
+          BROWSERBASE_API_KEY: ${{ secrets.BROWSERBASE_API_KEY }}
+          BROWSERBASE_PROJECT_ID: ${{ secrets.BROWSERBASE_PROJECT_ID }}
+          BROWSERBASE_KILL_SWITCH: ${{ vars.BROWSERBASE_KILL_SWITCH }}
           # Union-merge the append-only spend ledger on push conflicts
           # (reconcile-coverage.js requires it for scraper-spend-ledger.jsonl).
           PUSH_RECONCILE_MERGED_JSON: '1'

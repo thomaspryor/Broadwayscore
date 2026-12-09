@@ -547,6 +547,7 @@ module.exports = {
   pickChildSitemaps,
   extractSameHostLinks,
   pickVenuePageUrl,
+  scoreVenuePage,
   REGIONAL_VENUE_SITES,
   pickTicketUrl,
   platformForUrl,
