@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T17:57:51.080Z",
+  "generatedAt": "2026-12-09T19:02:30.343Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -151,12 +151,43 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1134,
-  "matchedGaps": 8,
-  "possibleGaps": 5,
+  "itemsScanned": 1098,
+  "matchedGaps": 11,
+  "possibleGaps": 6,
   "gaps": [
+    {
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "level": "matched",
+      "outletId": "nysr",
+      "url": "https://nystagereview.com/2026/12/09/imitation-of-life-mothers-and-daughters-and-waffles-and-music/",
+      "headline": "Imitation of Life: Mothers and Daughters and Waffles and Music",
+      "publishDate": "2026-12-09"
+    },
+    {
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "level": "matched",
+      "outletId": "nysr",
+      "url": "https://nystagereview.com/2026/12/09/imitation-of-life-musical-melodrama-suffers-from-excess/",
+      "headline": "Imitation of Life: Musical Melodrama Suffers from Excess",
+      "publishDate": "2026-12-09"
+    },
+    {
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "level": "matched",
+      "outletId": "thewrap",
+      "url": "https://www.thewrap.com/creative-content/theater/imitation-of-life-review-john-legend-musical-off-broadway/",
+      "headline": "‘Imitation of Life’ Off Broadway Review: John Legend Delivers the Real Thing, This Year’s Best New Musical by Far",
+      "publishDate": "2026-12-09"
+    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
@@ -246,6 +277,15 @@
       "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
       "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
       "publishDate": "2026-12-08"
+    },
+    {
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "level": "possible",
+      "outletId": "nytg",
+      "url": "https://newyorktheatreguide.com/reviews/imitation-of-life-off-broadway-review-john-legend-lynn-nottage",
+      "headline": "'Imitation of Life' Off-Broadway review — John Legend and Lynn Nottage musicalize a classic story",
+      "publishDate": null
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
