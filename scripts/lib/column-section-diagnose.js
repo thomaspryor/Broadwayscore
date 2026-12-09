@@ -2,27 +2,34 @@
 'use strict';
 // BRO-9027: read-only. For each show id, runs scoreTimeColumnSection over its washingtonpost review texts and prints
 // why the section was not isolated: the reason, the column's paragraph openers (80 chars) and which known show
-// titles each paragraph names. Prints short openers only, never the review body. Never writes.
+// titles each paragraph names. Prints short openers only, never the review body, and only paragraphs that name a known show. Never writes.
 // Cloud use: node scripts/cloud-run-script.js --review-texts scripts/lib/column-section-diagnose.js <showId...>
 const fs = require('fs');
 const path = require('path');
-const { scoreTimeColumnSection } = require('./column-section-extract');
+const { scoreTimeColumnSection, knownTitleVariants } = require('./column-section-extract');
+const { normSectionText } = require('./multi-show-section-extract');
+const { nearbyShowTitles } = require('./opening-night-lane/lane-guards');
 const { exitFlushed } = require('./exit-flushed');
 
 const ROOT = path.join(__dirname, '..', '..');
 const TEXTS = process.env.REVIEW_TEXTS_DIR || path.join(ROOT, 'data', 'review-texts');
 const SHOWS = process.env.SHOWS_PATH || path.join(ROOT, 'data', 'shows.json');
 
+// Same matching as the scorer: normalized text and knownTitleVariants (colon tails count), whole-word.
+function mentionsIn(para, titles) {
+  const n = normSectionText(para);
+  return titles.filter((t) => knownTitleVariants(t).some((v) => v && (` ${n} `).includes(` ${v} `)));
+}
+
 function diagnose(text, show, allShows) {
-  const lane = require('./opening-night-lane/lane-guards');
-  const known = lane.nearbyShowTitles(show, allShows, { raw: true });
+  const known = nearbyShowTitles(show, allShows, { raw: true });
   const paras = String(text || '').split(/\n+/).map((s) => s.trim()).filter(Boolean);
-  const lower = (s) => s.toLowerCase();
-  const lines = paras.map((p, i) => {
-    const hits = [show.title, ...known].filter((t) => t && lower(p).includes(lower(t)));
-    return { i, words: (p.match(/\S+/g) || []).length, head: p.slice(0, 80).replace(/\s+/g, ' '), names: [...new Set(hits)] };
-  });
-  return { paragraphs: paras.length, knownCount: known.length, lines };
+  const lines = paras.map((p, i) => ({
+    i, words: (p.match(/\S+/g) || []).length, head: p.slice(0, 60).replace(/\s+/g, ' '),
+    atOpening: mentionsIn(p.slice(0, 160), [show.title, ...known]),
+    names: mentionsIn(p, [show.title, ...known]),
+  }));
+  return { paragraphs: paras.length, knownCount: known.length, flat: paras.length < 4 && String(text || '').length >= 1500, lines };
 }
 
 function main(argv) {
@@ -36,15 +43,17 @@ function main(argv) {
     const show = allShows.find((s) => s && s.id === id);
     const dir = path.join(TEXTS, id);
     if (!show || !fs.existsSync(dir)) { console.log(`## ${id}: ${show ? 'no review-texts dir' : 'show not in shows.json'}`); bad++; continue; }
-    for (const f of fs.readdirSync(dir).filter((x) => /^washingtonpost--.*\.json$/.test(x))) {
+    const files = fs.readdirSync(dir).filter((x) => /^washingtonpost--.*\.json$/.test(x));
+    if (!files.length) { console.log(`## ${id}: no washingtonpost rows`); bad++; continue; }
+    for (const f of files) {
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { console.log(`## ${id}/${f}: unreadable`); bad++; continue; }
       const text = d.fullText || '';
       const r = scoreTimeColumnSection({ url: d.url, text, show, allShows });
       console.log(`## ${id}/${f} title="${show.title}" chars=${text.length} => ${r.isolated ? 'isolated' : r.reason}`);
       const dg = diagnose(text, show, allShows);
-      console.log(`   paragraphs=${dg.paragraphs} nearbyKnownTitles=${dg.knownCount}`);
-      for (const l of dg.lines) if (l.names.length || l.words >= 40) console.log(`   [${l.i}] w=${l.words} names=${JSON.stringify(l.names)} :: ${l.head}`);
+      console.log(`   paragraphs=${dg.paragraphs} flatSinglePath=${dg.flat} nearbyKnownTitles=${dg.knownCount}`);
+      for (const l of dg.lines) if (l.names.length) console.log(`   [${l.i}] w=${l.words} opener=${JSON.stringify(l.atOpening)} names=${JSON.stringify(l.names)} :: ${l.head}`);
     }
   }
   return bad ? 1 : 0;
