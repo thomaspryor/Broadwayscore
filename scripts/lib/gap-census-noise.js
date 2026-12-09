@@ -174,10 +174,12 @@ function titleOnlyAsOtherVenueInUrl(url, show, tokensOf) {
  * @param {Array<{showId:string,url?:string}>} reviews reviews.json rows
  * @param {string} showId
  * @param {(u:string)=>string} canon URL identity
- * @param {{show?:object, tokensOf?:Function}} [ctx] enables the other-house slug check
+ * @param {{show?:object, tokensOf?:Function, dateOf?:(u:string)=>string|null}} [ctx] enables the other-house slug check
  * @returns {Array} the drops still owed to showId
  */
-function crossShowDropsOwedHere(drops, reviews, showId, canon = (u) => u, { show = null, tokensOf = null } = {}) {
+function crossShowDropsOwedHere(drops, reviews, showId, canon = (u) => u, { show = null, tokensOf = null, dateOf = null } = {}) {
+  // BRO-8982: the stored review file's publishDate (row field, else the caller's lookup) beats the URL month.
+  const pubOf = (d) => d.publishDate || (dateOf ? dateOf(d.url) : null) || null;
   const elsewhere = new Set((reviews || []).filter((r) => r && r.url && r.showId !== showId).map((r) => canon(r.url)));
   return (drops || []).filter((d) => d && d.url && !elsewhere.has(canon(d.url))
     // Not live anywhere, but the slug uses the title only as another house's name
@@ -185,7 +187,7 @@ function crossShowDropsOwedHere(drops, reviews, showId, canon = (u) => u, { show
     && !(show && titleOnlyAsOtherVenueInUrl(d.url, show, tokensOf))
     // BRO-6716: dated well before this run AND the slug spells only the title the
     // guard matched (Deadline's February "Wuthering Heights" pieces vs In the Heights).
-    && !(show && slugNamesOtherTitleOnly(d.url, show, d.matchedTitle) && isUrlMonthBeforeRun(d.url, show)));
+    && !(show && slugNamesOtherTitleOnly(d.url, show, d.matchedTitle) && isUrlMonthBeforeRun(d.url, show, pubOf(d))));
 }
 
 /**
@@ -228,7 +230,7 @@ function slugNamesOtherTitleOnly(url, show, matchedTitle) {
  * how it was found alone; null when it stays a candidate. Only SERP-census-only
  * rows are judged here: an aggregator vouched for the others.
  * @param {{url?:string, serpCensus?:boolean}} m
- * @param {{show?:object, tokensOf?:Function, serpCensusOnly?:boolean}} [ctx]
+ * @param {{show?:object, tokensOf?:Function, serpCensusOnly?:boolean, dateOf?:(u:string)=>string|null}} [ctx]
  * @returns {string|null}
  */
 function missingNoiseReason(m, ctx = {}) {
@@ -237,7 +239,8 @@ function missingNoiseReason(m, ctx = {}) {
   if (!censusOnly) return null;
   if (isSyndicationHost(m.url) || isPortalHost(m.url)) return 'syndication-portal';
   if (ctx.show && ukTourLegUrl(m.url, ctx.show)) return 'uk-tour-leg';
-  if (ctx.show && isUrlMonthBeforeRun(m.url, ctx.show)) return 'url-date-before-run';
+  // BRO-8982: a known publishDate decides; the URL month is only the fallback.
+  if (ctx.show && isUrlMonthBeforeRun(m.url, ctx.show, m.publishDate || (ctx.dateOf ? ctx.dateOf(m.url) : null))) return 'url-date-before-run';
   if (ctx.show && titleExtendedInUrl(m.url, ctx.show, ctx.tokensOf)) return 'longer-title-collision';
   if (ctx.show && titleOnlyAsOtherVenueInUrl(m.url, ctx.show, ctx.tokensOf)) return 'title-is-other-venue';
   // BRO-7621: "<title> at <another New York house>" reviews an earlier New York staging.

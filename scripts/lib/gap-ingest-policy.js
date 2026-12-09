@@ -69,23 +69,35 @@ function articleRunIdentity(html, show, url) {
  * month of grace covers early-press and first-night coverage. Fails open for
  * a show that declares priorRuns (their months are legitimately earlier), for
  * a URL with no month segment, and for an unparseable date.
+ * BRO-8982: CLAUDE.md §3 (never extract metadata from URLs). When the stored
+ * review file's publishDate is known it decides alone; the URL month is only
+ * the fallback when no publish date is known, so an in-run advance review
+ * whose slug carries an older month is never hidden.
  * @param {string} url
  * @param {object} show
+ * @param {string|null} [publishDate] the stored review file's publishDate
  * @returns {boolean}
  */
-function isUrlMonthBeforeRun(url, show) {
+function isUrlMonthBeforeRun(url, show, publishDate = null) {
   if (!url || !show) return false;
   if (Array.isArray(show.priorRuns) && show.priorRuns.length > 0) return false;
-  let pathname;
-  try { pathname = new URL(url).pathname; } catch { return false; }
-  const m = pathname.match(/\/((?:19|20)\d{2})\/(0[1-9]|1[0-2])(?:\/|$)/);
-  if (!m) return false;
   const start = Date.parse(show.previewsStartDate || show.openingDate);
   if (!Number.isFinite(start)) return false;
   const d = new Date(start);
   const runMonth = d.getUTCFullYear() * 12 + d.getUTCMonth();
-  const urlMonth = parseInt(m[1], 10) * 12 + (parseInt(m[2], 10) - 1);
-  return urlMonth < runMonth - 1;
+  const pub = publishDate ? Date.parse(publishDate) : NaN;
+  let month;
+  if (Number.isFinite(pub)) {
+    const p = new Date(pub);
+    month = p.getUTCFullYear() * 12 + p.getUTCMonth();
+  } else {
+    let pathname;
+    try { pathname = new URL(url).pathname; } catch { return false; }
+    const m = pathname.match(/\/((?:19|20)\d{2})\/(0[1-9]|1[0-2])(?:\/|$)/);
+    if (!m) return false;
+    month = parseInt(m[1], 10) * 12 + (parseInt(m[2], 10) - 1);
+  }
+  return month < runMonth - 1;
 }
 
 /**
@@ -387,6 +399,35 @@ function isFarBeforeRun(date, show) {
 }
 function resetPendingUrlDateIndex() { _pendingDateIndex = null; }
 
+// BRO-8982: url -> publishDate from this show's stored review files (its own dir and its
+// _pending dir), so URL-month gates can prefer the file's date over the URL path (CLAUDE.md §3).
+// Only this show's unflagged files: another show's park is not trusted (BRO-8440). Cached per show.
+const _storedDateIndex = new Map();
+function storedPublishDateIndex(reviewTextsDir, showId, normalize = (u) => u) {
+  const key = `${reviewTextsDir}\0${showId}`;
+  if (_storedDateIndex.has(key)) return _storedDateIndex.get(key);
+  const fs = require('fs'); const path = require('path');
+  const map = new Map();
+  for (const dir of [path.join(reviewTextsDir, showId), path.join(reviewTextsDir, '_pending', showId)]) {
+    let files = [];
+    try { files = fs.readdirSync(dir); } catch { continue; }
+    for (const f of files) {
+      if (!f.endsWith('.json')) continue;
+      try {
+        const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+        if (!d || !d.url || !d.publishDate || !Number.isFinite(Date.parse(d.publishDate))) continue;
+        // A file already flagged as another production or show carries no trusted date for this run
+        // (Archduke 2026: the 2025 NYT review's flagged copy is stamped 2026-06-26).
+        if (d.wrongProduction || d.wrongShow) continue;
+        const k = normalize(d.url);
+        if (!map.has(k)) map.set(k, d.publishDate);
+      } catch { /* unreadable file: no evidence */ }
+    }
+  }
+  _storedDateIndex.set(key, map);
+  return map;
+}
+
 /**
  * BRO-5421: the ingest child exits 1 when the write guard quarantines a review to
  * _pending/ (date_implausible). When the quarantined file's date predates this run
@@ -515,4 +556,4 @@ function orderIngestCandidates(rows, priorIngestResults = [], priorSkippedByCap 
     .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.i - b.i).map(x => x.m);
 }
 
-module.exports = { isFarBeforeRun, pendingUrlDateIndex, resetPendingUrlDateIndex, isUrlDatedPathBeforeRun, tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, showScoreUrlBlockReason, isShowScoreTileDateOutOfRun, partitionShowScoreReviews, isPublishDateBeforeRun, pendingPriorRunUrls, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates };
+module.exports = { isFarBeforeRun, pendingUrlDateIndex, storedPublishDateIndex, resetPendingUrlDateIndex, isUrlDatedPathBeforeRun, tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, showScoreUrlBlockReason, isShowScoreTileDateOutOfRun, partitionShowScoreReviews, isPublishDateBeforeRun, pendingPriorRunUrls, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates };

@@ -543,7 +543,7 @@ function showMarketPool(s) {
 // reviews Playbill's Bedlam roundup cited, and the DC Othello kept them as gaps.
 // Only when the rest is a title at least two other productions carry (Othello,
 // Cabaret): "Journey's End" never becomes a show called "End". Contractions never strip.
-const CONTRACTION_S = new Set(['let', 'it', 'that', 'what', 'here', 'there', 'who', 'where', 'he', 'she']);
+const CONTRACTION_S = new Set(['let', 'it', 'that', 'what', 'here', 'there', 'who', 'where', 'he', 'she', 'how', 'when', 'why', 'one', 'everyone']);
 function productionBaseTitle(show, titleCounts) {
   const b = baseTitle(show);
   const m = b.match(/^([^\s'’]+)['’]s\s+(.+)$/);

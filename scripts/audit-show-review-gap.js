@@ -221,7 +221,7 @@ const { normalizeOutlet: normalizeOutletId } = require('./lib/review-normalizati
 // Production-identity + ingest-eligibility policy (2026-07-11): Broadway-path
 // aggregator articles are date-gated against the show's opening window, and
 // prior-run URLs are ingest-blocked on EVERY path (see lib/gap-ingest-policy.js).
-const { tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, pendingPriorRunUrls, pendingUrlDateIndex, isFarBeforeRun, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates } = require('./lib/gap-ingest-policy');
+const { tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, pendingPriorRunUrls, pendingUrlDateIndex, storedPublishDateIndex, isFarBeforeRun, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates } = require('./lib/gap-ingest-policy');
 const { otherProductionSignal } = require('./lib/other-production-signal');
 const { priorRunUrlSignal, phillyFringeUrlSignal } = require('./lib/prior-run-url-signal');
 const { isLikelyTourReview } = require('./lib/review-guards');
@@ -979,6 +979,13 @@ function isOwnVenueUrl(u, show) {
 // @param {{url?: string, link?: string, title?: string, snippet?: string}} sr raw SERP result
 // @param {{show: object, showInfo: object}} ctx show ({id,title}) + url-discovery's getShowInfo(show.id) shape
 // @returns {string|null} normalized review URL if accepted, else null
+// BRO-8982: this show's stored review-file publishDate for a URL (own dir + _pending), or null.
+function storedPublishDateOf(show, u) {
+  if (!show || !show.id || !u) return null;
+  try { return storedPublishDateIndex(REVIEW_TEXTS_DIR, show.id, gapUrlIdentity).get(gapUrlIdentity(u)) || null; }
+  catch { return null; }
+}
+
 function acceptSerpCensusResult(sr, { show, showInfo, priorVetted = false }) {
   const u = sr && (sr.url || sr.link);
   if (!u || !isReviewUrl(u)) return null;
@@ -1034,7 +1041,8 @@ function acceptSerpCensusResult(sr, { show, showInfo, priorVetted = false }) {
   // while staying invisible to the priorRuns escape hatch in the other.
   if (isUrlYearOutOfWindow(u, show)) return null;
   // BRO-6804: same year, earlier month (Fringe August run, UK tour leg).
-  if (isUrlMonthBeforeRun(u, show)) return null;
+  // BRO-8982: a stored review file's publishDate decides; the URL month is the fallback.
+  if (isUrlMonthBeforeRun(u, show, storedPublishDateOf(show, u))) return null;
   // BRO-6804: a slug reading as a longer title (The Girls / School Girls vs Girls).
   if (titleExtendedInUrl(u, show, titleTokens)) return null;
   // BRO-6968: the title appears only as another house's name ("into-the-woods-review-bridge-theatre").
@@ -1519,7 +1527,7 @@ async function auditShow(show, opts = {}) {
   const crossShowDrops = readCrossShowUrlRows({ showId: show.id });
   if (crossShowDrops.length) {
     const canon = (u) => canonicalizeUrlForDedup(u) || u;
-    for (const row of crossShowDropsOwedHere(crossShowDrops, loadReviews(), show.id, canon, { show, tokensOf: titleTokens })) {
+    for (const row of crossShowDropsOwedHere(crossShowDrops, loadReviews(), show.id, canon, { show, tokensOf: titleTokens, dateOf: (u) => storedPublishDateOf(show, u) })) {
       if (!isReviewUrl(row.url)) continue;
       addSourceUrl(normalizeReviewUrl(row.url), 'cross-show-url-drop', row.sourceUrl || null);
     }

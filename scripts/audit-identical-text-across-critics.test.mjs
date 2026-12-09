@@ -124,3 +124,20 @@ test('rebuild dedup order: the copy whose byline was read beats the web-search g
   const noFlag = ({ isGuessedByline, ...rest }) => rest;
   assert.equal([noFlag(read), noFlag(guessed)].sort(cmp)[0].file, 'variety--david-rooney.json');
 });
+
+test('rebuild dedup order: two read bylines or two guessed bylines tie and fall back to file order (BRO-8982)', () => {
+  const { compareFilesForDedupPriority: cmp } = require('./lib/rebuild-helpers.js');
+  const tied = { isDupe: 0, hasScore: 1, isUnknown: 0, isOutletAsCritic: 0, isVerified: 1, isBylineUnattested: 1, hasEnsemble: 1 };
+  const a = { file: 'variety--david-rooney.json', ...tied };
+  const b = { file: 'variety--marilyn-stasio.json', ...tied };
+  for (const flag of [0, 1]) {
+    const x = { ...a, isGuessedByline: flag }, y = { ...b, isGuessedByline: flag };
+    // Neither side wins on the byline flag: both input orders give the same alphabetical result.
+    assert.deepEqual([x, y].sort(cmp).map(f => f.file), ['variety--david-rooney.json', 'variety--marilyn-stasio.json'], `both isGuessedByline=${flag}`);
+    assert.deepEqual([y, x].sort(cmp).map(f => f.file), ['variety--david-rooney.json', 'variety--marilyn-stasio.json'], `both isGuessedByline=${flag}, reversed`);
+    assert.ok(cmp(x, y) < 0 && cmp(y, x) > 0, `antisymmetric with both isGuessedByline=${flag}`);
+  }
+  // A later tiebreak still decides inside a both-guessed tie: hasEnsemble ranks after the byline flag.
+  const ensembleOnly = { ...b, isGuessedByline: 1, hasEnsemble: 0 };
+  assert.equal([{ ...a, isGuessedByline: 1 }, ensembleOnly].sort(cmp)[0].file, 'variety--marilyn-stasio.json');
+});

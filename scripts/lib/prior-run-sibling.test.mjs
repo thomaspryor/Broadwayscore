@@ -419,6 +419,13 @@ test("collectSameTitleProductionFiles: a company possessive title is the same pl
   assert.deepEqual(collectSameTitleProductionFiles(DC, [{ ...BEDLAM, title: "Bedlam's Hamlet" }, DC, BWAY], deps), []);
   // A contraction is not a company possessive: "Let's Love" is not "Love".
   assert.deepEqual(collectSameTitleProductionFiles({ ...DC, title: 'Love' }, [{ ...BEDLAM, title: "Let's Love" }, { ...DC, title: 'Love' }, { ...BWAY, title: 'Love' }], deps), []);
+  // BRO-8982: how's / when's / why's / one's / everyone's are contractions too ("One's Company" is not "Company").
+  for (const lead of ["How's", "When's", "Why's", "One's", "Everyone's", "One’s"]) {
+    const rest = 'Company';
+    assert.deepEqual(collectSameTitleProductionFiles({ ...DC, title: rest }, [{ ...BEDLAM, title: `${lead} ${rest}` }, { ...DC, title: rest }, { ...BWAY, title: rest }], deps), [], lead);
+  }
+  // A real company possessive with the same rest still strips (the control for the loop above).
+  assert.deepEqual(collectSameTitleProductionFiles({ ...DC, title: 'Company' }, [{ ...BEDLAM, title: "Bedlam's Company" }, { ...DC, title: 'Company' }, { ...BWAY, title: 'Company' }], deps).map(d => d._housedOnShowId), [BEDLAM.id]);
 });
 
 test('collectSameTitleProductionFiles: a review dated after the earlier run closed does not match', () => {
