@@ -677,6 +677,43 @@ function stripWsjToolbarTail(text) {
 }
 
 // Outlet-scoped strippers (outletId is the registry id on the review file).
+// BRO-7842: WhatsOnStage page footer. Every captured page ends with the site's legal
+// disclaimer, and the line(s) just before it are rotating site-wide promo headlines about
+// some other show ("Luke Sheppard's West End revival is now officially open at the Tom
+// Stoppard Theatre!", "Performances begin at Theatre Royal Haymarket in February"). The
+// content verifier read a promo as the review's venue and flagged correct reviews as
+// wrong productions. Used ONLY on the verifier's input (content-verifier.js): it is not
+// registered in OUTLET_TRAILER_STRIPPERS, so saved text and the scoring text selector
+// are unchanged. The disclaimer is unique to this site, so it goes for any outlet. A
+// trailing headline goes only when it carries promo wording (WOS_PROMO_CUE_RE) and ends
+// in "!" or no punctuation, so a review's own closing line ("What a triumph!") stays.
+const WOS_DISCLAIMER_RE = /\s*By providing information about entertainment and cultural events on this site, WhatsOnStage\.com shall not be deemed[\s\S]*$/;
+const WOS_NEWSLETTER_RE = /\s*Stay updated with the latest productions, exclusive interviews, and behind-the-scenes insights\.\s*$/;
+const WOS_PROMO_CUE_RE = /\b(?:(?:now |is )?officially open(?:ed)?|official opening|now open|is running at|begins? performances|performances begin|opens? in previews|before moving to|heading (?:down|to|into|for)|moves? (?:across|from|to)|transfers? to|after its [^.!?]{0,60}(?:debut|premiere)|ahead of the [^.!?]{0,40}premiere|continues at|brand new version)\b/i;
+const WOS_LAST_BOUNDARY_RE = /[.!?…]["'”’)]?\s+(?=[^.!?…]*[.!?]?["'”’)]?\s*$)/;
+
+function stripWhatsOnStageFooter(text) {
+  if (!text || typeof text !== 'string') return text;
+  const m = WOS_DISCLAIMER_RE.exec(text);
+  if (!m) return text;
+  let body = text.slice(0, m.index).replace(/\s+$/, '');
+  for (let i = 0; i < 3; i++) {
+    const nl = WOS_NEWSLETTER_RE.exec(body);
+    if (nl) { body = body.slice(0, nl.index).replace(/\s+$/, ''); continue; }
+    const b = WOS_LAST_BOUNDARY_RE.exec(body);
+    if (!b) break;
+    const cut = b.index + b[0].length;
+    const seg = body.slice(cut).trim();
+    if (seg.length < 10 || seg.length > 220) break;
+    if (/[.?]["'”’)]?$/.test(seg)) break; // a full stop or question: the review's own sentence
+    if (!WOS_PROMO_CUE_RE.test(seg)) break;
+    const rest = body.slice(0, cut).replace(/\s+$/, '');
+    if (!/[.!?…]["'”’)]?$/.test(rest) || rest.length < RELATED_MIN_REMAINING) break;
+    body = rest;
+  }
+  return body.length >= 200 ? body : text;
+}
+
 const OUTLET_TRAILER_STRIPPERS = Object.freeze({
   'times-uk': stripTimesFooter,
   'sunday-times': stripTimesFooter,
@@ -819,6 +856,7 @@ module.exports = {
   stripFurnitureTail,
   stripGuardianTopicsFooter,
   stripCmsWidgetFooters,
+  stripWhatsOnStageFooter,
   stripOutletTrailer,
   stripKnownTrailers,
   trailerFixesEnabled,
