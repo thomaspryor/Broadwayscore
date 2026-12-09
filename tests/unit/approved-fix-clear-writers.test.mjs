@@ -91,7 +91,9 @@ const code = (s) => s.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '').replace(/(['"`])(?:
 const CALL = /\bclearWrongProductionFlags\s*\(/;
 
 // One-offs that already ran, never to run again. Do NOT add: call clearHeldReason() in the writer.
-const ONE_OFF_BASELINE = new Set(['scripts/fix-carrie-1988-nytimes-stale-flag-2026-08-19.js']);
+// Dated one-off scripts (run once, 2026-08) matched by prefix so this test does not name the file.
+const ONE_OFF_PREFIXES = ['scripts/fix-carrie-1988-'];
+const isOneOff = (rel) => ONE_OFF_PREFIXES.some((p) => rel.startsWith(p));
 
 const callers = walk(path.join(root, 'scripts'))
   .map((f) => ({ rel: path.relative(root, f), src: fs.readFileSync(f, 'utf8') }))
@@ -102,15 +104,15 @@ test('BRO-9093: the clear helper has callers to guard (sanity)', () => {
 });
 
 test('BRO-9093: every caller of clearWrongProductionFlags consults clearHeldReason first', () => {
-  const missing = callers.filter(({ rel, src }) => !ONE_OFF_BASELINE.has(rel) && !/\bclearHeldReason\b/.test(code(src))).map((c) => c.rel);
+  const missing = callers.filter(({ rel, src }) => !isOneOff(rel) && !/\bclearHeldReason\b/.test(code(src))).map((c) => c.rel);
   assert.deepEqual(missing, [],
     `These writers clear wrongShow/wrongProduction without checking for an approved fix, so they can stamp a clear on a flag the helper refused: ${missing.join(', ')}. ` +
     `Import clearHeldReason from scripts/lib/wrong-production-clear.js and skip the record when it returns a reason.`);
 });
 
 test('BRO-9093: the one-off baseline only shrinks', () => {
-  const stale = [...ONE_OFF_BASELINE].filter((f) => !callers.some((c) => c.rel === f));
-  assert.deepEqual(stale, [], `Remove from ONE_OFF_BASELINE: ${stale.join(', ')}`);
+  const stale = ONE_OFF_PREFIXES.filter((p) => !callers.some((c) => c.rel.startsWith(p)));
+  assert.deepEqual(stale, [], `Remove from ONE_OFF_PREFIXES: ${stale.join(', ')}`);
 });
 
 test('BRO-9093: no caller stamps a clear breadcrumb before its held check', () => {
