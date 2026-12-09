@@ -1,13 +1,37 @@
 {
-  "generatedAt": "2026-12-09T20:12:11.794Z",
+  "generatedAt": "2026-12-09T21:15:59.468Z",
   "maxAgeHours": 12,
   "showsAffected": 0,
   "strandedFiles": 0,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 46,
-  "agedStubShows": 41,
+  "agedStubFiles": 55,
+  "agedStubShows": 47,
   "agedStubs": [
+    {
+      "showId": "hms-pinafore-1976",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "bachtrack--unknown.json",
+          "url": "https://bachtrack.com/de_DE/review-buxton-gilbert-and-sullivan-festival-hms-pinafore",
+          "outlet": "Bachtrack",
+          "ageHours": 48.63765583333333
+        },
+        {
+          "file": "backstage--unknown.json",
+          "url": "https://www.backstage.com/magazine/article/review-hms-pinafore-25538/",
+          "outlet": "Backstage",
+          "ageHours": 48.63789527777778
+        },
+        {
+          "file": "guardian--unknown.json",
+          "url": "https://www.theguardian.com/stage/nov/hms-pinafore-review",
+          "outlet": "The Guardian",
+          "ageHours": 48.638655
+        }
+      ]
+    },
     {
       "showId": "suffs-2024",
       "status": "closed",
@@ -95,6 +119,24 @@
           "url": "https://observer.com/2009/04/the-norman-conquests-living-together-table-manners-and-round-and-round-the-garden/",
           "outlet": "Observer",
           "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "journeys-end-2007",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "guardian--unknown.json",
+          "url": "https://www.theguardian.com/stage/mar/journeys-end-review",
+          "outlet": "The Guardian",
+          "ageHours": 48.6947225
+        },
+        {
+          "file": "talkinbroadway--unknown.json",
+          "url": "https://ftp.talkinbroadway.com/page/world/JourneysEnd2007.html",
+          "outlet": "Talkin' Broadway",
+          "ageHours": 48.694563611111114
         }
       ]
     },
@@ -202,7 +244,7 @@
           "file": "usatoday--matthew-j-palm.json",
           "url": "https://www.usatoday.com/story/life/theater/2022/12/08/aint-no-mo-broadway-review/10856338002/",
           "outlet": "USA Today",
-          "ageHours": 7051.779665
+          "ageHours": 7052.842907777777
         }
       ]
     },
@@ -454,7 +496,7 @@
           "file": "usatoday--elysa-gardner.json",
           "url": "https://www.usatoday.com/life/theater/reviews/2008-10-17-all-my-sons_N.htm",
           "outlet": "USA Today",
-          "ageHours": 7051.779665
+          "ageHours": 7052.842907777777
         }
       ]
     },
@@ -527,6 +569,54 @@
           "url": "https://nypost.com/2006/05/04/ira-landish-bloody-black-comedy-hits-broadway/",
           "outlet": "New York Post",
           "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "man-of-la-mancha-2002",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "plays-to-see--unknown.json",
+          "url": "https://playstosee.com/reviews/man-from-la-mancha/",
+          "outlet": "Plays To See",
+          "ageHours": 48.36300527777778
+        }
+      ]
+    },
+    {
+      "showId": "ma-raineys-black-bottom-2003",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "ew--unknown.json",
+          "url": "https://ew.com/article/2003/02/14/ma-raineys-black-bottom/?srsltid=AY6E963JHZpz_hnUlrohir20mFjsc7L9Q8Ui8uDNlXNybBcXqfD5IBZr",
+          "outlet": "Entertainment Weekly",
+          "ageHours": 48.45082222222222
+        }
+      ]
+    },
+    {
+      "showId": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadwayworld--unknown.json",
+          "url": "https://www.broadwayworld.com/article/Review-NATASHA-PIERRE-THE-GREAT-COMET-OF-1812-Donmar-Warehouse-20241216",
+          "outlet": "BroadwayWorld",
+          "ageHours": 48.47475722222222
+        }
+      ]
+    },
+    {
+      "showId": "richard-ii-off-west-end-2025",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadwayworld--unknown.json",
+          "url": "https://www.broadwayworld.com/westend/article/Review-RICHARD-II-Bridge-Theatre-20250218",
+          "outlet": "BroadwayWorld",
+          "ageHours": 48.481120833333335
         }
       ]
     }

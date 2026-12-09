@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T20:11:57.672Z",
+  "generatedAt": "2026-12-09T21:15:45.304Z",
   "windowDays": 45,
   "showsScanned": 288,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 733.1313613888889,
+      "fileAgeHours": 734.1945325,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 710.6148255555555,
+      "nonTerminalAgeHours": 711.6780566666666,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 311.95081666666664,
+      "fileAgeHours": 313.0139877777778,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 241.79441972222222,
+      "nonTerminalAgeHours": 242.85765083333334,
       "needsManualRecovery": true
     },
     {
@@ -58,9 +58,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 702.3632080555556,
+      "fileAgeHours": 703.4263772222222,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 701.2503805555556,
+      "nonTerminalAgeHours": 702.3136116666667,
       "needsManualRecovery": true
     },
     {
@@ -79,12 +79,12 @@
         "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for talkinbroadway.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Cookie-plain fetch failed: HTTP 403\n  forum thread fetch failed: All scraping methods failed"
       },
       "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
+      "forumLinkRecoveryCount": 1,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=cult-of-love-regional-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-12-09T19:23:43.698Z",
-      "fileAgeHours": 0.8038530555555555,
+      "fileAgeHours": 1.8670875,
       "gapSeenAt": "2026-12-09T20:11:57.672Z",
-      "nonTerminalAgeHours": 0,
+      "nonTerminalAgeHours": 1.063231111111111,
       "needsManualRecovery": false
     }
   ],
