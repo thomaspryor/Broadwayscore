@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7702-wrongurl",
   "planId": "5018ca56-75f5-47ac-b07e-3de85cb05b08",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T06:29:44.976Z",
   "submitter": {
     "name": null,
@@ -50,5 +50,29 @@
         "description": "the-notebook-tour-2025/newyorker--naomi-fry.json: wrongShow"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T09:32:34.128Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-price-off-west-end-2026/times-uk--unknown.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "invisible-me-off-west-end-2026/times-uk--unknown.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ha-ha-ha-ha-ha-ha-ha-regional-2026/washpost--fritz-hahn.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-notebook-tour-2025/newyorker--naomi-fry.json wrongShow: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
