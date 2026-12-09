@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7565-h",
   "planId": "19e4bb0a-0095-4edb-918e-744bef6861e5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T06:34:01.490Z",
   "submitter": {
     "name": null,
@@ -68,5 +68,39 @@
         "description": "the-columnist-2012/boston-globe--unknown.json: dateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T08:57:50.473Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "kimberly-akimbo-tour-2024/thestagesofmn--rob-dunkelberger.json publishDate: \"2025-07-10\" -> \"2025-07-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "kimberly-akimbo-tour-2024/thestagesofmn--rob-dunkelberger.json dateSource: null -> \"permalink-corrected-utc-shift\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "purpose-geffen-regional-2026/daily-bruin--julia-kinion.json publishDate: \"2026-11-22\" -> \"2026-11-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "purpose-geffen-regional-2026/daily-bruin--julia-kinion.json dateSource: \"archive-first-capture\" -> \"permalink-corrected-utc-shift\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-columnist-2012/boston-globe--unknown.json publishDate: \"2012-04-26\" -> \"2012-04-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-columnist-2012/boston-globe--unknown.json dateSource: \"html-page\" -> \"permalink-corrected-utc-shift\""
+    }
+  ],
+  "executedIn": "ci"
 }
