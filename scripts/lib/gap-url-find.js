@@ -1085,7 +1085,12 @@ function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginRe
     if (nowMs - Date.parse(latest.ts) < h * 3600000) return { ok: false, reason: unreadable ? 'url_find_unreadable_cooldown' : 'url_find_cooldown' };
   }
   // BRO-8880: wait for the Wayback prefix lane (caller: the queue still holds a query this review waits on); eligible again once it answers.
-  if (waybackLaneWaiting && uf.length && onlyWaybackLanePending(uf.reduce((a, b) => (Date.parse(b.ts) >= Date.parse(a.ts) ? b : a)))) return { ok: false, reason: 'url_find_waiting_wayback_lane' };
+  // BRO-9097: not when that pass already counts as a clean pass (a queued Wayback query is an answer): the next pass is
+  // progress toward K, and holding it would deadlock K=2 behind the ~13-day lane.
+  if (waybackLaneWaiting && uf.length) {
+    const latest = uf.reduce((a, b) => (Date.parse(b.ts) >= Date.parse(a.ts) ? b : a));
+    if (onlyWaybackLanePending(latest) && !require('./gap-route-exhaustion').cleanAttempt(latest).clean) return { ok: false, reason: 'url_find_waiting_wayback_lane' };
+  }
   return { ok: true, reason: `url_find_missing:${prog.missing.join('+')}` };
 }
 

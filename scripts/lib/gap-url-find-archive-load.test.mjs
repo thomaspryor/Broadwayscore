@@ -23,13 +23,16 @@ const row = (methods, daysAgo = 1, methodErrors = {}) => ({
   detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods, methodErrors },
 });
 
-test('a URL_FIND row with an errored or pending archive method is not a clean pass', () => {
+test('a URL_FIND row with an errored archive method (or a Wayback query that failed) is not a clean pass', () => {
   assert.equal(RE.cleanAttempt(row(ok)).clean, true, 'control: every method answered');
   for (const [m, st, err] of [
     ['COMMON_CRAWL', 'error', 'index_down_this_run'],
     ['COMMON_CRAWL', 'error', 'COMMON_CRAWL partial: 3/4 queries failed'],
     ['WAYBACK_CDX', 'error', 'WAYBACK_CDX method_time_budget'],
-    ['WAYBACK_CDX', 'pending_index', null],
+    // BRO-9097: queued counts only when no query failed; a partial failure left a query nobody will ask
+    ['WAYBACK_CDX', 'pending_index', 'WAYBACK_CDX partial: 1/2 queries failed'],
+    // Common Crawl has no lane: pending is never its answer
+    ['COMMON_CRAWL', 'pending_index', null],
   ]) {
     const r = row({ ...ok, [m]: st }, 1, err ? { [m]: err } : {});
     assert.equal(RE.cleanAttempt(r).clean, false, `${m}=${st} must not count clean`);
