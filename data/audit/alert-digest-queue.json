@@ -345,5 +345,36 @@
     "tracked": "BRO-7661",
     "fields": [],
     "queuedAt": "2026-12-09T14:48:58.160Z"
+  },
+  {
+    "conditionKey": "land:land/retro-bro-9042",
+    "title": "Landing blocked: push red on land/retro-bro-9042",
+    "description": "land.yml did not land land/retro-bro-9042: the push gate went red at e6cd0fab31. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/retro-bro-9042 @ e6cd0fab31 (origin/land/retro-bro-9042) → origin/main @ b791b8505a [land] attempt 1/3: rebased onto b791b8505a, 2 file(s) changed — running checks [land] verified-base: main moved cdabe35740 → b791b8505a across 120 file(s), substantive — re-checking on the merged tree (+5 test file(s) changed on main since the verified base); full re-check: branch and main both changed Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48325780915",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/retro-bro-9042"
+      },
+      {
+        "name": "gate",
+        "value": "push"
+      },
+      {
+        "name": "tip",
+        "value": "e6cd0fab315fc3ba6207b72fc9225d2673985c27"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48325780915"
+      }
+    ],
+    "queuedAt": "2026-12-09T15:05:24.522Z"
   }
 ]
