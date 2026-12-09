@@ -20,7 +20,7 @@ function sessionUrlOf(body, withKind = false) {
 // so the link is dropped rather than sent dead. Named so the stand-in is easy to find and tune.
 const ASKING_SESSION_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
 // The comment must START with the block (a session marker line may come first); a quote mid-body does not count.
-const DECISION_BLOCK_RE = /^\s*(?:<!--.*?-->\s*)*[#>*\s]*DECISION NEEDED:/i;
+const DECISION_BLOCK_RE = /^\s*(?:<!--.*?-->\s*)*[#*\s]*DECISION NEEDED:/i;
 
 /**
  * URL of the session that asked, or null. Only a comment that itself carries the DECISION NEEDED block and a
@@ -29,12 +29,13 @@ const DECISION_BLOCK_RE = /^\s*(?:<!--.*?-->\s*)*[#>*\s]*DECISION NEEDED:/i;
  * ASKING_SESSION_MAX_AGE_MS (stand-in for "probably archived"). opts.now overrides the clock.
  */
 function findAskingSessionUrl(comments = [], opts = {}) {
-  const nowMs = opts.now ? new Date(opts.now).getTime() : Date.now();
+  const nowMs = opts.now != null ? new Date(opts.now).getTime() : Date.now();
   const sorted = [...comments].filter((c) => c && c.body).sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
   // The latest DECISION NEEDED comment is the live ask: if it has no session marker, an older ask's session is not its.
   let latest = null;
   for (const c of sorted) {
     if (!DECISION_BLOCK_RE.test(String(c.body))) continue;
+    if (BATCH_COMMENT_RE.test(String(c.body).trim()) || BATCH_MARKER_RE.test(String(c.body))) continue; // robots never replace the live ask
     const hit = sessionUrlOf(c.body, true);
     latest = hit && hit.isReport ? { url: hit.url, createdAt: c.createdAt } : null;
   }

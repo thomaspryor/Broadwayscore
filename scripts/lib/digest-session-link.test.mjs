@@ -27,7 +27,7 @@ test('isSessionUrl accepts only plain claude.ai/code/session_ URLs', () => {
 });
 
 test('askingSessionUrlOfIssue reads the issue comments and tolerates missing ones', () => {
-  assert.equal(askingSessionUrlOfIssue(card('BRO-1', withSession)), SESSION);
+  assert.equal(askingSessionUrlOfIssue(card('BRO-1', withSession), { now: NOW }), SESSION);
   assert.equal(askingSessionUrlOfIssue(card('BRO-2', [{ body: 'no session here' }])), null);
   assert.equal(askingSessionUrlOfIssue({ identifier: 'BRO-3' }), null);
   assert.equal(askingSessionUrlOfIssue(null), null);
