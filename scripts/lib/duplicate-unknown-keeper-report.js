@@ -25,10 +25,10 @@ function classify(records) {
     const veto = !winner ? 'winner-missing' : winner.duplicateOf === file ? 'mutual-pair' : explainFlipVeto(data, winner);
     const nm = String(data.criticName || '').trim();
     const detail = {
-      flags: ['wrongProduction', 'wrongShow', 'isNonReview'].filter((k) => data[k]).concat(data.contentTier ? [`tier:${data.contentTier}`] : [], data.rejectionReason ? [`rej:${data.rejectionReason}`] : []),
+      flags: ['wrongProduction', 'wrongShow', 'isNonReview'].filter((k) => data[k]).concat(data.contentTier ? [`tier:${data.contentTier}`] : [], data.rejectionReason ? ['rej:' + String(data.rejectionReason).slice(0, 40)] : []),
       loserLen: String(data.fullText || '').length, winnerLen: winner ? String(winner.fullText || '').length : null,
       loserScore: data.assignedScore ?? (data.llmScore && data.llmScore.score) ?? null, winnerScore: winner ? (winner.assignedScore ?? (winner.llmScore && winner.llmScore.score) ?? null) : null,
-      winnerName: winner ? winner.criticName || null : null, nameInWinnerText: !!(winner && nm && String(winner.fullText || '').includes(nm)),
+      winnerName: winner ? winner.criticName || null : null, nameInWinnerText: !!(winner && nm && String(winner.fullText || '').toLowerCase().includes(nm.toLowerCase())),
     };
     rows.push({ file, winner: data.duplicateOf, named, veto: veto === null ? 'FLIPPABLE' : veto, detail });
   }
