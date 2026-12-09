@@ -2039,5 +2039,19 @@
       }
     ],
     "queuedAt": "2026-12-09T08:22:23.103Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-9026",
+    "title": "Watchdog parked #linear:BRO-9026 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Find what links to /show/null (71 dead-link hits a day)\" was claimed for redispatch at 2026-12-09T08:23:22.715Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-9026), then re-arm with node scripts/linear-next.js --id BRO-9026 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-09T08:39:46.607Z"
   }
 ]
