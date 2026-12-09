@@ -160,3 +160,22 @@ test('BRO-9074: a compact row whose link is a signed action (not Linear) keeps i
   }, { actionCards: true, compactOld: true });
   assert.match(html, /href="https:\/\/broadwayscorecard\.com\/api\/admin\/x\?s=1" style="display:inline-block/);
 });
+
+// BRO-9074: decisions past the row cap (maxItems) used to vanish into "+N more waiting" with no link.
+test('BRO-9074: every decision past the row cap still gets its own Claude chat link', () => {
+  const items = Array.from({ length: 7 }, (_, i) => ({ title: `BRO-${700 + i}: Pick ${i}`, url: `https://linear.app/x/issue/BRO-${700 + i}`, ageDays: 9 }));
+  const html = renderNamedDigestBlock('Decisions waiting on you', { bannerText: '7', items, moreCount: 2 }, { actionCards: true, compactOld: true, maxItems: 3 });
+  for (let i = 0; i < 7; i += 1) {
+    assert.match(html, new RegExp(`claude\\.ai/code/new\\?repo=thomaspryor/Broadwayscore&amp;q=[^"]*BRO-${700 + i}`), `BRO-${700 + i} has a chat link`);
+  }
+  assert.match(html, /Also waiting:/);
+  assert.match(html, /\+2 more waiting/, 'only items the snapshot never held stay a bare count');
+  assert.doesNotMatch(html, /\+6 more waiting/);
+});
+
+test('BRO-9074: a non-action block keeps its plain "+N more" count', () => {
+  const items = Array.from({ length: 4 }, (_, i) => ({ title: `BRO-${800 + i}: x` }));
+  const html = renderNamedDigestBlock('Info', { bannerText: '4', items }, { maxItems: 2 });
+  assert.match(html, /\+2 more waiting/);
+  assert.doesNotMatch(html, /Also waiting/);
+});

@@ -1068,8 +1068,17 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
   // a malformed/malicious url must not become a live javascript:/data: link
   // in the owner's inbox (ship-check follow-up finding, card #497).
   const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null);
-  const more = moreCount > 0
-    ? `<div style="font-size:12px;color:#666;margin-top:4px;">+${moreCount} more waiting</div>` : '';
+  // BRO-9074: items cut by the row cap are still the owner's decisions; on action cards each keeps a
+  // one-line Claude chat link instead of vanishing into "+N more waiting". Only items this snapshot never
+  // held (snapshot.moreCount) stay a bare count.
+  const cutRows = actionCards ? allItems.slice(items.length).map((it) => {
+    const chat = chatLinkOf(it);
+    return chat ? `<div style="margin:0 0 6px;font-size:13px;color:#333;">${esc(it.title || '')} \u00b7 <a href="${esc(chat.url)}" style="color:#1d4ed8;font-weight:700;">Chat with Claude about this</a></div>` : null;
+  }) : [];
+  const linkedCut = cutRows.filter(Boolean);
+  const bareCount = moreCount - linkedCut.length;
+  const more = (linkedCut.length ? `<div style="font-size:12px;color:#666;margin:8px 0 4px;">Also waiting:</div>${linkedCut.join('')}` : '')
+    + (bareCount > 0 ? `<div style="font-size:12px;color:#666;margin-top:4px;">+${bareCount} more waiting</div>` : '');
   const asOf = snapshot.generatedAt && !Number.isNaN(new Date(snapshot.generatedAt).getTime())
     ? `<div style="font-size:11px;color:#999;margin-top:6px;">as of ${esc(String(snapshot.generatedAt).slice(0, 16).replace('T', ' '))} UTC</div>` : '';
   if (actionCards) {
