@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-09T03:59:55.750Z",
-  "processed": 437,
-  "failed": 288,
-  "successRate": "60.3%",
+  "updatedAt": "2026-12-09T04:24:07.528Z",
+  "processed": 443,
+  "failed": 286,
+  "successRate": "60.8%",
   "tierBreakdown": {
-    "playwright": 273,
+    "playwright": 277,
     "amp": 1,
     "browserbase": 4,
     "directCookies": 0,
@@ -12,21 +12,10 @@
     "scrapingbee": 0,
     "brightdata": 12,
     "archiveToday": 32,
-    "archive": 127
+    "archive": 128
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
-    {
-      "t": "2026-12-08T22:58:59.905Z",
-      "event": "bb-session",
-      "session": "60e30b77",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-08T22:59:00.574Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
     {
       "t": "2026-12-08T22:59:17.471Z",
       "event": "bb-session",
@@ -129,6 +118,17 @@
       "event": "bb-session",
       "session": "729efda4",
       "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
+    {
+      "t": "2026-12-09T04:20:52.405Z",
+      "event": "bb-session",
+      "session": "6c5975da",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-09T04:20:53.360Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }

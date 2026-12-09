@@ -436,7 +436,13 @@
     "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
     "the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
     "nine-night-off-west-end-2026/islingtontribune--unknown.json",
-    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "much-ado-about-nothing-2026/npr--unknown.json"
   ],
   "failed": [
     "wicked-west-end-2021/frontmezzjunkies--unknown.json",
@@ -522,8 +528,6 @@
     "the-conversation-off-broadway-2026/theconversation--derek-wilding.json",
     "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
     "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json",
-    "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
-    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
     "madam-scrooge-a-christmas-carol-musical-regional-2026/la-drama-critics-circle--ladcc-critics.json",
     "room-on-the-broom-live-on-stage-west-end-2026/times-uk--unknown.json",
     "a-clockwork-orange-a-play-with-music-regional-2026/chicagotribune--unknown.json",
@@ -1003,7 +1007,11 @@
       "the-picture-of-dorian-gray-2025/showbiz411--roger-friedman.json",
       "wine-in-the-wilderness-off-broadway-2025/front-row-center--tulis-mccall.json",
       "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
-      "the-afronauts-west-end-2026/londonlivinglarge--unknown.json"
+      "the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+      "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json"
     ],
     "amp": [
       "data/review-texts/driving-miss-daisy-2010/variety--marilyn-stasio.json"
@@ -1235,11 +1243,12 @@
       "vanya-off-broadway-2025/broadwayworld--joshua-wright.json",
       "a-streetcar-named-desire-crucible-regional-2025/times-uk--holly-williams.json",
       "nine-night-off-west-end-2026/islingtontribune--unknown.json",
-      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+      "much-ado-about-nothing-2026/npr--unknown.json"
     ]
   },
   "startTime": "2026-12-08T21:10:16.570Z",
-  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+  "lastProcessed": "much-ado-about-nothing-2026/npr--unknown.json",
   "log": [
     {
       "t": "2026-12-08T21:15:18.934Z",
@@ -1446,12 +1455,25 @@
       "event": "bb-session",
       "session": "729efda4",
       "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
+    {
+      "t": "2026-12-09T04:20:52.405Z",
+      "event": "bb-session",
+      "session": "6c5975da",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-09T04:20:53.360Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ],
   "recoveredAfterFailure": [
     "billy-crystal-860-2026/the-100-word-review--unknown.json",
     "jest-to-impress-off-broadway-2026/donyc--unknown.json",
     "broken-glass-off-west-end-2026/theatre-weekly--unknown.json",
-    "blackout-songs-off-broadway-2026/culturesauce--thom-geier.json"
+    "blackout-songs-off-broadway-2026/culturesauce--thom-geier.json",
+    "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
   ]
 }
