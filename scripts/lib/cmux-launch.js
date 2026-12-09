@@ -490,31 +490,52 @@ function osProcessAliveForSeed(marker) {
 
 // BRO-2885. A short, distinctive fingerprint of a seed prompt that can be
 // searched for in claude's argv (buildLaunchCommand passes the whole seed as
-// claude's last argument). The first trimmed line of at least 20 chars, cut
-// to 80 so it stays well clear of any ps column limit. null when the seed has
-// no line long enough to be distinctive: a short line like "hi" would match
-// unrelated processes, and a false "alive" here is the one wrong answer.
+// claude's last argument). Only the seed's FIRST line can be used: macOS
+// `ps -ww -o command=` prints an argv's embedded newlines as they are, so only
+// the first line of the seed shares a ps output line with `claude --model …`.
+// A later line would sit on its own ps line and could never be matched
+// against "claude" (review catch). The first line, trimmed, must be at least
+// 20 chars (cut to 80) to be distinctive; otherwise null and no probe runs.
+// A seed that opens with a blank or short line therefore gets no signature:
+// the next lines are usually shared boilerplate (bsc-next's "Work on this
+// card…") that would match every dispatched session.
 function seedSignatureOf(seed) {
   if (typeof seed !== 'string') return null;
-  for (const raw of seed.split('\n')) {
-    const line = raw.trim();
-    if (line.length >= 20) return line.slice(0, 80);
-  }
-  return null;
+  const first = seed.split('\n')[0].trim();
+  return first.length >= 20 ? first.slice(0, 80) : null;
 }
 
-// True when some process in the table is a claude whose command line carries
-// this signature. Requires "claude" on the same line so a stray editor, grep
-// or log tail that happens to contain the seed text cannot count.
-function claudeProcessHasSignature(psText, signature) {
+// `ps -o etime` is [[dd-]hh:]mm:ss. Returns seconds, or null when unparseable.
+function parseEtimeSec(etime) {
+  const m = /^(?:(\d+)-)?(?:(\d+):)?(\d+):(\d+)$/.exec(String(etime).trim());
+  if (!m) return null;
+  return (Number(m[1] || 0) * 86400) + (Number(m[2] || 0) * 3600) + (Number(m[3]) * 60) + Number(m[4]);
+}
+
+// True when the table (`ps -e -ww -o etime=,command=` output) has a claude
+// process whose command line carries this signature AND that started no
+// earlier than this launch. "claude" must be on the same line so a stray
+// editor or log tail holding the seed text cannot count. The age bound is
+// what ties the match to THIS launch: a retry, a re-dispatch of the same
+// task, or an older conductor shares the seed's first line but started
+// before this launch did, so it cannot vouch for it (review catch).
+// maxAgeSec null means "no age bound" (callers outside the launch wait).
+// Continuation lines of a multi-line argv carry no etime and are skipped.
+function claudeProcessHasSignature(psText, signature, maxAgeSec = null) {
   if (!signature) return false;
-  return String(psText).split('\n').some(line => line.includes('claude') && line.includes(signature));
+  return String(psText).split('\n').some(line => {
+    if (!line.includes('claude') || !line.includes(signature)) return false;
+    if (maxAgeSec === null) return true;
+    const m = /^\s*(\S+)\s/.exec(line);
+    const age = m ? parseEtimeSec(m[1]) : null;
+    return age !== null && age <= maxAgeSec;
+  });
 }
 
-function osClaudeAliveForSeedSignature(signature) {
-  const r = spawnSync('ps', ['-e', '-ww', '-o', 'command='], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 5000 });
+function osClaudeAliveForSeedSignature(signature, maxAgeSec) {
+  const r = spawnSync('ps', ['-e', '-ww', '-o', 'etime=,command='], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 5000 });
   if (r.error || (r.status !== 0 && !r.stdout)) return false; // fail CLOSED: positive claim
-  return claudeProcessHasSignature(r.stdout || '', signature);
+  return claudeProcessHasSignature(r.stdout || '', signature, maxAgeSec);
 }
 
 // Combined liveness gate for the launch-verification poll: cmux's tag/process
@@ -723,10 +744,13 @@ function waitForLaunchOutcome({ ws, marker, attempt, maxAttempts, injectionGrace
     }
     const surfaceConfirmedMissing = surfaceMissingVerdict;
     let seedProcessAlive = false;
-    if (!wrapperAlive && tagAlive && seedSignature) {
-      // A throw is "couldn't ask", which must stay the ambiguous fail, never
-      // become a verified launch.
-      try { seedProcessAlive = !!seedProbe(seedSignature); }
+    // Only for a wrapper that DID run: a workspace whose command never ran
+    // has no claude of its own to find (review catch).
+    if (wrapperEverSeen && !wrapperAlive && tagAlive && seedSignature) {
+      // Age bound: this launch's own elapsed time plus one poll of slack for
+      // ps's whole-second rounding. A throw is "couldn't ask", which must stay
+      // the ambiguous fail, never become a verified launch.
+      try { seedProcessAlive = !!seedProbe(seedSignature, Math.ceil(elapsedSec) + napSec + 2); }
       catch (e) { console.error(`[cmux-launch] WARN seed-signature probe threw (${e.message}) — treating claude as unconfirmed`); }
     }
     const d = decideLaunchWait({
@@ -1613,7 +1637,7 @@ module.exports = {
   osActivateCmuxApp, confirmWorkspaceListed, strictlyAliveWorkspace, computeStrictAliveness, shouldAdoptLateStart,
   waitForLaunchOutcome,
   hasSeedProcess, osProcessAliveForSeed, makeSeedProcessProbe, verifiedAlive, shouldRefuseForAuth,
-  seedSignatureOf, claudeProcessHasSignature,
+  seedSignatureOf, claudeProcessHasSignature, parseEtimeSec,
   buildLaunchCommand, isUsableString, describeLaunchArgError,
   MAX_ATTEMPTS, PROBE_INTERVAL_SEC, WRAPPER_MISS_STREAK, WAKE_AFTER_SEC,
   REWAKE_INTERVAL_SEC,

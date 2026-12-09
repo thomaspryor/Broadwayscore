@@ -16,7 +16,7 @@ const require = createRequire(import.meta.url);
 const { hasSeedProcess, shouldAdoptLateStart, waitForLaunchOutcome, osActivateCmuxApp, CMUX_APP, shouldRefuseForAuth,
   shouldPreWake, cmuxIdleSec, noteLaunchAttempt, IDLE_GATE_SEC, buildLaunchCommand,
   computeStrictAliveness, isUsableString, describeLaunchArgError, launchCmuxSession,
-  makeSeedProcessProbe, confirmWorkspaceListed, seedSignatureOf, claudeProcessHasSignature } = require('./cmux-launch.js');
+  makeSeedProcessProbe, confirmWorkspaceListed, seedSignatureOf, claudeProcessHasSignature, parseEtimeSec } = require('./cmux-launch.js');
 const { STATES } = require('./cmux-launch-state.js');
 
 // BRO-2251 (P0 regression, 2026-08-20): a crowned-successor handoff call
@@ -505,7 +505,7 @@ test('waitForLaunchOutcome: started-marker never fires → unchanged INJECTION_N
 test('waitForLaunchOutcome: started-marker probe is never consulted when ps catches the wrapper on the very first sample (no wasted fs calls)', () => {
   const { startedCalls } = fakeWait({
     wrapperAliveAt: () => true, // ps catches it immediately — sampleAlive short-circuits startedProbe
-    tagAliveAt: t => t >= 10,
+    tagAliveAt: t => t >= 15,
     wrapperStartedAt: () => { throw new Error('must not be called once the ps sample alone already confirmed the wrapper'); },
   });
   assert.equal(startedCalls(), 0, 'the marker-file probe is short-circuited by `sampleAlive ||`, never consulted');
@@ -817,58 +817,102 @@ test('isSlowBootFailure (BRO-3380): an unreadable list is never a confirmed deat
 });
 
 // ── BRO-2885: wrapper gone, tag alive, claude alive by its seed signature ──
-const SEED_2885 = '\n  \n[BRO-2885] Fix the cmux launcher false negative when the wrapper exits early\nmore text';
+const SEED_2885 = '[#BRO-2885] Fix the cmux launcher false negative when the wrapper exits early\nWork on this card as this session\'s focus.\nmore text';
+const SIG_2885 = '[#BRO-2885] Fix the cmux launcher false negative when the wrapper exits early';
 
-test('seedSignatureOf: first trimmed line of 20+ chars, sliced to 80', () => {
-  assert.equal(seedSignatureOf(SEED_2885), '[BRO-2885] Fix the cmux launcher false negative when the wrapper exits early');
-  assert.equal(seedSignatureOf('short\n' + 'x'.repeat(200)), 'x'.repeat(80));
-  assert.equal(seedSignatureOf('   ' + 'a'.repeat(20) + '   '), 'a'.repeat(20));
+test('seedSignatureOf: the first line only, trimmed, 20+ chars, cut to 80', () => {
+  assert.equal(seedSignatureOf(SEED_2885), SIG_2885);
+  assert.equal(seedSignatureOf('  ' + 'a'.repeat(20) + '  \nrest'), 'a'.repeat(20));
+  assert.equal(seedSignatureOf('z'.repeat(200)), 'z'.repeat(80));
 });
 
-test('seedSignatureOf: null when no line is distinctive enough', () => {
-  assert.equal(seedSignatureOf('hi\nok\n' + 'y'.repeat(19)), null);
+test('seedSignatureOf: null when the first line is short, blank, or not a string (later lines are never used)', () => {
+  // On macOS ps a later seed line sits on its own output line, away from
+  // "claude", so it could never match; and later lines are usually shared
+  // boilerplate that every dispatched session carries.
+  assert.equal(seedSignatureOf('[#BRO-99] Fix bug \u2014\n' + 'Work on this card as this session focus, first claim it'), null);
+  assert.equal(seedSignatureOf('\n' + 'x'.repeat(200)), null);
   assert.equal(seedSignatureOf(''), null);
   assert.equal(seedSignatureOf(undefined), null);
   assert.equal(seedSignatureOf(42), null);
 });
 
-test('claudeProcessHasSignature: needs claude AND the signature on one line', () => {
-  const sig = seedSignatureOf(SEED_2885);
-  const ps = `/sbin/launchd\n/Users/x/.local/bin/claude --model sonnet --dangerously-skip-permissions ${sig} more\n`;
-  assert.equal(claudeProcessHasSignature(ps, sig), true);
-  assert.equal(claudeProcessHasSignature(`vim notes.txt ${sig}\n`, sig), false, 'a non-claude process carrying the text must not count');
-  assert.equal(claudeProcessHasSignature(ps, null), false);
-  assert.equal(claudeProcessHasSignature(PS_SAMPLE, sig), false);
+test('parseEtimeSec: every ps etime shape', () => {
+  assert.equal(parseEtimeSec('00:07'), 7);
+  assert.equal(parseEtimeSec('  01:05'), 65);
+  assert.equal(parseEtimeSec('02:00:01'), 7201);
+  assert.equal(parseEtimeSec('1-00:00:00'), 86400);
+  assert.equal(parseEtimeSec('garbage'), null);
 });
 
-test('waitForLaunchOutcome: wrapper gone + tag alive + claude alive by seed signature verifies (BRO-2885)', () => {
-  const { res, seedCalls } = fakeWait({
+// Shaped like macOS `ps -e -ww -o etime=,command=`: the seed's embedded
+// newlines come out raw, so only its first line shares a line with claude.
+function psWith(etime, seed) {
+  return `  12:00 /sbin/launchd\n   ${etime} /Users/x/.local/bin/claude --model sonnet --dangerously-skip-permissions ${seed}\n   00:30 grep -i bsc-cmd\n`;
+}
+
+test('claudeProcessHasSignature: matches this launch\'s claude on its first argv line', () => {
+  assert.equal(claudeProcessHasSignature(psWith('00:40', SEED_2885), SIG_2885, 60), true);
+  assert.equal(claudeProcessHasSignature(psWith('00:40', SEED_2885), SIG_2885), true, 'no age bound');
+});
+
+test('claudeProcessHasSignature: an OLDER claude with the same seed cannot vouch for this launch', () => {
+  // A retry, a re-dispatch of the same task, or an older conductor shares the
+  // first line but started before this launch.
+  assert.equal(claudeProcessHasSignature(psWith('05:00', SEED_2885), SIG_2885, 60), false);
+  assert.equal(claudeProcessHasSignature(psWith('1-02:00:00', SEED_2885), SIG_2885, 60), false);
+});
+
+test('claudeProcessHasSignature: needs claude on the same line, a signature, and a parseable age', () => {
+  assert.equal(claudeProcessHasSignature(`   00:10 vim notes.txt ${SIG_2885}\n`, SIG_2885, 60), false);
+  assert.equal(claudeProcessHasSignature(psWith('00:40', SEED_2885), null, 60), false);
+  assert.equal(claudeProcessHasSignature(`claude ${SIG_2885}\n`, SIG_2885, 60), false, 'no etime column means no proof of age');
+  assert.equal(claudeProcessHasSignature(PS_SAMPLE, SIG_2885), false);
+});
+
+// Wrapper seen once (started marker), then gone from ps; cmux's tag comes up
+// only after the debounce has let the wrapper go. That isolates branch 2b.
+function wrapperGoneThenTag(extra) {
+  return fakeWait({
     seed: SEED_2885,
-    wrapperAliveAt: () => false,
-    tagAliveAt: () => true, seedAliveAt: () => true,
+    wrapperAliveAt: () => false, wrapperStartedAt: () => true,
+    tagAliveAt: t => t >= 15,
+    ...extra,
   });
+}
+
+test('waitForLaunchOutcome: wrapper gone + tag alive + this launch\'s claude alive by seed signature verifies (BRO-2885)', () => {
+  const { res, seedCalls } = wrapperGoneThenTag({ seedAliveAt: () => true });
   assert.equal(res.action, 'ok');
   assert.equal(res.state, STATES.REGISTERED);
+  assert.equal(res.wrapperAlive, false);
   assert.match(res.note, /seed signature/);
   assert.equal(res.seedProcessAlive, true);
-  assert.deepEqual([...new Set(seedCalls)], [seedSignatureOf(SEED_2885)]);
+  assert.deepEqual([...new Set(seedCalls)], [SIG_2885]);
 });
 
 test('waitForLaunchOutcome: seed probe negative keeps the ambiguous fail (BRO-2885)', () => {
-  const { res } = fakeWait({ seed: SEED_2885, wrapperAliveAt: () => false, tagAliveAt: () => true, seedAliveAt: () => false });
+  const { res } = wrapperGoneThenTag({ seedAliveAt: () => false });
   assert.equal(res.action, 'fail');
   assert.equal(res.state, STATES.WRAPPER_GONE_TAG_ALIVE);
 });
 
 test('waitForLaunchOutcome: seed probe throwing keeps the ambiguous fail (BRO-2885)', () => {
-  const { res } = fakeWait({ seed: SEED_2885, wrapperAliveAt: () => false, tagAliveAt: () => true, seedAliveAt: () => { throw new Error('ps wedged'); } });
+  const { res } = wrapperGoneThenTag({ seedAliveAt: () => { throw new Error('ps wedged'); } });
   assert.equal(res.action, 'fail');
   assert.equal(res.state, STATES.WRAPPER_GONE_TAG_ALIVE);
 });
 
-test('waitForLaunchOutcome: seed probe is never asked without a signature, a dead tag, or a live wrapper (BRO-2885)', () => {
-  assert.equal(fakeWait({ seed: 'hi', wrapperAliveAt: () => false, tagAliveAt: () => true, seedAliveAt: () => true }).seedCalls.length, 0);
-  assert.equal(fakeWait({ seed: SEED_2885, wrapperAliveAt: () => false, wrapperStartedAt: t => t >= 5, tagAliveAt: () => false, seedAliveAt: () => true }).seedCalls.length, 0);
+test('waitForLaunchOutcome: a wrapper that never ran is never verified by the seed probe (BRO-2885)', () => {
+  const { res, seedCalls } = fakeWait({ seed: SEED_2885, wrapperAliveAt: () => false, tagAliveAt: () => true, seedAliveAt: () => true });
+  assert.notEqual(res.action, 'ok');
+  assert.equal(res.state, STATES.WRAPPER_GONE_TAG_ALIVE);
+  assert.equal(seedCalls.length, 0);
+});
+
+test('waitForLaunchOutcome: seed probe is never asked without a signature, a live tag, or while the wrapper lives (BRO-2885)', () => {
+  assert.equal(wrapperGoneThenTag({ seed: 'hi', seedAliveAt: () => true }).seedCalls.length, 0);
+  assert.equal(fakeWait({ seed: SEED_2885, wrapperAliveAt: () => false, wrapperStartedAt: () => true, tagAliveAt: () => false, seedAliveAt: () => true }).seedCalls.length, 0);
   const healthy = fakeWait({ seed: SEED_2885, wrapperAliveAt: () => true, tagAliveAt: () => true, seedAliveAt: () => true });
   assert.equal(healthy.res.action, 'ok');
   assert.equal(healthy.seedCalls.length, 0);

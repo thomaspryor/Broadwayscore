@@ -139,7 +139,9 @@ function decideLaunchWait({
   //     When cmux's tag AND a live process carrying this launch's seed
   //     signature both say claude is up, that is the same two-signal rule as
   //     claudeRegistered, just with claude standing in for its wrapper.
-  if (tagAlive && seedProcessAlive) {
+  //     Only for a wrapper that was seen running: one that never ran has no
+  //     claude child to stand in for it.
+  if (tagAlive && seedProcessAlive && wrapperEverSeen) {
     return { action: 'ok', state: STATES.REGISTERED, reason: null,
       note: 'launch wrapper had exited, but claude is alive (matched by its seed signature in the process table)' };
   }

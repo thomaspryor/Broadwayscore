@@ -272,3 +272,9 @@ test('decideLaunchWait: live wrapper path is unchanged by seedProcessAlive', () 
   const d = decideLaunchWait({ wrapperAlive: true, tagAlive: false, seedProcessAlive: true, bootElapsedSec: 10 });
   assert.equal(d.state, STATES.LAUNCHING_SLOW);
 });
+
+test('decideLaunchWait: seedProcessAlive never verifies a wrapper that was never seen', () => {
+  const d = decideLaunchWait({ tagAlive: true, seedProcessAlive: true, wrapperEverSeen: false, elapsedSec: 40 });
+  assert.notEqual(d.action, 'ok');
+  assert.equal(d.state, STATES.WRAPPER_GONE_TAG_ALIVE);
+});
