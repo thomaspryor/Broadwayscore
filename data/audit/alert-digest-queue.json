@@ -1561,5 +1561,36 @@
       }
     ],
     "queuedAt": "2026-12-09T01:04:22.215Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9017-commercial-3",
+    "title": "Landing blocked: rebase red on land/bro-9017-commercial-3",
+    "description": "land.yml did not land land/bro-9017-commercial-3: the rebase gate went red at f3f1a4a389. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-9017-commercial-3 @ f3f1a4a389 (origin/land/bro-9017-commercial-3) → origin/main @ fe07d12295 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ fe07d12295: Rebasing (1/1) error: could not apply f3f1a4a3893... fix(commercial): time-box the EDGAR Form D step and rotate shows weekly (BRO-9017) hint: Resolve all conflicts manually, mark them as resolved with hint: \"gi Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48196535972",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9017-commercial-3"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "f3f1a4a38935ccce7cdd11d0c1b59722adb394c9"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48196535972"
+      }
+    ],
+    "queuedAt": "2026-12-09T01:21:06.078Z"
   }
 ]
