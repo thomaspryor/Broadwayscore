@@ -63,3 +63,12 @@ export function definedCodes(shellText) {
   const all = [...t.matchAll(/\[VE:([A-Z_]+)\]\\?n?/g), ...t.matchAll(/_ve_block\s+["']([A-Z_]+)["']/g)];
   return [...new Set(all.map((m) => m[1]))].filter((c) => !/^(?:X|Y|WTX|TAG|FAKE|HUMAN_TIME_ESTIMATE)$/.test(c));
 }
+
+// CLI: `node scripts/lib/stop-block-tally.mjs` prints the per-code table over the committed retro ledger.
+if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file://').href) {
+  const { readFileSync } = await import('node:fs');
+  const rows = readFileSync(new URL('../../data/audit/session-retro.jsonl', import.meta.url), 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  const t = tally(sampled(rows));
+  console.log(`sessions ${t.sessions}`);
+  for (const r of table(t)) console.log(`${r.code.padEnd(16)} ${String(r.sessions).padStart(4)} ${String(r.pct).padStart(3)}%  ${r.kind}`);
+}
