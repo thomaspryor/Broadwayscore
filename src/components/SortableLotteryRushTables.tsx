@@ -288,8 +288,8 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                     </div>
                   </td>
                   </tr>
-                  {isExpanded && (
-                    <tr className="bg-white/[0.02] border-b border-white/5">
+                  {hasDetails && (
+                  <tr hidden={!isExpanded} className="bg-white/[0.02] border-b border-white/5">
                       <td colSpan={6} className="px-4 py-2">
                         <div className="flex flex-col sm:flex-row gap-2">
                           {lottery && (
@@ -524,8 +524,8 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
                     <ScoreBadge score={score} size="sm" showCrown reviewCount={item.show.criticScore?.reviewCount ?? undefined} />
                   </td>
                   </tr>
-                  {isExpanded && sro && (
-                    <tr className="bg-white/[0.02] border-b border-white/5">
+                  {sro && (
+                    <tr hidden={!isExpanded} className="bg-white/[0.02] border-b border-white/5">
                       <td colSpan={5} className="px-4 py-2">
                         <div className="flex flex-col sm:flex-row gap-2">
                           <div className="flex-1 bg-gray-500/10 border border-white/10 rounded-lg p-3">
@@ -797,8 +797,8 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                     </div>
                   </td>
                   </tr>
-                  {isExpanded && (
-                    <tr className="bg-white/[0.02] border-b border-white/5">
+                  {hasDetails && (
+                  <tr hidden={!isExpanded} className="bg-white/[0.02] border-b border-white/5">
                       <td colSpan={6} className="px-4 py-2">
                         <div className="flex flex-col sm:flex-row gap-2">
                           {rush && (
