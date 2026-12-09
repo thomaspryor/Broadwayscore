@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7842-b",
   "planId": "1f8c3ad4-9432-4842-8b71-fe69f3f42338",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T23:53:25.985Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,19 @@
         "description": "BRO-7842: same url and outlet as london-theatre--unknown.json, which ships; this flagged copy is excluded, so mark it as that file's duplicate."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T03:25:17.144Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "witness-for-the-prosecution-off-west-end-2022/london-theatre--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "witness-for-the-prosecution-off-west-end-2022/london-theatre--will-longman.json duplicateOf: null -> \"london-theatre--unknown.json\""
+    }
+  ],
+  "executedIn": "ci"
 }
