@@ -14,8 +14,9 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   _isBlockingOwnerCopy, _isLiveSameShowCopy, findCrossShowOwners, shouldBlockCrossShowCreate,
-  _resetUrlOwnershipIndex, _setShowsForTest,
+  _resetUrlOwnershipIndex, _setShowsForTest, recordUrlOwner, buildUrlOwnershipIndex,
 } = require('./url-ownership.js');
+const { existingCopyYieldsUrl } = require('./url-cross-production.js');
 
 const URL_ = 'https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/';
 const MUSICAL = {
@@ -82,4 +83,30 @@ test('end to end: index over a real folder lets the correct show create', () => 
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('a wrong_show ensemble rejection that the rebuild excludes does not block either', () => {
+  const ws = { ...rejected(), rejectionReason: 'wrong_show' };
+  assert.equal(_isBlockingOwnerCopy(ws, MUSICAL.id, fp(MUSICAL.id)), false);
+});
+
+test('recordUrlOwner indexes a rejected+excluded create as non-blocking', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7756-'));
+  try {
+    fs.mkdirSync(path.join(dir, MUSICAL.id));
+    buildUrlOwnershipIndex(dir); // empty index for this dir
+    recordUrlOwner(URL_, MUSICAL.id, 'nysr--michael-sommers.json', dir, rejected());
+    const owners = findCrossShowOwners(URL_, PAC.id, dir);
+    assert.equal(owners.length, 1);
+    assert.equal(owners[0].blocking, false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('gather path cousin: existingCopyYieldsUrl yields on a wrong_show rejection unless a person cleared it', () => {
+  const ws = { ...base(), rejectionReason: 'wrong_show' };
+  assert.equal(existingCopyYieldsUrl(ws), true);
+  assert.equal(existingCopyYieldsUrl({ ...ws, wrongShowOverride: true }), false);
+  assert.equal(existingCopyYieldsUrl(base()), false);
 });
