@@ -189,11 +189,12 @@ async function voidFacts(issue, text, deps = {}) {
     }
     // BRO-9085: a hold forked before the shallow window shares no merge base with the deepened main, so every local proof
     // above fails closed and says "not on main" for a change that is. Without a merge base, GitHub's compare decides.
-    if (!settled && shallow) {
+    // Not on the approve path: compare is not bound to the card's signed patch, and a wrong true would drop the owner's yes.
+    if (!settled && shallow && !deps.forceAffirmative) {
       let hasBase = true;
       try { hasBase = Boolean(String(git(['merge-base', 'origin/main', `origin/${hold}`]) || '').trim()); } catch { hasBase = false; }
       if (!hasBase) {
-        try { settled = await stale.staleHoldSettled(hold, { githubApi, netGit, git }); } catch { /* compare unavailable: stays refused */ }
+        try { settled = await stale.staleHoldSettled(hold, { githubApi, netGit, git }); } catch (e) { console.error(`[record-owner-answer] GitHub compare unavailable for ${hold}: ${e && e.message}`); }
         if (settled) return { holdSettled: true, affirmative };
       }
     }

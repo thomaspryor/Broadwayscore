@@ -177,3 +177,20 @@ test('BRO-9085: fallback still refuses when compare says the hold differs from m
   assert.equal(f2.holdSettled, false);
   assert.deepEqual(unused.seen, [], 'merge base present: GitHub is not asked');
 });
+
+// BRO-9085 review: the compare fallback must not run on the approve path (forceAffirmative), where a wrong "settled"
+// would silently turn the owner's yes into a void. Fails with the `!deps.forceAffirmative` guard removed.
+test('BRO-9085: compare fallback is skipped when forceAffirmative is set', async () => {
+  const git = (args) => {
+    if (args[0] === 'rev-parse') return 'true';
+    if (args[0] === 'ls-remote') return `deadbeef\trefs/heads/${HOLD}`;
+    if (args[0] === 'merge-base') throw new Error('no merge base');
+    if (args.includes('ls-tree')) return `100644 blob ${BLOB_A}\tsrc/p.tsx\0`;
+    return '';
+  };
+  const api = compareSays({ ahead_by: 0, files: [] });
+  const localFails = { changeOnMain: () => false, landedSameChange: () => false };
+  const facts = await roa.voidFacts(issueAsked(3600 * 1000), 'yes', { git, githubApi: api.githubApi, forceAffirmative: true, ...localFails });
+  assert.equal(facts.holdSettled, false);
+  assert.deepEqual(api.seen, [], 'approve path: GitHub compare is not consulted');
+});
