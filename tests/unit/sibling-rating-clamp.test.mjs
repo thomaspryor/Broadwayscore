@@ -103,3 +103,55 @@ test('BRO-8245: uncorroborated or non-originalScore percentage twins never bind'
     assert.equal(pick('c.json', rh, Object.keys(f), (n) => f[n] || null), null, JSON.stringify(twin));
   }
 });
+
+// BRO-8245 (Nero, BRO-8754): the Theatre Record copy (named critic, no URL, no rating) is kept; the outlet page copy
+// under the placeholder byline "Time Out" carries the printed 3/5 and is dropped as the same article (URL carried only).
+// The clamp must read that copy's rating, as the audit does through the carried URL.
+{
+  const { textsShareVerbatimPassage, SAME_ARTICLE_MIN_COVERAGE } = require('../../scripts/lib/review-text-identity.js');
+  const words = 'the production at southwark playhouse never quite finds its feet although the leading performance has real swagger and the band plays the score with conviction while the book wanders from rome to the present day without much purpose and the second act loses the thread entirely before a closing number lifts the evening'.split(' ');
+  const text = Array.from({ length: 6 }, (_, i) => words.slice(i).concat(words.slice(0, i)).join(' ')).join('. ');
+  const otherText = text.split(' ').reverse().join(' ');
+  const sameArticle = {
+    outletKey: (o) => String(o || '').toLowerCase(),
+    isPlaceholderByline: (c, o) => String(c).toLowerCase() === 'time out' && String(o).toLowerCase() === 'timeout-london',
+    sameText: textsShareVerbatimPassage,
+    namedMinCoverage: SAME_ARTICLE_MIN_COVERAGE,
+  };
+  const named = { url: null, outletId: 'timeout-london', criticName: 'Andrzej Lukowski', fullText: text, llmScore: { score: 44, confidence: 'high' }, scoreSource: 'llm-v6' };
+  const copy = { url: 'https://www.timeout.com/london/theatre/nero-review', outletId: 'timeout-london', criticName: 'Time Out', fullText: text, originalScore: '3/5', originalScoreSource: 'text-pattern' };
+  const run = (canon, sib) => {
+    const fs2 = { 'named.json': canon, 'copy.json': sib };
+    return siblingRatingForClamp('named.json', canon, Object.keys(fs2), (n) => fs2[n], canonicalizeUrlForDedup, detectBandFromReviewFile, undefined, sameArticle);
+  };
+  test('BRO-8245: placeholder-byline same-article copy binds the kept named copy (Nero 44 -> 3/5 band)', () => {
+    const sib = run(named, copy);
+    assert.equal(sib && sib.file, 'copy.json');
+    const s = getBestScore({ ...named }, { siblingRating: sib }).score;
+    assert.ok(s >= 51 && s <= 70, `clamped ${s}`);
+  });
+  test('BRO-8245: an Unknown-byline same-article copy binds too', () => {
+    assert.ok(run(named, { ...copy, criticName: 'Unknown' }));
+  });
+  test('BRO-8245: different text at the outlet does not bind', () => {
+    assert.equal(run(named, { ...copy, fullText: otherText }), null);
+  });
+  test('BRO-8245: a named second byline binds only when it is the same article (>=90% shared)', () => {
+    assert.ok(run(named, { ...copy, criticName: 'Bob Roe' }), 'identical text under a second name is the same article');
+    const half = text.split(' '); const partial = half.slice(0, Math.floor(half.length / 2)).join(' ') + ' ' + otherText;
+    assert.ok(textsShareVerbatimPassage(partial, text), 'fixture: shares a verbatim passage');
+    assert.equal(run(named, { ...copy, criticName: 'Bob Roe', fullText: partial }), null);
+    assert.ok(run(named, { ...copy, criticName: 'Time Out', fullText: partial }), 'placeholder byline: the shared-passage proof suffices');
+  });
+  test('BRO-8245: another outlet\'s placeholder copy does not bind', () => {
+    assert.equal(run(named, { ...copy, outletId: 'guardian', criticName: 'Unknown' }), null);
+  });
+  test('BRO-8245: a same-text copy under a different article URL does not bind (contaminated text)', () => {
+    const urled = { ...named, url: 'https://www.timeout.com/london/theatre/other-production-review' };
+    assert.equal(run(urled, copy), null);
+    assert.ok(run({ ...named, url: copy.url }, copy), 'same URL still binds');
+  });
+  test('BRO-8245: a flagged copy does not bind', () => {
+    assert.equal(run(named, { ...copy, wrongProduction: true }), null);
+  });
+}

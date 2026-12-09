@@ -43,7 +43,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { getOutletDisplayName, normalizeOutlet: normalizeOutletCanonical, normalizeCritic: normalizeCriticCanonical, generateReviewFilename, isJunkOutlet, loadCriticRegistry, outletOwnsUrlDomain, reviewSlugNamesDifferentShow } = require('./lib/review-normalization');
 const { findGluedBylineTwins } = require('./lib/glued-byline-twin'); // BRO-5104
-const { decideUnknownTwinUrlCarry, decideDuplicateTwinUrlCarry, decidePlaceholderBylineTwin, decideSameArticleNamedTwin } = require('./lib/review-text-identity');
+const { decideUnknownTwinUrlCarry, decideDuplicateTwinUrlCarry, decidePlaceholderBylineTwin, decideSameArticleNamedTwin, textsShareVerbatimPassage, SAME_ARTICLE_MIN_COVERAGE } = require('./lib/review-text-identity');
 const { BLOCKLIST_FILENAME } = require('./lib/poller-blocklist');
 const { parseAgreeingConflictedReview } = require('./lib/conflict-markers');
 // Pre-pass readers (sort metadata, dup-cycle siblings) must see the same
@@ -6074,7 +6074,9 @@ const processShowBody = (showId) => {
 
       // Get best score - returns null if no valid score
       // BRO-6078: no rating of its own -> clamp against the same-URL twin's rating.
-      const siblingRating = siblingRatingForClamp(file, data, allJsonFiles, _loadDupCycleSibling, canonicalizeUrlForDedup, detectBandFromReviewFile, areSameCriticFuzzy);
+      // BRO-8245: also the placeholder/Unknown copy the dedup above drops (same proof: outlet + verbatim text).
+      const siblingRating = siblingRatingForClamp(file, data, allJsonFiles, _loadDupCycleSibling, canonicalizeUrlForDedup, detectBandFromReviewFile, areSameCriticFuzzy,
+        { outletKey: normalizeOutletCanonical, isPlaceholderByline: isPlaceholderBylineFor, sameText: textsShareVerbatimPassage, namedMinCoverage: SAME_ARTICLE_MIN_COVERAGE });
       const scoreResult = getBestScore(data, siblingRating);
 
       if (scoreResult === null) {

@@ -48,7 +48,29 @@ function ownRatingOnly(d) {
   return rest;
 }
 
-function siblingRatingForClamp(file, data, siblingFiles, load, canonicalUrl, detectBand, sameCriticFuzzy) {
+/**
+ * BRO-8245 (Nero, BRO-8754): the rebuild drops a placeholder-byline ("Time Out") or Unknown copy of the article a
+ * person-bylined file already holds (decidePlaceholderBylineTwin / decideUnknownTwinUrlCarry: same outlet, verbatim
+ * shared text) and carries ONLY its URL onto the kept copy. No duplicateOf link and no shared URL, so the clamp never
+ * saw that copy's printed rating while the audit joins it through the carried URL. Same proof, same binding.
+ * The within-show duplicate drop (identical text under a second name) carries only the URL too, so a named byline
+ * binds when the texts are the same article (`namedMinCoverage`). Predicates are injected so this stays pure.
+ */
+function sameArticleCopy(data, d, sameArticle, canonicalUrl) {
+  if (!sameArticle || !d.fullText || !data.fullText) return false;
+  // Two different article URLs are two articles: a shared text there is a contaminated file, not a twin (The Crucible
+  // 2016's Stage file holds the Globe review's text). The rebuild carries a URL only onto a URL-less kept copy.
+  if (data.url && d.url && canonicalUrl(data.url) !== canonicalUrl(d.url)) return false;
+  const { outletKey, isPlaceholderByline, sameText } = sameArticle;
+  if (!outletKey || outletKey(d.outletId || d.outlet) !== outletKey(data.outletId || data.outlet)) return false;
+  if (unknownCritic(data.criticName)) return false; // the kept copy is the person-bylined one
+  if (unknownCritic(d.criticName) || isPlaceholderByline(d.criticName, d.outletId || d.outlet)) return sameText(d.fullText, data.fullText);
+  // A second named byline: only the same article (the within-show duplicate / same-article-named-twin drops, >=90% of
+  // the shorter text). Two critics' reviews of one show share quotes and synopsis, never most of their prose.
+  return !!sameArticle.namedMinCoverage && sameText(d.fullText, data.fullText, { minCoverage: sameArticle.namedMinCoverage });
+}
+
+function siblingRatingForClamp(file, data, siblingFiles, load, canonicalUrl, detectBand, sameCriticFuzzy, sameArticle) {
   if (!data || ownRatingField(data) !== null || typeof data.originalScore === 'number') return null;
   if ((data.url && /tickets?-and-information|\/tickets\b/i.test(data.url)) || data.originalScoreCleared) return null;
   // BRO-5927: a URL-less canonical (Theatre Record ingest) publishes under the URL its duplicate twin carries
@@ -58,11 +80,14 @@ function siblingRatingForClamp(file, data, siblingFiles, load, canonicalUrl, det
   for (const name of siblingFiles) {
     if (name === file) continue;
     const d = load(name);
-    if (!d || !d.url) continue;
-    if (url ? canonicalUrl(d.url) !== url : !urlLessTwin(file, data, d, sameCriticFuzzy)) continue;
-    if (/tickets?-and-information|\/tickets\b/i.test(d.url)) continue;
+    if (!d) continue;
     if (d.wrongShow || d.wrongProduction || d.isRoundupArticle || d.originalScoreCleared) continue;
-    if (!isTwin(file, data, name, d, sameCriticFuzzy)) continue;
+    if (d.url && /tickets?-and-information|\/tickets\b/i.test(d.url)) continue;
+    if (!sameArticleCopy(data, d, sameArticle, canonicalUrl)) {
+      if (!d.url) continue;
+      if (url ? canonicalUrl(d.url) !== url : !urlLessTwin(file, data, d, sameCriticFuzzy)) continue;
+      if (!isTwin(file, data, name, d, sameCriticFuzzy)) continue;
+    }
     const rating = ownRatingField(d);
     // BRO-8245: no blanket percentage skip. detectBand on the donor's own record decides (highReliability); the audit's
     // predicate (published-score-star-band) bands a corroborated percentage (Reviews Hub 100% = 95-100), so skipping it
