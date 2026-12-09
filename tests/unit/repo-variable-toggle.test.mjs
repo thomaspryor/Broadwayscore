@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -41,10 +41,10 @@ test('workflow validates in the shell before any write, and a refusal fails the 
   assert.match(yml, /runs-budget-ok:/);
 });
 
-test('concurrency groups match the legacy flag workflows so old and new writers serialize', () => {
+test('concurrency groups keep the three flag names and the legacy workflows are gone', () => {
   for (const g of ['freeze-clock-flag', 'land-press-hold-flag', 'show-refresh-skip-flag']) {
     assert.ok(yml.includes(`'${g}'`), g);
-    assert.match(readFileSync(new URL(`../../.github/workflows/${g}.yml`, import.meta.url), 'utf8'), new RegExp(`group: ${g}`));
+    assert.ok(!existsSync(new URL(`../../.github/workflows/${g}.yml`, import.meta.url)), `${g}.yml should be deleted`);
   }
 });
 
