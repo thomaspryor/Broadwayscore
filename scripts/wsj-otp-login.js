@@ -189,14 +189,8 @@ async function main() {
     timezoneId: 'America/New_York',
   };
 
-  let context;
-  try {
-    context = await chromium.launchPersistentContext(claimProfile(), { ...launchOpts, channel: 'chrome' });
-    console.log('  -> using installed Google Chrome (channel: chrome)');
-  } catch (err) {
-    console.log(`  -> real Chrome unavailable (${err.message.split('\n')[0]}); falling back to bundled chromium`);
-    context = await chromium.launchPersistentContext(PROFILE_DIR, launchOpts);
-  }
+  // BRO-8870: claim first; EPROFILEBUSY aborts instead of relaunching unlocked.
+  const context = await require('./lib/wsj-launch-context').launchWsjContext({ chromium, claim: claimProfile, launchOpts });
 
   const page = context.pages()[0] || (await context.newPage());
 

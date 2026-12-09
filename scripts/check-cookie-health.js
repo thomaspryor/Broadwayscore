@@ -27,7 +27,7 @@ const { extractArticleTextFromUrl } = require('./lib/article-extractor');
 const { checkWsjOtpFreshness } = require('./lib/wsj-otp-freshness');
 const { routeCookieAlerts } = require('./lib/cookie-expiry-alert');
 const { COOKIE_PROBES, classifyWalledProbe } = require('./lib/cookie-probes');
-const { RENEW_OUTLETS } = require('./lib/cookie-renew');
+const { RENEW_OUTLETS, renewConfirmedUnix, loadState: loadRenewState } = require('./lib/cookie-renew');
 const { recordSbCall, recordBdCall, sbBilledCredits } = require('./lib/provider-telemetry');
 
 // --- Outlet Configuration ---
@@ -371,6 +371,11 @@ function checkAuthExpiry(cookies, authCookieNames, fileKey = null) {
 
 // --- Staleness check (extraction-time-based, independent of cookie expiry) ---
 
+// Same file renew-cookies.js writes (COOKIE_RENEW_STATE_PATH: tests only).
+function renewStatePath() {
+  return process.env.COOKIE_RENEW_STATE_PATH || path.join(COOKIE_DIR, '_renew-state.json');
+}
+
 function checkStaleness(fileKey) {
   const meta = loadCookieMeta(fileKey);
   if (!meta) {
@@ -384,6 +389,12 @@ function checkStaleness(fileKey) {
     if (Number.isFinite(parsed)) extractedUnix = parsed;
   }
   if (!extractedUnix) return { status: 'pass', message: '', staleDays: null };
+
+  // BRO-8870: a renewal that confirmed the session logged in is as good as a
+  // fresh extraction (it does not re-extract). Only trusted when the renewal
+  // state file exists on this machine; CI has none and behaves as before.
+  const confirmed = renewConfirmedUnix(fileKey, loadRenewState(renewStatePath()));
+  if (confirmed !== null && confirmed <= now + 86400 && confirmed > extractedUnix) extractedUnix = confirmed;
 
   // Clock-skew / corrupt-meta guard: a future timestamp means the sidecar
   // is wrong (or this machine's clock is). Don't silently pass — flag it.
@@ -1126,4 +1137,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { CRITICAL_OUTLETS, unverifiableLiveResult, checkLiveAccessBrowser, browserProbeToResult, browserProbeAvailable, checkAuthExpiry, walledVerdictToResult, checkLiveAccessWalledPlain, withBodyCheck, walledProbeArgs, walledVerdict };
+module.exports = { checkStaleness, CRITICAL_OUTLETS, unverifiableLiveResult, checkLiveAccessBrowser, browserProbeToResult, browserProbeAvailable, checkAuthExpiry, walledVerdictToResult, checkLiveAccessWalledPlain, withBodyCheck, walledProbeArgs, walledVerdict };
