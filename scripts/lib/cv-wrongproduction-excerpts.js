@@ -53,5 +53,5 @@ function main(argv) {
   return problems ? 1 : 0;
 }
 
-if (require.main === module) process.exit(main(process.argv.slice(2)));
+if (require.main === module) require('./exit-flushed').exitFlushed(main(process.argv.slice(2)));
 module.exports = { snippets };
