@@ -382,7 +382,8 @@ function flatSectionReport(text, showTitle, { aliases = [], knownTitles = [] } =
   const defs = [{ key: targetKey, variants: tv }];
   const seen = new Set([targetKey]);
   for (const t of knownTitles) { const key = norm(t); const w = flatTitleWords(t); if (key && w && !seen.has(key)) { seen.add(key); defs.push({ key, variants: [w] }); } }
-  return { footers: ends.length, targetVariants: tv.map((v) => v.join(' ')), sections: secs.map((sec) => {
+  return { footers: ends.length, targetVariants: tv.map((v) => v.join(' ')), sections: secs.map((rawSec, secIdx) => {
+    const sec = flatSectionBody(rawSec, defs, secIdx); // the same body the owner check reads
     const found = flatMentions(sec, defs); const counts = {};
     for (const x of found) counts[x.key] = (counts[x.key] || 0) + 1;
     // BRO-9027: where the target sits (all offsets), a 60-char snippet at its first mention, and the section's first
