@@ -24,6 +24,7 @@
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
+const { filterToLiveShowIds, loadLiveShowIds } = require('./lib/live-show-ids');
 
 const ROOT = path.join(__dirname, '..');
 const BATCHES_PATH = path.join(ROOT, 'scripts', 'backfill-batches.json');
@@ -43,6 +44,31 @@ function nextBackfillSlice(all, cursor, count) {
   let after = next + n;
   if (after >= list.length) { after -= list.length; cycle += 1; }
   return { shows, next: after, cycle };
+}
+
+/**
+ * Pure (BRO-6866): like nextBackfillSlice, but drops ids that shows.json no
+ * longer has (renamed or removed shows). gather-reviews fails a single-show
+ * shard red for an unknown id (BRO-8502), and backfill-batches.json is static,
+ * so every rename used to turn into a daily red run. A window that is entirely
+ * stale is skipped so the cursor moves past it; at most one full pass is made.
+ * liveIds null (no shows.json) or below the plausibility floor filters nothing.
+ */
+function pickLiveBackfillSlice(all, cursor, count, liveIds) {
+  const total = new Set((all || []).filter(Boolean)).size;
+  let cur = cursor || {};
+  const dropped = [];
+  let scanned = 0;
+  for (;;) {
+    const slice = nextBackfillSlice(all, cur, count);
+    const { kept, dropped: gone } = filterToLiveShowIds(slice.shows, liveIds);
+    dropped.push(...gone);
+    scanned += slice.shows.length;
+    if (kept.length > 0 || slice.shows.length === 0 || scanned >= total) {
+      return { shows: kept, dropped: [...new Set(dropped)], next: slice.next, cycle: slice.cycle };
+    }
+    cur = { next: slice.next, cycle: slice.cycle };
+  }
 }
 
 const DAY = 86400000;
@@ -125,7 +151,10 @@ function main() {
     if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'shows=\nfirst=\n');
     return;
   }
-  const { shows, next, cycle } = nextBackfillSlice(all, cursor, count);
+  const liveIds = loadLiveShowIds(path.join(ROOT, 'data', 'shows.json'));
+  if (!liveIds) console.log('::warning::historical-backfill: data/shows.json not found, so stale ids are not filtered (BRO-6866)');
+  const { shows, dropped, next, cycle } = pickLiveBackfillSlice(all, cursor, count, liveIds);
+  if (dropped.length) console.log(`Skipped ${dropped.length} id(s) no longer in shows.json (renamed or removed; prune them from scripts/backfill-batches.json): ${dropped.join(',')}`);
   const from = (next - shows.length + all.length) % all.length;
   console.log(`Historical backfill: ${shows.length} show(s) from position ${from} of ${all.length} (cycle ${cycle}); next position ${next}`);
   console.log(shows.join(','));
@@ -143,4 +172,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { nextBackfillSlice, measureYield, alreadyRanToday, DEFAULT_COUNT };
+module.exports = { nextBackfillSlice, pickLiveBackfillSlice, measureYield, alreadyRanToday, DEFAULT_COUNT };
