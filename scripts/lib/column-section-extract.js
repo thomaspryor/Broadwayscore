@@ -318,6 +318,29 @@ function isolateFlatColumnSection(text, showTitle, { aliases = [], knownTitles =
   return { action: 'isolated', text: out, sectionCount: sections.length };
 }
 
+
+/** BRO-9027 read-only diagnostic: how the flat path splits a page and who owns each section (keys and offsets only). */
+function flatSectionReport(text, showTitle, { aliases = [], knownTitles = [] } = {}) {
+  const str = String(text || '');
+  const ends = []; let m; SECTION_FOOTER.lastIndex = 0;
+  while ((m = SECTION_FOOTER.exec(str)) !== null) ends.push(m.index + m[0].length);
+  const secs = []; let start = 0;
+  for (const e of ends) { secs.push(str.slice(start, e).trim()); start = e; }
+  const tail = str.slice(start).trim();
+  if (tail) { if (secs.length) secs[secs.length - 1] += ` ${tail}`; else secs.push(tail); }
+  const targetKey = norm(showTitle);
+  const tv = [showTitle, ...aliases].map(flatTitleWords).filter(Boolean);
+  const defs = [{ key: targetKey, variants: tv }];
+  const seen = new Set([targetKey]);
+  for (const t of knownTitles) { const key = norm(t); const w = flatTitleWords(t); if (key && w && !seen.has(key)) { seen.add(key); defs.push({ key, variants: [w] }); } }
+  return { footers: ends.length, targetVariants: tv.map((v) => v.join(' ')), sections: secs.map((sec) => {
+    const found = flatMentions(sec, defs); const counts = {};
+    for (const x of found) counts[x.key] = (counts[x.key] || 0) + 1;
+    return { words: wordCount(sec), head: sec.slice(0, 50).replace(/\s+/g, ' '), counts,
+      window: found.filter((x) => x.pos <= FLAT_OWNER_CHARS).sort((a, b) => a.pos - b.pos).map((x) => `${x.key}@${x.pos}`) };
+  }) };
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // When the isolation runs (BRO-6880 v2). Title-based sectioning is a heuristic: run over every stored Washington Post
 // text it cut or refused ~70 of 393 single-show reviews (everyday-word titles open fake sections). So it never runs on
@@ -391,6 +414,6 @@ function scoreTimeColumnSection({ url, text, show, allShows = [], aliases = [] }
 }
 
 module.exports = {
-  COLUMN_POST_HOSTS, SCORE_COLUMN_HOSTS, MIN_SCORE_COLUMN_SECTIONS, scoreTimeColumnSection, knownTitleVariants, isColumnPostUrl, isolateColumnSection, countOtherCriticAttributions, isolateFlatColumnSection, splitSentences,
+  COLUMN_POST_HOSTS, SCORE_COLUMN_HOSTS, MIN_SCORE_COLUMN_SECTIONS, scoreTimeColumnSection, knownTitleVariants, isColumnPostUrl, isolateColumnSection, countOtherCriticAttributions, isolateFlatColumnSection, splitSentences, flatSectionReport,
   isMultiShowRejection, columnSectionAfterRoundupRejection,
 };

@@ -6,7 +6,7 @@
 // Cloud use: node scripts/cloud-run-script.js --review-texts scripts/lib/column-section-diagnose.js <showId...>
 const fs = require('fs');
 const path = require('path');
-const { scoreTimeColumnSection, knownTitleVariants } = require('./column-section-extract');
+const { scoreTimeColumnSection, knownTitleVariants, flatSectionReport } = require('./column-section-extract');
 const { normSectionText } = require('./multi-show-section-extract');
 const { nearbyShowTitles } = require('./opening-night-lane/lane-guards');
 const { exitFlushed } = require('./exit-flushed');
@@ -57,6 +57,11 @@ function main(argv) {
       console.log(`## ${id}/${f} title="${show.title}" chars=${text.length} => ${r.isolated ? 'isolated' : r.reason}`);
       const dg = diagnose(text, show, allShows);
       console.log(`   paragraphs=${dg.paragraphs} flatSinglePath=${dg.flat} nearbyKnownTitles=${dg.knownCount}`);
+      if (dg.flat) {
+        const rep = flatSectionReport(text, show.title, { knownTitles: nearbyShowTitles(show, allShows, { raw: true }) });
+        console.log(`   flat: footers=${rep.footers} targetVariants=${JSON.stringify(rep.targetVariants)}`);
+        rep.sections.forEach((sc, i) => console.log(`   sec${i} w=${sc.words} window=${JSON.stringify(sc.window)} counts=${JSON.stringify(sc.counts)} :: ${sc.head}`));
+      }
       for (const l of dg.lines) if (l.names.length) console.log(`   [${l.i}] w=${l.words} opener=${JSON.stringify(l.atOpening)} names=${JSON.stringify(l.names)} :: ${l.head}`);
     }
   }
