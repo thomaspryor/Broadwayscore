@@ -263,3 +263,18 @@ test('browse-menu facet headings are not bylines', () => {
   // The facet heading must not mask a later real byline.
   assert.equal(extractByline('<h5>By Region</h5><p class="byline">By Jim Farber</p>'), 'Jim Farber');
 });
+
+// BRO-7477: The Recs signs "The Recs RDC - Randall David Cook" in author meta and JSON-LD. The reader
+// must return the name, and must NOT invent one from an initials-only signature ("The Recs JDH").
+test('The Recs: "The Recs RDC - Name" author meta yields the name', () => {
+  const html = '<html><head><meta name="author" content="The Recs RDC - Randall David Cook"></head><body></body></html>';
+  assert.equal(extractAuthorFromHtml(html, '', { url: 'https://therecs.co.uk/proof/' }), 'Randall David Cook');
+});
+test('The Recs: JSON-LD author "The Recs EG - Erik Gunther" yields the name', () => {
+  const html = '<script type="application/ld+json">{"author":{"name":"The Recs EG - Erik Gunther"}}</script>';
+  assert.equal(extractAuthorFromHtml(html, '', { url: 'https://therecs.co.uk/x/' }), 'Erik Gunther');
+});
+test('The Recs: initials-only signature names nobody', () => {
+  const html = '<meta name="author" content="The Recs JDH"><script type="application/ld+json">{"author":{"name":"The Recs JDH"}}</script>';
+  assert.equal(extractAuthorFromHtml(html, '', { url: 'https://therecs.co.uk/x/' }), null);
+});
