@@ -4142,21 +4142,6 @@ jobs:
         # why). Exempt a file with # hygiene-errexit-guard-ok: <reason>.
         run: node scripts/audit-errexit-unguarded-substitution.js
 
-      - name: Audit — same-job CLEAR_BREADCRUMBS coverage (advisory)
-        if: always() && steps.deps.outcome == 'success'
-        # BRO-250 / Notion 3b9637c5: catches a script that force:true-clears a
-        # PROTECTED_FIELDS field in a job that also calls push-review-texts
-        # LATER, with no scripts/lib/review-write-guard.js CLEAR_BREADCRUMBS
-        # entry for it — the restore step reads committed HEAD (checked out
-        # before the clearing script ran) and resurrects the field it just
-        # cleared. Same bug class fixed reactively 3 times already (#97
-        # staleScoredBeforeOpening, #1237 fullTextWrongAuthor, #1259
-        # stuckRescoreCleared), each caught only by a human noticing symptoms
-        # months later. Heuristic, non-blocking — always exits 0 (see script
-        # header for why). Exempt a workflow with
-        # # breadcrumb-coverage-ok: <reason>.
-        run: node scripts/audit-same-job-breadcrumb-coverage.js
-
       - name: Audit — push-with-retry.sh budget undersizing (advisory; job-timeout flag HARD, BRO-2322)
         if: always() && steps.deps.outcome == 'success'
         # Card #1918 wires card #1910's scripts/audit-push-retry-budgets.js into

@@ -120,7 +120,7 @@ test('CLI: check reads a saved get_session result; watch validates its arguments
 
 // ─── End to end through the real Stop hook ───────────────────────────────────
 const HOOK = path.join(REPO, '.claude', 'hooks', 'verify-edits.sh');
-const OTHER_GATES_OFF = { LOOSEENDS_GATE_DISABLE: '1', PASSIVEOFFER_GATE_DISABLE: '1', WAKELESS_GATE_DISABLE: '1',
+const OTHER_GATES_OFF = { LOOSEENDS_GATE_DISABLE: '1', WAKELESS_GATE_DISABLE: '1',
   CLEARCLOSE_GATE_DISABLE: '1', BOARD_GATE_DISABLED: '1', SHIP_CHECK_COVERAGE_DISABLE: '1' };
 
 function runHook(firstPrompt, calls, closing, env = {}) {
