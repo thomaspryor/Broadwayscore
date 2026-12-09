@@ -37,7 +37,7 @@ function button(href, label, primary) {
  * secret: signing secret. Returns { subject, html, tokenHash }.
  */
 function buildDecisionEmail({ decision, description, related = [], secret, now = Date.now(), baseUrl = BASE_URL, reminder = false, sessionUrl = null }) {
-  const seeHtml = contextLinksHtml({ decision, links: mockupLinks(description, ...related) }) + talkHtml(sessionUrl);
+  const seeHtml = contextLinksHtml({ decision, links: mockupLinks(description, ...related) }) + talkHtml(sessionUrl, decision);
   const hash = questionHash(decision.question || decision.title);
   const token = signToken({ id: decision.identifier, hash, secret, now });
   const block = parseDecisionBlock(description);
@@ -79,11 +79,26 @@ ${button(answerUrl(token, 'own', baseUrl), 'Reply in my own words', false)}
 // BRO-8282: how the owner can talk to the session that asked, plus a plain line on the answer paths.
 // One definition of a valid session URL, shared with the digest cards (BRO-8921).
 const SESSION_URL_OK = { test: (url) => require('./owner-decision-session-link.js').isSessionUrl(url) };
-function talkHtml(sessionUrl) {
-  const ok = Boolean(sessionUrl) && SESSION_URL_OK.test(sessionUrl);
-  const link = ok
-    ? `<p style="margin:0 0 10px;font-size:14px;"><a href="${esc(sessionUrl)}" style="color:#1a1208;font-weight:600;">Talk to the Claude session that asked</a> (opens the chat; type your question there)</p>` : '';
-  return `${link}${ok ? '<p style="margin:0 0 12px;color:#666;font-size:14px;">Your button answer goes to the card and a fresh Claude picks it up within minutes. To chat about it first, open the session.</p>' : ''}`;
+// BRO-9074: every decision email links to Claude. The asking session when it is still live, else a new
+// chat already briefed on the card (the owner reads and asks in Claude, never in Linear).
+function chatOf(sessionUrl, decision) {
+  const m = require('./owner-decision-session-link.js');
+  const url = m.chatUrlFor({ ...(decision || {}), sessionUrl });
+  return url && m.isChatUrl(url) ? { url, live: m.isSessionUrl(url) } : null;
+}
+function talkHtml(sessionUrl, decision = null) {
+  const chat = chatOf(sessionUrl, decision);
+  if (!chat) return '';
+  const label = chat.live ? 'Talk to the Claude session that asked' : 'Chat with Claude about this';
+  const note = chat.live ? 'opens the chat; type your question there' : 'opens a Claude chat with the question typed in; tap send, then ask anything';
+  return `<p style="margin:0 0 10px;font-size:14px;"><a href="${esc(chat.url)}" style="color:#1a1208;font-weight:600;">${label}</a> (${note})</p>`
+    + '<p style="margin:0 0 12px;color:#666;font-size:14px;">Your button answer goes to the card and a fresh Claude picks it up within minutes. To talk it through first, use the Claude chat link.</p>';
+}
+function talkLine(d, { inline = false } = {}) {
+  const chat = chatOf(d.sessionUrl, d);
+  if (!chat) return '';
+  if (inline) return ` (<a href="${esc(chat.url)}" style="color:#1a1208;">${chat.live ? 'talk to the session that asked' : 'chat with Claude about this'}</a>)`;
+  return `<div style="margin:6px 0 0;font-size:14px;"><a href="${esc(chat.url)}" style="color:#1a1208;">${chat.live ? 'Talk to the Claude session that asked' : 'Chat with Claude about this'}</a></div>`;
 }
 
 // BRO-8199: the plain-words background ("A star deal is ...") right under the question.
@@ -117,7 +132,7 @@ function clarityHold({ question, description }) {
 function contextLinksHtml({ decision, links }) {
   // Gold and labelled "opens a picture" so it never reads as an answer button.
   const shots = (links || []).map((u, i) => `<a href="${esc(u)}" style="display:block;text-align:center;text-decoration:none;font-weight:700;font-size:16px;padding:14px 16px;border-radius:10px;border:2px solid #d4a574;background:#fbf4ea;color:#1a1208;margin:8px 0;">${links.length > 1 ? `See the mockups (${i + 1})` : 'See the mockups'} <span style="font-weight:400;font-size:14px;">(opens a picture)</span></a>`).join('');
-  const card = decision && decision.url ? `<p style="margin:4px 0 14px;font-size:15px;"><a href="${esc(decision.url)}" style="color:#1a1208;font-weight:600;">Open the card for the full background</a></p>` : '';
+  const card = decision && decision.url ? `<p style="margin:4px 0 14px;font-size:12px;"><a href="${esc(decision.url)}" style="color:#666;">see the card</a></p>` : '';
   return shots + card;
 }
 
@@ -182,7 +197,7 @@ function buildRoundupEmail({ decisions, secret, now = Date.now(), baseUrl = BASE
   const rows = decisions.map((d) => {
     const hash = questionHash(d.question || d.title);
     const token = signToken({ id: d.identifier, hash, secret, now });
-    const talk = d.sessionUrl && SESSION_URL_OK.test(d.sessionUrl) ? `<div style="margin:6px 0 0;font-size:14px;"><a href="${esc(d.sessionUrl)}" style="color:#1a1208;">Talk to the Claude session that asked</a></div>` : '';
+    const talk = talkLine(d);
     return `<div style="margin:0 0 14px;"><div style="font-weight:600;">${esc(noDash(displayQuestion(d.question || d.title)))}</div>${button(answerUrl(token, 'none', baseUrl), 'Open and answer', true)}${talk}</div>`;
   }).join('');
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -197,7 +212,7 @@ function buildRoundupEmail({ decisions, secret, now = Date.now(), baseUrl = BASE
 function buildBacklogEmail({ decisions, secret, now = Date.now(), baseUrl = BASE_URL }) {
   const n = decisions.length;
   const subject = `${n} ${n === 1 ? 'decision is' : 'decisions are'} waiting on you`;
-  const rows = decisions.slice(0, 25).map((d) => `<li style="margin:0 0 8px;">${esc(noDash(displayQuestion(d.question || d.title)))}${d.sessionUrl && SESSION_URL_OK.test(d.sessionUrl) ? ` (<a href="${esc(d.sessionUrl)}" style="color:#1a1208;">talk to the session that asked</a>)` : ''}</li>`).join('');
+  const rows = decisions.slice(0, 25).map((d) => `<li style="margin:0 0 8px;">${esc(noDash(displayQuestion(d.question || d.title)))}${talkLine(d, { inline: true })}</li>`).join('');
   const more = n > 25 ? `<p style="margin:0 0 14px;color:#666;">And ${n - 25} more on the page.</p>` : '';
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:20px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5;color:#222;"><div style="max-width:520px;margin:0 auto;">

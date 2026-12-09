@@ -14,7 +14,7 @@ const old = '2026-10-01T00:00:00Z';
 const base = { mergedIntoMain: true, tipCommittedAt: old, now };
 
 test('prunes merged throwaway-prefix branches', () => {
-  for (const branch of ['worktree-foo', 'job/abc', 'claude/x', 'bro-123-fix']) {
+  for (const branch of ['worktree-foo', 'job/abc', 'claude/x', 'bro-123-fix', 'parked/claude/x']) {
     assert.equal(decideRemoteBranchPrune({ ...base, branch }).prune, true, branch);
   }
 });

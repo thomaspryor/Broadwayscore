@@ -187,6 +187,16 @@ async function voidFacts(issue, text, deps = {}) {
         if (bound !== false) settled = landedSameChange(`origin/${hold}`, issue.identifier, since, undefined, undefined, { signedPatch: visual.patch || null });
       } catch { /* a second proof only: its failure leaves the Void refused, as before */ }
     }
+    // BRO-9085: a hold forked before the shallow window shares no merge base with the deepened main, so every local proof
+    // above fails closed and says "not on main" for a change that is. Without a merge base, GitHub's compare decides.
+    if (!settled && shallow) {
+      let hasBase = true;
+      try { hasBase = Boolean(String(git(['merge-base', 'origin/main', `origin/${hold}`]) || '').trim()); } catch { hasBase = false; }
+      if (!hasBase) {
+        try { settled = await stale.staleHoldSettled(hold, { githubApi, netGit, git }); } catch { /* compare unavailable: stays refused */ }
+        if (settled) return { holdSettled: true, affirmative };
+      }
+    }
     // windowCapped: the search of main was cut at the CI window, so "not found" may only mean "older than the window".
     const windowCapped = !settled && deepen.length > 0 && va.shallowWindowStart(since) > since - 6 * 3600;
     return windowCapped ? { holdSettled: settled, affirmative, windowCapped } : { holdSettled: settled, affirmative };

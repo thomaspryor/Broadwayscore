@@ -83,9 +83,21 @@ function ratingFields(rating) {
 function aggregatorThumbs(aggregator) {
   const a = aggregator || {};
   const out = {};
-  if (typeof a.bwwThumb === 'string' && a.bwwThumb) out.bwwThumb = a.bwwThumb;
-  if (typeof a.dtliThumb === 'string' && a.dtliThumb) out.dtliThumb = a.dtliThumb;
+  const bww = normalizeThumbValue(a.bwwThumb);
+  const dtli = normalizeThumbValue(a.dtliThumb);
+  if (bww) out.bwwThumb = bww;
+  if (dtli) out.dtliThumb = dtli;
   return out;
+}
+
+// The scorer's normalizeThumb (llm-scoring/input-builder.ts) is case-sensitive and drops values it does not know; the
+// DTLI extractor emits 'UP' / 'DOWN' / 'MEH'. Fold case here and keep only values the scorer accepts.
+const SCORER_THUMBS = new Set(['Up', 'Rave', 'Positive', 'Fresh', 'Flat', 'Mixed', 'Meh', 'Down', 'Pan', 'Negative', 'Rotten']);
+function normalizeThumbValue(v) {
+  if (typeof v !== 'string' || !v.trim()) return null;
+  const t = v.trim();
+  const titled = t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+  return SCORER_THUMBS.has(titled) ? titled : null;
 }
 
 const DEFAULT_RETRY_MS = [30 * 1000, 2 * 60 * 1000, 5 * 60 * 1000, 10 * 60 * 1000];
@@ -206,13 +218,18 @@ function createInlineScoring({
       // candidate exists only for this pass, so an excerpt seen while the score is backing off would otherwise be lost.
       const more = usableExcerpts(candidate.excerpts);
       if (Object.keys(more).length) out.excerpts = { ...(out.excerpts || {}), ...more };
+      if (candidate.aggregatorThumbs) out.aggregator = { ...(out.aggregator || {}), ...candidate.aggregatorThumbs }; // a later sighting fills a verdict the first lacked, and a corrected one replaces it (as discovery's merge does)
       gate('score', key);
       // A teaser the scorer judged, held for an excerpt: with none yet, wait again here, before the runner logs a fetch
       // or pays a scorer call for it (BRO-7159).
       if (teaserVerdict.has(key) && !Object.keys(usableExcerpts(out.excerpts)).length) awaitEvidence('score', key, `scorer rejected the paywall teaser (${teaserVerdict.get(key)})`);
       return out;
     }
-    const aggregator = { ...(candidate.excerpts ? { excerpts: candidate.excerpts } : {}), ...(aggregatorFor(candidate) || {}) };
+    // `aggregatorThumbs` (discovery: the BWW / DTLI verdict printed beside the cited link) is context for the scorer
+    // (bwwThumb / dtliThumb, see aggregatorThumbs below). It is NOT the trust model's `thumb` key: that one stands in for
+    // the score of a review with no text, so setting it here would score a paywalled review off the thumb and skip the
+    // excerpt the scorer reads. aggregatorFor may still supply either.
+    const aggregator = { ...(candidate.excerpts ? { excerpts: candidate.excerpts } : {}), ...(candidate.aggregatorThumbs || {}), ...(aggregatorFor(candidate) || {}) };
     // An aggregator excerpt stands in for the review only on a paywall host (EXCERPT_FALLBACK_HOSTS: WSJ, NYT, Times, ...), where the page
     // will never give the text. On an open site a failed or short fetch is a block or an extractor miss, and a one-line
     // excerpt scored 20 points off the full review (BRO-6872: Talkin' Broadway 71 vs 91, the Independent 42 vs 55, The
@@ -240,6 +257,8 @@ function createInlineScoring({
       awaitingExcerpt.delete(key);
       failures.appendFailure(ledgerDir, { show: show.id, night, reviewKey: key, stage: 'fetch', reason: `${held.why}; ${thumbScore ? 'aggregator score' : 'aggregator excerpt'} arrived, scoring it`, attempt: Math.max(1, (state.get(`fetch:${key}`) || {}).attempts || 0), terminal: false, at: now() });
       const out = { ...fallback('paywall-teaser-held'), outlet: held.outlet, criticName: held.criticName, publishDate: held.publishDate, ...(held.bylineConflict ? { bylineConflict: held.bylineConflict } : {}), ...(held.rating ? { rating: held.rating } : {}) };
+      // thumbs seen when the teaser was first held survive a later pass that no longer carries them; a newer verdict wins
+      if (held.aggregatorThumbs) out.aggregator = { ...held.aggregatorThumbs, ...(out.aggregator || {}) };
       fetched.set(key, out);
       return out;
     }
@@ -265,7 +284,7 @@ function createInlineScoring({
       // existing no-LLM aggregator rating path, including ratings arriving later.
       if (require('../paywall-detector').detectSubscriberPaywall(html, candidate.url).detected) {
         const why = 'subscriber-paywall: publisher requires paid access';
-        if (!thumbScore) return awaitEvidence('fetch', key, why, { why, ...meta, rating });
+        if (!thumbScore) return awaitEvidence('fetch', key, why, { why, ...meta, rating, aggregatorThumbs: candidate.aggregatorThumbs });
         const out = { ...fallback('subscriber-paywall'), ...meta, ...(rating ? { rating } : {}) };
         fetched.set(key, out);
         return out;
@@ -304,7 +323,7 @@ function createInlineScoring({
         const partialOk = !paywallTeaser && text.length >= MIN_SHORT_PARTIAL_CHARS;
         // Retries spent (or the page gives the same length again): a teaser is HELD, never terminal, so an excerpt or rating
         // a roundup prints at +90 minutes still scores it (BRO-7159: the URL went into `seen` and discovery skipped it).
-        if (!partialOk && !canFallBack && paywallTeaser) awaitEvidence('fetch', key, `${why}: a paywall teaser`, { why: `${why}: a paywall teaser`, outlet: meta.outlet, criticName: meta.criticName || null, bylineConflict: meta.bylineConflict || null, publishDate: meta.publishDate || null, rating });
+        if (!partialOk && !canFallBack && paywallTeaser) awaitEvidence('fetch', key, `${why}: a paywall teaser`, { why: `${why}: a paywall teaser`, outlet: meta.outlet, criticName: meta.criticName || null, bylineConflict: meta.bylineConflict || null, publishDate: meta.publishDate || null, rating, aggregatorThumbs: candidate.aggregatorThumbs });
         if (!partialOk && !canFallBack) fail('fetch', key, new Error(`${why}, under the ${MIN_SHORT_PARTIAL_CHARS} a partial copy needs, and no aggregator score or paywall excerpt`), true);
         const using = partialOk ? 'scoring it as a partial copy' : (thumbScore ? 'using the aggregator score' : 'scoring the aggregator excerpt');
         failures.appendFailure(ledgerDir, { show: show.id, night, reviewKey: key, stage: 'fetch', reason: `${why}; ${using}`, attempt, terminal: false, at: now() });

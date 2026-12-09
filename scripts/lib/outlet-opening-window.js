@@ -39,7 +39,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // Theater Scene (cousin, same class): 260 reviews since 2025-06, median day 8, p75 day 15. Its feed reaches back ~18
 // days so the daily run reads it, but up to a day late: The Morbs, Parcel from America, Tristan & Yseult and 2:22 A
 // Ghost Story were all found by the sweep 2.6-6.4 days after press night, past the 0-3 day window.
-const LATE_PUBLISHER_WINDOW_DAYS = { 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14, 'theater-scene': 14 };
+// BRO-9079: The Stage posts late too. Of 447 reviews of shows opened since 2025-06, 79% went up within 3 days of opening,
+// 93% within 10. The Lives of Others (West End, press night 10-29, reviewed 11-02, +4d) fell past the 3-day West End window
+// and the audit sweep found it.
+const LATE_PUBLISHER_WINDOW_DAYS = { thestage: 10, 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14, 'theater-scene': 14 };
 // Markets with a press night. Tours and regional stops have none (BRO-4724).
 const WINDOW_CATEGORIES = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end']);
 const WINDOW_STRATEGIES = new Set(['rss', 'sitemap', 'listing-html', 'wp-api']);

@@ -275,6 +275,12 @@ function buildLaneReview({
   // BRO-7780: the page's structured author is not the byline it prints (the regular pipeline's field, BRO-7745).
   if (bylineConflict && bylineConflict.structured && bylineConflict.visible) review.bylineConflict = { structured: String(bylineConflict.structured), visible: String(bylineConflict.visible) };
   if (aggregator.excerpt) review.showScoreExcerpt = String(aggregator.excerpt);
+  // The aggregator verdicts the scorer was shown as context (BRO-9088), kept on the row as the regular pipeline keeps them
+  // (scrape-bww-reviews.js bwwThumb, re-extract-aggregator-reviews.js dtliThumb), so a score can be audited later.
+  for (const f of ['bwwThumb', 'dtliThumb']) {
+    const v = typeof aggregator[f] === 'string' ? aggregator[f].trim() : '';
+    if (v) review[f] = v.charAt(0).toUpperCase() + v.slice(1).toLowerCase();
+  }
   // Each aggregator's quote in its own review-file field (bwwExcerpt, dtliExcerpt ...): what the scorer reads for a
   // paywalled review, and what the regular pipeline keeps for one.
   for (const [field, text] of Object.entries(excerpts || {})) if (EXCERPT_FIELDS.includes(field) && text) review[field] = String(text);

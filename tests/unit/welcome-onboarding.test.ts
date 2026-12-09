@@ -18,6 +18,7 @@ import {
   welcomeSaveStep,
   welcomeSeenKey,
   welcomeSummary,
+  welcomeTapAction,
   welcomeWriteFor,
   type WelcomeShowSource,
 } from '../../src/lib/welcome-onboarding';
@@ -250,4 +251,23 @@ test('importSourceNames: one list names every import source', () => {
   assert.equal(importSourceNames([{ name: 'Show Score' }]), 'Show Score');
   assert.equal(importSourceNames(), IMPORT_SOURCES.map(s => s.name).join(' or ').replace(/ or (?=.* or )/g, ', '));
   assert.ok(IMPORT_SOURCES.every(s => s.id && s.name && s.hint), 'every source has a card hint for the welcome sheet');
+});
+
+test('welcomeTapAction: a second tap on the poster being rated keeps the pick (BRO-6843)', () => {
+  assert.equal(welcomeTapAction({ picked: false, active: false }), 'pick');
+  assert.equal(welcomeTapAction({ picked: true, active: false }), 'focus');
+  assert.equal(welcomeTapAction({ picked: true, active: true }), 'keep');
+
+  // No input ever maps a tap to removal: the e2e test in welcome-setup.spec.ts
+  // replays the 2026-12-01 session against the real sheet.
+  for (const picked of [true, false]) for (const active of [true, false]) {
+    assert.notEqual(welcomeTapAction({ picked, active }) as string, 'remove');
+  }
+});
+
+test('WelcomeSheet routes poster taps through welcomeTapAction and never removes on tap', () => {
+  const src = readFileSync(join(__dirname, '../../src/components/onboarding/WelcomeSheet.tsx'), 'utf8');
+  const body = src.slice(src.indexOf('const tapPoster'), src.indexOf('const removePick'));
+  assert.match(body, /welcomeTapAction\(/);
+  assert.doesNotMatch(body, /removePick\(/);
 });

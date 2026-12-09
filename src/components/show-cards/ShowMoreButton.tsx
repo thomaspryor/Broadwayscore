@@ -11,6 +11,7 @@ export function ShowMoreButton({
   lessLabel = 'Show less',
   className = '',
   testId,
+  controlsId,
 }: {
   expanded: boolean;
   onToggle: () => void;
@@ -18,12 +19,14 @@ export function ShowMoreButton({
   lessLabel?: string;
   className?: string;
   testId?: string;
+  controlsId?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-expanded={expanded}
+      aria-controls={controlsId}
       data-testid={testId}
       className={`w-full flex items-center justify-center gap-1.5 rounded-lg bg-white/5 hover:bg-white/10 min-h-[44px] py-2.5 text-[13px] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40 ${className}`}
     >

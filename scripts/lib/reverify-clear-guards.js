@@ -38,6 +38,7 @@ const fs = require('fs');
 const path = require('path');
 const { canonicalizeUrlForDedup, isIncludableForRebuild } = require('./review-guards');
 const { normalizeTitle } = require('./title-match');
+const { canRecoverReview } = require('./approved-fix-writer-guards');
 
 /**
  * Contrast cues that mark a quoted title in LLM reasoning as being held up
@@ -431,6 +432,16 @@ function assessClearSafety({ filePath, data, show, result, showTitle, fsImpl }) 
     refusals.push({
       code: 'article-type-not-review',
       detail: `verdict articleType=${articleType} contradicts its clean booleans`,
+    });
+  }
+
+  // GUARD 7 (BRO-9073) — a human-approved wrongShow/wrongProduction fix bound to
+  // this very content is not the verifier's to undo. Without this, the 2026-12-06
+  // sweep cleared an approved wrongProduction (present-laughter-2010/li-herald).
+  if (!canRecoverReview(data)) {
+    refusals.push({
+      code: 'approved-fix-held',
+      detail: 'an approved wrongShow/wrongProduction fix still bound to this content (or _locked) holds the flag; clearing would erase it',
     });
   }
 

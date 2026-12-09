@@ -374,3 +374,16 @@ test('GUARD 2 (BRO-6745 ship-check): unquoted show title after "not" is a mismat
   assert.ok(detectTitleMismatch({ reasoning: '"Hamlet", which is not Proof but rather a different production.', showTitle: 'Proof' }));
   assert.ok(detectTitleMismatch({ reasoning: '"Hamlet"; no doubt it is a different show.', showTitle: 'Proof' }));
 });
+
+test('BRO-9073: GUARD 7 refuses a clear that would erase a bound approved wrongProduction', () => {
+  const { approvedFixBinding } = require(path.join(repoRoot, 'scripts/lib/approved-fix-flag.js'));
+  const data = { url: 'https://example.org/r', fullText: 'A substantive review. '.repeat(40), wrongProduction: true };
+  data.approvedFixes = [{ field: 'wrongProduction', newValue: true, at: '2026-11-30T00:00:00Z', boundTo: approvedFixBinding(data) }];
+  const filePath = path.join(os.tmpdir(), 'nonexistent-show', 'x--y.json');
+  const held = assessClearSafety({ filePath, data, show: null, result: HIGH, showTitle: 'Some Show' });
+  assert.equal(held.safe, false);
+  assert.ok(held.refusals.some(r => r.code === 'approved-fix-held'));
+  data.fullText += ' Changed content.'; // approval no longer describes this content
+  const free = assessClearSafety({ filePath, data, show: null, result: HIGH, showTitle: 'Some Show' });
+  assert.ok(!free.refusals.some(r => r.code === 'approved-fix-held'));
+});

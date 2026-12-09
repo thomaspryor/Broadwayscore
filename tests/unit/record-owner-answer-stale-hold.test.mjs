@@ -138,3 +138,42 @@ test('record-owner-answer.yml: the step that runs the script exports GH_TOKEN', 
   assert.ok(steps.length >= 1, 'no step runs scripts/record-owner-answer.js');
   for (const s of steps) assert.match(String((s.env || {}).GH_TOKEN || ''), /^\$\{\{\s*(github\.token|secrets\.GITHUB_TOKEN)\s*\}\}$/, `step "${s.name}" lacks GH_TOKEN`);
 });
+
+// BRO-9085: a FRESH ask (inside the 2-day window) on a shallow clone whose hold was forked before the shallow window has
+// no merge base with the deepened main. The local proofs fail closed ("not on main") for a change that is on main; GitHub
+// compare must decide instead. With a merge base, the local result stands.
+test('BRO-9085: fresh ask, hold forked outside the shallow window (no merge base) falls back to GitHub compare', async () => {
+  const calls = [];
+  const git = (args) => {
+    calls.push(args);
+    if (args[0] === 'rev-parse') return 'true';
+    if (args[0] === 'ls-remote') return `deadbeef\trefs/heads/${HOLD}`;
+    if (args[0] === 'merge-base') { const e = new Error('no merge base'); e.stderr = 'fatal: no merge base'; throw e; }
+    if (args.includes('ls-tree')) return `100644 blob ${BLOB_A}\tsrc/p.tsx\0`;
+    return '';
+  };
+  const api = compareSays({ ahead_by: 1, files: [{ filename: 'src/p.tsx', status: 'modified', sha: BLOB_A }] });
+  const localFails = { changeOnMain: () => false, landedSameChange: () => false };
+  const facts = await roa.voidFacts(issueAsked(1 * 3600 * 1000), 'never mind', { git, githubApi: api.githubApi, ...localFails });
+  assert.equal(facts.error, undefined);
+  assert.equal(facts.holdSettled, true, 'main already holds the hold\'s file: not "not on main"');
+  assert.deepEqual(api.seen, [`repos/thomaspryor/Broadwayscore/compare/main...${HOLD}`]);
+});
+
+test('BRO-9085: fallback still refuses when compare says the hold differs from main, and is skipped when a merge base exists', async () => {
+  const mk = (base) => (args) => {
+    if (args[0] === 'rev-parse') return 'true';
+    if (args[0] === 'ls-remote') return `deadbeef\trefs/heads/${HOLD}`;
+    if (args[0] === 'merge-base') { if (!base) throw new Error('no merge base'); return 'abc123'; }
+    if (args.includes('ls-tree')) return `100644 blob ${BLOB_B}\tsrc/p.tsx\0`;
+    return '';
+  };
+  const localFails = { changeOnMain: () => false, landedSameChange: () => false };
+  const differs = compareSays({ ahead_by: 2, files: [{ filename: 'src/p.tsx', status: 'modified', sha: BLOB_A }] });
+  const f1 = await roa.voidFacts(issueAsked(3600 * 1000), 'no', { git: mk(false), githubApi: differs.githubApi, ...localFails });
+  assert.equal(f1.holdSettled, false);
+  const unused = compareSays({ ahead_by: 0, files: [] });
+  const f2 = await roa.voidFacts(issueAsked(3600 * 1000), 'no', { git: mk(true), githubApi: unused.githubApi, ...localFails });
+  assert.equal(f2.holdSettled, false);
+  assert.deepEqual(unused.seen, [], 'merge base present: GitHub is not asked');
+});

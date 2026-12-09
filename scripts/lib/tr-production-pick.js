@@ -74,6 +74,18 @@ function windowFit(link, win) {
   return pdf.year >= lo && pdf.year <= hi ? 'in' : 'out';
 }
 
+/** True when a TR result is dated clearly after a closing month index.
+ *  Archive issues get one month of grace: a short run that closes late in a
+ *  month can be reviewed in the next fortnightly issue. */
+function postdatesClosing(link, closeM) {
+  const am = archiveMonth(link);
+  if (am != null) return am > closeM + 1;
+  const pdf = pdfEraDate(link);
+  if (!pdf) return false;
+  if (pdf.month != null) return pdf.month > closeM + PDF_ERA_SLACK_MONTHS;
+  return pdf.year > Math.floor((closeM + PDF_ERA_SLACK_MONTHS) / 12);
+}
+
 /**
  * Press-night window in month indices, or null when the show has no dates.
  * Anchored on the opening (press night) when known, else the first preview.
@@ -112,6 +124,14 @@ function pickTrProduction(titleMatches, show, opts) {
   const { hintVenue = null, isLondonVenue } = opts || {};
   let pool = Array.isArray(titleMatches) ? titleMatches.filter(r => isProductionLink(r.link)) : [];
   const win = pressNightWindow(show || {});
+  // A closed show is reviewed before it closes: a result dated after the
+  // closing month (plus PDF-era slack) is a later production, never this one.
+  // The out-of-window PDF fallback below exists for shows whose stored dates
+  // are a later reopening (Pretty Woman 2021 row, 2020 TR issue), so it only
+  // ever needs EARLIER results. BRO-6268 pilot run 48316224397: the 2012
+  // Palace Singin' in the Rain took the 2021 Sadler's Wells issue (11 reviews).
+  const closeM = show && show.status === 'closed' ? monthIndex(show.closingDate) : null;
+  if (closeM != null && pool.length) pool = pool.filter(r => !postdatesClosing(r.link, closeM));
   if (win && pool.length) {
     const inWindow = pool.filter(r => windowFit(r.link, win) === 'in');
     if (inWindow.length) pool = inWindow;
@@ -148,4 +168,4 @@ function trTitleMatches(trTitle, showTitle) {
   return titlesMatch(trTitle, showTitle) || (/:\s/.test(trTitle) && titlesMatch(trTitle.split(/:\s/)[0], showTitle));
 }
 
-module.exports = { trTitleMatches, pickTrProduction, archiveMonth, pdfEraDate, windowFit, monthIndex, pressNightWindow };
+module.exports = { trTitleMatches, pickTrProduction, archiveMonth, pdfEraDate, windowFit, monthIndex, pressNightWindow, postdatesClosing };

@@ -27,6 +27,7 @@ import {
   welcomeMarketFor,
   welcomeSaveStep,
   welcomeSummary,
+  welcomeTapAction,
   welcomeWriteFor,
   type WelcomeMarket,
   type WelcomeShow,
@@ -160,17 +161,16 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
 
   /**
    * First tap picks a show and opens its star row. Tapping another picked
-   * show moves the star row to it, so every pick can be rated; tapping the
-   * one being rated again removes it (as does Remove in the star row).
+   * show moves the star row to it, so every pick can be rated. Tapping the
+   * one being rated again keeps it (BRO-6843); Remove in the star row removes.
    */
   const tapPoster = (id: string) => {
-    if (!picks.has(id)) {
+    const action = welcomeTapAction({ picked: picks.has(id), active: activeId === id });
+    if (action === 'pick') {
       setPicks(prev => new Map(prev).set(id, null));
       setActiveId(id);
-    } else if (activeId !== id) {
+    } else if (action === 'focus') {
       setActiveId(id);
-    } else {
-      removePick(id);
     }
   };
 
@@ -482,7 +482,7 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
                           onClick={() => !already && tapPoster(show.id)}
                           disabled={already || saving}
                           aria-pressed={picked || already}
-                          aria-label={already ? `${show.title}, already in My Shows` : `${show.title}${picked ? (activeId === show.id ? ', seen, rating now' : ', seen, tap to rate') : ''}`}
+                          aria-label={already ? `${show.title}, already in My Shows` : `${show.title}${picked ? (activeId === show.id ? ', seen, rating now. Use Remove to unpick' : ', seen, tap to rate') : ''}`}
                           className={`relative block w-full aspect-[2/3] rounded-lg overflow-hidden bg-surface-raised border transition ${
                             picked ? `border-brand ring-2 ring-brand${activeId === show.id ? ' ring-offset-2 ring-offset-surface-elevated' : ''}` : 'border-white/10 hover:border-white/20'
                           } ${already ? 'cursor-default' : ''}`}

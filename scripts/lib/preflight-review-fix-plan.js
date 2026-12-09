@@ -118,6 +118,15 @@ function filesChangedByUnreplayed(a) {
 
 function preflight(planPaths, { reviewTextsDir = pickReviewTextsTree(), coreDataDir = pickCoreDataDir(), log = console.log, htmlHandoffPublicKeyPath = htmlHandoff.PUBLIC_KEY_PATH } = {}) {
   log(`  review-texts tree: ${reviewTextsDir}`);
+  // BRO-9060 cousin: a correct plan (oldValue from live data) was reported "current value doesn't match" because this
+  // clone had not been fast-forwarded. Same refresh new-fix-plan does; a failed or unsafe refresh only warns here.
+  if (fs.existsSync(path.join(reviewTextsDir, '.git'))) {
+    try {
+      const fresh = require('./data-clone-refresh').refreshDataClone(path.resolve(__dirname, '..', '..'), { dataRepo: reviewTextsDir, memoize: false });
+      if (fresh.status === 'unknown' || fresh.status === 'unsafe') log(`  warning: review-texts clone not verified current (${fresh.status}: ${fresh.detail}); a mismatch below may be this clone's staleness`);
+      else if (fresh.status === 'fast-forwarded') log('  review-texts clone fast-forwarded to origin/main');
+    } catch (e) { log(`  warning: review-texts clone refresh failed (${e.message})`); }
+  }
   // Loaded lazily, once, and shared across plans so later plans see earlier plans' edits.
   const dataCopies = {};
   const loadData = (file) => {

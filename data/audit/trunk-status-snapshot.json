@@ -1,50 +1,30 @@
 {
-  "generatedAt": "2026-12-08T13:42:53.624Z",
+  "generatedAt": "2026-12-09T16:26:13.127Z",
   "workflow": "test.yml",
   "branch": "main",
-  "latestRunHeadSha": "b9ff842a87b7b72d12a4f5bdc42bb65b9fcd18ba",
-  "state": "RED",
-  "consecutiveFailures": 5,
-  "consecutiveSuccesses": 0,
-  "greenSince": null,
-  "greenForHours": null,
+  "latestRunHeadSha": "acdc8daae30b4dea2a08b0729174e934d3a3e0c4",
+  "state": "GREEN",
+  "consecutiveFailures": 0,
+  "consecutiveSuccesses": 14,
+  "greenSince": "2026-12-09T14:03:13Z",
+  "greenForHours": 2.383368611111111,
   "greenDurationIsFloor": false,
-  "redSince": "2026-12-08T11:46:56Z",
-  "redForHours": 1.9326733333333332,
+  "redSince": null,
+  "redForHours": null,
   "redDurationIsFloor": false,
-  "lastSuccessAt": "2026-12-08T11:37:56Z",
-  "latestFailedRunId": "48063386399",
-  "latestFailedRunUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48063386399",
-  "decidedRuns": 99,
+  "lastSuccessAt": "2026-12-09T15:42:50Z",
+  "latestFailedRunId": null,
+  "latestFailedRunUrl": null,
+  "decidedRuns": 97,
   "verdictLag": {
-    "verdictSha": "b9ff842a87b7b72d12a4f5bdc42bb65b9fcd18ba",
-    "verdictAt": "2026-12-08T12:48:10Z",
-    "verdictAgeHours": 0.9121177777777778,
-    "newerHeads": 1,
-    "runsInFlight": 1,
+    "verdictSha": "acdc8daae30b4dea2a08b0729174e934d3a3e0c4",
+    "verdictAt": "2026-12-09T15:42:50Z",
+    "verdictAgeHours": 0.7230908333333333,
+    "newerHeads": 3,
+    "runsInFlight": 3,
     "lagging": false
   },
-  "failingJobs": [
-    {
-      "name": "E2E Tests",
-      "steps": [
-        "Run E2E tests"
-      ]
-    },
-    {
-      "name": "Test Summary",
-      "steps": [
-        "Check results"
-      ]
-    }
-  ],
-  "failingPaths": [
-    {
-      "path": "tests/e2e/show-hero-score-cards.spec.ts",
-      "job": "E2E Tests",
-      "step": "Run E2E tests",
-      "evidence": "##[error]  1) [chromium] › tests/e2e/show-hero-score-cards.spec.ts:20:9 › hero score cards at 320px › labels and counts stay inside both cards"
-    }
-  ],
-  "topFailingJob": "E2E Tests"
+  "failingJobs": [],
+  "failingPaths": [],
+  "topFailingJob": null
 }

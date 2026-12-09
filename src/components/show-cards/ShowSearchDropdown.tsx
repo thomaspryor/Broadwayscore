@@ -39,9 +39,11 @@ interface ShowSearchDropdownProps {
    *  nothing — for a show in neither the scored nor diary-only catalog
    *  (card 174, Phase 2 of the self-heal loop). Selecting a live result
    *  calls onLiveSelect instead of onSelect (the caller owns writing the
-   *  stub row and injecting it into local state). */
+   *  stub row and injecting it into local state). Resolving to false (or
+   *  rejecting) means the add failed: the row leaves "Adding..." so the
+   *  person can tap it again (BRO-6843). */
   enableLiveLookup?: boolean;
-  onLiveSelect?: (candidate: MezzanineCandidate) => void;
+  onLiveSelect?: (candidate: MezzanineCandidate) => void | boolean | Promise<void | boolean>;
 }
 
 type LiveLookupState = 'idle' | 'searching' | 'results' | 'error' | 'empty';
@@ -71,12 +73,15 @@ export default function ShowSearchDropdown({
   // no built-in guard — track it here so a rapid double-click can't fire the
   // stub-write + add twice (ship-check finding).
   const [addingLiveId, setAddingLiveId] = useState<string | null>(null);
+  // Bumped per add attempt (and when a new query resets it), so a stale
+  // attempt's failure cannot reset a newer one, even for the same show.
+  const addAttemptRef = useRef(0);
 
   // A fresh keystroke invalidates any live-search results shown for the
   // previous query — otherwise "Cocktail Magique" results would linger
   // under a query the user has since edited to something else.
   useEffect(() => {
-    if (query !== liveQueryRef.current) { setLiveState('idle'); setAddingLiveId(null); }
+    if (query !== liveQueryRef.current) { setLiveState('idle'); setAddingLiveId(null); addAttemptRef.current += 1; }
   }, [query]);
 
   const runLiveSearch = async () => {
@@ -218,7 +223,17 @@ export default function ShowSearchDropdown({
           {enableLiveLookup && liveState === 'results' && liveCandidates.map(candidate => (
             <button
               key={candidate.id}
-              onClick={() => { if (addingLiveId) return; setAddingLiveId(candidate.id); onLiveSelect?.(candidate); }}
+              onClick={() => {
+                if (addingLiveId) return;
+                setAddingLiveId(candidate.id);
+                // Clear only if this attempt is still the current one (a stale
+                // promise must not reset a newer add, even of the same show).
+                const attempt = ++addAttemptRef.current;
+                const clearAdding = () => { if (addAttemptRef.current === attempt) setAddingLiveId(null); };
+                Promise.resolve()
+                  .then(() => onLiveSelect?.(candidate))
+                  .then((ok) => { if (ok === false) clearAdding(); }, clearAdding);
+              }}
               disabled={!!addingLiveId}
               className="w-full flex items-center gap-2.5 px-3 py-2 text-left hover:bg-white/5 transition-colors disabled:opacity-50"
             >

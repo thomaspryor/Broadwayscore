@@ -78,7 +78,10 @@ function main() {
   const actions = JSON.parse(fs.readFileSync(file, 'utf8'));
   const runUrl = process.env.GITHUB_SERVER_URL && process.env.GITHUB_RUN_ID
     ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : '';
-  const card = buildCard({ action: actions[0], requestTitle: tArg ? tArg.slice(8) : '', runUrl, actionsFile: file });
+  const list = Array.isArray(actions) ? actions : (actions.actions || (actions.plan && actions.plan.actions) || []);
+  const card = buildCard({ action: list[0], requestTitle: tArg ? tArg.slice(8) : '', runUrl, actionsFile: file });
+  // --dry-run: print the card that would be filed, file nothing (BRO-9062 live check).
+  if (process.argv.includes('--dry-run')) { console.log(`DRY RUN: would file "${card.title}"\n${card.notes}`); process.exit(0); }
   process.exit(fileCard(card));
 }
 

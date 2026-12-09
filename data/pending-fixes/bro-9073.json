@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-9073",
+  "planId": "701d800b-18d7-4e80-9d4d-7595d53f35c1",
+  "status": "applied",
+  "createdAt": "2026-12-09T13:25:21.679Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9073: restore approved wrongProduction on present-laughter-2010/li-herald--elyse-trevers (erased by reverify-stale-cv-promoted sweep)",
+    "steps": [
+      "present-laughter-2010/li-herald--elyse-trevers.json: wrongProduction",
+      "present-laughter-2010/li-herald--elyse-trevers.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "present-laughter-2010/li-herald--elyse-trevers.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "present-laughter-2010/li-herald--elyse-trevers.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "present-laughter-2010/li-herald--elyse-trevers.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Text names only the 2017 production cast (kevin kline, kate burton, cobie smulders), not the 2010 production.",
+        "description": "present-laughter-2010/li-herald--elyse-trevers.json: wrongProductionReason"
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T15:33:24.868Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "present-laughter-2010/li-herald--elyse-trevers.json wrongProduction: null -> true (retracted _previousWrongProductionClear, clearBreadcrumbRetracted, clearBreadcrumbRetractedAt, clearBreadcrumbRetractedFields, wrongProductionOverride, wrongProductionOverrideReason, wrongProductionOverrideSetAt, wrongProductionOverrideSetBy)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "present-laughter-2010/li-herald--elyse-trevers.json wrongProductionReason: null -> \"Text names only the 2017 production cast (kevin kline, kate burton, cobie smulders), not the 2010 production.\""
+    }
+  ],
+  "executedIn": "ci"
+}

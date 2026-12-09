@@ -95,3 +95,25 @@ test('theater-scene is polled and matched at +6 days (BRO-7436 cousin)', () => {
   assert.deepEqual(ow.lateOutletsToPoll(late, { 'theater-scene': { strategy: 'rss', url: 'https://www.theaterscene.net/feed/' } }, {}), ['theater-scene']);
   assert.deepEqual(ow.poolForOutlet('theater-scene', win, late, t).map((s) => s.id), [show.id]);
 });
+
+// BRO-9079: The Stage reviewed The Lives of Others (West End, opened 2026-10-29) on 2026-11-02, day 4, past the 3-day West End
+// window; the audit sweep found it. Reverting thestage in LATE_PUBLISHER_WINDOW_DAYS fails this.
+test('thestage is polled and matched against The Lives of Others at +4 days (BRO-9079)', () => {
+  const lives = [{ id: 'the-lives-of-others-west-end-2026', category: 'west-end', openingDate: '2026-10-29' }];
+  const at = Date.parse('2026-11-02T09:00:00Z');
+  const win = ow.selectWindowShows(lives, at);
+  const late = ow.selectLateWindowShows(lives, at);
+  assert.equal(win.length, 0);
+  assert.deepEqual(ow.lateOutletsToPoll(late, { thestage: { strategy: 'listing-html', url: 'https://www.thestage.co.uk/reviews' } }, {}), ['thestage']);
+  assert.deepEqual(ow.poolForOutlet('thestage', win, late, at).map((s) => s.id), ['the-lives-of-others-west-end-2026']);
+});
+
+// BRO-9079 boundary: The Stage's late window ends after day 10 (93% of its reviews land inside it); day 11 is out.
+test('thestage late pool includes day 10 and drops day 11 (BRO-9079)', () => {
+  const show = [{ id: 'the-lives-of-others-west-end-2026', category: 'west-end', openingDate: '2026-10-29' }];
+  const day10 = Date.parse('2026-11-08T09:00:00Z');
+  const day11 = Date.parse('2026-11-09T12:00:00Z');
+  const ids = (t) => ow.poolForOutlet('thestage', ow.selectWindowShows(show, t), ow.selectLateWindowShows(show, t), t).map((s) => s.id);
+  assert.deepEqual(ids(day10), ['the-lives-of-others-west-end-2026']);
+  assert.deepEqual(ids(day11), []);
+});

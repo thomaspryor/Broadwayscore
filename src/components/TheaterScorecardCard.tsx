@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type JSX } from 'react';
+import { useId, useState, type JSX } from 'react';
 import Link from 'next/link';
 import { ShowMoreButton } from '@/components/show-cards';
 import type { TheaterVenueScores, TheaterAccessibility, TheaterExternalLinks } from '@/lib/data-types';
@@ -124,6 +124,7 @@ export default function TheaterScorecardCard({
   defaultExpanded = false,
 }: TheaterScorecardCardProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const detailsId = useId();
 
   // Feature flag check must live here (client component) — not in the SSR parent
   if (!featureFlags.theaterScorecard) return null;
@@ -163,7 +164,7 @@ export default function TheaterScorecardCard({
         <p className={`text-sm text-gray-300 leading-relaxed mb-3 ${expanded ? '' : 'line-clamp-3 break-words'}`} data-testid="theater-summary">{venueScores.summary}</p>
       )}
 
-      {expanded && (
+      <div id={detailsId} hidden={!expanded}>
         <>
           {/* Score pips */}
           <div className="space-y-2.5 mt-4 mb-4">
@@ -185,10 +186,11 @@ export default function TheaterScorecardCard({
             Venue ratings based on audience reviews from SeatPlan, A View From My Seat, and community feedback.
           </p>
         </>
-      )}
+      </div>
 
       <ShowMoreButton
         expanded={expanded}
+        controlsId={detailsId}
         onToggle={() => setExpanded((v) => !v)}
         moreLabel="Show more"
         className="mt-1 mb-3"

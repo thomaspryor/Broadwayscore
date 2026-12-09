@@ -1,20 +1,20 @@
 {
   "system": "workflow coverage",
-  "status": "pass",
-  "lastChecked": "2026-12-08T13:18:55.634Z",
+  "status": "warn",
+  "lastChecked": "2026-12-09T16:01:51.894Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Workflow coverage: invalid files",
-      "status": "pass",
-      "message": "No workflow shows the invalid-file signature in the last 24h"
+      "status": "warn",
+      "message": "Run list was truncated (page cap or a failed page), so an invalid workflow file could be missed"
     },
     {
       "name": "Workflow coverage: never-run",
       "status": "pass",
-      "message": "No never-run workflows among 337 checked"
+      "message": "No never-run workflows among 336 checked"
     }
   ]
 }
