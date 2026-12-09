@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T14:13:29.537Z",
+  "generatedAt": "2026-12-09T15:01:37.022Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -587,26 +587,26 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 376,
-      "root-cause": 69,
-      "system": 154,
-      "instance": 153,
-      "share": 59.3
+      "total": 385,
+      "root-cause": 72,
+      "system": 157,
+      "instance": 156,
+      "share": 59.5
     },
     "lastWeek": {
-      "total": 269,
-      "root-cause": 43,
-      "system": 135,
-      "instance": 91,
-      "share": 66.2
+      "total": 270,
+      "root-cause": 42,
+      "system": 136,
+      "instance": 92,
+      "share": 65.9
     }
   },
-  "recurringCount": 77,
-  "withRootCause": 77,
+  "recurringCount": 78,
+  "withRootCause": 78,
   "preventions": {
-    "claimed": 19,
+    "claimed": 20,
     "failed": 13,
-    "unclaimed": 91
+    "unclaimed": 95
   },
   "classes": [
     {
@@ -1381,10 +1381,10 @@
       "firstSeen": "2026-10-29T21:00:00.000Z",
       "lastSeen": "2026-12-06T22:00:00.000Z",
       "rootCause": "BRO-9078",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "started",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-09T14:14:22.620Z",
-      "rootCauseStartedAt": null,
+      "rootCauseCreatedAt": "2026-12-09T14:14:21.565Z",
+      "rootCauseStartedAt": "2026-12-09T14:52:26.395Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "all-that-dazzles-uk (all markets)",
@@ -1545,7 +1545,7 @@
       "rootCause": "BRO-9079",
       "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-09T14:14:23.185Z",
+      "rootCauseCreatedAt": "2026-12-09T14:14:22.721Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -3465,6 +3465,36 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "close out batch runnable check",
+      "slug": "close-out-batch-runnable-check",
+      "inWindow": 3,
+      "total": 3,
+      "reasons": [
+        "3 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-29T18:54:52.421Z",
+      "lastSeen": "2026-12-09T14:43:20.688Z",
+      "rootCause": "BRO-9087",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-09T15:02:29.545Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {
+        "2026-12-09": 1,
+        "2026-12-08": 1,
+        "2026-11-29": 1
+      },
+      "example": "Close-out batch: 8 card(s) with no runnable check (2026-12-09)",
+      "instances": [
+        "BRO-8501",
+        "BRO-8975",
+        "BRO-9084"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "data approved drift",
       "slug": "data-approved-drift",
       "inWindow": 3,
@@ -3477,7 +3507,7 @@
       "rootCause": "BRO-9080",
       "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-09T14:14:24.116Z",
+      "rootCauseCreatedAt": "2026-12-09T14:14:23.267Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -4443,6 +4473,18 @@
       "rootCause": "BRO-8127",
       "classKey": "archive coverage 2026q2 2026q3 baseline"
     },
+    "BRO-8501": {
+      "rootCause": "BRO-9087",
+      "classKey": "close out batch runnable check"
+    },
+    "BRO-8975": {
+      "rootCause": "BRO-9087",
+      "classKey": "close out batch runnable check"
+    },
+    "BRO-9084": {
+      "rootCause": "BRO-9087",
+      "classKey": "close out batch runnable check"
+    },
     "BRO-8302": {
       "rootCause": "BRO-9080",
       "classKey": "data approved drift"
@@ -4693,6 +4735,10 @@
     }
   },
   "lastSeenByKey": {
+    "record owner answer void refuses after real land": "2026-12-09T14:52:47.956Z",
+    "record owner answer choice void falsely reports main": "2026-12-09T14:52:39.085Z",
+    "close out batch runnable check": "2026-12-09T14:43:20.688Z",
+    "sync baseline drift": "2026-12-09T14:20:29.552Z",
     "stale production rows from thestage roundups westendtheatre": "2026-12-09T13:50:17.018Z",
     "ran matcher rejects command did run hint why": "2026-12-09T13:38:04.431Z",
     "every open button starts claude chat linear": "2026-12-09T13:36:14.903Z",
@@ -4781,7 +4827,6 @@
     "ship app phone show page update once mac": "2026-12-08T06:11:51.572Z",
     "e2e tests run": "2026-12-08T05:56:11.101Z",
     "auto continue timed out job": "2026-12-08T05:13:03.239Z",
-    "close out batch runnable check": "2026-12-08T05:00:40.468Z",
     "combine two monday scraper cost emails into one": "2026-12-08T04:43:21.590Z",
     "auto triggers must overwrite deliberate non main demo": "2026-12-08T04:12:28.262Z",
     "background jobs land nothing resumes them": "2026-12-08T04:02:42.608Z",
@@ -6075,8 +6120,6 @@
     "daily watch from vercel request logs": "2026-11-09T15:59:29.689Z",
     "broadway lane live timeout must email owner right": "2026-11-09T15:25:22.497Z",
     "retired outlet suffixed critic slugs add redirects": "2026-11-09T15:13:13.847Z",
-    "final dress rehearsal live page watch": "2026-11-09T15:00:02.663Z",
-    "cancel guard press night clock lane live timeout": "2026-11-09T14:18:20.294Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-12-06T22:00:00.000Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-11-24T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-11-24T21:00:00.000Z",
@@ -6354,6 +6397,7 @@
     "chore bump all updates group across directory",
     "christmas carol national tour",
     "clear stale duplicateofcleared notes blocking duplicateof review files",
+    "close out batch runnable check",
     "codex runner landing cards",
     "commercial data pending review",
     "commercial model drift",

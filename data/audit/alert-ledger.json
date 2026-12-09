@@ -271,12 +271,13 @@
       "firstSeen": "2026-07-27T08:00:24.727Z",
       "incidentOpenedAt": "2026-11-21T09:56:56.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:30.511Z",
+      "lastSeen": "2026-12-09T15:07:27.763Z",
       "lastNotifiedAt": "2026-12-09T14:20:30.511Z",
       "lastSurfacedAt": "2026-12-09T14:20:30.511Z",
       "notifyCount": 15,
       "cardId": null,
-      "linearIdentifier": "BRO-8246"
+      "linearIdentifier": "BRO-8246",
+      "silentRefires": 1
     },
     "health-check:Credits: ScrapingBee": {
       "status": "resolved",
@@ -1059,21 +1060,19 @@
       "resolvedAt": "2026-11-25T05:08:36.068Z"
     },
     "test-yml:main-streak": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
-      "requestedDisposition": "human",
-      "title": "Main test.yml red — no confirmed-green run in 18.9h",
+      "title": "Main test.yml red — no confirmed-green run in 2.3h",
       "firstSeen": "2026-08-12T22:51:32.068Z",
-      "incidentOpenedAt": "2026-11-07T08:49:26.705Z",
-      "lastSeen": "2026-11-07T08:49:26.705Z",
-      "lastNotifiedAt": "2026-11-07T08:49:26.705Z",
-      "lastSurfacedAt": "2026-11-07T08:49:26.705Z",
-      "notifyCount": 77,
+      "incidentOpenedAt": "2026-12-09T15:05:20.972Z",
+      "lastSeen": "2026-12-09T15:05:20.972Z",
+      "lastNotifiedAt": "2026-12-09T15:05:20.972Z",
+      "lastSurfacedAt": "2026-12-09T15:05:20.972Z",
+      "notifyCount": 78,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 76,
-      "sweptTracker": "BRO-6812",
-      "resolvedAt": "2026-11-07T13:27:23.876Z"
+      "sweptTracker": "BRO-6812"
     },
     "opening-night-placeholder-synopsis-anansi-the-spider-west-end-2026": {
       "status": "resolved",
@@ -2309,12 +2308,13 @@
       "firstSeen": "2026-08-30T12:17:23.237Z",
       "incidentOpenedAt": "2026-12-09T14:20:30.676Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:30.676Z",
+      "lastSeen": "2026-12-09T15:07:27.999Z",
       "lastNotifiedAt": "2026-12-09T14:20:30.676Z",
       "lastSurfacedAt": "2026-12-09T14:20:30.676Z",
       "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "cron-health:Process Feedback Submissions": {
       "status": "resolved",
@@ -17059,12 +17059,13 @@
       "firstSeen": "2026-10-13T09:28:34.744Z",
       "incidentOpenedAt": "2026-12-09T14:20:30.931Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:30.931Z",
+      "lastSeen": "2026-12-09T15:07:28.228Z",
       "lastNotifiedAt": "2026-12-09T14:20:30.931Z",
       "lastSurfacedAt": "2026-12-09T14:20:30.931Z",
       "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "health-check:Data quality: fulltext-mentions-show lifetime sweep": {
       "status": "open",
@@ -17106,12 +17107,13 @@
       "firstSeen": "2026-10-13T09:28:34.767Z",
       "incidentOpenedAt": "2026-12-01T19:20:18.353Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:30.959Z",
+      "lastSeen": "2026-12-09T15:07:28.245Z",
       "lastNotifiedAt": "2026-12-09T14:20:30.959Z",
       "lastSurfacedAt": "2026-12-09T14:20:30.959Z",
       "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": "BRO-8622"
+      "linearIdentifier": "BRO-8622",
+      "silentRefires": 1
     },
     "health-check:Data quality: missed opening-night broadcasts": {
       "status": "resolved",
@@ -17156,7 +17158,7 @@
       "firstSeen": "2026-10-13T09:28:34.795Z",
       "incidentOpenedAt": "2026-12-08T04:34:51.100Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:31.120Z",
+      "lastSeen": "2026-12-09T15:07:28.405Z",
       "lastNotifiedAt": "2026-12-08T04:34:51.100Z",
       "lastSurfacedAt": "2026-12-08T04:34:51.100Z",
       "notifyCount": 9,
@@ -17164,7 +17166,7 @@
       "linearIdentifier": "BRO-8753",
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-309",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "health-check:Data: OB shows no closing signal can detect": {
       "status": "resolved",
@@ -17255,13 +17257,13 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:31.156Z",
+      "lastSeen": "2026-12-09T15:07:28.422Z",
       "lastNotifiedAt": "2026-12-08T00:55:44.066Z",
       "lastSurfacedAt": "2026-12-08T00:55:44.066Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-7976",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "health-check:Feedback: needs-manual-review backlog": {
       "status": "open",
@@ -17316,13 +17318,13 @@
       "firstSeen": "2026-10-13T09:28:34.875Z",
       "incidentOpenedAt": "2026-12-08T06:47:05.616Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:31.373Z",
+      "lastSeen": "2026-12-09T15:07:28.613Z",
       "lastNotifiedAt": "2026-12-08T06:47:05.616Z",
       "lastSurfacedAt": "2026-12-08T06:47:05.616Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "coverage-holes:franz-and-marie-west-end-2026": {
       "status": "resolved",
@@ -17775,12 +17777,13 @@
       "firstSeen": "2026-10-14T02:45:33.530Z",
       "incidentOpenedAt": "2026-12-09T14:20:30.473Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:30.473Z",
+      "lastSeen": "2026-12-09T15:07:27.744Z",
       "lastNotifiedAt": "2026-12-09T14:20:30.473Z",
       "lastSurfacedAt": "2026-12-09T14:20:30.473Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "health-check:Quality: standingCoverage drift": {
       "status": "resolved",
@@ -17806,7 +17809,7 @@
       "firstSeen": "2026-10-14T02:45:34.142Z",
       "incidentOpenedAt": "2026-12-08T13:18:55.798Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:30.712Z",
+      "lastSeen": "2026-12-09T15:07:28.022Z",
       "lastNotifiedAt": "2026-12-08T13:18:55.798Z",
       "lastSurfacedAt": "2026-12-08T13:18:55.798Z",
       "notifyCount": 9,
@@ -17814,7 +17817,7 @@
       "linearIdentifier": "BRO-8991",
       "notifyCountAtRelease": 3,
       "sweptTracker": "BRO-6454",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "health-check:Data quality: cross-outlet attribution drift": {
       "status": "resolved",
@@ -35199,12 +35202,13 @@
       "firstSeen": "2026-11-01T09:17:31.009Z",
       "incidentOpenedAt": "2026-12-09T14:20:30.905Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:30.905Z",
+      "lastSeen": "2026-12-09T15:07:28.211Z",
       "lastNotifiedAt": "2026-12-09T14:20:30.905Z",
       "lastSurfacedAt": "2026-12-09T14:20:30.905Z",
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "coverage-holes:a-few-good-men-2026": {
       "status": "open",
@@ -40365,13 +40369,13 @@
       "firstSeen": "2026-11-09T09:53:17.007Z",
       "incidentOpenedAt": "2026-12-07T11:37:05.349Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:31.346Z",
+      "lastSeen": "2026-12-09T15:07:28.596Z",
       "lastNotifiedAt": "2026-12-07T11:37:05.349Z",
       "lastSurfacedAt": "2026-12-07T11:37:05.349Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "coverage-holes:dogstar-off-west-end-2026": {
       "status": "open",
@@ -51855,13 +51859,13 @@
       "firstSeen": "2026-11-26T11:05:47.950Z",
       "incidentOpenedAt": "2026-11-26T11:05:47.950Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:30.739Z",
+      "lastSeen": "2026-12-09T15:07:28.039Z",
       "lastNotifiedAt": "2026-12-06T10:28:05.281Z",
       "lastSurfacedAt": "2026-12-06T10:28:05.281Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-8432",
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "express-retry-still-thin:hole-off-broadway-2026": {
       "status": "resolved",
@@ -55562,7 +55566,7 @@
       "silentRefires": 1
     },
     "feedback-outcomes:2026-12-05T14:33:37.761522+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 of 1 needs you",
@@ -55573,7 +55577,9 @@
       "lastSurfacedAt": "2026-12-05T14:36:58.589Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-09T15:07:28.644Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-8796-llm-triage-apply": {
       "status": "open",
@@ -56590,13 +56596,13 @@
       "firstSeen": "2026-12-07T22:16:39.547Z",
       "incidentOpenedAt": "2026-12-07T22:16:39.547Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T14:20:31.399Z",
+      "lastSeen": "2026-12-09T15:07:28.630Z",
       "lastNotifiedAt": "2026-12-07T22:16:39.547Z",
       "lastSurfacedAt": "2026-12-07T22:16:39.547Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/bro-8909-publish-speed": {
       "status": "open",
@@ -57917,6 +57923,20 @@
       "lastSeen": "2026-12-09T14:32:27.806Z",
       "lastNotifiedAt": "2026-12-09T14:32:27.806Z",
       "lastSurfacedAt": "2026-12-09T14:32:27.806Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "health-check:Workflow repeat-failure: Add Requested Show / add-show / Resolve roundup + stage + promote": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "BSC Daily: Workflow repeat-failure: Add Requested Show / add-show / Resolve roundup + stage + promote",
+      "firstSeen": "2026-12-09T15:07:28.193Z",
+      "incidentOpenedAt": "2026-12-09T15:07:28.193Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-09T15:07:28.193Z",
+      "lastNotifiedAt": "2026-12-09T15:07:28.193Z",
+      "lastSurfacedAt": "2026-12-09T15:07:28.193Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

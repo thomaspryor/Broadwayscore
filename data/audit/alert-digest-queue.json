@@ -124,139 +124,6 @@
     "queuedAt": "2026-12-09T12:56:17.532Z"
   },
   {
-    "conditionKey": "health-check:Sync: baseline drift",
-    "title": "BSC Daily: Sync: baseline drift — escalated after 15 notifications",
-    "description": "Filed BRO-9081 for owner triage after 15 repeats with no tracker.\n\nReviews dropped: 55419 vs baseline 55423\n\nRun validate-data.js to update baseline",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-9081",
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Sync: baseline drift"
-      }
-    ],
-    "queuedAt": "2026-12-09T14:20:30.445Z"
-  },
-  {
-    "conditionKey": "health-check:Quality: opening date vs review dates",
-    "title": "BSC Daily: Quality: opening date vs review dates",
-    "description": "1 show(s) store an opening date later than their reviews: matthew-bournes-cinderella-off-west-end-2026 (stored 2026-12-01, reviews 2026-11-25)\n\nnode scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Quality: opening date vs review dates"
-      }
-    ],
-    "queuedAt": "2026-12-09T14:20:30.473Z"
-  },
-  {
-    "conditionKey": "health-check:Quality: star-vs-score mismatch",
-    "title": "BSC Daily: Quality: star-vs-score mismatch (still open — BRO-8246)",
-    "description": "Still firing after 15 notifications since it was filed. Tracked at BRO-8246.\n\n1 NEW review(s) whose explicit rating contradicts the score (worst: elf-the-musical-melbourne-regional-2026 Lilithia 4/5 stars→80 vs LLM 43, gap 37); 50 ack(s) expire within 7d (a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+, allegiance-2015/nytg--jane-dentinger.json#D, anastasia-2017/thestage--mark-shenton.json#2/5 stars, be-more-chill-2019/dctheatrescene--deb-miller.json#D, blackbird-2016/guardian--alexis-soloski.json#5/5 stars, …) — re-triage, then `node scripts/audit-star-score-mismatch.js --renew-baseline=<key>` per key (bare flag renews all)\n\nRun `node scripts/audit-star-score-mismatch.js` — likely a mis-extracted star (wrong show in a combined review column). Fix originalScore in review-texts + rescore, then `--write-baseline` to ack (acks expire after 90 days; `--renew-baseline=<key>` re-acks one key, bare `--renew-baseline` every listed key).",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-8246",
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Quality: star-vs-score mismatch"
-      }
-    ],
-    "queuedAt": "2026-12-09T14:20:30.648Z"
-  },
-  {
-    "conditionKey": "health-check:Quality: outlet-heartbeat red flags",
-    "title": "BSC Daily: Quality: outlet-heartbeat red flags",
-    "description": "3 NEW T1/T2 outlet×market row(s) silent 2+ consecutive weekly checks (worst: hollywood-reporter/broadway, 49d silent vs 45d threshold; 16 known/baselined, 31 dormant 1y+); 22 ack(s) expire within 7d (ap::broadway, backstage::broadway, bloomberg::broadway, broadwaynews::broadway, curtainup::broadway, …) — re-triage, then `node scripts/monitor-outlet-recency.js --renew-baseline=<key>` per key (bare flag renews all)\n\nRun `node scripts/monitor-outlet-recency.js` — check whether the outlet stopped reviewing or an extractor broke (card #582 class). `--write-baseline` acks the ENTIRE current red backlog at once (not just the worst offender) — only run it once every currently-red outlet has been triaged. Acks expire after 90 days; --write-baseline keeps existing acks' dates, `--renew-baseline=<outlet>::<market>` re-acks one pair, bare `--renew-baseline` everything listed (BRO-3364).",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Quality: outlet-heartbeat red flags"
-      }
-    ],
-    "queuedAt": "2026-12-09T14:20:30.677Z"
-  },
-  {
-    "conditionKey": "health-check:Data: UK regional opening dates",
-    "title": "BSC Daily: Data: UK regional opening dates",
-    "description": "1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026).\n\nnode scripts/reconcile-uk-regional-opening-dates.js --plan=bro-N writes the data-edit plan (BRO-6725).",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Data: UK regional opening dates"
-      }
-    ],
-    "queuedAt": "2026-12-09T14:20:30.905Z"
-  },
-  {
-    "conditionKey": "health-check:Data quality: cv-wrongproduction lifetime sweep",
-    "title": "BSC Daily: Data quality: cv-wrongproduction lifetime sweep",
-    "description": "1 NEW unhandled CV.wrongProduction review(s) since last run (153 total across 124 show(s), 1d ago)\n\nnode scripts/audit-cv-wrongproduction-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Data quality: cv-wrongproduction lifetime sweep"
-      }
-    ],
-    "queuedAt": "2026-12-09T14:20:30.932Z"
-  },
-  {
-    "conditionKey": "health-check:Data quality: revival-unverified lifetime sweep",
-    "title": "BSC Daily: Data quality: revival-unverified lifetime sweep (still open — BRO-8622)",
-    "description": "Still firing after 10 notifications since it was filed. Tracked at BRO-8622.\n\n1 unverified revival flag(s) with a same-title earlier production open (0 new since last run; 3 total across 3 show(s), 1d ago)\n\nnode scripts/audit-revival-unverified-lifetime.js --json --no-snapshot to triage; the open ones are the keys of actionableOpen in the snapshot (set isRevival: true if it is a revival, or revivalVerifiedNot: true if it is the original; each stays open up to 96h or until it leaves the sweep)",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-8622",
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Data quality: revival-unverified lifetime sweep"
-      }
-    ],
-    "queuedAt": "2026-12-09T14:20:31.093Z"
-  },
-  {
     "conditionKey": "land:land/bro-9065-hold-ref",
     "title": "Landing blocked: unit-tests-node red on land/bro-9065-hold-ref",
     "description": "land.yml did not land land/bro-9065-hold-ref: the unit-tests-node gate went red at 828de8a9a5. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48317258239",
@@ -288,20 +155,6 @@
     "queuedAt": "2026-12-09T14:04:08.498Z"
   },
   {
-    "conditionKey": "priority-queue:overdue",
-    "title": "Overdue P0/P1 queue: 0 P0 older than 24h, 13 P1 older than 7d (still open — BRO-5613)",
-    "description": "Still firing after 66 notifications since it was filed. Tracked at BRO-5613.\n\n8 P0 open (0 older than 24h, oldest 38d); 155 P1 open (13 older than 7d); 319 open issues of any priority. 76 old paused P0/P1 cards are waiting on a future RECHECK-AFTER date and are not counted as overdue.\n\nOldest overdue P0s:\n(none)",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-5613",
-    "fields": [],
-    "queuedAt": "2026-12-09T14:24:38.228Z"
-  },
-  {
     "conditionKey": "land:land/bro-9074-decision-claude-links",
     "title": "Landing blocked: unit-tests-node red on land/bro-9074-decision-claude-links",
     "description": "land.yml did not land land/bro-9074-decision-claude-links: the unit-tests-node gate went red at 20b350abcf. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48323070146",
@@ -331,6 +184,25 @@
       }
     ],
     "queuedAt": "2026-12-09T14:32:27.806Z"
+  },
+  {
+    "conditionKey": "health-check:Workflow repeat-failure: Add Requested Show / add-show / Resolve roundup + stage + promote",
+    "title": "BSC Daily: Workflow repeat-failure: Add Requested Show / add-show / Resolve roundup + stage + promote",
+    "description": "Add Requested Show / add-show / Resolve roundup + stage + promote failed 2 times in the last 24h — likely broken, not transient.\n\nOpen the latest run from the Repeat Workflow Failures section of the digest and fix the root cause.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Workflow repeat-failure: Add Requested Show / add-show / Resolve roundup + stage + promote"
+      }
+    ],
+    "queuedAt": "2026-12-09T15:07:28.194Z"
   },
   {
     "conditionKey": "time-to-publish-sla:unmeasurable",
