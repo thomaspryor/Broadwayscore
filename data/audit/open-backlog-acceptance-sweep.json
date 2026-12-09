@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-09T15:15:16.716Z",
+  "generatedAt": "2026-12-09T16:12:16.550Z",
   "shadow": true,
-  "checkoutSha": "1f355b9ec905eefe5146abee29dbae771eb71d39",
-  "totalCandidates": 316,
-  "eligibleCandidates": 165,
+  "checkoutSha": "1f7617e3a25655aab2078c02d352c4fd3b6da115",
+  "totalCandidates": 314,
+  "eligibleCandidates": 163,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
     "pass": 5,
-    "fail": 16,
-    "unverifiable": 9,
+    "fail": 15,
+    "unverifiable": 10,
     "generic": 0,
     "prepassed": 2
   },
@@ -64,7 +64,7 @@
       "id": "BRO-9091",
       "name": "maria-stuarda-off-broadway-2026: 1 real review(s) the servers cannot fetch",
       "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 YWJhbmRvbmVkLXJldmlldy1yZXNjdWU6bWFyaWEtc3R1YXJkYS1vZmYtYnJvYWR3YXktMjAyNg",
-      "detail": "[check-alert-condition-absent] FAIL: \"abandoned-review-rescue:maria-stuarda-off-broadway-2026\" still firing — open, last fired 2026-12-09T15:10:33.955Z (0.1h ago, within 168h)"
+      "detail": "[check-alert-condition-absent] FAIL: \"abandoned-review-rescue:maria-stuarda-off-broadway-2026\" still firing — open, last fired 2026-12-09T16:05:14.323Z (0.1h ago, within 168h)"
     },
     {
       "id": "BRO-9087",
@@ -77,12 +77,6 @@
       "name": "Root cause: \"Data: approved-fix drift\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class data-approved-drift --quiet",
       "detail": "FAIL: last case 0d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-9079",
-      "name": "Root cause: first pass keeps missing thestage reviews (all markets, 3 shows in 60 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-thestage --quiet",
-      "detail": "FAIL: last case 6d ago, needs 28\n"
     },
     {
       "id": "BRO-9055",
@@ -118,7 +112,7 @@
       "id": "BRO-8968",
       "name": "Scraper workflows failed 7 times this week, find and fix the cause",
       "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 c2NyYXBlci1jb3N0LXJlcG9ydDp3b3JrZmxvdy1mYWlsdXJlcw",
-      "detail": "[check-alert-condition-absent] FAIL: \"scraper-cost-report:workflow-failures\" still firing — open, last fired 2026-12-08T06:28:18.326Z (32.8h ago, within 168h)"
+      "detail": "[check-alert-condition-absent] FAIL: \"scraper-cost-report:workflow-failures\" still firing — open, last fired 2026-12-08T06:28:18.326Z (33.7h ago, within 168h)"
     },
     {
       "id": "BRO-8954",
@@ -159,10 +153,10 @@
   ],
   "unverifiable": [
     {
-      "id": "BRO-9088",
-      "name": "Opening-night lane: populate aggregator thumbs (bwwThumb/dtliThumb) from the aggregator page into fetched reviews",
-      "verifyCmd": "node --test tests/unit/opening-night-lane-aggregator-thumbs-discovery.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/opening-night-lane-aggregator-thumbs-discovery.test.mjs"
+      "id": "BRO-9093",
+      "name": "Approved-fix guard for the other wrongShow/wrongProduction clear writers",
+      "verifyCmd": "node --test tests/unit/approved-fix-clear-writers.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/approved-fix-clear-writers.test.mjs"
     },
     {
       "id": "BRO-9076",
@@ -211,15 +205,21 @@
       "name": "Scraping efficiency audit: cut Scrapingdog searches enough to drop a plan size, trim Bright Data further",
       "verifyCmd": "node --test scripts/lib/scraper-spend-audit.test.mjs",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/scraper-spend-audit.test.mjs"
+    },
+    {
+      "id": "BRO-8924",
+      "name": "BRO-7139 acceptance recheck 2026-12-22: land audit-fairness patch, rerun judge",
+      "verifyCmd": "node --test scripts/lib/llm-triage-audit-fairness.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/llm-triage-audit-fairness.test.mjs"
     }
   ],
   "landedButOpen": [
     {
       "id": "BRO-9062",
       "name": "Ready add-show plans from feedback requests only reach a red run summary; file them as a Linear card",
-      "branch": "land/cost-bro-9062",
-      "sha": "cfb920be81d7047bae6295de2f49b35a51408b72",
-      "landedAt": "2026-12-09T15:06:28.360Z"
+      "branch": "land/bro-9062-dry-run",
+      "sha": "acdc8daae30b4dea2a08b0729174e934d3a3e0c4",
+      "landedAt": "2026-12-09T15:42:54.926Z"
     },
     {
       "id": "BRO-9032",
