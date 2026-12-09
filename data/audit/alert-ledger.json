@@ -48672,13 +48672,13 @@
       "title": "Test red on main: every shows.json id suffix matches its category [testCodeFailure]",
       "firstSeen": "2026-11-22T09:41:14.867Z",
       "incidentOpenedAt": "2026-12-09T15:23:26.852Z",
-      "lastSeen": "2026-12-09T18:47:01.842Z",
+      "lastSeen": "2026-12-09T18:59:53.233Z",
       "lastNotifiedAt": "2026-12-09T15:23:26.852Z",
       "lastSurfacedAt": "2026-12-09T15:23:26.852Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 16
     },
     "land-preexisting:scripts/newsletter/featured-state-persist-order.test.mjs::broadway edition persists every opening it#31ea20cf8f": {
       "status": "open",
@@ -56466,13 +56466,13 @@
       "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
       "firstSeen": "2026-12-07T19:26:21.946Z",
       "incidentOpenedAt": "2026-12-07T19:26:21.946Z",
-      "lastSeen": "2026-12-09T18:47:01.806Z",
+      "lastSeen": "2026-12-09T18:59:53.202Z",
       "lastNotifiedAt": "2026-12-08T19:32:00.084Z",
       "lastSurfacedAt": "2026-12-08T19:32:00.084Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 106
+      "silentRefires": 107
     },
     "land:land/bro-8920": {
       "status": "open",
@@ -58038,7 +58038,7 @@
       "resolvedAt": "2026-12-09T18:35:04.569Z"
     },
     "land:land/sf-hub-bro9052-b-2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/sf-hub-bro9052-b-2",
       "firstSeen": "2026-12-09T18:08:52.302Z",
@@ -58048,7 +58048,8 @@
       "lastSurfacedAt": "2026-12-09T18:08:52.302Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-09T18:59:53.081Z"
     },
     "land:land/bro-9058-9075": {
       "status": "open",
