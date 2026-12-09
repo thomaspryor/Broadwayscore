@@ -173,3 +173,43 @@ test('a launch whose wrapper is still alive keeps the cmd marker', () => {
   assert.equal(res.ok, true, JSON.stringify(res));
   assert.match(res.marker, /^bsc-cmd-/);
 });
+
+// ship-check fixes (BRO-9054) ------------------------------------------------
+
+test('a probe held across a long sweep still vouches: the clock is read at sample time', () => {
+  const startMs = NOW - 600000;
+  let clock = NOW;
+  const probe = cl.makeSeedProcessProbe(() => claudeLine('10:00'), () => clock);
+  const marker = cl.encodeSeedMarker(SIG, startMs);
+  assert.equal(probe(marker), true);
+  clock += 60000; // the sweep keeps going for another minute
+  assert.equal(probe(marker), true, 'ages are relative to the ps sample, not to the later clock read');
+});
+
+test('the verification sample itself supplies the claude start (no second ps lookup)', () => {
+  const startMs = NOW - 42000;
+  const res = launchWith({ probes: {
+    seedProcessAlive: (sig, age, info) => { info.startMs = startMs; return true; },
+    seedClaudeStart: () => { throw new Error('second lookup must not run'); },
+  } });
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.deepEqual(cl.decodeSeedMarker(res.marker), { signature: SIG, startMs });
+});
+
+test('an ambiguous verification sample (null start) keeps the cmd marker and warns', () => {
+  const errs = [];
+  const orig = console.error;
+  console.error = (...a) => { errs.push(a.join(' ')); };
+  let res;
+  try {
+    res = launchWith({ probes: { seedProcessAlive: (sig, age, info) => { info.startMs = null; return true; } } });
+  } finally { console.error = orig; }
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.match(res.marker, /^bsc-cmd-/);
+  assert.ok(errs.some(e => /could not pin its claude start/.test(e)), errs.join('\n'));
+});
+
+test('a signature split mid surrogate pair gets no encoded marker instead of throwing', () => {
+  const lone = 'x'.repeat(79) + '\uD83D';
+  assert.equal(cl.encodeSeedMarker(lone, NOW), null);
+});
