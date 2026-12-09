@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { CMS_ADMIN_HANDLE_RE } = require('./byline-recovery');
 const { resolveReviewTextsDir } = require('./review-texts-dir');
+const { isReviewTextFile } = require('./review-text-sidecars');
 
 const EXCLUDE_FLAGS = ['wrongProduction', 'wrongShow', 'isRoundupArticle', 'unverifiableWebSearchRow'];
 
@@ -29,7 +30,7 @@ function walk(dir, rel, out) {
     try { st = fs.lstatSync(full); } catch (e) { out.errors.push(`${rel ? rel + '/' : ''}${name}: ${e.code}`); continue; }
     if (st.isSymbolicLink()) continue;
     if (st.isDirectory()) walk(full, rel ? `${rel}/${name}` : name, out);
-    else if (name.endsWith('.json') && name !== 'failed-fetches.json') out.files.push([rel ? `${rel}/${name}` : name, full]);
+    else if (isReviewTextFile(name)) out.files.push([rel ? `${rel}/${name}` : name, full]);
   }
 }
 

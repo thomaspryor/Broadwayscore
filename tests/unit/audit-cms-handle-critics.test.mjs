@@ -2,7 +2,7 @@
  * BRO-5317 class guard: the corpus scan finds CMS account handles stored as
  * critic names, on live and _pending rows, and leaves real critics alone.
  */
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,8 +12,12 @@ import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const { scan } = require('../../scripts/lib/audit-cms-handle-critics.js');
 
+const made = [];
+after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
+
 function fixture(rows) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cms-handle-'));
+  made.push(dir);
   for (const [file, body] of Object.entries(rows)) {
     const p = path.join(dir, file);
     fs.mkdirSync(path.dirname(p), { recursive: true });
