@@ -34,6 +34,7 @@ const { serpQuery } = require('./lib/url-discovery');
 const { classifyCandidate, classifyTitleDelta } = require('./lib/aggregator-candidate-extract');
 const { writeStagingCandidates, candidateHash, loadStaging } = require('./lib/venue-listing-discover');
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { buildAddShowActionFromPlaybill } = require('./lib/playbill-add-show-plan');
 
 const USAGE = `add-requested-show.js — Stage + promote a user-requested show via its BWW Review Roundup.
 
@@ -43,12 +44,19 @@ Usage:
 
 Only promotes regional feeder-venue shows (CLAUDE.md §3 auto-promotion path).
 Never stubs shows.json directly and never writes without a real roundup page.
+
+When the roundup path cannot add the show (no roundup, or a Broadway/Off-Broadway
+production), it falls back to the show's Playbill /production/ page and emits a
+ready add-show action for a data/pending-fixes plan (BRO-5678), then exits 3:
+  --plan-out=<file>    where to write that action (default: $RUNNER_TEMP or the OS temp dir)
+Exit codes: 0 added, 1 nothing found, 3 add-show plan emitted (apply it, see the printed command).
 `;
 
 function parseArgs(argv) {
-  const out = { title: null, venueHint: null, dryRun: argv.includes('--dry-run') };
+  const out = { title: null, venueHint: null, dryRun: argv.includes('--dry-run'), planOut: null };
   for (const a of argv) {
     if (a.startsWith('--title=')) out.title = a.slice('--title='.length);
+    else if (a.startsWith('--plan-out=')) out.planOut = a.slice('--plan-out='.length);
     else if (a.startsWith('--venue_hint=') || a.startsWith('--venue-hint=')) out.venueHint = a.slice(a.indexOf('=') + 1);
   }
   return out;
@@ -138,46 +146,8 @@ async function findRoundupUrl(title, venueHint, log) {
   return null;
 }
 
-async function main() {
-  if (hasHelpFlag(process.argv.slice(2))) {
-    console.log(USAGE);
-    process.exit(0);
-  }
-  const { title, venueHint, dryRun } = parseArgs(process.argv.slice(2));
-  if (!title) {
-    console.error('--title is required');
-    console.error(USAGE);
-    process.exit(1);
-  }
-
-  console.log(`Looking for a review roundup for "${title}"${venueHint ? ` (venue hint: "${venueHint}")` : ''} across ${ROUNDUP_SOURCES.length} source(s)...`);
-  const found = await findRoundupUrl(title, venueHint, console.log);
-  if (!found) {
-    console.log(
-      `No roundup found via SERP on any of: ${ROUNDUP_SOURCES.map((s) => s.label).join(', ')} — not staging. ` +
-      '(Never stub shows.json from memory, CLAUDE.md §3.)'
-    );
-    process.exit(1);
-  }
-  const { url: roundupUrl, source: roundupSource, label: roundupLabel } = found;
-  console.log(`Found candidate roundup (${roundupLabel}): ${roundupUrl}`);
-
-  let fetched;
-  try {
-    fetched = await fetchPage(roundupUrl);
-  } catch (err) {
-    console.log(`Fetch failed: ${err.message}`);
-    process.exit(1);
-  }
-  if (!fetched || !fetched.content) {
-    console.log('Fetch returned no content.');
-    process.exit(1);
-  }
-  if (fetched.format !== 'html') {
-    console.log(`Fetch returned '${fetched.format}', not 'html' — classifier needs real markup to parse title/venue/date.`);
-    process.exit(1);
-  }
-
+/** shows.json rows from data/ or the local core-data clone, or null. */
+function loadShows() {
   // Fall back to the local core-data clone (~/broadway-scorecard-data) the
   // way extract-aggregator-candidates.js's loadExistingShows() does — a
   // worktree session without the private data repo checked out under data/
@@ -186,15 +156,117 @@ async function main() {
     path.join(__dirname, '..', 'data', 'shows.json'),
     process.env.HOME ? path.join(process.env.HOME, 'broadway-scorecard-data', 'shows.json') : null,
   ].filter(Boolean);
-  let showsRaw = null;
   for (const p of showsPathCandidates) {
-    try { showsRaw = JSON.parse(fs.readFileSync(p, 'utf8')); break; } catch { /* try next */ }
+    try {
+      const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+      return raw.shows || raw;
+    } catch { /* try next */ }
   }
-  if (!showsRaw) {
+  return null;
+}
+
+/**
+ * BRO-5678: the roundup path refused this request. Try the show's Playbill
+ * /production/ page and, when it reads cleanly, write a ready add-show action
+ * for a data/pending-fixes plan. Returns the exit code: 3 when a plan action
+ * was emitted, 1 when nothing usable was found.
+ *
+ * Deps are injectable for tests; the defaults are the real resolver
+ * (validate-show-venue.js findPlaybillUrl) and fetchPage().
+ */
+async function playbillFallback({ title, venueHint, shows, planOut, today = new Date().toISOString().slice(0, 10), log = console.log, deps = {} }) {
+  const findUrl = deps.findPlaybillUrl || require('./validate-show-venue').findPlaybillUrl;
+  const fetch = deps.fetchPage || fetchPage;
+  const writeFile = deps.writeFile || ((f, body) => fs.writeFileSync(f, body));
+  const appendSummary = deps.appendSummary || ((md) => {
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+  });
+  log(`Falling back to Playbill /production/ for "${title}" (BRO-5678)...`);
+  let found = null;
+  // Market word steers the SERP query; Off-Broadway first (the common case for an older run
+  // missing from the catalog), then Broadway. serp-cache dedupes any repeated query string.
+  for (const category of ['off-broadway', 'broadway']) {
+    const r = await findUrl({ id: 'requested-show', title, category, venue: venueHint || '' }, log);
+    if (r && r.url) { found = r.url; break; }
+  }
+  if (!found) {
+    log(`No Playbill /production/ page found for "${title}" either — nothing to add. (Never stub shows.json from memory, CLAUDE.md §3.)`);
+    return 1;
+  }
+  log(`Found Playbill page: ${found}`);
+  let page;
+  try { page = await fetch(found); } catch (err) { log(`Playbill fetch failed: ${err.message}`); return 1; }
+  if (!page || page.format !== 'html' || !page.content) {
+    log(`Playbill fetch returned ${page ? `'${page.format}'` : 'nothing'}, not html.`);
+    return 1;
+  }
+  const built = buildAddShowActionFromPlaybill({ requestTitle: title, url: found, html: page.content, shows: shows || [], today });
+  if (!built.ok) {
+    if (/already exists/.test(built.reason) || built.duplicateOf) {
+      log(`Already live on the site, nothing to add: ${built.reason}`);
+      return 0;
+    }
+    log(`Playbill page could not be turned into an add-show plan: ${built.reason}`);
+    return 1;
+  }
+  const { action } = built;
+  const file = planOut || path.join(process.env.RUNNER_TEMP || require('os').tmpdir(), `requested-show-${action.show.id}.actions.json`);
+  const body = JSON.stringify([action], null, 2) + '\n';
+  writeFile(file, body);
+  const cmd = `node scripts/new-fix-plan.js --id=bro-N --summary=${JSON.stringify(`Add ${action.show.title} (${action.show.category}, ${action.show.openingDate || action.show.previewsStartDate}) requested through feedback`)} --actions=${file}`;
+  log(`ADD-SHOW PLAN READY: ${action.description}`);
+  log(`Action written to ${file}. Apply it with:\n  ${cmd}\nthen land the plan and dispatch execute-approved-fix.yml (CLOUD.md § approved-fix plans).`);
+  log(body);
+  appendSummary(`## Add-show plan ready (BRO-5678)\n\n${action.description}\n\nApply with \`${cmd}\` using this action:\n\n\`\`\`json\n${body}\`\`\`\n`);
+  return 3;
+}
+
+async function main() {
+  if (hasHelpFlag(process.argv.slice(2))) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+  const { title, venueHint, dryRun, planOut } = parseArgs(process.argv.slice(2));
+  if (!title) {
+    console.error('--title is required');
+    console.error(USAGE);
+    process.exit(1);
+  }
+
+  const shows = loadShows();
+  if (!shows) {
     console.log('shows.json not found locally (checked data/shows.json and ~/broadway-scorecard-data/shows.json).');
     process.exit(1);
   }
-  const shows = showsRaw.shows || showsRaw;
+  // Every refusal of the roundup path below ends here: try Playbill before giving up (BRO-5678).
+  const refuse = async (msg) => {
+    console.log(msg);
+    process.exit(await playbillFallback({ title, venueHint, shows, planOut }));
+  };
+
+  console.log(`Looking for a review roundup for "${title}"${venueHint ? ` (venue hint: "${venueHint}")` : ''} across ${ROUNDUP_SOURCES.length} source(s)...`);
+  const found = await findRoundupUrl(title, venueHint, console.log);
+  if (!found) {
+    return refuse(
+      `No roundup found via SERP on any of: ${ROUNDUP_SOURCES.map((s) => s.label).join(', ')} — not staging. ` +
+      '(Never stub shows.json from memory, CLAUDE.md §3.)'
+    );
+  }
+  const { url: roundupUrl, source: roundupSource, label: roundupLabel } = found;
+  console.log(`Found candidate roundup (${roundupLabel}): ${roundupUrl}`);
+
+  let fetched;
+  try {
+    fetched = await fetchPage(roundupUrl);
+  } catch (err) {
+    return refuse(`Fetch failed: ${err.message}`);
+  }
+  if (!fetched || !fetched.content) {
+    return refuse('Fetch returned no content.');
+  }
+  if (fetched.format !== 'html') {
+    return refuse(`Fetch returned '${fetched.format}', not 'html' — classifier needs real markup to parse title/venue/date.`);
+  }
 
   const slug = roundupUrl.split('/').filter(Boolean).pop() || '';
   const classification = classifyCandidate({
@@ -205,8 +277,7 @@ async function main() {
   });
 
   if (classification.status === 'reject') {
-    console.log(`Rejected: ${classification.reason}${classification.detail ? ` (${classification.detail})` : ''}`);
-    process.exit(1);
+    return refuse(`Rejected: ${classification.reason}${classification.detail ? ` (${classification.detail})` : ''}`);
   }
 
   const { candidate } = classification;
@@ -221,20 +292,17 @@ async function main() {
   // review, task #722).
   const requestDelta = classifyTitleDelta(title, candidate.title);
   if (requestDelta === 'mismatch') {
-    console.log(
+    return refuse(
       `Rejected: extracted title "${candidate.title}" does not match the requested title "${title}" ` +
       `(delta=${requestDelta}) — likely a same-query SERP collision, not the requested show.`
     );
-    process.exit(1);
   }
 
   if (candidate.category !== 'regional') {
-    console.log(
+    return refuse(
       `Candidate classifies as "${candidate.category}", not "regional" — this script only promotes the ` +
-      `regional feeder-venue auto-promotion path (CLAUDE.md §3). Off-Broadway/Broadway candidates need the ` +
-      `operator-run promote-ob-venue-candidates.js path with Playbill/Lortel cross-validation, not this one.`
+      `regional feeder-venue auto-promotion path (CLAUDE.md §3). Trying the Playbill /production/ add-show plan instead.`
     );
-    process.exit(1);
   }
 
   if (dryRun) {
@@ -277,7 +345,11 @@ async function main() {
   console.log('Confirmed: candidate left staging (promoted or already-present dedupe).');
 }
 
-main().catch((err) => {
-  console.error('add-requested-show.js failed:', err.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error('add-requested-show.js failed:', err.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { playbillFallback, parseArgs };
