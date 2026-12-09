@@ -48670,12 +48670,13 @@
       "title": "Test red on main: every shows.json id suffix matches its category [testCodeFailure]",
       "firstSeen": "2026-11-22T09:41:14.867Z",
       "incidentOpenedAt": "2026-12-09T15:23:26.852Z",
-      "lastSeen": "2026-12-09T15:23:26.852Z",
+      "lastSeen": "2026-12-09T15:29:38.298Z",
       "lastNotifiedAt": "2026-12-09T15:23:26.852Z",
       "lastSurfacedAt": "2026-12-09T15:23:26.852Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land-preexisting:scripts/newsletter/featured-state-persist-order.test.mjs::broadway edition persists every opening it#31ea20cf8f": {
       "status": "open",
@@ -56462,13 +56463,13 @@
       "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
       "firstSeen": "2026-12-07T19:26:21.946Z",
       "incidentOpenedAt": "2026-12-07T19:26:21.946Z",
-      "lastSeen": "2026-12-09T15:23:26.817Z",
+      "lastSeen": "2026-12-09T15:29:38.261Z",
       "lastNotifiedAt": "2026-12-08T19:32:00.084Z",
       "lastSurfacedAt": "2026-12-08T19:32:00.084Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 91
+      "silentRefires": 92
     },
     "land:land/bro-8920": {
       "status": "open",
@@ -57917,7 +57918,7 @@
       "resolvedAt": "2026-12-09T14:57:08.783Z"
     },
     "land:land/bro-9074-decision-claude-links": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9074-decision-claude-links",
       "firstSeen": "2026-12-09T14:32:27.806Z",
@@ -57927,7 +57928,8 @@
       "lastSurfacedAt": "2026-12-09T14:32:27.806Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-09T15:29:38.116Z"
     },
     "health-check:Workflow repeat-failure: Add Requested Show / add-show / Resolve roundup + stage + promote": {
       "status": "open",
