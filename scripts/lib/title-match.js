@@ -331,6 +331,9 @@ const VENUE_ALIASES = [
   {
     canonical: 'shakespeares globe',
     matches: [/^(?!.*wanamaker).*shakespeare.?s\s*globe/i, /^\s*globe\s*theat(?:re|er)\s*$/i],
+    // BRO-9078: the names a page uses for this house (normalized, apostrophe dropped). shows.json says "Globe Theatre",
+    // All That Dazzles' Pinocchio review says "Shakespeare's Globe", so the credit-less show never confirmed on its page.
+    spoken: ['shakespeares globe', 'globe theatre'],
   },
 ];
 
@@ -353,8 +356,22 @@ function canonicalVenue(venue) {
   return trimmed.toLowerCase().split(/[\s\-,—]/)[0];
 }
 
+/**
+ * BRO-9078: the other names pages use for a venue, from its VENUE_ALIASES entry's `spoken` list (normalized,
+ * two or more words). [] when the venue has no entry or the entry lists none.
+ */
+function spokenVenueForms(venue) {
+  const trimmed = String(venue || '').trim();
+  if (!trimmed) return [];
+  for (const { matches, spoken } of VENUE_ALIASES) {
+    if (spoken && matches.some((re) => re.test(trimmed))) return spoken.slice();
+  }
+  return [];
+}
+
 module.exports = {
   foldDiacritics,
+  spokenVenueForms,
   normalizeTitle,
   titleTokens,
   jaccard,

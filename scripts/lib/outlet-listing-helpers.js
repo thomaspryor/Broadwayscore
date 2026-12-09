@@ -153,6 +153,8 @@ function venueForms(show) {
   if (!full) return [];
   const out = [full];
   const raw = String((show && show.venue) || '');
+  // BRO-9078: the house's other spoken names ("Shakespeare's Globe" for "Globe Theatre").
+  for (const f of require('./title-match').spokenVenueForms(raw)) if (f && !out.includes(f)) out.push(f);
   // A comma means "House, City, ST": the city is what tells two houses of one name apart, and
   // cutting at a bracket or dash first would drop it again. Such a venue matches whole or not at all.
   if (raw.includes(',')) return out;
