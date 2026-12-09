@@ -186,7 +186,13 @@ const QUIET_CODES = new Set(['network', 'no_session', 'account_gone', '23505']);
 const SENTRY_THROTTLE_MS = 60_000;
 const lastSentry = new Map<string, number>();
 
+// Ops whose failure the calling code reports itself under a named op, so the raw fetch-layer report is the same
+// event twice (BRO-7735: one Supabase 500 "Error sending magic link email" became both "auth otp" and
+// "auth.email_send_code" in Sentry, same trace). PostHog still counts the fetch-layer one.
+const REPORTED_BY_CALLER_OPS = new Set(['auth otp']);
+
 export function sentryWorthy(op: string, info: UgcErrorInfo): boolean {
+  if (REPORTED_BY_CALLER_OPS.has(op)) return false;
   if (info.code && QUIET_CODES.has(info.code)) return false;
   // Missing profile row (BRO-8031): supabase-rest recreates it and retries;
   // a failed repair is reported there as profile_heal_failed.
