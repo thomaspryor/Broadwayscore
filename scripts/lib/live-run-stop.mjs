@@ -110,28 +110,34 @@ export function repoRelative(p) {
   return m && !/\/\.claude\/projects\//.test(s) ? m[1] : '';
 }
 
-const LIVE_PATH_RE = /^(?:\.github\/workflows\/[\w.-]+\.ya?ml|scripts\/[\w./-]+\.(?:mjs|cjs|js|ts|sh|py))$/;
 /**
- * PURE (BRO-7330). For a python/node script that writes files, the live paths it WRITES: a literal first argument of
- * open(.., 'w'|'a'), writeFileSync, appendFileSync or Path(..).write_text, or a variable assigned a literal path that is
- * then used as such a target. null when no write target can be read, so the caller keeps its old behaviour.
+ * PURE (BRO-7330). For a python/node script that writes files, the paths it WRITES: a literal first argument of
+ * open(.., 'w'|'a'|'x'|'r+'), writeFileSync, appendFileSync or Path(..).write_text, or a variable assigned a literal path
+ * that is used as such a target. null (caller keeps the old, broader reading) when there is no write call, or when any
+ * write call has a target this cannot read (f-string, join(), loop variable): a missed edit is worse than a spurious one.
  */
 export function scriptWriteTargets(command) {
   const c = String(command || '');
-  if (!/(?:open\([^)]*,\s*['"][wa]|writeFileSync|appendFileSync|write_text)/.test(c)) return null;
+  const calls = [...c.matchAll(/(?:open\([^)]*?,\s*(?:mode\s*=\s*)?['"][wax+]|writeFileSync\(|appendFileSync\(|writeFile\(|\.write_text\(|\.open\(\s*['"][wax+])/g)];
+  if (!calls.length) return null;
   const lit = String.raw`['"]([^'"\n]+)['"]`;
   const found = new Set();
   const ids = [];
-  const call = new RegExp(String.raw`(open\(\s*|writeFileSync\(\s*|appendFileSync\(\s*|Path\(\s*)(?:${lit}|([A-Za-z_]\w*))`, 'g');
+  let resolved = 0;
+  const call = new RegExp(String.raw`(open\(\s*|writeFileSync\(\s*|appendFileSync\(\s*|writeFile\(\s*)(?:${lit}|([A-Za-z_]\w*))`, 'g');
   for (const m of c.matchAll(call)) {
     const tail = c.slice(m.index + m[0].length, m.index + m[0].length + 80);
-    const writes = m[1].startsWith('open') ? /^\s*,\s*['"][wa]/.test(tail)
-      : m[1].startsWith('Path') ? /^\s*\)\s*\.write_text/.test(tail) : true;
-    if (!writes) continue;
+    if (m[1].startsWith('open') && !/^\s*,\s*(?:mode\s*=\s*)?['"][wax+]/.test(tail)) continue;
+    resolved++;
     if (m[2]) found.add(m[2]); else ids.push(m[3]);
   }
-  for (const id of ids) for (const a of c.matchAll(new RegExp(String.raw`\b${id}\s*=\s*${lit}`, 'g'))) found.add(a[1]);
-  return found.size ? [...found].filter((x) => LIVE_PATH_RE.test(x)) : null;
+  for (const m of c.matchAll(new RegExp(String.raw`Path\(\s*(?:${lit}|([A-Za-z_]\w*))\s*\)\s*\.(?:write_text|open\(\s*['"][wax+])`, 'g'))) {
+    resolved++;
+    if (m[1]) found.add(m[1]); else ids.push(m[2]);
+  }
+  for (const id of ids) for (const a of c.matchAll(new RegExp(String.raw`\b${id}\s*=\s*(?:Path\(\s*)?${lit}`, 'g'))) found.add(a[1]);
+  if (resolved < calls.length) return null; // a write call with a target we could not read
+  return found.size ? [...found] : null;
 }
 
 /**
@@ -149,8 +155,9 @@ export function liveEdits(events, from, index) {
       const c = editPathText(e.input?.command);
       // BRO-7330: in a script that writes files, only its write targets are edits; a path inside a fixture string is text.
       const targets = scriptWriteTargets(c);
-      if (targets) paths = targets;
-      else paths = [...c.matchAll(/(?:^|[\s'"=(/])((?:\.github\/workflows\/[\w.-]+\.ya?ml)|(?:scripts\/[\w./-]+\.(?:mjs|cjs|js|ts|sh|py)))\b/g)].map((m) => m[1]);
+      const re = /(?:^|[\s'"=(/])((?:\.github\/workflows\/[\w.-]+\.ya?ml)|(?:scripts\/[\w./-]+\.(?:mjs|cjs|js|ts|sh|py)))\b/g;
+      // Script writers: its write targets, plus paths named by the shell around it (sed -i, tee, >): heredoc bodies dropped.
+      paths = targets ? [...targets, ...[...runShellCode(e.input?.command).matchAll(re)].map((m) => m[1])] : [...c.matchAll(re)].map((m) => m[1]);
     }
     for (const p of paths) add(p, i);
   });

@@ -363,3 +363,17 @@ test('liveEdits: a path that only appears inside a python heredoc fixture string
   const real = "python3 - <<'PY'\np='scripts/fixture-job.js'\nopen(p,'w').write('x')\nPY";
   assert.deepEqual(liveEdits(bash(real), -1, index).map((x) => x.file), ['scripts/fixture-job.js'], 'a real write target still counts');
 });
+
+test('liveEdits: mixed live and non-live writes both resolve; ./ paths work; shell-level sed -i counts while a fixture string does not', () => {
+  const mixed = "python3 - <<'PY'\nopen('scripts/fixture-job.js','w').write('x')\nopen('data/other.json','w').write('y')\nPY";
+  assert.ok(liveEdits(bash(mixed), -1, index).some((x) => x.file === 'scripts/fixture-job.js'), 'live write kept beside a non-live one');
+  const dot = "node -e \"require('fs').writeFileSync('./scripts/fixture-job.js','x')\"";
+  assert.deepEqual(liveEdits(bash(dot), -1, index).map((x) => x.file), ['scripts/fixture-job.js'], './ prefix resolved');
+  const sed = "sed -i 's/a/b/' scripts/fixture-job.js && python3 - <<'PY'\nt='''scripts/lib/review-coverage.mjs'''\nopen('notes.txt','w').write(t)\nPY";
+  assert.deepEqual(liveEdits(bash(sed), -1, index).map((x) => x.file), ['scripts/fixture-job.js'], 'sed target counts, fixture string does not');
+});
+
+test('liveEdits: a write target the parser cannot read falls back to the broad reading (a missed edit is worse than a spurious one)', () => {
+  const dyn = "python3 - <<'PY'\nimport os\nopen(os.path.join('x','f'),'w').write('z')\nPY\nsed -i 's/a/b/' scripts/fixture-job.js";
+  assert.ok(liveEdits(bash(dyn), -1, index).some((x) => x.file === 'scripts/fixture-job.js'), 'unreadable target does not hide a named live path');
+});

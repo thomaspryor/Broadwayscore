@@ -12,7 +12,12 @@ export const FORMAT_ONLY = new Set(['CLEARCLOSE', 'VERDICTMISMATCH', 'NOSTATUSLI
 // Deleted in e74a7a2ee (BRO-7315): a block naming either would mean the check came back.
 export const DELETED = ['LENSES', 'TESTED'];
 
-const sessionRows = (rows) => rows.filter((r) => r && r.sessionId && Array.isArray(r.signals));
+// One row per session: a later row for the same sessionId replaces the earlier one (a session can be retro'd twice).
+const sessionRows = (rows) => {
+  const byId = new Map();
+  for (const r of rows) if (r && r.sessionId && Array.isArray(r.signals)) byId.set(r.sessionId, r);
+  return [...byId.values()];
+};
 
 /** Sessions recorded at or after `since` (ISO). */
 export function sampled(rows, since = TAG_START) {
