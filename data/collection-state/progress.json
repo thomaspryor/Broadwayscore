@@ -1,28 +1,25 @@
 {
   "processed": [
-    "the-full-monty-2000/sfgate--unknown.json",
-    "the-full-monty-2000/the-globe-and-mail--kelly-nestruck.json"
+    "hole-off-broadway-2026/lighting-and-sound-america--unknown.json",
+    "hole-off-broadway-2026/nysr--unknown.json"
   ],
-  "failed": [
-    "the-full-monty-2000/guardian--unknown.json"
-  ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "hole-off-broadway-2026/lighting-and-sound-america--unknown.json",
+      "hole-off-broadway-2026/nysr--unknown.json"
+    ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [
-      "the-full-monty-2000/the-globe-and-mail--kelly-nestruck.json"
-    ],
+    "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
-    "archive": [
-      "the-full-monty-2000/sfgate--unknown.json"
-    ]
+    "archive": []
   },
-  "startTime": "2026-12-09T16:01:37.592Z",
-  "lastProcessed": "the-full-monty-2000/the-globe-and-mail--kelly-nestruck.json",
+  "startTime": "2026-12-09T17:46:46.389Z",
+  "lastProcessed": "hole-off-broadway-2026/nysr--unknown.json",
   "log": []
 }
