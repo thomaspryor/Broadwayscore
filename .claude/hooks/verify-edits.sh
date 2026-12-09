@@ -107,7 +107,7 @@ if [ -z "${VE_ONLY_CODES:-}" ] && [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "$
   _rc_err=$(printf '%s' "$input" | node "$VE_REPO_ROOT/scripts/lib/review-coverage.mjs" --stop-hook 2>&1 >/dev/null); _ve_s=$?
   if [ $_ve_s -eq 2 ]; then printf '%s\n[VE:RCOV]\n' "$_rc_err" >&2; exit 2; fi; _ve_pre_died review-coverage.mjs $_ve_s
 fi
-# BRO-6539: advisory check that a DECISION NEEDED is not already answered on its card (logic in decision-restate.js --stop-hook).
+# BRO-8930 owner-escalation gate on a DECISION NEEDED (decision-restate.js --stop-hook; BRO-6539 restate advisory retired by BRO-7330).
 if [ -z "${VE_ONLY_CODES:-}" ] && [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ -f "$VE_REPO_ROOT/scripts/lib/decision-restate.js" ] && command -v node >/dev/null 2>&1; then
   _dr_err=$(printf '%s' "$input" | timeout 15 node "$VE_REPO_ROOT/scripts/lib/decision-restate.js" --stop-hook 2>&1 >/dev/null); _ve_s=$?
   if [ $_ve_s -eq 2 ]; then printf '%s\n[VE:DRESTATE]\n' "$_dr_err" >&2; exit 2; fi; _ve_pre_died decision-restate.js $_ve_s
@@ -2725,7 +2725,7 @@ _ve_record_block() {
   [ "$1" = "2" ] || return 0
   printf '%s\n' "$_ve_code" >> "$_ve_chain_file" 2>/dev/null
   # BRO-7315: one machine-readable line per block, so "did this gate ever fire?" is a count over
-  # transcripts and not a guess from message wording. The pre-gates above print RCOV/DRESTATE/ROOTCAUSE.
+  # transcripts and not a guess from message wording. The pre-gates above print RCOV/DRESTATE(escalation gate)/ROOTCAUSE.
   printf '[VE:%s]\n' "${_ve_code%%:*}" >&2
 }
 trap '_ve_record_block $?' EXIT

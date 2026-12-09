@@ -40,7 +40,7 @@ The gate is `scripts/lib/owner-escalation-gate.js` (`checkOwnerAsk`). It runs on
 5. BRO-7236, add a free, warning-only daily 404 watch. No cost, advisory, technical. Build it advisory per rule 19.
 6. BRO-7866, read a spam-held reader batch. A chore, not a judgment. A session with the private data repo reads it and closes or routes it.
 7. BRO-8372, 13 rescued review batches: keep main's copy or the rescued copy. The card states the rule (fuller copy wins, ties keep main) and git keeps both. Apply the rule.
-8. BRO-8923, give scheduled sessions push access. Platform permission with a known fix. Do it; a platform approval tap is an owner step, not an emailed decision. Before restating one, run `node scripts/lib/decision-restate.js BRO-N [BRO-M]`: a card with an owner-decision or visual-approval comment newer than the question prints `ALREADY ANSWERED`; act on that answer and do not restate it. The Stop hook runs the same check on the final message (advisory first; `DECISION_RESTATE_ENFORCE=1` makes it block).
+8. BRO-8923, give scheduled sessions push access. Platform permission with a known fix. Do it; a platform approval tap is an owner step, not an emailed decision. Before restating one, run `node scripts/lib/decision-restate.js BRO-N [BRO-M]`: a card with an owner-decision or visual-approval comment newer than the question prints `ALREADY ANSWERED`; act on that answer and do not restate it.
 
 ### Second-stage judge and the fresh held-out set (BRO-8947)
 
