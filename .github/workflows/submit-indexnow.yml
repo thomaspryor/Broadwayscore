@@ -25,7 +25,9 @@ on:
     - cron: '17 6 * * 0'
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # The weekly full run (Sunday 06:17) gets its own group: the 06:23 sitemap run starts 6 min
+  # later and, sharing one group with cancel-in-progress, would cancel it every Sunday.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.schedule == '17 6 * * 0' && 'weekly-full' || 'std' }}
   # concurrency-cancel-ok: idempotent search-engine ping — only the latest sitemap/URL
   # state needs submitting, so cancelling a superseded run on main is correct (not a
   # lost validation). Annotation read by scripts/audit-workflow-concurrency.js.
