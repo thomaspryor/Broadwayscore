@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-09T14:44:48.044Z",
+  "updatedAt": "2026-12-09T15:25:57.732Z",
   "scanned": 5122,
-  "showsWithViolations": 6,
-  "totalViolations": 6,
+  "showsWithViolations": 1,
+  "totalViolations": 1,
   "newSinceLastRun": 0,
   "handled": {
     "not-shipped": 68,
-    "temporal-override-low-confidence": 1025,
-    "duplicate-not-shipped": 65,
+    "temporal-override-low-confidence": 1026,
+    "duplicate-not-shipped": 68,
     "rebuild-skip-audit": 31,
     "manual-clear-reason": 12,
     "self-healed": 75,
@@ -15,56 +15,9 @@
   },
   "newViolationKeys": [],
   "violationKeys": [
-    "charlie-and-the-chocolate-factory-2017::stageandcinema--tony-frankel.json",
-    "titanic-1997::vulture--jackson-mchenry.json",
-    "grace-pervades-west-end-2026::whatsonstage--kris-hallett.json",
-    "dr-semmelweis-west-end-2023::daily-mail--unknown.json",
-    "the-mirror-and-the-light-west-end-2021::nytimes--unknown.json",
-    "the-upstart-crow-west-end-2020::timeout-london--unknown.json"
+    "grace-pervades-west-end-2026::whatsonstage--kris-hallett.json"
   ],
   "hits": [
-    {
-      "showId": "charlie-and-the-chocolate-factory-2017",
-      "title": "Charlie and the Chocolate Factory",
-      "openingDate": "2017-04-23",
-      "message": "stageandcinema/Tony Frankel (stageandcinema--tony-frankel.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a cast recording/album review rather than a Broadway theater performance review. While it mentions the Broadway  — https://stageandcinema.com/2017/06/14/charlie-chocolate-factory-obc-cd/",
-      "violations": [
-        {
-          "filename": "stageandcinema--tony-frankel.json",
-          "url": "https://stageandcinema.com/2017/06/14/charlie-chocolate-factory-obc-cd/",
-          "outletId": "stageandcinema",
-          "criticName": "Tony Frankel",
-          "matchedBy": "url",
-          "cvConfidence": "high",
-          "cvReasoning": "This is a cast recording/album review rather than a Broadway theater performance review. While it mentions the Broadway ",
-          "cvIssues": [
-            "Review explicitly discusses the original cast album (OBC) from London production, not a Broadway performance review",
-            "Content focuses on cast recording comparison and album analysis rather than a live Broadway theater review"
-          ]
-        }
-      ]
-    },
-    {
-      "showId": "titanic-1997",
-      "title": "Titanic",
-      "openingDate": "1997-04-23",
-      "message": "vulture/Jackson McHenry (vulture--jackson-mchenry.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This review is of the 2024 Encores! production of Titanic, which is an off-Broadway revival at New York Theatre Workshop — https://www.vulture.com/article/theater-review-encores-titanic-musical.html",
-      "violations": [
-        {
-          "filename": "vulture--jackson-mchenry.json",
-          "url": "https://www.vulture.com/article/theater-review-encores-titanic-musical.html",
-          "outletId": "vulture",
-          "criticName": "Jackson McHenry",
-          "matchedBy": "url",
-          "cvConfidence": "high",
-          "cvReasoning": "This review is of the 2024 Encores! production of Titanic, which is an off-Broadway revival at New York Theatre Workshop",
-          "cvIssues": [
-            "Review is for Encores! production at New York Theatre Workshop (off-Broadway), not Broadway production at Lunt-Fontanne Theatre",
-            "Expected opening date 1997-04-23 (original Broadway run) does not match this 2024 Encores! revival"
-          ]
-        }
-      ]
-    },
     {
       "showId": "grace-pervades-west-end-2026",
       "title": "Grace Pervades",
@@ -81,69 +34,6 @@
           "cvReasoning": "The review explicitly states the production is at 'Theatre Royal Bath', which is a regional UK theatre, not a West End v",
           "cvIssues": [
             "wrong production"
-          ]
-        }
-      ]
-    },
-    {
-      "showId": "dr-semmelweis-west-end-2023",
-      "title": "Dr Semmelweis",
-      "openingDate": "2023-07-11",
-      "message": "daily-mail/Patrick Marmion (daily-mail--unknown.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a legitimate theater review by Patrick Marmion (Daily Mail), but it reviews the Dr Semmelweis production at Bris — https://www.dailymail.com/tvshowbiz/article-10450549/Mark-Rylances-doomed-doctor-modern-message-PATRICK-MARMION-reviews-Dr-Semmelweis.html",
-      "violations": [
-        {
-          "filename": "daily-mail--unknown.json",
-          "url": "https://www.dailymail.com/tvshowbiz/article-10450549/Mark-Rylances-doomed-doctor-modern-message-PATRICK-MARMION-reviews-Dr-Semmelweis.html",
-          "outletId": "daily-mail",
-          "criticName": "Patrick Marmion",
-          "matchedBy": "url",
-          "cvConfidence": "high",
-          "cvReasoning": "This is a legitimate theater review by Patrick Marmion (Daily Mail), but it reviews the Dr Semmelweis production at Bris",
-          "cvIssues": [
-            "Review is of the Bristol Old Vic production, not a West End production",
-            "Review explicitly states 'Dr Semmelweis (Bristol Old Vic)' as the production being reviewed"
-          ]
-        }
-      ]
-    },
-    {
-      "showId": "the-mirror-and-the-light-west-end-2021",
-      "title": "The Mirror and the Light",
-      "openingDate": "2021-10-06",
-      "message": "nytimes/Matt Wolf (nytimes--unknown.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: While the article mentions 'The Mirror and the Light' at Gielgud Theater, the substantive critical content (with assessm — https://www.nytimes.com/2021/10/14/theater/london-mirror-light-normal-heart-what-if-only.html",
-      "violations": [
-        {
-          "filename": "nytimes--unknown.json",
-          "url": "https://www.nytimes.com/2021/10/14/theater/london-mirror-light-normal-heart-what-if-only.html",
-          "outletId": "nytimes",
-          "criticName": "Matt Wolf",
-          "matchedBy": "url",
-          "cvConfidence": "high",
-          "cvReasoning": "While the article mentions 'The Mirror and the Light' at Gielgud Theater, the substantive critical content (with assessm",
-          "cvIssues": [
-            "Review is truncated at paywall ('We are having trouble retrieving the article content. Please enable JavaScript...')",
-            "The scraped content primarily reviews 'What If If Only' (a 20-minute Caryl Churchill play at the Royal Court), not 'The Mirror and the Light'"
-          ]
-        }
-      ]
-    },
-    {
-      "showId": "the-upstart-crow-west-end-2020",
-      "title": "The Upstart Crow",
-      "openingDate": "2020-02-17",
-      "message": "timeout-london/Andrzej Lukowski (timeout-london--unknown.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a review of the BBC/Sky television series 'Upstart Crow', not the West End stage production 'The Upstart Crow'.  — https://www.timeout.com/london/theatre/the-upstart-crow-review",
-      "violations": [
-        {
-          "filename": "timeout-london--unknown.json",
-          "url": "https://www.timeout.com/london/theatre/the-upstart-crow-review",
-          "outletId": "timeout-london",
-          "criticName": "Andrzej Lukowski",
-          "matchedBy": "url",
-          "cvConfidence": "high",
-          "cvReasoning": "This is a review of the BBC/Sky television series 'Upstart Crow', not the West End stage production 'The Upstart Crow'. ",
-          "cvIssues": [
-            "Review is of the BBC/Sky television adaptation 'Upstart Crow', not the West End stage production 'The Upstart Crow'",
-            "Critic explicitly states 'I made it approximately ten minutes into the pilot episode of the Ben Elton-penned David Mitchell vehicle Upstart Crow' — this is a TV review"
           ]
         }
       ]
