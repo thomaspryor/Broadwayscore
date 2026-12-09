@@ -951,7 +951,8 @@ async function dismissPaywallOverlays(page) {
   // The old inline copy clicked Squarespace "summary-read-more-link" anchors and
   // navigated to a different review before the text was read.
   try {
-    await page.evaluate(`(${dismissPaywallOverlaysInDocument.toString()})(document)`);
+    const r = await page.evaluate(`(${dismissPaywallOverlaysInDocument.toString()})(document)`);
+    if (r && r.skipped) console.log(`    [overlay] skipped ${r.skipped} expand control(s) that link to another page`);
     // Brief wait for any content expansion to render
     await page.waitForTimeout(500);
   } catch (e) {

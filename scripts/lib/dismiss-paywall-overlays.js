@@ -63,7 +63,7 @@ function dismissPaywallOverlaysInDocument(document) {
   const here = (() => {
     try {
       const u = new URL(document.location.href);
-      return `${u.origin}${u.pathname.replace(/\/+$/, '')}${u.search}`;
+      return `${u.origin}${u.pathname.replace(/\/+$/, '')}`;
     } catch (e) { return null; }
   })();
   const leavesPage = (el) => {
@@ -81,7 +81,7 @@ function dismissPaywallOverlaysInDocument(document) {
     if (!here) return true;
     try {
       const t = new URL(raw, document.location.href);
-      return `${t.origin}${t.pathname.replace(/\/+$/, '')}${t.search}` !== here;
+      return `${t.origin}${t.pathname.replace(/\/+$/, '')}` !== here;
     } catch (e) { return true; }
   };
   const expandButtons = document.querySelectorAll(

@@ -1754,6 +1754,16 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     invalidateWrongProductionAutoClear(newReview);
   }
 
+  // BRO-8349: a create that replaces a retired flagged slot (BRO-4956/BRO-8504)
+  // usually lands at the SAME path. Without this stamp the push-time "Protected"
+  // restore (push-review-texts action, restore-protected-fields.js) reads HEAD at
+  // that path, i.e. the retired record, and copies its wrongProduction flags back
+  // onto the clean review, so collection skipped it on opening night (Theatre and
+  // Tonic, A Christmas Carol 2026-11-25). committedHistoryFor honors the stamp.
+  if (options._supersedeRetired) {
+    newReview._recreatedAfterDelete = require('./rename-identity').recreateStamp('flagged-slot-superseded');
+  }
+
   // Apply misattribution flag to new files only (not merges — see Guard G note)
   if (_misattributionDetected) {
     newReview.suspectedMisattribution = true;
