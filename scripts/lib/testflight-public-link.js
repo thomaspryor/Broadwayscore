@@ -20,5 +20,5 @@ async function fetchJoinPage(url = PUBLIC_LINK, fetchImpl = fetch) {
 
 module.exports = { PUBLIC_LINK, classifyJoinPage, fetchJoinPage };
 if (require.main === module) {
-  fetchJoinPage().catch(e => ({ open: false, reason: `fetch-error: ${e.message}` })).then(r => { console.log(JSON.stringify(r)); process.exit(r.open ? 0 : 1); });
+  fetchJoinPage().catch(e => ({ open: false, reason: `fetch-error: ${e.message}` })).then(r => { console.log(JSON.stringify(r)); process.exitCode = r.open ? 0 : 1; });
 }
