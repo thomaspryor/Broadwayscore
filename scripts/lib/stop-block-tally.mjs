@@ -15,7 +15,12 @@ export const DELETED = ['LENSES', 'TESTED'];
 // One row per session: a later row for the same sessionId replaces the earlier one (a session can be retro'd twice).
 const sessionRows = (rows) => {
   const byId = new Map();
-  for (const r of rows) if (r && r.sessionId && Array.isArray(r.signals)) byId.set(r.sessionId, r);
+  const when = (r) => r.endAt || r.recordedAt || '';
+  for (const r of rows) {
+    if (!r || !r.sessionId || !Array.isArray(r.signals)) continue;
+    const prev = byId.get(r.sessionId);
+    if (!prev || when(r) >= when(prev)) byId.set(r.sessionId, r); // newest wins, not file order (land merges union rows)
+  }
   return [...byId.values()];
 };
 
@@ -54,5 +59,7 @@ export function cutCandidates(rowsTable, definedCodes, maxFires = 2) {
 
 /** Codes verify-edits.sh can emit (`[VE:CODE]` in its printf lines). */
 export function definedCodes(shellText) {
-  return [...new Set([...String(shellText).matchAll(/\[VE:([A-Z_]+)\]\\?n?/g)].map((m) => m[1]))].filter((c) => !/^(?:X|Y|WTX|TAG|FAKE|HUMAN_TIME_ESTIMATE)$/.test(c));
+  const t = String(shellText);
+  const all = [...t.matchAll(/\[VE:([A-Z_]+)\]\\?n?/g), ...t.matchAll(/_ve_block\s+["']([A-Z_]+)["']/g)];
+  return [...new Set(all.map((m) => m[1]))].filter((c) => !/^(?:X|Y|WTX|TAG|FAKE|HUMAN_TIME_ESTIMATE)$/.test(c));
 }

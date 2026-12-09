@@ -2,7 +2,7 @@
 // must block; a dispatch of its workflow plus a read of the run, or a direct run of the script, must allow.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { liveEdits, landedCodeEdit, workflowScriptIndex, stopHookDecision, blockBudget, loadWorkflows, defersProof } from './live-run-stop.mjs';
+import { liveEdits, scriptWriteTargets, landedCodeEdit, workflowScriptIndex, stopHookDecision, blockBudget, loadWorkflows, defersProof } from './live-run-stop.mjs';
 
 const ENV = { CLAUDE_CODE_REMOTE: 'true' };
 const SAFE = 'Done.\n\nSAFE TO ARCHIVE — all landed';
@@ -376,4 +376,25 @@ test('liveEdits: mixed live and non-live writes both resolve; ./ paths work; she
 test('liveEdits: a write target the parser cannot read falls back to the broad reading (a missed edit is worse than a spurious one)', () => {
   const dyn = "python3 - <<'PY'\nimport os\nopen(os.path.join('x','f'),'w').write('z')\nPY\nsed -i 's/a/b/' scripts/fixture-job.js";
   assert.ok(liveEdits(bash(dyn), -1, index).some((x) => x.file === 'scripts/fixture-job.js'), 'unreadable target does not hide a named live path');
+});
+
+// BRO-7330 review (Codex + Claude reviewers): every write form the parser cannot fully read must give null (broad reading), never a partial list.
+test('scriptWriteTargets: unreadable or unusual writes next to a readable one return null, readable ones return targets', () => {
+  const nul = [
+    "open('/tmp/a','w'); open(os.path.join(d,'scripts/x.js'),'w')",
+    "open('/tmp/a','w'); open(f\"scripts/{x}.js\",'w')",
+    "open('/tmp/a','w')\nfor f in fs: open(f,'w')",
+    "writeFileSync('/tmp/a','x'); writeFileSync(path.join(d,'scripts/x.js'),'y')",
+    "open('/tmp/a','w'); shutil.copy('/tmp/a','scripts/x.js')",
+    "fs.writeFileSync('/tmp/a','x'); fs.copyFileSync('/tmp/a','scripts/x.js')",
+    "open('/tmp/a','w'); subprocess.run(['sed','-i','s/a/b/','scripts/x.js'])",
+    "for p in ['scripts/x.js']: open(p,'w'); open('notes.txt','w')",
+  ];
+  for (const c of nul) assert.equal(scriptWriteTargets(c), null, c);
+  assert.deepEqual(scriptWriteTargets("open('scripts/x.js','r+').write('x')"), ['scripts/x.js'], 'r+ is a write');
+  assert.deepEqual(scriptWriteTargets("open('scripts/x.js','rb+')"), ['scripts/x.js'], 'rb+ is a write');
+  assert.deepEqual(scriptWriteTargets("open('scripts/x.js').read(); open('notes.txt','w').write('x')"), ['notes.txt'], 'a read is not a write');
+  assert.equal(scriptWriteTargets("print('hi')"), null);
+  assert.deepEqual(scriptWriteTargets("p='scripts/y.js'\nopen(p,'w')"), ['scripts/y.js']);
+  assert.deepEqual(scriptWriteTargets("Path('scripts/z.js').write_text('x')"), ['scripts/z.js']);
 });
