@@ -78,7 +78,7 @@ test('orchestrator wiring: kill switch, planner CLI, targeted dispatch, deadline
   assert.match(wf, /POLLER_PER_SHOW_DISABLED: \$\{\{ vars\.POLLER_PER_SHOW_DISABLED \}\}/);
   assert.match(wf, /scripts\/lib\/poller-dispatch-plan\.js --shows="\$SHOWS"/);
   assert.match(wf, /poller-dispatch-plan\.js [^\n]*--rotation="\$\(\( \$\{ITERATION:-1\} - 1 \)\)"/); // BRO-7443 wiring
-  assert.match(wf, /gh workflow run opening-night-poller\.yml -f show_id="\$id" \$POLLER_ARGS/);
+  assert.match(wf, /gh workflow run opening-night-poller\.yml -f show_id="\$id" -f dispatch_marker="\$mk" \$POLLER_ARGS/);
   assert.match(wf, /if \[ "\$PLAN_MODE" = "parallel" \]; then\s+dispatch_parallel\s+else/);
   assert.match(wf, /MAX_ITERATIONS=48/); // parallel iterations are minutes: run to DEADLINE, not 10 iterations
   // the clock kicks at embargo-2h, before the window opens: the cap must be raised up front for any multi-show run
