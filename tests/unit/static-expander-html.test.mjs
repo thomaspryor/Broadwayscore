@@ -36,8 +36,10 @@ test('toggles point at their panels (aria-controls)', () => {
 
 test('hidden panels carry no display class that would override [hidden]', () => {
   for (const [file] of CASES) {
-    for (const m of read(file).matchAll(/<(?:tr|div|ul) [^>]*hidden=\{![A-Za-z]+\}[^>]*>/g)) {
-      assert.doesNotMatch(m[0], /\b(?:flex|block|grid|inline-\w+|table-\w+)\b/, `${file}: ${m[0]}`);
+    const tags = [...read(file).matchAll(/<(?:tr|div|ul) [^>]*hidden=\{[^}]*![A-Za-z]+\}[^>]*>/g)];
+    assert.ok(tags.length > 0, `${file}: no hidden panels found (tag shape changed?)`);
+    for (const m of tags) {
+      assert.doesNotMatch(m[0], /\b(?:flex|block|grid|inline|inline-\w+|table|table-\w+|contents|flow-root)\b/, `${file}: ${m[0]}`);
     }
   }
 });
