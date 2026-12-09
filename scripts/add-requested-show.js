@@ -202,7 +202,10 @@ async function playbillFallback({ title, venueHint, shows, planOut, today = new 
   }
   const built = buildAddShowActionFromPlaybill({ requestTitle: title, url: found, html: page.content, shows: shows || [], today });
   if (!built.ok) {
-    if (/already exists/.test(built.reason) || built.duplicateOf) {
+    // Only an exact id hit means this production is live. A duplicate-detector hit
+    // (duplicateOf) can be a different production of the same title, and a slug
+    // collision is not proof either: both stay red for a person to look at.
+    if (/^add-show: id "[^"]+" already exists$/.test(built.reason)) {
       log(`Already live on the site, nothing to add: ${built.reason}`);
       return 0;
     }
@@ -241,6 +244,11 @@ async function main() {
   // Every refusal of the roundup path below ends here: try Playbill before giving up (BRO-5678).
   const refuse = async (msg) => {
     console.log(msg);
+    if (dryRun) {
+      // --dry-run is the workflow's resolve-only smoke test: no Playbill SERP spend, no plan file.
+      console.log('--dry-run: Playbill fallback skipped.');
+      process.exit(1);
+    }
     process.exit(await playbillFallback({ title, venueHint, shows, planOut }));
   };
 

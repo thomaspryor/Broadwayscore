@@ -30,7 +30,9 @@ const { applyAddShow } = require('./add-show-action');
 const MARKET_CATEGORY = { broadway: 'broadway', 'off-broadway': 'off-broadway' };
 
 // Credit labels Playbill prints on its own line ("Playwright:", then the name on the next line).
-const MUSICAL_LABEL_RE = /^(?:music|lyrics|book|music and lyrics|book and lyrics|book, music and lyrics|music & lyrics|composer|lyricist)(?: by)?\s*:$/i;
+// A bare "Music:" / "Composer:" credit also appears on plays with incidental music,
+// so only a lyrics or book credit makes it a musical.
+const MUSICAL_LABEL_RE = /^(?:lyrics|book|music and lyrics|book and lyrics|book, music and lyrics|music & lyrics|lyricist)(?: by)?\s*:$/i;
 const PLAY_LABEL_RE = /^(?:playwright|written by)\s*:$/i;
 const LABEL_ROLE = [
   [/^playwright\s*:$/i, 'Playwright'],
@@ -91,7 +93,7 @@ function parseCredits(lines, venue) {
       for (const name of splitNames(block[i + 1])) creativeTeam.push({ name, role: role[1] });
     }
   }
-  // A musical's page can also carry a "Playwright:" for its book writer; music credits decide.
+  // A musical's page can also carry a "Playwright:" for its book writer; lyrics/book credits decide.
   const type = musical ? 'musical' : play ? 'play' : null;
   return { cast, creativeTeam, type };
 }
@@ -112,9 +114,20 @@ function slugify(s) {
     .replace(/^-|-$/g, '');
 }
 
+// An opening this long ago with no closing date on the page is not evidence the
+// run is still going: refuse rather than publish a stale "open" row.
+const OPEN_WITHOUT_CLOSING_MAX_DAYS = 540;
+
+function daysBetween(a, b) {
+  return Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+}
+
 function statusFor({ firstPreview, openingDate, closingDate }, today) {
   if (closingDate && closingDate < today) return 'closed';
-  if (openingDate && openingDate <= today) return 'open';
+  if (openingDate && openingDate <= today) {
+    if (!closingDate && daysBetween(openingDate, today) > OPEN_WITHOUT_CLOSING_MAX_DAYS) return null;
+    return 'open';
+  }
   if (firstPreview && firstPreview <= today) return 'previews';
   return 'upcoming';
 }
@@ -136,11 +149,17 @@ function buildAddShowActionFromPlaybill({ requestTitle, url, html, shows, today,
   const category = MARKET_CATEGORY[tv.market.toLowerCase()];
   if (!category) return { ok: false, reason: `Playbill market "${tv.market}" is not Broadway or Off-Broadway; that market has its own add path` };
   const title = tv.rawTitle;
-  if (classifyTitleDelta(requestTitle, title) === 'mismatch') {
+  // Only an exact (normalised) title match: a near-miss ("typo") on a short title
+  // can be a different show, and the row's title, id and cast come from this page.
+  if (classifyTitleDelta(requestTitle, title) !== 'match') {
     return { ok: false, reason: `Playbill page title "${title}" does not match the requested "${requestTitle}"` };
   }
   const dates = parseFactDates(String(html));
   if (!dates.openingDate && !dates.firstPreview) return { ok: false, reason: 'Playbill page has neither an opening date nor a first preview' };
+  const ordered = [dates.firstPreview, dates.openingDate, dates.closingDate].filter(Boolean);
+  if (ordered.some((d, i) => i > 0 && d < ordered[i - 1])) {
+    return { ok: false, reason: `Playbill dates are out of order (preview ${dates.firstPreview || '-'}, opening ${dates.openingDate || '-'}, closing ${dates.closingDate || '-'}): the page parse is not trustworthy` };
+  }
   const venue = houseFromPlaybillVenue(tv.venue);
   const { cast, creativeTeam, type } = parseCredits(pageLines(html), tv.venue);
   if (!type) return { ok: false, reason: 'Playbill credits name no playwright or composer, so play vs musical is unknown' };
@@ -148,6 +167,7 @@ function buildAddShowActionFromPlaybill({ requestTitle, url, html, shows, today,
   const year = (dates.openingDate || dates.firstPreview).slice(0, 4);
   const id = `${slugify(title)}${category === 'off-broadway' ? '-off-broadway' : ''}-${year}`;
   const status = statusFor(dates, today);
+  if (!status) return { ok: false, reason: `opened ${dates.openingDate} with no closing date on Playbill: whether it is still running is unknown` };
   const show = {
     id,
     title,

@@ -130,3 +130,39 @@ test('playbillFallback emits the plan action (exit 3), says already-live (exit 0
   const notHtml = { ...deps, fetchPage: async () => ({ format: 'markdown', content: 'x' }) };
   assert.equal(await playbillFallback({ title: 'Primary Trust', shows: [], planOut: '/tmp/w.json', log: () => {}, deps: notHtml }), 1);
 });
+
+// Review fixes (ship-check 2026-12-09).
+test('a play with an incidental "Music:" credit stays a play', () => {
+  const html = PLAY.replace('<div>Playwright:</div>', '<div>Music:</div><div>Some Composer</div><div>Playwright:</div>');
+  const r = buildAddShowActionFromPlaybill({ ...base, requestTitle: 'Primary Trust', url: PLAY_URL, html });
+  assert.equal(r.ok, true, r.reason);
+  assert.equal(r.action.show.type, 'play');
+});
+
+test('an old opening with no closing date is refused, not published as open', () => {
+  const html = PLAY.replace(/<div class="bsp-list-promo-title">Closing Date[\s\S]*?2023<\/span><\/div>/, '');
+  const r = buildAddShowActionFromPlaybill({ ...base, requestTitle: 'Primary Trust', url: PLAY_URL, html });
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /still running is unknown/);
+  assert.equal(statusFor({ openingDate: '2023-05-25' }, '2026-12-09'), null);
+});
+
+test('dates out of order and near-miss titles are refused', () => {
+  const swapped = PLAY.replace("fact('Closing Date'", '').replace('>Jul<', '>Jan<');
+  const r1 = buildAddShowActionFromPlaybill({ ...base, requestTitle: 'Primary Trust', url: PLAY_URL, html: swapped });
+  assert.match(r1.reason, /out of order/);
+  const r2 = buildAddShowActionFromPlaybill({ ...base, requestTitle: 'Primary Trist', url: PLAY_URL, html: PLAY });
+  assert.match(r2.reason, /does not match/);
+});
+
+test('playbillFallback: a same-title different production is not reported as live', async () => {
+  const deps = {
+    findPlaybillUrl: async () => ({ url: PLAY_URL }),
+    fetchPage: async () => ({ format: 'html', content: PLAY }),
+    writeFile: () => {}, appendSummary: () => {},
+  };
+  const other = [{ id: 'primary-trust', slug: 'primary-trust-off-broadway-2023', title: 'Primary Trust', venue: 'Somewhere', category: 'regional', market: 'broadway', status: 'closed', type: 'play' }];
+  const logs = [];
+  assert.equal(await playbillFallback({ title: 'Primary Trust', shows: other, planOut: '/tmp/q.json', today: '2026-12-09', log: (m) => logs.push(m), deps }), 1);
+  assert.ok(!logs.some((l) => /Already live/.test(l)));
+});
