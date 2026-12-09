@@ -54,3 +54,11 @@ test('a quarantined tests/unit test is never mapped to a lib file', () => {
   const r = testsForPaths([`scripts/lib/${base}.js`], { exists: () => false, listDir: (d) => (d === 'tests/unit' ? [q.split('/').pop()] : []) });
   assert.deepEqual(r.tests, []);
 });
+
+test('CLI exits 3 on no spec, an unresolvable spec, and a tip that is not the checked-out HEAD', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const run = (...a) => spawnSync(process.execPath, ['scripts/verify-stranded-commit.js', ...a], { encoding: 'utf8' }).status;
+  assert.equal(run(), 3);
+  assert.equal(run('definitely-not-a-ref-zz'), 3);
+  assert.equal(run('HEAD~1'), 3);
+});
