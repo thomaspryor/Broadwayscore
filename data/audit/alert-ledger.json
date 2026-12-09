@@ -21031,19 +21031,17 @@
       "resolveReason": "latest run no longer failing"
     },
     "cron-health-failed:Audit Aggregator Review Gap": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Audit Aggregator Review Gap",
       "firstSeen": "2026-10-18T15:12:15.211Z",
-      "incidentOpenedAt": "2026-11-09T21:49:54.909Z",
-      "lastSeen": "2026-11-09T21:49:54.909Z",
-      "lastNotifiedAt": "2026-11-09T21:49:54.909Z",
-      "lastSurfacedAt": "2026-11-09T21:49:54.909Z",
-      "notifyCount": 4,
+      "incidentOpenedAt": "2026-12-09T10:01:24.613Z",
+      "lastSeen": "2026-12-09T10:01:24.613Z",
+      "lastNotifiedAt": "2026-12-09T10:01:24.613Z",
+      "lastSurfacedAt": "2026-12-09T10:01:24.613Z",
+      "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-11-14T09:07:42.072Z",
-      "resolveReason": "absent"
+      "linearIdentifier": null
     },
     "land:land/bro-5632-uncited-cost": {
       "status": "resolved",
@@ -54264,13 +54262,13 @@
       "title": "Cron's latest run failed (not yet stale): Sweep WE Aggregators",
       "firstSeen": "2026-12-02T09:57:41.775Z",
       "incidentOpenedAt": "2026-12-08T23:03:50.118Z",
-      "lastSeen": "2026-12-09T07:11:16.140Z",
+      "lastSeen": "2026-12-09T10:01:24.536Z",
       "lastNotifiedAt": "2026-12-08T23:03:50.118Z",
       "lastSurfacedAt": "2026-12-08T23:03:50.118Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "opening-night-remediation-exhausted-empty-cast:to-the-playground-off-broadway-2026": {
       "status": "open",
@@ -57781,8 +57779,20 @@
       "lastSurfacedAt": "2026-12-09T08:22:23.101Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-09T09:47:42.540Z"
+      "linearIdentifier": null
+    },
+    "cron-health-failed:Update Show Score": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Update Show Score",
+      "firstSeen": "2026-12-09T10:01:24.575Z",
+      "incidentOpenedAt": "2026-12-09T10:01:24.575Z",
+      "lastSeen": "2026-12-09T10:01:24.575Z",
+      "lastNotifiedAt": "2026-12-09T10:01:24.575Z",
+      "lastSurfacedAt": "2026-12-09T10:01:24.575Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
