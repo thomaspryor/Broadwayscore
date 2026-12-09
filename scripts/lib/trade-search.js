@@ -14,6 +14,7 @@
 // Plain https GETs on purpose: these are public JSON APIs, not scraping targets.
 const { classifyFailedText } = require('./recoupment-ground-truth');
 const { foldDiacritics } = require('./title-match');
+const { createRunBreaker } = require('./trade-search-breaker');
 
 const UA = 'Mozilla/5.0 (compatible; BroadwayScorecardBot/1.0; +https://broadwayscorecard.com)';
 const GHOST_HOST = 'https://broadway-news.ghost.io';
@@ -113,11 +114,18 @@ const ROUTES = [
  * `errors` and never hides the others.
  * @returns {Promise<{ hits: {source,url,date,sentence}[], errors: {source,error}[] }>}
  */
-async function searchTrade(title, { get = defaultGet, routes = ROUTES } = {}) {
+async function searchTrade(title, { get = defaultGet, routes = ROUTES, breaker = null } = {}) {
   const hits = [];
   const errors = [];
   const results = await Promise.all(routes.map(async (r) => {
-    try { return { r, articles: await r.run(title, get) }; } catch (e) { errors.push({ source: r.name, error: e.message }); return null; }
+    // BRO-9021: skip routes the run breaker opened (2 straight 429s) or that already missed this title.
+    if (breaker && breaker.isOpen(r.name)) { errors.push({ source: r.name, error: 'skipped: circuit open after repeated HTTP 429' }); return null; }
+    if (breaker && breaker.cachedMiss(r.name, title)) return null;
+    let articles = null; let err = null;
+    const wrapped = breaker ? breaker.wrapGet(r.name, get) : { get, seen: { n429: 0, errors: 0 } };
+    try { articles = await r.run(title, wrapped.get); } catch (e) { err = e; errors.push({ source: r.name, error: e.message }); }
+    if (breaker) breaker.settle(r.name, title, err, articles, wrapped.seen);
+    return err ? null : { r, articles };
   }));
   const seen = new Set();
   for (const res of results) {
@@ -138,13 +146,13 @@ async function searchTrade(title, { get = defaultGet, routes = ROUTES } = {}) {
  * Free first: for each show, run the free routes; call `paidSearch(show)` only
  * when they found nothing. Returns per-show results plus the paid-call count.
  */
-async function discoverFreeFirst(shows, { paidSearch = null, search = searchTrade, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), delayMs = 300 } = {}) {
+async function discoverFreeFirst(shows, { paidSearch = null, search = searchTrade, breaker = createRunBreaker(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), delayMs = 300 } = {}) {
   const results = [];
   let paidCalls = 0;
   for (const show of shows) {
     const title = show.title || show.name;
     let free = { hits: [], errors: [] };
-    try { free = await search(title); } catch (e) { free.errors.push({ source: 'all', error: e.message }); }
+    try { free = await search(title, { breaker }); } catch (e) { free.errors.push({ source: 'all', error: e.message }); }
     let paid = [];
     if (free.hits.length === 0 && paidSearch) {
       paidCalls++;
@@ -156,4 +164,4 @@ async function discoverFreeFirst(shows, { paidSearch = null, search = searchTrad
   return { results, paidCalls, freeAnswered: results.filter((r) => r.free.length > 0).length };
 }
 
-module.exports = { searchTrade, discoverFreeFirst, extractSentences, stripHtml, slugify, ROUTES };
+module.exports = { searchTrade, createRunBreaker, discoverFreeFirst, extractSentences, stripHtml, slugify, ROUTES };
