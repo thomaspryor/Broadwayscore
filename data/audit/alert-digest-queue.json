@@ -1459,6 +1459,20 @@
     "queuedAt": "2026-12-09T00:33:34.005Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:hole-off-broadway-2026:2026-12-08",
+    "title": "Opening-night lane for hole-off-broadway-2026: 0 unpublished, 0 failed, 10 errors",
+    "description": "passes 117, admitted 1\nerror: google-news: Direct fetch failed: 429\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-09T06:02:36.888Z"
+  },
+  {
     "conditionKey": "land:land/bro-8245-band",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-8245-band",
     "description": "land.yml did not land land/bro-8245-band: the scripts-lib-tests gate went red at ee306a073c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48194446665",
@@ -1712,19 +1726,5 @@
       }
     ],
     "queuedAt": "2026-12-09T04:24:13.048Z"
-  },
-  {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-09.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-09T05:19:23.801Z"
   }
 ]
