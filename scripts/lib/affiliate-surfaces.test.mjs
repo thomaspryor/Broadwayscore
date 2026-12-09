@@ -83,15 +83,16 @@ test('fetch covers history before report window, escapes IDs and pages to comple
     const query = JSON.parse(opts.body).query.query;
     queries.push(query);
     assert.match(query, /event = 'ticket_click'/);
-    assert.match(query, /LIMIT 1000 OFFSET/);
+    assert.match(query, /LIMIT 1000/);
+    assert.doesNotMatch(query, /OFFSET/); // PostHog rejects OFFSET with a personal key (HTTP 400)
     assert.ok(query.includes("visitor\\'\\\\test"));
-    assert.match(query, /timestamp <= toDateTime\('2026-12-02T12:00:00.000Z'\)/);
+    assert.match(query, /timestamp <= toDateTime64\('2026-12-02T12:00:00.999Z', 6, 'UTC'\)/);
     assert.doesNotMatch(query, /timestamp >=|REAL_USERS/);
-    if (queries.length === 1) return response(Array.from({ length: 1000 }, () => [id, 'Ticketmaster', '2026-12-02T12:00:00Z', 'show']));
-    return response([[id, 'TodayTix', '2026-10-01T00:00:00Z', 'guide']]);
+    if (queries.length === 1) return response(Array.from({ length: 1000 }, (_, i) => [id, 'Ticketmaster', '2026-12-02T12:00:00Z', 'show', `u-${String(i).padStart(4, '0')}`]));
+    return response([[id, 'TodayTix', '2026-10-01T00:00:00Z', 'guide', 'u-x']]);
   });
   assert.equal(queries.length, 2);
-  assert.match(queries[1], /OFFSET 1000/);
+  assert.match(queries[1], /timestamp < toDateTime64\('2026-12-02T12:00:00Z', 6, 'UTC'\) OR \(timestamp = toDateTime64\('2026-12-02T12:00:00Z', 6, 'UTC'\) AND toString\(uuid\) < 'u-0999'\)/);
   assert.equal(bucket(result, 'guide').conversions, 1);
 });
 
@@ -104,13 +105,13 @@ test('missing IDs and reversed-only orders require no PostHog request', async ()
 test('failed, malformed, asynchronous and truncated queries fail visibly', async t => {
   credentials(t);
   for (const bad of [
-    { ok: false, status: 503 }, response(null), response([['bad']]),
+    { ok: false, status: 503 }, response(null), response([['bad']]), response([['a', 'b', 'c', 'd']]),
     response([], { error: 'bad' }),
     response([], { is_cached: false, query_status: { complete: false } }),
     response([], { query_status: { complete: false } }),
   ]) await assert.rejects(fetchSurfaceBreakdown([action()], async () => bad), /PostHog surface attribution/);
   let calls = 0;
-  await assert.rejects(fetchSurfaceBreakdown([action()], async () => { calls++; return response([], { hasMore: true }); }), /pagination limit/);
+  await assert.rejects(fetchSurfaceBreakdown([action()], async () => { calls++; return response(Array.from({ length: 1000 }, (_, i) => ['v', 'TodayTix', '2026-01-01T00:00:00Z', 'show', `u${i}`])); }), /pagination limit/);
   assert.equal(calls, 20);
 });
 
@@ -128,7 +129,7 @@ test('weekly stats wire attribution into both report formats without changing to
       const query = JSON.parse(opts.body).query.query;
       if (query.includes('properties.page_type')) {
         surfaceCalls++;
-        data = { results: [['visitor-a', 'TodayTix', '2026-12-02T12:00:00Z', 'showtimes']] };
+        data = { results: [['visitor-a', 'TodayTix', '2026-12-02T12:00:00Z', 'showtimes', 'u-1']] };
       } else data = { results: query.includes('GROUP BY platform') ? [['TodayTix', 20]] : [[100, 50, 20]] };
     }
     return { ok: true, status: 200, text: async () => JSON.stringify(data) };
@@ -166,4 +167,21 @@ test('missing PostHog credentials marks attribution unavailable, not unmatched r
   assert.equal(stats.totals.commission, 5);
   assert.match(buildAffiliateReportHtml(stats), /UNAVAILABLE/);
   assert.match(formatSurfaceText(stats.surfaceBreakdown, formatUsd), /UNAVAILABLE/);
+});
+
+test('click in the same second as a whole-second ReferringDate is matched (Impact truncates ms)', () => {
+  const result = summarizeSurfaces(
+    [action({ SubId1: 'v1', ReferringDate: '2026-10-14T10:50:20-07:00' })],
+    [{ distinct_id: 'v1', platform: 'TodayTix', timestamp: '2026-10-14T17:50:20.776000Z', page_type: 'showtimes' }],
+  );
+  assert.equal(bucket(result, 'showtimes').conversions, 1);
+  assert.equal(bucket(result, 'unmatched').conversions, 0);
+});
+
+test('click a full second after the referral is still not credited', () => {
+  const result = summarizeSurfaces(
+    [action({ SubId1: 'v1', ReferringDate: '2026-10-14T10:50:20-07:00' })],
+    [{ distinct_id: 'v1', platform: 'TodayTix', timestamp: '2026-10-14T17:50:21.000000Z', page_type: 'showtimes' }],
+  );
+  assert.equal(bucket(result, 'unmatched').conversions, 1);
 });

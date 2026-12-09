@@ -9,6 +9,9 @@ const SURFACES = {
 };
 const SURFACE_NOTE = 'Impact only, excluding reversed actions. Last ticket_click with the same visitor and platform at or before ReferringDate, including clicks before this report window. No visitor id may include app or other traffic; it is not confirmed app revenue. Partnerize is not included.';
 const PAGE_SIZE = 1000;
+// Impact's ReferringDate is truncated to whole seconds; PostHog keeps
+// milliseconds. A click at 10:50:20.776 is the same referral as 10:50:20.
+const REFERRING_SLACK_MS = 999;
 const MAX_PAGES = 20;
 
 function activeActions(actions) {
@@ -45,7 +48,7 @@ function summarizeSurfaces(actions, clicks) {
     const ref = instant(a.ReferringDate);
     if (id && platform(a.CampaignName) && Number.isFinite(ref)) {
       const click = (byVisitor.get(id) || []).find(c =>
-        platform(c.platform) === platform(a.CampaignName) && c.time <= ref);
+        platform(c.platform) === platform(a.CampaignName) && c.time <= ref + REFERRING_SLACK_MS);
       if (click) {
         const pageType = String(click.page_type || '').trim().toLowerCase();
         surface = ['show', 'showtimes', 'guide', 'app', 'comparison', 'browse', 'lottery', 'rush', 'discount-tickets'].includes(pageType)
@@ -74,18 +77,25 @@ async function fetchSurfaceBreakdown(actions, request) {
   const project = process.env.POSTHOG_PROJECT_ID;
   if (!key || !project) throw new Error('PostHog surface attribution: missing credentials');
   const ids = [...new Set(eligible.map(a => visitor(a.SubId1)))];
-  const end = new Date(Math.max(...eligible.map(a => instant(a.ReferringDate)))).toISOString();
+  const end = new Date(Math.max(...eligible.map(a => instant(a.ReferringDate))) + REFERRING_SLACK_MS).toISOString();
   const clicks = [];
   // No lower date bound: an order this week can originate from an older click.
   // No Real Users filter: every booked Impact action needs an attribution,
   // including a purchaser excluded from the traffic-only funnel metrics.
+  // Keyset paging (BRO-9092 follow-up): PostHog refuses OFFSET on queries made
+  // with a personal API key (HTTP 400), so page on (timestamp, uuid) instead.
+  let cursor = null;
   for (let page = 0; page < MAX_PAGES; page++) {
-    const query = `SELECT distinct_id, properties.platform, timestamp, properties.page_type
+    const ts = cursor && `toDateTime64(${sqlString(cursor.timestamp)}, 6, 'UTC')`;
+    const after = cursor
+      ? `\n        AND (timestamp < ${ts} OR (timestamp = ${ts} AND toString(uuid) < ${sqlString(cursor.uuid)}))`
+      : '';
+    const query = `SELECT distinct_id, properties.platform, timestamp, properties.page_type, toString(uuid)
       FROM events WHERE event = 'ticket_click'
         AND distinct_id IN (${ids.map(sqlString).join(',')})
-        AND timestamp <= toDateTime('${end}')
-      ORDER BY timestamp DESC, uuid DESC
-      LIMIT ${PAGE_SIZE} OFFSET ${page * PAGE_SIZE}`;
+        AND timestamp <= toDateTime64('${end}', 6, 'UTC')${after}
+      ORDER BY timestamp DESC, toString(uuid) DESC
+      LIMIT ${PAGE_SIZE}`;
     const { ok, status, data } = await request(`https://us.posthog.com/api/projects/${project}/query/`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -96,11 +106,12 @@ async function fetchSurfaceBreakdown(actions, request) {
       throw new Error('PostHog surface attribution: incomplete query result');
     }
     for (const row of data.results) {
-      if (!Array.isArray(row) || row.length !== 4) throw new Error('PostHog surface attribution: invalid query row');
-      const [distinct_id, platform, timestamp, page_type] = row;
+      if (!Array.isArray(row) || row.length !== 5) throw new Error('PostHog surface attribution: invalid query row');
+      const [distinct_id, platform, timestamp, page_type, uuid] = row;
       clicks.push({ distinct_id, platform, timestamp, page_type });
+      cursor = { timestamp, uuid };
     }
-    if (data.results.length < PAGE_SIZE && !data.hasMore) return summarizeSurfaces(actions, clicks);
+    if (data.results.length < PAGE_SIZE) return summarizeSurfaces(actions, clicks);
   }
   // Never present a truncated history as a complete attribution report.
   throw new Error('PostHog surface attribution: click history exceeds pagination limit');
