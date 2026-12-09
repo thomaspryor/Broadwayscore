@@ -39,7 +39,7 @@ function setup({ landed, laterFix, holdCommits = [['src/page.tsx', 'a\nb\nGOLD\n
     netGit: async (a) => (a[0] === 'ls-remote' ? `abc\trefs/heads/${HOLD}` : ''),
     changeOnMain: (ref, _cwd, base, o) => va.changeOnMain(ref, dir, base, o),
     landedSameChange: (ref, id, since, cwd, main, o) => va.landedSameChange(ref, id, since, dir, main, o),
-    holdBound: (ref, signed) => { try { return va.patchId('origin/main', ref, dir) === signed; } catch (e) { if (/no merge base/i.test(String(e.stderr || e.message))) return null; throw e; } },
+    cwd: dir,
   };
   return { dir, g, deps, issue: issueFor(va.patchId('main', 'hold', dir)) };
 }
@@ -160,4 +160,13 @@ test('no merge base: the tip is judged only when it IS the signed patch (multi-c
   assert.equal(va.landedSameChange('hold', 'BRO-825', 0, single.dir, 'main', {}), false, 'no signed patch: no proof');
   const multi = mk([['src/a.tsx', 'a\n'], ['src/new.tsx', 'n\n']], [['src/new.tsx', 'n\n']]);
   assert.equal(va.landedSameChange('hold', 'BRO-825', 0, multi.dir, 'main', { signedPatch: 'e'.repeat(40) }), false, 'whole signed patch is not the tip: refused');
+});
+
+test('holdBoundToSignedPatch (real): true for the signed patch, false for another, null with no merge base', (t) => {
+  const { dir, deps, issue } = setup({ landed: true });
+  t.after(() => clean(dir));
+  const real = va.patchId('origin/main', `origin/${HOLD}`, dir);
+  assert.equal(roa.holdBoundToSignedPatch(`origin/${HOLD}`, real, deps), true);
+  assert.equal(roa.holdBoundToSignedPatch(`origin/${HOLD}`, 'f'.repeat(40), deps), false);
+  assert.equal(roa.holdBoundToSignedPatch(`origin/${HOLD}`, null, deps), false);
 });

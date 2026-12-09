@@ -108,7 +108,7 @@ function holdBoundToSignedPatch(holdRef, signedPatch, deps = {}) {
   if (!signedPatch) return false;
   if (deps.holdBound) return deps.holdBound(holdRef, signedPatch);
   const va = require('./lib/visual-approval.js');
-  try { const id = va.patchId('origin/main', holdRef); return Boolean(id) && id === signedPatch; } catch (e) {
+  try { const id = va.patchId('origin/main', holdRef, deps.cwd); return Boolean(id) && id === signedPatch; } catch (e) {
     if (/no merge base/i.test(String(e && (e.stderr || e.message)))) return null;
     throw e;
   }
@@ -246,7 +246,8 @@ async function execute(opts) {
   // BRO-9061: 'answered' means an earlier answer already stood. If it is a different kind than the one asked for
   // (a Void that lost to an email Approve), say so and fail rather than report success.
   if (out.status === 'answered') {
-    const want = r.choiceKey === 'void' ? link.VOID_LABEL : ((r.decision.choices || []).find((c) => c.key === r.choiceKey) || {}).label;
+    const label = r.choiceKey === 'void' ? link.VOID_LABEL : r.choiceKey === 'own' ? 'Own words' : ((r.decision.choices || []).find((c) => c.key === r.choiceKey) || {}).label;
+    const want = label && link.summarizeAnswerComment(link.buildAnswerComment({ choiceLabel: label, text: '', ref: 'x' })).split('\n')[0].trim();
     if (want && out.recorded && !String(out.recorded).trim().startsWith(want)) {
       console.error(`[record-owner-answer] ${opts.id}: an earlier, different answer already stands, so this ${opts.choice} was not recorded`);
       return 1;
@@ -290,4 +291,4 @@ if (require.main === module) {
   main().then((code) => { process.exitCode = code; }, (err) => { console.error(`[${path.basename(__filename)}] ${err.stack || err.message}`); process.exitCode = 1; });
 }
 
-module.exports = { main, execute, withTimeout, decide, parseArgs, resolveDecision, voidFacts, WORKFLOW };
+module.exports = { holdBoundToSignedPatch, main, execute, withTimeout, decide, parseArgs, resolveDecision, voidFacts, WORKFLOW };
