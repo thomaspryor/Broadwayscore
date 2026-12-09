@@ -91,3 +91,17 @@ test('a stub carrying a score or aggregator excerpt is evidence, never disposabl
   assert.equal(findRenamedSuccessor('thestage--unknown.json', { url: 'https://thestage.co.uk/reviews/aladdin', bwwExcerpt: 'great' }, [sib]), null);
   assert.ok(findRenamedSuccessor('THESTAGE--UNKNOWN.json', { url: 'https://thestage.co.uk/reviews/aladdin' }, [sib]));
 });
+
+test('cleanup CLI: dry run keeps the stub, --apply deletes only it', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9023cli-'));
+  const dir = path.join(root, 'aladdin-2014'); fs.mkdirSync(dir);
+  const s = renamed('thestage--unknown.json', 'https://thestage.co.uk/reviews/aladdin');
+  fs.writeFileSync(path.join(dir, s.file), JSON.stringify(s.data));
+  fs.writeFileSync(path.join(dir, 'thestage--unknown.json'), JSON.stringify({ url: 'https://www.thestage.co.uk/reviews/aladdin' }));
+  const cli = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'cleanup-renamed-unknown-stubs.js');
+  execFileSync('node', [cli, `--root=${root}`]);
+  assert.ok(fs.existsSync(path.join(dir, 'thestage--unknown.json')));
+  execFileSync('node', [cli, '--apply', `--root=${root}`]);
+  assert.deepEqual(fs.readdirSync(dir), ['thestage--critic.json']);
+});
