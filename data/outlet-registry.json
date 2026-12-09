@@ -1,9 +1,9 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-07T04:11:40.387Z",
+    "lastUpdated": "2026-12-09T02:41:11.413Z",
     "version": "2.1.0",
-    "lastChange": "BRO-6122: standingCoverage[west-end] promote times-uk (audit-standing-coverage --market=west-end lists times-uk under promote (unflagged, clears the bar))"
+    "lastChange": "BRO-5823: register deadline-detroit (tier 3), marqueebymarquis and thebuffalohive (tier 4); mastheads read from each site 2026-12-09"
   },
   "outlets": {
     "seniors-in-melbourne": {
@@ -16503,6 +16503,51 @@
       ],
       "accessModel": "free",
       "domain": "firstclassmagazine.co"
+    },
+    "deadline-detroit": {
+      "displayName": "Deadline Detroit",
+      "tier": 3,
+      "aliases": [
+        "deadline-detroit",
+        "deadline detroit",
+        "deadlinedetroit",
+        "deadlinedetroit.com"
+      ],
+      "accessModel": "free",
+      "domain": "deadlinedetroit.com",
+      "region": "us",
+      "displayNameReviewed": true,
+      "displayNameEvidence": "https://www.deadlinedetroit.com/ page title reads Deadline Detroit (checked 2026-12-09, BRO-5823)"
+    },
+    "marqueebymarquis": {
+      "displayName": "MarqueeByMarquee",
+      "tier": 4,
+      "aliases": [
+        "marqueebymarquis",
+        "marqueebymarquee",
+        "marquee by marquis",
+        "marqueebymarquis.com"
+      ],
+      "accessModel": "free",
+      "domain": "marqueebymarquis.com",
+      "region": "us",
+      "displayNameReviewed": true,
+      "displayNameEvidence": "https://marqueebymarquis.com/ og:site_name reads *MarqueeByMarquee (checked 2026-12-09, BRO-5823)"
+    },
+    "thebuffalohive": {
+      "displayName": "Buffalo Hive",
+      "tier": 4,
+      "aliases": [
+        "thebuffalohive",
+        "buffalo hive",
+        "the buffalo hive",
+        "thebuffalohive.com"
+      ],
+      "accessModel": "free",
+      "domain": "thebuffalohive.com",
+      "region": "us",
+      "displayNameReviewed": true,
+      "displayNameEvidence": "https://thebuffalohive.com/ masthead reads Buffalo Hive (checked 2026-12-09, BRO-5823)"
     }
   },
   "_aliasIndex": {
@@ -17303,8 +17348,17 @@
     "the stages mn": "thestagesofmn",
     "stages of mn": "thestagesofmn",
     "app": "asbury-park-press",
-    "app.com": "asbury-park-press"
+    "app.com": "asbury-park-press",
+    "deadline detroit": "deadline-detroit",
+    "deadlinedetroit": "deadline-detroit",
+    "deadlinedetroit.com": "deadline-detroit",
+    "marqueebymarquee": "marqueebymarquis",
+    "marquee by marquis": "marqueebymarquis",
+    "marqueebymarquis.com": "marqueebymarquis",
+    "buffalo hive": "thebuffalohive",
+    "the buffalo hive": "thebuffalohive",
+    "thebuffalohive.com": "thebuffalohive"
   },
-  "lastUpdated": "2026-11-26T23:19:03.960Z",
-  "lastChange": "BRO-8415: register Scenestr and MelbourniseMe (AU pilot)"
+  "lastUpdated": "2026-12-09T02:41:11.413Z",
+  "lastChange": "BRO-5823: register deadline-detroit (tier 3), marqueebymarquis and thebuffalohive (tier 4); mastheads read from each site 2026-12-09"
 }
