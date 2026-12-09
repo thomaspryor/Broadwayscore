@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T05:07:01.935Z",
+  "updatedAt": "2026-12-09T05:39:47.350Z",
   "processed": 444,
   "failed": 286,
   "successRate": "60.8%",
@@ -14,19 +14,8 @@
     "archiveToday": 32,
     "archive": 128
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
-    {
-      "t": "2026-12-08T22:59:17.471Z",
-      "event": "bb-session",
-      "session": "16f27b2c",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-08T22:59:18.046Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
     {
       "t": "2026-12-08T23:06:07.052Z",
       "event": "bb-session",
@@ -127,6 +116,17 @@
     },
     {
       "t": "2026-12-09T04:20:53.360Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-09T05:38:39.483Z",
+      "event": "bb-session",
+      "session": "f4754958",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-09T05:38:40.410Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
