@@ -333,7 +333,9 @@ const VENUE_ALIASES = [
     matches: [/^(?!.*wanamaker).*shakespeare.?s\s*globe/i, /^\s*globe\s*theat(?:re|er)\s*$/i],
     // BRO-9078: the names a page uses for this house (normalized, apostrophe dropped). shows.json says "Globe Theatre",
     // All That Dazzles' Pinocchio review says "Shakespeare's Globe", so the credit-less show never confirmed on its page.
-    spoken: ['shakespeares globe', 'globe theatre'],
+    // One-way: only a venue stored as the bare "Globe Theatre" gains the full name (spokenFor); "Shakespeare's Globe" gains nothing.
+    spoken: ['shakespeares globe'],
+    spokenFor: /^\s*globe\s*theat(?:re|er)\s*$/i,
   },
 ];
 
@@ -363,8 +365,8 @@ function canonicalVenue(venue) {
 function spokenVenueForms(venue) {
   const trimmed = String(venue || '').trim();
   if (!trimmed) return [];
-  for (const { matches, spoken } of VENUE_ALIASES) {
-    if (spoken && matches.some((re) => re.test(trimmed))) return spoken.slice();
+  for (const { spoken, spokenFor } of VENUE_ALIASES) {
+    if (spoken && spokenFor && spokenFor.test(trimmed)) return spoken.slice();
   }
   return [];
 }
