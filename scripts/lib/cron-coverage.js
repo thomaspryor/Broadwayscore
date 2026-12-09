@@ -337,9 +337,28 @@ function findJobLevelKillSwitches(yamlText) {
   return out;
 }
 
+/**
+ * BRO-8432: a workflow someone disabled on purpose (GitHub state
+ * 'disabled_manually') stops running, so its last scheduled runs stay red
+ * forever and the "Cron: failing every scheduled run" row can never clear.
+ * Split the scheduled workflows into those still live and those off on
+ * purpose. stateOf(wf) returns the GitHub state string, or null/throws when
+ * the lookup fails: a failed lookup keeps the workflow in `live`, so a lookup
+ * error can never hide a red cron.
+ */
+function partitionDisabledWorkflows(workflows, stateOf) {
+  const live = [], disabled = [];
+  for (const wf of workflows) {
+    let state = null;
+    try { state = stateOf(wf); } catch { /* keep it live */ }
+    if (state === 'disabled_manually') disabled.push(wf); else live.push(wf);
+  }
+  return { live, disabled };
+}
+
 module.exports = {
   findJobLevelKillSwitches,
-  consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS,
+  consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, partitionDisabledWorkflows,
   isScheduledWorkflow, parseExemptList, findUncoveredScheduled, findStaleExempt,
   parseExemptEntries, findUnjustifiedExempt, findFalseDigestClaims, findDigestDrift,
   parseField, worstGapHours, extractCrons, classifyAlertPaths, livenessVerdict,
