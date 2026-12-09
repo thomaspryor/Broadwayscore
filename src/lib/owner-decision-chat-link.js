@@ -30,7 +30,20 @@ function newChatUrl(identifier, title = '') {
   }
 }
 
+/**
+ * One new Claude chat for decisions the email could not list one by one ("+N more waiting").
+ * `identifiers` are the cut cards it knows; the chat also finds any other card waiting on the owner.
+ */
+function moreChatUrl(identifiers = []) {
+  const ids = [...new Set((identifiers || []).map((x) => String(x || '').trim()).filter((x) => CARD_ID_RE.test(x)))].slice(0, 40);
+  const prompt = `My morning email had more decisions waiting on me than it could show${ids.length ? ` (including ${ids.join(', ')})` : ''}. `
+    + `Find every Linear card still waiting on my decision, then take me through them one at a time, oldest first: `
+    + `for each, in plain English short enough for my phone, what it needs from me, the options with upside and downside, your recommendation, and what happens if I do nothing. `
+    + `Answer my questions. When I pick, record it with scripts/record-owner-answer.js, tell me it was saved (or plainly what is still blocked), carry it out, then move to the next.`;
+  try { return CHAT_BASE + encodeURIComponent(prompt).replace(/'/g, '%27'); } catch { return null; }
+}
+
 /** True only for a new-chat URL this module builds. */
 function isNewChatUrl(url) { return typeof url === 'string' && NEW_CHAT_STRICT.test(url); }
 
-module.exports = { newChatUrl, isNewChatUrl, chatPrompt, CHAT_REPO };
+module.exports = { newChatUrl, moreChatUrl, isNewChatUrl, chatPrompt, CHAT_REPO };

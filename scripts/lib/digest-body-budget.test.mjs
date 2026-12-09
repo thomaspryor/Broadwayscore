@@ -78,8 +78,8 @@ test('row cap: a 30-approval backlog shows 8 rows and folds the rest into "+N mo
   const s = heavySections();
   s.awaitingOwner = { generatedAt: MONDAY.toISOString(), bannerText: '30 waiting', items: Array.from({ length: 30 }, (_, i) => decisionItem(100 + i)), moreCount: 0 };
   const parts = buildHtmlParts({ sections: s, now: MONDAY });
-  assert.match(parts.body, /\+22 more waiting/);
-  assert.ok(!parts.body.includes('BRO-9108'), 'row 9 of the approvals is folded, not rendered');
+  assert.match(parts.body, /\+22 more waiting · <a href="https:\/\/claude\.ai\/code\/new\?repo=thomaspryor\/Broadwayscore&amp;q=[^"]*BRO-9108[^"]*"[^>]*>Chat with Claude about these</, 'BRO-9074: the folded ones get one Claude chat');
+  assert.ok(!/>[^<]*BRO-9108/.test(parts.body), 'row 9 of the approvals is folded, not rendered');
   assert.ok(bodyVisibleChars(parts.body) <= BODY_TEXT_BUDGET);
 });
 

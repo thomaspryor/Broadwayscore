@@ -162,37 +162,20 @@ test('BRO-9074: a compact row whose link is a signed action (not Linear) keeps i
 });
 
 // BRO-9074: decisions past the row cap (maxItems) used to vanish into "+N more waiting" with no link.
-test('BRO-9074: every decision past the row cap still gets its own Claude chat link', () => {
+test('BRO-9074: decisions past the row cap get one Claude chat that names them', () => {
   const items = Array.from({ length: 7 }, (_, i) => ({ title: `BRO-${700 + i}: Pick ${i}`, url: `https://linear.app/x/issue/BRO-${700 + i}`, ageDays: 9 }));
   const html = renderNamedDigestBlock('Decisions waiting on you', { bannerText: '7', items, moreCount: 2 }, { actionCards: true, compactOld: true, maxItems: 3 });
-  for (let i = 0; i < 7; i += 1) {
-    assert.match(html, new RegExp(`claude\\.ai/code/new\\?repo=thomaspryor/Broadwayscore&amp;q=[^"]*BRO-${700 + i}`), `BRO-${700 + i} has a chat link`);
-  }
-  assert.match(html, /Also waiting:/);
-  assert.match(html, /\+2 more waiting/, 'only items the snapshot never held stay a bare count');
-  assert.doesNotMatch(html, /\+6 more waiting/);
+  const m = html.match(/\+6 more waiting · <a href="(https:\/\/claude\.ai\/code\/new\?repo=thomaspryor\/Broadwayscore&amp;q=[^"]+)"[^>]*>Chat with Claude about these</);
+  assert.ok(m, 'the more line carries a chat link');
+  const prompt = decodeURIComponent(m[1].split('q=')[1]);
+  for (let i = 3; i < 7; i += 1) assert.ok(prompt.includes(`BRO-${700 + i}`), `cut BRO-${700 + i} is named`);
+  assert.ok(!prompt.includes('BRO-700'), 'shown cards are not in the more chat');
+  assert.match(prompt, /every Linear card still waiting on my decision/, 'it also finds ones the email never held');
 });
 
-test('BRO-9074: a cut row is one short cleaned line, and an item with no card id stays in the bare count', () => {
-  const longQ = `BRO-901: ${'Should we lift every regional show to three reviews before the holiday rush '.repeat(6)}(ref 0123456789abcdef0123456789abcdef)`;
-  const items = [
-    { title: 'BRO-900: first', url: 'https://linear.app/x/issue/BRO-900', ageDays: 9 },
-    { title: longQ, headline: 'Lift regional shows to three reviews?', url: 'https://linear.app/x/issue/BRO-901', ageDays: 9 },
-    { title: 'A tab with no card id', ageDays: 9 },
-  ];
-  const html = renderNamedDigestBlock('Decisions waiting on you', { bannerText: '3', items }, { actionCards: true, maxItems: 1 });
-  assert.match(html, /Lift regional shows to three reviews\? \u00b7 <a /);
-  assert.doesNotMatch(html, /holiday rush Should we/, 'the full question is not dumped into the row');
-  assert.doesNotMatch(html, /0123456789abcdef/);
-  assert.match(html, /\+1 more waiting/, 'the tab with no card id stays a count');
-  const noHeadline = renderNamedDigestBlock('Decisions waiting on you', { bannerText: '2', items: [items[0], { ...items[1], headline: '' }] }, { actionCards: true, maxItems: 1 });
-  const row = noHeadline.split('Also waiting:')[1].split(' \u00b7 <a ')[0].replace(/<[^>]+>/g, '');
-  assert.ok(Array.from(row).length <= 90, `row is ${Array.from(row).length} chars`);
-});
-
-test('BRO-9074: a non-action block keeps its plain "+N more" count', () => {
+test('BRO-9074: a non-action block keeps its plain "+N more" count with no link', () => {
   const items = Array.from({ length: 4 }, (_, i) => ({ title: `BRO-${800 + i}: x` }));
   const html = renderNamedDigestBlock('Info', { bannerText: '4', items }, { maxItems: 2 });
-  assert.match(html, /\+2 more waiting/);
-  assert.doesNotMatch(html, /Also waiting/);
+  assert.match(html, /\+2 more waiting<\/div>/);
+  assert.doesNotMatch(html, /about these/);
 });

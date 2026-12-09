@@ -980,7 +980,7 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
     // BRO-7040: the how-to-answer paragraph only on Mondays (a weekly nudge),
     // otherwise one short line. Lettered answers: comment with just the letter.
     parts.push(view.isMonday
-      ? `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude on an item: a chat opens with the question typed in, so you can ask questions and give your answer there. To answer a decision with lettered options, comment on it with just the letter (for example "A"). Twice a day your answer is read: the work is queued, or you get a short question back if it was unclear. Each one says what happens if you do nothing.</p>`
+      ? `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude on an item: a chat opens with the question typed in. Send it, ask anything, and give your answer there. Claude saves it and starts the work. Each one says what happens if you do nothing.</p>`
       : `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude: a chat opens with the question typed in. Send it, ask anything, and tell it your answer.</p>`);
     if (decisionsUnknown) parts.push(`<p style="font-size:12px;font-weight:700;color:#b45309;margin:0 0 8px;">Couldn't check every source this morning, so this list may be incomplete.</p>`);
     if (decisionBlocksHtml) parts.push(decisionBlocksHtml);
@@ -1068,23 +1068,19 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
   // a malformed/malicious url must not become a live javascript:/data: link
   // in the owner's inbox (ship-check follow-up finding, card #497).
   const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null);
-  // BRO-9074: items cut by the row cap are still the owner's decisions; on action cards each keeps a
-  // one-line Claude chat link instead of vanishing into "+N more waiting". Only items this snapshot never
-  // held (snapshot.moreCount) stay a bare count.
-  const cutRows = actionCards ? allItems.slice(items.length).map((it) => {
-    const chat = chatLinkOf(it);
-    if (!chat) return null;
-    // One short line: the headline when there is one (a Linear decision's title is the whole question).
-    const { cleanOwnerText } = require('./decision-card-parse.js');
-    const raw = String(cleanOwnerText(it.headline || it.title || '') || '').replace(/\s+/g, ' ').trim();
-    const line = Array.from(raw).length > 90 ? `${Array.from(raw).slice(0, 89).join('').trimEnd()}\u2026` : raw;
-    const label = chat.live ? 'Talk to Claude about this' : 'Chat with Claude about this';
-    return `<div style="margin:0 0 6px;font-size:13px;color:#333;">${esc(line)} \u00b7 <a href="${esc(chat.url)}" style="color:#1d4ed8;font-weight:700;">${label}</a></div>`;
-  }) : [];
-  const linkedCut = cutRows.filter(Boolean);
-  const bareCount = moreCount - linkedCut.length;
-  const more = (linkedCut.length ? `<div style="font-size:12px;color:#666;margin:8px 0 4px;">Also waiting:</div>${linkedCut.join('')}` : '')
-    + (bareCount > 0 ? `<div style="font-size:12px;color:#666;margin-top:4px;">+${bareCount} more waiting</div>` : '');
+  // BRO-9074: decisions past the row cap are still the owner's. On action cards the "+N more waiting" line
+  // carries one Claude chat that walks the owner through all of them, instead of a dead count. One short
+  // line, so the body budget the row cap protects (BRO-7075) still holds.
+  let moreChat = null;
+  if (actionCards && moreCount > 0) {
+    try {
+      const cut = allItems.slice(items.length).map((it) => it.identifier || ((String(it.title || '').match(/\bBRO-\d+\b/) || [])[0])).filter(Boolean);
+      const url = require('../../src/lib/owner-decision-chat-link.js').moreChatUrl(cut);
+      if (url && require('./owner-decision-session-link.js').isChatUrl(url)) moreChat = url;
+    } catch { moreChat = null; }
+  }
+  const more = moreCount > 0
+    ? `<div style="font-size:12px;color:#666;margin-top:4px;">+${moreCount} more waiting${moreChat ? ` \u00b7 <a href="${esc(moreChat)}" style="color:#1d4ed8;font-weight:700;">Chat with Claude about these</a>` : ''}</div>` : '';
   const asOf = snapshot.generatedAt && !Number.isNaN(new Date(snapshot.generatedAt).getTime())
     ? `<div style="font-size:11px;color:#999;margin-top:6px;">as of ${esc(String(snapshot.generatedAt).slice(0, 16).replace('T', ' '))} UTC</div>` : '';
   if (actionCards) {

@@ -93,9 +93,10 @@ test('decisions: long how-to paragraph only on Mondays', () => {
   const sections = { needsYou: { items: [{ title: 'BRO-1: Pick one', url: 'https://linear.app/x/BRO-1', ageDays: 15 }], moreCount: 0 } };
   const weekday = html(healthWith(), { sections });
   const monday = html(healthWith(), { now: MONDAY, sections });
-  assert.ok(!weekday.includes('Twice a day your answer is read'));
+  assert.ok(!weekday.includes('Each one says what happens if you do nothing'));
   assert.match(weekday, /Tap Chat with Claude/); // BRO-9074
-  assert.match(monday, /Twice a day your answer is read/);
+  assert.match(monday, /Each one says what happens if you do nothing/);
+  assert.doesNotMatch(monday, /comment on it with just the letter/, 'BRO-9074: answers go through the Claude chat, not Linear comments');
 });
 
 test('decisions: one already waiting 2+ days is a compact card on weekdays, full on Mondays', () => {
