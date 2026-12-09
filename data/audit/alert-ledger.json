@@ -16,19 +16,17 @@
       "resolveReason": "absent"
     },
     "cron-health-failed:Test Suite": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Test Suite",
       "firstSeen": "2026-10-12T20:42:23.460Z",
-      "incidentOpenedAt": "2026-11-06T18:45:30.471Z",
-      "lastSeen": "2026-11-06T18:45:30.471Z",
-      "lastNotifiedAt": "2026-11-06T18:45:30.471Z",
-      "lastSurfacedAt": "2026-11-06T18:45:30.471Z",
-      "notifyCount": 8,
+      "incidentOpenedAt": "2026-12-09T12:45:35.677Z",
+      "lastSeen": "2026-12-09T12:45:35.677Z",
+      "lastNotifiedAt": "2026-12-09T12:45:35.677Z",
+      "lastSurfacedAt": "2026-12-09T12:45:35.677Z",
+      "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-11-10T19:11:28.675Z",
-      "resolveReason": "latest run no longer failing"
+      "linearIdentifier": null
     },
     "land:land/bro-5184-scroll-arrows": {
       "status": "resolved",
@@ -54264,13 +54262,13 @@
       "title": "Cron's latest run failed (not yet stale): Sweep WE Aggregators",
       "firstSeen": "2026-12-02T09:57:41.775Z",
       "incidentOpenedAt": "2026-12-08T23:03:50.118Z",
-      "lastSeen": "2026-12-09T10:01:24.536Z",
+      "lastSeen": "2026-12-09T12:45:35.710Z",
       "lastNotifiedAt": "2026-12-08T23:03:50.118Z",
       "lastSurfacedAt": "2026-12-08T23:03:50.118Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "opening-night-remediation-exhausted-empty-cast:to-the-playground-off-broadway-2026": {
       "status": "open",
