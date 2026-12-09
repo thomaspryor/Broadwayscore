@@ -150,11 +150,12 @@ test('a batched filter burst stays below the reported 100-write history limit', 
   };
   try {
     await act(async () => {
-      for (let i = 0; i < 60; i++) {
+      // 30 stays under SAFE_REPLACE_MAX_WRITES (40), so every action writes once (BRO-8971).
+      for (let i = 0; i < 30; i++) {
         button('Filter by status', i % 2 ? 'ALL' : 'CLOSED').click();
       }
     });
-    assert.equal(writes, 60, 'one history write per action, regardless of React replay');
+    assert.equal(writes, 30, 'one history write per action, regardless of React replay');
     assert.equal(new URLSearchParams(window.location.search).get('status'), 'all');
     assert.equal(button('Filter by status', 'ALL').getAttribute('aria-pressed'), 'true');
   } finally {

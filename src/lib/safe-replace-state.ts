@@ -5,8 +5,14 @@
 // held and written once the window frees up (no throw, last write wins).
 
 export const SAFE_REPLACE_WINDOW_MS = 10_000;
-// Under the browser cap of 100, leaving room for Next's own router writes (BRO-8963 chose 80).
-export const SAFE_REPLACE_MAX_WRITES = 80;
+// Each app write costs the browser TWO replaceState calls: Next's patched replaceState writes,
+// then its HistoryUpdater writes the same URL again (measured in Chromium, BRO-8971). Next's
+// second write is outside any try/catch here, so it is the one that throws. 40 app writes =
+// 80 browser calls, under the cap of 100 with room for navigation. BRO-8963's cap of 80 app
+// writes was 160 browser calls, which is why the error kept coming back.
+export const NEXT_CALLS_PER_WRITE = 2;
+export const BROWSER_REPLACE_CAP = 100;
+export const SAFE_REPLACE_MAX_WRITES = 40;
 const WINDOW_MS = SAFE_REPLACE_WINDOW_MS;
 const MAX_WRITES = SAFE_REPLACE_MAX_WRITES;
 

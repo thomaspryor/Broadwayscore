@@ -61,7 +61,7 @@ test('safeReplaceState caps writes under the browser limit and keeps the newest 
   const { safeReplaceState, _resetSafeReplaceState } = require('../../src/lib/safe-replace-state.ts');
   _resetSafeReplaceState();
   for (let i = 0; i < 500; i++) safeReplaceState(`/?q=${i}`);
-  assert.ok(calls <= 80, `wrote ${calls} times`);
+  assert.ok(calls <= 40, `wrote ${calls} times`);
   assert.equal(safeReplaceState('/?q=0') === false, true);
   const before = calls;
   safeReplaceState(`/?q=${dom.window.location.search.slice(3)}`); // same location: skipped
@@ -144,4 +144,11 @@ test('replaceLocationSearch and safeReplaceState share one write budget (the bro
     _resetSafeReplaceState();
     delete globalThis.window;
   }
+});
+
+test('the cap budgets for Next writing every URL twice and stays under the browser cap of 100', () => {
+  const m = require('../../src/lib/safe-replace-state.ts');
+  assert.equal(m.NEXT_CALLS_PER_WRITE, 2, 'Next 16 HistoryUpdater re-writes each replaceState (measured in Chromium)');
+  assert.ok(m.SAFE_REPLACE_MAX_WRITES * m.NEXT_CALLS_PER_WRITE <= m.BROWSER_REPLACE_CAP - 15,
+    `${m.SAFE_REPLACE_MAX_WRITES} app writes x ${m.NEXT_CALLS_PER_WRITE} browser calls leaves no headroom under ${m.BROWSER_REPLACE_CAP}`);
 });
