@@ -20,7 +20,7 @@ const { inheritedDateFromSibling, normTitle } = require('./show-date-integrity')
 const idRe = (city) => new RegExp(`${city.host.replace(/\./g, '\\.')}/[^/]+/(\\d+)/`);
 
 // A rejection that more reviews or a later date can undo. Everything else is final.
-const RETRY_REASONS = new Set(['no-publish-date']);
+const RETRY_REASONS = new Set(['no-publish-date', 'date-collision']);
 const UNDER_N = /^under-\d+-outlets$/;
 // Bump when a filter rule loosens, so rejections made by the older rule are looked at once more (BRO-8454:
 // "Comedy"/"Performance Art" used to drop scripted plays), and add the loosened rule's reason to REOPEN_SINCE
@@ -311,27 +311,43 @@ function saveAddedShows(doc, added, { save, nextSeen, today, log = () => {} }) {
   };
   // BRO-8450: validate-data hard-errors on a new row whose openingDate equals a same-title
   // sibling's, and the workflow then rolls back the WHOLE pickup, so one bad row kept the other
-  // six out for days. Drop such a row here; its seen entry is forgotten so the next run
-  // judges it again (a dedupe or date fix lands it then).
+  // six out for days. Drop such a row here with a retry verdict: retries sort behind never-seen
+  // ids (pickCandidates), so a row that keeps colliding cannot starve new productions.
   const collides = (a) => {
     const row = doc.shows.find((s) => s && s.id === a.id);
     if (!row) return null;
     const t = normTitle(row.title);
-    const sibs = doc.shows.filter((s) => s && s !== row && normTitle(s.title) === t);
-    const hit = inheritedDateFromSibling(row, sibs);
-    return hit && hit.field === 'openingDate' ? { row, sib: hit.siblingId } : null;
+    // One sibling at a time: the helper returns its first hit, which may be a previews-only match
+    // (a warning) ahead of the openingDate match validate-data errors on.
+    for (const sib of doc.shows) {
+      if (!sib || sib === row || normTitle(sib.title) !== t) continue;
+      const hit = inheritedDateFromSibling(row, [sib]);
+      if (hit && hit.field === 'openingDate') return { row, sib: hit.siblingId };
+    }
+    return null;
   };
   const kept = [];
+  const dropped = new Set();
   for (const a of added) {
     const c = collides(a);
     if (!c) { kept.push(a); continue; }
     doc.shows.splice(doc.shows.indexOf(c.row), 1);
+    dropped.add(a.id);
     for (const k of Object.keys(nextSeen)) {
-      if (!nextSeen[k] || nextSeen[k].id !== a.id || nextSeen[k].reason !== 'added') continue;
-      if (a.remountOf) nextSeen[k] = { ...nextSeen[k], id: a.remountOf, remountCheckedOn: undefined };
-      else delete nextSeen[k];
+      if (!nextSeen[k] || nextSeen[k].id !== a.id) continue;
+      if (a.remountOf) { nextSeen[k] = { ...nextSeen[k], id: a.remountOf, remountCheckedOn: undefined }; continue; } // keep the prior row's listed/reviews
+      if (nextSeen[k].reason !== 'added') continue;
+      nextSeen[k] = { reason: `date-collision:${c.sib}`, retry: true, on: today };
     }
     log(`id ${a.id}: not added, openingDate equals same-title sibling (${c.sib}); validate-data would roll back the whole pickup, will retry`);
+  }
+  // A later candidate judged a duplicate of a row dropped here points at a row that never landed:
+  // forget that verdict so the next run judges it again.
+  if (dropped.size) {
+    for (const k of Object.keys(nextSeen)) {
+      const m = /^duplicate:(.+)$/.exec(String((nextSeen[k] || {}).reason || ''));
+      if (m && dropped.has(m[1])) delete nextSeen[k];
+    }
   }
   added = kept;
   if (!added.length) return added;

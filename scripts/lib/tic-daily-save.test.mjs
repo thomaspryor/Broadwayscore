@@ -69,6 +69,42 @@ test('BRO-8450: a new row whose openingDate equals a same-title sibling drops al
   assert.deepEqual(out.map((a) => a.id), ['carol-new']);
   assert.deepEqual(saved, ['tale-2026', 'carol-new']);
   assert.equal(nextSeen[1].reason, 'added');
-  assert.equal(nextSeen[2], undefined, 'forgotten so the next run judges it again');
+  assert.deepEqual(nextSeen[2], { reason: 'date-collision:tale-2026', retry: true, on: 'T' }, 'retry verdict: behind never-seen ids, judged again');
   assert.match(lines[0], /tale-new: not added, openingDate equals same-title sibling \(tale-2026\)/);
+});
+
+test('BRO-8450: an openingDate match is found even when an earlier sibling only matches previews', () => {
+  const doc = { shows: [
+    { id: 'p', title: 'Hamlet', openingDate: '2026-01-01', previewsStartDate: '2026-10-01' },
+    { id: 'o', title: 'Hamlet', openingDate: '2026-10-20' },
+    { id: 'new', title: 'Hamlet', openingDate: '2026-10-20', previewsStartDate: '2026-10-01' },
+  ] };
+  const nextSeen = { 1: { reason: 'added', id: 'new' } };
+  const out = saveAddedShows(doc, [{ id: 'new' }], { save: () => {}, nextSeen, today: 'T' });
+  assert.deepEqual(out, []);
+  assert.equal(nextSeen[1].reason, 'date-collision:o');
+});
+
+test('BRO-8450: a duplicate verdict pointing at a dropped row is forgotten', () => {
+  const doc = { shows: [{ id: 'old', title: 'Hamlet', openingDate: '2026-10-20' }, { id: 'a', title: 'Hamlet', openingDate: '2026-10-20' }] };
+  const nextSeen = { 1: { reason: 'added', id: 'a' }, 2: { reason: 'duplicate:a', retry: false }, 3: { reason: 'duplicate:old', retry: false } };
+  saveAddedShows(doc, [{ id: 'a' }], { save: () => {}, nextSeen, today: 'T' });
+  assert.equal(nextSeen[2], undefined);
+  assert.equal(nextSeen[3].reason, 'duplicate:old', 'verdicts on landed rows stay');
+});
+
+test('BRO-8450: a colliding remount hands its seen entry back to the prior row whatever its reason', () => {
+  const doc = { shows: [{ id: 'old', title: 'Hamlet', openingDate: '2026-10-20' }, { id: 'r', title: 'Hamlet', openingDate: '2026-10-20' }] };
+  const nextSeen = { 1: { reason: 'stale-old-reason', id: 'r', remountCheckedOn: 'X', listed: 4 } };
+  saveAddedShows(doc, [{ id: 'r', remountOf: 'old' }], { save: () => {}, nextSeen, today: 'T' });
+  assert.equal(nextSeen[1].id, 'old');
+  assert.equal(nextSeen[1].remountCheckedOn, undefined);
+  assert.equal(nextSeen[1].listed, 4);
+});
+
+test('BRO-8450: two new rows sharing a date: the later one lands, not both dropped', () => {
+  const doc = { shows: [{ id: 'x', title: 'Hamlet', openingDate: '2026-10-20' }, { id: 'y', title: 'Hamlet', openingDate: '2026-10-20' }] };
+  const nextSeen = { 1: { reason: 'added', id: 'x' }, 2: { reason: 'added', id: 'y' } };
+  const out = saveAddedShows(doc, [{ id: 'x' }, { id: 'y' }], { save: () => {}, nextSeen, today: 'T' });
+  assert.deepEqual(out.map((a) => a.id), ['y']);
 });
