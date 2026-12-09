@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9042",
   "planId": "41ad7268-6051-42cd-928a-b167d0ad5c17",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-09T08:13:35.956Z",
   "submitter": {
     "name": null,
@@ -221,5 +221,124 @@
         "description": "the-blood-quilt-off-broadway-2024/theater-scene--deirdre-donovan.json: wrongProductionManualClear"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T09:23:39.102Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "titanique-2026/pages-on-stages--mason-pilevsky.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "two-strangers-bway-2025/one-minute-critic--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "swept-away-2024/pages-on-stages--mason-pilevsky.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "the-hills-of-california-2024/broadway-and-me--janice-c-simpson.json wrongProductionManualClear applied, but the write guard also changed duplicateOf, duplicateReason; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-sign-in-sidney-brusteins-window-2023/nytg--brian-scott-lipton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-rose-tattoo-2019/broadwayworld--michael-dale.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-new-one-2018/theater-news-online--joe-dziemianowicz.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "she-loves-me-2016/ap--mark-kennedy.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "she-loves-me-2016/the-clyde-fitch-report--david-finkle.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "she-loves-me-2016/theatre-is-easy--dan-dinero.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-real-thing-2014/amny--matt-windman.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "west-side-story-2009/latimes--charles-mcnulty.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rent-1996/newyorker--john-lahr-1996.json wrongProduction: null -> true (retracted clearBreadcrumbRetracted, clearBreadcrumbRetractedAt, clearBreadcrumbRetractedFields, wrongProductionAutoCleared)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-receptionist-off-broadway-2026/culturesauce--thom-geier.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-receptionist-off-broadway-2026/theatre-reviews-limited--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "titus-andronicus-off-broadway-2026/nysr--melissa-rose-bernardo.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "shit-meet-fan-off-broadway-2024/vulture--sara-holdren.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "vanya-off-broadway-2025/theater-scene--joel-benjamin.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "vanya-off-broadway-2025/thewrap--robert-hofler.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "vanya-off-broadway-2025/vulture--sara-holdren.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "spamalot-tour-2025/the-moderate-voice--dough-bursch.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-blood-quilt-off-broadway-2024/theater-scene--deirdre-donovan.json wrongProductionManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
