@@ -354,7 +354,8 @@ jobs:
     # BRO-8498: 389->392 for the 3-min dead-end card handler step (job-timeout-margin gate).
     # BRO-8933: 392->396 for the 3-min weekly scraper cost email step; BRO-8974 moved that email into
     # scraper-cost-report.yml, so 396->392.
-    timeout-minutes: 392
+    # BRO-5317: 392->395 for the 3-min admin-handle critic scan step (job-timeout-margin gate).
+    timeout-minutes: 395
     permissions:
       contents: write
       issues: write
@@ -515,6 +516,15 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
         run: node scripts/audit-url-place-included.js --strict --alert --counts=data/audit/url-place-included.json
+
+      # BRO-5317: critic names that are CMS account handles (Admin, Sam - Admin). Read-only corpus scan.
+      # Advisory first (rule 19): exit 1 = a live, non-excluded admin-handle row exists (1 today: Little Shop byline
+      # unobtainable). armBy: 2027-01-15, drop continue-on-error once the live row is fixed and 3 runs are green.
+      - name: Admin-handle critic names
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node scripts/lib/audit-cms-handle-critics.js --max=0
 
       # BRO-5769: early or carried publish dates no page read has confirmed (counts only, digest row).
       # Advisory: exit 1 means the daily backfill-review-dates recheck is behind; continue-on-error keeps the job green.
