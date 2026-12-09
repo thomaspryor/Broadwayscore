@@ -88,3 +88,16 @@ test('a revival in the same theatre as an earlier run stays undated', () => {
 test('a page without the LSA headline shape is not dated by venue', () => {
   assert.equal(headlineVenueDate('<html><title>Giant (Music Box Theatre)</title></html>', { showTitle: 'Giant', showVenue: 'Music Box Theatre', showOpeningDate: '2026-03-23' }), null);
 });
+
+// BRO-7565 (recurrence 2026-12-08): Daily Bruin pages carry two JSON-LD articles with different dates (so the
+// scoped reader abstains) and a visible "Nov 21, 2026 1:41 p.m." stamp. Ingest skipped the visible stamp and
+// stored the Wayback first-capture day (Nov 22) instead.
+test('BRO-7565: a visible page timestamp is used before any archive or listing guess', () => {
+  const ld = (d) => `<script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', datePublished: d })}</script>`;
+  const html = `<html><head>${ld('2026-11-21T21:41:32+00:00')}${ld('2025-02-16T00:34:18+00:00')}</head>
+    <body><article><p>By Julia Kinion</p><p>Nov. 21, 2026 1:41 p.m.</p><p>${'Purpose weighs faith and legacy. '.repeat(12)}</p></article></body></html>`;
+  const r = resolveIngestPublishDate({ html, url: 'https://dailybruin.com/2026/11/21/theater-review-purpose/', text: 'short' });
+  assert.equal(r.publishDate, '2026-11-21');
+  assert.equal(r.dateSource, 'html-page');
+  assert.equal(r.from, 'page');
+});

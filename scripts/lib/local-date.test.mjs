@@ -97,3 +97,30 @@ test('BRO-7565: a market tz does not override the Stage and Cinema host zone, bu
   assert.equal(publishedStampToLocalDate('2022-04-22T04:30:00Z', 'https://www.nytimes.com/x', { tz: 'America/New_York' }), '2022-04-22');
   assert.equal(publishedStampToLocalDate('2022-04-22T04:30:00Z', 'https://www.nytimes.com/x', { tz: 'Europe/London' }), '2022-04-22');
 });
+
+// BRO-7565 (recurrence 2026-12-08): a Minnesota WordPress post at 23:52 Central was stored a day late because
+// its UTC article:published_time was converted to Eastern. The page prints the same instant with -05:00.
+const { pageOffsetStamps, localTwinDate } = require('./local-date');
+const { extractPublishDate } = require('./article-extractor');
+const { extractPublishDateDetailed } = require('./html-publish-date');
+const MN = 'https://thestagesofmn.com/2025/07/09/kimberly-akimbo-a-musical/';
+const MN_HTML = `<html><head><meta property="article:published_time" content="2025-07-10T04:52:10+00:00" />
+<script type="application/ld+json">{"@graph":[{"@type":"Article","datePublished":"2025-07-10T04:52:10+00:00"}]}</script></head>
+<body><article><time class="entry-date published updated" datetime="2025-07-09T23:52:10-05:00">July 9, 2025</time>
+<p>${'Review body. '.repeat(20)}</p></article></body></html>`;
+
+test('BRO-7565: the page own local-offset stamp for the same instant beats the Eastern guess', () => {
+  const twins = pageOffsetStamps(MN_HTML);
+  assert.deepEqual(twins.map((t) => t.date), ['2025-07-09']);
+  assert.equal(publishedStampToLocalDate('2025-07-10T04:52:10+00:00', MN, { twins }), '2025-07-09');
+  assert.equal(publishedStampToLocalDate('2025-07-10T04:52:10+00:00', MN), '2025-07-10'); // no page evidence: Eastern, as before
+  assert.equal(extractPublishDate(MN_HTML, MN), '2025-07-09');
+  assert.equal(extractPublishDateDetailed(MN_HTML, MN).date, '2025-07-09');
+});
+
+test('BRO-7565: a local stamp for a different instant (an updated time) is not a twin', () => {
+  const html = MN_HTML.replace('2025-07-09T23:52:10-05:00', '2025-07-10T12:19:48-05:00');
+  assert.equal(extractPublishDate(html, MN), '2025-07-10');
+  assert.equal(localTwinDate(Date.parse('2025-07-10T04:52:10Z'), pageOffsetStamps('x 2025-07-09T23:52:10-05:00 y 2025-07-10T00:52:10-04:00')), null); // twins disagree: abstain
+  assert.deepEqual(pageOffsetStamps('2025-07-10T04:52:10+00:00 2025-07-10T04:52:10+0000'), []); // UTC is not a local print
+});

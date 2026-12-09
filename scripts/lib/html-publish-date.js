@@ -26,7 +26,7 @@
  * FIRST match and the classed element is tried before it.
  */
 
-const { localizeIsoStamp } = require('./local-date');
+const { localizeIsoStamp, pageOffsetStamps } = require('./local-date');
 const { maxPlausibleYear } = require('./date-utils');
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -66,9 +66,9 @@ function parseWrittenDate(text) {
  * read directly (no timezone shift), except a UTC stamp, which is moved to the
  * publisher's local date first (BRO-5499, local-date.js).
  */
-function normalizeExtractedDate(dateStr, pageUrl) {
+function normalizeExtractedDate(dateStr, pageUrl, opts) {
   if (!dateStr || typeof dateStr !== 'string') return null;
-  dateStr = localizeIsoStamp(dateStr, pageUrl);
+  dateStr = localizeIsoStamp(dateStr, pageUrl, opts);
   try {
     const iso = dateStr.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
     if (iso) return ymd(iso[1], Number(iso[2]) - 1, iso[3]);
@@ -90,7 +90,7 @@ function jsonLdItems(data, out = []) {
   return out;
 }
 
-function fromJsonLd(html, pageUrl) {
+function fromJsonLd(html, pageUrl, opts) {
   const re = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   let m;
   while ((m = re.exec(html)) !== null) {
@@ -99,7 +99,7 @@ function fromJsonLd(html, pageUrl) {
     for (const item of jsonLdItems(data)) {
       const date = item.datePublished || item.dateCreated;
       if (typeof date === 'string') {
-        const n = normalizeExtractedDate(date, pageUrl);
+        const n = normalizeExtractedDate(date, pageUrl, opts);
         if (n) return n;
       }
     }
@@ -118,11 +118,11 @@ const META_PATTERNS = [
   /<meta[^>]*name=["']DC\.date\.issued["'][^>]*content=["']([^"']+)["']/i,
 ];
 
-function fromMeta(html, pageUrl) {
+function fromMeta(html, pageUrl, opts) {
   for (const re of META_PATTERNS) {
     const m = html.match(re);
     if (m && m[1]) {
-      const n = normalizeExtractedDate(m[1], pageUrl);
+      const n = normalizeExtractedDate(m[1], pageUrl, opts);
       if (n) return n;
     }
   }
@@ -131,7 +131,7 @@ function fromMeta(html, pageUrl) {
 
 const PUBLISH_MARK = /(publish|pub-?date|post-?date|posted|entry-date|article-date|date-published|datePublished|dateline)/i;
 
-function fromTimeElement(html, pageUrl) {
+function fromTimeElement(html, pageUrl, opts) {
   const tags = html.match(/<time\b[^>]*\bdatetime=["'][^"']+["'][^>]*>/gi) || [];
   if (!tags.length) return null;
   // A <time> marked as the publish date wins over the first <time> on the page
@@ -139,7 +139,7 @@ function fromTimeElement(html, pageUrl) {
   const marked = tags.find(t => PUBLISH_MARK.test(t.replace(/datetime=["'][^"']*["']/i, '')));
   for (const t of marked ? [marked, ...tags] : tags) {
     const v = t.match(/datetime=["']([^"']+)["']/i);
-    const n = v && normalizeExtractedDate(v[1], pageUrl);
+    const n = v && normalizeExtractedDate(v[1], pageUrl, opts);
     if (n) return n;
   }
   return null;
@@ -306,7 +306,7 @@ function fromVisibleDateline(html) {
  * unless one entity is this page (2026-07-11: a related article's date was
  * stored), so the first-match JSON-LD and <time> readers must not pick one.
  */
-function jsonLdDatesAmbiguous(html, pageUrl) {
+function jsonLdDatesAmbiguous(html, pageUrl, opts) {
   const dates = new Set();
   const re = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   let m;
@@ -315,7 +315,7 @@ function jsonLdDatesAmbiguous(html, pageUrl) {
     try { data = JSON.parse(m[1].trim()); } catch (e) { continue; }
     for (const item of jsonLdItems(data)) {
       if (typeof item.datePublished !== 'string') continue;
-      const n = normalizeExtractedDate(item.datePublished, pageUrl);
+      const n = normalizeExtractedDate(item.datePublished, pageUrl, opts);
       if (n) dates.add(n);
     }
   }
@@ -340,10 +340,11 @@ function extractPublishDateDetailed(html, pageUrl) {
   // Several JSON-LD entities with different dates and none is this page: the
   // scoped reader abstained on purpose, so the first-match JSON-LD and <time>
   // readers would only pick a related article's date.
-  const ambiguous = jsonLdDatesAmbiguous(html, pageUrl);
-  if (!ambiguous && (d = fromJsonLd(html, pageUrl))) return { date: d, method: 'json-ld' };
-  if ((d = fromMeta(html, pageUrl))) return { date: d, method: 'meta' };
-  if (!ambiguous && (d = fromTimeElement(html, pageUrl))) return { date: d, method: 'time-element' };
+  const opts = { twins: pageOffsetStamps(html) }; // BRO-7565: the page's own local-offset stamps
+  const ambiguous = jsonLdDatesAmbiguous(html, pageUrl, opts);
+  if (!ambiguous && (d = fromJsonLd(html, pageUrl, opts))) return { date: d, method: 'json-ld' };
+  if ((d = fromMeta(html, pageUrl, opts))) return { date: d, method: 'meta' };
+  if (!ambiguous && (d = fromTimeElement(html, pageUrl, opts))) return { date: d, method: 'time-element' };
   if ((d = fromOutletDateline(html))) return { date: d, method: 'outlet-dateline' };
   return fromVisibleDateline(html);
 }

@@ -92,6 +92,13 @@ function resolveIngestPublishDate({ publishDateArg = null, html = null, url, tex
     ? { publishDate: null, reason: 'no-body-date' }
     : bodyPublishDateFallback({ textDate: extractDateFromText(text), urlDate: url ? extractDateFromUrl(url) : null });
   if (fallback.publishDate) return { publishDate: fallback.publishDate, dateSource: fallback.dateSource, from: 'text' };
+  // BRO-7565: the page's own visible dateline/timestamp (the reader the other ingest writers use, BRO-7149)
+  // before any listing, venue or archive-capture guess. Daily Bruin prints only a visible stamp next to an
+  // ambiguous JSON-LD, so the scoped reader abstained and ingest stored the Wayback capture day instead.
+  if (html && fallback.reason !== 'body-url-conflict') {
+    const visible = require('./html-publish-date').resolveMissingPublishDate({ html, fullText: null, url });
+    if (visible) return { publishDate: visible.date, dateSource: visible.dateSource, from: 'page' };
+  }
   // Last resort, never over a page or byline date: the listing's run block names
   // THIS production's opening night, so the review is dated to it.
   const listed = listingOpeningDate(html);
