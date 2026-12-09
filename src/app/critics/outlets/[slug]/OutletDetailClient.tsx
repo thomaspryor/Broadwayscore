@@ -80,7 +80,7 @@ function ReviewCard({ review, showYear, loading = 'lazy' }: { review: ProfileRev
 
         {/* Excerpt */}
         {review.quote && (
-          <p className="text-fg-muted text-sm mt-2 line-clamp-2 italic leading-relaxed">
+          <p className="text-fg-muted text-sm mt-2 line-clamp-2 break-words italic leading-relaxed">
             &ldquo;{nestQuotes(review.quote)}&rdquo;
           </p>
         )}

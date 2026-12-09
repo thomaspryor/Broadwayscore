@@ -160,7 +160,7 @@ export default function TheaterScorecardCard({
 
       {/* Summary: three lines until the reader asks for more (owner, 2026-12-07) */}
       {venueScores.summary && (
-        <p className={`text-sm text-gray-300 leading-relaxed mb-3 ${expanded ? '' : 'line-clamp-3'}`} data-testid="theater-summary">{venueScores.summary}</p>
+        <p className={`text-sm text-gray-300 leading-relaxed mb-3 ${expanded ? '' : 'line-clamp-3 break-words'}`} data-testid="theater-summary">{venueScores.summary}</p>
       )}
 
       {expanded && (

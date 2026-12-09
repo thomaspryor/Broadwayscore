@@ -348,7 +348,7 @@ function ClampedQuote({ children, className }: { children: React.ReactNode; clas
     <div className="relative">
       <p
         ref={ref}
-        className={`${className} ${expanded ? '' : 'line-clamp-3'} ${clamped ? 'quote-fade' : ''} ${toggle ? 'cursor-pointer' : ''}`}
+        className={`${className} ${expanded ? '' : 'line-clamp-3 break-words'} ${clamped ? 'quote-fade' : ''} ${toggle ? 'cursor-pointer' : ''}`}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest('a, button')) return;
           // Selecting text to copy it must not collapse the quote.

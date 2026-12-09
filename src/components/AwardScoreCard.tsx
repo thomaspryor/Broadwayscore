@@ -499,7 +499,7 @@ export default function AwardScoreCard({ showId, awards, result, openingDate, ca
           <div className="flex items-center gap-2 flex-wrap">
             <span className={`text-xl sm:text-2xl font-bold uppercase tracking-tight ${getAwardTierLabelClass(result.badge, result.displayScore)}`}>{tierLabel}</span>
           </div>
-          {sublabel && <div className="text-sm text-gray-400 line-clamp-2 mt-0.5">{sublabel}</div>}
+          {sublabel && <div className="text-sm text-gray-400 line-clamp-2 break-words mt-0.5">{sublabel}</div>}
           {seasonForCountdown && result.displayScore > 0 && (
             <div className="mt-2">
               <CountdownPill season={seasonForCountdown} />

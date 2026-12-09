@@ -294,13 +294,13 @@ export function ThisWeekTable({ data, extraColumns = NO_EXTRA_COLUMNS, hideColum
                     <ShowThumbnail show={item.show} />
                     {titleNote ? (
                       <span className="block min-w-0">
-                        <span className="text-white group-hover:text-brand transition-colors font-medium text-sm sm:text-base leading-tight line-clamp-2">
+                        <span className="text-white group-hover:text-brand transition-colors font-medium text-sm sm:text-base leading-tight line-clamp-2 break-words">
                           {item.show.title}
                         </span>
                         {titleNote(item.show.slug)}
                       </span>
                     ) : (
-                      <span className="text-white group-hover:text-brand transition-colors font-medium text-sm sm:text-base leading-tight line-clamp-2">
+                      <span className="text-white group-hover:text-brand transition-colors font-medium text-sm sm:text-base leading-tight line-clamp-2 break-words">
                         {item.show.title}
                       </span>
                     )}
@@ -480,7 +480,7 @@ export function AllTimeTable({ data }: AllTimeTableProps) {
                 <td className="py-3 px-2 sm:px-4 min-w-0 align-middle">
                   <Link href={`/show/${item.show.slug}`} className="flex items-center gap-3 group">
                     <ShowThumbnail show={item.show} />
-                    <span className="text-white group-hover:text-brand transition-colors font-medium text-sm sm:text-base leading-tight line-clamp-2">
+                    <span className="text-white group-hover:text-brand transition-colors font-medium text-sm sm:text-base leading-tight line-clamp-2 break-words">
                       {item.show.title}
                     </span>
                   </Link>

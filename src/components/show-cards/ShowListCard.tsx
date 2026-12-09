@@ -196,7 +196,7 @@ const ShowListCard = memo(function ShowListCard({
   const tourNext = show.tourNowNext?.next;
   const shortDate = (d: string) => formatShowDate(d, { month: 'short', day: 'numeric' });
   const tourLine = show.status === 'open' && (tourNow || tourNext) ? (
-    <p className="mt-1 text-xs text-gray-400 line-clamp-2" data-testid="tour-now-next">
+    <p className="mt-1 text-xs text-gray-400 line-clamp-2 break-words" data-testid="tour-now-next">
       {tourNow && <>Now in <span className="text-white">{shortCity(tourNow.city)}</span><span className="hidden sm:inline"> through {shortDate(tourNow.end)}</span></>}
       {tourNow && tourNext && ' · '}
       {tourNext && <>Next: {shortCity(tourNext.city)}, {shortDate(tourNext.start)}</>}
