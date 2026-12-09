@@ -83,9 +83,21 @@ function ratingFields(rating) {
 function aggregatorThumbs(aggregator) {
   const a = aggregator || {};
   const out = {};
-  if (typeof a.bwwThumb === 'string' && a.bwwThumb) out.bwwThumb = a.bwwThumb;
-  if (typeof a.dtliThumb === 'string' && a.dtliThumb) out.dtliThumb = a.dtliThumb;
+  const bww = normalizeThumbValue(a.bwwThumb);
+  const dtli = normalizeThumbValue(a.dtliThumb);
+  if (bww) out.bwwThumb = bww;
+  if (dtli) out.dtliThumb = dtli;
   return out;
+}
+
+// The scorer's normalizeThumb (llm-scoring/input-builder.ts) is case-sensitive and drops values it does not know; the
+// DTLI extractor emits 'UP' / 'DOWN' / 'MEH'. Fold case here and keep only values the scorer accepts.
+const SCORER_THUMBS = new Set(['Up', 'Rave', 'Positive', 'Fresh', 'Flat', 'Mixed', 'Meh', 'Down', 'Pan', 'Negative', 'Rotten']);
+function normalizeThumbValue(v) {
+  if (typeof v !== 'string' || !v.trim()) return null;
+  const t = v.trim();
+  const titled = t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+  return SCORER_THUMBS.has(titled) ? titled : null;
 }
 
 const DEFAULT_RETRY_MS = [30 * 1000, 2 * 60 * 1000, 5 * 60 * 1000, 10 * 60 * 1000];

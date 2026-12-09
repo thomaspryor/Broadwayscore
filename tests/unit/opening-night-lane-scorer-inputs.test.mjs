@@ -19,6 +19,12 @@ function recordingScorer() {
   };
 }
 
+test('aggregatorThumbs folds the DTLI extractor\'s UP/DOWN/MEH to the scorer\'s accepted values and drops unknown ones', () => {
+  assert.deepEqual(inl.aggregatorThumbs({ dtliThumb: 'UP', bwwThumb: 'down' }), { dtliThumb: 'Up', bwwThumb: 'Down' });
+  assert.deepEqual(inl.aggregatorThumbs({ dtliThumb: 'MEH' }), { dtliThumb: 'Meh' });
+  assert.deepEqual(inl.aggregatorThumbs({ dtliThumb: 'thumbs sideways', bwwThumb: 'ROTTEN' }), { bwwThumb: 'Rotten' });
+});
+
 test('aggregatorThumbs reads only non-empty string verdicts', () => {
   assert.deepEqual(inl.aggregatorThumbs({ bwwThumb: 'Up', dtliThumb: 'Meh', excerpts: { bwwExcerpt: 'x' } }), { bwwThumb: 'Up', dtliThumb: 'Meh' });
   assert.deepEqual(inl.aggregatorThumbs({ bwwThumb: '', dtliThumb: null }), {});
