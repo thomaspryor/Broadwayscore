@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
+const { makeTmpDir } = createRequire(import.meta.url)('./tmpdir-for-tests.js');
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const require = createRequire(import.meta.url);
@@ -42,8 +42,8 @@ test('a run that crosses UTC midnight is one night', () => {
   assert.equal(s.rowsPerNight['2026-12-05'], 2);
 });
 
-test('CLI exit codes: 1 under 7 nights, 0 at 7, 2 with no ledger', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-'));
+test('CLI exit codes: 1 under 7 nights, 0 at 7, 2 with no ledger', (t) => {
+  const dir = makeTmpDir(t, 'shadow-');
   const run = (file) => spawnSync('node', [path.join(here, 'check-recheck-shadow-rows.js')], { env: { ...process.env, RECHECK_LEDGER_PATH: file }, encoding: 'utf8' }).status;
   const write = (n) => { const f = path.join(dir, `l${n}.jsonl`); fs.writeFileSync(f, days(n).map((d) => JSON.stringify(row(d, { runId: `recheck-${d}T23-00-00-000Z` }))).join('\n') + '\n'); return f; };
   assert.equal(run(write(6)), 1);
