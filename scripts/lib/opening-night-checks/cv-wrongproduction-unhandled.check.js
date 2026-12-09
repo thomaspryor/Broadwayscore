@@ -95,8 +95,9 @@ function isCorroboratedTemporalOverride(data, show) {
  *   self-correcting: a later high-confidence CV flip re-promotes wrongProduction=true,
  *   which takes the file out of this class. Without it every self-healed file counted
  *   as a violation (71 of 223) and each new one re-fired the daily digest row.
- * - 'not-shipped': the file's own top-level wrongProduction flag excludes it
- *   (explainExclusion === 'wrongProduction') AND no shipped row carries this
+ * - 'not-shipped': the file's own top-level wrongProduction flag is set, the rebuild
+ *   excludes it for some reason (explainExclusion != null, BRO-9094: e.g.
+ *   previewPlaceholder wins over wrongProduction on a same-url twin) AND no shipped row carries this
  *   file's own url+outlet+critic (opts.exactShipped), so the row it matched
  *   belongs to a sibling file (e.g. a mis-split byline).
  * - 'duplicate-not-shipped': a duplicateOf copy of an existing sibling file
@@ -120,8 +121,11 @@ function handledReason(data, show, filePath, opts = {}) {
   if (typeof mc === 'string' && mc.trim().length >= 12 && !NOT_A_CLEAR_RE.test(mc.trim())) return 'manual-clear-reason';
   if (shouldSkipWrongProductionAudit(data)) return 'rebuild-skip-audit';
   if (data.wrongProductionSelfHealed === true && data.wrongProduction === false) return 'self-healed';
+  // BRO-9094: ANY rebuild exclusion counts, not only 'wrongProduction'. A same-url twin
+  // flagged wrongProduction + isPreviewPlaceholder reports 'previewPlaceholder' first,
+  // yet the shipped row it matched is its sibling's all the same.
   if (data.wrongProduction === true && show && !opts.exactShipped
-      && explainExclusion(data, show, filePath) === 'wrongProduction') return 'not-shipped';
+      && explainExclusion(data, show, filePath) != null) return 'not-shipped';
   // A duplicate copy (same url+outlet+critic as its duplicateOf target, so
   // exactShipped is always true for it) that the rebuild drops: the shipped
   // row is the target's, and the target is judged on its own in this sweep.
