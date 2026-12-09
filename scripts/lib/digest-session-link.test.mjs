@@ -173,6 +173,23 @@ test('BRO-9074: every decision past the row cap still gets its own Claude chat l
   assert.doesNotMatch(html, /\+6 more waiting/);
 });
 
+test('BRO-9074: a cut row is one short cleaned line, and an item with no card id stays in the bare count', () => {
+  const longQ = `BRO-901: ${'Should we lift every regional show to three reviews before the holiday rush '.repeat(6)}(ref 0123456789abcdef0123456789abcdef)`;
+  const items = [
+    { title: 'BRO-900: first', url: 'https://linear.app/x/issue/BRO-900', ageDays: 9 },
+    { title: longQ, headline: 'Lift regional shows to three reviews?', url: 'https://linear.app/x/issue/BRO-901', ageDays: 9 },
+    { title: 'A tab with no card id', ageDays: 9 },
+  ];
+  const html = renderNamedDigestBlock('Decisions waiting on you', { bannerText: '3', items }, { actionCards: true, maxItems: 1 });
+  assert.match(html, /Lift regional shows to three reviews\? \u00b7 <a /);
+  assert.doesNotMatch(html, /holiday rush Should we/, 'the full question is not dumped into the row');
+  assert.doesNotMatch(html, /0123456789abcdef/);
+  assert.match(html, /\+1 more waiting/, 'the tab with no card id stays a count');
+  const noHeadline = renderNamedDigestBlock('Decisions waiting on you', { bannerText: '2', items: [items[0], { ...items[1], headline: '' }] }, { actionCards: true, maxItems: 1 });
+  const row = noHeadline.split('Also waiting:')[1].split(' \u00b7 <a ')[0].replace(/<[^>]+>/g, '');
+  assert.ok(Array.from(row).length <= 90, `row is ${Array.from(row).length} chars`);
+});
+
 test('BRO-9074: a non-action block keeps its plain "+N more" count', () => {
   const items = Array.from({ length: 4 }, (_, i) => ({ title: `BRO-${800 + i}: x` }));
   const html = renderNamedDigestBlock('Info', { bannerText: '4', items }, { maxItems: 2 });

@@ -1073,7 +1073,13 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
   // held (snapshot.moreCount) stay a bare count.
   const cutRows = actionCards ? allItems.slice(items.length).map((it) => {
     const chat = chatLinkOf(it);
-    return chat ? `<div style="margin:0 0 6px;font-size:13px;color:#333;">${esc(it.title || '')} \u00b7 <a href="${esc(chat.url)}" style="color:#1d4ed8;font-weight:700;">Chat with Claude about this</a></div>` : null;
+    if (!chat) return null;
+    // One short line: the headline when there is one (a Linear decision's title is the whole question).
+    const { cleanOwnerText } = require('./decision-card-parse.js');
+    const raw = String(cleanOwnerText(it.headline || it.title || '') || '').replace(/\s+/g, ' ').trim();
+    const line = Array.from(raw).length > 90 ? `${Array.from(raw).slice(0, 89).join('').trimEnd()}\u2026` : raw;
+    const label = chat.live ? 'Talk to Claude about this' : 'Chat with Claude about this';
+    return `<div style="margin:0 0 6px;font-size:13px;color:#333;">${esc(line)} \u00b7 <a href="${esc(chat.url)}" style="color:#1d4ed8;font-weight:700;">${label}</a></div>`;
   }) : [];
   const linkedCut = cutRows.filter(Boolean);
   const bareCount = moreCount - linkedCut.length;
