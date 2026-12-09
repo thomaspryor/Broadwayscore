@@ -211,6 +211,16 @@ const FLAT_UNSPLITTABLE_OTHERS = 3; // other shows each reviewed (named twice+) 
 // shows that recently opened.") opens the section after the lead review; it names no show, but it pushes the real owner
 // past the opening window.
 const ROUNDUP_INTRO = /^[\s.]*Here(?:\u2019s|'s| is| are)\s[^.!?]{0,300}\b(?:roundup|reviews?)\b[^.!?]{0,500}[.!?]\s+/i;
+// The lead review of a column opens with a standfirst blurb that names several of the week's shows, then the dateline
+// ("NEW YORK \u2014 The seismic ..."). The standfirst is not the lead show's text and would make its opening window
+// name three shows, so the section body starts at the dateline when one sits near the top.
+const DATELINE = /\bNEW YORK\s+\u2014\s/;
+function flatSectionBody(sec) {
+  let b = String(sec).replace(ROUNDUP_INTRO, '');
+  const m = DATELINE.exec(b.slice(0, 700));
+  if (m && m.index > 0) b = b.slice(m.index);
+  return b;
+}
 const SECTION_FOOTER = /About\s+\d+\s+(?:hours?|minutes?)(?:\s+\d+\s+minutes?)?(?:,\s*(?:including|with)\s+(?:an?\s+|one\s+|two\s+)?intermissions?)?\.\s+[\w.-]+\.(?:com|org|net|nyc|co\.uk)\/?\S*\.?/g;
 
 /** Sentences: split after . ! ? (and a closing quote) before a capital or an opening quote. */
@@ -309,7 +319,7 @@ function isolateFlatColumnSection(text, showTitle, { aliases = [], knownTitles =
   // reference wins the section. Real case: the Washington Post 5-show column of 2026-10, where "Charlie and the
   // Chocolate Factory" (named once, as a Roald Dahl aside) took ownership of the section reviewing "Giant".
   const owners = sections.map((rawSec) => {
-    const sec = rawSec.replace(ROUNDUP_INTRO, ''); // BRO-9027: the "Here's a roundup of four more productions..." lead-in is not the owner's text
+    const sec = flatSectionBody(rawSec); // BRO-9027: the roundup lead-in and the lead review's standfirst are not the owner's text
     const found = flatMentions(sec, defs);
     const counts = new Map();
     for (const x of found) counts.set(x.key, (counts.get(x.key) || 0) + 1);
@@ -332,7 +342,7 @@ function isolateFlatColumnSection(text, showTitle, { aliases = [], knownTitles =
   const mine = owners.map((o, i) => (o === targetKey ? i : -1)).filter((i) => i >= 0);
   if (mine.length === 0) return { action: 'refuse', text: null, reason: 'show-not-found', sectionCount: sections.length };
   if (mine.length > 1) return { action: 'refuse', text: null, reason: 'ambiguous', sectionCount: sections.length };
-  const kept = splitSentences(sections[mine[0]].replace(ROUNDUP_INTRO, ''))
+  const kept = splitSentences(flatSectionBody(sections[mine[0]]))
     .filter((s) => !flatMentions(s, defs).some((x) => x.key !== targetKey))
     .filter((s) => /[A-Za-z]{2}/.test(s)); // a previous section's footer can leave a ". " shard at the head
   const out = kept.join(' ');

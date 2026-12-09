@@ -131,6 +131,30 @@ test('real Ava Vulture column: section only, the other two reviews cut', (t) => 
   assert.doesNotMatch(cut.text, /Can I Be Frank|Let You Go/);
 });
 
+// BRO-9027: Washington Post columns that arrive as one line. These rows were scored on the whole column (or missed
+// their section) before the flat-column fixes: lead-in sentences and a standfirst that push the owner out of its
+// opening window, a one-word title, and 150-250 word capsules under the old 300-word floor.
+const WAPO_FLAT_ROWS = [
+  ['cats-the-jellicle-ball-2026', 'washpost--thomas-floyd.json', /Jellicle/, /Becky Shaw|Dog Day Afternoon|Death of a Salesman/],
+  ['death-of-a-salesman-2026', 'washpost--thomas-floyd.json', /Salesman/, /Becky Shaw|Dog Day Afternoon|Jellicle/],
+  ['proof-2026', 'washpost--thomas-floyd.json', /Proof/, /Rocky Horror|Fallen Angels|Fear of 13/],
+  ['much-ado-about-nothing-2026', 'washpost--thomas-floyd.json', /Much Ado/, /Here There Are Blueberries|Fantasticks/],
+  ['dog-day-afternoon-2026', 'washpost--thomas-floyd.json', /Dog Day/, /Becky Shaw|Jellicle|Death of a Salesman/],
+  ['the-imaginary-invalid-2026', 'washpost--thomas-floyd.json', /Imaginary Invalid/, /Benjamin Button|Other Desert Cities|African Mean Girls/],
+];
+for (const [showId, file, mustHave, mustNot] of WAPO_FLAT_ROWS) {
+  test(`BRO-9027: ${showId} is scored on its own section of the flat Washington Post column`, (t) => {
+    const r = readReview(`${showId}/${file}`);
+    const show = SHOWS.find((x) => x.id === showId);
+    if (!r || !r.fullText || !show) return t.skip(`${showId} review text not available`);
+    const cut = scoreTimeColumnSection({ url: r.url, text: r.fullText, show, allShows: SHOWS });
+    assert.equal(cut.isolated, true, JSON.stringify(cut));
+    assert.match(cut.text, mustHave);
+    assert.doesNotMatch(cut.text, mustNot);
+    assert.ok(cut.text.length < r.fullText.length * 0.4, `${cut.text.length} of ${r.fullText.length}`);
+  });
+}
+
 const BRO_7346_B = ['ernest-shackleton-loves-me-off-broadway-2017', 'fade-off-broadway-2017', 'fool-for-love-2015',
   'god-of-vengeance-off-broadway-2016', 'henry-iv-off-broadway-2015', 'othello-the-remix-off-broadway-2016',
   'the-gin-game-2015', 'turn-me-loose-off-broadway-2016'];

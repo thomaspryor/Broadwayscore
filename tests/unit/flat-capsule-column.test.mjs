@@ -49,3 +49,20 @@ test('a capsule that names a sibling show in its opening window is still not own
   const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
   assert.equal(r.action, 'refuse');
 });
+
+test('a lead review owns its section when a standfirst naming other shows precedes the dateline', () => {
+  const stand = 'John Lithgow is Tony-worthy this week, and Fallen Angels and The Rocky Horror Show also open.';
+  const lead = `${stand} Review by Someone NEW YORK — The seismic “The Fear of 13” revival returns. The Fear of 13 grips. ${prose(150)} ${FOOT(0)}`;
+  const text = column(`${intro} ‘Proof’ “Proof,” returns. ${prose(120)} ${FOOT(1)}`).replace(LEAD, lead);
+  const r = isolateFlatColumnSection(text, 'The Fear of 13', { knownTitles: KNOWN });
+  assert.equal(r.action, 'isolated');
+  assert.doesNotMatch(r.text, /Tony-worthy/);
+});
+
+test('a lead whose standfirst quotes another title is owned through the dateline on a single mention', () => {
+  const stand = 'Elsewhere, the barnburner “Downstate” is the best new play.';
+  const lead = `${stand} Review by Someone NEW YORK — It’s already clear that this “Fallen Angels” won’t please everyone. ${prose(150)} ${FOOT(0)}`;
+  const text = column(`${intro} ‘Proof’ “Proof,” returns. ${prose(120)} ${FOOT(1)}`).replace(LEAD, lead).replace(/‘Fallen Angels’ Fallen Angels sparkles\. Fallen Angels bubbles\./, 'Other show.');
+  const r = isolateFlatColumnSection(text, 'Fallen Angels', { knownTitles: KNOWN });
+  assert.equal(r.action, 'isolated');
+});
