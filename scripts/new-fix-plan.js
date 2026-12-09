@@ -262,7 +262,7 @@ function main(argv) {
   // pull quote that had landed hours earlier and CI refused it. Same refresh, same refusal rules.
   if (fs.existsSync(path.join(reviewTextsDir, '.git'))) {
     const freshRt = refreshDataClone(ROOT, { dataRepo: reviewTextsDir, memoize: false });
-    const verdict = reviewCloneVerdict({ status: freshRt.status, hasReviewEdit: raw.some((x) => x.type === 'review-field-edit'), force: argv.includes('--force') });
+    const verdict = reviewCloneVerdict({ status: freshRt.status, actions: raw, force: argv.includes('--force') });
     if (verdict.refuse) { console.error(`REFUSED review texts clone ${reviewTextsDir} is behind origin and cannot be fast-forwarded: ${freshRt.detail} (pass --force to plan anyway, or give oldValue explicitly via --actions)`); return 1; }
     reviewCloneUnverified = verdict.unverified;
     if (freshRt.status === 'unknown') console.error(`warning: could not check ${reviewTextsDir} against origin (${freshRt.detail}); review oldValues may be stale`);
