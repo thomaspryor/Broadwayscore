@@ -363,8 +363,9 @@ test('helper projects startedAt from run_started_at, falling back to created_at'
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('check-cron-health deploy-duration step starts its clock at startedAt, not createdAt', () => {
+test('check-cron-health deploy-duration step measures the deploy job, never run wall time (BRO-8812)', () => {
   const yml = fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/check-cron-health.yml'), 'utf8');
   const step = yml.split('- name: Check deploy duration regression')[1].split(/\n      - name: /)[0];
-  assert.match(step, /CREATED=\$\(echo "\$RUNS" \| jq -r "\.\[\$i\]\.startedAt/, 'duration must start from startedAt');
+  assert.match(step, /gh_run_deploy_minutes/, 'duration must come from the deploy job time');
+  assert.doesNotMatch(step, /\.createdAt|\.updatedAt|\.startedAt/, 'run wall-clock fields include concurrency queue wait');
 });
