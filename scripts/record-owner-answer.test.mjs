@@ -62,17 +62,32 @@ for (const choice of ['void', 'approve']) {
     const { dir, deps } = setup({ landed: false });
     t.after(() => clean(dir));
     const r = await roa.decide(issue, choice, 'Approved', deps);
-    assert.ok(r.error, 'an unshipped hold is not recorded');
+    assert.match(r.error, /is not on main/, 'the refusal says why, for approve as for void');
     assert.equal(r.choiceKey, undefined);
   });
 }
 
-test('approve with a gone hold needs the card on main; void-style classification is not relied on', async () => {
+test('approve with a gone hold is always refused (only a Void may use the weak card-named-on-main proof)', async () => {
   const gone = (log) => ({ git: (a) => (a[0] === 'log' ? log : ''), netGit: async () => '', changeOnMain: () => { throw new Error('not reached'); } });
-  assert.ok((await roa.decide(issue, 'approve', 'whatever', gone('BRO-1: other\n'))).error, 'nothing on main for the card');
-  const ok = await roa.decide(issue, 'approve', 'whatever', gone('BRO-825: gold\n'));
-  assert.equal(ok.error, undefined);
-  assert.equal(ok.choiceKey, 'void');
+  for (const log of ['BRO-1: other\n', 'BRO-825: test only\n', 'BRO-8250: other card\n']) {
+    const r = await roa.decide(issue, 'approve', 'Approved', gone(log));
+    assert.match(r.error, /is gone and nothing for BRO-825 is on main/, 'approve gets the gone-hold guidance');
+    assert.equal(r.choiceKey, undefined);
+  }
+  assert.equal((await roa.decide(issue, 'void', 'Void', gone('BRO-825: gold\n'))).choiceKey, 'void', 'Void keeps its existing proof');
+});
+
+test('approve never uses the tip-only no-base proof', async () => {
+  let seen;
+  const deps = { git: () => '', netGit: async (a) => (a[0] === 'ls-remote' ? 'abc\trefs/heads/' + HOLD : ''), changeOnMain: (_r, _c, _b, o) => { seen = o; return true; }, landedSameChange: () => false };
+  await roa.decide(issue, 'approve', 'Approved', deps);
+  assert.equal(seen.allowNoBase, false);
+  await roa.decide(issue, 'void', 'Void', deps);
+  assert.equal(seen.allowNoBase, true);
+});
+
+test('approve with unknown facts (CI) keeps the old refusal', () => {
+  assert.match(roa.resolveDecision(issue, 'approve', {}).error, /holds a visual change/);
 });
 
 test('approve on a non-visual card is unchanged: it reaches the normal decision lookup', async () => {

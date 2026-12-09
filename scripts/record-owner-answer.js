@@ -68,7 +68,8 @@ function resolveDecision(issue, requested, facts = {}) {
   const visual = link.parseVisualApproval(issue.description);
   // BRO-8801: an owner yes (approve) on a visual card whose held change already shipped (rebased commits, so no
   // ancestry) is recorded as a Void: never an Approved marker, so the lander cannot ship the hold a second time.
-  const choice = requested === 'approve' && visual && facts.holdSettled === true && !facts.holdGone ? 'void' : requested;
+  // Once the git facts are known, approve is judged exactly like a Void (same refusal texts); unknown facts (CI) keep the old refusal.
+  const choice = requested === 'approve' && visual && typeof facts.holdSettled === 'boolean' ? 'void' : requested;
   // BRO-6411: void closes a visual ask whose change shipped another way. It never approves.
   if (choice === 'void' && !visual) return { error: 'void is only for a card with a visual ask (VISUAL-APPROVAL line)' };
   // BRO-8462: a Void while the held change still has code main lacks is false ("shipped another way" when nothing
@@ -133,6 +134,8 @@ async function voidFacts(issue, text, deps = {}) {
     // yes (BRO-8451: the hold was deleted by a wrong cleanup) a Void would hide that the yes went nowhere: then
     // something naming the card must be on main since the ask.
     if (!(await netGit(['ls-remote', '--heads', 'origin', hold]))) {
+      // BRO-8801: an approve never takes the weak "a main commit names the card" proof for a gone hold; that stays a Void-only call.
+      if (deps.forceAffirmative) return { holdSettled: false, holdGone: true, affirmative };
       if (!affirmative) return { holdSettled: true, affirmative };
       let onMain;
       if (old) onMain = await stale.cardOnMainSince(issue.identifier, since, { githubApi });
@@ -158,7 +161,7 @@ async function voidFacts(issue, text, deps = {}) {
   } catch (e) { return { error: first(e) }; }
   // Landed already (land.yml rebases, so the hold keeps its own commits): the change itself must be in main.
   try {
-    let settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: true });
+    let settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: !deps.forceAffirmative }); // approve: no tip-only proof
     // Shipped as its own commit and edited since: the reverse-apply above cannot say so, an identical named commit can.
     if (!settled) { try { settled = landedSameChange(`origin/${hold}`, issue.identifier, since); } catch { /* a second proof only: its failure leaves the Void refused, as before */ } }
     // windowCapped: the search of main was cut at the CI window, so "not found" may only mean "older than the window".
