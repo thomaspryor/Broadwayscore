@@ -6074,7 +6074,7 @@ const processShowBody = (showId) => {
 
       // Get best score - returns null if no valid score
       // BRO-6078: no rating of its own -> clamp against the same-URL twin's rating.
-      // BRO-8245: also the placeholder/Unknown copy the dedup above drops (same proof: outlet + verbatim text).
+      // BRO-8245: also the copy the dedup above drops and carries only the URL from (dedupProof: the same predicates).
       const siblingRating = siblingRatingForClamp(file, data, allJsonFiles, _loadDupCycleSibling, canonicalizeUrlForDedup, detectBandFromReviewFile, areSameCriticFuzzy,
         { outletKey: normalizeOutletCanonical, isPlaceholderByline: isPlaceholderBylineFor, sameText: textsShareVerbatimPassage, namedMinCoverage: SAME_ARTICLE_MIN_COVERAGE });
       const scoreResult = getBestScore(data, siblingRating);

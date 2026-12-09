@@ -151,6 +151,15 @@ test('BRO-8245: uncorroborated or non-originalScore percentage twins never bind'
     assert.equal(run(urled, copy), null);
     assert.ok(run({ ...named, url: copy.url }, copy), 'same URL still binds');
   });
+  test('BRO-8245: an Unnamed copy binds; a placeholder-bylined kept copy does not bind; missing text does not bind', () => {
+    assert.ok(run(named, { ...copy, criticName: 'Unnamed' }));
+    assert.equal(run({ ...named, criticName: 'Time Out' }, { ...copy, criticName: 'Unknown' }), null);
+    assert.equal(run({ ...named, fullText: null }, copy), null);
+    assert.equal(run(named, { ...copy, fullText: undefined }), null);
+  });
+  test('BRO-8245: a second named byline on the kept copy\'s own URL is left to isTwin', () => {
+    assert.equal(run({ ...named, url: copy.url }, { ...copy, criticName: 'Bob Roe' }), null);
+  });
   test('BRO-8245: a flagged copy does not bind', () => {
     assert.equal(run(named, { ...copy, wrongProduction: true }), null);
   });

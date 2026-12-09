@@ -25,6 +25,7 @@ function ownRatingField(d) {
  * @returns {{file: string, data: object}|null} the twin record whose rating to clamp against (its full evidence), or null (own rating present / no usable twin / twins disagree)
  */
 const { foldDiacritics } = require('./title-match');
+const { isUnknownCritic } = require('./review-text-identity');
 const norm = (n) => foldDiacritics(String(n || '')).toLowerCase().replace(/[^a-z0-9]/g, '');
 const unknownCritic = (n) => !norm(n) || norm(n) === 'unknown';
 
@@ -51,26 +52,28 @@ function ownRatingOnly(d) {
 /**
  * BRO-8245 (Nero, BRO-8754): the rebuild drops a placeholder-byline ("Time Out") or Unknown copy of the article a
  * person-bylined file already holds (decidePlaceholderBylineTwin / decideUnknownTwinUrlCarry: same outlet, verbatim
- * shared text) and carries ONLY its URL onto the kept copy. No duplicateOf link and no shared URL, so the clamp never
- * saw that copy's printed rating while the audit joins it through the carried URL. Same proof, same binding.
- * The within-show duplicate drop (identical text under a second name) carries only the URL too, so a named byline
- * binds when the texts are the same article (`namedMinCoverage`). Predicates are injected so this stays pure.
+ * shared text), and a same-text copy under a second name (skippedWithinShowDupe, decideDuplicateTwinUrlCarry), and
+ * carries ONLY its URL onto the URL-less kept copy. No duplicateOf link and no shared URL, so the clamp never saw that
+ * copy's printed rating while the audit joins it through the carried URL. Same proof, same binding.
+ * dedupProof = { outletKey, isPlaceholderByline, sameText, namedMinCoverage }: injected (isPlaceholderByline reads the
+ * outlet registry) so this stays pure; the rebuild passes the very predicates its drop sites use.
  */
-function sameArticleCopy(data, d, sameArticle, canonicalUrl) {
-  if (!sameArticle || !d.fullText || !data.fullText) return false;
+function droppedTwinOfKept(data, d, dedupProof, canonicalUrl) {
+  if (!dedupProof || !d.fullText || !data.fullText) return false;
   // Two different article URLs are two articles: a shared text there is a contaminated file, not a twin (The Crucible
   // 2016's Stage file holds the Globe review's text). The rebuild carries a URL only onto a URL-less kept copy.
   if (data.url && d.url && canonicalUrl(data.url) !== canonicalUrl(d.url)) return false;
-  const { outletKey, isPlaceholderByline, sameText } = sameArticle;
-  if (!outletKey || outletKey(d.outletId || d.outlet) !== outletKey(data.outletId || data.outlet)) return false;
-  if (unknownCritic(data.criticName)) return false; // the kept copy is the person-bylined one
-  if (unknownCritic(d.criticName) || isPlaceholderByline(d.criticName, d.outletId || d.outlet)) return sameText(d.fullText, data.fullText);
-  // A second named byline: only the same article (the within-show duplicate / same-article-named-twin drops, >=90% of
-  // the shorter text). Two critics' reviews of one show share quotes and synopsis, never most of their prose.
-  return !!sameArticle.namedMinCoverage && sameText(d.fullText, data.fullText, { minCoverage: sameArticle.namedMinCoverage });
+  const { outletKey, isPlaceholderByline, sameText, namedMinCoverage } = dedupProof;
+  if (outletKey(d.outletId || d.outlet) !== outletKey(data.outletId || data.outlet)) return false;
+  // The kept copy is the person-bylined one (decidePlaceholderBylineTwin's hasPersonByline).
+  if (isUnknownCritic(data.criticName) || isPlaceholderByline(data.criticName, data.outletId || data.outlet)) return false;
+  if (isUnknownCritic(d.criticName) || isPlaceholderByline(d.criticName, d.outletId || d.outlet)) return sameText(d.fullText, data.fullText);
+  // A second named byline binds only where the rebuild carries its URL: onto a URL-less kept copy of the same article
+  // (>=90% of the shorter text). A same-URL pair of two named critics stays with isTwin (multi-critic pages).
+  return !data.url && !!namedMinCoverage && sameText(d.fullText, data.fullText, { minCoverage: namedMinCoverage });
 }
 
-function siblingRatingForClamp(file, data, siblingFiles, load, canonicalUrl, detectBand, sameCriticFuzzy, sameArticle) {
+function siblingRatingForClamp(file, data, siblingFiles, load, canonicalUrl, detectBand, sameCriticFuzzy, dedupProof) {
   if (!data || ownRatingField(data) !== null || typeof data.originalScore === 'number') return null;
   if ((data.url && /tickets?-and-information|\/tickets\b/i.test(data.url)) || data.originalScoreCleared) return null;
   // BRO-5927: a URL-less canonical (Theatre Record ingest) publishes under the URL its duplicate twin carries
@@ -83,16 +86,16 @@ function siblingRatingForClamp(file, data, siblingFiles, load, canonicalUrl, det
     if (!d) continue;
     if (d.wrongShow || d.wrongProduction || d.isRoundupArticle || d.originalScoreCleared) continue;
     if (d.url && /tickets?-and-information|\/tickets\b/i.test(d.url)) continue;
-    if (!sameArticleCopy(data, d, sameArticle, canonicalUrl)) {
+    const rating = ownRatingField(d);
+    if (rating === null) continue; // before the text comparison: an unrated sibling binds nothing
+    if (!droppedTwinOfKept(data, d, dedupProof, canonicalUrl)) {
       if (!d.url) continue;
       if (url ? canonicalUrl(d.url) !== url : !urlLessTwin(file, data, d, sameCriticFuzzy)) continue;
       if (!isTwin(file, data, name, d, sameCriticFuzzy)) continue;
     }
-    const rating = ownRatingField(d);
     // BRO-8245: no blanket percentage skip. detectBand on the donor's own record decides (highReliability); the audit's
     // predicate (published-score-star-band) bands a corroborated percentage (Reviews Hub 100% = 95-100), so skipping it
     // here left a published score the audit flags but the clamp never corrects (BRO-8039 Eurotrash, 88 vs a 100% twin).
-    if (rating === null) continue;
     // star-reliability only checks percentage provenance for originalScore; a percentage in starRating/originalRating is unvetted.
     if (/%/.test(String(rating)) && !(typeof d.originalScore === 'string' && /%/.test(d.originalScore))) continue;
     const det = detectBand(ownRatingOnly(d)); // the donor's own record: outlet/text corroboration decide reliability
