@@ -28,6 +28,11 @@ on:
     # later run the same Friday cannot send a second email. Both are after noon ET in EST and EDT.
     - cron: '45 19 * * 5'
     - cron: '45 21 * * 5'
+    # BRO-7463: GitHub fires these crons hours late or drops them (first send landed ~7pm ET on 2026-11-20,
+    # 11-27 and 12-04). Two more Friday tickets, 14:15 and 15:15 ET in EST/EDT; the metrics tick below also
+    # counts on Fridays (script-side noon ET gate and per-ET-day key keep it to one email).
+    - cron: '15 18 * * 5'
+    - cron: '15 20 * * 5'
   workflow_dispatch:
     inputs:
       redispatched:
@@ -228,7 +233,7 @@ jobs:
   # BRO-7463: owner's Friday Predict the Score count email. Counts only; Resend transactional to
   # OWNER_EMAIL, never a broadcast. A dispatch also ticks the metrics job above (harmless).
   predict-weekly:
-    if: (github.event.schedule == '45 16 * * 5' || github.event.schedule == '45 17 * * 5' || github.event.schedule == '45 19 * * 5' || github.event.schedule == '45 21 * * 5' || inputs.predict_weekly == true) && inputs.redispatched != 'true' && inputs.simulate != 'signin-stalled'
+    if: (github.event.schedule == '45 16 * * 5' || github.event.schedule == '45 17 * * 5' || github.event.schedule == '45 19 * * 5' || github.event.schedule == '45 21 * * 5' || github.event.schedule == '15 18 * * 5' || github.event.schedule == '15 20 * * 5' || github.event.schedule == '17 */3 * * *' || inputs.predict_weekly == true) && inputs.redispatched != 'true' && inputs.simulate != 'signin-stalled'
     runs-on: ubuntu-latest
     concurrency:
       group: predict-weekly
