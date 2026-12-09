@@ -283,7 +283,26 @@ const STAR_LED_SHOWS = Object.freeze({
   '1984-2017': 'Olivia Wilde', 'six-degrees-of-separation-2017': 'Allison Janney', 'present-laughter-2017': 'Kevin Kline',
   'the-glass-menagerie-2017': 'Sally Field', 'the-present-2017': 'Cate Blanchett', 'fish-in-the-dark-2015': 'Larry David',
   'the-audience-2015': 'Helen Mirren', 'the-heidi-chronicles-2015': 'Elisabeth Moss', 'living-on-love-2015': 'Renee Fleming',
+  // Short big-house plays with a star that the first list missed (BRO-9056 follow-up).
+  'other-desert-cities': 'Ed Harris, Allison Janney, Julia Louis-Dreyfus', 'much-ado-about-nothing': 'Tom Hiddleston, Hayley Atwell',
+  'art-2025': 'Neil Patrick Harris, James Corden, Bobby Cannavale', 'uncle-vanya': 'Steve Carell', 'mcneal-2024': 'Robert Downey Jr.',
+  'inter-alia': 'Rosamund Pike', 'small-mouth-sounds': 'Sarah Paulson, Martin Freeman', 'the-testament-of-mary-2013': 'Fiona Shaw',
+  'joe-turners-come-and-gone': 'Taraji P. Henson, Cedric the Entertainer', 'therese-raquin-2015': 'Keira Knightley',
+  'a-view-from-the-bridge-2015': 'Mark Strong', 'children-of-a-lesser-god-2018': 'Joshua Jackson',
+  'its-a-wonderful-life-a-live-radio-play': 'Tituss Burgess, Megan Hilty, Andrew Rannells',
 });
+
+/** playStar shows whose full cast was read and has no marquee star (BRO-9056).
+ *  The model run warns about any playStar show in neither this set nor
+ *  STAR_LED_SHOWS, so a new star play cannot slip past the hold unreviewed. */
+const REVIEWED_NO_STAR = new Set([
+  'liberation', 'patriots', 'dana-h-2021', 'a-christmas-carol-2019', 'the-lyons-2012', 'the-skin-of-our-teeth-2022',
+  'junk-2017', 'oslo-2017', 'celebrity-autobiography', 'here-there-are-blueberries', 'the-hills-of-california-2024',
+  'a-few-good-men', 'the-lehman-trilogy-2021', 'death-of-a-salesman-2022', 'life-of-pi-2023', 'peter-pan-goes-wrong-2023',
+  'potus-or-behind-every-great-dumbass-are-seven-women-trying-to-keep-him-alive-2022', 'the-minutes-2022', 'aint-no-mo-2022',
+  'the-inheritance-2019', 'king-charles-iii-2015', 'the-little-prince-2022', 'a-christmas-carol-2022', 'slave-play-2021',
+  'is-this-a-room-2021', 'pass-over-2021', 'indecent-2017', 'sweat-2017', 'wolf-hall-parts-one-and-two-2015',
+]);
 
 /** True when the star-deal hold may fire: a named star or a known deal (BRO-9056). */
 function isStarLed(slug) {
@@ -1567,6 +1586,7 @@ function calculateLifetimeRecoupment(show, commercial, grossesAllTime, opts = {}
 module.exports = {
   venueSizeFactor,
   isStarLed,
+  REVIEWED_NO_STAR,
   STAR_LED_SHOWS,
   LONG_RUN_WEEKS,
   MUSICAL_LIVE_OPTS,

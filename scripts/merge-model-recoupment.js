@@ -17,7 +17,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { calculateRecoupment, calculateLifetimeRecoupment, classifyShow, STAR_LED_SHOWS } = require('./lib/recoupment-model');
+const { calculateRecoupment, calculateLifetimeRecoupment, classifyShow, STAR_LED_SHOWS, REVIEWED_NO_STAR, isStarLed } = require('./lib/recoupment-model');
 const { createCommercialWriteGuard } = require('./lib/commercial-write-guard');
 const { classifyTier } = require('./lib/model-return-v2');
 const { clearStaleModelFields, applyShadowReturnFields, applyReturnedSoFarFields, RETURNED_SO_FAR_OPTS, SOURCED_STAR_DEALS_LIVE } = require('./lib/model-run-fields');
@@ -103,6 +103,17 @@ function main() {
   for (const show of allShows) {
     if (show.slug) showBySlug[show.slug] = show;
     if (show.id) showBySlug[show.id] = show;
+  }
+
+  // BRO-9056: the star-deal hold needs a named star, so a playStar show nobody
+  // has reviewed would keep its estimate silently. Name every such show.
+  {
+    const unreviewed = Object.keys(commercial.shows).filter((key) => {
+      const comm = commercial.shows[key];
+      const show = showBySlug[key] || showBySlug[comm.slug] || showBySlug[key.replace(/-\d{4}$/, '')];
+      return show && classifyShow(show) === 'playStar' && !isStarLed(key) && !REVIEWED_NO_STAR.has(key);
+    });
+    if (unreviewed.length) console.warn(`WARNING: ${unreviewed.length} short big-house play(s) not reviewed for a star (add to STAR_LED_SHOWS or REVIEWED_NO_STAR): ${unreviewed.join(', ')}`);
   }
 
   const runOpts = {
