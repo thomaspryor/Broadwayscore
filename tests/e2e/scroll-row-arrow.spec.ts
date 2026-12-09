@@ -22,7 +22,7 @@ test('a fast extra tap on a row arrow at the end of the row does not open the sh
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
   const handle = await arrow.elementHandle();
-  const atEnd = () => handle!.evaluate((el) => el.getAttribute('aria-hidden') === 'true');
+  const atEnd = () => handle!.evaluate((el) => el.getAttribute('data-state') !== 'shown');
 
   let taps = 0;
   for (; taps < 30 && !(await atEnd()); taps++) {
