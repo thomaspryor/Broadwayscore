@@ -3380,12 +3380,13 @@ function checkAutofixCanary(isCI) {
 // the tracked alert ledger plus Linear's open issues. Fires when a
 // visitor-facing row has been red for 4+ days and nothing open tracks it,
 // which is what the Mac-only throughput rows could not show from CI.
-async function checkUntrackedPersistentRows() {
+async function checkUntrackedPersistentRows(currentResults = null) {
   try {
     return [await untrackedPersistentRowsResult({
       ledger: require('./lib/owner-alert-router.js').loadLedger(),
       listOpenIssues: () => require('./lib/linear-client.js').listOpenIssuesWithDescriptions(),
       getIssue: (id) => require('./lib/linear-client.js').getIssue(id),
+      currentResults,
     })];
   } catch (err) {
     // Advisory row: a failure here must never take down the other checks.
@@ -6570,7 +6571,6 @@ async function computeCoreHealthResults(isCI, { dryRun = false } = {}) {
     ...checkAutofixEffectiveness(isCI),
     ...checkAutofixCanary(isCI),
     ...checkAutofixThroughput(isCI),
-    ...(await checkUntrackedPersistentRows()),
     ...checkDigestInvariantFail(isCI),
     ...checkStuckPipelineItems(),
     ...checkDataFreshnessGaps(),
@@ -6585,7 +6585,9 @@ async function computeCoreHealthResults(isCI, { dryRun = false } = {}) {
     ...checkCorpusAudits(),
     ...checkReverseDiscovery(),
   ];
-  // BRO-7520: last, so rows whose check passes in THIS run drop out of the previous snapshot's list.
+  // BRO-8985 / BRO-7520: evaluate both stale-state tripwires after the core
+  // checks so a measured pass in THIS run supersedes old failure evidence.
+  results.push(...(await checkUntrackedPersistentRows(results)));
   results.push(...(await checkUncardedDigestRows(results)));
   return results;
 }

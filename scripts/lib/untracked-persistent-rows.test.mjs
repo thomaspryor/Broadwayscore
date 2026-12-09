@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { findUntrackedPersistentRows, untrackedPersistentRowsResult, issueTracksRow } = require('./untracked-persistent-rows.js');
@@ -64,4 +65,40 @@ test('untrackedPersistentRowsResult: a tracker closed as a duplicate of an open 
   issues['BRO-3065'] = { state: { type: 'completed' } };
   const r2 = await untrackedPersistentRowsResult({ ledger, listOpenIssues: async () => open, getIssue: async (id) => issues[id], nowMs: NOW });
   assert.equal(r2.status, 'warn');
+});
+
+test('BRO-8985: a current pass clears stale ledger evidence without hiding failing or unmeasured rows', async () => {
+  const name = 'Quality: corpus drift';
+  const result = (currentResults) => untrackedPersistentRowsResult({
+    ledger, listOpenIssues: async () => open, nowMs: NOW, currentResults,
+  });
+  assert.equal((await result([{ name, status: 'pass', message: 'No new contradictions' }])).status, 'pass');
+  for (const currentResults of [
+    null, [], [{ name, status: 'warn' }], [{ name, status: 'error' }],
+    [{ name, status: 'pass', message: 'Skipped (review-texts not checked out)' }],
+    [{ name, status: 'pass' }, { name, status: 'warn' }],
+    [{ name: 'Quality: unrelated', status: 'pass' }],
+  ]) assert.equal((await result(currentResults)).status, 'warn', JSON.stringify(currentResults));
+});
+
+test('BRO-8985: replay the December 8 cleared star row alongside still-red revival and freshness rows', () => {
+  const nowMs = Date.parse('2026-12-08T13:18:55.621Z');
+  const rows = [
+    ['Quality: star-vs-score mismatch', '2026-11-21T09:56:56.190Z', '2026-12-07T11:37:01.238Z', 'BRO-8246', 'pass'],
+    ['Data quality: revival-unverified lifetime sweep', '2026-12-01T19:20:18.353Z', '2026-12-08T13:18:59.600Z', 'BRO-8622', 'warn'],
+    ['Data freshness: shows missing poster/synopsis/tickets', '2026-10-13T09:28:34.841Z', '2026-12-08T13:18:59.796Z', 'BRO-7976', 'warn'],
+  ];
+  const input = { conditions: Object.fromEntries(rows.map(([name, incidentOpenedAt, lastSeen, linearIdentifier]) =>
+    [`health-check:${name}`, { status: 'open', incidentOpenedAt, lastSeen, linearIdentifier }])) };
+  const currentResults = rows.map(([name, , , , status]) => ({ name, status }));
+  const got = findUntrackedPersistentRows(input, [], nowMs, { currentResults });
+  assert.deepEqual(got.map(r => r.name).sort(), [rows[1][0], rows[2][0]].sort());
+});
+
+test('BRO-8985: the health-check caller supplies completed core results to the tripwire', () => {
+  const source = readFileSync(new URL('../health-check.js', import.meta.url), 'utf8');
+  const wrapper = source.slice(source.indexOf('async function checkUntrackedPersistentRows('), source.indexOf('async function checkUncardedDigestRows('));
+  assert.match(wrapper, /untrackedPersistentRowsResult\(\{[\s\S]*\bcurrentResults,/);
+  const core = source.slice(source.indexOf('async function computeCoreHealthResults('), source.indexOf('async function main('));
+  assert.match(core, /\];\s*\/\/[\s\S]*results\.push\(\.\.\.\(await checkUntrackedPersistentRows\(results\)\)\)/);
 });
