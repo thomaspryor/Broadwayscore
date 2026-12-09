@@ -12,7 +12,7 @@
  * The script logs each deleted tip sha, so a delete is recoverable by pushing the sha back.
  */
 
-const PRUNABLE_PREFIXES = ['worktree-', 'job/', 'claude/', 'bro-'];
+const PRUNABLE_PREFIXES = ['worktree-', 'job/', 'claude/', 'bro-', 'parked/']; // parked/: BRO-9065 saved copies, pruned only once merged
 const PROTECTED = new Set(['main', 'master', 'HEAD', 'gh-pages']);
 // Tip age, not push age: a branch cut from main has a minutes-old tip, so 7 days also protects a fresh empty branch.
 const MIN_AGE_DAYS = 7;
