@@ -192,6 +192,9 @@ test('no file outside review-normalization.js imports the bare outletOwnsUrlDoma
   const ALLOWLIST = new Set([
     'scripts/lib/review-normalization.js', // defines it; internal use inside outletOwnsUrlDomainIgnoringPath
     'tests/unit/review-normalization.test.js', // pins the low-level primitive's own subdomain-matching behavior
+    // BRO-8245: pins the exact urlOwnedByOutlet predicate rebuild-all-reviews.js passes to siblingRatingForClamp
+    // (rebuild itself sits outside this glob, top-level scripts/*.js do not match "scripts/**/*.js").
+    'tests/unit/sibling-rating-clamp.test.mjs',
   ]);
   const tracked = execSync('git ls-files -- "scripts/**/*.js" "tests/**/*.js" "tests/**/*.mjs"', {
     cwd: REPO_ROOT,
