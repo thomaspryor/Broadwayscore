@@ -42,3 +42,26 @@ test('build 54 submitted for Beta App Review and externally visible', async (t) 
   assert.equal(status.publicLinkEnabled, true, 'expected the Public Beta group public link to be enabled');
   assert.equal(status.inPublicBetaGroup, true, 'expected build 54 to be a member of the Public Beta group');
 });
+
+// BRO-6150: public join page classifier (no ASC key needed). Live check:
+// TESTFLIGHT_LIVE=1 node --test scripts/lib/testflight-status.test.mjs
+const { classifyJoinPage, fetchJoinPage } = require('./testflight-public-link.js');
+
+test('public link: closed page is detected', () => {
+  const r = classifyJoinPage('<h1>Join the Broadway Scorecard beta</h1><p>This beta isn\'t accepting any new testers right now.</p>');
+  assert.deepEqual(r, { open: false, reason: 'not-accepting-testers' });
+});
+test('public link: open join page is detected', () => {
+  assert.equal(classifyJoinPage('<title>Join the Broadway Scorecard beta - TestFlight</title> Step 2 View Broadway Scorecard Beta').open, true);
+});
+test('public link: other closed wording with Install/Accept boilerplate is not open', () => {
+  assert.equal(classifyJoinPage('<h1>Join the Broadway Scorecard beta</h1> Install TestFlight. Accept. This beta is no longer accepting new testers.').open, false);
+});
+test('public link: empty or unrelated page is never open', () => {
+  assert.equal(classifyJoinPage('').open, false);
+  assert.equal(classifyJoinPage('<html>404</html>').open, false);
+});
+test('public link: live page is accepting testers', { skip: process.env.TESTFLIGHT_LIVE !== '1' }, async () => {
+  const r = await fetchJoinPage();
+  assert.equal(r.open, true, JSON.stringify(r));
+});
