@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const HAVE_DATA = [path.join(os.homedir(), 'broadway-review-texts'), path.join(import.meta.dirname, '..', 'data', 'review-texts')].some((d) => fs.existsSync(d));
+const HAVE_DATA = [path.join(os.homedir(), 'broadway-review-texts'), path.join(import.meta.dirname, '..', 'data', 'review-texts')].some((d) => fs.existsSync(d) && fs.readdirSync(d).length > 0);
 test('real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget', { skip: HAVE_DATA ? false : 'private review-texts repo not checked out (Mac-only acceptance run)' }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gapb-'));
   after(() => fs.rmSync(dir, { recursive: true, force: true }));

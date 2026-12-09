@@ -594,6 +594,20 @@ test('main(): runs to completion without throwing against the real repo', () => 
   assert.doesNotThrow(() => main());
 });
 
+// BRO-8337: the full real-repo result is asserted here (zero gaps), which is
+// what let test.yml's always-exit-0 advisory step for this audit be cut. A new
+// same-job clear without a CLEAR_BREADCRUMBS entry now fails the unit shard.
+// land-preflight.mjs WORKFLOW_CHECKS and land-gauntlet.sh still run the CLI.
+test('auditRepo against the real repo: zero same-job breadcrumb gaps (full result, BRO-8337)', () => {
+  const { gaps } = auditRepo({
+    workflowDir: path.join(repoRoot, '.github/workflows'),
+    scriptsDir: path.join(repoRoot, 'scripts'),
+    protectedFields: [...PROTECTED_FIELDS, ...ACTION_EXTRA_PROTECTED], // the CLI's full field set
+    breadcrumbKeys: new Set(Object.keys(CLEAR_BREADCRUMBS)),
+  });
+  assert.deepEqual(gaps, [], `same-job breadcrumb gaps (add a CLEAR_BREADCRUMBS entry in scripts/lib/review-write-guard.js, or '# breadcrumb-coverage-ok: <reason>' in the workflow): ${JSON.stringify(gaps)}`);
+});
+
 // --- findMatchingParen must not desync on regex literals (cousin of BRO-109) ---
 //
 // An unescaped paren inside a regex character class (e.g. `/\(/g`) is a real

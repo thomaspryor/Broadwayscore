@@ -732,7 +732,10 @@ jobs:
           # Each `run:` block is its own shell, so the helper is sourced per step.
           . scripts/lib/gh-runs-query.sh
 
-          # Get last 5 successful deploy runs and their durations.
+          # Measure the last 5 successful deploy runs that actually deployed (most green runs skip the deploy job) by their `deploy` JOB time (BRO-8812),
+          # not run createdAt->updatedAt: wall time includes concurrency-queue wait (run
+          # 48170656674: 62 min wall, 13 min deploy job). Deploy volume is covered by the
+          # separate deploy-frequency check (BRO-8028).
           # Last-30-deploy avg is ~12min, max ~15min (745MB Vercel upload + 4.5GB
           # core-data cache restore + npm install + next build). Thresholds set
           # above the natural ceiling so the alert fires on a real regression,
@@ -746,7 +749,7 @@ jobs:
           # A failed query used to collapse to '[]', print "no recent successful
           # deploys" and exit 0 — i.e. an API error was reported as a clean bill of
           # health for the deploy pipeline. Separate the two.
-          if ! RUNS=$(gh_runs_query "$GITHUB_REPOSITORY" vercel-deploy.yml 5 status=success 2>/dev/null); then
+          if ! RUNS=$(gh_runs_query "$GITHUB_REPOSITORY" vercel-deploy.yml 100 status=success 2>/dev/null); then
             echo "::warning::deploy-duration check SKIPPED — run-history query failed (auth/rate-limit/network). This is NOT a statement that deploy durations are healthy."
             exit 0
           fi
@@ -762,22 +765,38 @@ jobs:
           MAX_MINS=0
           TOTAL_MINS=0
           SLOW_RUNS=""
+          MEASURED=0
+          API_ERRORS=0
 
           for i in $(seq 0 $((COUNT - 1))); do
-            CREATED=$(echo "$RUNS" | jq -r ".[$i].createdAt")
-            UPDATED=$(echo "$RUNS" | jq -r ".[$i].updatedAt")
+            [ "$MEASURED" -ge 5 ] && break
             RUN_ID=$(echo "$RUNS" | jq -r ".[$i].databaseId")
+            # A run whose deploy job cannot be measured is skipped, never counted by wall time.
+            RC=0
+            DURATION_MINS=$(gh_run_deploy_minutes "$GITHUB_REPOSITORY" "$RUN_ID" 2>/dev/null) || RC=$?
+            if [ "$RC" -eq 1 ]; then
+              API_ERRORS=$((API_ERRORS + 1))
+              if [ "$API_ERRORS" -ge 3 ]; then
+                echo "::warning::deploy-duration check SKIPPED — jobs API failed ${API_ERRORS} times (auth/rate-limit/network). This is NOT a statement that deploy durations are healthy."
+                exit 0
+              fi
+              continue
+            fi
+            [ "$RC" -ne 0 ] && continue
 
-            START=$(date -d "$CREATED" +%s 2>/dev/null || date -j -f "%Y-%m-%dT%H:%M:%SZ" "$CREATED" +%s 2>/dev/null || echo "0")
-            END=$(date -d "$UPDATED" +%s 2>/dev/null || date -j -f "%Y-%m-%dT%H:%M:%SZ" "$UPDATED" +%s 2>/dev/null || echo "0")
-            DURATION_MINS=$(( (END - START) / 60 ))
-
+            MEASURED=$((MEASURED + 1))
             TOTAL_MINS=$((TOTAL_MINS + DURATION_MINS))
             if [ "$DURATION_MINS" -gt "$MAX_MINS" ]; then MAX_MINS=$DURATION_MINS; fi
             if [ "$DURATION_MINS" -gt "$DEPLOY_WARN_MINS" ]; then
               SLOW_RUNS="${SLOW_RUNS}  Run ${RUN_ID}: ${DURATION_MINS}min\n"
             fi
           done
+
+          if [ "$MEASURED" -lt 3 ]; then
+            echo "::warning::deploy-duration check SKIPPED — only ${MEASURED} deploy job(s) measurable (need 3). This is NOT a statement that deploy durations are healthy."
+            exit 0
+          fi
+          COUNT=$MEASURED
 
           AVG_MINS=$((TOTAL_MINS / COUNT))
           echo "Deploy durations (last ${COUNT}): avg=${AVG_MINS}min, max=${MAX_MINS}min (warn>${DEPLOY_WARN_MINS}min, fail>${DEPLOY_FAIL_MINS}min)"

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T05:20:08.756Z",
+  "generatedAt": "2026-12-09T12:47:15.802Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -89,6 +89,11 @@
       "openingDate": "2026-12-04"
     },
     {
+      "id": "divine-beyond-the-flamingos-off-broadway-2026",
+      "title": "Divine Beyond The Flamingos",
+      "openingDate": "2026-12-08"
+    },
+    {
       "id": "henchmen-regional-2026",
       "title": "Henchmen",
       "openingDate": "2026-12-06"
@@ -106,10 +111,6 @@
     },
     {
       "showId": "that-tap-dance-show-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
-      "showId": "divine-beyond-the-flamingos-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
     {
@@ -132,26 +133,35 @@
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
     },
     {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1158,
-  "matchedGaps": 7,
-  "possibleGaps": 4,
+  "itemsScanned": 1106,
+  "matchedGaps": 8,
+  "possibleGaps": 5,
   "gaps": [
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "matched",
+      "outletId": "monstagigz",
+      "url": "https://monstagigz.com/2026/12/09/theatre-review-jack-and-the-beanstalk-starring-kate-butch-at-the-emerald-theatre/",
+      "headline": "THEATRE REVIEW: Jack and the Beanstalk starring Kate Butch at the Emerald Theatre",
+      "publishDate": "2026-12-09"
+    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
@@ -184,15 +194,6 @@
       "title": "The Conversation",
       "level": "matched",
       "outletId": "a-youngish-perspective",
-      "url": "https://ayoungishperspective.co.uk/2026/12/06/in-conversation-with-katherine-mcalpine/",
-      "headline": "IN CONVERSATION WITH: Katherine McAlpine",
-      "publishDate": "2026-12-06"
-    },
-    {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "level": "matched",
-      "outletId": "a-youngish-perspective",
       "url": "https://ayoungishperspective.co.uk/2026/12/07/in-conversation-with-liv-morris/",
       "headline": "IN CONVERSATION WITH: Liv Morris",
       "publishDate": "2026-12-07"
@@ -216,6 +217,15 @@
       "publishDate": "2026-12-08"
     },
     {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/09/in-conversation-with-jenny-sealey/",
+      "headline": "IN CONVERSATION WITH: Jenny Sealey",
+      "publishDate": "2026-12-09"
+    },
+    {
       "showId": "global-majority-off-west-end-2026",
       "title": "Global Majority",
       "level": "possible",
@@ -223,6 +233,15 @@
       "url": "https://standard.co.uk/culture/theatre/global-majority-review-bush-theatre-b1307654.html",
       "headline": "Global Majority at Bush Theatre: Polished, hectic and provoking",
       "publishDate": null
+    },
+    {
+      "showId": "hole-off-broadway-2026",
+      "title": "Hole!",
+      "level": "possible",
+      "outletId": "stageandcinema",
+      "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
+      "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
+      "publishDate": "2026-12-08"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",

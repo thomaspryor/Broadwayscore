@@ -968,6 +968,49 @@ test('BRO-3442: a job-blocked task surfaces in jobBlocked and needsYou', () => {
   assert.ok(plan.parkedTotal >= 1);
 });
 
+// BRO-3467: repeated blocks on one task escalate, a first block does not.
+test('BRO-3467: 3 consecutive job-blocked events on distinct jobs set escalate; one does not', () => {
+  const blocked = (m, j) => ({ ts: T(m), event: 'job-blocked', taskId: 'linear:BRO-95', jobId: j, reason: 'needs key' });
+  const tasks = () => new Map([lin('BRO-95', 'in_progress')]);
+  const first = core.planSweep([blocked(10, '95-a')], tasks(), { now: NOW, liveTitles: LIVE });
+  assert.equal(first.jobBlocked[0].consecutiveBlocks, 1);
+  assert.equal(first.jobBlocked[0].escalate, false);
+  const three = core.planSweep([blocked(30, '95-a'), blocked(20, '95-b'), blocked(10, '95-c')], tasks(), { now: NOW, liveTitles: LIVE });
+  assert.equal(three.jobBlocked[0].consecutiveBlocks, 3);
+  assert.equal(three.jobBlocked[0].escalate, true);
+  assert.equal(core.REPEATED_BLOCK_THRESHOLD, 3);
+});
+
+test('BRO-3467: a successful job between blocks resets the run', () => {
+  const tasks = new Map([lin('BRO-96', 'in_progress')]);
+  const b = (m, j) => ({ ts: T(m), event: 'job-blocked', taskId: 'linear:BRO-96', jobId: j, reason: 'x' });
+  const entries = [b(50, '96-a'), b(40, '96-b'), { ts: T(30), event: 'job-spawned', taskId: 'linear:BRO-96', jobId: '96-ok' },
+    { ts: T(29), event: 'job-done', taskId: 'linear:BRO-96', jobId: '96-ok' }, b(10, '96-c')];
+  const plan = core.planSweep(entries, tasks, { now: NOW, liveTitles: LIVE });
+  assert.equal(plan.jobBlocked[0].consecutiveBlocks, 1);
+  assert.equal(plan.jobBlocked[0].escalate, false);
+});
+
+test('BRO-3467: exactly 2 blocks stay below the threshold; blocks older than the window do not count', () => {
+  const tasks = () => new Map([lin('BRO-97', 'in_progress')]);
+  const b = (m, j) => ({ ts: T(m), event: 'job-blocked', taskId: 'linear:BRO-97', jobId: j, reason: 'x' });
+  const two = core.planSweep([b(20, '97-a'), b(10, '97-b')], tasks(), { now: NOW, liveTitles: LIVE });
+  assert.equal(two.jobBlocked[0].consecutiveBlocks, 2);
+  assert.equal(two.jobBlocked[0].escalate, false);
+  const old = 20 * 24 * 60; // minutes, > 14 days
+  const stale = core.planSweep([b(old + 5, '97-a'), b(old, '97-b'), b(10, '97-c')], tasks(), { now: NOW, liveTitles: LIVE });
+  assert.equal(stale.jobBlocked[0].consecutiveBlocks, 1);
+  assert.equal(stale.jobBlocked[0].escalate, false);
+});
+
+test('BRO-3467: repeatBlockAlert only fires for escalating items, keyed per task', () => {
+  assert.equal(core.repeatBlockAlert({ taskId: 'linear:BRO-97', escalate: false }), null);
+  assert.equal(core.repeatBlockAlert(null), null);
+  const a = core.repeatBlockAlert({ taskId: 'linear:BRO-97', subject: 's', consecutiveBlocks: 3, escalate: true, reason: 'r' });
+  assert.equal(a.conditionKey, 'watchdog-repeat-block:linear:BRO-97');
+  assert.match(a.title, /3 headless jobs in a row/);
+});
+
 // BRO-3437: same signal, retired Notion mirror. A job dispatched (by any
 // means) against a bare-numeric id has no live Linear card the owner can
 // act on, so surfacing it in jobBlocked — and dispatch-watchdog.js writing

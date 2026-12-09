@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { resolveIngestPublishDate } = require('./ingest-publish-date.js');
+const { resolveIngestPublishDate, visiblePageDate } = require('./ingest-publish-date.js');
 
 const URL_ = 'https://www.thewrap.com/a-few-good-men-broadway-review-sean-hayes/';
 const body = (s) => `${s} ${'The production holds the courtroom tension well. '.repeat(10)}`;
@@ -87,4 +87,39 @@ test('a revival in the same theatre as an earlier run stays undated', () => {
 
 test('a page without the LSA headline shape is not dated by venue', () => {
   assert.equal(headlineVenueDate('<html><title>Giant (Music Box Theatre)</title></html>', { showTitle: 'Giant', showVenue: 'Music Box Theatre', showOpeningDate: '2026-03-23' }), null);
+});
+
+// BRO-7565 (recurrence 2026-12-08): Daily Bruin pages carry two JSON-LD articles with different dates (so the
+// scoped reader abstains) and a visible "Nov 21, 2026 1:41 p.m." stamp. Ingest skipped the visible stamp and
+// stored the Wayback first-capture day (Nov 22) instead.
+test('BRO-7565: a visible page timestamp is used before any archive or listing guess', () => {
+  const ld = (d) => `<script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', datePublished: d })}</script>`;
+  const html = `<html><head>${ld('2026-11-21T21:41:32+00:00')}${ld('2025-02-16T00:34:18+00:00')}</head>
+    <body><article><p>By Julia Kinion</p><p>Nov. 21, 2026 1:41 p.m.</p><p>${'Purpose weighs faith and legacy. '.repeat(12)}</p></article></body></html>`;
+  const r = resolveIngestPublishDate({ html, url: 'https://dailybruin.com/2026/11/21/theater-review-purpose/', text: 'short' });
+  assert.equal(r.publishDate, '2026-11-21');
+  assert.equal(r.dateSource, null); // the caller labels an archived copy html-archive
+  assert.equal(r.from, 'page');
+});
+
+test('BRO-7565: the visible-page step refuses a first <time> on a page with several dates', () => {
+  const html = `<html><body><article><p>${'Review text without any byline date. '.repeat(12)}</p></article>
+    <aside><time datetime="2026-10-02T19:00:00-04:00">Oct 2</time><time datetime="2026-10-09T19:00:00-04:00">Oct 9</time></aside></body></html>`;
+  const r = resolveIngestPublishDate({ html, url: 'https://example.com/review-of-a-show/', text: 'short' });
+  assert.equal(r.publishDate, null);
+});
+
+test('BRO-7565: a visible page date that contradicts the URL date path is refused', () => {
+  const html = `<html><body><article><p>By Julia Kinion</p><p>Nov. 23, 2026 1:41 p.m.</p><p>${'Review text. '.repeat(20)}</p></article></body></html>`;
+  const r = resolveIngestPublishDate({ html, url: 'https://dailybruin.com/2026/11/21/theater-review-purpose/', text: 'short' });
+  assert.equal(r.publishDate, null);
+});
+
+test('BRO-7565: visible-page step matches a month-only URL path and ignores a related-article meta date', () => {
+  const body = `<article><p>By A Critic</p><p>July 9, 2025</p><p>${'A review of the show. '.repeat(12)}</p></article>`;
+  const html = `<html><head><meta itemprop="datePublished" content="2024-01-02"></head><body>${body}</body></html>`;
+  // The related-article meta (2024-01-02) must not win; the article dateline does.
+  assert.equal(visiblePageDate(html, 'https://x.blogspot.com/2025/07/review.html'), '2025-07-09');
+  assert.equal(visiblePageDate(html, 'https://x.blogspot.com/2025/08/review.html'), null);
+  assert.equal(visiblePageDate(html, 'https://example.com/review/'), '2025-07-09');
 });

@@ -506,6 +506,14 @@ async function recordAnswer({ graphql, id, hash, secret, choiceKey, text, via, a
   }
 
   // Visual approval (BRO-6241): Approve writes the signed approval the CI lander acts on.
+  // BRO-9061: re-read right before the signed approval. The first read can predate a racing answer's comment; the
+  // signed comment (the lander's trigger) is written only by the answer that is still the earliest.
+  const again = await graphql(COMMENTS_QUERY, { id });
+  const first = markerComments(again.issue.comments, answerMarker(ref))[0];
+  if (first && first.id !== ourId) {
+    await graphql(COMMENT_DELETE, { id: ourId });
+    return { ...loaded, status: 'answered', recorded: summarizeAnswerComment(first.body) };
+  }
   const visual = visualBindingFor(issue.description, loaded.question);
   const approved = Boolean(visual) && choice.key === 'a' && /^Option A: approve\b/i.test(String(choice.label || ''))
     && /^Does the change to .+ look right\? \(ref [0-9a-f]{32}\)$/.test(String(loaded.question || ''));

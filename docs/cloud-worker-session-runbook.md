@@ -20,4 +20,4 @@ Moved out of `.claude/CLOUD.md` (BRO-7315) so it is read before `create_session`
 
 ## Check later without the owner
 
-**Check later without the owner (BRO-7880):** file `node scripts/linear-brain.js create "<title>" --dispatch --not-before <ISO time> --notes "... VERIFY: ..."`; every board picker skips it until then and takes it after (priority defaults to 2; 3/4 are refused). Never ask the owner to approve or "yes" a schedule: the SCHEDULEASK Stop check blocks that closing.
+**Check later without the owner (BRO-7880):** file `node scripts/linear-brain.js create "<title>" --dispatch --not-before <ISO time> --notes "... VERIFY: ..."`; every board picker skips it until then and takes it after (priority defaults to 2; 3/4 are refused). Never ask the owner to approve or "yes" a schedule: the WAKELESS Stop check does not count such an ask as an owner ask.

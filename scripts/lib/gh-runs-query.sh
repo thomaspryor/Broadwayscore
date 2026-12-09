@@ -14,6 +14,10 @@
 #
 #     databaseId  headSha  createdAt  updatedAt  conclusion  status
 #
+# plus startedAt (BRO-8812): .run_started_at (falls back to created_at). createdAt is when the run
+# was QUEUED, so createdAt..updatedAt includes time waiting on a concurrency group; a duration
+# check must start from startedAt or it reports queue backlog as deploy slowness.
+#
 # Emitting raw REST keys (.id/.head_sha/.created_at) instead would silently blank every
 # downstream `.createdAt` and make check-cron-health report "No successful runs found at all!"
 # for every cron it watches.
@@ -32,7 +36,7 @@
 #      wherever lexical comparison happens to put it, matching sortRunsNewestFirst()
 #      in scripts/health-check.js. Without this a null date sorts ahead of real ones
 #      under `sort_by | reverse` and becomes the "newest" run.
-GH_RUNS_JQ='[.workflow_runs[] | {databaseId: .id, headSha: .head_sha, createdAt: .created_at, updatedAt: .updated_at, conclusion: .conclusion, status: .status, displayTitle: .display_title}] | sort_by(if (.createdAt | type) == "string" and (.createdAt | test("^[0-9]{4}-")) then .createdAt else "" end) | reverse'
+GH_RUNS_JQ='[.workflow_runs[] | {databaseId: .id, headSha: .head_sha, createdAt: .created_at, updatedAt: .updated_at, startedAt: (.run_started_at // .created_at), conclusion: .conclusion, status: .status, displayTitle: .display_title}] | sort_by(if (.createdAt | type) == "string" and (.createdAt | test("^[0-9]{4}-")) then .createdAt else "" end) | reverse'
 
 # gh_runs_query <repo> <workflow-file> <per-page> [key=value ...]
 #
@@ -101,4 +105,25 @@ gh_runs_query() {
     return 1
   fi
   printf '%s\n' "$out"
+}
+
+# Absolute dir of this library, captured at source time (a caller may cd before calling).
+GH_RUNS_QUERY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# gh_run_deploy_minutes <repo> <run_id>
+# BRO-8812: minutes the run's `deploy` job took (jobs API), via scripts/lib/deploy-job-minutes.js.
+# Prints the integer on success and returns 0. Prints NOTHING and returns 3 when the run has no
+# measurable successful deploy job (skipped job: the normal case for most green runs), or 1 when
+# the jobs query or node itself failed (auth/rate-limit/network). Callers skip on 3 and count 1 as
+# an outage; neither may fall back to run wall time (it includes concurrency-queue wait).
+gh_run_deploy_minutes() {
+  local repo="$1" run_id="$2" jobs mins rc
+  if ! jobs=$(gh api "repos/${repo}/actions/runs/${run_id}/jobs?filter=latest&per_page=100" --jq '.jobs'); then
+    return 1
+  fi
+  mins=$(printf '%s' "$jobs" | node "${GH_RUNS_QUERY_DIR}/deploy-job-minutes.js")
+  rc=$?
+  if [ "$rc" -eq 3 ]; then return 3; fi
+  if [ "$rc" -ne 0 ]; then return 1; fi
+  printf '%s\n' "$mins"
 }

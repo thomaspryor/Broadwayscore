@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { parseWorkspaces, parseWorkspacesJson, parseWorkspacesWithFailures, listWorkspaces, isDoneTitle, hasRunningClaude, hasLiveClaude, anyAgentAliveInTsv, hasClaudeChrome, isNotFoundError, isValidWorkspaceRef, assertValidWorkspaceRef, _resetRunWarnings } = require('./cmux-workspaces.js');
+const { parseWorkspaces, parseWorkspacesJson, parseWorkspacesWithFailures, listWorkspaces, listWorkspacesStrict, isDoneTitle, hasRunningClaude, hasLiveClaude, anyAgentAliveInTsv, hasClaudeChrome, isNotFoundError, isValidWorkspaceRef, assertValidWorkspaceRef, _resetRunWarnings } = require('./cmux-workspaces.js');
 
 // Captured from `cmux list-workspaces` 2026-07-12 (cmux 0.64.6)
 const LIST_SAMPLE = `  workspace:2  ⠂ Box office card improvements
@@ -1063,4 +1063,15 @@ test('call sites use resolveLiveWorkspaces, not a hand-rolled listWorkspaces try
     const src = fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.match(src, /resolveLiveWorkspaces\(/, `${f} must use the shared helper`);
   }
+});
+
+// BRO-3217: the safety-caller variant fails closed on any parse failure, and
+// still accepts a genuinely empty cmux.
+test('listWorkspacesStrict: throws on a total or partial parse failure, [] on a truly empty cmux', () => {
+  assert.throws(() => listWorkspacesStrict({ runFn: () => 'Error: connection reset\nsegfault at 0x0\n' }), /did not parse/);
+  assert.deepEqual(listWorkspacesStrict({ runFn: () => '' }), []);
+  const good = parseWorkspaces(LIST_SAMPLE.trimEnd());
+  assert.ok(good.length > 0);
+  assert.throws(() => listWorkspacesStrict({ runFn: () => LIST_SAMPLE.trimEnd() + '\nsegfault at 0x0\n' }), /1 of \d+ line/);
+  assert.equal(listWorkspacesStrict({ runFn: () => LIST_SAMPLE.trimEnd() }).length, good.length);
 });

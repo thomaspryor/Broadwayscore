@@ -1,5 +1,5 @@
 // BRO-7724 / Sentry 7834294498: history writes must not run in React updaters.
-import test, { after } from 'node:test';
+import test, { after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +50,9 @@ const { AppRouterContext } = require('next/dist/shared/lib/app-router-context.sh
 const { PathnameContext } = require('next/dist/shared/lib/hooks-client-context.shared-runtime');
 const HomePageClient = require('../../src/components/HomePageClient.tsx').default;
 const { ProGateProvider } = require('../../src/contexts/ProGateContext.tsx');
+
+// The write budget is module state shared across tests: start each test fresh.
+beforeEach(() => { require('../../src/lib/safe-replace-state.ts')._resetSafeReplaceState(); });
 
 // RULE21: exercise the real page handlers under React updater replay. No
 // filter implementation is duplicated here. StrictMode repeats updaters just
@@ -147,11 +150,12 @@ test('a batched filter burst stays below the reported 100-write history limit', 
   };
   try {
     await act(async () => {
-      for (let i = 0; i < 60; i++) {
+      // 30 stays under SAFE_REPLACE_MAX_WRITES (40), so every action writes once (BRO-8971).
+      for (let i = 0; i < 30; i++) {
         button('Filter by status', i % 2 ? 'ALL' : 'CLOSED').click();
       }
     });
-    assert.equal(writes, 60, 'one history write per action, regardless of React replay');
+    assert.equal(writes, 30, 'one history write per action, regardless of React replay');
     assert.equal(new URLSearchParams(window.location.search).get('status'), 'all');
     assert.equal(button('Filter by status', 'ALL').getAttribute('aria-pressed'), 'true');
   } finally {

@@ -259,7 +259,7 @@ const HOUSE_GENERIC = new Set(['the', 'a', 'and', 'of', 'for', 'at', 'theatre', 
 // ship-check: TIC LA 7549 Candide vs the candide-regional-2026 row). Either name maps to one key.
 const HOUSE_ALIASES = [
   [/\b(la|los angeles) opera\b|\bdorothy chandler\b/, 'house:dorothy-chandler'],
-  [/\bchicago shakespeare\b|\bnavy pier\b/, 'house:chicago-shakespeare'],
+  [/\bchicago shakespeare\b|\bnavy pier\b|\bjentes\b/, 'house:chicago-shakespeare'], // Jentes Family Courtyard/Studio Theater are its stages (BRO-8450)
   [/\blyric opera\b|\bcivic opera house\b/, 'house:lyric-opera-chicago'],
 ];
 

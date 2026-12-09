@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T05:15:22.184Z",
+  "generatedAt": "2026-12-09T13:21:11.928Z",
   "current": {
     "totalCritics": 185,
     "totalGaps": 83,
@@ -15,59 +15,6 @@
     }
   },
   "history": [
-    {
-      "date": "2026-09-21",
-      "timestamp": "2026-09-21T15:44:15.770Z",
-      "totalCritics": 85,
-      "totalGaps": 747,
-      "gapsByBucket": {
-        "A": 23,
-        "B": 7,
-        "C": 706,
-        "D": 11,
-        "E": 0
-      },
-      "gapsBySource": {
-        "muckrack": 747
-      },
-      "perCritic": {
-        "Elysa Gardner": 87,
-        "Alun Hood": 74,
-        "Andrzej Lukowski": 53,
-        "Frank Scheck": 49,
-        "Juan A. Ramirez": 48,
-        "Dan Rubins": 48,
-        "Laura Collins-Hughes": 40,
-        "Arifa Akbar": 36,
-        "Matt Wolf": 33,
-        "Tom Wicker": 30,
-        "Brittani Samuel": 23,
-        "Bob Verini": 20,
-        "Julia Rank": 19,
-        "Kyle Turner": 18,
-        "Patrick Marmion": 17,
-        "Jonathan Mandell": 16,
-        "Matt Windman": 16,
-        "Pete Hempstead": 16,
-        "Helen Shaw": 13,
-        "Johnny Oleksinski": 12,
-        "Joey Sims": 12,
-        "Sara Holdren": 9,
-        "Jackson McHenry": 9,
-        "Christopher Kelly": 9,
-        "Dave Fargnoli": 9,
-        "Sam Marlowe": 8,
-        "Frank Rizzo": 7,
-        "Tim Teeman": 5,
-        "Chris Jones": 3,
-        "Jesse Green": 2,
-        "Alexis Soloski": 2,
-        "David Gordon": 1,
-        "Michael Musto": 1,
-        "Dominic Maxwell": 1,
-        "Patrick Ryan": 1
-      }
-    },
     {
       "date": "2026-09-28",
       "timestamp": "2026-09-28T17:51:06.744Z",
@@ -364,6 +311,28 @@
         "Jackson McHenry": 4,
         "Sara Holdren": 2
       }
+    },
+    {
+      "date": "2026-12-09",
+      "timestamp": "2026-12-09T09:44:02.109Z",
+      "totalCritics": 185,
+      "totalGaps": 83,
+      "gapsByBucket": {
+        "A": 0,
+        "B": 2,
+        "C": 80,
+        "D": 1,
+        "E": 0
+      },
+      "gapsBySource": {
+        "muckrack": 83
+      },
+      "perCritic": {
+        "Elysa Gardner": 73,
+        "Helen Shaw": 4,
+        "Jackson McHenry": 4,
+        "Sara Holdren": 2
+      }
     }
   ],
   "topCriticsByGap": [
@@ -372,14 +341,14 @@
       "outlet": "new-york-sun",
       "tier": 2,
       "missingCount": 73,
-      "lastDate": "2026-12-06"
+      "lastDate": "2026-12-07"
     },
     {
       "name": "Helen Shaw",
       "outlet": "vulture",
       "tier": 1,
       "missingCount": 4,
-      "lastDate": "2026-12-06"
+      "lastDate": "2026-12-08"
     },
     {
       "name": "Jackson McHenry",
@@ -393,28 +362,14 @@
       "outlet": "vulture",
       "tier": 1,
       "missingCount": 2,
-      "lastDate": "2026-12-06"
+      "lastDate": "2026-12-08"
     },
     {
       "name": "Jonathan Mandell",
       "outlet": "nyt-theater",
       "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-12-06"
-    },
-    {
-      "name": "Chris Jones",
-      "outlet": "chicagotribune",
-      "tier": 2,
-      "missingCount": 0,
-      "lastDate": "2026-12-06"
-    },
-    {
-      "name": "Charles Isherwood",
-      "outlet": "wsj",
-      "tier": 1,
-      "missingCount": 0,
-      "lastDate": "2026-12-03"
+      "lastDate": "2026-12-08"
     },
     {
       "name": "David Barbour",
@@ -424,11 +379,18 @@
       "lastDate": "2026-12-04"
     },
     {
-      "name": "Matt Windman",
-      "outlet": "amny",
+      "name": "Charles Isherwood",
+      "outlet": "wsj",
+      "tier": 1,
+      "missingCount": 0,
+      "lastDate": "2026-12-07"
+    },
+    {
+      "name": "Chris Jones",
+      "outlet": "chicagotribune",
       "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-11-08"
+      "lastDate": "2026-12-06"
     },
     {
       "name": "Joe Dziemianowicz",
@@ -436,6 +398,13 @@
       "tier": 2,
       "missingCount": 0,
       "lastDate": "2026-12-01"
+    },
+    {
+      "name": "Robert Hofler",
+      "outlet": "thewrap",
+      "tier": 2,
+      "missingCount": 0,
+      "lastDate": "2026-12-07"
     }
   ]
 }

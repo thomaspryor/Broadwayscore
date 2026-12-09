@@ -1872,6 +1872,26 @@ function safeWriteReview(filePath, newData, options = {}) {
     }
   }
 
+  // BRO-9023: never re-create a text-less <outlet>--unknown.json beside the file
+  // enrich-reviews already renamed from it (url variants slipped checkUrlCollision).
+  if (newData && typeof newData === 'object' && !fs.existsSync(filePath) && /--unknown\.json$/i.test(filePath)) {
+    const dir = path.dirname(path.resolve(filePath));
+    if (!path.basename(dir).startsWith('_') && !path.basename(dir).startsWith('.')) {
+      const siblings = [];
+      try {
+        for (const f of fs.readdirSync(dir)) {
+          if (!isReviewTextFile(f)) continue;
+          try { siblings.push({ file: f, data: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }); } catch { /* unreadable sibling */ }
+        }
+      } catch { /* dir unreadable: nothing to compare */ }
+      const hit = require('./stub-rename-recreate').findRenamedSuccessor(path.basename(filePath), newData, siblings);
+      if (hit) {
+        console.warn(`[review-write-guard] Refusing to re-create ${path.basename(filePath)}: already filed as ${hit.file} (${hit.reason})`);
+        return { wrote: false, skipped: 'renamed-successor-exists', successor: hit.file };
+      }
+    }
+  }
+
   // BRO-7204: never re-create a review file whose (show, url) the wrongShow
   // blocker cleaner already deleted AND whose url names another show. Without
   // this the WE sweep put the same Romeo + Juliet review back under Cabaret

@@ -143,6 +143,12 @@ test('isUrlMonthBeforeRun: one month of grace, fails open without a month or wit
   assert.equal(isUrlMonthBeforeRun('https://x.com/a', s), false);
   assert.equal(isUrlMonthBeforeRun('https://x.com/2026/01/a', { ...s, priorRuns: [{}] }), false);
   assert.equal(isUrlMonthBeforeRun('https://x.com/2026/01/a', { ...s, previewsStartDate: '2026-01-20' }), false);
+  // BRO-8982: a known publishDate decides; the URL month is only the fallback (CLAUDE.md §3).
+  assert.equal(isUrlMonthBeforeRun('https://x.com/2026/08/a', s, '2026-10-02'), false, 'in-run publishDate beats an early URL month');
+  assert.equal(isUrlMonthBeforeRun('https://x.com/a', s, '2026-05-01'), true, 'publishDate gates a URL with no month');
+  assert.equal(isUrlMonthBeforeRun('https://x.com/2026/10/a', s, '2026-05-01'), true, 'early publishDate beats an in-run URL month');
+  assert.equal(isUrlMonthBeforeRun('https://x.com/2026/08/a', s, 'not a date'), true, 'unparseable publishDate falls back to the URL');
+  assert.equal(isUrlMonthBeforeRun('https://x.com/2026/08/a', { ...s, priorRuns: [{}] }, '2026-01-01'), false, 'priorRuns still fail open');
 });
 
 test('named non-review hosts the census returned for A Few Good Men / The Kick Inside', () => {
@@ -298,6 +304,41 @@ test('a cross-show drop whose slug names only the matched title is not owed here
   assert.equal(noise.crossShowDropsOwedHere([{ url: MOORE, matchedTitle: 'Song and Dance' }], [], 'terms', (u) => u, { show: terms, tokensOf: titleTokens }).length, 1);
 });
 
+test('BRO-8982: a cross-show drop or census row whose stored publishDate is in the run stays owed, whatever the URL month says', () => {
+  const show = { title: 'In the Heights', venue: 'New York City Center', previewsStartDate: '2026-10-28', openingDate: '2026-10-28' };
+  // An advance piece filed under a February-dated slug that uses a nickname: the review file says October.
+  const ADV = 'https://deadline.com/2026/02/wuthering-heights-heights-advance-1236718000/';
+  const keep = (drops, ctx = {}) => noise.crossShowDropsOwedHere(drops, [], 'in-the-heights-off-broadway-2026', (u) => u, { show, tokensOf: titleTokens, ...ctx }).map((d) => d.url);
+  assert.deepEqual(keep([{ url: ADV, matchedTitle: 'Wuthering Heights' }]), [], 'no publish date known: URL-month fallback drops it');
+  assert.deepEqual(keep([{ url: ADV, matchedTitle: 'Wuthering Heights', publishDate: '2026-10-20' }]), [ADV], 'row publishDate in the run');
+  assert.deepEqual(keep([{ url: ADV, matchedTitle: 'Wuthering Heights' }], { dateOf: (u) => (u === ADV ? '2026-10-20' : null) }), [ADV], 'caller lookup in the run');
+  assert.deepEqual(keep([{ url: ADV, matchedTitle: 'Wuthering Heights' }], { dateOf: () => '2026-02-10' }), [], 'stored date before the run still drops');
+  // Census rows: the same rule in missingNoiseReason.
+  const s = { title: 'The Car Man', previewsStartDate: '2026-09-10', openingDate: '2026-09-20' };
+  const EARLY = 'https://www.example-reviews.com/2026/07/the-car-man-preview';
+  const m = (row, ctx = {}) => noise.missingNoiseReason({ url: EARLY, serpCensus: true, ...row }, { show: s, tokensOf: titleTokens, ...ctx });
+  assert.equal(m({}), 'url-date-before-run');
+  assert.equal(m({ publishDate: '2026-09-22' }), null);
+  assert.equal(m({}, { dateOf: () => '2026-09-22' }), null);
+});
+
+test('BRO-8982: storedPublishDateIndex reads this show\'s own and _pending unflagged files only', () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const { storedPublishDateIndex } = require('./gap-ingest-policy.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8982-'));
+  const w = (dir, f, d) => { fs.mkdirSync(path.join(root, dir), { recursive: true }); fs.writeFileSync(path.join(root, dir, f), JSON.stringify(d)); };
+  w('show-a', 'x--a.json', { url: 'https://x.com/2026/02/a', publishDate: '2026-10-20' });
+  w('show-a', 'x--nodate.json', { url: 'https://x.com/b' });
+  w('show-a', 'x--bad.json', { url: 'https://x.com/c', publishDate: 'sometime' });
+  w('_pending/show-a', 'y--p.json', { url: 'https://y.com/p', publishDate: '2026-03-01' });
+  w('show-a', 'x--flagged.json', { url: 'https://x.com/2025/11/f', publishDate: '2026-06-26', wrongProduction: true });
+  w('show-b', 'z--other.json', { url: 'https://z.com/o', publishDate: '2026-01-01' });
+  const idx = storedPublishDateIndex(root, 'show-a', (u) => u);
+  assert.deepEqual([...idx].sort(), [['https://x.com/2026/02/a', '2026-10-20'], ['https://y.com/p', '2026-03-01']]);
+  assert.equal(storedPublishDateIndex(path.join(root, 'nope'), 'show-a').size, 0);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
 // ---- BRO-7603: prior-production URLs and news pieces are not Downstate's missing reviews ----
 const { tagUrlYearPriorRuns, ingestBlockReason } = require('./gap-ingest-policy.js');
 const DS = { id: 'downstate-2026', title: 'Downstate', openingDate: '2026-11-15', previewsStartDate: '2026-10-22', category: 'play', market: 'broadway' };
@@ -423,4 +464,20 @@ test("census: a company review at <company> for a show on that company own stage
   assert.equal(own('https://example.com/anon-a-tempest-at-mcc-theater', 'Anon(a)', 'off-broadway', 'The Newman Mills Theatre at the Robert W. Wilson MCC Theatre Space'), null);
   assert.equal(own('https://example.com/the-weir-at-the-irish-rep', 'The Weir', 'off-broadway', 'Irish Repertory Theatre'), null);
   assert.equal(own('https://example.com/review-much-ado-at-the-public', 'Much Ado About Nothing', 'off-broadway', 'Delacorte Theater'), null);
+});
+
+test('BRO-8982: storedPublishDateIndex disagreeing copies keep the latest date, empty is not cached, roundups skipped', () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const { storedPublishDateIndex, resetStoredPublishDateIndex } = require('./gap-ingest-policy.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8982-'));
+  const dir = path.join(root, 'show-z');
+  assert.equal(storedPublishDateIndex(root, 'show-z').size, 0);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'a.json'), JSON.stringify({ url: 'https://x.com/r', publishDate: '2026-02-01' }));
+  fs.writeFileSync(path.join(dir, 'b.json'), JSON.stringify({ url: 'https://x.com/r', publishDate: '2026-10-05' }));
+  fs.writeFileSync(path.join(dir, 'c.json'), JSON.stringify({ url: 'https://x.com/round', publishDate: '2026-10-05', isRoundupArticle: true }));
+  resetStoredPublishDateIndex();
+  const idx = storedPublishDateIndex(root, 'show-z');
+  assert.equal(idx.get('https://x.com/r'), '2026-10-05');
+  assert.equal(idx.has('https://x.com/round'), false);
 });

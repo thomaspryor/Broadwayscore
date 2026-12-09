@@ -275,6 +275,10 @@ function describeRun(picked) {
   // doing something else entirely.
   const status = run.status || 'in an unknown state';
   if (status !== 'completed') return `Its most recent run since then${when}${scope} is still ${status}.`;
+  if (run.conclusion === 'success' && picked.workflow === 'add-requested-show.yml') {
+    // BRO-9062: exit 3 (a ready add-show plan) is filed as a Linear card and the run goes green.
+    return `Its most recent run since then${when}${scope} went green, which also happens when it filed an "Add-show plan ready" card: that card is the next step, not a CI fault.`;
+  }
   if (run.conclusion === 'success') {
     // A green run that produced nothing is the WORSE case, and the one the old
     // "likely failed" wording actively hid: the fault is in the script's own
@@ -383,7 +387,7 @@ function buildLiveAlert(nowLive) {
  */
 function buildStuckAlert(stale, runsByWorkflow, ambiguityNotes = new Map()) {
   const picks = new Map(
-    stale.map((e) => [e.key, pickRunForRequest(runsByWorkflow.get(e.workflow), e.requestedAt)])
+    stale.map((e) => [e.key, { ...pickRunForRequest(runsByWorkflow.get(e.workflow), e.requestedAt), workflow: e.workflow }])
   );
   const blocks = stale.map((e) => {
     const days = Math.round(daysSince(e.requestedAt));

@@ -520,7 +520,30 @@ function readKeychain(account, { exec = execFileSync } = {}) {
   }
 }
 
+/**
+ * BRO-8870: a renewal run that finds an outlet already logged in ("nothing to
+ * do") never re-extracts cookies, so the bundle's extractedAt ages past the
+ * staleness threshold while the session is provably healthy. The renewal
+ * state records that confirmation as lastSuccessAt (written only when no push
+ * is pending). Returns the newest confirmation, as unix seconds, for the
+ * outlets that own this cookie file, or null.
+ * @param {string} fileKey cookie file key (RENEW_OUTLETS[o].fileKey)
+ * @param {object} state   parsed _renew-state.json
+ */
+function renewConfirmedUnix(fileKey, state) {
+  let best = null;
+  for (const [outlet, cfg] of Object.entries(RENEW_OUTLETS)) {
+    if (cfg.fileKey !== fileKey) continue;
+    const st = state && state[outlet];
+    if (!st || st.pendingPush || !st.lastSuccessAt) continue;
+    const t = Date.parse(st.lastSuccessAt) / 1000;
+    if (Number.isFinite(t) && (best === null || t > best)) best = t;
+  }
+  return best;
+}
+
 module.exports = {
+  renewConfirmedUnix,
   RENEW_OUTLETS,
   LOGIN_ADAPTERS,
   RENEW_LEAD_MS,

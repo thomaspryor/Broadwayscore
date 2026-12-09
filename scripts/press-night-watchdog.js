@@ -21,6 +21,7 @@ const gitGuard = require('./lib/git-proc-guard.js'); // BRO-7458: network git ti
 const path = require('path');
 const { execFileSync, execSync } = require('child_process');
 const wd = require('./lib/press-night-watchdog');
+const watchPass = require('./lib/opening-night-watch-pass'); // BRO-7152
 
 const argv = process.argv.slice(2);
 const arg = (k) => { const h = argv.find((a) => a.startsWith(`--${k}=`)); return h ? h.slice(k.length + 3) : ''; };
@@ -187,6 +188,11 @@ async function main() {
   const { normalizeOutlet } = require('./lib/review-normalization');
   const normOutlet = (o) => (o ? normalizeOutlet(String(o)) || String(o).toLowerCase() : null);
   let state = {};
+  // BRO-7152: live runs only. A dry run, a single replay tick or a --now replay records nothing.
+  const liveRun = !dryRun && !once && !arg('now');
+  const passPosting = liveRun && !!process.env.LINEAR_API_KEY && process.env.LINEAR_ROUTINE_LOG_DIVERT !== '0';
+  if (liveRun && !passPosting) log(`::warning::watch passes will not be recorded (${process.env.LINEAR_API_KEY ? 'LINEAR_ROUTINE_LOG_DIVERT=0' : 'no LINEAR_API_KEY'})`);
+  let pass = { lastPassMs: NaN, passN: 0 };
   for (;;) {
     if (process.env.REFRESH_CMD) {
       try { execSync(process.env.REFRESH_CMD, { stdio: 'ignore', timeout: 180000, shell: '/bin/bash' }); } catch (e) { log(`::warning::refresh failed (${String(e.message).split('\n')[0].slice(0, 100)}); judging from the last copy`); }
@@ -237,10 +243,39 @@ async function main() {
     if (process.env.GITHUB_STEP_SUMMARY) {
       fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| ${row.at.slice(11, 16)}Z | +${row.sinceEmbargoMin} | ${row.found} | ${row.live} | ${row.pending.join(' ') || '-'} | ${row.pipelineActive ? 'yes' : 'no'} | ${acted.join('; ') || '-'} |\n`);
     }
-    if (once || nowMs - embargoMs >= untilMin * MIN) break;
+    const last = once || nowMs - embargoMs >= untilMin * MIN;
+    // BRO-7152: the opening-night watch's repeat passes, recorded every 30 min (and once at the end).
+    if (watchPass.shouldPost({ posting: passPosting, lastPassMs: pass.lastPassMs, nowMs, last })) {
+      const p = { showId, night, n: pass.passN + 1, row: r.summary, actions: acted, notes: blind ? ['BLIND TICK', ...notes] : notes, final: last };
+      let outcome = await postPass(p);
+      // The final line is the only record that the watch ended: one more try before giving up.
+      if (outcome === 'failed' && last) { await new Promise((res) => setTimeout(res, 30000)); outcome = await postPass(p); }
+      pass = watchPass.afterPost(pass, outcome, nowMs);
+    }
+    if (last) break;
     await new Promise((res) => setTimeout(res, intervalMin * MIN));
   }
   return 0;
+}
+
+// BRO-7152: one pass line in the routine-log ledger (BRO-6130). Never throws and never holds the
+// tick loop for more than 20 s: a failed post costs one ledger line, never a watch tick.
+// Returns 'ok', 'timeout' (the request may still land) or 'failed'.
+async function postPass(p) {
+  try {
+    const notes = watchPass.formatPass(p);
+    const record = require('./lib/routine-log-ledger').recordRoutineLog({ title: watchPass.ledgerTitle(p.night), notes, source: 'press-night-watchdog' });
+    let timer;
+    const timeout = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('timed out after 20 s')), 20000); });
+    record.catch(() => {});
+    try { await Promise.race([record, timeout]); } finally { clearTimeout(timer); }
+    log(`watch pass ${p.n} recorded on the routine-log ledger`);
+    return 'ok';
+  } catch (e) {
+    const msg = String(e && e.message).split('\n')[0].slice(0, 120);
+    log(`::warning::watch pass ${p.n} not recorded (${msg})`);
+    return /timed out after 20 s/.test(msg) ? 'timeout' : 'failed';
+  }
 }
 
 if (require.main === module) {

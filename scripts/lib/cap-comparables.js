@@ -22,7 +22,37 @@ const MIN_AVERAGE_SAMPLE = 3;
 const CAP_ESTIMATE_WINDOWS = [2, 4];
 
 /**
- * @typedef {{ year: number, type: string, isRevival: boolean|null, capitalization: number }} DisclosedCap
+ * The comparables model's tunable constants (BRO-5869). LIVE_CAP_PARAMS is
+ * what every reader uses; a different set only ever runs as a shadow through
+ * scripts/backtest-cap-comparables.js --fit, and is adopted only when it meets
+ * the rule in scripts/lib/cap-comparables-fit.js (guarded by
+ * tests/unit/cap-comparables-fit.test.mjs).
+ *   windows      seasons either side, widened in turn
+ *   minSample    fewest comparables a figure rests on
+ *   quantile     the pool quantile used as the central guess (0.5 = median)
+ *   growth       yearly growth applied to bring a comparable's figure to the show's season (0 = none)
+ *   splitRevival take same original/revival status first when known
+ */
+const LIVE_CAP_PARAMS = Object.freeze({ windows: Object.freeze([...CAP_ESTIMATE_WINDOWS]), minSample: MIN_AVERAGE_SAMPLE, quantile: 0.5, growth: 0, splitRevival: true });
+/**
+ * Per-type overrides adopted from a leave-one-out fit that met the rule
+ * (recorded in tests/fixtures/cap-comparables-fit.json, scope = the type).
+ * Musicals (BRO-5869, 2026-12-09): the pool's 60th percentile instead of the
+ * median; the median guessed low for musicals (6 of 8 reported-% shows and
+ * timing at recoupment improved on the guessed cap).
+ */
+const LIVE_CAP_PARAMS_BY_TYPE = Object.freeze({
+  musical: Object.freeze({ ...LIVE_CAP_PARAMS, quantile: 0.6 }),
+});
+/** The live constants for a show type (the type's override, else LIVE_CAP_PARAMS). */
+function liveCapParams(type) {
+  const t = String(type || '');
+  const k = Object.keys(LIVE_CAP_PARAMS_BY_TYPE).find((x) => t === x || t.startsWith(x));
+  return k ? LIVE_CAP_PARAMS_BY_TYPE[k] : LIVE_CAP_PARAMS;
+}
+
+/**
+ * @typedef {{ year: number, type: string, isRevival: boolean|null, capitalization: number, comm?: object }} DisclosedCap
  */
 
 function sorted(values) { return [...values].sort((a, b) => a - b); }
@@ -43,14 +73,16 @@ function percentile(values, p) {
 }
 
 /** The comparables behind a figure: same type, and same original/revival status when known. */
-function comparablePool(disclosed, year, type, isRevival) {
+function comparablePool(disclosed, year, type, isRevival, params = LIVE_CAP_PARAMS) {
+  const { windows, minSample } = params;
   const near = (d, w) => d.type === type && Math.abs(d.year - year) <= w;
-  for (const w of CAP_ESTIMATE_WINDOWS) {
-    const pool = disclosed.filter((d) => near(d, w) && (isRevival === null || d.isRevival === isRevival));
-    if (pool.length >= MIN_AVERAGE_SAMPLE) return pool;
+  const split = params.splitRevival !== false;
+  for (const w of windows) {
+    const pool = disclosed.filter((d) => near(d, w) && (!split || isRevival === null || d.isRevival === isRevival));
+    if (pool.length >= minSample) return pool;
   }
-  const widest = disclosed.filter((d) => near(d, CAP_ESTIMATE_WINDOWS[CAP_ESTIMATE_WINDOWS.length - 1]));
-  return widest.length >= MIN_AVERAGE_SAMPLE ? widest : null;
+  const widest = disclosed.filter((d) => near(d, windows[windows.length - 1]));
+  return widest.length >= minSample ? widest : null;
 }
 
 /**
@@ -72,13 +104,14 @@ function estimateCapitalization(disclosed, year, type, isRevival) {
  * a show outside what its comparables spanned.
  * @returns {{ value: number, low: number, high: number, n: number }|null}
  */
-function capitalizationComparable(disclosed, year, type, isRevival) {
-  const pool = comparablePool(disclosed, year, type, isRevival);
+function capitalizationComparable(disclosed, year, type, isRevival, params = LIVE_CAP_PARAMS) {
+  const pool = comparablePool(disclosed, year, type, isRevival, params);
   if (!pool) return null;
-  const caps = pool.map((d) => d.capitalization);
+  const caps = pool.map((d) => (params.growth ? d.capitalization * Math.pow(1 + params.growth, year - d.year) : d.capitalization));
   const low = percentile(caps, 0.1);
   const high = percentile(caps, 0.9);
-  const value = Math.min(high, Math.max(low, median(caps)));
+  const centre = params.quantile === 0.5 ? median(caps) : percentile(caps, params.quantile);
+  const value = Math.min(high, Math.max(low, centre));
   return { value: Math.round(value), low: Math.round(low), high: Math.round(high), n: pool.length };
 }
 
@@ -103,7 +136,16 @@ function seasonYearOf(openingDate) {
  * @param {(comm: object) => boolean} [isExcluded] records to leave out of the pool (default: no investors to repay, as the season totals)
  * @returns {(show: object, comm: object) => ({ value: number, low: number, high: number, n: number }|null)}
  */
-function makeCapEstimator(shows, commercialShows, isExcluded = hasNoInvestorsToRepay) {
+function makeCapEstimator(shows, commercialShows, isExcluded = hasNoInvestorsToRepay, params = null) {
+  return capEstimatorFromPool(disclosedPool(shows, commercialShows, isExcluded), params);
+}
+
+/**
+ * The disclosed pool behind makeCapEstimator; each entry keeps its record as
+ * `comm` so a leave-one-out fit can drop one without rebuilding the pool.
+ * @returns {Array<DisclosedCap & { comm: object }>}
+ */
+function disclosedPool(shows, commercialShows, isExcluded = hasNoInvestorsToRepay) {
   const bySlug = new Map();
   for (const s of shows) { if (s.slug) bySlug.set(s.slug, s); if (s.id) bySlug.set(s.id, s); }
   /** @type {DisclosedCap[]} */
@@ -116,19 +158,24 @@ function makeCapEstimator(shows, commercialShows, isExcluded = hasNoInvestorsToR
     const show = bySlug.get(key) || bySlug.get(comm.slug) || bySlug.get(key.replace(/-\d{4}$/, ''));
     const year = show && seasonYearOf(show.openingDate);
     if (year === null || !show) continue;
-    disclosed.push({ year, type: show.type || '', isRevival: typeof show.isRevival === 'boolean' ? show.isRevival : null, capitalization: comm.capitalization });
+    disclosed.push({ year, type: show.type || '', isRevival: typeof show.isRevival === 'boolean' ? show.isRevival : null, capitalization: comm.capitalization, comm });
   }
+  return disclosed;
+}
+
+/** A per-show estimator over a disclosed pool (see makeCapEstimator). params null: the live constants for the show's type. */
+function capEstimatorFromPool(disclosed, params = null) {
   return (show, comm) => {
     if (!show || comm?.nonprofitOrg) return null;
     const year = seasonYearOf(show.openingDate);
     if (year === null) return null;
-    return capitalizationComparable(disclosed, year, show.type || '', typeof show.isRevival === 'boolean' ? show.isRevival : null);
+    return capitalizationComparable(disclosed, year, show.type || '', typeof show.isRevival === 'boolean' ? show.isRevival : null, params || liveCapParams(show.type));
   };
 }
 
 /** Build the backtest pool without the record being evaluated. */
-function makeLeaveOneOutCapEstimator(shows, commercialShows, heldOut) {
-  return makeCapEstimator(shows, commercialShows, (comm) => comm === heldOut || hasNoInvestorsToRepay(comm));
+function makeLeaveOneOutCapEstimator(shows, commercialShows, heldOut, params = null) {
+  return makeCapEstimator(shows, commercialShows, (comm) => comm === heldOut || hasNoInvestorsToRepay(comm), params);
 }
 
 /**
@@ -167,6 +214,7 @@ function continuationIds(entries) {
 module.exports = {
   continuationIds,
   optsWithCapEstimate,
-  MIN_AVERAGE_SAMPLE, CAP_ESTIMATE_WINDOWS,
+  MIN_AVERAGE_SAMPLE, CAP_ESTIMATE_WINDOWS, LIVE_CAP_PARAMS, LIVE_CAP_PARAMS_BY_TYPE, liveCapParams,
+  disclosedPool, capEstimatorFromPool,
   estimateCapitalization, capitalizationComparable, isDisclosedCapitalization, makeCapEstimator, makeLeaveOneOutCapEstimator, percentile,
 };

@@ -25,7 +25,7 @@
  */
 
 'use strict';
-const { publishedStampToLocalDate } = require('./local-date');
+const { publishedStampToLocalDate, pageOffsetStamps } = require('./local-date');
 
 const { foldDiacritics } = require('./title-match');
 const { decodeBloxRot47 } = require('./blox-rot47-decode');
@@ -1659,14 +1659,14 @@ function hasOutletExtractor(urlOrHost) {
 }
 
 /** Normalize a raw date string to YYYY-MM-DD (or null). */
-function normalizeDate(raw, url) {
+function normalizeDate(raw, url, opts) {
   if (!raw || typeof raw !== 'string') return null;
   // ISO 8601 with an explicit local offset (2026-05-27T21:00:00-04:00) or no time: take the date part
   // verbatim. A UTC stamp (Z / +00:00) is the UTC calendar date, which for an opening-night review posted
   // after ~8pm ET is the NEXT day (BRO-5499): convert to the publisher's timezone via local-date.js.
   if (/^\d{4}-\d{2}-\d{2}/.test(raw.trim())) {
     // Unparseable time part ("T2:00:00Z", "+00"): keep the old behaviour, the stamp's own date part.
-    return publishedStampToLocalDate(raw, url) || raw.trim().slice(0, 10);
+    return publishedStampToLocalDate(raw, url, opts) || raw.trim().slice(0, 10);
   }
   // A written date ("June 19, 2026 11:15 AM") is the calendar date printed on the page. Read it
   // directly: new Date() parses it as machine-local time and toISOString() reports the UTC day, so
@@ -1764,10 +1764,13 @@ function entitySelfUrls(entity) {
  */
 function extractPublishDate(html, url, { strictMetadata = false } = {}) {
   if (!html || typeof html !== 'string') return null;
+  // BRO-7565: the page's own local-offset stamps, so a UTC stamp lands on the day the page prints.
+  let stamps = null;
+  const twins = { get twins() { return stamps || (stamps = pageOffsetStamps(html)); } }; // lazy: only a UTC stamp needs it
 
   // 1. OpenGraph published_time — page-level, never a related article.
   const og = normalizeDate((html.match(/<meta[^>]+property=["']article:published_time["'][^>]+content=["']([^"']+)["']/i)
-    || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']article:published_time["']/i) || [])[1], url);
+    || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']article:published_time["']/i) || [])[1], url, twins);
   if (og) return og;
 
   // 2. JSON-LD scoped to the main article by canonical-URL match.
@@ -1781,12 +1784,12 @@ function extractPublishDate(html, url, { strictMetadata = false } = {}) {
   if (entities.length) {
     if (canonical) {
       const main = entities.find((e) => entitySelfUrls(e).includes(canonical));
-      if (main) { const d = normalizeDate(main.datePublished, url); if (d) return d; }
+      if (main) { const d = normalizeDate(main.datePublished, url, twins); if (d) return d; }
     }
     if (strictMetadata) return null;
     // No canonical, or no entity self-identifies with it: only trust JSON-LD when
     // every article entity agrees on one date (an unambiguous single-article page).
-    const ldDates = [...new Set(entities.map((e) => normalizeDate(e.datePublished, url)).filter(Boolean))];
+    const ldDates = [...new Set(entities.map((e) => normalizeDate(e.datePublished, url, twins)).filter(Boolean))];
     if (ldDates.length === 1) return ldDates[0];
   }
 
@@ -1795,14 +1798,14 @@ function extractPublishDate(html, url, { strictMetadata = false } = {}) {
   // 3. First-match fallback — safe only when the document has ONE distinct date.
   const rawDates = [];
   for (const re of [/["']datePublished["']\s*:\s*["']([^"']+)["']/g, /<time[^>]+datetime=["']([^"']+)["']/gi]) {
-    for (const m of html.matchAll(re)) { const d = normalizeDate(m[1], url); if (d) rawDates.push(d); }
+    for (const m of html.matchAll(re)) { const d = normalizeDate(m[1], url, twins); if (d) rawDates.push(d); }
   }
   const distinct = [...new Set(rawDates)];
   if (distinct.length === 1) return distinct[0];
 
   // 4. Theatrely (Webflow) exposes no date meta/time/JSON-LD — only a visible
   // <div class="publish-date">June 19, 2026 11:15 AM</div>. Inherently single.
-  const divDate = normalizeDate((html.match(/<div[^>]+class=["'][^"']*publish-date[^"']*["'][^>]*>([^<]+)</i) || [])[1], url);
+  const divDate = normalizeDate((html.match(/<div[^>]+class=["'][^"']*publish-date[^"']*["'][^>]*>([^<]+)</i) || [])[1], url, twins);
   if (divDate) return divDate;
 
   // 5. BRO-6716: WordPress single posts with no meta/JSON-LD (Crooked Marquee). The
@@ -1816,7 +1819,7 @@ function extractPublishDate(html, url, { strictMetadata = false } = {}) {
       const block = html.slice(start, end > start ? end : start + 20000);
       const t = block.match(/<time[^>]+class=["'][^"']*\bpublished\b[^"']*["'][^>]+datetime=["']([^"']+)["']/i)
         || block.match(/<time[^>]+datetime=["']([^"']+)["'][^>]+class=["'][^"']*\bpublished\b/i);
-      const wp = t && normalizeDate(t[1], url);
+      const wp = t && normalizeDate(t[1], url, twins);
       if (wp) return wp;
     }
   }
@@ -1825,7 +1828,7 @@ function extractPublishDate(html, url, { strictMetadata = false } = {}) {
   // only as <h2 class='date-header'>. Trusted only when the page has exactly one.
   const headers = [...html.matchAll(/<h2[^>]+class=["']date-header["'][^>]*>([\s\S]{0,200}?)<\/h2>/gi)];
   if (headers.length === 1) {
-    const bd = normalizeDate(headers[0][1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), url);
+    const bd = normalizeDate(headers[0][1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), url, twins);
     if (bd) return bd;
   }
 
@@ -1836,7 +1839,7 @@ function extractPublishDate(html, url, { strictMetadata = false } = {}) {
   const adBlocks = !/^https?:\/\/(?:www\.)?theartsdesk\.com\//i.test(String(url || '')) ? [] : [...html.matchAll(/<div[^>]+class=["']author_date["'][^>]*>([\s\S]{0,600}?)<\/div>/gi)];
   if (adBlocks.length === 1) {
     const created = (adBlocks[0][1].match(/<span[^>]+class=["']created["'][^>]*>([^<]+)</i) || [])[1];
-    const ad = normalizeDate(created && created.replace(/^[A-Za-z]+,\s*/, '').trim(), url);
+    const ad = normalizeDate(created && created.replace(/^[A-Za-z]+,\s*/, '').trim(), url, twins);
     if (ad) return ad;
   }
 

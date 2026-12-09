@@ -111,3 +111,4 @@ function newsFeatureTextSignals(text, url) {
 }
 
 module.exports.newsFeatureTextSignals = newsFeatureTextSignals;
+module.exports.EVALUATIVE = EVALUATIVE;

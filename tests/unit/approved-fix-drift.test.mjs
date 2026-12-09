@@ -240,3 +240,16 @@ test('BRO-8042: approvals for the 2026 folder do not exclude reviews now in the 
     assert.equal(classifyRecord(path, rec)[0].explained, null);
   }
 });
+
+// BRO-8888: the Marie and Rosetta 2025 reviews moved to a renamed folder and the
+// acknowledgement (keyed by folder) stopped matching, so the drift alert re-fired.
+test('BRO-8888: Marie and Rosetta acknowledgements hold under both folder names', () => {
+  const rec = { approvedFixes: [{ field: 'wrongProduction', newValue: true, fixId: 'bd6b152d-8b35-4c24-bba4-2b361b237a50', at: '2026-10-13T03:38:15.265Z' }], wrongProduction: null };
+  for (const folder of ['marie-and-rosetta-west-end-2025', 'marie-and-rosetta-off-west-end-2025']) {
+    for (const f of ['broadwayworld--aliya-al-hassan.json', 'everything-theatre--rob-warren.json', 'londontheatre1--alan-fitter.json', 'londontheatre1--allan-fitter.json']) {
+      const rows = classifyRecord(`${folder}/${f}`, rec, {});
+      assert.equal(rows.length, 1, `${folder}/${f}`);
+      assert.match(rows[0].explained, /^acknowledged: BRO-8042/);
+    }
+  }
+});

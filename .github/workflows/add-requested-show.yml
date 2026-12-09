@@ -127,12 +127,23 @@ jobs:
           VENUE_HINT: ${{ inputs.venue_hint }}
           # Same reason as the two above: never interpolated into the shell.
           DRY_RUN: ${{ inputs.dry_run }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
         run: |
+          PLAN_FILE="${RUNNER_TEMP:-/tmp}/requested-show.actions.json"
+          set +e
           if [ "$DRY_RUN" = "true" ]; then
             node scripts/add-requested-show.js --title="$SHOW_TITLE" --venue_hint="$VENUE_HINT" --dry-run
           else
-            node scripts/add-requested-show.js --title="$SHOW_TITLE" --venue_hint="$VENUE_HINT"
+            node scripts/add-requested-show.js --title="$SHOW_TITLE" --venue_hint="$VENUE_HINT" --plan-out="$PLAN_FILE"
           fi
+          rc=$?
+          set -e
+          # BRO-9062: exit 3 = a ready add-show plan, not a failure. File it as a Linear card and go green.
+          # Exit 1 (refusal) and anything else stay red; so does a card that could not be filed.
+          if [ "$rc" -eq 3 ] && [ "$DRY_RUN" != "true" ]; then
+            node scripts/file-add-show-plan-card.js "$PLAN_FILE" --title="$SHOW_TITLE" && rc=0 || rc=3
+          fi
+          exit "$rc"
 
       # validate-blocking-ok: a validation failure must turn the job red so the
       # requester sees the show was refused (push-core-data sentinel); BRO-3194.

@@ -2564,10 +2564,10 @@ function checkSEO() {
         return { name: 'SEO: health', status: 'warn', message: 'No SEO data (check-seo-health may not have run)' };
       }
       const data = readJSON(seoFile);
-      const age = (data.timestamp || data.lastChecked) ? hoursAgo(data.timestamp || data.lastChecked) : Infinity;
-      if (age > 336) { // 14 days
-        return { name: 'SEO: health', status: 'warn', message: `Last SEO check ${formatAge(age)} ago (>14d)`, hint: 'Trigger check-seo-health workflow manually' };
-      }
+      // BRO-5405: stale past 10 days is an error (the weekly check is red or not running).
+      const stale = require('./lib/seo-health-staleness').seoStalenessResult(data, hoursAgo, formatAge);
+      if (stale) return stale;
+      const age = hoursAgo(data.timestamp || data.lastChecked);
       // Check for anomalies flagged by the SEO health script.
       // Anomaly objects are { type, severity, message } — there is NO `metric`
       // field, so the alert MUST render `message` (or `type`), not `a.metric`,
@@ -2730,7 +2730,7 @@ function checkScheduledFailureStreak() {
     return [{ name: NAME, status: 'warn', message: 'Skipped: GitHub API headroom low' }];
   }
   return [runCheck(NAME, () => {
-    const { isScheduledWorkflow, parseExemptEntries, classifyAlertPaths, consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, extractCrons } = require('./lib/cron-coverage');
+    const { isScheduledWorkflow, parseExemptEntries, classifyAlertPaths, consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, extractCrons, partitionDisabledWorkflows } = require('./lib/cron-coverage');
     const wfDir = path.join(__dirname, '..', '.github', 'workflows');
     const exemptFile = path.join(__dirname, '..', '.cron-health-exempt.txt');
     const paging = new Set([...fs.readFileSync(path.join(wfDir, 'check-cron-health.yml'), 'utf8')
@@ -2742,6 +2742,7 @@ function checkScheduledFailureStreak() {
       parseExemptEntries(fs.existsSync(exemptFile) ? fs.readFileSync(exemptFile, 'utf8') : ''));
     const failing = [], errors = [];
     let checked = 0;
+    const suppressed = [];
     for (const [wf, p] of paths) {
       // 'none' (liveness opt-out) still counts: a red job is not a quiet one.
       // 'digest' workflows already surface a red run as `Cron failed:` (fix-now).
@@ -2752,12 +2753,20 @@ function checkScheduledFailureStreak() {
         const n = failureStreakThreshold(extractCrons(fs.readFileSync(path.join(wfDir, wf), 'utf8')));
         const v = consecutiveFailureVerdict(raw ? JSON.parse(raw) : [], n, n === 2 ? WEEKLY_MIN_SPAN_HOURS : 0);
         checked++;
+        if (v.failing) {
+          // BRO-8432: a workflow switched off on purpose stops producing runs, so its old red streak never clears.
+          // Looked up only for the few that look red (not every scheduled workflow); a failed lookup keeps it live.
+          const { disabled } = partitionDisabledWorkflows([wf], (w) => cachedShell(
+            runCacheKey(`wfstate:${w}`), `gh api "repos/${GH_REPO_PLACEHOLDER}/actions/workflows/${w}" --jq .state`));
+          if (disabled.length) { suppressed.push(wf); continue; }
+        }
         if (v.failing) failing.push(`${wf} (${v.streak}+ in a row, last ${v.lastFailureAt ? v.lastFailureAt.slice(0, 10) : '?'})`);
       } catch (err) {
         errors.push(`${wf}: ${String(err.message).substring(0, 60)}`);
       }
     }
-    const lookups = errors.length ? ` ${errors.length} lookup(s) failed: ${errors.slice(0, 3).join('; ')}.` : '';
+    const off = suppressed.length ? ` ${suppressed.length} disabled on purpose, skipped: ${suppressed.slice(0, 5).join(', ')}.` : '';
+    const lookups = off + (errors.length ? ` ${errors.length} lookup(s) failed: ${errors.slice(0, 3).join('; ')}.` : '');
     if (failing.length) {
       return { name: NAME, status: 'warn', message: `${failing.length} of ${checked} scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): ${failing.slice(0, 10).join('; ')}${failing.length > 10 ? `; +${failing.length - 10} more` : ''}.${lookups}`,
         hint: 'Fix the root cause, or remove its schedule and say why in the workflow header. A job that is red on every run is dead, not flaky.' };
@@ -3371,12 +3380,13 @@ function checkAutofixCanary(isCI) {
 // the tracked alert ledger plus Linear's open issues. Fires when a
 // visitor-facing row has been red for 4+ days and nothing open tracks it,
 // which is what the Mac-only throughput rows could not show from CI.
-async function checkUntrackedPersistentRows() {
+async function checkUntrackedPersistentRows(currentResults = null) {
   try {
     return [await untrackedPersistentRowsResult({
       ledger: require('./lib/owner-alert-router.js').loadLedger(),
       listOpenIssues: () => require('./lib/linear-client.js').listOpenIssuesWithDescriptions(),
       getIssue: (id) => require('./lib/linear-client.js').getIssue(id),
+      currentResults,
     })];
   } catch (err) {
     // Advisory row: a failure here must never take down the other checks.
@@ -6561,7 +6571,6 @@ async function computeCoreHealthResults(isCI, { dryRun = false } = {}) {
     ...checkAutofixEffectiveness(isCI),
     ...checkAutofixCanary(isCI),
     ...checkAutofixThroughput(isCI),
-    ...(await checkUntrackedPersistentRows()),
     ...checkDigestInvariantFail(isCI),
     ...checkStuckPipelineItems(),
     ...checkDataFreshnessGaps(),
@@ -6576,7 +6585,9 @@ async function computeCoreHealthResults(isCI, { dryRun = false } = {}) {
     ...checkCorpusAudits(),
     ...checkReverseDiscovery(),
   ];
-  // BRO-7520: last, so rows whose check passes in THIS run drop out of the previous snapshot's list.
+  // BRO-8985 / BRO-7520: evaluate both stale-state tripwires after the core
+  // checks so a measured pass in THIS run supersedes old failure evidence.
+  results.push(...(await checkUntrackedPersistentRows(results)));
   results.push(...(await checkUncardedDigestRows(results)));
   return results;
 }

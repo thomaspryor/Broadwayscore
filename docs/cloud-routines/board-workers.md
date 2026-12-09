@@ -14,7 +14,9 @@ the conversation stays small.
 ## 0. Reset
 
 In /home/user/Broadwayscore: `git fetch origin main && git checkout -f -B worker-base origin/main && git clean -fd -e .claude/worktrees`
-(retry the fetch with backoff on network errors), then `bash scripts/cloud-bootstrap-data.sh | tail -4`
+(retry the fetch with backoff on network errors), then `npm ci --no-audit --no-fund --ignore-scripts`
+(the session starts without node_modules, so the first card's VERIFY dies with MODULE_NOT_FOUND; BRO-8981),
+then `bash scripts/cloud-bootstrap-data.sh | tail -4`
 (routine sessions are multi-repo, so no repo hook does this: without it core data
 is the environment snapshot, days old, and review texts are absent; BRO-5008).
 Then remove the Claude lane's worktrees an earlier firing left (every firing
@@ -153,7 +155,10 @@ For each card:
    reports a refusal, read the run log, fix, push the same ref again. Exit 4
    means landed but not live yet: the landing stands, never push it again;
    re-check with the `check-prod-deploy.js` command it prints.
-6. After it lands, re-run the card's VERIFY on fresh main. Then, before
+6. After it lands, re-run the card's VERIFY on fresh main: first repeat the step 0 git reset
+   (`git fetch origin main && git checkout -f -B worker-base origin/main`), because the data
+   refresh in step 0 does not update code and a long-lived session otherwise re-grades fresh
+   data against stale code (BRO-8981). Then, before
    closing, run the shadow Codex cross-check in the background (timeout 1800000):
    `node scripts/codex/check-claude.js --card <id> --commit <landed sha> | tail -3`.
    It reviews the landed diff with Codex, comments on the card on REJECT or

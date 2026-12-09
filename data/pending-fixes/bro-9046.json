@@ -1,0 +1,78 @@
+{
+  "issueNumber": "bro-9046",
+  "planId": "b6653947-7858-45ad-816a-f08fc9a0562c",
+  "status": "applied",
+  "createdAt": "2026-12-09T09:52:05.025Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Exclude two remaining wrong-production panto reviews: Glasgow Cinderella from the London Palladium show and Greenwich Jack from the Hackney Empire show.",
+    "steps": [
+      "cinderella-west-end-2026/fairypoweredproductions--marcus-richardson.json: wrongProductionReason",
+      "cinderella-west-end-2026/fairypoweredproductions--marcus-richardson.json: wrongProduction",
+      "jack-and-the-beanstalk-off-west-end-2026/south-london--michael-holland.json: wrongProductionReason",
+      "jack-and-the-beanstalk-off-west-end-2026/south-london--michael-holland.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "cinderella-west-end-2026/fairypoweredproductions--marcus-richardson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-9046: Stored article and reviewedVenue identify Glasgow Citizens Theatre, not London Palladium.",
+        "description": "cinderella-west-end-2026/fairypoweredproductions--marcus-richardson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cinderella-west-end-2026/fairypoweredproductions--marcus-richardson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cinderella-west-end-2026/fairypoweredproductions--marcus-richardson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jack-and-the-beanstalk-off-west-end-2026/south-london--michael-holland.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-9046: Stored article and reviewedVenue identify Greenwich Theatre, not Hackney Empire.",
+        "description": "jack-and-the-beanstalk-off-west-end-2026/south-london--michael-holland.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jack-and-the-beanstalk-off-west-end-2026/south-london--michael-holland.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jack-and-the-beanstalk-off-west-end-2026/south-london--michael-holland.json: wrongProduction"
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T13:02:16.673Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cinderella-west-end-2026/fairypoweredproductions--marcus-richardson.json wrongProductionReason: null -> \"BRO-9046: Stored article and reviewedVenue identify Glasgow Citizens Theatre, not London Palladium.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cinderella-west-end-2026/fairypoweredproductions--marcus-richardson.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jack-and-the-beanstalk-off-west-end-2026/south-london--michael-holland.json wrongProductionReason: null -> \"BRO-9046: Stored article and reviewedVenue identify Greenwich Theatre, not Hackney Empire.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jack-and-the-beanstalk-off-west-end-2026/south-london--michael-holland.json wrongProduction: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

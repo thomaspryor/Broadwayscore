@@ -25,6 +25,15 @@ const NOISE_RES = [
   /(^|\/)\.(env|git|aws|ssh)(\/|$|\.)/i,
 ];
 
+// Crawlers that run JS and build URLs from tokens in the page's RSC payload ("show", null). BRO-9026:
+// all 84 daily /show/null hits were meta-externalagent / meta-webindexer; the served HTML has no such link
+// and no human ever requested it. Their hits are counted but are not a dead link we emit.
+const CRAWLER_UA_RE = /meta-(externalagent|webindexer)|facebookexternalhit|\b(googlebot|bingbot|applebot|gptbot|claudebot|perplexitybot|ahrefsbot|semrushbot|bytespider)\b/i;
+
+function isCrawlerUa(ua) {
+  return CRAWLER_UA_RE.test(String(ua || ''));
+}
+
 const ROUTE_FLOOD_REPORT = 20;
 const ROUTE_FLOOD_ALERT = 60;
 
@@ -55,6 +64,7 @@ function analyze(rows, opts = {}) {
   const seen = new Set();
   const byRoute = new Map();
   const nullSlug = new Map();
+  const crawlerNull = new Map();
   let total = 0; let noise = 0; let kept = 0;
   for (const r of rows || []) {
     if (!r || Number(r.statusCode) !== 404) continue;
@@ -68,7 +78,10 @@ function analyze(rows, opts = {}) {
     const route = r.route || '(unknown route)';
     const e = byRoute.get(route) || { route, hits: 0, paths: new Set() };
     e.hits += 1; e.paths.add(path); byRoute.set(route, e);
-    if (badSlugSegment(path)) {
+    if (badSlugSegment(path) && isCrawlerUa(r.clientUserAgent)) {
+      const n = crawlerNull.get(path) || { path, hits: 0, route };
+      n.hits += 1; crawlerNull.set(path, n);
+    } else if (badSlugSegment(path)) {
       const n = nullSlug.get(path) || { path, hits: 0, route };
       n.hits += 1; nullSlug.set(path, n);
     }
@@ -77,11 +90,12 @@ function analyze(rows, opts = {}) {
     .map((e) => ({ route: e.route, hits: e.hits, distinct: e.paths.size, samples: [...e.paths].slice(0, 5).map(safe) }))
     .sort((a, b) => b.distinct - a.distinct || b.hits - a.hits);
   const nullPaths = [...nullSlug.values()].sort((a, b) => b.hits - a.hits).map((n) => ({ path: safe(n.path), route: n.route, hits: n.hits }));
+  const crawlerNullPaths = [...crawlerNull.values()].sort((a, b) => b.hits - a.hits).map((n) => ({ path: safe(n.path), route: n.route, hits: n.hits }));
   const floods = routes.filter((r) => r.distinct >= Math.min(ROUTE_FLOOD_REPORT, floodAlert));
   const alerts = [];
   if (nullPaths.length) alerts.push({ kind: 'null-slug', routes: [...new Set(nullPaths.map((n) => n.route))].sort(), paths: nullPaths });
   for (const f of floods.filter((r) => r.distinct >= floodAlert)) alerts.push({ kind: 'route-flood', route: f.route, distinct: f.distinct, samples: f.samples });
-  return { total, noise, kept, routes, nullPaths, floods, alerts };
+  return { total, noise, kept, routes, nullPaths, crawlerNullPaths, floods, alerts };
 }
 
 // Markdown for GITHUB_STEP_SUMMARY and the alert body. Paths are already sanitized by analyze().
@@ -93,6 +107,10 @@ function renderSummary(result, meta = {}) {
     lines.push('', '**Dead links built from a missing value (null/undefined in the slug):**');
     for (const n of result.nullPaths.slice(0, 15)) lines.push(`- \`${n.path}\` (${n.hits} hits, route \`${n.route}\`)`);
   }
+  if ((result.crawlerNullPaths || []).length) {
+    lines.push('', '**Null-slug requests from crawlers (not a link we emit, not alerted):**');
+    for (const n of result.crawlerNullPaths.slice(0, 5)) lines.push(`- \`${n.path}\` (${n.hits} hits, route \`${n.route}\`)`);
+  }
   if (result.routes.length) {
     lines.push('', '| Route | Distinct paths | Hits | Examples |', '| --- | ---: | ---: | --- |');
     for (const r of result.routes.slice(0, 12)) lines.push(`| \`${r.route}\` | ${r.distinct} | ${r.hits} | ${r.samples.slice(0, 3).map((s) => `\`${s}\``).join(' ')} |`);
@@ -100,4 +118,4 @@ function renderSummary(result, meta = {}) {
   return lines.join('\n') + '\n';
 }
 
-module.exports = { analyze, renderSummary, isNoise, badSlugSegment, ROUTE_FLOOD_REPORT, ROUTE_FLOOD_ALERT };
+module.exports = { analyze, isCrawlerUa, renderSummary, isNoise, badSlugSegment, ROUTE_FLOOD_REPORT, ROUTE_FLOOD_ALERT };

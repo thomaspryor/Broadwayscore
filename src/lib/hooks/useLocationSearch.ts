@@ -1,6 +1,13 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import {
+  safeReplaceState,
+  _resetSafeReplaceState,
+  SAFE_REPLACE_WINDOW_MS,
+  SAFE_REPLACE_MAX_WRITES,
+  LOCATION_SEARCH_CHANGE_EVENT,
+} from '../safe-replace-state';
 
 // window.location.search as React state, without useSearchParams().
 //
@@ -12,7 +19,7 @@ import { useSyncExternalStore } from 'react';
 //
 // URL writes that this hook must see go through replaceLocationSearch().
 
-const CHANGE_EVENT = 'bsc:location-search';
+const CHANGE_EVENT = LOCATION_SEARCH_CHANGE_EVENT;
 
 function subscribe(onChange: () => void) {
   window.addEventListener('popstate', onChange);
@@ -40,49 +47,15 @@ export function isSameLocation(url: string, currentHref: string): boolean {
 }
 
 // Browsers throw a SecurityError past 100 replaceState calls per 10s
-// (BRO-8963: dragging the year-range slider on iPhone Safari). Stay well under
-// that: writes beyond MAX_WRITES per WINDOW_MS are coalesced into one trailing
-// write of the latest URL, so the address bar still ends on the final value.
-export const REPLACE_WINDOW_MS = 10_000;
-export const REPLACE_MAX_WRITES = 80;
-const writeTimes: number[] = [];
-let pendingUrl: string | null = null;
-let pendingTimer: ReturnType<typeof setTimeout> | null = null;
+// (BRO-7724, BRO-8963, BRO-8971). The cap is per page, shared by every caller,
+// so the budget lives in one place: safeReplaceState(). Past it the newest URL
+// is held and written once the window frees up (dropped on Back/navigation).
+export const REPLACE_WINDOW_MS = SAFE_REPLACE_WINDOW_MS;
+export const REPLACE_MAX_WRITES = SAFE_REPLACE_MAX_WRITES;
 
 /** Test hook: forget the rate-limit history and any queued trailing write. */
 export function resetReplaceLocationSearchLimiter() {
-  writeTimes.length = 0;
-  pendingUrl = null;
-  if (pendingTimer) clearTimeout(pendingTimer);
-  pendingTimer = null;
-}
-
-function samePath(url: string, currentHref: string): boolean {
-  try {
-    return new URL(url, currentHref).pathname === new URL(currentHref).pathname;
-  } catch {
-    return false;
-  }
-}
-
-if (typeof window !== 'undefined') {
-  // Back/forward restores its own URL: a queued write must not overwrite it.
-  window.addEventListener('popstate', () => {
-    pendingUrl = null;
-    if (pendingTimer) clearTimeout(pendingTimer);
-    pendingTimer = null;
-  });
-}
-
-function writeNow(url: string) {
-  if (isSameLocation(url, window.location.href)) return;
-  writeTimes.push(Date.now());
-  try {
-    window.history.replaceState({}, '', url);
-  } catch {
-    return; // SecurityError from the browser cap: drop, never crash the page.
-  }
-  window.dispatchEvent(new Event(CHANGE_EVENT));
+  _resetSafeReplaceState();
 }
 
 /**
@@ -92,23 +65,7 @@ function writeNow(url: string) {
  * Next's HistoryUpdater rewrite this change away later.
  */
 export function replaceLocationSearch(url: string) {
-  const now = Date.now();
-  while (writeTimes.length && now - writeTimes[0] >= REPLACE_WINDOW_MS) writeTimes.shift();
-  if (writeTimes.length >= REPLACE_MAX_WRITES) {
-    pendingUrl = url;
-    if (!pendingTimer) {
-      const wait = Math.max(0, REPLACE_WINDOW_MS - (now - writeTimes[0])) + 5;
-      pendingTimer = setTimeout(() => {
-        pendingTimer = null;
-        const u = pendingUrl;
-        pendingUrl = null;
-        // Drop the write if the user left that page meanwhile (link tap or Back):
-        // it would rewrite the new page's URL back to the old one.
-        if (u !== null && samePath(u, window.location.href)) replaceLocationSearch(u);
-      }, wait);
-    }
-    return;
-  }
-  pendingUrl = null;
-  writeNow(url);
+  // Rate-capped by safeReplaceState; a write that would not change the address bar is skipped.
+  // A held write dispatches CHANGE_EVENT itself when it lands.
+  if (safeReplaceState(url, {})) window.dispatchEvent(new Event(CHANGE_EVENT));
 }

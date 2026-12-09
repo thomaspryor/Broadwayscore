@@ -28,13 +28,14 @@ const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
-const { shouldRejectAsReservation, isContextDependentQuote, isPromoTeaser, isInServiceSection, isBadCandidateLength, llmQuoteHardRejectReason, startsMidClause, expandToSentenceStart, hasUsableLlmQuote, quoteFromOtherShowPassage, pullQuoteSourceText, snapToSourceSpan, MIN_QUOTE_LENGTH, MAX_QUOTE_LENGTH } = require('./lib/pull-quote-guards');
+const { shouldRejectAsReservation, isContextDependentQuote, isPromoTeaser, isInServiceSection, isBadCandidateLength, llmQuoteHardRejectReason, startsMidClause, expandToSentenceStart, shortenToEvaluativeSentence, fittingSourceSentences, hasUsableLlmQuote, quoteFromOtherShowPassage, pullQuoteSourceText, snapToSourceSpan, MIN_QUOTE_LENGTH, MAX_QUOTE_LENGTH } = require('./lib/pull-quote-guards');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { GEMINI_FLASH, GPT4O_MINI } = require('./lib/models');
 const { openaiChatBody, geminiThinkingOff } = require('./lib/llm-batch');
 const negCache = require('./lib/pull-quote-negative-cache');
 const llmGate = require('./lib/pull-quote-llm-gate');
+const pickList = require('./lib/pull-quote-pick-list');
 const { loadLiveScoreLookup, quoteVerdictStamp, needsRetone } = require('./lib/live-review-score');
 // Re-picks per run (BRO-8060). Bounds the cost if a set of re-picks keeps being quarantined by safeWriteReview.
 const RETONE_CAP = parseInt(process.env.PULL_QUOTE_RETONE_CAP || '150', 10);
@@ -127,6 +128,7 @@ const PROMPT_VERSION = negCache.promptVersionFor([
   verifyInText.toString(),
   fs.readFileSync(require.resolve('./lib/pull-quote-guards'), 'utf8'),
   fs.readFileSync(require.resolve('./lib/pull-quote-llm-gate'), 'utf8'), // BRO-8334
+  fs.readFileSync(require.resolve('./lib/pull-quote-pick-list'), 'utf8'), // BRO-8678
   PROVIDER === 'openai' ? GPT4O_MINI : GEMINI_FLASH,
 ].join('\n#--\n'));
 // Kill switch: PULL_QUOTE_NEGATIVE_CACHE_OFF=1 ignores rejection stamps (still writes them)
@@ -649,6 +651,48 @@ async function processReview(entry) {
         hint = `Your previous attempt ("${quote}") was ${problem}. Pick a different, complete sentence between ${MIN_QUOTE_LENGTH}-${MAX_QUOTE_LENGTH} characters that stands on its own.`;
         continue;
       }
+      // BRO-8678: second attempt still too long. Before giving up, ship the one whole
+      // sentence inside it that fits and reads most like a verdict, if it clears the
+      // same free guards the other recoveries use (the LLM show gate still runs below).
+      if (quote.length > MAX_QUOTE_LENGTH) {
+        const short = shortenToEvaluativeSentence(quote, sourceText);
+        // One guard list for both recoveries so they cannot drift (the other-show check
+        // the main loop runs on the model's quote applies to a recovered sentence too).
+        const passesFree = (c) => !isBadCandidateLength(c) && !isContextDependentQuote(c, { showTitle: data.showTitle })
+          && !startsMidClause(c, sourceText) && !isPromoTeaser(c) && !isInServiceSection(c, sourceText)
+          && !shouldRejectAsReservation(c, score) && !quoteFromOtherShowPassage(c, data);
+        if (short && passesFree(short)) {
+          stats.shortenedToSentence = (stats.shortenedToSentence || 0) + 1;
+          if (VERBOSE) console.log(`  SHORTENED (${quote.length} -> ${short.length}): "${short.slice(0, 80)}..."`);
+          quote = short;
+        } else {
+          // One sentence over the bound (the usual case): the model picks from the
+          // review's sentences that already fit. Same free guards on its pick.
+          const fits = fittingSourceSentences(sourceText).filter(passesFree);
+          if (fits.length) {
+            let pick = null;
+            let reply = null;
+            try {
+              reply = await callLLMWithRetry(pickList.PICK_SYSTEM_PROMPT, pickList.buildPickUserPrompt(data.showTitle || data.showId, fits));
+            } catch (e) {
+              if (VERBOSE) console.log(`  PICK-LIST error: ${e.message}`);
+            }
+            if (reply == null) {
+              // Transient failure (API error or rate limit): not a verdict on the review,
+              // so do not stamp it (same rule as the first call, see reject() above).
+              stats.errors++;
+              return;
+            }
+            pick = pickList.parsePickReply(reply, fits.length);
+            if (pick != null) {
+              stats.pickedFromList = (stats.pickedFromList || 0) + 1;
+              if (VERBOSE) console.log(`  PICKED from ${fits.length} fitting sentences: "${fits[pick].slice(0, 80)}..."`);
+              quote = fits[pick];
+            }
+          }
+        }
+      }
+      if (isBadCandidateLength(quote)) {
       // Second attempt still bad length — give up, same as before.
       if (quote.length < MIN_QUOTE_LENGTH) {
         stats.tooShort++;
@@ -659,6 +703,7 @@ async function processReview(entry) {
       }
       reject(quote.length < MIN_QUOTE_LENGTH ? 'too-short' : 'too-long');
       return;
+      }
     }
 
     // Verbatim check (BRO-6631): the model sometimes trims words out of the

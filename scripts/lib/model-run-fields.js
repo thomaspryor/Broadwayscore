@@ -26,11 +26,13 @@ const RETURNED_SO_FAR_OPTS = Object.freeze({ playedWeeksOnly: true, taxCreditCit
 /**
  * The sourced star-deal switch (BRO-5029/BRO-5123), one setting every writer
  * of the model fields reads, so a scheduled run never undoes a manual one.
- * Off: on, it hides 5 bars the site shows today and worsens hells-kitchen in
- * backtest --strict; the owner decides (BRO-5123). merge-model-recoupment.js
- * --opt=sourcedStarDeals=true|false overrides it for one scratch run.
+ * On since 2026-12-09: the owner chose to hold star-led estimates whose star
+ * pay deal is not public (BRO-5123, option B), accepting that it hides 5 bars
+ * and moves hells-kitchen 15.5 -> 16.5 in the advisory backtest.
+ * merge-model-recoupment.js --opt=sourcedStarDeals=true|false overrides it for
+ * one scratch run.
  */
-const SOURCED_STAR_DEALS_LIVE = false;
+const SOURCED_STAR_DEALS_LIVE = true;
 
 /**
  * On any fall-back to ai-estimated, fields from a prior weekly/lifetime run

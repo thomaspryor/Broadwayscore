@@ -1,0 +1,297 @@
+{
+  "issueNumber": "bro-9055-b",
+  "planId": "c1efce0a-b984-46b6-b5d0-98d5b25edba3",
+  "status": "applied",
+  "createdAt": "2026-12-09T11:15:16.994Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9055: add 4 Off-Broadway runs found by orphan-cluster research and rehome their 19 reviews; wrongProduction cleared per review (bro-9055-b)",
+    "steps": [
+      "Add the 4 shows, clear the stale wrongProduction flag on each review, move each review file to the matching show."
+    ],
+    "riskLevel": "medium",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-9055: add the WP Theater run of Mrs. Stern Wanders the Prussian State Library (2024-12-17..2025-01-12); its reviews sit flagged wrongProduction on mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026.",
+        "show": {
+          "id": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024",
+          "title": "Mrs. Stern Wanders the Prussian State Library",
+          "slug": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024",
+          "venue": "WP Theater",
+          "openingDate": "2024-12-17",
+          "closingDate": "2025-01-12",
+          "previewsStartDate": "2024-12-10",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "season": "2024-2025",
+          "tags": [],
+          "images": {
+            "thumbnail": null,
+            "poster": null,
+            "hero": null
+          },
+          "synopsis": "New York run at WP Theater.",
+          "openingDateSource": "venue-listing",
+          "discoverySource": "orphan-cluster-bro-9055",
+          "evidenceUrls": [
+            "https://www.wptheater.org/"
+          ],
+          "theaterAddress": null,
+          "ticketLinks": [],
+          "cast": [],
+          "creativeTeam": []
+        }
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/nytimes--laura-collins-hughes.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9055: checked, this review covers the WP Theater production; the flag described the old host mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/nytimes--laura-collins-hughes.json",
+        "destPath": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/nytimes--laura-collins-hughes.json",
+        "description": "BRO-9055: review dated inside mrs-stern-wanders-the-prussian-state-library-off-broadway-2024 (2024-12-17..2025-01-12), not mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-scene--joel-benjamin.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9055: checked, this review covers the WP Theater production; the flag described the old host mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-scene--joel-benjamin.json",
+        "destPath": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/theater-scene--joel-benjamin.json",
+        "description": "BRO-9055: review dated inside mrs-stern-wanders-the-prussian-state-library-off-broadway-2024 (2024-12-17..2025-01-12), not mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/this-week-in-new-york--mark-rifkin.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9055: checked, this review covers the WP Theater production; the flag described the old host mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/this-week-in-new-york--mark-rifkin.json",
+        "destPath": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/this-week-in-new-york--mark-rifkin.json",
+        "description": "BRO-9055: review dated inside mrs-stern-wanders-the-prussian-state-library-off-broadway-2024 (2024-12-17..2025-01-12), not mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/pages-on-stages--mason-pilevsky.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9055: checked, this review covers the WP Theater production; the flag described the old host mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/pages-on-stages--mason-pilevsky.json",
+        "destPath": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/pages-on-stages--mason-pilevsky.json",
+        "description": "BRO-9055: review dated inside mrs-stern-wanders-the-prussian-state-library-off-broadway-2024 (2024-12-17..2025-01-12), not mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-pizzazz--carol-rocamora.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9055: checked, this review covers the WP Theater production; the flag described the old host mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-pizzazz--carol-rocamora.json",
+        "destPath": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/theater-pizzazz--carol-rocamora.json",
+        "description": "BRO-9055: review dated inside mrs-stern-wanders-the-prussian-state-library-off-broadway-2024 (2024-12-17..2025-01-12), not mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-scene--darryl-reilly.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9055: checked, this review covers the WP Theater production; the flag described the old host mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-scene--darryl-reilly.json",
+        "destPath": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/theater-scene--darryl-reilly.json",
+        "description": "BRO-9055: review dated inside mrs-stern-wanders-the-prussian-state-library-off-broadway-2024 (2024-12-17..2025-01-12), not mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/new-york-sun--ar-hoffman.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9055: checked, this review covers the WP Theater production; the flag described the old host mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/new-york-sun--ar-hoffman.json",
+        "destPath": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/new-york-sun--ar-hoffman.json",
+        "description": "BRO-9055: review dated inside mrs-stern-wanders-the-prussian-state-library-off-broadway-2024 (2024-12-17..2025-01-12), not mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/front-row-center--sarah-downs.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9055: checked, this review covers the WP Theater production; the flag described the old host mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/front-row-center--sarah-downs.json",
+        "destPath": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/front-row-center--sarah-downs.json",
+        "description": "BRO-9055: review dated inside mrs-stern-wanders-the-prussian-state-library-off-broadway-2024 (2024-12-17..2025-01-12), not mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/adriandimanlig--adrian-dimanlig.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9055: checked, this review covers the WP Theater production; the flag described the old host mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/adriandimanlig--adrian-dimanlig.json",
+        "destPath": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/adriandimanlig--adrian-dimanlig.json",
+        "description": "BRO-9055: review dated inside mrs-stern-wanders-the-prussian-state-library-off-broadway-2024 (2024-12-17..2025-01-12), not mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026."
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T12:33:01.580Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mrs-stern-wanders-the-prussian-state-library-off-broadway-2024"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/nytimes--laura-collins-hughes.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/nytimes--laura-collins-hughes.json → mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/nytimes--laura-collins-hughes.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-scene--joel-benjamin.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-scene--joel-benjamin.json → mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/theater-scene--joel-benjamin.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/this-week-in-new-york--mark-rifkin.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/this-week-in-new-york--mark-rifkin.json → mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/this-week-in-new-york--mark-rifkin.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/pages-on-stages--mason-pilevsky.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/pages-on-stages--mason-pilevsky.json → mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/pages-on-stages--mason-pilevsky.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-pizzazz--carol-rocamora.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-pizzazz--carol-rocamora.json → mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/theater-pizzazz--carol-rocamora.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-scene--darryl-reilly.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/theater-scene--darryl-reilly.json → mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/theater-scene--darryl-reilly.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/new-york-sun--ar-hoffman.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/new-york-sun--ar-hoffman.json → mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/new-york-sun--ar-hoffman.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/front-row-center--sarah-downs.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/front-row-center--sarah-downs.json → mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/front-row-center--sarah-downs.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/adriandimanlig--adrian-dimanlig.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026/adriandimanlig--adrian-dimanlig.json → mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/adriandimanlig--adrian-dimanlig.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
+}

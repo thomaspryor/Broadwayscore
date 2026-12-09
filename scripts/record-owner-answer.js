@@ -13,7 +13,8 @@
  * record-owner-answer.yml, which runs this script with --execute in CI.
  * --check stops after the card check. Cards carrying a VISUAL-APPROVAL line are
  * refused unless --choice void (the change shipped another way, e.g. a VISUAL-OK
- * commit): approving a visual change ships it. BRO-8462: a Void is refused while the
+ * commit): approving a visual change ships it. BRO-8801: --choice approve is accepted too when the held change is
+ * already on main (rebased commits count), and is then recorded as a Void. BRO-8462: a Void is refused while the
  * held branch still has a diff against origin/main (nothing shipped yet). The owner's tap on the email approves it; so does their plain yes in the chat, in which case the session lands the held change itself and then voids the ask. Exit 0 recorded (or already answered), 1 refused or
  * failed, 2 bad usage.
  */
@@ -62,9 +63,13 @@ function parseArgs(argv, { readEvent = eventInputs } = {}) {
  * The card's open decision and the choice key to record, or {error}.
  * Pure: takes the fetched issue.
  */
-function resolveDecision(issue, choice, facts = {}) {
+function resolveDecision(issue, requested, facts = {}) {
   if (!issue) return { error: 'card not found' };
   const visual = link.parseVisualApproval(issue.description);
+  // BRO-8801: an owner yes (approve) on a visual card whose held change already shipped (rebased commits, so no
+  // ancestry) is recorded as a Void: never an Approved marker, so the lander cannot ship the hold a second time.
+  // Once the git facts are known, approve is judged exactly like a Void (same refusal texts); unknown facts (CI) keep the old refusal.
+  const choice = requested === 'approve' && visual && typeof facts.holdSettled === 'boolean' ? 'void' : requested;
   // BRO-6411: void closes a visual ask whose change shipped another way. It never approves.
   if (choice === 'void' && !visual) return { error: 'void is only for a card with a visual ask (VISUAL-APPROVAL line)' };
   // BRO-8462: a Void while the held change still has code main lacks is false ("shipped another way" when nothing
@@ -94,6 +99,21 @@ function resolveDecision(issue, choice, facts = {}) {
   return { decision, choiceKey: choice };
 }
 
+/**
+ * BRO-9061: is the hold still the change the card's signed patch covers? true / false when the whole range can be read
+ * (patch id of main...hold vs the signed one); null when it cannot (no merge base), which the tip-only check in
+ * landedSameChange then covers. A card with no signed patch cannot be bound: false.
+ */
+function holdBoundToSignedPatch(holdRef, signedPatch, deps = {}) {
+  if (!signedPatch) return false;
+  if (deps.holdBound) return deps.holdBound(holdRef, signedPatch);
+  const va = require('./lib/visual-approval.js');
+  try { const id = va.patchId('origin/main', holdRef, deps.cwd); return Boolean(id) && id === signedPatch; } catch (e) {
+    if (/no merge base/i.test(String(e && (e.stderr || e.message)))) return null;
+    throw e;
+  }
+}
+
 /** BRO-8462: git facts for a Void: is the held change already on main (or gone)? Does the owner's quote read as a yes? */
 async function voidFacts(issue, text, deps = {}) {
   const va = require('./lib/visual-approval.js');
@@ -103,7 +123,8 @@ async function voidFacts(issue, text, deps = {}) {
   const hold = visual.hold;
   if (!/^visual-hold\/[a-z0-9][a-z0-9-]{0,60}$/.test(String(hold || ''))) return { error: `the card names no valid hold branch (${hold})` };
   let affirmative = false;
-  try { affirmative = (await import('./lib/owner-reply-classifier.mjs')).classifyOwnerReply(String(text || '')) === 'approve'; } catch { /* wording only */ }
+  if (deps.forceAffirmative) affirmative = true;
+  else try { affirmative = (await import('./lib/owner-reply-classifier.mjs')).classifyOwnerReply(String(text || '')) === 'approve'; } catch { /* wording only */ }
   const first = (e) => String(e && e.message || e).split('\n')[0];
   const since = Math.floor(askedSince(issue) / 1000);
   const askedOn = new Date(since * 1000).toISOString().slice(0, 10);
@@ -128,6 +149,8 @@ async function voidFacts(issue, text, deps = {}) {
     // yes (BRO-8451: the hold was deleted by a wrong cleanup) a Void would hide that the yes went nowhere: then
     // something naming the card must be on main since the ask.
     if (!(await netGit(['ls-remote', '--heads', 'origin', hold]))) {
+      // BRO-8801: an approve never takes the weak "a main commit names the card" proof for a gone hold; that stays a Void-only call.
+      if (deps.forceAffirmative) return { holdSettled: false, holdGone: true, affirmative };
       if (!affirmative) return { holdSettled: true, affirmative };
       let onMain;
       if (old) onMain = await stale.cardOnMainSince(issue.identifier, since, { githubApi });
@@ -153,9 +176,17 @@ async function voidFacts(issue, text, deps = {}) {
   } catch (e) { return { error: first(e) }; }
   // Landed already (land.yml rebases, so the hold keeps its own commits): the change itself must be in main.
   try {
-    let settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: true });
+    let settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: !deps.forceAffirmative }); // approve: no tip-only proof
     // Shipped as its own commit and edited since: the reverse-apply above cannot say so, an identical named commit can.
-    if (!settled) { try { settled = landedSameChange(`origin/${hold}`, issue.identifier, since); } catch { /* a second proof only: its failure leaves the Void refused, as before */ } }
+    // BRO-9061: this second proof is bound to the card's signed patch. When the whole range is readable, the hold must still
+    // BE the signed change (a hold re-pushed with other edits is not what the owner was asked about); when it is not (no merge
+    // base), landedSameChange accepts only a tip that is itself the signed patch.
+    if (!settled) {
+      try {
+        const bound = holdBoundToSignedPatch(`origin/${hold}`, visual.patch, deps);
+        if (bound !== false) settled = landedSameChange(`origin/${hold}`, issue.identifier, since, undefined, undefined, { signedPatch: visual.patch || null });
+      } catch { /* a second proof only: its failure leaves the Void refused, as before */ }
+    }
     // windowCapped: the search of main was cut at the CI window, so "not found" may only mean "older than the window".
     const windowCapped = !settled && deepen.length > 0 && va.shallowWindowStart(since) > since - 6 * 3600;
     return windowCapped ? { holdSettled: settled, affirmative, windowCapped } : { holdSettled: settled, affirmative };
@@ -167,7 +198,8 @@ async function voidFacts(issue, text, deps = {}) {
  * --execute run go through here, so neither can record a Void the other would refuse. `deps` is for tests.
  */
 async function decide(issue, choice, text, deps) {
-  const facts = choice === 'void' && issue && link.parseVisualApproval(issue.description) ? await voidFacts(issue, text, deps) : {};
+  // BRO-8801: approve gets the same git proof; its words are forced affirmative so a gone hold needs the card on main.
+  const facts = (choice === 'void' || choice === 'approve') && issue && link.parseVisualApproval(issue.description) ? await voidFacts(issue, text, { ...deps, forceAffirmative: choice === 'approve' }) : {};
   if (facts.error) return { error: `could not check the held change against main (${facts.error}); a Void is only recorded once that check passes.` };
   return resolveDecision(issue, choice, facts);
 }
@@ -211,6 +243,16 @@ async function execute(opts) {
   const via = run ? `${opts.via} (recorded by ${run}${process.env.GITHUB_ACTOR ? `, dispatched by ${process.env.GITHUB_ACTOR}` : ''})` : opts.via;
   const out = await link.recordAnswer({ graphql: linear.graphql, id: opts.id, hash: r.decision.hash, secret, choiceKey: r.choiceKey, allowVoid: true, text: opts.text, via });
   console.log(`[record-owner-answer] ${opts.id}: ${out.status}`);
+  // BRO-9061: 'answered' means an earlier answer already stood. If it is a different kind than the one asked for
+  // (a Void that lost to an email Approve), say so and fail rather than report success.
+  if (out.status === 'answered') {
+    const label = r.choiceKey === 'void' ? link.VOID_LABEL : r.choiceKey === 'own' ? 'Own words' : ((r.decision.choices || []).find((c) => c.key === r.choiceKey) || {}).label;
+    const want = label && link.summarizeAnswerComment(link.buildAnswerComment({ choiceLabel: label, text: '', ref: 'x' })).split('\n')[0].trim();
+    if (want && out.recorded && !String(out.recorded).trim().startsWith(want)) {
+      console.error(`[record-owner-answer] ${opts.id}: an earlier, different answer already stands, so this ${opts.choice} was not recorded`);
+      return 1;
+    }
+  }
   return out.status === 'recorded' || out.status === 'answered' ? 0 : 1;
 }
 
@@ -249,4 +291,4 @@ if (require.main === module) {
   main().then((code) => { process.exitCode = code; }, (err) => { console.error(`[${path.basename(__filename)}] ${err.stack || err.message}`); process.exitCode = 1; });
 }
 
-module.exports = { main, execute, withTimeout, decide, parseArgs, resolveDecision, voidFacts, WORKFLOW };
+module.exports = { holdBoundToSignedPatch, main, execute, withTimeout, decide, parseArgs, resolveDecision, voidFacts, WORKFLOW };

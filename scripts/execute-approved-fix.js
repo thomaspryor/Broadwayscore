@@ -570,9 +570,12 @@ async function main() {
   }
 
   // 1. Load plan
-  const planFile = path.join(ROOT, 'data/pending-fixes', `${issueNumber}.json`);
+  const PLANS_DIR = process.env.PENDING_FIXES_DIR || path.join(ROOT, 'data/pending-fixes'); // env override: tests only
+  const planFile = path.join(PLANS_DIR, `${issueNumber}.json`);
   if (!fs.existsSync(planFile)) {
     console.error(`Plan file not found: ${planFile}`);
+    const sib = require('./lib/plan-resolution').findPlanIssueById(PLANS_DIR, issueNumber, process.env.PLAN_ID || null);
+    if (sib) console.error(`plan_id ${process.env.PLAN_ID} belongs to data/pending-fixes/${sib}.json: re-dispatch with issue_number=${sib}.`);
     output('result', 'error');
     return;
   }
@@ -585,9 +588,9 @@ async function main() {
   // plan nobody reviewed. Refuse on any mismatch.
   const expectedPlanId = process.env.PLAN_ID || null;
   if ((planData.planId || null) !== expectedPlanId) {
-    console.error(`Plan ID mismatch: link carries ${expectedPlanId || '(none)'}, ` +
-      `current plan is ${planData.planId || '(unversioned)'} — the plan was ` +
-      `regenerated after this link was issued. Refusing to execute.`);
+    console.error(require('./lib/plan-resolution').planMismatchMessage({
+      expectedPlanId, planData, issue: issueNumber, dir: PLANS_DIR,
+    }));
     output('result', 'error');
     return;
   }

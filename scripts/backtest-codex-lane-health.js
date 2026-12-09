@@ -22,12 +22,18 @@ const EPISODES = [
   { id: 'E1', what: 'harness broke', from: '10-10T18:00', to: '10-11T00:00' },
   { id: 'E2', what: 'hook-refused lock stamps', from: '10-12T06:00', to: '10-14T12:00' },
   { id: 'E3', what: '3-slot launch disk / Done refusal', from: '10-15T06:00', to: '10-18T13:00' },
-  { id: 'E4', what: 'Claude usage limit', from: '10-21T12:00', to: '10-22T00:00' },
+  { id: 'E4', what: 'Claude usage limit', from: '10-21T06:30', to: '10-22T00:00' },
   { id: 'E5', what: 'land queue starvation', from: '10-22T06:00', to: '10-23T01:00' },
   { id: 'E6', what: 'gha lane stands down (exits 0)', from: '10-22T20:02', to: '10-24T12:00' },
   { id: 'E7', what: 'volume 58 -> 13 / day', from: '10-23T18:55', to: '10-24T12:00' },
 ];
-const HEALTHY = { from: U('10-19T00:00'), to: U('10-21T12:00') };
+// The cloud lane posted nothing 10-21 06:24..15:45 (9.3h) while the gha lane kept landing: that is E4
+// itself, so the healthy window ends at 06:00 (BRO-6134; the old 12:00 end and E4 onset were late).
+const HEALTHY = { from: U('10-19T00:00'), to: U('10-21T06:00') };
+// The gha lane ran 2-3 min (a silent stand-down) on 10-18 23:06, 10-19 06:08/13:01/21:01 and resumed real
+// work at 10-20 00:17. Stand-down notes (BRO-6139) did not exist yet, so why is unrecorded: those hours are
+// UNDETERMINED for gha stand-down only, not asserted healthy; any other gha class there still counts.
+const GHA_UNDETERMINED = { from: U('10-18T23:00'), to: U('10-20T00:17') };
 const GHA_ENROLLED = U('10-18T00:00'); // codex-runner.yml's gha lane first ran 10-18; earlier runs list is a single failed trial
 
 const fmt = (ms) => new Date(ms).toISOString().slice(5, 16).replace('T', ' ');
@@ -66,7 +72,8 @@ function replay({ summaries, landed, runs }, { start = U('10-10T13:37'), end = U
   });
   const healthyChecks = timeline.filter((x) => x.t >= HEALTHY.from && x.t < HEALTHY.to);
   const byClass = (xs, key) => { const m = {}; for (const x of xs) for (const b of x[key]) (m[`${b.lane}:${b.cls}`] ??= []).push(x.t); return m; };
-  const falseAlarm = healthyChecks.filter((x) => x.confirmed.length && !inEpisode(x.t));
+  const gone = (x) => ({ ...x, confirmed: x.confirmed.filter((b) => !(b.lane === 'gha' && b.cls === 'stand-down' && x.t >= GHA_UNDETERMINED.from && x.t <= GHA_UNDETERMINED.to)) });
+  const falseAlarm = healthyChecks.map(gone).filter((x) => x.confirmed.length && !inEpisode(x.t));
   const outside = timeline.filter((x) => x.confirmed.length && !inEpisode(x.t) && !(x.t >= HEALTHY.from && x.t < HEALTHY.to));
   return {
     timeline, episodes,

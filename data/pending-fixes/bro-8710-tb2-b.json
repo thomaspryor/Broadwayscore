@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-tb2-b",
+  "planId": "e8cbf265-2246-4b88-a30e-c6010fda2d56",
+  "status": "partial",
+  "createdAt": "2026-12-09T07:09:11.165Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill Talkin' Broadway and Around the Town Chicago publication dates, flag a misfiled Clyde's review (BRO-8710) part 2 of 2",
+    "steps": [
+      "BRO-8710: review page <title> \"Chicago - \"South Pacific\" - 5/22/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch889.html",
+      "BRO-8710: review page <title> \"Chicago - \"Strange Cargo: The Doom of the Demeter\" - 10/20/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch836.html",
+      "BRO-8710: review page <title> \"Chicago - \"Sunday in the Park with George\" - 8/31/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch909.html",
+      "BRO-8710: review page <title> \"Chicago - \"The Book of Will\" - 9/22/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch829.html",
+      "BRO-8710: review page <title> \"Chicago - \"The Brief Wondrous Life of Oscar Wao\" - 3/4/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch867.html",
+      "BRO-8710: review page <title> \"Chicago - \"The Color Purple\" - 7/1/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch816.html",
+      "BRO-8710: review page <title> \"Cincinnati - \"The Great Gatsby\" - 9/17/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/cincy/cincy616.html",
+      "BRO-8710: review page <title> \"Chicago - \"The House That Will Not Stand\" - 11/10/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch840.html",
+      "BRO-8710: review page <title> \"Talkin' Broadway Regional News & Reviews - \"The Outsiders\" - 11/29/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/seattle/se785.html",
+      "BRO-8710: review page <title> \"Chicago - \"The Penelopiad\" - 3/12/24\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch731.html",
+      "BRO-8710: review page <title> \"Regional Reviews: Raleigh/Durham - \"The Sound of Music\" - 10/9/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/rd/rd134.html",
+      "BRO-8710: review page <title> \"Chicago - \"The Sugar Wife\" - 4/4/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch874.html",
+      "BRO-8710: review page <title> \"Chicago - \"The Swallow\" - 9/14/26\" (live page via Bright Data, 2026-12-09) of https://talkinbroadway.com/page/regional/chicago/ch916.html",
+      "BRO-8710: review page <title> \"Chicago - \"The Unseen\" - 11/16/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch841.html",
+      "BRO-8710: review page <title> \"Chicago - \"Things With Friends\" - 9/14/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch826.html",
+      "BRO-8710: review page <title> \"Chicago - \"Untitled Vampire Play\" - 6/15/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch894.html",
+      "BRO-8710: review page <title> \"Chicago - \"White Christmas\" - 12/2/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch847.html",
+      "BRO-8710: review page <title> \"Chicago - \"White Rooster\" - 3/16/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch869.html",
+      "BRO-8710: review page <title> \"Chicago - \"Windfall\" - 4/22/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch877.html",
+      "BRO-8710: review page <title> \"Chicago - \"yo ho.\" - 7/27/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch907.html",
+      "BRO-8710: review page <title> \"Chicago - \"You Will Get Sick\" - 6/17/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch812.html",
+      "BRO-8710: text is Howard Miller's Nov 23 2021 review of Clyde's (Lynn Nottage), URL is the TB /page/world/ index; not a review of this show",
+      "BRO-8710: text is Howard Miller's Nov 23 2021 review of Clyde's (Lynn Nottage), URL is the TB /page/world/ index; not a review of this show",
+      "BRO-8710: WordPress post 48982, date 2026-03-26T03:07:57; same URL as the already-dated around-the-town-chicago--julia-w-rath.json (duplicate record)",
+      "BRO-8710: WordPress post 22006, date 2019-03-11T05:24:33; matching link https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2/ (predates this 2026 run: likely an earlier production)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "south-pacific-regional-2026/talkinbroadway--kelly-macblane.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-05-22",
+        "description": "BRO-8710: review page <title> \"Chicago - \"South Pacific\" - 5/22/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch889.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "strange-cargo-the-doom-of-the-demeter-regional-2025/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-10-20",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Strange Cargo: The Doom of the Demeter\" - 10/20/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch836.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sunday-in-the-park-with-george-regional-2026/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-08-31",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Sunday in the Park with George\" - 8/31/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch909.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-book-of-will-regional-2025/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-22",
+        "description": "BRO-8710: review page <title> \"Chicago - \"The Book of Will\" - 9/22/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch829.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-brief-wondrous-life-of-oscar-wao-regional-2026/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-04",
+        "description": "BRO-8710: review page <title> \"Chicago - \"The Brief Wondrous Life of Oscar Wao\" - 3/4/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch867.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-color-purple-regional-2025/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-01",
+        "description": "BRO-8710: review page <title> \"Chicago - \"The Color Purple\" - 7/1/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch816.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-great-gatsby-tour-2026/talkinbroadway--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-17",
+        "description": "BRO-8710: review page <title> \"Cincinnati - \"The Great Gatsby\" - 9/17/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/cincy/cincy616.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-house-that-will-not-stand-regional-2025/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-10",
+        "description": "BRO-8710: review page <title> \"Chicago - \"The House That Will Not Stand\" - 11/10/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch840.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-outsiders-tour-2025/talkinbroadway--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-29",
+        "description": "BRO-8710: review page <title> \"Talkin' Broadway Regional News & Reviews - \"The Outsiders\" - 11/29/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/seattle/se785.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-penelopiad-regional-2024/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-12",
+        "description": "BRO-8710: review page <title> \"Chicago - \"The Penelopiad\" - 3/12/24\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch731.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-sound-of-music-tour-2025/talkinbroadway--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-10-09",
+        "description": "BRO-8710: review page <title> \"Regional Reviews: Raleigh/Durham - \"The Sound of Music\" - 10/9/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/rd/rd134.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-sugar-wife-regional-2026/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-04",
+        "description": "BRO-8710: review page <title> \"Chicago - \"The Sugar Wife\" - 4/4/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch874.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-swallow-regional-2026/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-14",
+        "description": "BRO-8710: review page <title> \"Chicago - \"The Swallow\" - 9/14/26\" (live page via Bright Data, 2026-12-09) of https://talkinbroadway.com/page/regional/chicago/ch916.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-unseen-regional-2025/talkinbroadway--kyle-a-thomas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-16",
+        "description": "BRO-8710: review page <title> \"Chicago - \"The Unseen\" - 11/16/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch841.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "things-with-friends-regional-2025/talkinbroadway--seth-wilson.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-14",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Things With Friends\" - 9/14/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch826.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "untitled-vampire-play-regional-2026/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-06-15",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Untitled Vampire Play\" - 6/15/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch894.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "white-christmas-regional-2025/talkinbroadway--kelly-macblane.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-12-02",
+        "description": "BRO-8710: review page <title> \"Chicago - \"White Christmas\" - 12/2/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch847.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "white-rooster-regional-2026/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-16",
+        "description": "BRO-8710: review page <title> \"Chicago - \"White Rooster\" - 3/16/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch869.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "windfall-regional-2026/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-22",
+        "description": "BRO-8710: review page <title> \"Chicago - \"Windfall\" - 4/22/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch877.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "yo-ho-regional-2026/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-07-27",
+        "description": "BRO-8710: review page <title> \"Chicago - \"yo ho.\" - 7/27/26\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch907.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "you-will-get-sick-regional-2025/talkinbroadway--christine-malcom.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-06-17",
+        "description": "BRO-8710: review page <title> \"Chicago - \"You Will Get Sick\" - 6/17/25\" (live page via Bright Data, 2026-12-09) of https://www.talkinbroadway.com/page/regional/chicago/ch812.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "its-a-wonderful-life-a-live-radio-play-regional-2025/talkinbroadway--howard-miller.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8710: text is Howard Miller's Nov 23 2021 review of Clyde's (Lynn Nottage), URL is the TB /page/world/ index; not a review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "its-a-wonderful-life-a-live-radio-play-regional-2025/talkinbroadway--unknown.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8710: text is Howard Miller's Nov 23 2021 review of Clyde's (Lynn Nottage), URL is the TB /page/world/ index; not a review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wiz-tour-2026/around-the-town-chicago--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-26",
+        "description": "BRO-8710: WordPress post 48982, date 2026-03-26T03:07:57; same URL as the already-dated around-the-town-chicago--julia-w-rath.json (duplicate record)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "little-shop-of-horrors-biograph-regional-2026/around-the-town-chicago--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-03-11",
+        "description": "BRO-8710: WordPress post 22006, date 2019-03-11T05:24:33; matching link https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2/ (predates this 2026 run: likely an earlier production)"
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T09:35:07.877Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "south-pacific-regional-2026/talkinbroadway--kelly-macblane.json publishDate: null -> \"2026-05-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "strange-cargo-the-doom-of-the-demeter-regional-2025/talkinbroadway--christine-malcom.json publishDate: null -> \"2025-10-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sunday-in-the-park-with-george-regional-2026/talkinbroadway--christine-malcom.json publishDate: null -> \"2026-08-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-book-of-will-regional-2025/talkinbroadway--christine-malcom.json publishDate: null -> \"2025-09-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-brief-wondrous-life-of-oscar-wao-regional-2026/talkinbroadway--christine-malcom.json publishDate: null -> \"2026-03-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-color-purple-regional-2025/talkinbroadway--christine-malcom.json publishDate: null -> \"2025-07-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-great-gatsby-tour-2026/talkinbroadway--unknown.json publishDate: null -> \"2026-09-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-house-that-will-not-stand-regional-2025/talkinbroadway--christine-malcom.json publishDate: null -> \"2025-11-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-outsiders-tour-2025/talkinbroadway--unknown.json publishDate: null -> \"2026-11-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-penelopiad-regional-2024/talkinbroadway--christine-malcom.json publishDate: null -> \"2024-03-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-sound-of-music-tour-2025/talkinbroadway--unknown.json publishDate: null -> \"2025-10-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-sugar-wife-regional-2026/talkinbroadway--christine-malcom.json publishDate: null -> \"2026-04-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-swallow-regional-2026/talkinbroadway--christine-malcom.json publishDate: null -> \"2026-09-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-unseen-regional-2025/talkinbroadway--kyle-a-thomas.json publishDate: null -> \"2025-11-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "things-with-friends-regional-2025/talkinbroadway--seth-wilson.json publishDate: null -> \"2025-09-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "untitled-vampire-play-regional-2026/talkinbroadway--christine-malcom.json publishDate: null -> \"2026-06-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "white-christmas-regional-2025/talkinbroadway--kelly-macblane.json publishDate: null -> \"2025-12-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "white-rooster-regional-2026/talkinbroadway--christine-malcom.json publishDate: null -> \"2026-03-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "windfall-regional-2026/talkinbroadway--christine-malcom.json publishDate: null -> \"2026-04-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "yo-ho-regional-2026/talkinbroadway--christine-malcom.json publishDate: null -> \"2026-07-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "you-will-get-sick-regional-2025/talkinbroadway--christine-malcom.json publishDate: null -> \"2025-06-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "its-a-wonderful-life-a-live-radio-play-regional-2025/talkinbroadway--howard-miller.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "its-a-wonderful-life-a-live-radio-play-regional-2025/talkinbroadway--unknown.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "the-wiz-tour-2026/around-the-town-chicago--unknown.json publishDate applied, but the write guard also changed duplicateClearReason, duplicateOf, duplicateReason, wrongProduction, wrongProductionNote; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "little-shop-of-horrors-biograph-regional-2026/around-the-town-chicago--unknown.json publishDate applied, but the write guard also changed wrongProduction, wrongProductionNote; check the record before trusting it"
+    }
+  ],
+  "executedIn": "ci"
+}

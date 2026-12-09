@@ -252,6 +252,75 @@ const KNOWN_STAR_DEALS = {
   'gypsy-2024': { weeklyPremium: 100000, grossPct: 0.02, grossThreshold: 1200000 }, // Audra McDonald
 };
 
+/** Shows led by a marquee star, for the star-deal hold only (BRO-9056).
+ *  The playStar cost class is a guess from run length and house size, so it
+ *  also catches plays with no star (Life of Pi, Peter Pan Goes Wrong). The
+ *  "star pay terms not public" hold needs a named star: this list or a
+ *  KNOWN_STAR_DEALS entry. A show left off keeps its estimate, as it did
+ *  before the hold existed. Add a show only with its star named. */
+const STAR_LED_SHOWS = Object.freeze({
+  'our-town': 'Jim Parsons', 'oedipus': 'Mark Strong, Lesley Manville', 'all-out': 'Jim Parsons, Ray Romano',
+  'othello-2025': 'Denzel Washington, Jake Gyllenhaal', 'glengarry-glen-ross-2025': 'Kieran Culkin, Bob Odenkirk',
+  'waiting-for-godot-2025': 'Keanu Reeves', 'good-night-and-good-luck-2025': 'George Clooney',
+  'all-in-comedy-about-love-2024': 'John Mulaney', 'the-picture-of-dorian-gray-2025': 'Sarah Snook',
+  'purlie-victorious': 'Leslie Odom Jr.', 'call-me-izzy': 'Jean Smart', 'dog-day-afternoon': 'Jon Bernthal',
+  'giant': 'John Lithgow', 'death-of-a-salesman': 'Nathan Lane, Laurie Metcalf', 'every-brilliant-thing': 'Daniel Radcliffe',
+  'betrayal-2013': 'Daniel Craig, Rachel Weisz', 'lucky-guy-2013': 'Tom Hanks', 'breakfast-at-tiffanys-2013': 'Emilia Clarke',
+  'jerusalem-2011': 'Mark Rylance', 'the-great-society-2019': 'Brian Cox', 'the-fear-of-13': 'Adrien Brody',
+  'grey-house': 'Laurie Metcalf', 'left-on-tenth-2024': 'Laurie Metcalf', 'billy-crystal-860': 'Billy Crystal',
+  'the-piano-lesson-2022': 'Samuel L. Jackson', 'a-dolls-house-2023': 'Jessica Chastain', 'good-night-oscar-2023': 'Sean Hayes',
+  'macbeth-2022': 'Daniel Craig', 'pictures-from-home-2023': 'Nathan Lane',
+  'the-sign-in-sidney-brusteins-window-2023': 'Oscar Isaac, Rachel Brosnahan', 'plaza-suite-2022': 'Sarah Jessica Parker, Matthew Broderick',
+  'sea-wall-a-life-2019': 'Jake Gyllenhaal', 'latin-history-for-morons-2017': 'John Leguizamo', 'all-the-way-2014': 'Bryan Cranston',
+  'ohio-state-murders-2022': 'Audra McDonald', 'walking-with-ghosts-2022': 'Gabriel Byrne',
+  'the-lifespan-of-a-fact-2018': 'Daniel Radcliffe', 'burn-this-2019': 'Adam Driver, Keri Russell', 'king-lear-2019': 'Glenda Jackson',
+  'frankie-and-johnny-in-the-clair-de-lune-2019': 'Audra McDonald, Michael Shannon', 'the-new-one-2018': 'Mike Birbiglia',
+  'the-front-page-2016': 'Nathan Lane', 'oh-hello-on-broadway-2016': 'Nick Kroll, John Mulaney', 'fully-committed-2016': 'Jesse Tyler Ferguson',
+  'the-crucible-2016': 'Saoirse Ronan', 'blackbird-2016': 'Jeff Daniels, Michelle Williams', 'china-doll-2015': 'Al Pacino',
+  'misery-2015': 'Bruce Willis', 'sylvia-2015': 'Matthew Broderick', 'farinelli-and-the-king-2017': 'Mark Rylance',
+  'the-iceman-cometh-2018': 'Denzel Washington', 'angels-in-america': 'Andrew Garfield, Nathan Lane',
+  'the-parisian-woman-2017': 'Uma Thurman', 'm-butterfly-2017': 'Clive Owen', 'the-terms-of-my-surrender-2017': 'Michael Moore',
+  '1984-2017': 'Olivia Wilde', 'six-degrees-of-separation-2017': 'Allison Janney', 'present-laughter-2017': 'Kevin Kline',
+  'the-glass-menagerie-2017': 'Sally Field', 'the-present-2017': 'Cate Blanchett', 'fish-in-the-dark-2015': 'Larry David',
+  'the-audience-2015': 'Helen Mirren', 'the-heidi-chronicles-2015': 'Elisabeth Moss', 'living-on-love-2015': 'Renee Fleming',
+  // Short big-house plays with a star that the first list missed (BRO-9056 follow-up).
+  'other-desert-cities': 'Ed Harris, Allison Janney, Julia Louis-Dreyfus', 'much-ado-about-nothing': 'Tom Hiddleston, Hayley Atwell',
+  'art-2025': 'Neil Patrick Harris, James Corden, Bobby Cannavale', 'uncle-vanya': 'Steve Carell', 'mcneal-2024': 'Robert Downey Jr.',
+  'inter-alia': 'Rosamund Pike', 'small-mouth-sounds': 'Sarah Paulson, Martin Freeman', 'the-testament-of-mary-2013': 'Fiona Shaw',
+  'joe-turners-come-and-gone': 'Taraji P. Henson, Cedric the Entertainer', 'therese-raquin-2015': 'Keira Knightley',
+  'a-view-from-the-bridge-2015': 'Mark Strong', 'children-of-a-lesser-god-2018': 'Joshua Jackson',
+  'its-a-wonderful-life-a-live-radio-play': 'Tituss Burgess, Megan Hilty, Andrew Rannells',
+});
+
+/** playStar shows whose full cast was read and has no marquee star (BRO-9056).
+ *  The model run warns about any playStar show in neither this set nor
+ *  STAR_LED_SHOWS, and holds it (starHoldApplies) until someone reviews it. */
+const REVIEWED_NO_STAR = new Set([
+  'liberation', 'patriots', 'dana-h-2021', 'a-christmas-carol-2019', 'the-lyons-2012', 'the-skin-of-our-teeth-2022',
+  'junk-2017', 'oslo-2017', 'celebrity-autobiography', 'here-there-are-blueberries', 'the-hills-of-california-2024',
+  'a-few-good-men', 'the-lehman-trilogy-2021', 'death-of-a-salesman-2022', 'life-of-pi-2023', 'peter-pan-goes-wrong-2023',
+  'potus-or-behind-every-great-dumbass-are-seven-women-trying-to-keep-him-alive-2022', 'the-minutes-2022', 'aint-no-mo-2022',
+  'the-inheritance-2019', 'king-charles-iii-2015', 'the-little-prince-2022', 'a-christmas-carol-2022', 'slave-play-2021',
+  'is-this-a-room-2021', 'pass-over-2021', 'indecent-2017', 'sweat-2017', 'wolf-hall-parts-one-and-two-2015',
+]);
+
+/** True when the star-deal hold may fire: a named star or a known deal (BRO-9056). */
+function isStarLed(slug) {
+  return !!KNOWN_STAR_DEALS[slug] || Object.prototype.hasOwnProperty.call(STAR_LED_SHOWS, slug);
+}
+
+/** A playStar show nobody has read the cast of for a star (BRO-9056). */
+function isUnreviewedStarPlay(slug, category) {
+  return category === 'playStar' && !isStarLed(slug) && !REVIEWED_NO_STAR.has(slug);
+}
+
+/** Whether the star-deal hold applies: a named star or a known deal, or a
+ *  playStar show not yet reviewed (held until someone checks its cast, as
+ *  before BRO-9056). A reviewed play with no star keeps its estimate. */
+function starHoldApplies(slug, category) {
+  return isStarLed(slug) || isUnreviewedStarPlay(slug, category);
+}
+
 /** Closing costs: strike, crew buyout, contract termination.
  *  Proportional to show size. Quick flops pay these on a near-empty treasury. */
 const CLOSING_COSTS = {
@@ -780,7 +849,7 @@ function calculateRecoupment(show, commercial, grossesAllTime, grossesWeekly, op
   // causes false negatives for shows that actually recouped.
   const sourcedDeals = opts.sourcedStarDeals ? sourcedGrossParticipation(commercial) : null;
   const starDeal = sourcedDeals ? null : KNOWN_STAR_DEALS[slug] || null;
-  const dealUnknown = !!sourcedDeals && starDealUnknown({ starDriven: category === 'playStar' || !!KNOWN_STAR_DEALS[slug], entries: sourcedDeals.entries });
+  const dealUnknown = !!sourcedDeals && starDealUnknown({ starDriven: starHoldApplies(slug, category), entries: sourcedDeals.entries });
   if (sourcedDeals) {
     for (const { reason } of sourcedDeals.ignored) warnings.push(`grossParticipation entry ignored: ${reason}`);
     if (sourcedDeals.entries.length) warnings.push(`Star deal: ${sourcedDeals.entries.length} sourced grossParticipation entr${sourcedDeals.entries.length === 1 ? 'y' : 'ies'}`);
@@ -1517,7 +1586,7 @@ function calculateLifetimeRecoupment(show, commercial, grossesAllTime, opts = {}
     dataQuality: commercial.weeklyRunningCost ? 'medium' : 'low',
     grossDataSource: 'alltime-lifetime',
     // The lifetime tier never charges a sourced deal, so a deal it holds is as unknown to it as none (BRO-5123).
-    ...(lifetimeDeals ? { starDealUnknown: lifetimeDeals.entries.length > 0 || starDealUnknown({ starDriven: category === 'playStar' || !!KNOWN_STAR_DEALS[slug], entries: lifetimeDeals.entries }) } : {}),
+    ...(lifetimeDeals ? { starDealUnknown: lifetimeDeals.entries.length > 0 || starDealUnknown({ starDriven: starHoldApplies(slug, category), entries: lifetimeDeals.entries }) } : {}),
     warnings,
   };
 }
@@ -1528,6 +1597,11 @@ function calculateLifetimeRecoupment(show, commercial, grossesAllTime, opts = {}
 
 module.exports = {
   venueSizeFactor,
+  isStarLed,
+  isUnreviewedStarPlay,
+  starHoldApplies,
+  REVIEWED_NO_STAR,
+  STAR_LED_SHOWS,
   LONG_RUN_WEEKS,
   MUSICAL_LIVE_OPTS,
   PLAY_LIVE_OPTS,

@@ -15,15 +15,24 @@
  */
 
 const REGIONAL_RETRY_WINDOW_DAYS = 90;
+// BRO-6463 (owner decision 2026-11-30, Option A): Broadway limited runs often close
+// before the weekly batch reaches them (12 of 28 openings 2025Q4-2026Q2 had no NYC
+// Theatre archive page), so Broadway gets the same 90-day post-close window.
+// Category 'broadway' only: off-broadway and west-end stay excluded once closed.
+const BROADWAY_RETRY_WINDOW_DAYS = 90;
 
 function isClosedShowEligibleForBatchDiscovery(show, now = Date.now()) {
   if (!show || show.status !== 'closed') return true;
-  if (show.category !== 'regional') return false;
-  if (!show.closingDate) return true; // no closing date on record — treat as recent, give it a shot
+  const isRegional = show.category === 'regional';
+  if (!isRegional && show.category !== 'broadway') return false;
+  const windowDays = isRegional ? REGIONAL_RETRY_WINDOW_DAYS : BROADWAY_RETRY_WINDOW_DAYS;
+  // Regional with no usable closing date: treat as recent, give it a shot. Broadway with
+  // none: fail closed, so a show we cannot date never retries forever (no negative cache).
+  if (!show.closingDate) return isRegional;
   const closingMs = new Date(show.closingDate).getTime();
-  if (Number.isNaN(closingMs)) return true;
+  if (Number.isNaN(closingMs)) return isRegional;
   const daysSinceClose = (now - closingMs) / (1000 * 60 * 60 * 24);
-  return daysSinceClose <= REGIONAL_RETRY_WINDOW_DAYS;
+  return daysSinceClose <= windowDays;
 }
 
 /**
@@ -45,4 +54,4 @@ function newestOpeningFirst(shows) {
     .map(([s]) => s);
 }
 
-module.exports = { isClosedShowEligibleForBatchDiscovery, newestOpeningFirst, REGIONAL_RETRY_WINDOW_DAYS };
+module.exports = { isClosedShowEligibleForBatchDiscovery, newestOpeningFirst, REGIONAL_RETRY_WINDOW_DAYS, BROADWAY_RETRY_WINDOW_DAYS };

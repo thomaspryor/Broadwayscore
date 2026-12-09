@@ -15,7 +15,8 @@ const reviewsPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'
 const SHOWS = {
   'kanpur-1857-off-west-end-2026': { before: 0, floor: 1 },
   'this-is-not-about-me-off-west-end-2026': { before: 2, floor: 7 },
-  'rosie-odonnell-common-knowledge-off-broadway-2026': { before: 4, floor: 3 },
+  // BRO-8807: floor 3 -> 2. TheaterMania (David Gordon) and Time Out (Mark Peikert) are excluded as anticipatory pre-opening posts (verify-review-recovery 2026-12-09), so the 2 remaining reviews (Deadline, New York Theater Guide) are the real coverage.
+  'rosie-odonnell-common-knowledge-off-broadway-2026': { before: 4, floor: 2 },
   'horrible-histories-barmy-britain-the-best-bits-west-end-2026': { before: 5, floor: 5 },
   'jeezus-off-west-end-2026': { before: 6, floor: 6 },
   'burnt-up-love-off-west-end-2026': { before: 6, floor: 6 },

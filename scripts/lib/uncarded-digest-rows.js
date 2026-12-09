@@ -16,6 +16,7 @@
 // Advisory: the row this feeds is warn-only (CLAUDE.md rule 19).
 
 const { planAutofix, numberFreeTitle, coveredRowTitles } = require('./digest-autofix.js');
+const { clearedHealthCheckKeys, healthRowNameFromConditionKey } = require('./health-row-check-cmd.js');
 
 const UNCARDED_AFTER_DAYS = 4;
 const ROW_NAME = 'Autofix: digest rows listed 4+ days with no card';
@@ -63,9 +64,9 @@ async function uncardedDigestRowsResult({ snapshot, listOpenIssues, nowMs = Date
   } catch (err) {
     return { name: ROW_NAME, status: 'warn', message: `Unmeasurable: could not list open Linear issues (${String(err.message || err).slice(0, 160)})` };
   }
-  const greenNow = Array.isArray(currentResults)
-    ? new Set(currentResults.filter((r) => r && r.status === 'pass' && r.name).map((r) => r.name))
-    : null;
+  // BRO-8985: use the router's measured-pass rule, including skip and
+  // conflicting-result protection, for both persistent-row reports.
+  const greenNow = new Set(clearedHealthCheckKeys(currentResults).map(healthRowNameFromConditionKey));
   const rows = findUncardedDigestRows(snapshot, openIssues, nowMs, { greenNow });
   if (rows.length === 0) return { name: ROW_NAME, status: 'pass', message: `Every digest row listed ${UNCARDED_AFTER_DAYS}+ days has a card` };
   const list = rows.slice(0, 5).map((r) => `${r.title.replace(/^BSC Daily: /, '')} (${r.days}d)`).join('; ');

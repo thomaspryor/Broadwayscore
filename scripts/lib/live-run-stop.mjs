@@ -110,6 +110,65 @@ export function repoRelative(p) {
   return m && !/\/\.claude\/projects\//.test(s) ? m[1] : '';
 }
 
+/** Top-level comma-split arguments of the call whose "(" is at `open` (strings and nesting respected); null if unbalanced. */
+function callArgs(c, open) {
+  const out = []; let depth = 0, cur = '', q = null;
+  for (let i = open; i < c.length; i++) {
+    const ch = c[i];
+    if (q) { cur += ch; if (ch === '\\') { cur += c[++i] ?? ''; } else if (ch === q) q = null; continue; }
+    if (ch === '"' || ch === "'" || ch === '`') { q = ch; cur += ch; continue; }
+    if ('([{'.includes(ch)) { if (depth++ > 0) cur += ch; continue; }
+    if (')]}'.includes(ch)) { if (--depth === 0) { out.push(cur.trim()); return out; } cur += ch; continue; }
+    if (ch === ',' && depth === 1) { out.push(cur.trim()); cur = ''; continue; }
+    cur += ch;
+  }
+  return null;
+}
+
+/**
+ * PURE (BRO-7330). For a python/node script that writes files, the paths it WRITES, or null when they cannot all be read.
+ * Conservative: null (caller keeps the old broad reading) when there is no write call, when any write-like call has a first
+ * argument that is not a literal (or a variable assigned a literal), or when the script copies/renames/spawns anything.
+ * A missed edit is worse than a spurious one, so every doubt resolves to null.
+ */
+export function scriptWriteTargets(command) {
+  const c = String(command || '');
+  if (/\b(?:copy2?|copyfile|copyFile(?:Sync)?|rename(?:Sync)?|move|replace|symlink|link|subprocess|Popen|spawn\w*|exec\w*|system|check_output|check_call|run)\s*\(/.test(c.replace(/\.replace\s*\(/g, ''))) return null;
+  const found = new Set();
+  let writes = 0;
+  const literalOf = (a) => { const m = /^(?:Path\(\s*)?(['"])([^'"\n]+)\1\s*\)?$/.exec(a || ''); return m ? m[2] : null; };
+  const targetOf = (a) => {
+    const l = literalOf(a); if (l) return l;
+    if (!/^[A-Za-z_]\w*$/.test(a || '')) return null;
+    const hits = [...c.matchAll(new RegExp(String.raw`\b${a}\s*=\s*(?:Path\(\s*)?(['"])([^'"\n]+)\1`, 'g'))];
+    return hits.length === 1 ? hits[0][2] : null;
+  };
+  for (const m of c.matchAll(/(?<![\w.])open\s*\(|\b(?:writeFileSync|appendFileSync|writeFile|appendFile|createWriteStream)\s*\(|\.(?:write_text|write_bytes)\s*\(|\.open\s*\(/g)) {
+    const at = m.index + m[0].length - 1;
+    const args = callArgs(c, at);
+    if (!args) return null;
+    const isOpen = /open\s*\($/.test(m[0]);
+    if (m[0].startsWith('.')) {
+      // receiver.write_text(..) / receiver.open('w'): the receiver must be Path('literalOf') or a variable we can targetOf.
+      const before = c.slice(Math.max(0, m.index - 200), m.index);
+      const rm = /(Path\(\s*['"][^'"\n]+['"]\s*\)|[A-Za-z_]\w*)\s*$/.exec(before);
+      if (m[0].startsWith('.open')) { const mode = args.find((x) => /^['"]/.test(x)); if (!mode || !/[wax+]/.test(mode)) continue; }
+      const t = rm && targetOf(rm[1]); if (!t) return null;
+      found.add(t); writes++; continue;
+    }
+    if (isOpen) {
+      const mk = args.find((x) => /^mode\s*=/.test(x));
+      const mode = mk ? mk.replace(/^mode\s*=\s*/, '') : args[1];
+      if (mode === undefined) continue; // open(path): read
+      if (!/^['"][^'"]*['"]$/.test(mode)) return null;
+      if (!/[wax+]/.test(mode)) continue;
+    }
+    const t = targetOf(args[0]); if (!t) return null;
+    found.add(t); writes++;
+  }
+  return writes && found.size ? [...found] : null;
+}
+
 /**
  * PURE. Files edited after `from` that run live: [{ file, workflows, lastEdit }]. A workflow file runs itself.
  */
@@ -123,7 +182,11 @@ export function liveEdits(events, from, index) {
     else if (e.name === 'Bash' && shellEditsCode(e.input?.command)) {
       // BRO-8026: heredoc bodies are text, not edits; read paths from the shell code only (runShellCode drops them).
       const c = editPathText(e.input?.command);
-      paths = [...c.matchAll(/(?:^|[\s'"=(/])((?:\.github\/workflows\/[\w.-]+\.ya?ml)|(?:scripts\/[\w./-]+\.(?:mjs|cjs|js|ts|sh|py)))\b/g)].map((m) => m[1]);
+      // BRO-7330: in a script that writes files, only its write targets are edits; a path inside a fixture string is text.
+      const targets = scriptWriteTargets(c);
+      const re = /(?:^|[\s'"=(/])((?:\.github\/workflows\/[\w.-]+\.ya?ml)|(?:scripts\/[\w./-]+\.(?:mjs|cjs|js|ts|sh|py)))\b/g;
+      // Script writers: its write targets, plus paths named by the shell around it (sed -i, tee, >): heredoc bodies dropped.
+      paths = targets ? [...targets, ...[...runShellCode(e.input?.command).matchAll(re)].map((m) => m[1])] : [...c.matchAll(re)].map((m) => m[1]);
     }
     for (const p of paths) add(p, i);
   });

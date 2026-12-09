@@ -230,3 +230,13 @@ test('run-name renders the tags before the dash and the workflow declares the in
   assert.match(o, /find_new_run "\$pre" "\$id" "\$mk"/);
   assert.match(o, /-f dispatch_marker="\$mk"/);
 });
+
+test('every orchestrator poller dispatch carries a marker and adopts by marker, never "newest run != pre" (BRO-9020 loop path)', async () => {
+  const fs = await import('node:fs');
+  const o = fs.readFileSync(new URL('../../.github/workflows/opening-night-orchestrator.yml', import.meta.url), 'utf8');
+  const dispatches = o.match(/gh workflow run opening-night-poller\.yml[^\n]*/g) || [];
+  assert.ok(dispatches.length >= 3, 'expected the parallel and loop dispatches');
+  for (const d of dispatches) assert.match(d, /dispatch_marker=/, `unmarked poller dispatch: ${d}`);
+  assert.doesNotMatch(o, /LATEST_ID" != "\$PRE_DISPATCH_ID"/, 'loop path must not adopt the newest run');
+  assert.match(o, /find_new_run "\$PRE_DISPATCH_ID" "\$LOOP_SUFFIX" "\$MK_LOOP"/);
+});

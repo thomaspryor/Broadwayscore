@@ -57,3 +57,18 @@ test('BRO-7520: a row whose check passes in THIS run drops out; an absent or fai
   const none = await uncardedDigestRowsResult({ snapshot, listOpenIssues: async () => [], nowMs: NOW, currentResults: names.map((name) => ({ name, status: 'pass' })) });
   assert.equal(none.status, 'pass');
 });
+
+test('BRO-8985: skipped or conflicting passes do not clear a persistent digest row', async () => {
+  const names = snapshot.warns.slice(0, 2).map(r => r.name);
+  for (const evidence of [
+    [{ name: names[0], status: 'pass', message: 'Skipped (missing data)' }],
+    [{ name: names[0], status: 'pass' }, { name: names[0], status: 'error' }],
+  ]) {
+    const result = await uncardedDigestRowsResult({
+      snapshot, listOpenIssues: async () => [], nowMs: NOW,
+      currentResults: [...evidence, { name: names[1], status: 'pass' }],
+    });
+    assert.equal(result.status, 'warn');
+    assert.match(result.message, /^1 digest row/);
+  }
+});

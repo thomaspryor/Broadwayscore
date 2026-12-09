@@ -128,6 +128,22 @@ function isAutomatedTextRejection(d) {
 }
 
 /**
+ * BRO-9024: a record whose url is itself a non-review page (a Ground News
+ * /article/ aggregator repost, a listing page) keeps its automated
+ * not_a_review verdict across refetches. A refetch re-reads the same page, so
+ * "fresh body, void the verdict" only re-opens the record to scoring: 29
+ * ground--unknown.json files were cleared, rescored (72) and paid-fetched again
+ * after four ensemble not_a_review verdicts. listingPageUrlManualClear (a human
+ * saying the url is a real review) lifts the hold.
+ */
+function isNonReviewUrlRecord(d) {
+  if (!d || typeof d.url !== 'string' || d.listingPageUrlManualClear === true) return false;
+  const reason = require('./non-review-url-patterns').listingPageUrlReason(d.url);
+  // 'bare-host' (a homepage url) is exempt at ingest too (review-file-writer): the body may be a real review.
+  return !!reason && reason !== 'bare-host';
+}
+
+/**
  * Which stale automated text verdicts the record carries.
  *
  * @param {object} d - review record
@@ -137,6 +153,7 @@ function staleAutomatedTextVerdicts(d) {
   if (!d || typeof d !== 'object') return [];
   if (!hasCompleteText(d) || !d.textFetchedAt) return [];
   if (hasHumanVerdict(d)) return [];
+  if (isNonReviewUrlRecord(d)) return []; // BRO-9024
   // A live rejection we must NOT clear (wrong_production, a human's, a fresh
   // one) keeps the file excluded anyway; clearing a sibling nonReviewFlag
   // underneath it would only requeue a dead file. A null rejectionReason with
@@ -259,6 +276,7 @@ function isThinTextNotAReview(d) {
   if (!d || typeof d !== 'object') return false;
   if (d.rejectionReason !== 'not_a_review' || d.rejectedBy !== ENSEMBLE_REJECTER) return false;
   if (d.duplicateOf || d.wrongShow === true || hasHumanVerdict(d)) return false;
+  if (isNonReviewUrlRecord(d)) return false; // BRO-9024
   if (!isThinBody(d) || !hasListingOrReviewUrlEvidence(d)) return false;
   const history = Array.isArray(d.priorAutomatedTextVerdicts) ? d.priorAutomatedTextVerdicts : [];
   return !history.some((h) => h && h.clearedBy === THIN_CLEARED_BY);
@@ -343,6 +361,7 @@ function neutralizePreContextWrongProduction(d, show, now) {
  */
 function clearAutomatedTextRejectionOnRefetch(d, now) {
   if (!d || !isAutomatedTextRejection(d) || hasHumanVerdict(d) || isRejectedTextUnchanged(d)) return false;
+  if (isNonReviewUrlRecord(d)) return false; // BRO-9024
   const at = now || new Date().toISOString();
   const prior = { clearedAt: at, clearedBy: 'collect-review-texts-refetch' };
   _clearInto(d, REJECTION_FIELDS, prior);
@@ -378,7 +397,8 @@ function voidRejectionOnBodyReplacement(d, now, clearedBy = 'junk-body-replaceme
   const at = now || new Date().toISOString();
   const prior = { clearedAt: at, clearedBy };
   let touched = false;
-  const rejectionVoid = isAutomatedRejecter(d.rejectedBy)
+  // BRO-9024: on a non-review url the url, not the body, made it a non-review; keep the verdict (score parking still runs).
+  const rejectionVoid = !isNonReviewUrlRecord(d) && isAutomatedRejecter(d.rejectedBy)
     && (d.rejectionReason == null || TEXT_QUALITY_REASONS.has(d.rejectionReason));
   if (rejectionVoid) {
     _clearInto(d, REJECTION_FIELDS, prior);
@@ -397,6 +417,7 @@ function voidRejectionOnBodyReplacement(d, now, clearedBy = 'junk-body-replaceme
 }
 
 module.exports = {
+  isNonReviewUrlRecord,
   isThinTextNotAReview,
   neutralizeThinTextNotAReview,
   THIN_CLEARED_BY,

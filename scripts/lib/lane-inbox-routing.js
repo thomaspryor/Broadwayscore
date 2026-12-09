@@ -73,12 +73,21 @@ function settleAfterInboxWrite({ showId, ids, repoDir, readLease = liveLease, ma
  * @param action {file:'<show>/<file>.json', field, newValue}
  * @param lease  the show's live lease (liveLease), {unknown:true}, or null
  * @param url    the review's URL when known
+ * @param record the review file's current record when known: a file with no openingNightLane stamp was not published
+ *               by the lane, and the lane's correct command rejects it ("not a review the lane published tonight"), so
+ *               refusing would send the person in a circle (Vulture / Hole!, 2026-12-08). That edit is a warning instead.
  * @returns {{level:'refuse'|'warn', message}|null}
  */
-function laneHeldEditProblem(action, lease, { url } = {}) {
+function laneHeldEditProblem(action, lease, { url, record } = {}) {
   if (!action || action.type !== 'review-field-edit' || !lease) return null;
   const show = String(action.file || '').split('/')[0];
   if (lease.unknown) return { level: 'warn', message: `could not read the opening-night lease store for ${show}; if a lane holds it tonight this edit reaches the site only after the lane ends` };
+  // findLaneFile (lane-runner.js) only corrects a file stamped for the lease's own night.
+  const stampNight = record && typeof record === 'object' && record.openingNightLane ? record.openingNightLane.night : undefined;
+  if (record && typeof record === 'object' && (!stampNight || (lease.night && stampNight !== lease.night))) {
+    return { level: 'warn', message: `the opening-night lane holds ${show}, but your copy of this review carries no lane stamp for tonight, so the lane cannot correct it `
+      + '(refresh review-texts first if the lane may have just published it): this edit reaches the site only after the lane ends' };
+  }
   const { LANE_CORRECTION_FIELDS, laneValueError } = require('./opening-night-lane/manual-inbox');
   // BRO-7958: only a value the lane would accept (a take-down only ever goes true); anything else lands after the lane.
   if (LANE_CORRECTION_FIELDS.includes(action.field) && !laneValueError(action.field, action.newValue)) {

@@ -13,7 +13,7 @@
 
 const { startNowHealthRowReason } = require('./start-now-filing.js');
 const { currentIncidentOpenedAt, trackerIsClosed } = require('./owner-alert-router.js');
-const { healthRowNameFromConditionKey } = require('./health-row-check-cmd.js');
+const { healthRowNameFromConditionKey, clearedHealthCheckKeys } = require('./health-row-check-cmd.js');
 
 const PERSISTENT_AFTER_HOURS = 96;
 // The health check runs daily; a row seen within this window is still red.
@@ -42,12 +42,17 @@ function issueTracksRow(issue, { name, conditionKey, linearIdentifier }) {
  * @param {number} nowMs
  * @returns {Array<{name:string, conditionKey:string, openHours:number, staleIdentifier:string|null}>}
  */
-function findUntrackedPersistentRows(ledger, openIssues, nowMs) {
+function findUntrackedPersistentRows(ledger, openIssues, nowMs, { currentResults = null } = {}) {
   const out = [];
   const conditions = (ledger && ledger.conditions) || {};
+  // BRO-8985: the ledger intentionally stays open across brief clears. A
+  // current, measured pass supersedes its last sighting for this report.
+  // Missing, skipped and contradictory results must keep the warning alive.
+  const cleared = new Set(clearedHealthCheckKeys(currentResults));
   for (const [conditionKey, cond] of Object.entries(conditions)) {
     const name = healthRowNameFromConditionKey(conditionKey);
     if (!name || !cond || cond.status !== 'open') continue;
+    if (cleared.has(conditionKey)) continue;
     const lastSeenMs = Date.parse(cond.lastSeen || '');
     if (!Number.isFinite(lastSeenMs) || (nowMs - lastSeenMs) / 3600000 > STILL_FAILING_WITHIN_HOURS) continue;
     const openHours = (nowMs - Date.parse(currentIncidentOpenedAt(cond, nowMs))) / 3600000;
@@ -68,7 +73,7 @@ const ROW_NAME = 'Autofix: persistent visitor rows with no open card';
  * whose ledger tracker was closed as a duplicate of a still-open card is
  * tracked (owner-alert-router.js trackerIsClosed follows the chain).
  */
-async function untrackedPersistentRowsResult({ ledger, listOpenIssues, getIssue, nowMs = Date.now() }) {
+async function untrackedPersistentRowsResult({ ledger, listOpenIssues, getIssue, nowMs = Date.now(), currentResults = null }) {
   let openIssues;
   try {
     openIssues = await listOpenIssues();
@@ -76,7 +81,7 @@ async function untrackedPersistentRowsResult({ ledger, listOpenIssues, getIssue,
     return { name: ROW_NAME, status: 'warn', message: `Unmeasurable: could not list open Linear issues (${String(err.message || err).slice(0, 160)})` };
   }
   const rows = [];
-  for (const r of findUntrackedPersistentRows(ledger, openIssues, nowMs)) {
+  for (const r of findUntrackedPersistentRows(ledger, openIssues, nowMs, { currentResults })) {
     if (r.staleIdentifier && getIssue && !(await trackerIsClosed(r.staleIdentifier, getIssue))) continue;
     rows.push(r);
   }

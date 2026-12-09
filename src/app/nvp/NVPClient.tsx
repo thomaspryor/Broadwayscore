@@ -12,6 +12,7 @@ import ShowPageBookmark from '@/components/user/ShowPageBookmark';
 import { getScoreTier, ScoreBadge, StatusBadge, FormatPill, ProductionPill, ToggleBar, ScoreToggle } from '@/components/show-cards';
 import type { ScoreTier } from '@/components/show-cards';
 import { displaysCriticScore } from '@/lib/critic-score-display';
+import { safeReplaceState } from '@/lib/safe-replace-state';
 
 // Serialized show type — pre-computed by server component
 export interface NVPShow {
@@ -108,7 +109,7 @@ function NVPPageInner({ shows, offBroadway }: { shows: NVPShow[]; offBroadway: N
     if (next.scoreMode !== DEFAULT_SCORE_MODE) urlParams.set('scoreMode', next.scoreMode);
 
     const paramString = urlParams.toString();
-    window.history.replaceState({}, '', paramString ? `/nvp?${paramString}` : '/nvp');
+    safeReplaceState(paramString ? `/nvp?${paramString}` : '/nvp');
 
     setFilters(next);
   }, []);

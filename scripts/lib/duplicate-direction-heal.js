@@ -154,11 +154,16 @@ function hasUsableScore(data) {
   return !!(data.llmScore && Number.isFinite(data.llmScore.score));
 }
 
-function shouldFlipDuplicateDirection(loser, winner) {
-  if (!loser || !winner) return false;
-  if (isFlaggedRecord(loser)) return false;
+/**
+ * Why `loser` may NOT be promoted over `winner`, as a short stable code, or null when the flip is allowed.
+ * shouldFlipDuplicateDirection is exactly `explainFlipVeto(...) === null`, so the audit report
+ * (scripts/lib/duplicate-unknown-keeper-report.js, BRO-9044) and the heal can never disagree.
+ */
+function explainFlipVeto(loser, winner) {
+  if (!loser || !winner) return 'missing-record';
+  if (isFlaggedRecord(loser)) return 'loser-flagged';
   const loserLen = String(loser.fullText || '').trim().length;
-  if (loserLen < MIN_LOSER_BODY_CHARS) return false;
+  if (loserLen < MIN_LOSER_BODY_CHARS) return 'loser-body-short';
   // Never trade a scored record for an unscored one. A byline is only worth
   // promoting if the promoted record can still be SCORED once canonical —
   // otherwise the flip silently deletes the pair's only score. Found by
@@ -170,21 +175,25 @@ function shouldFlipDuplicateDirection(loser, winner) {
   // assignedScore null, would have displaced theatermania--unknown at 93).
   // All three losers are isIncludableForRebuild=false on their own merits, so
   // promoting them drops the review from the show entirely.
-  if (!hasUsableScore(loser) && hasUsableScore(winner)) return false;
+  if (!hasUsableScore(loser) && hasUsableScore(winner)) return 'loser-unscored';
   const loserName = (loser.criticName || '').trim();
   const loserNamed = isPlausiblePersonName(loserName);
   const loserAnchored = hasAnchoredBand(loser);
-  if (!loserNamed && !loserAnchored) return false;
+  if (!loserNamed && !loserAnchored) return 'loser-no-quality-signal';
   const winnerName = (winner.criticName || '').trim().toLowerCase();
   const winnerUnknown = !winnerName || winnerName === 'unknown';
-  if (!winnerUnknown) return false;
+  if (!winnerUnknown) return 'winner-has-name';
   if (hasAnchoredBand(winner)) {
-    if (!loserNamed) return false;
+    if (!loserNamed) return 'winner-anchored-loser-unnamed';
     const winnerLen = String(winner.fullText || '').trim().length;
-    if (winnerLen < loserLen) return false;
-    if (winnerLen > loserLen * MAX_WINNER_TO_LOSER_RATIO) return false;
+    if (winnerLen < loserLen) return 'winner-anchored-shorter';
+    if (winnerLen > loserLen * MAX_WINNER_TO_LOSER_RATIO) return 'winner-anchored-far-longer';
   }
-  return true;
+  return null;
+}
+
+function shouldFlipDuplicateDirection(loser, winner) {
+  return explainFlipVeto(loser, winner) === null;
 }
 
 /**
@@ -220,5 +229,6 @@ module.exports = {
   hasUsableScore,
   isFlaggedRecord,
   shouldFlipDuplicateDirection,
+  explainFlipVeto,
   findDirectionFlips,
 };

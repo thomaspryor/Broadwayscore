@@ -79,6 +79,7 @@ const CV_PROMOTED_NON_REVIEW_PREFIXES = ['CV-promoted (not a review):', 'Collect
  */
 function shouldReleaseConsentLayerNonReview(data) {
   if (!data || data.isNonReview !== true) return false;
+  if (require('./stale-automated-text-verdict').isNonReviewUrlRecord(data)) return false; // BRO-9024
   const reason = typeof data.isNonReviewReason === 'string' ? data.isNonReviewReason : '';
   if (!CV_PROMOTED_NON_REVIEW_PREFIXES.some(p => reason.startsWith(p))) return false;
   const cv = data.contentVerification;

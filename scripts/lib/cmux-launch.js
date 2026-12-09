@@ -441,10 +441,16 @@ function hasSeedProcess(psText, marker) {
 // sampleFn is a test-only seam (same pattern as this file's other probes) so
 // the memoization is provable by COUNTING calls rather than by timing them —
 // a timing assertion is scheduler folklore and would flake in CI.
-function makeSeedProcessProbe(sampleFn = null) {
+function makeSeedProcessProbe(sampleFn = null, nowFn = Date.now) {
   let text = '';
   let ok = false;
   let sampled = false;
+  // Clock read taken WITH the ps sample (ship-check): etime ages are relative
+  // to the instant ps ran, so deriving a start from a clock read minutes later
+  // (a long sweep) would drift every start by that gap and miss the match.
+  // Read AFTER ps returns, the same side of the call as
+  // osClaudeAliveForSeedSignature, so both derive starts the same way.
+  let sampleNowMs = 0;
   function sample() {
     sampled = true;
     if (sampleFn) {
@@ -453,6 +459,7 @@ function makeSeedProcessProbe(sampleFn = null) {
         ok = typeof out === 'string';
         text = ok ? out : '';
       } catch { ok = false; }
+      sampleNowMs = nowFn();
       return;
     }
     try {
@@ -464,11 +471,15 @@ function makeSeedProcessProbe(sampleFn = null) {
       // END of the process list without setting a non-zero exit status,
       // producing a false "not alive" that would close/refuse a healthy launch
       // (adversarial review, 2026-07-26). timeout guards a wedged ps hang.
-      const r = spawnSync('ps', ['-e', '-ww', '-o', 'command='], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 5000 });
+      // etime= column (BRO-9054): one sample serves plain wrapper markers (a
+      // substring match, unaffected by the extra column) AND encoded seed
+      // markers, which need each claude's age.
+      const r = spawnSync('ps', ['-e', '-ww', '-o', 'etime=,command='], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 5000 });
       // ps failed/timed out/truncated — fail CLOSED (verifying a POSITIVE claim,
       // unlike claudeAliveIn's close-path fail-open)
       ok = !(r.error || (r.status !== 0 && !r.stdout));
       text = r.stdout || '';
+      sampleNowMs = nowFn();
     } catch {
       ok = false;
     }
@@ -480,12 +491,157 @@ function makeSeedProcessProbe(sampleFn = null) {
   }
   return (marker) => {
     if (!sampled) sample();
-    return ok ? hasSeedProcess(text, marker) : false;
+    if (!ok) return false;
+    const seed = decodeSeedMarker(marker);
+    if (seed) return claudeStartedAt(text, seed.signature, seed.startMs, sampleNowMs);
+    return hasSeedProcess(text, marker);
   };
+}
+
+// BRO-9054. A launch verified by the BRO-2885 seed-signature tie-breaker has a
+// wrapper that is already gone, so its cmd-file marker can never be found in
+// ps again and the ledger's third liveness signal (wrapperVouchesAlive) was
+// dead on arrival. Such a launch journals THIS marker instead: the seed's first
+// line plus the epoch ms at which the verified claude started. The probe
+// accepts a claude only when it carries the signature AND started within
+// SEED_START_TOLERANCE_MS of that instant, a TWO-sided bound. A one-sided "not
+// older than the launch" bound would stop excluding anything as the session
+// aged, letting a later re-dispatch of the same card (same first line, newer
+// claude) vouch for a dead husk (second-opinion, 2026-12-09).
+const SEED_MARKER_PREFIX = 'claude-seed:v1:';
+// ps etime floors to whole seconds on each side of the comparison (<1s each)
+// plus the gap between the ps sample and the clock read: ~2.2s worst case.
+// Same-seed claudes that started closer together than this are
+// indistinguishable; real re-dispatches are minutes apart. ACCEPTED RESIDUAL
+// RISK (ship-check, Codex): two same-first-line claudes launched inside this
+// window cannot be told apart, so one could vouch for the other's death. The
+// consequence is the pre-BRO-9054 behavior for that session (a live claude
+// shields a card from a dead verdict), never a new false death. A nonce in the
+// command line would close it fully but changes every seed, a larger change.
+// ROLLBACK: the previous reader treats an encoded marker as an unmatched
+// literal, i.e. "no positive evidence of life", exactly the old behavior for
+// these rows. Plain markers stay readable by both versions.
+const SEED_START_TOLERANCE_MS = 3000;
+
+function encodeSeedMarker(signature, startMs) {
+  if (typeof signature !== 'string' || !signature || !Number.isFinite(startMs)) return null;
+  // seedSignatureOf slices at 80 UTF-16 units and can split a surrogate pair,
+  // which encodeURIComponent rejects: that signature just gets no encoded marker.
+  try { return `${SEED_MARKER_PREFIX}${Math.round(startMs)}:${encodeURIComponent(signature)}`; } catch { return null; }
+}
+
+// null for anything that is not a well-formed encoded marker (a plain wrapper
+// marker, a bad number, a bad escape): never throws.
+function decodeSeedMarker(marker) {
+  if (typeof marker !== 'string' || !marker.startsWith(SEED_MARKER_PREFIX)) return null;
+  const m = /^(\d{10,15}):(.+)$/.exec(marker.slice(SEED_MARKER_PREFIX.length));
+  if (!m) return null;
+  try { return { startMs: Number(m[1]), signature: decodeURIComponent(m[2]) }; } catch { return null; }
+}
+
+// Start instants (epoch ms) of every claude in an etime,command table carrying
+// the signature and no older than maxAgeSec. Empty array when none.
+function claudeStartTimes(psText, signature, nowMs, maxAgeSec = null) {
+  const out = [];
+  for (const line of String(psText).split('\n')) {
+    if (!claudeProcessHasSignature(line, signature, maxAgeSec)) continue;
+    const m = /^\s*(\S+)\s/.exec(line);
+    const age = m ? parseEtimeSec(m[1]) : null;
+    if (age !== null) out.push(nowMs - age * 1000);
+  }
+  return out;
+}
+
+function claudeStartedAt(psText, signature, startMs, nowMs) {
+  return claudeStartTimes(psText, signature, nowMs).some(t => Math.abs(t - startMs) <= SEED_START_TOLERANCE_MS);
 }
 
 function osProcessAliveForSeed(marker) {
   return makeSeedProcessProbe()(marker);
+}
+
+// BRO-2885. A short, distinctive fingerprint of a seed prompt that can be
+// searched for in claude's argv (buildLaunchCommand passes the whole seed as
+// claude's last argument). Only the seed's FIRST line can be used: macOS
+// `ps -ww -o command=` prints an argv's embedded newlines as they are, so only
+// the first line of the seed shares a ps output line with `claude --model …`.
+// A later line would sit on its own ps line and could never be matched
+// against "claude" (review catch). The first line, trimmed, must be at least
+// 20 chars (cut to 80) to be distinctive; otherwise null and no probe runs.
+// A seed that opens with a blank or short line therefore gets no signature:
+// the next lines are usually shared boilerplate (bsc-next's "Work on this
+// card…") that would match every dispatched session.
+function seedSignatureOf(seed) {
+  if (typeof seed !== 'string') return null;
+  const first = seed.split('\n')[0].trim();
+  return first.length >= 20 ? first.slice(0, 80) : null;
+}
+
+// `ps -o etime` is [[dd-]hh:]mm:ss. Returns seconds, or null when unparseable.
+function parseEtimeSec(etime) {
+  const m = /^(?:(\d+)-)?(?:(\d+):)?(\d+):(\d+)$/.exec(String(etime).trim());
+  if (!m) return null;
+  return (Number(m[1] || 0) * 86400) + (Number(m[2] || 0) * 3600) + (Number(m[3]) * 60) + Number(m[4]);
+}
+
+// True when the table (`ps -e -ww -o etime=,command=` output) has a claude
+// process whose command line carries this signature AND that started no
+// earlier than this launch. "claude" must be on the same line so a stray
+// editor or log tail holding the seed text cannot count. The age bound is
+// what ties the match to THIS launch: a retry, a re-dispatch of the same
+// task, or an older conductor shares the seed's first line but started
+// before this launch did, so it cannot vouch for it (review catch).
+// maxAgeSec null means "no age bound" (callers outside the launch wait).
+// Continuation lines of a multi-line argv carry no etime and are skipped.
+function claudeProcessHasSignature(psText, signature, maxAgeSec = null) {
+  if (!signature) return false;
+  return String(psText).split('\n').some(line => {
+    // The EXECUTABLE must be claude: the first argv token, or the second when
+    // an interpreter runs it (`node …/claude`, `sh …/claude`). A bare
+    // "claude" anywhere before the signature is not enough: a seed titled
+    // "Fix claude auth…", or any script whose own argv mentions claude and
+    // the seed text, would otherwise verify (ship-check end-to-end catch).
+    if (!line.includes(signature)) return false;
+    const tokens = line.trim().split(/\s+/);
+    const argv = parseEtimeSec(tokens[0]) !== null ? tokens.slice(1) : tokens; // skip the etime column
+    const isClaude = tok => typeof tok === 'string' && path.basename(tok) === 'claude';
+    if (!isClaude(argv[0]) && !isClaude(argv[1])) return false;
+    if (maxAgeSec === null) return true;
+    const m = /^\s*(\S+)\s/.exec(line);
+    const age = m ? parseEtimeSec(m[1]) : null;
+    return age !== null && age <= maxAgeSec;
+  });
+}
+
+// info (optional out-param): on a positive match, info.startMs is the start
+// instant of the matching claude when EXACTLY ONE claude matched, taken from
+// this same sample (BRO-9054), so the journaled identity is the process that
+// verified the launch, not whichever same-seed process a later lookup finds.
+function osClaudeAliveForSeedSignature(signature, maxAgeSec, info = null) {
+  const r = spawnSync('ps', ['-e', '-ww', '-o', 'etime=,command='], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 5000 });
+  if (r.error || (r.status !== 0 && !r.stdout)) {
+    // fail CLOSED (positive claim), but never silently: the ambiguous fail it
+    // falls back to should say why the tie-breaker could not help.
+    console.error(`[cmux-launch] WARN seed-signature ps read failed (${r.error ? r.error.code || r.error.message : `exit ${r.status}`}) — claude unconfirmed`);
+    return false;
+  }
+  const alive = claudeProcessHasSignature(r.stdout || '', signature, maxAgeSec);
+  if (alive && info) {
+    const starts = claudeStartTimes(r.stdout || '', signature, Date.now(), maxAgeSec);
+    info.startMs = starts.length === 1 ? starts[0] : null;
+  }
+  return alive;
+}
+
+// BRO-9054: the start instant of THE claude that verified a seed-signature
+// launch, or null when it cannot be pinned to exactly one (none found, ps
+// failed, or several same-seed claudes in the window). Null makes the caller
+// keep the plain cmd marker: no better, no worse than before this card.
+function osClaudeStartForSeedSignature(signature, maxAgeSec, nowFn = Date.now) {
+  const r = spawnSync('ps', ['-e', '-ww', '-o', 'etime=,command='], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 5000 });
+  if (r.error || (r.status !== 0 && !r.stdout)) return null;
+  const starts = claudeStartTimes(r.stdout || '', signature, nowFn(), maxAgeSec);
+  return starts.length === 1 ? starts[0] : null;
 }
 
 // Combined liveness gate for the launch-verification poll: cmux's tag/process
@@ -521,8 +677,12 @@ function verifiedAlive(ws, marker) {
 // (OR'd with the existing signal) — the ongoing wrapperAlive/missStreak
 // liveness debounce below is untouched, so WRAPPER_EXITED detection (did it
 // die after starting) still depends solely on the real ps signal.
-function waitForLaunchOutcome({ ws, marker, attempt, maxAttempts, injectionGraceSec, slowBootCapSec, wakeAfterSec = WAKE_AFTER_SEC, wakeFn = null, startedFile = null, probes = {} }) {
+function waitForLaunchOutcome({ ws, marker, attempt, maxAttempts, injectionGraceSec, slowBootCapSec, wakeAfterSec = WAKE_AFTER_SEC, wakeFn = null, startedFile = null, seed = null, probes = {} }) {
   const wrapperProbe = probes.wrapperAlive || osProcessAliveForSeed;
+  // BRO-2885: tie-breaker for "wrapper gone, cmux tag alive". Only consulted
+  // in that branch, so a healthy launch never pays for the extra ps read.
+  const seedSignature = seedSignatureOf(seed);
+  const seedProbe = probes.seedProcessAlive || osClaudeAliveForSeedSignature;
   const tagProbe = probes.claudeTagAlive || (ref => cmuxws.claudeAliveIn(ref));
   const startedProbe = probes.wrapperStarted || (() => {
     if (!startedFile) return false;
@@ -689,12 +849,26 @@ function waitForLaunchOutcome({ ws, marker, attempt, maxAttempts, injectionGrace
       }
     }
     const surfaceConfirmedMissing = surfaceMissingVerdict;
+    let seedProcessAlive = false;
+    const seedInfo = {};
+    // Only for a wrapper that DID run: a workspace whose command never ran
+    // has no claude of its own to find (review catch).
+    if (wrapperEverSeen && !wrapperAlive && tagAlive && seedSignature) {
+      // Age bound: this launch's own elapsed time plus one poll of slack for
+      // ps's whole-second rounding. A throw is "couldn't ask", which must stay
+      // the ambiguous fail, never become a verified launch.
+      try { seedProcessAlive = !!seedProbe(seedSignature, Math.ceil(elapsedSec) + napSec + 2, seedInfo); }
+      catch (e) { console.error(`[cmux-launch] WARN seed-signature probe threw (${e.message}) — treating claude as unconfirmed`); }
+    }
     const d = decideLaunchWait({
       claudeRegistered, wrapperAlive, wrapperEverSeen, tagAlive, elapsedSec, bootElapsedSec,
       attempt, maxAttempts, injectionGraceSec: effectiveGraceSec, slowBootCapSec,
-      surfaceConfirmedMissing, atTerminalCapacity,
+      surfaceConfirmedMissing, atTerminalCapacity, seedProcessAlive,
     });
-    if (d.action !== 'wait') return { ...d, wrapperAlive, tagAlive, wakeAttempted, elapsedSec: Math.round(elapsedSec) };
+    if (d.action !== 'wait') {
+      if (d.note) console.error(`[cmux-launch] ${ws ? ws.ref : 'workspace'}: ${d.note}`);
+      return { ...d, wrapperAlive, tagAlive, seedProcessAlive, seedStartMs: seedInfo.startMs, wakeAttempted, elapsedSec: Math.round(elapsedSec) };
+    }
     if (d.state !== announced) {
       announced = d.state;
       if (d.state === STATES.LAUNCHING_SLOW) {
@@ -1376,7 +1550,7 @@ function launchCmuxSessionInner({ title, seed, seedKey, cwd, model = 'sonnet', f
     // started-but-unregistered claude is allowed to boot.
     outcome = waitForLaunchOutcome({
       ws, marker: cmdMarker, attempt, maxAttempts: MAX_ATTEMPTS,
-      injectionGraceSec: verifyTimeoutSec, slowBootCapSec, startedFile, probes,
+      injectionGraceSec: verifyTimeoutSec, slowBootCapSec, startedFile, seed, probes,
       // woke is recorded AT FIRE TIME, not from the returned outcome — a
       // throw/interrupt between the wake and the return would otherwise skip
       // the finally-clear and leave the override pinned.
@@ -1414,12 +1588,30 @@ function launchCmuxSessionInner({ title, seed, seedKey, cwd, model = 'sonnet', f
         // cmux DID attach a terminal at this live-runtime count, which is the
         // only evidence that can raise a ceiling learned too low (task #1904).
         recordCapacityOutcome(liveRuntimesBefore, 'runtime-created', probes);
-        // marker (BRO-2575): the caller journals this on the ledger's `launch`
+        // marker (BRO-2575; may be an encoded seed marker, BRO-9054): the caller journals this on the ledger's `launch`
         // row so a LATER bsc-prune sweep can re-run osProcessAliveForSeed()
         // against this launch's own wrapper — the only liveness signal that is
         // not read through cmux, and therefore the only one that survives cmux
         // going silent fleet-wide. See dispatch-ledger.deadBreadcrumbs().
-        return { ok: true, ref: ws.ref, state: outcome.state, liveRuntimes: liveRuntimesBefore, seedFile, command, marker: cmdMarker };
+        // BRO-9054: a launch the seed-signature tie-breaker verified has no
+        // live wrapper, so cmdMarker would journal a marker that can never
+        // vouch for it. Journal the verified claude's own start instead.
+        let journalMarker = cmdMarker;
+        const sig = outcome.seedProcessAlive ? seedSignatureOf(seed) : null;
+        if (sig) {
+          try {
+            // Prefer the start captured in the verification sample itself. A
+            // stubbed seed probe (tests) yields none, so the seam applies.
+            const startMs = outcome.seedStartMs !== undefined
+              ? outcome.seedStartMs
+              : (probes.seedClaudeStart ? probes.seedClaudeStart(sig, Math.ceil((outcome.elapsedSec || 0)) + 10) : null);
+            journalMarker = encodeSeedMarker(sig, startMs) || cmdMarker;
+          } catch { /* keep cmdMarker */ }
+          if (journalMarker === cmdMarker) {
+            console.error('[cmux-launch] WARN seed-verified launch could not pin its claude start (ambiguous or unreadable ps); journaling the wrapper marker, so the ledger has no independent liveness probe for this session');
+          }
+        }
+        return { ok: true, ref: ws.ref, state: outcome.state, liveRuntimes: liveRuntimesBefore, seedFile, command, marker: journalMarker };
       }
       // Confirmed dead by the one authoritative signal that disagrees with
       // wrapper+tag. Do NOT close it here — that is the same owner-approved
@@ -1570,6 +1762,8 @@ module.exports = {
   osActivateCmuxApp, confirmWorkspaceListed, strictlyAliveWorkspace, computeStrictAliveness, shouldAdoptLateStart,
   waitForLaunchOutcome,
   hasSeedProcess, osProcessAliveForSeed, makeSeedProcessProbe, verifiedAlive, shouldRefuseForAuth,
+  seedSignatureOf, claudeProcessHasSignature, parseEtimeSec,
+  encodeSeedMarker, decodeSeedMarker, claudeStartTimes, claudeStartedAt, osClaudeStartForSeedSignature, osClaudeAliveForSeedSignature,
   buildLaunchCommand, isUsableString, describeLaunchArgError,
   MAX_ATTEMPTS, PROBE_INTERVAL_SEC, WRAPPER_MISS_STREAK, WAKE_AFTER_SEC,
   REWAKE_INTERVAL_SEC,

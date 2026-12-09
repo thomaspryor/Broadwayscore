@@ -46,8 +46,8 @@ const ACKNOWLEDGED = {
     'everything-theatre--rob-warren.json',
     'londontheatre1--alan-fitter.json',
     'londontheatre1--allan-fitter.json',
-  ].map((file) => [`marie-and-rosetta-west-end-2025/${file}|bd6b152d-8b35-4c24-bba4-2b361b237a50`,
-    'BRO-8042: BRO-4898-d excluded this 2025 Rose Theatre review from the 2026 Soho Place production; it is now filed under the 2025 Rose Theatre production.'])),
+  ].flatMap((file) => ['marie-and-rosetta-west-end-2025', 'marie-and-rosetta-off-west-end-2025'].map((folder) => [`${folder}/${file}|bd6b152d-8b35-4c24-bba4-2b361b237a50`,
+    'BRO-8042/BRO-8888: BRO-4898-d excluded this 2025 Rose Theatre review from the 2026 Soho Place production; it is now filed under the 2025 Rose Theatre production (folder renamed to off-west-end).']))),
 };
 
 function norm(v) {

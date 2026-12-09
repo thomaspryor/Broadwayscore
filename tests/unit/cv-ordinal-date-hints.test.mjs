@@ -64,6 +64,18 @@ describe('ordinal publishDate reaches the opening-week temporal hint', () => {
     assert.ok(prompt.includes('published on opening night'));
   });
 
+  test('BRO-6341: day-after review is not told it was published on opening night', () => {
+    const { prompt } = buildVerificationPrompt({ ...base, openingDate: '2022-10-06', publishDate: '2022-10-07' });
+    assert.ok(!prompt.includes('review was published on opening night'));
+    assert.ok(prompt.includes('published the day after the Broadway opening night'));
+    assert.ok(prompt.includes('Reviews published near opening night'), 'same guidance still applies');
+  });
+
+  test('BRO-6341: day-before review says before', () => {
+    const { prompt } = buildVerificationPrompt({ ...base, openingDate: '2022-10-06', publishDate: '2022-10-05' });
+    assert.ok(prompt.includes('published the day before the Broadway opening night'));
+  });
+
   test('ordinal date FAR from opening does not produce the hint', () => {
     // Guards the fix against degenerating into an always-on hint. The whole
     // value of the temporal nudge is that it is scoped to the opening window.

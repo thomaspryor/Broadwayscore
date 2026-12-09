@@ -28,6 +28,10 @@ test('rebuild-url-wipe-holds is a wholesale-rewritten snapshot, so autostash=reg
   assert.equal(attr('data/audit/rebuild-url-wipe-holds.json'), 'regenerated');
 });
 
+test('main-streak-failing-jobs is a wholesale-rewritten snapshot, so autostash=regenerated (BRO-4688)', () => {
+  assert.equal(attr('data/audit/main-streak-failing-jobs.json'), 'regenerated');
+});
+
 function merge(base, ours, theirs, flags = ['--append-arrays']) {
   const d = mkdtempSync(path.join(tmpdir(), 'asl-'));
   const f = (n, v) => { const q = path.join(d, n); writeFileSync(q, JSON.stringify(v, null, 2) + '\n'); return q; };

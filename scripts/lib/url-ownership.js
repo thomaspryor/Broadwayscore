@@ -55,7 +55,7 @@ function _isOwnableUrl(url) {
 // A copy of the URL under another show BLOCKS creation only when it is live
 // there: not flagged as wrong-show/wrong-production, and not a multi-show
 // (combined/roundup) article.
-function _isBlockingOwnerCopy(data) {
+function _isBlockingOwnerCopy(data, showId = null, filePath = null) {
   if (!data || typeof data !== 'object') return false;
   if (data.wrongShow === true || data.wrongProduction === true) return false;
   if (data.isCombinedReview === true || data.isRoundupArticle === true) return false;
@@ -65,7 +65,33 @@ function _isBlockingOwnerCopy(data) {
   // push gate drop the moved review, and the move's source delete went through,
   // so the review was lost.
   if (data.duplicateOf || data.duplicateTextOf) return false;
+  if (_isEnsembleRejectedAndExcluded(data, showId, filePath)) return false;
   return true;
+}
+
+// BRO-7756: the scoring ensemble can record a wrong-show / wrong-production
+// verdict (rejectionReason) without setting the hard flag (e.g.
+// rejectionFlagNotApplied: 'ob-exempt'). The rebuild still excludes such a
+// copy, so it is dead where it sits, yet it used to count as the URL's live
+// owner and block the correct show (the NYSR PAC NYC "A Christmas Carol"
+// review sat under the Players Theatre musical and was refused under
+// a-christmas-carol-off-broadway-2026 as cross-show-url-owned). Non-blocking
+// ONLY when the canonical exclusion reason IS that rejection
+// (explainExclusion === 'rejectionReason'): a copy excluded for some other
+// reason (syndication secondary, date window) while a person overrode the
+// rejection keeps its URL. Unknown show, missing path or a throwing check
+// fail closed (still blocking), the old behaviour.
+function _isEnsembleRejectedAndExcluded(data, showId, filePath) {
+  if (data.rejectionReason !== 'wrong_show' && data.rejectionReason !== 'wrong_production') return false;
+  if (!showId || !filePath) return false;
+  const show = _showMeta(showId);
+  if (!show) return false;
+  try {
+    const { explainExclusion } = require('./review-guards');
+    return explainExclusion(data, show, filePath) === 'rejectionReason';
+  } catch {
+    return false;
+  }
 }
 
 // SAME-show liveness (BRO-5198). The combined/roundup clause above is about
@@ -77,7 +103,7 @@ function _isBlockingOwnerCopy(data) {
 // A combined copy counts only when the canonical includability check agrees
 // (a combined review that is also excluded must not license a deletion).
 function _isLiveSameShowCopy(data, showId, filePath) {
-  if (_isBlockingOwnerCopy(data)) return true;
+  if (_isBlockingOwnerCopy(data, showId, filePath)) return true;
   if (!data || data.isCombinedReview !== true || data.isRoundupArticle === true) return false;
   if (data.wrongShow === true || data.wrongProduction === true) return false;
   // The caller DELETES on true: without the show's metadata the production
@@ -102,6 +128,11 @@ function _showMeta(showId) {
     } catch { /* shows.json unavailable: guards treat a missing show as unknown */ }
   }
   return _showsById.get(showId) || null;
+}
+
+// Test seam: seed the show table so unit tests need no core data on disk.
+function _setShowsForTest(shows) {
+  _showsById = shows ? new Map(shows.map((s) => [s.id, s])) : null;
 }
 
 // Shows a split file names as the article's other sections (BRO-4431): a
@@ -142,7 +173,7 @@ function buildUrlOwnershipIndex(reviewTextsDir, { force = false } = {}) {
       if (!_isOwnableUrl(data.url)) continue;
       const key = _normalizeUrl(data.url);
       if (!key) continue;
-      const entry = { showId, file: f, blocking: _isBlockingOwnerCopy(data), splitGroup: multiShowSplitGroup(data, showId), splitShows: _splitShows(data) };
+      const entry = { showId, file: f, blocking: _isBlockingOwnerCopy(data, showId, path.join(dir, f)), splitGroup: multiShowSplitGroup(data, showId), splitShows: _splitShows(data) };
       const arr = map.get(key);
       if (arr) arr.push(entry); else map.set(key, [entry]);
     }
@@ -207,7 +238,7 @@ function recordUrlOwner(url, showId, file, reviewTextsDir, record = null) {
   if (!_isOwnableUrl(url) || !_index || _index.dir !== reviewTextsDir) return;
   const key = _normalizeUrl(url);
   if (!key) return;
-  const entry = { showId, file, blocking: record ? _isBlockingOwnerCopy(record) : true, splitGroup: record ? multiShowSplitGroup(record, showId) : null, splitShows: record ? _splitShows(record) : null };
+  const entry = { showId, file, blocking: record ? _isBlockingOwnerCopy(record, showId, path.join(reviewTextsDir, showId, file)) : true, splitGroup: record ? multiShowSplitGroup(record, showId) : null, splitShows: record ? _splitShows(record) : null };
   const arr = _index.map.get(key);
   if (arr) arr.push(entry); else _index.map.set(key, [entry]);
 }
@@ -253,4 +284,5 @@ module.exports = {
   _isBlockingOwnerCopy,
   _isLiveSameShowCopy,
   _isOwnableUrl,
+  _setShowsForTest,
 };

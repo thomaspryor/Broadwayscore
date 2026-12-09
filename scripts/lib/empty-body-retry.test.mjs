@@ -146,6 +146,7 @@ test('an Unknown or empty-named record is named from the recovered page; a real 
   }
   assert.equal(bp(stub()), null);
   assert.equal(bp({ ...stub(), criticName: 'Unknown', criticNameManual: true }), null);
+  assert.equal(bp({ ...stub(), criticName: 'Unknown', _locked: true }), null);
   // A name in the show's cast or creative team is never the critic.
   const castShow = { ...show, creativeTeam: [{ name: 'Zachary Stewart', role: 'Director' }] };
   assert.equal(bp({ ...stub(), criticName: 'Unknown' }, castShow), null);
@@ -164,6 +165,19 @@ test('a sweep-recovered Unknown file is renamed to its critic', async t => {
   assert.equal(saved.criticName, 'Zachary Stewart');
   assert.equal(saved.criticEnrichedFrom, 'page-byline:text-retry-html');
   assert.match(saved.fullText, /brilliant play/);
+});
+
+test('the sweep never renames a manual or locked Unknown record', async t => {
+  for (const guard of [{ criticNameManual: true }, { _locked: true }]) {
+    const { root, read } = corpus(t, { 'example--unknown.json': { ...stub(), criticName: 'Unknown', ...guard } });
+    await retryEmptyBodyReviews({ root, shows: [show], isLeased: () => null, log: () => {},
+      fetchPage: async () => bylinePage() });
+    const dir = path.join(root, show.id);
+    assert.ok(!fs.existsSync(path.join(dir, 'example--zachary-stewart.json')), JSON.stringify(guard));
+    const kept = read('example--unknown.json');
+    assert.equal(kept.criticName, 'Unknown');
+    assert.equal(kept.criticEnrichedFrom, undefined);
+  }
 });
 
 test('the sweep never renames over an existing file, and a name given during the fetch wins', async t => {

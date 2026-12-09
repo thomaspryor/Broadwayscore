@@ -1664,73 +1664,6 @@ if os.environ.get('LOOSEENDS_GATE_DISABLE', '0') != '1':
     except Exception:
         pass  # fail-open — never let this gate crash the rest of the script
 
-# ─── Passive-offer gate (PASSIVEOFFER, BRO-6546, 2026-10-29) ────────────────
-# Owner screenshots: sessions ending "Say the word and I'll start the landing",
-# "Shall I build all of it now?", "Check out this PR". LOOSEENDS only reads a
-# SAFE TO ARCHIVE closing and the status gates only fire after edits, so an
-# offer under KEEP OPEN / ACTION NEEDED, or in a turn with no edits yet, slid
-# through. Landing, building and fixing what was asked are pre-authorized
-# (CLAUDE.md "Cloud sessions"); only a real owner call is asked, and that goes
-# in a DECISION NEEDED: block. Fires on ANY final message, once per chain.
-# Kill switch: PASSIVEOFFER_GATE_DISABLE=1.
-_PASSIVE_VERB = (r"(?:land|merge|deploy|ship|build|start|push|go ahead|proceed|fix|run|open|file|handle|"
-                 r"implement|continue|begin|kick off|do (?:it|that|this)|make (?:it|that|the change))")
-_PASSIVE_RE = re.compile(
-    r"\b(?:say the word|give me the (?:word|go[- ]ahead)"
-    r"|(?:want|would you like|do you want) me to " + _PASSIVE_VERB + r"\b"
-    r"|(?:shall|should) I(?: " + _PASSIVE_VERB + r"\b|\s*\?)"
-    r"|if you(?:['\u2019]d)? (?:want|like),? (?:I|we)(?:['\u2019]ll| will| can| could) "
-    r"|\bI could (?:also )?" + _PASSIVE_VERB + r"\b"
-    r"|\b(?:ping|message|ask|tell) me\b[^.!?\n]{0,80}(?:\band|,) I(?:['\u2019]ll| will) (?:look|check|run|take|handle|do|fix|verify|pick|review|dig|get|sort)\b"
-    r"|\b(?:let me know|reach out)\b[^.!?\n]{0,40}(?:\band|,) I(?:['\u2019]ll| will) (?:look|check|run|take|handle|do|fix|verify|pick|review|dig|get|sort|land|merge)\b"
-    r"|(?:check out|(?:take|have) a look at) (?:the|this|my) (?:PR|pull request)\b(?!\s+(?:branch|checks?|comments?|diff|description|number)))",
-    re.IGNORECASE)
-_PASSIVE_NEG_RE = re.compile(r"\b(?:no|not|never|without|nobody)\b|n['\u2019]t\b", re.IGNORECASE)
-# "I could land it" is an offer; "Once main settled I could land it, and I did"
-# or "I could open a card, but it is already tracked" is narration.
-_PASSIVE_NARRATION_BEFORE_RE = re.compile(r"\b(?:once|when|after|before|since|because|although|then)\b", re.IGNORECASE)
-_PASSIVE_NARRATION_AFTER_RE = re.compile(r"\b(?:and I did|but)\b", re.IGNORECASE)
-
-def _passive_offer(body):
-    """First offer in the body that is not negated earlier in its clause
-    ("you don't need to check out the PR"). Quoted and backticked spans are
-    dropped first, so citing a phrase is safe (as OWNERMERGE does)."""
-    body = re.sub(r'"[^"\n]*"|\u201c[^\u201d\n]*\u201d|\u2018[^\u2019\n]*\u2019|`[^`\n]+`'
-                  r"|(?<!\w)'[^'\n]{1,60}'(?!\w)", '', body)
-    for m in _PASSIVE_RE.finditer(body):
-        clause = re.split(r'[.;:!?,\n\u2014\u2013]', body[max(0, m.start() - 40):m.start()])[-1]
-        if _PASSIVE_NEG_RE.search(clause):
-            continue
-        if re.match(r'(?:ping|message|ask|tell) me|let me know|reach out', m.group(0), re.I) and re.search(
-                r'\b(?:(?:CI|reviewers?|bots?|they|the wake)\s+(?:(?:will|would|may|might)\s+)?|(?:it|monitor|land(?:\.yml)?|yml|(?:child |worker )?sessions?|runs?|jobs?|workflows?)\s+(?:will|would|may|might)\s+)$', clause, re.I):
-            continue  # a third party or a wake pinging me is narration, not an offer to the owner
-        if m.group(0).lower().startswith('i could'):
-            sent_before = re.split(r'[.!?\n]', body[max(0, m.start() - 80):m.start()])[-1]
-            sent_after = re.split(r'[.!?\n]', body[m.end():m.end() + 120])[0]
-            if _PASSIVE_NARRATION_BEFORE_RE.search(sent_before) or _PASSIVE_NARRATION_AFTER_RE.search(sent_after):
-                continue
-        return m, body
-    return None, body
-
-if os.environ.get('PASSIVEOFFER_GATE_DISABLE', '0') != '1':
-    try:
-        _po_text, _po_last = _closing()
-        # A real owner ask (DECISION NEEDED block, or a "You need to: <thing>"
-        # line such as the visual-approval tap) is not a passive offer.
-        if ('NO-VERIFY:' not in (_last_msg or '')
-                and not _owner_must_act(_po_text)
-                and not _ve_seen('PASSIVEOFFER')):
-            # The verdict token is dropped, its explanation is scanned:
-            # "ACTION NEEDED FROM YOU — say the word" is still an offer.
-            _po_body = '\n'.join(_VERDICT_TOKEN_RE.sub(' ', ln) for ln in _po_text.splitlines())
-            _po_m, _po_clean = _passive_offer(_po_body)
-            if _po_m:
-                _s = max(0, _po_m.start() - 40)
-                sys.stderr.write('   passive offer: "...%s..."\n' % re.sub(r'\s+', ' ', _po_clean[_s:_po_m.end() + 40]).strip())
-                _ve_block("PASSIVEOFFER")
-    except Exception:
-        pass  # fail-open — never let this gate crash the rest of the script
-
 # ─── Queued-not-fixed gate (QUEUEDNOTFIXED, BRO-8914, 2026-12-07) ───────────
 # Owner 2026-12-07: a reported problem is fixed in this session; a card is never the fix.
 # Blocks a closing that puts the fix on the board / in a queue, unless the owner must act or NO-VERIFY:.
@@ -1776,17 +1709,11 @@ if os.environ.get('QUEUEDNOTFIXED_GATE_DISABLE', '0') != '1':
     except Exception:
         pass  # fail-open — never let this gate crash the rest of the script
 
-# ─── Schedule-ask gate (SCHEDULEASK, BRO-7880, 2026-11-20) ──────────────────
-# Owner friction: sessions that want a check later end "ACTION NEEDED FROM YOU:
-# reply yes, schedule it" or ask the owner to approve a create_trigger prompt.
-# Asking the owner was also the cheapest way past WAKELESS (an owner ask needs no
-# wake). A NOT-BEFORE card (linear-brain.js create --dispatch --not-before) does
-# the same with no tap, so a closing that asks the owner to approve, allow, tap
-# or "yes" a schedule / trigger / reminder / check-in / wake is blocked, and
-# WAKELESS no longer counts it as an owner ask. Real DECISION NEEDED blocks
-# (money, irreversible, taste) do not name a schedule and still pass. Negated
-# mentions ("never ask the owner to approve a schedule") do not count.
-# Kill switch SCHEDULEASK_GATE_DISABLE=1. Fail-open.
+# ─── Schedule ask helper (for WAKELESS; the standalone gate was cut, BRO-8337) ──
+# A closing that asks the owner to approve, allow, tap or "yes" a schedule / trigger /
+# reminder / check-in / wake is not an owner ask, so it never excuses WAKELESS. A
+# NOT-BEFORE card (linear-brain.js create --dispatch --not-before) needs no tap.
+# Negated mentions ("never ask the owner to approve a schedule") do not count.
 _SCHED_NOUN = r"(?:schedul\w*|scheduled task|(?:create_)?trigger|send_later|reminder|check-?in|wake-?up|routine|cron)"
 _SCHEDULE_ASK_RE = re.compile(
     r"\b(?:approve|allow|tap|accept|confirm|authori[sz]e|ok(?:ay)?)\b[^.\n]{0,60}?\b" + _SCHED_NOUN + r"\b"
@@ -1812,17 +1739,6 @@ def _schedule_ask(text):
         if not _NEGATION_RE.search(clause) and not _NEGATION_RE.search(m.group(0)):
             return True
     return False
-
-if os.environ.get('SCHEDULEASK_GATE_DISABLE', '0') != '1':
-    try:
-        _sa_text, _sa_last = _closing()
-        if ('NO-VERIFY:' not in (_last_msg or '') and not _ve_seen('SCHEDULEASK')
-                and _schedule_ask(_sa_text + '\n' + _sa_last)):
-            _ve_block("SCHEDULEASK")
-    except SystemExit:
-        raise
-    except Exception:
-        pass
 
 # ─── Wake gate (WAKELESS, BRO-5881, 2026-10-22) ─────────────────────────────
 # Owner: sessions end "NOT SAFE TO EXIT — waiting on X" and never come back;
@@ -2975,18 +2891,8 @@ if [[ "$result" == "QUEUEDNOTFIXED" ]]; then
   echo "🛑 BLOCKED: this message puts a fix on the board or in a queue instead of doing it (quoted above). Owner rule 2026-12-07 (BRO-8914): when the owner reports a problem, or you find one, fixing it in THIS session is the task; a card tracks the fix, it is never the fix, and the board worker is not where owner-reported problems go. Do the fix now: claim the card (linear-session.js claim --issue=BRO-N), build, test, land, verify, then report. Only a real owner call (money, irreversible, real-person email, taste) is asked, as a DECISION NEEDED: block. If this session truly cannot do it (it needs the owner's Mac or a credential this container lacks), say which in a NO-VERIFY: line. Bypass: NO-VERIFY: <reason>." >&2
   exit 2
 fi
-if [[ "$result" == "PASSIVEOFFER" ]]; then
-  echo "🛑 BLOCKED: this message contains an offer to the owner (quoted above): \"say the word\", \"shall I\", \"want me to\", \"check out the PR\" (BRO-6546, owner 2026-10-29). The owner is not technical and never reviews or merges. In cloud, landing (\`land/<name>\`, CLOUD.md § Landing), building what was asked, fixing what you found, merging main into your branch and requesting the visual approval (\`node scripts/visual-approval.js request\`) are all pre-authorized: do the step now, then report what happened. Ask only a real owner call (money, an irreversible or destructive act, an email to a real person, product or taste): write it as a DECISION NEEDED: block with your recommendation and a default, and end ACTION NEEDED FROM YOU. Bypass: NO-VERIFY: <reason>." >&2
-  exit 2
-fi
-
 if [[ "$result" == "CLEARCLOSE" ]]; then
   echo "🛑 BLOCKED: the closing message is not clear enough for the owner, who reads only its end (BRO-5910, owner 2026-10-22). Rewrite the end of the message as: one or two plain sentences on what changed for them; Still running: <what, and what wakes you> (or Nothing is still running.); You need to: <the one thing> (or Nothing needed from you.); then one verdict: SAFE TO ARCHIVE — <why>, KEEP OPEN — <what is pending and what wakes you>, or ACTION NEEDED FROM YOU — <what they must do>. Keep card ids, commit hashes, file paths and code out of those last lines (they belong in the Linear comment). Bypass: NO-VERIFY: <reason>." >&2
-  exit 2
-fi
-
-if [[ "$result" == "SCHEDULEASK" ]]; then
-  echo "🛑 BLOCKED: your closing asks the owner to approve or say yes to a schedule (a scheduled task, trigger, reminder or check-in). Never do that: each one is a tap on the owner's phone (BRO-4236), and a check later needs no owner at all (BRO-7880). File a held card instead: node scripts/linear-brain.js create \"<title>\" --dispatch --priority 1 --not-before <ISO time, e.g. 2026-11-21T01:40:00Z> --notes \"<what to check, with a VERIFY: line>\" . Every board worker leaves it until that time and takes it after. Then say in plain words when the check will happen and end SAFE TO ARCHIVE (or KEEP OPEN if something in this turn is still running). For a wait inside this session, start a Bash with run_in_background: true or a Monitor. Bypass: NO-VERIFY: <reason>. Kill switch SCHEDULEASK_GATE_DISABLE=1." >&2
   exit 2
 fi
 

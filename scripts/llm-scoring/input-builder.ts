@@ -9,6 +9,7 @@ import { getOutletTier } from './config';
 
 // Import text quality functions - use require for JS module
 const textQuality = require('../lib/text-quality.js');
+const { isLegacyWebSearchOnly } = require('../lib/legacy-web-search');
 // Canonical opera discriminator — single source of truth shared with
 // classify-wrong-production.js and classify-wrong-show.js. Ship-check P1-C
 // (2026-05-17): previously this file inlined `review.type === 'opera'` and
@@ -146,7 +147,21 @@ function getTierName(tier: number): string {
  * For truncated/corrupted fullText: Adds aggregator context with caveat
  * For excerpt-only: Uses excerpts with appropriate framing
  */
-export function buildScoringInput(review: ReviewInputData): ScoringInput {
+/**
+ * BRO-9045: a legacy web-search row's excerpt fields were invented by that step
+ * (BRO-5081; 0 of 34 reachable pages contained them). getBestTextForScoring
+ * already ignores them (BRO-5318); the prompt context below reads the same
+ * fields separately, so blank them here once for every later read.
+ */
+export function withoutInventedExcerpts<T extends ReviewInputData>(review: T): T {
+  if (!isLegacyWebSearchOnly(review)) return review;
+  const copy: any = { ...review };
+  for (const { field } of textQuality.EXCERPT_FIELDS) copy[field] = null;
+  return copy as T;
+}
+
+export function buildScoringInput(rawReview: ReviewInputData): ScoringInput {
+  const review = withoutInventedExcerpts(rawReview);
   // Use text-quality module to find best text source
   const textResult = textQuality.getBestTextForScoring(review);
 
@@ -369,7 +384,8 @@ export function buildScoringInput(review: ReviewInputData): ScoringInput {
 /**
  * Build combined excerpts from multiple sources
  */
-export function combineExcerpts(review: ReviewInputData): string {
+export function combineExcerpts(rawReview: ReviewInputData): string {
+  const review = withoutInventedExcerpts(rawReview);
   const excerpts: string[] = [];
 
   if (review.showScoreExcerpt) excerpts.push(review.showScoreExcerpt);

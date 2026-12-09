@@ -27,7 +27,7 @@ const LONDON = 'Europe/London';
 
 // Publisher hostnames that are UK outlets without a UK ccTLD. Matched on the HOSTNAME only (equal or
 // subdomain), never on the whole URL, so nashuatelegraph.com / independent.com stay New York.
-const UK_HOSTNAMES = ['theguardian.com', 'whatsonstage.com', 'thetimes.com', 'ft.com', 'theartsdesk.com', 'broadwayworld.com/westend'];
+const UK_HOSTNAMES = ['theguardian.com', 'whatsonstage.com', 'thetimes.com', 'ft.com', 'theartsdesk.com', 'readaboutstuff.com', 'broadwayworld.com/westend'];
 const UK_TLD_RE = /\.(?:uk|london)$/i;
 
 function hostOf(url) {
@@ -87,8 +87,39 @@ function localDateString(instant, tz = NY) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
 
-/** Calendar date of a feed/page timestamp for the article at `url`. Returns null when unparseable. */
-function publishedStampToLocalDate(raw, url, { tz } = {}) {
+/**
+ * BRO-7565: every ISO stamp on a page that carries its own non-UTC offset ("2025-07-09T23:52:10-05:00"),
+ * as { ms, date }. WordPress prints the publish time this way in <time datetime> next to a UTC
+ * article:published_time / datePublished, so the page itself says which local day a UTC stamp fell on
+ * (a Minnesota post at 23:52 Central is 00:52 Eastern the next day). Pure.
+ */
+const OFFSET_STAMP_RE = /(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}(?::\d{2})?)(?:\.\d+)?([+-])(\d{2}):?(\d{2})/g;
+function pageOffsetStamps(html) {
+  const out = [];
+  if (typeof html !== 'string' || !html) return out;
+  for (const m of html.matchAll(OFFSET_STAMP_RE)) {
+    if (m[4] === '00' && m[5] === '00') continue; // +00:00 is UTC, not a local print
+    const t = m[2].length === 5 ? m[2] + ':00' : m[2];
+    const ms = Date.parse(`${m[1]}T${t}${m[3]}${m[4]}:${m[5]}`);
+    if (!Number.isNaN(ms)) out.push({ ms, date: m[1] });
+  }
+  return out;
+}
+
+/** The local date of the page's own offset stamp for the same instant (same second), or null; null when twins disagree. */
+function localTwinDate(utcMs, twins) {
+  if (!Array.isArray(twins) || !twins.length || !Number.isFinite(utcMs)) return null;
+  const dates = new Set(twins.filter((t) => Math.abs(t.ms - utcMs) < 1000).map((t) => t.date));
+  return dates.size === 1 ? [...dates][0] : null;
+}
+
+/**
+ * Calendar date of a feed/page timestamp for the article at `url`. Returns null when unparseable.
+ * `twins` (pageOffsetStamps(html)): when the page prints the same instant with its own offset, that local
+ * date beats any timezone guess.
+ */
+function publishedStampToLocalDate(raw, url, opts = {}) {
+  const tz = opts && opts.tz;
   if (raw == null) return null;
   // BRO-7565: a US publisher in the host map stamps in its own zone, so it beats a caller's market tz.
   const tzName = hostTz(url) || tz || tzForUrl(url);
@@ -102,9 +133,14 @@ function publishedStampToLocalDate(raw, url, { tz } = {}) {
     const zone = iso[3];
     if (!zone) return iso[1]; // zone-less: a local wall-clock stamp
     if (!/^(Z|[+-]00(?::?00)?)$/i.test(zone)) return iso[1]; // explicit local offset
-    if (/^0?0:00(?::00(?:\.0+)?)?$/.test(iso[2])) return iso[1]; // midnight UTC = a date-only value
     const hhmmss = iso[2].replace(/^(\d):/, '0$1:');
-    return localDateString(new Date(`${iso[1]}T${hhmmss.length === 5 ? hhmmss + ':00' : hhmmss}Z`), tzName);
+    const instant = new Date(`${iso[1]}T${hhmmss.length === 5 ? hhmmss + ':00' : hhmmss}Z`);
+    // The page printing this same instant with its own offset beats every guess, midnight included
+    // (a post scheduled for 8pm EDT is 00:00Z next day). Twins are read only here (may be a lazy getter).
+    const twin = localTwinDate(instant.getTime(), opts && opts.twins);
+    if (twin) return twin;
+    if (/^0?0:00(?::00(?:\.0+)?)?$/.test(iso[2])) return iso[1]; // midnight UTC = a date-only value
+    return localDateString(instant, tzName);
   }
   const parsed = new Date(s);
   if (Number.isNaN(parsed.getTime())) return null;
@@ -120,4 +156,4 @@ function localizeIsoStamp(raw, url, opts) {
   return publishedStampToLocalDate(raw, url, opts) || raw;
 }
 
-module.exports = { localDateString, publishedStampToLocalDate, localizeIsoStamp, tzForUrl, tzForMarket, tzForShow, NY, LONDON };
+module.exports = { localDateString, publishedStampToLocalDate, pageOffsetStamps, localTwinDate, localizeIsoStamp, tzForUrl, tzForMarket, tzForShow, NY, LONDON };

@@ -6,7 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 
 const require = createRequire(import.meta.url);
-const { fileForReview, loadShowTexts, findBadPullQuotes } = require('./audit-pull-quotes.js');
+const { fileForReview, loadShowTexts, findBadPullQuotes, classifyBadQuote } = require('./audit-pull-quotes.js');
 
 function writeShowTexts(dir, showId, files) {
   const showDir = path.join(dir, showId);
@@ -187,4 +187,40 @@ test('findBadPullQuotes reads the correct file\'s text through the outlet+critic
     const badQuotes = findBadPullQuotes(reviews, tmp);
     assert.deepEqual(badQuotes, []);
   });
+});
+
+// ONW 2026-12-08: a quote cut so it starts inside a quotation (its first
+// quote mark is a closing ”) read as broken on the site and no audit class caught it.
+test('classifyBadQuote flags a quote that starts inside a quotation', () => {
+  const { classifyBadQuote } = require('./audit-pull-quotes.js');
+  assert.equal(
+    classifyBadQuote('13” and “High School Musical.” The cast is terrific throughout the evening.', {}),
+    'starts-inside-quotation',
+  );
+  assert.equal(
+    classifyBadQuote('The cast of “13” is terrific throughout this charming evening.', {}),
+    null,
+  );
+  assert.equal(
+    classifyBadQuote('A charming, funny evening that earns every one of its laughs.', {}),
+    null,
+  );
+});
+
+// BRO-9060: the NYT quote "The Conversation does not entirely avoid that." pointed at a sentence it did not carry.
+test('classifyBadQuote flags a short sentence that ends on a bare "that"', () => {
+  const { classifyBadQuote } = require('./audit-pull-quotes.js');
+  assert.equal(classifyBadQuote('The Conversation does not entirely avoid that.', {}), 'dangling-reference');
+  assert.equal(classifyBadQuote('Baker deserves much thanks for that.', {}), 'dangling-reference');
+  for (const ok of [
+    'Opera does not get much better than that.',
+    'A gorgeous, funny, deeply felt night at the theater, and I would not miss it for anything in the world.',
+    'It is the best musical of the year. Nobody does it like that.',
+    'The cast is superb and the staging is thrilling throughout.',
+  ]) assert.equal(classifyBadQuote(ok, {}), null, ok);
+});
+
+test('BRO-9060 dangling heuristic: abbreviations still flagged, endorsement idioms not', () => {
+  assert.equal(classifyBadQuote('Mr. Baker deserves much thanks for that.'), 'dangling-reference');
+  for (const q of ['Hard to argue with that.', "I'd pay for that.", "I'll drink to that."]) assert.equal(classifyBadQuote(q), null, q);
 });

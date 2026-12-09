@@ -654,6 +654,12 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true } = {}) {
         console.error(`[watchdog] failed to post BLOCKED reason to Linear ${item.taskId}: ${e.message}`);
       }
     }
+    // BRO-3467: the same task blocked REPEATED_BLOCK_THRESHOLD times in a row on different
+    // jobs is not a one-off blocker; page instead of re-parking silently. Paged BEFORE the
+    // park row is written: a crash in between re-plans the task next sweep (the 24h
+    // cooldown dedupes) instead of losing the escalation for good.
+    const alert = core.repeatBlockAlert(item);
+    if (alert) pageOwner(alert);
     dispatchLedger.appendEntry({
       event: core.WATCHDOG_EVENTS.PARK, taskId: item.taskId, subject: item.subject,
       reason: `headless job ${item.jobId} blocked: ${item.reason || 'no reason given'}`,

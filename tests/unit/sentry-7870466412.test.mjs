@@ -13,3 +13,11 @@ test('fetch-layer "auth otp" 500 is not sent to Sentry (the caller reports it)',
 test('other raw auth 5xx still reach Sentry', () => {
   assert.equal(sentryWorthy('auth token', { message: 'boom', code: 'unexpected_failure', status: 500 }), true);
 });
+test('verify-code 5xx still reaches Sentry (no caller re-reports it, so it must not be suppressed)', () => {
+  assert.equal(sentryWorthy('auth verify', { message: 'boom', code: 'unexpected_failure', status: 500 }), true);
+});
+test('the caller that replaces the suppressed fetch-layer report still exists', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/contexts/AuthContext.tsx', import.meta.url), 'utf8');
+  assert.match(src, /reportUgcError\('auth\.email_send_code'/);
+});

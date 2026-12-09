@@ -129,6 +129,14 @@ test('playbillFallback emits the plan action (exit 3), says already-live (exit 0
   assert.equal(await playbillFallback({ title: 'Nope', shows: [], planOut: '/tmp/z.json', log: () => {}, deps: none }), 1);
   const notHtml = { ...deps, fetchPage: async () => ({ format: 'markdown', content: 'x' }) };
   assert.equal(await playbillFallback({ title: 'Primary Trust', shows: [], planOut: '/tmp/w.json', log: () => {}, deps: notHtml }), 1);
+  // A failed or empty download gives up cleanly (exit 1) and writes no plan.
+  const noWrite = () => { throw new Error('must not write a plan'); };
+  const throws = { ...deps, writeFile: noWrite, fetchPage: async () => { throw new Error('simulated fetch failure'); } };
+  const failLogs = [];
+  assert.equal(await playbillFallback({ title: 'Primary Trust', shows: [], planOut: '/tmp/v.json', log: (m) => failLogs.push(m), deps: throws }), 1);
+  assert.ok(failLogs.some((m) => /Playbill fetch failed: simulated fetch failure/.test(m)));
+  const empty = { ...deps, writeFile: noWrite, fetchPage: async () => null };
+  assert.equal(await playbillFallback({ title: 'Primary Trust', shows: [], planOut: '/tmp/u.json', log: () => {}, deps: empty }), 1);
 });
 
 // Review fixes (ship-check 2026-12-09).

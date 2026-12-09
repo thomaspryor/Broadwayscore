@@ -65,8 +65,8 @@ test('the merge run wires the switch and writes and clears modelStarDealUnknown'
   assert.match(src, /--opt=sourcedStarDeals=true/);
   assert.match(src, /comm\.modelStarDealUnknown = true/);
   assert.match(src, /: SOURCED_STAR_DEALS_LIVE;/);
-  // Off until the owner rules on BRO-5123 (it hides bars the site shows today).
-  assert.equal(SOURCED_STAR_DEALS_LIVE, false);
+  // On: the owner chose to hold unsourced star-deal estimates (BRO-5123, B).
+  assert.equal(SOURCED_STAR_DEALS_LIVE, true);
   const comm = { modelRecoupmentPct: [1, 2, 3], modelStarDealUnknown: true };
   clearStaleModelFields(comm);
   assert.equal('modelStarDealUnknown' in comm, false);

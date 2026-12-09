@@ -151,3 +151,28 @@ test('ordinary edits never read image sources', () => {
   });
   assert.deepEqual(result.problems, []);
 });
+
+// BRO-9060: a snapshot copy that lacks the field must not silently write oldValue null.
+test('snapshot review-texts copy: a missing field is refused, a present one and a git checkout are not', () => {
+  const act = [{ type: 'review-field-edit', file: 's/a.json', field: 'pullQuote', newValue: 'x' }];
+  const snap = completeActions(act, { loadData: shows, readReview: () => ({ criticName: 'A' }), snapshotTree: true });
+  assert.match(snap.problems[0], /snapshot \(not a git checkout\)/);
+  assert.deepEqual(completeActions(act, { loadData: shows, readReview: () => ({ pullQuote: 'old' }), snapshotTree: true }).problems, []);
+  const live = completeActions(act, { loadData: shows, readReview: () => ({ criticName: 'A' }), snapshotTree: false });
+  assert.deepEqual(live.problems, []);
+  assert.equal(live.actions[0].oldValue, null);
+  const explicit = completeActions([{ ...act[0], oldValue: null }], { loadData: shows, readReview: () => ({}), snapshotTree: true });
+  assert.deepEqual(explicit.problems, []);
+});
+
+// BRO-8983: a null oldValue read from a review-texts clone that could not be verified current is the stale-clone
+// failure (CI refused the plan). It must be refused at plan time; a field that really is absent in a verified clone is fine.
+test('review edit: empty field in an unverified clone is refused, in a verified clone it is allowed', () => {
+  const act = () => [{ type: 'review-field-edit', file: 'a-2026/x.json', field: 'llmPullQuote', newValue: 'A verdict line that is comfortably longer than thirty characters.' }];
+  const base = { loadData: shows, readReview: () => ({ criticName: 'X' }) };
+  const stale = completeActions(act(), { ...base, reviewCloneUnverified: () => true });
+  assert.match(stale.problems.join('\n'), /could not be verified current/);
+  const fresh = completeActions(act(), { ...base, reviewCloneUnverified: () => false });
+  assert.deepEqual(fresh.problems, []);
+  assert.equal(fresh.actions[0].oldValue, null);
+});

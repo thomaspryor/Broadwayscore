@@ -17,7 +17,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { calculateRecoupment, calculateLifetimeRecoupment, classifyShow } = require('./lib/recoupment-model');
+const { calculateRecoupment, calculateLifetimeRecoupment, classifyShow, STAR_LED_SHOWS, REVIEWED_NO_STAR, isUnreviewedStarPlay } = require('./lib/recoupment-model');
 const { createCommercialWriteGuard } = require('./lib/commercial-write-guard');
 const { classifyTier } = require('./lib/model-return-v2');
 const { clearStaleModelFields, applyShadowReturnFields, applyReturnedSoFarFields, RETURNED_SO_FAR_OPTS, SOURCED_STAR_DEALS_LIVE } = require('./lib/model-run-fields');
@@ -62,6 +62,14 @@ const SOURCED_STAR_DEALS = args.includes('--opt=sourcedStarDeals=true') ? true
 
 const showsData = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8'));
 const allShows = Object.values(showsData.shows);
+// BRO-9056: a typo in STAR_LED_SHOWS silently drops a star-deal hold; say so on every run.
+{
+  const keys = new Set(allShows.flatMap((s) => [s.slug, s.id]));
+  const unknown = Object.keys(STAR_LED_SHOWS).filter((slug) => !keys.has(slug));
+  if (unknown.length) console.warn(`WARNING: STAR_LED_SHOWS names ${unknown.length} slug(s) not in shows.json: ${unknown.join(', ')}`);
+  const unknownReviewed = [...REVIEWED_NO_STAR].filter((slug) => !keys.has(slug));
+  if (unknownReviewed.length) console.warn(`WARNING: REVIEWED_NO_STAR names ${unknownReviewed.length} slug(s) not in shows.json: ${unknownReviewed.join(', ')}`);
+}
 const grosses = JSON.parse(fs.readFileSync(GROSSES_PATH, 'utf8'));
 const commercial = loadCommercial();
 
@@ -97,6 +105,19 @@ function main() {
   for (const show of allShows) {
     if (show.slug) showBySlug[show.slug] = show;
     if (show.id) showBySlug[show.id] = show;
+  }
+
+  // BRO-9056: a playStar show nobody has reviewed for a star is held until
+  // someone does. Name every such show so the review happens. Same slug the
+  // model reads (show.slug || show.id), not the commercial key.
+  {
+    const unreviewed = Object.keys(commercial.shows).map((key) => {
+      const comm = commercial.shows[key];
+      const show = showBySlug[key] || showBySlug[comm.slug] || showBySlug[key.replace(/-\d{4}$/, '')];
+      return show && (show.slug || show.id);
+    }).filter((slug, i, all) => slug && all.indexOf(slug) === i
+      && isUnreviewedStarPlay(slug, classifyShow(showBySlug[slug])));
+    if (unreviewed.length) console.warn(`WARNING: ${unreviewed.length} short big-house play(s) held until reviewed for a star (add to STAR_LED_SHOWS or REVIEWED_NO_STAR): ${unreviewed.join(', ')}`);
   }
 
   const runOpts = {

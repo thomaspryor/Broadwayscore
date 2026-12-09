@@ -32,7 +32,9 @@ test('landed-low fires under the floor', () => {
 });
 
 test('cloud lane silent past the floor, or never seen, is a no-run breach', () => {
-  assert.ok(classes(h.codexLaneHealth({ ...healthy(), summaries: [sum(4)] })).includes('cloud:no-run'));
+  assert.ok(classes(h.codexLaneHealth({ ...healthy(), summaries: [sum(5)] })).includes('cloud:no-run'));
+  // One dropped 2h firing (a 4h gap) is not an outage (BRO-6134: 10-19 23:40..10-20 03:41 was healthy).
+  assert.ok(!classes(h.codexLaneHealth({ ...healthy(), summaries: [sum(4)] })).includes('cloud:no-run'));
   assert.ok(classes(h.codexLaneHealth({ ...healthy(), summaries: [sum(1, { slot: 3 })] })).includes('cloud:no-run'));
 });
 
@@ -108,4 +110,29 @@ test('cloud disk-low: the newest cloud summary stopped on disk (BRO-6304), judge
   assert.ok(!classes(h.codexLaneHealth({ ...healthy(), summaries: [sum(1), full(3), sum(5)] })).includes('cloud:disk-low'), 'cleared by the first healthy run');
   const quoted = { createdAt: iso(1), body: sum(1).body + '\n- Runner error mid-card (back to Todo): BRO-9 (title: fix disk of the lane, No space left on device)' };
   assert.ok(!classes(h.codexLaneHealth({ ...healthy(), summaries: [quoted, sum(3), sum(5)] })).includes('cloud:disk-low'));
+});
+
+test('landed-none judges a lane that is working now: E5 shape still breaches, a quiet lane is left to no-run (BRO-6134)', () => {
+  // E5: many Codex cards land on main (other lane) while the cloud lane's own summaries land nothing, runs fresh.
+  const e5 = h.codexLaneHealth({ ...healthy(), landed: landed(20), summaries: [sum(1, { landed: 'none' }), sum(3, { landed: 'none' }), sum(5, { landed: 'none' })] });
+  assert.ok(classes(e5).includes('cloud:landed-none'));
+  // Same summaries but the newest is 3.9h old: the lane went quiet, so this is not "working but landing nothing".
+  const quiet = h.codexLaneHealth({ ...healthy(), summaries: [sum(3.9, { landed: 'none' }), sum(4.2, { landed: 'none' }), sum(5, { landed: 'none' })] });
+  assert.ok(!classes(quiet).includes('cloud:landed-none'));
+});
+
+test('gha: a run in progress past the stand-down length is the lane working, whatever the finished runs before it did (BRO-6134)', () => {
+  const going = { startMs: ago(1), durationMin: null, conclusion: null }; // still running, 60 min in
+  const r = h.codexLaneHealth({ ...healthy(), ghRuns: [going, run(8, 3), run(13, 2)] });
+  assert.ok(!classes(r).includes('gha:stand-down'));
+  assert.equal(r.facts.ghaWorkingNow, true);
+  // Just started (under the stand-down length) proves nothing yet: the two finished stand-downs still count.
+  const justStarted = { startMs: NOW - 2 * 60_000, durationMin: null, conclusion: null };
+  assert.ok(classes(h.codexLaneHealth({ ...healthy(), ghRuns: [justStarted, run(8, 3), run(13, 2)] })).includes('gha:stand-down'));
+});
+
+test('gha: an in-progress newest run does not hide two finished failures (BRO-6134 ship-check)', () => {
+  const going = { startMs: ago(1), durationMin: null, conclusion: null };
+  const r = h.codexLaneHealth({ ...healthy(), ghRuns: [going, run(8, 30, 'failure'), run(13, 30, 'failure')] });
+  assert.ok(classes(r).includes('gha:failing'));
 });

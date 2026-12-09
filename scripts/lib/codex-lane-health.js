@@ -24,9 +24,10 @@ const HOUR = 3600_000;
 const FLOORS = Object.freeze({
   landedWindowH: 12,
   landedMin: 3,            // 30% of the ~10 landings a healthy 12h brings
-  cloudSilentH: 3.5,        // cloud lane fires every 2h; healthy gaps peaked at 3.0h (10-19..10-21)
+  cloudSilentH: 4.5,        // cloud lane fires every 2h; tolerate ONE dropped firing (healthy gap peaked at 4.0h, 10-19 23:40..10-20 03:41, BRO-6134)
   cloudLandWindowH: 6,     // cloud lane landed nothing in 6h while working 3+ cards (healthy 6h blocks never had zero)
   cloudLandMinWorked: 3,
+  cloudLandFreshH: 3,      // the newest run behind a landed-none judgment must be this recent
   ghaSilentH: 10,          // gha crons 01/06/11/16/21 (:13 UTC); GitHub drops the 16:13 slot most days, so healthy gaps reach 8.5h
   ghaStandDownMin: 6,      // a run that did work takes 100+ min; stand-downs take 2-3
   lockStaleH: 6,           // hard stop is 290 min; a lock older than 6h is a dead run's
@@ -142,7 +143,10 @@ function codexLaneHealth({ nowMs, landed = null, summaries = null, ghRuns = null
     }
     const win = cloud.filter((r) => nowMs - r.ms <= floors.cloudLandWindowH * HOUR);
     const worked = win.reduce((a, r) => a + r.worked, 0);
-    if (cloud.length && win.length >= 2 && worked >= floors.cloudLandMinWorked && win.every((r) => r.f.landed === 0)) {
+    // "Working but landing nothing" needs a lane that is working NOW: when its newest run is old the lane is
+    // quiet, which cloud:no-run judges (the 10-20 03:37 false alarm judged 4h-old runs, BRO-6134).
+    const activeNow = win.length > 0 && nowMs - win[0].ms <= floors.cloudLandFreshH * HOUR;
+    if (cloud.length && activeNow && win.length >= 2 && worked >= floors.cloudLandMinWorked && win.every((r) => r.f.landed === 0)) {
       breach('cloud', 'landed-none', `the cloud lane worked ${worked} card(s) in ${win.length} runs over ${floors.cloudLandWindowH}h and landed none`);
     }
   }
@@ -159,7 +163,12 @@ function codexLaneHealth({ nowMs, landed = null, summaries = null, ghRuns = null
         breach('gha', 'no-run', `no codex-runner.yml run for ${((nowMs - runs[0].startMs) / HOUR).toFixed(1)}h (cron 01/06/11/16/21 UTC)`);
       } else {
         const done = runs.filter((r) => r.conclusion).slice(0, 2);
-        if (done.length === 2 && done.every((r) => r.conclusion === 'success' && r.durationMin < floors.ghaStandDownMin)) {
+        // A newest run still going past the stand-down length is the lane working right now, whatever
+        // the two finished runs before it did (BRO-6134: the 10-20 00:17 run resumed work mid-stand-down).
+        const workingNow = !runs[0].conclusion && nowMs - runs[0].startMs >= floors.ghaStandDownMin * 60_000;
+        if (workingNow) facts.ghaWorkingNow = true;
+        // Only the stand-down verdict yields to it: two finished failures stay a failing lane until a run succeeds.
+        if (!workingNow && done.length === 2 && done.every((r) => r.conclusion === 'success' && r.durationMin < floors.ghaStandDownMin)) {
           // The run's own stand-down note says why (BRO-6139). Deliberate (the login may refresh during
           // the run, so the gha lane steps aside) only while the stored login's expiry is within one run
           // of that firing: E6 was this very stand-down stuck on for days by a gate that never cleared.

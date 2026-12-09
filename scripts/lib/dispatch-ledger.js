@@ -606,6 +606,13 @@ function wrapperCheckDisabled() {
 // AND bsc-reconcile, which re-dispatches with --force off the same cmux-only
 // verdict — one predicate rather than two hand-rolled copies (CLAUDE.md rule 15).
 //
+// launch.marker is either a wrapper cmd-file basename or, for a launch the
+// BRO-2885 seed-signature tie-breaker verified (its wrapper already gone), an
+// encoded `claude-seed:v1:<claudeStartMs>:<signature>` marker (BRO-9054). Both
+// are resolved by cmux-launch.makeSeedProcessProbe, so this predicate stays one
+// opaque-marker call; the encoded form matches only a claude that started
+// within seconds of the journaled instant, never a later same-seed session.
+//
 // Every "no" answer means "no positive evidence of life", never "proved dead":
 // no probe, no launch, a launch predating the `marker` field, a throwing probe,
 // or the kill switch all fall back to whatever the caller already believed.

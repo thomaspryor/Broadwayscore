@@ -554,6 +554,29 @@ describe('normalizeQuoteWrapping', () => {
     assert.strictEqual(normalizeQuoteWrapping('"Hello world\u201d'), 'Hello world');
   });
 
+  // 2026-12-09: 65 live pull quotes started "13\u201d ultimately..." because the opening mark of one quotation and the
+  // closing mark of another were stripped as if they wrapped the whole text.
+  test('keeps marks that belong to two different quotations', () => {
+    const curly = '\u201c13\u201d ultimately feels as pre-processed and formulaic as that money-churning Disney franchise \u201cHigh School Musical.\u201d';
+    assert.strictEqual(normalizeQuoteWrapping(curly), curly);
+    const straight = '"13" ultimately feels as formulaic as "High School Musical."';
+    assert.strictEqual(normalizeQuoteWrapping(straight), straight);
+  });
+
+  test('still strips a wrapping quote around a nested quotation', () => {
+    assert.strictEqual(normalizeQuoteWrapping('\u201cHe said \u201chi\u201d to me\u201d'), 'He said \u201chi\u201d to me');
+    assert.strictEqual(normalizeQuoteWrapping('"He said "hi" to me"'), 'He said "hi" to me');
+    assert.strictEqual(normalizeQuoteWrapping('\u201cIt\u2019s as if \u201c1984\u2019 the play reflects its society.\u201d'), 'It\u2019s as if \u201c1984\u2019 the play reflects its society.');
+    // A title ending in a digit still closes its quotation.
+    assert.strictEqual(normalizeQuoteWrapping('\u201cThe slickest version of "1776" ever!\u201d'), 'The slickest version of "1776" ever!');
+    assert.strictEqual(normalizeQuoteWrapping('\u201cHe said "hi" to me\u201d'), 'He said "hi" to me');
+  });
+
+  test('empty inner text keeps the old result', () => {
+    assert.strictEqual(normalizeQuoteWrapping('"'), '');
+    assert.strictEqual(normalizeQuoteWrapping('\u201c\u201d'), '');
+  });
+
   test('leaves unquoted text alone', () => {
     assert.strictEqual(normalizeQuoteWrapping('Hello world'), 'Hello world');
   });

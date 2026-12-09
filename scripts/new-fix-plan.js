@@ -26,6 +26,7 @@ const { applyDataEdit, dataEditAllowProblem } = require('./lib/data-edit-action'
 const { EXCERPT_FIELDS } = require('./lib/excerpt-fields');
 const { MAX_PLAN_ACTIONS } = require('./lib/pending-fix-limits');
 const { preflight, pickReviewTextsTree, pickCoreDataDir } = require('./lib/preflight-review-fix-plan');
+const { isReviewTextsCheckout } = require('./lib/review-texts-dir');
 const { refreshDataClone } = require('./lib/data-clone-refresh');
 
 const ROOT = path.join(__dirname, '..');
@@ -89,7 +90,7 @@ function typeChangeProblem(a) {
   return `${a.field} would change from ${from} to ${to}${hint}`;
 }
 
-function completeActions(actions, { loadData, readReview, loadImageSources = () =>
+function completeActions(actions, { loadData, readReview, reviewCloneUnverified = () => false, snapshotTree = false, loadImageSources = () =>
   JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'image-sources.json'), 'utf8')) }) {
   const problems = [];
   const reviewNow = new Map(); // `${file}|${field}` -> value after earlier edits
@@ -116,7 +117,13 @@ function completeActions(actions, { loadData, readReview, loadImageSources = () 
         else {
           const rec = readReview(a.file);
           if (!rec) { problems.push(`${where}: review file not found: ${a.file}`); return a; }
+          // BRO-9060: a plain snapshot of the review texts can lag the live repo; a field it lacks may hold a value
+          // there, and CI then rejects the plan on oldValue. Say so now instead of writing null.
+          if (snapshotTree && rec[a.field] == null) { problems.push(`${where}: ${a.file} has no ${a.field} in the local review-texts copy, which is a snapshot (not a git checkout) and may be stale; pass oldValue explicitly or use a git checkout of broadway-review-texts`); return a; }
           a.oldValue = rec[a.field] ?? null;
+          // A null read from a clone that could not be checked against origin is the stale-clone failure (BRO-8983):
+          // refuse it rather than write a plan CI will reject.
+          if (a.oldValue === null && reviewCloneUnverified()) { problems.push(`${where}: ${a.field} reads as empty in a review-texts clone that could not be verified current; refusing to write oldValue=null (re-run when the clone can fetch, or pass --force)`); return a; }
         }
       }
       const typeProblem = typeChangeProblem(a);
@@ -249,6 +256,16 @@ function main(argv) {
     else if (fresh.status === 'fast-forwarded') console.log(`core data clone fast-forwarded to origin/main`);
   }
   const reviewTextsDir = pickReviewTextsTree();
+  let reviewCloneUnverified = false;
+  // BRO-8983: the review-texts clone was never refreshed like core data above, so a plan read oldValue=null for a
+  // pull quote that had landed hours earlier and CI refused it. Same refresh, same refusal rules.
+  if (fs.existsSync(path.join(reviewTextsDir, '.git'))) {
+    const freshRt = refreshDataClone(ROOT, { dataRepo: reviewTextsDir, memoize: false });
+    if (freshRt.status === 'unsafe') { console.error(`REFUSED review texts clone ${reviewTextsDir} is behind origin and cannot be fast-forwarded: ${freshRt.detail}`); return 1; }
+    reviewCloneUnverified = freshRt.status === 'unknown';
+    if (freshRt.status === 'unknown') console.error(`warning: could not check ${reviewTextsDir} against origin (${freshRt.detail}); review oldValues may be stale`);
+    else if (freshRt.status === 'fast-forwarded') console.log('review texts clone fast-forwarded to origin/main');
+  }
   const cache = {};
   const loadData = (file) => (cache[file] ||= JSON.parse(fs.readFileSync(path.join(coreDataDir, file), 'utf8')));
   const readReview = (rel) => { try { return JSON.parse(fs.readFileSync(path.join(reviewTextsDir, rel), 'utf8')); } catch { return null; } };
@@ -263,14 +280,15 @@ function main(argv) {
       const show = String(a.file || '').replace(REVIEW_TEXTS_PREFIX, '').split('/')[0];
       if (!leases.has(show)) leases.set(show, routing.liveLease(show, ROOT));
       const rec = readReview(String(a.file || '').replace(REVIEW_TEXTS_PREFIX, ''));
-      const laneProblem = routing.laneHeldEditProblem({ ...a, file: String(a.file || '').replace(REVIEW_TEXTS_PREFIX, '') }, leases.get(show), { url: rec && rec.url });
+      const laneProblem = routing.laneHeldEditProblem({ ...a, file: String(a.file || '').replace(REVIEW_TEXTS_PREFIX, '') }, leases.get(show), { url: rec && rec.url, record: rec });
       if (!laneProblem) continue;
       console.error(`  ${laneProblem.level === 'refuse' ? 'REFUSED' : 'warning:'} ${a.file}:${a.field}: ${laneProblem.message}`);
       if (laneProblem.level === 'refuse') refused = true;
     }
     if (refused) return 1;
   }
-  const { actions, problems } = completeActions(raw, { loadData, readReview });
+  const snapshotTree = !fs.existsSync(path.join(reviewTextsDir, '.git'));
+  const { actions, problems } = completeActions(raw, { loadData, readReview, snapshotTree, reviewCloneUnverified: () => reviewCloneUnverified && !argv.includes("--force") });
   if (problems.length) { for (const p of problems) console.error(`  REFUSED ${p}`); return 1; }
 
   const plans = buildPlans(id, summary, actions, { risk: get('risk') || 'low' });

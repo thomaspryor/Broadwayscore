@@ -426,3 +426,19 @@ test('BRO-8084: a stored-truncated body is not quoted when a paywall prompt sits
   const whole = { ...file, fullText: body.replace('Subscribe to continue reading this review. ', '') };
   assert.ok(finalizePullQuote(whole, 'Some Show', 'open'));
 });
+
+// 2026-12-08 (Vulture / Hole!): the fullText fallback dropped a short sentence ("Musical??") and then joined its
+// neighbours as if adjacent, and opened inside a quoted program note ("Even worse.” What’s..."). Synthetic text, no
+// review prose.
+test('extractExcerptFromFullText never splices across a dropped sentence or starts inside a quotation', () => {
+  const { extractExcerptFromFullText } = require('../../scripts/rebuild-all-reviews.js');
+  const filler = 'The staging here is plain and the evening moves along at an even pace for most of its length. ';
+  const text = filler.repeat(2)
+    + 'The flyer said it best. “And still somehow, every big production is a brilliant and wonderful expense. Really?? Even worse.” What remains for a pair of broke and clever artists to do with so little money? '
+    + filler.repeat(3) + 'Leads are fine.';
+  const ex = extractExcerptFromFullText(text, 'Test Show');
+  assert.ok(ex, 'an excerpt is still produced');
+  const norm = (t) => t.replace(/\s+/g, ' ').trim();
+  assert.ok(norm(text).includes(norm(ex)), `excerpt must be a contiguous passage: ${ex}`);
+  assert.ok(!/^[^“”]*”/.test(ex), `excerpt must not open inside a quotation: ${ex}`);
+});

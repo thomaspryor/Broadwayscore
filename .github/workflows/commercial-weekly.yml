@@ -306,6 +306,7 @@ jobs:
         id: deep_research_mutator
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           ARGS="--all-tbd --queue"
           # Default 80 covers the typical Broadway scope (~102 shows, priority-

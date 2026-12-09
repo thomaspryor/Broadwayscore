@@ -21,8 +21,7 @@
 const { hasWikiMarkup } = require('./lib/wikitext-clean');
 const { isCastRole, isPlaceholderCreditName } = require('./lib/creative-roles');
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
-const { ibdbUrlRejectReason } = require('./lib/ibdb-year-guard');
-const { castDisjointFromBilling } = require('./lib/cast-billing-overlap');
+const { findWrongProductionShows } = require('./lib/wrong-production-show-check');
 const { isPlausibleShowScorePercent } = require('./lib/show-score-rating-scale'); // BRO-8960
 const fs = require('fs');
 const path = require('path');
@@ -489,11 +488,13 @@ function validateNoDuplicates(shows) {
 
   // Wrong-production IBDB links. A show opening 2006+ whose ibdbUrl id predates that era (or has no
   // id) points at an older run of the same title; its cast, dates and creative team are that run's
-  // (wanted-2022 listed a 1928 play's cast, reader report #1186). Advisory first (CLAUDE.md §19);
-  // writer-side guards (ibdb-year-guard.js) are the prevention, this is the net for data already in.
-  const badIbdb = shows.map(s => ({ s, why: ibdbUrlRejectReason(s, s.ibdbUrl) })).filter(x => x.why);
-  if (badIbdb.length > 0) warn(`${badIbdb.length} show(s) carry an ibdbUrl for a different/older production: ${badIbdb.slice(0, 8).map(x => `${x.s.id} (${x.why})`).join(', ')}`);
-  else ok('No ibdbUrl points at an older production');
+  // (wanted-2022 listed a 1928 play's cast, reader report #1186). Blocking since BRO-7302 (0 hits over
+  // a week of clean runs); writer-side guards (ibdb-year-guard.js) are the prevention, this is the net.
+  const { badIbdb, disjointCast } = findWrongProductionShows(shows);
+  // gate-arm-ok: node scripts/validate-data.js on live data/shows.json reports 0 ibdb/cast hits (BRO-7302, 2026-12-09)
+  // One error per show with the id in parentheses, so the discovery set-diff attributes each to its show.
+  for (const x of badIbdb) error(`Show "${x.show.title}" (${x.show.id}): ibdbUrl points at a different/older production (${x.why})`);
+  if (badIbdb.length === 0) ok('No ibdbUrl points at an older production');
   // Work identity (BRO-7429). A title is not a work: a row with no writers and no workKey beside a
   // same-title musical/play sibling that lists writers (the Galileo shape) is listed under the
   // sibling's Other Productions. Advisory first (CLAUDE.md §19), scoped to rows discovered on or after
@@ -510,9 +511,8 @@ function validateNoDuplicates(shows) {
     if (indistinct.length > 0) warn(`${indistinct.length} new show(s) cannot be told apart from a same-title musical/play (no writers, no workKey): ${indistinct.slice(0, 8).map(x => `${x.s.id} vs ${x.sib}`).join(', ')}. Add creativeTeam writers (cited), workKey or sameWorkAs.`);
     else ok('No new same-title row is indistinguishable from a different kind of work');
   }
-  const disjointCast = shows.filter(s => castDisjointFromBilling(s));
-  if (disjointCast.length > 0) warn(`${disjointCast.length} show(s) have a cast array with zero overlap with their Playbill castBilling (wrong-production cast): ${disjointCast.slice(0, 8).map(s => s.id).join(', ')}`);
-  else ok('Every cast array overlaps its Playbill billing');
+  for (const s of disjointCast) error(`Show "${s.title}" (${s.id}): cast array has zero overlap with its Playbill castBilling (wrong-production cast)`);
+  if (disjointCast.length === 0) ok('Every cast array overlaps its Playbill billing');
 
   // Market-specific slug validation
   const weShowsMissing = shows.filter(s => s.category === 'west-end' && !s.slug.includes('west-end'));
@@ -3524,6 +3524,22 @@ function validateTourSweepPending(shows = []) {
   if (pending === 0) ok('No tour reviews waiting to move to a tour entry');
 }
 
+/**
+ * Closed tours must carry a closingDate and have no stop ahead (BRO-4939: Mincemeat was closed with
+ * no date while it still had stops). Warning only (new check lands advisory first).
+ */
+function validateTourClosureInvariants(shows = []) {
+  let schedules = {};
+  let schedulesOk = true;
+  try { schedules = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'tour-schedules.json'), 'utf8')).tours || {}; } catch { schedules = {}; schedulesOk = false; warn('tour-schedules.json unreadable: only the closingDate half of the tour closure check ran'); }
+  const { tourClosureProblems } = require('./lib/tour-closure-guards');
+  const today = new Date().toISOString().slice(0, 10);
+  const { noClosingDate, futureStops } = tourClosureProblems(shows || [], schedules, today);
+  for (const id of noClosingDate) warn(`Tour "${id}" is status=closed with no closingDate: some job closed it without dating the close. Reopen it or set closingDate.`);
+  for (const f of futureStops) warn(`Tour "${f.id}" is status=closed but data/tour-schedules.json has a stop ending ${f.lastEnd} (after today): it is probably still running.`);
+  if (schedulesOk && !noClosingDate.length && !futureStops.length) ok('Closed tours all carry a closingDate and have no stops ahead');
+}
+
 function validateTourReviewContamination(shows = []) {
   info('Checking for unflagged tour/regional review contamination...');
 
@@ -5901,6 +5917,7 @@ function runValidation() {
   validateTourReviewContamination(shows);
   console.log('');
   validateTourSweepPending(shows);
+  validateTourClosureInvariants(shows);
   console.log('');
   validateCrossMarketSourceFiles();
   console.log('');

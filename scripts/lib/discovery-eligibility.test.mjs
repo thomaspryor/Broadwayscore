@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { isClosedShowEligibleForBatchDiscovery, REGIONAL_RETRY_WINDOW_DAYS } = require('./discovery-eligibility.js');
+const { isClosedShowEligibleForBatchDiscovery, REGIONAL_RETRY_WINDOW_DAYS, BROADWAY_RETRY_WINDOW_DAYS } = require('./discovery-eligibility.js');
 
 const NOW = new Date('2026-08-15T12:00:00Z').getTime();
 
@@ -12,9 +12,18 @@ test('open show → always eligible regardless of category', () => {
   assert.equal(isClosedShowEligibleForBatchDiscovery({ status: 'open', category: 'regional' }, NOW), true);
 });
 
-test('closed non-regional show → excluded', () => {
-  assert.equal(isClosedShowEligibleForBatchDiscovery({ status: 'closed', category: 'broadway' }, NOW), false);
+test('closed off-broadway and west-end shows → excluded', () => {
   assert.equal(isClosedShowEligibleForBatchDiscovery({ status: 'closed', category: 'off-broadway' }, NOW), false);
+  assert.equal(isClosedShowEligibleForBatchDiscovery({ status: 'closed', category: 'west-end', closingDate: '2026-08-01' }, NOW), false);
+});
+
+// BRO-6463 (owner decision 2026-11-30): Broadway gets the same bounded post-close window.
+test('closed broadway show inside the window → eligible; past it → excluded; undated → excluded', () => {
+  const ago = (d) => new Date(NOW - d * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  assert.equal(isClosedShowEligibleForBatchDiscovery({ status: 'closed', category: 'broadway', closingDate: ago(BROADWAY_RETRY_WINDOW_DAYS - 1) }, NOW), true);
+  assert.equal(isClosedShowEligibleForBatchDiscovery({ status: 'closed', category: 'broadway', closingDate: ago(BROADWAY_RETRY_WINDOW_DAYS + 1) }, NOW), false);
+  assert.equal(isClosedShowEligibleForBatchDiscovery({ status: 'closed', category: 'broadway' }, NOW), false, 'cannot date it: no endless retry');
+  assert.equal(isClosedShowEligibleForBatchDiscovery({ status: 'closed', category: 'broadway', closingDate: 'not-a-date' }, NOW), false);
 });
 
 test('closed regional show within retry window → eligible', () => {

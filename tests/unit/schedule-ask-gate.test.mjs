@@ -1,6 +1,4 @@
-// BRO-7880 SCHEDULEASK: a closing that asks the owner to approve or "yes" a
-// schedule is blocked (a NOT-BEFORE card needs no tap), and such an ask no
-// longer satisfies WAKELESS. Real DECISION NEEDED blocks still pass.
+// BRO-7880: a schedule ask no longer satisfies WAKELESS (the SCHEDULEASK gate itself was cut, BRO-8337). Real DECISION NEEDED blocks still pass.
 // End-to-end runs of the real .claude/hooks/verify-edits.sh. Closings 1 and 3
 // are taken from the parent session of BRO-7880 (session_01RUGH9pQDbF8D9VevmMzP6j,
 // 2026-11-20), which ended "ACTION NEEDED FROM YOU: reply yes, schedule it".
@@ -34,7 +32,6 @@ function runHook(closing, extra = [], env = {}) {
   fs.rmSync(dir, { recursive: true, force: true });
   return { status: r.status, stderr: r.stderr || '' };
 }
-const SCHED = /asks the owner to approve or say yes to a schedule/;
 const WAKELESS = /nothing will wake it to check/;
 
 const ASKS = [
@@ -44,34 +41,14 @@ const ASKS = [
   'Still running: nothing.\nYou need to: tap Allow on the create_trigger prompt so the check runs tonight.\n\nKEEP OPEN — waiting on your approval of the trigger.',
   'Want me to set up a reminder for tomorrow?\n\nACTION NEEDED FROM YOU — say yes to the wake-up.',
 ];
-for (const [i, c] of ASKS.entries()) {
-  test(`a schedule ask is blocked (${i + 1})`, () => {
-    const r = runHook(c);
-    assert.equal(r.status, 2, r.stderr);
-    assert.match(r.stderr, SCHED);
-    assert.match(r.stderr, /--not-before/);
-  });
-}
 
-test('the kill switch and NO-VERIFY let it through this gate', () => {
-  assert.doesNotMatch(runHook(ASKS[0], [], { SCHEDULEASK_GATE_DISABLE: '1' }).stderr, SCHED);
-  assert.doesNotMatch(runHook(`${ASKS[0]}\nNO-VERIFY: owner asked for this routine in this message`).stderr, SCHED);
+// BRO-8337: the standalone SCHEDULEASK and PASSIVEOFFER Stop gates were cut (WAKELESS keeps
+// _schedule_ask so a schedule ask still is not an owner ask). Guard: they must not return silently.
+test('the cut gates are not in the hook any more', () => {
+  const src = fs.readFileSync(HOOK, 'utf8');
+  assert.doesNotMatch(src, /PASSIVEOFFER|SCHEDULEASK/);
+  assert.match(src, /_schedule_ask\(/);
 });
-
-const PASSES = [
-  // Real (BRO-7880 parent, 2026-11-20T03:46Z): a report that QUOTES the old ask is not an ask.
-  'Each change has to be run against real past sessions:\n\n1. Scheduling fix: replay real past sessions. This session\'s "reply yes to schedule it" must now be blocked. A real money question must still go through to you.\n\nNothing needed from you.\n\nKEEP OPEN: waiting on the two workers; background watchers wake this session when either reports back.',
-  // A real money/taste decision.
-  'The new lane would cost about $40 a night in scraping.\n\nDECISION NEEDED: turn on the paid fetch fallback for West End press nights?\nWhy this is your call: it spends money every night.\nOption A — turn it on: catches 3 more reviews a night / about $40 a night.\nOption B — leave it off: free / misses those reviews.\nMy recommendation: A because the reviews are the product.\nDefault: stays off.\n\nACTION NEEDED FROM YOU — pick A or B.',
-  // Describing the rule is not an ask.
-  'Filed a held card for the audit; a board worker takes it after 01:40 UTC tomorrow. I did not ask you to approve a schedule.\n\nNothing is still running.\nNothing needed from you.\n\nSAFE TO ARCHIVE — the check is on the board.',
-  'Never ask the owner to approve a schedule; the hook text now says so.\n\nNothing is still running.\nNothing needed from you.\n\nSAFE TO ARCHIVE — landed and verified.',
-];
-for (const [i, c] of PASSES.entries()) {
-  test(`not a schedule ask (${i + 1})`, () => {
-    assert.doesNotMatch(runHook(c).stderr, SCHED);
-  });
-}
 
 test('KEEP OPEN with a live background wait passes WAKELESS and SCHEDULEASK', () => {
   const live = [
@@ -79,13 +56,12 @@ test('KEEP OPEN with a live background wait passes WAKELESS and SCHEDULEASK', ()
     toolRes('b1', 'Command running in background with ID: bx1. Output is being written to: /tmp/x', 1),
   ];
   const r = runHook('The change is landing.\n\nStill running: the land run, a background wait wakes me when it ends.\nNothing needed from you.\n\nKEEP OPEN — waiting on the land run; the background wait wakes this session.', live);
-  assert.doesNotMatch(r.stderr, SCHED);
   assert.doesNotMatch(r.stderr, WAKELESS);
 });
 
 test('a schedule ask no longer counts as an owner ask for WAKELESS', () => {
-  // With SCHEDULEASK off, the old shape (KEEP OPEN + "You need to: approve the trigger", nothing armed) must hit WAKELESS.
-  const r = runHook(ASKS[2], [], { SCHEDULEASK_GATE_DISABLE: '1' });
+  // The old shape (KEEP OPEN + "You need to: approve the trigger", nothing armed) must hit WAKELESS.
+  const r = runHook(ASKS[2]);
   assert.equal(r.status, 2, r.stderr);
   assert.match(r.stderr, WAKELESS);
 });

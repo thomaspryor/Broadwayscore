@@ -12,6 +12,7 @@ on:
       - 'scripts/owner-voice-capture.js' # BRO-9032: scripts/lib/owner-voice.test.mjs covers it
       - 'scripts/owner-voice-sink.js' # BRO-9032: scripts/lib/owner-voice.test.mjs covers it
       - 'scripts/call-sheet-rows.js' # BRO-8681: scripts/call-sheet-rows.test.mjs covers it
+      - 'scripts/check-orphan-clusters-researched.js' # BRO-7959: scripts/check-orphan-clusters-researched.test.mjs covers it
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
       - 'scripts/check-prod-deploy.js'
       - 'scripts/check-404-watch.js' # BRO-7236: scripts/check-404-watch.test.mjs covers it
@@ -132,6 +133,7 @@ on:
       - 'scripts/lane-preembargo-spend-check.js'
       - 'scripts/press-night-record.js'
       - 'scripts/press-night-watchdog-replay.js'
+      - 'scripts/press-night-watchdog.js'
       - '.github/workflows/opening-night-lane-live.yml'
       - '.github/actions/read-lane-only-vars/**'
       # BRO-6886: tests/unit/press-night-scoring-dispatch.test.mjs and
@@ -188,6 +190,7 @@ on:
       - 'scripts/spend-effect-check.test.js'
       - 'scripts/spend-effect-check.js'
       - 'scripts/aeo-visibility.test.js'
+      - 'scripts/file-add-show-plan-card.js' # BRO-9062: tests/unit/add-requested-show-workflow-exit3.test.mjs
       # BRO-5542: scripts/lib/owner-copy-no-claude.test.mjs requires it (fix-card text check).
       - 'scripts/file-ugc-fix-card.js'
       # BRO-6377: scripts/lib/social-report.test.mjs requires ../social-autopost/run.js
@@ -232,6 +235,9 @@ on:
       - 'scripts/audit-approved-fix-drift.js'
       - 'scripts/audit-aggregator-health.js' # BRO-6098: audit-aggregator-health.test.mjs
       - 'scripts/audit-review-crossmodel.js' # BRO-6018: scripts/audit-review-crossmodel.test.mjs covers it
+      - 'scripts/audit-pull-quote-too-long.js' # BRO-8678: tests/unit/audit-pull-quote-too-long.test.mjs
+      - 'scripts/audit-undated-reviews.js' # BRO-4799: tests/unit/audit-undated-reviews.test.mjs
+      - 'scripts/check-dmarc-policy.js' # BRO-2593: tests/unit/dmarc-reject.test.mjs
       - 'scripts/audit-provider-retirements.js' # BRO-7342: provider-deprecations.test.mjs
       - 'scripts/audit-actions-volume.js' # BRO-8913: actions-volume-budget.test.mjs
       - 'scripts/audit-artsdesk-banner.js'
@@ -408,6 +414,8 @@ on:
       - 'scripts/send-welcome-emails.js'
       - 'scripts/test-fixtures/stub-autonomous-email-io.cjs'
       - 'scripts/test-fixtures/stub-fetch-resend.cjs'
+      # BRO-9023: stale --unknown stub cleanup CLI, required by scripts/lib/stub-rename-recreate.test.mjs.
+      - 'scripts/cleanup-renamed-unknown-stubs.js'
       # BRO-5325: multi-show column section copier; its colocated CLI test runs on fixtures.
       - 'scripts/copy-multishow-section.js'
       # BRO-6650: lane code freeze CLI (land.yml advisory step), spawned by tests/unit/lane-code-freeze.test.mjs.
@@ -4134,21 +4142,6 @@ jobs:
         # Heuristic, non-blocking — always exits 0 (see script header for
         # why). Exempt a file with # hygiene-errexit-guard-ok: <reason>.
         run: node scripts/audit-errexit-unguarded-substitution.js
-
-      - name: Audit — same-job CLEAR_BREADCRUMBS coverage (advisory)
-        if: always() && steps.deps.outcome == 'success'
-        # BRO-250 / Notion 3b9637c5: catches a script that force:true-clears a
-        # PROTECTED_FIELDS field in a job that also calls push-review-texts
-        # LATER, with no scripts/lib/review-write-guard.js CLEAR_BREADCRUMBS
-        # entry for it — the restore step reads committed HEAD (checked out
-        # before the clearing script ran) and resurrects the field it just
-        # cleared. Same bug class fixed reactively 3 times already (#97
-        # staleScoredBeforeOpening, #1237 fullTextWrongAuthor, #1259
-        # stuckRescoreCleared), each caught only by a human noticing symptoms
-        # months later. Heuristic, non-blocking — always exits 0 (see script
-        # header for why). Exempt a workflow with
-        # # breadcrumb-coverage-ok: <reason>.
-        run: node scripts/audit-same-job-breadcrumb-coverage.js
 
       - name: Audit — push-with-retry.sh budget undersizing (advisory; job-timeout flag HARD, BRO-2322)
         if: always() && steps.deps.outcome == 'success'
