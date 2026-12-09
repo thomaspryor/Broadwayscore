@@ -28,11 +28,13 @@ const REPLAY = ['the-heart-off-broadway-2026', 'in-the-heights-off-broadway-2026
 // land.js runs every changed *.test.mjs, so the cron-dependent checks skip
 // until a day of gap-audit runs has had the change.
 const PENDING = Date.now() < Date.parse('2026-11-01T12:00:00Z')
-  ? 'waits for a day of gap-audit runs with the BRO-6687 changes' : (fs.existsSync(path.join(ROOT, 'data', 'audit', 'show-review-gap.json')) ? false : 'data/audit/show-review-gap.json absent (slim job checkout, BRO-8113)');
+  ? 'waits for a day of gap-audit runs with the BRO-6687 changes' : false;
+// Only the first test reads the gap audit, which a slim job checkout (BRO-8113) does not carry.
+const GAP_AUDIT_ABSENT = PENDING || (fs.existsSync(path.join(ROOT, 'data', 'audit', 'show-review-gap.json')) ? false : 'data/audit/show-review-gap.json absent (slim job checkout, BRO-8113)');
 
 const readJson = (...p) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), 'utf8'));
 
-test('every replayed opening grades PASS: each cited review is live or legitimately excluded', { skip: PENDING }, () => {
+test('every replayed opening grades PASS: each cited review is live or legitimately excluded', { skip: GAP_AUDIT_ABSENT }, () => {
   const audit = readJson('data', 'audit', 'show-review-gap.json');
   const reviews = readJson('data', 'reviews.json').reviews || [];
   const rows = new Map((audit.results || []).map((r) => [r.showId, r]));

@@ -1114,10 +1114,18 @@ test('BRO-8113: the slim estimate stays under the 700 MB card bar, and every exc
   assert.ok(r.SLIM_WORKTREE_BYTES < 700e6, `slim estimate ${(r.SLIM_WORKTREE_BYTES / 1e6).toFixed(0)} MB`);
   const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
   const tracked = spawnSync('git', ['ls-files'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
-  if (tracked.status !== 0) return; // not a git checkout (a source tarball)
+  if (!fs.existsSync(join(root, '.git'))) return; // not a git checkout (a source tarball)
+  assert.equal(tracked.status, 0, 'git ls-files failed');
   const files = tracked.stdout.split('\n');
   for (const d of r.SLIM_EXCLUDED_DIRS) assert.ok(files.some((f) => f.startsWith(`${d}/`)), `no tracked file under excluded dir ${d}`);
   for (const f of [...r.SLIM_EXCLUDED_FILES, ...r.SLIM_EXCLUDED_CI_FILES]) assert.ok(files.includes(f), `excluded file ${f} is not tracked`);
+});
+
+test('BRO-8113: the slim tree keeps what jobs read (brand-kit logos) and a job commit never stages the excluded CI ledgers', () => {
+  const all = [...r.SLIM_EXCLUDED_DIRS, ...r.SLIM_EXCLUDED_FILES, ...r.SLIM_EXCLUDED_CI_FILES];
+  assert.ok(!all.some((p) => 'public/brand-kit/logos/x.png'.startsWith(p) || p.startsWith('public/brand-kit/logos')), 'social-autopost renders the logos');
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'scripts/codex/daily-runner.js'), 'utf8');
+  assert.match(src, /reset', '-q', '--', \.\.\.R\.SLIM_EXCLUDED_CI_FILES/);
 });
 
 test('worktreeSummaryLine prints the measured size and its share of a full tree', () => {

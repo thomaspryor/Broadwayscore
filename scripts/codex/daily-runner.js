@@ -656,6 +656,8 @@ const CHECK_BINARY_LINES = 1000; // a binary file is never "small"
 /** Commit Codex's working-tree changes (message: a --pr landing's own). -> { hasDiff, blocked } */
 function commitAttempt(card, attempt, message = null) {
   git(['add', '-A', '--sparse']); // --sparse: a card that adds a file under a slim tree's excluded dir still commits it. node_modules is a gitignored symlink; naming it in a pathspec makes git add fail
+  // A slim tree lacks the CI-only ledgers; a script a job ran may have re-created one as a few rows, which would land as a mass deletion of the real file.
+  if (R.isSlimTree(WT)) { try { git(['reset', '-q', '--', ...R.SLIM_EXCLUDED_CI_FILES]); } catch { /* nothing staged there */ } }
   const names = git(['diff', '--cached', '--name-only', '--no-renames']).split('\n').filter(Boolean);
   if (!names.length) return { hasDiff: git(['rev-list', '--count', 'origin/main..HEAD']) !== '0', blocked: null };
   if (names.some((n) => n.startsWith('.github/workflows/'))) return { hasDiff: true, blocked: 'Codex edited .github/workflows/**, which the runner never lands' };
