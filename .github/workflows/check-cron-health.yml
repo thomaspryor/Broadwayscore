@@ -764,7 +764,9 @@ jobs:
           SLOW_RUNS=""
 
           for i in $(seq 0 $((COUNT - 1))); do
-            CREATED=$(echo "$RUNS" | jq -r ".[$i].createdAt")
+            # BRO-8812: measure from startedAt (run_started_at), not createdAt: createdAt is queue time
+            # too, and a backlog behind the deploy concurrency group read as a 24 min "deploy".
+            CREATED=$(echo "$RUNS" | jq -r ".[$i].startedAt // .[$i].createdAt")
             UPDATED=$(echo "$RUNS" | jq -r ".[$i].updatedAt")
             RUN_ID=$(echo "$RUNS" | jq -r ".[$i].databaseId")
 

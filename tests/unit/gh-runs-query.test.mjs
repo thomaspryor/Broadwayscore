@@ -344,3 +344,27 @@ test("vercel-deploy's inlined copy stays equivalent to the helper", () => {
     'the inline copy still contains a bare sort_by(.createdAt) | reverse',
   );
 });
+
+// BRO-8812: the deploy-duration step in check-cron-health.yml reported ~24 min "deploys" because it
+// measured created_at..updated_at, and created_at is queue time (runs wait on the deploy concurrency
+// group). The helper now projects startedAt (run_started_at) and the step must start from it.
+test('helper projects startedAt from run_started_at, falling back to created_at', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gh-runs-started-'));
+  try {
+    const payload = JSON.stringify({ workflow_runs: [
+      { id: 1, created_at: '2026-12-01T10:00:00Z', run_started_at: '2026-12-01T10:30:00Z', updated_at: '2026-12-01T10:44:00Z', conclusion: 'success', status: 'completed' },
+      { id: 2, created_at: '2026-12-01T09:00:00Z', updated_at: '2026-12-01T09:10:00Z', conclusion: 'success', status: 'completed' },
+    ] });
+    const jq = fs.readFileSync(HELPER, 'utf8').match(/^GH_RUNS_JQ='(.*)'$/m)[1];
+    const out = execFileSync('jq', ['-c', jq], { input: payload, encoding: 'utf8' });
+    const byId = Object.fromEntries(JSON.parse(out).map((r) => [r.databaseId, r]));
+    assert.equal(byId[1].startedAt, '2026-12-01T10:30:00Z');
+    assert.equal(byId[2].startedAt, '2026-12-01T09:00:00Z', 'no run_started_at falls back to created_at');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('check-cron-health deploy-duration step starts its clock at startedAt, not createdAt', () => {
+  const yml = fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/check-cron-health.yml'), 'utf8');
+  const step = yml.split('- name: Check deploy duration regression')[1].split(/\n      - name: /)[0];
+  assert.match(step, /CREATED=\$\(echo "\$RUNS" \| jq -r "\.\[\$i\]\.startedAt/, 'duration must start from startedAt');
+});

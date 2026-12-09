@@ -14,6 +14,10 @@
 #
 #     databaseId  headSha  createdAt  updatedAt  conclusion  status
 #
+# plus startedAt (BRO-8812): .run_started_at (falls back to created_at). createdAt is when the run
+# was QUEUED, so createdAt..updatedAt includes time waiting on a concurrency group; a duration
+# check must start from startedAt or it reports queue backlog as deploy slowness.
+#
 # Emitting raw REST keys (.id/.head_sha/.created_at) instead would silently blank every
 # downstream `.createdAt` and make check-cron-health report "No successful runs found at all!"
 # for every cron it watches.
@@ -32,7 +36,7 @@
 #      wherever lexical comparison happens to put it, matching sortRunsNewestFirst()
 #      in scripts/health-check.js. Without this a null date sorts ahead of real ones
 #      under `sort_by | reverse` and becomes the "newest" run.
-GH_RUNS_JQ='[.workflow_runs[] | {databaseId: .id, headSha: .head_sha, createdAt: .created_at, updatedAt: .updated_at, conclusion: .conclusion, status: .status, displayTitle: .display_title}] | sort_by(if (.createdAt | type) == "string" and (.createdAt | test("^[0-9]{4}-")) then .createdAt else "" end) | reverse'
+GH_RUNS_JQ='[.workflow_runs[] | {databaseId: .id, headSha: .head_sha, createdAt: .created_at, updatedAt: .updated_at, startedAt: (.run_started_at // .created_at), conclusion: .conclusion, status: .status, displayTitle: .display_title}] | sort_by(if (.createdAt | type) == "string" and (.createdAt | test("^[0-9]{4}-")) then .createdAt else "" end) | reverse'
 
 # gh_runs_query <repo> <workflow-file> <per-page> [key=value ...]
 #
