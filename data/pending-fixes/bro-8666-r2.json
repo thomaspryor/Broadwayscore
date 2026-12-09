@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8666-r2",
   "planId": "8ab4b196-d17f-46a8-abc6-2f87d7eae84d",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-08T23:50:58.226Z",
   "submitter": {
     "name": null,
@@ -95,5 +95,44 @@
         "description": "shows.json: cinderella-west-end-2026.closingDateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T00:04:33.098Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixRejectedIds updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixId updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixUrl updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ticketLinks updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for cinderella-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
