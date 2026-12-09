@@ -67,6 +67,17 @@ const REPEATED_BLOCK_THRESHOLD = 3;
 // blocker plus one fresh block must not page as "3 in a row").
 const REPEATED_BLOCK_WINDOW_MS = 14 * 24 * 3600 * 1000;
 
+// BRO-3467: the owner alert for an escalating jobBlocked item, or null. Pure so a
+// test pins the wiring (watchdog-repeat-block key, only when escalate is set).
+function repeatBlockAlert(item) {
+  if (!item || !item.escalate) return null;
+  return {
+    conditionKey: `watchdog-repeat-block:${item.taskId}`,
+    title: `${item.taskId} blocked ${item.consecutiveBlocks} headless jobs in a row`,
+    description: `Watchdog: "${item.subject}" ended ${item.consecutiveBlocks} consecutive headless jobs as blocked (latest: ${item.reason || 'no reason given'}). Re-dispatching will not help until the blocker itself is fixed.`,
+  };
+}
+
 const WATCHDOG_EVENTS = Object.freeze({
   REDISPATCH: 'watchdog-redispatch',
   PARK: 'watchdog-park',
@@ -1507,7 +1518,7 @@ module.exports = {
   NO_FURTHER_DISPATCH_EVENTS,
   WATCHDOG_SAFETY_NET_PREFIX,
   REPEATED_BLOCK_THRESHOLD,
-  REPEATED_BLOCK_WINDOW_MS,
+  REPEATED_BLOCK_WINDOW_MS, repeatBlockAlert,
   WATCHDOG_EVENTS, structuralGuardRefusal, CAPS, WATCHDOG_TAB_PREFIX, WATCHDOG_TAB_MARKER, LAUNCHER_LEAK_HOLD_PREFIX,
   KILL_SWITCH_STALE_MS, killSwitchStaleness,
   REDISPATCH_REARM_MS, CLAIM_LABEL_GRACE_MS, CLAIM_OUTAGE_MIN, CLAIM_OUTAGE_WINDOW_MS,

@@ -1003,6 +1003,14 @@ test('BRO-3467: exactly 2 blocks stay below the threshold; blocks older than the
   assert.equal(stale.jobBlocked[0].escalate, false);
 });
 
+test('BRO-3467: repeatBlockAlert only fires for escalating items, keyed per task', () => {
+  assert.equal(core.repeatBlockAlert({ taskId: 'linear:BRO-97', escalate: false }), null);
+  assert.equal(core.repeatBlockAlert(null), null);
+  const a = core.repeatBlockAlert({ taskId: 'linear:BRO-97', subject: 's', consecutiveBlocks: 3, escalate: true, reason: 'r' });
+  assert.equal(a.conditionKey, 'watchdog-repeat-block:linear:BRO-97');
+  assert.match(a.title, /3 headless jobs in a row/);
+});
+
 // BRO-3437: same signal, retired Notion mirror. A job dispatched (by any
 // means) against a bare-numeric id has no live Linear card the owner can
 // act on, so surfacing it in jobBlocked — and dispatch-watchdog.js writing
