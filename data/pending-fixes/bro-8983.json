@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-8983",
+  "planId": "ae1c7eaf-b6b9-48e8-b551-c85b51e6aa22",
+  "status": "pending",
+  "createdAt": "2026-12-09T04:54:23.694Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Replace non-verdict NYT pull quote for the-conversation-off-broadway-2026",
+    "steps": [
+      "the-conversation-off-broadway-2026/nytimes--laura-collins-hughes.json: llmPullQuote"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-conversation-off-broadway-2026/nytimes--laura-collins-hughes.json",
+        "field": "llmPullQuote",
+        "oldValue": null,
+        "newValue": "Lyrically, it is not a memorable show. But the music is warm, comfortable, almost nostalgic.",
+        "description": "the-conversation-off-broadway-2026/nytimes--laura-collins-hughes.json: llmPullQuote"
+      }
+    ]
+  }
+}
