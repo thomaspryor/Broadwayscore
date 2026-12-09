@@ -115,6 +115,34 @@ jobs:
             bash scripts/lib/push-with-retry.sh
           fi
 
+      - name: Auto-heal wrong-production Show Score mappings before the drift check
+        # BRO-7655: audit-show-score-urls.js --strict ("ANOTHER PRODUCTION'S PAGE") judges a
+        # mapping by the page dates in the private aggregator-archive, which only this job
+        # (and the scrapers' own rejection path) can read. A mapping the extractor never
+        # rejected (oleanna-2009, jerusalem-2011 on 2026-12-08) sat red until someone filed a
+        # pending-fix plan to run the purge by hand: BRO-5866, BRO-6434, BRO-6825, BRO-7610,
+        # BRO-9033. The purge is mechanical (drop the mapping, record _productionMismatch, drop
+        # the show-score.json entry, tombstone the audience source), so run it here, where the
+        # archive is present, before the audit looks. Public files commit [skip ci]; the private
+        # audience-buzz.json goes out through push-core-data below.
+        continue-on-error: true
+        run: |
+          node scripts/purge-wrong-production-show-score.js --apply
+          if git status --porcelain data/show-score-urls.json data/show-score.json | grep -q .; then
+            git add data/show-score-urls.json data/show-score.json
+            git commit -m "chore: Unmap wrong-production Show Score pages (corpus-drift self-heal, BRO-7655) [skip ci]"
+            bash scripts/lib/push-with-retry.sh
+          fi
+
+      - name: Push audience-buzz changes from the wrong-production heal
+        # BRO-7655: the purge tombstones sources.showScore in the private audience-buzz.json.
+        # No-op when the heal changed nothing.
+        continue-on-error: true
+        uses: ./.github/actions/push-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          message: 'data: Show Score wrong-production heal (corpus-drift, BRO-7655)'
+
       - name: Auto-link unlinked venue-complex sub-venues before the live-data check
         # BRO-7403: tests/unit/venue-complex-live-data.test.mjs went red 4+ times
         # (BRO-6201/6708/7008/7013) because new shows at multi-stage venues add venue
