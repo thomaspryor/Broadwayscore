@@ -991,6 +991,18 @@ test('BRO-3467: a successful job between blocks resets the run', () => {
   assert.equal(plan.jobBlocked[0].escalate, false);
 });
 
+test('BRO-3467: exactly 2 blocks stay below the threshold; blocks older than the window do not count', () => {
+  const tasks = () => new Map([lin('BRO-97', 'in_progress')]);
+  const b = (m, j) => ({ ts: T(m), event: 'job-blocked', taskId: 'linear:BRO-97', jobId: j, reason: 'x' });
+  const two = core.planSweep([b(20, '97-a'), b(10, '97-b')], tasks(), { now: NOW, liveTitles: LIVE });
+  assert.equal(two.jobBlocked[0].consecutiveBlocks, 2);
+  assert.equal(two.jobBlocked[0].escalate, false);
+  const old = 20 * 24 * 60; // minutes, > 14 days
+  const stale = core.planSweep([b(old + 5, '97-a'), b(old, '97-b'), b(10, '97-c')], tasks(), { now: NOW, liveTitles: LIVE });
+  assert.equal(stale.jobBlocked[0].consecutiveBlocks, 1);
+  assert.equal(stale.jobBlocked[0].escalate, false);
+});
+
 // BRO-3437: same signal, retired Notion mirror. A job dispatched (by any
 // means) against a bare-numeric id has no live Linear card the owner can
 // act on, so surfacing it in jobBlocked — and dispatch-watchdog.js writing

@@ -63,6 +63,9 @@ const WATCHDOG_SAFETY_NET_PREFIX = 'Watchdog safety net:';
 // BRO-3467: this many job-blocked verdicts in a row on one task (distinct
 // jobIds, no non-blocked job between them) escalate past the silent re-park.
 const REPEATED_BLOCK_THRESHOLD = 3;
+// Blocks older than this no longer count toward the run (review: an old, resolved
+// blocker plus one fresh block must not page as "3 in a row").
+const REPEATED_BLOCK_WINDOW_MS = 14 * 24 * 3600 * 1000;
 
 const WATCHDOG_EVENTS = Object.freeze({
   REDISPATCH: 'watchdog-redispatch',
@@ -1013,7 +1016,8 @@ function planSweep(entries, tasks, opts) {
   const consecutiveBlocksFor = (id) => {
     const jobs = (jobsByTask.get(id) || []).sort((a, b) => a.ts - b.ts);
     let n = 0;
-    for (let i = jobs.length - 1; i >= 0 && jobs[i].event === JOB_EVENTS.BLOCKED; i--) n++;
+    for (let i = jobs.length - 1; i >= 0 && jobs[i].event === JOB_EVENTS.BLOCKED
+      && now - jobs[i].ts <= REPEATED_BLOCK_WINDOW_MS; i--) n++;
     return n;
   };
   const jobBlocked = [];
@@ -1503,6 +1507,7 @@ module.exports = {
   NO_FURTHER_DISPATCH_EVENTS,
   WATCHDOG_SAFETY_NET_PREFIX,
   REPEATED_BLOCK_THRESHOLD,
+  REPEATED_BLOCK_WINDOW_MS,
   WATCHDOG_EVENTS, structuralGuardRefusal, CAPS, WATCHDOG_TAB_PREFIX, WATCHDOG_TAB_MARKER, LAUNCHER_LEAK_HOLD_PREFIX,
   KILL_SWITCH_STALE_MS, killSwitchStaleness,
   REDISPATCH_REARM_MS, CLAIM_LABEL_GRACE_MS, CLAIM_OUTAGE_MIN, CLAIM_OUTAGE_WINDOW_MS,
