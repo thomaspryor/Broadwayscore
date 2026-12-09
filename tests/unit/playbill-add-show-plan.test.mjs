@@ -108,7 +108,7 @@ test('playbillFallback emits the plan action (exit 3), says already-live (exit 0
   const logs = [];
   const written = {};
   const summary = [];
-  const deps = {
+  const deps = { isRetired: () => false,
     findPlaybillUrl: async (q) => (q.category === 'off-broadway' ? { url: PLAY_URL } : { url: null }),
     fetchPage: async () => ({ format: 'html', content: PLAY }),
     writeFile: (f, b) => { written[f] = b; },
@@ -156,7 +156,7 @@ test('dates out of order and near-miss titles are refused', () => {
 });
 
 test('playbillFallback: a same-title different production is not reported as live', async () => {
-  const deps = {
+  const deps = { isRetired: () => false,
     findPlaybillUrl: async () => ({ url: PLAY_URL }),
     fetchPage: async () => ({ format: 'html', content: PLAY }),
     writeFile: () => {}, appendSummary: () => {},

@@ -201,7 +201,7 @@ async function playbillFallback({ title, venueHint, shows, planOut, today = new 
     log(`Playbill fetch returned ${page ? `'${page.format}'` : 'nothing'}, not html.`);
     return 1;
   }
-  const built = buildAddShowActionFromPlaybill({ requestTitle: title, url: found, html: page.content, shows: shows || [], today });
+  const built = buildAddShowActionFromPlaybill({ requestTitle: title, url: found, html: page.content, shows: shows || [], today, isRetired: deps.isRetired });
   if (!built.ok) {
     // Only an exact id hit means this production is live. A duplicate-detector hit
     // (duplicateOf) can be a different production of the same title, and a slug
