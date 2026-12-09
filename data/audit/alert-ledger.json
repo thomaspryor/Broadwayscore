@@ -9995,13 +9995,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 3 P0 older than 24h, 12 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 0 P0 older than 24h, 13 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-08T13:23:39.690Z",
-      "lastNotifiedAt": "2026-12-08T13:23:39.690Z",
-      "lastSurfacedAt": "2026-12-01T15:55:54.942Z",
-      "notifyCount": 65,
+      "lastSeen": "2026-12-09T14:24:38.071Z",
+      "lastNotifiedAt": "2026-12-09T14:24:38.071Z",
+      "lastSurfacedAt": "2026-12-09T14:24:38.071Z",
+      "notifyCount": 66,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -40390,7 +40390,7 @@
       "linearIdentifier": "BRO-7955"
     },
     "syndicated-critic-pairs:unexplained": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Same-critic outlet pairs: 6 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
@@ -40400,7 +40400,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 29,
       "cardId": null,
-      "linearIdentifier": "BRO-7207"
+      "linearIdentifier": "BRO-7207",
+      "resolvedAt": "2026-12-09T14:25:04.450Z",
+      "resolveReason": "no unexplained same-critic outlet pairs"
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -40424,10 +40426,10 @@
       "title": "Approved-fix drift: 1 approved exclusion verdict silently undone",
       "firstSeen": "2026-11-09T09:58:29.714Z",
       "incidentOpenedAt": "2026-12-07T11:41:36.350Z",
-      "lastSeen": "2026-12-08T13:25:29.225Z",
-      "lastNotifiedAt": "2026-12-08T13:25:29.225Z",
+      "lastSeen": "2026-12-09T14:26:31.786Z",
+      "lastNotifiedAt": "2026-12-09T14:26:31.786Z",
       "lastSurfacedAt": null,
-      "notifyCount": 10,
+      "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": "BRO-8888",
       "notifyCountAtRelease": 8,

@@ -286,5 +286,19 @@
       }
     ],
     "queuedAt": "2026-12-09T14:04:08.498Z"
+  },
+  {
+    "conditionKey": "priority-queue:overdue",
+    "title": "Overdue P0/P1 queue: 0 P0 older than 24h, 13 P1 older than 7d (still open — BRO-5613)",
+    "description": "Still firing after 66 notifications since it was filed. Tracked at BRO-5613.\n\n8 P0 open (0 older than 24h, oldest 38d); 155 P1 open (13 older than 7d); 319 open issues of any priority. 76 old paused P0/P1 cards are waiting on a future RECHECK-AFTER date and are not counted as overdue.\n\nOldest overdue P0s:\n(none)",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-5613",
+    "fields": [],
+    "queuedAt": "2026-12-09T14:24:38.228Z"
   }
 ]
