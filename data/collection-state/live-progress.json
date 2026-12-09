@@ -1,42 +1,134 @@
 {
-  "updatedAt": "2026-12-09T03:05:07.428Z",
-  "processed": 10,
-  "failed": 177,
-  "successRate": "5.3%",
+  "updatedAt": "2026-12-09T03:19:20.210Z",
+  "processed": 386,
+  "failed": 264,
+  "successRate": "59.4%",
   "tierBreakdown": {
-    "playwright": 8,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 255,
+    "amp": 1,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 4,
+    "scrapingdog": 38,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 1
+    "brightdata": 9,
+    "archiveToday": 29,
+    "archive": 98
   },
   "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-09T01:55:21.712Z",
+      "t": "2026-12-08T22:58:59.905Z",
       "event": "bb-session",
-      "session": "1945a20a",
-      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+      "session": "60e30b77",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
     },
     {
-      "t": "2026-12-09T01:55:22.075Z",
+      "t": "2026-12-08T22:59:00.574Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-08T22:59:17.471Z",
+      "event": "bb-session",
+      "session": "16f27b2c",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-08T22:59:18.046Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-08T23:06:07.052Z",
+      "event": "bb-session",
+      "session": "ca37c0d5",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-08T23:34:20.596Z",
+      "event": "bb-session",
+      "session": "6c1bce91",
+      "url": "https://www.nytimes.com/theater/little-shop-of-horrors-texas-lawsuit-title-ix"
+    },
+    {
+      "t": "2026-12-08T23:34:21.240Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-09T02:57:17.469Z",
+      "t": "2026-12-09T00:30:10.746Z",
       "event": "bb-session",
-      "session": "0af2b1e2",
-      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+      "session": "d87e9047",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
     },
     {
-      "t": "2026-12-09T02:57:18.404Z",
+      "t": "2026-12-09T00:30:11.057Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-09T00:30:36.577Z",
+      "event": "bb-session",
+      "session": "6f394d0f",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-09T00:31:12.296Z",
+      "event": "bb-session",
+      "session": "7b96e9be",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-09T00:32:32.879Z",
+      "event": "bb-session",
+      "session": "8a5fde80",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-09T00:34:21.422Z",
+      "event": "bb-session",
+      "session": "76befb88",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-09T00:34:21.704Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-09T00:37:04.267Z",
+      "event": "bb-session",
+      "session": "279ec71d",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-09T00:49:46.672Z",
+      "event": "bb-session",
+      "session": "40533906",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-09T00:54:10.477Z",
+      "event": "bb-session",
+      "session": "d91154d6",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-09T01:00:03.637Z",
+      "event": "bb-session",
+      "session": "4ecfdf6e",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-09T01:00:03.941Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-09T01:07:38.288Z",
+      "event": "bb-session",
+      "session": "729efda4",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
     }
   ]
 }
