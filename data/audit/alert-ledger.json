@@ -4381,25 +4381,23 @@
       "resolveReason": "absent"
     },
     "test-yml:red:Lint Workflows:1ff49e04": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "main test.yml red: Lint Workflows / Audit — no submitter PII in committed data/audit files",
       "firstSeen": "2026-09-20T19:22:49.867Z",
-      "incidentOpenedAt": "2026-12-09T06:23:40.001Z",
-      "lastSeen": "2026-12-09T06:23:40.001Z",
-      "lastNotifiedAt": "2026-12-09T06:23:40.001Z",
+      "incidentOpenedAt": "2026-12-09T14:40:47.466Z",
+      "lastSeen": "2026-12-09T14:40:47.466Z",
+      "lastNotifiedAt": "2026-12-09T14:40:47.466Z",
       "lastSurfacedAt": null,
-      "notifyCount": 7,
+      "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": "BRO-9050",
       "dispatch": {
-        "requestedAt": "2026-12-09T05:13:32.832Z",
+        "requestedAt": "2026-12-09T14:40:47.466Z",
         "mode": "dispatch-at-filing",
-        "runId": "40458183423",
-        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/40458183423"
-      },
-      "resolvedAt": "2026-12-09T09:58:15.532Z",
-      "resolveReason": "job-green"
+        "runId": "48308492708",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48308492708"
+      }
     },
     "test-yml:red:Data Validation:9e7c89b2": {
       "status": "resolved",
