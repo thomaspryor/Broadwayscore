@@ -27,7 +27,7 @@ const LONDON = 'Europe/London';
 
 // Publisher hostnames that are UK outlets without a UK ccTLD. Matched on the HOSTNAME only (equal or
 // subdomain), never on the whole URL, so nashuatelegraph.com / independent.com stay New York.
-const UK_HOSTNAMES = ['theguardian.com', 'whatsonstage.com', 'thetimes.com', 'ft.com', 'theartsdesk.com', 'broadwayworld.com/westend'];
+const UK_HOSTNAMES = ['theguardian.com', 'whatsonstage.com', 'thetimes.com', 'ft.com', 'theartsdesk.com', 'readaboutstuff.com', 'broadwayworld.com/westend'];
 const UK_TLD_RE = /\.(?:uk|london)$/i;
 
 function hostOf(url) {

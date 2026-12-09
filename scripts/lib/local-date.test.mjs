@@ -130,3 +130,7 @@ test('BRO-7565: a midnight-UTC stamp with a page twin takes the twin day (8pm ED
   assert.equal(publishedStampToLocalDate('2025-07-10T00:00:00+00:00', 'https://example.com/x', { twins }), '2025-07-09');
   assert.equal(publishedStampToLocalDate('2025-07-10T00:00:00+00:00', 'https://example.com/x', {}), '2025-07-10');
 });
+
+test('BRO-7565 cousin: readaboutstuff.com (a London reviewer) reads UTC stamps on London time', () => {
+  assert.equal(publishedStampToLocalDate('2026-08-22T03:08:59+00:00', 'https://readaboutstuff.com/2026/08/22/review-as-you-like-it/'), '2026-08-22');
+});
