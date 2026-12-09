@@ -60,7 +60,7 @@ function main(argv) {
       if (dg.flat) {
         const rep = flatSectionReport(text, show.title, { knownTitles: nearbyShowTitles(show, allShows, { raw: true }) });
         console.log(`   flat: footers=${rep.footers} targetVariants=${JSON.stringify(rep.targetVariants)}`);
-        rep.sections.forEach((sc, i) => console.log(`   sec${i} w=${sc.words} window=${JSON.stringify(sc.window)} counts=${JSON.stringify(sc.counts)} :: ${sc.head}`));
+        rep.sections.forEach((sc, i) => console.log(`   sec${i} w=${sc.words} window=${JSON.stringify(sc.window)} counts=${JSON.stringify(sc.counts)} targetAt=${JSON.stringify(sc.targetAt)} q1=${JSON.stringify(sc.firstQuoted)} oneWordQ=${sc.quotedOneWordAt} snip=${JSON.stringify(sc.snippet)} :: ${sc.head}`));
       }
       for (const l of dg.lines) if (l.names.length) console.log(`   [${l.i}] w=${l.words} opener=${JSON.stringify(l.atOpening)} names=${JSON.stringify(l.names)} :: ${l.head}`);
     }

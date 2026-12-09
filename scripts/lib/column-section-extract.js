@@ -336,7 +336,14 @@ function flatSectionReport(text, showTitle, { aliases = [], knownTitles = [] } =
   return { footers: ends.length, targetVariants: tv.map((v) => v.join(' ')), sections: secs.map((sec) => {
     const found = flatMentions(sec, defs); const counts = {};
     for (const x of found) counts[x.key] = (counts[x.key] || 0) + 1;
-    return { words: wordCount(sec), head: sec.slice(0, 50).replace(/\s+/g, ' '), counts,
+    // BRO-9027: where the target sits (all offsets), a 60-char snippet at its first mention, and the section's first
+    // quoted title, so a window miss can be told from a title-spelling miss.
+    const mine = found.filter((x) => x.key === targetKey).map((x) => x.pos);
+    const at = mine.length ? mine[0] : -1;
+    const q1 = sec.match(/[\u201c"\u2018']([^\u201d"\u2019']{2,60})[\u201d"\u2019']/);
+    const oneWord = tv.length ? null : sec.search(new RegExp(`[\u201c"\u2018']${escapeRe(String(showTitle))}[,.]?[\u201d"\u2019']`));
+    return { words: wordCount(sec), head: sec.slice(0, 50).replace(/\s+/g, ' '), counts, targetAt: mine.slice(0, 8), firstQuoted: q1 ? q1[1] : null,
+      quotedOneWordAt: oneWord, snippet: at >= 0 ? sec.slice(Math.max(0, at - 30), at + 30).replace(/\s+/g, ' ') : null,
       window: found.filter((x) => x.pos <= FLAT_OWNER_CHARS).sort((a, b) => a.pos - b.pos).map((x) => `${x.key}@${x.pos}`) };
   }) };
 }
