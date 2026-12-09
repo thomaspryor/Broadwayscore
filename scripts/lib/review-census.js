@@ -151,13 +151,21 @@ function parseBwwRoundup(content, showId) { // eslint-disable-line no-unused-var
 
 // Did They Like It — extractReviewsFromDTLI is already exported + content-based
 // (has a require.main guard, so requiring it is side-effect-free).
-function parseDtli(content, showId) {
+function parseDtli(content, showId, show) {
   let fn = null;
   try { ({ extractReviewsFromDTLI: fn } = require('../extract-dtli-reviews')); } catch (_) { return []; }
   if (!fn) return [];
   const raw = fn(content, showId) || [];
+  // BRO-5532: a DTLI page for a title with an earlier staging lists that staging's notices too (Tristan & Yseult
+  // 2026 at St. Ann's listed the November 2014 NYT / Daily News / TheaterMania reviews), and each one counted as an
+  // owed review that kept t1-coverage:new-gaps-24h open. Judge each entry by its own date with the same gate Show
+  // Score tiles use; an undated entry or an undated show fails open.
+  let outOfRun = () => false;
+  if (show) {
+    try { const { isShowScoreTileDateOutOfRun } = require('./gap-ingest-policy'); outOfRun = (r) => isShowScoreTileDateOutOfRun(r.publishDate, show); } catch (_) { /* fail open */ }
+  }
   return raw
-    .filter((r) => r && r.outlet && !isJunkOutlet(r.outlet))
+    .filter((r) => r && r.outlet && !isJunkOutlet(r.outlet) && !outOfRun(r))
     .map((r) => ({ outlet: r.outlet, critic: r.criticName || r.critic || 'Unknown', stars: null, url: r.url || '' }));
 }
 
@@ -246,7 +254,7 @@ function sourceExtractors(market = 'west-end') {
       // validate:true → page-level cross-show guard (a roundup mis-saved under the
       // wrong show's id). Fails OPEN on unjudgeable titles, same as the WE sources.
       { name: 'bww-roundup', dir: 'bww-roundups', fn: parseBwwRoundup, validate: true },
-      { name: 'dtli', dir: 'dtli', fn: parseDtli, validate: true },
+      { name: 'dtli', dir: 'dtli', fn: parseDtli, validate: true, takesShow: true },
       { name: 'playbill-verdict', dir: 'playbill-verdict', fn: parsePlaybillVerdict, validate: true },
       // softFail: an archived Show Score page routinely captures 0 tiles (SPA
       // pagination) — that is not a broken parser, so it must not trip zeroExtract.

@@ -467,8 +467,8 @@ test('parseShowScore drops tiles dated before this production (BRO-7965), keeps 
 test('buildCensusFromArchives hands the show to the Show Score parser (BRO-7965)', () => {
   const src = fs.readFileSync(new URL('./review-census.js', import.meta.url), 'utf8');
   assert.match(src, /s\.takesShow \? s\.fn\(html, showId, opts\.show\) : s\.fn\(html, showId\)/);
-  // only the Show Score source opts in (LBO's third arg is a source URL, theatre-reviews' is an options bag)
-  assert.equal((src.match(/takesShow: true/g) || []).length, 1);
+  // only Show Score and DTLI opt in (their third arg is the show record; LBO's is a source URL, theatre-reviews' an options bag)
+  assert.deepEqual([...src.matchAll(/name: '([a-z-]+)'[^\n]*takesShow: true/g)].map((m) => m[1]), ['dtli', 'show-score']);
 });
 
 test('parseShowScore: exempt same-production page keeps old tiles when no priorRuns are declared; &amp; URLs still match (BRO-7965)', () => {
