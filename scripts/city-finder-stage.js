@@ -16,6 +16,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { fetchPage, cleanup } = require('./lib/scraper');
 const { closingFields, ESTIMATED_RUN_DAYS } = require('./lib/run-end-from-text');
+const { buildHaveProd } = require('./lib/stage-dedupe');
 const F = require('./lib/city-review-finder');
 const { stagedTitle } = require('./lib/staged-title');
 const { getFinder } = require('./lib/city-finder-config');
@@ -133,16 +134,7 @@ function emit() {
   const actions = [];
   const skipped = [];
   // BRO-9052: hand-added regional rows of this hub's city (discoverySource manual-*, no localOnly) count as already-shows too.
-  // Key on the venue name before the first comma (a one-word house like "inkBoat, Oakland, CA" must match "inkBoat"), and
-  // only treat a same-title row as the same production when its opening is within 150 days (a remount a year later is new).
-  const venueKey = (v) => F.norm(String(v || '').split(',')[0]).split(' ').slice(0, 2).join(' ');
-  const haveProd = new Map();
-  for (const s of shows.filter((x) => x.localOnly || x.city === hubSlug)) {
-    const k = `${F.norm(s.title)}|${venueKey(s.venue)}`;
-    if (!haveProd.has(k)) haveProd.set(k, []);
-    haveProd.get(k).push(s.openingDate || null);
-  }
-  const isHave = (p) => (haveProd.get(`${F.norm(p.title)}|${venueKey(p.theatre)}`) || []).some((d) => !d || !p.start || Math.abs(Date.parse(d) - Date.parse(p.start)) < 150 * 86400000);
+  const isHave = buildHaveProd(shows, hubSlug, F.norm);
   for (const p of staged.productions) {
     if (isHave(p)) { skipped.push(`${p.title} (already a show)`); continue; }
     const decision = emitDecision(p, { min, today });
