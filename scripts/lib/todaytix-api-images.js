@@ -36,20 +36,22 @@ async function fetchTodayTixApiImages(show, apiData, {
   for (const [slot, url] of Object.entries(images)) {
     images[slot] = isComingSoon(url) || isRejectedImage({ [slot]: url }, show) ? null : addWebp(url);
   }
-  // BRO-7560: a slot whose source another, unrelated show already owns is that
-  // show's art. applyImages refuses it at save time anyway, but by then the API
-  // branch has already returned, so the row never reached Google or the
-  // noReliableArt marker and the imageless self-heal re-ran it forever
-  // (little-shop-of-horrors-regional-2026-la-mirada-... matched the Off-Broadway
-  // 2019 listing: 7 dispatches, never a poster). Drop it here, before the paid
-  // vision check, so the chain falls through to the other tiers.
+  // BRO-7560: a slot whose source another, unrelated show already owns means
+  // the title match found THAT show's listing (the regional La Mirada Little
+  // Shop row matched the Off-Broadway 2019 one). applyImages refused it at save
+  // time, but only after this branch had returned, so the row never reached
+  // the other tiers or the noReliableArt marker and the imageless self-heal
+  // re-ran it forever. One owned slot condemns the listing, as verifyAndCollect
+  // refuses a whole candidate: its other slots are the same wrong production.
+  // Checked before the paid vision check.
   if (typeof refusedSource === 'function') {
-    for (const [slot, url] of Object.entries(images)) {
-      const why = url ? refusedSource(slot, url) : null;
-      if (why) {
-        log(`   ✗ TodayTix API ${slot} refused: ${why}`);
-        images[slot] = null;
-      }
+    const reasons = Object.entries(images).map(([slot, url]) => {
+      if (!url) return null;
+      try { return refusedSource(slot, url); } catch (e) { return `${slot} ownership check failed (${e.message})`; }
+    }).filter(Boolean);
+    if (reasons.length) {
+      for (const why of reasons) log(`   ✗ TodayTix API listing refused: ${why}`);
+      return null;
     }
   }
   if (!images.thumbnail && !images.poster) return null;

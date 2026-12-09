@@ -45,7 +45,7 @@ const { isStrictGoogleShow, noArtOutcome, buildNoReliableArtMarker } = require('
 const { selectShowsToFetch, restrictToHero, todaytixApiArtEligible } = require('./lib/image-fetch-selection');
 const { recordImageFetchOutcome, imageFetchRunHealth } = require('./lib/image-fetch-outcome');
 const { loadImageSources, saveImageSources } = require('./lib/image-sources-store');
-const { buildSourceIndex, addToSourceIndex, sourceConflict, stripConflictingSources, showScoreArtEligible, todaytixIdOwner, isOwnSiteSource, isShoppingSource } = require('./lib/shared-image-source');
+const { buildSourceIndex, addToSourceIndex, sourceConflict, sharedSourceRefuser, stripConflictingSources, showScoreArtEligible, todaytixIdOwner, isOwnSiteSource, isShoppingSource } = require('./lib/shared-image-source');
 const { findOtherSameTitleProduction } = require('./lib/canon-poster-art');
 const { imageOnDisk, isPlaceholderFile, PLACEHOLDER_FILE_HASHES, pruneEmptyShowImageDir, snapshotShowImageDir, runFetchWithCleanup, discardFailedFetchArtifacts } = require('./lib/show-images');
 const { resolveMarketSlug } = require('./lib/verify-image');
@@ -2101,11 +2101,8 @@ async function fetchShowImages(show, todayTixInfo, apiData, verifyCtx, fetchOutc
       verifyCtx,
       downloadImage: downloadImageDirect,
       log: (message) => console.log(message),
-      // BRO-7560: drop another show's art before returning, so the chain falls through.
-      refusedSource: (slot, url) => {
-        const d = sharedSourceProblems({ [slot]: url }, show)[0];
-        return d ? describeSharedSource(d) : null;
-      },
+      // BRO-7560: refuse another show's listing before returning, so the chain falls through.
+      refusedSource: sharedSourceRefuser(show.id, sourceIndexForRun(), allShowsForImageGuard),
     });
     if (apiImages) return apiImages;
     console.log('   API match found but no usable poster or thumbnail, trying other sources');
@@ -2550,6 +2547,11 @@ async function processShowsConcurrently(shows, apiLookup, todayTixIds, badImages
 
   // Process API-matched shows first (fast, no rate limiting, no verification needed)
   for (const show of apiShows) {
+    // BRO-7560: a refused listing now falls through to the paid tiers, so this phase can run long too.
+    if (maxRuntimeMin > 0 && (Date.now() - startTime) / 60000 >= maxRuntimeMin) {
+      console.log(`\n  Max runtime reached in the API phase (${maxRuntimeMin} min). Remaining shows are picked up next run.`);
+      return results;
+    }
     const result = await processOneShow(show, apiLookup, todayTixIds, badImagesOnly, verifyCtx);
     if (result && result.images) {
       if (!dryRunMode) applyImages(result.show, result.images);
@@ -3239,7 +3241,12 @@ async function main() {
         && pinnedListingConflict(show, apiData.id, await fetchTodayTixTheater(apiData.id))) apiData = null; // BRO-8657
       if (apiData) {
         const hero = apiData.hero || apiData.headerImage || null;
-        if (hero && !/coming.?soon/i.test(hero) && !/NORAM/i.test(hero) && !isRejectedImage({ hero }, show)) {
+        // BRO-7560: a listing whose art another unrelated show records is that show's listing.
+        const refuse = sharedSourceRefuser(show.id, sourceIndexForRun(), allShowsForImageGuard);
+        const owned = [['thumbnail', apiData.square || apiData.imageForAds], ['poster', apiData.poster], ['hero', hero]]
+          .map(([slot, url]) => (url ? refuse(slot, url) : null)).find(Boolean);
+        if (owned) console.log(`   ✗ ${show.id}: TodayTix hero skipped, ${owned}`);
+        else if (hero && !/coming.?soon/i.test(hero) && !/NORAM/i.test(hero) && !isRejectedImage({ hero }, show)) {
           if (!show.images) show.images = {};
           show.images.hero = hero.includes('?') ? hero : hero + '?fm=webp&q=90';
           filled++;

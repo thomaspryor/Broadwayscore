@@ -297,7 +297,22 @@ function isShoppingSource(...urls) {
   });
 }
 
+/**
+ * (slot, url) -> reason string | null: why showId must not take url in that
+ * slot (another unrelated show records it, or a placeholder). The TodayTix API
+ * tier and the --fill-heroes pass use it before trusting a title-matched
+ * listing (BRO-7560).
+ */
+function sharedSourceRefuser(showId, index, shows, opts) {
+  return (slot, url) => {
+    const c = sourceConflict(showId, url, index, shows, opts);
+    if (!c) return null;
+    return c.reason === 'placeholder' ? `${slot} source is a known placeholder image` : `${slot} source is already ${c.owner}'s art`;
+  };
+}
+
 module.exports = {
+  sharedSourceRefuser,
   isOwnSiteSource,
   isShoppingSource,
   todaytixIdOwner,

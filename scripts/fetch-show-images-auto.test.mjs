@@ -375,7 +375,7 @@ test('TodayTix API: fetchShowImages calls the per-slot helper with the shared ve
 // returned: no Google search, no noReliableArt marker, and the imageless
 // self-heal dispatched it 7 times with the alert firing. Real recorded sources.
 test('TodayTix API: another show\'s recorded art is refused before verify, so the chain falls through', async () => {
-  const { buildSourceIndex, stripConflictingSources } = require('./lib/shared-image-source.js');
+  const { buildSourceIndex, sharedSourceRefuser } = require('./lib/shared-image-source.js');
   const owner = 'little-shop-of-horrors-off-broadway-2019';
   const row = { id: 'little-shop-of-horrors-regional-2026-la-mirada-theatre-for-the-performing-arts',
     title: 'Little Shop of Horrors', category: 'regional', venue: 'La Mirada Theatre for the Performing Arts',
@@ -388,25 +388,34 @@ test('TodayTix API: another show\'s recorded art is refused before verify, so th
     hero: `${cdn}/3BWDIxnmh6kpSFXh0389KR/0ab26a9af6a0ba1b7184e7618c79a329/Little_Shop_of_Horrors_-_Hero`,
   };
   const index = buildSourceIndex({ [owner]: { poster: webp(lsh.poster), thumbnail: webp(lsh.square), hero: webp(lsh.hero) } }, shows);
-  // Same shape as fetch-show-images-auto.js's refusedSource (sharedSourceProblems).
-  const refusedSource = (slot, url) => {
-    const d = stripConflictingSources(row.id, { [slot]: url }, index, shows).dropped[0];
-    return d ? `already ${d.owner}'s art` : null;
+  const run = async (show, apiData) => {
+    let verifies = 0;
+    const logs = [];
+    const images = await fetchTodayTixApiImages(show, apiData, {
+      verifyCtx: {}, downloadImage: async url => Buffer.from(url),
+      verifyImage: async () => { verifies++; return { match: true, confidence: 'high' }; },
+      refusedSource: sharedSourceRefuser(show.id, index, shows), log: m => logs.push(m),
+    });
+    return { images, verifies, logs };
   };
-  let verifies = 0;
-  const logs = [];
-  const images = await fetchTodayTixApiImages(row, lsh, {
-    verifyCtx: {}, downloadImage: async url => Buffer.from(url),
-    verifyImage: async () => { verifies++; return { match: true, confidence: 'high' }; },
-    refusedSource, log: m => logs.push(m),
-  });
-  assert.equal(images, null, 'all three slots are the 2019 row\'s art: nothing for this row');
-  assert.equal(verifies, 0, 'refused before the paid vision check');
-  assert.equal(logs.filter(l => l.includes(`already ${owner}'s art`)).length, 3);
 
-  // The owner row itself keeps its own art.
-  const own = await fetchTodayTixApiImages({ ...row, id: owner }, lsh, {
-    refusedSource: (slot, url) => stripConflictingSources(owner, { [slot]: url }, index, shows).dropped[0] ? 'x' : null,
-  });
+  const all = await run(row, lsh);
+  assert.equal(all.images, null, 'all three slots are the 2019 row\'s art: nothing for this row');
+  assert.equal(all.verifies, 0, 'refused before the paid vision check');
+  assert.equal(all.logs.filter(l => l.includes(`already ${owner}'s art`)).length, 3);
+
+  // One owned slot condemns the listing: its other, unrecorded slots are the same wrong production.
+  const fresh = `${cdn}/NEWnewNEW/abc/unrecorded-poster.jpg`;
+  const partial = await run(row, { ...lsh, poster: fresh, hero: null });
+  assert.equal(partial.images, null, 'an owned thumbnail refuses the whole listing');
+  assert.equal(partial.verifies, 0);
+
+  // The owner row itself keeps its own art (no verifyCtx: no vision check).
+  const own = await fetchTodayTixApiImages({ ...row, id: owner }, lsh, { refusedSource: sharedSourceRefuser(owner, index, shows) });
   assert.deepEqual(own, { thumbnail: webp(lsh.square), poster: webp(lsh.poster), hero: webp(lsh.hero) });
+
+  // The fetch script wires this refuser into the API tier and the --fill-heroes pass.
+  const src = fs.readFileSync(new URL('./fetch-show-images-auto.js', import.meta.url), 'utf8');
+  assert.match(src, /refusedSource: sharedSourceRefuser\(show\.id, sourceIndexForRun\(\), allShowsForImageGuard\)/);
+  assert.equal((src.match(/sharedSourceRefuser\(show\.id, sourceIndexForRun\(\), allShowsForImageGuard\)/g) || []).length, 2);
 });
