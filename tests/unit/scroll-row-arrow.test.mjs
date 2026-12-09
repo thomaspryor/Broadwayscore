@@ -21,11 +21,16 @@ test('the grace window covers the PostHog gap between the 2nd and 3rd tap (about
   assert.ok(SCROLL_ARROW_GRACE_MS >= 600 && SCROLL_ARROW_GRACE_MS <= 1500);
 });
 
-test('ScrollRow draws both arrows through scrollArrowState and keeps them disabled (a disabled button still catches the tap)', () => {
+test('ScrollRow draws both arrows through scrollArrowState; an absorbing arrow re-arms the window and is hidden from screen readers', () => {
   const src = readFileSync(new URL('../../src/components/ScrollRow.tsx', import.meta.url), 'utf8');
   assert.match(src, /scrollArrowState\(/);
-  assert.match(src, /arrowClass\(canLeft, -1\)/);
-  assert.match(src, /arrowClass\(canRight, 1\)/);
+  assert.match(src, /arrowProps\(canLeft, -1\)/);
+  assert.match(src, /arrowProps\(canRight, 1\)/);
   assert.doesNotMatch(src, /canRight \? '' : 'invisible'/);
   assert.match(src, /'absorbing' \? 'opacity-0/);
+  assert.match(src, /disabled: state === 'hidden'/);
+  assert.match(src, /'aria-hidden': state === 'shown' \? undefined : true/);
+  assert.match(src, /scrollByPage\(dir\) : armGrace\(dir\)/);
+  // The window is re-armed from the scroll handler, so it counts from when the row stops.
+  assert.match(src, /if \(recentTapRef\.current\) armGrace\(recentTapRef\.current\)/);
 });

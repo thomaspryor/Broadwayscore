@@ -25,3 +25,11 @@ test('the search selection uses the guarded add and stays open on failure', () =
   assert.match(source, /if \(!await addShowWithFeedback\(/);
   assert.match(source, /Could not add\. Please try again\./);
 });
+
+test('a failed live-catalog add leaves "Adding..." so the row can be tapped again (BRO-6843 ship-check)', () => {
+  const dropdown = readFileSync(new URL('../../src/components/show-cards/ShowSearchDropdown.tsx', import.meta.url), 'utf8');
+  assert.match(dropdown, /\.then\(\(ok\) => \{ if \(ok === false\) setAddingLiveId\(null\); \}, \(\) => setAddingLiveId\(null\)\)/);
+  const client = readFileSync(new URL('../../src/app/my-shows/MyShowsClient.tsx', import.meta.url), 'utf8');
+  assert.match(client, /\)\) return false;/);
+  assert.match(client, /return handleSelect\(\{ id: candidate\.id/);
+});
