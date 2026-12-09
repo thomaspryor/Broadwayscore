@@ -2110,5 +2110,36 @@
       }
     ],
     "queuedAt": "2026-12-09T12:45:35.678Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9060-dangling-quote",
+    "title": "Landing blocked: rebase red on land/bro-9060-dangling-quote",
+    "description": "land.yml did not land land/bro-9060-dangling-quote: the rebase gate went red at dc83fd00db. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-9060-dangling-quote @ dc83fd00db (origin/land/bro-9060-dangling-quote) → origin/main @ 0856ba4e98 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 0856ba4e98: Rebasing (1/1) error: could not apply dc83fd00dba... fix(BRO-9060): audit-pull-quotes flags a quote ending on a dangling that/this hint: Resolve all conflicts manually, mark them as resolved with hint: \"git Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48289615044",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9060-dangling-quote"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "dc83fd00dba02805f72b907a3bee25fed173b114"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48289615044"
+      }
+    ],
+    "queuedAt": "2026-12-09T12:56:17.532Z"
   }
 ]
