@@ -1074,7 +1074,12 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
   let moreChat = null;
   if (actionCards && moreCount > 0) {
     try {
-      const cut = allItems.slice(items.length).map((it) => it.identifier || ((String(it.title || '').match(/\bBRO-\d+\b/) || [])[0])).filter(Boolean);
+      const idOf = (it) => it.identifier || ((String(it.cardUrl || it.url || '').match(/\bBRO-\d+\b/) || [])[0]) || ((String(it.title || '').match(/\bBRO-\d+\b/) || [])[0]);
+      // BRO-9074: the snapshot producer already capped items (moreCount), so the
+      // folded cards survive only in cardUrls; name them minus the ones shown.
+      const shownIds = new Set(items.map(idOf).filter(Boolean));
+      const upstream = (Array.isArray(snapshot.cardUrls) ? snapshot.cardUrls : []).map((u) => (String(u).match(/\bBRO-\d+\b/) || [])[0]);
+      const cut = [...allItems.slice(items.length).map(idOf), ...upstream].filter((x) => x && !shownIds.has(x));
       // Only when a folded card is known, or the count came from the snapshot itself: a link for folded items
       // that have no card at all (Mac tabs, review rows) would promise what a Linear search cannot find.
       const url = cut.length || snapshot.moreCount > 0 ? require('../../src/lib/owner-decision-chat-link.js').moreChatUrl(cut) : null;

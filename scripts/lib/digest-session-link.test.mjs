@@ -182,3 +182,16 @@ test('BRO-9074: a non-action block keeps its plain "+N more" count with no link'
   assert.match(html, /\+2 more waiting<\/div>/);
   assert.doesNotMatch(html, /about these/);
 });
+
+// BRO-9074 (real-data dry run): the producer caps items itself and keeps only cardUrls for the rest,
+// so the more chat must name the folded cards from cardUrls, not fall back to "find them".
+test('BRO-9074: cards folded upstream (moreCount + cardUrls) are named in the more chat', () => {
+  const url = (n) => `https://linear.app/bsc/issue/BRO-${n}/some-title`;
+  const items = [{ identifier: 'BRO-900', title: 'Pick a', cardUrl: url(900), url: 'https://claude.ai/code/new?q=x' }, { identifier: 'BRO-901', title: 'Pick b', cardUrl: url(901) }];
+  const html = renderNamedDigestBlock('Decisions waiting on you', { bannerText: '5', items, moreCount: 3, cardUrls: [900, 901, 902, 903, 904].map(url) }, { actionCards: true });
+  const m = html.match(/\+3 more waiting · <a href="([^"]+)"[^>]*>Chat with Claude about these</);
+  assert.ok(m, 'the more line carries a chat link');
+  const prompt = decodeURIComponent(m[1].replace(/&amp;/g, '&').split('q=')[1]);
+  assert.match(prompt, /Start with these, oldest first: BRO-902, BRO-903, BRO-904\./);
+  assert.ok(!/BRO-90[01]\b/.test(prompt), 'shown cards are not repeated');
+});
