@@ -1,9 +1,12 @@
 {
   "issueNumber": "bro-5823",
   "planId": "bro-5823-outlet-hygiene-2026-12-09",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T02:41:23.950Z",
-  "submitter": "claude-session",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
   "plan": {
     "summary": "Re-attribute three reviews filed under look-alike outlets (Deadline, Marquee) to their real publications, register Buffalo Hive, and drop a review copy hosted on a real-estate agent site.",
     "steps": [
@@ -58,5 +61,44 @@
         "description": "Delete the review copy hosted on a real-estate agent website; it is not a theatre outlet and the poller blocklist entry keeps it from returning."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T04:09:51.672Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "motown-the-musical-2013/deadline--joe-lapointe.json outletId: \"deadline\" -> \"deadline-detroit\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted spamalot-tour-2025/marquee--cate-marquis.json"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-outsiders-tour-2025/marquee--cate-marquis.json"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran block-review.js successfully"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-outsiders-tour-2025/marciesandsrealtor--drew-sitton.json"
+    }
+  ],
+  "executedIn": "ci"
 }
