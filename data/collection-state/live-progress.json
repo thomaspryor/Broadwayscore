@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-09T10:48:01.391Z",
-  "processed": 3,
+  "updatedAt": "2026-12-09T10:52:25.260Z",
+  "processed": 1,
   "failed": 0,
   "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 3,
+    "playwright": 1,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
@@ -14,6 +14,18 @@
     "archiveToday": 0,
     "archive": 0
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-09T10:51:42.601Z",
+      "event": "bb-session",
+      "session": "70764dbb",
+      "url": "https://www.nytimes.com/2026/12/09/theater/hole-review-playwrights-horizons.html"
+    },
+    {
+      "t": "2026-12-09T10:51:43.449Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
