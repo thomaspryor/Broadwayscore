@@ -76,11 +76,10 @@ function percentile(values, p) {
 function comparablePool(disclosed, year, type, isRevival, params = LIVE_CAP_PARAMS) {
   const { windows, minSample } = params;
   const near = (d, w) => d.type === type && Math.abs(d.year - year) <= w;
-  if (params.splitRevival !== false) {
-    for (const w of windows) {
-      const pool = disclosed.filter((d) => near(d, w) && (isRevival === null || d.isRevival === isRevival));
-      if (pool.length >= minSample) return pool;
-    }
+  const split = params.splitRevival !== false;
+  for (const w of windows) {
+    const pool = disclosed.filter((d) => near(d, w) && (!split || isRevival === null || d.isRevival === isRevival));
+    if (pool.length >= minSample) return pool;
   }
   const widest = disclosed.filter((d) => near(d, windows[windows.length - 1]));
   return widest.length >= minSample ? widest : null;

@@ -5,7 +5,10 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { makeLeaveOneOutCapEstimator, liveCapParams, percentile } = require('../../scripts/lib/cap-comparables');
 // The pool [10, 20, 30] at the musical live quantile (BRO-5869 fit), whatever the held-out figure.
-const EXPECTED = Math.round(percentile([10, 20, 30], liveCapParams('musical').quantile));
+// Pinned to 0.6 on purpose: dropping the musical override must fail here (BRO-5869 review).
+const EXPECTED = Math.round(percentile([10, 20, 30], 0.6));
+assert.equal(liveCapParams('musical').quantile, 0.6);
+assert.equal(liveCapParams('play').quantile, 0.5);
 
 test('leave-one-out estimates ignore the held-out record and exclude nonprofit capital', () => {
   const shows = ['a', 'b', 'c', 'held', 'nonprofit'].map((slug) => ({

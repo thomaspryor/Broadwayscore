@@ -141,7 +141,7 @@ if (args.includes('--fit')) {
     live: { params: live.params, capMedianAbsLogError: Math.round(live.medianAbsLogError * 1000) / 1000, n: live.n, reportedPctMae: mae(baselinePct), timingAtRecoupMae: timing.liveMae },
     candidate: { params: best.params, capMedianAbsLogError: Math.round(best.medianAbsLogError * 1000) / 1000, n: best.n, reportedPctMae: mae(candidatePct), timingAtRecoupMae: timing.candidateMae },
     timingRows: timing.n,
-    reportedPct: Object.fromEntries(Object.keys(baselinePct).sort().map((k) => [k, { live: baselinePct[k], candidate: candidatePct[k] }])),
+    reportedPct: Object.fromEntries(Object.keys(baselinePct).filter((k) => k in candidatePct).sort().map((k) => [k, { live: baselinePct[k], candidate: candidatePct[k] }])),
     decision,
   };
   if (args.includes('--record')) {
