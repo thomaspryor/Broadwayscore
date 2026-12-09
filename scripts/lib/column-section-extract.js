@@ -392,7 +392,9 @@ function flatSectionReport(text, showTitle, { aliases = [], knownTitles = [] } =
     const at = mine.length ? mine[0] : -1;
     const q1 = sec.match(/[\u201c"\u2018']([^\u201d"\u2019']{2,60})[\u201d"\u2019']/);
     const oneWord = tv.length ? null : sec.search(new RegExp(`[\u201c"\u2018']${escapeRe(String(showTitle))}[,.]?[\u201d"\u2019']`));
-    return { words: wordCount(sec), head: sec.slice(0, 50).replace(/\s+/g, ' '), counts, targetAt: mine.slice(0, 8), firstQuoted: q1 ? q1[1] : null,
+    const introM = ROUNDUP_INTRO.exec(rawSec);
+    const introKeys = introM ? flatMentions(introM[0], defs).map((x) => x.key) : null;
+    return { introLen: introM ? introM[0].length : 0, introKeys, words: wordCount(sec), head: sec.slice(0, 50).replace(/\s+/g, ' '), counts, targetAt: mine.slice(0, 8), firstQuoted: q1 ? q1[1] : null,
       quotedOneWordAt: oneWord, snippet: at >= 0 ? sec.slice(Math.max(0, at - 30), at + 30).replace(/\s+/g, ' ') : null,
       window: found.filter((x) => x.pos <= FLAT_OWNER_CHARS).sort((a, b) => a.pos - b.pos).map((x) => `${x.key}@${x.pos}`) };
   }) };
