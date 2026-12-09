@@ -220,6 +220,7 @@ on:
       - 'scripts/linear-decision-reply-drain.js'
       # BRO-6134: Codex lane health alarm, tested by tests/unit/codex-lane-health.test.mjs.
       - 'scripts/codex-lane-alarm.js'
+      - 'scripts/codex-ab-report.js'
       # BRO-6263: Codex trust ladder, tested by tests/unit/codex-trust-ladder.test.mjs.
       - 'scripts/codex-trust-ladder.js'
       - 'scripts/lib/codex-trust-ladder.js'

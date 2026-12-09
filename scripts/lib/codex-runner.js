@@ -1884,7 +1884,7 @@ function runnerHealth(comments, nowMs, { windowMs = 24 * 3600_000 } = {}) {
     const noLogin = (Array.isArray(comments) ? comments : []).some((c) => c && (parseStandDownNote(c.body) || {}).cls === 'login'
       && Date.parse(c.createdAt) <= nowMs && nowMs - Date.parse(c.createdAt) <= windowMs);
     return { status: 'error', message: noLogin
-      ? 'Codex runner could not start in the last 24h: its Codex login is not usable (see "## Codex runner did not start" on BRO-4745).'
+      ? 'Codex runner could not start in the last 24h: its Codex login is not usable (see "## Codex runner did not start" on the newest "Codex runner log" card).'
       : 'No Codex runner summary in the last 24h: the runner is not running (it should post one every 2 hours).' };
   }
   let landed = 0; let crashed = 0; let diskCrashed = 0; let checkUsd = 0; const lockStops = [];

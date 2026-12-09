@@ -20,7 +20,6 @@ const { execFileSync } = require('child_process');
 const { LANDED_LOG_FORMAT, parseAuthMeta } = require('./lib/codex-runner.js');
 const { codexLandedEvents, confirmedBreaches, FLOORS } = require('./lib/codex-lane-health.js');
 
-const RUNNER_ISSUE = 'BRO-4745';
 const KEY_PREFIX = 'codex-lane:';
 const VERIFY = 'VERIFY: node --test tests/live/codex-lane-alarm-clean.test.mjs';
 const arg = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3) || null;
@@ -38,16 +37,8 @@ function readLanded() {
 async function readSummaries(days = 4) {
   try {
     const { graphql } = require('./lib/linear-client.js');
-    const since = new Date(Date.now() - days * 86400_000).toISOString();
-    const out = [];
-    let after = null;
-    for (;;) {
-      const d = await graphql(`query($since: DateTimeOrDuration!, $after: String) { issues(filter:{team:{key:{eq:"BRO"}},number:{eq:${Number(RUNNER_ISSUE.split('-')[1])}}}) { nodes { comments(first:100, after:$after, filter:{createdAt:{gt:$since}}) { nodes { createdAt body } pageInfo { hasNextPage endCursor } } } } }`, { since, after });
-      const c = d.issues.nodes[0].comments;
-      out.push(...c.nodes);
-      if (!c.pageInfo.hasNextPage) break;
-      after = c.pageInfo.endCursor;
-    }
+    // BRO-9058: the log card rotates at Linear's 2000-comment cap, so read by title across cards.
+    const out = await require('./lib/codex-runner-card.js').readRunnerComments(graphql, { sinceIso: new Date(Date.now() - days * 86400_000).toISOString() });
     // A runner that posts every ~2h leaves dozens in 4 days; none means the read is wrong, not the lane.
     return out.length ? out : null;
   } catch { return null; }

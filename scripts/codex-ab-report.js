@@ -6,14 +6,15 @@
  * Claude check, runner errors, minutes per card. Decide by landed rate (landed + partial) per card.
  */
 const R = require('./lib/codex-runner.js');
-const { listIssueComments } = require('./lib/linear-client.js');
+const { graphql } = require('./lib/linear-client.js');
+const { readRunnerComments } = require('./lib/codex-runner-card.js');
 
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
 
 (async () => {
-  const card = arg('card', process.env.CODEX_RUNNER_CARD || 'BRO-4745');
+  const card = arg('card', '');  // default: every runner log card (BRO-9058), newest first
   const since = arg('since', '');
-  const comments = (await listIssueComments([card])).get(card) || [];
+  const comments = await readRunnerComments(graphql, { sinceIso: since && Number.isFinite(Date.parse(since)) ? new Date(since).toISOString() : null, ids: card ? [card] : null });
   const runs = comments.filter((c) => String(c.body || '').startsWith('## Codex runner'));
   const rep = R.abReport(runs.map((c) => c.body), { lane: arg('lane', 'gha'), sinceMs: since ? Date.parse(since) : 0, createdAtMs: runs.map((c) => Date.parse(c.createdAt) || 0) });
   if (process.argv.includes('--json')) { console.log(JSON.stringify(rep, null, 2)); return; }

@@ -7,9 +7,12 @@ import fs from 'node:fs';
 
 const runner = fs.readFileSync('scripts/codex/daily-runner.js', 'utf8');
 
-test('daily runner posts its summaries to BRO-4745 by default', () => {
-  assert.match(runner, /CODEX_RUNNER_CARD \|\| 'BRO-4745'/);
-  assert.match(runner, /'update', RUNNER_CARD, '--comment'/);
+test('daily runner posts its summaries through the rotating log-card poster (BRO-9058)', () => {
+  assert.doesNotMatch(runner, /const RUNNER_CARD\s*=/);
+  assert.match(runner, /scripts\/codex\/post-runner-note\.js/);
+  assert.match(runner, /RUN SUMMARY NOT POSTED/);
+  // The poster reads a file, so secrets must be redacted before it is written (the old linearBrain() redacted every --comment).
+  assert.match(runner, /writeFileSync\(file, R\.redactSecrets\(body/);
 });
 
 test('the trial has a runner workflow, instructions file and a trust ladder', () => {

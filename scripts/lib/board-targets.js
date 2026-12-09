@@ -359,9 +359,6 @@ async function readAllNested(graphql, query, field, id, first) {
   }
   return out;
 }
-const RUNNER_ISSUE_QUERY = `query RunnerSummaries($since: DateTimeOrDuration!, $after: String) {
-  issue(id: "BRO-4745") { comments(first: 100, after: $after, filter: { createdAt: { gt: $since } }) { nodes { createdAt body } pageInfo { hasNextPage endCursor } } }
-}`;
 // Measured 2026-12-05: 1132 BRO issues updated in 14 days (23 pages of 50); the 28-day read is about
 // twice that. 120 pages leaves about 2.5x room.
 const MAX_HISTORY_PAGES = 120;
@@ -393,17 +390,8 @@ async function fetchRecentHistories({ graphql, now = new Date(), days = REOPEN_W
 /** The runner summaries of the last `days` days, or null when the read failed (unknown, never 0). */
 async function readCodexSummaries({ graphql, now = new Date(), days = CODEX_WINDOW_DAYS } = {}) {
   const since = new Date(now.getTime() - days * DAY_MS).toISOString();
-  const out = [];
-  let after = null;
-  for (let page = 0; page < 20; page++) {
-    const d = await graphql(RUNNER_ISSUE_QUERY, { since, after }, { maxAttempts: 3, timeoutMs: 20_000 });
-    const c = d && d.issue && d.issue.comments;
-    if (!c || !Array.isArray(c.nodes)) throw new Error('Linear returned no comments for BRO-4745');
-    out.push(...c.nodes);
-    if (!c.pageInfo || !c.pageInfo.hasNextPage) return out;
-    after = c.pageInfo.endCursor;
-  }
-  throw new Error('more than 2000 BRO-4745 comments in the window; refusing a partial count');
+  // BRO-9058: all runner log cards (they rotate at Linear's 2000-comment cap); throws on a partial read.
+  return require('./codex-runner-card.js').readRunnerComments(graphql, { sinceIso: since, opts: { maxAttempts: 3, timeoutMs: 20_000 } });
 }
 
 /**
@@ -437,7 +425,7 @@ async function measureBoardTargets({ graphql, now = new Date(), fetchOpenBoard, 
     const codex = codexPicksPerDay(await readSummaries({ graphql, now }), { now });
     values['codex-picks'] = codex.perDay;
     detail.codex = codex;
-    if (codex.perDay === null) unknown.push(`no Codex runner summary on BRO-4745 in ${CODEX_WINDOW_DAYS} days (runner down or its heading changed)`);
+    if (codex.perDay === null) unknown.push(`no Codex runner summary on the runner log cards in ${CODEX_WINDOW_DAYS} days (runner down or its heading changed)`);
   } catch (err) {
     unknown.push(`Codex runner summaries unreadable (${String(err.message).slice(0, 100)})`);
   }

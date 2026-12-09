@@ -101,7 +101,7 @@ test('reopen guard rail: closes 14 to 28 days ago, each with its full 14 days to
   assert.equal(bt.reopenStats([{ identifier: 'BRO-9', history: { nodes: [h(3, 'started', 'completed')] } }], { now: NOW }).pct, null);
 });
 
-test('reads: a busy card\'s extra history pages are read, a long BRO-4745 thread is refused', async () => {
+test('reads: a busy card\'s extra history pages are read, a long runner-log thread is refused', async () => {
   const h = (d, from, to) => ({ createdAt: daysAgo(d), fromState: { type: from }, toState: { type: to } });
   const gql = async (q, v) => {
     if (q.includes('BoardTargetMoreHistory')) return { issue: { history: { pageInfo: { hasNextPage: false }, nodes: [h(15, 'completed', 'started')] } } };
@@ -110,8 +110,9 @@ test('reads: a busy card\'s extra history pages are read, a long BRO-4745 thread
   const issues = await bt.fetchRecentHistories({ graphql: gql, now: NOW });
   assert.equal(issues[0].history.nodes.length, 2);
   assert.equal(bt.reopenStats(issues, { now: NOW }).reopened.length, 1);
-  const endless = async () => ({ issue: { comments: { pageInfo: { hasNextPage: true, endCursor: 'x' }, nodes: [] } } });
-  await assert.rejects(bt.readCodexSummaries({ graphql: endless, now: NOW }), /refusing a partial count/);
+  // The card list resolves to the legacy card only (no title match); its comments never end.
+  const endless = async (q) => (q.includes('RunnerCards') ? { issues: { nodes: [] } } : { issue: { comments: { pageInfo: { hasNextPage: true, endCursor: 'x' }, nodes: [] } } });
+  await assert.rejects(bt.readCodexSummaries({ graphql: endless, now: NOW }), /refusing a partial read/);
 });
 
 test('auto-closed: a job comment just before the close', () => {

@@ -281,11 +281,6 @@ async function fetchOpusUsage({ now = new Date(), readLedger = readDispatchLedge
   };
 }
 
-const CODEX_RUNNER_CARD = process.env.CODEX_RUNNER_CARD || 'BRO-4745';
-const RUNNER_COMMENTS_QUERY = `query RunnerComments($id: String!, $since: DateTimeOrDuration!, $after: String) {
-  issue(id: $id) { comments(first: 100, after: $after, filter: { createdAt: { gte: $since } }) { pageInfo { hasNextPage endCursor } nodes { body createdAt } } }
-}`;
-
 /**
  * BRO-5671: 7-day Claude spend from data/audit/claude-session-cost.jsonl (written by cloud sessions
  * via record-claude-session-cost.js) and the Codex lane's Claude-check spend from the runner card's
@@ -302,19 +297,10 @@ async function fetchClaudeCost({ graphql, now = new Date(), cwd, days = 7, readL
   let codex = null;
   try {
     const since = new Date(nowMs - days * 86400 * 1000).toISOString();
-    const nodes = [];
-    let after = null;
-    let complete = false;
-    for (let page = 0; page < MAX_PAGES; page++) {
-      const data = await graphql(RUNNER_COMMENTS_QUERY, { id: CODEX_RUNNER_CARD, since, after }, graphqlOpts);
-      const conn = data && data.issue && data.issue.comments;
-      if (!conn || !Array.isArray(conn.nodes)) break;
-      nodes.push(...conn.nodes);
-      if (!conn.pageInfo || !conn.pageInfo.hasNextPage) { complete = true; break; }
-      after = conn.pageInfo.endCursor;
-    }
+    // BRO-9058: every runner log card (the log rotates at Linear's 2000-comment cap); throws on a partial read.
+    const nodes = await require('./codex-runner-card.js').readRunnerComments(graphql, { sinceIso: since, opts: graphqlOpts });
     // A partial walk would understate spend and per-card cost: unknown, not a smaller number.
-    if (complete) codex = sessionCost.summarizeCodexCheck(nodes, { nowMs, days });
+    codex = sessionCost.summarizeCodexCheck(nodes, { nowMs, days });
   } catch { /* n/a */ }
   return { claude, codex, days };
 }

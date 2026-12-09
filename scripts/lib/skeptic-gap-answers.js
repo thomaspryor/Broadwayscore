@@ -119,13 +119,25 @@ function segments(cmd) {
 const READ_ONLY_RE = /^(?:cat|less|more|head|tail|grep|rg|sed|awk|wc|ls|echo|printf|jq|diff|git\s+(?:diff|log|show|status|grep|blame)|node\s+(?:--check|-c)\b|npx\s+tsc)\b/;
 // A test run piped through `| tail` exits 0 even when it fails; its output still says so.
 const FAILED_OUTPUT_RE = /^# fail [1-9]\d*\s*$|^not ok \d+/m;
+// BRO-9075 / BRO-9076: a claim is the command as typed into a chat line or a shell-quoted `--answer=`, so its quotes may be
+// escaped (`\"`), curly (“ ”) or spread over lines, while the transcript holds the command as it ran. Compare on a key
+// that ignores all of that: straight quotes, no backslash before a quote, no whitespace, no backticks.
+const unsmart = (t) => String(t || '').replace(/[\u201C\u201D\u201E]/g, '"').replace(/[\u2018\u2019]/g, "'");
+const unescapeQuotes = (t) => t.replace(/\\(["'])/g, '$1');
+// Whitespace only matters between two word characters (`a b` is not `ab`); next to punctuation it is layout.
+const cmdKey = (t) => unescapeQuotes(unsmart(t)).replace(/`/g, '').replace(/\s+/g, ' ').trim().replace(/ ?([^\w ]) ?/g, '$1');
+// The claim must end where a token ends: `a.test.mjs` is not a run of `a.test.mjsx`.
+const startsAtBoundary = (full, prefix) => full.startsWith(prefix) && (full.length === prefix.length || !/\w/.test(prefix.slice(-1)) || !/\w/.test(full[prefix.length]));
 /** The command a claim names: the backticked part if it starts with one, without a trailing note, its first non-cd segment. */
 function claimedCommand(claimed) {
-  const t = String(claimed || '').trim();
+  const t = unescapeQuotes(unsmart(claimed)).trim();
   const tick = /^`([^`]+)`/.exec(t);
   const body = (tick ? tick[1] : t).replace(/\s+\([^()]*\)\s*$/, '').replace(/[.,;:]+$/, '');
   return segments(body.replace(/^\$\s*/, ''))[0] || '';
 }
+
+const clip = (t, n = 110) => (t.length > n ? `${t.slice(0, n)}...` : t);
+function commonPrefix(a, b) { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; }
 
 function verifyRan(claimed, gap, events, from) {
   const c = claimedCommand(claimed);
@@ -133,18 +145,38 @@ function verifyRan(claimed, gap, events, from) {
   if (PLACEHOLDER_RE.test(c)) return { ok: false, why: 'it is the template, not a command' };
   if (READ_ONLY_RE.test(c)) return { ok: false, why: `"${c.slice(0, 40)}" reads a file, it does not run the check` };
   const wanted = fileNames(`${gap.check} ${gap.what}`);
-  if (wanted.size && ![...fileNames(c)].some((f) => namesWantedFile(f, wanted))) return { ok: false, why: `the command names none of the files the check names (${[...wanted].slice(0, 3).join(', ')})` };
+  const key = cmdKey(c);
   const results = new Map();
   for (const e of events) if (e.kind === 'tool_result') results.set(e.tool_use_id, e);
+  let closest = ''; let closestLen = 0; let namedOnly = null;
   // Latest qualifying run (BRO-7887): `at` is what the ran-before-last-edit check compares against later edits.
   for (let i = events.length - 1; i > from; i--) {
     const e = events[i];
     if (e.kind !== 'assistant_tool_use' || e.name !== 'Bash') continue;
     const r = results.get(e.id);
     if (!r || r.isError || FAILED_OUTPUT_RE.test(String(typeof r.content === 'string' ? r.content : JSON.stringify(r.content ?? '')))) continue;
-    if (segments(e.input?.command).some((seg) => seg.startsWith(c))) return { ok: true, at: i };
+    for (const seg of segments(e.input?.command)) {
+      const sk = cmdKey(seg);
+      if (!startsAtBoundary(sk, key)) {
+        const n = commonPrefix(sk, key);
+        if (n > closestLen) { closestLen = n; closest = seg; }
+        continue;
+      }
+      // The claim starts a segment that really ran. The files the check wants may sit past where the claim stops, so judge
+      // them on the whole segment that ran, not on the claim's text (BRO-9075).
+      const ran = fileNames(seg);
+      if (!wanted.size || [...ran].some((f) => namesWantedFile(f, wanted))) return { ok: true, at: i };
+      namedOnly = namedOnly || { seg, ran };
+    }
   }
-  return { ok: false, why: 'no successful command after the skeptic run starts with it (a run whose output shows failing tests does not count)' };
+  if (namedOnly) {
+    const ran = [...namedOnly.ran].slice(0, 4).join(', ') || 'no file';
+    return { ok: false, why: `that command ran, but it names none of the files the check names (${[...wanted].slice(0, 3).join(', ')}); the run names ${ran}: "${clip(namedOnly.seg)}"` };
+  }
+  const near = closest && closestLen >= Math.min(key.length, 10) ? ` The closest command that ran: "${clip(closest)}".` : '';
+  const claimMisses = wanted.size && ![...fileNames(c)].some((f) => namesWantedFile(f, wanted));
+  const lead = claimMisses ? `the command names none of the files the check names (${[...wanted].slice(0, 3).join(', ')}), and ` : '';
+  return { ok: false, why: `${lead}no successful command after the skeptic run starts with it (a run whose output shows failing tests does not count).${near}` };
 }
 
 /**

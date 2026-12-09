@@ -78,7 +78,8 @@ const GPG = require(path.join(ROOT, 'scripts/lib/git-proc-guard.js'));
 
 // BRO-6175: shown to Codex only while the data-fix route is on (CODEX_DATA_FIXES_DISABLED unset).
 const DATA_FIX_RULE = `- Private data (shows.json, commercial.json, review fields) is never edited directly. Fix it with a plan: \`node scripts/new-fix-plan.js --id=<card id lowercase, e.g. bro-1234> --summary="..." --edit='<showId>.<field>=VALUE' --review-edit='<show>/<file>.json:<field>=VALUE'\` (--help for more; shape in scripts/pending-fix-actions.md). Allowed action types: data-edit, review-field-edit, drop-orphan-key, retitle-show, outlet-registry-flag, coverage-expectation-redecide; at most 25 actions. Keep the generated data/pending-fixes/<id>.json in your change (the runner applies it after the landing and checks it). Run \`node --test tests/unit/pending-fix-plans.test.mjs\` before you finish and fix any failure: the land preflight runs the same plan checks and refuses the push otherwise. Never put review text or reader contact details in a plan: the file is public. A fix needing anything else (add-show, retire-show, file moves, scraping) is not yours: say it in a REMAINING: line.`;
-const RUNNER_CARD = process.env.CODEX_RUNNER_CARD || 'BRO-4745';
+// BRO-9058: the runner's log card is found by title (scripts/lib/codex-runner-card.js), because Linear caps an issue at 2000
+// comments and the first card (BRO-4745) filled. CODEX_RUNNER_CARD still pins one card for a test or dry run.
 // --slot k (set by the --slots launcher): this runner's worktrees and lock (BRO-5384).
 const SLOT = Number(arg('slot', 0)) || 0;
 const SLOT_NAMES = R.slotNames(SLOT);
@@ -241,8 +242,30 @@ function standDown(cls, why, { holderStartedMs = NaN, loginExpiresMs = NaN, exit
   if (exitCode !== null) process.exitCode = exitCode;
   if (OPTS.dryRun || PR_NUM || summaryPosted) return;
   const body = R.redactSecrets(R.standDownNote({ lane: OPTS.lane, slot: SLOT, cls, why, holderStartedMs, loginExpiresMs }), process.env);
-  const r = sh('node', ['scripts/linear-brain.js', 'update', RUNNER_CARD, '--comment', body], { timeoutMs: 120_000 });
-  if (r.code !== 0 && r.code !== 5) log(`stand-down note not posted: exit ${r.code} ${tail(r.out, 200)}`);
+  const r = postRunnerNote(body, { attempts: 1, timeoutMs: 120_000 });
+  if (!r.ok) log(`stand-down note not posted: exit ${r.code} ${tail(r.out, 200)}`);
+}
+/**
+ * Post one comment to the runner's log card (rotating to a new card when Linear's 2000-comment cap is hit) through
+ * scripts/codex/post-runner-note.js. Sync, so a signal handler can use it. Never throws; the caller must say so when ok is false.
+ */
+function postRunnerNote(body, { attempts = 3, timeoutMs = 1_200_000 } = {}) {
+  const file = path.join(LOG_DIR, `runner-note-${process.pid}-${Date.now()}.md`);
+  let r = { ok: false, code: -1, out: '' };
+  try {
+    // The old path redacted every --comment in linearBrain(); the poster reads a file, so redact here (BRO-9058 review).
+    fs.mkdirSync(LOG_DIR, { recursive: true });
+    fs.writeFileSync(file, R.redactSecrets(body, process.env));
+    for (let i = 0; i < attempts; i++) {
+      const x = sh('node', ['scripts/codex/post-runner-note.js', `--file=${file}`], { timeoutMs });
+      r = { ok: x.code === 0, code: x.code, out: x.out };
+      if (r.ok) break;
+      log(`runner note post failed (attempt ${i + 1}/${attempts}): ${tail(x.out, 300)}`);
+      if (i + 1 < attempts) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30_000 * (i + 1));
+    }
+  } catch (e) { r = { ok: false, code: -1, out: `could not write the note file: ${e.message}` }; }
+  finally { try { fs.unlinkSync(file); } catch { /* temp file */ } }
+  return r;
 }
 // A failure that ends the run before it starts; main() turns it into a stand-down note.
 const startFailure = (cls, message, exitCode = 2) => Object.assign(new Error(message), { standDownClass: cls, exitCode });
@@ -1960,7 +1983,11 @@ async function runLocked(startedMs) {
     ladderLine: ladderLine(),
   });
   log(text);
-  if (!OPTS.dryRun) await linearBrain(['update', RUNNER_CARD, '--comment', text]);
+  if (!OPTS.dryRun) {
+    const posted = postRunnerNote(text);
+    // BRO-9058: this post used to fail unseen for two days (Linear's 2000-comment cap). A lost summary is a failed run.
+    if (!posted.ok) { log(`RUN SUMMARY NOT POSTED: ${tail(posted.out, 400)}`); process.exitCode = process.exitCode || 1; }
+  }
   summaryPosted = true; // a later crash is not a run that "did not start"
 }
 

@@ -44,7 +44,7 @@ restarts each firing and keeps the lock young (2026-10-06..14: 25 runs, 2 cards
 landed, and this check still read healthy). Ask the same reader and rule the daily
 health row uses ("Codex runner: landing cards"):
 
-    node -e "const L=require('./scripts/lib/linear-client.js'),R=require('./scripts/lib/codex-runner.js');L.listIssueComments(['BRO-4745']).then(m=>{const c=m.get('BRO-4745')||[];console.log(JSON.stringify(R.runnerHealth(c,Date.now())));for(const n of c.filter(x=>x.body.startsWith('## Codex runner 2')).slice(0,6))console.log(n.createdAt,'|',(n.body.match(/Landed and Done: (.*)/)||[])[1],'| crashed:',(n.body.match(/Runner error mid-card \(back to Todo\): (.*)/)||[])[1]);})"
+    node -e "const L=require('./scripts/lib/linear-client.js'),R=require('./scripts/lib/codex-runner.js');require('./scripts/lib/codex-runner-card.js').readRunnerComments(L.graphql,{sinceIso:new Date(Date.now()-3*864e5).toISOString()}).then(c=>{console.log(JSON.stringify(R.runnerHealth(c,Date.now())));for(const n of c.filter(x=>x.body.startsWith('## Codex runner 2')).slice(0,6))console.log(n.createdAt,'|',(n.body.match(/Landed and Done: (.*)/)||[])[1],'| crashed:',(n.body.match(/Runner error mid-card \(back to Todo\): (.*)/)||[])[1]);})"
 
 Unhealthy if `status` is `error`. Quote its `message` in the finding as is: it
 says which failure it is (no summary in 24h, a run stopped on its lock, or

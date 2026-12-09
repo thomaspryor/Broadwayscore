@@ -2929,17 +2929,18 @@ async function checkAlertRouterDeadman(isCI) {
 
 // --- Codex runner liveness (BRO-5287) ---
 // The unattended Codex card runner (scripts/codex/daily-runner.js) posts a run summary on
-// BRO-4745 every 2 hours. It landed nothing for 19 hours on 2026-10-13 and nothing alarmed;
+// its "Codex runner log" card (BRO-4745, then the rotated cards, BRO-9058) every 2 hours. It landed nothing for 19 hours on 2026-10-13 and nothing alarmed;
 // several sessions then reported it fixed without anything watching whether it stayed fixed.
 // Rules live in scripts/lib/codex-runner.js runnerHealth (unit-tested); this is the I/O.
 async function checkCodexRunner() {
   const NAME = 'Codex runner: landing cards';
   if (!process.env.LINEAR_API_KEY) return [{ name: NAME, status: 'warn', message: 'Skipped: no LINEAR_API_KEY to read the runner summaries' }];
   try {
-    const { listIssueComments } = require('./lib/linear-client.js');
-    const comments = (await listIssueComments(['BRO-4745'])).get('BRO-4745') || [];
+    // BRO-9058: the runner's log card rotates (Linear caps a card at 2000 comments), so read by title, windowed, never one fixed card.
+    const { graphql } = require('./lib/linear-client.js');
+    const comments = await require('./lib/codex-runner-card.js').readRunnerComments(graphql, { sinceIso: new Date(Date.now() - 3 * 86400_000).toISOString() });
     const row = require('./lib/codex-runner.js').runnerHealth(comments, Date.now());
-    return [{ name: NAME, ...row, ...(row.status !== 'pass' && { hint: 'Read the newest "## Codex runner" summaries on BRO-4745 and the run log in that firing\'s Board workers session (the lock body names it: node scripts/codex/daily-runner.js --lock-status).' }) }];
+    return [{ name: NAME, ...row, ...(row.status !== 'pass' && { hint: 'Read the newest "## Codex runner" summaries on the newest "Codex runner log" card (a post that failed is in the run log: "RUN SUMMARY NOT POSTED") and the run log in that firing\'s Board workers session (the lock body names it: node scripts/codex/daily-runner.js --lock-status).' }) }];
   } catch (err) {
     return [{ name: NAME, status: 'warn', message: `Could not read the runner summaries: ${err.message}` }];
   }
