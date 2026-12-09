@@ -197,7 +197,7 @@
   {
     "conditionKey": "dispatch-launch-refusals",
     "title": "Dispatch paused: the Mac keeps refusing new workers",
-    "description": "launch refusals: the last 3 launches were all refused by the runner (newest 2026-12-08T23:07:26.403Z: disk-pressure: Storage deferred: 19.0 GiB free, 21.0 GiB needed (3 this job + 3 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
+    "description": "launch refusals: the last 3 launches were all refused by the runner (newest 2026-12-09T07:47:17.384Z: disk-pressure: Storage deferred: 15.4 GiB free, 18.0 GiB needed (3 this job + 0 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
     "severity": "error",
     "url": null,
     "decision": false,
@@ -206,7 +206,7 @@
     "model": null,
     "tracked": null,
     "fields": [],
-    "queuedAt": "2026-12-08T23:13:36.479Z"
+    "queuedAt": "2026-12-09T07:49:21.647Z"
   },
   {
     "conditionKey": "opening-night-remediation-exhausted-empty-cast:the-rise-and-fall-of-little-voice-west-end-2026",
@@ -1954,5 +1954,28 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-09T07:42:58.310Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-9050",
+    "title": "Red-first dispatch skipped BRO-9050 — no job spawned (recent-attempt:follow-up)",
+    "description": "The BRO-4054 red-first pass skipped \"main test.yml red: Lint Workflows / Audit — no submitter PII in committed data/audit files\" (BRO-9050) this tick with reason \"recent-attempt:follow-up\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-9050"
+      },
+      {
+        "name": "Skip reason",
+        "value": "recent-attempt:follow-up"
+      }
+    ],
+    "queuedAt": "2026-12-09T07:40:00.198Z"
   }
 ]
