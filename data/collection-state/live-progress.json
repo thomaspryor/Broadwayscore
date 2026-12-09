@@ -1,33 +1,21 @@
 {
-  "updatedAt": "2026-12-09T01:05:36.297Z",
-  "processed": 285,
-  "failed": 198,
-  "successRate": "59.0%",
+  "updatedAt": "2026-12-09T01:09:35.315Z",
+  "processed": 325,
+  "failed": 218,
+  "successRate": "59.9%",
   "tierBreakdown": {
-    "playwright": 200,
+    "playwright": 228,
     "amp": 1,
-    "browserbase": 3,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 2,
+    "scrapingdog": 29,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 21,
-    "archive": 40
+    "brightdata": 2,
+    "archiveToday": 26,
+    "archive": 73
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-08T22:54:08.049Z",
-      "event": "bb-session",
-      "session": "8abef751",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
-    },
-    {
-      "t": "2026-12-08T22:55:19.639Z",
-      "event": "bb-session",
-      "session": "87c8a947",
-      "url": "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-"
-    },
     {
       "t": "2026-12-08T22:58:59.905Z",
       "event": "bb-session",
@@ -114,21 +102,33 @@
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     },
     {
-      "t": "2026-12-09T00:49:47.087Z",
+      "t": "2026-12-09T00:49:46.672Z",
       "event": "bb-session",
-      "session": "33cd2acd",
-      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+      "session": "40533906",
+      "url": "http://www.publictheater.org/"
     },
     {
-      "t": "2026-12-09T00:49:47.885Z",
+      "t": "2026-12-09T00:54:10.477Z",
+      "event": "bb-session",
+      "session": "d91154d6",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-09T01:00:03.637Z",
+      "event": "bb-session",
+      "session": "4ecfdf6e",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-09T01:00:03.941Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-09T00:52:06.764Z",
+      "t": "2026-12-09T01:07:38.288Z",
       "event": "bb-session",
-      "session": "842aacc0",
-      "url": "https://bachtrack.com/review-maria-stuarda-met-opera-oropesa-meade-new-york-dece"
+      "session": "729efda4",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
     }
   ]
 }
