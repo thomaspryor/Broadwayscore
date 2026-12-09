@@ -133,6 +133,7 @@ on:
       - 'scripts/lane-preembargo-spend-check.js'
       - 'scripts/press-night-record.js'
       - 'scripts/press-night-watchdog-replay.js'
+      - 'scripts/press-night-watchdog.js'
       - '.github/workflows/opening-night-lane-live.yml'
       - '.github/actions/read-lane-only-vars/**'
       # BRO-6886: tests/unit/press-night-scoring-dispatch.test.mjs and
