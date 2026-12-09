@@ -29,7 +29,7 @@ const alwaysFiles = () => require('../../scripts/lib/core-data-merge-registry.js
 const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
 for (const c of CASES) {
-  test(`push-with-retry.sh reconciles ${c.file} unconditionally`, () => {
+  test(`push-with-retry.sh --always reconciles ${c.file} (registry-flagged)`, () => {
     const line = PUSH.split('\n').find((l) => l.includes('reconcile-merged-json.js') && l.includes('"origin/$PULL_BRANCH"') && l.includes('--always'));
     assert.ok(line, 'targeted reconcile call not found');
     assert.ok(alwaysFiles().includes(c.file), `${c.file} not flagged alwaysReconcile in the registry`);
@@ -63,7 +63,8 @@ for (const c of CASES) {
         git(dir, 'checkout', '-q', 'local');
         git(dir, 'rebase', '-X', 'theirs', 'main');
         assert.deepEqual(read(), [c.mk('bb')], 'precondition: -X theirs silently dropped the remote entry');
-        execFileSync('node', [RECONCILE, 'main', c.file], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PUSH_RECONCILE_BASE: base } });
+        // BRO-2469: drive it with the exact args push-with-retry.sh passes.
+        execFileSync('node', [RECONCILE, 'main', '--always'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PUSH_RECONCILE_BASE: base } });
         assert.deepEqual(read(), [c.mk('bb'), c.mk('a')], 'both writers survive and pruned rows stay deleted');
       } finally {
         fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
@@ -153,7 +154,7 @@ function keyedRepo(c, { local, remote }) {
   git(dir, 'checkout', '-q', 'local');
   git(dir, 'rebase', '-X', 'theirs', 'main');
   const read = () => Object.keys(c.unwrap(JSON.parse(fs.readFileSync(f, 'utf8')))).sort();
-  const reconcile = (envBase) => execFileSync('node', [RECONCILE, 'main', c.file], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PUSH_RECONCILE_BASE: envBase } });
+  const reconcile = (envBase) => execFileSync('node', [RECONCILE, 'main', '--always'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PUSH_RECONCILE_BASE: envBase } });
   return { dir, base, read, reconcile, f };
 }
 
