@@ -103,5 +103,5 @@ test('cleanup CLI: dry run keeps the stub, --apply deletes only it', async () =>
   execFileSync('node', [cli, `--root=${root}`]);
   assert.ok(fs.existsSync(path.join(dir, 'thestage--unknown.json')));
   execFileSync('node', [cli, '--apply', `--root=${root}`]);
-  assert.deepEqual(fs.readdirSync(dir), ['thestage--critic.json']);
+  assert.deepEqual(fs.readdirSync(dir), ['thestage--jane-doe.json']);
 });
