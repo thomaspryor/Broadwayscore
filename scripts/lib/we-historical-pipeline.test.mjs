@@ -206,11 +206,14 @@ test('auditSeason: flags a review of the OTHER same-title production and duplica
   assert.equal(r.pass, false);
 });
 
-test('auditSeason (BRO-7998): only 2012-13 has a lowered displayable floor; every other season is held to 0.70', () => {
+test('auditSeason (BRO-7998, BRO-6268): only 2010-11, 2011-12 and 2012-13 have lowered displayable floors; every other season is held to 0.70', () => {
   // Pins the thresholds so a floor cannot be re-added or the default lowered without an owner decision
-  // (BRO-6487: 2012-13 at 0.25. 2014-15 and 2015-16 had a temporary 0.55 that BRO-7998 made unnecessary).
+  // (BRO-6487: 2012-13 at 0.25. BRO-6268 option B: 2010-11 at 0.25, 2011-12 at 0.15.
+  // 2014-15 and 2015-16 had a temporary 0.55 that BRO-7998 made unnecessary).
   const threshold = season => auditSeason({ shows: [], reviews: [], season }).checks.displayable.threshold;
   assert.equal(threshold('2012-2013'), 0.25);
+  assert.equal(threshold('2010-2011'), 0.25);
+  assert.equal(threshold('2011-2012'), 0.15);
   for (const s of ['2013-2014', '2014-2015', '2015-2016', '2016-2017', '2099-2100']) assert.equal(threshold(s), 0.7, s);
 });
 

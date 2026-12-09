@@ -98,8 +98,11 @@ const MIN_DISPLAYABLE_SHARE = 0.7;
 // show; The Stage and The Times unreachable) to reach 0.70, so it is held to a
 // documented lower floor of 0.25 (2026-11-03). 2014-15 and 2015-16 briefly had a 0.55
 // floor (2026-11-21) but BRO-7998 (Observer recovery) lifted both to 0.71, so they
-// are back on the default 0.70. Every other season keeps 0.70.
-const SEASON_DISPLAYABLE_FLOOR = { '2012-2013': 0.25 };
+// are back on the default 0.70. BRO-6268 (owner chose option B, 2026-12-09): the two
+// oldest seasons have even fewer surviving reviews (a free Theatre Record pilot found
+// none to add), so 2010-11 gets the 2012-13 floor of 0.25 (it measures 0.44) and
+// 2011-12 gets 0.15 (it measures 0.19). Every other season keeps 0.70.
+const SEASON_DISPLAYABLE_FLOOR = { '2010-2011': 0.25, '2011-2012': 0.15, '2012-2013': 0.25 };
 
 const USAGE = `audit-we-historical-season.js — pass/fail quality gate for a West End historical season.
 
