@@ -1,27 +1,45 @@
 {
   "processed": [
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/londontheatre1--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/the-recs--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json"
+    "the-conversation-off-broadway-2026/variety--partner-content.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "the-conversation-off-broadway-2026/theconversation--josh-neufeld.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/londontheatre1--unknown.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/the-recs--unknown.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json"
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "the-conversation-off-broadway-2026/theconversation--josh-neufeld.json"
     ],
-    "amp": [],
-    "browserbase": [],
+    "amp": [
+      "data/review-texts/the-conversation-off-broadway-2026/variety--partner-content.json",
+      "the-conversation-off-broadway-2026/variety--partner-content.json"
+    ],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-09T20:53:18.110Z",
-  "lastProcessed": "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
-  "log": []
+  "startTime": "2026-12-09T20:52:43.025Z",
+  "lastProcessed": "the-conversation-off-broadway-2026/theconversation--josh-neufeld.json",
+  "log": [
+    {
+      "t": "2026-12-09T20:52:59.586Z",
+      "event": "bb-session",
+      "session": "4f21c682",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
