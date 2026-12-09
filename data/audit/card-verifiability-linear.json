@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-09T19:08:13.659Z",
+  "generatedAt": "2026-12-09T19:16:45.798Z",
   "total": 311,
-  "armedCount": 301,
-  "refusedCount": 10,
+  "armedCount": 302,
+  "refusedCount": 9,
   "byKind": {
-    "shape": 9,
+    "shape": 8,
     "no-section": 1
   },
   "refused": [
@@ -34,15 +34,6 @@
       "reason": "card has no acceptance-criteria section or VERIFY line",
       "kind": "no-section",
       "createdAt": "2026-12-09T14:43:20.688Z"
-    },
-    {
-      "id": "BRO-9052",
-      "name": "San Francisco Bay Area city hub: add and launch (LA, San Diego, Boston already live)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9052/san-francisco-bay-area-city-hub-add-and-launch-la-san-diego-boston",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e 'process.exit(require(\"./data/city-hubs.json\").hubs\\[\"san-francisco-ca\"\\]?.launched===true?0:1)')",
-      "kind": "shape",
-      "createdAt": "2026-12-09T05:40:36.211Z"
     },
     {
       "id": "BRO-9049",
