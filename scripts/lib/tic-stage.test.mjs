@@ -101,3 +101,8 @@ test('findDuplicate: a long-subtitle listing of a run already on file is a dupli
   // A different closing date is a different run.
   assert.equal(s.findDuplicate({ ...entry, closingDate: '2026-09-06' }, [kept]), null);
 });
+
+test('BRO-8450: a Jentes Family Courtyard Theater row is the same house as Chicago Shakespeare Theater', () => {
+  assert.equal(s.sameHouse('Jentes Family Courtyard Theater, Chicago, IL', 'Chicago Shakespeare Theater'), true);
+  assert.equal(s.sameHouse('Jentes Family Courtyard Theater, Chicago, IL', 'Goodman Theatre'), false);
+});

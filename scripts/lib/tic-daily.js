@@ -14,6 +14,7 @@ const stage = require('./tic-stage');
 const { applyAddShow } = require('./add-show-action');
 const { getCity } = require('./tic-cities');
 const { buildKnownWriters } = require('./show-title-normalize');
+const { inheritedDateFromSibling, normTitle } = require('./show-date-integrity');
 
 // Chicago and DC ids live in separate numbering spaces: match the city's own host only.
 const idRe = (city) => new RegExp(`${city.host.replace(/\./g, '\\.')}/[^/]+/(\\d+)/`);
@@ -308,6 +309,32 @@ function saveAddedShows(doc, added, { save, nextSeen, today, log = () => {} }) {
     }
     return () => { for (const [row, o] of undo) for (const k of Object.keys(o)) { if (o[k] === undefined) delete row[k]; else row[k] = o[k]; } };
   };
+  // BRO-8450: validate-data hard-errors on a new row whose openingDate equals a same-title
+  // sibling's, and the workflow then rolls back the WHOLE pickup, so one bad row kept the other
+  // six out for days. Drop such a row here; its seen entry is forgotten so the next run
+  // judges it again (a dedupe or date fix lands it then).
+  const collides = (a) => {
+    const row = doc.shows.find((s) => s && s.id === a.id);
+    if (!row) return null;
+    const t = normTitle(row.title);
+    const sibs = doc.shows.filter((s) => s && s !== row && normTitle(s.title) === t);
+    const hit = inheritedDateFromSibling(row, sibs);
+    return hit && hit.field === 'openingDate' ? { row, sib: hit.siblingId } : null;
+  };
+  const kept = [];
+  for (const a of added) {
+    const c = collides(a);
+    if (!c) { kept.push(a); continue; }
+    doc.shows.splice(doc.shows.indexOf(c.row), 1);
+    for (const k of Object.keys(nextSeen)) {
+      if (!nextSeen[k] || nextSeen[k].id !== a.id || nextSeen[k].reason !== 'added') continue;
+      if (a.remountOf) nextSeen[k] = { ...nextSeen[k], id: a.remountOf, remountCheckedOn: undefined };
+      else delete nextSeen[k];
+    }
+    log(`id ${a.id}: not added, openingDate equals same-title sibling (${c.sib}); validate-data would roll back the whole pickup, will retry`);
+  }
+  added = kept;
+  if (!added.length) return added;
   let revert = clamp(added);
   if (!attempt()) return added;
   revert();

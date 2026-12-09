@@ -54,3 +54,21 @@ test('the log names each row that did not land', () => {
   assert.equal(lines.length, 3);
   assert.match(lines[0], /id a: .*will retry.*boom/);
 });
+
+test('BRO-8450: a new row whose openingDate equals a same-title sibling drops alone; the rest of the batch lands', () => {
+  const doc = { shows: [
+    { id: 'tale-2026', title: "The Winter's Tale", openingDate: '2026-10-23', market: 'regional' },
+    { id: 'carol-new', title: 'A Christmas Carol', openingDate: '2026-11-24', market: 'regional' },
+    { id: 'tale-new', title: "The Winter's Tale", openingDate: '2026-10-23', market: 'regional' },
+  ] };
+  const added = [{ id: 'carol-new' }, { id: 'tale-new' }];
+  const nextSeen = { 1: { reason: 'added', id: 'carol-new', retry: false, on: 'd' }, 2: { reason: 'added', id: 'tale-new', retry: false, on: 'd' } };
+  const lines = [];
+  let saved = null;
+  const out = saveAddedShows(doc, added, { save: (d) => { saved = d.shows.map((s) => s.id); }, nextSeen, today: 'T', log: (m) => lines.push(m) });
+  assert.deepEqual(out.map((a) => a.id), ['carol-new']);
+  assert.deepEqual(saved, ['tale-2026', 'carol-new']);
+  assert.equal(nextSeen[1].reason, 'added');
+  assert.equal(nextSeen[2], undefined, 'forgotten so the next run judges it again');
+  assert.match(lines[0], /tale-new: not added, openingDate equals same-title sibling \(tale-2026\)/);
+});
