@@ -210,7 +210,7 @@ const FLAT_UNSPLITTABLE_OTHERS = 3; // other shows each reviewed (named twice+) 
 // A roundup lead-in sentence ("Here's a roundup of four more productions now on Broadway." / "Here are reviews of three more
 // shows that recently opened.") opens the section after the lead review; it names no show, but it pushes the real owner
 // past the opening window.
-const ROUNDUP_INTRO = /^[\s.]*Here(?:\u2019s|'s| is| are)\s[^.!?]{0,300}\b(?:roundup|reviews?)\b[^.!?]{0,500}[.!?]\s+/i;
+const ROUNDUP_INTRO = /^[\s.]*Here(?:[^\w\s]{1,2}s| is| are)\s[^.!?]{0,300}\b(?:roundup|reviews?)\b[^.!?]{0,500}[.!?]\s+/i;
 // The lead review of a column opens with a standfirst blurb that names several of the week's shows, then the dateline
 // ("NEW YORK \u2014 The seismic ..."). The standfirst is not the lead show's text and would make its opening window
 // name three shows, so the section body starts at the dateline when one sits near the top.
@@ -394,7 +394,7 @@ function flatSectionReport(text, showTitle, { aliases = [], knownTitles = [] } =
     const oneWord = tv.length ? null : sec.search(new RegExp(`[\u201c"\u2018']${escapeRe(String(showTitle))}[,.]?[\u201d"\u2019']`));
     const introM = ROUNDUP_INTRO.exec(rawSec);
     const introKeys = introM ? flatMentions(introM[0], defs).map((x) => x.key) : null;
-    return { introLen: introM ? introM[0].length : 0, introKeys, words: wordCount(sec), head: sec.slice(0, 50).replace(/\s+/g, ' '), counts, targetAt: mine.slice(0, 8), firstQuoted: q1 ? q1[1] : null,
+    return { headCodes: Array.from(String(rawSec).slice(0, 10), (c) => c.charCodeAt(0).toString(16)).join(' '), introLen: introM ? introM[0].length : 0, introKeys, words: wordCount(sec), head: sec.slice(0, 50).replace(/\s+/g, ' '), counts, targetAt: mine.slice(0, 8), firstQuoted: q1 ? q1[1] : null,
       quotedOneWordAt: oneWord, snippet: at >= 0 ? sec.slice(Math.max(0, at - 30), at + 30).replace(/\s+/g, ' ') : null,
       window: found.filter((x) => x.pos <= FLAT_OWNER_CHARS).sort((a, b) => a.pos - b.pos).map((x) => `${x.key}@${x.pos}`) };
   }) };
