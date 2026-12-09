@@ -603,6 +603,10 @@ test('BRO-7891 item 2: new-fix-plan refuses a lane-correctable edit on a held sh
   assert.equal(laneHeldEditProblem({ ...act, field: 'urlDead', newValue: true }, { holder: 'x' }).level, 'warn');
   assert.equal(laneHeldEditProblem({ ...act, field: 'wrongShow', newValue: false }, { holder: 'x' }).level, 'warn');
   assert.equal(laneHeldEditProblem(act, null), null, 'no lease: the regular plan');
+  // 2026-12-08 (Vulture / Hole!): a review the regular pipeline published has no openingNightLane stamp; the lane
+  // rejects a correction for it, so new-fix-plan must not send the person there. A lane-published file still refuses.
+  assert.equal(laneHeldEditProblem(act, { holder: 'x' }, { url: URL1, record: { url: URL1 } }).level, 'warn');
+  assert.equal(laneHeldEditProblem(act, { holder: 'x' }, { url: URL1, record: { url: URL1, openingNightLane: { night: '2026-12-08' } } }).level, 'refuse');
 });
 
 test('BRO-7891 item 2: planCorrection honours expect and refuses a score the rebuild would not publish', () => {

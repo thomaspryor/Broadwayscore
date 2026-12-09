@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-6130-hole-vulture-pq",
+  "planId": "8c6e82da-8e8c-4ffd-880b-701664e57565",
+  "status": "pending",
+  "createdAt": "2026-12-09T04:28:58.708Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Opening-night watch 2026-12-08: Vulture (Sara Holdren) pull quote for Hole! was a spliced fragment of the show's program note; replace with a contiguous evaluative sentence from the review.",
+    "steps": [
+      "hole-off-broadway-2026/vulture--sara-holdren.json: llmPullQuote"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "hole-off-broadway-2026/vulture--sara-holdren.json",
+        "field": "llmPullQuote",
+        "oldValue": null,
+        "newValue": "Under RJ Tolan’s gleeful yet precise direction, Brasch and Leonhard-Hooper are utterly charming as Luke and Connor (respectively) and, in the next breath, impressively poignant as their moms.",
+        "description": "hole-off-broadway-2026/vulture--sara-holdren.json: llmPullQuote"
+      }
+    ]
+  }
+}

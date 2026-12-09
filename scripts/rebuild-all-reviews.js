@@ -612,8 +612,17 @@ function extractExcerptFromFullText(fullText, showTitle) {
 
   // Filter to substantive sentences only (skip bylines, photo credits, metadata, junk)
   const substantive = [];
-  for (const sentence of sentences) {
+  // Position of each kept sentence in `sentences`, so the cluster builder below
+  // joins only sentences that are adjacent in the source. Without it, a short
+  // sentence the filter drops ("Musical??", "Even worse.") let its neighbours
+  // be spliced together as if consecutive (Vulture, Hole! 2026-12-08).
+  const sourcePos = [];
+  for (let sentIdx = 0; sentIdx < sentences.length; sentIdx++) {
+    const sentence = sentences[sentIdx];
     if (sentence.length < 30) continue;
+    // Starts inside someone else's quotation: a closing curly quote before any
+    // opening one ("Even worse.” What’s a pair..." from a quoted program note).
+    if (/^[^\u201c\u201d]*\u201d/.test(sentence)) continue;
     if (/^By\s+[A-Z]/i.test(sentence)) continue;
     if (/^Photo:/i.test(sentence)) continue;
     if (/^\d{1,2}:\d{2}/i.test(sentence)) continue;
@@ -646,6 +655,7 @@ function extractExcerptFromFullText(fullText, showTitle) {
     if (/^NEW YORK\s*[-–—]\s*$/i.test(sentence)) continue;  // Orphaned dateline
 
     substantive.push(sentence);
+    sourcePos.push(sentIdx);
   }
 
   // Score sentences for evaluative content — critics put opinions in the middle, not the opening
@@ -680,7 +690,7 @@ function extractExcerptFromFullText(fullText, showTitle) {
     // Heavy penalty for very early sentences in long reviews (likely context)
     if (idx === 0 && substantive.length > 5) score -= 1;
 
-    return { sentence, score, idx };
+    return { sentence, score, idx, pos: sourcePos[idx] };
   });
 
   // Try to build an excerpt from the highest-scored evaluative sentences
@@ -694,7 +704,7 @@ function extractExcerptFromFullText(fullText, showTitle) {
 
     // Try adding the next 1-2 sentences for context
     for (let j = i + 1; j < Math.min(i + 3, scored.length); j++) {
-      if (scored[j].idx !== scored[j - 1].idx + 1) break; // Only consecutive
+      if (scored[j].pos !== scored[j - 1].pos + 1) break; // Only consecutive in the source
       excerpt += ' ' + scored[j].sentence;
       totalScore += scored[j].score;
       if (excerpt.length >= 250) break;
@@ -709,7 +719,10 @@ function extractExcerptFromFullText(fullText, showTitle) {
   // Fallback: if no evaluative sentences found, take the first substantive sentences
   if (bestScore <= 0 || bestExcerpt.length < 50) {
     bestExcerpt = '';
-    for (const s of substantive) {
+    for (let k = 0; k < substantive.length; k++) {
+      // Same source-adjacency rule as the cluster above: never splice across a dropped sentence.
+      if (bestExcerpt && sourcePos[k] !== sourcePos[k - 1] + 1) break;
+      const s = substantive[k];
       bestExcerpt += (bestExcerpt ? ' ' : '') + s;
       if (bestExcerpt.length >= 250 || (bestExcerpt.match(/[.!?]/g) || []).length >= 2) break;
     }
