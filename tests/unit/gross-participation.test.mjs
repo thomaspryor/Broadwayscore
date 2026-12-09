@@ -110,10 +110,13 @@ describe('star-play category and lifetime tier', () => {
   // Synthetic star play (short run, no venue): the classifier's own rule, no data file needed.
   const playOpen = weeksFrom(now, -30);
   const starPlay = { slug: 'star-play', title: 'P', type: 'play', previewsStartDate: iso(weeksFrom(playOpen, -3)), openingDate: iso(playOpen), closingDate: iso(weeksFrom(playOpen, 20)) };
-  test('a playStar show off the old list is held with no sourced entry', () => {
+  test('a playStar show is held only with a named star (BRO-9056)', () => {
     assert.equal(classifyShow(starPlay), 'playStar');
-    assert.equal(calculateRecoupment(starPlay, comm, null, weekly, { sourcedStarDeals: true }).starDealUnknown, true);
-    assert.equal(calculateRecoupment(starPlay, { ...comm, grossParticipation: [sourced] }, null, weekly, { sourcedStarDeals: true }).starDealUnknown, false);
+    // No named star: the cost class alone does not hold it.
+    assert.equal(calculateRecoupment(starPlay, comm, null, weekly, { sourcedStarDeals: true }).starDealUnknown, false);
+    const named = { ...starPlay, slug: 'our-town' };
+    assert.equal(calculateRecoupment(named, comm, null, weekly, { sourcedStarDeals: true }).starDealUnknown, true);
+    assert.equal(calculateRecoupment(named, { ...comm, grossParticipation: [sourced] }, null, weekly, { sourcedStarDeals: true }).starDealUnknown, false);
   });
   test('lifetime tier carries the flag only under the option', () => {
     const show = { ...musical, slug: Object.keys(KNOWN_STAR_DEALS)[0], openingDate: '2010-01-01', previewsStartDate: '2009-12-01' };
