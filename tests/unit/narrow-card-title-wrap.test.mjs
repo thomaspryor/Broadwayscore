@@ -9,6 +9,7 @@ const FILES = [
   'src/components/show-cards/MiniShowCard.tsx',
   'src/components/RelatedShows.tsx',
   'src/components/FeaturedRowServer.tsx',
+  'src/components/show-cards/ShowListCard.tsx',
 ];
 
 for (const f of FILES) {
