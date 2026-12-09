@@ -523,7 +523,26 @@ function repairStrayOpeningQuotes(text) {
     out = sofar + m[1] + (opens > closes ? '\u201d' : '\u201c');
     last = m.index + m[0].length;
   }
-  return out + text.slice(last);
+  return repairLeadingCloser(out + text.slice(last));
+}
+
+// BRO-9064: a quote cut so that its first closing mark has no opener before it.
+//   ” ‘Master Harold’ ” has long seemed  ->  “‘Master Harold’” has long seemed
+//   Thornton Wilder’s Our Town” reminds  ->  Thornton Wilder’s “Our Town” reminds
+// The opener goes before the run of capitalised words that ends at the closer
+// (possessives like Wilder’s are left outside it). Text that already opens a
+// quotation before its first closer is untouched.
+function repairLeadingCloser(text) {
+  if (!text) return text;
+  const spaced = text.match(/^\u201d\s+(\u2018[^\u2019\u201c\u201d]{1,80}\u2019)\s+\u201d(?=\s)/);
+  if (spaced) return '\u201c' + spaced[1] + '\u201d' + text.slice(spaced[0].length);
+  const first = text.indexOf('\u201d');
+  if (first < 0 || first > 80 || text.slice(0, first).includes('\u201c')) return text;
+  const head = text.slice(0, first);
+  const run = head.match(/(?:^|\s)((?:[A-Z][A-Za-z0-9'\u2019-]*(?<![\u2019']s)\s+)*[A-Z][A-Za-z0-9'\u2019-]*(?<![\u2019']s))$/);
+  if (!run) return text;
+  const start = head.length - run[1].length;
+  return head.slice(0, start) + '\u201c' + head.slice(start) + text.slice(first);
 }
 
 function normalizeQuoteWrapping(text) {

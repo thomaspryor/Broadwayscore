@@ -58,3 +58,17 @@ test('rebuild defers a candidate that still starts inside a quotation, after rep
   assert.match(src, /excerpt = repairStrayOpeningQuotes\(decodeHtmlEntities\(excerpt\)\);\s*\n\s*if \(startsInsideQuotationShipped\(excerpt\)\) \{\s*\n\s*deferred\.push\(/);
   assert.match(src, /normalizeQuoteWrapping\(repairStrayOpeningQuotes\(/);
 });
+
+test('repairs a first closing mark that has no opener before it (the last 3 stored quotes)', () => {
+  const R = '’';
+  const L = '‘';
+  assert.equal(repairStrayOpeningQuotes(`${C} ${L}Master Harold${R} ${C} has long seemed great.`), `${O}${L}Master Harold${R}${C} has long seemed great.`);
+  assert.equal(repairStrayOpeningQuotes(`Thornton Wilder${R}s Our Town${C} reminds the audience.`), `Thornton Wilder${R}s ${O}Our Town${C} reminds the audience.`);
+  assert.equal(repairStrayOpeningQuotes(`With the cast, this Parisian Woman${C} is out of sync.`), `With the cast, this ${O}Parisian Woman${C} is out of sync.`);
+  // already opened, or no capitalised title before the closer: untouched
+  const ok = `He said ${O}Hello${C} to all.`;
+  assert.equal(repairStrayOpeningQuotes(ok), ok);
+  const lower = `it is great,${C} said Smith`;
+  assert.equal(repairStrayOpeningQuotes(lower), lower);
+  assert.equal(startsInsideQuotationShipped(repairStrayOpeningQuotes(`With the cast, this Parisian Woman${C} is out.`)), false);
+});
