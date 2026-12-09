@@ -1,6 +1,8 @@
 // BRO-7330: per-code tally of tagged Stop blocks ([VE:<CODE>], BRO-7315) from the committed retro ledger
 // (data/audit/session-retro.jsonl, one row per session; `signals` carries `hook:[VE:CODE]`). Pure: rows in, table out.
 
+import { isMainModule } from './is-main-module.mjs';
+
 export const TAG_START = '2026-11-10T21:00:00Z'; // first session with tagged blocks (BRO-7315)
 
 // Checks that guard email sends, spend, the landing path, private data or data loss are never cut on a count (owner rule on the card).
@@ -65,7 +67,7 @@ export function definedCodes(shellText) {
 }
 
 // CLI: `node scripts/lib/stop-block-tally.mjs` prints the per-code table over the committed retro ledger.
-if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file://').href) {
+if (isMainModule(import.meta.url)) {
   const { readFileSync } = await import('node:fs');
   const rows = readFileSync(new URL('../../data/audit/session-retro.jsonl', import.meta.url), 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
   const t = tally(sampled(rows));

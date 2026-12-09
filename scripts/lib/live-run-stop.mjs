@@ -136,9 +136,9 @@ export function scriptWriteTargets(command) {
   if (/\b(?:copy2?|copyfile|copyFile(?:Sync)?|rename(?:Sync)?|move|replace|symlink|link|subprocess|Popen|spawn\w*|exec\w*|system|check_output|check_call|run)\s*\(/.test(c.replace(/\.replace\s*\(/g, ''))) return null;
   const found = new Set();
   let writes = 0;
-  const lit = (a) => { const m = /^(?:Path\(\s*)?(['"])([^'"\n]+)\1\s*\)?$/.exec(a || ''); return m ? m[2] : null; };
-  const resolve = (a) => {
-    const l = lit(a); if (l) return l;
+  const literalOf = (a) => { const m = /^(?:Path\(\s*)?(['"])([^'"\n]+)\1\s*\)?$/.exec(a || ''); return m ? m[2] : null; };
+  const targetOf = (a) => {
+    const l = literalOf(a); if (l) return l;
     if (!/^[A-Za-z_]\w*$/.test(a || '')) return null;
     const hits = [...c.matchAll(new RegExp(String.raw`\b${a}\s*=\s*(?:Path\(\s*)?(['"])([^'"\n]+)\1`, 'g'))];
     return hits.length === 1 ? hits[0][2] : null;
@@ -149,11 +149,11 @@ export function scriptWriteTargets(command) {
     if (!args) return null;
     const isOpen = /open\s*\($/.test(m[0]);
     if (m[0].startsWith('.')) {
-      // receiver.write_text(..) / receiver.open('w'): the receiver must be Path('lit') or a variable we can resolve.
+      // receiver.write_text(..) / receiver.open('w'): the receiver must be Path('literalOf') or a variable we can targetOf.
       const before = c.slice(Math.max(0, m.index - 200), m.index);
       const rm = /(Path\(\s*['"][^'"\n]+['"]\s*\)|[A-Za-z_]\w*)\s*$/.exec(before);
       if (m[0].startsWith('.open')) { const mode = args.find((x) => /^['"]/.test(x)); if (!mode || !/[wax+]/.test(mode)) continue; }
-      const t = rm && resolve(rm[1]); if (!t) return null;
+      const t = rm && targetOf(rm[1]); if (!t) return null;
       found.add(t); writes++; continue;
     }
     if (isOpen) {
@@ -163,7 +163,7 @@ export function scriptWriteTargets(command) {
       if (!/^['"][^'"]*['"]$/.test(mode)) return null;
       if (!/[wax+]/.test(mode)) continue;
     }
-    const t = resolve(args[0]); if (!t) return null;
+    const t = targetOf(args[0]); if (!t) return null;
     found.add(t); writes++;
   }
   return writes && found.size ? [...found] : null;
