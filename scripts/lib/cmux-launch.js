@@ -488,6 +488,35 @@ function osProcessAliveForSeed(marker) {
   return makeSeedProcessProbe()(marker);
 }
 
+// BRO-2885. A short, distinctive fingerprint of a seed prompt that can be
+// searched for in claude's argv (buildLaunchCommand passes the whole seed as
+// claude's last argument). The first trimmed line of at least 20 chars, cut
+// to 80 so it stays well clear of any ps column limit. null when the seed has
+// no line long enough to be distinctive: a short line like "hi" would match
+// unrelated processes, and a false "alive" here is the one wrong answer.
+function seedSignatureOf(seed) {
+  if (typeof seed !== 'string') return null;
+  for (const raw of seed.split('\n')) {
+    const line = raw.trim();
+    if (line.length >= 20) return line.slice(0, 80);
+  }
+  return null;
+}
+
+// True when some process in the table is a claude whose command line carries
+// this signature. Requires "claude" on the same line so a stray editor, grep
+// or log tail that happens to contain the seed text cannot count.
+function claudeProcessHasSignature(psText, signature) {
+  if (!signature) return false;
+  return String(psText).split('\n').some(line => line.includes('claude') && line.includes(signature));
+}
+
+function osClaudeAliveForSeedSignature(signature) {
+  const r = spawnSync('ps', ['-e', '-ww', '-o', 'command='], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 5000 });
+  if (r.error || (r.status !== 0 && !r.stdout)) return false; // fail CLOSED: positive claim
+  return claudeProcessHasSignature(r.stdout || '', signature);
+}
+
 // Combined liveness gate for the launch-verification poll: cmux's tag/process
 // registry AND a real OS process for this launch's marker both have to
 // agree. Either signal alone has a known false-positive mode (cmux's
@@ -521,8 +550,12 @@ function verifiedAlive(ws, marker) {
 // (OR'd with the existing signal) — the ongoing wrapperAlive/missStreak
 // liveness debounce below is untouched, so WRAPPER_EXITED detection (did it
 // die after starting) still depends solely on the real ps signal.
-function waitForLaunchOutcome({ ws, marker, attempt, maxAttempts, injectionGraceSec, slowBootCapSec, wakeAfterSec = WAKE_AFTER_SEC, wakeFn = null, startedFile = null, probes = {} }) {
+function waitForLaunchOutcome({ ws, marker, attempt, maxAttempts, injectionGraceSec, slowBootCapSec, wakeAfterSec = WAKE_AFTER_SEC, wakeFn = null, startedFile = null, seed = null, probes = {} }) {
   const wrapperProbe = probes.wrapperAlive || osProcessAliveForSeed;
+  // BRO-2885: tie-breaker for "wrapper gone, cmux tag alive". Only consulted
+  // in that branch, so a healthy launch never pays for the extra ps read.
+  const seedSignature = seedSignatureOf(seed);
+  const seedProbe = probes.seedProcessAlive || osClaudeAliveForSeedSignature;
   const tagProbe = probes.claudeTagAlive || (ref => cmuxws.claudeAliveIn(ref));
   const startedProbe = probes.wrapperStarted || (() => {
     if (!startedFile) return false;
@@ -689,12 +722,22 @@ function waitForLaunchOutcome({ ws, marker, attempt, maxAttempts, injectionGrace
       }
     }
     const surfaceConfirmedMissing = surfaceMissingVerdict;
+    let seedProcessAlive = false;
+    if (!wrapperAlive && tagAlive && seedSignature) {
+      // A throw is "couldn't ask", which must stay the ambiguous fail, never
+      // become a verified launch.
+      try { seedProcessAlive = !!seedProbe(seedSignature); }
+      catch (e) { console.error(`[cmux-launch] WARN seed-signature probe threw (${e.message}) — treating claude as unconfirmed`); }
+    }
     const d = decideLaunchWait({
       claudeRegistered, wrapperAlive, wrapperEverSeen, tagAlive, elapsedSec, bootElapsedSec,
       attempt, maxAttempts, injectionGraceSec: effectiveGraceSec, slowBootCapSec,
-      surfaceConfirmedMissing, atTerminalCapacity,
+      surfaceConfirmedMissing, atTerminalCapacity, seedProcessAlive,
     });
-    if (d.action !== 'wait') return { ...d, wrapperAlive, tagAlive, wakeAttempted, elapsedSec: Math.round(elapsedSec) };
+    if (d.action !== 'wait') {
+      if (d.note) console.error(`[cmux-launch] ${ws ? ws.ref : 'workspace'}: ${d.note}`);
+      return { ...d, wrapperAlive, tagAlive, seedProcessAlive, wakeAttempted, elapsedSec: Math.round(elapsedSec) };
+    }
     if (d.state !== announced) {
       announced = d.state;
       if (d.state === STATES.LAUNCHING_SLOW) {
@@ -1376,7 +1419,7 @@ function launchCmuxSessionInner({ title, seed, seedKey, cwd, model = 'sonnet', f
     // started-but-unregistered claude is allowed to boot.
     outcome = waitForLaunchOutcome({
       ws, marker: cmdMarker, attempt, maxAttempts: MAX_ATTEMPTS,
-      injectionGraceSec: verifyTimeoutSec, slowBootCapSec, startedFile, probes,
+      injectionGraceSec: verifyTimeoutSec, slowBootCapSec, startedFile, seed, probes,
       // woke is recorded AT FIRE TIME, not from the returned outcome — a
       // throw/interrupt between the wake and the return would otherwise skip
       // the finally-clear and leave the override pinned.
@@ -1570,6 +1613,7 @@ module.exports = {
   osActivateCmuxApp, confirmWorkspaceListed, strictlyAliveWorkspace, computeStrictAliveness, shouldAdoptLateStart,
   waitForLaunchOutcome,
   hasSeedProcess, osProcessAliveForSeed, makeSeedProcessProbe, verifiedAlive, shouldRefuseForAuth,
+  seedSignatureOf, claudeProcessHasSignature,
   buildLaunchCommand, isUsableString, describeLaunchArgError,
   MAX_ATTEMPTS, PROBE_INTERVAL_SEC, WRAPPER_MISS_STREAK, WAKE_AFTER_SEC,
   REWAKE_INTERVAL_SEC,

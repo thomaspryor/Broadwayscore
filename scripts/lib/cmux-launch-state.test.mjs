@@ -249,3 +249,26 @@ test('shouldReprobeCapacity: bounded by a total budget and a spacing, NOT by "we
   assert.equal(shouldReprobeCapacity({ attempts: CAPACITY_PROBE_MAX_ATTEMPTS, elapsedSec: 300, lastProbeSec: 100 }), false,
     'bounded in TOTAL — far below the ~120 round trips the launcher rejects');
 });
+
+// BRO-2885: claude alive by its seed signature resolves the wrapper-gone ambiguity.
+test('decideLaunchWait: wrapper gone + tag alive + seedProcessAlive is REGISTERED with a note', () => {
+  const d = decideLaunchWait({ tagAlive: true, seedProcessAlive: true, wrapperEverSeen: true, elapsedSec: 40 });
+  assert.equal(d.action, 'ok');
+  assert.equal(d.state, STATES.REGISTERED);
+  assert.match(d.note, /wrapper had exited/);
+});
+
+test('decideLaunchWait: seedProcessAlive alone (no tag) never verifies', () => {
+  const d = decideLaunchWait({ tagAlive: false, seedProcessAlive: true, wrapperEverSeen: true, elapsedSec: 40, attempt: 1, maxAttempts: 2 });
+  assert.notEqual(d.action, 'ok');
+  assert.equal(d.state, STATES.WRAPPER_EXITED);
+});
+
+test('decideLaunchWait: tag alive without seedProcessAlive is still the ambiguous fail', () => {
+  assert.equal(decideLaunchWait({ tagAlive: true, seedProcessAlive: false, elapsedSec: 40 }).state, STATES.WRAPPER_GONE_TAG_ALIVE);
+});
+
+test('decideLaunchWait: live wrapper path is unchanged by seedProcessAlive', () => {
+  const d = decideLaunchWait({ wrapperAlive: true, tagAlive: false, seedProcessAlive: true, bootElapsedSec: 10 });
+  assert.equal(d.state, STATES.LAUNCHING_SLOW);
+});

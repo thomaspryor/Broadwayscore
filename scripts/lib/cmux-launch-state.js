@@ -107,6 +107,7 @@ function decideLaunchWait({
   slowBootCapSec = DEFAULT_SLOW_BOOT_CAP_SEC,
   surfaceConfirmedMissing = false,
   atTerminalCapacity = false,
+  seedProcessAlive = false,
 } = {}) {
   const elapsed = Number.isFinite(elapsedSec) ? Math.max(0, elapsedSec) : 0;
   const booting = Number.isFinite(bootElapsedSec) ? Math.max(0, bootElapsedSec) : elapsed;
@@ -132,6 +133,16 @@ function decideLaunchWait({
   //     not-dead failure and leave the workspace alone. (Reachable when the
   //     wrapper is SIGKILLed and orphans its claude child, or when a ps
   //     sample is unreliable.)
+  //     BRO-2885: the ambiguity has a tie-breaker. The wrapper is only the
+  //     bash shell around claude; it can exit (or be reaped) while its claude
+  //     child keeps running, and claude's own argv carries the seed text.
+  //     When cmux's tag AND a live process carrying this launch's seed
+  //     signature both say claude is up, that is the same two-signal rule as
+  //     claudeRegistered, just with claude standing in for its wrapper.
+  if (tagAlive && seedProcessAlive) {
+    return { action: 'ok', state: STATES.REGISTERED, reason: null,
+      note: 'launch wrapper had exited, but claude is alive (matched by its seed signature in the process table)' };
+  }
   if (tagAlive) return { action: 'fail', state: STATES.WRAPPER_GONE_TAG_ALIVE, reason: REASONS[STATES.WRAPPER_GONE_TAG_ALIVE] };
 
   // 3. Wrapper ran and is now GONE with no claude anywhere: the command died

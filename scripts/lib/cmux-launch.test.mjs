@@ -16,7 +16,7 @@ const require = createRequire(import.meta.url);
 const { hasSeedProcess, shouldAdoptLateStart, waitForLaunchOutcome, osActivateCmuxApp, CMUX_APP, shouldRefuseForAuth,
   shouldPreWake, cmuxIdleSec, noteLaunchAttempt, IDLE_GATE_SEC, buildLaunchCommand,
   computeStrictAliveness, isUsableString, describeLaunchArgError, launchCmuxSession,
-  makeSeedProcessProbe, confirmWorkspaceListed } = require('./cmux-launch.js');
+  makeSeedProcessProbe, confirmWorkspaceListed, seedSignatureOf, claudeProcessHasSignature } = require('./cmux-launch.js');
 const { STATES } = require('./cmux-launch-state.js');
 
 // BRO-2251 (P0 regression, 2026-08-20): a crowned-successor handoff call
@@ -352,9 +352,10 @@ test('shouldRefuseForAuth: refuses only on an explicit ok:false result', () => {
 // Fake clock + probes for the verification wait (card #705). intervalSec 0
 // keeps `sleep 0` cheap; `now` advances 5 simulated seconds per poll so a
 // 6-minute wait costs milliseconds.
-function fakeWait({ wrapperAliveAt = () => false, tagAliveAt = () => false, wrapperStartedAt = () => false, ...opts }) {
+function fakeWait({ wrapperAliveAt = () => false, tagAliveAt = () => false, wrapperStartedAt = () => false, seedAliveAt = () => false, ...opts }) {
   let t = 0;
   const polls = [];
+  const seedCalls = [];
   let startedCalls = 0;
   const res = waitForLaunchOutcome({
     ws: { ref: 'workspace:900' }, marker: 'bsc-cmd-705-abcd1234.sh',
@@ -380,9 +381,11 @@ function fakeWait({ wrapperAliveAt = () => false, tagAliveAt = () => false, wrap
       // an unrecognised ENOENT). Host-dependent tests are worse than no tests;
       // callers that want the surface-missing branch pass it explicitly.
       surfaceConfirmedMissing: () => false,
+      // BRO-2885: stubbed so no test ever reads the host's real process table.
+      seedProcessAlive: sig => { seedCalls.push(sig); return seedAliveAt(t / 1000, sig); },
     },
   });
-  return { res, polls, startedCalls: () => startedCalls };
+  return { res, polls, seedCalls, startedCalls: () => startedCalls };
 }
 
 // Captured shape from `ps -e -ww -o command=` on the host, 2026-07-26 — the
@@ -811,4 +814,62 @@ test('isSlowBootFailure (BRO-3380): an unreadable list is never a confirmed deat
   const { isSlowBootFailure } = require('./cmux-launch-state.js');
   assert.equal(isSlowBootFailure(STATES.LIST_UNREADABLE), true);
   assert.equal(isSlowBootFailure(STATES.NOT_LISTED), false);
+});
+
+// ── BRO-2885: wrapper gone, tag alive, claude alive by its seed signature ──
+const SEED_2885 = '\n  \n[BRO-2885] Fix the cmux launcher false negative when the wrapper exits early\nmore text';
+
+test('seedSignatureOf: first trimmed line of 20+ chars, sliced to 80', () => {
+  assert.equal(seedSignatureOf(SEED_2885), '[BRO-2885] Fix the cmux launcher false negative when the wrapper exits early');
+  assert.equal(seedSignatureOf('short\n' + 'x'.repeat(200)), 'x'.repeat(80));
+  assert.equal(seedSignatureOf('   ' + 'a'.repeat(20) + '   '), 'a'.repeat(20));
+});
+
+test('seedSignatureOf: null when no line is distinctive enough', () => {
+  assert.equal(seedSignatureOf('hi\nok\n' + 'y'.repeat(19)), null);
+  assert.equal(seedSignatureOf(''), null);
+  assert.equal(seedSignatureOf(undefined), null);
+  assert.equal(seedSignatureOf(42), null);
+});
+
+test('claudeProcessHasSignature: needs claude AND the signature on one line', () => {
+  const sig = seedSignatureOf(SEED_2885);
+  const ps = `/sbin/launchd\n/Users/x/.local/bin/claude --model sonnet --dangerously-skip-permissions ${sig} more\n`;
+  assert.equal(claudeProcessHasSignature(ps, sig), true);
+  assert.equal(claudeProcessHasSignature(`vim notes.txt ${sig}\n`, sig), false, 'a non-claude process carrying the text must not count');
+  assert.equal(claudeProcessHasSignature(ps, null), false);
+  assert.equal(claudeProcessHasSignature(PS_SAMPLE, sig), false);
+});
+
+test('waitForLaunchOutcome: wrapper gone + tag alive + claude alive by seed signature verifies (BRO-2885)', () => {
+  const { res, seedCalls } = fakeWait({
+    seed: SEED_2885,
+    wrapperAliveAt: () => false,
+    tagAliveAt: () => true, seedAliveAt: () => true,
+  });
+  assert.equal(res.action, 'ok');
+  assert.equal(res.state, STATES.REGISTERED);
+  assert.match(res.note, /seed signature/);
+  assert.equal(res.seedProcessAlive, true);
+  assert.deepEqual([...new Set(seedCalls)], [seedSignatureOf(SEED_2885)]);
+});
+
+test('waitForLaunchOutcome: seed probe negative keeps the ambiguous fail (BRO-2885)', () => {
+  const { res } = fakeWait({ seed: SEED_2885, wrapperAliveAt: () => false, tagAliveAt: () => true, seedAliveAt: () => false });
+  assert.equal(res.action, 'fail');
+  assert.equal(res.state, STATES.WRAPPER_GONE_TAG_ALIVE);
+});
+
+test('waitForLaunchOutcome: seed probe throwing keeps the ambiguous fail (BRO-2885)', () => {
+  const { res } = fakeWait({ seed: SEED_2885, wrapperAliveAt: () => false, tagAliveAt: () => true, seedAliveAt: () => { throw new Error('ps wedged'); } });
+  assert.equal(res.action, 'fail');
+  assert.equal(res.state, STATES.WRAPPER_GONE_TAG_ALIVE);
+});
+
+test('waitForLaunchOutcome: seed probe is never asked without a signature, a dead tag, or a live wrapper (BRO-2885)', () => {
+  assert.equal(fakeWait({ seed: 'hi', wrapperAliveAt: () => false, tagAliveAt: () => true, seedAliveAt: () => true }).seedCalls.length, 0);
+  assert.equal(fakeWait({ seed: SEED_2885, wrapperAliveAt: () => false, wrapperStartedAt: t => t >= 5, tagAliveAt: () => false, seedAliveAt: () => true }).seedCalls.length, 0);
+  const healthy = fakeWait({ seed: SEED_2885, wrapperAliveAt: () => true, tagAliveAt: () => true, seedAliveAt: () => true });
+  assert.equal(healthy.res.action, 'ok');
+  assert.equal(healthy.seedCalls.length, 0);
 });
