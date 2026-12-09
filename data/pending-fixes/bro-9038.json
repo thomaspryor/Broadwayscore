@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9038",
   "planId": "73396b90-1503-4aa1-80ed-3b189bb47534",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T07:13:14.751Z",
   "submitter": {
     "name": null,
@@ -185,5 +185,104 @@
         "description": "frozen-west-end-2021/shy-strange-manic--kariss-ainsworth.json: wrongProductionManualClear"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T09:17:06.901Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "all-my-sons-west-end-2025/guardian--arifa-akbar.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blood-of-my-blood-west-end-2026/guardian--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-off-west-end-2026/jonathan-baz--jonathan-baz.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dark-of-the-moon-off-west-end-2026/musical-theatre-review--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "derren-brown-only-human-off-west-end-2026/theatre-weekly--greg-stewart.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "derren-brown-only-human-off-west-end-2026/thereviewshub--katherine-gannon.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "high-school-musical-off-west-end-2026/aviewfromrowjay--jay.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "black-swan-regional-2026/metrmag--kevin-t-baldwin.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "iceboy-regional-2026/around-the-town-chicago--alan-bresloff.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-small-and-quiet-light-off-west-end-2026/artsdesk--aleks-sierz.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-small-and-quiet-light-off-west-end-2026/plays-international--maryam-philpott.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fly-you-fools-off-west-end-2026/the-spy-in-the-stalls--hannah-bothelton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fly-you-fools-off-west-end-2026/thereviewshub--jane-darcy.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "crybabies-the-scaring-off-west-end-2026/london-box-office--stuart-king.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ebony-scrooge-off-west-end-2026/the-spy-in-the-stalls--sammi-xing.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "clueless-west-end-2025/timeout-london--andrzej-lukowski.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-mirror-west-end-2024/thestage--anya-ryan.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "idiots-assemble-spitting-image-the-musical-west-end-2023/lost-in-theatreland--amy-rye.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-west-end-2021/shy-strange-manic--kariss-ainsworth.json wrongProductionManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
