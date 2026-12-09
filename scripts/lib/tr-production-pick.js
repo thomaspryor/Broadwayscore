@@ -74,10 +74,12 @@ function windowFit(link, win) {
   return pdf.year >= lo && pdf.year <= hi ? 'in' : 'out';
 }
 
-/** True when a TR result is dated clearly after a closing month index. */
+/** True when a TR result is dated clearly after a closing month index.
+ *  Archive issues get one month of grace: a short run that closes late in a
+ *  month can be reviewed in the next fortnightly issue. */
 function postdatesClosing(link, closeM) {
   const am = archiveMonth(link);
-  if (am != null) return am > closeM;
+  if (am != null) return am > closeM + 1;
   const pdf = pdfEraDate(link);
   if (!pdf) return false;
   if (pdf.month != null) return pdf.month > closeM + PDF_ERA_SLACK_MONTHS;

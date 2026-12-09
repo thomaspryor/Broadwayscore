@@ -175,3 +175,10 @@ test('the Pretty Woman reopening fallback (earlier PDF issue) survives the closi
   const show = { title: 'Pretty Woman: The Musical', venue: 'Savoy Theatre', openingDate: '2021-07-08', closingDate: '2022-01-08', status: 'closed' };
   assert.equal(pickTrProduction([only], show, { isLondonVenue }), only);
 });
+
+test('closing guard gives archive issues one month of grace, not more', async () => {
+  const { postdatesClosing, monthIndex } = await import('./tr-production-pick.js').then(m => m.default || m);
+  const closeM = monthIndex('2024-09-28');
+  assert.equal(postdatesClosing('https://www.theatrerecord.com/archive/2024/10/1-x', closeM), false);
+  assert.equal(postdatesClosing('https://www.theatrerecord.com/archive/2024/11/1-x', closeM), true);
+});
