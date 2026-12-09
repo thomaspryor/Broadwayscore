@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T15:01:37.022Z",
+  "generatedAt": "2026-12-09T15:55:40.787Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -587,11 +587,11 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 385,
-      "root-cause": 72,
-      "system": 157,
-      "instance": 156,
-      "share": 59.5
+      "total": 391,
+      "root-cause": 71,
+      "system": 159,
+      "instance": 161,
+      "share": 58.8
     },
     "lastWeek": {
       "total": 270,
@@ -605,7 +605,7 @@
   "withRootCause": 78,
   "preventions": {
     "claimed": 20,
-    "failed": 13,
+    "failed": 14,
     "unclaimed": 95
   },
   "classes": [
@@ -1543,10 +1543,10 @@
       "firstSeen": "2026-10-29T21:00:00.000Z",
       "lastSeen": "2026-12-02T21:00:00.000Z",
       "rootCause": "BRO-9079",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "started",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-09T14:14:22.721Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-09T15:39:15.984Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "thestage (all markets)",
@@ -3049,6 +3049,40 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "real review servers cannot fetch",
+      "slug": "real-review-servers-cannot-fetch",
+      "inWindow": 5,
+      "total": 5,
+      "reasons": [
+        "5 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-13T09:37:43.851Z",
+      "lastSeen": "2026-12-09T15:10:35.264Z",
+      "rootCause": "BRO-8696",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-02T21:33:44.728Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "maria-stuarda-off-broadway-2026: 1 real review(s) the servers cannot fetch",
+      "instances": [
+        "BRO-7440",
+        "BRO-8193",
+        "BRO-8625",
+        "BRO-8626",
+        "BRO-9091"
+      ],
+      "failedPreventions": [
+        {
+          "card": "BRO-8626",
+          "claim": "scripts/lib/html-handoff.js ingestDryRunProblem ; cousins: all 3 WeekendNotes files (King Lear flagged, AYLI already wrongShow)",
+          "recurredAs": "BRO-9091"
+        }
+      ],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "revival unverified lifetime sweep",
       "slug": "revival-unverified-lifetime-sweep",
       "inWindow": 5,
@@ -3355,33 +3389,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "real review servers cannot fetch",
-      "slug": "real-review-servers-cannot-fetch",
-      "inWindow": 4,
-      "total": 4,
-      "reasons": [
-        "4 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-13T09:37:43.851Z",
-      "lastSeen": "2026-12-01T19:25:44.939Z",
-      "rootCause": "BRO-8696",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-02T21:33:44.728Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "fiddler-on-the-roof-melbourne-regional-2026: 1 real review(s) the servers cannot fetch",
-      "instances": [
-        "BRO-7440",
-        "BRO-8193",
-        "BRO-8625",
-        "BRO-8626"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "mirror gitlab yml running time should",
       "slug": "mirror-gitlab-yml-running-time-should",
       "inWindow": 4,
@@ -3477,7 +3484,7 @@
       "rootCause": "BRO-9087",
       "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-09T15:02:29.545Z",
+      "rootCauseCreatedAt": "2026-12-09T15:02:28.816Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {
@@ -4229,6 +4236,26 @@
       "rootCause": "BRO-7437",
       "classKey": "shows missing poster synopsis tickets"
     },
+    "BRO-7440": {
+      "rootCause": "BRO-8696",
+      "classKey": "real review servers cannot fetch"
+    },
+    "BRO-8193": {
+      "rootCause": "BRO-8696",
+      "classKey": "real review servers cannot fetch"
+    },
+    "BRO-8625": {
+      "rootCause": "BRO-8696",
+      "classKey": "real review servers cannot fetch"
+    },
+    "BRO-8626": {
+      "rootCause": "BRO-8696",
+      "classKey": "real review servers cannot fetch"
+    },
+    "BRO-9091": {
+      "rootCause": "BRO-8696",
+      "classKey": "real review servers cannot fetch"
+    },
     "BRO-7336": {
       "rootCause": "BRO-7354",
       "classKey": "revival unverified lifetime sweep"
@@ -4408,22 +4435,6 @@
     "BRO-8754": {
       "rootCause": "BRO-8245",
       "classKey": "published scores outside critic rating"
-    },
-    "BRO-7440": {
-      "rootCause": "BRO-8696",
-      "classKey": "real review servers cannot fetch"
-    },
-    "BRO-8193": {
-      "rootCause": "BRO-8696",
-      "classKey": "real review servers cannot fetch"
-    },
-    "BRO-8625": {
-      "rootCause": "BRO-8696",
-      "classKey": "real review servers cannot fetch"
-    },
-    "BRO-8626": {
-      "rootCause": "BRO-8696",
-      "classKey": "real review servers cannot fetch"
     },
     "BRO-8371": {
       "rootCause": "BRO-8612",
@@ -4735,6 +4746,12 @@
     }
   },
   "lastSeenByKey": {
+    "east village basement": "2026-12-09T15:46:19.030Z",
+    "kris hallett hit needs code change": "2026-12-09T15:43:04.642Z",
+    "approved guard other wrongshow wrongproduction clear writers": "2026-12-09T15:40:03.645Z",
+    "split sales commission site surface": "2026-12-09T15:25:37.265Z",
+    "real review servers cannot fetch": "2026-12-09T15:10:35.264Z",
+    "populate aggregator thumbs from page into fetched reviews": "2026-12-09T15:02:48.226Z",
     "record owner answer void refuses after real land": "2026-12-09T14:52:47.956Z",
     "record owner answer choice void falsely reports main": "2026-12-09T14:52:39.085Z",
     "close out batch runnable check": "2026-12-09T14:43:20.688Z",
@@ -5102,7 +5119,6 @@
     "wsj owner login recovery adapter clear enable bar": "2026-12-01T19:27:04.010Z",
     "gap recovery batch halts exhausted paid caps instead": "2026-12-01T19:27:02.403Z",
     "gap recovery nightly stall alert": "2026-12-01T19:27:00.498Z",
-    "real review servers cannot fetch": "2026-12-01T19:25:44.939Z",
     "remove clean idle unmerged worktrees after days": "2026-12-01T19:16:09.414Z",
     "sweep stale unheld git lock files before nightly": "2026-12-01T18:45:05.458Z",
     "maestro show regional yaml failing app suite": "2026-12-01T18:20:37.035Z",
@@ -6118,8 +6134,6 @@
     "lane publishes reprint before original portal copies live": "2026-11-09T16:14:53.475Z",
     "yahoo reprints thewrap reviews double counted lane source": "2026-11-09T16:10:02.334Z",
     "daily watch from vercel request logs": "2026-11-09T15:59:29.689Z",
-    "broadway lane live timeout must email owner right": "2026-11-09T15:25:22.497Z",
-    "retired outlet suffixed critic slugs add redirects": "2026-11-09T15:13:13.847Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-12-06T22:00:00.000Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-11-24T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-11-24T21:00:00.000Z",

@@ -1,18 +1,13 @@
 {
-  "generatedAt": "2026-12-09T15:07:28.643Z",
-  "subject": "BSC Daily: 4 internal issues, no visitor-facing errors (day 147)",
-  "bannerText": "4 errors, 26 warnings",
-  "consecutiveErrorDays": 147,
+  "generatedAt": "2026-12-09T16:01:52.963Z",
+  "subject": "BSC Daily: 3 internal issues, no visitor-facing errors (day 148)",
+  "bannerText": "3 errors, 24 warnings",
+  "consecutiveErrorDays": 148,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 4489 left, about 70 days at the current pace, over the 14-day limit (nightly row 7h old)",
+      "message": "FAIL: 4489 left, about 70 days at the current pace, over the 14-day limit (nightly row 8h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
-    },
-    {
-      "name": "Main: red streak",
-      "message": "main's Test Suite has had no confirmed-green run in 2.3h (7 failing runs) — first red commit c039a6a7a, job \"Lint Workflows, Test Summary\". Nobody has looked; every session keeps pushing onto a red trunk.",
-      "firstSeen": "2026-12-09T15:07:27.678Z"
     },
     {
       "name": "Codex runner: landing cards",
@@ -21,11 +16,16 @@
     },
     {
       "name": "Push-retry deadman",
-      "message": "30 push-retry failure(s) in the last 7d across Broadwayscore:main [Opening Night Poller x10, LLM Ensemble Score Reviews x6, Collect Review Texts x5, Collect WE/OB Review Texts x3, Audit Aggregator Review Gap x2, Land x2, Sweep WE Aggregators x1, NYT Critics Picks Refresh x1]. Most recent reason: api-fallback-exhausted(race-or-other,deadline). 120 committed file(s) discarded across 29 run(s). 54 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line).",
+      "message": "32 push-retry failure(s) in the last 7d across Broadwayscore:main [Opening Night Poller x11, LLM Ensemble Score Reviews x7, Collect Review Texts x5, Collect WE/OB Review Texts x3, Audit Aggregator Review Gap x2, Land x2, Sweep WE Aggregators x1, NYT Critics Picks Refresh x1]. Most recent reason: retries-exhausted(deadline). 144 committed file(s) discarded across 31 run(s). 54 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line).",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     }
   ],
   "warns": [
+    {
+      "name": "Sync: baseline drift",
+      "message": "Reviews dropped: 55422 vs baseline 55423",
+      "firstSeen": "2026-12-09T14:20:25.107Z"
+    },
     {
       "name": "Data: UK regional opening dates",
       "message": "1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026).",
@@ -42,14 +42,9 @@
       "firstSeen": "2026-11-21T09:56:54.807Z"
     },
     {
-      "name": "Data quality: cv-wrongproduction lifetime sweep",
-      "message": "1 NEW unhandled CV.wrongProduction review(s) since last run (153 total across 124 show(s), 1d ago)",
+      "name": "Data quality: fulltext-mentions-show lifetime sweep",
+      "message": "1 unmatched review(s) with contamination evidence open (0 new since last run; 691 total across 509 show(s), 1h ago)",
       "firstSeen": "1970-01-01T00:00:00.000Z"
-    },
-    {
-      "name": "Data quality: revival-unverified lifetime sweep",
-      "message": "1 unverified revival flag(s) with a same-title earlier production open (0 new since last run; 3 total across 3 show(s), 1d ago)",
-      "firstSeen": "2026-11-23T20:39:11.051Z"
     },
     {
       "name": "Coverage: adversarial probe",
@@ -77,19 +72,19 @@
       "firstSeen": "1970-01-01T00:00:00.000Z"
     },
     {
+      "name": "Feedback: needs-manual-review backlog",
+      "message": "1 open user-feedback issue(s) awaiting manual review (oldest 0d). Newest: #1228 Bug Diagnosis: User questions why East Village Basement is categorized",
+      "firstSeen": "2026-12-08T04:34:50.557Z"
+    },
+    {
       "name": "Data: undispatchable Linear backlog cards",
       "message": "5 of 368 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8835 Landed changes without run proof",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     },
     {
       "name": "Data: review coverage holes",
-      "message": "Unexplained: 4 review(s) with no usable text, 1 rejected although verified as a review, 0 never scored; 19 with a blocked URL (0 published on the site), across 835 current shows",
+      "message": "Unexplained: 3 review(s) with no usable text, 1 rejected although verified as a review, 0 never scored; 19 with a blocked URL (0 published on the site), across 835 current shows",
       "firstSeen": "1970-01-01T00:00:00.000Z"
-    },
-    {
-      "name": "Data: approved-fix drift",
-      "message": "1 unexplained approved-fix drift(s) across 5820 files with approvals",
-      "firstSeen": "2026-12-07T11:37:01.195Z"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
@@ -103,13 +98,8 @@
     },
     {
       "name": "Autofix: digest rows listed 4+ days with no card",
-      "message": "2 digest row(s) listed 4+ days with no card: Quality: star-vs-score mismatch (18d); Codex runner: landing cards (6d)",
+      "message": "3 digest row(s) listed 4+ days with no card: Autofix: digest rows listed 4+ days with no card (24d); Quality: star-vs-score mismatch (18d); Codex runner: landing cards (6d)",
       "firstSeen": "2026-11-15T09:26:50.133Z"
-    },
-    {
-      "name": "Workflow repeat-failure: Add Requested Show / add-show / Resolve roundup + stage + promote",
-      "message": "Add Requested Show / add-show / Resolve roundup + stage + promote failed 2 times in the last 24h — likely broken, not transient.",
-      "firstSeen": "2026-12-09T15:07:27.678Z"
     },
     {
       "name": "Workflow coverage: invalid files",
@@ -123,9 +113,34 @@
     }
   ],
   "cleared": {
-    "Sync: baseline drift": {
-      "at": "2026-12-09T15:07:27.678Z",
-      "firstSeen": "2026-12-09T14:20:25.107Z",
+    "Data quality: cv-wrongproduction lifetime sweep": {
+      "at": "2026-12-09T16:01:51.878Z",
+      "firstSeen": "1970-01-01T00:00:00.000Z",
+      "status": "warn"
+    },
+    "Data quality: revival-unverified lifetime sweep": {
+      "at": "2026-12-09T16:01:51.878Z",
+      "firstSeen": "2026-11-23T20:39:11.051Z",
+      "status": "warn"
+    },
+    "Cron: Test Suite": {
+      "at": "2026-12-09T16:01:51.878Z",
+      "firstSeen": "2026-12-06T10:28:03.080Z",
+      "status": "warn"
+    },
+    "Main: red streak": {
+      "at": "2026-12-09T16:01:51.878Z",
+      "firstSeen": "2026-12-09T15:07:27.678Z",
+      "status": "error"
+    },
+    "Data: approved-fix drift": {
+      "at": "2026-12-09T16:01:51.878Z",
+      "firstSeen": "2026-12-07T11:37:01.195Z",
+      "status": "warn"
+    },
+    "Workflow repeat-failure: Add Requested Show / add-show / Resolve roundup + stage + promote": {
+      "at": "2026-12-09T16:01:51.878Z",
+      "firstSeen": "2026-12-09T15:07:27.678Z",
       "status": "warn"
     },
     "Quality: Show Score gap": {
@@ -142,11 +157,6 @@
       "at": "2026-12-09T14:20:25.107Z",
       "firstSeen": "2026-12-08T06:47:04.762Z",
       "status": "error"
-    },
-    "Feedback: needs-manual-review backlog": {
-      "at": "2026-12-08T13:18:55.621Z",
-      "firstSeen": "2026-12-08T04:34:50.557Z",
-      "status": "warn"
     },
     "Workflow repeat-failure: Test Suite / Data Validation / Run data validation": {
       "at": "2026-12-08T13:18:55.621Z",
@@ -187,11 +197,6 @@
       "at": "2026-12-07T11:37:01.195Z",
       "firstSeen": "2026-11-29T20:46:23.376Z",
       "status": "error"
-    },
-    "Data quality: fulltext-mentions-show lifetime sweep": {
-      "at": "2026-12-06T10:28:03.080Z",
-      "firstSeen": "1970-01-01T00:00:00.000Z",
-      "status": "warn"
     },
     "Data: uncollected live review strands": {
       "at": "2026-12-06T10:28:03.080Z",
@@ -251,156 +256,56 @@
   },
   "queued": [
     {
-      "conditionKey": "health-check:Sync: baseline drift",
-      "title": "BSC Daily: Sync: baseline drift — escalated after 15 notifications",
-      "description": "Filed BRO-9081 for owner triage after 15 repeats with no tracker.\n\nReviews dropped: 55419 vs baseline 55423\n\nRun validate-data.js to update baseline",
-      "severity": "warning",
+      "conditionKey": "t1-gaps:needs-manual-recovery",
+      "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-09.",
+      "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+      "severity": "info",
       "url": null,
       "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-9081",
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Sync: baseline drift"
-        }
-      ],
-      "queuedAt": "2026-12-09T14:20:30.445Z"
-    },
-    {
-      "conditionKey": "health-check:Quality: opening date vs review dates",
-      "title": "BSC Daily: Quality: opening date vs review dates",
-      "description": "1 show(s) store an opening date later than their reviews: matthew-bournes-cinderella-off-west-end-2026 (stored 2026-12-01, reviews 2026-11-25)\n\nnode scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
+      "info": true,
       "decisionPrompt": null,
       "model": null,
       "tracked": null,
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Quality: opening date vs review dates"
-        }
-      ],
-      "queuedAt": "2026-12-09T14:20:30.473Z"
-    },
-    {
-      "conditionKey": "health-check:Quality: star-vs-score mismatch",
-      "title": "BSC Daily: Quality: star-vs-score mismatch (still open — BRO-8246)",
-      "description": "Still firing after 15 notifications since it was filed. Tracked at BRO-8246.\n\n1 NEW review(s) whose explicit rating contradicts the score (worst: elf-the-musical-melbourne-regional-2026 Lilithia 4/5 stars→80 vs LLM 43, gap 37); 50 ack(s) expire within 7d (a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+, allegiance-2015/nytg--jane-dentinger.json#D, anastasia-2017/thestage--mark-shenton.json#2/5 stars, be-more-chill-2019/dctheatrescene--deb-miller.json#D, blackbird-2016/guardian--alexis-soloski.json#5/5 stars, …) — re-triage, then `node scripts/audit-star-score-mismatch.js --renew-baseline=<key>` per key (bare flag renews all)\n\nRun `node scripts/audit-star-score-mismatch.js` — likely a mis-extracted star (wrong show in a combined review column). Fix originalScore in review-texts + rescore, then `--write-baseline` to ack (acks expire after 90 days; `--renew-baseline=<key>` re-acks one key, bare `--renew-baseline` every listed key).",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-8246",
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Quality: star-vs-score mismatch"
-        }
-      ],
-      "queuedAt": "2026-12-09T14:20:30.648Z"
-    },
-    {
-      "conditionKey": "health-check:Quality: outlet-heartbeat red flags",
-      "title": "BSC Daily: Quality: outlet-heartbeat red flags",
-      "description": "3 NEW T1/T2 outlet×market row(s) silent 2+ consecutive weekly checks (worst: hollywood-reporter/broadway, 49d silent vs 45d threshold; 16 known/baselined, 31 dormant 1y+); 22 ack(s) expire within 7d (ap::broadway, backstage::broadway, bloomberg::broadway, broadwaynews::broadway, curtainup::broadway, …) — re-triage, then `node scripts/monitor-outlet-recency.js --renew-baseline=<key>` per key (bare flag renews all)\n\nRun `node scripts/monitor-outlet-recency.js` — check whether the outlet stopped reviewing or an extractor broke (card #582 class). `--write-baseline` acks the ENTIRE current red backlog at once (not just the worst offender) — only run it once every currently-red outlet has been triaged. Acks expire after 90 days; --write-baseline keeps existing acks' dates, `--renew-baseline=<outlet>::<market>` re-acks one pair, bare `--renew-baseline` everything listed (BRO-3364).",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Quality: outlet-heartbeat red flags"
-        }
-      ],
-      "queuedAt": "2026-12-09T14:20:30.677Z"
-    },
-    {
-      "conditionKey": "health-check:Data: UK regional opening dates",
-      "title": "BSC Daily: Data: UK regional opening dates",
-      "description": "1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026).\n\nnode scripts/reconcile-uk-regional-opening-dates.js --plan=bro-N writes the data-edit plan (BRO-6725).",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Data: UK regional opening dates"
-        }
-      ],
-      "queuedAt": "2026-12-09T14:20:30.905Z"
-    },
-    {
-      "conditionKey": "health-check:Data quality: cv-wrongproduction lifetime sweep",
-      "title": "BSC Daily: Data quality: cv-wrongproduction lifetime sweep",
-      "description": "1 NEW unhandled CV.wrongProduction review(s) since last run (153 total across 124 show(s), 1d ago)\n\nnode scripts/audit-cv-wrongproduction-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Data quality: cv-wrongproduction lifetime sweep"
-        }
-      ],
-      "queuedAt": "2026-12-09T14:20:30.932Z"
-    },
-    {
-      "conditionKey": "health-check:Data quality: revival-unverified lifetime sweep",
-      "title": "BSC Daily: Data quality: revival-unverified lifetime sweep (still open — BRO-8622)",
-      "description": "Still firing after 10 notifications since it was filed. Tracked at BRO-8622.\n\n1 unverified revival flag(s) with a same-title earlier production open (0 new since last run; 3 total across 3 show(s), 1d ago)\n\nnode scripts/audit-revival-unverified-lifetime.js --json --no-snapshot to triage; the open ones are the keys of actionableOpen in the snapshot (set isRevival: true if it is a revival, or revivalVerifiedNot: true if it is the original; each stays open up to 96h or until it leaves the sweep)",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-8622",
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Data quality: revival-unverified lifetime sweep"
-        }
-      ],
-      "queuedAt": "2026-12-09T14:20:31.093Z"
-    },
-    {
-      "conditionKey": "priority-queue:overdue",
-      "title": "Overdue P0/P1 queue: 0 P0 older than 24h, 13 P1 older than 7d (still open — BRO-5613)",
-      "description": "Still firing after 66 notifications since it was filed. Tracked at BRO-5613.\n\n8 P0 open (0 older than 24h, oldest 38d); 155 P1 open (13 older than 7d); 319 open issues of any priority. 76 old paused P0/P1 cards are waiting on a future RECHECK-AFTER date and are not counted as overdue.\n\nOldest overdue P0s:\n(none)",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-5613",
       "fields": [],
-      "queuedAt": "2026-12-09T14:24:38.228Z"
+      "queuedAt": "2026-12-09T15:16:34.650Z"
     },
     {
-      "conditionKey": "test-yml:main-streak",
-      "title": "Main test.yml red — no confirmed-green run in 2.3h",
-      "description": "main's Test Suite has had no confirmed-green run in 2.3h (7 failing runs) — first red commit c039a6a7a, job \"Lint Workflows, Test Summary\". Nobody has looked; every session keeps pushing onto a red trunk.",
+      "conditionKey": "health-check:Workflow repeat-failure: Add Requested Show / add-show / Resolve roundup + stage + promote",
+      "title": "BSC Daily: Workflow repeat-failure: Add Requested Show / add-show / Resolve roundup + stage + promote",
+      "description": "Add Requested Show / add-show / Resolve roundup + stage + promote failed 2 times in the last 24h — likely broken, not transient.\n\nOpen the latest run from the Repeat Workflow Failures section of the digest and fix the root cause.",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "Check",
+          "value": "Workflow repeat-failure: Add Requested Show / add-show / Resolve roundup + stage + promote"
+        }
+      ],
+      "queuedAt": "2026-12-09T15:07:28.194Z"
+    },
+    {
+      "conditionKey": "time-to-publish-sla:unmeasurable",
+      "title": "Time-to-publish SLA cannot be measured — only 0 review(s) in scope (need 5) (still open — BRO-7661)",
+      "description": "Still firing after 18 notifications since it was filed. Tracked at BRO-7661.\n\nScope: 50 opening window(s): inter-alia-2026 (2026-12-01), its-a-wonderful-life-a-live-radio-play-2026 (2026-11-23), much-ado-about-nothing-2026 (2026-11-19), the-fantasticks-2026 (2026-11-16), downstate-2026 (2026-11-15), here-there-are-blueberries-2026 (2026-11-09), wanted-2022 (2026-11-08), a-few-good-men-2026 (2026-10-29), the-unexpected-3rd-2026 (2026-10-26), the-imaginary-invalid-2026 (2026-10-22), billy-crystal-860-2026 (2026-10-21), other-desert-cities-2026 (2026-10-18), school-girls-or-the-african-mean-girls-play-2026 (2026-09-28), paranormal-activity-2026 (2026-08-25), celebrity-autobiography-2026 (2026-05-18), the-lost-boys-2026 (2026-04-26), joe-turners-come-and-gone-2026 (2026-04-25), the-rocky-horror-show-2026 (2026-04-23), beaches-2026 (2026-04-22), the-balusters-2026 (2026-04-21), schmigadoon-2026 (2026-04-20), fallen-angels-2026 (2026-04-19), proof-2026 (2026-04-16), the-fear-of-13-2026 (2026-04-15), titanique-2026 (2026-04-12), death-of-a-salesman-2026 (2026-04-09), cats-the-jellicle-ball-2026 (2026-04-07), becky-shaw-2026 (2026-04-06), dog-day-afternoon-2026 (2026-03-30), giant-2026 (2026-03-23), every-brilliant-thing-2026 (2026-03-12), bug-2026 (2026-01-08), all-out-2025 (2025-12-12), marjorie-prime-2025 (2025-12-08), two-strangers-bway-2025 (2025-11-20), chess-2025 (2025-11-16), oedipus-2025 (2025-11-13), queen-versailles-2025 (2025-11-09), little-bear-ridge-road-2025 (2025-10-30), liberation-2025 (2025-10-28), ragtime-2025 (2025-10-16), beetlejuice-2025 (2025-10-08), punch-2025 (2025-09-29), waiting-for-godot-2025 (2025-09-28), art-2025 (2025-09-16), mamma-mia-2025 (2025-08-14), call-me-izzy-2025 (2025-06-12), real-women-have-curves-2025 (2025-04-27), dead-outlaw-2025 (2025-04-27), just-in-time-2025 (2025-04-26)\n0 review(s) still in flight.\nStage log currently starts at 2026-12-06T23:53:45.615Z.\nThis is NOT a pass — the SLA had too little to judge.",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": "BRO-7661",
+      "fields": [],
+      "queuedAt": "2026-12-09T14:48:58.160Z"
+    },
+    {
+      "conditionKey": "watchdog-park:linear:BRO-8827",
+      "title": "Watchdog parked #linear:BRO-8827 — redispatch never produced a launch",
+      "description": "Watchdog: card \"P1: Wayback CDX prefix queries take ~40s even with IA auth, so 12/20 historic reviews hit WAYBACK_CDX method_time_budget (answered 1/20 live)\" was claimed for redispatch at 2026-12-09T14:44:39.182Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8827), then re-arm with node scripts/linear-next.js --id BRO-8827 --force once fixed.",
       "severity": "error",
       "url": null,
       "decision": false,
@@ -408,16 +313,65 @@
       "decisionPrompt": null,
       "model": null,
       "tracked": null,
+      "fields": [],
+      "queuedAt": "2026-12-09T15:00:10.633Z"
+    },
+    {
+      "conditionKey": "land-preexisting:tests/unit/show-id-market-suffix.test.mjs::every shows.json id suffix matches its category [testCodeFailure]",
+      "title": "Test red on main: every shows.json id suffix matches its category [testCodeFailure]",
+      "description": "tests/unit/show-id-market-suffix.test.mjs::every shows.json id suffix matches its category [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9085. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48330332116",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
       "fields": [
         {
-          "name": "First red commit",
-          "value": "c039a6a7a78df0d3f461354269f75d79623a05e3"
+          "name": "gate",
+          "value": "unit-tests-node"
+        },
+        {
+          "name": "test",
+          "value": "tests/unit/show-id-market-suffix.test.mjs::every shows.json id suffix matches its category [testCodeFailure]"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48330332116"
         }
       ],
-      "queuedAt": "2026-12-09T15:05:20.972Z"
+      "queuedAt": "2026-12-09T15:23:26.853Z"
+    },
+    {
+      "conditionKey": "feedback-outcomes:2026-12-09T15:37:52.826769+00:00",
+      "title": "Feedback: 1 submission(s), all handled automatically",
+      "description": "1 message from users came in. All of them are being handled automatically. Nothing needs you.\n\nEast Village Basement  — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Hi all, I am confused why the East Village Basement is listed as an off broadway venue. It only max has 42 seats and is not covered under the AEA off Broadway agreement. Is there another metric you are using? If not, the tank, the chain, wild projects and many more theaters should be on your list. \r\n\r\nPlease let me know.\r\nBest,\r\nCecilia \"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1228",
+      "severity": "info",
+      "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48338748785",
+      "decision": false,
+      "info": true,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "Submissions",
+          "value": "1"
+        },
+        {
+          "name": "Need you",
+          "value": "0"
+        },
+        {
+          "name": "Pipeline status",
+          "value": "success"
+        }
+      ],
+      "queuedAt": "2026-12-09T15:44:17.611Z"
     }
   ],
   "autoFixedCount": 0,
-  "passedCount": 129,
-  "totalCount": 164
+  "passedCount": 131,
+  "totalCount": 163
 }
