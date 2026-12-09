@@ -448,16 +448,18 @@ function makeSeedProcessProbe(sampleFn = null, nowFn = Date.now) {
   // Clock read taken WITH the ps sample (ship-check): etime ages are relative
   // to the instant ps ran, so deriving a start from a clock read minutes later
   // (a long sweep) would drift every start by that gap and miss the match.
-  let sampleNowMs = nowFn();
+  // Read AFTER ps returns, the same side of the call as
+  // osClaudeAliveForSeedSignature, so both derive starts the same way.
+  let sampleNowMs = 0;
   function sample() {
     sampled = true;
-    sampleNowMs = nowFn();
     if (sampleFn) {
       try {
         const out = sampleFn();
         ok = typeof out === 'string';
         text = ok ? out : '';
       } catch { ok = false; }
+      sampleNowMs = nowFn();
       return;
     }
     try {
@@ -477,6 +479,7 @@ function makeSeedProcessProbe(sampleFn = null, nowFn = Date.now) {
       // unlike claudeAliveIn's close-path fail-open)
       ok = !(r.error || (r.status !== 0 && !r.stdout));
       text = r.stdout || '';
+      sampleNowMs = nowFn();
     } catch {
       ok = false;
     }
@@ -1599,7 +1602,7 @@ function launchCmuxSessionInner({ title, seed, seedKey, cwd, model = 'sonnet', f
           try {
             // Prefer the start captured in the verification sample itself. A
             // stubbed seed probe (tests) yields none, so the seam applies.
-            const startMs = outcome.seedStartMs != null
+            const startMs = outcome.seedStartMs !== undefined
               ? outcome.seedStartMs
               : (probes.seedClaudeStart ? probes.seedClaudeStart(sig, Math.ceil((outcome.elapsedSec || 0)) + 10) : null);
             journalMarker = encodeSeedMarker(sig, startMs) || cmdMarker;

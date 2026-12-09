@@ -213,3 +213,12 @@ test('a signature split mid surrogate pair gets no encoded marker instead of thr
   const lone = 'x'.repeat(79) + '\uD83D';
   assert.equal(cl.encodeSeedMarker(lone, NOW), null);
 });
+
+test('an explicit null start from the verification sample is final: the second lookup does not run', () => {
+  const res = launchWith({ probes: {
+    seedProcessAlive: (sig, age, info) => { info.startMs = null; return true; },
+    seedClaudeStart: () => { throw new Error('second lookup must not run'); },
+  } });
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.match(res.marker, /^bsc-cmd-/);
+});
