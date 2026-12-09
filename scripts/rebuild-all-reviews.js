@@ -65,7 +65,7 @@ const { textMentionsShowTitle } = require('./lib/show-title-variants');
 const { classifyTierWriteBack, applyTierResultInMemory } = require('./lib/content-tier-reason-sync');
 const { shouldDeferCvWrongShow, isCvVerdictFromPartialWindow, contentHash: cvContentHash } = require('./lib/content-verifier');
 const { classifyIncompleteReason } = require('./lib/incomplete-reason');
-const { mergeUniqueReviewFields } = require('./lib/merge-review-fields');
+const { mergeUniqueReviewFields, isExclusionFlagged } = require('./lib/merge-review-fields');
 const { runOutletMismatchCleanup, renameAndRepoint, makeDirIO } = require('./lib/outlet-mismatch-heal');
 const { LETTER_GRADES, BUCKET_SCORES, THUMB_SCORES } = require('./lib/score-extractors');
 const { parseStarRating, parseLetterGrade, parseOriginalScore, LETTER_GRADE_OUTLETS } = require('./lib/score-parsers');
@@ -6076,7 +6076,8 @@ const processShowBody = (showId) => {
       // BRO-6078: no rating of its own -> clamp against the same-URL twin's rating.
       // BRO-8245: also the copy the dedup above drops and carries only the URL from (dedupProof: the same predicates).
       const siblingRating = siblingRatingForClamp(file, data, allJsonFiles, _loadDupCycleSibling, canonicalizeUrlForDedup, detectBandFromReviewFile, areSameCriticFuzzy,
-        { outletKey: normalizeOutletCanonical, isPlaceholderByline: isPlaceholderBylineFor, sameText: textsShareVerbatimPassage, namedMinCoverage: SAME_ARTICLE_MIN_COVERAGE });
+        { outletKey: normalizeOutletCanonical, isPlaceholderByline: isPlaceholderBylineFor, sameText: textsShareVerbatimPassage, namedMinCoverage: SAME_ARTICLE_MIN_COVERAGE,
+          excluded: isExclusionFlagged, urlOwnedByOutlet: (outlet, u) => outletOwnsUrlDomain(normalizeOutletCanonical(outlet), u) });
       const scoreResult = getBestScore(data, siblingRating);
 
       if (scoreResult === null) {

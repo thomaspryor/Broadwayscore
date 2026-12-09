@@ -163,4 +163,32 @@ test('BRO-8245: uncorroborated or non-originalScore percentage twins never bind'
   test('BRO-8245: a flagged copy does not bind', () => {
     assert.equal(run(named, { ...copy, wrongProduction: true }), null);
   });
+  // Review fixes: the clamp binds only the copy whose URL the rebuild would carry (urlCarryPreconditions), and only
+  // when exactly one kept copy matches it. Real predicates, as rebuild-all-reviews.js passes them.
+  const { normalizeOutlet, outletOwnsUrlDomain } = require('../../scripts/lib/review-normalization.js');
+  const { isExclusionFlagged } = require('../../scripts/lib/merge-review-fields.js');
+  const realProof = { ...sameArticle, outletKey: normalizeOutlet, excluded: isExclusionFlagged,
+    urlOwnedByOutlet: (o, u) => outletOwnsUrlDomain(normalizeOutlet(o), u) };
+  const runReal = (canon, sib, extra = {}) => {
+    const fs2 = { 'named.json': canon, 'copy.json': sib, ...extra };
+    return siblingRatingForClamp('named.json', canon, Object.keys(fs2), (n) => fs2[n], canonicalizeUrlForDedup, detectBandFromReviewFile, undefined, realProof);
+  };
+  test('BRO-8245: with the real predicates the Nero copy binds', () => {
+    assert.equal(runReal(named, copy) && runReal(named, copy).file, 'copy.json');
+  });
+  test('BRO-8245: an excluded copy (wrongAttribution, wrong article, non-review) does not bind', () => {
+    for (const flag of [{ wrongAttribution: true }, { isNonReview: true }, { duplicateTextOf: 'x.json' },
+      { contentVerification: { wrongArticle: true, confidence: 'high' } }]) {
+      assert.equal(runReal(named, { ...copy, ...flag }), null, JSON.stringify(flag));
+    }
+  });
+  test('BRO-8245: a copy with no URL, or a URL off the outlet\'s domain, carries nothing so binds nothing', () => {
+    assert.equal(runReal(named, { ...copy, url: null }), null);
+    assert.equal(runReal(named, { ...copy, url: 'https://www.broadwayworld.com/westend/nero-roundup' }), null);
+  });
+  test('BRO-8245: a copy whose text matches two kept named copies is ambiguous and binds neither', () => {
+    const second = { ...named, criticName: 'Second Critic' };
+    assert.equal(runReal(named, copy, { 'second.json': second }), null);
+    assert.equal(runReal(named, copy, { 'second.json': { ...second, wrongShow: true } }) && 'bound', 'bound', 'an excluded rival does not count');
+  });
 }

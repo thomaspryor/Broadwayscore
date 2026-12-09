@@ -60,6 +60,10 @@ function ownRatingOnly(d) {
  */
 function droppedTwinOfKept(data, d, dedupProof, canonicalUrl) {
   if (!dedupProof || !d.fullText || !data.fullText) return false;
+  // urlCarryPreconditions (review-text-identity.js): only a dropped copy with its outlet's own URL and no exclusion
+  // flag hands that URL over, so only that copy's rating can land beside the kept row.
+  if (!d.url || (dedupProof.excluded && dedupProof.excluded(d))) return false;
+  if (dedupProof.urlOwnedByOutlet && !dedupProof.urlOwnedByOutlet(d.outletId || d.outlet, d.url)) return false;
   // Two different article URLs are two articles: a shared text there is a contaminated file, not a twin (The Crucible
   // 2016's Stage file holds the Globe review's text). The rebuild carries a URL only onto a URL-less kept copy.
   if (data.url && d.url && canonicalUrl(data.url) !== canonicalUrl(d.url)) return false;
@@ -88,7 +92,15 @@ function siblingRatingForClamp(file, data, siblingFiles, load, canonicalUrl, det
     if (d.url && /tickets?-and-information|\/tickets\b/i.test(d.url)) continue;
     const rating = ownRatingField(d);
     if (rating === null) continue; // before the text comparison: an unrated sibling binds nothing
-    if (!droppedTwinOfKept(data, d, dedupProof, canonicalUrl)) {
+    const dropped = droppedTwinOfKept(data, d, dedupProof, canonicalUrl);
+    // decideUnknownTwinUrlCarry / decidePlaceholderBylineTwin carry to exactly one kept copy: a donor whose text matches
+    // a second person-bylined copy is ambiguous there (no carry), so it binds nothing here either.
+    if (dropped && siblingFiles.some((o) => {
+      if (o === file || o === name) return false;
+      const od = load(o);
+      return !!od && !(dedupProof.excluded && dedupProof.excluded(od)) && droppedTwinOfKept(od, d, dedupProof, canonicalUrl);
+    })) continue;
+    if (!dropped) {
       if (!d.url) continue;
       if (url ? canonicalUrl(d.url) !== url : !urlLessTwin(file, data, d, sameCriticFuzzy)) continue;
       if (!isTwin(file, data, name, d, sameCriticFuzzy)) continue;
