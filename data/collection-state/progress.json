@@ -1,23 +1,51 @@
 {
   "processed": [
-    "jumpers-off-west-end-2026/timeout-london--unknown.json"
+    "jumpers-off-west-end-2026/timeout-london--unknown.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026/timeout-london--unknown.json"
   ],
-  "failed": [],
+  "failed": [
+    "the-conversation-off-broadway-2026/nytimes--new-york-times-games.json",
+    "the-conversation-off-broadway-2026/theconversation--andrea-hanke.json",
+    "the-conversation-off-broadway-2026/theconversation--derek-wilding.json",
+    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
+    "the-conversation-off-broadway-2026/theconversation--neville-crossman.json",
+    "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "jumpers-off-west-end-2026/timeout-london--unknown.json"
+      "jumpers-off-west-end-2026/timeout-london--unknown.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026/timeout-london--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
   "startTime": "2026-12-09T06:51:14.716Z",
-  "lastProcessed": "jumpers-off-west-end-2026/timeout-london--unknown.json",
-  "log": []
+  "lastProcessed": "miss-bennet-christmas-at-pemberley-off-west-end-2026/timeout-london--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-09T08:17:52.855Z",
+      "event": "bb-session",
+      "session": "2eb60bf4",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-09T08:17:53.753Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
