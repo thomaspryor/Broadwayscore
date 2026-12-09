@@ -153,6 +153,42 @@ function gateRollup(rows) {
  * Real hook identity for a block, never free text that merely mentions a script: the [VE:X] code, else the
  * hook script basename from the attachment's own command, else its hookName, else 'unclassified'.
  */
+/**
+ * Label for a PreToolUse block (BRO-8704). In cloud the error reads `PreToolUse:Bash hook error: [command hook 5]: <message>`:
+ * the bracket is a hook INDEX, never a script name, so every Bash block used to collapse into one `pre:Bash` bucket (165 of 197
+ * sessions, no way to tell which gate). Each hook prints a recognisable head, so name the hook from the message. An unknown
+ * message of 3+ words gets a slug of its head (`pre:Bash:msg-<words>`), so a new gate shows up in the rollup instead of vanishing.
+ */
+function preBlockLabel(text, tool, script) {
+  const body = String(text).replace(/^PreToolUse:\S+ hook error:\s*(?:\[[^\]\n]*\]:?\s*)?/, '');
+  if (/LAND BLOCKED|LAND PREFLIGHT/.test(text)) return 'pre:land-preflight';
+  if (/outside a worktree/.test(text)) return 'pre:worktree-enforce';
+  if (/visual-qa verdict|verdict\.json/.test(body)) return 'pre:Bash:visual-gate';
+  if (/merging '[^']*' into main/.test(body)) return 'pre:Bash:merge-review-gate';
+  if (/never-cancel|cancel command|belongs to another session/.test(body)) return 'pre:Bash:land-cancel-guard';
+  if (/unreviewed code lines|never push main directly/.test(body)) return 'pre:Bash:push-review-gate';
+  if (script) return `pre:${tool}:${script}`;
+  const words = body.replace(/^\W*(?:BLOCKED|Blocked|REFUSED|DENIED)\b(?:\s*\([^)]*\))?\W*/, '').replace(/[^A-Za-z ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  return words.length >= 3 ? `pre:${tool}:msg-${words.slice(0, 3).join('-').toLowerCase()}` : `pre:${tool}`;
+}
+
+/**
+ * BRO-8704: of the ledger rows ended on/after `since` that carry any PreToolUse Bash signal, the share whose Bash block is the
+ * unnamed bucket (`hook:pre:Bash` with no hook name). The label fix makes this small; a rise means a new hook wording the
+ * classifier does not know.
+ */
+function preBashLabelCoverage(rows, since) {
+  let withBash = 0, unnamed = 0;
+  for (const r of rows) {
+    if (r.rollup || String(r.endAt || r.recordedAt || '') < since) continue;
+    const sig = (r.signals || []).filter((x) => /^hook:pre:Bash(:|$)/.test(x));
+    if (!sig.length) continue;
+    withBash++;
+    if (sig.includes('hook:pre:Bash')) unnamed++;
+  }
+  return { withBash, unnamed, share: withBash ? +(unnamed / withBash).toFixed(3) : 0 };
+}
+
 function hookLabel(x) {
   const str = (v) => { try { return typeof v === 'string' ? v : JSON.stringify(v || {}); } catch { return ''; } };
   const code = str(x).match(/\[VE:([A-Z0-9]+)\]/);
@@ -234,7 +270,7 @@ function analyze(lines) {
           const command = t.match(/^PreToolUse:\S+ hook error:\s*\[([^\]\n]+)\]/);
           const script = command && command[1].match(/(?:^|[\s/])([\w.-]+\.(?:sh|bash|mjs|cjs|js|py))(?=$|[\s'"])/);
           const tool = pre[1].split('__').pop();
-          const k = code ? code[0] : /LAND BLOCKED/.test(t) ? 'pre:land-preflight' : /outside a worktree/.test(t) ? 'pre:worktree-enforce' : `pre:${tool}${script ? `:${script[1]}` : ''}`;
+          const k = code ? code[0] : preBlockLabel(t, tool, script && script[1]);
           out.hookBlocks[k] = (out.hookBlocks[k] || 0) + 1;
         }
       }
@@ -414,4 +450,4 @@ async function main(argv) {
 if (require.main === module) {
   main(process.argv.slice(2)).then((c) => require('./exit-flushed').exitFlushed(c), (e) => { console.error(`session-retro: ${e && e.stack}`); require('./exit-flushed').exitFlushed(1); });
 }
-module.exports = { main, webSessionId, STOP_GATES, logHits, dryRunGates, skepticOutcome, mergeGateActivity, gateRollup, hookCacheDir, rollup, analyze, report, signals, T, hookLabel, triggersFor, parseLinks, retroStatus, readLedger, LEDGER };
+module.exports = { main, webSessionId, STOP_GATES, logHits, dryRunGates, skepticOutcome, mergeGateActivity, gateRollup, hookCacheDir, rollup, analyze, report, signals, T, hookLabel, preBlockLabel, preBashLabelCoverage, triggersFor, parseLinks, retroStatus, readLedger, LEDGER };

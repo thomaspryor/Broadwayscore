@@ -187,6 +187,41 @@ test('PreToolUse identifies the hook script while preserving generic fallbacks',
   assert.deepEqual(r.hookBlocks, { 'pre:Bash:foo-guard.sh': 1, 'pre:Bash:bar.mjs': 1, 'pre:Bash': 2, '[VE:WTX]': 1 });
 });
 
+test('each Bash hook is named from its message, not the [command hook N] index (BRO-8704)', () => {
+  const H = 'PreToolUse:Bash hook error: [command hook 5]: ';
+  const cases = [
+    ['LAND PREFLIGHT: the commit this command makes before the push carries a CI-skip marker in its message, so GitHub would start no land.yml run', 'pre:land-preflight'],
+    ['LAND BLOCKED (BRO-5359): this push lands 41 lines', 'pre:land-preflight'],
+    ['\u{1F6D1} BLOCKED: push of UI changes without a visual-qa verdict (branch x).', 'pre:Bash:visual-gate'],
+    ['\u{1F6D1} BLOCKED: verdict.json is stale schema (v1, need v2) at /x.', 'pre:Bash:visual-gate'],
+    ['\u{1F6D1} BLOCKED: push to main of 90 unreviewed code lines (no review verdict). Files: a.js.', 'pre:Bash:push-review-gate'],
+    ["\u{1F6D1} BLOCKED: sessions never push main directly (BRO-4238). Land it instead", 'pre:Bash:push-review-gate'],
+    ["\u{1F6D1} BLOCKED: merging 'x' into main would put 80 unreviewed code lines on the SHARED local main checkout", 'pre:Bash:merge-review-gate'],
+    ['\u{1F6D1} BLOCKED: this cancel command names press-night-clock.yml, a never-cancel workflow (BRO-7232).', 'pre:Bash:land-cancel-guard'],
+    ['\u{1F6D1} BLOCKED: Land run 5 (land/x) belongs to another session', 'pre:Bash:land-cancel-guard'],
+    ['\u{1F6D1} BLOCKED (BRO-9999): brand new gate refuses curl to some host', 'pre:Bash:msg-brand-new-gate'],
+    ['blocked', 'pre:Bash'],
+  ];
+  for (const [msg, want] of cases) assert.equal(R.preBlockLabel(H + msg, 'Bash', null), want, msg);
+  // End to end through analyze(): the real cloud wording no longer lands in the generic pre:Bash bucket.
+  const r = R.analyze(cases.slice(0, 3).map(([m], i) => err(H + m, `2026-01-01T00:0${i}:00Z`)));
+  assert.deepEqual(r.hookBlocks, { 'pre:land-preflight': 2, 'pre:Bash:visual-gate': 1 });
+  // Named labels stay rollup signals (only the bare generic ones are filtered).
+  assert.ok(R.signals(r).includes('hook:pre:Bash:visual-gate'));
+});
+
+test('preBashLabelCoverage counts the unnamed pre:Bash share of Bash-blocked rows since a date (BRO-8704)', () => {
+  const rows = [
+    { endAt: '2026-12-01T00:00:00Z', signals: ['hook:pre:Bash'] },
+    { endAt: '2026-12-10T00:00:00Z', signals: ['hook:pre:Bash:visual-gate'] },
+    { endAt: '2026-12-11T00:00:00Z', signals: ['hook:pre:Bash', 'hook:pre:Bash:visual-gate'] },
+    { endAt: '2026-12-12T00:00:00Z', signals: ['hook:pre:land-preflight'] },
+    { rollup: true, recordedAt: '2026-12-12T00:00:00Z' },
+  ];
+  assert.deepEqual(R.preBashLabelCoverage(rows, '2026-12-10'), { withBash: 2, unnamed: 1, share: 0.5 });
+  assert.deepEqual(R.preBashLabelCoverage([], '2026-12-10'), { withBash: 0, unnamed: 0, share: 0 });
+});
+
 test('PreToolUse blocks count (is_error only), the land preflight is a hook block, git-check stop blocks are labelled (BRO-7701)', () => {
   const stop = (text, t) => ev({ type: 'user', timestamp: t, message: { content: text } });
   const r = R.analyze([
@@ -199,7 +234,7 @@ test('PreToolUse blocks count (is_error only), the land preflight is a hook bloc
     result('grep output: PreToolUse:Bash hook error: LAND BLOCKED quoted mid-text', '2026-01-01T00:05:00Z'),
     result('PreToolUse:Bash hook error: a cat of an old log, not an error', '2026-01-01T00:06:00Z'),
   ]);
-  assert.deepEqual(r.hookBlocks, { 'pre:land-preflight': 1, 'pre:create_session': 1, 'pre:save_issue': 1, '[VE:WTX]': 1, 'git-check': 1 });
+  assert.deepEqual(r.hookBlocks, { 'pre:land-preflight': 1, 'pre:create_session:msg-create-session-needs': 1, 'pre:save_issue': 1, '[VE:WTX]': 1, 'git-check': 1 });
   assert.equal(r.landRefusals.length, 0, 'the review gate doing its job is not a refused landing');
   const both = R.analyze([
     tool('Edit', {}, '2026-01-01T00:00:00Z'),
