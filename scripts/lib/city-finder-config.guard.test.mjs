@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/city-hubs.json (every registry finder.key must exist in FINDERS). Runs in check-corpus-drift.yml, not test.yml blocking batch.
 // BRO-9052 class guard: every finder needs defaultCity (emit/city-season used to fall back to "San Diego" for any city),
 // and the daily workflow must only enroll launched hubs.
 import { test } from 'node:test';
