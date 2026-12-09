@@ -128,6 +128,20 @@ function isAutomatedTextRejection(d) {
 }
 
 /**
+ * BRO-9024: a record whose url is itself a non-review page (a Ground News
+ * /article/ aggregator repost, a listing page) keeps its automated
+ * not_a_review verdict across refetches. A refetch re-reads the same page, so
+ * "fresh body, void the verdict" only re-opens the record to scoring: 29
+ * ground--unknown.json files were cleared, rescored (72) and paid-fetched again
+ * after four ensemble not_a_review verdicts. listingPageUrlManualClear (a human
+ * saying the url is a real review) lifts the hold.
+ */
+function isNonReviewUrlRecord(d) {
+  if (!d || typeof d.url !== 'string' || d.listingPageUrlManualClear === true) return false;
+  return !!require('./non-review-url-patterns').listingPageUrlReason(d.url);
+}
+
+/**
  * Which stale automated text verdicts the record carries.
  *
  * @param {object} d - review record
@@ -137,6 +151,7 @@ function staleAutomatedTextVerdicts(d) {
   if (!d || typeof d !== 'object') return [];
   if (!hasCompleteText(d) || !d.textFetchedAt) return [];
   if (hasHumanVerdict(d)) return [];
+  if (isNonReviewUrlRecord(d)) return []; // BRO-9024
   // A live rejection we must NOT clear (wrong_production, a human's, a fresh
   // one) keeps the file excluded anyway; clearing a sibling nonReviewFlag
   // underneath it would only requeue a dead file. A null rejectionReason with
@@ -343,6 +358,7 @@ function neutralizePreContextWrongProduction(d, show, now) {
  */
 function clearAutomatedTextRejectionOnRefetch(d, now) {
   if (!d || !isAutomatedTextRejection(d) || hasHumanVerdict(d) || isRejectedTextUnchanged(d)) return false;
+  if (isNonReviewUrlRecord(d)) return false; // BRO-9024
   const at = now || new Date().toISOString();
   const prior = { clearedAt: at, clearedBy: 'collect-review-texts-refetch' };
   _clearInto(d, REJECTION_FIELDS, prior);
@@ -370,6 +386,7 @@ function clearAutomatedTextRejectionOnRefetch(d, now) {
  */
 function voidRejectionOnBodyReplacement(d, now, clearedBy = 'junk-body-replacement', { allowCvNonReview = false } = {}) {
   if (!d || typeof d !== 'object') return false;
+  if (isNonReviewUrlRecord(d)) return false; // BRO-9024: the url, not the body, makes it a non-review
   // BRO-6716: a wrong-article swap replaces the very text an automated
   // isNonReview verdict (model-classified, never manualNonReviewSet) judged,
   // so that flag is not a human verdict here.
@@ -397,6 +414,7 @@ function voidRejectionOnBodyReplacement(d, now, clearedBy = 'junk-body-replaceme
 }
 
 module.exports = {
+  isNonReviewUrlRecord,
   isThinTextNotAReview,
   neutralizeThinTextNotAReview,
   THIN_CLEARED_BY,
