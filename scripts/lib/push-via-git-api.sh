@@ -1263,7 +1263,14 @@ for i in $(seq 1 "$MAX_RETRIES"); do
   # _git_net sets _API_OP_TIMEOUT in this shell: the cap THIS push ran under.
   # Attempt 1's push keeps the full cap (see the BRO-3125 comment at the top).
   [ "$i" -eq 1 ] && _API_NO_CLAMP=1
-  if _git_net push "$REMOTE" "${NEW_COMMIT}:refs/heads/${BRANCH}" >/dev/null 2>"$PUSH_ERR"; then
+  # BRO-6866: capture STDOUT too. scripts/hooks/pre-push prints its verdict
+  # ("=== PRE-PUSH BLOCKED: non-fast-forward push to main ===") on stdout, and
+  # git does not forward a hook's stdout to stderr. With stdout sent to
+  # /dev/null the race grep below saw only "failed to push some refs" and a
+  # lost race exited 1 as "non-race" on attempt 1 (collect-review-texts runs
+  # 47936820486, 47278904032). push-with-retry.sh fixed the same bug in
+  # BRO-4656. git push writes nothing else to stdout we rely on.
+  if _git_net push "$REMOTE" "${NEW_COMMIT}:refs/heads/${BRANCH}" >"$PUSH_ERR" 2>&1; then
     rm -f "$PUSH_ERR"
     # BRO-2951: report the wall-time of a push that WORKED, not only of one
     # that died. Every timing this card has on record comes from failures, so
@@ -1333,7 +1340,9 @@ for i in $(seq 1 "$MAX_RETRIES"); do
   # unread across two workflows for days.
   echo "::error::push-via-git-api: push failed for a non-race reason (attempt $i, rc=$push_rc):" >&2
   if [ -s "$PUSH_ERR" ]; then
-    cat "$PUSH_ERR" >&2
+    # Hook output is now included, so redact any https://user:token@ before
+    # it reaches a public job log.
+    sed -E 's#(https?://)[^/@[:space:]]+@#\1***@#g' "$PUSH_ERR" >&2
   else
     echo "  (git wrote nothing to stderr — rc=$push_rc)" >&2
   fi
