@@ -229,7 +229,7 @@ const errText = (e) => String((e && e.message) || e).split('\n')[0].slice(0, 100
 /** A matching run after the attempt is evidence GitHub accepted a timed-out dispatch. */
 function findDispatchedRun(runs, { workflow, showId, sinceMs }) {
   const titleMatches = (r) => {
-    if (workflow === 'opening-night-poller.yml') return r.displayTitle === `Opening Night Poller \u2014 ${showId}`;
+    if (workflow === 'opening-night-poller.yml') return require('./poller-run-marker').isTargetedPollerTitle(r.displayTitle, showId);
     if (workflow === 'llm-ensemble-score.yml') return r.displayTitle === `LLM Ensemble Score Reviews \u2014 ${showId}`;
     if (workflow === 'opening-night-orchestrator.yml') return String(r.displayTitle || '').startsWith(`Opening Night Orchestrator targeted ${showId} (`);
     // BRO-7766: a pre-warm deploy (rebuild-fast dispatches it, it may self-cancel) is not our dispatch.

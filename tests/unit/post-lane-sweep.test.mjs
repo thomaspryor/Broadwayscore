@@ -19,7 +19,7 @@ const M = 60000;
 const iso = (ms) => new Date(ms).toISOString();
 const lease = (expiresMin) => ({ leases: { [`${SHOW}|${NIGHT}`]: { holder: 'lane-run-1', acquiredAt: iso(E - 30 * M), heartbeatAt: iso(E), expiresAt: iso(E + expiresMin * M) } } });
 const pollerRun = (createdMin, status = 'completed', conclusion = 'success', show = SHOW) =>
-  ({ displayTitle: `Opening Night Poller — ${show}`, createdAt: iso(E + createdMin * M), status, conclusion });
+  ({ displayTitle: `Opening Night Poller [collect_existing] — ${show}`, createdAt: iso(E + createdMin * M), status, conclusion });
 
 test('the clock plans the sweep slots for a Broadway night at +4h15, +5h15, +6h15 and a verify at +7h30', () => {
   const shows = [{ id: SHOW, openingDate: NIGHT, category: 'broadway', status: 'previews' }];
@@ -59,6 +59,7 @@ test('a slot already swept (a poller run for the show since the slot time, any s
   assert.equal(sweep.decideSweep({ ...base, runs: [pollerRun(260)] }).action, 'dispatch', 'an sw1 run does not cover sw2');
   assert.equal(sweep.decideSweep({ ...base, runs: [pollerRun(318, 'completed', 'success', 'other-show')] }).action, 'dispatch', 'another show');
   assert.equal(sweep.decideSweep({ ...base, runs: [{ displayTitle: 'Opening Night Poller — auto', createdAt: iso(E + 318 * M) }] }).action, 'dispatch', 'an untargeted run');
+  assert.equal(sweep.decideSweep({ ...base, runs: [{ displayTitle: `Opening Night Poller — ${SHOW}`, createdAt: iso(E + 318 * M) }] }).action, 'dispatch', 'a non-sweep poller for the show (BRO-9020)');
 });
 
 test('the verify slot redispatches once when the last sweep failed or never ran, not while one is running', () => {

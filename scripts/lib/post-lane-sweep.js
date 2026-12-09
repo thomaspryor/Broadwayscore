@@ -44,15 +44,13 @@ function planSlots(embargoMs) {
 }
 
 /** The poller's run-name for a targeted run ("Opening Night Poller — <show>"). */
-function isPollerRunFor(run, showId) {
-  const t = String((run && run.displayTitle) || '');
-  return t.startsWith('Opening Night Poller') && t.trim().endsWith(` ${showId}`);
-}
+const { isPollerRunFor: titleIsPollerRunFor, isSweepRun } = require('./poller-run-marker');
+function isPollerRunFor(run, showId) { return titleIsPollerRunFor(run, showId); }
 
-/** Poller runs for the show created at or after sinceMs, newest first. Pure. */
+/** Sweep runs (collect_existing marker in the run title) for the show created at or after sinceMs, newest first. An unrelated poller run no longer spends a sweep slot (BRO-9020). Pure. */
 function pollerRunsSince(runs, showId, sinceMs) {
   return (runs || [])
-    .filter((r) => isPollerRunFor(r, showId) && Date.parse(r.createdAt) >= sinceMs)
+    .filter((r) => isPollerRunFor(r, showId) && isSweepRun(r) && Date.parse(r.createdAt) >= sinceMs)
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 }
 

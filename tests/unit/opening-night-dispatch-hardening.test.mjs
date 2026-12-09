@@ -176,3 +176,55 @@ test('retry-decision CLI prints "<fired> <sleepS>" and is silent when only requi
   assert.equal(run(0, 0), '1 0');
   assert.equal(execFileSync('node', ['-e', "require('./scripts/lib/post-lane-sweep')"], { encoding: 'utf8' }), '');
 });
+
+// BRO-9020: run-title markers
+const marker = require('../../scripts/lib/poller-run-marker');
+const embargoShot = require('../../scripts/lib/embargo-shot');
+const preemption = require('../../scripts/lib/express-preemption');
+const SHOW = 'some-show-2026';
+const R = (id, displayTitle, extra = {}) => ({ databaseId: id, displayTitle, createdAt: '2026-12-10T01:30:00Z', status: 'completed', conclusion: 'success', ...extra });
+
+test('find_new_run picks only the run carrying this dispatcher marker', () => {
+  const runs = [
+    R(105, `Opening Night Poller [o9-1-2] — ${SHOW}`), // another dispatcher, newer
+    R(103, `Opening Night Poller [o9-1-1] — ${SHOW}`), // ours
+    R(101, `Opening Night Poller [o9-1-1] — ${SHOW}`), // ours but older than pre
+    R(104, `Opening Night Poller — ${SHOW}`),        // unmarked
+  ];
+  assert.equal(marker.pickOwnRun(runs, { pre: 102, marker: 'o9-1-1', suffix: SHOW }), 103);
+  assert.equal(marker.pickOwnRun(runs, { pre: 102, marker: 'o9-1-3', suffix: SHOW }), null);
+  assert.equal(marker.pickOwnRun(runs, { pre: 102, marker: 'o9-1-1', suffix: 'other-show' }), null);
+  assert.equal(marker.pickOwnRun(runs, { pre: 0, marker: '', suffix: SHOW }), null);
+});
+
+test('pollerRunsSince ignores pollers that are not sweep runs', () => {
+  const slot = Date.parse('2026-12-10T01:00:00Z');
+  const runs = [R(1, `Opening Night Poller — ${SHOW}`), R(2, `Opening Night Poller [o9-1-1] — ${SHOW}`)];
+  assert.equal(sweep.pollerRunsSince(runs, SHOW, slot).length, 0);
+  const sw = R(3, `Opening Night Poller [collect_existing] — ${SHOW}`);
+  assert.deepEqual(sweep.pollerRunsSince([...runs, sw], SHOW, slot).map((r) => r.databaseId), [3]);
+  const d = sweep.decideSweep({ showId: SHOW, kind: 'sw1', embargoMs: slot - 30 * 60000 + 0, nowMs: slot + 3600000, leaseState: null, runs, disabled: false });
+  assert.equal(d.action, 'dispatch', 'an unrelated poller must not skip the slot');
+});
+
+test('every title consumer still reads a marked title', () => {
+  const t = `Opening Night Poller [collect_existing] [o9-1-1] — ${SHOW}`;
+  assert.equal(marker.isPollerRunFor(R(1, t), SHOW), true);
+  assert.equal(embargoShot.isPollerRunFor(R(1, t), SHOW), true);
+  assert.equal(marker.isTargetedPollerTitle(t, SHOW), true);
+  assert.equal(marker.isTargetedPollerTitle(`Opening Night Poller — ${SHOW}`, SHOW), true);
+  assert.equal(marker.isTargetedPollerTitle(`Opening Night Poller — x-${SHOW}`, SHOW), false);
+  assert.deepEqual(preemption.planRedispatch('opening-night-poller.yml', t).fields, { show_id: SHOW });
+  const found = wd.findDispatchedRun([{ workflow: 'opening-night-poller.yml', displayTitle: t, createdAt: '2026-12-10T01:30:00Z' }], { workflow: 'opening-night-poller.yml', showId: SHOW, sinceMs: 0 });
+  assert.ok(found, 'the watchdog recognises a marked dispatch');
+});
+
+test('run-name renders the tags before the dash and the workflow declares the input', async () => {
+  const fs = await import('node:fs');
+  const y = fs.readFileSync(new URL('../../.github/workflows/opening-night-poller.yml', import.meta.url), 'utf8');
+  assert.match(y, /run-name: Opening Night Poller\$\{\{ inputs\.collect_existing && ' \[collect_existing\]' \|\| '' \}\}\$\{\{ inputs\.dispatch_marker && format\(' \[\{0\}\]', inputs\.dispatch_marker\) \|\| '' \}\} — \$\{\{ inputs\.show_id \|\| 'auto' \}\}/);
+  assert.match(y, /\n {6}dispatch_marker:/);
+  const o = fs.readFileSync(new URL('../../.github/workflows/opening-night-orchestrator.yml', import.meta.url), 'utf8');
+  assert.match(o, /find_new_run "\$pre" "\$id" "\$mk"/);
+  assert.match(o, /-f dispatch_marker="\$mk"/);
+});

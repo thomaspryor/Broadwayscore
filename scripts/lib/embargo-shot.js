@@ -19,10 +19,7 @@ const isShotKind = (kind) => Object.prototype.hasOwnProperty.call(SHOT_SLOTS, ki
 const slotAtMs = (embargoMs, kind) => (isShotKind(kind) ? embargoMs + SHOT_SLOTS[kind] * MIN : NaN);
 
 /** The poller's run-name is "Opening Night Poller — <show>" (opening-night-poller.yml run-name). */
-const isPollerRunFor = (run, showId) => {
-  const t = String((run && run.displayTitle) || '').trim();
-  return t.startsWith('Opening Night Poller') && t.endsWith(` ${showId}`);
-};
+const { isPollerRunFor } = require('./poller-run-marker');
 
 /** A run that never started polling (queued behind another, or cancelled/skipped) covers nothing. */
 const isPolling = (r) => !['queued', 'waiting', 'pending', 'requested'].includes(r.status) && !['cancelled', 'skipped'].includes(r.conclusion);

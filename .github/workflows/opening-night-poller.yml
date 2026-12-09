@@ -4,7 +4,7 @@ name: Opening Night Poller
 # pollers for a specific show via `gh run list --json displayTitle`. The
 # aggregator-url-watcher uses this for idempotency — see
 # scripts/watch-aggregator-urls.js: pollerInFlightForShow().
-run-name: Opening Night Poller — ${{ inputs.show_id || 'auto' }}
+run-name: Opening Night Poller${{ inputs.collect_existing && ' [collect_existing]' || '' }}${{ inputs.dispatch_marker && format(' [{0}]', inputs.dispatch_marker) || '' }} — ${{ inputs.show_id || 'auto' }}
 
 # Fast review discovery for opening nights. Runs 4 layers:
 #   1. Aggregators (BWW RR, Show Score, DTLI) — fastest
@@ -48,6 +48,11 @@ on:
         required: false
         type: boolean
         default: false
+      dispatch_marker:
+        description: 'BRO-9020: per-dispatch tag the orchestrator puts in the run title so find_new_run adopts only its own run'
+        required: false
+        type: string
+        default: ''
       market:
         description: 'Filter to market (empty = all markets)'
         required: false
