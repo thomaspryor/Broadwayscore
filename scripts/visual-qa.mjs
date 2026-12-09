@@ -831,6 +831,18 @@ Then re-run this command.`);
     console.error(`[visual-qa] wrote ${verdictPath} (contentHash=${verdict.contentHash})`);
   }
 
+  // BRO-9065: park the committed change off the container while it waits on the owner's yes (a reclaimed container lost BRO-7692).
+  if (process.env.VISUAL_QA_NO_PARK !== '1' && !process.env.CI) {
+    try {
+      const park = createRequire(import.meta.url)('./lib/visual-approval.js').parkHeld({ cwd: process.cwd() });
+      console.error(park.ok
+        ? `[visual-qa] parked the committed work on origin ${park.ref}, so it survives the container (restore: git fetch origin ${park.ref})`
+        : `[visual-qa] not parked: ${park.reason}`);
+      const dirtyUi = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).split('\n').some((l) => /^.. src\/.*\.(tsx|jsx|css|scss)$/.test(l));
+      if (dirtyUi) console.error('[visual-qa] WARN: uncommitted UI changes are not parked. Commit them and re-run so the work survives the container.');
+    } catch { /* best effort */ }
+  }
+
   const pruned = pruneStaleVerdictDirs(branch);
   if (pruned.length > 0) {
     console.error(`[visual-qa] pruned stale branch dirs: ${pruned.join(', ')}`);

@@ -75,6 +75,37 @@ function holdSettled({ fetchOk, patchIdValue }) {
 }
 
 const holdBranch = (id) => `visual-hold/${String(id).toLowerCase()}`;
+
+// BRO-9065: UI work waiting on the owner's yes used to live only in the cloud container, so a reclaimed container
+// lost it (BRO-7692, 2026-11-17: four reviewed commits gone). visual-qa parks the committed branch on parked/<branch>.
+// parked/** triggers no workflow (land.yml runs on land/**, visual-identical-ci on visual-hold/**) and never lands.
+const PARK_PREFIX = 'parked/';
+/** The parked ref for a branch, or null when the branch must not be parked (main, detached, a land/hold/evidence ref). */
+function parkRef(branch) {
+  const b = String(branch || '').trim();
+  if (!b || b === 'HEAD' || b === 'detached' || b === 'main' || /^(land|visual-hold|visual-evidence|parked)\//.test(b)) return null;
+  return PARK_PREFIX + b.replace(/[^A-Za-z0-9._/-]/g, '-');
+}
+/**
+ * Push HEAD to parked/<branch> so committed work survives the container. Best effort: never throws.
+ * --no-verify: the repo pre-push lint gates guard landing; a park is not a landing and must not be lost to a lint run.
+ * -> { ok, ref, reason }
+ */
+function parkHeld({ cwd = process.cwd(), branch = null, run = git } = {}) {
+  let b = branch;
+  try { if (!b) b = run(['branch', '--show-current'], { cwd }); } catch { b = ''; }
+  const ref = parkRef(b);
+  if (!ref) return { ok: false, ref: null, reason: `branch "${b || 'detached'}" is not one that gets parked` };
+  try {
+    if (run(['rev-list', '--count', 'origin/main..HEAD'], { cwd }) === '0') return { ok: false, ref, reason: 'no commits ahead of main (commit the change first)' };
+  } catch { /* no origin/main locally: push anyway */ }
+  try {
+    run(['push', '--no-verify', '--force', '--quiet', 'origin', `HEAD:refs/heads/${ref}`], { cwd });
+    return { ok: true, ref, reason: null };
+  } catch (e) {
+    return { ok: false, ref, reason: String((e && (e.stderr || e.message)) || e).trim().split('\n')[0] };
+  }
+}
 const evidenceBranch = (id) => `visual-evidence/${String(id).toLowerCase()}`;
 const rawUrl = (branch, file) => `https://raw.githubusercontent.com/${REPO}/${branch}/${file}`;
 
@@ -473,4 +504,4 @@ function landCheckGate({ status, sha = '', env = {}, okReason = '' }) {
   return { action: 'warn', message: `WARNING: ${text} ${fix}`, reason: String(okReason).trim() || null };
 }
 
-module.exports = { reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, landedSameChange, shallowWindowStart, SHALLOW_WINDOW_MAX_SEC, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, holdSettled, holdBranch, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };
+module.exports = { reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, landedSameChange, shallowWindowStart, SHALLOW_WINDOW_MAX_SEC, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, holdSettled, holdBranch, parkRef, parkHeld, PARK_PREFIX, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };
