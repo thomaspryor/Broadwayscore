@@ -62,7 +62,7 @@ test('pickLiveBackfillSlice with every id stale returns nothing after one full p
   const r = pickLiveBackfillSlice(['x', 'y', 'z'], { next: 1 }, 2, bigLive([]));
   assert.deepEqual(r.shows, []);
   assert.equal(r.dropped.length, 3);
-  assert.equal(r.next, 1, 'cursor still advances a full pass');
+  assert.equal(r.next, 2, 'cursor advances past the scanned windows');
 });
 
 test('pickLiveBackfillSlice reports the window start (from), not next minus kept count', () => {
