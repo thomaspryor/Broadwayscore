@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9055-a",
   "planId": "77b78580-4fdf-446d-82d4-ad2c0665b099",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T11:15:16.994Z",
   "submitter": {
     "name": null,
@@ -274,5 +274,134 @@
         "description": "BRO-9055: review dated inside still-off-broadway-2025 (2025-02-06..2025-03-23), not still-off-broadway-2024."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T12:30:38.183Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wonderful-town-off-broadway-2025"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wonderful-town-2003/culturesauce--thom-geier.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved wonderful-town-2003/culturesauce--thom-geier.json → wonderful-town-off-broadway-2025/culturesauce--thom-geier.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wonderful-town-2003/front-row-center--sarah-downs.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved wonderful-town-2003/front-row-center--sarah-downs.json → wonderful-town-off-broadway-2025/front-row-center--sarah-downs.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wonderful-town-2003/nytimes--jesse-green.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved wonderful-town-2003/nytimes--jesse-green.json → wonderful-town-off-broadway-2025/nytimes--jesse-green.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wonderful-town-2003/vulture--jackson-mchenry.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved wonderful-town-2003/vulture--jackson-mchenry.json → wonderful-town-off-broadway-2025/vulture--jackson-mchenry.json",
+      "cleared": []
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added urinetown-off-broadway-2025"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "urinetown-2001/culturesauce--thom-geier.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved urinetown-2001/culturesauce--thom-geier.json → urinetown-off-broadway-2025/culturesauce--thom-geier.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "urinetown-2001/front-row-center--brittany-crowell.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved urinetown-2001/front-row-center--brittany-crowell.json → urinetown-off-broadway-2025/front-row-center--brittany-crowell.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "urinetown-2001/nytimes--elisabeth-vincentelli.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved urinetown-2001/nytimes--elisabeth-vincentelli.json → urinetown-off-broadway-2025/nytimes--elisabeth-vincentelli.json",
+      "cleared": []
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added still-off-broadway-2025"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "still-off-broadway-2024/nyt-theater--jonathan-mandell.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved still-off-broadway-2024/nyt-theater--jonathan-mandell.json → still-off-broadway-2025/nyt-theater--jonathan-mandell.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "still-off-broadway-2024/pages-on-stages--mason-pilevsky.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved still-off-broadway-2024/pages-on-stages--mason-pilevsky.json → still-off-broadway-2025/pages-on-stages--mason-pilevsky.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "still-off-broadway-2024/theater-scene--victor-gluck.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved still-off-broadway-2024/theater-scene--victor-gluck.json → still-off-broadway-2025/theater-scene--victor-gluck.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
