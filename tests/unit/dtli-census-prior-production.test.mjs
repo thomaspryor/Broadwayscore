@@ -31,3 +31,26 @@ test('a page with only prior-staging notices is empty but not a broken parser', 
   assert.equal(rows.droppedOutOfRun, 1);
   assert.equal(parseDtli(page, 'x-off-broadway-2026', show).droppedOutOfRun, 1);
 });
+
+test('buildCensusFromArchives: an archive page of only prior-staging notices gives an empty census and no zero-extract alarm', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { buildCensusFromArchives } = require('../../scripts/lib/review-census.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dtli-census-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'dtli'));
+    const only = (html) => fs.writeFileSync(path.join(dir, 'dtli', 'x-off-broadway-2026.html'), html);
+    const run = () => buildCensusFromArchives('x-off-broadway-2026', { show, market: 'nyc', archiveDir: dir });
+    only(item('The New York Times', 'November 24, 2014', 'http://www.nytimes.com/2014/11/25/theater/old-run.html'));
+    const stale = run();
+    assert.equal(stale.entries.length, 0);
+    assert.ok(!stale.zeroExtract.includes('dtli'), 'all rows out of run is not a broken parser');
+    // a page the parser cannot read at all still raises the alarm
+    only('<html><body>no review items here</body></html>');
+    assert.ok(run().zeroExtract.includes('dtli'), 'a genuinely empty parse is still flagged');
+    // a current-run notice is censused
+    only(page);
+    assert.deepEqual(run().entries.map((e) => e.outletId), ['theatermania']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
