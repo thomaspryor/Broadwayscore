@@ -26,7 +26,7 @@ const addWebp = (url) => !url ? null : url.includes('?') ? url : `${url}?fm=webp
  * Dependencies are injectable for offline replay of recorded source URLs.
  */
 async function fetchTodayTixApiImages(show, apiData, {
-  verifyCtx = null, downloadImage, verifyImage, log = () => {},
+  verifyCtx = null, downloadImage, verifyImage, log = () => {}, refusedSource = null,
 } = {}) {
   const images = {
     thumbnail: apiData.square || apiData.imageForAds || null,
@@ -35,6 +35,22 @@ async function fetchTodayTixApiImages(show, apiData, {
   };
   for (const [slot, url] of Object.entries(images)) {
     images[slot] = isComingSoon(url) || isRejectedImage({ [slot]: url }, show) ? null : addWebp(url);
+  }
+  // BRO-7560: a slot whose source another, unrelated show already owns is that
+  // show's art. applyImages refuses it at save time anyway, but by then the API
+  // branch has already returned, so the row never reached Google or the
+  // noReliableArt marker and the imageless self-heal re-ran it forever
+  // (little-shop-of-horrors-regional-2026-la-mirada-... matched the Off-Broadway
+  // 2019 listing: 7 dispatches, never a poster). Drop it here, before the paid
+  // vision check, so the chain falls through to the other tiers.
+  if (typeof refusedSource === 'function') {
+    for (const [slot, url] of Object.entries(images)) {
+      const why = url ? refusedSource(slot, url) : null;
+      if (why) {
+        log(`   ✗ TodayTix API ${slot} refused: ${why}`);
+        images[slot] = null;
+      }
+    }
   }
   if (!images.thumbnail && !images.poster) return null;
   if (!verifyCtx) return images;

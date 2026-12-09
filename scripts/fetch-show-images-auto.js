@@ -2101,6 +2101,11 @@ async function fetchShowImages(show, todayTixInfo, apiData, verifyCtx, fetchOutc
       verifyCtx,
       downloadImage: downloadImageDirect,
       log: (message) => console.log(message),
+      // BRO-7560: drop another show's art before returning, so the chain falls through.
+      refusedSource: (slot, url) => {
+        const d = sharedSourceProblems({ [slot]: url }, show)[0];
+        return d ? describeSharedSource(d) : null;
+      },
     });
     if (apiImages) return apiImages;
     console.log('   API match found but no usable poster or thumbnail, trying other sources');

@@ -368,3 +368,45 @@ test('TodayTix API: fetchShowImages calls the per-slot helper with the shared ve
   assert.match(src, /if \(apiImages\) return apiImages;/);
   assert.doesNotMatch(src, /addWebp\(filteredThumb \|\| filteredPoster\)/);
 });
+
+// BRO-7560: the La Mirada regional Little Shop row title-matched the Off-Broadway
+// 2019 TodayTix listing. All three API slots were the 2019 row's recorded art,
+// so applyImages refused them at save time, but the API branch had already
+// returned: no Google search, no noReliableArt marker, and the imageless
+// self-heal dispatched it 7 times with the alert firing. Real recorded sources.
+test('TodayTix API: another show\'s recorded art is refused before verify, so the chain falls through', async () => {
+  const { buildSourceIndex, stripConflictingSources } = require('./lib/shared-image-source.js');
+  const owner = 'little-shop-of-horrors-off-broadway-2019';
+  const row = { id: 'little-shop-of-horrors-regional-2026-la-mirada-theatre-for-the-performing-arts',
+    title: 'Little Shop of Horrors', category: 'regional', venue: 'La Mirada Theatre for the Performing Arts',
+    openingDate: '2026-09-21', status: 'closed' };
+  const shows = [{ id: owner, title: 'Little Shop of Horrors', category: 'off-broadway' }, row];
+  const cdn = 'https://images.ctfassets.net/6pezt69ih962';
+  const lsh = {
+    square: `${cdn}/Zq84Hb7M3SCpli9YwMJEr/7c2900e416d2e09a1e5f53c70c77b2c7/LSH.png`,
+    poster: `${cdn}/rWG80L9TlvNF6YOPusY6Z/da81589ce57294e706ee681cb0dd50e9/359768039-lsh-1146w-todaytix-480x720-v1.jpg`,
+    hero: `${cdn}/3BWDIxnmh6kpSFXh0389KR/0ab26a9af6a0ba1b7184e7618c79a329/Little_Shop_of_Horrors_-_Hero`,
+  };
+  const index = buildSourceIndex({ [owner]: { poster: webp(lsh.poster), thumbnail: webp(lsh.square), hero: webp(lsh.hero) } }, shows);
+  // Same shape as fetch-show-images-auto.js's refusedSource (sharedSourceProblems).
+  const refusedSource = (slot, url) => {
+    const d = stripConflictingSources(row.id, { [slot]: url }, index, shows).dropped[0];
+    return d ? `already ${d.owner}'s art` : null;
+  };
+  let verifies = 0;
+  const logs = [];
+  const images = await fetchTodayTixApiImages(row, lsh, {
+    verifyCtx: {}, downloadImage: async url => Buffer.from(url),
+    verifyImage: async () => { verifies++; return { match: true, confidence: 'high' }; },
+    refusedSource, log: m => logs.push(m),
+  });
+  assert.equal(images, null, 'all three slots are the 2019 row\'s art: nothing for this row');
+  assert.equal(verifies, 0, 'refused before the paid vision check');
+  assert.equal(logs.filter(l => l.includes(`already ${owner}'s art`)).length, 3);
+
+  // The owner row itself keeps its own art.
+  const own = await fetchTodayTixApiImages({ ...row, id: owner }, lsh, {
+    refusedSource: (slot, url) => stripConflictingSources(owner, { [slot]: url }, index, shows).dropped[0] ? 'x' : null,
+  });
+  assert.deepEqual(own, { thumbnail: webp(lsh.square), poster: webp(lsh.poster), hero: webp(lsh.hero) });
+});
