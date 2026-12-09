@@ -95,7 +95,7 @@ function ServerMiniShowCard({ show, priority, eager, caption }: { show: ServerSh
           </div>
         </div>
       </div>
-      <h3 className="font-semibold text-white text-sm group-hover:text-brand transition-colors line-clamp-2 leading-tight">
+      <h3 className="font-semibold text-white text-sm group-hover:text-brand transition-colors line-clamp-2 leading-tight break-words">
         {show.title}
       </h3>
       {caption && <p className="text-xs text-fg-muted mt-0.5 line-clamp-1">{caption}</p>}

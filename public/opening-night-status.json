@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T00:11:58.351Z",
+  "generatedAt": "2026-12-09T01:02:05.256Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -2465,23 +2465,23 @@
       "status": "open",
       "slug": "galileo",
       "thumbnail": "/images/shows/galileo-2026/thumbnail.webp",
-      "siteScore": 45.31,
+      "siteScore": 44.58,
       "liveScore": 45,
-      "scoreDrift": -0.3100000000000023,
+      "scoreDrift": 0.4200000000000017,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 23,
+      "total": 24,
       "t1": 5,
       "t2": 13,
-      "t3": 5,
+      "t3": 6,
       "positive": 2,
       "mixed": 8,
-      "negative": 13,
+      "negative": 14,
       "readiness": {
         "ready": true,
         "reasons": [],
-        "highConfidence": 23,
+        "highConfidence": 24,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -2908,6 +2908,18 @@
           "p": 2,
           "m": 8,
           "n": 13,
+          "bc": "complete"
+        },
+        {
+          "t": "2026-12-09T00:35:19.740Z",
+          "rc": 24,
+          "s": 44.58,
+          "t1": 5,
+          "t2": 13,
+          "t3": 6,
+          "p": 2,
+          "m": 8,
+          "n": 14,
           "bc": "complete"
         }
       ]

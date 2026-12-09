@@ -186,6 +186,34 @@ const FIRST_PASS_CAUSES = new Set(['discovery-gap', 'text-gap']);
 const REDUNDANT_MARGIN_H = 2;
 // Automated second-pass ingests (bot-authored, never hand work).
 const SWEEP_FIND_SUBJECT = /^ingest: /i;
+
+/**
+ * BRO-7821: did a sweep commit at `atMs` add `p` only because its checkout predates a rename? True when an
+ * earlier NON-sweep commit added `p`, and a commit between the two deleted `p` while adding another file of
+ * the same outlet for the same show (the review moved to a named file; it was never missing). A path that was
+ * deleted outright (a wrong-production stub removed) is not a rename, so a later sweep find of it still counts.
+ * The first-pass and rename commits are bot commits, which `commits` (hand + sweep) leaves out: grade-openings
+ * passes them as `pathHistory`, the full-diff history of every path a sweep commit added.
+ */
+// BRO-7821 review: the re-added path may still exist and carry a DIFFERENT article (Kilgallen 2026-12-07: the
+// sweep re-used cititour--unknown.json, freed by a rename, for a second cititour url). Only a path that is gone
+// (the ownership gate dropped the same-url re-creation) or that holds the url of another file of the outlet is a
+// re-creation.
+function reAddedFileIsSameArticle(p, files, showId, outletId) {
+  const f = (files || []).find((x) => x && x._file === p);
+  if (!f) return true;
+  if (!f.url) return false;
+  const { sameArticleUrl } = require('./url-utils');
+  return (files || []).some((o) => o && o !== f && o.url && outletIdFromFile(o._file, showId) === outletId && sameArticleUrl(o.url, f.url));
+}
+
+function sweepReAddedRenamedPath(p, atMs, commits, showId, outletId) {
+  const when = (x) => toMs(x && x.at);
+  const list = (commits || []).filter((x) => x && when(x) != null && when(x) < atMs);
+  return list.some((e) => !SWEEP_FIND_SUBJECT.test(e.subject || '') && Array.isArray(e.added) && e.added.includes(p)
+    && list.some((m) => m !== e && when(m) > when(e) && Array.isArray(m.deleted) && m.deleted.includes(p)
+      && Array.isArray(m.added) && m.added.some((q) => q !== p && q.startsWith(`${showId}/`) && outletIdFromFile(q, showId) === outletId)));
+}
 // A sweep find before the embargo, or in the first hours while the
 // opening-night poller is still running, raced the first pass rather than
 // caught its miss (2026-11-11 data: 68 of 194 finds were pre-embargo).
@@ -306,7 +334,7 @@ const median = (a) => {
  *   when there is no audit row
  * @param {number} p.nowMs
  */
-function gradeOpening({ show, files = [], publishedReviews = null, commits = [], historyFromMs = null, pressNight = null, gapResult = null, missingCited = null, rtDir = null, expectedMissing = null, nowMs = Date.now() }) {
+function gradeOpening({ show, files = [], publishedReviews = null, commits = [], pathHistory = null, historyFromMs = null, pressNight = null, gapResult = null, missingCited = null, rtDir = null, expectedMissing = null, nowMs = Date.now() }) {
   const { embargoMs, lo, hi } = openingWindow(show, pressNight);
   const inWin = (t) => t != null && t >= lo && t <= hi;
 
@@ -441,6 +469,13 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
     const outlets = [...new Set(mine.map((f) => outletIdFromFile(f, show.id)).filter(Boolean))];
     for (const o of outlets) {
       if (fileChangeOf(c, mine.filter((f) => outletIdFromFile(f, show.id) === o)) !== 'added') continue;
+      // BRO-7821: a stale-checkout re-creation, not a find. Nero (2026-11-08): the window poller added
+      // thereviewshub--unknown.json at 13:29, the text collector renamed it to --maryam-philpott at 13:33,
+      // and the sweep, on a checkout from before the rename, added --unknown again at 13:35 (the ownership
+      // gate dropped it). Counted as a thereviewshub first-pass miss although the first pass filed it.
+      if (mine.filter((p) => outletIdFromFile(p, show.id) === o && c.added.includes(p))
+        .every((p) => sweepReAddedRenamedPath(p, at, [...(commits || []), ...(pathHistory || [])], show.id, o)
+          && reAddedFileIsSameArticle(p, files, show.id, o))) continue;
       // BRO-7471: an added file that is not a live review (a show-listing page, a wrong-production
       // or invalid body) is not a review the first pass missed. Julius Caesar's whatsonstage
       // /shows/ page was counted as a third "whatsonstage miss" that way. Only judged when the

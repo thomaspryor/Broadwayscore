@@ -20,6 +20,14 @@
  * NOT enforced — the two LLM-only extras are documented exceptions:
  *   - scraper_garbage: rebuild can fall back to aggregator stars; LLM can't.
  *   - showNotMentioned without excerpt: no anchor for LLM to score against.
+ *
+ * BRO-5318 names the one place the FORWARD direction is deliberately broken:
+ * bucket unverifiableWebSearchRow. A legacy web-search url row recovered to a
+ * real page is held out of rebuild until rescored, but isScoreable lets the
+ * scorer take it (forScoring), because the scorer is how it gets a page-based
+ * score (BRO-5222). So there isScoreable === true while isIncludableForRebuild
+ * === false. Safe because the scorer's text picker ignores that row's invented
+ * excerpt fields and the guard holds out a page the quality check rejects.
  */
 
 import { test, describe } from 'node:test';
@@ -281,4 +289,19 @@ describe('LLM-only extras — documented exceptions', () => {
     assert.equal(isScoreable(data), true);
   });
 
+});
+
+describe('unverifiableWebSearchRow bucket: the one documented scoreable-but-not-rebuildable case (BRO-5318)', () => {
+  const PROSE = Array.from({ length: 14 }, (_, i) => `In the revival of A Doll's House, Part 2, the actors find new shades in scene ${i + 1}; the direction keeps the argument taut and the design is spare, and the evening earns its laughs without cheating the drama.`).join(' ');
+  const row = { showId: 'a-dolls-house-part-2-2017', outletId: 'observer', criticName: 'Rex Reed', source: 'web-search', sources: ['web-search'],
+    url: 'https://observer.com/2017/04/a-dolls-house-part-2-broadway-review/', fullText: PROSE, dtliExcerpt: 'An invented one-sentence summary.',
+    assignedScore: 80, llmScore: { score: 80 }, llmMetadata: { textSource: { type: 'excerpt' } } };
+  test('legacy row on recovered page: scoreable, not rebuildable', () => {
+    assert.equal(isScoreable(row), true);
+    assert.equal(isIncludableForRebuild(row), false);
+  });
+  test('any other row keeps the strict contract', () => {
+    const agg = { ...row, sources: ['web-search', 'dtli'], source: 'dtli' };
+    assert.equal(isScoreable(agg) && !isIncludableForRebuild(agg), false);
+  });
 });

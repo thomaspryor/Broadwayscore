@@ -50,6 +50,15 @@ const { geminiThinkingOff } = require('./lib/llm-batch.js'); // 2.x: thinkingBud
 
 const SHOWS_FILE = path.join(__dirname, '..', 'data', 'shows.json');
 const CAST_DIR = path.join(__dirname, '..', 'data', 'cast');
+const { isStaleEmptyCastFile, isTombstoneShape } = require('./lib/rotate-show-window');
+function readCastFile(id) {
+  try { return JSON.parse(fs.readFileSync(path.join(CAST_DIR, `${id}.json`), 'utf8')); } catch { return null; }
+}
+// Non-force runs may write only where there is no cast file or only a tombstone (BRO-7381).
+function mayOverwrite(id) {
+  if (!fs.existsSync(path.join(CAST_DIR, `${id}.json`))) return true;
+  return isTombstoneShape(readCastFile(id));
+}
 const REVIEW_TEXTS_DIR = path.join(__dirname, '..', 'data', 'review-texts');
 
 // Parse CLI arguments
@@ -481,7 +490,17 @@ async function main() {
   // purpose for the single-show retry case an operator is most likely to hit.
   if (!force) {
     const beforeExisting = shows.length;
-    shows = shows.filter(s => !fs.existsSync(path.join(CAST_DIR, `${s.id}.json`)));
+    // BRO-7381: a show on stage now whose empty cast file is over a month old is retried.
+    let staleRetries = 0;
+    shows = shows.filter(s => {
+      const p = path.join(CAST_DIR, `${s.id}.json`);
+      if (!fs.existsSync(p)) return true;
+      let parsed = null;
+      try { parsed = JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return false; }
+      if (isStaleEmptyCastFile(parsed, s)) { staleRetries++; return true; }
+      return false;
+    });
+    if (staleRetries > 0) console.log(`  Retrying ${staleRetries} on-stage show(s) whose empty cast file is over a month old`);
     const skippedExisting = beforeExisting - shows.length;
     if (skippedExisting > 0) {
       console.log(`  Skipping ${skippedExisting} show(s) with existing cast file (use --force to reprocess)`);
@@ -501,7 +520,8 @@ async function main() {
   // BRO-7381: --rotate=N moves the start of the --limit window by N windows (scripts/lib/rotate-show-window.js).
   const rotateArg = getArgValue('--rotate');
   if (rotateArg !== undefined && rotateArg !== null && rotateArg !== '') {
-    shows = require('./lib/rotate-show-window').rotateShowWindow(shows, limit, parseInt(rotateArg, 10));
+    // Shows on stage now take the window first (BRO-7381, Dec 2026); the rest rotate behind them.
+    shows = require('./lib/rotate-show-window').prioritizeOnStage(shows, limit, parseInt(rotateArg, 10));
   }
   if (limit > 0) shows = shows.slice(0, limit);
 
@@ -554,9 +574,18 @@ async function main() {
         // empty a show forever. Same class as the IBDB Hamilton incident.
         if (!shouldTombstone(result)) {
           console.log(`  Transient search/fetch failure — NOT tombstoning; will retry next run`);
+          // A stale-tombstone retry that failed: stamp the attempt so it waits another month (BRO-7381).
+          if (!force) {
+            const existing = readCastFile(show.id);
+            if (existing && isTombstoneShape(existing)) {
+              existing.lastAttemptAt = new Date().toISOString();
+              fs.writeFileSync(path.join(CAST_DIR, `${show.id}.json`), JSON.stringify(existing, null, 2) + '\n');
+            }
+          }
           failed++;
           continue;
         }
+        if (!force && !mayOverwrite(show.id)) { console.log('  Cast file changed during the run; leaving it alone'); skipped++; continue; }
 
         console.log(`  No usable cast data found`);
 
@@ -608,6 +637,9 @@ async function main() {
         failed++;
         continue;
       }
+
+      // Another job may have written this show's cast since selection (BRO-7381): never overwrite it.
+      if (!force && !mayOverwrite(show.id)) { console.log('  Cast file changed during the run; leaving it alone'); skipped++; continue; }
 
       // Write cast file in standard format
       const castFile = {

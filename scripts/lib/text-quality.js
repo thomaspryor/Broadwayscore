@@ -8,6 +8,7 @@
 // Excerpt field names — imported from excerpt-fields.js (single source of truth).
 // The objects add display names for use in getBestTextForScoring().
 const { EXCERPT_FIELDS: _EXCERPT_FIELD_NAMES } = require('./excerpt-fields');
+const { isLegacyWebSearchOnly } = require('./legacy-web-search');
 const { stripKnownTrailers, trailerFixesEnabled } = require('./trailer-signatures');
 // Bot-wall stub patterns (NYT anti-bot JS-loader + verify-access interstitial) —
 // imported from content-quality.js rather than re-declared here (BRO-36). This
@@ -519,7 +520,10 @@ function getBestTextForScoring(review) {
   }
 
   // Add aggregator excerpts — uses canonical EXCERPT_FIELDS list (single source of truth)
-  const excerptFields = EXCERPT_FIELDS;
+  // BRO-5318: a legacy web-search row's excerpt fields were invented by that step
+  // (BRO-5081), so they are never scoring input: not ranked above a short page,
+  // not appended to it. The page text alone is read, or nothing.
+  const excerptFields = isLegacyWebSearchOnly(review) ? [] : EXCERPT_FIELDS;
 
   for (const { field, name } of excerptFields) {
     const excerpt = review[field];
@@ -622,6 +626,7 @@ function getBestTextForScoring(review) {
     confidence,
     reasoning,
     field: best.field,
+    augmented: best.augmented === true,
     allSources: sources.map(s => ({
       field: s.field,
       type: s.type,

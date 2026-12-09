@@ -120,20 +120,36 @@ test('the scorer stays out when it would fall back to the invented excerpt (BRO-
 const { getBestTextForScoring } = require('../../scripts/lib/text-quality.js');
 const VERDICT_EXCERPT = 'A triumphant, must-see revival; highly recommended and the best production of the season by far, a stunning evening.';
 
-test('the scorer stays out when its picker would choose the invented excerpt over the page (BRO-5222)', () => {
+test('the picker never ranks the invented excerpt above a legacy page (BRO-5222, BRO-5318)', () => {
   const cut = PROSE.slice(0, 1800) + ' and then the second act turns on';
   const row = { ...ROW, fullText: cut, dtliExcerpt: VERDICT_EXCERPT };
-  assert.equal(getBestTextForScoring(row).type, 'excerpt', 'fixture: the picker prefers the excerpt');
-  assert.equal(isUnverifiableWebSearchRow(row, { forScoring: true }), true);
-  assert.equal(isScoreable(row), false);
+  const best = getBestTextForScoring(row);
+  assert.equal(best.type, 'fullText', 'legacy excerpt fields are not picker candidates');
+  assert.ok(!best.text.includes(VERDICT_EXCERPT));
+  // A non-legacy row (aggregator-backed) still gets the excerpt preference: the fixture is real.
+  assert.equal(getBestTextForScoring({ ...row, sources: ['web-search', 'dtli'] }).type, 'excerpt');
 });
 
-test('the scorer stays out when the picker would append the invented excerpt to a short page (BRO-5222)', () => {
-  const row = { ...ROW, fullText: PROSE.slice(0, 1200) + '.', dtliExcerpt: VERDICT_EXCERPT };
+test('scorer-side stripping leaves a legacy page under 1500 chars: no excerpt is appended and none is recorded (BRO-5318)', () => {
+  const { strippedFullTextSelection } = require('../../scripts/lib/scorable-text.js');
+  const page = PROSE.slice(0, 1200) + '.';
+  const stored = page + ' Latest News Booking calendar Subscribe to our newsletter.';
+  // The scorer replaces fullText with the stripped selection before picking its input.
+  const stripped = strippedFullTextSelection({ fullText: stored }, page) || page;
+  assert.ok(stripped.length < 1500 && stripped.length >= 300);
+  const row = { ...ROW, fullText: stripped, dtliExcerpt: VERDICT_EXCERPT };
   const best = getBestTextForScoring(row);
-  if (best.type === 'fullText') assert.ok(best.text.includes(require('../../scripts/lib/text-quality.js').EXCERPT_APPENDIX_MARKER), 'fixture: excerpt appended');
-  assert.equal(isUnverifiableWebSearchRow(row, { forScoring: true }), true);
-  assert.equal(isScoreable(row), false);
+  assert.equal(best.augmented, false);
+  assert.ok(!best.text.includes(require('../../scripts/lib/text-quality.js').EXCERPT_APPENDIX_MARKER));
+  assert.ok(!best.text.includes(VERDICT_EXCERPT));
+  // Same page on an aggregator-backed row DOES get the appendix, and the scorer records it.
+  const agg = getBestTextForScoring({ ...row, sources: ['web-search', 'dtli'] });
+  assert.equal(agg.augmented, true);
+  assert.match(fs.readFileSync(path.join(ROOT, 'scripts/llm-scoring/ensemble-scorer.ts'), 'utf8'), /scoringInput\.excerptsAppended \? \{ excerptsAppended: true \}/, 'ensemble records the appended excerpts');
+  assert.match(fs.readFileSync(path.join(ROOT, 'scripts/llm-scoring/input-builder.ts'), 'utf8'), /excerptsAppended: textResult\.augmented === true/);
+  // The guard reads that record: a legacy row scored with an appendix stays out.
+  const rec = { ...ROW, fullText: PROSE, llmMetadata: { textSource: { type: 'fullText', excerptsAppended: true } } };
+  assert.equal(isUnverifiableWebSearchRow(rec), true);
 });
 
 test('whenever the scorer takes a legacy row, it reads only the page (BRO-5222)', () => {

@@ -374,6 +374,15 @@ const CORE_DATA_MERGE_REGISTRY = [
     note: 'weekly aggregate fit of our single-week profit model against u/Boring_Waltz_9545 posted profit ranges (BRO-5027): percentages by gross/cost band only, no per-show values. Read by health-check.js "Commercial model: Boring Waltz fit".',
   },
   {
+    file: 'audit/edgar-form-d-searched.json',
+    surface: 'public-repo',
+    status: 'single-writer',
+    apiFallbackSafe: true,
+    concurrencyGroup: 'commercial-data-write',
+    verifiedBy: '2026-12-08 (BRO-9017): grepped .github/ and scripts/ for the literal filename: the only writer is scripts/search-edgar-form-d.js stampSearched() (skipped on --dry-run), invoked only by commercial-weekly.yml (sweep-pending job, "Search EDGAR for Form D filings" step), whose sweep commit step stages it. That workflow declares concurrency: {group: commercial-data-write, cancel-in-progress: false}. A local run can also write it; a clobbered stamp only means that show is searched again sooner, never lost data.',
+    note: 'EDGAR Form D rotation ledger ({searchedAt: {showId: ISO}}): which uncited productions were searched when, so each weekly run starts with the least recently searched. Registered the day it was added so staging it in the sweep commit does not disqualify that step\'s Git Data API fallback.',
+  },
+  {
     file: 'audit/imageless-scored-shows.json',
     surface: 'public-repo',
     status: 'single-writer',

@@ -93,6 +93,23 @@ function loadCommits(rtDir, sinceIso, untilIso) {
   return [...bySha.values()];
 }
 
+// BRO-7821: every commit (bots included) that touched the <show>/<outlet>--*.json files of an outlet a sweep
+// commit added a file for, so the grader can tell a stale-checkout re-creation of a renamed first-pass file
+// from a real sweep find. Glob pathspecs, no --full-diff: only those outlet files are listed, which is all
+// the rule reads, and checkpoint commits touching thousands of files stay cheap.
+// Kept apart from loadCommits: the hand-signal rules must never see bot commits.
+function loadSweepPathHistory(rtDir, commits, sinceIso, untilIso) {
+  const specs = [...new Set(commits.filter((c) => /^ingest: /i.test(c.subject || '') && Array.isArray(c.added))
+    .flatMap((c) => c.added).map((p) => p.match(/^([^/]+\/[^/]+?--)[^/]*\.json$/)).filter(Boolean)
+    .map((m) => `:(glob)${m[1].replace(/[*?[\]\\]/g, '\\$&')}*.json`))];
+  const out = [];
+  for (let i = 0; i < specs.length; i += 200) {
+    out.push(...pm.parseGitLog(git(rtDir, ['log', 'HEAD', `--since=${sinceIso}`, `--until=${untilIso}`, `--format=${pm.LOG_FORMAT}`,
+      '--name-status', '--no-renames', '--', ...specs.slice(i, i + 200)])));
+  }
+  return out;
+}
+
 function loadFiles(rtDir, showId) {
   const dir = path.join(rtDir, showId);
   let names = [];
@@ -135,6 +152,7 @@ function main() {
   const sinceMs = Date.parse(`${fromDate}T00:00:00Z`) - (og.BEFORE_H + 24) * 3600000;
   const untilMs = Math.min(nowMs, Date.parse(`${toDate}T00:00:00Z`) + (og.AFTER_H + 48) * 3600000);
   const commits = openings.length ? loadCommits(rtDir, new Date(sinceMs).toISOString(), new Date(untilMs).toISOString()) : [];
+  const pathHistory = commits.length ? loadSweepPathHistory(rtDir, commits, new Date(sinceMs).toISOString(), new Date(untilMs).toISOString()) : [];
 
   // BRO-7166: usual critics still missing per opening (search-free, from reviews.json + the registry's standing sets).
   const expectedGaps = expectedCriticGaps(openings, nowMs);
@@ -145,6 +163,7 @@ function main() {
     publishedReviews,
     rtDir,
     commits,
+    pathHistory,
     historyFromMs: hist,
     pressNight: pn,
     gapResult: gapById.get(show.id) || null,

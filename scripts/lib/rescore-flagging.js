@@ -58,7 +58,8 @@ const { assessFullText, getBestTextForScoring } = require('./text-quality');
  */
 // BRO-8117: text-quality.js photo-credit corruption regex tightened (114 complete full texts were read as 'corrupted').
 const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
-const TEXT_SELECTOR_SOURCE_SHA256 = 'cbdef9a53509ca240eaacdfcd3e10f57edbbf425f5a68989a9257c995cf79237';
+// BRO-5318: repinned without a CHANGED_AT bump: the picker change only drops invented excerpts of legacy web-search rows (3 scoreable, none excerpt-scored on a complete page); a bump would queue paid rescores.
+const TEXT_SELECTOR_SOURCE_SHA256 = '7e4061d141e3a03a3b86bfdabb09ad7c99cacf8120af67674bc95170d02c7e49';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks

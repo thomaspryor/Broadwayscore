@@ -967,7 +967,8 @@ export class EnsembleReviewScorer {
           status: scoringInput.textQuality,
           field: scoringInput.textQuality === 'excerpt-only' ? 'excerpt' : 'fullText',
           confidence: scoringInput.confidence,
-          reasoning: scoringInput.reasoning
+          reasoning: scoringInput.reasoning,
+          ...(scoringInput.excerptsAppended ? { excerptsAppended: true } : {})
         }
       },
       ensembleData: {

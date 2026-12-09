@@ -1,94 +1,46 @@
 {
-  "generatedAt": "2026-12-08T23:10:10.144Z",
+  "generatedAt": "2026-12-09T00:12:46.800Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 371,
+  "checked": 368,
   "clean": 366,
-  "defective": 5,
+  "defective": 2,
   "byType": {
-    "score-drift": 5
+    "score-drift": 2
   },
   "shows": [
     {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "openingDate": "2026-12-07",
+      "showId": "seven-guitars-off-broadway-2026",
+      "title": "Seven Guitars",
+      "openingDate": "2026-11-23",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 67 vs local 67.58 (Δ0.58)"
+          "detail": "deployed cs 84.8 vs local 84.57 (Δ0.23)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 13,
-      "deployedCount": 14,
-      "firstDefectAt": "2026-12-08T23:10:06.410Z"
+      "localCount": 24,
+      "deployedCount": 24,
+      "firstDefectAt": "2026-12-09T00:12:35.252Z"
     },
     {
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "openingDate": "2026-12-06",
+      "showId": "other-bodies-off-broadway-2026",
+      "title": "Other Bodies",
+      "openingDate": "2026-11-23",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 45.31 vs local 45.44 (Δ0.13)"
+          "detail": "deployed cs 79.65 vs local 78.93 (Δ0.72)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 22,
-      "deployedCount": 22,
-      "firstDefectAt": "2026-12-08T23:10:06.410Z"
-    },
-    {
-      "showId": "the-jungle-book-west-end-2026",
-      "title": "The Jungle Book",
-      "openingDate": "2026-11-30",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 68.35 vs local 68.24 (Δ0.11)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 31,
-      "deployedCount": 32,
-      "firstDefectAt": "2026-12-08T23:10:06.410Z"
-    },
-    {
-      "showId": "jumpers-off-west-end-2026",
-      "title": "Jumpers",
-      "openingDate": "2026-11-25",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 64.64 vs local 63.32 (Δ1.32)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 12,
-      "deployedCount": 13,
-      "firstDefectAt": "2026-12-08T23:10:06.410Z"
-    },
-    {
-      "showId": "cult-of-love-regional-2026",
-      "title": "Cult of Love",
-      "openingDate": "2026-11-25",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 75.11 vs local 77.59 (Δ2.48)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 4,
-      "deployedCount": 5,
-      "firstDefectAt": "2026-12-08T23:10:06.410Z"
+      "localCount": 8,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-09T00:12:35.252Z"
     }
   ],
   "persistentDefective": 0,

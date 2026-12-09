@@ -121,4 +121,50 @@ function buildPendingRow(show, hit, now = new Date().toISOString()) {
   };
 }
 
-module.exports = { entityMatchesShow, filingInWindow, filingCapitalization, needsCapitalization, pickBestFiling, buildPendingRow, tokens };
+// BRO-9017: sec-edgar-scraper's BROADWAY_LLC_PATTERNS without the touring and development entities (other runs,
+// not Broadway capitalizations). Each pattern is one EDGAR request at a 1s floor; the full 13 ran the weekly sweep job
+// out of time (run 48175612273). The LP, Musical, Theatrical and Productions forms stay: real Broadway filers use them.
+const BROADWAY_PRODUCTION_PATTERNS = [
+  '{show}', '{show} Broadway', '{show} LLC', '{show} Broadway LLC', '{show} Broadway Ltd Liability Co',
+  '{show} Musical LLC', '{show} Theatrical', '{show} Productions', '{show} Limited Partnership',
+];
+
+/** A filing can only match a show with a real opening date (filingInWindow needs one), so only those are searched. */
+function searchable(show) {
+  return Number.isFinite(Date.parse(show.openingDate || ''));
+}
+
+/**
+ * Search order. Shows never searched come first, then the one searched longest ago, so a run that stops at its time
+ * limit is picked up where it left off next week and every show is reached in turn. Ties go newest opening first.
+ * searchedAt is { showId: ISO time of its last completed search }.
+ */
+function orderTargets(shows, searchedAt = {}) {
+  const last = (s) => { const t = Date.parse(searchedAt[s.id] || ''); return Number.isFinite(t) ? t : -Infinity; };
+  const open = (s) => { const t = Date.parse(s.openingDate || ''); return Number.isFinite(t) ? t : -Infinity; };
+  return [...shows].sort((a, b) => (last(a) - last(b)) || (open(b) - open(a)) || 0);
+}
+
+/** Filings read per show (newest first). */
+const MAX_FILINGS_READ = 4;
+
+/**
+ * A search counts as done (stamped in the ledger, and allowed to queue a hit) only
+ * when nothing failed: scraping was on, every EDGAR name search answered, and every
+ * filing we tried to read loaded. Anything less is retried first next run, so an SEC
+ * outage or a half-read filing set is never recorded as a clean miss or a stale pick.
+ */
+function searchCompleted({ filingCount = 0, loadedCount = 0, failedRequests = 0, disabled = false } = {}) {
+  if (disabled || failedRequests > 0) return false;
+  return loadedCount === Math.min(filingCount, MAX_FILINGS_READ);
+}
+
+/** True once maxMinutes have passed since startMs. */
+function deadlinePassed(startMs, maxMinutes, nowMs = Date.now()) {
+  return Number.isFinite(maxMinutes) && nowMs - startMs >= maxMinutes * 60000;
+}
+
+module.exports = {
+  entityMatchesShow, filingInWindow, filingCapitalization, needsCapitalization, pickBestFiling, buildPendingRow, tokens,
+  BROADWAY_PRODUCTION_PATTERNS, orderTargets, deadlinePassed, searchable, searchCompleted, MAX_FILINGS_READ,
+};

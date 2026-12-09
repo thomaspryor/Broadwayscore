@@ -40,6 +40,7 @@ import { ruleTrialWarning } from './rule-trial.mjs';
 import { testWeakeningWarning, lockedVerifyWeakeningWarning } from './weakened-test-check.mjs';
 import { BOT_OWNED_RE, BOT_OWNED_MAX, checkBotOwnedRewrite, STALE_WINDOW, STALE_MIN_FILES, STALE_MIN_ABSENT_ONLY, checkStaleRevert, ciStaleTreeVerdict } from './stale-tree-check.mjs';
 import { isMainModule } from './is-main-module.mjs';
+import { thirdPartySkillWarnings } from './third-party-skill-check.mjs';
 // BRO-5359: the review-coverage gate is optional machinery. If any of these fail to load, the
 // rebase/test-registry preflight below must keep working, so load them tolerantly (checkReviewCoverage
 // fails open when `rc` is null).
@@ -914,7 +915,7 @@ export function judgeLand({ cwd, src, target, base = 'origin/main', fetch = true
   // A conflicting rebase already gets the merge explanation in blockMessage, so only judge merges when it did not.
   const merges = rebase.status === 'conflict' ? { count: null, carrying: null, warnings: [] } : (seams.mergeCommitWarnings || mergeCommitWarnings)({ base, src, cwd });
   detail.merges = { count: merges.count, carrying: merges.carrying };
-  const warnings = [...(tests.warnings || []), ...(workflows.warnings || []), ...(pendingPlans.warnings || []), ...(seams.retiredManifestWarnings || retiredManifestWarnings)({ base, src, cwd }), ...merges.warnings];
+  const warnings = [...(tests.warnings || []), ...(workflows.warnings || []), ...(pendingPlans.warnings || []), ...(seams.retiredManifestWarnings || retiredManifestWarnings)({ base, src, cwd }), ...merges.warnings, ...(seams.thirdPartySkillWarnings || thirdPartySkillWarnings)({ base, src, cwd }).warnings];
   detail.warnings = warnings;
   if ([rebase.status === 'conflict', tests.status, botOwned.status, staleRevert.status, manifests.status, workflows.status, pendingPlans.status, toplevel.status, claudeMd.status].some((x) => x === true || x === 'fail')) {
     const message = blockMessage({ target, rebase, tests, base, botOwned, staleRevert, manifests, workflows, pendingPlans, toplevel, claudeMd });

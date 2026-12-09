@@ -373,3 +373,33 @@ test('BRO-8215: excluded hand-created and modified files do not produce recurren
   assert.ok(grade.signals.length >= 2, 'signals remain available for the grade');
   assert.deepEqual(og.firstPassMisses([grade]), []);
 });
+
+test('BRO-7821: a sweep re-adding a path the first pass filed and the collector renamed is no first-pass miss (Nero, thereviewshub)', () => {
+  // The real review-texts sequence of 2026-11-08 for nero-off-west-end-2026, shifted onto this file's show.
+  const bot = { author: 'github-actions[bot]', email: 'github-actions[bot]@users.noreply.github.com' };
+  const unknown = `${show.id}/thereviewshub--unknown.json`;
+  const named = `${show.id}/thereviewshub--maryam-philpott.json`;
+  const t = (h) => iso(embargo + h * 3600000);
+  const poller = { sha: '57e1e842aa', at: t(39.49), ...bot, subject: 'data: outlet listing poller (opening window) - stub discovery', files: [unknown], added: [unknown], deleted: [] };
+  const rename = { sha: '2d47b9a9aa', at: t(39.56), ...bot, subject: 'chore: Checkpoint review texts (2 collected)', files: [named, unknown], added: [named], deleted: [unknown] };
+  const sweep = { sha: '0dd29ddaaa', at: t(39.59), ...bot, subject: 'ingest: audit-aggregator-gap auto-ingested review-texts', files: [unknown], added: [unknown], deleted: [] };
+  const drop = { sha: '4a46e8c3aa', at: t(39.6), ...bot, subject: 'ownership-gate: drop 1 URL re-creation(s) (0 cross-show + 1 same-show, stale-checkout race)', files: [unknown], added: [], deleted: [unknown] };
+  const live = { ...good(9), _file: named, outletId: 'thereviewshub', firstSeenAt: t(39.46), ingestOrigin: 'automated', ingestOriginBy: 'source:outlet-listing-poller' };
+  const run = (commits) => og.gradeOpening({ show, files: [good(1), live], commits, gapResult, missingCited: 0, nowMs: closed });
+  assert.equal((run([poller, rename, sweep, drop]).sweepFinds || []).length, 0);
+  // Without the first pass's own add, the same sweep commit is a real find.
+  assert.equal((run([sweep]).sweepFinds || []).length, 1);
+  // A stub the first pass added and that was then DELETED (not renamed) leaves the sweep's later add a real find.
+  const removed = { ...rename, added: [], files: [unknown] };
+  assert.equal((run([poller, removed, sweep]).sweepFinds || []).length, 1);
+  // The re-added path still holding a DIFFERENT url of the outlet is a real find (Kilgallen cititour, 2026-12-07).
+  const otherArticle = { ...good(8), _file: unknown, outletId: 'thereviewshub', url: 'https://www.thereviewshub.com/another-piece/' };
+  const liveU = { ...live, url: 'https://www.thereviewshub.com/nero-southwark-playhouse-elephant-london/' };
+  const runF = (fs) => og.gradeOpening({ show, files: [good(1), ...fs], commits: [poller, rename, sweep], gapResult, missingCited: 0, nowMs: closed });
+  assert.equal((runF([liveU, otherArticle]).sweepFinds || []).length, 1);
+  // ...and holding the SAME url as the renamed file is a re-creation.
+  assert.equal((runF([liveU, { ...otherArticle, url: liveU.url }]).sweepFinds || []).length, 0);
+  // The earlier add must be the first pass, not an earlier sweep commit.
+  const earlierSweep = { ...poller, subject: 'ingest: audit-aggregator-gap auto-ingested review-texts' };
+  assert.ok((run([earlierSweep, rename, sweep]).sweepFinds || []).some((f) => f.source.startsWith('0dd29dda')));
+});

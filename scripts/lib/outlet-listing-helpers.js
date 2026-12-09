@@ -241,8 +241,10 @@ function headlineIsTitleAtVenue(headline, show, { loose = false } = {}) {
   // quotes are what mark the title as the whole title; the rest keeps the dash form's rules. Each form is
   // checked on its own: "“Lear” at the Yard Theatre – London" also fits the dash form with a wrong split.
   const text = String(headline || '').trim();
+  // BRO-7821: the dash may sit flush against the title ("Nero- Southwark Playhouse Elephant, London",
+  // The Reviews Hub 2026-11-08); it still needs a space after it, so "Spider-Man" never splits.
   const forms = [
-    text.match(/^(.+?)\s+[-‐‑‒–—]\s+(.+)$/),
+    text.match(/^(.+?)\s*[-‐‑‒–—]\s+(.+)$/),
     text.match(/^“([^”]+)”\s+at\s+(.+)$/i) || text.match(/^"([^"]+)"\s+at\s+(.+)$/i) || text.match(/^‘([^’]+)’\s+at\s+(.+)$/i),
   ].filter(Boolean);
   const norm = hyphenSpaced(show && show.title);
@@ -332,10 +334,18 @@ function relatedTitles(a, b) {
   const x = ` ${hyphenSpaced(a)} `, y = ` ${hyphenSpaced(b)} `;
   return x.trim() !== '' && y.trim() !== '' && (x.includes(y) || y.includes(x));
 }
+// The headline or slug names this show's own house (a multi-word venue form: "Hackney Empire", not "Yard").
+function itemHay(headline, urlSlug) {
+  return pageHay(`${decodeEntities(String(headline || ''))} ${String(urlSlug || '').replace(/[-_/.]+/g, ' ')}`);
+}
+function itemNamesShowHouse(show, headline, urlSlug, hay = itemHay(headline, urlSlug)) {
+  return venueForms(show).some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${f} `));
+}
+
 function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate = null } = {}) {
   if (!Array.isArray(shows) || shows.length === 0) return shows;
-  const hay = pageHay(`${decodeEntities(String(headline || ''))} ${String(urlSlug || '').replace(/[-_/.]+/g, ' ')}`);
-  const namesHouse = (s) => venueForms(s).some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${f} `));
+  const hay = itemHay(headline, urlSlug);
+  const namesHouse = (s) => itemNamesShowHouse(s, headline, urlSlug, hay);
   const named = shows.filter(namesHouse);
   if (named.length) return shows.filter((s) => named.includes(s) || !named.some((k) => relatedTitles(k.title, s.title)));
   const ids = new Set(shows.map((s) => s.id));
@@ -1021,6 +1031,41 @@ function feedItemCritic(outletId, item) {
 }
 
 /**
+ * BRO-7821: a byline-less feed stub files as "<outlet>--unknown.json". When that slot already holds a
+ * FLAGGED file with a different url (a wrong-production stub from an earlier run: The Reviews Hub's
+ * Newcastle "Jack and the Beanstalk" on the Hackney Empire show), the writer refuses the write
+ * (flagged-filename-collision, BRO-3182) and the real review waits for the sweep: Jack and the Beanstalk
+ * – Hackney Empire, London (posted 2026-12-04 17:12) was refused by the 19:21 window run and every run
+ * after it, and audit-aggregator-gap filed it 2026-12-05 12:50.
+ * Most such refusals ARE other productions (Greenwich and Colchester Jacks, an Edinburgh Christmas Carol)
+ * and stay refused. So the retry runs only when the item names THIS show's own house in its headline or
+ * slug and does not read as news; it then reads the critic from the article page and files under that
+ * name. The named slot must be free or hold this url (slotCritic, i.e. stubCriticName), so nothing merges
+ * into another review.
+ * Returns { retried: false, reason } or { retried: true, criticName, result }.
+ */
+async function collisionBylineRetry({ show, url, headline, outletId, publishDate, fetchHtml, slotCritic, write }) {
+  let slug = '';
+  try { slug = new URL(url).pathname; } catch { slug = String(url || ''); }
+  if (!show || !itemNamesShowHouse(show, headline, slug)) return { retried: false, reason: 'house-not-named' };
+  if (headlineLooksLikeNews(headline) || /\binterview/i.test(`${headline || ''} ${slug}`)) return { retried: false, reason: 'reads-as-news' };
+  let html = null;
+  try { html = await fetchHtml(url); } catch { html = null; }
+  if (!html) return { retried: false, reason: 'fetch-failed' };
+  // The shared page-byline reader (outlet rules, excludeNames veto), never extractAuthorFromHtml directly (BRO-7792).
+  const { readPageBylineForShow } = require('./page-byline-for-show');
+  const { isPlausiblePersonName, isJunkCriticName } = require('./byline-recovery');
+  const excludeNames = [...(show.cast || []), ...(show.creativeTeam || [])].map((p) => p && p.name).filter(Boolean);
+  let name = null;
+  try { name = readPageBylineForShow({ html: String(html), text: '', url, outletId, excludeNames, publishDate }).criticName; } catch { name = null; }
+  name = name ? String(name).replace(/\s+/g, ' ').trim() : null;
+  if (!name || !isPlausiblePersonName(name) || isJunkCriticName(name)) return { retried: false, reason: 'no-byline' };
+  const critic = slotCritic(name);
+  if (!critic || String(critic).toLowerCase() === 'unknown') return { retried: false, reason: 'named-slot-taken' };
+  return { retried: true, criticName: critic, result: write(critic) };
+}
+
+/**
  * Extract article URLs from a WordPress REST API response.
  *
  * @param {Array}  posts   - Array of WP post objects
@@ -1365,6 +1410,7 @@ module.exports = {
   bulkTouchedLastmod, undateItems, feedMatchCandidates, BULK_LASTMOD_MIN_SAME_DAY, // BRO-7470
   FEED_BYLINE_SOURCES,
   feedItemCritic,
+  collisionBylineRetry, itemNamesShowHouse, // BRO-7821
   headlineOnlyInCompound,
   publishedInRunWindow,
   OUTLET_FEED_HEALTH_REL,

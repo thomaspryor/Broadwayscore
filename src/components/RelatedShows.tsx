@@ -53,7 +53,7 @@ export default function RelatedShows({ shows, title = 'You Might Also Like' }: {
                 />
               </div>
             </div>
-            <h3 className="font-semibold text-white text-sm group-hover:text-brand transition-colors line-clamp-2 leading-tight">
+            <h3 className="font-semibold text-white text-sm group-hover:text-brand transition-colors line-clamp-2 leading-tight break-words">
               {show.title}
             </h3>
           </Link>

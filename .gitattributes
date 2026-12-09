@@ -503,6 +503,8 @@ data/audit/rebuild-score-drift.json autostash=regenerated
 data/audit/cross-show-fingerprint-collisions.json autostash=regenerated
 data/audit/validation-baseline.json autostash=regenerated
 data/audit/skipped-alias-collisions.json autostash=regenerated
+# BRO-4688: rebuild-all-reviews.js rewrites this whole snapshot (generatedAt, held, notHeld) from the current build each run; 14 of 54 autostash-conflict rows in a 7-day window.
+data/audit/rebuild-url-wipe-holds.json autostash=regenerated
 # BRO-4688: rewritten wholesale by every llm-scoring run (index.ts); a live status snapshot, not a resume checkpoint.
 data/collection-state/scoring-progress.json autostash=regenerated
 # BRO-4688: append-only run log (appendRunSummary); autostash=append lets the restore union both sides' new rows.

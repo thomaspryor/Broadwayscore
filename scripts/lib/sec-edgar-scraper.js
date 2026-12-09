@@ -263,15 +263,19 @@ async function getCompanyFilings(cik) {
  * @param {string} [options.showName] - Show name to search for
  * @param {string} [options.cik] - Known CIK number to look up directly
  * @param {string[]} [options.patterns] - Custom patterns to use (default: BROADWAY_LLC_PATTERNS)
+ * @param {object} [options.stats] - Optional counters the caller can read afterwards:
+ *   stats.disabled = true when scraping is off; stats.failedRequests counts name
+ *   searches that threw or returned non-200 (so an empty result is not a clean miss).
  * @returns {Promise<Array<{cik: string, companyName: string, filingDate: string, filingUrl: string, form: string}>>}
  */
 async function searchFormDFilings(options = {}) {
   if (!isAvailable()) {
     console.warn('SEC EDGAR scraping is disabled');
+    if (options.stats) options.stats.disabled = true;
     return [];
   }
 
-  const { showName, cik, patterns = BROADWAY_LLC_PATTERNS } = options;
+  const { showName, cik, patterns = BROADWAY_LLC_PATTERNS, stats } = options;
   const results = [];
 
   // If we have a CIK, look it up directly
@@ -311,7 +315,7 @@ async function searchFormDFilings(options = {}) {
   // comment here claiming otherwise. This was previously dead: it just
   // logged suggested search patterns and returned []).
   if (showName) {
-    return searchCompanyByShowName(showName, patterns);
+    return searchCompanyByShowName(showName, patterns, stats);
   }
 
   return results;
@@ -361,9 +365,11 @@ function isOtherMarketCompanyName(companyName) {
  *
  * @param {string} showName
  * @param {string[]} [patterns] - defaults to BROADWAY_LLC_PATTERNS
+ * @param {object|null} [stats] - optional; failedRequests is incremented per failed pattern request
  * @returns {Promise<Array<{cik: string, companyName: string, filingDate: string, filingUrl: string, form: string, isAmendment: boolean}>>}
  */
-async function searchCompanyByShowName(showName, patterns = BROADWAY_LLC_PATTERNS) {
+async function searchCompanyByShowName(showName, patterns = BROADWAY_LLC_PATTERNS, stats = null) {
+  const fail = () => { if (stats) stats.failedRequests = (stats.failedRequests || 0) + 1; };
   for (const pattern of patterns) {
     const query = pattern.replace('{show}', showName);
     const url = `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=${encodeURIComponent(query)}&type=D&dateb=&owner=include&count=40&output=atom`;
@@ -372,9 +378,10 @@ async function searchCompanyByShowName(showName, patterns = BROADWAY_LLC_PATTERN
     try {
       response = await secFetch(url);
     } catch (e) {
+      fail();
       continue; // network hiccup on this pattern — try the next one
     }
-    if (response.statusCode !== 200) continue;
+    if (response.statusCode !== 200) { fail(); continue; }
 
     const match = parseCompanySearchAtom(response.data);
     if (!match || match.filings.length === 0) continue; // no match, or exact match with zero filings

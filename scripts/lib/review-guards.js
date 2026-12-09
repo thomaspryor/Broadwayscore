@@ -5363,7 +5363,7 @@ function isUnverifiableWebSearchRow(data, opts) {
   // originalScore may be that step's own guess too.
   if (data.url && !(data.originalScore && data.originalScoreSource)) {
     const textSource = data.llmMetadata && data.llmMetadata.textSource && data.llmMetadata.textSource.type;
-    const scoreFromExcerpt = textSource === 'excerpt' || (!textSource && data.needsRescore === true);
+    const scoreFromExcerpt = textSource === 'excerpt' || (data.llmMetadata && data.llmMetadata.textSource && data.llmMetadata.textSource.excerptsAppended === true) || (!textSource && data.needsRescore === true);
     // BRO-5222: the scorer is how such a row gets a score read from the page,
     // so this clause cannot hold the scorer out (it deadlocked the recovered
     // Farnsworth Variety row, and audit-stuck-rescore-flags --fix then cleared
@@ -5377,6 +5377,10 @@ function isUnverifiableWebSearchRow(data, opts) {
       const best = tq.getBestTextForScoring(data);
       if (!best || best.type !== 'fullText' || !best.text ||
           best.text.includes(tq.EXCERPT_APPENDIX_MARKER)) return true;
+      // BRO-5318: the picker no longer reads a legacy row's invented excerpts, so a page the
+      // quality check rejects would reach the scorer as its own input. The queue's selector
+      // still falls back to excerpts for such a page: that fallback means the page is unusable.
+      if (require('./scorable-text').selectScorableText(data, {}).isExcerpt) return true;
     }
   }
   return false;
