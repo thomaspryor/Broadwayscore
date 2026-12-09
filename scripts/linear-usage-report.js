@@ -50,7 +50,7 @@ function aggregate(rows, { hours } = {}) {
   const ranked = [...by.values()]
     .sort((a, b) => b.requests - a.requests)
     .map((a) => ({ ...a, perHour: Math.round((a.requests / spanH) * 10) / 10, share: total ? Math.round((a.requests / total) * 1000) / 10 : 0 }));
-  return { windowHours: Math.round(spanH * 10) / 10, total, perHour: Math.round((total / spanH) * 10) / 10, ranked };
+  return { windowHours: Math.round(spanH * 10) / 10, total: Math.round(total * 10) / 10, perHour: Math.round((total / spanH) * 10) / 10, ranked };
 }
 
 /**
@@ -117,10 +117,37 @@ function cronRunsPerHour(expr) {
   return (perDay * dayFrac) / 24;
 }
 
+/**
+ * PURE. Flags as --name=value or --name value (BRO-8846: the card's own check
+ * ran "--hours 24", which the old parser ignored, so it reported 73.8h). An
+ * unknown flag or a bad --hours throws instead of being silently dropped.
+ */
+function parseArgs(argv) {
+  const out = { files: [], logs: [], hours: undefined, json: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--json') { out.json = true; continue; }
+    const m = /^--(file|log|hours)(?:=(.*))?$/.exec(a);
+    if (!m) throw new Error(`unknown argument: ${a} (usage: [--file=PATH ...] [--log=PATH ...] [--hours=N] [--json])`);
+    let v = m[2];
+    if (v === undefined) {
+      v = argv[i + 1];
+      if (v === undefined || v.startsWith('--')) throw new Error(`--${m[1]} needs a value`);
+      i++;
+    }
+    if (m[1] === 'hours') {
+      const n = Number(v);
+      if (!(n > 0)) throw new Error(`--hours must be a positive number, got "${v}"`);
+      out.hours = n;
+    } else out[m[1] === 'file' ? 'files' : 'logs'].push(v);
+  }
+  return out;
+}
+
 function main(argv) {
-  const files = argv.filter((a) => a.startsWith('--file=')).map((a) => a.slice(7));
-  const logs = argv.filter((a) => a.startsWith('--log=')).map((a) => a.slice(6));
-  const hours = Number((argv.find((a) => a.startsWith('--hours=')) || '').slice(8)) || undefined;
+  let args;
+  try { args = parseArgs(argv); } catch (e) { console.error(e.message); process.exitCode = 2; return; }
+  const { files, logs, hours } = args;
   if (!files.length && !logs.length) files.push(ledgerFile());
   const rows = [];
   for (const f of [...files, ...logs]) {
@@ -130,7 +157,7 @@ function main(argv) {
   const agg = aggregate(windowRows, { hours });
   agg.peak = peakHour(windowRows);
   agg.rateLimitedTotal = windowRows.reduce((n, r) => n + (r.rateLimited || 0), 0);
-  if (argv.includes('--json')) return console.log(JSON.stringify(agg, null, 1));
+  if (args.json) return console.log(JSON.stringify(agg, null, 1));
   console.log(`Linear usage: ${agg.total} requests over ${agg.windowHours}h = ${agg.perHour}/hour (limit 2500/hour)`);
   console.log(agg.peak
     ? `Peak hour: ${agg.peak.hour} = ${agg.peak.requests} requests (limit 2500/hour; estimate: a long-running process's requests are spread evenly over its life); 429s in window: ${agg.rateLimitedTotal}`
@@ -141,4 +168,4 @@ function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2));
-module.exports = { parseLedgerLines, aggregate, cronRunsPerHour, hourlyBuckets, peakHour, withinWindow };
+module.exports = { parseArgs, parseLedgerLines, aggregate, cronRunsPerHour, hourlyBuckets, peakHour, withinWindow };

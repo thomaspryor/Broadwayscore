@@ -116,17 +116,38 @@ function createLedger({ caller = callerKey(), now = () => Date.now() } = {}) {
   return { record, snapshot, summaryLine };
 }
 
-function ledgerFile(env = process.env) {
-  // Anchored to the repo, not cwd or tmpdir (gitignored), so worktrees and
-  // scripts run from other directories land in one file. A read-only repo dir
-  // only loses the file row: flush() swallows the append failure.
-  return env.LINEAR_USAGE_LEDGER_FILE || path.join(__dirname, '..', '..', '.linear-usage-ledger.jsonl');
+/**
+ * The main checkout's root for a repo dir (BRO-8846). In a git worktree, .git
+ * is a file "gitdir: <main>/.git/worktrees/<name>"; rows written there used to
+ * land in the worktree's own ledger, which the report never read and which is
+ * deleted with the worktree (5778 requests across 38 worktrees on 2026-12-09).
+ * Any read or parse failure returns the dir unchanged. Pure apart from readFile.
+ */
+function mainRepoRoot(dir, readFile = (f) => fs.readFileSync(f, 'utf8')) {
+  try {
+    const m = /^gitdir:\s*(.+?)\s*$/m.exec(readFile(path.join(dir, '.git')));
+    const w = m && /^(.*)[\\/]\.git[\\/]worktrees[\\/][^\\/]+$/.exec(m[1]);
+    return w ? w[1] : dir;
+  } catch {
+    return dir; // .git is a directory (main checkout) or absent
+  }
+}
+
+function ledgerFile(env = process.env, { repoDir = path.join(__dirname, '..', '..'), readFile } = {}) {
+  // Anchored to the main checkout, not cwd, tmpdir or the worktree (gitignored),
+  // so worktrees and scripts run from other directories land in one file. A
+  // read-only repo dir only loses the file row: flush() swallows the failure.
+  return env.LINEAR_USAGE_LEDGER_FILE || path.join(mainRepoRoot(repoDir, readFile), '.linear-usage-ledger.jsonl');
 }
 
 /** Append one row. Fail-open; returns true when written. */
 function flush(ledger, { env = process.env, appendFile = fs.appendFileSync, log = console.error } = {}) {
   try {
     if (env.LINEAR_USAGE_LEDGER_DISABLED === '1') return false;
+    // Under node --test the transports run against stubbed fetches: 1902 of
+    // 1976 test-caller requests in worktree ledgers had no rate-limit header
+    // (BRO-8846). Keep them out of the shared file unless a test names one.
+    if (env.NODE_TEST_CONTEXT && !env.LINEAR_USAGE_LEDGER_FILE) return false;
     const snap = ledger.snapshot();
     if (!snap.requests) return false;
     let wrote = true;
@@ -212,6 +233,7 @@ module.exports = {
   createLedger,
   flush,
   ledgerFile,
+  mainRepoRoot,
   recordRequest,
   trackedFetch,
   recordRateLimitedBody,

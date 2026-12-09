@@ -134,3 +134,42 @@ test('peakHour spreads a long-running row across the hours it ran', () => {
   ]);
   assert.deepEqual([...b.values()].map(Math.round), [30, 30]);
 });
+
+// ── 2026-12-09 follow-up: the measurement itself under-read the spend ────────
+const ledger = require('../../scripts/lib/linear-usage-ledger.js');
+
+test('report parses "--hours 24" (the acceptance command) the same as "--hours=24"', () => {
+  assert.deepEqual(report.parseArgs(['--hours', '24']), report.parseArgs(['--hours=24']));
+  assert.equal(report.parseArgs(['--hours', '24']).hours, 24);
+  assert.deepEqual(report.parseArgs(['--file', 'a.jsonl', '--log=b.log', '--json']), { files: ['a.jsonl'], logs: ['b.log'], hours: undefined, json: true });
+});
+
+test('report refuses unknown flags and bad --hours instead of silently widening the window', () => {
+  assert.throws(() => report.parseArgs(['--hour', '24']), /unknown argument: --hour/);
+  assert.throws(() => report.parseArgs(['--hours']), /needs a value/);
+  assert.throws(() => report.parseArgs(['--hours', 'abc']), /positive number/);
+  assert.throws(() => report.parseArgs(['--hours', '--json']), /needs a value/);
+});
+
+test('ledgerFile from a git worktree resolves to the main checkout ledger', () => {
+  const readFile = () => 'gitdir: /Users/x/Broadwayscore/.git/worktrees/job-linear-BRO-1-abc\n';
+  assert.equal(ledger.mainRepoRoot('/Users/x/Broadwayscore/.claude/worktrees/job-linear-BRO-1-abc', readFile), '/Users/x/Broadwayscore');
+  assert.equal(ledger.ledgerFile({}, { repoDir: '/wt', readFile }), '/Users/x/Broadwayscore/.linear-usage-ledger.jsonl');
+  // main checkout: .git is a directory, readFileSync throws EISDIR -> unchanged
+  const isDir = () => { throw Object.assign(new Error('EISDIR'), { code: 'EISDIR' }); };
+  assert.equal(ledger.ledgerFile({}, { repoDir: '/main', readFile: isDir }), '/main/.linear-usage-ledger.jsonl');
+  // a submodule-style gitdir is not a worktree -> unchanged
+  assert.equal(ledger.mainRepoRoot('/sub', () => 'gitdir: ../.git/modules/sub'), '/sub');
+  assert.equal(ledger.ledgerFile({ LINEAR_USAGE_LEDGER_FILE: '/explicit.jsonl' }, { repoDir: '/wt', readFile }), '/explicit.jsonl');
+});
+
+test('flush skips the shared file under node --test unless a ledger file is named', () => {
+  const l = ledger.createLedger({ caller: 't|local' });
+  l.record({ query: 'query issue { issue { id } }', status: 200 });
+  const writes = [];
+  const appendFile = (f, s) => writes.push(f);
+  assert.equal(ledger.flush(l, { env: { NODE_TEST_CONTEXT: 'child-v8' }, appendFile, log: () => {} }), false);
+  assert.equal(writes.length, 0);
+  assert.equal(ledger.flush(l, { env: { NODE_TEST_CONTEXT: 'child-v8', LINEAR_USAGE_LEDGER_FILE: '/t.jsonl' }, appendFile, log: () => {} }), true);
+  assert.deepEqual(writes, ['/t.jsonl']);
+});
