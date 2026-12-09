@@ -1,143 +1,15 @@
 {
-  "generatedAt": "2026-12-09T19:02:09.227Z",
+  "generatedAt": "2026-12-09T20:12:57.690Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 372,
-  "clean": 361,
-  "defective": 11,
+  "clean": 371,
+  "defective": 1,
   "byType": {
-    "score-drift": 11
+    "score-drift": 1
   },
   "shows": [
-    {
-      "showId": "potted-panto-west-end-2026",
-      "title": "Potted Panto",
-      "openingDate": "2026-12-08",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 77.65 vs local 78.3 (Δ0.65)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 4,
-      "deployedCount": 5,
-      "firstDefectAt": "2026-12-09T19:02:05.641Z"
-    },
-    {
-      "showId": "pinocchio-globe-off-west-end-2026",
-      "title": "Pinocchio - Globe",
-      "openingDate": "2026-12-06",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 66.77 vs local 64.86 (Δ1.91)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 12,
-      "deployedCount": 14,
-      "firstDefectAt": "2026-12-09T19:02:05.641Z"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "openingDate": "2026-12-03",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 79.04 vs local 78.32 (Δ0.72)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 14,
-      "deployedCount": 15,
-      "firstDefectAt": "2026-12-09T19:02:05.641Z"
-    },
-    {
-      "showId": "inter-alia-2026",
-      "title": "Inter Alia",
-      "openingDate": "2026-12-01",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 74.01 vs local 73.81 (Δ0.2)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 28,
-      "deployedCount": 29,
-      "firstDefectAt": "2026-12-09T19:02:05.641Z"
-    },
-    {
-      "showId": "jumpers-off-west-end-2026",
-      "title": "Jumpers",
-      "openingDate": "2026-11-25",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 67.23 vs local 67.38 (Δ0.15)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 15,
-      "deployedCount": 16,
-      "firstDefectAt": "2026-12-09T19:02:05.641Z"
-    },
-    {
-      "showId": "adia-and-clora-snatch-joy-regional-2026",
-      "title": "Adia & Clora Snatch Joy",
-      "openingDate": "2026-11-24",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 90.4 vs local 89.6 (Δ0.8)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 5,
-      "deployedCount": 5,
-      "firstDefectAt": "2026-12-09T19:02:05.641Z"
-    },
-    {
-      "showId": "a-clockwork-orange-a-play-with-music-regional-2026",
-      "title": "A Clockwork Orange: A Play with Music",
-      "openingDate": "2026-11-22",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 78.17 vs local 78.38 (Δ0.21)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 8,
-      "deployedCount": 8,
-      "firstDefectAt": "2026-12-09T19:02:05.641Z"
-    },
-    {
-      "showId": "a-beautiful-noise-regional-2026",
-      "title": "A Beautiful Noise: The Neil Diamond Musical",
-      "openingDate": "2026-11-19",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 85.05 vs local 85.15 (Δ0.1)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 9,
-      "deployedCount": 9,
-      "firstDefectAt": "2026-12-09T19:02:05.641Z"
-    },
     {
       "showId": "the-curious-case-of-benjamin-button-off-broadway-2026",
       "title": "The Curious Case of Benjamin Button",
@@ -152,38 +24,6 @@
       "missingFromProd": [],
       "localCount": 28,
       "deployedCount": 28,
-      "firstDefectAt": "2026-12-09T19:02:05.641Z"
-    },
-    {
-      "showId": "whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026",
-      "title": "Whaur's Yer Wullie Shakespeare Noo?",
-      "openingDate": "2026-10-01",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 51.3 vs local 51.19 (Δ0.11)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 7,
-      "deployedCount": 7,
-      "firstDefectAt": "2026-12-09T19:02:05.641Z"
-    },
-    {
-      "showId": "the-outsiders-tour-2025",
-      "title": "The Outsiders",
-      "openingDate": "2025-09-17",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 83.74 vs local 83.66 (Δ0.08)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 52,
-      "deployedCount": 53,
       "firstDefectAt": "2026-12-09T19:02:05.641Z"
     }
   ],

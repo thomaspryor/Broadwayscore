@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T19:02:30.343Z",
+  "generatedAt": "2026-12-09T20:13:18.860Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -102,6 +102,11 @@
       "id": "big-fish-regional-2026",
       "title": "Big Fish",
       "openingDate": "2026-12-06"
+    },
+    {
+      "id": "minor-music-at-the-end-of-the-world-off-broadway-2026",
+      "title": "Minor Music at the End of the World",
+      "openingDate": "2026-12-04"
     }
   ],
   "skipped": [
@@ -115,10 +120,6 @@
     },
     {
       "showId": "a-christmas-carol-a-musical-ghost-story-regional-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
-      "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
     {
@@ -151,14 +152,10 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1098,
-  "matchedGaps": 11,
+  "itemsScanned": 1143,
+  "matchedGaps": 12,
   "possibleGaps": 6,
   "gaps": [
     {
@@ -232,6 +229,15 @@
       "url": "https://www.thereviewshub.com/jack-and-the-beanstalk-kings-theatre-portsmouth/",
       "headline": "Jack and the Beanstalk – Kings Theatre, Portsmouth",
       "publishDate": "2026-12-09"
+    },
+    {
+      "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
+      "title": "Minor Music at the End of the World",
+      "level": "matched",
+      "outletId": "adriandimanlig",
+      "url": "https://www.adriandimanlig.com/viewpoints-next-wave-contemplates-humanitys-next-chapter-saidiya-harmans-minor-music-at-the-end-of-the-world-nehprii-ameniis-human/",
+      "headline": "VIEWPOINTS – NEXT WAVE contemplates humanity’s next chapter: Saidiya Harman’s MINOR MUSIC AT THE END OF THE WORLD, Nehprii Amenii’s “HUMAN”",
+      "publishDate": "2026-12-08"
     },
     {
       "showId": "the-conversation-off-broadway-2026",
