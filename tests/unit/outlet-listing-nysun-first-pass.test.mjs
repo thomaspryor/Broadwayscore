@@ -98,3 +98,9 @@ test('the full title must be in the headline/deck, not a passing mention further
   assert.equal(hook(show, { pageDate: '2026-12-02', pageText: `A film essay. ${filler} Also in town: The Dead, 1904.` }), false);
   assert.equal(hook(show, { pageDate: '2026-12-02', pageText: "‘The Dead, 1904’ Is a Feast for the Senses. Irish Rep's staging." }), true);
 });
+
+test('a closed earlier same-title staging with no closingDate does not block', () => {
+  const old = { id: 'dead-old', title: 'The Dead, 1904', openingDate: '2024-12-01', status: 'closed' };
+  const hook = titleOnlyHookFor(OUTLET_STRATEGY_CONFIG['new-york-sun'], [old]);
+  assert.equal(hook({ id: 'dead', title: 'The Dead, 1904', openingDate: '2026-12-02' }, { pageDate: '2026-12-02', pageText: 'The Dead, 1904 review' }), true);
+});

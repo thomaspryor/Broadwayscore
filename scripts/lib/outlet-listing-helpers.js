@@ -217,6 +217,7 @@ function titleOnlyAtOpening(show, pageDate, rivals = [], pageText = null) {
   if (pageText != null && !` ${hyphenSpaced(String(pageText).slice(0, TITLE_ONLY_HEAD_CHARS))} `.includes(` ${title} `)) return false;
   // A same-title rival only blocks if it was still running on the page date (a closed earlier staging does not).
   return !(rivals || []).some((o) => o && o.id !== show.id && hyphenSpaced(o.title) === title
+    && !(String(o.status || '').toLowerCase() === 'closed' && !Number.isFinite(Date.parse(o.closingDate || '')) && Date.parse(o.openingDate || '') < opening)
     && !(Number.isFinite(Date.parse(o.closingDate || '')) && Date.parse(o.closingDate) < pub));
 }
 
