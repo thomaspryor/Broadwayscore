@@ -1389,3 +1389,62 @@ for (const [label, rel, content] of [
     }
   });
 }
+
+// BRO-6866: scripts/hooks/pre-push prints its verdict on STDOUT ("=== PRE-PUSH
+// BLOCKED: non-fast-forward push to main ==="). The fallback push used to send
+// stdout to /dev/null, so the race grep saw only "failed to push some refs" and
+// exited 1 as "non-race" on attempt 1 (collect-review-texts runs 47936820486 and
+// 47278904032 lost data/audit/gemini-usage-ledger.jsonl). Same bug push-with-retry.sh
+// fixed in BRO-4656.
+function installPrePushHook(runnerDir, tmp, body) {
+  const hook = path.join(runnerDir, '.git', 'hooks', 'pre-push');
+  fs.writeFileSync(hook, `#!/bin/sh\nCOUNT_FILE="${path.join(tmp, 'hook-count')}"\necho x >> "$COUNT_FILE"\nN=$(wc -l < "$COUNT_FILE")\n${body}\n`);
+  fs.chmodSync(hook, 0o755);
+}
+
+test('BRO-6866: a pre-push hook that reports a non-fast-forward on STDOUT is retried as a race, not fatal on attempt 1', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'push-via-git-api-'));
+  try {
+    const originDir = setupOriginWithSeed(tmp, { 'data/base.json': '{"a":1}\n' });
+    const runnerDir = path.join(tmp, 'runner');
+    cloneRepo(originDir, runnerDir);
+    const baseSha = sh('git rev-parse HEAD', runnerDir).trim();
+    fs.writeFileSync(path.join(runnerDir, 'data', 'ours.json'), '{"c":3}\n');
+    sh('git add -A', runnerDir);
+    sh('git commit -q -m "our change"', runnerDir);
+    installPrePushHook(runnerDir, tmp, 'if [ "$N" -eq 1 ]; then echo "=== PRE-PUSH BLOCKED: non-fast-forward push to main ==="; exit 1; fi\nexit 0');
+
+    const res = await spawnScriptWithEnv(['main', baseSha, '3'], runnerDir, {});
+
+    assert.equal(res.code, 0, `expected the retry to land. stderr:\n${res.stderr}`);
+    assert.match(res.stderr, /ref moved during attempt 1/, 'hook stdout was not classified as a race');
+    assert.doesNotMatch(res.stderr, /non-race reason/, 'treated as a fatal non-race failure');
+    assert.equal(sh('git show main:data/ours.json', originDir).trim(), '{"c":3}');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});
+
+test('BRO-6866: a deterministic hook refusal prints the hook text with credentials redacted', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'push-via-git-api-'));
+  try {
+    const originDir = setupOriginWithSeed(tmp, { 'data/base.json': '{"a":1}\n' });
+    const runnerDir = path.join(tmp, 'runner');
+    cloneRepo(originDir, runnerDir);
+    const baseSha = sh('git rev-parse HEAD', runnerDir).trim();
+    fs.writeFileSync(path.join(runnerDir, 'data', 'ours.json'), '{"c":3}\n');
+    sh('git add -A', runnerDir);
+    sh('git commit -q -m "our change"', runnerDir);
+    installPrePushHook(runnerDir, tmp, 'echo "policy refused push to https://x-access-token:SECRET123@github.com/o/r"; exit 1');
+
+    const res = await spawnScriptWithEnv(['main', baseSha, '3'], runnerDir, {});
+
+    assert.notEqual(res.code, 0);
+    assert.match(res.stderr, /non-race reason \(attempt 1, rc=1\)/);
+    assert.match(res.stderr, /policy refused push/, 'hook text missing from the error');
+    assert.doesNotMatch(res.stderr, /SECRET123/, 'credential leaked into the log');
+    assert.equal(fs.readFileSync(path.join(tmp, 'hook-count'), 'utf8').trim().split('\n').length, 1, 'a deterministic refusal must not be retried');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});
