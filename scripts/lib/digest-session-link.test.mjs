@@ -39,7 +39,8 @@ test('the decisions section carries sessionUrl and the full card links to it', (
   assert.equal(a.sessionUrl, SESSION);
   assert.equal(b.sessionUrl, null);
   const html = renderNamedDigestBlock('Decisions waiting on you', section, { actionCards: true });
-  assert.equal((html.match(/Talk to the Claude session on this card/g) || []).length, 1, 'only the card with a session gets the link');
+  assert.equal((html.match(/Talk to Claude about this/g) || []).length, 1, 'the card with a live session links to it');
+  assert.equal((html.match(/Chat with Claude about this/g) || []).length, 1, 'BRO-9074: the card without one gets a new Claude chat');
   assert.ok(html.includes(`href="${SESSION}"`));
 });
 
@@ -47,7 +48,7 @@ test('a compact (older) card keeps the session link too', () => {
   const old = card('BRO-12', withSession, '2026-10-01T00:00:00Z');
   const section = buildDecisionsSection([old], { now: NOW, secret: '' });
   const html = renderNamedDigestBlock('Decisions waiting on you', section, { actionCards: true, compactOld: true });
-  assert.match(html, />Open</, 'compact shape is in use');
+  assert.match(html, /see the card/, 'compact shape is in use');
   assert.ok(html.includes(`href="${SESSION}"`));
 });
 
@@ -64,7 +65,8 @@ test('a non-session URL on an item is never linked', () => {
     bannerText: '1', items: [{ title: 'Q?', identifier: 'BRO-14', url: 'https://linear.app/x/issue/BRO-14', sessionUrl: 'https://evil.example/x' }],
   }, { actionCards: true });
   assert.doesNotMatch(html, /evil\.example/);
-  assert.doesNotMatch(html, /Talk to the Claude session on this card/);
+  assert.doesNotMatch(html, /Talk to Claude about this/);
+  assert.match(html, /href="https:\/\/claude\.ai\/code\/new\?repo=thomaspryor\/Broadwayscore&amp;q=[^"]*BRO-14/, 'BRO-9074: falls back to a new chat');
 });
 
 test('an item with a session but no card URL and no answer buttons still shows the link', () => {
@@ -108,4 +110,53 @@ test('link text tells the owner how a chat answer is saved', () => {
   const html = renderNamedDigestBlock('Decisions waiting on you', { bannerText: '1', items: [{ title: 'Q?', sessionUrl: SESSION }] }, { actionCards: true });
   assert.match(html, /record my answer/);
   assert.doesNotMatch(html, /\u2014|&mdash;/);
+});
+
+// BRO-9074 class guard: the owner must never get a decision whose only button is Linear.
+const { newChatUrl, isChatUrl, chatUrlFor, chatPrompt } = require('./owner-decision-session-link.js');
+test('BRO-9074: every decision card, old or new, offers a Claude chat as its button, and Linear is never the button', () => {
+  const NOW2 = new Date('2026-12-09T12:00:00Z');
+  const cards = ['BRO-6710', 'BRO-5404', 'BRO-5405'].map((id) => card(id, [], '2026-10-20T00:00:00Z'));
+  const section = buildDecisionsSection(cards, { now: NOW2, secret: '' });
+  for (const opts of [{ compactOld: true }, { compactOld: false }, { maxFull: 0 }]) {
+    const html = renderNamedDigestBlock('Decisions waiting on you', section, { actionCards: true, ...opts });
+    for (const id of ['BRO-6710', 'BRO-5404', 'BRO-5405']) {
+      assert.match(html, new RegExp(`href="https://claude\\.ai/code/new\\?repo=thomaspryor/Broadwayscore&amp;q=[^"]*${id}`), `${id} has a Claude chat (${JSON.stringify(opts)})`);
+    }
+    // No Linear URL is styled as a filled button.
+    const buttons = [...html.matchAll(/<a href="([^"]+)" style="display:inline-block[^"]*background-color:#1d4ed8/g)].map((m) => m[1]);
+    assert.ok(buttons.length >= 3, 'buttons rendered');
+    for (const b of buttons) assert.doesNotMatch(b, /linear\.app/, `Linear is a button: ${b}`);
+  }
+});
+
+test('BRO-9074: new-chat links are strict, encoded, and only for real card ids', () => {
+  const u = newChatUrl('BRO-6710', 'UK regional: "lift" <b>shows</b> & more');
+  assert.ok(isChatUrl(u));
+  assert.doesNotMatch(u, /[<>" ]/);
+  assert.equal(newChatUrl('BRO-6710; drop', 'x'), null);
+  assert.equal(newChatUrl('', 'x'), null);
+  assert.equal(isChatUrl('https://claude.ai/code/new?repo=evil/repo&q=hi'), false);
+  assert.equal(isChatUrl('https://claude.ai/code/new?repo=thomaspryor/Broadwayscore&q=a"b'), false);
+  assert.ok(u.length < 2000, 'fits a phone link');
+  assert.match(decodeURIComponent(u.split('&q=')[1]), /record-owner-answer\.js/);
+  assert.equal(chatUrlFor({ sessionUrl: SESSION, identifier: 'BRO-1' }), SESSION, 'a live session wins');
+  assert.match(chatUrlFor({ title: 'BRO-77: approve the thing' }), /BRO-77/, 'id from a "BRO-N: title" row');
+  assert.match(chatPrompt('BRO-1', 'DECISION NEEDED: Keep it?'), /\("Keep it\?"\)/);
+});
+
+test('BRO-9074: a title cut through an emoji or holding a lone surrogate still builds a link (never throws)', () => {
+  const emojiTitle = 'x'.repeat(199) + '\u{1F3AD}tail';
+  const u1 = newChatUrl('BRO-5', emojiTitle);
+  assert.ok(isChatUrl(u1));
+  const u2 = newChatUrl('BRO-6', 'bad \uD800 surrogate');
+  assert.ok(isChatUrl(u2), 'falls back to the title-less prompt');
+  assert.match(decodeURIComponent(u2.split('&q=')[1]), /BRO-6/);
+});
+
+test('BRO-9074: a compact row whose link is a signed action (not Linear) keeps it as the Open button', () => {
+  const html = renderNamedDigestBlock('Decisions waiting on you', {
+    bannerText: '1', items: [{ title: 'Renew login', identifier: 'BRO-7', url: 'https://broadwayscorecard.com/api/admin/x?s=1', ageDays: 9 }],
+  }, { actionCards: true, compactOld: true });
+  assert.match(html, /href="https:\/\/broadwayscorecard\.com\/api\/admin\/x\?s=1" style="display:inline-block/);
 });

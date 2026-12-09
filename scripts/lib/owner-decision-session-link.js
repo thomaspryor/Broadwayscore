@@ -56,4 +56,18 @@ function askingSessionUrlOfIssue(issue, opts = {}) {
   try { return findAskingSessionUrl(((issue && issue.comments && issue.comments.nodes) || []), opts); } catch { return null; }
 }
 
-module.exports = { ASKING_SESSION_MAX_AGE_MS, findAskingSessionUrl, sessionUrlOf, isSessionUrl, askingSessionUrlOfIssue };
+// BRO-9074: the new-chat link builder lives in src/lib so the site's answer pages use the same one.
+const { newChatUrl, isNewChatUrl, chatPrompt, CHAT_REPO } = require('../../src/lib/owner-decision-chat-link.js');
+
+/** True for a live session URL or a new-chat URL this module built; nothing else is ever linked. */
+function isChatUrl(url) { return isSessionUrl(url) || isNewChatUrl(url); }
+
+/** The Claude link for a card row: the live asking session when known, else a new chat. */
+function chatUrlFor(item) {
+  if (!item) return null;
+  if (isSessionUrl(item.sessionUrl)) return item.sessionUrl;
+  const id = item.identifier || (/^(BRO-\d+)\b/.exec(String(item.title || '')) || [])[1];
+  return newChatUrl(id, item.headline || item.question || item.title);
+}
+
+module.exports = { ASKING_SESSION_MAX_AGE_MS, findAskingSessionUrl, sessionUrlOf, isSessionUrl, askingSessionUrlOfIssue, newChatUrl, isChatUrl, chatUrlFor, chatPrompt, CHAT_REPO };
