@@ -23,3 +23,11 @@ test('DTLI census drops a prior staging notice dated years before this productio
 test('without a show record every notice is kept (fail open)', () => {
   assert.equal(parseDtli(page, 'x-off-broadway-2026').length, 2);
 });
+
+test('a page with only prior-staging notices is empty but not a broken parser', () => {
+  const oldOnly = item('The New York Times', 'November 24, 2014', 'http://www.nytimes.com/2014/11/25/theater/old-run.html');
+  const rows = parseDtli(oldOnly, 'x-off-broadway-2026', show);
+  assert.equal(rows.length, 0);
+  assert.equal(rows.droppedOutOfRun, 1);
+  assert.equal(parseDtli(page, 'x-off-broadway-2026', show).droppedOutOfRun, 1);
+});

@@ -164,9 +164,14 @@ function parseDtli(content, showId, show) {
   if (show) {
     try { const { isShowScoreTileDateOutOfRun } = require('./gap-ingest-policy'); outOfRun = (r) => isShowScoreTileDateOutOfRun(r.publishDate, show); } catch (_) { /* fail open */ }
   }
-  return raw
-    .filter((r) => r && r.outlet && !isJunkOutlet(r.outlet) && !outOfRun(r))
+  const kept = raw.filter((r) => r && r.outlet && !isJunkOutlet(r.outlet));
+  const rows = kept
+    .filter((r) => !outOfRun(r))
     .map((r) => ({ outlet: r.outlet, critic: r.criticName || r.critic || 'Unknown', stars: null, url: r.url || '' }));
+  // A page whose every entry is an earlier staging's is not a broken parser: tell buildCensusFromArchives so it
+  // does not raise a zero-extract alarm (non-enumerable, so the rows compare and spread as a plain array).
+  Object.defineProperty(rows, 'droppedOutOfRun', { value: kept.length - rows.length, enumerable: false });
+  return rows;
 }
 
 // Playbill "Verdict" article — the pure lib extractor returns
@@ -531,7 +536,7 @@ function buildCensusFromArchives(showId, opts = {}) {
     try { reviews = (s.takesShow ? s.fn(html, showId, opts.show) : s.fn(html, showId)) || []; } catch (_) { reviews = []; }
     // softFail sources (e.g. Show Score SPA shells) legitimately extract 0 from a
     // present archive — that is NOT a broken parser, so don't flag zeroExtract.
-    if ((!Array.isArray(reviews) || reviews.length === 0) && !s.softFail) zeroExtract.push(s.name);
+    if ((!Array.isArray(reviews) || reviews.length === 0) && !s.softFail && !(reviews && reviews.droppedOutOfRun > 0)) zeroExtract.push(s.name);
     perSource.push({ source: s.name, reviews });
   }
   return { ...unionCensus(perSource, { dropLegacyArchive: !!opts.dropLegacyArchive }), archivesPresent, zeroExtract, wrongRoundup, wrongProductionPage };
