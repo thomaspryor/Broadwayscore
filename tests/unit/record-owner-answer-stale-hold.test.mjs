@@ -194,3 +194,36 @@ test('BRO-9085: compare fallback is skipped when forceAffirmative is set', async
   assert.equal(facts.holdSettled, false);
   assert.deepEqual(api.seen, [], 'approve path: GitHub compare is not consulted');
 });
+
+// BRO-9085 skeptic review: the logged failure path and the real approve entry point (decide), not just voidFacts.
+const noBaseGit = (args) => {
+  if (args[0] === 'rev-parse') return 'true';
+  if (args[0] === 'ls-remote') return `deadbeef\trefs/heads/${HOLD}`;
+  if (args[0] === 'merge-base') throw new Error('no merge base');
+  if (args.includes('ls-tree')) return `100644 blob ${BLOB_A}\tsrc/p.tsx\0`;
+  return '';
+};
+const localFailsToo = { changeOnMain: () => false, landedSameChange: () => false };
+
+test('BRO-9085: a throwing GitHub compare is logged and the void stays refused (no throw)', async () => {
+  const logged = [];
+  const orig = console.error; console.error = (...a) => logged.push(a.join(' '));
+  try {
+    const githubApi = async () => { throw new Error('API 502'); };
+    const facts = await roa.voidFacts(issueAsked(3600 * 1000), 'no', { git: noBaseGit, githubApi, ...localFailsToo });
+    assert.equal(facts.holdSettled, false);
+    assert.equal(facts.error, undefined);
+  } finally { console.error = orig; }
+  assert.ok(logged.some((l) => /GitHub compare unavailable for visual-hold\/bro-1: API 502/.test(l)), `logged: ${logged}`);
+});
+
+test('BRO-9085: decide(approve) never reaches the compare fallback; decide(void) with the same facts does', async () => {
+  const api = compareSays({ ahead_by: 0, files: [] });
+  const deps = { git: noBaseGit, githubApi: api.githubApi, ...localFailsToo };
+  const approve = await roa.decide(issueAsked(3600 * 1000), 'approve', 'yes', deps);
+  assert.deepEqual(api.seen, [], 'approve: GitHub compare not consulted');
+  assert.match(approve.error || '', /not on main yet/, 'owner yes is judged by local git only: still "ship it yourself", never a void');
+  const v = await roa.decide(issueAsked(3600 * 1000), 'void', 'never mind', deps);
+  assert.equal(api.seen.length, 1, 'void: compare consulted');
+  assert.doesNotMatch(v.error || '', /not on main/, 'void: compare said settled, so the false "not on main" refusal is gone');
+});
