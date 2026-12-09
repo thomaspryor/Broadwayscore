@@ -12,6 +12,12 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// Hermetic: no live core data (live-data-lane). Fixture shows.json + empty retired list.
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
+const _retiredDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7756-retired-'));
+fs.writeFileSync(path.join(_retiredDir, 'retired-show-ids.json'), '[]');
+process.env.RETIRED_IDS_PATH = path.join(_retiredDir, 'retired-show-ids.json');
+process.on('exit', () => fs.rmSync(_retiredDir, { recursive: true, force: true }));
 const {
   _isBlockingOwnerCopy, _isLiveSameShowCopy, findCrossShowOwners, shouldBlockCrossShowCreate,
   _resetUrlOwnershipIndex, _setShowsForTest, recordUrlOwner, buildUrlOwnershipIndex,
