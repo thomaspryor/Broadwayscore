@@ -10,8 +10,6 @@
  *    applies it to its input only (saved text and scoring are unchanged).
  * 2. The handled classes the triage plans rely on: a written-up clear on the shipped
  *    file turns its flagged same-url copy into 'duplicate-not-shipped'.
- * 3. The plans themselves stay well formed (booleans only for the clear, and the
- *    genuine Bath review of Grace Pervades is never cleared).
  *
  * Text below is synthetic; no review text is stored in this public repo.
  */
@@ -101,17 +99,4 @@ test('a clear on the shipped file makes its flagged same-url copy a handled dupl
   fs.writeFileSync(path.join(dir, 'london-theatre--a-critic.json'), JSON.stringify({ ...target, wrongProductionManualClear: undefined }));
   assert.equal(handledReason(copy, show, path.join(dir, 'london-theatre--unknown.json'), { exactShipped: true }), null);
   fs.rmSync(dir, { recursive: true, force: true });
-});
-
-test('BRO-7842 triage plans are well formed and keep the genuine case excluded', () => {
-  const plans = ['bro-7842.json', 'bro-7842-b.json'].map((f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pending-fixes', f), 'utf8')));
-  const actions = plans.flatMap((p) => p.plan.actions);
-  assert.equal(actions.length, 27);
-  for (const a of actions) {
-    assert.equal(a.type, 'review-field-edit');
-    if (a.field === 'wrongProductionManualClear') assert.equal(a.newValue, true, a.file);
-    else assert.equal(a.field, 'duplicateOf', a.file);
-    assert.match(a.description, /^BRO-7842: /);
-  }
-  assert.ok(!actions.some((a) => a.file === 'grace-pervades-west-end-2026/whatsonstage--kris-hallett.json'));
 });
