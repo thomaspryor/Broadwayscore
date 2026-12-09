@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { findRenamedSuccessor, urlVariantMatch } = require('./stub-rename-recreate.js');
 const { safeWriteReview } = require('./review-write-guard.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 const renamed = (from, url) => ({ file: 'thestage--jane-doe.json', data: { url, fullText: 'x'.repeat(500), _renamedFrom: { file: `aladdin-2014/${from}`, at: '2026-12-01' } } });
 
@@ -57,8 +58,8 @@ test('root/query url on the stub is not treated as url-less', () => {
   assert.equal(findRenamedSuccessor('outlet--unknown.json', { url: 'https://outlet.com/?p=999' }, [sib]), null);
 });
 
-test('safeWriteReview refuses to re-create the stub on disk, still writes an unrelated new file', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9023-'));
+test('safeWriteReview refuses to re-create the stub on disk, still writes an unrelated new file', (t) => {
+  const root = makeTmpDir(t, 'bro9023-');
   const dir = path.join(root, 'aladdin-2014');
   fs.mkdirSync(dir, { recursive: true });
   const s = renamed('thestage--unknown.json', 'https://www.thestage.co.uk/reviews/aladdin');
@@ -73,9 +74,9 @@ test('safeWriteReview refuses to re-create the stub on disk, still writes an unr
   assert.equal(other.wrote, true);
 });
 
-test('cleanup scan finds stale stubs only', () => {
+test('cleanup scan finds stale stubs only', (t) => {
   const { scanShowDir } = require('../cleanup-renamed-unknown-stubs.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9023c-'));
+  const dir = makeTmpDir(t, 'bro9023c-');
   const w = (f, d) => fs.writeFileSync(path.join(dir, f), JSON.stringify(d));
   const s = renamed('thestage--unknown.json', 'https://thestage.co.uk/reviews/aladdin');
   w(s.file, s.data);
@@ -92,9 +93,9 @@ test('a stub carrying a score or aggregator excerpt is evidence, never disposabl
   assert.ok(findRenamedSuccessor('THESTAGE--UNKNOWN.json', { url: 'https://thestage.co.uk/reviews/aladdin' }, [sib]));
 });
 
-test('cleanup CLI: dry run keeps the stub, --apply deletes only it', async () => {
+test('cleanup CLI: dry run keeps the stub, --apply deletes only it', async (t) => {
   const { execFileSync } = await import('node:child_process');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9023cli-'));
+  const root = makeTmpDir(t, 'bro9023cli-');
   const dir = path.join(root, 'aladdin-2014'); fs.mkdirSync(dir);
   const s = renamed('thestage--unknown.json', 'https://thestage.co.uk/reviews/aladdin');
   fs.writeFileSync(path.join(dir, s.file), JSON.stringify(s.data));

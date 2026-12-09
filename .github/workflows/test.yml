@@ -408,6 +408,8 @@ on:
       - 'scripts/send-welcome-emails.js'
       - 'scripts/test-fixtures/stub-autonomous-email-io.cjs'
       - 'scripts/test-fixtures/stub-fetch-resend.cjs'
+      # BRO-9023: stale --unknown stub cleanup CLI, required by scripts/lib/stub-rename-recreate.test.mjs.
+      - 'scripts/cleanup-renamed-unknown-stubs.js'
       # BRO-5325: multi-show column section copier; its colocated CLI test runs on fixtures.
       - 'scripts/copy-multishow-section.js'
       # BRO-6650: lane code freeze CLI (land.yml advisory step), spawned by tests/unit/lane-code-freeze.test.mjs.
