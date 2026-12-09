@@ -215,10 +215,17 @@ const ROUNDUP_INTRO = /^[\s.]*Here(?:\u2019s|'s| is| are)\s[^.!?]{0,300}\b(?:rou
 // ("NEW YORK \u2014 The seismic ..."). The standfirst is not the lead show's text and would make its opening window
 // name three shows, so the section body starts at the dateline when one sits near the top.
 const DATELINE = /\bNEW YORK\s+\u2014\s/;
-function flatSectionBody(sec) {
-  let b = String(sec).replace(ROUNDUP_INTRO, '');
-  const m = DATELINE.exec(b.slice(0, 700));
-  if (m && m.index > 0) b = b.slice(m.index);
+// Both rules are conservative: the intro is stripped only when it names no known show (a "Here are reviews of X."
+// sentence that names a competitor is evidence, not filler), and the dateline cut applies to the lead section only
+// (a later capsule with a stray "NEW YORK \u2014" must not lose its opening).
+function flatSectionBody(sec, defs = [], idx = 0) {
+  let b = String(sec);
+  const intro = ROUNDUP_INTRO.exec(b);
+  if (intro && !(defs.length && flatMentions(intro[0], defs).length)) b = b.slice(intro[0].length);
+  if (idx === 0) {
+    const m = DATELINE.exec(b.slice(0, 700));
+    if (m && m.index > 0) b = b.slice(m.index);
+  }
   return b;
 }
 const SECTION_FOOTER = /About\s+\d+\s+(?:hours?|minutes?)(?:\s+\d+\s+minutes?)?(?:,\s*(?:including|with)\s+(?:an?\s+|one\s+|two\s+)?intermissions?)?\.\s+[\w.-]+\.(?:com|org|net|nyc|co\.uk)\/?\S*\.?/g;
@@ -243,6 +250,7 @@ function flatOneWordTitle(title) {
   return words.length === 1 && /^[A-Z0-9]/.test(words[0]) && !/^(the|a|an)$/i.test(words[0]) ? words[0] : null;
 }
 const QUOTE_OPEN = /[\u201c\u2018"']/;
+const QUOTE_CLOSE = /[\u201d\u2019"',.]/;
 
 /** First character offsets of each title in `text` (case-insensitive words, capitalized first letter), longest first. */
 function flatMentions(text, defs) {
@@ -257,7 +265,9 @@ function flatMentions(text, defs) {
   for (const { key, v, quoted } of all) {
     for (let i = 0; i + v.length <= words.length; i++) {
       if (taken[i] || !/^[A-Z0-9]/.test(words[i].w)) continue;
-      if (quoted && !(words[i].pos > 0 && QUOTE_OPEN.test(folded[words[i].pos - 1]))) continue;
+      // a one-word title counts only as a quoted title: opening quote before it AND closing quote right after it
+      // (so a quoted phrase like \u201cProof positive\u201d is not the show)
+      if (quoted && !(words[i].pos > 0 && QUOTE_OPEN.test(folded[words[i].pos - 1]) && QUOTE_CLOSE.test(folded[words[i].pos + words[i].w.length] || ''))) continue;
       let ok = true;
       for (let j = 0; j < v.length; j++) if (taken[i + j] || words[i + j].lw !== v[j]) { ok = false; break; }
       if (!ok) continue;
@@ -295,7 +305,13 @@ function isolateFlatColumnSection(text, showTitle, { aliases = [], knownTitles =
   const targetSig = new Set(targetVariants.map((v) => v.join(' ').toLowerCase()));
   for (const t of knownTitles) {
     const key = norm(t); const w = flatTitleWords(t);
-    if (!key || !w || seen.has(key) || targetSig.has(w.join(' ').toLowerCase())) continue;
+    if (!key || seen.has(key)) continue;
+    if (!w) { // a one-word sibling ("Giant") competes only as a quoted title
+      const one = flatOneWordTitle(t);
+      if (one && !targetSig.has(one.toLowerCase())) { seen.add(key); defs.push({ key, variants: [[one]], quotedOnly: true }); }
+      continue;
+    }
+    if (targetSig.has(w.join(' ').toLowerCase())) continue;
     seen.add(key);
     defs.push({ key, variants: [w] });
   }
@@ -318,8 +334,8 @@ function isolateFlatColumnSection(text, showTitle, { aliases = [], knownTitles =
   // opening window: the newline path has both rules (openers must name exactly one show), and without them a passing
   // reference wins the section. Real case: the Washington Post 5-show column of 2026-10, where "Charlie and the
   // Chocolate Factory" (named once, as a Roald Dahl aside) took ownership of the section reviewing "Giant".
-  const owners = sections.map((rawSec) => {
-    const sec = flatSectionBody(rawSec); // BRO-9027: the roundup lead-in and the lead review's standfirst are not the owner's text
+  const owners = sections.map((rawSec, secIdx) => {
+    const sec = flatSectionBody(rawSec, defs, secIdx); // BRO-9027: the roundup lead-in and the lead review's standfirst are not the owner's text
     const found = flatMentions(sec, defs);
     const counts = new Map();
     for (const x of found) counts.set(x.key, (counts.get(x.key) || 0) + 1);
@@ -342,7 +358,7 @@ function isolateFlatColumnSection(text, showTitle, { aliases = [], knownTitles =
   const mine = owners.map((o, i) => (o === targetKey ? i : -1)).filter((i) => i >= 0);
   if (mine.length === 0) return { action: 'refuse', text: null, reason: 'show-not-found', sectionCount: sections.length };
   if (mine.length > 1) return { action: 'refuse', text: null, reason: 'ambiguous', sectionCount: sections.length };
-  const kept = splitSentences(flatSectionBody(sections[mine[0]]))
+  const kept = splitSentences(flatSectionBody(sections[mine[0]], defs, mine[0]))
     .filter((s) => !flatMentions(s, defs).some((x) => x.key !== targetKey))
     .filter((s) => /[A-Za-z]{2}/.test(s)); // a previous section's footer can leave a ". " shard at the head
   const out = kept.join(' ');

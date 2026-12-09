@@ -66,3 +66,22 @@ test('a lead whose standfirst quotes another title is owned through the dateline
   const r = isolateFlatColumnSection(text, 'Fallen Angels', { knownTitles: KNOWN });
   assert.equal(r.action, 'isolated');
 });
+
+// Ship-check findings (two reviewers): contamination guards for the BRO-9027 widening.
+test('a sibling one-word capsule that quotes phrases starting with the target word is not owned by the target', () => {
+  const sec = `${intro} ‘Giant’ “Giant” returns. Critics say “Proof positive” and “Proof enough” of its pull. ${prose(150)} ${FOOT(1)}`;
+  const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: [...KNOWN, 'Giant'] });
+  assert.equal(r.action, 'refuse');
+});
+
+test('the dateline cut applies to the lead section only', () => {
+  const sec = `‘Fallen Angels’ Fallen Angels dazzles. Fallen Angels bubbles. Review by Someone NEW YORK — ‘Proof’ “Proof,” and “Proof,” again. ${prose(150)} ${FOOT(1)}`;
+  const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
+  assert.notEqual(r.action, 'isolated');
+});
+
+test('a roundup lead-in that names another show is not stripped', () => {
+  const sec = `Here are reviews of Fallen Angels. ‘Proof’ “Proof,” returns, and “Proof,” again. ${prose(150)} ${FOOT(1)}`;
+  const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
+  assert.notEqual(r.action, 'isolated');
+});
