@@ -870,6 +870,12 @@ test('claudeProcessHasSignature: needs claude on the same line, a signature, and
   assert.equal(claudeProcessHasSignature(PS_SAMPLE, SIG_2885), false);
 });
 
+test('claudeProcessHasSignature: "claude" inside the seed text itself does not count', () => {
+  const sig = 'Fix claude auth refresh for the dispatch workers';
+  assert.equal(claudeProcessHasSignature(`   00:10 vim ${sig}\n`, sig, 60), false);
+  assert.equal(claudeProcessHasSignature(`   00:10 /usr/bin/claude --model opus ${sig}\n`, sig, 60), true);
+});
+
 // Wrapper seen once (started marker), then gone from ps; cmux's tag comes up
 // only after the debounce has let the wrapper go. That isolates branch 2b.
 function wrapperGoneThenTag(extra) {

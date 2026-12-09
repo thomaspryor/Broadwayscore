@@ -524,7 +524,11 @@ function parseEtimeSec(etime) {
 function claudeProcessHasSignature(psText, signature, maxAgeSec = null) {
   if (!signature) return false;
   return String(psText).split('\n').some(line => {
-    if (!line.includes('claude') || !line.includes(signature)) return false;
+    // "claude" must come BEFORE the signature, i.e. in the executable and
+    // flags, not inside the seed text itself: a seed titled "Fix claude
+    // auth…" would otherwise satisfy the check for any process holding it.
+    const at = line.indexOf(signature);
+    if (at < 0 || !line.slice(0, at).includes('claude')) return false;
     if (maxAgeSec === null) return true;
     const m = /^\s*(\S+)\s/.exec(line);
     const age = m ? parseEtimeSec(m[1]) : null;
@@ -534,7 +538,12 @@ function claudeProcessHasSignature(psText, signature, maxAgeSec = null) {
 
 function osClaudeAliveForSeedSignature(signature, maxAgeSec) {
   const r = spawnSync('ps', ['-e', '-ww', '-o', 'etime=,command='], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 5000 });
-  if (r.error || (r.status !== 0 && !r.stdout)) return false; // fail CLOSED: positive claim
+  if (r.error || (r.status !== 0 && !r.stdout)) {
+    // fail CLOSED (positive claim), but never silently: the ambiguous fail it
+    // falls back to should say why the tie-breaker could not help.
+    console.error(`[cmux-launch] WARN seed-signature ps read failed (${r.error ? r.error.code || r.error.message : `exit ${r.status}`}) — claude unconfirmed`);
+    return false;
+  }
   return claudeProcessHasSignature(r.stdout || '', signature, maxAgeSec);
 }
 
