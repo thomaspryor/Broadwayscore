@@ -1,0 +1,51 @@
+// BRO-9027: flat (single-line) column sections. Synthetic text; the real-data rows live in multi-show-column-scores.test.mjs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { isolateFlatColumnSection } = require('../../scripts/lib/column-section-extract.js');
+
+const filler = (w, n) => Array.from({ length: n }, (_, i) => `${w}${i % 7}`).join(' ');
+const prose = (n) => `${filler('lively', n)}.`;
+const FOOT = (n) => `At Venue ${n}, 1 Main St. About 2 hours. venue${n}.org.`;
+const LEAD = `Review by Someone NEW YORK — “The Fear of 13,” a play. The Fear of 13 grips. ${prose(150)} ${FOOT(0)}`;
+const intro = 'Here’s a roundup of four more productions now on Broadway.';
+const KNOWN = ['The Fear of 13', 'The Rocky Horror Show', 'Fallen Angels'];
+const column = (proofSection) => [
+  LEAD,
+  proofSection,
+  `‘The Rocky Horror Show’ The Rocky Horror Show revives. The Rocky Horror Show camps. ${prose(120)} ${FOOT(2)}`,
+  `‘Fallen Angels’ Fallen Angels sparkles. Fallen Angels bubbles. ${prose(120)} ${FOOT(3)}`,
+  `Closing capsule about nothing in particular. ${prose(60)} ${FOOT(4)}`,
+].join(' ');
+
+test('a one-word target is isolated when its own capsule prints it as a quoted title', () => {
+  const sec = `${intro} ‘Proof’ “Proof,” David Auburn’s play, returns. ${prose(150)} ${FOOT(1)}`;
+  const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
+  assert.equal(r.action, 'isolated');
+  assert.equal(r.flat, true);
+  assert.match(r.text, /returns/);
+  assert.doesNotMatch(r.text, /Rocky Horror|Fallen Angels|Fear of 13/);
+});
+
+test('an unquoted everyday word never owns a section for a one-word title', () => {
+  const sec = `${intro} The proof of the pudding is in the eating. ${prose(150)} ${FOOT(1)}`;
+  const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
+  assert.equal(r.action, 'refuse');
+  assert.equal(r.reason, 'show-not-found');
+});
+
+test('a long roundup lead-in does not push the owner out of the opening window', () => {
+  const longIntro = `Here\u2019s a roundup of four more productions now on Broadway: ${filler('and', 75)} reviews of each.`;
+  const sec = `${longIntro} ‘Fallen Angels’ Fallen Angels sparkles. Fallen Angels bubbles. ${prose(150)} ${FOOT(1)}`;
+  const text = column(sec).replace(/‘Fallen Angels’ Fallen Angels sparkles\. Fallen Angels bubbles\. [^.]*\. At Venue 3[^.]*\. About 2 hours\. venue3\.org\./, `‘Gone’ ${prose(100)} ${FOOT(3)}`);
+  const r = isolateFlatColumnSection(text, 'Fallen Angels', { knownTitles: KNOWN });
+  assert.equal(r.action, 'isolated');
+});
+
+test('a capsule that names a sibling show in its opening window is still not owned (no regression)', () => {
+  const sec = `${intro} ‘Proof’ “Proof,” unlike The Rocky Horror Show, returns. Proof grips. ${prose(150)} ${FOOT(1)}`;
+  const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
+  assert.equal(r.action, 'refuse');
+});

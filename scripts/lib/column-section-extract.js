@@ -39,6 +39,10 @@ const MIN_SCORE_SECTION_WORDS = 300; // scoreTimeColumnSection: shorter kept tex
 // verdict (vulture twelfth-night-2013 kept 2,989 of 9,982 chars on a 91). Only a column of three or more separate
 // reviews (the Ava / Can I Be Frank? / Well, I'll Let You Go piece) is cut at score time (BRO-7877).
 const MIN_SCORE_COLUMN_SECTIONS = 3;
+// A flat column of four or more footer-delimited reviews prints each as a capsule of 150-250 words (the Washington
+// Post "roundup of four more productions"); a caption or credit block is shorter than this and is not a flat column.
+const MIN_SCORE_CAPSULE_WORDS = 120;
+const MIN_CAPSULE_SECTIONS = 4;
 
 function isColumnPostUrl(url) {
   try {
@@ -203,6 +207,10 @@ function isolateColumnSection(text, showTitle, { aliases = [], knownTitles = [],
 const FLAT_MIN_CHARS = 1500;
 const FLAT_OWNER_CHARS = 400; // a section names its show this early
 const FLAT_UNSPLITTABLE_OTHERS = 3; // other shows each reviewed (named twice+) that make an unsplittable page a column
+// A roundup lead-in sentence ("Here's a roundup of four more productions now on Broadway." / "Here are reviews of three more
+// shows that recently opened.") opens the section after the lead review; it names no show, but it pushes the real owner
+// past the opening window.
+const ROUNDUP_INTRO = /^[\s.]*Here(?:\u2019s|'s| is| are)\s[^.!?]{0,300}\b(?:roundup|reviews?)\b[^.!?]{0,500}[.!?]\s+/i;
 const SECTION_FOOTER = /About\s+\d+\s+(?:hours?|minutes?)(?:\s+\d+\s+minutes?)?(?:,\s*(?:including|with)\s+(?:an?\s+|one\s+|two\s+)?intermissions?)?\.\s+[\w.-]+\.(?:com|org|net|nyc|co\.uk)\/?\S*\.?/g;
 
 /** Sentences: split after . ! ? (and a closing quote) before a capital or an opening quote. */
@@ -218,6 +226,14 @@ function flatTitleWords(title) {
   return words.length >= 2 ? words : null;
 }
 
+/** BRO-9027: a one-word title ("Proof") is everyday prose unquoted, so the target's own one-word title counts only
+ *  when it is printed as a quoted title (\u201cProof,\u201d). Returns the word, or null for any other title. */
+function flatOneWordTitle(title) {
+  const words = foldText(String(title || '').replace(/\([^)]*\)/g, ' ')).replace(/[^A-Za-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+  return words.length === 1 && /^[A-Z0-9]/.test(words[0]) && !/^(the|a|an)$/i.test(words[0]) ? words[0] : null;
+}
+const QUOTE_OPEN = /[\u201c\u2018"']/;
+
 /** First character offsets of each title in `text` (case-insensitive words, capitalized first letter), longest first. */
 function flatMentions(text, defs) {
   const words = []; const re = /[A-Za-z0-9]+/g; let m;
@@ -226,11 +242,12 @@ function flatMentions(text, defs) {
   const taken = new Array(words.length).fill(false);
   const found = [];
   const all = [];
-  for (const d of defs) for (const v of d.variants) all.push({ key: d.key, v: v.map((x) => x.toLowerCase()) });
+  for (const d of defs) for (const v of d.variants) all.push({ key: d.key, v: v.map((x) => x.toLowerCase()), quoted: !!d.quotedOnly });
   all.sort((a, b) => b.v.length - a.v.length);
-  for (const { key, v } of all) {
+  for (const { key, v, quoted } of all) {
     for (let i = 0; i + v.length <= words.length; i++) {
       if (taken[i] || !/^[A-Z0-9]/.test(words[i].w)) continue;
+      if (quoted && !(words[i].pos > 0 && QUOTE_OPEN.test(folded[words[i].pos - 1]))) continue;
       let ok = true;
       for (let j = 0; j < v.length; j++) if (taken[i + j] || words[i + j].lw !== v[j]) { ok = false; break; }
       if (!ok) continue;
@@ -256,9 +273,14 @@ function isolateFlatColumnSection(text, showTitle, { aliases = [], knownTitles =
   if (tail) sections[sections.length - 1] += ` ${tail}`; // closing credits after the last footer stay with it
 
   const targetKey = norm(showTitle);
-  const targetVariants = [showTitle, ...aliases].map(flatTitleWords).filter(Boolean);
+  let targetVariants = [showTitle, ...aliases].map(flatTitleWords).filter(Boolean);
+  let quotedOnly = false;
+  if (!targetVariants.length) {
+    const one = [showTitle, ...aliases].map(flatOneWordTitle).filter(Boolean);
+    if (one.length) { targetVariants = one.map((w) => [w]); quotedOnly = true; }
+  }
   if (!targetVariants.length) return { action: 'refuse', text: null, reason: 'show-not-found', sectionCount: sections.length };
-  const defs = [{ key: targetKey, variants: targetVariants }];
+  const defs = [{ key: targetKey, variants: targetVariants, quotedOnly }];
   const seen = new Set([targetKey]);
   const targetSig = new Set(targetVariants.map((v) => v.join(' ').toLowerCase()));
   for (const t of knownTitles) {
@@ -286,7 +308,8 @@ function isolateFlatColumnSection(text, showTitle, { aliases = [], knownTitles =
   // opening window: the newline path has both rules (openers must name exactly one show), and without them a passing
   // reference wins the section. Real case: the Washington Post 5-show column of 2026-10, where "Charlie and the
   // Chocolate Factory" (named once, as a Roald Dahl aside) took ownership of the section reviewing "Giant".
-  const owners = sections.map((sec) => {
+  const owners = sections.map((rawSec) => {
+    const sec = rawSec.replace(ROUNDUP_INTRO, ''); // BRO-9027: the "Here's a roundup of four more productions..." lead-in is not the owner's text
     const found = flatMentions(sec, defs);
     const counts = new Map();
     for (const x of found) counts.set(x.key, (counts.get(x.key) || 0) + 1);
@@ -301,21 +324,21 @@ function isolateFlatColumnSection(text, showTitle, { aliases = [], knownTitles =
     // "Giant" (a one-word title the matcher does not count), so it still owns nothing.
     if (counts.size !== 1) return null;
     const firstQuoted = sec.match(/[“"]([^”"]{2,120}?)[,.]?[”"]/);
-    const qWords = firstQuoted && flatTitleWords(firstQuoted[1]);
     const def = defs.find((d) => d.key === key);
+    const qWords = firstQuoted && (flatTitleWords(firstQuoted[1]) || (def && def.quotedOnly ? (flatOneWordTitle(firstQuoted[1]) && [flatOneWordTitle(firstQuoted[1])]) : null));
     const sig = qWords && qWords.join(' ').toLowerCase();
     return sig && def && def.variants.some((v) => v.join(' ').toLowerCase() === sig) ? key : null;
   });
   const mine = owners.map((o, i) => (o === targetKey ? i : -1)).filter((i) => i >= 0);
   if (mine.length === 0) return { action: 'refuse', text: null, reason: 'show-not-found', sectionCount: sections.length };
   if (mine.length > 1) return { action: 'refuse', text: null, reason: 'ambiguous', sectionCount: sections.length };
-  const kept = splitSentences(sections[mine[0]])
+  const kept = splitSentences(sections[mine[0]].replace(ROUNDUP_INTRO, ''))
     .filter((s) => !flatMentions(s, defs).some((x) => x.key !== targetKey))
     .filter((s) => /[A-Za-z]{2}/.test(s)); // a previous section's footer can leave a ". " shard at the head
   const out = kept.join(' ');
   if (wordCount(out) < MIN_TARGET_WORDS) return { action: 'refuse', text: null, reason: 'too-short', sectionCount: sections.length };
   if (countOtherCriticAttributions(out) >= 1) return { action: 'refuse', text: null, reason: 'roundup', sectionCount: sections.length };
-  return { action: 'isolated', text: out, sectionCount: sections.length };
+  return { action: 'isolated', text: out, sectionCount: sections.length, flat: true };
 }
 
 
@@ -416,7 +439,8 @@ function scoreTimeColumnSection({ url, text, show, allShows = [], aliases = [] }
   // A real column section is a review. A kept caption or credit block (washpost cat-on-a-hot-tin-roof-2013 kept 95
   // words of credits; vulture waiting-for-godot-2013, one review of two plays in rep, kept a 138-word caption) is not:
   // score the whole page as before.
-  if (wordCount(r.text) < MIN_SCORE_SECTION_WORDS) return { isolated: false, reason: 'section-too-short' };
+  const floor = r.flat && (r.sectionCount || 0) >= MIN_CAPSULE_SECTIONS ? MIN_SCORE_CAPSULE_WORDS : MIN_SCORE_SECTION_WORDS;
+  if (wordCount(r.text) < floor) return { isolated: false, reason: 'section-too-short' };
   return { isolated: true, text: r.text, sectionCount: r.sectionCount };
 }
 
