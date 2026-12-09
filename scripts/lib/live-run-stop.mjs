@@ -110,6 +110,30 @@ export function repoRelative(p) {
   return m && !/\/\.claude\/projects\//.test(s) ? m[1] : '';
 }
 
+const LIVE_PATH_RE = /^(?:\.github\/workflows\/[\w.-]+\.ya?ml|scripts\/[\w./-]+\.(?:mjs|cjs|js|ts|sh|py))$/;
+/**
+ * PURE (BRO-7330). For a python/node script that writes files, the live paths it WRITES: a literal first argument of
+ * open(.., 'w'|'a'), writeFileSync, appendFileSync or Path(..).write_text, or a variable assigned a literal path that is
+ * then used as such a target. null when no write target can be read, so the caller keeps its old behaviour.
+ */
+export function scriptWriteTargets(command) {
+  const c = String(command || '');
+  if (!/(?:open\([^)]*,\s*['"][wa]|writeFileSync|appendFileSync|write_text)/.test(c)) return null;
+  const lit = String.raw`['"]([^'"\n]+)['"]`;
+  const found = new Set();
+  const ids = [];
+  const call = new RegExp(String.raw`(open\(\s*|writeFileSync\(\s*|appendFileSync\(\s*|Path\(\s*)(?:${lit}|([A-Za-z_]\w*))`, 'g');
+  for (const m of c.matchAll(call)) {
+    const tail = c.slice(m.index + m[0].length, m.index + m[0].length + 80);
+    const writes = m[1].startsWith('open') ? /^\s*,\s*['"][wa]/.test(tail)
+      : m[1].startsWith('Path') ? /^\s*\)\s*\.write_text/.test(tail) : true;
+    if (!writes) continue;
+    if (m[2]) found.add(m[2]); else ids.push(m[3]);
+  }
+  for (const id of ids) for (const a of c.matchAll(new RegExp(String.raw`\b${id}\s*=\s*${lit}`, 'g'))) found.add(a[1]);
+  return found.size ? [...found].filter((x) => LIVE_PATH_RE.test(x)) : null;
+}
+
 /**
  * PURE. Files edited after `from` that run live: [{ file, workflows, lastEdit }]. A workflow file runs itself.
  */
@@ -123,7 +147,10 @@ export function liveEdits(events, from, index) {
     else if (e.name === 'Bash' && shellEditsCode(e.input?.command)) {
       // BRO-8026: heredoc bodies are text, not edits; read paths from the shell code only (runShellCode drops them).
       const c = editPathText(e.input?.command);
-      paths = [...c.matchAll(/(?:^|[\s'"=(/])((?:\.github\/workflows\/[\w.-]+\.ya?ml)|(?:scripts\/[\w./-]+\.(?:mjs|cjs|js|ts|sh|py)))\b/g)].map((m) => m[1]);
+      // BRO-7330: in a script that writes files, only its write targets are edits; a path inside a fixture string is text.
+      const targets = scriptWriteTargets(c);
+      if (targets) paths = targets;
+      else paths = [...c.matchAll(/(?:^|[\s'"=(/])((?:\.github\/workflows\/[\w.-]+\.ya?ml)|(?:scripts\/[\w./-]+\.(?:mjs|cjs|js|ts|sh|py)))\b/g)].map((m) => m[1]);
     }
     for (const p of paths) add(p, i);
   });

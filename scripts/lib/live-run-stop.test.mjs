@@ -2,7 +2,7 @@
 // must block; a dispatch of its workflow plus a read of the run, or a direct run of the script, must allow.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { landedCodeEdit, workflowScriptIndex, stopHookDecision, blockBudget, loadWorkflows, defersProof } from './live-run-stop.mjs';
+import { liveEdits, landedCodeEdit, workflowScriptIndex, stopHookDecision, blockBudget, loadWorkflows, defersProof } from './live-run-stop.mjs';
 
 const ENV = { CLAUDE_CODE_REMOTE: 'true' };
 const SAFE = 'Done.\n\nSAFE TO ARCHIVE — all landed';
@@ -353,4 +353,13 @@ test('BRO-8548 review: a GET of /dispatches, an echo of the form, and a rerun/ca
   assert.equal(decide([...base, ...echo]).decision, 'block');
   assert.equal(decide([...base, ...mine, ...rerun]).decision, 'block');
   assert.equal(decide([...base, ...bash('gh api -X POST repos/o/r/actions/workflows/sentry-triage.yml/dispatches -f ref=main', ''), ...bash('gh api repos/o/r/actions/runs/$RUN_ID/jobs', 'success')]).decision, 'allow');
+});
+
+// BRO-7330 (BRO-7315 false positive): a python heredoc that edits one file and only MENTIONS another path in a test fixture string.
+test('liveEdits: a path that only appears inside a python heredoc fixture string is not an edit', () => {
+  const cmd = "python3 - <<'PY'\np='scripts/lib/review-coverage.mjs'\ns=open(p).read()\nopen(p,'w').write(s.replace('a','b'))\nt='''node scripts/fixture-job.js --show=hamilton-2015'''\nPY";
+  const edits = liveEdits(bash(cmd), -1, index).map((x) => x.file);
+  assert.deepEqual(edits, [], 'fixture-only path must not count as edited');
+  const real = "python3 - <<'PY'\np='scripts/fixture-job.js'\nopen(p,'w').write('x')\nPY";
+  assert.deepEqual(liveEdits(bash(real), -1, index).map((x) => x.file), ['scripts/fixture-job.js'], 'a real write target still counts');
 });
