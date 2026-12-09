@@ -47,7 +47,7 @@ const CATEGORIES = [
   // old (max 2 re-hand-offs a stamp, then the dead-end handler owns it); held cards get a triage read.
   { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: ['autonomous-acceptance-recheck', 'llm-triage'] },
   { key: 'dated-past', label: 'Date passed, waiting for its check', handlers: ['autonomous-acceptance-recheck'] },
-  { key: 'parked-real-block', label: 'Needs a password, money or your own accounts', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
+  { key: 'parked-real-block', label: 'Needs a password, money or your own accounts', handlers: ['owner-hold-sweep'] }, // BRO-8796 keep-or-close question: off by default since BRO-9096 (owner rule class C)
   { key: 'parked-automatic', label: 'Automatic alert or estimate', handlers: ['sweep-resolved-alert-cards', 'sweep-recovered-alert-cards'] },
   { key: 'parked-owner-wording', label: 'Says it needs you, but asks nothing', handlers: ['owner-hold-sweep'] },
   // BRO-8925: a MAC-ONLY card (line or label) waits for the Mac Studio, not for the owner or a worker. Below the

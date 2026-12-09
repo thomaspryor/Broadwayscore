@@ -63,7 +63,7 @@ const HANDLERS = {
   'owner-hold-sweep': {
     script: 'scripts/owner-hold-sweep.js', workflow: '.github/workflows/linear-unpark-drain.yml',
     invocation: 'node scripts/owner-hold-sweep.js --apply', mode: 'apply',
-    does: 'releases owner-worded holds that are worker work, asks the owner on the rest; asks keep-or-close on up to 3 password/money/device blocks a day',
+    does: 'releases owner-worded holds that are worker work, asks the owner on the rest; leaves password/money/device blocks on their board row (the keep-or-close ask is off by default, BRO-9096)',
   },
   'wake-board-worker': {
     script: 'scripts/wake-board-worker.js', workflow: '.github/workflows/board-worker-wake.yml',

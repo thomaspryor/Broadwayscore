@@ -13,7 +13,7 @@
  *   node scripts/owner-hold-sweep.js --apply             write
  *   --release-cap N (25)   --question-cap N (5)   --questions FILE.json ({"BRO-1": "DECISION NEEDED: ..."})
  *   --only BRO-1,BRO-2     --json
- *   --real-block-cap N (3)  BRO-8796: cards parked on a password, money or the owner's devices get a templated
+ *   --real-block-cap N (0, off)  BRO-8796: cards parked on a password, money or the owner's devices get a templated
  *                     keep-or-close question, at most N a run (the run is daily, so N a morning). 0 turns it off.
  *   --model-questions FILE.json  model-drafted questions from llm-triage.js --questions-out
  *                     (BRO-7139 Step 4). Report-only: counted and sanitized, never written;
@@ -27,7 +27,7 @@ const { parseArgs } = require('./lib/cli-args.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const USAGE = 'owner-hold-sweep.js — release or ask about owner-worded holds (BRO-6852).\n'
-  + '  (no flags) dry run   --apply write   --release-cap N   --question-cap N   --real-block-cap N (3)   --questions FILE.json   --model-questions FILE.json (report-only)   --only BRO-1,BRO-2   --json\n'
+  + '  (no flags) dry run   --apply write   --release-cap N   --question-cap N   --real-block-cap N (0, off)   --questions FILE.json   --model-questions FILE.json (report-only)   --only BRO-1,BRO-2   --json\n'
   + '  Kill switch: OWNER_HOLD_SWEEP_DISABLED=1';
 
 const intFlag = (v, d) => (Number.isFinite(Number(v)) && v !== undefined && v !== true && Number(v) >= 0 ? Number(v) : d);

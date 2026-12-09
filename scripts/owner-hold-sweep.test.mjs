@@ -35,7 +35,7 @@ test('dry run writes nothing; apply releases, asks, and leaves the board rows em
   const ask = mk(2, 'owner has to log in and renew the cookie');
   const issues = [release, ask];
   const dry = fake(issues);
-  const d = await quiet(() => main(['--json'], { linear: dry, graphql: dry.graphql, now: NOW }));
+  const d = await quiet(() => main(['--json', '--real-block-cap', '3'], { linear: dry, graphql: dry.graphql, now: NOW }));
   assert.equal(d.summary.release, 1);
   assert.equal(d.summary.needsQuestion, 1);
   assert.equal(dry.log.updates.length, 0);
@@ -173,7 +173,18 @@ test('BRO-7139 Step 4: no model question that a consent gate would read gets thr
 });
 
 // BRO-8796: real blocks (password, money, the owner's devices) get one keep-or-close question each, max 3 a run.
-test('real-block cards: at most 3 keep-or-close questions a run, guards hold, the card lands in "Waiting on your answer"', async () => {
+// BRO-9096: off by default (owner rule class C: a machine-written keep-or-close ask should not exist).
+test('real-block keep-or-close questions are off by default', async () => {
+  const sweep = require('./lib/owner-hold-sweep.js');
+  assert.equal(sweep.REAL_BLOCK_QUESTION_CAP, 0);
+  const issues = [10, 11, 12].map((n) => mk(n, 'needs the API key from the vendor console'));
+  assert.equal(sweep.planRealBlockQuestions(issues, { now: NOW }).questions.length, 0);
+  const L = fake(issues);
+  await quiet(() => main(['--apply'], { linear: L, graphql: L.graphql, now: NOW }));
+  assert.equal(L.log.updates.length, 0, 'a default --apply run writes no keep-or-close question');
+});
+
+test('real-block cards (cap turned on): at most 3 keep-or-close questions a run, guards hold, the card lands in "Waiting on your answer"', async () => {
   const sweep = require('./lib/owner-hold-sweep.js');
   const rb = (n, over) => mk(n, 'needs the API key from the vendor console', over);
   const fresh = new Date(NOW.getTime() - 3600000).toISOString();
@@ -185,7 +196,7 @@ test('real-block cards: at most 3 keep-or-close questions a run, guards hold, th
   ];
   const rowOf = (i) => { const r = bc.cardTraits(i, { nowMs: NOW.getTime() }); return bc.CATEGORIES.find((c) => r.traits.has(c.key)).key; };
   assert.equal(rowOf(issues[0]), 'parked-real-block');
-  const plan = sweep.planRealBlockQuestions(issues, { now: NOW });
+  const plan = sweep.planRealBlockQuestions(issues, { now: NOW, cap: 3 });
   assert.deepEqual(plan.questions.map((r) => r.identifier), ['BRO-11', 'BRO-10', 'BRO-12'], 'P2 first, then oldest');
   assert.deepEqual(plan.deferred.map((r) => r.identifier), ['BRO-13', 'BRO-14']);
   const skipped = Object.fromEntries(plan.skipped.map((r) => [r.identifier, r.why]));
@@ -198,12 +209,12 @@ test('real-block cards: at most 3 keep-or-close questions a run, guards hold, th
   }
 
   const dry = fake(issues);
-  const d = await quiet(() => main(['--json'], { linear: dry, graphql: dry.graphql, now: NOW }));
+  const d = await quiet(() => main(['--json', '--real-block-cap', '3'], { linear: dry, graphql: dry.graphql, now: NOW }));
   assert.equal(d.summary.realBlockAsk, 3);
   assert.equal(dry.log.updates.length, 0);
 
   const L = fake(issues);
-  await quiet(() => main(['--apply'], { linear: L, graphql: L.graphql, now: NOW }));
+  await quiet(() => main(['--apply', '--real-block-cap', '3'], { linear: L, graphql: L.graphql, now: NOW }));
   assert.deepEqual(L.log.updates.map((u) => u.id).sort(), ['uuid-10', 'uuid-11', 'uuid-12']);
   assert.ok(L.log.comments.every((c) => c.body.includes(sweep.REAL_BLOCK_TAG)));
   const after = { ...issues[1], description: L.log.updates.find((u) => u.id === 'uuid-11').input.description };
@@ -216,7 +227,7 @@ test('real-block cards: at most 3 keep-or-close questions a run, guards hold, th
     return u ? { ...i, description: u.input.description, comments: { nodes: [...i.comments.nodes, ...c] } } : i;
   });
   const L2 = fake(day2);
-  await quiet(() => main(['--apply'], { linear: L2, graphql: L2.graphql, now: new Date(NOW.getTime() + 86400000) }));
+  await quiet(() => main(['--apply', '--real-block-cap', '3'], { linear: L2, graphql: L2.graphql, now: new Date(NOW.getTime() + 86400000) }));
   assert.deepEqual(L2.log.updates.map((u) => u.id).sort(), ['uuid-13', 'uuid-14', 'uuid-16'], 'day 2: none of day 1 again; deferred ones, and 16 now that its claim is over 6h old (cap 3)');
 
   // A claim posted after the board read (seen only by the fresh comment read) stops the write.
@@ -224,7 +235,7 @@ test('real-block cards: at most 3 keep-or-close questions a run, guards hold, th
   const g0 = late.graphql;
   late.graphql = async (q, v) => (/comments\(first: 100/.test(q) && v && v.id === 'BRO-11'
     ? { issue: { comments: { nodes: [{ body: 'Claimed by https://claude.ai/code/session_y', createdAt: fresh }] } } } : g0(q, v));
-  await quiet(() => main(['--apply'], { linear: late, graphql: late.graphql, now: NOW }));
+  await quiet(() => main(['--apply', '--real-block-cap', '3'], { linear: late, graphql: late.graphql, now: NOW }));
   assert.ok(!late.log.updates.some((u) => u.id === 'uuid-11'), 'late claim leaves the card alone');
   assert.equal(late.log.updates.length, 2);
 

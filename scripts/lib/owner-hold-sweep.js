@@ -220,8 +220,12 @@ function planModelQuestions(plan, modelQuestions = {}) {
 // BRO-8796: cards parked on a password, money or the owner's devices ("Needs a password, money or
 // your devices" row) get one templated keep-or-close question each, at most REAL_BLOCK_QUESTION_CAP a day.
 // The question moves the card into "Waiting on your answer", so the next run does not ask it again.
+// BRO-9096: OFF by default (cap 0). The owner rule of 2026-12-07 (docs/owner-escalation.md, class C) says a
+// machine-written keep-or-close question should not exist, and on 2026-12-09 the owner said these asks give
+// them nothing to act on. The cards stay on the board's "Needs a password, money or your own accounts" row.
+// --real-block-cap N still turns it on for one run.
 const REAL_BLOCK_ROW = 'parked-real-block';
-const REAL_BLOCK_QUESTION_CAP = 3;
+const REAL_BLOCK_QUESTION_CAP = 0;
 const REAL_BLOCK_TAG = 'BRO-8796 real-block question';
 const CLAIM_FRESH_MS = 6 * 3600000;
 const CLAIM_RE = /^\s*Claimed by\b/i;
