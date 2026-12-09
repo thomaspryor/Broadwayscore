@@ -26,6 +26,7 @@ const { applyDataEdit, dataEditAllowProblem } = require('./lib/data-edit-action'
 const { EXCERPT_FIELDS } = require('./lib/excerpt-fields');
 const { MAX_PLAN_ACTIONS } = require('./lib/pending-fix-limits');
 const { preflight, pickReviewTextsTree, pickCoreDataDir } = require('./lib/preflight-review-fix-plan');
+const { isReviewTextsCheckout } = require('./lib/review-texts-dir');
 const { refreshDataClone } = require('./lib/data-clone-refresh');
 
 const ROOT = path.join(__dirname, '..');
@@ -89,7 +90,7 @@ function typeChangeProblem(a) {
   return `${a.field} would change from ${from} to ${to}${hint}`;
 }
 
-function completeActions(actions, { loadData, readReview, reviewCloneUnverified = () => false, loadImageSources = () =>
+function completeActions(actions, { loadData, readReview, reviewCloneUnverified = () => false, snapshotTree = false, loadImageSources = () =>
   JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'image-sources.json'), 'utf8')) }) {
   const problems = [];
   const reviewNow = new Map(); // `${file}|${field}` -> value after earlier edits
@@ -116,6 +117,9 @@ function completeActions(actions, { loadData, readReview, reviewCloneUnverified 
         else {
           const rec = readReview(a.file);
           if (!rec) { problems.push(`${where}: review file not found: ${a.file}`); return a; }
+          // BRO-9060: a plain snapshot of the review texts can lag the live repo; a field it lacks may hold a value
+          // there, and CI then rejects the plan on oldValue. Say so now instead of writing null.
+          if (snapshotTree && rec[a.field] == null) { problems.push(`${where}: ${a.file} has no ${a.field} in the local review-texts copy, which is a snapshot (not a git checkout) and may be stale; pass oldValue explicitly or use a git checkout of broadway-review-texts`); return a; }
           a.oldValue = rec[a.field] ?? null;
           // A null read from a clone that could not be checked against origin is the stale-clone failure (BRO-8983):
           // refuse it rather than write a plan CI will reject.
@@ -283,7 +287,8 @@ function main(argv) {
     }
     if (refused) return 1;
   }
-  const { actions, problems } = completeActions(raw, { loadData, readReview, reviewCloneUnverified: () => reviewCloneUnverified && !argv.includes("--force") });
+  const snapshotTree = !fs.existsSync(path.join(reviewTextsDir, '.git'));
+  const { actions, problems } = completeActions(raw, { loadData, readReview, snapshotTree, reviewCloneUnverified: () => reviewCloneUnverified && !argv.includes("--force") });
   if (problems.length) { for (const p of problems) console.error(`  REFUSED ${p}`); return 1; }
 
   const plans = buildPlans(id, summary, actions, { risk: get('risk') || 'low' });

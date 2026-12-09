@@ -98,7 +98,21 @@ function classifyBadQuote(quote, sources) {
   // A quote whose first quote mark is a closing \u201d: it opens inside a quotation, or lost the opening mark of a
   // title (\u201c13\u201d ... shipped as 13\u201d ..., 2026-12-09). A straight " first (mixed typography) is not flagged.
   if (/^[^"\u201c\u201d]*\u201d/.test(quote)) return 'starts-inside-quotation';
+  // BRO-9060: a short sentence that ends on a bare "that" points at a sentence the quote does not carry
+  // ("The Conversation does not entirely avoid that." shipped as the NYT quote). "than that" / "like that" are verdicts.
+  if (isDanglingReference(quote)) return 'dangling-reference';
   return null;
+}
+
+function isDanglingReference(quote) {
+  const t = String(quote).trim().replace(/[\u201d"']+$/, '');
+  if (!/[.!]$/.test(t) || t.split(/\s+/).length > 9) return false;
+  // more than one sentence: not a lone pointer (title abbreviations like "Mr. Baker" do not end a sentence)
+  if (/[.!?]\s+\S/.test(t.slice(0, -1).replace(/\b(Mr|Mrs|Ms|Dr|St|Jr|Sr)\./g, '$1'))) return false;
+  // endorsement idioms read as a complete verdict ("Hard to argue with that.", "I'd pay for that.")
+  if (/\b(argue with|pay for|drink to|bet on|say about|agree with)\s+that[.!]$/i.test(t)) return false;
+  const m = /(?:^|\s)(\S+)\s+that[.!]$/i.exec(t);
+  return Boolean(m) && !/^(than|like|as|all|just)$/i.test(m[1]);
 }
 
 function sourcesForReview(data) {
