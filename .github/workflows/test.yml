@@ -190,6 +190,7 @@ on:
       - 'scripts/spend-effect-check.test.js'
       - 'scripts/spend-effect-check.js'
       - 'scripts/aeo-visibility.test.js'
+      - 'scripts/file-add-show-plan-card.js' # BRO-9062: tests/unit/add-requested-show-workflow-exit3.test.mjs
       # BRO-5542: scripts/lib/owner-copy-no-claude.test.mjs requires it (fix-card text check).
       - 'scripts/file-ugc-fix-card.js'
       # BRO-6377: scripts/lib/social-report.test.mjs requires ../social-autopost/run.js
