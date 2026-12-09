@@ -167,6 +167,19 @@ test('a sweep-recovered Unknown file is renamed to its critic', async t => {
   assert.match(saved.fullText, /brilliant play/);
 });
 
+test('the sweep never renames a manual or locked Unknown record', async t => {
+  for (const guard of [{ criticNameManual: true }, { _locked: true }]) {
+    const { root, read } = corpus(t, { 'example--unknown.json': { ...stub(), criticName: 'Unknown', ...guard } });
+    await retryEmptyBodyReviews({ root, shows: [show], isLeased: () => null, log: () => {},
+      fetchPage: async () => bylinePage() });
+    const dir = path.join(root, show.id);
+    assert.ok(!fs.existsSync(path.join(dir, 'example--zachary-stewart.json')), JSON.stringify(guard));
+    const kept = read('example--unknown.json');
+    assert.equal(kept.criticName, 'Unknown');
+    assert.equal(kept.criticEnrichedFrom, undefined);
+  }
+});
+
 test('the sweep never renames over an existing file, and a name given during the fetch wins', async t => {
   const { root } = corpus(t, { 'example--unknown.json': { ...stub(), criticName: 'Unknown' },
     'example--zachary-stewart.json': { ...stub(), url: 'https://example.com/another', fullText: text, contentTier: 'complete', criticName: 'Zachary Stewart' } });
