@@ -132,7 +132,8 @@ function emit() {
   const [hubSlug, hub] = hubEntry;
   const actions = [];
   const skipped = [];
-  const haveProd = new Set(shows.filter((s) => s.localOnly).map((s) => `${F.norm(s.title)}|${F.norm(s.venue || '').split(' ').slice(0, 2).join(' ')}`));
+  // BRO-9052: hand-added regional rows of this hub's city (discoverySource manual-*, no localOnly) count as already-shows too.
+  const haveProd = new Set(shows.filter((s) => s.localOnly || s.city === hubSlug).map((s) => `${F.norm(s.title)}|${F.norm(s.venue || '').split(' ').slice(0, 2).join(' ')}`));
   for (const p of staged.productions) {
     if (haveProd.has(`${F.norm(p.title)}|${F.norm(p.theatre).split(' ').slice(0, 2).join(' ')}`)) { skipped.push(`${p.title} (already a show)`); continue; }
     const decision = emitDecision(p, { min, today });
@@ -145,7 +146,7 @@ function emit() {
     const closed = p.end ? p.end < today : (Date.parse(today) - Date.parse(opening)) / 86400000 > ESTIMATED_RUN_DAYS;
     const show = {
       id, title: stagedTitleLogged(id, p.title), slug: id,
-      venue: sanitizeVenueForWrite(`${p.theatre}, ${p.city || city.defaultCity || 'San Diego'}, ${city.state}`),
+      venue: sanitizeVenueForWrite(`${p.theatre}, ${p.city || city.defaultCity || (() => { throw new Error(`finder config ${city.key} needs defaultCity`); })()}, ${city.state}`),
       status: closed ? 'closed' : 'open',
       type: typeForTitle(p.title),
       category: 'regional', market: 'regional',

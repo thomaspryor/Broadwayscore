@@ -371,6 +371,27 @@
         }
       },
       "bwwRegion": "boston"
+    },
+    "san-francisco-ca": {
+      "name": "San Francisco Bay Area",
+      "short": "Bay Area",
+      "home": "San Francisco, CA",
+      "since": "2026-05-01",
+      "emoji": "🌉",
+      "cardLabel": "Bay Area",
+      "menuSub": "reviews since May 2026",
+      "launched": false,
+      "appMarket": "sf",
+      "discoverySource": "cityfinder-sf-bay-area",
+      "finder": {
+        "key": "sf-bay-area",
+        "since": "2026-05-01",
+        "files": {
+          "seen": "data/audit/city-finder-seen-sf-bay-area.json",
+          "added": "data/audit/city-finder-added-sf-bay-area.json"
+        }
+      },
+      "bwwRegion": "san-francisco"
     }
   }
 }
