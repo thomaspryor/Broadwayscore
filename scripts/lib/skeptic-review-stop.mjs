@@ -450,6 +450,6 @@ export function shipCheckEnvFill(argv, env, readKeys) {
 
 if (isMainModule(import.meta.url)) {
   // Fills process.env itself (one key) so main()'s env === process.env spend meter still runs.
-  Object.assign(process.env, shipCheckEnvFill(process.argv.slice(2), process.env, require('./load-env.js').readEnvKeys));
+  Object.assign(process.env, shipCheckEnvFill(process.argv.slice(2), process.env, (keys) => require('./load-env.js').readEnvKeys(keys)));
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => { process.stderr.write(`skeptic-review-stop: internal error (failing open): ${e && e.message}\n`); process.exitCode = 0; });
 }

@@ -158,7 +158,9 @@ async function main() {
   // BRO-9102 follow-up: a Mac session shell has no GEMINI_API_KEY even though .env does, so
   // /ship-check's reviewer 4 printed MISSING. Read only that key, only when it is wholly unset
   // (an explicit empty value still means "no key"); no-op in cloud/CI where there is no .env.
-  if (process.env.GEMINI_API_KEY === undefined) Object.assign(process.env, require('../lib/load-env').readEnvKeys(['GEMINI_API_KEY']));
+  if (process.env.GEMINI_API_KEY === undefined) {
+    try { Object.assign(process.env, require('../lib/load-env').readEnvKeys(['GEMINI_API_KEY'])); } catch { /* fall through to MISSING */ }
+  }
   require('../lib/llm-usage-install'); // LLM spend meter, before any request (BRO-5043); here so importers of this module are untouched
   let ledger = null;
   try { ledger = require('../lib/gemini-usage-ledger'); } catch { /* record only */ }
