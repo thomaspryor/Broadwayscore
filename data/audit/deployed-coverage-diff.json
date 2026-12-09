@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T22:08:37.627Z",
+  "generatedAt": "2026-12-09T23:09:26.008Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,24 +7,26 @@
   "clean": 367,
   "defective": 1,
   "byType": {
-    "score-drift": 1
+    "missing-from-prod": 1
   },
   "shows": [
     {
-      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
-      "title": "Miss Bennet Christmas At Pemberley",
-      "openingDate": "2026-12-02",
+      "showId": "maria-stuarda-off-broadway-2026",
+      "title": "Maria Stuarda",
+      "openingDate": "2026-12-06",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 78.97 vs local 79.12 (Δ0.15)"
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: bachtrack"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 8,
-      "deployedCount": 8,
-      "firstDefectAt": "2026-12-09T22:08:28.813Z"
+      "missingFromProd": [
+        "bachtrack"
+      ],
+      "localCount": 4,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-09T23:09:17.962Z"
     }
   ],
   "persistentDefective": 0,

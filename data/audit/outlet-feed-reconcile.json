@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T22:08:52.278Z",
+  "generatedAt": "2026-12-09T23:09:47.210Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -134,11 +134,35 @@
   "feedsChecked": 98,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
+    },
+    {
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "chicagotribune",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1159,
+  "itemsScanned": 1123,
   "matchedGaps": 9,
   "possibleGaps": 6,
   "gaps": [
