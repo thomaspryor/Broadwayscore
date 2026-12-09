@@ -437,6 +437,19 @@ export async function main(argv, { env = process.env, now = new Date(), stdin = 
   return 2;
 }
 
+/**
+ * PURE. Keys to fill from .env before a hand-run `--ship-check` (BRO-9102 follow-up): Mac session
+ * shells lack OPENAI_API_KEY though .env has it, so the reviewer printed UNAVAILABLE. Only for
+ * --ship-check (never the Stop hook, so no new automatic spend) and only when the key is wholly
+ * unset (an explicit empty value still means "no key"). readKeys is load-env's readEnvKeys.
+ */
+export function shipCheckEnvFill(argv, env, readKeys) {
+  if (!argv.includes('--ship-check') || env.OPENAI_API_KEY !== undefined) return {};
+  try { return readKeys(['OPENAI_API_KEY']) || {}; } catch { return {}; }
+}
+
 if (isMainModule(import.meta.url)) {
+  // Fills process.env itself (one key) so main()'s env === process.env spend meter still runs.
+  Object.assign(process.env, shipCheckEnvFill(process.argv.slice(2), process.env, require('./load-env.js').readEnvKeys));
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => { process.stderr.write(`skeptic-review-stop: internal error (failing open): ${e && e.message}\n`); process.exitCode = 0; });
 }

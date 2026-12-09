@@ -355,3 +355,14 @@ test('replyProblem: a cut-off or empty reply names its cause instead of "not JSO
   assert.match(r3.error, /not JSON/);
   assert.equal(r3.usage.completion_tokens, 7);
 });
+
+test('shipCheckEnvFill: only --ship-check, only a wholly unset key, reader errors fail soft (BRO-9102)', async () => {
+  const { shipCheckEnvFill } = await import('./skeptic-review-stop.mjs');
+  const reader = (keys) => Object.fromEntries(keys.map((k) => [k, 'from-dotenv']));
+  assert.deepEqual(shipCheckEnvFill(['--ship-check'], {}, reader), { OPENAI_API_KEY: 'from-dotenv' });
+  assert.deepEqual(shipCheckEnvFill(['--ship-check'], { OPENAI_API_KEY: '' }, reader), {});
+  assert.deepEqual(shipCheckEnvFill(['--ship-check'], { OPENAI_API_KEY: 'shell' }, reader), {});
+  assert.deepEqual(shipCheckEnvFill(['--stop-hook'], {}, reader), {});
+  assert.deepEqual(shipCheckEnvFill([], {}, reader), {});
+  assert.deepEqual(shipCheckEnvFill(['--ship-check'], {}, () => { throw new Error('boom'); }), {});
+});
