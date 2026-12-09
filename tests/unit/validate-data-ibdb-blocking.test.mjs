@@ -43,7 +43,7 @@ test('clean data yields no findings', () => {
 test('validate-data.js reports both findings as errors, not warnings', () => {
   const src = fs.readFileSync(path.join(ROOT, 'scripts/validate-data.js'), 'utf8');
   assert.match(src, /findWrongProductionShows\(shows\)/);
-  assert.match(src, /if \(badIbdb\.length > 0\) error\(/);
-  assert.match(src, /if \(disjointCast\.length > 0\) error\(/);
-  assert.doesNotMatch(src, /if \((badIbdb|disjointCast)\.length > 0\) warn\(/);
+  assert.match(src, /for \(const x of badIbdb\) error\(/);
+  assert.match(src, /for \(const s of disjointCast\) error\(/);
+  assert.doesNotMatch(src, /(badIbdb|disjointCast)[^\n]*\bwarn\(/);
 });
