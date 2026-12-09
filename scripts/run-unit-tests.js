@@ -26,9 +26,12 @@ const path = require('node:path');
 const { validateManifest } = require('./lib/test-manifest.js');
 const { NODE_MANIFEST_REL, TSX_MANIFEST_REL, COLLECTION_MODULE_REL } = require('./lib/unit-test-collection.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { unitTestConcurrency } = require('./lib/unit-test-concurrency.js');
 
 const repoRoot = path.join(__dirname, '..');
 const TEST_TIMEOUT_MS = '300000';
+// BRO-3215: cap concurrent files (see scripts/lib/unit-test-concurrency.js).
+const TEST_CONCURRENCY = String(unitTestConcurrency({ cpus: require('node:os').availableParallelism() }));
 
 if (hasHelpFlag(process.argv.slice(2))) {
   console.log('Usage: node scripts/run-unit-tests.js\n\nRuns the same two batches as CI\'s "unit-tests" job (the collected node batch from scripts/lib/unit-test-collection.js under node --test, tests/unit-test-manifest-tsx.txt under npx tsx --test). Takes no arguments.');
@@ -40,13 +43,13 @@ const BATCHES = [
     manifest: NODE_MANIFEST_REL,
     label: 'node',
     command: 'node',
-    baseArgs: ['--test', '--test-timeout', TEST_TIMEOUT_MS],
+    baseArgs: ['--test', '--test-timeout', TEST_TIMEOUT_MS, `--test-concurrency=${TEST_CONCURRENCY}`],
   },
   {
     manifest: TSX_MANIFEST_REL,
     label: 'tsx',
     command: 'npx',
-    baseArgs: ['tsx', '--test', '--test-timeout', TEST_TIMEOUT_MS],
+    baseArgs: ['tsx', '--test', '--test-timeout', TEST_TIMEOUT_MS, `--test-concurrency=${TEST_CONCURRENCY}`],
   },
 ];
 
