@@ -82,8 +82,11 @@ function laneHeldEditProblem(action, lease, { url, record } = {}) {
   if (!action || action.type !== 'review-field-edit' || !lease) return null;
   const show = String(action.file || '').split('/')[0];
   if (lease.unknown) return { level: 'warn', message: `could not read the opening-night lease store for ${show}; if a lane holds it tonight this edit reaches the site only after the lane ends` };
-  if (record && typeof record === 'object' && !record.openingNightLane) {
-    return { level: 'warn', message: `the opening-night lane holds ${show}, but the lane did not publish this review, so it cannot correct it: this edit reaches the site only after the lane ends` };
+  // findLaneFile (lane-runner.js) only corrects a file stamped for the lease's own night.
+  const stampNight = record && typeof record === 'object' && record.openingNightLane ? record.openingNightLane.night : undefined;
+  if (record && typeof record === 'object' && (!stampNight || (lease.night && stampNight !== lease.night))) {
+    return { level: 'warn', message: `the opening-night lane holds ${show}, but your copy of this review carries no lane stamp for tonight, so the lane cannot correct it `
+      + '(refresh review-texts first if the lane may have just published it): this edit reaches the site only after the lane ends' };
   }
   const { LANE_CORRECTION_FIELDS, laneValueError } = require('./opening-night-lane/manual-inbox');
   // BRO-7958: only a value the lane would accept (a take-down only ever goes true); anything else lands after the lane.

@@ -607,6 +607,9 @@ test('BRO-7891 item 2: new-fix-plan refuses a lane-correctable edit on a held sh
   // rejects a correction for it, so new-fix-plan must not send the person there. A lane-published file still refuses.
   assert.equal(laneHeldEditProblem(act, { holder: 'x' }, { url: URL1, record: { url: URL1 } }).level, 'warn');
   assert.equal(laneHeldEditProblem(act, { holder: 'x' }, { url: URL1, record: { url: URL1, openingNightLane: { night: '2026-12-08' } } }).level, 'refuse');
+  assert.equal(laneHeldEditProblem(act, { holder: 'x', night: '2026-12-08' }, { url: URL1, record: { url: URL1, openingNightLane: { night: '2026-12-08' } } }).level, 'refuse');
+  assert.equal(laneHeldEditProblem(act, { holder: 'x', night: '2026-12-08' }, { url: URL1, record: { url: URL1, openingNightLane: { night: '2026-11-01' } } }).level, 'warn', 'stamped on another night: the lane rejects it');
+  assert.equal(laneHeldEditProblem(act, { holder: 'x' }, { url: URL1, record: null }).level, 'refuse', 'no local file: keep refusing (the lane may have just created it)');
 });
 
 test('BRO-7891 item 2: planCorrection honours expect and refuses a score the rebuild would not publish', () => {
