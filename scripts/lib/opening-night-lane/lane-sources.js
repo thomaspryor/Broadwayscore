@@ -116,6 +116,10 @@ const LANE_FEEDS = [
   // The listing poller's feed (outlet-listing-poller.js) answers 200 through fetchPage directOnly with the review on top
   // (probed 2026-11-27). Reviews sit under /theater/theater-review/ (the review signal); features under /theater-feature/.
   { url: 'https://stagebuddy.com/feed', outletId: 'stagebuddy', name: 'Stage Buddy' },
+  // BRO-8776: Galileo (opened 2026-12-06) had Adrian Dimanlig's review on 12-07 with no lane source. The feed answers 200 RSS
+  // with a browser agent (probed 2026-12-09, the listing poller's own url). Headlines are "THE HANGOVER REPORT – <review>" or
+  // "VIEWPOINTS – <review>": no review word, so every item that names the show is a review (reviewsOnly).
+  { url: 'https://www.adriandimanlig.com/feed/', outletId: 'adriandimanlig', name: 'Adrian Dimanlig', reviewsOnly: true },
 ];
 
 // On-time outlets the lane cannot poll for free, and what finds them instead. A gap needs a reason a reader can check.
