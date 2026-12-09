@@ -42,3 +42,22 @@ test('a fast extra tap on a row arrow at the end of the row does not open the sh
   // Once the window has passed, the arrow is out of the way again.
   await expect.poll(() => handle!.evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
 });
+
+test('a keyboard user who presses the arrow to the end of a row keeps focus on the row arrows', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'load' });
+  const arrow = page.locator('button[aria-label="Scroll right"]:not([disabled])').first();
+  await expect(arrow).toBeVisible({ timeout: 20000 });
+  await arrow.scrollIntoViewIfNeeded();
+  await arrow.focus();
+  const handle = await arrow.elementHandle();
+  for (let i = 0; i < 30 && (await handle!.getAttribute('data-state')) === 'shown'; i++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(450);
+  }
+  expect(await handle!.getAttribute('data-state'), 'the row reached its end').not.toBe('shown');
+  // Focused and absorbing: never aria-hidden while it holds focus.
+  expect(await handle!.getAttribute('aria-hidden')).toBeNull();
+  // After the window closes the arrow hides; focus moves to "Scroll left", not <body>.
+  await expect.poll(() => handle!.evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Scroll left');
+});

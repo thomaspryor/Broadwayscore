@@ -30,11 +30,21 @@ export default function ScrollRow({
   const [recentTap, setRecentTap] = useState<1 | -1 | null>(null);
   const recentTapRef = useRef<1 | -1 | null>(null);
   const graceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const leftBtn = useRef<HTMLButtonElement>(null);
+  const rightBtn = useRef<HTMLButtonElement>(null);
   const armGrace = useCallback((dir: 1 | -1) => {
     recentTapRef.current = dir;
     setRecentTap(dir);
     if (graceTimer.current) clearTimeout(graceTimer.current);
-    graceTimer.current = setTimeout(() => { recentTapRef.current = null; setRecentTap(null); }, SCROLL_ARROW_GRACE_MS);
+    graceTimer.current = setTimeout(() => {
+      // An absorbing arrow turns disabled when the window closes, which would
+      // drop a keyboard user's focus to the top of the page. Hand focus to
+      // the other arrow first (it can scroll back the way they came).
+      const [mine, other] = dir === 1 ? [rightBtn.current, leftBtn.current] : [leftBtn.current, rightBtn.current];
+      if (mine && document.activeElement === mine && mine.dataset.state === 'absorbing' && other?.dataset.state === 'shown') other.focus();
+      recentTapRef.current = null;
+      setRecentTap(null);
+    }, SCROLL_ARROW_GRACE_MS);
   }, []);
   useEffect(() => () => { if (graceTimer.current) clearTimeout(graceTimer.current); }, []);
 
@@ -85,6 +95,8 @@ export default function ScrollRow({
       disabled: state === 'hidden',
       tabIndex: state === 'shown' ? 0 : -1,
       'aria-hidden': state === 'hidden' ? true : undefined,
+      // Announced as unavailable while it only swallows taps.
+      'aria-disabled': state === 'absorbing' ? true : undefined,
       onClick: () => (state === 'shown' ? scrollByPage(dir) : armGrace(dir)),
       stateClass: state === 'shown' ? '' : state === 'absorbing' ? 'opacity-0 cursor-default' : 'invisible',
     };
@@ -100,11 +112,11 @@ export default function ScrollRow({
       <div ref={trackRef} className={className} {...trackProps}>
         {children}
       </div>
-      {/* Always mounted (hidden via invisible+disabled) so focus is not dropped at either end. */}
-      <button type="button" aria-label="Scroll left" disabled={left.disabled} tabIndex={left.tabIndex} aria-hidden={left['aria-hidden']} data-state={left.state} onClick={left.onClick} className={`${arrowBase} left-1 ${left.stateClass}`}>
+      {/* Always mounted (hidden via invisible+disabled); focus is handed to the other arrow before one hides (see armGrace). */}
+      <button type="button" aria-label="Scroll left" disabled={left.disabled} tabIndex={left.tabIndex} ref={leftBtn} aria-hidden={left['aria-hidden']} aria-disabled={left['aria-disabled']} data-state={left.state} onClick={left.onClick} className={`${arrowBase} left-1 ${left.stateClass}`}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
       </button>
-      <button type="button" aria-label="Scroll right" disabled={right.disabled} tabIndex={right.tabIndex} aria-hidden={right['aria-hidden']} data-state={right.state} onClick={right.onClick} className={`${arrowBase} right-1 ${right.stateClass}`}>
+      <button type="button" aria-label="Scroll right" disabled={right.disabled} tabIndex={right.tabIndex} ref={rightBtn} aria-hidden={right['aria-hidden']} aria-disabled={right['aria-disabled']} data-state={right.state} onClick={right.onClick} className={`${arrowBase} right-1 ${right.stateClass}`}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
       </button>
     </div>
