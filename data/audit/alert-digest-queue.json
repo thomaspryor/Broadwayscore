@@ -1909,5 +1909,36 @@
       }
     ],
     "queuedAt": "2026-12-09T07:17:35.316Z"
+  },
+  {
+    "conditionKey": "land:land/bro-5678-retro",
+    "title": "Landing blocked: resolve red on land/bro-5678-retro",
+    "description": "land.yml did not land land/bro-5678-retro: the resolve gate went red at 1ec06aba47. The branch ref was left in place and nothing was pushed to main. First failure: REFUSED: resolve: land/bro-5678-retro tip is 3f799bf4e5 (origin/land/bro-5678-retro), not the verified tip 1ec06aba47 — a newer push superseded this landing; nothing pushed (attempts 0, 1.9s) Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48244197189",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-5678-retro"
+      },
+      {
+        "name": "gate",
+        "value": "resolve"
+      },
+      {
+        "name": "tip",
+        "value": "1ec06aba47aca360809b82668505836b6c3d8266"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48244197189"
+      }
+    ],
+    "queuedAt": "2026-12-09T07:38:06.220Z"
   }
 ]
