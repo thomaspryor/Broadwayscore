@@ -99,3 +99,49 @@ test('open issues are read across pages, and a runaway list is refused rather th
   assert.deepEqual(two.map((i) => i.identifier), ['BRO-1', 'BRO-2']);
   await assert.rejects(fetchOpenIssues(async () => ({ issues: { nodes: [], pageInfo: { hasNextPage: true, endCursor: 'c' } } }), 'BRO'), /too many open issues/);
 });
+
+// BRO-9096: every row has a "Talk to Claude about this" target; the seed is set only when a session must be created.
+test('a fresh asking session is the talk link and needs no new session', () => {
+  const [row] = buildRows([decisionCard], { now: Date.parse('2026-11-05T00:00:00Z') });
+  assert.equal(row.talkUrl, 'https://claude.ai/code/session_01BBB');
+  assert.equal(row.talkKind, 'asker');
+  assert.equal(row.talkSeed, null);
+});
+
+test('no asker: fallback is a new-chat link and the row asks the sync to create a session', () => {
+  const [row] = buildRows([labelledCard]);
+  assert.equal(row.talkKind, 'new-chat');
+  assert.match(row.talkUrl, /^https:\/\/claude\.ai\/code\/new\?repo=/);
+  assert.match(row.talkSeed, /BRO-3/);
+  assert.doesNotMatch(row.talkSeed, /—/);
+});
+
+test('a talk session created earlier is reused, and a bad URL in the talks map is ignored', () => {
+  const good = 'https://claude.ai/code/session_01TALK';
+  assert.deepEqual(
+    (({ talkUrl, talkKind, talkSeed }) => ({ talkUrl, talkKind, talkSeed }))(buildRows([labelledCard], { talks: { 'BRO-3': good } })[0]),
+    { talkUrl: good, talkKind: 'session', talkSeed: null });
+  assert.equal(buildRows([labelledCard], { talks: { 'BRO-3': 'https://evil.example/x' } })[0].talkKind, 'new-chat');
+});
+
+// BRO-9096 R6: a card filed with the ask in its description (create --park) now links its asking session.
+const { withAskMarker } = require('./lib/owner-decision-session-link.js');
+const SESS = 'https://claude.ai/code/session_01ASKER';
+
+test('withAskMarker stamps a DECISION NEEDED text once, never a host-name ref, never a non-ask', () => {
+  const ask = 'Context.\n\nDECISION NEEDED: pick one\nDefault: A';
+  const stamped = withAskMarker(ask, SESS);
+  assert.match(stamped, /<!-- session: https:\/\/claude\.ai\/code\/session_01ASKER -->$/);
+  assert.equal(withAskMarker(stamped, 'https://claude.ai/code/session_01OTHER'), stamped);
+  assert.equal(withAskMarker(ask, 'a session on my-host'), ask);
+  assert.equal(withAskMarker('Plain notes', SESS), 'Plain notes');
+});
+
+test('an ask in the card description with a marker gives the row an asking session; no marker still gives none', () => {
+  const base = { identifier: 'BRO-7', title: 'Pick', url: 'u7', createdAt: '2026-11-04T00:00:00Z', labels: { nodes: [] }, comments: { nodes: [{ id: 'x', createdAt: '2026-11-04T01:00:00Z', body: 'Claimed by https://claude.ai/code/session_01ZZZ' }] } };
+  const now = Date.parse('2026-11-05T00:00:00Z');
+  const marked = { ...base, description: withAskMarker(decisionCard.description, SESS) };
+  const bare = { ...base, description: decisionCard.description };
+  assert.equal(buildRows([marked], { now })[0].talkUrl, SESS);
+  assert.equal(buildRows([bare], { now })[0].sessionUrl, null);
+});

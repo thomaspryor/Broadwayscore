@@ -1938,6 +1938,51 @@ if os.environ.get('CLEARCLOSE_GATE_DISABLE', '0') != '1':
     except Exception:
         pass  # fail-open — never let this gate crash the rest of the script
 
+# ─── Owner-ask plain-words check (OWNERASKPLAIN, BRO-9096) — ADVISORY ───────────
+# Owner, 2026-12-09: "BRO 3235 needs work" is not something they can act on. An ask the owner must act
+# on (DECISION NEEDED, or a non-empty "You need to:") must (1) name no bare card id inside the ask
+# lines and (2) carry a tappable claude.ai link somewhere in the message. Cloud sessions only; a
+# REPORT-BACK child is exempt (its reader is the parent, not the owner). Advisory first (CLAUDE.md
+# rule 19): prints one stderr line and records a card comment, never blocks.
+# OWNERASK_PLAIN_MODE=off silences it. Pure helper, exercised by tests/unit/owner-ask-plain.test.mjs.
+_OA_BRO_RE = re.compile(r'\bBRO[- ]?\d{2,6}\b', re.IGNORECASE)
+_OA_LINK_RE = re.compile(r'https://claude\.ai/\S+')
+_OA_VERDICT_RE = re.compile(r'^\W*(?:(?:NOT )?SAFE TO (?:EXIT|ARCHIVE)|KEEP OPEN|ACTION NEEDED FROM YOU)\b')
+
+def _owner_ask_plain_problems(msg):
+    """[] when the owner ask is plain and findable; else short problem strings. Messages that ask nothing return []."""
+    text = re.sub(r'```.*?```', '', msg or '', flags=re.DOTALL)
+    if not _owner_must_act(text):
+        return []
+    problems = []
+    ask_lines, in_block = [], False
+    for ln in text.splitlines():
+        st = ln.strip()
+        if _DECISION_LINE_RE.match(ln):
+            in_block = True
+        elif in_block and (not st or _OA_VERDICT_RE.match(st)):
+            in_block = False
+        if in_block:
+            ask_lines.append(st)
+        elif re.match(r'^\W*You need to:?\s*(.*)$', st, re.IGNORECASE) and _owner_must_act(st):
+            ask_lines.append(st)
+    ask_lines = [ln for ln in ask_lines if not _CC_TOKEN_RE.match(ln) and 'REPORT-BACK' not in ln]
+    bare = _OA_BRO_RE.search(re.sub(r'https?://\S+', ' ', '\n'.join(ask_lines)))
+    if bare:
+        problems.append('bare card id "%s" in the ask: say what it is in plain words' % bare.group(0))
+    if not _OA_LINK_RE.search(text):
+        problems.append('no claude.ai link in an ask the owner must act on (add this session\'s link so they can tap and answer)')
+    return problems
+
+if os.environ.get('OWNERASK_PLAIN_MODE', '') != 'off' and os.environ.get('CLAUDE_CODE_REMOTE') == 'true' and not any(_report_back_prompt):
+    try:
+        _oa_problems = _owner_ask_plain_problems(_last_msg)
+        if _oa_problems:
+            sys.stderr.write('   OWNERASKPLAIN (advisory): ' + '; '.join(_oa_problems) + '\n')
+            _stall_advisory_post('OWNERASKPLAIN', '; '.join(_oa_problems))
+    except Exception:
+        pass  # fail-open
+
 # ─── Cloud finish-line chain (BRO-4238 phase 2) ──────────────────────────────
 # Port of the Mac finish-line-gate's Gates 1 and 4 into the cloud Stop hook.
 # A SAFE TO EXIT claim after code edits needs (a) a review since those edits,

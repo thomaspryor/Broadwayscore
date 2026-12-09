@@ -22,12 +22,12 @@
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { TERMINAL_STATE_TYPES } = require('./lib/linear-state-types.js');
 const { findOwnerDecisions, askableOwnerDecisions } = require('./lib/owner-decision-notify.js');
-const { findAskingSessionUrl } = require('./lib/owner-decision-session-link.js');
+const { findAskingSessionUrl, resolveTalkUrl, talkSeedPrompt } = require('./lib/owner-decision-session-link.js');
 const { exitFlushed } = require('./lib/exit-flushed.js');
 const { holdReason } = require('./lib/owner-decision-quiet-period.js');
 const crypto = require('crypto');
 
-const USAGE = 'Usage: node scripts/call-sheet-rows.js [--json]';
+const USAGE = 'Usage: node scripts/call-sheet-rows.js [--json] [--talks talks.json]   (talks.json: {"BRO-N": session url} of talk sessions already created)';
 const MAX_PAGES = 40;
 const COMMENTS_PER_ISSUE = 100; // Linear pages comments newest first; a full card is re-read whole.
 
@@ -59,7 +59,7 @@ function revisionOf(d) {
  * decision already answered, cleared by an OWNER-CLEARED comment, or held as unclear is dropped;
  * one with a comment that may answer it is kept but flagged.
  */
-function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now() } = {}) {
+function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), talks = null } = {}) {
   const byId = new Map((issues || []).filter((i) => i && i.identifier).map((i) => [i.identifier, i]));
   const rows = [];
   for (const d of askableOwnerDecisions(issues, { secret, now })) {
@@ -67,6 +67,8 @@ function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Da
     const hold = holdReason(issue, d, { secret, now });
     const comments = (issue.comments && issue.comments.nodes) || [];
     const card = d.card || {};
+    const sessionUrl = findAskingSessionUrl(comments, { now, description: issue.description, descriptionAt: issue.createdAt });
+    const talk = resolveTalkUrl({ card: d.identifier, sessionUrl, question: card.question || d.question, title: d.title }, { talks });
     rows.push({
       id: rowId(d.identifier),
       card: d.identifier,
@@ -77,7 +79,11 @@ function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Da
       recommendation: card.recommendation || null,
       defaultLine: card.defaultLine || null,
       cardUrl: d.url || issue.url || null,
-      sessionUrl: findAskingSessionUrl(comments, { now }),
+      sessionUrl,
+      // BRO-9096: the page's "Talk to Claude about this" target; talkSeed is set when the sync should create a session.
+      talkUrl: talk.talkUrl,
+      talkKind: talk.talkKind,
+      talkSeed: talk.needsSession ? talkSeedPrompt(d.identifier, card.question || d.question || d.title) : null,
       actionLink: d.actionLink || null,
       priority: d.priority,
       createdAt: d.createdAt,
@@ -123,7 +129,12 @@ async function main(argv = process.argv.slice(2)) {
     console.error(`[call-sheet-rows] could not read Linear: ${err.message}`);
     return 3;
   }
-  const rows = buildRows(issues);
+  const talksArg = argv.indexOf('--talks');
+  let talks = null;
+  if (talksArg >= 0 && argv[talksArg + 1]) {
+    try { talks = JSON.parse(require('fs').readFileSync(argv[talksArg + 1], 'utf8')); } catch (err) { console.error(`[call-sheet-rows] ignoring unreadable --talks file: ${err.message}`); }
+  }
+  const rows = buildRows(issues, { talks });
   // A zero-row JSON run still says how many open cards it read, so "nothing waiting" is distinguishable from a broken filter.
   console.error(`[call-sheet-rows] ${rows.length} row(s) from ${issues.length} open card(s)`);
   if (argv.includes('--json')) { console.log(JSON.stringify(rows, null, 1)); return 0; }

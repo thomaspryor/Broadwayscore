@@ -981,7 +981,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   try {
     const result = await createLinearIssueFn({
       title,
-      description: notes,
+      description: require('./lib/owner-decision-session-link.js').withAskMarker(notes, require('./lib/linear-session-reporting.js').claimSessionRef()),
       dispatch: args.dispatch,
       park: args.park,
       self: args.self,

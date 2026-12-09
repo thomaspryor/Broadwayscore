@@ -30,7 +30,15 @@ const DECISION_BLOCK_RE = /^\s*(?:<!--.*?-->\s*)*[#*\s]*DECISION NEEDED:/i;
  */
 function findAskingSessionUrl(comments = [], opts = {}) {
   const nowMs = opts.now != null ? new Date(opts.now).getTime() : Date.now();
-  const sorted = [...comments].filter((c) => c && c.body).sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  // BRO-9096: cards filed with `create --park` carry the ask in the DESCRIPTION, so a comments-only lookup found
+  // a session for 0 of 29 open asks. The description counts as the oldest ask when it holds a DECISION NEEDED
+  // line and a session marker (create now stamps one); a later DECISION NEEDED comment still replaces it.
+  const all = [...comments];
+  const desc = typeof opts.description === 'string' ? opts.description : '';
+  const dm = /^[#*\s>-]*DECISION NEEDED:[^\n]*/im.exec(desc);
+  const dMarker = /<!-- session: .+? -->/.exec(desc);
+  if (dm && dMarker) all.push({ body: `${desc.slice(dm.index)}\n${dMarker[0]}`, createdAt: opts.descriptionAt || '' });
+  const sorted = all.filter((c) => c && c.body).sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
   // The latest DECISION NEEDED comment is the live ask: if it has no session marker, an older ask's session is not its.
   let latest = null;
   for (const c of sorted) {
@@ -53,7 +61,7 @@ function isSessionUrl(url) { return typeof url === 'string' && SESSION_URL_STRIC
 /** Session URL for an issue shaped like the digest's rows (comments.nodes), or null. */
 function askingSessionUrlOfIssue(issue, opts = {}) {
   // Fail soft: a bad comment shape must cost the owner one link, never the whole digest section.
-  try { return findAskingSessionUrl(((issue && issue.comments && issue.comments.nodes) || []), opts); } catch { return null; }
+  try { return findAskingSessionUrl(((issue && issue.comments && issue.comments.nodes) || []), { description: issue && issue.description, descriptionAt: issue && issue.createdAt, ...opts }); } catch { return null; }
 }
 
 // BRO-9074: the new-chat link builder lives in src/lib so the site's answer pages use the same one.
@@ -70,4 +78,47 @@ function chatUrlFor(item) {
   return newChatUrl(id, item.headline || item.question || item.title);
 }
 
-module.exports = { ASKING_SESSION_MAX_AGE_MS, findAskingSessionUrl, sessionUrlOf, isSessionUrl, askingSessionUrlOfIssue, newChatUrl, isChatUrl, chatUrlFor, chatPrompt, CHAT_REPO };
+// BRO-9096: every Call Sheet item gets a "Talk to Claude about this" link. A fresh asking session wins;
+// otherwise the sync creates one session per card, seeded with the card, and records its URL.
+/**
+ * BRO-9096 (R6): text that holds a DECISION NEEDED line gets this session's `<!-- session: URL -->` marker
+ * appended when it has none, so the Call Sheet and the emails can link the asking session. Pure; only a real
+ * claude.ai/code/session_* ref counts (never the host-name fallback).
+ */
+function withAskMarker(text, sessionRef) {
+  const t = String(text || '');
+  if (!/^[#*\s>-]*DECISION NEEDED:/im.test(t) || /<!-- session: .+? -->/.test(t) || !isSessionUrl(sessionRef)) return t;
+  return `${t.replace(/\s+$/, '')}\n\n<!-- session: ${sessionRef} -->`;
+}
+
+const TALK_SESSION_MAX_AGE_MS = ASKING_SESSION_MAX_AGE_MS;
+const CARD_ID_STRICT = /^BRO-\d{1,6}$/;
+
+/** Opening message for a talk session the Call Sheet sync creates for card `identifier`. Plain English asked for. */
+function talkSeedPrompt(identifier, headline = '') {
+  const id = String(identifier || '').trim();
+  const t = Array.from(String(headline || '').replace(/\s+/g, ' ').trim()).slice(0, 200).join('');
+  return `The owner opened ${id}${t ? ` ("${t}")` : ''} from their Call Sheet and will talk to you here. `
+    + `Read that Linear card and its comments as they stand now. Your first reply, short enough for a phone, in plain English with no card numbers: `
+    + `what it needs from them, each option with its upside and downside, your recommendation, and what happens if they do nothing. `
+    + `Then wait for them and answer their questions. When they pick, record it with scripts/record-owner-answer.js, tell them it was saved (or plainly what is still blocked), and carry it out. `
+    + `If the card turns out to be one Claude should decide (not money, irreversible, a real-person email, public, product taste or their own accounts), decide it, record it on the card and tell them.`;
+}
+
+/**
+ * Where "Talk to Claude about this" points for a Call Sheet row. Pure.
+ *   { talkUrl, talkKind: 'asker' }       the live session that asked (fresh, from findAskingSessionUrl)
+ *   { talkUrl, talkKind: 'session' }     a session the sync created earlier (opts.talks[card], must pass isSessionUrl)
+ *   { talkUrl, talkKind: 'new-chat' }    fallback: a new chat link with the card typed in
+ * `needsSession` is true when the sync should create a session (no asker, no earlier talk session).
+ */
+function resolveTalkUrl(row, opts = {}) {
+  const card = row && row.card;
+  if (row && isSessionUrl(row.sessionUrl)) return { talkUrl: row.sessionUrl, talkKind: 'asker', needsSession: false };
+  const made = opts.talks && card ? opts.talks[card] : null;
+  if (isSessionUrl(made)) return { talkUrl: made, talkKind: 'session', needsSession: false };
+  const url = CARD_ID_STRICT.test(String(card || '')) ? newChatUrl(card, (row && (row.question || row.title)) || '') : null;
+  return { talkUrl: url, talkKind: url ? 'new-chat' : null, needsSession: Boolean(url) };
+}
+
+module.exports = { withAskMarker, TALK_SESSION_MAX_AGE_MS, talkSeedPrompt, resolveTalkUrl, ASKING_SESSION_MAX_AGE_MS, findAskingSessionUrl, sessionUrlOf, isSessionUrl, askingSessionUrlOfIssue, newChatUrl, isChatUrl, chatUrlFor, chatPrompt, CHAT_REPO };
