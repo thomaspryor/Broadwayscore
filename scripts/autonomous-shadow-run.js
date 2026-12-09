@@ -47,6 +47,9 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { triageCard, decide } = require('./lib/autonomous-triage-core.js');
+// BRO-9102: autonomous-triage.js used to load .env as a side effect of this require, before MODEL
+// below reads AUTONOMOUS_TRIAGE_MODEL. Load it here (as a script only) to keep that order.
+if (require.main === module) require('./lib/load-env').loadEnv();
 const { loadSharedTaskState } = require('./autonomous-triage.js');
 const { computeContentHash, loadParkOverrides } = require('./lib/attempt-memory.js');
 const { isCardEligible } = require('./lib/autonomous-eligibility.js');

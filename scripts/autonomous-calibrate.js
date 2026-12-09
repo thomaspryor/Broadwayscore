@@ -21,9 +21,10 @@
 const fs = require('fs');
 const path = require('path');
 const { triageCard, decide } = require('./lib/autonomous-triage-core.js');
-// BRO-9102: autonomous-triage.js no longer loads .env on require; callSonnet needs ANTHROPIC_API_KEY.
-if (require.main === module) require('./lib/load-env').loadEnv();
 const { callSonnet } = require('./autonomous-triage.js');
+// BRO-9102: autonomous-triage.js no longer loads .env on require; callSonnet reads ANTHROPIC_API_KEY
+// at call time. Loaded AFTER the triage require so its MODEL constant resolves as the triage CLI's does.
+if (require.main === module) require('./lib/load-env').loadEnv();
 const { DENY_TAGS, EXCLUDED_CATEGORIES } = require('./lib/autonomous-eligibility.js');
 
 const FIXTURE = path.join(__dirname, '..', 'tests', 'fixtures', 'triage-calibration.json');

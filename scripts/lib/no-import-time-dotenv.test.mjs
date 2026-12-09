@@ -9,7 +9,7 @@
 // `if (require.main === module) { ... }` instead. BASELINE lists the offenders
 // that existed when this guard landed (their tests pass on the Mac); it may only
 // shrink.
-// Guard 2 (runtime): requiring the modules fixed here leaves process.env as it was.
+// Guard 2 (runtime): requiring the modules fixed here never stats or reads a .env file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // Column-0 loader: the inline preamble loop, or a bare/required loadEnv() call.
-const LOADER = /^(for \(const envPath of|(require\(['"][./]*(lib\/)?load-env(\.js)?['"]\)\.)?loadEnv\()/m;
+const LOADER = /^(for \(const envPath of|(require\(['"][./]*(lib\/)?load-env(\.js)?['"]\)\.)?loadEnv\(|loadDotEnv\()/m;
 
 const BASELINE = new Set([
   'scripts/linear-import-corpus.js',
@@ -71,6 +71,7 @@ export function importTimeEnvLoadersImportedByTests(root = ROOT) {
 test('LOADER spots an unguarded .env preamble and ignores a guarded one', () => {
   assert.match("const x = 1;\nfor (const envPath of [a, b]) {\n}\n", LOADER);
   assert.match("require('./lib/load-env').loadEnv();\n", LOADER);
+  assert.match("function loadDotEnv() {}\nloadDotEnv();\n", LOADER);
   assert.doesNotMatch("if (require.main === module) {\n  for (const envPath of [a, b]) {\n  }\n}\n", LOADER);
   assert.doesNotMatch("if (require.main === module) require('./lib/load-env').loadEnv();\n", LOADER);
 });
@@ -83,10 +84,24 @@ test('no new test-imported module loads .env at require time (BRO-9102 ratchet)'
   assert.deepEqual(stale, [], `fixed or no longer test-imported; remove from BASELINE: ${stale.join(', ')}`);
 });
 
-test('requiring the BRO-9102 modules leaves process.env unchanged', () => {
-  const before = JSON.stringify(Object.keys(process.env).sort());
-  for (const m of ['send-morning-digest.js', 'autonomous-triage.js', 'autonomous-run.js', 'autonomous-shadow-run.js', 'enrich-card-acceptance.js']) {
-    require(path.join(ROOT, 'scripts', m));
+// Runs the same in CI (no .env) as on the Mac: any attempt to stat or read a .env file while the
+// module loads fails the test, so a reverted guard is caught without a real secrets file.
+test('requiring the BRO-9102 modules never touches a .env file', () => {
+  const touched = [];
+  const isEnv = (p) => typeof p === 'string' && path.basename(p) === '.env';
+  const origExists = fs.existsSync;
+  const origRead = fs.readFileSync;
+  fs.existsSync = function (p, ...rest) { if (isEnv(p)) touched.push(p); return origExists.call(this, p, ...rest); };
+  fs.readFileSync = function (p, ...rest) { if (isEnv(p)) touched.push(p); return origRead.call(this, p, ...rest); };
+  try {
+    for (const m of ['send-morning-digest.js', 'autonomous-triage.js', 'autonomous-run.js', 'autonomous-shadow-run.js', 'enrich-card-acceptance.js']) {
+      const file = path.join(ROOT, 'scripts', m);
+      delete require.cache[require.resolve(file)];
+      require(file);
+      assert.deepEqual(touched, [], `${m} read .env on require: ${touched.join(', ')}`);
+    }
+  } finally {
+    fs.existsSync = origExists;
+    fs.readFileSync = origRead;
   }
-  assert.equal(JSON.stringify(Object.keys(process.env).sort()), before);
 });
