@@ -503,6 +503,17 @@ function hardCutExcerpt(text, limit = EXCERPT_MAX_LENGTH) {
   return (sp > limit / 2 ? head.slice(0, sp) : head).replace(/[\s,;:\u2013\u2014-]+$/, '') + '...';
 }
 
+/**
+ * BRO-9064: a closing curly quote (\u201d) typed where an opening one belongs. NYT, EW and a few others ship
+ * \u201dThe Graduate,\u201d with both marks closing, and the pull quote then reads as starting inside a quotation.
+ * A \u201d with nothing before it (or whitespace or an opening bracket) and a letter, digit or quote mark after it
+ * cannot close anything, so it is turned into \u201c. A \u201d after a letter or punctuation is untouched.
+ */
+function repairStrayOpeningQuotes(text) {
+  if (!text) return text;
+  return text.replace(/(^|[\s(\[\u2014\u2013])\u201d(?=[A-Za-z0-9\u2018'\u201c])/g, '$1\u201c');
+}
+
 function normalizeQuoteWrapping(text) {
   if (!text) return text;
   let result = text.trim();
@@ -1640,6 +1651,7 @@ module.exports = {
   isGenericQuote,
   trimToCompleteSentence,
   normalizeQuoteWrapping,
+  repairStrayOpeningQuotes,
   cleanExcerpt,
   EXCERPT_MAX_LENGTH,
   truncateAtSentenceBoundary,

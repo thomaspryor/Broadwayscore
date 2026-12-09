@@ -99,7 +99,8 @@ const { shouldFillDefaultCritic } = require('./lib/critic-fill-rules');
 const { extractBylineFromText, otherNamedCriticAtOutlet, printedBylineOverride } = require('./lib/byline-from-text');
 const { isPlaceholderByline } = require('./lib/placeholder-byline');
 const { isBylineAttestedInText } = require('./lib/byline-attestation');
-const { normalizeThumb, normalizePublishDate, fixMojibake, fixMissingPeriods, isJunkExcerpt, isGenericQuote, trimToCompleteSentence, normalizeQuoteWrapping, cleanExcerpt, truncateAtSentenceBoundary, isOverlongExcerpt, hardCutExcerpt, isContentVerificationActive, getBestScore: _getBestScoreCore, scoreToBucket, scoreToThumb, extractDateFromUrl, compareFilesForDedupPriority, applyScoreRelevantMigrations, SCORE_SOURCE_LABELS } = require('./lib/rebuild-helpers');
+const { startsInsideQuotationShipped } = require('./lib/pull-quote-starts-inside-quotation');
+const { repairStrayOpeningQuotes, normalizeThumb, normalizePublishDate, fixMojibake, fixMissingPeriods, isJunkExcerpt, isGenericQuote, trimToCompleteSentence, normalizeQuoteWrapping, cleanExcerpt, truncateAtSentenceBoundary, isOverlongExcerpt, hardCutExcerpt, isContentVerificationActive, getBestScore: _getBestScoreCore, scoreToBucket, scoreToThumb, extractDateFromUrl, compareFilesForDedupPriority, applyScoreRelevantMigrations, SCORE_SOURCE_LABELS } = require('./lib/rebuild-helpers');
 const { normalizeCriticName } = require('./lib/byline-normalization');
 const { recoverDisplayBylinesForShow, resolveCriticName, nameFromPlaceholderSlug } = require('./lib/byline-recovery');
 const { canonicalReviewUrl } = require('./lib/review-url-clusters'); // BRO-9049
@@ -956,6 +957,13 @@ function selectBestExcerpt(data, showTitle) {
       deferred.push({ rank, excerpt: hardCutExcerpt(excerpt), reason: 'lowercase-fragment', source });
       return null;
     }
+    // BRO-9064: a candidate that opens inside a quotation ("... back?\u201d That's one of the questions ...") is a cut
+    // sentence, not a quote. Stray closing marks typed as openers are repaired first; what still starts inside is deferred (a last resort, never a first choice).
+    excerpt = repairStrayOpeningQuotes(excerpt);
+    if (startsInsideQuotationShipped(excerpt)) {
+      deferred.push({ rank, excerpt: hardCutExcerpt(excerpt), reason: 'starts-inside-quotation', source });
+      return null;
+    }
 
     // Layer 1: Internal-note guard — reject editorial notes that leaked into excerpt fields.
     if (isInternalNote(excerpt)) {
@@ -1483,7 +1491,7 @@ function pullQuoteMigrationPrelude(rec) {
 /** The post-selection rejections, shared by the full and the settled path of finalizePullQuote. */
 function finishPullQuote(raw) {
   if (raw && isJunkExcerpt(raw)) return null;
-  const quote = normalizeQuoteWrapping(raw && decodeHtmlEntities(raw));
+  const quote = normalizeQuoteWrapping(repairStrayOpeningQuotes(raw && decodeHtmlEntities(raw))); // BRO-9064
   // Reject quotes ending with broken contractions (truncated at HTML entity boundaries)
   if (quote && /(^|\s)(he|she|it|we|they|who|wasn|wouldn|couldn|didn|don|isn|aren|won|haven|hasn|shouldn|mustn|weren|hadn|I)['\u2019]$/.test(quote)) {
     return null;
