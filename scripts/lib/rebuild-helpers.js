@@ -527,6 +527,8 @@ function quoteMarksBalanced(inner) {
     if (ch === '\u201c') curly++;
     else if (ch === '\u201d') { if (--curly < 0) return false; }
     else if (ch === '"') {
+      // An inch mark (6" tall) is not a quotation mark.
+      if (i > 0 && /\d/.test(inner[i - 1])) continue;
       const closing = i > 0 && !/\s/.test(inner[i - 1]) && (i === inner.length - 1 || /[\s.,;:!?)\]\u2013\u2014\u2019'-]/.test(inner[i + 1]));
       if (closing) { if (--straight < 0) return false; } else straight++;
     }

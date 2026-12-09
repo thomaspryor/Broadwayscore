@@ -197,12 +197,12 @@ test('classifyBadQuote flags a quote that starts inside a quotation', () => {
     classifyBadQuote('13” and “High School Musical.” The cast is terrific throughout the evening.', {}),
     'starts-inside-quotation',
   );
-  assert.notEqual(
+  assert.equal(
     classifyBadQuote('The cast of “13” is terrific throughout this charming evening.', {}),
-    'starts-inside-quotation',
+    null,
   );
-  assert.notEqual(
+  assert.equal(
     classifyBadQuote('A charming, funny evening that earns every one of its laughs.', {}),
-    'starts-inside-quotation',
+    null,
   );
 });

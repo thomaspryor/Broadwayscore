@@ -566,6 +566,8 @@ describe('normalizeQuoteWrapping', () => {
   test('still strips a wrapping quote around a nested quotation', () => {
     assert.strictEqual(normalizeQuoteWrapping('\u201cHe said \u201chi\u201d to me\u201d'), 'He said \u201chi\u201d to me');
     assert.strictEqual(normalizeQuoteWrapping('"He said "hi" to me"'), 'He said "hi" to me');
+    assert.strictEqual(normalizeQuoteWrapping('"He\u2019s 6" tall and funny"'), 'He\u2019s 6" tall and funny');
+    assert.strictEqual(normalizeQuoteWrapping('\u201cHe said "hi" to me\u201d'), 'He said "hi" to me');
   });
 
   test('empty inner text keeps the old result', () => {
