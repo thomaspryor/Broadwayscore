@@ -2730,7 +2730,7 @@ function checkScheduledFailureStreak() {
     return [{ name: NAME, status: 'warn', message: 'Skipped: GitHub API headroom low' }];
   }
   return [runCheck(NAME, () => {
-    const { isScheduledWorkflow, parseExemptEntries, classifyAlertPaths, consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, extractCrons } = require('./lib/cron-coverage');
+    const { isScheduledWorkflow, parseExemptEntries, classifyAlertPaths, consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, extractCrons, partitionDisabledWorkflows } = require('./lib/cron-coverage');
     const wfDir = path.join(__dirname, '..', '.github', 'workflows');
     const exemptFile = path.join(__dirname, '..', '.cron-health-exempt.txt');
     const paging = new Set([...fs.readFileSync(path.join(wfDir, 'check-cron-health.yml'), 'utf8')
@@ -2742,6 +2742,7 @@ function checkScheduledFailureStreak() {
       parseExemptEntries(fs.existsSync(exemptFile) ? fs.readFileSync(exemptFile, 'utf8') : ''));
     const failing = [], errors = [];
     let checked = 0;
+    const suppressed = [];
     for (const [wf, p] of paths) {
       // 'none' (liveness opt-out) still counts: a red job is not a quiet one.
       // 'digest' workflows already surface a red run as `Cron failed:` (fix-now).
@@ -2752,12 +2753,20 @@ function checkScheduledFailureStreak() {
         const n = failureStreakThreshold(extractCrons(fs.readFileSync(path.join(wfDir, wf), 'utf8')));
         const v = consecutiveFailureVerdict(raw ? JSON.parse(raw) : [], n, n === 2 ? WEEKLY_MIN_SPAN_HOURS : 0);
         checked++;
+        if (v.failing) {
+          // BRO-8432: a workflow switched off on purpose stops producing runs, so its old red streak never clears.
+          // Looked up only for the few that look red (not every scheduled workflow); a failed lookup keeps it live.
+          const { disabled } = partitionDisabledWorkflows([wf], (w) => cachedShell(
+            runCacheKey(`wfstate:${w}`), `gh api "repos/${GH_REPO_PLACEHOLDER}/actions/workflows/${w}" --jq .state`));
+          if (disabled.length) { suppressed.push(wf); continue; }
+        }
         if (v.failing) failing.push(`${wf} (${v.streak}+ in a row, last ${v.lastFailureAt ? v.lastFailureAt.slice(0, 10) : '?'})`);
       } catch (err) {
         errors.push(`${wf}: ${String(err.message).substring(0, 60)}`);
       }
     }
-    const lookups = errors.length ? ` ${errors.length} lookup(s) failed: ${errors.slice(0, 3).join('; ')}.` : '';
+    const off = suppressed.length ? ` ${suppressed.length} disabled on purpose, skipped: ${suppressed.slice(0, 5).join(', ')}.` : '';
+    const lookups = off + (errors.length ? ` ${errors.length} lookup(s) failed: ${errors.slice(0, 3).join('; ')}.` : '');
     if (failing.length) {
       return { name: NAME, status: 'warn', message: `${failing.length} of ${checked} scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): ${failing.slice(0, 10).join('; ')}${failing.length > 10 ? `; +${failing.length - 10} more` : ''}.${lookups}`,
         hint: 'Fix the root cause, or remove its schedule and say why in the workflow header. A job that is red on every run is dead, not flaky.' };

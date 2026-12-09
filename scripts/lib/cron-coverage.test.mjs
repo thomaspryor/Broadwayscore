@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const {
   isScheduledWorkflow, parseExemptList, findUncoveredScheduled, findStaleExempt,
   parseExemptEntries, findUnjustifiedExempt, findFalseDigestClaims, findDigestDrift,
-  worstGapHours, extractCrons, classifyAlertPaths, livenessVerdict, consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS,
+  worstGapHours, extractCrons, classifyAlertPaths, livenessVerdict, consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, partitionDisabledWorkflows,
 } = require('./cron-coverage.js');
 const { DIGEST_CRONS, DIGEST_ONLY } = require('./health-digest-crons.js');
 const fs = require('node:fs');
@@ -246,4 +246,22 @@ test('findJobLevelKillSwitches flags a job-level vars.*_DISABLED gate, not step-
   const otherIf = "jobs:\n  a:\n    if: github.event_name == 'schedule'\n    runs-on: x\n    steps: []\n";
   assert.deepEqual(findJobLevelKillSwitches(otherIf), []);
   assert.deepEqual(findJobLevelKillSwitches(''), []);
+});
+
+test('partitionDisabledWorkflows (BRO-8432): disabled_manually is set aside, a failed lookup stays live', () => {
+  const states = { 'a.yml': 'active', 'b.yml': 'disabled_manually', 'c.yml': 'disabled_inactivity' };
+  const stateOf = (wf) => { if (wf === 'd.yml') throw new Error('rate limited'); return states[wf] ?? null; };
+  const { live, disabled } = partitionDisabledWorkflows(['a.yml', 'b.yml', 'c.yml', 'd.yml', 'e.yml'], stateOf);
+  assert.deepEqual(disabled, ['b.yml']);
+  assert.deepEqual(live, ['a.yml', 'c.yml', 'd.yml', 'e.yml']);
+});
+
+test('checkScheduledFailureStreak (BRO-8432): state lookup is lazy (only for red workflows) and suppressed ones are named', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../health-check.js', import.meta.url), 'utf8');
+  const fn = src.slice(src.indexOf('function checkScheduledFailureStreak'), src.indexOf('// --- Category I: Secrets Health'));
+  const lookup = fn.indexOf('partitionDisabledWorkflows([wf]');
+  assert.ok(lookup > fn.indexOf('if (v.failing) {'), 'state lookup must sit inside the failing branch, not run for every workflow');
+  assert.ok(!fn.includes('[...paths.keys()]'), 'no up-front sweep over every scheduled workflow');
+  assert.match(fn, /disabled on purpose, skipped/);
 });
