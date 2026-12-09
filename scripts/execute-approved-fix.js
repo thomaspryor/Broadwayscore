@@ -573,6 +573,8 @@ async function main() {
   const planFile = path.join(ROOT, 'data/pending-fixes', `${issueNumber}.json`);
   if (!fs.existsSync(planFile)) {
     console.error(`Plan file not found: ${planFile}`);
+    const sib = require('./lib/plan-resolution').findPlanIssueById(path.join(ROOT, 'data/pending-fixes'), issueNumber, process.env.PLAN_ID || null);
+    if (sib) console.error(`plan_id ${process.env.PLAN_ID} belongs to data/pending-fixes/${sib}.json: re-dispatch with issue_number=${sib}.`);
     output('result', 'error');
     return;
   }

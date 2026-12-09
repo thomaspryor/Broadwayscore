@@ -31,13 +31,16 @@ function findPlanIssueById(dir, issue, planId) {
   return null;
 }
 
-/** The refusal text for a plan_id that does not match the loaded plan. */
+/** The refusal text for a plan_id that does not match the loaded plan (planData null: <issue>.json does not exist). */
 function planMismatchMessage({ expectedPlanId, planData, issue, dir }) {
   const sibling = findPlanIssueById(dir, issue, expectedPlanId);
-  const base = `Plan ID mismatch: link carries ${expectedPlanId || '(none)'}, ` +
-    `current plan is ${planData.planId || '(unversioned)'} — the plan was regenerated after this link was issued.`;
-  if (sibling) return `${base} That plan_id is held by data/pending-fixes/${sibling}.json: re-dispatch with issue_number=${sibling}. Refusing to execute.`;
-  return `${base} Refusing to execute.`;
+  if (sibling) {
+    return `Plan ID mismatch: link carries ${expectedPlanId}, which belongs to data/pending-fixes/${sibling}.json, not ${issue}.json. ` +
+      `Re-dispatch with issue_number=${sibling} (same plan_id and mode). Refusing to execute.`;
+  }
+  return `Plan ID mismatch: link carries ${expectedPlanId || '(none)'}, ` +
+    `current plan is ${(planData && planData.planId) || '(unversioned)'} — the plan was ` +
+    `regenerated after this link was issued. Refusing to execute.`;
 }
 
 module.exports = { findPlanIssueById, planMismatchMessage, planFamily };
