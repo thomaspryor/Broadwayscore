@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads the pending-fix plan file under data/pending-fixes/, which the apply workflow rewrites after it runs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
