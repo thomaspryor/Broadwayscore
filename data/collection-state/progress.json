@@ -1,17 +1,46 @@
 {
   "processed": [
-    "a-christmas-carol-off-broadway-2026/thereviewshub--unknown.json"
+    "a-christmas-carol-off-broadway-2026/thereviewshub--unknown.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json"
   ],
-  "failed": [],
+  "failed": [
+    "the-conversation-off-broadway-2026/nytimes--new-york-times-games.json",
+    "the-conversation-off-broadway-2026/theconversation--andrea-hanke.json",
+    "the-conversation-off-broadway-2026/theconversation--derek-wilding.json",
+    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
+    "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json",
+    "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "a-christmas-carol-off-broadway-2026/thereviewshub--unknown.json"
+      "a-christmas-carol-off-broadway-2026/thereviewshub--unknown.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+      "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json"
     ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [
@@ -20,6 +49,18 @@
     "archive": []
   },
   "startTime": "2026-12-09T12:32:15.916Z",
-  "lastProcessed": "a-christmas-carol-off-broadway-2026/thereviewshub--unknown.json",
-  "log": []
+  "lastProcessed": "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+  "log": [
+    {
+      "t": "2026-12-09T13:01:23.268Z",
+      "event": "bb-session",
+      "session": "2ae279f7",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-09T13:01:24.048Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
