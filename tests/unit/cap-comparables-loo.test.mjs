@@ -24,3 +24,15 @@ test('leave-one-out estimates ignore the held-out record and exclude nonprofit c
   assert.equal(estimate().value, EXPECTED);
   assert.equal(estimate().n, 3);
 });
+
+// BRO-5869 ship-check: with splitRevival off the narrow window still wins before the widest one.
+import { createRequire as _cr } from 'node:module';
+{
+  const { capitalizationComparable } = _cr(import.meta.url)('../../scripts/lib/cap-comparables');
+  const d = (year, capitalization, isRevival) => ({ type: 'musical', year, capitalization, isRevival, comm: `${year}-${capitalization}` });
+  const pool = [d(2020, 10, true), d(2020, 10, false), d(2020, 10, true), d(2015, 1000, false), d(2015, 1000, false)];
+  const base = { windows: [2, 4], minSample: 3, quantile: 0.5, growth: 0 };
+  const off = capitalizationComparable(pool, 2020, 'musical', null, { ...base, splitRevival: false });
+  assert.equal(off.value, 10, 'narrow window (3 shows within 2 seasons) must be used, not the widest');
+  assert.equal(off.n, 3);
+}
