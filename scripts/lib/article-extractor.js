@@ -1765,7 +1765,8 @@ function entitySelfUrls(entity) {
 function extractPublishDate(html, url, { strictMetadata = false } = {}) {
   if (!html || typeof html !== 'string') return null;
   // BRO-7565: the page's own local-offset stamps, so a UTC stamp lands on the day the page prints.
-  const twins = { twins: pageOffsetStamps(html) };
+  let stamps = null;
+  const twins = { get twins() { return stamps || (stamps = pageOffsetStamps(html)); } }; // lazy: only a UTC stamp needs it
 
   // 1. OpenGraph published_time — page-level, never a related article.
   const og = normalizeDate((html.match(/<meta[^>]+property=["']article:published_time["'][^>]+content=["']([^"']+)["']/i)

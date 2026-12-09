@@ -101,3 +101,16 @@ test('BRO-7565: a visible page timestamp is used before any archive or listing g
   assert.equal(r.dateSource, 'html-page');
   assert.equal(r.from, 'page');
 });
+
+test('BRO-7565: the visible-page step refuses a first <time> on a page with several dates', () => {
+  const html = `<html><body><article><p>${'Review text without any byline date. '.repeat(12)}</p></article>
+    <aside><time datetime="2026-10-02T19:00:00-04:00">Oct 2</time><time datetime="2026-10-09T19:00:00-04:00">Oct 9</time></aside></body></html>`;
+  const r = resolveIngestPublishDate({ html, url: 'https://example.com/review-of-a-show/', text: 'short' });
+  assert.equal(r.publishDate, null);
+});
+
+test('BRO-7565: a visible page date that contradicts the URL date path is refused', () => {
+  const html = `<html><body><article><p>By Julia Kinion</p><p>Nov. 23, 2026 1:41 p.m.</p><p>${'Review text. '.repeat(20)}</p></article></body></html>`;
+  const r = resolveIngestPublishDate({ html, url: 'https://dailybruin.com/2026/11/21/theater-review-purpose/', text: 'short' });
+  assert.equal(r.publishDate, null);
+});

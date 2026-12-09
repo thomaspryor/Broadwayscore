@@ -82,6 +82,17 @@ function headlineVenueDate(html, { showTitle = null, showVenue = null, showOpeni
   return String(showOpeningDate).slice(0, 10);
 }
 
+const PAGE_SCOPED_METHODS = new Set(['meta', 'html-dateline-element', 'html-dateline-timestamp', 'html-dateline-byline', 'html-dateline-label']);
+/** BRO-7565: a page-scoped visible/meta date that does not contradict the URL's date path, or null. */
+function visiblePageDate(html, url) {
+  const r = require('./html-publish-date').extractPublishDateDetailed(html, url);
+  if (!r || !PAGE_SCOPED_METHODS.has(r.method)) return null;
+  if (r.date < '2000-01-01' || r.date > new Date().toISOString().slice(0, 10)) return null;
+  const u = url ? extractDateFromUrl(url) : null;
+  const urlDate = u && typeof u === 'object' ? u.date : u;
+  return urlDate && urlDate !== r.date ? null : r.date;
+}
+
 function resolveIngestPublishDate({ publishDateArg = null, html = null, url, text = null, stagePublishDate = null, showOpeningDate = null, showTitle = null, showVenue = null, otherVenues = [] } = {}) {
   if (publishDateArg) return { publishDate: publishDateArg, dateSource: null, from: 'arg' };
   const page = html ? extractPublishDate(html, url) : null;
@@ -92,13 +103,6 @@ function resolveIngestPublishDate({ publishDateArg = null, html = null, url, tex
     ? { publishDate: null, reason: 'no-body-date' }
     : bodyPublishDateFallback({ textDate: extractDateFromText(text), urlDate: url ? extractDateFromUrl(url) : null });
   if (fallback.publishDate) return { publishDate: fallback.publishDate, dateSource: fallback.dateSource, from: 'text' };
-  // BRO-7565: the page's own visible dateline/timestamp (the reader the other ingest writers use, BRO-7149)
-  // before any listing, venue or archive-capture guess. Daily Bruin prints only a visible stamp next to an
-  // ambiguous JSON-LD, so the scoped reader abstained and ingest stored the Wayback capture day instead.
-  if (html && fallback.reason !== 'body-url-conflict') {
-    const visible = require('./html-publish-date').resolveMissingPublishDate({ html, fullText: null, url });
-    if (visible) return { publishDate: visible.date, dateSource: visible.dateSource, from: 'page' };
-  }
   // Last resort, never over a page or byline date: the listing's run block names
   // THIS production's opening night, so the review is dated to it.
   const listed = listingOpeningDate(html);
@@ -109,8 +113,16 @@ function resolveIngestPublishDate({ publishDateArg = null, html = null, url, tex
   if (byVenue && fallback.reason !== 'body-url-conflict') {
     return { publishDate: byVenue, dateSource: 'headline-venue-opening-date', from: 'venue' };
   }
+  // BRO-7565: last, before the caller's archive-capture guess, the page's own visible dateline or page-level meta
+  // (Daily Bruin: two JSON-LD article dates, so the scoped reader abstained, and ingest stored the Wayback capture
+  // day). Only page-scoped readers count (never a first <time> or first JSON-LD, which can be a related article or
+  // a showtime), and a date that disagrees with the URL's own date path is refused, not stored.
+  if (html && fallback.reason !== 'body-url-conflict') {
+    const visible = visiblePageDate(html, url);
+    if (visible) return { publishDate: visible, dateSource: 'html-page', from: 'page' };
+  }
   // body-url-conflict: neither date wins; the rebuild's backfill settles it (BRO-5351).
   return { publishDate: null, dateSource: null, from: null, reason: fallback.reason };
 }
 
-module.exports = { resolveIngestPublishDate, listingOpeningDate, headlineVenueDate, headlineVenue };
+module.exports = { resolveIngestPublishDate, visiblePageDate, listingOpeningDate, headlineVenueDate, headlineVenue };

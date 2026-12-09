@@ -118,7 +118,8 @@ function localTwinDate(utcMs, twins) {
  * `twins` (pageOffsetStamps(html)): when the page prints the same instant with its own offset, that local
  * date beats any timezone guess.
  */
-function publishedStampToLocalDate(raw, url, { tz, twins } = {}) {
+function publishedStampToLocalDate(raw, url, opts = {}) {
+  const tz = opts && opts.tz;
   if (raw == null) return null;
   // BRO-7565: a US publisher in the host map stamps in its own zone, so it beats a caller's market tz.
   const tzName = hostTz(url) || tz || tzForUrl(url);
@@ -135,7 +136,7 @@ function publishedStampToLocalDate(raw, url, { tz, twins } = {}) {
     if (/^0?0:00(?::00(?:\.0+)?)?$/.test(iso[2])) return iso[1]; // midnight UTC = a date-only value
     const hhmmss = iso[2].replace(/^(\d):/, '0$1:');
     const instant = new Date(`${iso[1]}T${hhmmss.length === 5 ? hhmmss + ':00' : hhmmss}Z`);
-    return localTwinDate(instant.getTime(), twins) || localDateString(instant, tzName);
+    return localTwinDate(instant.getTime(), opts && opts.twins) || localDateString(instant, tzName); // twins read only here (may be a lazy getter)
   }
   const parsed = new Date(s);
   if (Number.isNaN(parsed.getTime())) return null;

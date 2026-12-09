@@ -340,7 +340,8 @@ function extractPublishDateDetailed(html, pageUrl) {
   // Several JSON-LD entities with different dates and none is this page: the
   // scoped reader abstained on purpose, so the first-match JSON-LD and <time>
   // readers would only pick a related article's date.
-  const opts = { twins: pageOffsetStamps(html) }; // BRO-7565: the page's own local-offset stamps
+  let stamps = null;
+  const opts = { get twins() { return stamps || (stamps = pageOffsetStamps(html)); } }; // BRO-7565: page local-offset stamps, lazy
   const ambiguous = jsonLdDatesAmbiguous(html, pageUrl, opts);
   if (!ambiguous && (d = fromJsonLd(html, pageUrl, opts))) return { date: d, method: 'json-ld' };
   if ((d = fromMeta(html, pageUrl, opts))) return { date: d, method: 'meta' };
