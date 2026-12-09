@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-5825",
   "planId": "49d981ba-5ca1-4a30-b5e6-9560976ea3e6",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-09T02:17:08.336Z",
   "submitter": {
     "name": null,
@@ -225,5 +225,134 @@
         "args": "--show=i-became-we-off-broadway-2026 --url=https://gotham-playgoer.blogspot.com/2026/11/i-became-we.html"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-09T03:55:26.944Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-winters-tale-off-broadway-2026/one-minute-critic--bobby-mcguire.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-winters-tale-off-broadway-2026/one-minute-critic--bobby-mcguire.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-winters-tale-off-broadway-2026/one-minute-critic--bobby-mcguire.json rejectionReason: \"not_a_review\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tosca-english-national-opera-west-end-2026/closeupculture--read-more-from.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tosca-english-national-opera-west-end-2026/closeupculture--read-more-from.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tosca-english-national-opera-west-end-2026/closeupculture--read-more-from.json rejectionReason: \"not_a_review\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "some-woman-west-end-2026/revstanstheatreblog--rightrevstan.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "some-woman-west-end-2026/revstanstheatreblog--rightrevstan.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "some-woman-west-end-2026/revstanstheatreblog--rightrevstan.json rejectionReason: \"not_a_review\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json rejectionReason: \"not_a_review\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "contact-oran-mor-regional-2026/guardian--mark-fisher.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "contact-oran-mor-regional-2026/guardian--mark-fisher.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "contact-oran-mor-regional-2026/guardian--mark-fisher.json rejectionReason: \"not_a_review\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026/herald--neil-cooper.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026/herald--neil-cooper.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026/herald--neil-cooper.json rejectionReason: \"not_a_review\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ill-be-seeing-you-pitlochry-festival-regional-2026/guardian--mark-fisher.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ill-be-seeing-you-pitlochry-festival-regional-2026/guardian--mark-fisher.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ill-be-seeing-you-pitlochry-festival-regional-2026/guardian--mark-fisher.json rejectionReason: \"not_a_review\" -> null"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran strip-leading-site-nav.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
