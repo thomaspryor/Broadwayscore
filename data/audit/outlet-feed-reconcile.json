@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T15:18:05.861Z",
+  "generatedAt": "2026-12-09T16:39:08.829Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -129,6 +129,10 @@
   "feedsChecked": 98,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -147,12 +151,25 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1146,
-  "matchedGaps": 9,
-  "possibleGaps": 5,
+  "itemsScanned": 1100,
+  "matchedGaps": 12,
+  "possibleGaps": 6,
   "gaps": [
+    {
+      "showId": "hole-off-broadway-2026",
+      "title": "Hole!",
+      "level": "matched",
+      "outletId": "lighting-and-sound-america",
+      "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=YTYSW3",
+      "headline": "Theatre in Review: Hole! (Playwrights Horizons)",
+      "publishDate": "2026-12-09"
+    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
@@ -199,6 +216,24 @@
       "publishDate": "2026-12-05"
     },
     {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/jack-and-the-beanstalk-kings-theatre-portsmouth/",
+      "headline": "Jack and the Beanstalk – Kings Theatre, Portsmouth",
+      "publishDate": "2026-12-09"
+    },
+    {
+      "showId": "potted-panto-west-end-2026",
+      "title": "Potted Panto",
+      "level": "matched",
+      "outletId": "theupcoming",
+      "url": "https://www.theupcoming.co.uk/2026/12/08/potted-panto-at-apollo-theatre-theatre-review/",
+      "headline": "Potted Panto at Apollo Theatre | Theatre review",
+      "publishDate": "2026-12-08"
+    },
+    {
       "showId": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
       "level": "matched",
@@ -242,6 +277,15 @@
       "url": "https://standard.co.uk/culture/theatre/global-majority-review-bush-theatre-b1307654.html",
       "headline": "Global Majority at Bush Theatre: Polished, hectic and provoking",
       "publishDate": null
+    },
+    {
+      "showId": "hole-off-broadway-2026",
+      "title": "Hole!",
+      "level": "possible",
+      "outletId": "nysr",
+      "url": "https://nystagereview.com/2026/12/09/hole-musical-with-questionable-subject-matter-far-from-whole/",
+      "headline": "Hole!: Musical With Questionable Subject Matter Far From Whole",
+      "publishDate": "2026-12-09"
     },
     {
       "showId": "hole-off-broadway-2026",
