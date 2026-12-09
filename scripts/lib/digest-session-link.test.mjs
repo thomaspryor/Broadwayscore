@@ -169,8 +169,9 @@ test('BRO-9074: decisions past the row cap get one Claude chat that names them',
   assert.ok(m, 'the more line carries a chat link');
   const prompt = decodeURIComponent(m[1].split('q=')[1]);
   for (let i = 3; i < 7; i += 1) assert.ok(prompt.includes(`BRO-${700 + i}`), `cut BRO-${700 + i} is named`);
-  assert.ok(!prompt.includes('BRO-700'), 'shown cards are not in the more chat');
-  assert.match(prompt, /Start with these, oldest first: BRO-703, BRO-704, BRO-705, BRO-706\./, 'the folded cards come first');
+  assert.ok(!/Start with these:[^.]*BRO-700/.test(prompt), 'shown cards are not in the start list');
+  assert.match(prompt, /The email already showed BRO-700, BRO-701, BRO-702, so skip those\./);
+  assert.match(prompt, /Start with these: BRO-703, BRO-704, BRO-705, BRO-706\./, 'the folded cards come first');
   assert.match(prompt, /any other Linear card still waiting on my decision that the email did not show/, 'it also finds ones the email never held');
   const tabsOnly = renderNamedDigestBlock('Decisions', { bannerText: '3', items: [{ title: 'tab a' }, { title: 'tab b' }, { title: 'tab c' }] }, { actionCards: true, maxItems: 1 });
   assert.match(tabsOnly, /\+2 more waiting<\/div>/, 'folded items with no card get no chat link that would promise to find them');
@@ -192,6 +193,30 @@ test('BRO-9074: cards folded upstream (moreCount + cardUrls) are named in the mo
   const m = html.match(/\+3 more waiting · <a href="([^"]+)"[^>]*>Chat with Claude about these</);
   assert.ok(m, 'the more line carries a chat link');
   const prompt = decodeURIComponent(m[1].replace(/&amp;/g, '&').split('q=')[1]);
-  assert.match(prompt, /Start with these, oldest first: BRO-902, BRO-903, BRO-904\./);
-  assert.ok(!/BRO-90[01]\b/.test(prompt), 'shown cards are not repeated');
+  assert.match(prompt, /Start with these: BRO-902, BRO-903, BRO-904\./);
+  assert.ok(!/Start with these:[^.]*BRO-90[01]\b/.test(prompt), 'shown cards are not in the start list');
+  assert.match(prompt, /The email already showed BRO-900, BRO-901, so skip those\./);
+});
+
+// BRO-9074 (review): Mac tabs fold into the merged moreCount; with every Linear card shown,
+// the more line must not get a chat that promises Linear cards that are not there.
+test('BRO-9074: overflow from Mac tabs only (all cards shown) gets no chat link', () => {
+  const url = (n) => `https://linear.app/bsc/issue/BRO-${n}/t`;
+  const items = [{ identifier: 'BRO-910', title: 'a', cardUrl: url(910) }, { title: 'mac tab' }];
+  const html = renderNamedDigestBlock('Decisions waiting on you', { bannerText: '4', items, moreCount: 2, cardUrls: [url(910)] }, { actionCards: true });
+  assert.match(html, /\+2 more waiting<\/div>/);
+  assert.doesNotMatch(html, /about these/);
+});
+
+// BRO-9074 (Codex review): a BRO- mention in a shown Mac tab's title must not hide that folded card,
+// and the chat is told which cards the email already showed.
+test('BRO-9074: a title mention is not identity; shown cards are listed to skip', () => {
+  const url = (n) => `https://linear.app/bsc/issue/BRO-${n}/t`;
+  const items = [{ identifier: 'BRO-930', title: 'a', cardUrl: url(930) }, { title: 'Mac tab: follow-up on BRO-931', url: 'https://claude.ai/code/session_x' }];
+  const html = renderNamedDigestBlock('Decisions waiting on you', { bannerText: '3', items, moreCount: 1, cardUrls: [url(930), url(931)] }, { actionCards: true });
+  const m = html.match(/\+1 more waiting · <a href="([^"]+)"[^>]*>Chat with Claude about these</);
+  assert.ok(m, 'folded BRO-931 still gets the chat');
+  const prompt = decodeURIComponent(m[1].replace(/&amp;/g, '&').split('q=')[1]);
+  assert.match(prompt, /Start with these: BRO-931\./);
+  assert.match(prompt, /The email already showed BRO-930, so skip those\./);
 });

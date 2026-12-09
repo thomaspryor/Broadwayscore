@@ -980,8 +980,8 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
     // BRO-7040: the how-to-answer paragraph only on Mondays (a weekly nudge),
     // otherwise one short line. Lettered answers: comment with just the letter.
     parts.push(view.isMonday
-      ? `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude on an item: a chat opens with the question typed in. Send it, ask anything, and give your answer there. Claude tells you when it is saved. Each one says what happens if you do nothing.</p>`
-      : `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude: a chat opens with the question typed in. Send it, ask anything, and tell it your answer.</p>`);
+      ? `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude on an item to ask anything about it and give your answer there. Each one says what happens if you do nothing.</p>`
+      : `<p style="font-size:12px;color:#555;margin:0 0 10px;">Tap Chat with Claude to ask anything and give your answer there.</p>`);
     if (decisionsUnknown) parts.push(`<p style="font-size:12px;font-weight:700;color:#b45309;margin:0 0 8px;">Couldn't check every source this morning, so this list may be incomplete.</p>`);
     if (decisionBlocksHtml) parts.push(decisionBlocksHtml);
   } else if (decisionsUnknown) {
@@ -1074,7 +1074,9 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
   let moreChat = null;
   if (actionCards && moreCount > 0) {
     try {
-      const idOf = (it) => it.identifier || ((String(it.cardUrl || it.url || '').match(/\bBRO-\d+\b/) || [])[0]) || ((String(it.title || '').match(/\bBRO-\d+\b/) || [])[0]);
+      // Identity only from an explicit id or a Linear card link: a BRO- mention in a
+      // Mac tab's title or a chat link is not that card (Codex review).
+      const idOf = (it) => it.identifier || ((String(it.cardUrl || '').match(/\bBRO-\d+\b/) || [])[0]) || ((/linear\.app\//.test(String(it.url || '')) && (String(it.url).match(/\bBRO-\d+\b/) || [])[0]) || null);
       // BRO-9074: the snapshot producer already capped items (moreCount), so the
       // folded cards survive only in cardUrls; name them minus the ones shown.
       const shownIds = new Set(items.map(idOf).filter(Boolean));
@@ -1082,7 +1084,7 @@ function renderNamedDigestBlock(label, snapshot, { actionCards = false, showBann
       const cut = [...allItems.slice(items.length).map(idOf), ...upstream].filter((x) => x && !shownIds.has(x));
       // Only when a folded card is known, or the count came from the snapshot itself: a link for folded items
       // that have no card at all (Mac tabs, review rows) would promise what a Linear search cannot find.
-      const url = cut.length || snapshot.moreCount > 0 ? require('../../src/lib/owner-decision-chat-link.js').moreChatUrl(cut) : null;
+      const url = cut.length ? require('../../src/lib/owner-decision-chat-link.js').moreChatUrl(cut, [...shownIds]) : null;
       if (url && require('./owner-decision-session-link.js').isChatUrl(url)) moreChat = url;
     } catch { moreChat = null; }
   }

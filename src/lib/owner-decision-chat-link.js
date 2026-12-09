@@ -34,10 +34,13 @@ function newChatUrl(identifier, title = '') {
  * One new Claude chat for decisions the email could not list one by one ("+N more waiting").
  * `identifiers` are the cut cards it knows; the chat also finds any other card waiting on the owner.
  */
-function moreChatUrl(identifiers = []) {
-  const ids = [...new Set((identifiers || []).map((x) => String(x || '').trim()).filter((x) => CARD_ID_RE.test(x)))].slice(0, 40);
+function moreChatUrl(identifiers = [], shownIdentifiers = []) {
+  const clean = (list) => [...new Set((list || []).map((x) => String(x || '').trim()).filter((x) => CARD_ID_RE.test(x)))];
+  const ids = clean(identifiers).slice(0, 40);
+  const shown = clean(shownIdentifiers).filter((x) => !ids.includes(x)).slice(0, 20);
   const prompt = `My morning email had more decisions waiting on me than it could show. `
-    + (ids.length ? `Start with these, oldest first: ${ids.join(', ')}. Then look for any other Linear card still waiting on my decision that the email did not show. ` : `Find the Linear cards still waiting on my decision, oldest first. `)
+    + (ids.length ? `Start with these: ${ids.join(', ')}. Then look for any other Linear card still waiting on my decision that the email did not show. ` : `Find the Linear cards still waiting on my decision, oldest first. `)
+    + (shown.length ? `The email already showed ${shown.join(', ')}, so skip those. ` : '')
     + `Take me through them one at a time: for each, in plain English short enough for my phone, what it needs from me, the options with upside and downside, your recommendation, and what happens if I do nothing. `
     + `If one has no card (for example a question left in a session on my Mac), say so plainly instead of guessing. `
     + `Answer my questions. When I pick, record it with scripts/record-owner-answer.js and tell me it was saved, or plainly what is still blocked, then carry it out and move to the next.`;
