@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  sourceOf, classifyPath, relativeImports, libWorkflowIndex, fileVerdict, auditCommit, worst, newRows, summarize,
+  sourceOf, classifyPath, relativeImports, libWorkflowIndex, fileVerdict, isCommentOnlyPatch, auditCommit, worst, newRows, summarize,
   digestLine, digestLineWithCatchUp, hasAuditToday, needsFollowUp, cardBody, safeRunCommand, dayMinus, workflowScriptIndex, runMarker, shaLookbackStart,
 } from './landed-change-proof.mjs';
 import { isUsageOnlyOutput } from './usage-output.mjs';
@@ -324,4 +324,33 @@ test('CLI --sha path uses shaLookbackStart, not a fixed lookback (BRO-7796)', as
   assert.match(src, /lib\.shaLookbackStart\(/, 'the CLI must anchor --sha on the named commits');
   assert.doesNotMatch(src, /dayMinus\(auditDay,\s*(?:14|16)\)/, 'a fixed 14/16-day --sha lookback is back: filed VERIFY lines rot after two weeks');
   assert.match(src, /--filter=blob:none/, 'a shallow clone must be deepened blobless (a plain deepening fetch times out)');
+});
+
+test('BRO-9099: a comment-only workflow edit is exempt, a behavior edit still needs a run', () => {
+  const marker = '@@ -1,0 +2 @@\n+# never-run-ok: manual tool (BRO-8728)\n';
+  const real = '@@ -3 +3 @@\n-    timeout-minutes: 5\n+    timeout-minutes: 9\n';
+  const yml = 'on: x\njobs:\n  a:\n    steps:\n      - uses: actions/github-script@v7\n        with:\n          script: |\n            # heading\n            x()\n      - run: |\n          # shell comment\n          echo hi\n';
+  assert.equal(isCommentOnlyPatch(marker, '# a\non: x\n'), true, 'plain comment between keys');
+  assert.equal(isCommentOnlyPatch(marker), false, 'no file text means cannot tell');
+  assert.equal(isCommentOnlyPatch(marker + '+\n', '# a\n\non: x\n'), true);
+  assert.equal(isCommentOnlyPatch(marker + real, '# a\non: x\n'), false);
+  assert.equal(isCommentOnlyPatch('@@ -7,0 +8 @@\n+            # heading\n', yml), false, '# inside a github-script block is content');
+  assert.equal(isCommentOnlyPatch('@@ -10,0 +11 @@\n+          # shell comment\n', yml), true, '# inside run: is inert');
+  assert.equal(isCommentOnlyPatch('@@ -7 +7,0 @@\n-            # heading\n', yml.replace('            # heading\n', '')), false, 'deleting a # line inside a block scalar');
+  assert.equal(isCommentOnlyPatch('@@ -2 +2,0 @@\n---x\n+# c\n', '# c\n'), false, 'a deleted line starting with -- is content');
+  assert.equal(isCommentOnlyPatch('diff --git a/x b/x\ndeleted file mode 120000\nnew file mode 100644\n@@ -1 +1 @@\n-a\n+b\n'), false, 'type change is not a deletion');
+  assert.equal(isCommentOnlyPatch(''), false);
+  assert.equal(isCommentOnlyPatch('diff --git a/x.yml b/x.yml\ndeleted file mode 100644\n@@ -1,3 +0,0 @@\n-on: x\n'), true);
+  const c = cls('.github/workflows/nightly.yml');
+  const base = { cls: c, runs: [], posOf };
+  assert.equal(fileVerdict('.github/workflows/nightly.yml', 'c1', { ...base, commentOnly: () => true }).verdict, 'exempt');
+  assert.equal(fileVerdict('.github/workflows/nightly.yml', 'c1', { ...base, commentOnly: () => false }).verdict, 'not_run');
+  assert.equal(fileVerdict('.github/workflows/nightly.yml', 'c1', base).verdict, 'not_run');
+});
+
+test('BRO-9099: static scripts/lib json data is exempt, package.json is still site code', () => {
+  assert.equal(cls('scripts/lib/actions-budget-legacy.json').kind, 'exempt');
+  const libIndex = new Map([['scripts/lib/wired.json', ['w.yml']]]);
+  assert.equal(classifyPath('scripts/lib/wired.json', { libIndex }).kind, 'lib', 'a json a workflow script loads still needs proof');
+  assert.equal(cls('package.json').kind, 'src');
 });

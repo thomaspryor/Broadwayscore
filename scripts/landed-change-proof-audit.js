@@ -225,7 +225,14 @@ async function main() {
     jobsSeen.set(run.id, v);
     return v;
   };
-  const rows = commits.map((c) => lib.auditCommit(c, { index, libIndex, auditDay, runsFor, incomplete, posOf, headPos, isDeployed, ranWork }))
+  const commentOnly = (file, sha) => {
+    try {
+      const patch = git(['show', '-U0', '--format=', sha, '--', file]);
+      if (/^deleted file mode/m.test(patch)) return lib.isCommentOnlyPatch(patch);
+      return lib.isCommentOnlyPatch(patch, git(['show', `${sha}:${file}`]));
+    } catch { return false; }
+  };
+  const rows = commits.map((c) => lib.auditCommit(c, { index, libIndex, auditDay, runsFor, incomplete, posOf, headPos, isDeployed, ranWork, commentOnly }))
     .filter((r) => r.verdict !== 'exempt');
 
   // Safe form: run vetted read-only commands for not-run scripts (only those the safe-form gate accepts).

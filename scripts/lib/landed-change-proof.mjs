@@ -37,8 +37,51 @@ export function sourceOf({ authorName = '', authorEmail = '', body = '' } = {}) 
 }
 
 const EXEMPT_RE = /(?:^|\/)(?:tests?|__tests__|fixtures?|__snapshots__)\/|\.(?:test|spec)\.\w+$|\.(?:md|txt|png|jpe?g|webp|gif|svg|ico|csv)$|^(?:data|public|memory|cloud-memory|docs|\.claude\/commands|\.claude\/skills|review-texts)\//;
+// Static lib data (json) is exempt only when no workflow script loads it (checked after libIndex).
+const LIB_JSON_RE = /^scripts\/lib\/[\w-]+\.json$/;
 const HOOK_RE = /^\.claude\/(?:hooks|settings)|^\.husky\/|^scripts\/lib\/[\w-]*(?:-stop|-gate|review-gate|review-coverage|transcript-scan)\.m?js$|^\.claude\/[\w-]+\.(?:sh|mjs|js|json)$/;
 const SRC_RE = /^src\/|^(?:next\.config\.js|tailwind\.config\.\w+|postcss\.config\.\w+|tsconfig\.json|package(?:-lock)?\.json|vercel\.json|middleware\.ts)$/;
+
+/**
+ * PURE. True when a unified diff (git show -U0 output for one file) changes only comment or blank lines.
+ * A deleted file counts too: a workflow that no longer exists has nothing left to run. An empty patch is false.
+ */
+export function isCommentOnlyPatch(patch, fileText = null) {
+  const text = String(patch || '');
+  if (/^deleted file mode/m.test(text) && !/^new file mode/m.test(text)) return true; // a type change (symlink <-> file) shows both
+  // Content lines only: skip the header block (everything before the first hunk), never a content line that starts with -- or ++.
+  const lines = text.split('\n');
+  const firstHunk = lines.findIndex((l) => l.startsWith('@@'));
+  if (firstHunk < 0) return false;
+  const body = lines.slice(firstHunk);
+  const changed = body.filter((l) => /^[+-]/.test(l));
+  if (!changed.length || !changed.every((l) => /^[+-]\s*(#.*)?$/.test(l))) return false;
+  // With -U0 a '#' line may sit inside a block scalar (github-script, Markdown body, heredoc) where it is content, not a comment.
+  // Only a plain comment between YAML keys, or inside a run: shell block, changes nothing. No file text = cannot tell = false.
+  if (fileText == null) return false;
+  const fl = String(fileText).split('\n');
+  const inBlock = new Array(fl.length + 2).fill(false); // 1-based new-file line -> inside a non-run block scalar
+  for (let i = 0; i < fl.length; i++) {
+    const m = fl[i].match(/^(\s*)(?:-\s+)?([\w.-]+):\s*[|>][+-]?\d*\s*(?:#.*)?$/);
+    if (!m || m[2] === 'run') continue;
+    const ind = m[1].length;
+    for (let j = i + 1; j < fl.length; j++) {
+      if (fl[j].trim() !== '' && fl[j].match(/^\s*/)[0].length <= ind) break;
+      inBlock[j + 1] = true;
+    }
+  }
+  for (const h of body.filter((l) => l.startsWith('@@'))) {
+    const m = h.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/);
+    if (!m) return false;
+    const start = Number(m[1]);
+    const n = m[2] === undefined ? 1 : Number(m[2]);
+    // added lines start..start+n-1; a pure deletion sits between start and start+1
+    const lo = n === 0 ? start : start;
+    const hi = n === 0 ? start + 1 : start + n - 1;
+    for (let k = lo; k <= hi; k++) if (inBlock[k]) return false;
+  }
+  return true;
+}
 
 /**
  * PURE. Classify one changed path. -> { kind: 'workflow'|'script'|'lib'|'src'|'hook'|'other'|'exempt', workflows: [] }
@@ -52,6 +95,7 @@ export function classifyPath(file, { index = new Map(), libIndex = new Map() } =
   if (EXEMPT_RE.test(f)) return { kind: 'exempt', workflows: [] };
   if (HOOK_RE.test(f)) return { kind: 'hook', workflows: [] };
   if (libIndex.has(f)) return { kind: 'lib', workflows: libIndex.get(f) };
+  if (LIB_JSON_RE.test(f)) return { kind: 'exempt', workflows: [] };
   if (SRC_RE.test(f)) return { kind: 'src', workflows: [] };
   return { kind: 'other', workflows: [] };
 }
@@ -96,9 +140,12 @@ export function libWorkflowIndex(index, readFile, exists = () => true) {
  * (higher = newer). A run contains the commit when its head is at or after the commit on main's linear history.
  * isDeployed(sha) -> true | false | null (null = could not tell).
  */
-export function fileVerdict(file, commitSha, { cls, runs, runsFor = null, runsOk = true, incomplete = new Set(), posOf, headPos = posOf, isDeployed = () => null, ranWork = () => true }) {
+export function fileVerdict(file, commitSha, { cls, runs, runsFor = null, runsOk = true, incomplete = new Set(), posOf, headPos = posOf, isDeployed = () => null, ranWork = () => true, commentOnly = () => false }) {
   const { kind, workflows } = cls;
   if (kind === 'exempt') return { file, kind, verdict: 'exempt' };
+  // BRO-9099: a workflow file whose diff in this commit only adds, removes or edits comment/blank lines changes no
+  // behavior, so no run can prove it (a never-run-ok marker line is the usual case). Nothing to run, nothing to card.
+  if (kind === 'workflow' && commentOnly(file, commitSha) === true) return { file, kind, verdict: 'exempt' };
   if (kind === 'hook' || kind === 'other') return { file, kind, verdict: 'no_signal' };
   if (kind === 'src') {
     const d = isDeployed(commitSha);
