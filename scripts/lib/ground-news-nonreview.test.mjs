@@ -59,10 +59,13 @@ test('consent-layer refetch cannot release an aggregator record', () => {
 
 test('a bare-host (homepage) url is not held; body replacement still parks a scored record on a listing url', () => {
   assert.equal(isNonReviewUrlRecord(ground({ url: 'https://www.nytimes.com/' })), false);
-  const d = ground({ rejectedBy: undefined, rejectionReason: undefined, rejectedAt: undefined });
-  const before = JSON.stringify({ r: d.rejectionReason });
-  voidRejectionOnBodyReplacement(d);
-  assert.equal(JSON.stringify({ r: d.rejectionReason }), before);
+  const d = ground({ rejectedBy: undefined, rejectionReason: undefined, rejectedAt: undefined, assignedScore: 72, scoreSource: 'llm-v6', llmScore: 72 });
+  assert.equal(voidRejectionOnBodyReplacement(d), true);
+  assert.equal(d.assignedScore, null);
+  assert.equal(d.staleTextVerdictScoreParked, true);
+  // thin-text neutralizer also leaves the aggregator verdict alone
+  const thin = ground({ fullText: 'short teaser' });
+  assert.equal(require('./stale-automated-text-verdict.js').isThinTextNotAReview(thin), false);
 });
 
 test('a human-verified listingPageUrlManualClear lifts the hold', () => {

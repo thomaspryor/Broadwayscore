@@ -276,6 +276,7 @@ function isThinTextNotAReview(d) {
   if (!d || typeof d !== 'object') return false;
   if (d.rejectionReason !== 'not_a_review' || d.rejectedBy !== ENSEMBLE_REJECTER) return false;
   if (d.duplicateOf || d.wrongShow === true || hasHumanVerdict(d)) return false;
+  if (isNonReviewUrlRecord(d)) return false; // BRO-9024
   if (!isThinBody(d) || !hasListingOrReviewUrlEvidence(d)) return false;
   const history = Array.isArray(d.priorAutomatedTextVerdicts) ? d.priorAutomatedTextVerdicts : [];
   return !history.some((h) => h && h.clearedBy === THIN_CLEARED_BY);
