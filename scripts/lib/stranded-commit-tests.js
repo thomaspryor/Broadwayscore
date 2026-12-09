@@ -22,6 +22,8 @@ const path = require('path');
 
 const TEST_RE = /\.test\.(?:mjs|js|cjs)$/;
 const CODE_RE = /^(?:src\/|tests\/|scripts\/|\.claude\/hooks\/|supabase\/|\.github\/workflows\/|package\.json$|next\.config\.js$|tsconfig\.json$)/;
+// Live-world probes (RECHECK-AFTER / acceptance): red by design, kept out of the unit batch (unit-test-collection.js).
+const PROBE_RE = /^scripts\/(?:_skip-|verify-)[^/]*\.test\./;
 const DATA_ONLY_RE = /^(?:data\/|public\/data\/|cloud-memory\/|memory\/|docs\/)/;
 
 /**
@@ -36,7 +38,7 @@ function testsForPaths(changed, fsx) {
     if (DATA_ONLY_RE.test(p) || !CODE_RE.test(p)) continue;
     let mapped = false;
     if (TEST_RE.test(p)) {
-      if (fsx.exists(p)) tests.add(p);
+      if (fsx.exists(p) && !PROBE_RE.test(p)) tests.add(p);
       continue; // a deleted test maps to nothing and is not "unmapped code"
     }
     if (p.startsWith('.github/workflows/')) {
@@ -46,7 +48,7 @@ function testsForPaths(changed, fsx) {
       const name = path.posix.basename(p).replace(/\.(?:js|mjs|cjs)$/, '');
       for (const ext of ['js', 'mjs', 'cjs']) {
         const t = `${dir}/${name}.test.${ext}`;
-        if (fsx.exists(t)) { tests.add(t); mapped = true; }
+        if (fsx.exists(t) && !PROBE_RE.test(t)) { tests.add(t); mapped = true; }
       }
       for (const f of fsx.listDir('tests/unit')) {
         if (TEST_RE.test(f) && (f.startsWith(`${name}.`) || f.startsWith(`${name}-`))) { tests.add(`tests/unit/${f}`); mapped = true; }

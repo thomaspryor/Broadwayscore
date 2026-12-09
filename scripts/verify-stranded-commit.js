@@ -24,8 +24,8 @@ function changedPaths(spec, run = spawnSync) {
   const args = spec.includes('..')
     ? ['diff', '--name-only', spec]
     : ['diff-tree', '--no-commit-id', '--name-only', '-r', '-m', '--root', spec];
-  const r = run('git', args, { encoding: 'utf8' });
-  if (r.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${(r.stderr || '').trim()}`);
+  const r = run('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  if (r.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${(r.error && r.error.message) || (r.stderr || '').trim()}`);
   return r.stdout.split('\n').filter(Boolean);
 }
 

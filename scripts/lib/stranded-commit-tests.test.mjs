@@ -34,3 +34,9 @@ test('a changed test file runs itself; a deleted one is not unmapped code', () =
   assert.deepEqual(r.tests, ['tests/unit/workflow-line-length.test.mjs']);
   assert.deepEqual(r.unmapped, []);
 });
+
+test('live-world probe tests are never mapped (red by design); their script reads as unmapped', () => {
+  const r = testsForPaths(['scripts/verify-we-backfill.js', 'scripts/_skip-verify-we-backfill.test.mjs'], { exists: () => true, listDir: () => [] });
+  assert.deepEqual(r.tests, []);
+  assert.deepEqual(r.unmapped, ['scripts/verify-we-backfill.js']);
+});
