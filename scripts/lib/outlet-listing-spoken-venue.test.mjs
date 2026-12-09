@@ -38,3 +38,10 @@ test('a Wanamaker Playhouse rival named on the page blocks the Globe show; a pag
   const rivalOnly = 'Review: The Winter Plot at Shakespeare’s Globe.';
   assert.equal(pageConfirmsShow(rivalOnly, PINOCCHIO, { nowMs: Date.parse('2026-12-07'), otherShows: [WAN] }), false);
 });
+
+test('a headline naming another show at Shakespeare’s Globe does not match the Globe Theatre show', () => {
+  const { findMatchingShows, headlineIsTitleAtVenue } = require('./outlet-listing-helpers');
+  const hl = 'Review: The Winter Plot at Shakespeare’s Globe';
+  assert.deepEqual(findMatchingShows(hl, '', [PINOCCHIO], '', { nowMs: Date.parse('2026-12-07'), publishDate: '2026-12-07' }), []);
+  assert.equal(headlineIsTitleAtVenue('The Winter Plot – Shakespeare’s Globe', PINOCCHIO), false);
+});
