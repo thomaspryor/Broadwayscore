@@ -21,8 +21,7 @@
 const { hasWikiMarkup } = require('./lib/wikitext-clean');
 const { isCastRole, isPlaceholderCreditName } = require('./lib/creative-roles');
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
-const { ibdbUrlRejectReason } = require('./lib/ibdb-year-guard');
-const { castDisjointFromBilling } = require('./lib/cast-billing-overlap');
+const { findWrongProductionShows } = require('./lib/wrong-production-show-check');
 const { isPlausibleShowScorePercent } = require('./lib/show-score-rating-scale'); // BRO-8960
 const fs = require('fs');
 const path = require('path');
@@ -489,10 +488,10 @@ function validateNoDuplicates(shows) {
 
   // Wrong-production IBDB links. A show opening 2006+ whose ibdbUrl id predates that era (or has no
   // id) points at an older run of the same title; its cast, dates and creative team are that run's
-  // (wanted-2022 listed a 1928 play's cast, reader report #1186). Advisory first (CLAUDE.md §19);
-  // writer-side guards (ibdb-year-guard.js) are the prevention, this is the net for data already in.
-  const badIbdb = shows.map(s => ({ s, why: ibdbUrlRejectReason(s, s.ibdbUrl) })).filter(x => x.why);
-  if (badIbdb.length > 0) warn(`${badIbdb.length} show(s) carry an ibdbUrl for a different/older production: ${badIbdb.slice(0, 8).map(x => `${x.s.id} (${x.why})`).join(', ')}`);
+  // (wanted-2022 listed a 1928 play's cast, reader report #1186). Blocking since BRO-7302 (0 hits over
+  // a week of clean runs); writer-side guards (ibdb-year-guard.js) are the prevention, this is the net.
+  const { badIbdb, disjointCast } = findWrongProductionShows(shows);
+  if (badIbdb.length > 0) error(`${badIbdb.length} show(s) carry an ibdbUrl for a different/older production: ${badIbdb.slice(0, 8).map(x => `${x.show.id} (${x.why})`).join(', ')}`);
   else ok('No ibdbUrl points at an older production');
   // Work identity (BRO-7429). A title is not a work: a row with no writers and no workKey beside a
   // same-title musical/play sibling that lists writers (the Galileo shape) is listed under the
@@ -510,8 +509,7 @@ function validateNoDuplicates(shows) {
     if (indistinct.length > 0) warn(`${indistinct.length} new show(s) cannot be told apart from a same-title musical/play (no writers, no workKey): ${indistinct.slice(0, 8).map(x => `${x.s.id} vs ${x.sib}`).join(', ')}. Add creativeTeam writers (cited), workKey or sameWorkAs.`);
     else ok('No new same-title row is indistinguishable from a different kind of work');
   }
-  const disjointCast = shows.filter(s => castDisjointFromBilling(s));
-  if (disjointCast.length > 0) warn(`${disjointCast.length} show(s) have a cast array with zero overlap with their Playbill castBilling (wrong-production cast): ${disjointCast.slice(0, 8).map(s => s.id).join(', ')}`);
+  if (disjointCast.length > 0) error(`${disjointCast.length} show(s) have a cast array with zero overlap with their Playbill castBilling (wrong-production cast): ${disjointCast.slice(0, 8).map(s => s.id).join(', ')}`);
   else ok('Every cast array overlaps its Playbill billing');
 
   // Market-specific slug validation
