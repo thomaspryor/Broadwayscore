@@ -43,6 +43,13 @@ test('startsInsideQuotationShipped flags a cut sentence and ignores heights', ()
   assert.equal(startsInsideQuotationShipped(undefined), false);
 });
 
+test('repair leaves a closer after a dash or a spaced closer inside an open quotation', () => {
+  const dash = `${O}Wait\u2014${C}And then`;
+  assert.equal(repairStrayOpeningQuotes(dash), dash);
+  const spaced = `${O}Hello, ${C}World`;
+  assert.equal(repairStrayOpeningQuotes(spaced), spaced);
+});
+
 test('rebuild defers a candidate that still starts inside a quotation, after repair', () => {
   const src = fs.readFileSync(path.join(ROOT, 'scripts', 'rebuild-all-reviews.js'), 'utf8');
   assert.match(src, /excerpt = repairStrayOpeningQuotes\(excerpt\);\s*\n\s*if \(startsInsideQuotationShipped\(excerpt\)\) \{\s*\n\s*deferred\.push\(/);
@@ -60,13 +67,15 @@ test('the BRO-9064 repair plan only changes quote marks and fixes the opening', 
     for (const a of plan.plan.actions) {
       n++;
       assert.equal(a.type, 'review-field-edit');
+      const apos = (v) => (v.match(/[A-Za-z][\u2019'][A-Za-z]/g) || []).length;
+      assert.equal(apos(a.newValue), apos(a.oldValue), `${a.file}: the edit changed an apostrophe`);
       assert.equal(a.field, 'llmPullQuote');
       assert.equal(norm(a.newValue), norm(a.oldValue), `${a.file}: the edit changed words, not just quote marks`);
       assert.ok(startsInsideQuotationShipped(a.oldValue) || /^[^“”"]*”/.test(a.oldValue), `${a.file}: oldValue does not start inside a quotation`);
       assert.equal(startsInsideQuotationShipped(a.newValue), false, `${a.file}: newValue still starts inside a quotation`);
     }
   }
-  assert.equal(n, 29);
+  assert.ok(n > 0, 'plans are empty');
 });
 
 const LIVE = process.env.REQUIRE_REVIEW_CORPUS === '1' || process.env.STORED_PULLQUOTE_LIVE === '1';

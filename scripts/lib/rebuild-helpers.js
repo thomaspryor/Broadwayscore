@@ -507,11 +507,17 @@ function hardCutExcerpt(text, limit = EXCERPT_MAX_LENGTH) {
  * BRO-9064: a closing curly quote (\u201d) typed where an opening one belongs. NYT, EW and a few others ship
  * \u201dThe Graduate,\u201d with both marks closing, and the pull quote then reads as starting inside a quotation.
  * A \u201d with nothing before it (or whitespace or an opening bracket) and a letter, digit or quote mark after it
- * cannot close anything, so it is turned into \u201c. A \u201d after a letter or punctuation is untouched.
+ * cannot close anything, so it is turned into \u201c. A \u201d after a letter, punctuation or a dash, or one that closes an open \u201c, is untouched.
  */
 function repairStrayOpeningQuotes(text) {
   if (!text) return text;
-  return text.replace(/(^|[\s(\[\u2014\u2013])\u201d(?=[A-Za-z0-9\u2018'\u201c])/g, '$1\u201c');
+  return text.replace(/(^|[\s(\[])\u201d(?=[A-Za-z0-9\u2018'\u201c])/g, (m, pre, offset, whole) => {
+    // A real closer after a spaced gap (“Hello, ”World): an opener is still unclosed before it, so leave it.
+    const before = whole.slice(0, offset);
+    const opens = (before.match(/\u201c/g) || []).length;
+    const closes = (before.match(/\u201d/g) || []).length;
+    return opens > closes ? m : pre + '\u201c';
+  });
 }
 
 function normalizeQuoteWrapping(text) {
