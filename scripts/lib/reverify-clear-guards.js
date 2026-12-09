@@ -439,9 +439,12 @@ function assessClearSafety({ filePath, data, show, result, showTitle, fsImpl }) 
   // this very content is not the verifier's to undo. Without this, the 2026-12-06
   // sweep cleared an approved wrongProduction (present-laughter-2010/li-herald).
   if (!canRecoverReview(data)) {
+    const locked = data && data._locked === true;
     refusals.push({
-      code: 'approved-fix-held',
-      detail: 'an approved wrongShow/wrongProduction fix still bound to this content (or _locked) holds the flag; clearing would erase it',
+      code: locked ? 'record-locked' : 'approved-fix-held',
+      detail: locked
+        ? 'the record is _locked; a sweep may not rewrite it'
+        : 'an approved wrongShow/wrongProduction fix is still bound to this content; clearing would erase it',
     });
   }
 

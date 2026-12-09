@@ -387,3 +387,11 @@ test('BRO-9073: GUARD 7 refuses a clear that would erase a bound approved wrongP
   const free = assessClearSafety({ filePath, data, show: null, result: HIGH, showTitle: 'Some Show' });
   assert.ok(!free.refusals.some(r => r.code === 'approved-fix-held'));
 });
+
+test('BRO-9073: a _locked record is refused with its own code, not as a held approval', () => {
+  const filePath = path.join(os.tmpdir(), 'nonexistent-show', 'x--y.json');
+  const r = assessClearSafety({ filePath, data: { _locked: true, url: 'https://example.org/r' }, show: null, result: HIGH, showTitle: 'Some Show' });
+  assert.equal(r.safe, false);
+  assert.ok(r.refusals.some(x => x.code === 'record-locked'));
+  assert.ok(!r.refusals.some(x => x.code === 'approved-fix-held'));
+});
