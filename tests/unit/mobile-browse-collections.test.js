@@ -1,8 +1,9 @@
 'use strict';
+// LIVE-DATA-LANE: the builders it requires load data/grosses.json, data/audience-buzz.json and data/site-image-versions.json (untracked core data) at import time, so it runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-8107).
 /**
  * App Collections + Gold Lists feeds (BRO-9116 Phase 2): the pure helpers
  * behind public/data/browse/ and public/data/gold/. require()s the real
- * builders (§15); fixtures only, so it runs in the blocking batch. Real-data
+ * builders (§15); its assertions use fixtures, but its imports load core data (see the LIVE-DATA-LANE line). Real-data
  * parity against the rendered web pages is
  * tests/unit/mobile-browse-collections-live.test.js.
  */
