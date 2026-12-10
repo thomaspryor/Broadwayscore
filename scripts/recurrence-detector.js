@@ -107,7 +107,7 @@ function readJson(p, fallback = null) {
 // would split back into per-show keys, so --apply refuses and --check-class
 // will not read a vanished key as quiet.
 const SUBJECTS = new Map(); // file -> Set
-function loadSubjects(file = path.join(ROOT, 'data/shows.json')) {
+function loadSubjects(file = require('./lib/shows-json-path.js').showsJsonPath()) {
   if (SUBJECTS.has(file)) return SUBJECTS.get(file);
   const doc = readJson(file, null);
   const shows = Array.isArray(doc) ? doc : (doc && Array.isArray(doc.shows) ? doc.shows : []);

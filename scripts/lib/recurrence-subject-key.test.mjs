@@ -6,6 +6,8 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const rc = require('./recurrence-classes.js');
+// The detector reads shows.json for subjects: point it at the fixture, never live data (BRO-8107).
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([{ id: 'galileo-2026', title: 'Galileo' }]));
 
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 const DAY = 864e5;
