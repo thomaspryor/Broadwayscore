@@ -56,7 +56,8 @@ export default async function BestOfPage(props: { params: Promise<{ category: st
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
-    { name: 'Best Of', url: `${BASE_URL}/best` },
+    // /best has no index page (it redirects to /lists), so the crumb points at /lists.
+    { name: 'Lists', url: `${BASE_URL}/lists` },
     { name: list.title, url: `${BASE_URL}/best/${params.category}` },
   ]);
 
