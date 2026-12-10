@@ -88,20 +88,32 @@ function buildGoldFeed({ generatedAt = new Date().toISOString() } = {}) {
   });
 }
 
-/** Replaces <dir> with index.json plus one <key>.json per file; returns the largest file's sizes. */
+/**
+ * Replaces <dir> with index.json plus one <key>.json per file; returns the largest file's sizes.
+ * Writes a staging directory first and swaps it in only when every file is written, so a
+ * failure part way never leaves an index that lists files which are missing.
+ */
 function writeFeedDir(dir, feed) {
-  fs.rmSync(dir, { recursive: true, force: true });
-  fs.mkdirSync(dir, { recursive: true });
-  const indexText = JSON.stringify(feed.index);
-  fs.writeFileSync(path.join(dir, 'index.json'), indexText);
-  let largest = { name: null, raw: 0, gzip: 0 };
-  for (const [key, file] of feed.files) {
-    const text = JSON.stringify(file);
-    fs.writeFileSync(path.join(dir, `${key}.json`), text);
-    const s = sizes(text);
-    if (s.gzip > largest.gzip) largest = { name: `${key}.json`, ...s };
+  const staging = `${dir}.staging-${process.pid}`;
+  fs.rmSync(staging, { recursive: true, force: true });
+  fs.mkdirSync(staging, { recursive: true });
+  try {
+    let largest = { name: null, raw: 0, gzip: 0 };
+    for (const [key, file] of feed.files) {
+      const text = JSON.stringify(file);
+      fs.writeFileSync(path.join(staging, `${key}.json`), text);
+      const s = sizes(text);
+      if (s.gzip > largest.gzip) largest = { name: `${key}.json`, ...s };
+    }
+    const indexText = JSON.stringify(feed.index);
+    fs.writeFileSync(path.join(staging, 'index.json'), indexText);
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.renameSync(staging, dir);
+    return { index: sizes(indexText), largest, count: feed.files.size };
+  } catch (err) {
+    fs.rmSync(staging, { recursive: true, force: true });
+    throw err;
   }
-  return { index: sizes(indexText), largest, count: feed.files.size };
 }
 
 function sizes(text) {

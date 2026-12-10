@@ -94,7 +94,9 @@ export function goldRow(type: GoldListType, entry: ComputedGoldListEntry, deps: 
   let score: number | null = null;
   let note: string | null;
   if (type.startsWith('critical-gold')) {
-    score = value === null ? null : Math.round(value);
+    // TBD on the web season page while the show is in previews or not yet open.
+    const preOpen = entry.status === 'previews' || entry.status === 'upcoming';
+    score = value === null || preOpen ? null : Math.round(value);
     note = goldDateNote(entry, deps.closingExtensionCountFor?.(entry.showId));
   } else if (type.startsWith('audience-gold')) {
     note = value === null ? null : `Audience grade ${getAudienceGrade(value).grade}`;

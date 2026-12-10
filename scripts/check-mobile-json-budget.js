@@ -47,9 +47,12 @@ function evaluateMobileJsonBudget(screens, { limit = BUDGET_GZIP_BYTES } = {}) {
   return { ok: missing.length === 0 && oversize.length === 0, limit, missing, oversize, worst };
 }
 
+/** gzip size of a file that parses as JSON; null when it is missing or not valid JSON (the app could not read it). */
 function gzipSize(file) {
   try {
-    return zlib.gzipSync(fs.readFileSync(file), { level: 9 }).length;
+    const buf = fs.readFileSync(file);
+    JSON.parse(buf.toString('utf8'));
+    return zlib.gzipSync(buf, { level: 9 }).length;
   } catch {
     return null;
   }

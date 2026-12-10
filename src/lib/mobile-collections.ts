@@ -87,6 +87,8 @@ export interface RowShow extends FeedShow, BrowseOrderShow {
 export function collectionRowScore(show: RowShow): number | null {
   const score = show.criticScore?.score;
   if (typeof score !== 'number' || !Number.isFinite(score)) return null;
+  // The web ScoreBadge reads TBD for a show in previews or not yet open, whatever its reviews.
+  if (show.status === 'previews' || show.status === 'upcoming') return null;
   return displaysCriticScore(show as Parameters<typeof displaysCriticScore>[0]) ? Math.round(score) : null;
 }
 
@@ -158,7 +160,7 @@ export function guideRowNote(guideSlug: string, show: RowShow): string | null {
 
 /** Throws when two lists would write the same browse/<slug>.json. */
 export function assertUniqueCollectionSlugs(entries: ReadonlyArray<Pick<CollectionsIndexEntry, 'slug' | 'kind'>>): void {
-  const seen = new Map<string, string>();
+  const seen = new Map<string, string>([['index', 'the index file']]);
   for (const e of entries) {
     const prior = seen.get(e.slug);
     if (prior) throw new Error(`[mobile-collections] slug collision: ${e.kind} "${e.slug}" already written by a ${prior} list`);
@@ -263,10 +265,18 @@ export function buildCollectionsMobile(input: CollectionsInput): CollectionsBuil
     const f = buildGuideCollection(slug, input);
     if (f) built.push(f);
   }
-  const lists = built.map(({ slug, title, kind, market, rows }): CollectionsIndexEntry => ({ slug, title, kind, market, count: rows.length }));
+  // A colliding slug (or one named "index") drops that one list with a warning, so a
+  // single bad config entry never costs the app every list.
+  const taken = new Set(['index']);
+  const kept = built.filter((f) => {
+    if (taken.has(f.slug)) { console.warn(`[mobile-collections] skipped ${f.kind} "${f.slug}": slug already used`); return false; }
+    taken.add(f.slug);
+    return true;
+  });
+  const lists = kept.map(({ slug, title, kind, market, rows }): CollectionsIndexEntry => ({ slug, title, kind, market, count: rows.length }));
   assertUniqueCollectionSlugs(lists);
   return {
     index: { v: COLLECTIONS_MOBILE_VERSION, generatedAt: input.generatedAt, lists },
-    files: new Map(built.map((f) => [f.slug, f])),
+    files: new Map(kept.map((f) => [f.slug, f])),
   };
 }

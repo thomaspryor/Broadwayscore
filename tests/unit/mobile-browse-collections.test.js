@@ -29,6 +29,7 @@ test('slug prefixes and collision guard', () => {
   assert.equal(mc.guideCollectionSlug('broadway-shows-under-100'), 'guide-broadway-shows-under-100');
   assert.doesNotThrow(() => mc.assertUniqueCollectionSlugs([{ slug: 'a', kind: 'browse' }, { slug: 'best-a', kind: 'best' }]));
   assert.throws(() => mc.assertUniqueCollectionSlugs([{ slug: 'best-a', kind: 'browse' }, { slug: 'best-a', kind: 'best' }]), /slug collision/);
+  assert.throws(() => mc.assertUniqueCollectionSlugs([{ slug: 'index', kind: 'browse' }]), /slug collision/);
 });
 
 test('market from page source', () => {
@@ -91,6 +92,17 @@ test('gold: season keys, type order, row shapes per list kind', () => {
   assert.equal(bo[3], null);
   assert.equal(bo[5], '$1,000 Gross/Perf');
   assert.equal(gold.goldRow('critical-gold', { ...e, thumbnail: null })[2], null);
+  // A show in previews or not yet open reads TBD on the web season page.
+  assert.equal(gold.goldRow('critical-gold', { ...e, status: 'previews' })[3], null);
+  assert.equal(gold.goldRow('critical-gold', { ...e, status: 'upcoming' })[3], null);
+});
+
+test('collectionRowScore: TBD (null) for previews and upcoming shows, like the web ScoreBadge', () => {
+  const base = { id: 'p', title: 'P', status: 'open', criticScore: { score: 72.4, reviewCount: 30 } };
+  const open = mc.collectionRowScore(base);
+  assert.equal(mc.collectionRowScore({ ...base, status: 'previews' }), null);
+  assert.equal(mc.collectionRowScore({ ...base, status: 'upcoming' }), null);
+  if (open !== null) assert.equal(open, 72);
 });
 
 test('gold build: all-time first, empty seasons dropped, v + generatedAt everywhere', () => {
