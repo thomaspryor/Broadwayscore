@@ -153,7 +153,7 @@ export default function TheaterScorecardCard({
       <div className="mb-3">
         <Link
           href={`/theater/${theaterSlug}`}
-          className="inline-block text-white font-extrabold text-xl sm:text-[1.375rem] leading-[1.15] hover:text-brand transition-colors"
+          className="tap-compact inline-block text-white font-extrabold text-xl sm:text-[1.375rem] leading-[1.15] hover:text-brand transition-colors"
         >
           {theaterName}
         </Link>
@@ -198,10 +198,10 @@ export default function TheaterScorecardCard({
       />
 
       {/* Footer link to the cross-show theater leaderboard */}
-      <div className="mt-1.5 -mb-1 sm:-mb-2">
+      <div className="mt-3 sm:mt-1.5 sm:-mb-2">
         <Link
           href="/theater"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
+          className="tap-compact inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
         >
           <span>Explore all theaters</span>
           <span className="inline-block transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>

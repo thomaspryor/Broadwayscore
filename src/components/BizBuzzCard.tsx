@@ -567,7 +567,7 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
               onClick={() => setIsExpanded(!isExpanded)}
               aria-expanded={isExpanded}
               aria-controls={detailsId}
-              className="flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors"
+              className="tap-compact flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors"
             >
               <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
               {isExpanded ? 'Hide details' : 'Show details'}
@@ -611,10 +611,10 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
       </MoneyGate>
 
       {/* Footer link to the cross-show commercial leaderboard */}
-      <div className="mt-1.5 -mb-1 sm:-mb-2">
+      <div className="mt-3 sm:mt-1.5 sm:-mb-2">
         <Link
           href="/biz"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
+          className="tap-compact inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
         >
           <span>See all commercial scores</span>
           <span className="inline-block transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>

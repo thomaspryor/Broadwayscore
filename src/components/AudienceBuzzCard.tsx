@@ -246,10 +246,10 @@ export default function AudienceBuzzCard({
           Uses next/link for client-side navigation (a plain <a> works too
           but does a full page reload). */}
       {audienceBuzzHref && (
-        <div className="mt-1.5 -mb-1 sm:-mb-2 flex items-center justify-between gap-4 flex-wrap">
+        <div className="mt-3 sm:mt-1.5 sm:-mb-2 flex items-center justify-between gap-4 flex-wrap">
           <Link
             href={audienceBuzzHref}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
+            className="tap-compact inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
           >
             <span>See all audience scores</span>
             <span

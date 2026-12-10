@@ -574,14 +574,14 @@ export default function AwardsCard({ showId, awards, summary, openingDate, categ
       <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
         <Link
           href={awards?.tony?.season ? `/award-score/${seasonSlug(awards.tony.season)}` : '/award-score'}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
+          className="tap-compact inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
         >
           <span>See all award scores</span>
           <span className="inline-block transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
         </Link>
         <Link
           href={awards?.tony?.season ? `/tony-awards/predictions/${toFullSeasonLabel(awards.tony.season)}` : '/tony-awards/predictions'}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
+          className="tap-compact inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
         >
           <span>See Tony predictions</span>
           <span className="inline-block transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>

@@ -1052,7 +1052,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
             {/* Subtle in-card methodology link — explains how CriticScore is
                 computed without a verbose accordion. Links to the same
                 methodology page the page-footer link uses. */}
-            <p className="mt-4 pt-3 border-t border-white/5 text-xs text-fg-muted">
+            <p className="mt-3 pt-3 border-t border-white/5 text-xs text-fg-muted">
               <Link href="/methodology" className="hover:text-brand-hover transition-colors">
                 How this score works →
               </Link>
