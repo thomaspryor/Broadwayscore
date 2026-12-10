@@ -80,6 +80,8 @@ const PREBUILD_OUTPUTS = {
   'public/data/show-lookup.json': 'scripts/generate-show-lookup.js',
   'public/data/diary-lookup.json': 'scripts/generate-diary-data.js',
   'public/data/related-shows-mobile.json': 'scripts/generate-related-shows-mobile.js',
+  'public/data/box-office-mobile.json': 'scripts/generate-mobile-collections.js',
+  'public/data/audience-buzz-mobile.json': 'scripts/generate-mobile-collections.js',
   'public/data/stats-shows.json': 'scripts/generate-stats-shows.js',
   // Overwritten whole from the TRACKED data/show-schedules*.json; nothing else writes them.
   'public/data/show-schedules.json': 'scripts/generate-show-schedules-mobile.js',
