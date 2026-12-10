@@ -438,10 +438,10 @@ function reviewIdentity(showId, reviewKey) {
 // still not open), so the line stops counting soon after the show opens.
 const SHOW_HELD_REASONS = new Set(['skippedUpcomingShows', 'skippedPreviewsShows']);
 const HELD_FRESH_MS = 2 * 60 * 60 * 1000;
-// BRO-9112: a held show's line is re-written only after this long. Half the
+// BRO-9112: a held show's line is re-written only after this long (or when a review is first seen after it). Under the
 // freshness window, so with rebuild's ~30 min cadence the SLA always sees a
-// fresh line (worst gap = refresh + one cadence = 90 min < 120 min).
-const HELD_REFRESH_MS = 60 * 60 * 1000;
+// fresh line (worst gap = refresh + one cadence = 75 min < 120 min).
+const HELD_REFRESH_MS = 45 * 60 * 1000;
 
 /**
  * Is `now` (UTC) strictly before the show's opening date? Only then is a
@@ -525,15 +525,22 @@ function excludedReviewIdentities(entries) {
  */
 function createHeldStageEmitter({ logFile, emit = emitStage, now } = {}) {
   let latest = null;
+  let seen = null; // showId -> latest review-first-seen `at`: isShowHeld needs a held line at/after it
   const load = () => {
     latest = new Map();
+    seen = new Map();
     const file = logFile || process.env.STAGE_LATENCY_LOG || DEFAULT_LOG;
     let text = '';
     try { text = fs.readFileSync(file, 'utf8'); } catch { return; }
     for (const line of text.split('\n')) {
-      if (!line.includes('"held"')) continue;
+      const isSeen = line.includes('"review-first-seen"');
+      if (!isSeen && !line.includes('"held"')) continue;
       let e;
       try { e = JSON.parse(line); } catch { continue; }
+      if (e && e.stage === 'review-first-seen' && e.showId && e.at) {
+        if (!seen.get(e.showId) || e.at > seen.get(e.showId)) seen.set(e.showId, e.at);
+        continue;
+      }
       if (!e || e.stage !== 'held' || !e.showId || e.reviewKey || !e.at) continue;
       const prev = latest.get(e.showId);
       if (!prev || e.at > prev.at) latest.set(e.showId, { at: e.at, reason: e.metadata && e.metadata.reason });
@@ -544,7 +551,9 @@ function createHeldStageEmitter({ logFile, emit = emitStage, now } = {}) {
     if (!latest) load();
     const t = (now ? now() : new Date()).getTime();
     const prev = latest.get(showId);
-    if (prev && prev.reason === reason && t - Date.parse(prev.at) < HELD_REFRESH_MS) return false;
+    // A review first seen after the last held line needs a newer one, or isShowHeld (heldAt >= firstSeen) lets it page.
+    const seenAfter = seen.get(showId) && prev && seen.get(showId) > prev.at;
+    if (prev && prev.reason === reason && !seenAfter && t - Date.parse(prev.at) < HELD_REFRESH_MS) return false;
     const at = new Date(t).toISOString();
     latest.set(showId, { at, reason });
     emit({ showId, stage: 'held', at, metadata: { reason } });

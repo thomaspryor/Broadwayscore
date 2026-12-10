@@ -61,3 +61,16 @@ test('a changed reason is written immediately; other shows are independent', () 
   assert.equal(e('show-b', 'skippedUpcomingShows'), true);
   assert.equal(e('', 'skippedUpcomingShows'), false);
 });
+
+test('a review first seen after the last held line gets a fresh held line next run', () => {
+  const f = tmpLog();
+  const h = harness(f, Date.parse('2026-12-10T00:00:00Z'));
+  h.make()('show-a', 'skippedUpcomingShows');
+  h.advance(10 * 60 * 1000);
+  const firstSeen = new Date(h.clock()).toISOString();
+  fs.appendFileSync(f, JSON.stringify({ showId: 'show-a', reviewKey: 'r1', stage: 'review-first-seen', at: firstSeen }) + '\n');
+  h.advance(20 * 60 * 1000); // next rebuild run, well inside HELD_REFRESH_MS
+  assert.equal(h.make()('show-a', 'skippedUpcomingShows'), true);
+  const heldAt = latestShowHeldAt(lines(f)).get('show-a');
+  assert.ok(isShowHeld(heldAt, firstSeen, new Date(h.clock())));
+});

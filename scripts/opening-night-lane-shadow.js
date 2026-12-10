@@ -38,6 +38,8 @@ async function main() {
   const showId = arg('show'); const night = arg('night'); const outDir = arg('out');
   if (!showId || !/^\d{4}-\d{2}-\d{2}$/.test(night || '') || !outDir) { console.error('usage: --show=ID --night=YYYY-MM-DD --out=DIR (see --help)'); return 2; }
   const env = process.env;
+  // BRO-7285: bound the shadow's Bright Data use per run so it cannot drain the daily pool the live night needs.
+  require('./lib/opening-night-lane/shadow-bd-budget').applyShadowBdBudget(env);
   const missing = ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY'].filter((k) => !env[k]);
   if (missing.length) { console.error(`shadow: missing scorer keys ${missing.join(', ')}`); return 2; }
   const shows = JSON.parse(fs.readFileSync(path.join(repoDir, 'data', 'shows.json'), 'utf8'));
