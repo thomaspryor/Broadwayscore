@@ -1,23 +1,41 @@
 {
   "processed": [
-    "jack-and-the-beanstalk-off-west-end-2026/firstnightmagazine--unknown.json"
+    "monument-west-end-2026/all-that-dazzles-uk--unknown.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "potted-panto-west-end-2026/britishtheatrecom--british-theatre.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "jack-and-the-beanstalk-off-west-end-2026/firstnightmagazine--unknown.json"
+      "monument-west-end-2026/all-that-dazzles-uk--unknown.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "potted-panto-west-end-2026/britishtheatrecom--british-theatre.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-10T17:31:43.239Z",
-  "lastProcessed": "jack-and-the-beanstalk-off-west-end-2026/firstnightmagazine--unknown.json",
-  "log": []
+  "startTime": "2026-12-10T17:52:29.091Z",
+  "lastProcessed": "the-conversation-off-broadway-2026/smh--callum-godde.json",
+  "log": [
+    {
+      "t": "2026-12-10T17:53:18.955Z",
+      "event": "bb-session",
+      "session": "82e499f8",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
