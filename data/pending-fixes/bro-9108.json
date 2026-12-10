@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9108",
   "planId": "1eb36bd4-6a3e-4df3-b823-f080b0d99aae",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-10T00:40:10.057Z",
   "submitter": {
     "name": null,
@@ -63,5 +63,44 @@
         "args": "--file=sally-and-tom-regional-2026/washpost--thomas-floyd.json"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-10T00:50:03.058Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran flag-multishow-column-rescore.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran flag-multishow-column-rescore.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran flag-multishow-column-rescore.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran flag-multishow-column-rescore.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran flag-multishow-column-rescore.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran flag-multishow-column-rescore.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran flag-multishow-column-rescore.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
