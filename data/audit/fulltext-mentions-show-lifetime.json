@@ -1,17 +1,18 @@
 {
-  "updatedAt": "2026-12-09T16:24:25.956Z",
-  "scanned": 5122,
-  "showsWithViolations": 509,
-  "totalViolations": 691,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
-  "actionableViolations": 10,
+  "updatedAt": "2026-12-10T17:19:37.637Z",
+  "scanned": 5140,
+  "showsWithViolations": 508,
+  "totalViolations": 689,
+  "newSinceLastRun": 2,
+  "newViolationKeys": [
+    "the-visitors-off-broadway-2026::bobs-theater-blog--unknown.json",
+    "i-became-we-off-broadway-2026::bobs-theater-blog--unknown.json"
+  ],
+  "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
-  "openActionableCount": 1,
-  "actionableOpen": {
-    "wonderful-town-off-broadway-2025::culturesauce--thom-geier.json": "2026-12-09T14:45:29.568Z"
-  },
+  "openActionableCount": 0,
+  "actionableOpen": {},
   "actionableKeys": [
     "schmigadoon-2026::nytimes--jesse-green.json",
     "stranger-things-2024::nytimes--houman-barekat.json",
@@ -21,8 +22,7 @@
     "avenue-q-west-end-2026::theupcoming--benedetta-mancusi.json",
     "titanique-west-end-2024::telegraph--dominic-cavendish.json",
     "pride-and-prejudice-sort-of-west-end-2021::timeout-london--andrzej-lukowski.json",
-    "lowcountry-off-broadway-2025::exeunt-magazine--unknown.json",
-    "wonderful-town-off-broadway-2025::culturesauce--thom-geier.json"
+    "lowcountry-off-broadway-2025::exeunt-magazine--unknown.json"
   ],
   "violationKeys": [
     "the-rocky-horror-show-2026::w42st--michael-musto.json",
@@ -90,14 +90,12 @@
     "a-delicate-balance-2014::ew--marc-snetiker.json",
     "disgraced-2014::ew--thom-geier.json",
     "love-letters-2014::ew--thom-geier.json",
-    "the-velocity-of-autumn-2014::ew--stephan-lee.json",
     "of-mice-and-men-2014::northjerseycom--robert-feldberg.json",
     "the-realistic-joneses-2014::ap--mark-kennedy.json",
     "a-raisin-in-the-sun-2014::ap--mark-kennedy.json",
     "ifthen-2014::huffpost--mark-kennedy.json",
     "les-miserables-2014::stagezine--david-nounou.json",
     "no-mans-land-2013::northjerseycom--robert-feldberg.json",
-    "waiting-for-godot-2013::newsday--linda-winer.json",
     "a-gentlemans-guide-to-love-and-murder-2013::ap--jennifer-farrar.json",
     "a-gentlemans-guide-to-love-and-murder-2013::bobs-theater-blog--robert-sholiton.json",
     "betrayal-2013::ap--mark-kennedy.json",
@@ -137,7 +135,6 @@
     "relatively-speaking-2011::village-voice--michael-musto.json",
     "the-mountaintop-2011::ap--mark-kennedy.json",
     "follies-2011::chicagotribune--chris-jones.json",
-    "master-class-2011::ew--melissa-rose-bernardo.json",
     "baby-its-you-2011::backstage--david-sheward.json",
     "the-normal-heart-2011::sfgate--mark-kennedy.json",
     "born-yesterday-2011::ap--mark-kennedy.json",
@@ -302,6 +299,7 @@
     "dinosaur-world-live-off-west-end-2026::dayoutwiththekids--jessica-degraag.json",
     "the-smile-of-her-off-west-end-2026::thestage--dave-fargnoli.json",
     "shit-meet-fan-off-broadway-2024::lighting-and-sound-america--david-barbour.json",
+    "the-visitors-off-broadway-2026::bobs-theater-blog--unknown.json",
     "jumpers-off-west-end-2026::thestage--dave-fargnoli.json",
     "what-the-animals-say-off-west-end-2026::reviewsgate--william-russell.json",
     "the-standard-of-living-west-end-2026::plays-to-see--tim-hochstrasser.json",
@@ -312,6 +310,7 @@
     "an-oak-tree-off-west-end-2026::thestage--dave-fargnoli.json",
     "the-children-off-west-end-2026::thestage--dave-fargnoli.json",
     "the-imaginary-invalid-2026::bobs-theater-blog--unknown.json",
+    "i-became-we-off-broadway-2026::bobs-theater-blog--unknown.json",
     "kimberly-akimbo-off-west-end-2026::londonatlarge--laladmin.json",
     "golden-boy-off-west-end-2026::plays-to-see--tim-hochstrasser.json",
     "golden-boy-off-west-end-2026::thestage--dave-fargnoli.json",
@@ -713,7 +712,6 @@
     "sons-of-the-prophet-off-broadway-2011::northjerseycom--robert-feldberg.json",
     "sons-of-the-prophet-off-broadway-2011::ny1--roma-torre.json",
     "sons-of-the-prophet-off-broadway-2011::nydailynews--joe-dziemianowicz.json",
-    "sons-of-the-prophet-off-broadway-2011::nytimes--charles-isherwood.json",
     "sons-of-the-prophet-off-broadway-2011::village-voice--michael-feingold.json",
     "wonderful-town-off-broadway-2025::culturesauce--thom-geier.json"
   ],
@@ -2199,30 +2197,6 @@
       ]
     },
     {
-      "showId": "the-velocity-of-autumn-2014",
-      "title": "The Velocity of Autumn",
-      "openingDate": "2014-04-21",
-      "message": "ew/Stephan Lee (ew--stephan-lee.json) SHIPPED but fullText never mentions 'The Velocity of Autumn' (565 chars): http://www.ew.com/ew/article/0,,20364394_20809024,00.html",
-      "violations": [
-        {
-          "filename": "ew--stephan-lee.json",
-          "url": "http://www.ew.com/ew/article/0,,20364394_20809024,00.html",
-          "outletId": "ew",
-          "criticName": "Stephan Lee",
-          "haystackLength": 565,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "of-mice-and-men-2014",
       "title": "Of Mice and Men",
       "openingDate": "2014-04-16",
@@ -2354,30 +2328,6 @@
           "outletId": "northjerseycom",
           "criticName": "Robert Feldberg",
           "haystackLength": 209,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "waiting-for-godot-2013",
-      "title": "Waiting for Godot",
-      "openingDate": "2013-11-24",
-      "message": "newsday/Linda Winer (newsday--linda-winer.json) SHIPPED but fullText never mentions 'Waiting for Godot' (500 chars): https://www.newsday.com/entertainment/theater/waiting-fot-godot-and-no-man-s-land-review-dazzling-1.6486175\n⚠️  northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) also too short to assess (0 chars): http://www.northjersey.com/arts_entertainment/theater/233265591_Theater_review___Waiting_for_Godot__and__No_Man_s_Land_.html?page=all",
-      "violations": [
-        {
-          "filename": "newsday--linda-winer.json",
-          "url": "https://www.newsday.com/entertainment/theater/waiting-fot-godot-and-no-man-s-land-review-dazzling-1.6486175",
-          "outletId": "newsday",
-          "criticName": "Linda Winer",
-          "haystackLength": 500,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "excerpt",
@@ -3018,7 +2968,7 @@
       "showId": "the-road-to-mecca-2012",
       "title": "The Road to Mecca",
       "openingDate": "2012-01-17",
-      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'The Road to Mecca' (387 chars): https://www.northjersey.com/arts_entertainment/theater/137548378_Tale_of_isolation_in_South_Africa.html?page=all\n⚠️  ew/Melissa Rose Bernardo (ew--melissa-rose-bernardo.json) also too short to assess (0 chars): http://www.ew.com/ew/article/0,,20364394_20561349,00.html",
+      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'The Road to Mecca' (387 chars): https://www.northjersey.com/arts_entertainment/theater/137548378_Tale_of_isolation_in_South_Africa.html?page=all",
       "violations": [
         {
           "filename": "northjerseycom--robert-feldberg.json",
@@ -3250,30 +3200,6 @@
           "outletId": "chicagotribune",
           "criticName": "Chris Jones",
           "haystackLength": 466,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "master-class-2011",
-      "title": "Master Class",
-      "openingDate": "2011-07-07",
-      "message": "ew/Melissa Rose Bernardo (ew--melissa-rose-bernardo.json) SHIPPED but fullText never mentions 'Master Class' (829 chars): https://www.ew.com/ew/article/0,,20364394_20508561,00.html8",
-      "violations": [
-        {
-          "filename": "ew--melissa-rose-bernardo.json",
-          "url": "https://www.ew.com/ew/article/0,,20364394_20508561,00.html8",
-          "outletId": "ew",
-          "criticName": "Melissa Rose Bernardo",
-          "haystackLength": 829,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "excerpt",
@@ -6783,6 +6709,30 @@
       ]
     },
     {
+      "showId": "the-visitors-off-broadway-2026",
+      "title": "The Visitors",
+      "openingDate": "2026-11-09",
+      "message": "bobs-theater-blog/Unknown (bobs-theater-blog--unknown.json) SHIPPED but fullText never mentions 'The Visitors' (2104 chars): https://gotham-playgoer.blogspot.com/2026/11/the-visitors.html",
+      "violations": [
+        {
+          "filename": "bobs-theater-blog--unknown.json",
+          "url": "https://gotham-playgoer.blogspot.com/2026/11/the-visitors.html",
+          "outletId": "bobs-theater-blog",
+          "criticName": "Unknown",
+          "haystackLength": 2104,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "jumpers-off-west-end-2026",
       "title": "Jumpers",
       "openingDate": "2026-11-25",
@@ -6986,6 +6936,30 @@
           "outletId": "bobs-theater-blog",
           "criticName": "Unknown",
           "haystackLength": 1948,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "i-became-we-off-broadway-2026",
+      "title": "I Became We",
+      "openingDate": "2026-10-27",
+      "message": "bobs-theater-blog/Unknown (bobs-theater-blog--unknown.json) SHIPPED but fullText never mentions 'I Became We' (1928 chars): https://gotham-playgoer.blogspot.com/2026/11/i-became-we.html",
+      "violations": [
+        {
+          "filename": "bobs-theater-blog--unknown.json",
+          "url": "https://gotham-playgoer.blogspot.com/2026/11/i-became-we.html",
+          "outletId": "bobs-theater-blog",
+          "criticName": "Unknown",
+          "haystackLength": 1928,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "unresolved",
@@ -13601,7 +13575,7 @@
     {
       "showId": "whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026",
       "title": "Whaur's Yer Wullie Shakespeare Noo?",
-      "openingDate": "2026-10-01",
+      "openingDate": "2026-09-30",
       "message": "herald/Neil Cooper (herald--neil-cooper.json) SHIPPED but fullText never mentions 'Whaur's Yer Wullie Shakespeare Noo?' (1877 chars, textIssues flag set): https://www.heraldscotland.com/life_style/26595162.review-whaurs-yer-wullie-shakespeare-noo-ran-m-r-glasgow/",
       "violations": [
         {
@@ -15738,7 +15712,7 @@
       "showId": "sons-of-the-prophet-off-broadway-2011",
       "title": "Sons of the Prophet",
       "openingDate": "2011-10-20",
-      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.northjersey.com/arts_entertainment/theater/132294538_It_s_just_one_sad_story_after_another.html?page=all\nny1/Roma Torre (ny1--roma-torre.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (214 chars): http://statenisland.ny1.com/content/ny1_living/theater_reviews/149430/ny1-theater-review---sons-of-the-prophet-\nnydailynews/Joe Dziemianowicz (nydailynews--joe-dziemianowicz.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.nydailynews.com/entertainment/arts/2011/10/21/2011-10-21_sons_of_the_prophet_review_santino_fontana_delivers_heartstirring_portrayal_of_t.html\nnytimes/Charles Isherwood (nytimes--charles-isherwood.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://theater.nytimes.com/2011/10/21/theater/reviews/sons-of-the-prophet-at-laura-pels-theater-review.html?adxnnl=1&pagewanted=all&adxnnlx=1319635254-g+pb5PaZChAMNdzPg2HRsQ\nvillage-voice/Michael Feingold (village-voice--michael-feingold.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.villagevoice.com/2011-10-26/theater/inexplicable-tragic-pain-season-one/",
+      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.northjersey.com/arts_entertainment/theater/132294538_It_s_just_one_sad_story_after_another.html?page=all\nny1/Roma Torre (ny1--roma-torre.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (214 chars): http://statenisland.ny1.com/content/ny1_living/theater_reviews/149430/ny1-theater-review---sons-of-the-prophet-\nnydailynews/Joe Dziemianowicz (nydailynews--joe-dziemianowicz.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.nydailynews.com/entertainment/arts/2011/10/21/2011-10-21_sons_of_the_prophet_review_santino_fontana_delivers_heartstirring_portrayal_of_t.html\nvillage-voice/Michael Feingold (village-voice--michael-feingold.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.villagevoice.com/2011-10-26/theater/inexplicable-tragic-pain-season-one/",
       "violations": [
         {
           "filename": "northjerseycom--robert-feldberg.json",
@@ -15789,22 +15763,6 @@
           }
         },
         {
-          "filename": "nytimes--charles-isherwood.json",
-          "url": "http://theater.nytimes.com/2011/10/21/theater/reviews/sons-of-the-prophet-at-laura-pels-theater-review.html?adxnnl=1&pagewanted=all&adxnnlx=1319635254-g+pb5PaZChAMNdzPg2HRsQ",
-          "outletId": "nytimes",
-          "criticName": "Charles Isherwood",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        },
-        {
           "filename": "village-voice--michael-feingold.json",
           "url": "http://www.villagevoice.com/2011-10-26/theater/inexplicable-tragic-pain-season-one/",
           "outletId": "village-voice",
@@ -15836,11 +15794,11 @@
           "haystackLength": 501,
           "textIssuesFlag": false,
           "triage": {
-            "bucket": "wrong-production",
+            "bucket": "excerpt",
             "evidence": [
-              "wrongProduction=true"
+              "contentTier=excerpt"
             ],
-            "nextStep": "verify-production-and-existing-flags",
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -15848,11 +15806,11 @@
     }
   ],
   "triage": {
-    "total": 691,
+    "total": 689,
     "counts": {
-      "excerpt": 121,
-      "wrong-production": 10,
-      "unresolved": 527,
+      "excerpt": 118,
+      "wrong-production": 9,
+      "unresolved": 529,
       "truncated": 33
     },
     "outletPlans": [
@@ -16447,9 +16405,9 @@
       },
       {
         "outletId": "bobs-theater-blog",
-        "total": 11,
+        "total": 13,
         "counts": {
-          "unresolved": 10,
+          "unresolved": 12,
           "truncated": 1
         },
         "requiresArticleReview": true,
@@ -16474,6 +16432,15 @@
           },
           {
             "file": "fantasma-off-broadway-2026/bobs-theater-blog--unknown.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "i-became-we-off-broadway-2026/bobs-theater-blog--unknown.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -16551,6 +16518,15 @@
               "contentTier=truncated"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-visitors-off-broadway-2026/bobs-theater-blog--unknown.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         ]
@@ -16893,17 +16869,17 @@
         "outletId": "culturesauce",
         "total": 1,
         "counts": {
-          "wrong-production": 1
+          "excerpt": 1
         },
         "requiresArticleReview": true,
         "candidates": [
           {
             "file": "wonderful-town-off-broadway-2025/culturesauce--thom-geier.json",
-            "bucket": "wrong-production",
+            "bucket": "excerpt",
             "evidence": [
-              "wrongProduction=true"
+              "contentTier=excerpt"
             ],
-            "nextStep": "verify-production-and-existing-flags",
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         ]
@@ -16985,9 +16961,9 @@
       },
       {
         "outletId": "ew",
-        "total": 8,
+        "total": 6,
         "counts": {
-          "excerpt": 8
+          "excerpt": 6
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -17037,25 +17013,7 @@
             "requiresArticleReview": true
           },
           {
-            "file": "master-class-2011/ew--melissa-rose-bernardo.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
             "file": "the-anarchist-2012/ew--lisa-schwarzbaum.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "the-velocity-of-autumn-2014/ew--stephan-lee.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -19216,9 +19174,9 @@
       },
       {
         "outletId": "newsday",
-        "total": 5,
+        "total": 4,
         "counts": {
-          "excerpt": 5
+          "excerpt": 4
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -19251,15 +19209,6 @@
           },
           {
             "file": "venus-in-fur-2011/newsday--linda-winer.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "waiting-for-godot-2013/newsday--linda-winer.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -19715,11 +19664,10 @@
       },
       {
         "outletId": "nytimes",
-        "total": 6,
+        "total": 5,
         "counts": {
           "wrong-production": 2,
-          "unresolved": 3,
-          "excerpt": 1
+          "unresolved": 3
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -19757,15 +19705,6 @@
               "wrongProduction=true"
             ],
             "nextStep": "verify-production-and-existing-flags",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "sons-of-the-prophet-off-broadway-2011/nytimes--charles-isherwood.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {

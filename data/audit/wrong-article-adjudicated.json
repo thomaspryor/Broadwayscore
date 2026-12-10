@@ -20664,7 +20664,7 @@
     "at": "2026-11-29T10:58:52.808Z"
   },
   "the-revlon-girl-off-west-end-2026/londonpubtheatres--chris-lilly.json": {
-    "hash": "ee000d0f4134",
+    "hash": "b6b885072e0c",
     "verdict": "same-show",
     "flags": {
       "isValid": true,
@@ -20675,7 +20675,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-12-09T15:27:20.523Z"
+    "at": "2026-12-10T17:20:40.215Z"
   },
   "the-revlon-girl-off-west-end-2026/thestage--holly-omahony.json": {
     "hash": "a1776bf74f80",
@@ -22537,7 +22537,7 @@
       "confidence": "low"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-12-02T22:05:08.008Z"
+    "at": "2026-12-10T17:20:36.984Z"
   },
   "a-midsummer-nights-dream-off-west-end-2025/london-box-office--stuart-king.json": {
     "hash": "ce398cf04d88",
@@ -23083,7 +23083,7 @@
       "confidence": "low"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-12-03T01:42:16.719Z"
+    "at": "2026-12-10T17:20:45.089Z"
   },
   "23-5-hours-off-west-end-2024/guardian--anya-ryan.json": {
     "hash": "8e9460f90503",
@@ -25128,5 +25128,131 @@
     },
     "model": "claude-opus-4-7",
     "at": "2026-12-09T15:27:12.554Z"
+  },
+  "dick-whittington-and-his-cat-off-west-end-2026/thestage--arusa-qureshi.json": {
+    "hash": "ccf3cb3d5471",
+    "verdict": "unsure",
+    "flags": {
+      "isValid": false,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": true,
+      "isFilmTv": false,
+      "confidence": "low"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-10T17:20:03.213Z"
+  },
+  "miss-bennet-christmas-at-pemberley-off-west-end-2026/plays-to-see--tim-hochstrasser.json": {
+    "hash": "bcd0b94bb633",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-10T17:20:06.886Z"
+  },
+  "miss-bennet-christmas-at-pemberley-off-west-end-2026/the-recs--erin-muldoon.json": {
+    "hash": "9357f9b017a4",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-10T17:20:10.120Z"
+  },
+  "miss-bennet-christmas-at-pemberley-off-west-end-2026/thestage--neil-norman.json": {
+    "hash": "0c349de9fe5b",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-10T17:20:13.697Z"
+  },
+  "miss-bennet-christmas-at-pemberley-off-west-end-2026/timeout-london--alice-saville.json": {
+    "hash": "c8aa24e5adb7",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-10T17:20:17.236Z"
+  },
+  "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--brian-penn.json": {
+    "hash": "d1d5685e15c3",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-10T17:20:20.669Z"
+  },
+  "the-blue-violinist-over-west-end-avenue-off-broadway-2026/neveralone--elissa-wald.json": {
+    "hash": "5a5dc8fdeb2e",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "medium"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-10T17:20:25.143Z"
+  },
+  "wendy-and-peter-pan-off-west-end-2025/thestage--holly-omahony.json": {
+    "hash": "fb42783458cc",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-10T17:20:28.680Z"
+  },
+  "wendy-and-peter-pan-off-west-end-2025/timeout-london--tom-wicker.json": {
+    "hash": "18a94d692c0e",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-10T17:20:32.816Z"
   }
 }

@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-09T16:25:47.307Z",
-  "scanned": 5122,
-  "showsWithViolations": 195,
-  "totalViolations": 215,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-10T17:21:11.564Z",
+  "scanned": 5140,
+  "showsWithViolations": 194,
+  "totalViolations": 214,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "wendy-and-peter-pan-off-west-end-2025::https://www.telegraph.co.uk/theatre/what-to-see/toby-stephens-brings-a-dastardly-relish-to-hook/"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -26,7 +28,6 @@
     "the-bands-visit-2017::https://www.wolfentertainmentguide.com/viewpage.aspx?record=7314&cat=theater",
     "prince-of-broadway-2017::https://www.curtainup.com/princebway17.html",
     "marvins-room-2017::https://wolfentertainmentguide.com/viewpage.aspx?cat=theater&record=7159",
-    "a-dolls-house-part-2-2017::https://www.out.com/michael-musto/2017/5/08/come-away-actress-jenn-colella-out-polyamorous-tony-nominated",
     "indecent-2017::https://www.northjersey.com/arts-and-entertainment/theater/gripping-drama-on-banning-of-a-broadway-play-1.1600488",
     "the-play-that-goes-wrong-2017::http://www.out.com/michael-musto/2017/4/03/queer-icon-freddie-mercury-gets-new-life-through-polish-born-performer",
     "the-play-that-goes-wrong-2017::http://www.wolfentertainmentguide.com/viewpage.aspx?cat=theater&record=7078",
@@ -230,7 +231,7 @@
     "motherfreakinghood-regional-2023::https://www.chicagotheatrereview.com/2023/05/from-baby-phase-to-empty-nest/",
     "purpose-lajolla-regional-2026::https://www.sandiegoreader.com/news/2026/may/21/theater-review-empurposeem-at-la-jolla-playhouse/",
     "les-miserables-regional-2026::https://morristheatredc.com/reviews/les-miz-olney",
-    "wendy-and-peter-pan-west-end-2025::https://www.telegraph.co.uk/theatre/what-to-see/toby-stephens-brings-a-dastardly-relish-to-hook/"
+    "wendy-and-peter-pan-off-west-end-2025::https://www.telegraph.co.uk/theatre/what-to-see/toby-stephens-brings-a-dastardly-relish-to-hook/"
   ],
   "hits": [
     {
@@ -379,21 +380,6 @@
           "criticName": "William Wolf",
           "url": "https://wolfentertainmentguide.com/viewpage.aspx?cat=theater&record=7159",
           "urlSlug": "viewpage",
-          "namesOtherShow": null
-        }
-      ]
-    },
-    {
-      "showId": "a-dolls-house-part-2-2017",
-      "title": "A Doll's House, Part 2",
-      "openingDate": "2017-04-27",
-      "message": "Review URL for out-magazine/Michael Musto does not mention show slug (checked: a-dolls-house-part-2-2017, a-dolls-house-part-2, a-doll-s-house-part-2, dolls, house, part, dollshousepart, adollshousepart2): https://www.out.com/michael-musto/2017/5/08/come-away-actress-jenn-colella-out-polyamorous-tony-nominated",
-      "violations": [
-        {
-          "outletId": "out-magazine",
-          "criticName": "Michael Musto",
-          "url": "https://www.out.com/michael-musto/2017/5/08/come-away-actress-jenn-colella-out-polyamorous-tony-nominated",
-          "urlSlug": "michael-musto 2017 5 08 come-away-actress-jenn-colella-out-polyamorous-tony-nominated",
           "namesOtherShow": null
         }
       ]
@@ -3284,10 +3270,10 @@
       ]
     },
     {
-      "showId": "wendy-and-peter-pan-west-end-2025",
+      "showId": "wendy-and-peter-pan-off-west-end-2025",
       "title": "Wendy & Peter Pan",
       "openingDate": "2025-10-28",
-      "message": "Review URL for telegraph/Dominic Cavendish does not mention show slug (checked: wendy-and-peter-pan-west-end-2025, wendy-peter-pan, wendy-and-peter-pan-west-end, wendy, peter, wendypeter, wendypeterpan): https://www.telegraph.co.uk/theatre/what-to-see/toby-stephens-brings-a-dastardly-relish-to-hook/",
+      "message": "Review URL for telegraph/Dominic Cavendish does not mention show slug (checked: wendy-and-peter-pan-off-west-end-2025, wendy-peter-pan, wendy-and-peter-pan-off-west-end, wendy, peter, wendypeter, wendypeterpan): https://www.telegraph.co.uk/theatre/what-to-see/toby-stephens-brings-a-dastardly-relish-to-hook/",
       "violations": [
         {
           "outletId": "telegraph",
