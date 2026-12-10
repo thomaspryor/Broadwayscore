@@ -47,3 +47,13 @@ test('formatUsd: sign before the symbol, dash for NaN/Infinity, no negative zero
   assert.equal(formatUsd(null), '—');
   assert.equal(formatUsd(4557.79), '$4,557.79');
 });
+
+test('iPhone app vs website card renders the SubId3 split (BRO-9150)', () => {
+  const impact = { conversions: 3, totalRevenue: 350, totalPayout: 14, byCampaign: [], todaytixMix: null,
+    bySource: { app: { count: 1, revenue: 200, payout: 8 }, web: { count: 2, revenue: 150, payout: 6 } } };
+  const html = buildAffiliateReportHtml({ ...base, impact });
+  assert.match(html, /iPhone app vs website/);
+  assert.match(html, /iPhone app<\/td>[\s\S]*?1 · \$8\.00 commission/);
+  assert.match(html, /Website<\/td>[\s\S]*?2 · \$6\.00 commission/);
+  assert.doesNotMatch(buildAffiliateReportHtml(base), /iPhone app vs website/);
+});

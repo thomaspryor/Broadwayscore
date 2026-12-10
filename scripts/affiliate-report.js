@@ -142,6 +142,12 @@ async function main() {
       for (const c of impact.byCampaign) {
         console.log(`  ${c.name}: ${c.count} sales, ${formatUsd(c.payout)} commission (${formatUsd(c.revenue)} attributed)`);
       }
+      if (impact.bySource) {
+        const { app, web } = impact.bySource;
+        console.log('By where the click came from:');
+        console.log(`  iPhone app: ${app.count} sales, ${formatUsd(app.payout)} commission (${formatUsd(app.revenue)} attributed)`);
+        console.log(`  Website (and app clicks before 2026-12-10): ${web.count} sales, ${formatUsd(web.payout)} commission (${formatUsd(web.revenue)} attributed)`);
+      }
       if (impact.todaytixMix) {
         const m = impact.todaytixMix;
         const total = m.newCount + m.existingCount;

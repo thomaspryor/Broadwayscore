@@ -334,8 +334,19 @@ function analyzeTodaytixMix(ttActions) {
   };
 }
 
+// The iOS app tags its Impact clicks subId3=ios-app (BRO-9150); the website
+// never sets SubId3. Clicks from app builds before that tag count as website.
+const APP_SUB_ID = 'ios-app';
+function impactActionSource(a) {
+  return (a.SubId3 || a.subId3 || '') === APP_SUB_ID ? 'app' : 'web';
+}
+
 function summarizeImpact(actions) {
   const byCampaign = {};
+  const bySource = {
+    app: { count: 0, revenue: 0, payout: 0 },
+    web: { count: 0, revenue: 0, payout: 0 },
+  };
   let totalRevenue = 0, totalPayout = 0;
 
   for (const a of actions) {
@@ -348,6 +359,10 @@ function summarizeImpact(actions) {
     byCampaign[name].count++;
     byCampaign[name].revenue += amount;
     byCampaign[name].payout += payout;
+    const src = bySource[impactActionSource(a)];
+    src.count++;
+    src.revenue += amount;
+    src.payout += payout;
     totalRevenue += amount;
     totalPayout += payout;
   }
@@ -360,6 +375,7 @@ function summarizeImpact(actions) {
     totalRevenue,
     totalPayout,
     byCampaign: Object.values(byCampaign).sort((a, b) => b.payout - a.payout),
+    bySource,
     todaytixMix,
   };
 }
@@ -808,6 +824,7 @@ module.exports = {
   // Exported for testing / advanced callers
   analyzeTodaytixMix,
   summarizeImpact,
+  impactActionSource,
   clampDays,
   buildWindow,
   pacificMidnight,
