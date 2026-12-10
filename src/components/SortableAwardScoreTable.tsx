@@ -207,7 +207,7 @@ export function SortableAwardScoreTable({ data, initialRenderLimit }: SortableAw
                         </div>
                       </Link>
                       <div className="min-w-0">
-                        <Link href={`/show/${show.slug}`} className="text-white hover:text-brand transition-colors font-medium leading-tight block">
+                        <Link href={`/show/${show.slug}`} className="tap-compact text-white hover:text-brand transition-colors font-medium leading-tight block">
                           {show.title}
                         </Link>
                         <div className="mt-1 sm:hidden">
