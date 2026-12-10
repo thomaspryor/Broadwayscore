@@ -126,7 +126,9 @@ function loadCohort(file = COHORT_FILE) {
     const slugs = (file === COHORT_FILE
       ? require('../../data/audit/seo-thin-cohort.json')
       : JSON.parse(fs.readFileSync(file, 'utf8'))).cohortSlugs;
-    set = Array.isArray(slugs) && slugs.length > 0 ? new Set(slugs) : null;
+    // BRO-5992: owner stopped the rollout 2026-12-10 ("stopped" in the file); the list stays for the record.
+    const stopped = file === COHORT_FILE && require('../../data/audit/seo-thin-cohort.json').stopped;
+    set = !stopped && Array.isArray(slugs) && slugs.length > 0 ? new Set(slugs) : null;
   } catch {
     set = null;
   }

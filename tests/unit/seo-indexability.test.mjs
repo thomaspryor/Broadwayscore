@@ -239,3 +239,8 @@ test('committed GSC snapshot keys for critics and cast use the lookup format', (
   assert.ok(keys.some((k) => k.startsWith('/critics/')));
   assert.ok(keys.some((k) => k.startsWith('/cast/')));
 });
+
+test('BRO-5992: the committed cohort file is marked stopped, so the real cohort is empty', () => {
+  assert.equal(seo.loadCohort(), null);
+  assert.equal(seo.inFrozenCohort('any-slug'), false);
+});
