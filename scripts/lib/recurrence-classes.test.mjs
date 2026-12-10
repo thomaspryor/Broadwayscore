@@ -69,6 +69,8 @@ test('every EXPECTED_REPEATS entry matches a real title shape', () => {
     'Commercial data: pending review (4 rows)',
     'Tech Scorecard weekly port 2026-11-09',
     'Recheck 2026-11-16: 5 done claims no longer hold on main',
+    'P1: Opening night miss: Galileo (2026-12-06)',
+    'Missing show: Destiny of Desire',
   ];
   for (const e of rc.EXPECTED_REPEATS) assert.ok(titles.some((t) => e.re.test(t)), `no title for ${e.re}`);
   // BRO-8036: per-submission queue cards are expected repeats; a different "needs a manual check" title is not.

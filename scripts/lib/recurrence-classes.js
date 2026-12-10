@@ -65,6 +65,13 @@ const EXPECTED_REPEATS = [
   // person has to look at, not one problem coming back (the 4 cards that tripped the class were a one-off backfill of old
   // parked issues plus one end-to-end test card). Real causes (scrape failed, show missing) are classes of their own.
   { re: /^\s*review submission #\d+: needs a manual check\b/i, reason: 'one card per parked reader submission (file-review-submission-card.js, BRO-7606): count is queue size, not a recurring defect (BRO-8036)' },
+  // BRO-8979: once classKey stopped keying "<Problem>: <Show>" titles by the show, these per-subject queues
+  // grouped for the first time. press-night-digest.js files one grade card per press night with a miss
+  // (cardTitle "P<n>: Opening night miss: <show> (<night>)"): count = nights graded, and the review misses
+  // in them recur per OUTLET, which missed-at-first-pass classes already track with their own root cards
+  // (BRO-7375). "Missing show: <title>" is one card per production readers searched for and we lack.
+  { re: /^\s*(?:p[0-4]:\s*)?opening[- ]night miss:/i, reason: 'one grade card per press night with a miss (press-night-digest.js); review misses recur per outlet and are tracked by missed-at-first-pass classes (BRO-7375, BRO-8979)' },
+  { re: /^\s*missing show:/i, reason: 'one card per production readers searched for and we lack (zero-results search queue): count is queue size, not a recurring defect (BRO-8979)' },
   { re: /^\s*recheck \d{4}-\d{2}-\d{2}: \d+ done claims? no longer hold on main\b/i, reason: 'nightly recheck-route batch (recheck-route.js): one card per night of distinct failed Done claims (BRO-7654)' },
 ];
 
@@ -98,12 +105,58 @@ function subtypeOf(title) {
   return m ? m[1].trim().toLowerCase() : null;
 }
 
+// A show id slug ("much-ado-about-nothing-2026", "the-snowman-off-west-end-2026").
+const SHOW_ID_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*-(?:19|20)\d\d(?:-\d+)?$/;
+
 /**
- * classKey(title) -> string. Deterministic, order-sensitive normaliser.
- * Never returns '' for a non-empty title (falls back to the lowercased title).
+ * Subject keys for classKey (BRO-8979): titleKind() of every show's title and id,
+ * so "<Problem>: <Show>" titles can be keyed by the problem. Empty kinds dropped.
+ * @param {Array<{id?:string,title?:string}>} shows
  */
-function classKey(title) {
-  return cardDedupe.titleKind(stripFilerPrefixes(title));
+function subjectKeysFromShows(shows) {
+  const out = new Set();
+  for (const s of shows || []) {
+    for (const v of [s && s.title, s && s.id]) {
+      const k = v ? cardDedupe.titleKind(v) : '';
+      if (k) out.add(k);
+    }
+  }
+  return out;
+}
+
+/**
+ * The text after the title's first ": " when it is wholly a SUBJECT (one
+ * show's id slug or its name, a trailing parenthetical aside), else null.
+ */
+function subjectSuffix(t, subjects) {
+  const i = t.indexOf(': ');
+  if (i <= 0) return null;
+  const suffix = t.slice(i + 2).replace(/\s*\([^)]*\)\s*$/, '').trim();
+  if (!suffix) return null;
+  if (SHOW_ID_SLUG_RE.test(suffix)) return suffix;
+  const k = cardDedupe.titleKind(suffix);
+  return k && subjects && subjects.has(k) ? suffix : null;
+}
+
+/**
+ * classKey(title, {subjects}) -> string. Deterministic, order-sensitive normaliser.
+ * Never returns '' for a non-empty title (falls back to the lowercased title).
+ *
+ * BRO-8979: titleKind() keeps the text after ": " when it has 3+ words, so a
+ * "<Problem>: <Show>" title ("Opening night miss: Much Ado About Nothing
+ * (2026-11-19)") was keyed by the SHOW. Three different problems on one press
+ * night read as one class coming back, and the same problem on 30 shows was
+ * 30 classes nobody noticed. When the suffix is wholly a subject (a show id
+ * slug, or a show name in `subjects`) and the prefix has 2+ words, the key is
+ * the prefix: the problem.
+ */
+function classKey(title, { subjects = null } = {}) {
+  const t = stripFilerPrefixes(title);
+  if (subjectSuffix(t, subjects)) {
+    const problem = cardDedupe.titleKind(t.slice(0, t.indexOf(': ')));
+    if (problem.split(' ').filter(Boolean).length >= 2) return problem;
+  }
+  return cardDedupe.titleKind(t);
 }
 
 function expectedRepeatReason(title) {
@@ -273,6 +326,7 @@ function mergeByFiles(classes, filesById, { pinned = new Set() } = {}) {
  *   cards: [{identifier,title,createdAt,completedAt,canceledAt,state:{type},description,relationIds?:string[]}]
  *   opts.now (ms), opts.windowDays (30), opts.minInstances (3),
  *   opts.filesById (Map id -> code files; joins classes that fixed the same files)
+ *   opts.subjects (Set from subjectKeysFromShows; "<Problem>: <Show>" keys by problem, BRO-8979)
  * cls: {key, instances, inWindow, firstSeen, lastSeen, reopens, expected,
  *       recurring, reasons, rootCause, subtypes}
  */
@@ -293,7 +347,7 @@ function detectClasses(cards, ledger, opts = {}) {
       rootCards.push({ card, marker, listed: listedIds(card.description) });
       continue; // a root-cause card is never its own instance
     }
-    const key = classKey(card.title);
+    const key = classKey(card.title, { subjects: opts.subjects });
     if (!key) continue; // junk title ("x"): nothing to group on
     if (!classes.has(key)) {
       classes.set(key, { key, instances: [], inWindow: 0, firstSeen: null, lastSeen: null, reopens: [], subtypes: {} });
@@ -312,7 +366,7 @@ function detectClasses(cards, ledger, opts = {}) {
     const at = ms(r.reopenedAt);
     if (!(at >= since && at <= now)) continue;
     const card = r.card && byId.get(r.card);
-    const key = card && !rootCauseMarker(card.description) ? classKey(card.title) : null;
+    const key = card && !rootCauseMarker(card.description) ? classKey(card.title, { subjects: opts.subjects }) : null;
     if (key && classes.has(key)) classes.get(key).reopens.push(r);
   }
 
@@ -414,6 +468,18 @@ function checkPreventionClaims(cls, commentsById = {}) {
  * build). The digest's root-cause share = (root-cause + system) / all Done.
  */
 const AUTO_FILED_RE = /^\s*(?:\[[^\]]+\]|bsc daily:|auto-fix|main test\.yml|main red|cron stale|time-bomb test armed|t1\/t2 review stuck)/i;
+const CLASS_INDEX = new WeakMap();
+/** The class holding this card (by identifier), from a detectClasses() result. */
+function classOfCard(card, classes) {
+  let idx = CLASS_INDEX.get(classes);
+  if (!idx) {
+    idx = new Map();
+    for (const cls of classes.values()) for (const c of cls.instances) idx.set(c.identifier, cls);
+    CLASS_INDEX.set(classes, idx);
+  }
+  return idx.get(card.identifier) || null;
+}
+
 function workKind(card, classes, ledgerCards = new Set(), comments = null) {
   // What the closer declared wins (item 8): a full ROOT-CAUSE block is
   // root-cause work, NO-ROOT-CAUSE is a spot fix (root-cause-close.js).
@@ -424,7 +490,9 @@ function workKind(card, classes, ledgerCards = new Set(), comments = null) {
   }
   if (rootCauseMarker(card.description)) return 'root-cause';
   if (ROOT_CAUSE_OVERRIDES.some((o) => o.card === card.identifier)) return 'root-cause';
-  const cls = classes.get(classKey(card.title));
+  // By membership, not by re-deriving the key: the key needs the subjects
+  // detectClasses was given, and a files join moves cards between classes.
+  const cls = classOfCard(card, classes);
   if (cls && cls.instances.length >= 2) return 'instance';
   if (AUTO_FILED_RE.test(card.title) || ledgerCards.has(card.identifier)) return 'instance';
   // A one-off fix that declared nothing is a spot fix, not system work
@@ -657,6 +725,9 @@ module.exports = {
   stripFilerPrefixes,
   subtypeOf,
   classKey,
+  subjectKeysFromShows,
+  SHOW_ID_SLUG_RE,
+  classOfCard,
   expectedRepeatReason,
   overrideRootCause,
   rootCauseMarker,

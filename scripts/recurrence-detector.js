@@ -100,6 +100,19 @@ function readJson(p, fallback = null) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return fallback; }
 }
 
+// BRO-8979: show names and ids, so "<Problem>: <Show>" titles class by the
+// problem, not the show (recurrence-classes.js classKey). Read once per run.
+// Missing shows.json: the show-id slug rule still applies.
+let SUBJECTS = null;
+function loadSubjects(file = path.join(ROOT, 'data/shows.json')) {
+  if (SUBJECTS) return SUBJECTS;
+  const doc = readJson(file, null);
+  const shows = Array.isArray(doc) ? doc : (doc && Array.isArray(doc.shows) ? doc.shows : []);
+  if (!shows.length) console.warn('[recurrence] data/shows.json missing or empty; show-name titles class by show-id slug only');
+  SUBJECTS = rc.subjectKeysFromShows(shows);
+  return SUBJECTS;
+}
+
 // ---------- Linear reads ----------
 
 const ISSUE_FIELDS = 'id identifier title createdAt startedAt completedAt canceledAt archivedAt priority state { name type } description';
@@ -195,7 +208,7 @@ const MARKET_WORDS = { '*': 'all markets', broadway: 'Broadway', 'off-broadway':
 // ---------- snapshot ----------
 
 function buildSnapshot({ cards, ledger, now, complete, commentsById = {}, prevKnown = [], filesById = null, misses = [], missesFresh = true, gradedOpenings = null, prevMissLastSeen = null }) {
-  const classes = rc.detectClasses(cards, ledger, { now, windowDays: WINDOW_DAYS, filesById });
+  const classes = rc.detectClasses(cards, ledger, { now, windowDays: WINDOW_DAYS, filesById, subjects: loadSubjects() });
   const missCls = rc.missClasses(misses, cards, { now, windowDays: WINDOW_DAYS });
   const byId = new Map(cards.map((c) => [c.identifier, c]));
   const recurring = [...classes.values()].filter((c) => c.recurring);
@@ -690,7 +703,7 @@ function backtest(cards, ledger, days, misses = []) {
     // Ledger reopens use only the CURRENT incident, so replaying them into the
     // past would invent history; they count on the final day only.
     const L = t + DAY > end ? ledger : null;
-    const classes = rc.detectClasses(cards.filter((c) => Date.parse(c.createdAt) <= t), L, { now: t, windowDays: WINDOW_DAYS });
+    const classes = rc.detectClasses(cards.filter((c) => Date.parse(c.createdAt) <= t), L, { now: t, windowDays: WINDOW_DAYS, subjects: loadSubjects() });
     for (const cls of rc.missClasses(misses, [], { now: t, windowDays: WINDOW_DAYS }).values()) {
       if (cls.recurring && !firstFlag.has(cls.key)) firstFlag.set(cls.key, { at: new Date(Math.min(t, end)).toISOString().slice(0, 10), inWindow: cls.inWindow, reasons: cls.reasons, miss: true });
     }
@@ -700,7 +713,7 @@ function backtest(cards, ledger, days, misses = []) {
       if (!target.has(cls.key)) target.set(cls.key, { at: new Date(Math.min(t, end)).toISOString().slice(0, 10), inWindow: cls.inWindow, reasons: cls.reasons, expected: cls.expected });
     }
   }
-  const final = rc.detectClasses(cards, ledger, { now: end, windowDays: WINDOW_DAYS });
+  const final = rc.detectClasses(cards, ledger, { now: end, windowDays: WINDOW_DAYS, subjects: loadSubjects() });
   const finalMiss = rc.missClasses(misses, cards, { now: end, windowDays: WINDOW_DAYS });
   const hits = [...firstFlag.entries()].map(([key, f]) => {
     const cls = f.miss ? finalMiss.get(key) : final.get(key);
@@ -922,7 +935,7 @@ async function main() {
   // Prevention claims live in Outcome comments of finished instances.
   let commentsById = {};
   if (!input) {
-    const pre = rc.detectClasses(cards, ledger, { now, windowDays: WINDOW_DAYS, filesById });
+    const pre = rc.detectClasses(cards, ledger, { now, windowDays: WINDOW_DAYS, filesById, subjects: loadSubjects() });
     const doneIds = [...pre.values()].filter((c) => c.recurring).flatMap((c) => c.instances.filter(rc.isDone).map((x) => x.identifier));
     // Plus every card closed in the two share weeks: their close comments
     // carry the ROOT-CAUSE / NO-ROOT-CAUSE answer the share counts (item 8).
@@ -977,4 +990,4 @@ if (require.main === module) {
 
 module.exports = {
   earlySnapshot, applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
-  sample, alreadyNoted, freshCaseIds, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };
+  sample, alreadyNoted, freshCaseIds, loadSubjects, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };
