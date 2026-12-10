@@ -109,6 +109,9 @@ function computePerShowHash(show, globalHash, ctx, { root }) {
   // team (assignUniqueSlugs) and the About credits from today's date (opening
   // cast counts as current for 365 days), so the derived output is hashed too.
   hash.update(JSON.stringify(ctx.peopleExtrasFor ? ctx.peopleExtrasFor(show) : null));
+  // Critic/outlet page links on review rows (v7, BRO-9116): critic slugs come
+  // from every show's bylines, so the derived links are hashed.
+  hash.update(JSON.stringify(ctx.criticLinksFor ? ctx.criticLinksFor(show) : null));
   // Cast file: hash content if present, label if absent — keeps "no cast"
   // distinguishable from "empty cast file."
   const castFile = path.join(root, 'data', 'cast', `${show.id}.json`);

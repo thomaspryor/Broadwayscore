@@ -61,7 +61,12 @@ const outputDir = path.join(__dirname, '../public/data/shows');
 //   3 ahead; `sh.wk` is now the current week, not the last stored one),
 //   `ty` on lottery/rush options, and OBA / Critics Circle / Evening Standard /
 //   WhatsOnStage in `aw.oth` (scripts/lib/mobile-feed-fields.js).
-const DETAIL_SCHEMA_VERSION = 6;
+//   v7 (BRO-9116): `rv` rows gain optional `cs` (critic page slug) and `oi`
+//   (outlet page slug, the web /critics/outlets/<oi> URL), the links the web
+//   show page puts on its review rows (src/lib/show-review-items.ts); omitted
+//   when the web has no page. They resolve to the app's critic/outlet files
+//   (scripts/generate-critics-mobile.js, checked by tests/unit/mobile-critics.test.ts).
+const DETAIL_SCHEMA_VERSION = 7;
 
 // Cast Updates / Other Productions / Compare are computed by the website's own
 // TypeScript (the show page's CastUpdatesCard rules), loaded through tsx on
@@ -103,6 +108,39 @@ function getMobilePeople() {
     console.warn(`[mobile-show-details] cast/person extras skipped: ${e.message}`);
   }
   return mobilePeople;
+}
+
+// Critic/outlet page links on review rows (v7, BRO-9116): the same lookups the
+// web show page uses (getCriticSlugByName / getOutletSlugById in
+// src/lib/data-reviews.ts). On a load failure rows ship without links.
+let criticLinkLib;
+function getCriticLinkLib() {
+  if (criticLinkLib !== undefined) return criticLinkLib;
+  criticLinkLib = null;
+  try {
+    criticLinkLib = require('tsx/cjs/api').require('../src/lib/data-reviews.ts', __filename);
+  } catch (e) {
+    degradedSections.add('critic-links');
+    console.warn(`[mobile-show-details] critic/outlet links skipped: ${e.message}`);
+  }
+  return criticLinkLib;
+}
+/** { cs, oi } for one review row (each null when the web has no page). */
+function criticLinksForReview(r) {
+  const lib = getCriticLinkLib();
+  if (!lib) return { cs: null, oi: null };
+  return {
+    cs: r.criticName ? lib.getCriticSlugByName(r.criticName) : null,
+    oi: r.outletId ? lib.getOutletSlugById(r.outletId) : null,
+  };
+}
+// Hash input: critic slugs depend on every show's bylines (spelling grouping),
+// so the derived links themselves go into the per-show hash.
+function criticLinksFor(show) {
+  return (reviewsByShow[show.id] || []).map(r => {
+    const l = criticLinksForReview(r);
+    return [l.cs, l.oi];
+  });
 }
 
 // Per-show cast/creative sections, guarded per show like commercialExtrasFor:
@@ -594,7 +632,7 @@ const HASH_CTX = {
   reviewsByShow, audienceBuzz, showScoreUrls, tonyByShow, awardsShows, criticConsensus,
   showSchedules, grossesData, lotteryRush, theaterMeta, videoReviewsByShow,
   coverageVerdictByShow, castChangesByShow, commercialExtrasFor, siblingProductions, showtimesFor,
-  peopleExtrasFor,
+  peopleExtrasFor, criticLinksFor,
 };
 
 // Always compute globalHash — needed both for skip decisions AND for writing
@@ -692,6 +730,10 @@ for (const show of visibleShows) {
       if (rating) entry.or = rating;
       // Top critic promoted to T1: the app's tier sheet says why (BRO-4881).
       if (isTopCritic) entry.tc = 1;
+      // Critic / outlet page links (v7, BRO-9116), as on the web show page.
+      const links = criticLinksForReview(r);
+      if (links.cs) entry.cs = links.cs;
+      if (links.oi) entry.oi = links.oi;
 
       return entry;
     })
