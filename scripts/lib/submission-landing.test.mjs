@@ -83,6 +83,17 @@ test('an excluded review keeps its exclusion reason even when unscored', () => {
   assert.ok(!r.pendingScore, `expected a real exclusion, got: ${r.reason}`);
 });
 
+// BRO-9107 (issue #1235): the comment said "(`rejectionReason`)" with no value.
+test('an exclusion reason names the flag AND its value', () => {
+  const dir = fixture({ rejectionReason: 'not_a_review', llmScore: { score: 70 } });
+  const r = checkSubmissionLanded({ showId: SHOW.id, url: URL, reviews: [], reviewTextsDir: dir, show: SHOW });
+  assert.equal(r.landed, false);
+  assert.match(r.reason, /^rejectionReason: not_a_review$/);
+  const dir2 = fixture({ wrongShow: true, wrongShowReason: 'about another play' });
+  const r2 = checkSubmissionLanded({ showId: SHOW.id, url: URL, reviews: [], reviewTextsDir: dir2, show: SHOW });
+  assert.match(r2.reason, /about another play/, `got: ${r2.reason}`);
+});
+
 // Issue #1178: submitted against show A (regional 2024), the review file and
 // the reviews.json row live under show B. Must count as landed, naming B.
 test('review filed under a different show than the submission named: landed, with the real show id', () => {
