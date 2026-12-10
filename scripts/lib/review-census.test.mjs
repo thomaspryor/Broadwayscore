@@ -566,3 +566,22 @@ test('buildCensusFromArchives drops a stale-production WET archive (Jack and The
   const fresh = buildCensusFromArchives('jb', { archiveDir: dir, show, market: 'off-west-end' });
   assert.equal(fresh.count, 1);
 });
+
+test('The Stage census rejects a dated prior production and keeps current or undated pages', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'census-stage-date-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'thestage-roundups'));
+    const page = (date) => `<div class="aos-FeatureArticle"><div class="aos-ArticleMetaData"><span class="aos-ArticleDate">${date}</span></div></div><p><a href="https://www.theguardian.com/x">Guardian, ★★★★</a></p>`;
+    const show = { title: 'Example', category: 'west-end', openingDate: '2026-06-01' };
+    const run = (date) => {
+      fs.writeFileSync(path.join(dir, 'thestage-roundups', 'example.html'), page(date));
+      return buildCensusFromArchives('example', { archiveDir: dir, show });
+    };
+    const stale = run('Jun 1, 2022');
+    assert.equal(stale.count, 0);
+    assert.deepEqual(stale.wrongProductionPage, ['thestage']);
+    assert.deepEqual(stale.zeroExtract, []);
+    assert.equal(run('Jun 2, 2026').count, 1);
+    assert.equal(run('').count, 1);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

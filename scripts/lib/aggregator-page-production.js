@@ -176,6 +176,6 @@ function sameRoundupUrl(a, b) {
 }
 
 module.exports = {
-  checkAggregatorPageProduction, extractPageDateFromHtml, venueTokens,
+  checkAggregatorPageProduction, extractPageDateFromHtml, extractStageArticleDate, venueTokens,
   resolveProductionByPageDate, canonicalUrlFromHtml, sameRoundupUrl,
 };

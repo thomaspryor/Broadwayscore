@@ -295,7 +295,7 @@ function sourceExtractors(market = 'west-end') {
 
   let extractStage = null;
   try { ({ extractReviews: extractStage } = require('./thestage-extract')); } catch (_) {}
-  if (extractStage) sources.push({ name: 'thestage', dir: 'thestage-roundups', fn: extractStage });
+  if (extractStage) sources.push({ name: 'thestage', dir: 'thestage-roundups', fn: extractStage, validateStageDate: true });
 
   sources.push({ name: 'westendtheatre', dir: 'westendtheatre', ext: 'json', fn: parseWetArchive, validateExtractedTitle: true, validatePostDate: true });
   return sources;
@@ -528,6 +528,14 @@ function buildCensusFromArchives(showId, opts = {}) {
     // (Jack and The Beanstalk 2026 at Hackney Empire vs the 2022 Lyric Hammersmith post) fed other
     // productions' Telegraph/Times rows into the census as reviews owed tonight, failing the night forever.
     if (s.validatePostDate && opts.show && wetArchiveRejected(html, opts.show)) { wrongProductionPage.push(s.name); continue; }
+    if (s.validateStageDate && opts.show) {
+      const { extractStageArticleDate, checkAggregatorPageProduction } = require('./aggregator-page-production');
+      const pageDate = extractStageArticleDate(html);
+      if (pageDate && checkAggregatorPageProduction({ html, show: opts.show, pageDate }).outOfRun) {
+        wrongProductionPage.push(s.name);
+        continue;
+      }
+    }
     if (s.productionWindow && opts.show && (opts.show.openingDate || opts.show.previewsStartDate)) {
       const { checkPageProductionWindow } = require('./show-score-production-window');
       // Its own list, not wrongRoundup: the scraper already records the page as another production's and
