@@ -3,7 +3,7 @@
  * require()s the real checker (scripts/check-mobile-json-budget.js, §15) and
  * runs it on fixture directories, so it is blocking and needs no site data.
  */
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -39,8 +39,12 @@ test('evaluate: a missing-only result is not ok and has no oversize', () => {
   assert.equal(v.missing.length, 1);
 });
 
+const createdDirs = [];
+after(() => { for (const d of createdDirs) fs.rmSync(d, { recursive: true, force: true }); });
+
 function fixtureDir({ bigList = false, dropList = false, dropGoldIndex = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mobile-budget-'));
+  createdDirs.push(dir);
   const w = (rel, obj) => {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
     fs.writeFileSync(path.join(dir, rel), typeof obj === 'string' ? obj : JSON.stringify(obj));
