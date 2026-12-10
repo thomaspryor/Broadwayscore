@@ -1,10 +1,9 @@
 // BRO-9112: createHeldStageEmitter writes a show's 'held' line once per refresh
 // window instead of every rebuild run, without ever letting the SLA's freshness
 // window (HELD_FRESH_MS) lapse.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
@@ -13,7 +12,8 @@ const {
   createHeldStageEmitter, emitStage, latestShowHeldAt, isShowHeld, HELD_FRESH_MS, HELD_REFRESH_MS,
 } = require('../../scripts/lib/stage-latency.js');
 
-const tmpLog = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'held-dedupe-')), 'stage-latency.jsonl');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+const tmpLog = () => path.join(makeTmpDir(after, 'held-dedupe-'), 'stage-latency.jsonl');
 const lines = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 
 function harness(logFile, startMs) {
