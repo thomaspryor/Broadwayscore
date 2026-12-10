@@ -105,8 +105,8 @@ node scripts/generate-mobile-show-details.js
 # of the full path from the freshly regenerated one.
 if [ "$SKIP_HEAVY_PREBUILD" = "true" ]; then
   echo "Skipping heavy prebuild (code-only change — committed data files are current)"
-  node scripts/generate-stats-shows.js
   generate_mobile_collections
+  node scripts/generate-stats-shows.js
   build_show_refresh_manifest
   pin_parity_snapshot
   exit 0
