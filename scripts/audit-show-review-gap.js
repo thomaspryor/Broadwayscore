@@ -377,7 +377,8 @@ function isReviewUrl(href) {
 }
 
 function loadShows() {
-  const data = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8'));
+  // BRO-9123: SHOWS_JSON_PATH-aware (shows-json-path.js) so title-gate tests run on a fixture.
+  const data = JSON.parse(fs.readFileSync(require('./lib/shows-json-path').showsJsonPath(), 'utf8'));
   return Array.isArray(data) ? data : (data.shows || []);
 }
 
