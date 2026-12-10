@@ -536,6 +536,17 @@ function cleanupStaleRuns(root, temp = os.tmpdir(), now = Date.now(), { procDir 
   return removed;
 }
 
+/** BRO-9138: advisory run-proof report for base..head (scripts/land-run-proof-check.js always exits 0); never throws. */
+function printRunProof(base, head, runner = run) {
+  try {
+    const r = runner('node', [path.join(ROOT, 'scripts', 'land-run-proof-check.js'), `--base=${base}`, `--tip=${head}`], { cwd: ROOT, timeout: 120_000 });
+    const out = String(r.stdout || '').trim();
+    if (out) console.log(out.replace(/^::warning[^:]*::/gm, 'land-local-check: WARNING (advisory, land.yml shows the same) '));
+  } catch (e) {
+    console.log(`land-local-check: run-proof check could not run (${e.message}); advisory, continuing`);
+  }
+}
+
 function main(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv);
   if (opts.help) {
@@ -581,6 +592,9 @@ function main(argv = process.argv.slice(2)) {
     return 3;
   }
   if (deepened) console.log(`land-local-check: deepened the shallow history ${deepened} time(s) to find the merge-base with origin/main`);
+  // BRO-9138: the same advisory run-proof check land.yml runs (edited runnable scripts need an EXECUTED: / NO-LIVE-RUN:
+  // line in a branch commit message). Printed before the gauntlet so the commit can be amended now; never changes the exit code.
+  printRunProof(base, head);
   const behind = Number(git('rev-list', '--count', `${head}..origin/main`).stdout) || 0;
   if (behind > 200) {
     const commits = git('rev-list', '--reverse', '--max-count=21', `origin/main..${head}`).stdout.split('\n').filter(Boolean);
@@ -700,7 +714,7 @@ function main(argv = process.argv.slice(2)) {
   }
 }
 
-module.exports = { deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
+module.exports = { printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
 
 if (require.main === module) {
   // Capture the tip before the ~20 min run: the session may commit meanwhile, and that commit was not tested.
