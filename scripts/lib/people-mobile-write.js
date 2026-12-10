@@ -3,7 +3,7 @@
  * people-mobile-write.js — writes the app's person files for
  * scripts/generate-people-mobile.js (BRO-9111) with a shrink floor.
  *
- * The shards come from data/cast-manifest.json and shows.json. When the
+ * The shards come from data/cast-manifest.json and the show data. When the
  * private data is missing (a fresh checkout, a failed restore) the builders
  * return no people at all, and a plain "write the new set, delete the rest"
  * would wipe every person page the app links to and still exit 0. So a kind
