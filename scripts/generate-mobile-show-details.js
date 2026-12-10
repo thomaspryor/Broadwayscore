@@ -35,6 +35,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { sanitizeShowScoreUrl } = require('./lib/show-score-link');
 const { mobileSeatNotes } = require('./lib/seat-notes-publish');
 const { scoredShowIds, isDetailVisible } = require('./lib/mobile-detail-visibility');
+const { criticLinksWith } = require('./lib/mobile-critic-links');
 
 const dataDir = path.join(__dirname, '../data');
 const outputDir = path.join(__dirname, '../public/data/shows');
@@ -112,27 +113,28 @@ function getMobilePeople() {
 
 // Critic/outlet page links on review rows (v7, BRO-9116): the same lookups the
 // web show page uses (getCriticSlugByName / getOutletSlugById in
-// src/lib/data-reviews.ts). On a load failure rows ship without links.
+// src/lib/data-reviews.ts; getOutletSlugById canonicalizes variant outlet ids
+// via OUTLET_ID_FIXES first), and an `oi` only for an outlet slug the critics
+// generator writes a file for (isAppOutletId in src/lib/mobile-critics.ts).
+// On a load failure rows ship without links, with a loud ::warning:: (the app
+// loses every critic/outlet link; check-mobile-critic-links.js also fails).
 let criticLinkLib;
 function getCriticLinkLib() {
   if (criticLinkLib !== undefined) return criticLinkLib;
   criticLinkLib = null;
   try {
-    criticLinkLib = require('tsx/cjs/api').require('../src/lib/data-reviews.ts', __filename);
+    const tsx = require('tsx/cjs/api');
+    const reviews = tsx.require('../src/lib/data-reviews.ts', __filename);
+    const { isAppOutletId } = tsx.require('../src/lib/mobile-critics.ts', __filename);
+    criticLinkLib = { getCriticSlugByName: reviews.getCriticSlugByName, getOutletSlugById: reviews.getOutletSlugById, isAppOutletId };
   } catch (e) {
     degradedSections.add('critic-links');
-    console.warn(`[mobile-show-details] critic/outlet links skipped: ${e.message}`);
+    console.log(`::warning::[mobile-show-details] critic/outlet links skipped, every review row ships without cs/oi: ${String(e.message).split('\n')[0]}`);
   }
   return criticLinkLib;
 }
-/** { cs, oi } for one review row (each null when the web has no page). */
 function criticLinksForReview(r) {
-  const lib = getCriticLinkLib();
-  if (!lib) return { cs: null, oi: null };
-  return {
-    cs: r.criticName ? lib.getCriticSlugByName(r.criticName) : null,
-    oi: r.outletId ? lib.getOutletSlugById(r.outletId) : null,
-  };
+  return criticLinksWith(getCriticLinkLib(), r);
 }
 // Hash input: critic slugs depend on every show's bylines (spelling grouping),
 // so the derived links themselves go into the per-show hash.
