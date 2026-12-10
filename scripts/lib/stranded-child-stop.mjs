@@ -22,16 +22,60 @@ const SAFE_RE = /^\W*SAFE TO (?:ARCHIVE|EXIT)\b/i;
 const BAD_BUCKET_RE = /(FAILED|BLOCKED|IDLE)/i;
 const SID_RE = /\b(?:session|cse)_[0-9A-Za-z]{10,}/;
 const PEER_ENVELOPE_RE = /<(cross-session-message|agent-message)\b[^>]*?\bfrom(?:-session)?="([^"]*)"[^>]*>/g;
-export const READ_FINAL_HINT = 'read its final message (list_events on it with kinds ["result"]) and act on anything it says it did not do or could not finish';
+export const READ_FINAL_HINT = 'read its final message (list_events on it with kinds ["result"]; if that page is empty, kinds ["assistant"]) and act on anything it says it did not do or could not finish';
 
 const DONE_BUCKET_RE = /COMPLETED|REVIEW_READY/i; // child-idle-watch.js DONE buckets: a finished turn whose report must be read
 
-/** true only when a list_events output holds a top-level result event (the child's final message). */
-export function holdsResultEvent(text) {
-  try {
-    const o = JSON.parse(text); const d = (o.ccr || o).data;
-    return Array.isArray(d) && d.some((e) => e && typeof e === 'object' && e.result && typeof e.result === 'object');
-  } catch { return false; }
+/** Real tool results arrive wrapped (<other-session nonce=... untrusted="true"> preamble ... </other-session ...>), so
+ *  JSON.parse(text) alone throws and no read was ever credited (BRO-9145 follow-up). Parse the outermost {...} instead. */
+export function parseToolJson(text) {
+  const t = String(text || '');
+  try { return JSON.parse(t); } catch { /* wrapped */ }
+  // Saved event pages can hold raw control characters (hook-replay.mjs): escape them, then retry.
+  const esc = t.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+  if (esc !== t) { const r = parseToolJson(esc); if (r) return r; }
+  // A wrapped result: try each object start (pretty-printed or compact) up to the last '}', first parse wins.
+  const b = t.lastIndexOf('}');
+  const re = /\{\s*"/g; let m; let tries = 0;
+  while ((m = re.exec(t)) && m.index < b && tries++ < 500) {
+    try { return JSON.parse(t.slice(m.index, b + 1)); } catch { /* next start */ }
+  }
+  return null;
+}
+// Mirrors child-idle-watch.js decide(): a recoverable error, or activity more than 3 min past the error, is stale.
+function initErrorIsCurrent(c) {
+  const e = c && c.external_metadata && c.external_metadata.last_init_error;
+  if (!e) return false;
+  if (typeof e !== 'object') return true; // a bare message: nothing says it is stale
+  if (/^\s*true\s*$/i.test(String(e.recoverable))) return false;
+  const at = Date.parse(e.at || c.created_at || ''); const up = Date.parse(c.updated_at || '');
+  return !(Number.isFinite(at) && Number.isFinite(up) && up - at > 3 * 60000);
+}
+const hasText = (ev) => { // an assistant event whose message holds a text block: the child's own words, not a subagent's
+  const inner = ev && (ev.internal_anthropic_catchall || ev);
+  if (!inner || inner.agent_id || inner.isSidechain || inner.parent_tool_use_id) return false;
+  const m = inner.message;
+  return !!(m && Array.isArray(m.content) && m.content.some((x) => x && x.type !== 'tool_use' && typeof x.text === 'string' && x.text.trim()));
+};
+
+/** true when a list_events output holds the child's final message: a top-level result event, or (BRO-9145 follow-up:
+ *  the kinds ["result"] page can come back empty with has_more) an assistant text event from a read filtered to
+ *  kinds ["assistant"]. An unfiltered read counts only through a result event. */
+export function holdsResultEvent(text, input = []) {
+  const inp = Array.isArray(input) ? { kinds: input } : (input || {});
+  const kinds = Array.isArray(inp.kinds) ? inp.kinds : [];
+  // The assistant fallback counts only for the newest page (no cursor) filtered to the final-message kinds,
+  // so an older page of early narration is never taken for the closing report.
+  const newestFinalOnly = !inp.before_id && !inp.after_id && kinds.length > 0 && kinds.every((k) => k === 'assistant' || k === 'result');
+  const o = parseToolJson(text); if (!o) return false;
+  const d = (o.ccr || o).data;
+  if (!Array.isArray(d)) return false;
+  if (d.some((e) => e && typeof e === 'object' && e.result && typeof e.result === 'object')) return true;
+  if (!newestFinalOnly || !kinds.includes('assistant')) return false;
+  // The newest page runs oldest to newest: its last event is the child's latest message. Credit it only when
+  // that last event is the child's own text (its closing words), never earlier narration on the same page.
+  const last = d[d.length - 1];
+  return !!(last && typeof last === 'object' && hasText(last.assistant));
 }
 
 const toolName = (n) => String(n || '').toLowerCase().split('__').pop(); // both server spellings (claude-code-remote / Claude_Code_Remote)
@@ -67,7 +111,7 @@ export function childStates(transcriptPath) {
           // Only get_session is authoritative (list_events carries historical text). Read the field, not any mention.
           const k = kids.get(u.input.session_id); if (!k) continue;
           let bucket = null;
-          try { const o2 = JSON.parse(text); const c2 = o2.ccr || o2; bucket = c2.status_bucket || c2.session_status || null; if (c2.external_metadata && c2.external_metadata.last_init_error) bucket = 'FAILED'; } catch { /* not JSON */ }
+          try { const o2 = parseToolJson(text); const c2 = o2.ccr || o2; bucket = c2.status_bucket || c2.session_status || null; if (initErrorIsCurrent(c2)) bucket = 'FAILED'; } catch { /* not JSON */ }
           if (bucket === null) { const m = text.match(/"status_bucket"\s*:\s*"([A-Z_]+)"/); if (m) bucket = m[1]; }
           const prev = k.lastBucket;
           if (bucket) k.lastBucket = String(bucket).replace(/^SESSION_STATUS_(?:BUCKET_)?/, '');
@@ -76,7 +120,7 @@ export function childStates(transcriptPath) {
           if (/WORKING/i.test(k.lastBucket || '')) k.reportBack = false;
         } else if (u.name === 'list_events') {
           const k = kids.get(u.input.session_id); if (!k) continue;
-          if (DONE_BUCKET_RE.test(k.lastBucket || '') && holdsResultEvent(text)) k.finalRead = true;
+          if (DONE_BUCKET_RE.test(k.lastBucket || '') && holdsResultEvent(text, u.input)) k.finalRead = true;
         } else if (u.name === 'archive_session') {
           const k = kids.get(u.input.session_id); if (k) k.archived = true;
         }

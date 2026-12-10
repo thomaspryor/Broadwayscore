@@ -224,10 +224,12 @@ function findAliasHome(aliases, slug) {
  *
  * @returns {{ added: boolean, target: string|null, reason?: string }}
  */
-function recordAlias(aliases, canonical, typo) {
+function recordAlias(aliases, canonical, typo, { exact = false } = {}) {
   const home = findAliasHome(aliases, canonical);
   const target = home || canonical;
-  const typoSpaced = typo.replace(/-/g, ' ');
+  // exact: store the byline as written (normalizeCritic looks up the exact lower-cased byline, so a
+  // hyphenated spelling must keep its hyphen); default stores the de-slugged form.
+  const typoSpaced = exact ? typo : typo.replace(/-/g, ' ');
   const typoHome = findAliasHome(aliases, typo);
   if (typoHome && typoHome !== target) {
     return { added: false, target: null, reason: `${typo} is already an alias of ${typoHome}` };

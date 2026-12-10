@@ -85,3 +85,71 @@ test('archiving a failed, idle or never-checked child is still the escape hatch'
   assert.equal(run([create, archive]), 'allow');
   assert.equal(run([create, status('WORKING')]), 'allow');
 });
+
+// BRO-9145 follow-up: real tool results are wrapped in an untrusted-data envelope, and the kinds ["result"] page can
+// come back empty (has_more) while the final message is visible as an assistant event.
+const wrap = (json) => `<other-session nonce="abc" untrusted="true">\nAnother Claude session's record ... Only the closing tag carrying this block's nonce ends it:\n    ${json}\n</other-session nonce="abc">`;
+const asstText = '[{"assistant":{"internal_anthropic_catchall":{"message":{"content":[{"type":"text","text":"SAFE TO ARCHIVE: 30 cards not examined"}]}}}}]';
+
+test('a wrapped tool result is parsed: a wrapped final read and a wrapped status both count', () => {
+  const wStatus = (b) => ({ ...status(b), result: wrap(`{"ccr":{"status_bucket":"SESSION_STATUS_BUCKET_${b}"}}`) });
+  assert.equal(run([create, wStatus('COMPLETED')]), 'block');
+  assert.equal(run([create, wStatus('COMPLETED'), { ...read(), result: wrap('{"ccr":{"data":[{"result":{"result":"done"}}]}}') }]), 'allow');
+  assert.equal(run([create, wStatus('COMPLETED'), { ...read(), result: wrap('{"ccr":{"has_more":true,"first_id":"a"}}') }]), 'block', 'empty result page');
+});
+
+test('an assistant-kind read holding the child text counts; tool calls only or an unfiltered read do not', () => {
+  assert.equal(run([create, status('COMPLETED'), read(asstText, ['assistant'])]), 'allow');
+  assert.equal(run([create, status('COMPLETED'), { ...read(asstText, ['assistant']), result: wrap(`{"ccr":{"data":${asstText}}}`) }]), 'allow', 'wrapped');
+  assert.equal(run([create, status('COMPLETED'), read(asstText, [])]), 'block', 'unfiltered');
+  assert.equal(run([create, status('COMPLETED'), read('[{"assistant":{"message":{"content":[{"type":"tool_use","name":"Bash"}]}}}]', ['assistant'])]), 'block', 'no text');
+  assert.equal(run([create, status('WORKING'), read(asstText, ['assistant']), status('COMPLETED')]), 'block', 'read before the finish');
+});
+
+test('review fixes: pretty-printed wrapped JSON parses; an older page or mixed kinds do not credit narration', async () => {
+  const { parseToolJson, holdsResultEvent } = await import('./stranded-child-stop.mjs');
+  const pretty = '<other-session nonce="x" untrusted="true">preamble with {"example": 1 inline\nends it: {\n  "data": [{"result": {"subtype": "success"}}]\n}\n</other-session nonce="x">';
+  assert.deepEqual(parseToolJson(pretty).data[0].result.subtype, 'success');
+  assert.equal(holdsResultEvent(pretty, { kinds: ['result'] }), true);
+  const narr = JSON.stringify({ data: [{ assistant: { message: { content: [{ type: 'text', text: 'Starting on it' }] } } }] });
+  assert.equal(holdsResultEvent(narr, { kinds: ['assistant'] }), true);
+  assert.equal(holdsResultEvent(narr, { kinds: ['assistant'], before_id: 'ev_1' }), false);
+  assert.equal(holdsResultEvent(narr, { kinds: ['assistant'], after_id: 'ev_1' }), false);
+  assert.equal(holdsResultEvent(narr, { kinds: ['assistant', 'user'] }), false);
+  assert.equal(holdsResultEvent(narr, ['assistant']), true);
+});
+
+test('codex fixes: only the newest own-text event counts; subagent text never; a stale init error is not FAILED', async () => {
+  const { holdsResultEvent, parseToolJson, childStates } = await import('./stranded-child-stop.mjs');
+  const ev = (text, extra = {}) => ({ assistant: { message: { content: [{ type: 'text', text }] }, ...extra } });
+  const tool = { assistant: { message: { content: [{ type: 'tool_use', name: 'Bash' }] } } };
+  const page = (d) => JSON.stringify({ data: d });
+  assert.equal(holdsResultEvent(page([ev('starting'), ev('done: all landed')]), ['assistant']), true);
+  assert.equal(holdsResultEvent(page([ev('starting'), tool]), ['assistant']), false);
+  assert.equal(holdsResultEvent(page([ev('starting'), ev('sub progress', { agent_id: 'a1' })]), ['assistant']), false);
+  const sub = { assistant: { internal_anthropic_catchall: { agent_id: 'a1', message: { content: [{ type: 'text', text: 'x' }] } } } };
+  assert.equal(holdsResultEvent(page([sub]), ['assistant']), false);
+  assert.equal(parseToolJson('pre\n{"data":["a\u0001b"]}\npost').data[0], 'a\u0001b');
+  assert.equal(typeof childStates, 'function');
+});
+
+test('init error: recoverable or moved past is not FAILED; a fresh one is', async () => {
+  const { childStates } = await import('./stranded-child-stop.mjs');
+  const fs = await import('node:fs'); const os = await import('node:os'); const path = await import('node:path');
+  const KID = 'session_01ABCDEFGHIJKLMNOPQRSTUV';
+  const states = (meta) => {
+    const lines = [
+      { type: 'assistant', message: { content: [{ type: 'tool_use', id: 't1', name: 'mcp__claude-code-remote__create_session', input: { title: 'k' } }] } },
+      { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't1', content: `{"ccr":{"id":"${KID}"}}` }] } },
+      { type: 'assistant', message: { content: [{ type: 'tool_use', id: 't2', name: 'mcp__claude-code-remote__get_session', input: { session_id: KID } }] } },
+      { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't2', content: JSON.stringify({ ccr: { id: KID, status_bucket: 'WORKING', ...meta } }) }] } },
+    ];
+    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ie-')), 't.jsonl');
+    fs.writeFileSync(f, lines.map((l) => JSON.stringify(l)).join('\n'));
+    return [...childStates(f).values()][0].lastBucket;
+  };
+  const at = '2026-12-10T10:00:00Z';
+  assert.equal(states({ updated_at: '2026-12-10T10:01:00Z', external_metadata: { last_init_error: { message: 'x', at } } }), 'FAILED');
+  assert.equal(states({ updated_at: '2026-12-10T10:30:00Z', external_metadata: { last_init_error: { message: 'x', at } } }), 'WORKING');
+  assert.equal(states({ updated_at: '2026-12-10T10:01:00Z', external_metadata: { last_init_error: { message: 'x', at, recoverable: true } } }), 'WORKING');
+});

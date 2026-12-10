@@ -48,6 +48,19 @@ export const TONY_OG_IMAGE = {
 };
 
 // Ensure image URLs are absolute for OG tags and JSON-LD
+// BRO-9012: Google cuts a meta description near 160 characters. Dynamic builders (venue
+// names, city names, long addresses) overrun it; cut at a word boundary with an ellipsis
+// instead of letting the engine choose the cut point mid-clause.
+export const META_DESCRIPTION_MAX = 160;
+export function fitMetaDescription(text: string, max: number = META_DESCRIPTION_MAX): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  const base = (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.!?\-\u2013(]+$/, '');
+  return base + '\u2026';
+}
+
 export function toAbsoluteUrl(url: string): string {
   if (!url) return '';
   if (url.startsWith('http')) return url;

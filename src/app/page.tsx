@@ -26,8 +26,8 @@ const homeOgImageUrl = `${BASE_URL}/og/home.png`;
 const currentYear = new Date().getFullYear();
 
 export const metadata: Metadata = {
-  title: `Broadway Scorecard: Best Broadway Shows ${currentYear} | Aggregated Critic Reviews & Ratings`,
-  description: 'Find the best Broadway shows with scores aggregated from every major critic. Compare ratings from The New York Times, Vulture, Variety, and 400+ outlets. Updated daily.',
+  title: `Broadway Scorecard: Best Broadway Shows ${currentYear} | Critic Reviews & Ratings`,
+  description: 'Find the best Broadway shows, scored from every major critic. Compare ratings from The New York Times, Vulture, Variety, and 400+ outlets. Updated daily.',
   alternates: {
     canonical: BASE_URL,
   },

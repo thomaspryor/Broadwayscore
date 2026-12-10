@@ -145,3 +145,19 @@ for (const [n, name] of [[1, 'current-window'], [2, 'prior-week']]) {
     assert.deepEqual(stats.errors || [], []);
   });
 }
+
+// BRO-9150: the iOS app tags Impact clicks subId3=ios-app; the report splits
+// conversions into app vs website on it.
+test('summarizeImpact splits conversions by SubId3 app marker', async () => {
+  const { summarizeImpact, impactActionSource } = require('./affiliate-stats.js');
+  const s = summarizeImpact([
+    { CampaignName: 'TodayTix', Amount: '200', Payout: '8', SubId3: 'ios-app', SubId1: 'u1' },
+    { CampaignName: 'TodayTix', Amount: '100', Payout: '4', SubId2: 'ab:x' },
+    { CampaignName: 'Vivid Seats', Amount: '50', Payout: '2', SubId3: '' },
+  ]);
+  assert.deepEqual(s.bySource.app, { count: 1, revenue: 200, payout: 8 });
+  assert.deepEqual(s.bySource.web, { count: 2, revenue: 150, payout: 6 });
+  assert.equal(s.bySource.app.count + s.bySource.web.count, s.conversions);
+  assert.equal(impactActionSource({ subId3: 'ios-app' }), 'app');
+  assert.equal(impactActionSource({}), 'web');
+});

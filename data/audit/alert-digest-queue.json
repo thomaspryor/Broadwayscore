@@ -393,5 +393,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-10T21:53:38.634Z"
+  },
+  {
+    "conditionKey": "land:land/card-close-ask",
+    "title": "Landing blocked: scripts-lib-tests red on land/card-close-ask",
+    "description": "land.yml did not land land/card-close-ask: the scripts-lib-tests gate went red at 131a43091f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48659248679",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/card-close-ask"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "131a43091fdb32bbcb9e573d4a41724489314e3f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48659248679"
+      }
+    ],
+    "queuedAt": "2026-12-10T22:37:55.972Z"
   }
 ]

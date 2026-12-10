@@ -34,7 +34,7 @@ const RATE_BUMP_DATE = new Date('2026-04-07T00:00:00Z'); // TodayTix 2% -> 5% cu
 const AFFILIATE_PLATFORM_CONFIG = require('../../src/config/affiliate-platforms.json').platforms;
 const { isPromoCodeZeroPayout } = require('./affiliate-anomaly');
 const { fetchWithOneRetry } = require('./provider-fetch-retry');
-const { fetchSurfaceBreakdown } = require('./affiliate-surfaces');
+const { fetchSurfaceBreakdown, isAppAction } = require('./affiliate-surfaces');
 const AFFILIATE_PLATFORMS = new Set(
   Object.entries(AFFILIATE_PLATFORM_CONFIG)
     .filter(([, cfg]) => cfg.revenueReporting)
@@ -334,8 +334,19 @@ function analyzeTodaytixMix(ttActions) {
   };
 }
 
+// The iOS app tags its Impact clicks subId3=ios-app (BRO-9150); the website
+// never sets SubId3. Untagged clicks (website, and app builds before the tag)
+// land in 'web', which the report labels "Website or untagged".
+function impactActionSource(a) {
+  return isAppAction(a) ? 'app' : 'web';
+}
+
 function summarizeImpact(actions) {
   const byCampaign = {};
+  const bySource = {
+    app: { count: 0, revenue: 0, payout: 0 },
+    web: { count: 0, revenue: 0, payout: 0 },
+  };
   let totalRevenue = 0, totalPayout = 0;
 
   for (const a of actions) {
@@ -348,6 +359,10 @@ function summarizeImpact(actions) {
     byCampaign[name].count++;
     byCampaign[name].revenue += amount;
     byCampaign[name].payout += payout;
+    const src = bySource[impactActionSource(a)];
+    src.count++;
+    src.revenue += amount;
+    src.payout += payout;
     totalRevenue += amount;
     totalPayout += payout;
   }
@@ -360,6 +375,7 @@ function summarizeImpact(actions) {
     totalRevenue,
     totalPayout,
     byCampaign: Object.values(byCampaign).sort((a, b) => b.payout - a.payout),
+    bySource,
     todaytixMix,
   };
 }
@@ -808,6 +824,7 @@ module.exports = {
   // Exported for testing / advanced callers
   analyzeTodaytixMix,
   summarizeImpact,
+  impactActionSource,
   clampDays,
   buildWindow,
   pacificMidnight,

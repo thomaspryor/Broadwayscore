@@ -5,7 +5,7 @@ import { Metadata } from 'next';
 import { getTheaterBySlug, getAllTheaterSlugs } from '@/lib/data-core';
 import type { Theater } from '@/lib/data-types';
 import { getAudienceBuzz, getAudienceGrade, hasEnoughAudienceReviews } from '@/lib/data-audience';
-import { generateBreadcrumbSchema, generateTheaterSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
+import { generateBreadcrumbSchema, generateTheaterSchema, BASE_URL, SITE_OG_IMAGE, fitMetaDescription } from '@/lib/seo';
 import { ScoreBadge, StatGrid, FormatPill, ProductionPill, StatusBadge, getScoreTier } from '@/components/show-cards';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { getTheaterAvgScore } from '@/lib/theater-avg-score';
@@ -34,7 +34,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const capacityText = theater.capacity ? ` ${theater.capacity.toLocaleString()} seats.` : '';
   // Address leads (BRO-8173): what people search a venue for.
   const where = theater.address ? `, a Broadway theater at ${theater.address}` : ' on Broadway';
-  const description = `${theater.name}${where}.${capacityText} ${currentShowText} See all ${theater.showCount} shows, scores, and theater details.`;
+  const description = fitMetaDescription(`${theater.name}${where}.${capacityText} ${currentShowText} See all ${theater.showCount} shows, scores, and theater details.`);
 
   return {
     title: `${theater.name} - Broadway Theater`,

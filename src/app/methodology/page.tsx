@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
-import { marketAlternates, BASE_URL } from '@/lib/seo';
+import { marketAlternates, BASE_URL, fitMetaDescription } from '@/lib/seo';
 import { featureFlags } from '@/config/feature-flags';
 import { BuyMeACoffeeWidget } from '@/components/BuyMeACoffeeWidget';
 import { getLegendEntries } from '@/config/commercial';
@@ -12,7 +12,7 @@ const ogImageUrl = `${BASE_URL}/og/home.png`;
 
 export const metadata: Metadata = {
   title: 'How It Works - Scoring Methodology',
-  description: 'How Broadway Scorecard turns critic reviews and audience ratings into one score per show: which critics count, how much each one counts, and how a review becomes a number.',
+  description: fitMetaDescription('How Broadway Scorecard turns critic reviews and audience ratings into one score per show: which critics count, how much each one counts, and how a review becomes a number.'),
   alternates: marketAlternates('broadway', '/methodology'),
   openGraph: {
     title: 'How Broadway Scorecard Works',

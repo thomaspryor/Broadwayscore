@@ -13,7 +13,7 @@ import { shortCity, stopKey } from '@/lib/tour-schedule';
 import { isTourListed } from '@/lib/data-core';
 import { serializeShowForClient } from '@/lib/serialize-show';
 import { formatShowDate } from '@/lib/date-utils';
-import { BASE_URL, generateBreadcrumbSchema, tourSubEvents } from '@/lib/seo';
+import { BASE_URL, fitMetaDescription, generateBreadcrumbSchema, tourSubEvents } from '@/lib/seo';
 import Breadcrumb from '@/components/Breadcrumb';
 import HowThisWorks from '@/components/HowThisWorks';
 import TicketLink from '@/components/TicketLink';
@@ -96,7 +96,7 @@ export async function generateMetadata(props: { params: Promise<{ city: string }
   if (hub) {
     const sec = getCityHubShows(c.slug, today);
     const title = `${hub.short} Theater: Shows Playing Now & Critic Scores`;
-    const description = `${hub.short} theater on Broadway Scorecard: ${sec.now.length + split(c, today).now.length} playing now, ${sec.soon.length + split(c, today).ahead.length} coming soon, with critic scores for touring Broadway shows and ${hub.short} productions.`;
+    const description = fitMetaDescription(`${hub.short} theater on Broadway Scorecard: ${sec.now.length + split(c, today).now.length} playing now, ${sec.soon.length + split(c, today).ahead.length} coming soon, with critic scores for touring Broadway shows and ${hub.short} productions.`);
     const url = `${BASE_URL}/tours/${c.slug}`;
     return {
       title, description, alternates: { canonical: url },
@@ -105,7 +105,7 @@ export async function generateMetadata(props: { params: Promise<{ city: string }
   }
   const season = seasonLabel(c.stops.filter(s => s.end >= today));
   const title = `Broadway Shows in ${c.city}${season ? ` ${season}` : ''}: Tour Dates & Critic Scores`;
-  const description = intro(c, today);
+  const description = fitMetaDescription(intro(c, today));
   const url = `${BASE_URL}/tours/${c.slug}`;
   return {
     title,
