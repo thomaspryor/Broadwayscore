@@ -81,7 +81,7 @@ function loadShowTitles() {
 
 async function loadData() {
   const titleById = loadShowTitles();
-  const { totalFlagged, notScoreable, blocked, unblocked } = computeRescoreQueueDepth(
+  const { totalFlagged, notScoreable, blocked, parked, unblocked } = computeRescoreQueueDepth(
     path.join(ROOT, 'data', 'review-texts'),
     titleById
   );
@@ -96,6 +96,7 @@ async function loadData() {
     needsRescoreRaw: totalFlagged,
     needsRescoreNotScoreable: notScoreable,
     needsRescoreBlocked: blocked,
+    needsRescoreParked: parked,
   };
 }
 
