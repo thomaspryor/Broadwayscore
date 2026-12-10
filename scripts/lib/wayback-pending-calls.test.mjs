@@ -119,3 +119,32 @@ test('laneRate: once final-drain chunks exist, sparse pass-gap chunks no longer 
   assert.ok(Math.abs(d - 0.75) < 0.01, String(d)); // 90 lane-min over 120 wall-min
   assert.equal(F.laneRate([...passGaps, finals[0]], { nowMs: now }).duty, null); // one drain chunk: the default applies
 });
+
+test('a running final drain is still seen when batch chatter buries its start line past 8MB (live 2026-12-09 23:58Z: 498d FAIL)', () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-bury-'));
+  const qd = path.join(home, '.broadwayscore-state', 'wayback-prefix', 'queue');
+  const logDir = path.join(home, 'Library', 'Logs', 'broadwayscore');
+  fs.mkdirSync(qd, { recursive: true }); fs.mkdirSync(logDir, { recursive: true });
+  fs.writeFileSync(path.join(qd, 'f0.json'), JSON.stringify(legacy(Q('variety.com/2016/legit/'), 's0')));
+  const t = (ms) => new Date(Date.now() - ms).toISOString();
+  const chatter = '  [s1]   → Trying Playwright (last resort)... padding padding padding padding padding padding\n'.repeat(120000); // ~11MB
+  const log = `[url-find-sweep ${t(20 * 3600e3)}] final drain: 6814 prefix queries queued; up to 336h\n`
+    + `[url-find-sweep ${t(19 * 3600e3)}] wayback prefix lane: exit 0; wayback-prefix-lane: ran 80, cached 40 (answering 40 review queries), host-refused 0, failed 0 (dropped 0), unblocked 40 review(s), 6000 left; stopped: budget\n`
+    + chatter
+    + `[url-find-sweep ${t(600e3)}] pass 1: 404 link searches (403 reviews), 28 clean; est. spend serp>=4332 (before)\n`;
+  const file = path.join(logDir, 'gap-url-find-sweep.log');
+  fs.writeFileSync(file, log);
+  assert.ok(Buffer.byteLength(log) > 9 * 1024 * 1024, 'fixture must exceed the 8MB tail');
+  const { build, ownLogLines } = require('../backlog-forecast.js');
+  const lines = ownLogLines(file);
+  assert.equal(lines.length, 3, JSON.stringify(lines.map((l) => l.slice(0, 60))));
+  assert.match(lines[0], /final drain: 6814/);
+  const out = build({ home, now: Date.now(), sweepCode: '' });
+  assert.ok(out.notes.some((n) => /final drain in progress \(31[0-9]h left\)/.test(n)), JSON.stringify(out.notes));
+  // chunk boundaries: a tiny chunk size keeps exactly the same lines (none split or dropped)
+  assert.deepEqual(ownLogLines(file, { chunkBytes: 4093 }), lines);
+  // a scan floor that cuts the oldest line keeps only the whole lines after it
+  const cut = ownLogLines(file, { maxBytes: Buffer.byteLength(log) - 20 });
+  assert.equal(cut.length, 2, JSON.stringify(cut.map((l) => l.slice(0, 60))));
+  fs.rmSync(home, { recursive: true, force: true });
+});

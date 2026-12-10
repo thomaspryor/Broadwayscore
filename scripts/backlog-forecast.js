@@ -28,7 +28,8 @@ const path = require('path');
 const F = require('./lib/backlog-forecast');
 
 const HOME = os.homedir();
-const TAIL_BYTES = 8 * 1024 * 1024; // the sweep log is 35MB+; the last 8MB covers well over a day
+const TAIL_BYTES = 8 * 1024 * 1024;
+const SWEEP_SCAN_BYTES = 256 * 1024 * 1024; // the sweep log grew ~50MB/day under the BRO-9097 batch
 
 /** The last `bytes` of a file as lines (first partial line dropped); [] when missing. */
 function tailLines(file, bytes = TAIL_BYTES) {
@@ -43,6 +44,39 @@ function tailLines(file, bytes = TAIL_BYTES) {
     if (len < size) lines.shift();
     return lines;
   } catch { return []; } finally { if (fd !== undefined) try { fs.closeSync(fd); } catch { /* closed */ } }
+}
+
+/**
+ * The sweep's own lines ("[url-find-sweep <ts>] ...") from the last `maxBytes` of its log, oldest first.
+ * The log also carries every shard's fetch chatter: under a busy batch that is ~50MB a day and pushed the drain's
+ * "final drain:" start line out of an 8MB tail, so the forecast read the running drain as absent and FAILed the
+ * Wayback queue at 498d (live 2026-12-09 23:58Z, BRO-8949). The sweep's own lines are ~0.4% of the file, so
+ * filtering a deep scan keeps every lane, drain and spend line for days at a small, bounded cost.
+ */
+const SWEEP_LINE = /^\[url-find-sweep /;
+const NIGHTLY_LINE = /^\[gap-nightly /;
+function ownLogLines(file, { maxBytes = SWEEP_SCAN_BYTES, chunkBytes = TAIL_BYTES, own = SWEEP_LINE } = {}) {
+  let fd;
+  const kept = [];
+  try {
+    fd = fs.openSync(file, 'r');
+    const size = fs.fstatSync(fd).size;
+    const floor = Math.max(0, size - maxBytes);
+    let end = size;
+    let carry = '';
+    while (end > floor) {
+      const start = Math.max(floor, end - chunkBytes);
+      const buf = Buffer.alloc(end - start);
+      fs.readSync(fd, buf, 0, buf.length, start);
+      const parts = (buf.toString('utf8') + carry).split('\n');
+      const first = parts.shift(); // may start mid-line: finished by the next (earlier) chunk, or whole at byte 0
+      carry = start > floor || start === 0 ? first : ''; // cut by the scan floor: dropped
+      for (let i = parts.length - 1; i >= 0; i--) if (own.test(parts[i])) kept.push(parts[i]);
+      end = start;
+    }
+    if (carry && own.test(carry)) kept.push(carry);
+  } catch { /* missing or unreadable: no lines */ } finally { if (fd !== undefined) try { fs.closeSync(fd); } catch { /* closed */ } }
+  return kept.reverse();
 }
 
 const readSafe = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } };
@@ -60,8 +94,9 @@ function build({ extraRows = [], env = process.env, now = Date.now(), sweepSrc =
   const laneMin = envNum(env, 'WAYBACK_LANE_MIN') ?? F.sourceDefault(readSafe(path.join(__dirname, 'gap-recovery-nightly.js')), 'WAYBACK_LANE_MIN') ?? 0;
 
   // ---- logs (tails only) ----
-  const sweepLines = tailLines(path.join(logDir, 'gap-url-find-sweep.log'));
-  const nightlyLines = tailLines(path.join(logDir, 'gap-recovery-nightly.log'), 2 * 1024 * 1024);
+  const sweepLines = ownLogLines(path.join(logDir, 'gap-url-find-sweep.log'));
+  // Same for the nightly log: a 2MB tail reached back only 4 of the 7 days its lane rate is measured over (2026-12-09).
+  const nightlyLines = ownLogLines(path.join(logDir, 'gap-recovery-nightly.log'), { own: NIGHTLY_LINE });
   const sweepEvents = F.parseLaneEvents(sweepLines, { source: 'sweep' });
   const nightlyEvents = F.parseLaneEvents(nightlyLines, { source: 'nightly', fallbackMin: laneMin ? laneMin + 3 : null });
   const sweepRate = F.laneRate(sweepEvents, { nowMs: now, windowH: 24 });
@@ -155,7 +190,7 @@ function forecastLines(opts = {}) {
   } catch (e) { return [`forecast unavailable: ${e.message}`]; }
 }
 
-module.exports = { build, forecastLines, tailLines };
+module.exports = { build, forecastLines, tailLines, ownLogLines };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);
