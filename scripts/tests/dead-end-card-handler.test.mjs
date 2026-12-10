@@ -185,6 +185,8 @@ test('planCloseOut: a Done card the gate closed on PR-EVIDENCE is never batched 
     { body: 'PR-EVIDENCE: none, reverted', createdAt: daysAgo(1) },
     { body: 'PR-EVIDENCE: merged deployed checked (https://github.com/x/y/commit/abc1234)', createdAt: daysAgo(3) }] };
   assert.equal(H.planCloseOut([retracted], exists, { skipPrEvidence: true }).underivable.length, 1);
+  const partial = { identifier: 'BRO-9708', comments: [{ body: 'PR-EVIDENCE: not merged yet, see https://github.com/x/y/pull/1', createdAt: daysAgo(1) }] };
+  assert.equal(H.planCloseOut([partial], exists, { skipPrEvidence: true }).underivable.length, 1, 'partial claim is not proof');
   const plan = H.planCloseOut([commentEv, descEv, noUrl, bare, evPlusGuard], exists, { skipPrEvidence: true });
   assert.deepEqual(plan.underivable.map((c) => c.identifier), ['BRO-9703', 'BRO-9704']);
   assert.deepEqual(plan.derive.map((d) => d.card.identifier), ['BRO-9705']);

@@ -329,7 +329,8 @@ function hasPrEvidenceUrl(card) {
   const ordered = [...comments].sort((a, b) => String((a && a.createdAt) || '').localeCompare(String((b && b.createdAt) || '')));
   const text = [card && card.description, ...ordered.map((c) => c && c.body)].filter(Boolean).join('\n');
   const ref = extractPrRef(unescapeMd(text));
-  return !!(ref && ref.url);
+  // The Done gate needs all three claims plus a URL: 'not merged yet' or 'none, see <url>' is not proof.
+  return !!(ref && ref.url && ref.merged && ref.deployed && ref.checked);
 }
 
 /**
