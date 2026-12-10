@@ -1,0 +1,25 @@
+// BRO-9034 class guard: audit-critic-splits --apply must write an alias that normalizeCritic() can find.
+// normalizeCritic() looks aliases up by the exact lower-cased byline, so a de-slugged variant
+// ("aubrey d arminio") never matched "Aubrey D'Arminio" and the split stayed open after --apply.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { applyMerges } = require('../../scripts/audit-critic-splits.js');
+
+test('applyMerges records the real byline spelling, apostrophe included', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aliases-')), 'a.json');
+  fs.writeFileSync(file, JSON.stringify({ aliases: {} }));
+  const pair = {
+    verdict: 'merge',
+    canonical: { slug: 'aubry-d-arminio', name: "Aubry D'Arminio" },
+    variant: { slug: 'aubrey-d-arminio', name: "Aubrey D'Arminio", spellings: ["Aubrey D'Arminio"] },
+  };
+  assert.ok(applyMerges([pair], file) >= 1);
+  const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.ok(doc.aliases['aubry-d-arminio'].includes("aubrey d'arminio"), JSON.stringify(doc.aliases));
+});

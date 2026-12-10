@@ -152,8 +152,14 @@ function applyMerges(pairs, aliasPath = path.join(ROOT, 'data', 'auto-critic-ali
   if (!doc.aliases || typeof doc.aliases !== 'object') doc.aliases = {};
   let added = 0;
   for (const p of pairs.filter(x => x.verdict === 'merge')) {
-    const res = recordAlias(doc.aliases, p.canonical.slug, p.variant.slug.replace(/-/g, ' '));
-    if (res.added) added++;
+    // normalizeCritic() looks aliases up by the exact lower-cased byline, so a de-slugged
+    // string ("aubrey d arminio") never matches "aubrey d'arminio" (BRO-9034). Record the
+    // real spellings as well as the spaced slug.
+    const forms = new Set([p.variant.slug.replace(/-/g, ' '), ...(p.variant.spellings || [p.variant.name]).map(n => String(n).toLowerCase().trim())]);
+    for (const form of forms) {
+      const res = recordAlias(doc.aliases, p.canonical.slug, form);
+      if (res.added) added++;
+    }
   }
   if (added) {
     doc._lastUpdated = new Date().toISOString();
