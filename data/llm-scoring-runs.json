@@ -1,31 +1,5 @@
 [
   {
-    "startedAt": "2026-12-08T22:04:54.573Z",
-    "completedAt": "2026-12-08T22:07:52.922Z",
-    "totalReviews": 88104,
-    "processed": 4,
-    "skipped": 88097,
-    "errors": 1,
-    "tokensUsed": {
-      "input": 32687,
-      "output": 1623,
-      "cacheRead": 11376,
-      "cacheWrite": 11331,
-      "total": 85008
-    },
-    "costUsd": 0.04813107500000001,
-    "runId": "48171222412",
-    "source": "index",
-    "errorDetails": [
-      {
-        "showId": "yellow-face-2024",
-        "outletId": "aaartsalliance",
-        "error": "Review text too short or missing"
-      }
-    ],
-    "logKeepsSince": "2026-12-07T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-08T22:08:13.318Z",
     "completedAt": "2026-12-08T22:11:49.117Z",
     "totalReviews": 11,
@@ -605835,21 +605809,41 @@
     "logKeepsSince": "2026-12-09T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-10T17:53:43.223Z",
-    "completedAt": "2026-12-10T17:53:43.246Z",
-    "totalReviews": 0,
-    "processed": 0,
+    "startedAt": "2026-12-10T17:53:09.297Z",
+    "completedAt": "2026-12-10T17:53:18.188Z",
+    "totalReviews": 19,
+    "processed": 2,
+    "skipped": 17,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 11038,
+      "output": 618,
+      "cacheRead": 3807,
+      "cacheWrite": 3762,
+      "total": 28503
+    },
+    "costUsd": 0.0328964,
+    "runId": "48608949861",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-10T17:58:15.667Z",
+    "completedAt": "2026-12-10T17:58:27.983Z",
+    "totalReviews": 6,
+    "processed": 6,
     "skipped": 0,
     "errors": 0,
     "tokensUsed": {
-      "input": 0,
-      "output": 0,
+      "input": 17343,
+      "output": 1374,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0
+      "total": 18717
     },
-    "costUsd": 0,
-    "runId": "48608990116",
+    "costUsd": 0.0317523,
+    "runId": "48608949861",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-09T00:00:00.000Z"
