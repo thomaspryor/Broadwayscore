@@ -198,7 +198,11 @@ export default function OffBroadwayVsBroadwayGuide() {
                 <div>
                   <strong className="text-white">Off-Off-Broadway:</strong> Under 100 seats. The most
                   experimental tier. Showcases, workshops, and emerging artists. Minimal budgets, maximum
-                  creative freedom.
+                  creative freedom. On Broadway Scorecard this is a label, not a separate category: an
+                  Off-Broadway show in a venue with a verified capacity under 100 seats is tagged
+                  Off-Off-Broadway and can be found with the venue size filter on the Off-Broadway page.
+                  Its score and place in the Off-Broadway lists are unchanged, and a venue whose seat
+                  count we cannot verify gets no label.
                 </div>
               </div>
             </div>
