@@ -131,9 +131,12 @@ build_critics_mobile
 # used by show pages in THIS build. Skipping this causes 0.1-0.9 pt drift
 # when rebuild workflows commit stale public JSONs between deploys. (~30s)
 node scripts/generate-mobile-show-details.js
-# BLOCKING (BRO-9116): every critic/outlet link (cs/oi) on the detail files'
-# review rows must resolve to a file build_critics_mobile wrote above.
-node scripts/check-mobile-critic-links.js
+# ADVISORY (BRO-9116, CLAUDE.md §19: new gates land advisory first): every
+# critic/outlet link (cs/oi) on the detail files' review rows should resolve
+# to a file build_critics_mobile wrote above. A dangling link only shows the
+# app's empty state, so it warns rather than stopping the site deploy.
+node scripts/check-mobile-critic-links.js \
+  || echo '::warning::[critics-mobile] some review rows link to critic/outlet files that were not written.'
 # Page-parity reference: pinned by pin_parity_snapshot right after
 # build_show_refresh_manifest on both CI paths below, because the snapshot
 # records the manifest's buildInstant (BRO-8056 G1) and so must follow it.
