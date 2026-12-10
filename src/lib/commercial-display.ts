@@ -28,6 +28,7 @@ import {
 import { hasNoInvestorsToRepay, isLossDesignation, likelyOutcomeDesignation, ownReturnedEstimatePct, RECOUPED_DESIGNATIONS } from '../../scripts/lib/commercial-designations';
 import { publicSourceText, isEstimatedCapitalization, isMaximumCapitalization, saysRecoupmentUnannounced } from '../../scripts/lib/public-source-text';
 import { conversionOf } from '../../scripts/lib/commercial-conversion';
+import { capitalizationRangeText } from './cap-range';
 import { recoupReportedAfterClosing } from '../../scripts/lib/recoup-reported-after-closing';
 
 export type RecoupmentDisplayMode = 'announced' | 'analyst' | 'model' | 'none';
@@ -447,10 +448,13 @@ export function getCitedSourceUrl(sources: SourceList): string | null {
  * A Form D ceiling is a disclosed maximum and has its own "up to" wording, so
  * it is not listed. Empty when every input is a figure the record states.
  */
-export function estimatedInputNotes(commercial: Pick<ShowCommercial, 'modelInputBasis' | 'costMethodology'>): string[] {
+export function estimatedInputNotes(commercial: Pick<ShowCommercial, 'modelInputBasis' | 'costMethodology'> & Partial<Pick<ShowCommercial, 'modelCapitalizationEstimate'>>): string[] {
   const out: string[] = [];
   for (const { input, basis } of commercial.modelInputBasis ?? []) {
-    if (basis === 'comparables') out.push(`${input === 'capitalization' ? 'capitalization' : 'weekly running cost'} estimated from similar shows, not this show's own figures`);
+    if (basis === 'comparables') {
+      const range = input === 'capitalization' ? capitalizationRangeText(commercial.modelCapitalizationEstimate) : null;
+      out.push(`${input === 'capitalization' ? 'capitalization' : 'weekly running cost'} estimated from similar shows${range ? `, whose figures ran ${range}` : ''}, not this show's own figures`);
+    }
     else if (basis === 'estimate' && input === 'capitalization') out.push('capitalization is an unconfirmed estimate');
     else if (basis !== 'estimate') continue;
     else if (commercial.costMethodology === 'reddit-standard') out.push('weekly running cost is a fan-forum estimate, unconfirmed');

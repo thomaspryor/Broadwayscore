@@ -53,3 +53,22 @@ test('the public payload carries the wording, never the raw basis list', () => {
   assert.deepEqual(pub.estimatedInputs, ['capitalization is an unconfirmed estimate']);
   assert.equal('modelInputBasis' in pub, false);
 });
+
+// BRO-9072: the comparables capitalization note carries the model's band.
+test('the page note carries the range only for the comparables capitalization', () => {
+  const est = { value: 13e6, low: 5.7e6, high: 16e6, n: 33 };
+  const notes = estimatedInputNotes({ modelCapitalizationEstimate: est, modelInputBasis: [{ input: 'capitalization', basis: 'comparables' }, { input: 'weeklyRunningCost', basis: 'comparables' }] });
+  assert.equal(notes[0], "capitalization estimated from similar shows, whose figures ran about $5.7M to $16M, not this show's own figures");
+  assert.equal(notes[1], "weekly running cost estimated from similar shows, not this show's own figures");
+  // no band stored: the old wording stands
+  assert.equal(estimatedInputNotes({ modelInputBasis: [{ input: 'capitalization', basis: 'comparables' }] })[0], "capitalization estimated from similar shows, not this show's own figures");
+  // a stated estimate is not a comparables guess: no band
+  assert.equal(estimatedInputNotes({ modelCapitalizationEstimate: est, modelInputBasis: [{ input: 'capitalization', basis: 'estimate' }] })[0], 'capitalization is an unconfirmed estimate');
+});
+
+test('the public payload carries the range text, not the raw band', () => {
+  const pub = toPublicShowCommercial({ designation: 'TBD', modelCapitalizationEstimate: { value: 13e6, low: 5.7e6, high: 16e6, n: 33 }, modelInputBasis: [{ input: 'capitalization', basis: 'comparables' }] });
+  assert.match(pub.estimatedInputs[0], /about \$5\.7M to \$16M/);
+  assert.equal('modelCapitalizationEstimate' in pub, false);
+});
+
