@@ -1,25 +1,46 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { buildFlipActions } = require('./duplicate-unknown-keeper-report.js');
+const { executeReviewFieldEditIn } = require('./review-field-edit.js');
 
 const A = { score: 85, band: { floor: 71, ceiling: 90, fraction: 0.8 } };
-const recs = [
-  { file: 'nytimes--jane-doe.json', data: { criticName: 'Jane Doe', duplicateOf: 'nytimes--unknown.json', duplicateReason: 'url-collision', llmScore: A, fullText: 'x'.repeat(3000) } },
-  { file: 'nytimes--unknown.json', data: { criticName: 'Unknown', fullText: 'x'.repeat(3100) } },
-];
+const url = 'https://nyt.com/a';
+const mkL = (o = {}) => ({ showId: 's', criticName: 'Jane Doe', outletId: 'nytimes', url, duplicateOf: 'nytimes--unknown.json', duplicateReason: 'url-collision', llmScore: A, assignedScore: 85, fullText: 'x'.repeat(3000), ...o });
+const mkW = (o = {}) => ({ showId: 's', criticName: 'Unknown', outletId: 'nytimes', url, fullText: 'y'.repeat(3100), ...o });
+const recsOf = (L, W) => [{ file: 'nytimes--jane-doe.json', data: L }, { file: 'nytimes--unknown.json', data: W }];
 
-test('flippable pair becomes ordered field edits with real oldValues', () => {
-  const a = buildFlipActions('s', recs, 'BRO-1');
-  assert.deepEqual(a.map((x) => `${x.file}:${x.field}`), [
-    's/nytimes--jane-doe.json:duplicateClearReason', 's/nytimes--jane-doe.json:duplicateOf',
-    's/nytimes--jane-doe.json:duplicateReason', 's/nytimes--unknown.json:duplicateOf']);
-  assert.equal(a[1].oldValue, 'nytimes--unknown.json');
-  assert.equal(a[1].newValue, null);
-  assert.equal(a[3].newValue, 'nytimes--jane-doe.json');
+test('plan actions apply cleanly through the real executor and reverse the pointers', () => {
+  const D = fs.mkdtempSync(path.join(os.tmpdir(), 'flip-'));
+  fs.mkdirSync(path.join(D, 's'));
+  const L = mkL(); const W = mkW();
+  fs.writeFileSync(path.join(D, 's/nytimes--jane-doe.json'), JSON.stringify(L));
+  fs.writeFileSync(path.join(D, 's/nytimes--unknown.json'), JSON.stringify(W));
+  const acts = buildFlipActions('s', recsOf(L, W), 'BRO-1');
+  assert.deepEqual(acts.map((x) => x.field), ['duplicateClearReason', 'duplicateOf', 'duplicateOf']);
+  for (const a of acts) {
+    const r = executeReviewFieldEditIn(D, a, { fixId: 'x', at: new Date().toISOString() });
+    assert.ok(r && r.ok !== false && !r.err, `${a.file}:${a.field} ${JSON.stringify(r)}`);
+  }
+  const l = JSON.parse(fs.readFileSync(path.join(D, 's/nytimes--jane-doe.json'), 'utf8'));
+  const w = JSON.parse(fs.readFileSync(path.join(D, 's/nytimes--unknown.json'), 'utf8'));
+  assert.equal(l.duplicateOf ?? null, null);
+  assert.equal(w.duplicateOf, 'nytimes--jane-doe.json');
 });
 
-test('a pair already pointing the right way yields nothing', () => {
-  assert.deepEqual(buildFlipActions('s', [recs[1], { file: 'x--a.json', data: { criticName: 'A B' } }], 'BRO-1'), []);
+test('pairs a field-edit plan cannot reverse are skipped', () => {
+  assert.deepEqual(buildFlipActions('s', recsOf(mkL({ duplicateTextOf: 'nytimes--unknown.json' }), mkW()), 'B'), []);
+  assert.deepEqual(buildFlipActions('s', recsOf(mkL(), mkW({ url: 'https://nyt.com/b' })), 'B'), []);
+  assert.deepEqual(buildFlipActions('s', [recsOf(mkL(), mkW())[1], { file: 'x--a.json', data: { criticName: 'A B' } }], 'B'), []);
+});
+
+test('two named files sharing one Unknown winner flip only the first', () => {
+  const L2 = mkL({ criticName: 'Other Person' });
+  const recs = [...recsOf(mkL(), mkW()), { file: 'nytimes--other-person.json', data: L2 }];
+  const files = new Set(buildFlipActions('s', recs, 'B').map((a) => a.file));
+  assert.equal(files.size, 2); // one named file + the winner, not both named files
 });

@@ -42,14 +42,20 @@ function buildFlipActions(show, records, issue) {
   const byFile = new Map(records.map((r) => [r.file, r.data]));
   const nv = (v) => (v === undefined ? null : v);
   const out = [];
+  const claimed = new Set();
   for (const row of classify(records)) {
     if (row.veto !== 'FLIPPABLE') continue;
     const L = byFile.get(row.file); const W = byFile.get(row.winner);
+    // Skip what a field-edit plan cannot reverse safely: a different url (not the same article), a text-level
+    // duplicate pointer the cycle walk would refuse, or a winner another named file already claimed.
+    if (!L.url || L.url !== W.url || L.duplicateTextOf != null || claimed.has(row.winner)) continue;
+    claimed.add(row.winner);
     const mk = (file, field, oldValue, newValue, description) => ({ type: 'review-field-edit', file: `${show}/${file}`, field, oldValue: nv(oldValue), newValue, description });
     const why = `${issue}: ${row.file} carries the named byline, ${row.winner} is the Unknown twin of the same url; pointer reversed so the named critic is published (same effect as heal-duplicate-of-direction.js)`;
     out.push(mk(row.file, 'duplicateClearReason', L.duplicateClearReason, why, `${issue}: record why the pointer is cleared so it is kept.`));
     out.push(mk(row.file, 'duplicateOf', L.duplicateOf, null, `${issue}: named file becomes canonical.`));
-    if (L.duplicateReason != null) out.push(mk(row.file, 'duplicateReason', L.duplicateReason, null, `${issue}: drop stale duplicate reason.`));
+    // duplicateReason is not clearable by a plan (the write guard restores it); it is inert once duplicateOf is null.
+    if (L._duplicateOfCleared != null) out.push(mk(row.file, '_duplicateOfCleared', L._duplicateOfCleared, null, `${issue}: drop stale legacy clear note.`));
     out.push(mk(row.winner, 'duplicateOf', W.duplicateOf, row.file, `${issue}: Unknown twin becomes the duplicate of the named file.`));
   }
   return out;
