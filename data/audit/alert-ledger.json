@@ -3721,13 +3721,12 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-09T18:07:27.859Z",
-      "lastNotifiedAt": "2026-12-08T21:30:35.476Z",
+      "lastSeen": "2026-12-10T09:22:49.173Z",
+      "lastNotifiedAt": "2026-12-10T09:22:49.173Z",
       "lastSurfacedAt": "2026-12-08T21:30:35.476Z",
-      "notifyCount": 74,
+      "notifyCount": 75,
       "cardId": null,
-      "linearIdentifier": "BRO-4515",
-      "silentRefires": 3
+      "linearIdentifier": "BRO-4515"
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4502,13 +4501,12 @@
       "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
       "firstSeen": "2026-09-20T21:49:42.154Z",
       "incidentOpenedAt": "2026-11-21T02:41:52.371Z",
-      "lastSeen": "2026-12-09T18:07:27.812Z",
-      "lastNotifiedAt": "2026-12-08T21:30:35.018Z",
+      "lastSeen": "2026-12-10T09:22:48.993Z",
+      "lastNotifiedAt": "2026-12-10T09:22:48.993Z",
       "lastSurfacedAt": "2026-12-06T13:25:02.930Z",
-      "notifyCount": 69,
+      "notifyCount": 70,
       "cardId": null,
-      "linearIdentifier": "BRO-4795",
-      "silentRefires": 3
+      "linearIdentifier": "BRO-4795"
     },
     "test-yml:red:Data Validation:4d6399a6": {
       "status": "resolved",
@@ -4919,13 +4917,12 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-09T18:07:27.765Z",
-      "lastNotifiedAt": "2026-12-08T21:30:34.000Z",
+      "lastSeen": "2026-12-10T09:22:48.528Z",
+      "lastNotifiedAt": "2026-12-10T09:22:48.528Z",
       "lastSurfacedAt": "2026-12-04T05:28:38.963Z",
-      "notifyCount": 46,
+      "notifyCount": 47,
       "cardId": null,
-      "linearIdentifier": "BRO-5563",
-      "silentRefires": 3
+      "linearIdentifier": "BRO-5563"
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6684,12 +6681,13 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-12-09T18:07:27.312Z",
-      "lastSeen": "2026-12-09T18:07:27.312Z",
+      "lastSeen": "2026-12-10T09:22:48.462Z",
       "lastNotifiedAt": "2026-12-09T18:07:27.312Z",
       "lastSurfacedAt": "2026-12-08T21:30:29.945Z",
       "notifyCount": 63,
       "cardId": null,
-      "linearIdentifier": "BRO-6754"
+      "linearIdentifier": "BRO-6754",
+      "silentRefires": 1
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -23703,7 +23701,7 @@
       "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, show past its opening window (or closed) with only SERP-census gaps, or show id retired"
     },
     "corpus-drift:show-score-urls": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Corpus drift: one Show Score URL mapped to 2+ showIds (baseline-diff)",
       "firstSeen": "2026-10-22T02:01:04.201Z",
@@ -23714,7 +23712,8 @@
       "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-9033",
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-10T09:22:48.509Z"
     },
     "land:land/bro-5706-retire-eno-dup": {
       "status": "resolved",
@@ -44297,12 +44296,13 @@
       "title": "1 review publishDate is one day late (UTC truncation)",
       "firstSeen": "2026-11-15T22:03:46.531Z",
       "incidentOpenedAt": "2026-12-09T18:07:42.466Z",
-      "lastSeen": "2026-12-09T18:07:42.466Z",
+      "lastSeen": "2026-12-10T09:23:00.887Z",
       "lastNotifiedAt": "2026-12-09T18:07:42.466Z",
       "lastSurfacedAt": null,
       "notifyCount": 24,
       "cardId": null,
-      "linearIdentifier": "BRO-7565"
+      "linearIdentifier": "BRO-7565",
+      "silentRefires": 1
     },
     "uk-show-score-audience:on-us-shows": {
       "status": "resolved",
