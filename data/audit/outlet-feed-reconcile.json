@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T08:39:09.009Z",
+  "generatedAt": "2026-12-10T10:18:40.508Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -136,11 +136,11 @@
     },
     {
       "outletId": "onceaweektheatre",
-      "error": "write EPROTO 00CDDC996A770000:error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal error:../deps/openssl/ope"
+      "error": "write EPROTO 005D743006740000:error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal error:../deps/openssl/ope"
     }
   ],
-  "itemsScanned": 1132,
-  "matchedGaps": 4,
+  "itemsScanned": 1130,
+  "matchedGaps": 5,
   "possibleGaps": 3,
   "gaps": [
     {
@@ -151,6 +151,15 @@
       "url": "https://www.adriandimanlig.com/viewpoints-next-wave-contemplates-humanitys-next-chapter-saidiya-harmans-minor-music-at-the-end-of-the-world-nehprii-ameniis-human/",
       "headline": "VIEWPOINTS – NEXT WAVE contemplates humanity’s next chapter: Saidiya Harman’s MINOR MUSIC AT THE END OF THE WORLD, Nehprii Amenii’s “HUMAN”",
       "publishDate": "2026-12-08"
+    },
+    {
+      "showId": "monument-west-end-2026",
+      "title": "Monument",
+      "level": "matched",
+      "outletId": "whatsonstage",
+      "url": "https://www.whatsonstage.com/news/monument-at-the-royal-court-review_1739388/",
+      "headline": "Monument at the Royal Court – review",
+      "publishDate": "2026-12-10"
     },
     {
       "showId": "the-conversation-off-broadway-2026",
