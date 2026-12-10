@@ -12,3 +12,11 @@ test('reviewed exemption is restricted to the verified Stratford production', ()
     assert.equal(isReviewedVenueAuditExemption({ ...show, ...changed }), false);
   }
 });
+
+test('reviewed exemption covers the Riverside Cherry Orchard run only while its reviewed fields hold', () => {
+  const show = { id: 'the-cherry-orchard-riverside-studios-off-west-end-2026', venue: 'Riverside Studios', openingDate: '2026-09-08', closingDate: '2026-09-12' };
+  assert.equal(isReviewedVenueAuditExemption(show), true);
+  for (const changed of [{ id: 'the-cherry-orchard-off-west-end-2026' }, { venue: 'Harold Pinter Theatre' }, { openingDate: '2026-10-03' }, { closingDate: '2027-01-09' }]) {
+    assert.equal(isReviewedVenueAuditExemption({ ...show, ...changed }), false);
+  }
+});
