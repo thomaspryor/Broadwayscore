@@ -12,8 +12,9 @@ function normTitle(t) {
 
 // owners: findCrossShowOwners() entries ({showId, blocking}); showsById: Map id -> show.
 // Returns the owning show id, or null when no different-title show holds the URL live.
-function miscitationOwner(show, owners, showsById) {
-  if (!show) return null;
+function miscitationOwners(show, owners, showsById) {
+  const found = [];
+  if (!show) return found;
   const mine = normTitle(show.title);
   for (const o of owners || []) {
     if (!o || !o.blocking || o.showId === show.id) continue;
@@ -22,9 +23,12 @@ function miscitationOwner(show, owners, showsById) {
     const other = showsById.get(o.showId);
     if (!other) continue;
     const theirs = normTitle(other.title);
-    if (theirs && mine && theirs !== mine) return o.showId;
+    if (theirs && mine && theirs !== mine && !found.includes(o.showId)) found.push(o.showId);
   }
-  return null;
+  return found;
+}
+function miscitationOwner(show, owners, showsById) {
+  return miscitationOwners(show, owners, showsById)[0] || null;
 }
 
 // BRO-8524: the same rule at article level. A SERP-found Playbill/BWW roundup can be ANOTHER
@@ -37,14 +41,18 @@ function miscitationOwner(show, owners, showsById) {
 //   urls: the article's extracted review URLs
 //   ownersOf(u): findCrossShowOwners() entries for u (other shows only)
 //   heldHere(u): true when this show's own folder already carries u (flagged or not)
+const MIN_ARTICLE_URLS = 2;
 function articleMiscitationOwner(show, urls, ownersOf, heldHere, showsById) {
   const list = [...new Set(urls || [])];
-  if (!show || list.length === 0) return null;
+  // A single cited URL is too thin to call a whole roundup another show's (ship-check BRO-8524).
+  if (!show || list.length < MIN_ARTICLE_URLS) return null;
   const counts = new Map();
   for (const u of list) {
     if (heldHere(u)) return null;
-    const owner = miscitationOwner(show, ownersOf(u), showsById);
-    if (owner) counts.set(owner, (counts.get(owner) || 0) + 1);
+    const found = miscitationOwners(show, ownersOf(u), showsById);
+    // Two different-title shows both hold it live: ownership is contested, keep the article.
+    if (found.length > 1) return null;
+    if (found.length === 1) counts.set(found[0], (counts.get(found[0]) || 0) + 1);
   }
   if (counts.size !== 1) return null;
   const [[ownerId, owned]] = [...counts];

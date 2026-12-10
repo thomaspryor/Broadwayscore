@@ -38,9 +38,10 @@ const ownedBy = (map) => (u) => (map[u] || []).map((showId) => ({ showId, blocki
 const none = () => false;
 const allEncores = ownedBy(Object.fromEntries(U.map((u) => [u, ['encores-la-cage']])));
 assert.deepStrictEqual(articleMiscitationOwner(sf, U, allEncores, none, arts), { ownerId: 'encores-la-cage', owned: 4, total: 4 }, 'all URLs live under one different-title show');
-assert.strictEqual(articleMiscitationOwner(sf, U, ownedBy({ [U[0]]: ['encores-la-cage'], [U[1]]: ['encores-la-cage'] }), none, arts), null, 'half owned is not enough: the rest may be real gaps');
-assert.deepStrictEqual(articleMiscitationOwner(sf, U.slice(0, 1), ownedBy({ [U[0]]: ['encores-la-cage'] }), none, arts), { ownerId: 'encores-la-cage', owned: 1, total: 1 }, 'single URL fully owned');
 assert.strictEqual(articleMiscitationOwner(sf, U, ownedBy({ [U[0]]: ['encores-la-cage'] }), none, arts), null, 'one of four owned elsewhere: the rest may be real gaps');
+assert.strictEqual(articleMiscitationOwner(sf, U, ownedBy({ [U[0]]: ['encores-la-cage'], [U[1]]: ['encores-la-cage'] }), none, arts), null, 'half owned is not enough: the rest may be real gaps');
+assert.strictEqual(articleMiscitationOwner(sf, U.slice(0, 1), ownedBy({ [U[0]]: ['encores-la-cage'] }), none, arts), null, 'a single cited URL is too thin to call the article another show\'s');
+assert.strictEqual(articleMiscitationOwner(sf, U, ownedBy(Object.fromEntries(U.map((u) => [u, ['encores-la-cage', 'other']]))), none, arts), null, 'every URL held live by two different-title shows: contested, keep');
 assert.strictEqual(articleMiscitationOwner(sf, U, allEncores, (u) => u === U[3], arts), null, 'this show already holds one of its URLs: the article is ours');
 assert.strictEqual(articleMiscitationOwner(sf, U, ownedBy({ [U[0]]: ['encores-la-cage'], [U[1]]: ['encores-la-cage'], [U[2]]: ['other'] }), none, arts), null, 'two competing owners: undecided, keep');
 assert.strictEqual(articleMiscitationOwner(sf, U, ownedBy(Object.fromEntries(U.map((u) => [u, ['la-cage-2010']]))), none, arts), null, 'same-title row is a prior run, judged by the date guards instead');

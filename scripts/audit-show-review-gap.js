@@ -1329,7 +1329,8 @@ async function auditShow(show, opts = {}) {
       (u) => findCrossShowOwners(u, show.id, REVIEW_TEXTS_DIR),
       (u) => showDirHoldsUrl(path.join(REVIEW_TEXTS_DIR, show.id), u), ssShowsById());
     if (otherOwner) {
-      result.aggregatorArticles = result.aggregatorArticles.filter((a) => a !== art);
+      // The article stays in aggregatorArticles: dropping it made a show whose only roundup was
+      // another show's read as aggregator-blind. Only its URLs are skipped.
       (result.otherShowArticles = result.otherShowArticles || []).push({ url: art, ownerShowId: otherOwner.ownerId, owned: otherOwner.owned, total: otherOwner.total });
       console.log(`  ↪  aggregator article belongs to ${otherOwner.ownerId} (${otherOwner.owned}/${otherOwner.total} of its URLs live there): ${art} — skipped for ${show.id}`);
       continue;
