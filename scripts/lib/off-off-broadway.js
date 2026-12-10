@@ -28,8 +28,9 @@ function offOffBroadwayFor(show, venues, rooms) {
   if (!show || show.category !== 'off-broadway') return null;
   const name = stubTheaterName(show.venue);
   if (!name) return null;
-  const roomCap = rooms && rooms[slugify(String(show.venue))]?.capacity;
-  const cap = typeof roomCap === 'number' ? roomCap : venues && venues[`off-broadway/${slugify(name)}`]?.fields?.capacity;
+  // A room is keyed on the exact venue string or on its folded page name (either spelling of a complex finds it).
+  const roomCap = rooms && (rooms[slugify(String(show.venue))] ?? rooms[slugify(name)])?.capacity;
+  const cap = Number.isInteger(roomCap) && roomCap > 0 ? roomCap : venues && venues[`off-broadway/${slugify(name)}`]?.fields?.capacity;
   if (typeof cap !== 'number' || !Number.isFinite(cap) || cap <= 0) return null;
   return cap < OFF_OFF_BROADWAY_SEAT_LIMIT ? { seats: cap } : null;
 }
