@@ -632,7 +632,12 @@
    position: absolute to stay out of the flex row). */
 @layer components {
   @media (pointer: coarse) {
-    .tap-compact {
+    /* Plain brand-colored text links ("See all ->", "All Shows", "How scores
+       work ->") get the same treatment site-wide (BRO-9118): one rule, so a
+       new text link cannot bring the empty band back. */
+    .tap-compact,
+    a.text-brand:not([class*="min-h-"]),
+    button.text-brand:not([class*="min-h-"]) {
       position: relative;
     }
   }
@@ -785,7 +790,9 @@ img {
      floor turned each 16px line into 44px and left empty bands at card
      bottoms and between rows (owner, 2026-12-10). They keep a 44px touch
      area through the ::before in the pointer: coarse block below instead. */
-  .tap-compact {
+  .tap-compact,
+  a.text-brand:not([class*="min-h-"]),
+  button.text-brand:not([class*="min-h-"]) {
     min-height: auto;
     min-width: auto;
   }
@@ -831,7 +838,9 @@ body.btc-standalone > div > main {
 @media (pointer: coarse) {
   /* 12px up and down: ~42px of touch area, and never reaching across the
      12px row gap into a neighbouring link's text (the e2e guard checks). */
-  .tap-compact::before {
+  .tap-compact::before,
+  a.text-brand:not([class*="min-h-"])::before,
+  button.text-brand:not([class*="min-h-"])::before {
     content: "";
     position: absolute;
     inset: -12px -4px;
