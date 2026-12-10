@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T13:02:35.284Z",
+  "updatedAt": "2026-12-10T13:02:59.931Z",
   "processed": 1,
   "failed": 0,
   "successRate": "100.0%",
@@ -14,6 +14,18 @@
     "archiveToday": 0,
     "archive": 0
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-10T13:02:17.575Z",
+      "event": "bb-session",
+      "session": "2d19fe61",
+      "url": "https://www.nytimes.com/2026/12/10/theater/imitation-of-life-review-legend-notta"
+    },
+    {
+      "t": "2026-12-10T13:02:18.284Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }

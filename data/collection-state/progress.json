@@ -1,12 +1,12 @@
 {
   "processed": [
-    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--unknown.json"
+    "imitation-of-life-off-broadway-2026/nytimes--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--unknown.json"
+      "imitation-of-life-off-broadway-2026/nytimes--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -17,7 +17,19 @@
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-10T13:02:21.967Z",
-  "lastProcessed": "divine-beyond-the-flamingos-off-broadway-2026/the-recs--unknown.json",
-  "log": []
+  "startTime": "2026-12-10T13:02:00.945Z",
+  "lastProcessed": "imitation-of-life-off-broadway-2026/nytimes--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-10T13:02:17.575Z",
+      "event": "bb-session",
+      "session": "2d19fe61",
+      "url": "https://www.nytimes.com/2026/12/10/theater/imitation-of-life-review-legend-notta"
+    },
+    {
+      "t": "2026-12-10T13:02:18.284Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
