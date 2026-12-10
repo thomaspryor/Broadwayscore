@@ -63,5 +63,6 @@ test('feed generators version their image paths', () => {
   assert.match(read('generate-show-lookup.js'), /entry\.p = versionedImagePath\(show\.images\.thumbnail\)/);
   const details = read('generate-mobile-show-details.js');
   assert.match(details, /detail\.hi = versionedImagePath\(heroPath\)/);
-  assert.match(details, /hash\.update\(`hero=\$\{path\.basename\(hf\)\}`\)/);
+  // The per-show hash (moved to lib/mobile-detail-hash.js, BRO-9111) must hash the hero bytes.
+  assert.match(read('lib/mobile-detail-hash.js'), /hash\.update\(`hero=\$\{path\.basename\(hf\)\}`\)/);
 });

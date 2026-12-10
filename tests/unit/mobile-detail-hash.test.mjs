@@ -1,6 +1,6 @@
 // BRO-9111: the per-show skip gate of generate-mobile-show-details.js must see
 // every input a show's file depends on. Requires the real scripts/lib/mobile-detail-hash.js.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const { GLOBAL_INPUT_FILES, computeGlobalHash, computePerShowHash } = require('../../scripts/lib/mobile-detail-hash.js');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -29,7 +30,7 @@ test('every data file a hashed TS module imports is a global input (or hashed pe
 });
 
 test('a .ts file in scripts/lib changes the global hash', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mdh-'));
+  const dir = makeTmpDir(after, 'mdh-');
   const lib = path.join(dir, 'lib');
   fs.mkdirSync(lib);
   const script = path.join(dir, 'gen.js');
