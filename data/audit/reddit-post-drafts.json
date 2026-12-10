@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "skipped",
-    "postedDetectionFailingSince": "2026-12-09T19:34:02.026Z",
+    "postedDetection": "ok",
+    "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-09T19:34:15.146Z"
+    "lastRun": "2026-12-10T06:49:51.932Z"
   },
   "drafts": {
     "good-time-charlie-off-broadway-2026": {
@@ -4033,35 +4033,32 @@
       "market": "off-west-end",
       "subreddit": "TheWestEnd",
       "score": 57,
-      "reviewCount": 22,
+      "reviewCount": 23,
       "url": "https://westendscorecard.com/show/global-majority-off-west-end",
-      "notability": 29,
+      "notability": 30,
       "createdAt": "2026-12-07T11:54:23.053Z",
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for Global Majority at the Bush. 57/100 from 22 critics, with a lot of big premise and not enough follow-through",
-      "body": "It opened at the Bush Theatre, and I found 22 reviews: 2 raves, 6 positive, 7 mixed, 7 negative. Audiences are at a B (across Show Score and Mezzanine).\n\nhttps://westendscorecard.com/show/global-majority-off-west-end\n\nJeremy Ang Jones gets praise, and the staging is stylish, but a lot of the reviews wanted more from the script. Sarah Crompton at WhatsOnStage wrote \"Some good ideas get lost in a welter of fairly obvious pontificating.\" Anya Ryan at London Theatre called it an \"overlong drama that fails to bite.\" Meanwhile Holly O'Mahony at Time Out London was kinder: \"But as a grisly race drama, it leaves plenty to chew over.\"\n\nWhich I GET, a provocative premise is a hard thing to live up to. I haven't seen this one yet, and I remain undecided on going. Anyone seen it?",
-      "why": "It leads with the split between a provocative premise and the execution, backed by three short quotes from critics on both sides, and ends with a real question instead of letting the number call the show bad.",
-      "expectedPushback": "Someone saying a 57 means nothing for new writing at the Bush, and that critics always undersell ambitious plays.",
-      "suggestedReply": "Fair, a number's a pretty lousy stand-in for a night at the theatre, and I'm honestly not sure what to make of this one myself. I mostly wanted to share what the critics actually wrote, since that's more interesting than the 57.",
+      "title": "Reviews are in for Global Majority. 57/100 from 23 critics, and a lot of them wanted more from the premise",
+      "body": "I found 23 reviews: 2 raves, 6 positive, 8 mixed, 7 negative. It opened at the Bush Theatre, and audiences are at a B (across Show Score and Mezzanine).\n\nhttps://westendscorecard.com/show/global-majority-off-west-end\n\nHolly O'Mahony at Time Out London was on the kinder side of mixed, writing that \"as a grisly race drama, it leaves plenty to chew over.\" Meanwhile Anya Ryan at London Theatre called it \"an overlong drama that fails to bite.\" Sarah Hemming at the FT wrote that the power struggle \"takes place in a vacuum.\"\n\nJeremy Ang Jones gets praise, and several reviews liked the staging but wanted the ideas developed more. Which I get, since a dystopian thriller should feel urgent.\n\nI haven't seen this one yet, and I remain undecided on going. Anyone seen it?",
+      "why": "The hook is the split between a provocative premise and reviews saying it doesn't fully deliver, told through three short quotes and Tom's honest 'undecided', rather than leaning on the near-bottom rank number.",
+      "expectedPushback": "\"57 and #43 of 45, so I guess we're just supposed to skip it because of a number?\"",
+      "suggestedReply": "Ha, fair, and I'd say go by the quotes more than the number. The score is just a weighted average of the published critic reviews, and I'm still undecided on this one myself.",
       "personalLines": [
-        "I haven't seen it yet, and I'm still undecided on going.",
-        "The premise has me curious, but the reviews have me waiting to hear from people who've seen it.",
-        "Not sure this one's for me, but I'd like to be proven wrong."
+        "I haven't seen this one yet, and I remain undecided on going.",
+        "I haven't seen this one yet, but the premise has me curious enough to keep it on the list.",
+        "I haven't seen this one yet, and the reviews make me think it's not at the top of my list."
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Global+Majority+at+the+Bush.+57%2F100+from+22+critics%2C+with+a+lot+of+big+premise+and+not+enough+follow-through&text=It+opened+at+the+Bush+Theatre%2C+and+I+found+22+reviews%3A+2+raves%2C+6+positive%2C+7+mixed%2C+7+negative.+Audiences+are+at+a+B+%28across+Show+Score+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fglobal-majority-off-west-end%0A%0AJeremy+Ang+Jones+gets+praise%2C+and+the+staging+is+stylish%2C+but+a+lot+of+the+reviews+wanted+more+from+the+script.+Sarah+Crompton+at+WhatsOnStage+wrote+%22Some+good+ideas+get+lost+in+a+welter+of+fairly+obvious+pontificating.%22+Anya+Ryan+at+London+Theatre+called+it+an+%22overlong+drama+that+fails+to+bite.%22+Meanwhile+Holly+O%27Mahony+at+Time+Out+London+was+kinder%3A+%22But+as+a+grisly+race+drama%2C+it+leaves+plenty+to+chew+over.%22%0A%0AWhich+I+GET%2C+a+provocative+premise+is+a+hard+thing+to+live+up+to.+I+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Global+Majority+at+the+Bush.+57%2F100+from+22+critics%2C+with+a+lot+of+big+premise+and+not+enough+follow-through&text=It+opened+at+the+Bush+Theatre%2C+and+I+found+22+reviews%3A+2+raves%2C+6+positive%2C+7+mixed%2C+7+negative.+Audiences+are+at+a+B+%28across+Show+Score+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fglobal-majority-off-west-end%0A%0AJeremy+Ang+Jones+gets+praise%2C+and+the+staging+is+stylish%2C+but+a+lot+of+the+reviews+wanted+more+from+the+script.+Sarah+Crompton+at+WhatsOnStage+wrote+%22Some+good+ideas+get+lost+in+a+welter+of+fairly+obvious+pontificating.%22+Anya+Ryan+at+London+Theatre+called+it+an+%22overlong+drama+that+fails+to+bite.%22+Meanwhile+Holly+O%27Mahony+at+Time+Out+London+was+kinder%3A+%22But+as+a+grisly+race+drama%2C+it+leaves+plenty+to+chew+over.%22%0A%0AWhich+I+GET%2C+a+provocative+premise+is+a+hard+thing+to+live+up+to.+I+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Global+Majority.+57%2F100+from+23+critics%2C+and+a+lot+of+them+wanted+more+from+the+premise&text=I+found+23+reviews%3A+2+raves%2C+6+positive%2C+8+mixed%2C+7+negative.+It+opened+at+the+Bush+Theatre%2C+and+audiences+are+at+a+B+%28across+Show+Score+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fglobal-majority-off-west-end%0A%0AHolly+O%27Mahony+at+Time+Out+London+was+on+the+kinder+side+of+mixed%2C+writing+that+%22as+a+grisly+race+drama%2C+it+leaves+plenty+to+chew+over.%22+Meanwhile+Anya+Ryan+at+London+Theatre+called+it+%22an+overlong+drama+that+fails+to+bite.%22+Sarah+Hemming+at+the+FT+wrote+that+the+power+struggle+%22takes+place+in+a+vacuum.%22%0A%0AJeremy+Ang+Jones+gets+praise%2C+and+several+reviews+liked+the+staging+but+wanted+the+ideas+developed+more.+Which+I+get%2C+since+a+dystopian+thriller+should+feel+urgent.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Global+Majority.+57%2F100+from+23+critics%2C+and+a+lot+of+them+wanted+more+from+the+premise&text=I+found+23+reviews%3A+2+raves%2C+6+positive%2C+8+mixed%2C+7+negative.+It+opened+at+the+Bush+Theatre%2C+and+audiences+are+at+a+B+%28across+Show+Score+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fglobal-majority-off-west-end%0A%0AHolly+O%27Mahony+at+Time+Out+London+was+on+the+kinder+side+of+mixed%2C+writing+that+%22as+a+grisly+race+drama%2C+it+leaves+plenty+to+chew+over.%22+Meanwhile+Anya+Ryan+at+London+Theatre+called+it+%22an+overlong+drama+that+fails+to+bite.%22+Sarah+Hemming+at+the+FT+wrote+that+the+power+struggle+%22takes+place+in+a+vacuum.%22%0A%0AJeremy+Ang+Jones+gets+praise%2C+and+several+reviews+liked+the+staging+but+wanted+the+ideas+developed+more.+Which+I+get%2C+since+a+dystopian+thriller+should+feel+urgent.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
-      "emailedAt": "2026-12-07T22:38:59.528Z",
-      "reminderAt": "2026-12-07T22:38:59.528Z",
+      "emailedAt": "2026-12-10T06:51:11.612Z",
+      "reminderAt": "2026-12-10T06:51:11.612Z",
       "emailedScore": 57,
-      "emailedReviewCount": 22,
-      "updateCount": 2,
-      "refreshedAt": "2026-12-09T19:34:15.146Z",
-      "previousScore": 57,
-      "previousReviewCount": 22
+      "emailedReviewCount": 23,
+      "updateCount": 3
     },
     "the-conversation-off-broadway-2026": {
       "showId": "the-conversation-off-broadway-2026",
