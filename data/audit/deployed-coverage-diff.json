@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-10T03:13:35.817Z",
+  "generatedAt": "2026-12-10T05:48:40.210Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 371,
-  "clean": 370,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "openingDate": "2026-12-03",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 62.41 vs local 67.13 (Δ4.72)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 7,
-      "deployedCount": 7,
-      "firstDefectAt": "2026-12-10T03:13:32.371Z"
-    }
-  ],
+  "checked": 375,
+  "clean": 375,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
