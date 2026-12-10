@@ -1,83 +1,20 @@
 {
-  "generatedAt": "2026-12-10T09:29:39.017Z",
+  "generatedAt": "2026-12-10T09:31:55.996Z",
   "current": {
-    "totalCritics": 185,
-    "totalGaps": 83,
+    "totalCritics": 186,
+    "totalGaps": 82,
     "gapsByBucket": {
       "A": 0,
       "B": 2,
-      "C": 80,
+      "C": 79,
       "D": 1,
       "E": 0
     },
     "gapsBySource": {
-      "muckrack": 83
+      "muckrack": 82
     }
   },
   "history": [
-    {
-      "date": "2026-09-28",
-      "timestamp": "2026-09-28T17:51:06.744Z",
-      "totalCritics": 86,
-      "totalGaps": 1002,
-      "gapsByBucket": {
-        "A": 39,
-        "B": 22,
-        "C": 933,
-        "D": 8,
-        "E": 0
-      },
-      "gapsBySource": {
-        "muckrack": 1002
-      },
-      "perCritic": {
-        "Elysa Gardner": 87,
-        "Steven Suskin": 63,
-        "David Finkle": 59,
-        "Sarah Hemming": 52,
-        "Dan Rubins": 48,
-        "Roma Torre": 47,
-        "Pete Hempstead": 47,
-        "Laura Collins Hughes": 45,
-        "Tim Bano": 35,
-        "Alun Hood": 35,
-        "Melissa Rose Bernardo": 34,
-        "Matt Wolf": 32,
-        "Joey Sims": 32,
-        "Austin Fimmano": 29,
-        "David Rooney": 28,
-        "Anya Ryan": 28,
-        "Brittani Samuel": 27,
-        "Frank Scheck": 26,
-        "Arifa Akbar": 22,
-        "Juan A. Ramirez": 21,
-        "Bob Verini": 19,
-        "Kyle Turner": 18,
-        "Julia Rank": 18,
-        "Patrick Marmion": 17,
-        "Hayley Levitt": 16,
-        "Jonathan Mandell": 15,
-        "Johnny Oleksinski": 14,
-        "Charles Isherwood": 13,
-        "Sara Holdren": 12,
-        "Helen Shaw": 12,
-        "Dave Fargnoli": 9,
-        "Sam Marlowe": 8,
-        "Christopher Kelly": 6,
-        "Chris Jones": 4,
-        "Matt Windman": 4,
-        "Mark Kennedy": 4,
-        "Jackson McHenry": 4,
-        "Jesse Green": 2,
-        "Alexis Soloski": 2,
-        "Frank Rizzo": 2,
-        "Alice Saville": 2,
-        "Joe Dziemianowicz": 1,
-        "Michael Musto": 1,
-        "Dominic Maxwell": 1,
-        "Gillian Russo": 1
-      }
-    },
     {
       "date": "2026-10-05",
       "timestamp": "2026-10-05T17:54:09.199Z",
@@ -333,6 +270,28 @@
         "Jackson McHenry": 4,
         "Sara Holdren": 2
       }
+    },
+    {
+      "date": "2026-12-10",
+      "timestamp": "2026-12-10T09:25:36.213Z",
+      "totalCritics": 186,
+      "totalGaps": 82,
+      "gapsByBucket": {
+        "A": 0,
+        "B": 2,
+        "C": 79,
+        "D": 1,
+        "E": 0
+      },
+      "gapsBySource": {
+        "muckrack": 82
+      },
+      "perCritic": {
+        "Elysa Gardner": 72,
+        "Helen Shaw": 4,
+        "Jackson McHenry": 4,
+        "Sara Holdren": 2
+      }
     }
   ],
   "topCriticsByGap": [
@@ -340,8 +299,8 @@
       "name": "Elysa Gardner",
       "outlet": "new-york-sun",
       "tier": 2,
-      "missingCount": 73,
-      "lastDate": "2026-12-07"
+      "missingCount": 72,
+      "lastDate": "2026-12-09"
     },
     {
       "name": "Helen Shaw",
@@ -365,25 +324,18 @@
       "lastDate": "2026-12-08"
     },
     {
-      "name": "Jonathan Mandell",
-      "outlet": "nyt-theater",
-      "tier": 2,
-      "missingCount": 0,
-      "lastDate": "2026-12-08"
-    },
-    {
-      "name": "David Barbour",
-      "outlet": "lighting-and-sound-america",
-      "tier": 2,
-      "missingCount": 0,
-      "lastDate": "2026-12-04"
-    },
-    {
       "name": "Charles Isherwood",
       "outlet": "wsj",
       "tier": 1,
       "missingCount": 0,
       "lastDate": "2026-12-07"
+    },
+    {
+      "name": "Jonathan Mandell",
+      "outlet": "nyt-theater",
+      "tier": 2,
+      "missingCount": 0,
+      "lastDate": "2026-12-08"
     },
     {
       "name": "Chris Jones",
@@ -393,6 +345,13 @@
       "lastDate": "2026-12-06"
     },
     {
+      "name": "David Barbour",
+      "outlet": "lighting-and-sound-america",
+      "tier": 2,
+      "missingCount": 0,
+      "lastDate": "2026-12-09"
+    },
+    {
       "name": "Joe Dziemianowicz",
       "outlet": "nydailynews",
       "tier": 2,
@@ -400,11 +359,11 @@
       "lastDate": "2026-12-01"
     },
     {
-      "name": "Robert Hofler",
-      "outlet": "thewrap",
+      "name": "Matt Windman",
+      "outlet": "amny",
       "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-12-07"
+      "lastDate": "2026-12-06"
     }
   ]
 }
