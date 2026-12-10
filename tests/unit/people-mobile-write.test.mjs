@@ -1,7 +1,7 @@
 // BRO-9111: the app's person files must survive a run with missing private
 // data (empty manifest) and must never fail the site build. Requires the real
 // writer in scripts/lib/people-mobile-write.js.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,11 +10,12 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const { shrinkFloorReason, writePeopleShards } = require('../../scripts/lib/people-mobile-write.js');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 function tmpDirWith(files) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'people-mobile-'));
+  const dir = makeTmpDir(after, 'people-mobile-');
   for (const f of files) fs.writeFileSync(path.join(dir, f), '{"x":{"n":"X","c":[]}}');
   return dir;
 }
