@@ -1,9 +1,9 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-10T22:24:05.090Z",
+    "lastUpdated": "2026-12-10T23:02:28.000Z",
     "version": "2.1.0",
-    "lastChange": "BRO-9122: register travelwithpau (tier 4, London travel blog; Sophie's Surprise Christmas Party review cited by bestoftheatre)"
+    "lastChange": "BRO-9123: register mickeyjotheatre (tier 4, Mickey-Jo Boucher's review podcast/newsletter on Substack; Lear review cited by bestoftheatre)"
   },
   "outlets": {
     "seniors-in-melbourne": {
@@ -6579,6 +6579,18 @@
       "region": "london",
       "accessModel": "free",
       "domain": "travelwithpau.com"
+    },
+    "mickeyjotheatre": {
+      "displayName": "MickeyJoTheatre",
+      "tier": 4,
+      "aliases": [
+        "mickeyjotheatre",
+        "mickey-jo-theatre"
+      ],
+      "region": "london",
+      "isDualMarket": true,
+      "accessModel": "free",
+      "domain": "mickeyjotheatre.substack.com"
     },
     "a-younger-theatre": {
       "displayName": "A Younger Theatre",
@@ -17411,8 +17423,10 @@
     "the buffalo hive": "thebuffalohive",
     "thebuffalohive.com": "thebuffalohive",
     "travel with pau": "travelwithpau",
-    "travelwithpau.com": "travelwithpau"
+    "travelwithpau.com": "travelwithpau",
+    "mickeyjotheatre": "mickeyjotheatre",
+    "mickeyjotheatre.substack.com": "mickeyjotheatre"
   },
-  "lastUpdated": "2026-12-10T22:24:05.090Z",
-  "lastChange": "BRO-9122: register travelwithpau (tier 4, London travel blog; Sophie's Surprise Christmas Party review cited by bestoftheatre)"
+  "lastUpdated": "2026-12-10T23:02:28.000Z",
+  "lastChange": "BRO-9123: register mickeyjotheatre (tier 4, Mickey-Jo Boucher's review podcast/newsletter on Substack; Lear review cited by bestoftheatre)"
 }

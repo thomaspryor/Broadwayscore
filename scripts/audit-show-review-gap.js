@@ -694,6 +694,7 @@ function dropRoundupsOwnedByOtherShows(urls, showId, owners) {
   });
 }
 
+const { namesShorterShowTitle } = require('./lib/names-shorter-show-title');
 const { titleTokens, titleVariantInfo, venueTokens, labelledSiblings, proofInSegments } = require('./lib/show-title-tokens');
 const { foldDiacritics } = require('./lib/title-match');
 const { titleExtendedInUrl, titleOnlyAsOtherVenue, crossShowDropsOwedHere, vetTimeoutListingCandidates, vetTourCandidatesByPageDate } = require('./lib/gap-census-noise');
@@ -735,6 +736,28 @@ function namesLongerShowTitle(href, show, shows = null, tokensOverride = null) {
     _showTitleTokens = list;
   }
   return _namesLonger(href, show, tokens, _showTitleTokens);
+}
+// BRO-9123: mirror of namesLongerShowTitle (scripts/lib/names-shorter-show-title.js).
+function namesShorterShowTitleHref(href, show, tokens, shows = null) {
+  if (!tokens || tokens.length < 3) return null;
+  let slugTokens;
+  try { slugTokens = titleTokens(decodeURIComponent(new URL(href).pathname)); } catch { return null; }
+  if (!shows && !_showTitleTokens) namesLongerShowTitle('https://x.invalid/', show); // warm the shared list
+  const list = shows ? shows.map(s => ({ id: s.id, tokens: titleTokens(s.title) })) : (_showTitleTokens || []);
+  const row = shows ? show : fullShowRow(show);
+  const rowsById = shows ? new Map(shows.map(s => [s.id, s])) : _showRowsById;
+  // Same category only: Encores! La Cage (City Center) vs the concurrent San Francisco La Cage is
+  // one work in two markets; the market checks keep those apart, and their own reviews name no venue.
+  const nearby = (id) => {
+    const other = rowsById && rowsById.get(id);
+    if (!other || other.category !== row.category) return false;
+    if (!shows) return sameTitleRunNearby(row, [id]);
+    const me = runWindow(row); const o = runWindow(other);
+    if (me.start == null || o.start == null) return true;
+    const hi = (me.end != null ? me.end : Date.now()) + 365 * DAY_MS;
+    return o.start <= hi && (o.end != null ? o.end : Date.now()) >= me.start - 365 * DAY_MS;
+  };
+  return namesShorterShowTitle(slugTokens, tokens, list, show && show.id, nearby);
 }
 // BRO-6909: accept a URL that names this show under ANY title it is billed by
 // (show-title-tokens.titleVariants: akaTitles, an author credit dropped, a
@@ -819,6 +842,10 @@ function matchingTitleVariants(href, show, { context = 'census' } = {}) {
     if (!urlMatchesShow(href, tokens) || namesLongerShowTitle(href, show, null, tokens)) continue;
     if (v.kind !== 'billed' && !urlHasPhrase(href, v.title)) continue;
     const segs = urlPathSegments(href);
+    // BRO-9123: the n-1 match dropped exactly the word that sets this title apart and kept
+    // another show's whole title ("andy-karl-in-a-christmas-carol" for Drunk Christmas Carol).
+    // This show's venue in the slug still vouches for it.
+    if (namesShorterShowTitleHref(href, show, tokens) && !venueTokens(row).some(w => segs.has(w))) continue;
     // The Met's "Tosca" vs "Tosca - English National Opera": a URL naming the
     // labelled production's venue or initials, and not this show's venue, is its.
     if (v.kind === 'billed' && context !== 'article-link') {
@@ -3951,4 +3978,4 @@ if (require.main === module) {
 // REVIEW_TEXTS_DIR before requiring this module.
 // main + USAGE are exported so scripts/audit-show-review-gap.test.mjs can
 // prove --help never falls through to a real gh call (task #266).
-module.exports = { urlMatchesShowTitle, matchingTitleVariants, auditShow, dropRoundupsOwnedByOtherShows, roundupOwnerMap, planRoundupGapAlerts, openLegacyRoundupGapKeys, buildRoundupGapAlert, syncRollupCard, ROUNDUP_GAP_ROLLUP_KEY, isInVerdictWindow, findAggregatorArticles, urlMatchesShow, namesLongerShowTitle, titleTokens, provisionalOutletIdFromHost, freshnessMsFor, hostOf, registrableHost, getKnownDomainMap, isReviewUrl, normalizeReviewUrl, gapUrlIdentity, classifyShowFile, isCoveredFile, bumpRecoveryCount, acceptSerpCensusResult, isShowEligible, closedShowStillInWindow, otherProductionUrlSignal, computeResidualCounts, currentRunUncollected, alertUncollected, openingWindowClearedKeys, main, USAGE, dispatchGatherFor };
+module.exports = { urlMatchesShowTitle, matchingTitleVariants, auditShow, dropRoundupsOwnedByOtherShows, roundupOwnerMap, planRoundupGapAlerts, openLegacyRoundupGapKeys, buildRoundupGapAlert, syncRollupCard, ROUNDUP_GAP_ROLLUP_KEY, isInVerdictWindow, findAggregatorArticles, urlMatchesShow, namesLongerShowTitle, namesShorterShowTitleHref, titleTokens, provisionalOutletIdFromHost, freshnessMsFor, hostOf, registrableHost, getKnownDomainMap, isReviewUrl, normalizeReviewUrl, gapUrlIdentity, classifyShowFile, isCoveredFile, bumpRecoveryCount, acceptSerpCensusResult, isShowEligible, closedShowStillInWindow, otherProductionUrlSignal, computeResidualCounts, currentRunUncollected, alertUncollected, openingWindowClearedKeys, main, USAGE, dispatchGatherFor };
