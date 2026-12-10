@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/shows.json, data/cast/ (via data/cast-manifest.json) and data/tony-nominations.json (untracked core data). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 /**
  * BRO-9111: the app's cast/creative links and person pages. Calls the real
  * exported functions (CLAUDE.md rule 15). The bucket vectors are shared with
@@ -9,8 +10,16 @@ import { abbreviateTonyCategory } from '../../src/lib/cast-tony-label';
 import { getCreativePrincipals } from '../../src/lib/show-credits';
 import { mobileComparisons } from '../../src/lib/mobile-show-extras';
 
-// Loaded lazily: needs data/cast-manifest.json (prebuild output).
+// Loaded lazily: needs data/cast-manifest.json (prebuild output), built here
+// when missing, as the generators do.
 async function people() {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const root = path.join(__dirname, '..', '..');
+  if (!fs.existsSync(path.join(root, 'data', 'cast-manifest.json'))) {
+    const { execFileSync } = await import('node:child_process');
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'build-cast-manifest.js')], { stdio: 'inherit' });
+  }
   return import('../../src/lib/mobile-show-people');
 }
 

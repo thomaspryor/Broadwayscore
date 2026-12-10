@@ -46,9 +46,6 @@ node scripts/build-actor-slugs-manifest.js
 # /cast/[slug] profile pages). Without this, every /cast/[slug] 404s because
 # next.config.js excludes data/cast/** from the serverless bundle.
 node scripts/build-cast-manifest.js
-# App person pages: /cast + /creative profiles as small bucketed files
-# (gitignored, served at /data/people/, BRO-9111). Needs the cast manifest above.
-node scripts/generate-people-mobile.js
 # Coverage-floor snapshot — data/audit/** is excluded from the server
 # functions, so pages re-rendered at runtime read this slim copy of the
 # floor's verdicts/stamps/acks instead (BRO-5811; traced via next.config.js).
@@ -63,6 +60,9 @@ if [ "${CI:-}" != "true" ] && [ "${CI:-}" != "1" ] && \
    [ "${VERCEL:-}" != "1" ] && [ "${VERCEL:-}" != "true" ] && \
    [ "${REGENERATE_BUILD_DATA:-}" != "true" ]; then
   node scripts/generate-stats-shows.js
+  # App person pages (gitignored, served at /data/people/, BRO-9111), from
+  # the committed data a local build reads; CI builds them further down.
+  node scripts/generate-people-mobile.js
   build_show_refresh_manifest
   echo "Using committed build data (local build). Set REGENERATE_BUILD_DATA=true to refresh it."
   exit 0
@@ -87,6 +87,11 @@ node scripts/generate-outlet-logos.js
 # comment documents (compute-gold-lists.js/generate-mobile-show-details.js showing a
 # different score than the live show page — task #1908).
 node scripts/generate-blog-reviews-for-scoring.js
+# App person pages: /cast + /creative profiles as small bucketed files
+# (gitignored, served at /data/people/, BRO-9111). Their show scores come from
+# data-core, so this runs after the cast manifest, the slug redirects and the
+# blog reviews above (else person pages carry the previous build's scores).
+node scripts/generate-people-mobile.js
 # Always regenerate public show JSONs — they must match the reviews.json
 # used by show pages in THIS build. Skipping this causes 0.1-0.9 pt drift
 # when rebuild workflows commit stale public JSONs between deploys. (~30s)

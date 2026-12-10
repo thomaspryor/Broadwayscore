@@ -72,19 +72,24 @@ function getMobileExtras() {
   return mobileExtras;
 }
 
-// Cast/creative sections need data/cast-manifest.json (built by prebuild's
-// build-cast-manifest.js), built here when missing. If loading still fails the
-// plain v5 cast list is written, so FAQ/Cast Updates still generate.
-// Workflows that commit these files don't run prebuild: build the manifest
-// (a few seconds, reads data/cast/) before the global hash reads it.
+// Cast/creative sections need data/cast-manifest.json, rebuilt here on every
+// run (about 0.2s) from data/cast/: an existing manifest can be older than the
+// cast files (a backfill since the last prebuild), and a stale one would put
+// last week's cast in `ca`. If loading still fails the plain v5 cast list is
+// written, so the rest still generates. Runs before the global hash reads it.
 function ensureCastManifest() {
-  if (fs.existsSync(path.join(__dirname, '../data/cast-manifest.json'))) return;
   try {
     require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'build-cast-manifest.js')], { stdio: 'inherit' });
   } catch (e) {
     console.warn(`[mobile-show-details] cast manifest build failed: ${e.message}`);
   }
 }
+
+// Optional sections whose builder failed this run (module load or a throw).
+// Their files are written without those sections, so the hash cache is not
+// saved: the next run sees the changed bytes and regenerates them instead of
+// skipping the degraded files for as long as the inputs stay the same.
+const degradedSections = new Set();
 
 let mobilePeople;
 function getMobilePeople() {
@@ -93,6 +98,7 @@ function getMobilePeople() {
   try {
     mobilePeople = require('tsx/cjs/api').require('../src/lib/mobile-show-people.ts', __filename);
   } catch (e) {
+    degradedSections.add('people');
     console.warn(`[mobile-show-details] cast/person extras skipped: ${e.message}`);
   }
   return mobilePeople;
@@ -452,20 +458,27 @@ try {
   mobileCommercial = require('tsx/cjs/api').require('./lib/mobile-show-commercial.ts', __filename);
   console.log('✓ Profitability + box office history helpers loaded');
 } catch (err) {
+  degradedSections.add('commercial');
   console.warn(`⚠ mobile-show-commercial.ts failed to load (${err.message.split('\n')[0]}) — pf / bo.h will be skipped`);
 }
 const commercialExtrasCache = new Map();
 function commercialExtrasFor(show) {
   if (!mobileCommercial) return null;
   if (commercialExtrasCache.has(show.id)) return commercialExtrasCache.get(show.id);
-  let extras = null;
+  // Separate guards: a box office history failure must not drop the
+  // Profitability card too (and the reverse).
+  const extras = { pf: null, bh: null };
   try {
-    extras = {
-      pf: mobileCommercial.buildMobileProfitability(show),
-      bh: grossesData[show.slug] ? mobileCommercial.buildMobileBoxOfficeHistory(show.slug, grossesWeekEnding) : null,
-    };
+    extras.pf = mobileCommercial.buildMobileProfitability(show);
   } catch (err) {
-    console.warn(`⚠ ${show.id}: profitability/box office extras failed (${err.message}) — skipped`);
+    degradedSections.add('pf');
+    console.warn(`⚠ ${show.id}: profitability extras failed (${err.message}) — skipped`);
+  }
+  try {
+    extras.bh = grossesData[show.slug] ? mobileCommercial.buildMobileBoxOfficeHistory(show.slug, grossesWeekEnding) : null;
+  } catch (err) {
+    degradedSections.add('bo.h');
+    console.warn(`⚠ ${show.id}: box office history extras failed (${err.message}) — skipped`);
   }
   commercialExtrasCache.set(show.id, extras);
   return extras;
@@ -1201,6 +1214,8 @@ console.log(`mobile-details: cache=${cacheStatus} globalHash=${(globalHash || ''
 // and force-regen.
 if (SHOW_ARG) {
   console.log(`✓ --show=${SHOW_ARG} scoped run — hash cache left untouched`);
+} else if (degradedSections.size > 0) {
+  console.warn(`⚠ Hash cache NOT written: ${[...degradedSections].join(', ')} failed this run, so its files must regenerate next run`);
 } else {
   try {
     writeCachedHash(globalHash, newShowHashes, totalProcessed, pruneCandidatesForCache);

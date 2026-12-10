@@ -401,7 +401,7 @@ export function buildMobileBoxOfficeHistory(slug: string, weekEnding: string | n
     if (history.attendancePrevWeek != null) out.ap = history.attendancePrevWeek;
     if (history.attendanceYoY != null) out.ay = history.attendanceYoY;
   }
-  const hasAllTime = grosses.allTime.gross !== null || grosses.allTime.performances !== null;
+  const hasAllTime = grosses.allTime != null && (grosses.allTime.gross !== null || grosses.allTime.performances !== null);
   const partial = !hasAllTime && grosses.partialRun?.gross != null ? grosses.partialRun : null;
   if (partial) out.pr = { s: partial.since, g: partial.gross ?? null, p: partial.performances ?? null, a: partial.attendance ?? null };
   return Object.keys(out).length ? out : null;
