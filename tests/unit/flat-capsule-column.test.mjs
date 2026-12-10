@@ -97,3 +97,9 @@ test('a roundup lead-in that runs on to a colon (no full stop before the first r
   const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
   assert.equal(r.action, 'isolated');
 });
+
+test('BRO-9027: corpus sweep fetches a missing baseline sha on a shallow checkout', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../scripts/flat-column-corpus-sweep.js', import.meta.url), 'utf8');
+  assert.match(src, /'fetch'[^\n]*sha/, 'loadBaseline must git fetch the sha when git show fails');
+});

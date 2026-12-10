@@ -18,7 +18,13 @@ const SHOWS = process.env.SHOWS_PATH || path.join(ROOT, 'data', 'shows.json');
 
 function loadBaseline(sha) {
   if (!/^[0-9a-f]{7,40}$/i.test(sha)) throw new Error(`--baseline must be a git sha, got "${sha}"`);
-  const src = execFileSync('git', ['show', `${sha}:scripts/lib/column-section-extract.js`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 24 });
+  const show = () => execFileSync('git', ['show', `${sha}:scripts/lib/column-section-extract.js`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 24, stdio: ['ignore', 'pipe', 'pipe'] });
+  let src;
+  try { src = show(); } catch (e) {
+    // Shallow checkout (cloud-run-script runner): the sha is not in the clone yet. Fetch it by sha, then retry once.
+    execFileSync('git', ['fetch', '--quiet', '--depth=1', 'origin', sha], { cwd: ROOT, stdio: 'ignore' });
+    src = show();
+  }
   const tmp = path.join(__dirname, 'lib', `.baseline-column-section-extract-${process.pid}.js`);
   fs.writeFileSync(tmp, src);
   try { return require(tmp).scoreTimeColumnSection; } finally { fs.unlinkSync(tmp); }
