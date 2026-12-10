@@ -177,6 +177,10 @@ test('another live sweep still in passes counts as a final drain ahead; dead, fi
   const { build, liveUnfinishedSweeps } = require('../backlog-forecast.js');
   assert.deepEqual(liveUnfinishedSweeps(gr, probe), ['url-find-sweep-nowait.json']);
   assert.deepEqual(liveUnfinishedSweeps(gr, { ...probe, startOf: () => 'Thu Dec 10 01:00:00 2026' }), []); // recycled pid
+  fs.writeFileSync(path.join(gr, 'url-find-sweep-dead.json.lock'), ''); // mid-create: judged by its own fresh mtime
+  assert.deepEqual(liveUnfinishedSweeps(gr, probe).sort(), ['url-find-sweep-dead.json', 'url-find-sweep-nowait.json']);
+  assert.deepEqual(liveUnfinishedSweeps(gr, { ...probe, now: Date.now() + 60e3 }), ['url-find-sweep-nowait.json']); // empty and old: dead
+  fs.writeFileSync(path.join(gr, 'url-find-sweep-dead.json.lock'), lock(333));
   const out = build({ home, now: Date.now(), sweepCode: '', drainH: 336, probe });
   assert.ok(out.notes.some((n) => /1 other sweep\(s\) still in passes \(url-find-sweep-nowait\.json\)/.test(n)), JSON.stringify(out.notes));
   assert.equal(out.results.find((r) => r.name === 'wayback-prefix-queue').measured.drainLeftH, 336);

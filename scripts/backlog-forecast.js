@@ -96,7 +96,9 @@ function liveUnfinishedSweeps(dir, probe = {}) {
   const out = [];
   for (const lock of names) {
     const stateFile = lock.slice(0, -'.lock'.length);
-    if (!holderAlive(readSafe(path.join(dir, lock)) || '', probe)) continue;
+    let mtimeMs = null; // an empty body (mid-create) is judged by THIS lock's age, not review-texts' lock
+    try { mtimeMs = fs.statSync(path.join(dir, lock)).mtimeMs; } catch { continue; }
+    if (!holderAlive(readSafe(path.join(dir, lock)) || '', { mtimeMs, ...probe })) continue;
     let st = null;
     try { st = JSON.parse(readSafe(path.join(dir, stateFile)) || 'null'); } catch { /* torn */ }
     if (st && st.sweepId && !st.done) out.push(stateFile);
