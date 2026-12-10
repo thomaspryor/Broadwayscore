@@ -1,9 +1,9 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-10T09:32:57.157Z",
+    "lastUpdated": "2026-12-10T22:24:05.090Z",
     "version": "2.1.0",
-    "lastChange": "BRO-5823: register deadline-detroit (tier 3), marqueebymarquis and thebuffalohive (tier 4); mastheads read from each site 2026-12-09"
+    "lastChange": "BRO-9122: register travelwithpau (tier 4, London travel blog; Sophie's Surprise Christmas Party review cited by bestoftheatre)"
   },
   "outlets": {
     "seniors-in-melbourne": {
@@ -6568,6 +6568,17 @@
       "region": "london",
       "accessModel": "free",
       "domain": "maninlondon.com"
+    },
+    "travelwithpau": {
+      "displayName": "Travel with Pau",
+      "tier": 4,
+      "aliases": [
+        "travelwithpau",
+        "travel-with-pau"
+      ],
+      "region": "london",
+      "accessModel": "free",
+      "domain": "travelwithpau.com"
     },
     "a-younger-theatre": {
       "displayName": "A Younger Theatre",
@@ -17398,8 +17409,10 @@
     "marqueebymarquis.com": "marqueebymarquis",
     "buffalo hive": "thebuffalohive",
     "the buffalo hive": "thebuffalohive",
-    "thebuffalohive.com": "thebuffalohive"
+    "thebuffalohive.com": "thebuffalohive",
+    "travel with pau": "travelwithpau",
+    "travelwithpau.com": "travelwithpau"
   },
-  "lastUpdated": "2026-12-09T02:41:11.413Z",
-  "lastChange": "BRO-5823: register deadline-detroit (tier 3), marqueebymarquis and thebuffalohive (tier 4); mastheads read from each site 2026-12-09"
+  "lastUpdated": "2026-12-10T22:24:05.090Z",
+  "lastChange": "BRO-9122: register travelwithpau (tier 4, London travel blog; Sophie's Surprise Christmas Party review cited by bestoftheatre)"
 }
