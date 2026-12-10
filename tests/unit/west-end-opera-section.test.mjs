@@ -92,6 +92,9 @@ test('London opera show pages read as Opera in the nav, not West End', () => {
 
 test('/west-end/audience-buzz uses the opera-free West End listing', () => {
   const src = fs.readFileSync(new URL('../../src/app/west-end/audience-buzz/page.tsx', import.meta.url), 'utf8');
-  assert.match(src, /getWestEndShows\(\)\.filter/);
+  // The listing is read through westEndBuzzShows (shared with the app's buzz file, BRO-9116).
+  assert.match(src, /westEndBuzzShows\(getWestEndShows\(\)\)/);
   assert.doesNotMatch(src, /getAllShows\(\)/);
+  const helper = fs.readFileSync(new URL('../../src/lib/audience-buzz-rows.ts', import.meta.url), 'utf8');
+  assert.match(helper, /westEndShows\.filter\(\(s\) => s\.category === 'west-end'\)/);
 });
