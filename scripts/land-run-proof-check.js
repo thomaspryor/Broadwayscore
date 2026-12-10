@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '..');
 const argv = process.argv.slice(2);
 if (require('./lib/cli-help.js').hasHelpFlag(argv)) {
   console.log('usage: node scripts/land-run-proof-check.js --base=<sha> [--tip=HEAD] | --replay --since=YYYY-MM-DD [--until=YYYY-MM-DD] [--json]');
-  process.exit(0);
+  require('./lib/exit-flushed.js').exitFlushed(0);
 }
 const arg = (n) => { const a = argv.find((x) => x === `--${n}` || x.startsWith(`--${n}=`)); return !a ? null : a.includes('=') ? a.slice(a.indexOf('=') + 1) : true; };
 const git = (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -115,4 +115,5 @@ async function replay() {
   return 0;
 }
 
-(arg('replay') ? replay() : check()).then((code) => process.exit(code), (e) => { console.log(`land-run-proof: ${e && e.message}`); process.exit(arg('replay') ? 1 : 0); });
+const { exitFlushed } = require('./lib/exit-flushed.js');
+(arg('replay') ? replay() : check()).then((code) => exitFlushed(code), (e) => { console.log(`land-run-proof: ${e && e.message}`); exitFlushed(arg('replay') ? 1 : 0); });
