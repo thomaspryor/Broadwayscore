@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8432",
   "planId": "03a09dde-e55a-4236-8995-9375a5e5fafd",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-10T21:00:15.412Z",
   "submitter": {
     "name": null,
@@ -34,5 +34,19 @@
         "description": "shows.json: the-matchgirl-passion-off-west-end-2026.previewsStartDate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-10T21:31:19.049Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for msblackforpresident-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for the-matchgirl-passion-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
