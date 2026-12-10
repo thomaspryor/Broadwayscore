@@ -212,15 +212,17 @@ function shouldTripBreaker({ billedReqs, ceiling }) {
  * @param {{ceiling: number, openingWindowShows: number, reservePerShow?: number}} params
  * @returns {number} the ceiling to feed into shouldTripBreaker
  */
-// Owner decision 2026-12-09 (BRO-7285, option A): raise a little. At 0.5 the
-// effective ceiling sat at 1750 and tripped on 6 of 8 days (real days
-// 1,800-2,500 reqs, ~$2.86/day). 0.3 holds bulk callers at 2,450 per zone.
-const MAX_RESERVE_SHARE = 0.3;
-function effectiveCeilingForOpeningWindow({ ceiling, openingWindowShows, reservePerShow = DEFAULT_OPENING_WINDOW_RESERVE_PER_SHOW }) {
+const MAX_RESERVE_SHARE = 0.5;
+// Owner decision 2026-12-09 (BRO-7285, option A): raise Bright Data a little.
+// At 0.5 its effective ceiling sat at 1750 and tripped on 6 of 8 days (real
+// days 1,800-2,500 reqs, ~$2.86/day). check-bd-breaker.js passes 0.3, which
+// holds bulk callers at 2,450 per zone. The SD and SB breakers keep 0.5.
+const BD_MAX_RESERVE_SHARE = 0.3;
+function effectiveCeilingForOpeningWindow({ ceiling, openingWindowShows, reservePerShow = DEFAULT_OPENING_WINDOW_RESERVE_PER_SHOW, maxReserveShare = MAX_RESERVE_SHARE }) {
   if (!Number.isFinite(ceiling) || ceiling <= 0) return ceiling;
   if (!Number.isFinite(openingWindowShows) || openingWindowShows <= 0) return ceiling;
   if (!Number.isFinite(reservePerShow) || reservePerShow <= 0) return ceiling;
-  const reserve = Math.min(openingWindowShows * reservePerShow, Math.floor(ceiling * MAX_RESERVE_SHARE));
+  const reserve = Math.min(openingWindowShows * reservePerShow, Math.floor(ceiling * maxReserveShare));
   return Math.max(1, ceiling - reserve);
 }
 
@@ -476,6 +478,7 @@ module.exports = {
   breakerCalibrationVerdict,
   chronicTripAlert,
   MAX_RESERVE_SHARE,
+  BD_MAX_RESERVE_SHARE,
   isExemptCaller,
   checkPerRunBudget,
   isBreakerActiveForZone,

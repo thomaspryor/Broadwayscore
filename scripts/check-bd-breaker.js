@@ -32,6 +32,7 @@ const {
   breakerAlertSeverity,
   utcDay,
   effectiveCeilingForOpeningWindow,
+  BD_MAX_RESERVE_SHARE,
   resolveOpeningWindowReservePerShow,
   breakerCalibrationVerdict,
   chronicTripAlert,
@@ -114,6 +115,7 @@ async function main() {
     ceiling,
     openingWindowShows: reserveShows,
     reservePerShow: resolveOpeningWindowReservePerShow(),
+    maxReserveShare: BD_MAX_RESERVE_SHARE,
   });
 
   const state = loadState();
