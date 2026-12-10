@@ -657,8 +657,7 @@ function Inner({
             <FormatPill type={show.type} />
             {show.isRevival && <ProductionPill isRevival />}
             {show.limitedRun && <LimitedRunBadge />}
-            <CategoryBadge category={show.category} isOpera={isOperaShow(show)} />
-            {show.offOffBroadway && <OffOffBroadwayPill />}
+            {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOperaShow(show)} />}
             <StatusBadge status={show.status} />
           </div>
           <h1 className="text-2xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">

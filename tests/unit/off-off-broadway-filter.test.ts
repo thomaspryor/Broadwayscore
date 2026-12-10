@@ -34,5 +34,6 @@ test('the flag is carried to client payloads and the label is rendered', () => {
   assert.match(read('scripts/lib/generate-market-archive.js'), /offOffBroadwayFor\(show, venueInfo\)/);
   assert.match(read('src/lib/data-core.ts'), /\.map\(withOffOffBroadway\)/);
   assert.match(read('src/components/show-cards/ShowListCard.tsx'), /show\.offOffBroadway && <OffOffBroadwayPill/);
-  assert.match(read('src/components/show-page/ShowHeroRedesign.tsx'), /show\.offOffBroadway && <OffOffBroadwayPill/);
+  assert.match(read("src/components/show-page/ShowHeroRedesign.tsx"), /show\.offOffBroadway \? <OffOffBroadwayPill \/> : <CategoryBadge/);
+  assert.match(read("src/app/show/[slug]/page.tsx"), /show\.offOffBroadway \? <OffOffBroadwayPill \/> : <CategoryBadge/);
 });
