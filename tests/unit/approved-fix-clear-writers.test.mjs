@@ -104,7 +104,7 @@ test('BRO-9093: the clear helper has callers to guard (sanity)', () => {
 });
 
 test('BRO-9093: every caller of clearWrongProductionFlags consults clearHeldReason first', () => {
-  const missing = callers.filter(({ rel, src }) => !isOneOff(rel) && !/\bclearHeldReason\b/.test(code(src))).map((c) => c.rel);
+  const missing = callers.filter(({ rel, src }) => !isOneOff(rel) && !/\b(clearHeldReason|approvalHolds)\b/.test(code(src))).map((c) => c.rel);
   assert.deepEqual(missing, [],
     `These writers clear wrongShow/wrongProduction without checking for an approved fix, so they can stamp a clear on a flag the helper refused: ${missing.join(', ')}. ` +
     `Import clearHeldReason from scripts/lib/wrong-production-clear.js and skip the record when it returns a reason.`);
@@ -120,7 +120,7 @@ test('BRO-9093: no caller stamps a clear breadcrumb before its held check', () =
   const bad = [];
   for (const { rel, src } of callers) {
     const c = code(src);
-    const held = c.search(/\bclearHeldReason\s*\(/);
+    const held = c.search(/\b(clearHeldReason|approvalHolds)\s*\(/); // approvalHolds wraps clearHeldReason (BRO-8953)
     const stamp = c.search(STAMP);
     if (held >= 0 && stamp >= 0 && stamp < held) bad.push(rel);
   }

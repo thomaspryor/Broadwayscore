@@ -178,4 +178,17 @@ function clearWrongProductionFlags(data, opts = {}) {
   return data;
 }
 
-module.exports = { clearWrongProductionFlags, clearHeldReason };
+/**
+ * BRO-8953: approval holds for a planClear() result (cv-promoted-nonreview-selector.js).
+ * All-or-none across families (BRO-4552): a held flag in either family holds both,
+ * or the record ends half cleared and still excluded.
+ * Returns { wrongHeld, nonReviewHeld, clearWrong, clearNonReview }.
+ */
+function approvalHolds(data, plan) {
+  const wrongHeld = !!(plan && plan.clearWrong) && !!clearHeldReason(data, { wrongShowOnly: plan.wrongShowOnly });
+  const nonReviewHeld = !!(plan && plan.clearNonReview) && !canChangeApprovedField(data, 'isNonReview', null);
+  const held = wrongHeld || nonReviewHeld;
+  return { wrongHeld, nonReviewHeld, clearWrong: !!(plan && plan.clearWrong) && !held, clearNonReview: !!(plan && plan.clearNonReview) && !held };
+}
+
+module.exports = { clearWrongProductionFlags, clearHeldReason, approvalHolds };

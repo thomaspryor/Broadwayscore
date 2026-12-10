@@ -38,9 +38,8 @@ const { verificationPublishDate } = require('./lib/verification-publish-date');
 const path = require('path');
 const { verifyContent, resolveCvMarket } = require('./lib/content-verifier');
 const { isLongRunningProduction } = require('./lib/long-runner-registry');
-const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
+const { clearWrongProductionFlags, approvalHolds } = require('./lib/wrong-production-clear');
 const { safeWriteReview } = require('./lib/review-write-guard');
-const { canChangeApprovedField } = require('./lib/approved-fix-writer-guards');
 const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
@@ -292,7 +291,20 @@ async function main() {
         if (plan.heldBack) {
           console.log(`  (clean but a flag family is below the high-confidence bar — clearing none; hash still corrected)`);
         }
-        if (plan.clearWrong && !clearHeldReason(data, { wrongShowOnly: plan.wrongShowOnly })) { // BRO-9093
+        // BRO-8953: all-or-none (BRO-4552) across approvals too: a held flag in
+        // either family holds the other, or the record ends half cleared and
+        // still excluded while the summary counts it CLEARED.
+        const holds = approvalHolds(data, plan);
+        const { wrongHeld, nonReviewHeld } = holds;
+        if (wrongHeld || nonReviewHeld) {
+          console.log(`  (approved ${[wrongHeld && 'wrongShow/wrongProduction', nonReviewHeld && 'isNonReview'].filter(Boolean).join(' + ')} held — clearing none; hash still corrected)`);
+          // Same stamp as a safety refusal (BRO-6745): not re-paid every week, and
+          // the rebuild does not demote on this clean verdict.
+          if (!data.contentVerification.clearRefusal) {
+            data.contentVerification.clearRefusal = { guardVersion: CLEAR_GUARD_VERSION, codes: ['approved-fix-held'], at: new Date().toISOString() };
+          }
+        }
+        if (holds.clearWrong) { // BRO-9093
           const wantsFullClear = !plan.wrongShowOnly;
           if (result.confidence === 'high') {
             clearWrongProductionFlags(data, {
@@ -316,11 +328,7 @@ async function main() {
         // audit-stale-cv-hash.js runs — while isNonReview stayed true and the
         // review stayed excluded forever, permanently invisible). Gated on high
         // confidence to match isNonReviewDemotedByFreshCV's own bar (review-guards.js).
-        // BRO-8953: an approved isNonReview=true is a human verdict, same as the
-        // wrongShow/wrongProduction hold above (clearHeldReason, BRO-9093).
-        if (plan.clearNonReview && !canChangeApprovedField(data, 'isNonReview', null)) {
-          console.log('  (approved isNonReview held — not clearing; hash still corrected)');
-        } else if (plan.clearNonReview) {
+        if (holds.clearNonReview) {
           data.isNonReview = false;
           // null, not delete — neither field has a CLEAR_BREADCRUMBS entry, so
           // a delete is silently reverted by safeWriteReview's merge-mode

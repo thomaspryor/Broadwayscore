@@ -133,3 +133,23 @@ test('an existing override from before the clear is left alone', () => {
   assert.equal(out.wrongProduction, true);
   assert.equal(out.wrongProductionOverride, true);
 });
+
+test('reverify all-or-none: an approved isNonReview holds the wrongProduction clear too (and vice versa)', () => {
+  const { approvalHolds } = require('../../scripts/lib/wrong-production-clear');
+  const both = { clearWrong: true, wrongShowOnly: false, clearNonReview: true };
+  const rec = { url: 'https://x.org/r', fullText: body, wrongProduction: true, isNonReview: true };
+  rec.approvedFixes = [{ field: 'isNonReview', newValue: true, at: '2026-12-01T00:00:00Z', boundTo: approvedFixBinding(rec) }];
+  assert.deepEqual(approvalHolds(rec, both), { wrongHeld: false, nonReviewHeld: true, clearWrong: false, clearNonReview: false });
+  rec.approvedFixes = [{ field: 'wrongProduction', newValue: true, at: '2026-12-01T00:00:00Z', boundTo: approvedFixBinding(rec) }];
+  assert.deepEqual(approvalHolds(rec, both), { wrongHeld: true, nonReviewHeld: false, clearWrong: false, clearNonReview: false });
+  rec.approvedFixes = [];
+  assert.deepEqual(approvalHolds(rec, both), { wrongHeld: false, nonReviewHeld: false, clearWrong: true, clearNonReview: true });
+});
+
+test('a pinned roundup keeps its roundupArticleReason', () => {
+  const file = seed('isRoundupArticle', { roundupArticleReason: 'approved roundup' });
+  const rec = read(file);
+  rec.isRoundupArticle = false; delete rec.roundupArticleReason;
+  safeWriteReview(file, rec, { force: true });
+  assert.equal(read(file).roundupArticleReason, 'approved roundup');
+});

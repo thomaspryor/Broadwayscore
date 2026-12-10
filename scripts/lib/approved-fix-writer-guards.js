@@ -77,6 +77,14 @@ const EXEMPTION_FIELDS = {
   isRoundupArticle: [],
 };
 
+// Where each flag's reason lives (roundups use roundupArticleReason, not isRoundupArticleReason).
+const REASON_FIELDS = {
+  wrongShow: ['wrongShowReason'],
+  wrongProduction: ['wrongProductionReason', 'wrongProductionNote'],
+  isNonReview: ['isNonReviewReason'],
+  isRoundupArticle: ['roundupArticleReason'],
+};
+
 const present = (v) => v !== undefined && v !== null && v !== false && v !== '';
 const stampKey = (e) => `${e && e.fixId}|${e && e.field}|${e && e.at}`;
 
@@ -115,8 +123,7 @@ function pinApprovedExclusions(incoming, disk) {
       pinned.push({ field, fixId: latest.fixId || null, was: incoming[field] === undefined ? null : incoming[field] });
       incoming[field] = true;
       touched = true;
-      const reasonField = `${field}Reason`;
-      if (!incoming[reasonField] && disk[reasonField]) incoming[reasonField] = disk[reasonField];
+      for (const r of REASON_FIELDS[field]) if (!incoming[r] && disk[r]) incoming[r] = disk[r];
     }
     for (const group of EXEMPTION_FIELDS[field]) {
       const [sw] = group;
