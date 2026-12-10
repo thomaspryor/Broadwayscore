@@ -84,10 +84,30 @@ function ownLogLines(file, { maxBytes = SWEEP_SCAN_BYTES, chunkBytes = TAIL_BYTE
   return kept.reverse();
 }
 
+/**
+ * Sweeps other than the default one (own SWEEP_STATE_PATH, e.g. url-find-sweep-nowait.json) that hold a live lock and
+ * have not finished their passes: each will run its own final drain afterwards. A dead or recycled lock holder, a
+ * finished checkpoint, or the default sweep (handled by the caller) never counts. Returns their state file names.
+ */
+function liveUnfinishedSweeps(dir, probe = {}) {
+  const { holderAlive } = require('./lib/review-texts-lock');
+  let names = [];
+  try { names = fs.readdirSync(dir).filter((f) => /^url-find-sweep-.+\.json\.lock$/.test(f)); } catch { return []; }
+  const out = [];
+  for (const lock of names) {
+    const stateFile = lock.slice(0, -'.lock'.length);
+    if (!holderAlive(readSafe(path.join(dir, lock)) || '', probe)) continue;
+    let st = null;
+    try { st = JSON.parse(readSafe(path.join(dir, stateFile)) || 'null'); } catch { /* torn */ }
+    if (st && st.sweepId && !st.done) out.push(stateFile);
+  }
+  return out;
+}
+
 const readSafe = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } };
 const envNum = (env, k) => (env[k] === undefined || env[k] === '' ? null : Number(env[k]));
 
-function build({ extraRows = [], env = process.env, now = Date.now(), sweepSrc = path.join(__dirname, 'gap-url-find-sweep.js'), sweepCode: sweepCodeIn = null, drainH = null, thresholdDays = null, home = HOME, plistPath = path.join(__dirname, 'launchd', 'com.broadwayscore.gap-recovery-nightly.plist') } = {}) {
+function build({ extraRows = [], env = process.env, now = Date.now(), sweepSrc = path.join(__dirname, 'gap-url-find-sweep.js'), sweepCode: sweepCodeIn = null, drainH = null, thresholdDays = null, home = HOME, plistPath = path.join(__dirname, 'launchd', 'com.broadwayscore.gap-recovery-nightly.plist'), probe = {} } = {}) {
   const logDir = path.join(home, 'Library', 'Logs', 'broadwayscore');
   const state = path.join(home, '.broadwayscore-state');
   const threshold = thresholdDays || envNum(env, 'BACKLOG_FORECAST_DAYS') || F.DEFAULT_THRESHOLD_DAYS;
@@ -123,6 +143,13 @@ function build({ extraRows = [], env = process.env, now = Date.now(), sweepSrc =
     drainLeftH = Math.max(0, (Number.isFinite(upTo) ? upTo : drainHours) - (now - startMs) / 3600e3);
     notes.push(`final drain in progress (${Math.round(drainLeftH)}h left)`);
   } else if (sweepState && !sweepState.done) drainLeftH = drainHours;
+  // Any other sweep still running its passes under its own SWEEP_STATE_PATH ends in its own final drain, from then:
+  // the BRO-9097 batch's ignored drain read a queue it was filling as 24d (live 2026-12-10 01:00Z) (BRO-8949).
+  const other = liveUnfinishedSweeps(path.join(state, 'gap-recovery'), probe);
+  if (other.length) {
+    drainLeftH = Math.max(drainLeftH, drainHours);
+    notes.push(`${other.length} other sweep(s) still in passes (${other.join(', ')}): a final drain of up to ${drainHours}h follows`);
+  }
 
   // ---- wayback prefix queue ----
   let queued = null;
@@ -195,7 +222,7 @@ function forecastLines(opts = {}) {
   } catch (e) { return [`forecast unavailable: ${e.message}`]; }
 }
 
-module.exports = { build, forecastLines, tailLines, ownLogLines, NIGHTLY_LINE };
+module.exports = { build, forecastLines, tailLines, ownLogLines, NIGHTLY_LINE, liveUnfinishedSweeps };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);

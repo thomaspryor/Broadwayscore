@@ -160,3 +160,27 @@ test('a running final drain is still seen when batch chatter buries its start li
   assert.equal(cut.length, 2, JSON.stringify(cut.map((l) => l.slice(0, 60))));
   fs.rmSync(home, { recursive: true, force: true });
 });
+
+test('another live sweep still in passes counts as a final drain ahead; dead, finished or shard files never do (live 2026-12-10 01:00Z: 24d FAIL)', () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-other-'));
+  const gr = path.join(home, '.broadwayscore-state', 'gap-recovery');
+  const qd = path.join(home, '.broadwayscore-state', 'wayback-prefix', 'queue');
+  fs.mkdirSync(gr, { recursive: true }); fs.mkdirSync(qd, { recursive: true });
+  fs.writeFileSync(path.join(qd, 'f0.json'), JSON.stringify(legacy(Q('variety.com/2016/legit/'), 's0')));
+  const lock = (pid) => `${pid} ${JSON.stringify({ pid, procStart: 'Wed Dec  9 14:41:35 2026', label: 'gap-url-find-sweep', acquiredAt: new Date().toISOString() })}\n`;
+  const put = (name, st, pid) => { fs.writeFileSync(path.join(gr, name), JSON.stringify(st)); if (pid) fs.writeFileSync(path.join(gr, `${name}.lock`), lock(pid)); };
+  put('url-find-sweep-nowait.json', { sweepId: 'sweep-a', done: false }, 11591);
+  put('url-find-sweep-old.json', { sweepId: 'sweep-b', done: true }, 222);
+  put('url-find-sweep-dead.json', { sweepId: 'sweep-c', done: false }, 333);
+  put('url-find-sweep-sweep-x-p1-s0.json', { slice: 1 }, null); // shard checkpoint: no lock, not a sweep
+  const probe = { alive: (pid) => pid !== 333, startOf: () => 'Wed Dec  9 14:41:35 2026' };
+  const { build, liveUnfinishedSweeps } = require('../backlog-forecast.js');
+  assert.deepEqual(liveUnfinishedSweeps(gr, probe), ['url-find-sweep-nowait.json']);
+  assert.deepEqual(liveUnfinishedSweeps(gr, { ...probe, startOf: () => 'Thu Dec 10 01:00:00 2026' }), []); // recycled pid
+  const out = build({ home, now: Date.now(), sweepCode: '', drainH: 336, probe });
+  assert.ok(out.notes.some((n) => /1 other sweep\(s\) still in passes \(url-find-sweep-nowait\.json\)/.test(n)), JSON.stringify(out.notes));
+  assert.equal(out.results.find((r) => r.name === 'wayback-prefix-queue').measured.drainLeftH, 336);
+  const none = build({ home, now: Date.now(), sweepCode: '', drainH: 336, probe: { ...probe, alive: () => false } });
+  assert.equal(none.results.find((r) => r.name === 'wayback-prefix-queue').measured.drainLeftH, 0);
+  fs.rmSync(home, { recursive: true, force: true });
+});
