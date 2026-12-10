@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T19:06:01.693Z",
+  "generatedAt": "2026-12-10T20:17:23.660Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -116,12 +116,32 @@
   "feedsChecked": 98,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
+    },
+    {
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1157,
-  "matchedGaps": 2,
+  "itemsScanned": 1135,
+  "matchedGaps": 1,
   "possibleGaps": 4,
   "gaps": [
     {
@@ -132,15 +152,6 @@
       "url": "https://www.adriandimanlig.com/viewpoints-next-wave-contemplates-humanitys-next-chapter-saidiya-harmans-minor-music-at-the-end-of-the-world-nehprii-ameniis-human/",
       "headline": "VIEWPOINTS – NEXT WAVE contemplates humanity’s next chapter: Saidiya Harman’s MINOR MUSIC AT THE END OF THE WORLD, Nehprii Amenii’s “HUMAN”",
       "publishDate": "2026-12-08"
-    },
-    {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "level": "matched",
-      "outletId": "a-youngish-perspective",
-      "url": "https://ayoungishperspective.co.uk/2026/12/09/in-conversation-with-jenny-sealey/",
-      "headline": "IN CONVERSATION WITH: Jenny Sealey",
-      "publishDate": "2026-12-09"
     },
     {
       "showId": "hole-off-broadway-2026",
