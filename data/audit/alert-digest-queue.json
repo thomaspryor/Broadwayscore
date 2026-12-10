@@ -424,5 +424,36 @@
       }
     ],
     "queuedAt": "2026-12-10T22:37:55.972Z"
+  },
+  {
+    "conditionKey": "land:land/card-close-data",
+    "title": "Landing blocked: unit-tests-node red on land/card-close-data",
+    "description": "land.yml did not land land/card-close-data: the unit-tests-node gate went red at c5f917249a. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48666162775",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/card-close-data"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "c5f917249a42c5b225ae34c0f6933961df72461a"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48666162775"
+      }
+    ],
+    "queuedAt": "2026-12-10T22:55:26.722Z"
   }
 ]
