@@ -9,8 +9,11 @@
  * until a user caught it on 2026-07-09. IBDB-based audits can't cover these
  * shows (Off-Broadway / West End have no IBDB page).
  *
- * Scope: active (open/previews/upcoming/announced) non-Broadway shows without
- * ibdbUrl whose creativeTeam has members lacking _source provenance.
+ * Scope: active (open/previews/upcoming/announced) Off-Broadway / West End /
+ * Off-West End shows, plus Broadway shows with no ibdbUrl, whose creativeTeam
+ * has members lacking _source provenance. Broadway shows WITH an ibdbUrl go to
+ * the IBDB audit instead (audit-creative-team.js --unsourced; BRO-9119, see
+ * scripts/lib/creative-team-audit-targets.js).
  *
  * Per member, two SERP checks:
  *   1. Attribution phrase:  "<title>" <year> "<verb> <name>"  → any verb

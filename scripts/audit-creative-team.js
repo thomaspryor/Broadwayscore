@@ -18,6 +18,14 @@
  *   --offset=N        Skip first N shows
  *   --checkpoint      Enable checkpointing (save every 25 shows)
  *   --dry-run         Don't save audit results
+ *   --unsourced       Only Broadway shows with an ibdbUrl whose creativeTeam has
+ *                     members lacking _source provenance (the IBDB half of the
+ *                     retro audit; the SERP half is audit-creative-team-serp.js).
+ *                     BRO-9119: Just in Time kept an LLM-invented team because
+ *                     neither audit covered it. Active shows only, unless
+ *                     --closed-within-days=N or --show.
+ *   --closed-within-days=N  With --unsourced: also closed runs that closed in
+ *                     the last N days.
  */
 
 const fs = require('fs');
@@ -42,6 +50,14 @@ const statusFilter = statusArg ? statusArg.split('=')[1] : null;
 
 const limitArg = args.find(a => a.startsWith('--limit='));
 const limit = limitArg ? parseInt(limitArg.split('=')[1]) : null;
+
+const unsourced = args.includes('--unsourced');
+const closedWithinArg = args.find(a => a.startsWith('--closed-within-days='));
+const closedWithinDays = closedWithinArg ? Number(closedWithinArg.split('=')[1]) : 0;
+if (!Number.isInteger(closedWithinDays) || closedWithinDays < 0) {
+  console.error(`--closed-within-days needs a whole number of days >= 0, got "${closedWithinArg}"`);
+  process.exit(2);
+}
 
 const offsetArg = args.find(a => a.startsWith('--offset='));
 const offset = offsetArg ? parseInt(offsetArg.split('=')[1]) : 0;
@@ -201,6 +217,12 @@ async function main() {
   let shows = data.shows;
 
   // Apply filters
+  if (unsourced) {
+    // BRO-9119: same scope helper as the SERP audit, so the two never both skip a show.
+    const { isIbdbCreativeAuditTarget } = require('./lib/creative-team-audit-targets');
+    shows = shows.filter(s => isIbdbCreativeAuditTarget(s, { closedWithinDays, showId: showSlug }));
+    console.log(`Unsourced filter: Broadway shows with an ibdbUrl and unsourced creativeTeam members`);
+  }
   if (showSlug) {
     shows = shows.filter(s => s.slug === showSlug || s.id === showSlug);
   }
