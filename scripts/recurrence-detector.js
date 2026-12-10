@@ -103,14 +103,18 @@ function readJson(p, fallback = null) {
 // BRO-8979: show names and ids, so "<Problem>: <Show>" titles class by the
 // problem, not the show (recurrence-classes.js classKey). Read once per run.
 // Missing shows.json: the show-id slug rule still applies.
-let SUBJECTS = null;
+// An empty set (no shows.json) makes main() mark the run incomplete: classes
+// would split back into per-show keys, so --apply refuses and --check-class
+// will not read a vanished key as quiet.
+const SUBJECTS = new Map(); // file -> Set
 function loadSubjects(file = path.join(ROOT, 'data/shows.json')) {
-  if (SUBJECTS) return SUBJECTS;
+  if (SUBJECTS.has(file)) return SUBJECTS.get(file);
   const doc = readJson(file, null);
   const shows = Array.isArray(doc) ? doc : (doc && Array.isArray(doc.shows) ? doc.shows : []);
-  if (!shows.length) console.warn('[recurrence] data/shows.json missing or empty; show-name titles class by show-id slug only');
-  SUBJECTS = rc.subjectKeysFromShows(shows);
-  return SUBJECTS;
+  if (!shows.length) console.warn(`[recurrence] ${path.relative(ROOT, file)} missing or empty; show-name titles class by show-id slug only (run marked incomplete)`);
+  const set = rc.subjectKeysFromShows(shows);
+  SUBJECTS.set(file, set);
+  return set;
 }
 
 // ---------- Linear reads ----------
@@ -223,6 +227,8 @@ function buildSnapshot({ cards, ledger, now, complete, commentsById = {}, prevKn
     if (Date.parse(cls.lastSeen) >= now - WINDOW_DAYS * DAY) for (const k of [cls.key, ...(cls.mergedFrom || [])]) lastSeenByKey[k] = cls.lastSeen;
   }
   for (const cls of missCls.values()) if (Date.parse(cls.lastSeen) >= now - WINDOW_DAYS * DAY) lastSeenByKey[cls.key] = cls.lastSeen;
+  const retiredKeys = retiredRootKeys(cards, classes);
+  for (const [k, r] of Object.entries(retiredKeys)) if (r.lastSeen && !lastSeenByKey[k]) lastSeenByKey[k] = r.lastSeen;
   // BRO-8797 (ship-check): a miss class's last case outlives the 30-day window here, so a class
   // quiet past the window still has to show a graded opening since that case before it reads quiet.
   const missLastSeenByKey = {};
@@ -313,6 +319,9 @@ function buildSnapshot({ cards, ledger, now, complete, commentsById = {}, prevKn
     // null when the caller had no grades, so --check-class skips the opportunity test.
     gradedOpenings,
     missLastSeenByKey,
+    // BRO-8979: root-card keys no class carries any more (the key function changed). Each answers
+    // --check-class through the recurring classes its listed cards now sit in.
+    retiredKeys,
     closeGateBlockingFrom: rc.CLOSE_GATE_BLOCKING_FROM,
     keyVersion: rc.KEY_VERSION,
     // false when git could not be read (or --no-files): classes were grouped by title only.
@@ -334,12 +343,36 @@ function buildSnapshot({ cards, ledger, now, complete, commentsById = {}, prevKn
   };
 }
 
+/**
+ * BRO-8979 ship-check: a root card whose marker key no class carries any more (the key
+ * function changed) would read "no case in 30 days" forever while its cards kept coming
+ * back under new keys. Its successors are the RECURRING, non-expected classes its listed
+ * cards now sit in; its lastSeen is theirs. No successor = nothing of it still recurs.
+ * @returns {Object<string,{successors:string[],lastSeen:string|null}>}
+ */
+function retiredRootKeys(cards, classes) {
+  const live = new Set();
+  for (const cls of classes.values()) for (const k of [cls.key, ...(cls.mergedFrom || [])]) live.add(k);
+  const out = {};
+  for (const card of cards) {
+    const marker = rc.rootCauseMarker(card.description);
+    if (!marker || live.has(marker.key) || rc.isMissKey(marker.key) || marker.version !== rc.KEY_VERSION) continue;
+    const listed = rc.listedIds(card.description);
+    const succ = [...classes.values()].filter((c) => c.recurring && !c.expected && c.instances.some((x) => listed.has(x.identifier)));
+    const lastSeen = succ.map((c) => c.lastSeen).filter(Boolean).sort().pop() || null;
+    out[marker.key] = { successors: succ.map((c) => c.key).sort(), lastSeen };
+  }
+  return out;
+}
+
 // ---------- root-cause card text ----------
 
 // The class in words: the latest title minus its per-case parts (quoted
 // show names, counts, parentheticals), so the root card names the family.
 function readableName(cls) {
-  return rc.stripFilerPrefixes(cls.example)
+  // BRO-8979: a subject-keyed class names its problem, not one show ("...: galileo-2026").
+  const problem = rc.problemPart(cls.example, loadSubjects());
+  return (problem != null ? problem : rc.stripFilerPrefixes(cls.example))
     .replace(/["“”][^"“”]{1,120}["“”]/g, ' ')
     .replace(/\([^)]*\)/g, ' ')
     .replace(/\b\d+\b/g, ' ')
@@ -642,7 +675,7 @@ async function sample(cards, now, { grade = gradeDiff, diffFor, file = SAMPLE_FI
   }
   if (grade === gradeDiff && !process.env.OPENAI_API_KEY) { console.warn('[recurrence] sample: OPENAI_API_KEY not set; no sample this week'); return null; }
   const week = cards.filter((c) => rc.isDone(c) && c.completedAt && now - Date.parse(c.completedAt) <= 7 * DAY
-    && rcc.isFixCard({ title: c.title }) && !rc.expectedRepeatReason(c.title));
+    && rcc.isFixCard({ title: c.title }) && !rc.expectedRepeatReason(c.title, c.description));
   const order = rcc.seededPick(week.map((c) => c.identifier), week.length, new Date(now).toISOString().slice(0, 10));
   const items = [];
   let noDiff = 0;
@@ -949,6 +982,7 @@ async function main() {
       commentsById = {};
     }
   }
+  if (!loadSubjects().size) complete = false;
   const prev = readJson(SNAPSHOT);
   const gradesDoc = readJson(arg('--grades', GRADES));
   const misses = missesFromGrades(gradesDoc, now);
@@ -990,4 +1024,4 @@ if (require.main === module) {
 
 module.exports = {
   earlySnapshot, applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
-  sample, alreadyNoted, freshCaseIds, loadSubjects, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };
+  sample, alreadyNoted, freshCaseIds, loadSubjects, retiredRootKeys, readableName, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };

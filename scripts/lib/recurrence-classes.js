@@ -70,8 +70,8 @@ const EXPECTED_REPEATS = [
   // (cardTitle "P<n>: Opening night miss: <show> (<night>)"): count = nights graded, and the review misses
   // in them recur per OUTLET, which missed-at-first-pass classes already track with their own root cards
   // (BRO-7375). "Missing show: <title>" is one card per production readers searched for and we lack.
-  { re: /^\s*(?:p[0-4]:\s*)?opening[- ]night miss:/i, reason: 'one grade card per press night with a miss (press-night-digest.js); review misses recur per outlet and are tracked by missed-at-first-pass classes (BRO-7375, BRO-8979)' },
-  { re: /^\s*missing show:/i, reason: 'one card per production readers searched for and we lack (zero-results search queue): count is queue size, not a recurring defect (BRO-8979)' },
+  { re: /^\s*(?:p[0-4]:\s*)?opening[- ]night miss:/i, unless: (description) => isEmailOnlyGradeCard(description), reason: 'one grade card per press night with a miss (press-night-digest.js); review misses recur per outlet and are tracked by missed-at-first-pass classes (BRO-7375, BRO-8979)' },
+  { re: /^\s*(?:p[0-4]:\s*)?missing show:/i, reason: 'one card per production readers searched for and we lack (zero-results search queue): count is queue size, not a recurring defect (BRO-8979)' },
   { re: /^\s*recheck \d{4}-\d{2}-\d{2}: \d+ done claims? no longer hold on main\b/i, reason: 'nightly recheck-route batch (recheck-route.js): one card per night of distinct failed Done claims (BRO-7654)' },
 ];
 
@@ -138,6 +138,30 @@ function subjectSuffix(t, subjects) {
   return k && subjects && subjects.has(k) ? suffix : null;
 }
 
+/** The problem half of a "<Problem>: <Subject>" title (filer prefixes stripped), or null. */
+function problemPart(title, subjects = null) {
+  const t = stripFilerPrefixes(title);
+  if (!subjectSuffix(t, subjects)) return null;
+  const problem = t.slice(0, t.indexOf(': ')).trim();
+  return cardDedupe.titleKind(problem).split(' ').filter(Boolean).length >= 2 ? problem : null;
+}
+
+// BRO-8979 ship-check: press-night grade cards whose misses are ALL email/Reddit drafts. Their review-miss
+// siblings are expected repeats (tracked per outlet), but nothing else tracks a draft that keeps failing,
+// so these keep their own, escalatable class. Reads the filer's "press-night-miss: <slug>" description
+// lines (press-night-digest.js cardNotes); misses added later as comments are not seen.
+const EMAIL_GRADE_KEY = 'opening night email miss';
+function isEmailOnlyGradeCard(description) {
+  const kinds = [...String(description || '').matchAll(/^press-night-miss:\s*([a-z0-9-]+)/gm)].map((m) => m[1]);
+  return kinds.length > 0 && kinds.every((k) => k.startsWith('email-'));
+}
+
+/** Class key of a card: classKey of its title, with email-only press-night grade cards apart. */
+function cardClassKey(card, opts = {}) {
+  const key = classKey(card.title, opts);
+  return key === 'opening night miss' && isEmailOnlyGradeCard(card.description) ? EMAIL_GRADE_KEY : key;
+}
+
 /**
  * classKey(title, {subjects}) -> string. Deterministic, order-sensitive normaliser.
  * Never returns '' for a non-empty title (falls back to the lowercased title).
@@ -151,16 +175,13 @@ function subjectSuffix(t, subjects) {
  * the prefix: the problem.
  */
 function classKey(title, { subjects = null } = {}) {
-  const t = stripFilerPrefixes(title);
-  if (subjectSuffix(t, subjects)) {
-    const problem = cardDedupe.titleKind(t.slice(0, t.indexOf(': ')));
-    if (problem.split(' ').filter(Boolean).length >= 2) return problem;
-  }
-  return cardDedupe.titleKind(t);
+  const problem = problemPart(title, subjects);
+  return cardDedupe.titleKind(problem != null ? problem : stripFilerPrefixes(title));
 }
 
-function expectedRepeatReason(title) {
-  const hit = EXPECTED_REPEATS.find((e) => e.re.test(String(title || '')));
+/** Why a card is an expected repeat, or null. `description` lets an entry opt a card out (`unless`). */
+function expectedRepeatReason(title, description = '') {
+  const hit = EXPECTED_REPEATS.find((e) => e.re.test(String(title || '')) && !(e.unless && e.unless(description)));
   return hit ? hit.reason : null;
 }
 
@@ -347,7 +368,7 @@ function detectClasses(cards, ledger, opts = {}) {
       rootCards.push({ card, marker, listed: listedIds(card.description) });
       continue; // a root-cause card is never its own instance
     }
-    const key = classKey(card.title, { subjects: opts.subjects });
+    const key = cardClassKey(card, { subjects: opts.subjects });
     if (!key) continue; // junk title ("x"): nothing to group on
     if (!classes.has(key)) {
       classes.set(key, { key, instances: [], inWindow: 0, firstSeen: null, lastSeen: null, reopens: [], subtypes: {} });
@@ -366,7 +387,7 @@ function detectClasses(cards, ledger, opts = {}) {
     const at = ms(r.reopenedAt);
     if (!(at >= since && at <= now)) continue;
     const card = r.card && byId.get(r.card);
-    const key = card && !rootCauseMarker(card.description) ? classKey(card.title, { subjects: opts.subjects }) : null;
+    const key = card && !rootCauseMarker(card.description) ? cardClassKey(card, { subjects: opts.subjects }) : null;
     if (key && classes.has(key)) classes.get(key).reopens.push(r);
   }
 
@@ -377,7 +398,7 @@ function detectClasses(cards, ledger, opts = {}) {
   for (const cls of classes.values()) {
     cls.instances.sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
     // Expected when most of its cards are scheduled repeats (canary etc.).
-    const exp = cls.instances.map((c) => expectedRepeatReason(c.title)).filter(Boolean);
+    const exp = cls.instances.map((c) => expectedRepeatReason(c.title, c.description)).filter(Boolean);
     cls.expected = exp.length * 2 > cls.instances.length ? exp[0] : null;
     cls.reasons = [];
     if (cls.inWindow >= minInstances) cls.reasons.push(`${cls.inWindow} cards in ${windowDays} days`);
@@ -503,7 +524,7 @@ function workKind(card, classes, ledgerCards = new Set(), comments = null) {
 
 /** Share of Done work in [from,to) that was root-cause or system work. */
 function rootCauseShare(cards, classes, { from, to, ledgerCards, commentsById = {} } = {}) {
-  const done = cards.filter((c) => isDone(c) && c.completedAt && ms(c.completedAt) >= from && ms(c.completedAt) < to && !expectedRepeatReason(c.title));
+  const done = cards.filter((c) => isDone(c) && c.completedAt && ms(c.completedAt) >= from && ms(c.completedAt) < to && !expectedRepeatReason(c.title, c.description));
   const counts = { 'root-cause': 0, system: 0, instance: 0 };
   for (const c of done) counts[workKind(c, classes, ledgerCards, commentsById[c.identifier])]++;
   const total = done.length;
@@ -725,6 +746,10 @@ module.exports = {
   stripFilerPrefixes,
   subtypeOf,
   classKey,
+  cardClassKey,
+  problemPart,
+  isEmailOnlyGradeCard,
+  EMAIL_GRADE_KEY,
   subjectKeysFromShows,
   SHOW_ID_SLUG_RE,
   classOfCard,

@@ -100,3 +100,61 @@ test('workKind finds a subject-keyed card by membership', () => {
   assert.equal(rc.classOfCard(cards[0], classes).key, 'live show zero critic reviews site');
   assert.equal(rc.workKind(cards[1], classes), 'instance');
 });
+
+// ---- ship-check follow-ups ----
+const det = require('../recurrence-detector.js');
+
+test('email-only press-night grade cards keep their own escalatable class', () => {
+  const grade = (title, kinds, daysAgo) => card(title, daysAgo, { description: `x\npress-night-card-key: s\n${kinds.map((k) => `press-night-miss: ${k}`).join('\n')}` });
+  const classes = classesOf([
+    grade('P2: Opening night miss: Rope (2026-11-03)', ['email-reddit-stale'], 25),
+    grade('P2: Opening night miss: Galileo (2026-12-06)', ['email-broadcast-missing'], 15),
+    grade('P2: Opening night miss: Much Ado About Nothing (2026-11-19)', ['email-reddit-stale'], 5),
+    grade('P1: Opening night miss: Downstate (2026-11-15)', ['review-cititour', 'email-reddit-missing'], 10),
+  ]);
+  const email = classes.get(rc.EMAIL_GRADE_KEY);
+  assert.ok(email && email.recurring && !email.expected, 'three draft misses are a recurring class');
+  assert.equal(email.instances.length, 3);
+  const review = classes.get('opening night miss');
+  assert.ok(review.expected, 'a card with a review miss stays with the per-outlet-tracked family');
+  assert.equal(rc.expectedRepeatReason('P2: Opening night miss: Rope (2026-11-03)', 'press-night-miss: email-reddit-stale'), null);
+  assert.ok(rc.expectedRepeatReason('P2: Missing show: Rope'));
+});
+
+test('a root card whose key retired answers through the recurring classes its cards moved to', () => {
+  const muchAdo = [
+    card('Opening-night reviews stuck ≥60 min: much-ado-about-nothing-2026 (1)', 21, { state: { type: 'canceled' }, completedAt: null, canceledAt: iso(20) }),
+    card('P2: Opening night miss: Much Ado About Nothing (2026-11-19)', 20, { description: 'press-night-miss: email-reddit-stale' }),
+  ];
+  const others = [
+    card('P2: Opening night miss: Rope (2026-11-03)', 12, { description: 'press-night-miss: email-broadcast-stale' }),
+    card('P2: Opening night miss: Galileo (2026-12-06)', 4, { description: 'press-night-miss: email-reddit-missing' }),
+  ];
+  const root = card('Root cause: "Opening night miss: Much Ado About Nothing" keeps coming back', 2, {
+    state: { type: 'started' }, description: `${muchAdo.map((c) => `* ${c.identifier}`).join('\n')}\n${rc.markerLine('much ado about nothing')}`,
+  });
+  const all = [...muchAdo, ...others, root];
+  const classes = classesOf(all);
+  const retired = det.retiredRootKeys(all, classes);
+  assert.deepEqual(retired['much ado about nothing'].successors, [rc.EMAIL_GRADE_KEY]);
+  assert.equal(retired['much ado about nothing'].lastSeen, others[1].createdAt);
+  // No successor still recurring: nothing to wait on.
+  const quiet = [muchAdo[0], root];
+  assert.deepEqual(det.retiredRootKeys(quiet, classesOf(quiet))['much ado about nothing'], { successors: [], lastSeen: null });
+});
+
+test('checkClass on a retired key fails while a successor recurs', () => {
+  const now = Date.now();
+  const snap = { generatedAt: new Date(now).toISOString(), complete: true, windowDays: 30, lastSeenByKey: { 'much ado about nothing': new Date(now - 4 * DAY).toISOString() }, knownKeys: ['much ado about nothing'] };
+  const log = console.log; console.log = () => {};
+  try {
+    assert.equal(det.checkClass('much-ado-about-nothing', true, snap), 1);
+    assert.equal(det.checkClass('much-ado-about-nothing', true, { ...snap, lastSeenByKey: {} }), 0);
+  } finally { console.log = log; }
+});
+
+test('root-card titles name the problem, not one show', () => {
+  const name = det.readableName({ example: 'Opening-night reviews stuck ≥60 min: galileo-2026 (1)' });
+  assert.ok(!/galileo/i.test(name), name);
+  assert.match(name, /Opening-night reviews stuck/);
+});
