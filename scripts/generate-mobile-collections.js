@@ -16,6 +16,13 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const { hasHelpFlag } = require('./lib/cli-help.js');
+
+const USAGE = `generate-mobile-collections.js: write the app's Box Office and Audience Buzz feeds.
+
+Usage:
+  node scripts/generate-mobile-collections.js            write public/data/{box-office,audience-buzz}-mobile.json
+  node scripts/generate-mobile-collections.js --help, -h  print this usage and exit`;
 
 require('module').createRequire(__filename)('tsx/cjs');
 
@@ -72,4 +79,10 @@ function main() {
 
 module.exports = { buildCollections, sizes };
 
-if (require.main === module) main();
+if (require.main === module) {
+  if (hasHelpFlag(process.argv.slice(2))) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+  main();
+}
