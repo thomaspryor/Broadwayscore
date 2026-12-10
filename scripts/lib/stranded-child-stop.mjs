@@ -31,11 +31,14 @@ const DONE_BUCKET_RE = /COMPLETED|REVIEW_READY/i; // child-idle-watch.js DONE bu
 export function parseToolJson(text) {
   const t = String(text || '');
   try { return JSON.parse(t); } catch { /* wrapped */ }
-  const a = t.indexOf('{"'); const b = t.lastIndexOf('}');
-  if (a < 0 || b <= a) return null;
-  try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
+  // A wrapped result: try each object start (pretty-printed or compact) up to the last '}', first parse wins.
+  const b = t.lastIndexOf('}');
+  const re = /\{\s*"/g; let m; let tries = 0;
+  while ((m = re.exec(t)) && m.index < b && tries++ < 50) {
+    try { return JSON.parse(t.slice(m.index, b + 1)); } catch { /* next start */ }
+  }
+  return null;
 }
-
 const hasText = (ev) => { // an assistant event whose message holds a text block: the child's own words
   const m = ev && ((ev.internal_anthropic_catchall && ev.internal_anthropic_catchall.message) || ev.message);
   return !!(m && Array.isArray(m.content) && m.content.some((x) => x && x.type !== 'tool_use' && typeof x.text === 'string' && x.text.trim()));
@@ -44,12 +47,17 @@ const hasText = (ev) => { // an assistant event whose message holds a text block
 /** true when a list_events output holds the child's final message: a top-level result event, or (BRO-9145 follow-up:
  *  the kinds ["result"] page can come back empty with has_more) an assistant text event from a read filtered to
  *  kinds ["assistant"]. An unfiltered read counts only through a result event. */
-export function holdsResultEvent(text, kinds = []) {
+export function holdsResultEvent(text, input = []) {
+  const inp = Array.isArray(input) ? { kinds: input } : (input || {});
+  const kinds = Array.isArray(inp.kinds) ? inp.kinds : [];
+  // The assistant fallback counts only for the newest page (no cursor) filtered to the final-message kinds,
+  // so an older page of early narration is never taken for the closing report.
+  const newestFinalOnly = !inp.before_id && !inp.after_id && kinds.length > 0 && kinds.every((k) => k === 'assistant' || k === 'result');
   const o = parseToolJson(text); if (!o) return false;
   const d = (o.ccr || o).data;
   if (!Array.isArray(d)) return false;
   if (d.some((e) => e && typeof e === 'object' && e.result && typeof e.result === 'object')) return true;
-  return Array.isArray(kinds) && kinds.includes('assistant') && d.some((e) => e && typeof e === 'object' && hasText(e.assistant));
+  return newestFinalOnly && kinds.includes('assistant') && d.some((e) => e && typeof e === 'object' && hasText(e.assistant));
 }
 
 const toolName = (n) => String(n || '').toLowerCase().split('__').pop(); // both server spellings (claude-code-remote / Claude_Code_Remote)
@@ -94,7 +102,7 @@ export function childStates(transcriptPath) {
           if (/WORKING/i.test(k.lastBucket || '')) k.reportBack = false;
         } else if (u.name === 'list_events') {
           const k = kids.get(u.input.session_id); if (!k) continue;
-          if (DONE_BUCKET_RE.test(k.lastBucket || '') && holdsResultEvent(text, u.input.kinds)) k.finalRead = true;
+          if (DONE_BUCKET_RE.test(k.lastBucket || '') && holdsResultEvent(text, u.input)) k.finalRead = true;
         } else if (u.name === 'archive_session') {
           const k = kids.get(u.input.session_id); if (k) k.archived = true;
         }

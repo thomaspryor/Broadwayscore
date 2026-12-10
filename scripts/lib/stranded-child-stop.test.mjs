@@ -105,3 +105,16 @@ test('an assistant-kind read holding the child text counts; tool calls only or a
   assert.equal(run([create, status('COMPLETED'), read('[{"assistant":{"message":{"content":[{"type":"tool_use","name":"Bash"}]}}}]', ['assistant'])]), 'block', 'no text');
   assert.equal(run([create, status('WORKING'), read(asstText, ['assistant']), status('COMPLETED')]), 'block', 'read before the finish');
 });
+
+test('review fixes: pretty-printed wrapped JSON parses; an older page or mixed kinds do not credit narration', async () => {
+  const { parseToolJson, holdsResultEvent } = await import('./stranded-child-stop.mjs');
+  const pretty = '<other-session nonce="x" untrusted="true">preamble with {"example": 1 inline\nends it: {\n  "data": [{"result": {"subtype": "success"}}]\n}\n</other-session nonce="x">';
+  assert.deepEqual(parseToolJson(pretty).data[0].result.subtype, 'success');
+  assert.equal(holdsResultEvent(pretty, { kinds: ['result'] }), true);
+  const narr = JSON.stringify({ data: [{ assistant: { message: { content: [{ type: 'text', text: 'Starting on it' }] } } }] });
+  assert.equal(holdsResultEvent(narr, { kinds: ['assistant'] }), true);
+  assert.equal(holdsResultEvent(narr, { kinds: ['assistant'], before_id: 'ev_1' }), false);
+  assert.equal(holdsResultEvent(narr, { kinds: ['assistant'], after_id: 'ev_1' }), false);
+  assert.equal(holdsResultEvent(narr, { kinds: ['assistant', 'user'] }), false);
+  assert.equal(holdsResultEvent(narr, ['assistant']), true);
+});
