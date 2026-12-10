@@ -96,7 +96,7 @@ async function main(argv = process.argv.slice(2)) {
   const reviewPlan = H.planCloseOut(noEvidence, fileExistsOnMain);
   const donePlan = H.planCloseOut(dropped, fileExistsOnMain, { maxVerify: Math.max(0, H.MAX_VERIFY_PER_RUN - reviewPlan.derive.length) });
   out.inReview = { total: inReview.length, noEvidence: noEvidence.length, derivable: reviewPlan.derive.length, underivable: reviewPlan.underivable.length };
-  out.done = { dropped: dropped.length, derivable: donePlan.derive.length, underivable: donePlan.underivable.length };
+  out.done = { dropped: dropped.length, derivable: donePlan.derive.length, hasPrEvidence: donePlan.hasEvidence, underivable: donePlan.underivable.length };
 
   for (const a of plan.actions) console.log(`  ${a.action.toUpperCase()} ${a.issue.identifier} (${a.kind}${a.pauses ? `, ${a.pauses} pauses` : ''}) ${String(a.issue.title).slice(0, 70)}`);
   for (const d of [...reviewPlan.derive, ...donePlan.derive]) console.log(`  VERIFY ${d.card.identifier} -> ${d.cmd}`);

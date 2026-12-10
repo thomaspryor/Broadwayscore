@@ -26,12 +26,14 @@ const pick = require('./cloud-worker-pick.js');
 const hd = require('./headless-dispatchability.js');
 const { parseSessionReportStatus } = require('./linear-session-reporting.js');
 const { evaluateVerifiability } = require('./verify-gate.js');
+const { extractPrRef } = require('./linear-pr-evidence.js');
 
 const DAY_MS = 24 * 3600 * 1000;
 const PARK_MARKER = '[dead-end-handler BRO-8498]';
 const RESCOPE_MARKER = 'RE-SCOPE (dead-end handler, BRO-8498)';
 const VERIFY_MARKER = 'Derived by the dead-end handler (BRO-8498)';
 const BATCH_TITLE_PREFIX = 'Close-out batch:';
+const SELF_TEST_TITLE_RE = /^LIVE-API TEST \(ignore, auto-closes\)/;
 const BATCHED_MARKER = 'Listed in a close-out batch (dead-end handler, BRO-8498)';
 const RETRACTED_RE = /^[\t ]*VERIFY:[\t ]*retracted[\t ]*\r?$/im;
 const MAX_PARKS_PER_RUN = 10;
@@ -316,21 +318,41 @@ function buildVerifyComment({ cmd }) {
 }
 
 /**
+ * PURE. Does the card carry a PR-EVIDENCE line with a commit/PR URL (description or any comment)?
+ * The Done gate accepts that as proof, so such a card is not "nothing the Done gate can verify".
+ * BRO-9087: the Done population (the recheck's DROPPED rows) is filtered on a runnable VERIFY only,
+ * so 15 of the 20 cards listed in close-out batches BRO-8501/8975/9084 already had PR-EVIDENCE.
+ */
+function hasPrEvidenceUrl(card) {
+  const comments = Array.isArray(card && card.comments) ? card.comments : [];
+  const text = [card && card.description, ...comments.map((c) => c && c.body)].filter(Boolean).join('\n');
+  const ref = extractPrRef(unescapeMd(text));
+  return !!(ref && ref.url);
+}
+
+/**
  * PURE. Sort cards that have no armed check into derivable (comment a VERIFY) and underivable.
- * Cards that already carry a derived-VERIFY comment, or whose gate evidence exists, are skipped.
+ * Cards that already carry a derived-VERIFY comment or a batch marker are skipped. A card with
+ * PR-EVIDENCE still gets a derived VERIFY when its Outcome names a guard test (a recheck command is
+ * worth adding), but it is never batched: the Done gate already had proof for it (BRO-9087).
  * @param {Array<{identifier:string,title?:string,description?:string,comments?:Array}>} cards
  */
 function planCloseOut(cards, fileExists, caps = {}) {
   const maxVerify = caps.maxVerify ?? MAX_VERIFY_PER_RUN;
-  const derive = []; const underivable = []; let skipped = 0;
+  const derive = []; const underivable = []; let skipped = 0; let hasEvidence = 0;
   for (const card of cards || []) {
     const comments = Array.isArray(card.comments) ? card.comments : [];
     if (comments.some((c) => { const b = String((c && c.body) || ''); return b.includes(VERIFY_MARKER) || b.includes(BATCHED_MARKER); })) { skipped++; continue; }
+    // A live-API self-test card opens and closes itself and has no work product (BRO-8942/8929/8928 in BRO-8975).
+    if (SELF_TEST_TITLE_RE.test(String(card.title || ''))) { skipped++; continue; }
     const d = deriveVerifyFromOutcome({ description: card.description, comments }, fileExists);
     if (d && derive.length < maxVerify) derive.push({ card, ...d });
-    else if (!d) underivable.push(card);
+    else if (!d) {
+      if (hasPrEvidenceUrl({ description: card.description, comments })) { hasEvidence++; continue; }
+      underivable.push(card);
+    }
   }
-  return { derive, underivable, skipped };
+  return { derive, underivable, skipped, hasEvidence };
 }
 
 /** PURE. The close-out batch card body for In Review cards whose check cannot be derived. */
@@ -355,5 +377,5 @@ module.exports = {
   PARK_MARKER, RESCOPE_MARKER, VERIFY_MARKER, BATCH_TITLE_PREFIX, PARK_TEXT,
   MAX_PARKS_PER_RUN, MAX_RESCOPES_PER_RUN, MAX_VERIFY_PER_RUN,
   classifyBlocker, decidePaused, planPaused, parkLine, parkGoesToMacLane, parkedDescription, buildParkComment, buildRescopeComment,
-  deriveVerifyFromOutcome, buildVerifyComment, planCloseOut, buildCloseOutBatch,
+  deriveVerifyFromOutcome, buildVerifyComment, planCloseOut, buildCloseOutBatch, hasPrEvidenceUrl,
 };

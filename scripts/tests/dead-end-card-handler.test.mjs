@@ -168,6 +168,24 @@ test('deriveVerifyFromOutcome: a retracted check is never re-armed; a card liste
   assert.equal(plan.underivable.length, 0);
 });
 
+test('planCloseOut: a Done card the gate closed on PR-EVIDENCE is never batched (BRO-9087)', () => {
+  const exists = (p) => p === 'scripts/tests/real-guard.test.mjs';
+  // Shapes of the real batched cards: BRO-8999 (curl VERIFY + PR-EVIDENCE comment), BRO-8981 (escaped description).
+  const commentEv = { identifier: 'BRO-9701', description: 'VERIFY: curl -s https://broadwayscorecard.com/ | grep -q x', comments: [
+    { body: 'PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/Broadwayscore/commit/caf751588b48202ab4cf6bd7f030e7b4a92d1959)', createdAt: daysAgo(1) }] };
+  const descEv = { identifier: 'BRO-9702', description: 'Body\n\nPR\\-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/Broadwayscore/commit/f6c839df13)', comments: [] };
+  const noUrl = { identifier: 'BRO-9703', comments: [{ body: 'PR-EVIDENCE: none, data only', createdAt: daysAgo(1) }] };
+  const bare = { identifier: 'BRO-9704', comments: [{ body: 'Outcome: done, trust me', createdAt: daysAgo(1) }] };
+  // PR-EVIDENCE plus a named guard test: still worth a derived recheck VERIFY.
+  const evPlusGuard = { identifier: 'BRO-9705', comments: [{ body: 'CLASS-GUARD: scripts/tests/real-guard.test.mjs\nPR-EVIDENCE: merged deployed checked (https://github.com/x/y/commit/abc1234)', createdAt: daysAgo(1) }] };
+  const plan = H.planCloseOut([commentEv, descEv, noUrl, bare, evPlusGuard], exists);
+  assert.deepEqual(plan.underivable.map((c) => c.identifier), ['BRO-9703', 'BRO-9704']);
+  assert.deepEqual(plan.derive.map((d) => d.card.identifier), ['BRO-9705']);
+  assert.equal(plan.hasEvidence, 2);
+  const selfTest = { identifier: 'BRO-9706', title: 'LIVE-API TEST (ignore, auto-closes): Expo free plan v2', comments: [] };
+  assert.equal(H.planCloseOut([selfTest], exists).underivable.length, 0, 'self-test cards have no work product');
+});
+
 test('planCloseOut: the verify cap applies to the remaining budget', () => {
   const exists = () => true;
   const mk = (n) => ({ identifier: `BRO-95${n}`, comments: [{ body: 'CLASS-GUARD: scripts/tests/real-guard.test.mjs', createdAt: daysAgo(1) }] });
