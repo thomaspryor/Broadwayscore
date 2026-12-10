@@ -1038,5 +1038,33 @@
       }
     ],
     "queuedAt": "2026-12-10T14:07:03.346Z"
+  },
+  {
+    "conditionKey": "opening-night-publish-date-pre-opening:missing:monument-west-end-2026",
+    "title": "Shipped review missing publishDate on Monument",
+    "description": "london-box-office/Stuart King SHIPPED with no publishDate — cannot confirm post-opening: https://www.londonboxoffice.co.uk/news/post/monument-royal-court-upstairs-review",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-10T14:35:38.777Z"
+  },
+  {
+    "conditionKey": "opening-night-remediation-exhausted-t1-missing:monument-west-end-2026",
+    "title": "Auto-remediation gave up on monument-west-end-2026",
+    "description": "t1-outlets-scored keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: gather-reviews.yml {\"shows\":\"monument-west-end-2026\"}",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-10T14:35:38.802Z"
   }
 ]
