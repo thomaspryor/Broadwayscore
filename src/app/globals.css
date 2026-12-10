@@ -123,9 +123,13 @@
      the show page's "Add to list" menu opened behind the Critic Scorecard
      (BRO-9113). A card holding an open popover lifts itself above its
      siblings. Mark the open menu element with `data-popover`;
-     scripts/audit-trapped-popovers.js enforces it. z-30 stays below the
+     scripts/audit-trapped-popovers.js enforces it, and checks every class
+     that copies .card's containment is in this selector list. z-30 stays below the
      sticky score header (z-[59]) and the site header. */
-  .card:has([data-popover]) {
+  .card:has([data-popover]),
+  .card-interactive:has([data-popover]),
+  .card-premium:has([data-popover]),
+  .show-card:has([data-popover]) {
     position: relative;
     z-index: 30;
   }
