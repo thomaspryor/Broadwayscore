@@ -94,7 +94,7 @@ async function main(argv = process.argv.slice(2)) {
   const reviewIssues = inReview.map((i) => ({ ...i, comments: i.comments.nodes, labels: i.labels.nodes }));
   const noEvidence = reviewIssues.filter((i) => { const d = decideSweep({ issue: i, nowMs }); return d.action === 'leave' && d.reason === 'no-evidence'; });
   const reviewPlan = H.planCloseOut(noEvidence, fileExistsOnMain);
-  const donePlan = H.planCloseOut(dropped, fileExistsOnMain, { maxVerify: Math.max(0, H.MAX_VERIFY_PER_RUN - reviewPlan.derive.length) });
+  const donePlan = H.planCloseOut(dropped, fileExistsOnMain, { maxVerify: Math.max(0, H.MAX_VERIFY_PER_RUN - reviewPlan.derive.length), skipPrEvidence: true });
   out.inReview = { total: inReview.length, noEvidence: noEvidence.length, derivable: reviewPlan.derive.length, underivable: reviewPlan.underivable.length };
   out.done = { dropped: dropped.length, derivable: donePlan.derive.length, hasPrEvidence: donePlan.hasEvidence, underivable: donePlan.underivable.length };
 

@@ -178,7 +178,14 @@ test('planCloseOut: a Done card the gate closed on PR-EVIDENCE is never batched 
   const bare = { identifier: 'BRO-9704', comments: [{ body: 'Outcome: done, trust me', createdAt: daysAgo(1) }] };
   // PR-EVIDENCE plus a named guard test: still worth a derived recheck VERIFY.
   const evPlusGuard = { identifier: 'BRO-9705', comments: [{ body: 'CLASS-GUARD: scripts/tests/real-guard.test.mjs\nPR-EVIDENCE: merged deployed checked (https://github.com/x/y/commit/abc1234)', createdAt: daysAgo(1) }] };
-  const plan = H.planCloseOut([commentEv, descEv, noUrl, bare, evPlusGuard], exists);
+  // The In Review population (no skipPrEvidence): the closer already rejected these as 'no-evidence', so they stay listed.
+  assert.equal(H.planCloseOut([commentEv, descEv], exists).underivable.length, 2, 'In Review cards are never hidden by PR-EVIDENCE');
+  // A newer retraction beats an older URL, whatever order the API returns the comments in.
+  const retracted = { identifier: 'BRO-9707', comments: [
+    { body: 'PR-EVIDENCE: none, reverted', createdAt: daysAgo(1) },
+    { body: 'PR-EVIDENCE: merged deployed checked (https://github.com/x/y/commit/abc1234)', createdAt: daysAgo(3) }] };
+  assert.equal(H.planCloseOut([retracted], exists, { skipPrEvidence: true }).underivable.length, 1);
+  const plan = H.planCloseOut([commentEv, descEv, noUrl, bare, evPlusGuard], exists, { skipPrEvidence: true });
   assert.deepEqual(plan.underivable.map((c) => c.identifier), ['BRO-9703', 'BRO-9704']);
   assert.deepEqual(plan.derive.map((d) => d.card.identifier), ['BRO-9705']);
   assert.equal(plan.hasEvidence, 2);

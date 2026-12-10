@@ -325,7 +325,9 @@ function buildVerifyComment({ cmd }) {
  */
 function hasPrEvidenceUrl(card) {
   const comments = Array.isArray(card && card.comments) ? card.comments : [];
-  const text = [card && card.description, ...comments.map((c) => c && c.body)].filter(Boolean).join('\n');
+  // Oldest first, like the Done gate: extractPrRef takes the LAST marker, so a later retraction must win.
+  const ordered = [...comments].sort((a, b) => String((a && a.createdAt) || '').localeCompare(String((b && b.createdAt) || '')));
+  const text = [card && card.description, ...ordered.map((c) => c && c.body)].filter(Boolean).join('\n');
   const ref = extractPrRef(unescapeMd(text));
   return !!(ref && ref.url);
 }
@@ -339,6 +341,9 @@ function hasPrEvidenceUrl(card) {
  */
 function planCloseOut(cards, fileExists, caps = {}) {
   const maxVerify = caps.maxVerify ?? MAX_VERIFY_PER_RUN;
+  // Only the Done population: those cards already cleared the Done gate on that evidence. An In Review card here
+  // was rejected as 'no-evidence' by the closer, so its PR-EVIDENCE line must not hide it (BRO-9087 review).
+  const skipDoneEvidence = caps.skipPrEvidence === true;
   const derive = []; const underivable = []; let skipped = 0; let hasEvidence = 0;
   for (const card of cards || []) {
     const comments = Array.isArray(card.comments) ? card.comments : [];
@@ -348,7 +353,7 @@ function planCloseOut(cards, fileExists, caps = {}) {
     const d = deriveVerifyFromOutcome({ description: card.description, comments }, fileExists);
     if (d && derive.length < maxVerify) derive.push({ card, ...d });
     else if (!d) {
-      if (hasPrEvidenceUrl({ description: card.description, comments })) { hasEvidence++; continue; }
+      if (skipDoneEvidence && hasPrEvidenceUrl({ description: card.description, comments })) { hasEvidence++; continue; }
       underivable.push(card);
     }
   }
