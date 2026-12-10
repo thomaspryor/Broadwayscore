@@ -132,6 +132,7 @@ export function OffOffBroadwayPill() {
     <span
       className="inline-flex items-center px-2 py-1 rounded-full text-xs leading-none font-semibold uppercase tracking-wide border border-indigo-500/30 text-indigo-300"
       title="Off-Broadway show in a venue with fewer than 100 seats"
+      aria-label="Off-Off-Broadway: an Off-Broadway show in a venue with fewer than 100 seats"
       data-testid="off-off-broadway-label"
     >
       Off-Off-Broadway
