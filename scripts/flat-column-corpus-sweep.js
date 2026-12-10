@@ -22,7 +22,9 @@ function loadBaseline(sha) {
   let src;
   try { src = show(); } catch (e) {
     // Shallow checkout (cloud-run-script runner): the sha is not in the clone yet. Fetch it by sha, then retry once.
-    execFileSync('git', ['fetch', '--quiet', '--depth=1', 'origin', sha], { cwd: ROOT, stdio: 'ignore' });
+    // GitHub only serves full 40-char shas by name; an abbreviated sha falls back to deepening main's history.
+    try { execFileSync('git', ['fetch', '--quiet', '--depth=1', 'origin', sha], { cwd: ROOT, stdio: 'ignore' }); }
+    catch (_) { execFileSync('git', ['fetch', '--quiet', '--depth=1000', 'origin', 'main'], { cwd: ROOT, stdio: 'ignore' }); }
     src = show();
   }
   const tmp = path.join(__dirname, 'lib', `.baseline-column-section-extract-${process.pid}.js`);
