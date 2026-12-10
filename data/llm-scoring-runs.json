@@ -1,56 +1,5 @@
 [
   {
-    "startedAt": "2026-12-08T07:51:52.764Z",
-    "completedAt": "2026-12-08T07:57:00.248Z",
-    "totalReviews": 88006,
-    "processed": 19,
-    "skipped": 87958,
-    "errors": 2,
-    "tokensUsed": {
-      "input": 276542,
-      "output": 10225,
-      "cacheRead": 159710,
-      "cacheWrite": 15089,
-      "total": 687605
-    },
-    "costUsd": 0.256307525,
-    "runId": "48013764091",
-    "source": "index",
-    "errorDetails": [
-      {
-        "showId": "yellow-face-2024",
-        "outletId": "aaartsalliance",
-        "error": "Review text too short or missing"
-      },
-      {
-        "showId": "maria-stuarda-off-broadway-2012",
-        "outletId": "newyorker",
-        "error": "input_validation_failed:body_too_short"
-      }
-    ],
-    "logKeepsSince": "2026-12-07T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-08T07:57:21.064Z",
-    "completedAt": "2026-12-08T07:59:55.821Z",
-    "totalReviews": 15,
-    "processed": 15,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 40226,
-      "output": 3434,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 43660
-    },
-    "costUsd": 0.037556650000000004,
-    "runId": "48013764091",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-07T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-08T09:46:32.871Z",
     "completedAt": "2026-12-08T09:46:32.873Z",
     "totalReviews": 0,
@@ -440497,6 +440446,46 @@
     },
     "costUsd": 0,
     "runId": "48459445765",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-10T03:15:55.125Z",
+    "completedAt": "2026-12-10T03:16:02.802Z",
+    "totalReviews": 58,
+    "processed": 1,
+    "skipped": 56,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 11326,
+      "output": 459,
+      "cacheRead": 0,
+      "cacheWrite": 7524,
+      "total": 28846
+    },
+    "costUsd": 0.0452989,
+    "runId": "48462552284",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-10T03:21:00.664Z",
+    "completedAt": "2026-12-10T03:21:00.703Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "48462552284",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-09T00:00:00.000Z"
