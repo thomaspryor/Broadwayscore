@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "showId": "anthony-devito-jersey-boy-off-broadway-2026",
+  "night": "2026-12-09",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-10T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-10T02:30:04.474Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-10T04:55:27.395Z",
+    "lastOkSampleAt": "2026-12-10T04:55:27.395Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-10T04:00:18.261Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-10T05:00:32.319Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-48443756962",
+    "stoodDownSeenAt": "2026-12-10T05:00:32.391Z",
+    "checks": [
+      {
+        "at": "2026-12-10T05:00:32.391Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-48443756962 holds anthony-devito-jersey-boy-off-broadway-2026 2026-12-09",
+        "holder": "gha-48443756962"
+      }
+    ]
+  }
+}
