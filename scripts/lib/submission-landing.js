@@ -79,12 +79,14 @@ function checkSubmissionLanded({ showId, url, reviews, reviewTextsDir, show }) {
 // BRO-9107: explainExclusion returns the flag NAME ('rejectionReason',
 // 'wrongShow'), so issue #1235's submitter and the dispatched card read
 // "(`rejectionReason`)" with no idea why. Append the flag's own value, or its
-// sibling <flag>Reason, when the file carries one.
+// sibling <flag>Reason, but only when it is a short code ('not_a_review'):
+// this text lands in a PUBLIC issue comment, and free-text reasons can be LLM
+// rationale quoting copyrighted review text.
+const REASON_CODE = /^[A-Za-z0-9_.-]{1,60}$/;
 function describeExclusion(why, data) {
-  const pick = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  const pick = (v) => (typeof v === 'string' && REASON_CODE.test(v.trim()) ? v.trim() : null);
   const detail = pick(data && data[why]) || pick(data && data[`${why}Reason`]);
-  if (!detail || detail === why) return why;
-  return `${why}: ${detail.replace(/\s+/g, ' ').slice(0, 200)}`;
+  return detail && detail !== why ? `${why}: ${detail}` : why;
 }
 
 function isScored(data) {

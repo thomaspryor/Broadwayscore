@@ -89,9 +89,13 @@ test('an exclusion reason names the flag AND its value', () => {
   const r = checkSubmissionLanded({ showId: SHOW.id, url: URL, reviews: [], reviewTextsDir: dir, show: SHOW });
   assert.equal(r.landed, false);
   assert.match(r.reason, /^rejectionReason: not_a_review$/);
-  const dir2 = fixture({ wrongShow: true, wrongShowReason: 'about another play' });
+  const dir2 = fixture({ wrongShow: true, wrongShowReason: 'sibling-show' });
   const r2 = checkSubmissionLanded({ showId: SHOW.id, url: URL, reviews: [], reviewTextsDir: dir2, show: SHOW });
-  assert.match(r2.reason, /about another play/, `got: ${r2.reason}`);
+  assert.match(r2.reason, /: sibling-show$/, `got: ${r2.reason}`);
+  // Free text (LLM rationale, may quote the review) never reaches the public comment.
+  const dir3 = fixture({ wrongShow: true, wrongShowReason: 'The critic writes `about` another play @someone' });
+  const r3 = checkSubmissionLanded({ showId: SHOW.id, url: URL, reviews: [], reviewTextsDir: dir3, show: SHOW });
+  assert.doesNotMatch(r3.reason, /critic|`|@/, `got: ${r3.reason}`);
 });
 
 // Issue #1178: submitted against show A (regional 2024), the review file and
