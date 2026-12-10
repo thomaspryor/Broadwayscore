@@ -8,7 +8,7 @@
 //   node scripts/land-run-proof-check.js --replay --since=YYYY-MM-DD [--until=YYYY-MM-DD] [--json]
 //       Dry run over landed history on origin/main: consecutive commits with the same Claude-Session trailer form one
 //       land (an approximation: land branches are deleted after landing). Prints flagged vs judged counts, and how many
-//       of the daily audit's not_run / failed commits (data/audit/landed-change-proof.jsonl) the gate would have warned on.
+//       of the daily audit's not_run / failed commits (the audit's LEDGER_PATH) the gate would have warned on.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -85,7 +85,7 @@ async function replay() {
   const inWindow = new Set(commits.map((c) => c.sha));
   let audit = [];
   try {
-    audit = fs.readFileSync(path.join(ROOT, 'data/audit/landed-change-proof.jsonl'), 'utf8').split('\n').filter(Boolean)
+    audit = fs.readFileSync(path.join(ROOT, (await import('./lib/landed-change-proof.mjs')).LEDGER_PATH), 'utf8').split('\n').filter(Boolean)
       .map((l) => { try { return JSON.parse(l); } catch { return null; } })
       .filter((r) => r && inWindow.has(r.sha) && (r.verdict === 'not_run' || r.verdict === 'failed'));
   } catch { /* no ledger */ }
