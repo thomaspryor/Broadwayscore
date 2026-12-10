@@ -11,6 +11,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// Temp shows.json (no show ids needed: the seeded folders are synthetic), never live data.
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 
 const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-8953-'));
 after(() => fs.rmSync(ROOT, { recursive: true, force: true }));
