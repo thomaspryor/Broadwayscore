@@ -13,7 +13,7 @@ const shows = raw.shows || raw;
 const expected = {
   'inter-alia-2026': 'inter-alia-west-end-2026',
   'death-of-a-salesman-2026': null, // Mantello, not the 2019 Elliott/Cromwell staging.
-  'giant-2026': 'giant-west-end-2025',
+  'giant-2026': null, // Both London rows are hidden (_devOnly), despite their public scores.
   'oedipus-2025': 'oedipus-west-end-2024', // Icke, not Warchus's newer Old Vic staging.
   'waiting-for-godot-2025': null, // No evidence for a transfer of Lloyd's production.
   'evita-2026': 'evita-west-end-2025',

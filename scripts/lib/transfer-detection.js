@@ -300,7 +300,8 @@ const LONDON_PRODUCTION_CHAINS = [
  */
 function findLondonRun(show, shows, { hasScore } = {}) {
   if (!show || !NY_CATEGORIES.has(show.category)) return { london: null, reason: 'not a Broadway or Off-Broadway show' };
-  const candidates = (Array.isArray(shows) ? shows : []).filter(s => s && s.id !== show.id && LONDON_CATEGORIES.has(s.category) && _sameTitle(show.title, s.title));
+  // Hidden homes can retain public score JSON; neither matching path may publish them.
+  const candidates = (Array.isArray(shows) ? shows : []).filter(s => s && s._devOnly !== true && s.id !== show.id && LONDON_CATEGORIES.has(s.category) && _sameTitle(show.title, s.title));
   if (show.provisional === true) return { london: null, reason: 'a provisional New York row' };
   if (candidates.length === 0) return { london: null, reason: 'no London run with this title' };
   const chain = LONDON_PRODUCTION_CHAINS.find(ids => ids[0] === show.id);

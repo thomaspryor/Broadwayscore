@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 const { findLondonRun } = require('../../scripts/lib/transfer-detection');
 const S = require('../../scripts/social-autopost/select');
 const V = require('../../scripts/social-autopost/video-select');
+const { buildFactPool } = require('../../scripts/social-autopost/facts');
 const ny = { id: 'inter-alia-2026', title: 'Inter Alia', category: 'broadway', type: 'play', openingDate: '2026-12-01', status: 'open' };
 const london = [
   { ...ny, id: 'inter-alia-west-end-2025', category: 'west-end', openingDate: '2025-07-23' },
@@ -18,6 +19,27 @@ test('confirmed chain picks newest scored predecessor, independently of input or
   assert.equal(find(undefined, id => id !== london[1].id).london.id, london[0].id);
   assert.equal(find(undefined, id => id !== ny.id).london, null);
   assert.equal(find(undefined, id => id === ny.id).london, null);
+});
+
+test('hidden London rows never qualify, even with a confirmed chain and a public score', () => {
+  const hidden = london.map(s => ({ ...s, _devOnly: true }));
+  assert.equal(find([ny, ...hidden]).london, null);
+  assert.equal(find([ny, london[0], hidden[1]]).london.id, london[0].id);
+  assert.equal(find([ny, hidden[0], london[1]]).london.id, london[1].id);
+  assert.equal(find([ny, { ...london[1], _devOnly: false }]).london.id, london[1].id);
+});
+
+test('title-only London matching also excludes hidden rows with public scores', () => {
+  const unknown = { ...ny, id: 'unverified-ny' };
+  const hidden = { ...london[1], _devOnly: true };
+  assert.equal(find([unknown, hidden], () => true, unknown).london, null);
+});
+
+test('hidden London scores cannot reappear as earlier-production caption facts', () => {
+  const shows = [ny, ...london.map(s => ({ ...s, _devOnly: true }))];
+  const slim = Object.fromEntries(shows.map(s => [s.id, { cs: 80, rc: 12 }]));
+  const pool = buildFactPool(ny, { shows, slim }, Date.parse('2026-12-10T15:00:00Z'));
+  assert.ok(!pool.facts.some(f => f.tag === 'earlier-production'));
 });
 
 test('confirmed chains retain title, type, date, provisional, score and tie guards', () => {
