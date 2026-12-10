@@ -601,6 +601,15 @@ test('resolveDataRoot + prepareCheckWorkdir: a data-less worktree gets the main 
   assert.equal(fs.readFileSync(copied, 'utf8'), '{"from":"main"}');
   assert.equal(fs.lstatSync(copied).isSymbolicLink(), false);
   fs.rmSync(work, { recursive: true, force: true });
+  // Partial worktree data: its own reviews.json wins, only the missing shows.json comes from main.
+  fs.writeFileSync(path.join(f.main, 'data', 'reviews.json'), '{"from":"main"}');
+  fs.mkdirSync(path.join(f.wt, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(f.wt, 'data', 'reviews.json'), '{"from":"wt"}');
+  const work2 = fs.mkdtempSync(path.join(os.tmpdir(), 'data-root-work-'));
+  prepareCheckWorkdir(work2, f.wt, { install: () => true });
+  assert.equal(fs.readFileSync(path.join(work2, 'data', 'reviews.json'), 'utf8'), '{"from":"wt"}');
+  assert.equal(fs.readFileSync(path.join(work2, 'data', 'shows.json'), 'utf8'), '{"from":"main"}');
+  fs.rmSync(work2, { recursive: true, force: true });
   f.done();
 });
 

@@ -162,4 +162,7 @@ test("defaultDetail: Node's runner SecurityWarning on stderr does not hide the r
   // A real stderr error after the warning is still what the reason shows.
   const real = { stderr: err.stderr + 'TypeError: x is not a function\n', stdout: 'noise' };
   assert.match(defaultDetail(real), /TypeError: x is not a function/);
+  // Only noise and no stdout: the exec message, not the warning.
+  const quiet = { stderr: err.stderr, stdout: '', message: 'Command failed: node x.js\n' + err.stderr };
+  assert.equal(defaultDetail(quiet), 'Command failed: node x.js');
 });

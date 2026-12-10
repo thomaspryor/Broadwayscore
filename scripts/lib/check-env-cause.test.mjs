@@ -157,6 +157,8 @@ test('missing private core data and review texts are environment causes; tracked
   assert.equal(envCauseOf(real8711)?.key, 'core-data-absent');
   assert.equal(envCauseOf("ENOENT: no such file or directory, open '/w/public/data/reviews.json'")?.key, 'core-data-absent');
   assert.equal(envCauseOf('  fail no review-texts at /tmp/x/main/data/review-texts (--require-review-texts)')?.key, 'private-texts-absent');
+  // The SKIPPED warning form (no --require-review-texts) is not a cause: other checks may have failed.
+  assert.equal(envCauseOf('  warn SKIPPED: no review-texts at /tmp/x/data/review-texts\n  fail nonPro: 2 fail'), null);
   // A TRACKED data file that is gone is a real regression.
   assert.equal(envCauseOf("Error: ENOENT: no such file or directory, open '/w/data/audience.json'"), null);
   assert.equal(envCauseOf("ENOENT: no such file or directory, open '/w/data/audit/shows.json'"), null);

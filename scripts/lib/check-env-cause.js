@@ -37,7 +37,7 @@ const CAUSES = [
     // Also the two messages scripts/lib/corpus-scan-guard.js throws (BRO-7579):
     // "the review-texts private repo is not checked out here" and
     // "check out the review-texts private repo first".
-    re: /^(?:(?:FAIL|FATAL|ERROR):\s*|\[[^\]\n]+\]\s*)?(?:data\/)?review-texts (?:(?:dir|directory|checkout) )?(?:is missing|not found)\b|review-texts private repo is not checked out|check out the review-texts private repo|\bno review-texts at \S+/m,
+    re: /^(?:(?:FAIL|FATAL|ERROR):\s*|\[[^\]\n]+\]\s*)?(?:data\/)?review-texts (?:(?:dir|directory|checkout) )?(?:is missing|not found)\b|review-texts private repo is not checked out|check out the review-texts private repo|\bno review-texts at \S+ \(--require-review-texts\)/m,
     plain: 'its check needs the private review texts, which the recheck machine does not have',
   },
   {

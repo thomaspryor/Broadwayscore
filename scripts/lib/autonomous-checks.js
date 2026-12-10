@@ -547,14 +547,19 @@ function prepareCheckWorkdir(workdir, repoRoot, { install = npmCiInto } = {}) {
       linked.push(path.relative(workdir, to));
     } catch { /* best effort — a missing file surfaces as a failed check */ }
   };
-  const dataRoot = resolveDataRoot(repoRoot);
-  for (const dir of ['data', path.join('public', 'data'), path.join('data', 'cast')]) {
-    const src = path.join(dataRoot, dir);
-    let names;
-    try { names = fs.readdirSync(src); } catch { continue; }
-    for (const name of names) {
-      if (!name.endsWith('.json')) continue;
-      copy(path.join(src, name), path.join(workdir, dir, name));
+  // The tree's own files first; copy() fills gaps only, so the main
+  // checkout (resolveDataRoot) can only add files the tree lacks, never
+  // replace one it has (a worktree with its own edited reviews.json keeps it).
+  const dataRoots = [...new Set([repoRoot, resolveDataRoot(repoRoot)])];
+  for (const root of dataRoots) {
+    for (const dir of ['data', path.join('public', 'data'), path.join('data', 'cast')]) {
+      const src = path.join(root, dir);
+      let names;
+      try { names = fs.readdirSync(src); } catch { continue; }
+      for (const name of names) {
+        if (!name.endsWith('.json')) continue;
+        copy(path.join(src, name), path.join(workdir, dir, name));
+      }
     }
   }
   return linked;
@@ -704,8 +709,11 @@ const NODE_RUNNER_NOISE_RE = /^\(node:\d+\) SecurityWarning: The flag --allow-[\
 const ERROR_LINE_RE = /❌|\bERROR\b|\bFAILED\b|\w*Error:/;
 const defaultDetail = (err) => {
   if (!err) return '';
-  const stderr = String(err.stderr || '').replace(NPM_NOISE_RE, '').replace(NODE_RUNNER_NOISE_RE, '').trim();
-  const text = String(stderr || err.stdout || err.stderr || err.message || '');
+  const rawStderr = String(err.stderr || '');
+  const stderr = rawStderr.replace(NPM_NOISE_RE, '').replace(NODE_RUNNER_NOISE_RE, '').trim();
+  // When stderr held only runner noise, the exec message (noise stripped) says more than the noise.
+  const strip = (t) => String(t || '').replace(NPM_NOISE_RE, '').replace(NODE_RUNNER_NOISE_RE, '').trim();
+  const text = String(stderr || err.stdout || strip(err.message) || rawStderr || err.message || '');
   const head = text.slice(0, 400);
   // BRO-8394: validate-data prints dozens of warning lines before its ERROR
   // lines, so the 400-char head held only warnings and the real failure was
