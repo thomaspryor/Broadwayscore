@@ -145,17 +145,18 @@ test('BRO-8955: opening == previews start, reviews 12+ days later from 2 outlets
 
 test('BRO-8955: no openingDateSource alone also qualifies; a labelled source with a different previews date does not', () => {
   const files = [review('theatermania', '2026-12-02'), review('broadwayworld', '2026-12-03')];
-  const noSource = { id: 'x', openingDate: '2026-11-22', previewsStartDate: '2026-11-10' };
+  const noSource = { id: 'x', openingDate: '2026-11-22' };
   assert.equal(findOpeningDateTooEarly(noSource, files, { now: NOW }).reason, 'no-source');
-  const labelled = { ...noSource, openingDateSource: 'playbill' };
-  assert.equal(findOpeningDateTooEarly(labelled, files, { now: NOW }), null);
+  // unlabelled but a real earlier previews start: a normal press night, not suspect
+  assert.equal(findOpeningDateTooEarly({ ...noSource, previewsStartDate: '2026-11-10' }, files, { now: NOW }), null);
+  assert.equal(findOpeningDateTooEarly({ ...noSource, openingDateSource: 'playbill' }, files, { now: NOW }), null);
 });
 
 test('BRO-8955: a review before the stored date, one outlet only, or a gap under 5 days is not flagged', () => {
   const late = [review('theatermania', '2026-12-02'), review('broadwayworld', '2026-12-03')];
   assert.ok(findOpeningDateTooEarly(BIGFOOT, late, { now: NOW }));
   assert.equal(findOpeningDateTooEarly(BIGFOOT, [...late, review('variety', '2026-11-20')], { now: NOW }), null);
-  assert.equal(findOpeningDateTooEarly(BIGFOOT, [review('theatermania', '2026-12-02'), review('theatermania', '2026-12-05')], { now: NOW }), null);
+  assert.equal(findOpeningDateTooEarly(BIGFOOT, [{ ...review('theatermania', '2026-12-02'), url: 'https://a.example/1' }, { ...review('theatermania', '2026-12-05'), url: 'https://a.example/2' }], { now: NOW }), null);
   assert.equal(findOpeningDateTooEarly(BIGFOOT, [review('theatermania', '2026-11-24'), review('broadwayworld', '2026-11-25')], { now: NOW }), null);
 });
 
@@ -169,4 +170,42 @@ test('BRO-8955: the too-early and too-late predicates never both fire on the sam
   const files = [review('theatermania', '2026-12-02'), review('broadwayworld', '2026-12-03'), ...OUTLETS.slice(0, 4).map((o) => review(o, '2026-12-03'))];
   assert.ok(findOpeningDateTooEarly(BIGFOOT, files, { now: NOW }));
   assert.equal(findOpeningDateContradiction(BIGFOOT, files, { now: NOW }), null);
+});
+
+test('BRO-8955: grace window, future-dated reviews, priorRuns and the 90-day window', () => {
+  const files = [review('theatermania', '2026-12-02'), review('broadwayworld', '2026-12-03')];
+  assert.equal(findOpeningDateTooEarly(BIGFOOT, files, { now: Date.parse('2026-11-25T00:00:00Z') }), null); // opened 5 days ago
+  const future = [review('a', '2026-12-30'), review('b', '2026-12-31')];
+  assert.equal(findOpeningDateTooEarly(BIGFOOT, future, { now: NOW }), null);
+  const withRun = { ...BIGFOOT, priorRuns: [{ openingDate: '2026-11-30', closingDate: '2026-12-10', venue: 'v' }] };
+  assert.equal(findOpeningDateTooEarly(withRun, files, { now: NOW }), null);
+  assert.equal(findOpeningDateTooEarly(BIGFOOT, [review('a', '2027-03-01'), review('b', '2027-03-02')], { now: Date.parse('2027-04-01') }), null);
+});
+
+test('BRO-8955: acks are per finding kind; an advisory ack never hides a too-late finding', () => {
+  const late = { id: 's', openingDate: '2026-11-20' };
+  const early = { id: 's', openingDate: '2026-11-20', kind: 'too-early' };
+  const acks = addAck([], early, 'checked', '2026-12-10T00:00:00Z');
+  assert.equal(isAcked(early, acks), true);
+  assert.equal(isAcked(late, acks), false);
+  const both = addAck(acks, late, 'also', '2026-12-10T00:00:00Z');
+  assert.equal(both.length, 2);
+  assert.equal(isAcked(early, both), true);
+  assert.equal(isAcked(late, both), true);
+});
+
+test('BRO-8955: scanOpeningDateTooEarly reads review files and honours acks', async () => {
+  const fs = await import('node:fs'); const os = await import('node:os'); const path = await import('node:path');
+  const { scanOpeningDateTooEarly } = require('./opening-date-contradiction.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'odte-'));
+  fs.mkdirSync(path.join(dir, BIGFOOT.id));
+  const body = Array(400).fill('word').join(' ');
+  for (const [o, d] of [['theatermania', '2026-12-02'], ['broadwayworld', '2026-12-03']]) {
+    fs.writeFileSync(path.join(dir, BIGFOOT.id, `${o}.json`), JSON.stringify({ outletId: o, publishDate: d, url: `https://${o}.example/r`, fullText: body, isFullReview: true }));
+  }
+  const r = scanOpeningDateTooEarly([BIGFOOT], dir, [], { now: NOW });
+  assert.equal(r.flagged.length, 1);
+  const acked = scanOpeningDateTooEarly([BIGFOOT], dir, addAck([], r.flagged[0], 'ok', 'x'), { now: NOW });
+  assert.equal(acked.flagged.length, 0);
+  assert.equal(acked.acked.length, 1);
 });

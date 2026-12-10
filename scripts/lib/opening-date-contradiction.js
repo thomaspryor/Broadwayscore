@@ -172,11 +172,15 @@ function findOpeningDateTooEarly(show, reviewFiles, opts = {}) {
   if (!open) return null;
   const openMs = Date.parse(open);
   const nowMs = opts.now == null ? Date.now() : +new Date(opts.now);
-  if (!(nowMs >= openMs)) return null;
+  // Same wait as the too-late scan (BRO-7895): the press cluster needs time to land.
+  if (!(nowMs - openMs >= RECENT_OPENING_GRACE_DAYS * DAY_MS)) return null;
 
+  // Suspect only when the date looks copied from the previews start: equal to it,
+  // or unlabelled with no previews date to tell them apart. An unlabelled date
+  // that differs from a real previews start is a normal press night.
   const previews = show.previewsStartDate ? normalizeDate(show.previewsStartDate) : null;
   const sameAsPreviews = !!previews && previews === open;
-  const noSource = !show.openingDateSource;
+  const noSource = !show.openingDateSource && !previews;
   if (!sameAsPreviews && !noSource) return null;
 
   const byOutlet = new Map();
@@ -185,6 +189,7 @@ function findOpeningDateTooEarly(show, reviewFiles, opts = {}) {
     const day = reviewDay(review.publishDate || review.date);
     const key = outletKey(review);
     if (!day || !key) continue;
+    if (Date.parse(day) > nowMs) continue; // a future-dated "review" is not evidence
     if (Math.abs(Date.parse(day) - openMs) > WINDOW_DAYS * DAY_MS) continue;
     if (isWithinPriorRun(day, show.priorRuns) || isWithinTourLeg(day, show.tourLegs)) continue;
     const prev = byOutlet.get(key);
@@ -201,6 +206,7 @@ function findOpeningDateTooEarly(show, reviewFiles, opts = {}) {
     id: show.id,
     openingDate: open,
     openingDateSource: show.openingDateSource || null,
+    kind: 'too-early',
     reason: sameAsPreviews ? 'previews-start' : 'no-source',
     firstReview,
     outlets: days.length,
@@ -234,13 +240,19 @@ function loadAcks(ackPath = ACK_PATH) {
  * An ack covers one (show, stored date) pair: if the date is later edited the
  * show is re-checked, so an ack can never hide a different wrong date.
  */
+function ackKind(x) { return x && x.kind === 'too-early' ? 'too-early' : 'too-late'; }
+
+// BRO-8955: acks are per finding kind, so acking an advisory too-early show can
+// never hide a later too-late finding for the same id and date (or the reverse).
 function isAcked(finding, acks) {
-  return (acks || []).some((a) => a && a.id === finding.id && a.openingDate === finding.openingDate);
+  return (acks || []).some((a) => a && a.id === finding.id && a.openingDate === finding.openingDate && ackKind(a) === ackKind(finding));
 }
 
 function addAck(acks, finding, note, nowIso) {
-  const kept = (acks || []).filter((a) => a && a.id !== finding.id);
-  kept.push({ id: finding.id, openingDate: finding.openingDate, ackedAt: nowIso, note: note || '' });
+  const kept = (acks || []).filter((a) => a && !(a.id === finding.id && ackKind(a) === ackKind(finding)));
+  const row = { id: finding.id, openingDate: finding.openingDate, ackedAt: nowIso, note: note || '' };
+  if (ackKind(finding) === 'too-early') row.kind = 'too-early';
+  kept.push(row);
   return kept;
 }
 
