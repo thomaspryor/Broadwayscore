@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-09T09:39:03.415Z",
+  "generatedAt": "2026-12-10T09:11:47.090Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-09T09:23:43.983Z",
-    "reviewsJsonAgeHours": 0.3,
+    "reviewsJsonLastUpdated": "2026-12-10T09:02:17.249Z",
+    "reviewsJsonAgeHours": 0.2,
     "freshnessBreach": false,
-    "showsScanned": 22,
-    "allShowsScanned": 5114,
-    "filesScanned": 87676,
+    "showsScanned": 23,
+    "allShowsScanned": 5137,
+    "filesScanned": 87846,
     "showsOverThreshold": 0,
     "newOffenders": 0,
     "blindShows": 27,
@@ -49,18 +49,18 @@
   "perShow": [
     {
       "showDir": "big-fish-regional-2026",
+      "actual": 2,
+      "scanned": 4,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "cinderella-west-end-2026",
       "actual": 1,
-      "scanned": 2,
-      "suppressedCount": 1,
-      "suppressed": [
-        {
-          "file": "stage-raw--julia-stier.json",
-          "outletId": "stage-raw",
-          "criticName": "Julia Stier",
-          "publishDate": "2026-12-08",
-          "url": "https://stageraw.com/stage-raw-review-big-fish"
-        }
-      ],
+      "scanned": 44,
+      "suppressedCount": 0,
+      "suppressed": [],
       "overThreshold": false
     },
     {
@@ -88,88 +88,49 @@
       "overThreshold": false
     },
     {
-      "showDir": "global-majority-off-west-end-2026",
-      "actual": 22,
-      "scanned": 28,
+      "showDir": "henchmen-regional-2026",
+      "actual": 2,
+      "scanned": 2,
       "suppressedCount": 0,
       "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "henchmen-regional-2026",
-      "actual": 1,
-      "scanned": 2,
-      "suppressedCount": 1,
-      "suppressed": [
-        {
-          "file": "chicago-sun-times--mike-davis.json",
-          "outletId": "chicago-sun-times",
-          "criticName": "Mike Davis",
-          "publishDate": "2026-12-07",
-          "url": "https://chicago.suntimes.com/theater/2026/12/07/henchmen-chicago-theatre-arcana-heist-drama-comedy"
-        }
-      ],
       "overThreshold": false
     },
     {
       "showDir": "hole-off-broadway-2026",
-      "actual": 5,
-      "scanned": 5,
+      "actual": 8,
+      "scanned": 13,
       "suppressedCount": 0,
       "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "jack-and-the-beanstalk-off-west-end-2026",
-      "actual": 14,
-      "scanned": 56,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "kilgallen-off-broadway-2026",
-      "actual": 10,
-      "scanned": 14,
-      "suppressedCount": 2,
-      "suppressed": [
-        {
-          "file": "cititour--unknown.json",
-          "outletId": "cititour",
-          "criticName": "Unknown",
-          "publishDate": "2026-12-03",
-          "url": "https://cititour.com/NYC_Broadway/Kilgallen/1417"
-        },
-        {
-          "file": "the-recs--arlene-getz--on-2026-12-03.json",
-          "outletId": "the-recs",
-          "criticName": "Arlene Getz",
-          "publishDate": "2026-12-03",
-          "url": "https://therecs.co.uk/kilgallen-york-theatre-%e2%98%85%e2%98%85%e2%98%85%e2%98%85%e2%98%85/"
-        }
-      ],
       "overThreshold": false
     },
     {
       "showDir": "maria-stuarda-off-broadway-2026",
-      "actual": 3,
+      "actual": 4,
       "scanned": 6,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
+      "showDir": "monument-west-end-2026",
+      "actual": 1,
+      "scanned": 2,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
       "showDir": "pinocchio-globe-off-west-end-2026",
-      "actual": 12,
-      "scanned": 16,
+      "actual": 14,
+      "scanned": 18,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "potted-panto-west-end-2026",
-      "actual": 4,
-      "scanned": 8,
+      "actual": 6,
+      "scanned": 11,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -185,7 +146,7 @@
     {
       "showDir": "stick-man-off-west-end-2026",
       "actual": 2,
-      "scanned": 23,
+      "scanned": 24,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -193,7 +154,7 @@
     {
       "showDir": "the-conversation-off-broadway-2026",
       "actual": 15,
-      "scanned": 30,
+      "scanned": 33,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -202,6 +163,14 @@
       "showDir": "the-little-match-girl-off-west-end-2026",
       "actual": 11,
       "scanned": 13,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "to-the-playground-off-broadway-2026",
+      "actual": 1,
+      "scanned": 2,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
