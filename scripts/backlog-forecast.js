@@ -80,7 +80,7 @@ function ownLogLines(file, { maxBytes = SWEEP_SCAN_BYTES, chunkBytes = TAIL_BYTE
     }
     const firstLine = carry.toString('utf8');
     if (firstLine && own.test(firstLine)) kept.push(firstLine);
-  } catch { /* missing or unreadable: no lines */ } finally { if (fd !== undefined) try { fs.closeSync(fd); } catch { /* closed */ } }
+  } catch { return []; /* missing or unreadable, even mid-scan: no lines, never a silently truncated set */ } finally { if (fd !== undefined) try { fs.closeSync(fd); } catch { /* closed */ } }
   return kept.reverse();
 }
 
@@ -195,7 +195,7 @@ function forecastLines(opts = {}) {
   } catch (e) { return [`forecast unavailable: ${e.message}`]; }
 }
 
-module.exports = { build, forecastLines, tailLines, ownLogLines };
+module.exports = { build, forecastLines, tailLines, ownLogLines, NIGHTLY_LINE };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);

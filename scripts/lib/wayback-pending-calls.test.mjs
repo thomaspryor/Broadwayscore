@@ -148,6 +148,13 @@ test('a running final drain is still seen when batch chatter buries its start li
   fs.writeFileSync(tailFile, `  [s0] chatter\n${last}\n`);
   for (let c = 1; c <= Buffer.byteLength(last) + 16; c++) assert.deepEqual(ownLogLines(tailFile, { chunkBytes: c }), [last], `chunkBytes ${c}`);
   assert.match(last, /→ Théâtre «✓»/);
+  // the nightly log keeps its own [gap-nightly ...] lines and drops everything else
+  const { NIGHTLY_LINE } = require('../backlog-forecast.js');
+  const nf = path.join(logDir, 'nightly.log');
+  fs.writeFileSync(nf, `[gap-nightly ${t(3600e3)}] wayback prefix lane: exit 0; cached 4\n  driver chatter\n${last}\n[gap-nightly ${t(60e3)}] done\n`);
+  const nl = ownLogLines(nf, { own: NIGHTLY_LINE, chunkBytes: 7 });
+  assert.equal(nl.length, 2, JSON.stringify(nl));
+  assert.match(nl[0], /^\[gap-nightly .*cached 4$/); assert.match(nl[1], /^\[gap-nightly .*\] done$/);
   // a scan floor that cuts the oldest line keeps only the whole lines after it
   const cut = ownLogLines(file, { maxBytes: Buffer.byteLength(log) - 20 });
   assert.equal(cut.length, 2, JSON.stringify(cut.map((l) => l.slice(0, 60))));
