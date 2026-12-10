@@ -80,3 +80,16 @@ for (const slug of SHOWS) {
     expect(offenders, `Add tap-compact to these (see globals.css):\n${offenders.join('\n')}`).toEqual([]);
   });
 }
+
+// Same class on the Award Score list: each show title was a 44px box over an
+// 18px line, leaving a band above its badge on 1,300+ rows (2026-12-10).
+test('no inflated show-title links on the Award Score list @mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  const res = await page.goto('/award-score', { waitUntil: 'networkidle' });
+  expect(res?.status()).toBe(200);
+  const heights = await page.$$eval('main a[href^="/show/"]', els => els
+    .filter(e => /[A-Za-z]/.test(e.textContent || '') && !e.querySelector('img'))
+    .slice(0, 20).map(e => e.getBoundingClientRect().height));
+  expect(heights.length, 'show-title links found').toBeGreaterThan(5);
+  expect(heights.filter(h => h >= 40), 'title links still 44px tall: add tap-compact').toEqual([]);
+});
