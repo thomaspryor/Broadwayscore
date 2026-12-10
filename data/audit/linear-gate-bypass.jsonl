@@ -113,3 +113,4 @@
 {"at":"2026-12-10T01:09:05.611Z","identifier":"BRO-9106","gate":"done","mechanism":"force","reason":"gate verify deferred for disk pressure only; the same acceptance command passed in this session (RESOLVED: issue 1236 is closed)","targetState":"Done"}
 {"at":"2026-12-10T03:09:18.142Z","identifier":"BRO-9107","gate":"done","mechanism":"force","reason":"gate deferred on disk pressure; same VERIFY cmd run by hand on fresh origin/main f0d613ccd93 worktree: RESOLVED exit 0","targetState":"Done"}
 {"at":"2026-12-10T08:16:31.403Z","identifier":"BRO-9050","gate":"done","mechanism":"force","reason":"gate's own re-run deferred for disk space (20.8 GiB free < 23 needed); same command passed on an origin/main tree at d5e56d0782e","targetState":"Done"}
+{"at":"2026-12-10T10:57:00.877Z","identifier":"BRO-9120","gate":"done","mechanism":"force","reason":"gate runner deferred on disk space; acceptance command run by hand on main 35b672ea5f2, PASS exit 0","targetState":"Done"}
