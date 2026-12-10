@@ -49,11 +49,14 @@ const outputDir = path.join(__dirname, '../public/data/shows');
 //   Also `pf` (Profitability Scorecard) and `bo.h` (Box Office history extras:
 //   week, rank, market share, weeks played, sparkline) + `bo.tw` YoY/attendance.
 //   v6 (BRO-9111 cast/person parity): cast rows gain `p` (person page slug),
-//   `f` (flags), `tc`/`tw` (Tony chip); new `cc` (current cast), `ccu`, `rp`
-//   (notable replacements), `ctp` (Creative Team principals, `p` = creative
+//   `f` (flags), `tc`/`tw` (Tony chip); new `cc` (current cast; a number is
+//   an index into `ca`), `ccu`, `rp` (first 4 notable replacements) + `rpn`
+//   (their total), `ctp` (Creative Team principals, `p` = creative
 //   slug), `abc` (About credit lines), `op` (Other Productions rows, tours
 //   included), `cmp` (Compare links), `im` (intermissions). People data comes
-//   from src/lib/mobile-show-people.ts; without data/cast-manifest.json it
+//   from src/lib/mobile-show-people.ts. Cast/creative `p` is written only
+//   when the app's personSlugGuess(name) is wrong (0 = no page). `fq` dropped
+//   (the app no longer shows the FAQ). People data comes from there; without data/cast-manifest.json it
 //   falls back to the v5 plain `ca` rows.
 const DETAIL_SCHEMA_VERSION = 6;
 
@@ -1051,7 +1054,7 @@ for (const show of visibleShows) {
   const people = getMobilePeople();
   if (people) {
     const sections = people.mobileCastSections(show.id);
-    for (const k of ['ca', 'cc', 'ccu', 'rp']) {
+    for (const k of ['ca', 'cc', 'ccu', 'rp', 'rpn']) {
       if (sections[k]) detail[k] = sections[k];
     }
     const ctp = people.mobileCreativePrincipals(show.id);
@@ -1064,8 +1067,8 @@ for (const show of visibleShows) {
   // FAQ + Cast Updates (BRO-9111): the show page's own sections, computed by
   // the website's code (src/lib/mobile-show-extras.ts).
   const extras = getMobileExtras();
-  const fq = extras.mobileShowFAQs(show.id);
-  if (fq.length > 0) detail.fq = fq;
+  // `fq` (FAQ) is no longer written: the app stopped showing the FAQ, so it
+  // was wasted bytes in every download (v6).
   const cu = extras.mobileCastUpdates(show.id, show.status);
   if (cu) detail.cu = cu;
   const op = extras.mobileOtherProductions(show.id);

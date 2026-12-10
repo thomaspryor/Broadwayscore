@@ -47,22 +47,64 @@ test('mobileComparisons matches the web "vs X" labels', () => {
 });
 
 test('cast sections: grouped, linked and chipped like the web CastSection', async () => {
-  const { mobileCastSections, mobileCreativePrincipals, mobileAboutCredits, mobilePeopleShards, peopleBucket } = await people();
+  const { mobileCastSections, mobileCreativePrincipals, mobileAboutCredits, mobilePeopleShards, peopleBucket, personSlugGuess } = await people();
+  const slugOf = (r: { n: string; p?: string | 0 }) => (r.p === 0 ? null : r.p ?? personSlugGuess(r.n));
   const s = mobileCastSections('dear-evan-hansen-2016');
   assert.ok(s.ca && s.ca.length > 5 && s.rp && s.rp.length > 0);
   const platt = s.ca.find(r => r.n === 'Ben Platt');
-  assert.equal(platt?.p, 'ben-platt');
+  assert.equal(platt?.p, undefined); // the app derives "ben-platt"
+  assert.equal(slugOf(platt!), 'ben-platt');
   assert.equal(platt?.tw, 1);
   assert.equal(platt?.tc, 'Actor (Musical)');
   // Every linked slug has a person file entry (no dead taps).
   const cast = mobilePeopleShards('cast');
   for (const r of [...s.ca, ...(s.rp ?? [])]) {
-    if (r.p) assert.ok(cast[peopleBucket(r.p)]?.[r.p], `missing person ${r.p}`);
+    const slug = slugOf(r);
+    if (slug) assert.ok(cast[peopleBucket(slug)]?.[slug], `missing person ${slug} (${r.n})`);
   }
   const creative = mobilePeopleShards('creative');
   const ctp = mobileCreativePrincipals('dear-evan-hansen-2016');
   assert.ok(ctp.some(m => m.r === 'Director'));
-  for (const m of ctp) if (m.p) assert.ok(creative[peopleBucket(m.p)]?.[m.p], `missing creative ${m.p}`);
+  for (const m of ctp) {
+    const slug = slugOf(m);
+    if (slug) assert.ok(creative[peopleBucket(slug)]?.[slug], `missing creative ${slug}`);
+  }
   assert.deepEqual(mobileAboutCredits('dear-evan-hansen-2016').slice(-1), ['Directed by Michael Greif.']);
   assert.deepEqual(mobileCastSections('no-such-show'), {});
+});
+
+test('personSlugField: p only when the derived slug is wrong', async () => {
+  const { personSlugField, personSlugGuess } = await people();
+  assert.equal(personSlugGuess("Lin-Manuel Miranda"), 'lin-manuel-miranda');
+  assert.equal(personSlugField('Ben Platt', 'ben-platt'), undefined);
+  assert.equal(personSlugField('John Smith', 'john-smith-2'), 'john-smith-2'); // duplicate-name suffix (BRO-5165)
+  assert.equal(personSlugField('Zoë Wanamaker', 'zoe-wanamaker'), 'zoe-wanamaker'); // accents: site folds, app guess does not
+  assert.equal(personSlugField('Nobody', null), 0);
+});
+
+test('every cast row of every show resolves to a real person or has p:0', async () => {
+  const { mobileCastSections, mobilePeopleShards, peopleBucket, personSlugGuess } = await people();
+  const cast = mobilePeopleShards('cast');
+  let rows = 0;
+  for (const id of ['hamilton-2015', 'the-great-gatsby-2024', 'just-in-time-2025', 'les-miserables-1987']) {
+    const s = mobileCastSections(id);
+    const cc = (s.cc ?? []).map(r => (typeof r === 'number' ? s.ca![r] : r));
+    for (const r of [...(s.ca ?? []), ...cc, ...(s.rp ?? [])]) {
+      rows++;
+      if (r.p === 0) continue;
+      const slug = r.p ?? personSlugGuess(r.n);
+      assert.equal(cast[peopleBucket(slug)]?.[slug]?.n !== undefined, true, `${id}: ${r.n} -> ${slug}`);
+    }
+  }
+  assert.ok(rows > 50);
+});
+
+test('feed size: current cast reuses opening rows, replacements capped', async () => {
+  const { mobileCastSections, REPLACEMENTS_IN_FEED } = await people();
+  const h = mobileCastSections('hamilton-2015');
+  assert.ok((h.rp?.length ?? 0) <= REPLACEMENTS_IN_FEED);
+  assert.ok((h.rpn ?? 0) > REPLACEMENTS_IN_FEED);
+  const g = mobileCastSections('the-great-gatsby-2024');
+  assert.ok(g.cc?.some(r => typeof r === 'number'), 'gatsby current cast should reference OBC rows');
+  for (const r of g.cc ?? []) if (typeof r === 'number') assert.ok(g.ca![r]);
 });

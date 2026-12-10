@@ -18,21 +18,41 @@ import { getCreditSentences, getCreativePrincipals } from './show-credits';
 import { isPreOpeningStatus } from './pre-opening';
 import type { CastMemberOBC } from './data-types';
 
+/**
+ * The app derives a person's slug from the name with personSlugGuess (ASCII
+ * only, no diacritic folding, so the app needs no String.normalize). `p` is
+ * written only when that guess is wrong: the site's real slug (accents, the
+ * "-2" suffix for duplicate names, BRO-5165), or 0 when the person has no page.
+ * Keeps the feed small: most rows carry no `p` at all.
+ */
+export function personSlugGuess(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+export function personSlugField(name: string, slug: string | null | undefined): string | 0 | undefined {
+  if (!slug) return 0;
+  return slug === personSlugGuess(name) ? undefined : slug;
+}
+
 /** One cast row. `p` is the /cast/<slug> page slug, set only when that page exists. */
 export interface MobileCastRow {
   n: string;
   r: string;
-  p?: string;        // actor page slug (web /cast/<p>)
+  p?: string | 0;    // only when personSlugGuess(n) is wrong: real /cast slug, or 0 = no page
   f?: string[];      // flags ("Broadway debut", "Standby", ...)
   tw?: 1;            // Tony winner for this show (else nominee when tc is set)
   tc?: string;       // Tony chip category ("Actor (Musical)")
 }
 
+/** Replacement rows sent per show: what the web shows before "Show all" (CastSection SECONDARY_COUNT). */
+export const REPLACEMENTS_IN_FEED = 4;
+
 export interface MobileCastSections {
   ca?: MobileCastRow[];   // opening night cast
-  cc?: MobileCastRow[];   // current cast
+  cc?: (MobileCastRow | number)[]; // current cast; a number = that index of `ca`
   ccu?: string;           // current cast updated at (ISO)
-  rp?: MobileCastRow[];   // notable replacements
+  rp?: MobileCastRow[];   // notable replacements, first REPLACEMENTS_IN_FEED rows
+  rpn?: number;           // total replacements when more than were sent
 }
 
 /**
@@ -51,7 +71,8 @@ export function mobileCastSections(showId: string): MobileCastSections {
   const row = (m: CastMemberOBC): MobileCastRow => {
     const out: MobileCastRow = { n: m.name, r: m.role };
     const slug = m.ibdbPersonId ? slugs.get(m.ibdbPersonId) : undefined;
-    if (slug) out.p = slug;
+    const p = personSlugField(m.name, slug);
+    if (p !== undefined) out.p = p;
     if (m.flags && m.flags.length > 0) out.f = m.flags;
     const t = m.ibdbPersonId ? tony[m.ibdbPersonId] : undefined;
     if (t) {
@@ -62,21 +83,35 @@ export function mobileCastSections(showId: string): MobileCastSections {
   };
   const list = (cast: CastMemberOBC[]) => principalsFirst(cast).map(row);
   const out: MobileCastSections = {};
-  if (obc.length > 0) out.ca = list(obc);
-  if (current.length > 0) out.cc = list(current);
-  if (current.length > 0 && file.currentCastUpdatedAt) out.ccu = file.currentCastUpdatedAt;
-  if (replacements.length > 0) out.rp = list(replacements);
+  const ca = obc.length > 0 ? list(obc) : [];
+  if (ca.length > 0) out.ca = ca;
+  if (current.length > 0) {
+    // A current-cast row identical to an opening-night row is sent as that
+    // row's index in `ca` (most of a recent show's current cast is its OBC).
+    const index = new Map(ca.map((r, i) => [JSON.stringify(r), i]));
+    out.cc = list(current).map(r => index.get(JSON.stringify(r)) ?? r);
+    if (file.currentCastUpdatedAt) out.ccu = file.currentCastUpdatedAt;
+  }
+  if (replacements.length > 0) {
+    // Only the rows the web shows before "Show all" (SECONDARY_COUNT = 4) plus
+    // the total: a long-running show has 100+ replacements (7 KB for
+    // Hamilton), and the app's "Show all" opens the web cast list instead.
+    const rp = list(replacements);
+    out.rp = rp.slice(0, REPLACEMENTS_IN_FEED);
+    if (rp.length > REPLACEMENTS_IN_FEED) out.rpn = rp.length;
+  }
   return out;
 }
 
 /** `ctp`: the Creative Team card (principals only), `p` = /creative/<slug> when that page exists. */
-export function mobileCreativePrincipals(showId: string): { n: string; r: string; p?: string }[] {
+export function mobileCreativePrincipals(showId: string): { n: string; r: string; p?: string | 0 }[] {
   const show = getShowById(showId);
   if (!show) return [];
   return getCreativePrincipals(show.creativeTeam).map(m => {
     const link = getCreativeLink(m.name, m.role);
     const slug = link?.startsWith('/creative/') ? link.slice('/creative/'.length) : null;
-    return slug ? { n: m.name, r: m.role, p: slug } : { n: m.name, r: m.role };
+    const p = personSlugField(m.name, slug);
+    return p === undefined ? { n: m.name, r: m.role } : { n: m.name, r: m.role, p };
   });
 }
 
