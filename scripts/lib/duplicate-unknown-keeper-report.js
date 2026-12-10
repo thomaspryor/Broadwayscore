@@ -35,6 +35,26 @@ function classify(records) {
   return rows;
 }
 
+// BRO-9044: field-edit actions (with real oldValues, no review text) that reverse each FLIPPABLE pair,
+// the CI-plan equivalent of heal-duplicate-of-direction.js --fix. Loser (named) becomes canonical; the
+// Unknown winner points at it. Order matters: clear the loser's pointer before the winner sets its own.
+function buildFlipActions(show, records, issue) {
+  const byFile = new Map(records.map((r) => [r.file, r.data]));
+  const nv = (v) => (v === undefined ? null : v);
+  const out = [];
+  for (const row of classify(records)) {
+    if (row.veto !== 'FLIPPABLE') continue;
+    const L = byFile.get(row.file); const W = byFile.get(row.winner);
+    const mk = (file, field, oldValue, newValue, description) => ({ type: 'review-field-edit', file: `${show}/${file}`, field, oldValue: nv(oldValue), newValue, description });
+    const why = `${issue}: ${row.file} carries the named byline, ${row.winner} is the Unknown twin of the same url; pointer reversed so the named critic is published (same effect as heal-duplicate-of-direction.js)`;
+    out.push(mk(row.file, 'duplicateClearReason', L.duplicateClearReason, why, `${issue}: record why the pointer is cleared so it is kept.`));
+    out.push(mk(row.file, 'duplicateOf', L.duplicateOf, null, `${issue}: named file becomes canonical.`));
+    if (L.duplicateReason != null) out.push(mk(row.file, 'duplicateReason', L.duplicateReason, null, `${issue}: drop stale duplicate reason.`));
+    out.push(mk(row.winner, 'duplicateOf', W.duplicateOf, row.file, `${issue}: Unknown twin becomes the duplicate of the named file.`));
+  }
+  return out;
+}
+
 function main(argv) {
   const only = (argv.find((a) => a.startsWith('--show=')) || '').slice(7);
   if (!fs.existsSync(TEXTS)) { console.error(`ERROR: review texts dir not found: ${TEXTS}`); return 1; }
@@ -52,6 +72,20 @@ function main(argv) {
     for (const r of classify(records)) all.push({ show, ...r });
   }
   if (only && scanned === 0) { console.error(`ERROR: show not found in ${TEXTS}: ${only}`); return 1; }
+  if (argv.includes('--plan-actions')) {
+    const issue = (argv.find((a) => a.startsWith('--issue=')) || '--issue=BRO-9044').slice(8);
+    const acts = [];
+    for (const show of fs.readdirSync(TEXTS)) {
+      if (only && show !== only) continue;
+      const dir = path.join(TEXTS, show);
+      let names; try { names = fs.readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { continue; }
+      const records = [];
+      for (const f of names) { try { records.push({ file: f, data: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }); } catch { /* skip */ } }
+      acts.push(...buildFlipActions(show, records, issue));
+    }
+    console.log(JSON.stringify(acts));
+    return 0;
+  }
   const json = argv.includes('--json');
   const info = json ? console.error : console.log; // keep stdout a pure JSON document under --json
   const tally = {};
@@ -68,4 +102,4 @@ function main(argv) {
 }
 
 if (require.main === module) exitFlushed(main(process.argv.slice(2)));
-module.exports = { classify };
+module.exports = { classify, buildFlipActions };
