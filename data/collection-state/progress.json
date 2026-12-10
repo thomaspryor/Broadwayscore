@@ -29,10 +29,25 @@
     "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
     "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
     "imitation-of-life-off-broadway-2026/broadwayworld--stephi-wild.json",
-    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json"
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+    "much-ado-about-nothing-2026/the-100-word-review--unknown.json",
+    "much-ado-about-nothing-2026/npr--unknown.json",
+    "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json"
   ],
   "failed": [
-    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json"
+    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
+    "kevin-off-broadway-2026/variety--payton-turkeltaub.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -63,13 +78,28 @@
       "jumpers-off-west-end-2026/timeout-london--unknown.json",
       "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
       "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
-      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json"
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+      "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+      "much-ado-about-nothing-2026/the-100-word-review--unknown.json",
+      "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
-      "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json"
+      "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
     ],
     "scrapingbee": [],
     "brightdata": [
@@ -77,11 +107,12 @@
     ],
     "archiveToday": [],
     "archive": [
-      "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json"
+      "pinocchio-globe-off-west-end-2026/theupcoming--will-snell.json",
+      "much-ado-about-nothing-2026/npr--unknown.json"
     ]
   },
   "startTime": "2026-12-10T13:02:00.945Z",
-  "lastProcessed": "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+  "lastProcessed": "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
   "log": [
     {
       "t": "2026-12-10T13:02:17.575Z",
@@ -93,6 +124,12 @@
       "t": "2026-12-10T13:02:18.284Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-10T14:27:02.021Z",
+      "event": "bb-session",
+      "session": "d05767e1",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }
