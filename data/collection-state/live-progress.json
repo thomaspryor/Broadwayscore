@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-10T08:56:04.465Z",
-  "processed": 145,
-  "failed": 73,
-  "successRate": "66.5%",
+  "updatedAt": "2026-12-10T09:21:30.105Z",
+  "processed": 196,
+  "failed": 122,
+  "successRate": "61.6%",
   "tierBreakdown": {
-    "playwright": 119,
+    "playwright": 156,
     "amp": 1,
-    "browserbase": 3,
+    "browserbase": 6,
     "directCookies": 0,
-    "scrapingdog": 14,
+    "scrapingdog": 19,
     "scrapingbee": 0,
     "brightdata": 13,
-    "archiveToday": 9,
-    "archive": 5
+    "archiveToday": 14,
+    "archive": 11
   },
-  "browserbaseSessions": 5,
+  "browserbaseSessions": 13,
   "recentActivity": [
     {
       "t": "2026-12-10T07:06:20.244Z",
@@ -61,6 +61,64 @@
       "t": "2026-12-10T08:53:17.101Z",
       "event": "bb-cookie-inject",
       "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-10T08:58:18.528Z",
+      "event": "bb-session",
+      "session": "12b2a7d0",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-10T08:58:51.356Z",
+      "event": "bb-session",
+      "session": "66fc02e3",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-10T08:59:10.692Z",
+      "event": "bb-session",
+      "session": "72795019",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-10T09:01:06.047Z",
+      "event": "bb-session",
+      "session": "4f40071d",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-10T09:02:54.800Z",
+      "event": "bb-session",
+      "session": "4e92268c",
+      "url": "https://www.express.co.uk/entertainment/theatre/1537631/cabaret-kit-kat-club-edd"
+    },
+    {
+      "t": "2026-12-10T09:08:04.968Z",
+      "event": "bb-session",
+      "session": "eae87e6f",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-10T09:08:05.758Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-10T09:08:22.031Z",
+      "event": "bb-session",
+      "session": "39b234b1",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-10T09:08:22.429Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-10T09:18:08.714Z",
+      "event": "bb-session",
+      "session": "38cc0d21",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     }
   ]
 }
