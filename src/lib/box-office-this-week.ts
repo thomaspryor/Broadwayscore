@@ -18,3 +18,32 @@ export function thisWeekRows<S extends RowShow, G extends RowGrosses>(
     .filter((item) => item.grosses?.thisWeek?.gross)
     .sort((a, b) => (b.grosses?.thisWeek?.gross || 0) - (a.grosses?.thisWeek?.gross || 0));
 }
+
+interface AllTimeShow { slug: string; title: string }
+interface AllTimeGrosses { allTime?: { gross?: number | null } | null }
+
+/**
+ * Rows of the /box-office "All-time leaders" table, highest cumulative gross
+ * first. The source table has one row per title, but a title's row can sit on
+ * two productions (Mamma Mia! 2001 and 2025, Chicago 1975 and 1996, BRO-5012);
+ * each title is listed once. The app feed (src/lib/mobile-box-office.ts,
+ * BRO-9116) calls this too, so the app list matches the page.
+ */
+export function allTimeLeaderRows<S extends AllTimeShow, G extends AllTimeGrosses>(
+  shows: S[],
+  grossesFor: (slug: string) => G | null | undefined,
+  limit = 10,
+): Array<{ show: S; grosses: G | null | undefined }> {
+  const seen = new Set<string>();
+  return shows
+    .map((show) => ({ show, grosses: grossesFor(show.slug) }))
+    .filter((item) => item.grosses?.allTime?.gross)
+    .sort((a, b) => (b.grosses?.allTime?.gross || 0) - (a.grosses?.allTime?.gross || 0))
+    .filter((item) => {
+      const key = item.show.title.trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, limit);
+}

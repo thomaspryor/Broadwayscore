@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getWestEndShows } from '@/lib/data-core';
 import { getAudienceBuzz, getAudienceBuzzLastUpdated, getTotalAudienceReviews, getAudienceGrade } from '@/lib/data-audience';
+import { audienceBuzzRows, westEndBuzzShows, MIN_WE_AUDIENCE_REVIEWS } from '@/lib/audience-buzz-rows';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL, WEST_END_OG_IMAGE } from '@/lib/seo';
 import { AudienceBuzzTable } from '@/components/SortableAudienceBuzzTable';
 import { featureFlags } from '@/config/feature-flags';
@@ -24,10 +25,6 @@ export const metadata: Metadata = {
   },
 };
 
-// West End audience-buzz needs a higher threshold than Broadway to avoid Garry-Starr-ranks-#1
-// embarrassment. Marquee WE shows have thousands of reviews; small fringe shows with 15-20
-// reviews shouldn't outrank Hamilton.
-const MIN_WE_AUDIENCE_REVIEWS = 50;
 
 const gradeScale = [
   { grade: 'A+', color: '#22c55e' },
@@ -44,24 +41,12 @@ const gradeScale = [
 ];
 
 export default function WestEndAudienceBuzzPage() {
-  // West End only — exclude Off-West End. getWestEndShows() keeps opera (ENO at
-  // the Coliseum) out, as getBroadwayShows() does for the Broadway buzz page.
-  const allShows = getWestEndShows().filter(s => s.category === 'west-end');
+  // West End only, Off-West End excluded (shared with the app feed, BRO-9116).
+  const allShows = westEndBuzzShows(getWestEndShows());
   const lastUpdated = getAudienceBuzzLastUpdated();
   const marketSources = getSourcesForMarket('west-end');
 
-  const showsWithBuzz = allShows
-    .filter(show => show.status === 'open')
-    .map(show => ({
-      show,
-      buzz: getAudienceBuzz(show.id),
-    }))
-    .filter(item => {
-      if (!item.buzz || item.buzz.combinedScore <= 0) return false;
-      const total = getTotalAudienceReviews(item.buzz, item.show);
-      return total >= MIN_WE_AUDIENCE_REVIEWS;
-    })
-    .sort((a, b) => (b.buzz?.combinedScore || 0) - (a.buzz?.combinedScore || 0));
+  const showsWithBuzz = audienceBuzzRows(allShows, getAudienceBuzz, MIN_WE_AUDIENCE_REVIEWS);
 
   const byGrade = showsWithBuzz.reduce((acc, item) => {
     const grade = item.buzz ? getAudienceGrade(item.buzz.combinedScore).grade : 'Unknown';
