@@ -348,6 +348,27 @@ function resolveInstallRoot(repo) {
   return repo;
 }
 
+/**
+ * Where a check workdir's core data (data/*.json, public/data, data/cast) is
+ * copied from (BRO-9154). The worktree's own data wins when it has any (a
+ * session that ran setup-local-data.sh there holds the fresher copy). A bare
+ * worktree has none, because sessions are required to work in worktrees and
+ * the data is gitignored; copying from it left every data-reading Done-gate
+ * check failing on ENOENT data/shows.json (BRO-8711), so fall back to the
+ * main checkout the worktree belongs to, like resolveInstallRoot does for
+ * node_modules.
+ */
+function resolveDataRoot(repo) {
+  if (fs.existsSync(path.join(repo, 'data', 'shows.json'))) return repo;
+  try {
+    const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'],
+      { cwd: repo, encoding: 'utf8', timeout: GIT_COMMON_DIR_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    const mainRoot = path.dirname(common);
+    if (mainRoot && fs.existsSync(path.join(mainRoot, 'data', 'shows.json'))) return mainRoot;
+  } catch { /* not a git checkout, or old git: fall through */ }
+  return repo;
+}
+
 const NPM_CI_TIMEOUT_MS = 10 * 60 * 1000;
 
 // The top-level dependencies (root package.json deps + devDeps, as recorded
@@ -466,10 +487,10 @@ function npmCiInto(workdir) {
 // for free instead of each having to remember to resolve first (BRO-3907
 // ship-check finding: two call sites had already drifted — one resolved,
 // one didn't — after the fix first landed with the resolution done at each
-// call site instead of here). Core data is NOT run through it: a worktree's
-// own gitignored data/*.json (populated by setup-local-data.sh) is the
-// fresher copy for that worktree's own session, and should never be
-// silently swapped for the main checkout's.
+// call site instead of here). Core data goes through resolveDataRoot instead
+// (BRO-9154): a worktree's own gitignored data/*.json (populated by setup-local-data.sh) is the
+// fresher copy for that worktree's own session and wins; only a worktree
+// with no data/shows.json at all reads the main checkout's.
 function prepareCheckWorkdir(workdir, repoRoot, { install = npmCiInto } = {}) {
   const linked = [];
   const link = (from, to) => {
@@ -526,8 +547,9 @@ function prepareCheckWorkdir(workdir, repoRoot, { install = npmCiInto } = {}) {
       linked.push(path.relative(workdir, to));
     } catch { /* best effort — a missing file surfaces as a failed check */ }
   };
+  const dataRoot = resolveDataRoot(repoRoot);
   for (const dir of ['data', path.join('public', 'data'), path.join('data', 'cast')]) {
-    const src = path.join(repoRoot, dir);
+    const src = path.join(dataRoot, dir);
     let names;
     try { names = fs.readdirSync(src); } catch { continue; }
     for (const name of names) {
@@ -674,10 +696,15 @@ function runSafeChecks(o) {
 // Preferring raw stderr made a failed `npx tsc --noEmit` read as nothing but
 // the npm notice, hiding the error from the ledger, the owner and envCauseOf.
 const NPM_NOISE_RE = /^npm (?:notice|warn)\b.*$/gim;
+// BRO-9154: the check runner's own permission flags make Node print this
+// warning on stderr for EVERY command, so stderr was never empty and the real
+// output on stdout (BRO-8711: "fail no review-texts at ...") never reached
+// the reason or envCauseOf. Runner noise, not the command's words.
+const NODE_RUNNER_NOISE_RE = /^\(node:\d+\) SecurityWarning: The flag --allow-[\w-]+ must be used with extreme caution\..*$|^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)$/gm;
 const ERROR_LINE_RE = /❌|\bERROR\b|\bFAILED\b|\w*Error:/;
 const defaultDetail = (err) => {
   if (!err) return '';
-  const stderr = String(err.stderr || '').replace(NPM_NOISE_RE, '').trim();
+  const stderr = String(err.stderr || '').replace(NPM_NOISE_RE, '').replace(NODE_RUNNER_NOISE_RE, '').trim();
   const text = String(stderr || err.stdout || err.stderr || err.message || '');
   const head = text.slice(0, 400);
   // BRO-8394: validate-data prints dozens of warning lines before its ERROR
@@ -796,6 +823,7 @@ module.exports = {
   isUiDiff,
   hasSrcChange,
   resolveInstallRoot,
+  resolveDataRoot,
   prepareCheckWorkdir,
   runSafeChecks,
 };

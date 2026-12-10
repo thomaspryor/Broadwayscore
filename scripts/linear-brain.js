@@ -614,8 +614,9 @@ async function main(argv = process.argv.slice(2), deps = {}) {
             // Owner 2026-12-10: refused closes kept ending as "close the card yourself" asks. The owner never closes cards.
             console.error(
               `Never ask the owner to close this card or approve a forced close. If --force is not available: fix the ` +
-                `card's check (a "VERIFY (correction):" line, equal or stronger) or leave the card Paused with an evidence ` +
-                `comment, and tell the owner nothing is needed.\n`
+                `card's check (a "VERIFY (correction):" line, equal or stronger; a check needing a token or the private ` +
+                `review texts never runs in this gate, here or in CI), or leave the card Paused with an evidence comment, ` +
+                `and tell the owner nothing is needed.\n`
             );
             process.exit(5);
           }

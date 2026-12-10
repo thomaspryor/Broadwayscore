@@ -146,3 +146,20 @@ test('defaultDetail matches error markers past col 120 and fills slots after an 
   assert.match(d, /ERROR: short root cause/);
   assert.ok(d.startsWith('pppp'), 'long line with marker past col 120 is promoted');
 });
+
+// BRO-9154: the runner's own --allow-* flags make Node warn on stderr for every
+// command; that warning hid the real stdout reason (BRO-8711's refusal showed only it).
+test("defaultDetail: Node's runner SecurityWarning on stderr does not hide the real output on stdout", () => {
+  const err = {
+    stderr: '(node:32137) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.\n(Use `node --trace-warnings ...` to show where the warning was created)\n',
+    stdout: 'ok   openRuns: 0 fail\nFAIL roundupExcerpts: 1 fail\n  fail no review-texts at /tmp/x/main/data/review-texts (--require-review-texts)\n',
+  };
+  const d = defaultDetail(err);
+  assert.match(d, /no review-texts at/);
+  assert.doesNotMatch(d, /SecurityWarning/);
+  const { envCauseOf } = require('./check-env-cause.js');
+  assert.equal(envCauseOf(d)?.key, 'private-texts-absent');
+  // A real stderr error after the warning is still what the reason shows.
+  const real = { stderr: err.stderr + 'TypeError: x is not a function\n', stdout: 'noise' };
+  assert.match(defaultDetail(real), /TypeError: x is not a function/);
+});
