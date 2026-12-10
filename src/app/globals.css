@@ -118,6 +118,18 @@
     contain: layout style; /* CSS containment for better rendering performance */
   }
 
+  /* Layout containment makes every .card its own stacking context, so a
+     dropdown inside one (z-50 or not) paints UNDER the next card on the page:
+     the show page's "Add to list" menu opened behind the Critic Scorecard
+     (BRO-9113). A card holding an open popover lifts itself above its
+     siblings. Mark the open menu element with `data-popover`;
+     scripts/audit-trapped-popovers.js enforces it. z-30 stays below the
+     sticky score header (z-[59]) and the site header. */
+  .card:has([data-popover]) {
+    position: relative;
+    z-index: 30;
+  }
+
   .card-interactive {
     @apply card;
     transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;

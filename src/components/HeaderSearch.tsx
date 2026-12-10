@@ -260,6 +260,7 @@ export default function HeaderSearch() {
           <div
             id="search-results"
             role="listbox"
+            data-popover
             className="absolute top-full right-0 mt-2 w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl overflow-hidden z-[80]"
           >
             {filteredShows.map((show, index) => {
@@ -322,7 +323,7 @@ export default function HeaderSearch() {
 
         {/* No results message */}
         {isOpen && deferredQuery.length >= 1 && filteredShows.length === 0 && (
-          <div className="absolute top-full right-0 mt-2 w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl p-4 z-[80]">
+          <div data-popover className="absolute top-full right-0 mt-2 w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl p-4 z-[80]">
             {isLoading ? (
               <p className="text-sm text-gray-400 text-center">Loading...</p>
             ) : (
