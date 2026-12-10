@@ -9998,16 +9998,15 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 0 P0 older than 24h, 13 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 12 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-09T16:04:55.880Z",
-      "lastNotifiedAt": "2026-12-09T14:24:38.071Z",
+      "lastSeen": "2026-12-10T17:01:30.958Z",
+      "lastNotifiedAt": "2026-12-10T17:01:30.958Z",
       "lastSurfacedAt": "2026-12-09T14:24:38.071Z",
-      "notifyCount": 66,
+      "notifyCount": 67,
       "cardId": null,
-      "linearIdentifier": "BRO-5613",
-      "silentRefires": 2
+      "linearIdentifier": "BRO-5613"
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40416,20 +40415,17 @@
       "resolveReason": "no unexplained same-critic outlet pairs"
     },
     "default-critic-diversity:unflagged": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "Default-critic diversity: 2 outlets credit blank bylines to one of several critics",
+      "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
-      "incidentOpenedAt": "2026-11-16T09:49:05.745Z",
-      "lastSeen": "2026-12-01T19:27:09.436Z",
-      "lastNotifiedAt": "2026-12-01T15:58:11.390Z",
+      "incidentOpenedAt": "2026-12-10T17:02:47.112Z",
+      "lastSeen": "2026-12-10T17:02:47.112Z",
+      "lastNotifiedAt": "2026-12-10T17:02:47.112Z",
       "lastSurfacedAt": null,
-      "notifyCount": 23,
+      "notifyCount": 24,
       "cardId": null,
-      "linearIdentifier": "BRO-7586",
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-02T21:43:27.624Z",
-      "resolveReason": "every multi-critic defaultCritic outlet is marked multiAuthor"
+      "linearIdentifier": "BRO-9142"
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -58012,7 +58008,7 @@
       "resolvedAt": "2026-12-09T16:35:00.538Z"
     },
     "abandoned-review-rescue:maria-stuarda-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "maria-stuarda-off-broadway-2026: 1 real review(s) the servers cannot fetch",
       "firstSeen": "2026-12-09T15:10:33.955Z",
@@ -58027,7 +58023,9 @@
         "requestedAt": "2026-12-09T15:10:33.955Z",
         "mode": "dispatch-at-filing"
       },
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-10T17:01:42.769Z",
+      "resolveReason": "every abandoned review recovered"
     },
     "feedback-outcomes:2026-12-09T15:37:52.826769+00:00": {
       "status": "open",
