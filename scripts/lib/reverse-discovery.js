@@ -164,6 +164,15 @@ function isBwwNonNycRoundup(rawTitle) {
 // splitting so the title isn't buried in the lead-in.
 const BWW_LEADIN_RE = /^What\s+Did\s+(?:the\s+)?Critics\s+Think\s+O(?:f|n)\s+/i;
 
+/**
+ * BWW status tail "Donna Vivino-Led KILGALLEN is Now Playing" (BRO-9134): the show was catalogued but the
+ * headline's "is Now Playing" stopped the caps-tail match, so the health row read "missing" for days.
+ */
+function stripNowPlayingTail(title) {
+  const t = String(title || '').replace(/\s+(?:is|are)\s+Now\s+(?:Playing|Open)\s*$/i, '').trim();
+  return t || String(title || '');
+}
+
 function extractShowTitleFromBwwRoundup(rawTitle) {
   const decoded = decodeDiscoveryText(rawTitle).trim();
   const m = decoded.match(/^Review\s+Roundup:\s*(.+)$/i);
@@ -218,7 +227,7 @@ function extractShowTitleFromBwwRoundup(rawTitle) {
   const sep = rest.match(
     /^(.{2,80}?)(?:,\s*(?:Starring|Featuring|With)\b|\s+(?:Launches|World\s+Premiere(?!\s+of\b))\b|\s+-\s+All\s+the\s+Reviews|\s+(?:Opens?\b|Comes?\s+to|Starring|Begins|Returns?\s+to|Transfers?\s+to)\b|\s+(?:Off-Broadway|on\s+Broadway)(?=\s|$))/i
   );
-  let title = (sep ? sep[1] : rest).trim();
+  let title = stripNowPlayingTail((sep ? sep[1] : rest).trim());
   // A lead-in article alone is not a title ("The World Premiere of X"): keep the full text.
   if (/^(?:the|a|an)$/i.test(title)) title = rest.trim();
   return title || null;
@@ -410,6 +419,8 @@ function extractOpeningsFromNytheaterPost(post) {
  */
 function titleCandidates(title) {
   const out = [title];
+  const noTail = stripNowPlayingTail(title);
+  if (noTail !== title) out.push(noTail);
   const stripped = String(title || '').replace(/[’'‘]s\b/g, '');
   if (stripped !== title) out.push(stripped);
   // "Tartuffe (Remixed)": normalizeTitle drops the parenthetical (venue noise
@@ -417,7 +428,7 @@ function titleCandidates(title) {
   // parens-flattened form too.
   const flat = String(title || '').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
   if (flat !== title && !out.includes(flat)) out.push(flat);
-  const tail = capsTitleTail(title);
+  const tail = capsTitleTail(noTail);
   if (tail && !out.includes(tail)) out.push(tail);
   return out;
 }

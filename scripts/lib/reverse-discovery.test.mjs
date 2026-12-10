@@ -668,3 +668,14 @@ test('BRO-4689: possessive lead-drop never hides a revival or a different produc
   assert.equal(titleMatchesIndex('Annie', nyc), false);
   assert.equal(titleMatchesIndex('Sondheim Company', nyc), true);
 });
+
+test('BRO-9134: "<Name>-Led SHOW is Now Playing" roundup headline resolves to the catalogued show', () => {
+  const { resolveMatchedShowId, extractShowTitleFromBwwRoundup } = require('./reverse-discovery.js');
+  const nyc = buildShowTitleIndex([{ id: 'kilgallen-1', title: 'Kilgallen', category: 'off-broadway', status: 'open' }], 'nyc');
+  assert.equal(resolveMatchedShowId('Donna Vivino-Led KILGALLEN is Now Playing', nyc), 'kilgallen-1');
+  assert.equal(extractShowTitleFromBwwRoundup('Review Roundup: Donna Vivino-Led KILGALLEN is Now Playing Off-Broadway'), 'Donna Vivino-Led KILGALLEN');
+  // No separator in the headline: only the new tail strip can produce the title.
+  assert.equal(extractShowTitleFromBwwRoundup('Review Roundup: Hamilton is Now Playing'), 'Hamilton');
+  // A show that is not catalogued stays missing.
+  assert.equal(resolveMatchedShowId('Jane Doe-Led UNKNOWNSHOW is Now Playing', nyc), null);
+});
