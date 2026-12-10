@@ -31,8 +31,7 @@ const {
   isBreakerActiveForZone,
   breakerAlertSeverity,
   utcDay,
-  effectiveCeilingForOpeningWindow,
-  BD_MAX_RESERVE_SHARE,
+  effectiveBdCeiling,
   resolveOpeningWindowReservePerShow,
   breakerCalibrationVerdict,
   chronicTripAlert,
@@ -111,11 +110,10 @@ async function main() {
   // breaker at all (brightdata-caps.js consultBrightData), so this only
   // throttles the routine sweeps that were starving them.
   const reserveShows = countShowsInOpeningWindow(SHOWS_PATH, { lookbackDays: 1, lookAheadHours: 72 });
-  const effectiveCeiling = effectiveCeilingForOpeningWindow({
+  const effectiveCeiling = effectiveBdCeiling({
     ceiling,
     openingWindowShows: reserveShows,
     reservePerShow: resolveOpeningWindowReservePerShow(),
-    maxReserveShare: BD_MAX_RESERVE_SHARE,
   });
 
   const state = loadState();

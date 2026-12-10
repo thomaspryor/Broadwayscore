@@ -15,8 +15,14 @@ test('BRO-7285: the shared default stays 50% so the SD and SB breakers are uncha
   assert.equal(f({ ceiling: 3500, openingWindowShows: 23 }), 1750);
 });
 
-test('BRO-7285: check-bd-breaker.js actually passes the Bright Data share', async () => {
+test('BRO-7285: effectiveBdCeiling is what the breaker uses (30% reserve), and SD/SB helper default is untouched', () => {
+  assert.equal(caps.effectiveBdCeiling({ ceiling: 3500, openingWindowShows: 23, reservePerShow: 250 }), 2450);
+  assert.equal(f({ ceiling: 3500, openingWindowShows: 23, reservePerShow: 250 }), 1750);
+});
+
+test('BRO-7285: check-bd-breaker.js computes its ceiling through effectiveBdCeiling only', async () => {
   const fs = await import('node:fs');
-  const src = fs.readFileSync(new URL('../check-bd-breaker.js', import.meta.url), 'utf8');
-  assert.match(src, /maxReserveShare:\s*BD_MAX_RESERVE_SHARE/);
+  const src = fs.readFileSync(new URL('../check-bd-breaker.js', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
+  assert.equal((src.match(/effectiveBdCeiling\(/g) || []).length, 1);
+  assert.equal((src.match(/effectiveCeilingForOpeningWindow\(/g) || []).length, 0);
 });

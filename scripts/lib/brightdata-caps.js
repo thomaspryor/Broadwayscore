@@ -206,7 +206,7 @@ function shouldTripBreaker({ billedReqs, ceiling }) {
  * decision 2026-10-13, option B). Uncapped, enough shows in the window drove
  * the ceiling to 0, which shouldTripBreaker reads as 'no-ceiling', so the
  * breaker switched itself OFF on exactly the busiest weeks (23 shows x 250
- * against Bright Data's 3,500, seen live 2026-10-09/10). Bulk callers now
+ * against Bright Data's 3,500, seen live 2026-10-09/10). Bulk callers (except Bright Data, see effectiveBdCeiling: 70%) now
  * always keep at least half the normal daily ceiling and the cap stays on.
  *
  * @param {{ceiling: number, openingWindowShows: number, reservePerShow?: number}} params
@@ -224,6 +224,16 @@ function effectiveCeilingForOpeningWindow({ ceiling, openingWindowShows, reserve
   if (!Number.isFinite(reservePerShow) || reservePerShow <= 0) return ceiling;
   const reserve = Math.min(openingWindowShows * reservePerShow, Math.floor(ceiling * maxReserveShare));
   return Math.max(1, ceiling - reserve);
+}
+
+/**
+ * The Bright Data breaker's effective ceiling: the shared helper with the
+ * Bright Data reserve share (30%, BRO-7285). check-bd-breaker.js calls this, and
+ * the guard test calls the same function, so the script cannot drift from it.
+ * Bulk callers keep 70% of the ceiling here; SD and SB keep 50%.
+ */
+function effectiveBdCeiling({ ceiling, openingWindowShows, reservePerShow }) {
+  return effectiveCeilingForOpeningWindow({ ceiling, openingWindowShows, reservePerShow, maxReserveShare: BD_MAX_RESERVE_SHARE });
 }
 
 /**
@@ -479,6 +489,7 @@ module.exports = {
   chronicTripAlert,
   MAX_RESERVE_SHARE,
   BD_MAX_RESERVE_SHARE,
+  effectiveBdCeiling,
   isExemptCaller,
   checkPerRunBudget,
   isBreakerActiveForZone,
