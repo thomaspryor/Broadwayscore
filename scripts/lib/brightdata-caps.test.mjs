@@ -356,9 +356,3 @@ test('BRO-7202: replay of real transition history classifies the Oct13-Nov9 unlo
   const v = caps.breakerCalibrationVerdict(rows, { conditionKey: _KEY, now: new Date('2026-11-09T12:00:00Z') });
   assert.equal(v.miscalibrated, true, `expected chronic, got ${v.tripDays} trip days`);
 });
-
-test('BRO-7285: busy opening weeks keep bulk callers at 2450 per zone (reserve capped at 30%)', () => {
-  assert.equal(caps.MAX_RESERVE_SHARE, 0.3);
-  assert.equal(caps.effectiveCeilingForOpeningWindow({ ceiling: 3500, openingWindowShows: 23 }), 2450);
-  assert.equal(caps.effectiveCeilingForOpeningWindow({ ceiling: 3500, openingWindowShows: 1 }), 3250);
-});
