@@ -212,7 +212,10 @@ function shouldTripBreaker({ billedReqs, ceiling }) {
  * @param {{ceiling: number, openingWindowShows: number, reservePerShow?: number}} params
  * @returns {number} the ceiling to feed into shouldTripBreaker
  */
-const MAX_RESERVE_SHARE = 0.5;
+// Owner decision 2026-12-09 (BRO-7285, option A): raise a little. At 0.5 the
+// effective ceiling sat at 1750 and tripped on 6 of 8 days (real days
+// 1,800-2,500 reqs, ~$2.86/day). 0.3 holds bulk callers at 2,450 per zone.
+const MAX_RESERVE_SHARE = 0.3;
 function effectiveCeilingForOpeningWindow({ ceiling, openingWindowShows, reservePerShow = DEFAULT_OPENING_WINDOW_RESERVE_PER_SHOW }) {
   if (!Number.isFinite(ceiling) || ceiling <= 0) return ceiling;
   if (!Number.isFinite(openingWindowShows) || openingWindowShows <= 0) return ceiling;
