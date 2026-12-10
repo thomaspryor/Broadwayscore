@@ -3488,7 +3488,12 @@ function isNonReviewDemotedByFreshCV(data, opts) {
   // labels written before that guard outlived it. A CV-promoted label whose verdict was formed on
   // truncated input is non-conclusive: a confident ensemble score (any text source) outranks it.
   if (isCvPromotedProvenance && cv.wrongArticle === true && cv.wrongProduction !== true
-      && cvVerdictInputTruncated(cv, data, { stampsOnly: true }) && hasHighConfidenceLlmScore(data)) return true;
+      && cvVerdictInputTruncated(cv, data, { stampsOnly: true })
+      // Scoring-only release when no score exists yet: the scorer skips a flagged file, so without
+      // this a never-scored label could not be corroborated; rebuild still needs the real score.
+      // Only partially fetched bodies (truncated/excerpt): a stub/invalid tier is a genuinely thin non-review.
+      && (hasHighConfidenceLlmScore(data)
+        || (!!(opts && opts.forScoring) && ['truncated', 'excerpt'].includes(data.contentTier)))) return true;
   // BRO-7050: a lone automated classifier verdict on an aggregator-listed / full-text-scored review is advisory.
   if (soloVerdictHeld(data, 'nonReview').held) return true;
   if (cv.articleType !== 'review') return false;

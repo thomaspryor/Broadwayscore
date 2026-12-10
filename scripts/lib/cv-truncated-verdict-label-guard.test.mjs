@@ -46,3 +46,18 @@ test('mid-word heuristic does not count for demotion (stampsOnly)', () => {
   assert.equal(cvVerdictInputTruncated(d.contentVerification, d, { stampsOnly: true }), false);
   assert.equal(isNonReviewDemotedByFreshCV(d), false);
 });
+
+test('never-scored truncated label: released for scoring only (scorer skips flagged files)', () => {
+  const d = labelled({ truncated: true }, { llmScore: undefined, contentTier: 'truncated' });
+  assert.equal(isNonReviewDemotedByFreshCV(d), false);
+  assert.equal(isNonReviewDemotedByFreshCV(d, { forScoring: true }), true);
+  const stub = labelled({ truncated: true }, { llmScore: undefined, contentTier: 'stub' });
+  assert.equal(isNonReviewDemotedByFreshCV(stub, { forScoring: true }), false);
+  const complete = labelled({}, { llmScore: undefined });
+  assert.equal(isNonReviewDemotedByFreshCV(complete, { forScoring: true }), false);
+});
+
+test('non-CV-promoted provenance and non-wrongArticle verdicts are untouched', () => {
+  assert.equal(isNonReviewDemotedByFreshCV(labelled({ truncated: true }, { isNonReviewReason: 'classifier: roundup' })), false);
+  assert.equal(isNonReviewDemotedByFreshCV(labelled({ truncated: true, wrongArticle: false })), false);
+});
