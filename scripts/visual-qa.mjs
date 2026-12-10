@@ -804,7 +804,6 @@ Then re-run this command.`);
     elementCropsDigest,
     overflowReportForHash,
     redirectReport,
-    menuReport,
     verdicts,
     features: runFeatures, // NEXT_PUBLIC_FEATURES this run rendered with — part of hash (changes screenshot content)
     overallPass,

@@ -14,17 +14,33 @@ export const MENU_BUTTON_SELECTORS = ['button[aria-haspopup]:not([aria-haspopup=
 export const MENU_SELECTOR = '[data-popover], [role="menu"], [role="listbox"]';
 // A few edge points can legitimately land on a border or rounded corner.
 export const COVERED_POINT_THRESHOLD = 3;
-const MAX_PER_SELECTOR = 8;
+// Buttons actually opened per page (after skipping hidden and header ones).
+const MAX_PROBED = 16;
+
+// Runs in the page: is this element painted and hit-testable at all? A
+// mounted-but-hidden popover, a fading tooltip or a pointer-events:none layer
+// would read as "covered" at every point, so it is not judged.
+export function isPaintedMenu(m) {
+  const r = m.getBoundingClientRect();
+  if (r.width < 8 || r.height < 8) return false;
+  for (let el = m; el && el.nodeType === 1; el = el.parentElement) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none' || Number(cs.opacity) < 0.1) return false;
+  }
+  return true;
+}
 
 // Runs in the page. Returns, for every visible menu not listed in `before`,
 // how many of 16 sampled points are painted by something outside it.
-export function measureMenusInPage({ menuSelector, beforeIds }) {
+export function measureMenusInPage({ menuSelector, beforeIds, isPaintedSrc }) {
+  // eslint-disable-next-line no-new-func
+  const isPainted = new Function(`return (${isPaintedSrc})`)();
   const out = [];
   const menus = [...document.querySelectorAll(menuSelector)];
   menus.forEach((m, idx) => {
     if (beforeIds.includes(m.dataset.__probeId)) return;
+    if (!isPainted(m)) return;
     const r = m.getBoundingClientRect();
-    if (r.width < 8 || r.height < 8) return;
     let covered = 0; let sampled = 0; const by = [];
     for (let i = 1; i < 5; i++) for (let j = 1; j < 5; j++) {
       const x = r.left + (r.width * i) / 5; const y = r.top + (r.height * j) / 5;
@@ -43,13 +59,23 @@ export function isCoveredFinding(m) {
 }
 
 // Runs in Node with a Playwright page already loaded.
+// Same path, ignoring query and hash. A plain includes() was always true for '/'.
+export function samePath(url, path) {
+  try { return new URL(url).pathname.replace(/\/$/, '') === new URL(path, 'http://x').pathname.replace(/\/$/, ''); } catch { return false; }
+}
+
 export async function probeOpenMenus(page, { path, viewport }) {
   const findings = [];
   const targets = [];
+  // Signed-in controls (Add to list) mount after auth and lazy chunks settle:
+  // at 375px they were missing from a 2.5s wait. Settle first (bounded).
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+  const startUrl = page.url();
+  const isPaintedSrc = isPaintedMenu.toString();
   for (const sel of MENU_BUTTON_SELECTORS) {
     // Element handles, not lazy nth() locators: opening a toggle flips its
     // aria-expanded, which would shift every later index.
-    targets.push(...(await page.$$(sel)).slice(0, MAX_PER_SELECTOR));
+    targets.push(...(await page.$$(sel)));
   }
   // A menu button usually matches both selectors: probe each element once.
   const seen = new Set();
@@ -58,22 +84,30 @@ export async function probeOpenMenus(page, { path, viewport }) {
     const id = await h.evaluate((el) => (el.dataset.__probeBtn = el.dataset.__probeBtn || String(Math.random())));
     if (!seen.has(id)) { seen.add(id); unique.push(h); }
   }
+  let probed = 0;
   for (const btn of unique) {
+    if (probed >= MAX_PROBED) break;
     try {
       if (!(await btn.isVisible())) continue;
       // Skip the site header (its menus sit above the page by design) and the
       // Next.js dev-tools badge, which only exists on a dev server.
       if (await btn.evaluate((el) => !!el.closest('header, nav[aria-label="Main"], nextjs-portal') || /next\.js dev tools/i.test(el.getAttribute('aria-label') || ''))) continue;
+      probed++;
       const label = ((await btn.getAttribute('aria-label')) || (await btn.innerText()) || '').trim().slice(0, 40);
       // Instant scroll, then let it settle: the site sets smooth scrolling, and
       // a menu measured mid-scroll reads as covered by the sticky header.
       await btn.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
       await page.waitForTimeout(150);
-      // Tag menus already open so only the one this click opens is judged.
-      const beforeIds = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((m, k) => (m.dataset.__probeId = m.dataset.__probeId || `p${Date.now()}_${k}`)), MENU_SELECTOR);
+      // Tag menus already showing so only the one this click opens is judged.
+      // Hidden ones stay untagged: a menu that is always mounted and only
+      // toggles visibility must still be judged once it opens.
+      const beforeIds = await page.evaluate(({ sel, src }) => {
+        const isPainted = new Function(`return (${src})`)();
+        return [...document.querySelectorAll(sel)].filter((m) => isPainted(m)).map((m, k) => (m.dataset.__probeId = m.dataset.__probeId || `p${Date.now()}_${k}`));
+      }, { sel: MENU_SELECTOR, src: isPaintedSrc });
       await btn.click({ timeout: 3000 });
       await page.waitForTimeout(350);
-      const measured = await page.evaluate(measureMenusInPage, { menuSelector: MENU_SELECTOR, beforeIds });
+      const measured = await page.evaluate(measureMenusInPage, { menuSelector: MENU_SELECTOR, beforeIds, isPaintedSrc });
       if (process.env.MENU_PROBE_DEBUG) console.error("[menu-probe]", viewport, label, JSON.stringify(measured));
       for (const m of measured) {
         if (isCoveredFinding(m)) findings.push({ path, viewport, button: label, menu: m.label, covered: m.covered, sampled: m.sampled, coveredBy: m.by });
@@ -82,8 +116,10 @@ export async function probeOpenMenus(page, { path, viewport }) {
       await page.keyboard.press('Escape').catch(() => {});
       if ((await btn.getAttribute('aria-expanded').catch(() => null)) === 'true') await btn.click({ timeout: 2000 }).catch(() => {});
       // A button that navigated away ends the probe for this page.
-      if (!page.url().includes(path.split('?')[0])) break;
+      if (page.url() !== startUrl && !samePath(page.url(), path)) break;
     } catch { /* a button that cannot be clicked is not a covered menu */ }
   }
+  // Always say how much was tested, so "0 findings" can't hide "0 probed".
+  console.error(`[menu-probe] ${path} @ ${viewport}: opened ${probed} menu button(s), ${findings.length} covered`);
   return findings;
 }
