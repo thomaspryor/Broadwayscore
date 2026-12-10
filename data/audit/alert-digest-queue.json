@@ -707,5 +707,32 @@
       }
     ],
     "queuedAt": "2026-12-10T03:25:31.588Z"
+  },
+  {
+    "conditionKey": "land-preexisting:lint-workflows::lint-committed-pii",
+    "title": "Test red on main: lint-committed-pii",
+    "description": "lint-workflows::lint-committed-pii fails on origin/main itself (lint-workflows), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9027-sweep-baseline2. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48463660081",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "test",
+        "value": "lint-workflows::lint-committed-pii"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48463660081"
+      }
+    ],
+    "queuedAt": "2026-12-10T03:50:01.709Z"
   }
 ]
