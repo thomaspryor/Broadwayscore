@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9119",
   "planId": "e9acb4f9-2ee1-4cde-bcb2-50b2edefa96a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-10T06:30:09.354Z",
   "submitter": {
     "name": null,
@@ -212,5 +212,24 @@
         "description": "shows.json: messy-millie-off-broadway-2026.creativeTeam"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-10T07:17:27.604Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for just-in-time-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for a-mirrored-monet-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for messy-millie-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
