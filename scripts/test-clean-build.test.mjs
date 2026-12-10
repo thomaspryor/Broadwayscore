@@ -42,7 +42,7 @@ test('local prebuild only regenerates ignored prerequisites, including with NODE
       'generate-related-shows-mobile.js', 'generate-show-schedules-mobile.js',
       'build-actor-slugs-manifest.js',
       'build-cast-manifest.js', 'build-coverage-floor-snapshot.js', 'generate-stats-shows.js',
-      'generate-people-mobile.js', 'run-show-refresh-manifest.js',
+      'generate-people-mobile.js', 'generate-critics-mobile.js', 'run-show-refresh-manifest.js',
     ]);
   }
 });
@@ -63,6 +63,13 @@ test('CI, Vercel and an explicit local refresh retain the full publishing path',
   for (const before of ['build-cast-manifest.js', 'build-slug-redirects.js', 'generate-blog-reviews-for-scoring.js']) {
     assert.ok(ci.calls.indexOf(before) < ci.calls.indexOf('generate-people-mobile.js'), before);
   }
+  // BRO-9116: critic/outlet files follow the same inputs as person pages and come
+  // before the detail files; the blocking link check follows the detail files.
+  for (const before of ['build-slug-redirects.js', 'generate-blog-reviews-for-scoring.js']) {
+    assert.ok(ci.calls.indexOf(before) < ci.calls.indexOf('generate-critics-mobile.js'), before);
+  }
+  assert.ok(ci.calls.indexOf('generate-critics-mobile.js') < ci.calls.indexOf('generate-mobile-show-details.js'));
+  assert.ok(ci.calls.indexOf('generate-mobile-show-details.js') < ci.calls.indexOf('check-mobile-critic-links.js'));
   assert.ok(ci.calls.indexOf('generate-mobile-data.js') < ci.calls.indexOf('generate-stats-shows.js'));
   // BRO-8056: the show-refresh manifest hashes the final data files, so it runs
   // after every generator; the page-parity snapshot pins that manifest, so it follows it.
@@ -81,6 +88,9 @@ test('the code-only CI path still refreshes show details before skipping heavy g
   assert.equal(result.status, 0, result.stderr);
   assert.ok(result.calls.includes('generate-mobile-show-details.js'));
   assert.ok(!result.calls.includes('generate-mobile-data.js'));
+  // BRO-9116: the app's critic/outlet files and their link check run on this path too.
+  assert.ok(result.calls.includes('generate-critics-mobile.js'));
+  assert.ok(result.calls.includes('check-mobile-critic-links.js'));
   assert.equal(result.calls.at(-3), 'generate-stats-shows.js');
   assert.equal(result.calls.at(-2), 'run-show-refresh-manifest.js');
   assert.equal(result.calls.at(-1), 'prod-data-parity.js');

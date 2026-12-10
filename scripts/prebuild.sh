@@ -45,6 +45,14 @@ build_people_mobile() {
     || echo '::warning::[people-mobile] generator failed; previous person files kept.'
 }
 
+# BRO-9116: app critic + outlet files (gitignored public/data/critics/ and
+# public/data/outlets/). Same contract as build_people_mobile: warns and keeps
+# the previous files on any failure, never stops the site build.
+build_critics_mobile() {
+  node scripts/generate-critics-mobile.js \
+    || echo '::warning::[critics-mobile] generator failed; previous critic/outlet files kept.'
+}
+
 # Pin the page-parity reference to this build's canonical scores and review data
 # and to this build's show-refresh manifest (refreshBuildInstant). Must run
 # after build_show_refresh_manifest.
@@ -84,6 +92,7 @@ if [ "${CI:-}" != "true" ] && [ "${CI:-}" != "1" ] && \
   # App person pages (gitignored, served at /data/people/, BRO-9111), from
   # the committed data a local build reads; CI builds them further down.
   build_people_mobile
+  build_critics_mobile
   build_show_refresh_manifest
   echo "Using committed build data (local build). Set REGENERATE_BUILD_DATA=true to refresh it."
   exit 0
@@ -113,10 +122,18 @@ node scripts/generate-blog-reviews-for-scoring.js
 # data-core, so this runs after the cast manifest, the slug redirects and the
 # blog reviews above (else person pages carry the previous build's scores).
 build_people_mobile
+# App critic + outlet pages (BRO-9116): before the detail files, whose review
+# rows link to them (cs/oi), and on both CI paths (this runs before the
+# SKIP_HEAVY_PREBUILD branch). Scores come from data-reviews.ts, so after the
+# blog reviews and slug redirects above.
+build_critics_mobile
 # Always regenerate public show JSONs — they must match the reviews.json
 # used by show pages in THIS build. Skipping this causes 0.1-0.9 pt drift
 # when rebuild workflows commit stale public JSONs between deploys. (~30s)
 node scripts/generate-mobile-show-details.js
+# BLOCKING (BRO-9116): every critic/outlet link (cs/oi) on the detail files'
+# review rows must resolve to a file build_critics_mobile wrote above.
+node scripts/check-mobile-critic-links.js
 # Page-parity reference: pinned by pin_parity_snapshot right after
 # build_show_refresh_manifest on both CI paths below, because the snapshot
 # records the manifest's buildInstant (BRO-8056 G1) and so must follow it.
