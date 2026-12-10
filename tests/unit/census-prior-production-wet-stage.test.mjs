@@ -51,3 +51,10 @@ test('The Stage roundup carries an article date; one from 1997 is dropped', () =
     assert.ok(c.wrongProductionPage.includes('thestage'));
   });
 });
+
+test('The Stage roundup dated within this run is not rejected as another production', () => {
+  const html = '<html><body><div class="aos-FeatureArticle"><div class="aos-ArticleMetaData"><span class="aos-ArticleDate">Nov 12, 2026</span></div><div class="aos-ArticleTextContainer"><p>Reviews</p></div></div></body></html>';
+  withArchive('thestage-roundups', 'html', html, (run) => {
+    assert.ok(!run().wrongProductionPage.includes('thestage'));
+  });
+});
