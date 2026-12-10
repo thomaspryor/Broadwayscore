@@ -149,3 +149,16 @@ test('a sha row with a text-only env cause is unverifiable (BRO-5989 row, 2026-1
   // A sha row that failed on a missing module stays a real fail (no tsx re-derivation).
   assert.equal(recheckVerdict({ ...row, verifyCmd: 'node --test tests/unit/gate-logic.test.mjs', detail: "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'x'" }).status, 'fail');
 });
+
+// BRO-9154: a fresh checkout with no private core data (BRO-8711's real refusal text)
+// was read as "NOT ON MAIN: merge the branch first". It is the environment.
+test('missing private core data and review texts are environment causes; tracked data stays real', () => {
+  const real8711 = "Error: ENOENT: no such file or directory, open '/tmp/linear-done-verify-IYeyMO/main/data/shows.json'\n    at Object.readFileSync (node:fs:440:20)";
+  assert.equal(envCauseOf(real8711)?.key, 'core-data-absent');
+  assert.equal(envCauseOf("ENOENT: no such file or directory, open '/w/public/data/reviews.json'")?.key, 'core-data-absent');
+  assert.equal(envCauseOf('  fail no review-texts at /tmp/x/main/data/review-texts (--require-review-texts)')?.key, 'private-texts-absent');
+  // A TRACKED data file that is gone is a real regression.
+  assert.equal(envCauseOf("Error: ENOENT: no such file or directory, open '/w/data/audience.json'"), null);
+  assert.equal(envCauseOf("ENOENT: no such file or directory, open '/w/data/audit/shows.json'"), null);
+  assert.equal(envCauseOf('assert: expected the shows.json row to exist'), null);
+});

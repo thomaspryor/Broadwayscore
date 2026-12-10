@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const checks = require('./autonomous-checks.js');
 const {
   decideChecks, cardCheckArgv, checksEnv, isUiDiff, hasSrcChange,
-  prepareCheckWorkdir, staleNestedDeps, resolveInstallRoot, runSafeChecks, readTsxManifest, readTsxRunTests, BUILD_TIMEOUT_MS, BUILD_ENV,
+  prepareCheckWorkdir, staleNestedDeps, resolveInstallRoot, resolveDataRoot, runSafeChecks, readTsxManifest, readTsxRunTests, BUILD_TIMEOUT_MS, BUILD_ENV,
 } = checks;
 
 const never = () => false;
@@ -565,6 +565,62 @@ test('resolveInstallRoot: a worktree whose MAIN checkout also lacks node_modules
 
   execFileSync('git', ['worktree', 'remove', '--force', wt], { cwd: main });
   fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+});
+
+// ── resolveDataRoot (BRO-9154) ──────────────────────────────────────────────
+// Sessions work in worktrees, which have no gitignored data/*.json. The Done gate
+// copied core data from the worktree, so every data-reading check failed on
+// ENOENT data/shows.json there (BRO-8711) and sessions asked the owner to close cards.
+function worktreeFixture(prefix) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  const main = path.join(root, 'main');
+  const wt = path.join(root, 'wt');
+  fs.mkdirSync(main, { recursive: true });
+  execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: main });
+  execFileSync('git', ['config', 'user.email', 'a@b.c'], { cwd: main });
+  execFileSync('git', ['config', 'user.name', 'test'], { cwd: main });
+  fs.writeFileSync(path.join(main, 'x.txt'), 'x');
+  execFileSync('git', ['add', 'x.txt'], { cwd: main });
+  execFileSync('git', ['commit', '-q', '-m', 'init'], { cwd: main });
+  execFileSync('git', ['worktree', 'add', '-q', '--detach', wt], { cwd: main });
+  const done = () => {
+    execFileSync('git', ['worktree', 'remove', '--force', wt], { cwd: main });
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  };
+  return { root, main, wt, done };
+}
+
+test('resolveDataRoot + prepareCheckWorkdir: a data-less worktree gets the main checkout core data (copied, not linked)', () => {
+  const f = worktreeFixture('data-root-wt-');
+  fs.mkdirSync(path.join(f.main, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(f.main, 'data', 'shows.json'), '{"from":"main"}');
+  assert.equal(fs.realpathSync(resolveDataRoot(f.wt)), fs.realpathSync(f.main));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'data-root-work-'));
+  prepareCheckWorkdir(work, f.wt, { install: () => true });
+  const copied = path.join(work, 'data', 'shows.json');
+  assert.equal(fs.readFileSync(copied, 'utf8'), '{"from":"main"}');
+  assert.equal(fs.lstatSync(copied).isSymbolicLink(), false);
+  fs.rmSync(work, { recursive: true, force: true });
+  f.done();
+});
+
+test('resolveDataRoot: a worktree with its own data keeps it; a dangling own link falls through; no data anywhere stays put', () => {
+  const f = worktreeFixture('data-root-own-');
+  fs.mkdirSync(path.join(f.main, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(f.main, 'data', 'shows.json'), '{"from":"main"}');
+  fs.mkdirSync(path.join(f.wt, 'data'), { recursive: true });
+  fs.symlinkSync(path.join(f.root, 'nowhere.json'), path.join(f.wt, 'data', 'shows.json'));
+  assert.equal(fs.realpathSync(resolveDataRoot(f.wt)), fs.realpathSync(f.main));
+  fs.unlinkSync(path.join(f.wt, 'data', 'shows.json'));
+  fs.writeFileSync(path.join(f.wt, 'data', 'shows.json'), '{"from":"wt"}');
+  assert.equal(resolveDataRoot(f.wt), f.wt);
+  f.done();
+  const g = worktreeFixture('data-root-none-');
+  assert.equal(resolveDataRoot(g.wt), g.wt);
+  g.done();
+  const plain = fs.mkdtempSync(path.join(os.tmpdir(), 'data-root-plain-'));
+  assert.equal(resolveDataRoot(plain), plain);
+  fs.rmSync(plain, { recursive: true, force: true });
 });
 
 // ── runner ──────────────────────────────────────────────────────────────────

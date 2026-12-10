@@ -50,7 +50,9 @@ const CARD_CLOSE_MESSAGE = [
   'Instead:',
   '1. If the Done gate refused because the check could not run here, re-run the Done update (or record PR-EVIDENCE: merged deployed checked (<url>) when the work is merged and live).',
   '2. If the card\'s VERIFY line names the wrong check, add a VERIFY (correction): line with an equal or stronger check for this card, with your reason, and re-run the Done update.',
-  '3. Otherwise leave the card Paused with an evidence comment and say in the closing that the card stays open and nothing is needed from the owner.',
+  '3. A check that needs a token or the private review texts never runs inside the Done gate (here or in CI): correct it the same way, to a check that proves this card\'s claim without them, or record PR-EVIDENCE.',
+  '4. Otherwise leave the card open (Paused) with an evidence comment.',
+  'If the card stays open, say so in the closing and that nothing is needed from the owner.',
   'Rewrite the "You need to:" / ACTION NEEDED part without the card ask.',
 ].join('\n');
 

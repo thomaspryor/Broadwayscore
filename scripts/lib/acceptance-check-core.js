@@ -41,7 +41,7 @@ const { runGitOrThrow } = require('./git-proc-guard.js');
 // than a second regex over the command string).
 const { isSafeCheckCommand, extractCheckPaths } = require('./check-paths.js');
 const { wrapIfSandboxed, sandboxDenied } = require('./readonly-check-sandbox.js');
-const { defaultDetail, tapDetail, checksEnv, cardCheckArgv, prepareCheckWorkdir, readTsxRunTests, CHECK_TIMEOUT_MS } = require('./autonomous-checks.js');
+const { defaultDetail, tapDetail, checksEnv, cardCheckArgv, prepareCheckWorkdir, resolveDataRoot, readTsxRunTests, CHECK_TIMEOUT_MS } = require('./autonomous-checks.js');
 const { envCauseOf, needsTsxRunner } = require('./check-env-cause.js');
 const { refreshDataClone } = require('./data-clone-refresh.js');
 const { writeOwner, removableTempCheckout, OWNER_FILE } = require('./acceptance-checkout-owner.js');
@@ -198,7 +198,7 @@ function provisionFreshCheckout({ repo = DEFAULT_REPO, prefix = 'acceptance-chec
     ownCheckout({ dir, wt, repo, sha });
     execFileSync('git', ['worktree', 'add', '--detach', wt, sha], { cwd: repo, timeout: GIT_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'pipe'] });
     // BRO-4830: refresh the data clone BEFORE it is copied (once per process).
-    dataClone = refreshDataClone(repo);
+    dataClone = refreshDataClone(resolveDataRoot(repo));
     // prepareCheckWorkdir resolves the real install root itself now (BRO-3907)
     // — `repo` may be a node_modules-less worktree, same gap this file's
     // resolveInstallRoot() originally closed only for its own caller.
@@ -260,7 +260,7 @@ function makeStandaloneCheckout({ repo = DEFAULT_REPO, prefix = 'acceptance-chec
   try {
     ownCheckout({ dir, wt, repo, standalone: true });
     runGitOrThrow(['clone', '--quiet', '--depth', '1', '--single-branch', '-b', 'main', url, wt], { timeout: CLONE_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'pipe'] });
-    dataClone = refreshDataClone(repo);
+    dataClone = refreshDataClone(resolveDataRoot(repo));
     prepareCheckWorkdir(wt, repo);
   } catch (err) {
     removeCheckout({ dir, wt, repo, standalone: true });

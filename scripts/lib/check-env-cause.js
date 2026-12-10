@@ -37,8 +37,18 @@ const CAUSES = [
     // Also the two messages scripts/lib/corpus-scan-guard.js throws (BRO-7579):
     // "the review-texts private repo is not checked out here" and
     // "check out the review-texts private repo first".
-    re: /^(?:(?:FAIL|FATAL|ERROR):\s*|\[[^\]\n]+\]\s*)?(?:data\/)?review-texts (?:(?:dir|directory|checkout) )?(?:is missing|not found)\b|review-texts private repo is not checked out|check out the review-texts private repo/m,
+    re: /^(?:(?:FAIL|FATAL|ERROR):\s*|\[[^\]\n]+\]\s*)?(?:data\/)?review-texts (?:(?:dir|directory|checkout) )?(?:is missing|not found)\b|review-texts private repo is not checked out|check out the review-texts private repo|\bno review-texts at \S+/m,
     plain: 'its check needs the private review texts, which the recheck machine does not have',
+  },
+  {
+    key: 'core-data-absent',
+    // BRO-9154: the private core data files (gitignored symlinks into the data
+    // repo). A check run where none were copied (a data-less worktree before
+    // resolveDataRoot, a machine without the data clone) died on ENOENT and was
+    // misread as "NOT ON MAIN: merge the branch first" (BRO-8711). Only these
+    // gitignored names: a deleted TRACKED data file stays a real failure.
+    re: /ENOENT[^\n]*'[^'\n]*\bdata\/(?:shows|reviews|grosses|grosses-history|commercial|critic-consensus|critic-registry|critic-slug-aliases|audience-buzz|deleted-shows|diary-shows|retired-show-ids|season-payback-history|mezzanine-productions-raw|opening-night-sent)\.json'/,
+    plain: 'its check needs the private show data, which this checkout did not have',
   },
   {
     key: 'generated-manifest-absent',
