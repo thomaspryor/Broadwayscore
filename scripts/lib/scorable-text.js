@@ -206,6 +206,38 @@ function isMultiShowSectionReview(data) {
 }
 
 /**
+ * BRO-9108: a multi-review column row (flagged by multishow-rescore-flag.js) whose
+ * stored body is the whole page. The scorer trims it to the target show's section
+ * (column-section-extract.js, which has its own 150-word floor), and that section
+ * can be under the 1000-char body gate: the-imaginary-invalid-2026's Washington
+ * Post capsule is 967 chars and failed input_validation_failed:body_too_short on
+ * its rescore. The exemption is keyed on the flag's own reason prefix, so only a
+ * row the flagger accepted (complete tier, 1500+ chars, scored before, no
+ * exclusion flags) gets it. Two views of one row: the scorer's trimmed row (multiShowTrim set,
+ * fullText is the section) and the stored row (whole page); both must answer alike. Keep the prefix equal to RESCORE_REASON's start
+ * (tests/unit/bro-9108-multishow-column-body-gate.test.mjs pins it).
+ * @param {Object} data review-text record
+ * @returns {boolean}
+ */
+const MULTISHOW_COLUMN_REASON_PREFIX = 'multi-show column';
+function isMultiShowColumnReview(data) {
+  if (!data || typeof data.fullText !== 'string') return false;
+  if (typeof data.rescoreReason !== 'string' || !data.rescoreReason.startsWith(MULTISHOW_COLUMN_REASON_PREFIX)) return false;
+  if (data.contentTier !== 'complete') return false;
+  if (data.wrongShow || data.wrongProduction || data.isNonReview || data.isRoundupArticle || data.rejectionReason) return false;
+  const len = data.fullText.trim().length;
+  // The scorer's row: index.ts applyMultiShowTrim already swapped fullText for the section and
+  // recorded the page length in multiShowTrim. The section keeps the 300-char floor of the other
+  // short-text exemptions; the page it came from must be the 1500+ page the flagger accepted.
+  const trim = data.multiShowTrim;
+  if (trim && typeof trim.originalLength === 'number' && typeof data.__preTrimFullText === 'string') {
+    return trim.originalLength >= 1500 && len >= MIN_SHORT_PARTIAL_CHARS;
+  }
+  // The stored row (rescore-lifecycle.js isBlockedFromRescore): still the whole page.
+  return len >= 1500;
+}
+
+/**
  * The one answer to "does score-input-validator.js's body_too_short gate
  * apply to this file?". The scorer call sites (scorer.ts, ensemble-scorer.ts)
  * and rescore-lifecycle.js's isBlockedFromRescore must agree, or a file is
@@ -214,7 +246,7 @@ function isMultiShowSectionReview(data) {
  * @returns {boolean}
  */
 function isExemptFromBodyLengthGate(data) {
-  return isCapsuleReview(data) || isShortPartialReview(data) || isMultiShowSectionReview(data);
+  return isCapsuleReview(data) || isShortPartialReview(data) || isMultiShowSectionReview(data) || isMultiShowColumnReview(data);
 }
 
 /**
@@ -272,4 +304,4 @@ function isStaleToBeCalculated(data, showCategory) {
 
 module.exports = {
   strippedFullTextSelection, selectScorableText, isCapsuleReview, DEFAULT_MIN_TEXT_LENGTH,
-  isShortPartialReview, isMultiShowSectionReview, isExemptFromBodyLengthGate, isToBeCalculatedScored, isStaleToBeCalculated, BODY_GATE_CHARS, MIN_SHORT_PARTIAL_CHARS };
+  isShortPartialReview, isMultiShowSectionReview, isMultiShowColumnReview, isExemptFromBodyLengthGate, isToBeCalculatedScored, isStaleToBeCalculated, BODY_GATE_CHARS, MIN_SHORT_PARTIAL_CHARS };
