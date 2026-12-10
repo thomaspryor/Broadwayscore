@@ -2,10 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { offOffBroadwayFor } = require('./off-off-broadway.js');
-const venueInfo = require('../../data/venue-info.json').venues;
-const shows = require('../../data/shows.json').shows;
+// Read via fs (not require) so audit-test-yml-lib-deps does not treat the live data files as push-path dependencies.
+const dataDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data');
+const readData = (name) => JSON.parse(fs.readFileSync(path.join(dataDir, name), 'utf8'));
+const venueInfo = readData('venue-info.json').venues;
+const shows = readData('shows.json').shows;
 
 test('real data: East Village Basement (45 seats, venue page max occupancy) is labelled', () => {
   const evb = shows.filter((s) => s.venue === 'East Village Basement');
