@@ -31,7 +31,7 @@ test('predicate matches only flagged shows', () => {
 test('the flag is carried to client payloads and the label is rendered', () => {
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '../..', p), 'utf8');
   assert.match(read('src/lib/serialize-show.ts'), /offOffBroadway: show\.offOffBroadway \|\| undefined/);
-  assert.match(read('scripts/lib/generate-market-archive.js'), /offOffBroadwayFor\(show, venueInfo\)/);
+  assert.match(read('scripts/lib/generate-market-archive.js'), /offOffBroadwayFor\(show, venueInfo, venueRooms\)/);
   assert.match(read('src/lib/data-core.ts'), /\.map\(withOffOffBroadway\)/);
   assert.match(read('src/components/show-cards/ShowListCard.tsx'), /show\.offOffBroadway && <OffOffBroadwayPill/);
   assert.match(read("src/components/show-page/ShowHeroRedesign.tsx"), /show\.offOffBroadway \? <OffOffBroadwayPill \/> : <CategoryBadge/);
