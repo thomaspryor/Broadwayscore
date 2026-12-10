@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9125",
   "planId": "c978cb1c-bda2-44c0-ae91-bead30238c13",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-10T11:54:02.942Z",
   "submitter": {
     "name": null,
@@ -51,5 +51,29 @@
         "description": "imitation-of-life-off-broadway-2026/nysr--michael-sommers.json: llmPullQuote"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-10T12:03:25.812Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for imitation-of-life-off-broadway-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "imitation-of-life-off-broadway-2026/thewrap--robert-hofler.json llmPullQuote: \"There’s not a more gorgeous song that, sung in this context, slaps you in the face.\" -> \"They’ve taken “Imitation of Life” and blown it apart to magnificent effect.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "imitation-of-life-off-broadway-2026/nysr--frank-scheck.json llmPullQuote: \"Or it would be, anyway, if Nottage’s book weren’t so unfocused with so many extraneous characters and situations that it loses momentum, especially in the second act.\" -> \"There’s much to recommend about the show, particularly the dynamic performance by Adrienne Warren in the lead role, but it shouldn’t be such heavy lifting.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "imitation-of-life-off-broadway-2026/nysr--michael-sommers.json llmPullQuote: \"Opening Wednesday in a problematic world premiere under the auspices of The Shed, National Black Theatre, and a pack of commercial producers, Imitation of Life is a dud that proves more earnest than entertaining.\" -> \"Imitation of Life is a dud that proves more earnest than entertaining.\""
+    }
+  ],
+  "executedIn": "ci"
 }
