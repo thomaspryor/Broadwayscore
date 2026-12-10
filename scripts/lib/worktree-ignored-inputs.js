@@ -95,6 +95,8 @@ const PREBUILD_OUTPUTS = {
   // A directory (git prints it with the slash): the app's person files, all
   // rebuilt from data-core + the cast manifest (BRO-9111).
   'public/data/people/': 'scripts/generate-people-mobile.js',
+  'public/data/critics/': 'scripts/generate-critics-mobile.js',
+  'public/data/outlets/': 'scripts/generate-critics-mobile.js',
   // Its per-show skip cache: a missing one only costs one full regeneration.
   'data/cache/mobile-show-details/last-hash.json': 'scripts/generate-mobile-show-details.js',
 };
