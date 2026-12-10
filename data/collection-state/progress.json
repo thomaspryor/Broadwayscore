@@ -36,15 +36,20 @@
     "santas-first-christmas-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
     "club-nvrlnd-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
     "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json",
-    "jumpers-off-west-end-2026/timeout-london--unknown.json"
+    "jumpers-off-west-end-2026/timeout-london--unknown.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json"
   ],
   "failed": [
-    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
     "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
     "the-conversation-off-broadway-2026/the-recs--unknown.json",
-    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
-    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
-    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json"
+    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
+    "the-conversation-off-broadway-2026/nytimes--new-york-times-games.json",
+    "the-conversation-off-broadway-2026/theconversation--andrea-hanke.json",
+    "the-conversation-off-broadway-2026/theconversation--derek-wilding.json",
+    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
+    "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -79,7 +84,10 @@
       "ebony-scrooge-off-west-end-2026/whatsonstage--unknown.json",
       "santas-first-christmas-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
       "club-nvrlnd-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
-      "jumpers-off-west-end-2026/timeout-london--unknown.json"
+      "jumpers-off-west-end-2026/timeout-london--unknown.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+      "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json"
     ],
     "amp": [],
     "browserbase": [
@@ -108,13 +116,29 @@
     ]
   },
   "startTime": "2026-12-10T15:21:28.766Z",
-  "lastProcessed": "jumpers-off-west-end-2026/timeout-london--unknown.json",
+  "lastProcessed": "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
   "log": [
     {
       "t": "2026-12-10T15:29:50.414Z",
       "event": "bb-session",
       "session": "905a5c93",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-10T17:10:17.692Z",
+      "event": "bb-session",
+      "session": "ffea96c6",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-10T17:10:18.757Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
+  ],
+  "recoveredAfterFailure": [
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json"
   ]
 }
