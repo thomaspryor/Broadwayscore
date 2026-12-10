@@ -131,7 +131,7 @@ test('a running final drain is still seen when batch chatter buries its start li
   const log = `[url-find-sweep ${t(20 * 3600e3)}] final drain: 6814 prefix queries queued; up to 336h\n`
     + `[url-find-sweep ${t(19 * 3600e3)}] wayback prefix lane: exit 0; wayback-prefix-lane: ran 80, cached 40 (answering 40 review queries), host-refused 0, failed 0 (dropped 0), unblocked 40 review(s), 6000 left; stopped: budget\n`
     + chatter
-    + `[url-find-sweep ${t(600e3)}] pass 1: 404 link searches (403 reviews), 28 clean; est. spend serp>=4332 (before)\n`;
+    + `[url-find-sweep ${t(600e3)}] pass 1: 404 link searches (403 reviews) → Théâtre «✓», 28 clean; est. spend serp>=4332 (before)\n`;
   const file = path.join(logDir, 'gap-url-find-sweep.log');
   fs.writeFileSync(file, log);
   assert.ok(Buffer.byteLength(log) > 9 * 1024 * 1024, 'fixture must exceed the 8MB tail');
@@ -143,6 +143,11 @@ test('a running final drain is still seen when batch chatter buries its start li
   assert.ok(out.notes.some((n) => /final drain in progress \(31[0-9]h left\)/.test(n)), JSON.stringify(out.notes));
   // chunk boundaries: a tiny chunk size keeps exactly the same lines (none split or dropped)
   assert.deepEqual(ownLogLines(file, { chunkBytes: 4093 }), lines);
+  // every chunk edge across the multibyte characters of the newest line: never garbled (bytes are carried, not text)
+  const tailFile = path.join(logDir, 'tail.log'); const last = lines[2];
+  fs.writeFileSync(tailFile, `  [s0] chatter\n${last}\n`);
+  for (let c = 1; c <= Buffer.byteLength(last) + 16; c++) assert.deepEqual(ownLogLines(tailFile, { chunkBytes: c }), [last], `chunkBytes ${c}`);
+  assert.match(last, /→ Théâtre «✓»/);
   // a scan floor that cuts the oldest line keeps only the whole lines after it
   const cut = ownLogLines(file, { maxBytes: Buffer.byteLength(log) - 20 });
   assert.equal(cut.length, 2, JSON.stringify(cut.map((l) => l.slice(0, 60))));

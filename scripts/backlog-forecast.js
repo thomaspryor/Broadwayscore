@@ -63,18 +63,23 @@ function ownLogLines(file, { maxBytes = SWEEP_SCAN_BYTES, chunkBytes = TAIL_BYTE
     const size = fs.fstatSync(fd).size;
     const floor = Math.max(0, size - maxBytes);
     let end = size;
-    let carry = '';
+    let carry = Buffer.alloc(0); // bytes, not text: a UTF-8 character split across chunks must not be garbled
     while (end > floor) {
       const start = Math.max(floor, end - chunkBytes);
       const buf = Buffer.alloc(end - start);
       fs.readSync(fd, buf, 0, buf.length, start);
-      const parts = (buf.toString('utf8') + carry).split('\n');
-      const first = parts.shift(); // may start mid-line: finished by the next (earlier) chunk, or whole at byte 0
-      carry = start > floor || start === 0 ? first : ''; // cut by the scan floor: dropped
+      const all = Buffer.concat([buf, carry]);
+      const nl = all.indexOf(10);
+      // The bytes before the first newline may start mid-line: finished by the next (earlier) chunk, whole at byte 0,
+      // or cut by the scan floor and dropped.
+      const head = nl < 0 ? all : all.subarray(0, nl);
+      carry = start > floor || start === 0 ? Buffer.from(head) : Buffer.alloc(0);
+      const parts = nl < 0 ? [] : all.subarray(nl + 1).toString('utf8').split('\n');
       for (let i = parts.length - 1; i >= 0; i--) if (own.test(parts[i])) kept.push(parts[i]);
       end = start;
     }
-    if (carry && own.test(carry)) kept.push(carry);
+    const firstLine = carry.toString('utf8');
+    if (firstLine && own.test(firstLine)) kept.push(firstLine);
   } catch { /* missing or unreadable: no lines */ } finally { if (fd !== undefined) try { fs.closeSync(fd); } catch { /* closed */ } }
   return kept.reverse();
 }
