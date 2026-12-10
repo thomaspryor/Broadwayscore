@@ -2,39 +2,27 @@
   "openai": {
     "model": "gpt-5.6-luna",
     "answers": {
-      "2a3c0a316aa8f5ec7c02": {
-        "text": "[{\"id\":\"whatsonstage--sarah-crompton.json\",\"score\":100,\"warmthRank\":1},{\"id\":\"telegraph--claire-allfree.json\",\"score\":98,\"warmthRank\":2},{\"id\":\"broadwayworld--debbie-gilpin.json\",\"score\":97,\"warmthRank\":3},{\"id\":\"observer--susannah-clapp.json\",\"score\":96,\"warmthRank\":4},{\"id\":\"theatre-weekly--greg-stewart.json\",\"score\":95,\"warmthRank\":5},{\"id\":\"musical-theatre-review--ian-bowkett.json\",\"score\":94,\"warmthRank\":6}]",
-        "at": "2026-12-10T01:10:15.850Z"
-      },
-      "c14538ec43c49ea436db": {
-        "text": "[{\"id\":\"musicaltheatremusings--sarah-mcpartlan.json\",\"score\":86,\"warmthRank\":1},{\"id\":\"the-spy-in-the-stalls--hannah-bothelton.json\",\"score\":82,\"warmthRank\":2}]",
-        "at": "2026-12-10T01:10:15.850Z"
+      "9e556e557796deb8e769": {
+        "text": "[{\"id\":\"adventuresintheatreland--oviya-thirumalai.json\",\"score\":98,\"warmthRank\":1},{\"id\":\"the-recs--erin-muldoon.json\",\"score\":96,\"warmthRank\":2},{\"id\":\"londonlivinglarge--unknown.json\",\"score\":92,\"warmthRank\":3}]",
+        "at": "2026-12-10T06:32:38.813Z"
       }
     }
   },
   "gemini": {
     "model": "gemini-3.5-flash-lite",
     "answers": {
-      "2a3c0a316aa8f5ec7c02": {
-        "text": "[{\"id\":\"broadwayworld--debbie-gilpin.json\",\"score\":93,\"warmthRank\":6},{\"id\":\"musical-theatre-review--ian-bowkett.json\",\"score\":95,\"warmthRank\":4},{\"id\":\"observer--susannah-clapp.json\",\"score\":92,\"warmthRank\":5},{\"id\":\"telegraph--claire-allfree.json\",\"score\":98,\"warmthRank\":2},{\"id\":\"theatre-weekly--greg-stewart.json\",\"score\":96,\"warmthRank\":3},{\"id\":\"whatsonstage--sarah-crompton.json\",\"score\":100,\"warmthRank\":1}]",
-        "at": "2026-12-10T01:10:18.183Z"
-      },
-      "c14538ec43c49ea436db": {
-        "text": "[{\"id\":\"musicaltheatremusings--sarah-mcpartlan.json\",\"score\":79,\"warmthRank\":1},{\"id\":\"the-spy-in-the-stalls--hannah-bothelton.json\",\"score\":76,\"warmthRank\":2}]",
-        "at": "2026-12-10T01:10:18.183Z"
+      "9e556e557796deb8e769": {
+        "text": "[{\"id\":\"adventuresintheatreland--oviya-thirumalai.json\",\"score\":93,\"warmthRank\":3},{\"id\":\"londonlivinglarge--unknown.json\",\"score\":92,\"warmthRank\":4},{\"id\":\"the-recs--erin-muldoon.json\",\"score\":95,\"warmthRank\":1}]",
+        "at": "2026-12-10T06:31:41.201Z"
       }
     }
   },
   "claude": {
     "model": "claude-sonnet-4-6",
     "answers": {
-      "2a3c0a316aa8f5ec7c02": {
-        "text": "[{\"id\":\"whatsonstage--sarah-crompton.json\",\"score\":100,\"warmthRank\":1},{\"id\":\"telegraph--claire-allfree.json\",\"score\":98,\"warmthRank\":2},{\"id\":\"observer--susannah-clapp.json\",\"score\":96,\"warmthRank\":3},{\"id\":\"theatre-weekly--greg-stewart.json\",\"score\":95,\"warmthRank\":4},{\"id\":\"broadwayworld--debbie-gilpin.json\",\"score\":93,\"warmthRank\":5},{\"id\":\"musical-theatre-review--ian-bowkett.json\",\"score\":91,\"warmthRank\":6}]",
-        "at": "2026-12-10T01:08:14.672Z"
-      },
-      "c14538ec43c49ea436db": {
-        "text": "[{\"id\":\"musicaltheatremusings--sarah-mcpartlan.json\",\"score\":86,\"warmthRank\":1},{\"id\":\"the-spy-in-the-stalls--hannah-bothelton.json\",\"score\":79,\"warmthRank\":2}]",
-        "at": "2026-12-10T01:08:14.672Z"
+      "9e556e557796deb8e769": {
+        "text": "[{\"id\":\"the-recs--erin-muldoon.json\",\"score\":97,\"warmthRank\":1},{\"id\":\"adventuresintheatreland--oviya-thirumalai.json\",\"score\":95,\"warmthRank\":2},{\"id\":\"londonlivinglarge--unknown.json\",\"score\":92,\"warmthRank\":3}]",
+        "at": "2026-12-10T06:31:38.151Z"
       }
     }
   }
