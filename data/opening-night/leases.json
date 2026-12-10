@@ -1,19 +1,5 @@
 {
   "leases": {
-    "galileo-2026|2026-12-06": {
-      "holder": "watchdog:47754150734",
-      "acquiredAt": "2026-12-07T06:20:06.050Z",
-      "heartbeatAt": "2026-12-07T06:20:10.856Z",
-      "expiresAt": "2026-12-10T06:20:06.050Z",
-      "dispatched": true
-    },
-    "galileo-2026~pnw-sweep-sw1|2026-12-06": {
-      "holder": "sweep-galileo-2026-2026-12-06-sw1",
-      "acquiredAt": "2026-12-07T07:15:05.914Z",
-      "heartbeatAt": "2026-12-07T07:15:10.393Z",
-      "expiresAt": "2026-12-10T07:15:05.914Z",
-      "dispatched": true
-    },
     "maria-stuarda-off-broadway-2026~pnw-sweep-sw1|2026-12-06": {
       "holder": "sweep-maria-stuarda-off-broadway-2026-2026-12-06-sw1",
       "acquiredAt": "2026-12-07T07:15:15.917Z",
@@ -195,6 +181,13 @@
       "heartbeatAt": "2026-12-10T03:15:10.367Z",
       "expiresAt": "2026-12-13T03:15:05.966Z",
       "dispatched": true
+    },
+    "imitation-of-life-off-broadway-2026~pnw-sweep-sw1|2026-12-09": {
+      "holder": "sweep-imitation-of-life-off-broadway-2026-2026-12-09-sw1",
+      "acquiredAt": "2026-12-10T07:15:10.077Z",
+      "heartbeatAt": "2026-12-10T07:15:10.077Z",
+      "expiresAt": "2026-12-13T07:15:10.077Z",
+      "dispatched": false
     }
   }
 }
