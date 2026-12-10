@@ -1,85 +1,5 @@
 [
   {
-    "startedAt": "2026-12-08T23:00:31.287Z",
-    "completedAt": "2026-12-08T23:00:31.289Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "48176174390",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-07T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-08T22:59:50.532Z",
-    "completedAt": "2026-12-08T22:59:55.690Z",
-    "totalReviews": 17,
-    "processed": 1,
-    "skipped": 16,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 6506,
-      "output": 344,
-      "cacheRead": 0,
-      "cacheWrite": 3762,
-      "total": 15733
-    },
-    "costUsd": 0.025132,
-    "runId": "48178243168",
-    "source": "index",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-07T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-08T23:04:52.492Z",
-    "completedAt": "2026-12-08T23:04:57.077Z",
-    "totalReviews": 2,
-    "processed": 2,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 6550,
-      "output": 501,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 7051
-    },
-    "costUsd": 0.0117668,
-    "runId": "48178243168",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-07T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-08T23:32:13.943Z",
-    "completedAt": "2026-12-08T23:32:14.023Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "48183483741",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-07T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-08T23:35:51.372Z",
     "completedAt": "2026-12-08T23:35:51.377Z",
     "totalReviews": 0,
@@ -605844,6 +605764,78 @@
     },
     "costUsd": 0,
     "runId": "48635210392",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-10T20:02:45.202Z",
+    "completedAt": "2026-12-10T20:05:41.947Z",
+    "totalReviews": 88400,
+    "processed": 6,
+    "skipped": 88392,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 38525,
+      "output": 2112,
+      "cacheRead": 18990,
+      "cacheWrite": 7569,
+      "total": 100028
+    },
+    "costUsd": 0.06410067500000001,
+    "runId": "48634599399",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-10T20:08:24.261Z",
+    "completedAt": "2026-12-10T20:12:22.345Z",
+    "totalReviews": 88400,
+    "processed": 39,
+    "skipped": 88356,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 224334,
+      "output": 13308,
+      "cacheRead": 121687,
+      "cacheWrite": 41447,
+      "total": 596861
+    },
+    "costUsd": 0.28957685,
+    "runId": "48634599399",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-09T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-10T20:13:31.943Z",
+    "completedAt": "2026-12-10T20:17:04.617Z",
+    "totalReviews": 27,
+    "processed": 27,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 74767,
+      "output": 6423,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 81190
+    },
+    "costUsd": 0.07030884999999999,
+    "runId": "48634599399",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-09T00:00:00.000Z"
