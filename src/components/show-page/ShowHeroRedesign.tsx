@@ -46,6 +46,7 @@ import {
   StatusBadge,
   ReviewsSyncingBadge,
   CategoryBadge,
+  OffOffBroadwayPill,
   getScoreTier,
 } from '@/components/show-cards';
 import MiniStars from '@/components/user/Stars';
@@ -657,6 +658,7 @@ function Inner({
             {show.isRevival && <ProductionPill isRevival />}
             {show.limitedRun && <LimitedRunBadge />}
             <CategoryBadge category={show.category} isOpera={isOperaShow(show)} />
+            {show.offOffBroadway && <OffOffBroadwayPill />}
             <StatusBadge status={show.status} />
           </div>
           <h1 className="text-2xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">

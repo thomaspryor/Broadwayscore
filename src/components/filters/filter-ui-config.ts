@@ -25,6 +25,7 @@ import {
   SCORE_TIER_CRITICAL_MISS,
   TICKETS_LOTTERY,
   TICKETS_RUSH,
+  VENUE_OFF_OFF_BROADWAY,
   GENRE_COMEDY,
   GENRE_DRAMA,
   FORMAT_JUKEBOX,
@@ -58,6 +59,8 @@ export interface MultiGroupConfig {
   paramKey: string;
   label: string;
   options: FilterOption[];
+  /** Offered only on this market's page (show category); other pages never render the group. */
+  onlyCategory?: string;
 }
 
 export interface SingleOption {
@@ -151,7 +154,22 @@ export const FILTER_GROUPS: MultiGroupConfig[] = [
       { id: 'rush', label: 'Has rush', predicate: TICKETS_RUSH },
     ],
   },
+  {
+    // BRO-9115: a label filter on the Off-Broadway page, not a separate grouping.
+    kind: 'multi',
+    paramKey: 'venue_size',
+    label: 'Venue size',
+    onlyCategory: 'off-broadway',
+    options: [
+      { id: 'off-off-broadway', label: 'Off-Off-Broadway (under 100 seats)', predicate: VENUE_OFF_OFF_BROADWAY },
+    ],
+  },
 ];
+
+/** The groups a page offers: groups scoped to another market (onlyCategory) are left out. */
+export function groupsForCategory(groups: MultiGroupConfig[], category?: string): MultiGroupConfig[] {
+  return groups.filter((g) => !g.onlyCategory || g.onlyCategory === category);
+}
 
 // ─────────────── Single-select groups (mirror inline ToggleBars) ───────────────
 

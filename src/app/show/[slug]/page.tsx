@@ -49,7 +49,7 @@ import ShowFollowBanner from '@/components/ShowFollowBanner';
 import ShowPageBelowFoldLoader from '@/components/show-page/ShowPageBelowFoldLoader';
 import { getVideoReviews } from '@/lib/data-video-reviews';
 import { showsMarketBadge } from '../../../../scripts/lib/market-badge';
-import { StatusBadge, ReviewsSyncingBadge, FormatPill, ProductionPill, CategoryBadge, ScoreBadge, getScoreTier, getScoreTextColorClass, ScoreBreakdownBar } from '@/components/show-cards';
+import { StatusBadge, ReviewsSyncingBadge, FormatPill, ProductionPill, CategoryBadge, OffOffBroadwayPill, ScoreBadge, getScoreTier, getScoreTextColorClass, ScoreBreakdownBar } from '@/components/show-cards';
 import { reviewsRemainingForScore } from '@/config/score-buckets';
 import { computeShowTBD } from '@/lib/show-score-tbd';
 import { selectHotShows } from '../../../../scripts/lib/live-score/core';
@@ -681,6 +681,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
               {/* Pills row — desktop only (mobile pills moved below poster) */}
               <div className="hidden sm:flex flex-wrap items-center gap-1.5 mb-2" data-testid="show-pills-row">
                 <CategoryBadge category={show.category} isOpera={isOpera} />
+                {show.offOffBroadway && <OffOffBroadwayPill />}
                 <FormatPill type={show.type} />
                 <ProductionPill isRevival={show.isRevival === true} />
                 {show.limitedRun && <LimitedRunBadge />}

@@ -274,6 +274,9 @@ export interface ComputedShow {
   status: string;
   type: string;
   category?: string;  // 'broadway', 'off-broadway', 'west-end', etc — required at data-entry (validate-data.js); a missing value is treated as neither Broadway nor Off-Broadway, see data-core.ts isBroadwayShow()
+  /** BRO-9115: Off-Broadway show in a venue with a verified capacity under 100 seats (display label only). */
+  offOffBroadway?: boolean;
+  venueSeats?: number;
   genre?: string;     // performance type beyond play/musical: dance/magic/comedy/cabaret/concert/circus (see src/lib/genre.ts)
   runtime: string;
   intermissions?: number;

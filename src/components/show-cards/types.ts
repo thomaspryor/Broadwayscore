@@ -41,6 +41,7 @@ export interface ShowCardShow {
   audienceGrade: AudienceGrade | null;
   category?: string; // undefined for legacy Broadway shows — defaults to 'broadway'
   genre?: string; // dance/magic/comedy/cabaret/concert/circus — drives GenrePill + OWE routing (see src/lib/genre.ts)
+  offOffBroadway?: boolean; // BRO-9115: Off-Broadway show in a <100-seat venue; renders the "Off-Off-Broadway" label
   subtitle?: string; // e.g. "$10 lottery" — shown below title on shelf cards
   subtitleColor?: string; // Tailwind text color class (default: emerald-400)
   tags?: string[];

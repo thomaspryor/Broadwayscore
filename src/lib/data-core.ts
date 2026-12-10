@@ -64,6 +64,7 @@ import venueInfoData from '../../data/venue-info.json';
 import venueAccessData from '../../data/venue-access.json';
 import { accessibilityFor, sourcedAccessTips } from '../../scripts/lib/venue-access-display';
 import { getTheaterAddress } from '../../scripts/lib/venue-addresses';
+import { offOffBroadwayFor } from '../../scripts/lib/off-off-broadway';
 import { displaysCriticScore } from './critic-score-display';
 import { getShowYear } from './date-utils';
 
@@ -114,6 +115,17 @@ export function withVerifiedVenueAddress<T extends { category?: string; venue?: 
   return !show.theaterAddress || addressInOtherCity(show.category, show.theaterAddress)
     ? { ...show, theaterAddress: verified }
     : show;
+}
+
+/**
+ * Off-Off-Broadway label (BRO-9115): an Off-Broadway show in a venue with a verified capacity
+ * under 100 seats gets `offOffBroadway` + `venueSeats`. Display only; category, scoring and counts
+ * are untouched. The rule lives in scripts/lib/off-off-broadway.js. Every computeOneShow result
+ * that reaches a page goes through this (build and show-refresh slice alike, render parity).
+ */
+export function withOffOffBroadway<T extends { category?: string; venue?: string | null }>(show: T): T & { offOffBroadway?: boolean; venueSeats?: number } {
+  const hit = offOffBroadwayFor(show, VENUE_INFO);
+  return hit ? { ...show, offOffBroadway: true, venueSeats: hit.seats } : show;
 }
 
 // Type the imported data
@@ -191,6 +203,7 @@ export function getAllShows(): ComputedShow[] {
       blogReviews: blogReviewsByShowId.get(show.id) || [],
     }))
     .map(withVerifiedVenueAddress)
+    .map(withOffOffBroadway)
     .map(show => withTodayTixTicketLinks(show));
 
   return computedShowsCache;

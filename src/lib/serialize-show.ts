@@ -34,6 +34,7 @@ export function serializeShowForClient(
     criticScore?: { score?: number; reviewCount?: number; tier1Count?: number; tier2Count?: number } | null;
     category?: string;
     genre?: string;
+    offOffBroadway?: boolean;
     tags?: string[];
     ageRecommendation?: string | null;
     creativeTeam?: Array<{ name: string; role: string }>;
@@ -88,6 +89,7 @@ export function serializeShowForClient(
       : (hasAudience ? getAudienceGrade(buzz!.combinedScore) : null),
     category: overrides?.category ?? show.category,
     genre: show.genre,
+    offOffBroadway: show.offOffBroadway || undefined,
     tags: show.tags,
     ageRecommendation: show.ageRecommendation ?? undefined,
     creativeTeam: overrides?.slim ? undefined : show.creativeTeam,

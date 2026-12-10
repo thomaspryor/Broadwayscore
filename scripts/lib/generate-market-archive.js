@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const { computeCriticScore: _computeRaw } = require('./compute-critic-score');
 const { loadReviewsWithBlog } = require('./load-reviews-with-blog');
+const { offOffBroadwayFor } = require('./off-off-broadway');
 
 const dataDir = path.join(__dirname, '../../data');
 const outputDir = path.join(__dirname, '../../public/data');
@@ -77,12 +78,19 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
   let reviews = [];
   let outletRegistry = {};
   let audienceBuzz = {};
+  let venueInfo = {};
 
   try {
     const showsData = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf-8'));
     shows = require('./show-row-guard').partitionShowRows(showsData.shows || []).valid;
   } catch (err) {
     console.warn(`⚠ shows.json not found — generating empty ${outputFilename}`);
+  }
+
+  try {
+    venueInfo = JSON.parse(fs.readFileSync(path.join(dataDir, 'venue-info.json'), 'utf-8')).venues || {};
+  } catch (err) {
+    console.warn('⚠ venue-info.json not found — no Off-Off-Broadway labels in the archive');
   }
 
   reviews = loadReviewsWithBlog();
@@ -173,6 +181,8 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     // it makes a genre-routed closed show render the wrong "musical"/"play"
     // badge in search results instead of its actual genre.
     if (show.genre) entry.genre = show.genre;
+    // Off-Off-Broadway label + panel filter (BRO-9115): same rule data-core applies to active shows.
+    if (offOffBroadwayFor(show, venueInfo)) entry.offOffBroadway = true;
     if (show.tags?.length > 0) entry.tags = show.tags;
     if (show.creativeTeam?.length > 0) entry.creativeTeam = show.creativeTeam;
     if (show.images) entry.images = show.images;
