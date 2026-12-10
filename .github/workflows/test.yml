@@ -740,6 +740,7 @@ on:
       - 'scripts/check-image-aspect.js'
       - 'scripts/lint-design-tokens.js'
       - 'scripts/lint-font-floor.js'
+      - 'scripts/audit-trapped-popovers.js'
       - 'scripts/test-email-broadcast.js'
       - 'scripts/test-poller-rebuild-memo-restore.test.js'
       - 'scripts/test-url-wipe-hold.js' # BRO-7304
@@ -4845,6 +4846,12 @@ jobs:
         # Advisory first per CLAUDE.md section 19; always exits 0.
         continue-on-error: true
         run: node scripts/lint-font-floor.js
+      - name: Dropdowns carry data-popover (advisory)
+        # BRO-9113: .card sets contain: layout, so a menu inside a card paints
+        # under the next card unless globals.css lifts it via data-popover.
+        # Advisory first per CLAUDE.md section 19.
+        continue-on-error: true
+        run: node scripts/audit-trapped-popovers.js --self-test && node scripts/audit-trapped-popovers.js
       - name: Check brand-tokens.json ↔ tailwind.config.ts sync
         # public/brand-tokens.json feeds Claude Design, Figma, Canva, email
         # templates, and the brand kit — tailwind.config.ts feeds the running

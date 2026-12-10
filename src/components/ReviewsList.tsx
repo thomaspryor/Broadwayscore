@@ -279,6 +279,7 @@ function TierChip({ tier, isTopCritic, criticName, london }: { tier: OutletTier;
         <span
           ref={popRef}
           id={popId}
+          data-popover
           className={`absolute ${above ? 'bottom-full pb-2' : 'top-full pt-2'} -left-3 z-30 w-72 max-w-[calc(100vw-32px)]`}
           style={{ transform: shift ? `translateX(${shift}px)` : undefined }}
         >
