@@ -34,7 +34,7 @@ import { getOutletSlugById, getCriticSlugByName } from '@/lib/data-reviews';
 import { getOutletBadge } from '@/config/outlet-logos';
 import { getBlogReviewByShowSlug } from '@/lib/data-reviews-blog';
 import { featureFlags } from '@/config/feature-flags';
-import { generateShowSchema, generateBreadcrumbSchema, generateShowFAQSchema, getShowFAQs, BASE_URL } from '@/lib/seo';
+import { generateShowSchema, generateBreadcrumbSchema, generateShowFAQSchema, getShowFAQs, getShowFAQExtras, BASE_URL } from '@/lib/seo';
 import { isLondonMarket } from '@/lib/venue-classification';
 import { getCurrencySymbol, getRegionalCityLabel, getRegionalTitleCity, getTierMarket, isAuRegionalShow, isUkRegionalShow, londonTitleNeedsSuffix } from '@/lib/market-utils';
 import { isOperaShow, getOperaHouseSuffix, getOperaMarketLabel } from '@/lib/show-market';
@@ -553,13 +553,13 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
     : 0;
   const criticsTakeMode = getCriticsTakeDisplayMode(!!consensus, !!show.criticScore, reviewCount, !!show.synopsis);
   const sentiment = score ? getSentimentLabel(score, getTierMarket(show)) : null;
-  const hasAudience = !showTBD && audienceBuzz != null && audienceBuzz.combinedScore != null && hasEnoughAudienceReviews(audienceBuzz);
-  const audienceGrade = hasAudience ? getAudienceGrade(audienceBuzz!.combinedScore!) : null;
   // One set of FAQ inputs for both the visible FAQ and its FAQPage JSON-LD
   // (must stay 1:1). Audience only when the audience tile shows; lottery/rush
   // only when the discount card can show (its own gate is open/previews).
+  const faqExtras = getShowFAQExtras(showTBD, audienceBuzz, lotteryRush);
+  const hasAudience = faqExtras.audience != null;
+  const audienceGrade = hasAudience ? getAudienceGrade(audienceBuzz!.combinedScore!) : null;
   const faqTour = isTour ? getTourNowNextForShow(show) : null;
-  const faqExtras = { audience: hasAudience ? audienceBuzz : null, lotteryRush: lotteryRush ?? null };
   const faqSchema = generateShowFAQSchema(show, consensus?.text ?? null, faqTour, faqExtras);
   // Combine schemas, filtering out null FAQ schema
   const schemas = [showSchema, breadcrumbSchema, faqSchema].filter(Boolean);

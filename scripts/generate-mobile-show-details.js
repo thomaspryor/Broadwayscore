@@ -44,7 +44,18 @@ const outputDir = path.join(__dirname, '../public/data/shows');
 // v3 (card parity): added `aw` (award score/tier/Pulitzer/other ceremonies),
 //   `vs.sum`, `acc`, `tlk`; vr thumbnails absolutized + numeric scores
 //   v4 (BRO-8075): added `sn` (publishable seat notes, compact Where to Sit card)
-const DETAIL_SCHEMA_VERSION = 4;
+//   v5 (BRO-9111): added `fq` (show-page FAQ), `cu` (Cast Updates card),
+//   `lr.sl` (special lottery). fq/cu come from src/lib/mobile-show-extras.ts.
+const DETAIL_SCHEMA_VERSION = 5;
+
+// FAQ + Cast Updates are computed by the website's own TypeScript (the show
+// page's getShowFAQs / CastUpdatesCard rules), loaded through tsx on first use
+// so a fully cached run never pays the ~3s data-core load.
+let mobileExtras = null;
+function getMobileExtras() {
+  if (!mobileExtras) mobileExtras = require('tsx/cjs/api').require('../src/lib/mobile-show-extras.ts', __filename);
+  return mobileExtras;
+}
 
 // ===========================================
 // HASH-GATE (two-layer, per-show)
@@ -87,6 +98,13 @@ const GLOBAL_INPUT_FILES = [
   'data/score-gate-overrides.json', // per-show minReviews overrides change cs for that show (BRO-7750)
   'src/config/outlet-tiers.json',       // authoritative tier resolution for every outlet
   'data/image-sources.json',            // recorded hero source, checked against rejectedImageUrls
+  // fq/cu logic (BRO-9111): the TS modules mobile-show-extras.ts runs.
+  'src/lib/mobile-show-extras.ts',
+  'src/lib/seo.ts',
+  'src/lib/cast-updates-display.ts',
+  'src/lib/data-cast.ts',
+  'src/lib/cast-changes-filters.ts',
+  'data/tour-schedules.json',           // tour FAQ "where is it playing now"
 ];
 
 function hashFileIfExists(hash, relPath) {
@@ -139,6 +157,11 @@ function computePerShowHash(show, globalHash, ctx) {
   hash.update(JSON.stringify(ctx.theaterMeta[show.venue] ?? null));
   hash.update(JSON.stringify(ctx.videoReviewsByShow[show.id] ?? null));
   hash.update(JSON.stringify(ctx.coverageVerdictByShow[show.id] ?? null));
+  // Cast Updates (BRO-9111): the public filter drops past events by date, so a
+  // show with cast changes also re-generates once a day.
+  const castChanges = ctx.castChangesByShow[show.id];
+  hash.update(JSON.stringify(castChanges ?? null));
+  if (castChanges) hash.update(`today=${new Date().toISOString().slice(0, 10)}`);
   // Cast file: hash content if present, label if absent — keeps "no cast"
   // distinguishable from "empty cast file."
   const castFile = path.join(dataDir, 'cast', `${show.id}.json`);
@@ -424,6 +447,15 @@ try {
   console.warn('⚠ show-review-gap.json not found — cov field will be skipped');
 }
 
+// Cast changes (BRO-9111) — only for the per-show hash; `cu` itself comes
+// from the website's getCastChanges via mobile-show-extras.ts.
+let castChangesByShow = {};
+try {
+  castChangesByShow = JSON.parse(fs.readFileSync(path.join(dataDir, 'cast-changes.json'), 'utf-8')).shows || {};
+} catch (err) {
+  console.warn('⚠ cast-changes.json not found');
+}
+
 // ===========================================
 // INDEX DATA
 // ===========================================
@@ -486,7 +518,7 @@ if (SHOW_ARG) {
 const HASH_CTX = {
   reviewsByShow, audienceBuzz, showScoreUrls, tonyByShow, awardsShows, criticConsensus,
   showSchedules, grossesData, lotteryRush, theaterMeta, videoReviewsByShow,
-  coverageVerdictByShow,
+  coverageVerdictByShow, castChangesByShow,
 };
 
 // Always compute globalHash — needed both for skip decisions AND for writing
@@ -773,6 +805,8 @@ for (const show of visibleShows) {
     if (lr.digitalRush) obj.dr = pick(lr.digitalRush);
     if (lr.studentRush) obj.sr = pick(lr.studentRush);
     if (lr.standingRoom) obj.so = pick(lr.standingRoom);
+    // Special lottery (BRO-9111): its own program name ("HipTix", "LincTix").
+    if (lr.specialLottery) obj.sl = { ...pick(lr.specialLottery), nm: lr.specialLottery.name ?? null };
     if (Object.keys(obj).length > 0) detail.lr = obj;
   }
 
@@ -894,6 +928,14 @@ for (const show of visibleShows) {
       }
     }
   } catch { /* skip if cast file is malformed */ }
+
+  // FAQ + Cast Updates (BRO-9111): the show page's own sections, computed by
+  // the website's code (src/lib/mobile-show-extras.ts).
+  const extras = getMobileExtras();
+  const fq = extras.mobileShowFAQs(show.id);
+  if (fq.length > 0) detail.fq = fq;
+  const cu = extras.mobileCastUpdates(show.id, show.status);
+  if (cu) detail.cu = cu;
 
   // Coverage Verdict (task #906) — compact public summary only, see loader above.
   const cov = publicCoverageVerdict(coverageVerdictByShow[show.id], detail.rv, { showId: show.id });
