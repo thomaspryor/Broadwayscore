@@ -79,7 +79,7 @@ const {
   combinedColumnQuoteLacksOwnShow, quoteFromOtherShowPassage, hasBodyFurniture,
 } = require('./lib/pull-quote-guards');
 const { isTrailerOnlyTruncation, isKnownTrailerComplete, trailerSafeBody, PAYWALL_PROMPT_TAIL_RE } = require('./lib/trailer-signatures');
-const { emitStage, readTrackedShowIds, selectTerminalShowIds, createExcludedStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
+const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
 const emitExcludedStage = createExcludedStageEmitter();
 let _heldTrackedShows = null; // lazy: readTrackedShowIds() once per run, only if a held show is seen
 const { buildMultiProdDirectorGuard, inheritPriorRunReviews, findPriorRunSiblings, supersededPriorRunReviews, preWindowExemptPriorRuns } = require('./lib/prior-run-sibling');
@@ -8290,7 +8290,11 @@ if (stats.suspectedLateReviews && stats.suspectedLateReviews.length > 0) {
 // treated as a per-show terminal by any consumer.
 try {
   const showCounts = allReviews.reduce((acc, r) => { acc[r.showId] = (acc[r.showId] || 0) + 1; return acc; }, {});
-  const tracked = readTrackedShowIds();
+  // BRO-7661: only shows with an event newer than their last 'rebuilt' need a new
+  // terminal (the first one after an event is all any consumer reads). Emitting
+  // for every tracked show every run was 97% of the log and rotated review history
+  // away in ~3 days. Falls back to the tracked set if the log is unreadable.
+  const tracked = readPendingTerminalShowIds() || readTrackedShowIds();
   // The which-shows decision lives in the lib so it is unit-tested (rule 15) —
   // inline, an inverted condition here would either flood the log again or
   // emit terminals for nobody, and no test would fail.

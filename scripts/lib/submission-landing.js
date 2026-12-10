@@ -59,7 +59,7 @@ function checkSubmissionLanded({ showId, url, reviews, reviewTextsDir, show }) {
     return { landed: false, pendingScore: true, reason: 'page could not be read yet; queued for automatic retry', file: file.path };
   }
   const why = explainExclusion(file.data, show, file.path);
-  if (why) return { landed: false, reason: why, file: file.path };
+  if (why) return { landed: false, reason: describeExclusion(why, file.data), file: file.path };
   // BRO-4141: an unscored review is left out of the rebuild and goes live when
   // the llm-ensemble-score cron scores it. That is a wait, not a failure: all
   // 11 "not on the site" owner emails of 9/23-9/24 were this case.
@@ -74,6 +74,19 @@ function checkSubmissionLanded({ showId, url, reviews, reviewTextsDir, show }) {
     return { landed: false, reason: `unscored and the scorer will skip it (${skip})`, file: file.path };
   }
   return { landed: false, reason: 'excluded during rebuild (date or duplicate check)', file: file.path };
+}
+
+// BRO-9107: explainExclusion returns the flag NAME ('rejectionReason',
+// 'wrongShow'), so issue #1235's submitter and the dispatched card read
+// "(`rejectionReason`)" with no idea why. Append the flag's own value, or its
+// sibling <flag>Reason, but only when it is a short code ('not_a_review'):
+// this text lands in a PUBLIC issue comment, and free-text reasons can be LLM
+// rationale quoting copyrighted review text.
+const REASON_CODE = /^[A-Za-z0-9_.-]{1,60}$/;
+function describeExclusion(why, data) {
+  const pick = (v) => (typeof v === 'string' && REASON_CODE.test(v.trim()) ? v.trim() : null);
+  const detail = pick(data && data[why]) || pick(data && data[`${why}Reason`]);
+  return detail && detail !== why ? `${why}: ${detail}` : why;
 }
 
 function isScored(data) {

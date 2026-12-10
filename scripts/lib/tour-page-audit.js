@@ -651,7 +651,10 @@ function checkCityPage({ url, page, expected, tours, schedules, tickets, todays,
   if (inSitemap && noindex) err('city-sitemap-noindex', 'in sitemap but noindex');
   if (expected.indexed && !inSitemap) err('city-missing-from-sitemap', 'indexed city page not in sitemap');
   if (!expected.indexed && inSitemap) err('city-noindex-in-sitemap', 'noindex city page is in sitemap');
-  if (!page.h1.includes(expected.city.replace(/,\s*[A-Z]{2}$/, ''))) err('city-h1', `h1 "${page.h1}" does not name ${expected.city}`);
+  // A launched hub page's h1 is "<hub.short> Theater" (src/app/tours/[city]/page.tsx), so accept the hub's short/name too.
+  const h1Names = [expected.city.replace(/,\s*[A-Z]{2}$/, '')];
+  if (expected.hub) h1Names.push(expected.hub.short, expected.hub.name);
+  if (!h1Names.filter(Boolean).some(n => page.h1.includes(n))) err('city-h1', `h1 "${page.h1}" does not name ${expected.city}`);
   if (!page.rows.length) err('city-empty', 'no tour rows');
 
   for (const r of page.rows) {

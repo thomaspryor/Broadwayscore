@@ -1027,7 +1027,7 @@
       "resolvedAt": "2026-10-13T16:45:36.950Z"
     },
     "bd-circuit-breaker-web_unlocker2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Bright Data daily breaker keeps tripping: web_unlocker2 (9 of last 14 days)",
@@ -1040,7 +1040,8 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 60,
-      "sweptTracker": "BRO-8817"
+      "sweptTracker": "BRO-8817",
+      "resolvedAt": "2026-12-10T03:36:43.242Z"
     },
     "bd-circuit-breaker-serp_api1": {
       "status": "resolved",
@@ -14672,18 +14673,17 @@
       "resolvedAt": "2026-10-10T18:20:59.411Z"
     },
     "arm-yield:workflow:collect-we-ob-reviews": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Collect WE/OB Reviews has stopped updating (3 days)",
       "firstSeen": "2026-10-10T17:24:32.977Z",
-      "incidentOpenedAt": "2026-11-10T19:53:42.824Z",
-      "lastSeen": "2026-11-10T19:53:42.824Z",
-      "lastNotifiedAt": "2026-11-10T19:53:42.824Z",
-      "lastSurfacedAt": "2026-11-10T19:53:42.824Z",
-      "notifyCount": 2,
+      "incidentOpenedAt": "2026-12-10T03:24:09.844Z",
+      "lastSeen": "2026-12-10T03:24:09.844Z",
+      "lastNotifiedAt": "2026-12-10T03:24:09.844Z",
+      "lastSurfacedAt": "2026-12-10T03:24:09.844Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-11-11T19:45:45.724Z"
+      "linearIdentifier": null
     },
     "land:land/bro-4985-box-office-data": {
       "status": "resolved",
@@ -56754,13 +56754,13 @@
       "title": "Placeholder synopsis on Mexodus",
       "firstSeen": "2026-12-08T01:07:40.524Z",
       "incidentOpenedAt": "2026-12-08T01:07:40.524Z",
-      "lastSeen": "2026-12-09T22:41:00.722Z",
+      "lastSeen": "2026-12-10T04:16:46.122Z",
       "lastNotifiedAt": "2026-12-08T01:07:40.524Z",
       "lastSurfacedAt": "2026-12-08T01:07:40.524Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 16
+      "silentRefires": 18
     },
     "opening-night-lane-summary:the-conversation-off-broadway-2026:2026-12-07": {
       "status": "open",
@@ -56781,13 +56781,13 @@
       "title": "Placeholder synopsis on The Little Mermaid",
       "firstSeen": "2026-12-08T01:07:41.696Z",
       "incidentOpenedAt": "2026-12-08T01:07:41.696Z",
-      "lastSeen": "2026-12-09T22:41:00.807Z",
+      "lastSeen": "2026-12-10T04:16:46.175Z",
       "lastNotifiedAt": "2026-12-08T01:07:41.696Z",
       "lastSurfacedAt": "2026-12-08T01:07:41.696Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 16
+      "silentRefires": 18
     },
     "feedback-outcomes:2026-12-08T02:01:32.805020+00:00": {
       "status": "open",
@@ -56806,16 +56806,15 @@
     "cron-fire-rate:weekly-growth-brief.yml": {
       "status": "open",
       "disposition": "digest",
-      "title": "weekly-growth-brief.yml is running 0% of the time it should",
+      "title": "weekly-growth-brief.yml is running 25% of the time it should",
       "firstSeen": "2026-12-08T02:23:29.891Z",
       "incidentOpenedAt": "2026-12-08T02:23:29.891Z",
-      "lastSeen": "2026-12-08T23:44:15.649Z",
-      "lastNotifiedAt": "2026-12-08T02:23:29.891Z",
-      "lastSurfacedAt": "2026-12-08T02:23:29.891Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-10T03:25:31.584Z",
+      "lastNotifiedAt": "2026-12-10T03:25:31.584Z",
+      "lastSurfacedAt": "2026-12-10T03:25:31.584Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": null
     },
     "land:land/bro-8908-shipcheck": {
       "status": "open",
@@ -57023,13 +57022,13 @@
       "title": "Auto-remediation gave up on the-rise-and-fall-of-little-voice-west-end-2026",
       "firstSeen": "2026-12-08T11:51:31.113Z",
       "incidentOpenedAt": "2026-12-08T11:51:31.113Z",
-      "lastSeen": "2026-12-09T22:41:00.173Z",
+      "lastSeen": "2026-12-10T04:16:45.985Z",
       "lastNotifiedAt": "2026-12-08T11:51:31.113Z",
       "lastSurfacedAt": "2026-12-08T11:51:31.113Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 12
     },
     "opening-night-remediation-exhausted-empty-cast:that-tap-dance-show-off-broadway-2026": {
       "status": "open",
@@ -57037,13 +57036,13 @@
       "title": "Auto-remediation gave up on that-tap-dance-show-off-broadway-2026",
       "firstSeen": "2026-12-08T11:51:32.581Z",
       "incidentOpenedAt": "2026-12-08T11:51:32.581Z",
-      "lastSeen": "2026-12-09T22:41:00.637Z",
+      "lastSeen": "2026-12-10T04:16:46.063Z",
       "lastNotifiedAt": "2026-12-08T11:51:32.581Z",
       "lastSurfacedAt": "2026-12-08T11:51:32.581Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 12
     },
     "opening-night-remediation-exhausted-empty-cast:mexodus-regional-2026": {
       "status": "open",
@@ -57051,13 +57050,13 @@
       "title": "Auto-remediation gave up on mexodus-regional-2026",
       "firstSeen": "2026-12-08T11:51:32.626Z",
       "incidentOpenedAt": "2026-12-08T11:51:32.626Z",
-      "lastSeen": "2026-12-09T22:41:00.699Z",
+      "lastSeen": "2026-12-10T04:16:46.089Z",
       "lastNotifiedAt": "2026-12-08T11:51:32.626Z",
       "lastSurfacedAt": "2026-12-08T11:51:32.626Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 12
     },
     "opening-night-remediation-exhausted-empty-cast:the-little-mermaid-regional-2026": {
       "status": "open",
@@ -57065,13 +57064,13 @@
       "title": "Auto-remediation gave up on the-little-mermaid-regional-2026",
       "firstSeen": "2026-12-08T11:51:32.674Z",
       "incidentOpenedAt": "2026-12-08T11:51:32.674Z",
-      "lastSeen": "2026-12-09T22:41:00.738Z",
+      "lastSeen": "2026-12-10T04:16:46.148Z",
       "lastNotifiedAt": "2026-12-08T11:51:32.674Z",
       "lastSurfacedAt": "2026-12-08T11:51:32.674Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 12
     },
     "opening-night-remediation-exhausted-t1-missing:the-conversation-off-broadway-2026": {
       "status": "open",
@@ -57566,13 +57565,13 @@
       "title": "Placeholder synopsis on Penelope: An Epic New Musical",
       "firstSeen": "2026-12-09T00:58:47.833Z",
       "incidentOpenedAt": "2026-12-09T00:58:47.833Z",
-      "lastSeen": "2026-12-09T22:41:00.205Z",
+      "lastSeen": "2026-12-10T04:16:46.036Z",
       "lastNotifiedAt": "2026-12-09T00:58:47.833Z",
       "lastSurfacedAt": "2026-12-09T00:58:47.833Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 9
     },
     "opening-night-placeholder-synopsis-king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026": {
       "status": "open",
@@ -57580,13 +57579,13 @@
       "title": "Placeholder synopsis on King Philip's Head Is Still On That Pike Just Down The Road",
       "firstSeen": "2026-12-09T00:58:50.840Z",
       "incidentOpenedAt": "2026-12-09T00:58:50.840Z",
-      "lastSeen": "2026-12-09T22:41:00.839Z",
+      "lastSeen": "2026-12-10T04:16:46.228Z",
       "lastNotifiedAt": "2026-12-09T00:58:50.840Z",
       "lastSurfacedAt": "2026-12-09T00:58:50.840Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 9
     },
     "land:land/bro-5123-star-deal-hold": {
       "status": "resolved",
@@ -57634,13 +57633,13 @@
       "title": "Test red on main: lint-committed-pii",
       "firstSeen": "2026-12-09T02:35:48.311Z",
       "incidentOpenedAt": "2026-12-09T02:35:48.311Z",
-      "lastSeen": "2026-12-09T14:23:06.614Z",
-      "lastNotifiedAt": "2026-12-09T02:35:48.311Z",
-      "lastSurfacedAt": "2026-12-09T02:35:48.311Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-10T04:43:45.334Z",
+      "lastNotifiedAt": "2026-12-10T03:50:01.709Z",
+      "lastSurfacedAt": "2026-12-10T03:50:01.709Z",
+      "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 1
     },
     "land:land/bro-9035-close": {
       "status": "resolved",
@@ -57828,13 +57827,13 @@
       "title": "Auto-remediation gave up on penelope-an-epic-new-musical-off-broadway-2026",
       "firstSeen": "2026-12-09T10:57:07.041Z",
       "incidentOpenedAt": "2026-12-09T10:57:07.041Z",
-      "lastSeen": "2026-12-09T22:41:00.190Z",
+      "lastSeen": "2026-12-10T04:16:46.011Z",
       "lastNotifiedAt": "2026-12-09T10:57:07.041Z",
       "lastSurfacedAt": "2026-12-09T10:57:07.041Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "opening-night-remediation-exhausted-t1-missing:hole-off-broadway-2026": {
       "status": "open",
@@ -57870,13 +57869,13 @@
       "title": "Auto-remediation gave up on king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
       "firstSeen": "2026-12-09T10:57:14.924Z",
       "incidentOpenedAt": "2026-12-09T10:57:14.924Z",
-      "lastSeen": "2026-12-09T22:41:00.823Z",
+      "lastSeen": "2026-12-10T04:16:46.201Z",
       "lastNotifiedAt": "2026-12-09T10:57:14.924Z",
       "lastSurfacedAt": "2026-12-09T10:57:14.924Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-9060-dangling-quote": {
       "status": "open",
@@ -58104,6 +58103,45 @@
       "lastSeen": "2026-12-10T02:05:29.270Z",
       "lastNotifiedAt": "2026-12-10T02:05:29.270Z",
       "lastSurfacedAt": "2026-12-10T02:05:29.270Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "arm-yield:workflow:poll-loureviews": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "poll-loureviews has stopped updating (3 days)",
+      "firstSeen": "2026-12-10T03:24:09.876Z",
+      "incidentOpenedAt": "2026-12-10T03:24:09.876Z",
+      "lastSeen": "2026-12-10T03:24:09.876Z",
+      "lastNotifiedAt": "2026-12-10T03:24:09.876Z",
+      "lastSurfacedAt": "2026-12-10T03:24:09.876Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "arm-yield:workflow:historical-backfill": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "historical-backfill has stopped updating (3 days)",
+      "firstSeen": "2026-12-10T03:24:09.902Z",
+      "incidentOpenedAt": "2026-12-10T03:24:09.902Z",
+      "lastSeen": "2026-12-10T03:24:09.902Z",
+      "lastNotifiedAt": "2026-12-10T03:24:09.902Z",
+      "lastSurfacedAt": "2026-12-10T03:24:09.902Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "arm-yield:workflow:audit-reverse-discovery": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "audit-reverse-discovery has stopped updating (3 days)",
+      "firstSeen": "2026-12-10T03:24:09.925Z",
+      "incidentOpenedAt": "2026-12-10T03:24:09.925Z",
+      "lastSeen": "2026-12-10T03:24:09.925Z",
+      "lastNotifiedAt": "2026-12-10T03:24:09.925Z",
+      "lastSurfacedAt": "2026-12-10T03:24:09.925Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

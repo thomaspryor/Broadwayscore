@@ -192,3 +192,12 @@ test('audit script passes regional shows and launched hubs to the city checks (B
   assert.match(src, /A\.withHubs\(expected, hubs\)/);
   assert.match(src, /pool\(Array\.from\(pagesToCheck\.values\(\)\)/);
 });
+
+test('hub page h1 "<short> Theater" satisfies city-h1 though it omits the home city (BRO-9110)', () => {
+  const { checkCityPage, parseCityPage } = require('./tour-page-audit.js');
+  const run = (h1, hub) => checkCityPage({ url: '/tours/san-francisco-ca', page: { ...parseCityPage(hubHtml({})), h1 }, expected: { slug: 'san-francisco-ca', city: 'San Francisco, CA', stops: [], indexed: true, hub }, tours: [], schedules: {}, tickets: {}, todays: ['2026-11-02'], inSitemap: true, localShows: [] }).map(f => f.code).filter(c => c === 'city-h1');
+  const hub = { name: 'San Francisco Bay Area', short: 'Bay Area' };
+  assert.deepEqual(run('Bay Area Theater', hub), []);
+  assert.deepEqual(run('Something Else', hub), ['city-h1']);
+  assert.deepEqual(run('Bay Area Theater', undefined), ['city-h1']);
+});

@@ -225,3 +225,106 @@ test('selectTerminalShowIds accepts a plain array as the tracked set', () => {
   const { selectTerminalShowIds } = require('../../scripts/lib/stage-latency.js');
   assert.deepEqual(selectTerminalShowIds(['a', 'b'], ['b']), ['b']);
 });
+
+// --- BRO-7661: pending-only per-show 'rebuilt' + compaction -------------------
+// Per-show 'rebuilt' lines were 97% of the log and rotated review history away
+// in ~3 days, so the time-to-publish SLA evaluated 0 reviews. Consumers read only
+// the first 'rebuilt' at/after an event, so a show needs a new one only when it
+// has an event newer than its last.
+const sl = require('../../scripts/lib/stage-latency.js');
+const { computeReviewLatencies } = require('../../scripts/lib/time-to-publish-sla.js');
+const T = (min) => new Date(Date.UTC(2026, 11, 1, 20, min)).toISOString();
+const ln = (o) => JSON.stringify(o);
+const KEY = 'nyt:jane:https://x.test/r';
+
+test('readPendingTerminalShowIds: only shows with an event newer than their last rebuilt', () => {
+  const f = makeTempLog();
+  fs.writeFileSync(f, [
+    ln({ showId: 'done', reviewKey: KEY, stage: 'review-first-seen', at: T(0) }),
+    ln({ showId: 'done', stage: 'rebuilt', at: T(5) }),
+    ln({ showId: 'waiting', reviewKey: KEY, stage: 'scored', at: T(6) }),
+    ln({ showId: 'again', reviewKey: KEY, stage: 'scored', at: T(1) }),
+    ln({ showId: 'again', stage: 'rebuilt', at: T(2) }),
+    ln({ showId: 'again', reviewKey: KEY, stage: 'excluded', at: T(7) }),
+  ].join('\n') + '\n');
+  const got = sl.readPendingTerminalShowIds({ logFile: f, now: new Date(T(10)) });
+  assert.deepEqual([...got].sort(), ['again', 'waiting']);
+});
+
+test('readPendingTerminalShowIds: missing log is empty, unreadable log is null', () => {
+  assert.equal(sl.readPendingTerminalShowIds({ logFile: path.join(os.tmpdir(), 'nope-' + Date.now()) }).size, 0);
+  assert.equal(sl.readPendingTerminalShowIds({ logFile: os.tmpdir() }), null);
+});
+
+test('compactRebuiltLines keeps the first rebuilt after each event, global lines and review events', () => {
+  const f = makeTempLog();
+  const rows = [
+    ln({ showId: 's', reviewKey: KEY, stage: 'review-first-seen', at: T(0) }),
+    ln({ showId: 's', stage: 'rebuilt', at: T(1) }),      // keep: clears first-seen
+    ln({ showId: 's', stage: 'rebuilt', at: T(2) }),      // drop
+    ln({ stage: 'rebuilt', at: T(2), metadata: { scope: 'all-shows' } }), // global: keep
+    ln({ showId: 's', reviewKey: KEY, stage: 'scored', at: T(3) }),
+    ln({ showId: 's', stage: 'rebuilt', at: T(4) }),      // keep: clears scored
+    ln({ showId: 's', stage: 'rebuilt', at: T(5) }),      // drop
+    ln({ showId: 'cold', stage: 'rebuilt', at: T(5) }),   // drop: never had an event
+    'not json',
+  ];
+  fs.writeFileSync(f, rows.join('\n') + '\n');
+  const r = sl.compactRebuiltLines(f);
+  assert.equal(r.dropped, 3);
+  const kept = fs.readFileSync(f, 'utf8').trim().split('\n');
+  assert.deepEqual(kept, [rows[0], rows[1], rows[3], rows[4], rows[5], rows[8]]);
+  assert.equal(sl.compactRebuiltLines(f).changed, false, 'idempotent');
+});
+
+test('compactRebuiltLines decides by timestamp, not file order', () => {
+  const f = makeTempLog();
+  // The event line lands AFTER a later-stamped rebuilt (concurrent runners).
+  fs.writeFileSync(f, [
+    ln({ showId: 's', stage: 'rebuilt', at: T(5) }),
+    ln({ showId: 's', reviewKey: KEY, stage: 'scored', at: T(3) }),
+    ln({ showId: 's', stage: 'rebuilt', at: T(9) }),
+  ].join('\n') + '\n');
+  sl.compactRebuiltLines(f);
+  const kept = readLines(f).filter(e => e.stage === 'rebuilt').map(e => e.at);
+  assert.deepEqual(kept, [T(5)], 'the rebuilt that actually clears the event survives');
+});
+
+test('compaction preserves time-to-publish latencies (review in compacted region is still measured)', () => {
+  const f = makeTempLog();
+  const rows = [
+    ln({ showId: 's', reviewKey: KEY, stage: 'review-first-seen', at: T(0) }),
+    ln({ showId: 's', reviewKey: KEY, stage: 'scored', at: T(2) }),
+  ];
+  for (let m = 3; m < 40; m++) rows.push(ln({ showId: 's', stage: 'rebuilt', at: T(m) }));
+  rows.push(ln({ stage: 'deployed-live', at: T(12) }));
+  fs.writeFileSync(f, rows.join('\n') + '\n');
+  const before = computeReviewLatencies(readLines(f));
+  sl.compactRebuiltLines(f);
+  const after = computeReviewLatencies(readLines(f));
+  assert.equal(after.length, 1);
+  assert.deepEqual(after.map(r => [r.rebuiltAt, r.liveAt]), before.map(r => [r.rebuiltAt, r.liveAt]));
+  assert.ok(after[0].liveAt, 'review is measured as live');
+});
+
+test('a steady stream of rebuild runs stays bounded under the pending-only rule', () => {
+  const f = makeTempLog();
+  const showCounts = { a: 1, b: 2, c: 3 };
+  for (let run = 0; run < 50; run++) {
+    const at = T(run);
+    if (run === 3) fs.appendFileSync(f, ln({ showId: 'b', reviewKey: KEY, stage: 'scored', at }) + '\n');
+    const pending = sl.readPendingTerminalShowIds({ logFile: f, now: new Date(T(60)) });
+    for (const showId of sl.selectTerminalShowIds(Object.keys(showCounts), pending)) {
+      fs.appendFileSync(f, ln({ showId, stage: 'rebuilt', at: T(run) }) + '\n');
+    }
+  }
+  const rebuilt = readLines(f).filter(e => e.stage === 'rebuilt');
+  assert.equal(rebuilt.length, 1, '50 runs emit one terminal total (for b, once)');
+  assert.equal(rebuilt[0].showId, 'b');
+});
+
+test('rebuild-all-reviews selects per-show terminals through readPendingTerminalShowIds (wiring guard, BRO-7661)', () => {
+  const src = fs.readFileSync(new URL('../../scripts/rebuild-all-reviews.js', import.meta.url), 'utf8');
+  assert.match(src, /selectTerminalShowIds\(Object\.keys\(showCounts\), tracked\)/);
+  assert.match(src, /const tracked = readPendingTerminalShowIds\(\) \|\| readTrackedShowIds\(\);/);
+});
