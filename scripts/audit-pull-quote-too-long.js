@@ -38,9 +38,12 @@ function liveSiteExclusion(shows = null) {
   try {
     const raw = shows || JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
     const byId = Object.fromEntries((Array.isArray(raw) ? raw : (raw.shows || [])).map((x) => [x.id, x]));
-    const { explainExclusion } = require('./lib/review-guards');
-    return (r, showId, filePath) => explainExclusion(r, byId[showId] || null, filePath);
-  } catch { return null; }
+    const { explainExclusion, explainShowLevelExclusion } = require('./lib/review-guards');
+    return (r, showId, filePath) => explainShowLevelExclusion(byId[showId] || null) || explainExclusion(r, byId[showId] || null, filePath);
+  } catch (e) {
+    console.error(`WARN: live-site exclusion unavailable (${e.message}); counting excluded files too.`);
+    return null;
+  }
 }
 
 if (require.main === module) {
