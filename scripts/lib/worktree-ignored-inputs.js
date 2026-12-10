@@ -86,6 +86,14 @@ const PREBUILD_OUTPUTS = {
   // Overwritten whole from the TRACKED data/show-schedules*.json; nothing else writes them.
   'public/data/show-schedules.json': 'scripts/generate-show-schedules-mobile.js',
   'public/data/show-schedule-history.json': 'scripts/generate-show-schedules-mobile.js',
+  'public/data/diary-search.json': 'scripts/generate-diary-data.js',
+  'public/data/lottery-rush.json': 'scripts/generate-mobile-data.js', // from tracked data/lottery-rush.json
+  'public/data/prod-data-parity.json': 'scripts/lib/prod-data-parity.js', // pin_parity_snapshot
+  // A directory (git prints it with the slash): the app's person files, all
+  // rebuilt from data-core + the cast manifest (BRO-9111).
+  'public/data/people/': 'scripts/generate-people-mobile.js',
+  // Its per-show skip cache: a missing one only costs one full regeneration.
+  'data/cache/mobile-show-details/last-hash.json': 'scripts/generate-mobile-show-details.js',
 };
 
 /**

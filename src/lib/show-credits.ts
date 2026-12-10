@@ -127,3 +127,14 @@ export function getCreditSentences(input: CreditsInput): string[] {
   if (directors.length) out.push(`Directed by ${joinNames(directors)}.`);
   return out;
 }
+
+/**
+ * The show page's Creative Team card lists principals only: director, writers,
+ * composer, lyricist (not designers or music staff). Shared with the iOS app's
+ * per-show feed (BRO-9111) so both list the same people.
+ */
+const PRINCIPAL_ROLES = /^(director|co-director|book|music|lyrics|playwright|composer|lyricist|book writer|co-writer|author|translator|adaptation|english lyrics)/i;
+
+export function getCreativePrincipals<T extends { name: string; role: string }>(team: T[] | null | undefined): T[] {
+  return (team ?? []).filter(m => PRINCIPAL_ROLES.test(m.role));
+}

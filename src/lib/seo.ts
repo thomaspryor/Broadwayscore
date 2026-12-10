@@ -12,7 +12,7 @@ import { formatClosingLabel, isRepeatedlyExtended } from './closing-label';
 import { shortCity, stopPlace, stopKey, type TourNowNext, type TourStop } from './tour-schedule';
 import { isTourScored, isTourScoreHidden } from './tour-listing';
 import { displaysCriticScore } from './critic-score-display';
-import { getAudienceGrade, getTotalAudienceReviews, FULL_CONFIDENCE_AUDIENCE_REVIEWS } from './audience-grade-utils';
+import { getAudienceGrade, getTotalAudienceReviews, hasEnoughAudienceReviews, FULL_CONFIDENCE_AUDIENCE_REVIEWS } from './audience-grade-utils';
 import { getCurrencySymbol, getTierMarket, isAuRegionalShow, getRegionalTitleCity, getRegionalCityLabel } from './market-utils';
 import type { AudienceBuzzData, ShowLotteryRush } from './data-types';
 
@@ -583,6 +583,17 @@ function formatFAQDate(dateStr?: string | null): string | null {
 export interface ShowFAQExtras {
   audience?: AudienceBuzzData | null;
   lotteryRush?: ShowLotteryRush | null;
+}
+
+/**
+ * The FAQ extras the show page passes: audience only when the page shows the
+ * audience tile (score not TBD, enough audience reviews), lottery/rush as-is
+ * (getShowFAQs gates it on open/previews). Shared by page.tsx and the app's
+ * detail files (src/lib/mobile-show-extras.ts) so both ask the same questions.
+ */
+export function getShowFAQExtras(showTBD: boolean, audience: AudienceBuzzData | null | undefined, lotteryRush: ShowLotteryRush | null | undefined): ShowFAQExtras {
+  const showsAudience = !showTBD && audience != null && audience.combinedScore != null && hasEnoughAudienceReviews(audience);
+  return { audience: showsAudience ? audience : null, lotteryRush: lotteryRush ?? null };
 }
 
 const AUDIENCE_VERDICT: Record<string, string> = {
