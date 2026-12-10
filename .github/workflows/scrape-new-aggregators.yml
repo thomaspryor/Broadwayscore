@@ -19,6 +19,7 @@ on:
       aggregator:
         description: 'Which aggregator to scrape'
         required: true
+        default: all
         type: choice
         options:
           - all
@@ -30,6 +31,11 @@ on:
         description: 'Comma-separated show IDs to target (empty = all shows)'
         required: false
         type: string
+      catch_up:
+        description: 'Freeze catch-up replay of a missed daily cron: behaves like the daily cron (no paid Google fallback). Set by scripts/automation-freeze.js (BRO-9147)'
+        required: false
+        type: boolean
+        default: false
       time_budget_min:
         description: 'BWW landing-discover wall-clock budget in minutes (0 = unlimited)'
         required: false
@@ -120,6 +126,7 @@ jobs:
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
           INPUT_SHOWS: ${{ inputs.shows }}
+          INPUT_CATCH_UP: ${{ inputs.catch_up }}
         run: |
           echo "Scraping Playbill Verdict review links..."
           SHOWS_FLAG=""
@@ -137,6 +144,12 @@ jobs:
             echo "Deep run: per-show Google fallback ENABLED"
           else
             echo "Daily run: per-show Google fallback skipped (category-page discovery only)"
+          fi
+          # BRO-9147: a freeze catch-up replays the missed DAILY cron, so the paid Google fallback stays off even
+          # though it arrives as a workflow_dispatch. Must stay after the branches above so it wins.
+          if [ "${INPUT_CATCH_UP}" = "true" ]; then
+            SKIP_FLAG="--skip-google-fallback"
+            echo "Catch-up run: per-show Google fallback skipped"
           fi
           node scripts/scrape-playbill-verdict.js $SHOWS_FLAG $SKIP_FLAG --time-budget-min=60
 

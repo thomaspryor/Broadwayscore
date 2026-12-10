@@ -127,7 +127,8 @@ function withRequiredInputs(workflows, dir) {
   return workflows.map((w) => {
     let text = '';
     try { text = fs.readFileSync(path.join(dir, w.file), 'utf8'); } catch { /* gone */ }
-    return { ...w, requiredInputs: /required:\s*true/.test(text), sendsToPeople: lib.sendsToPeople(w.file, text) };
+    const info = lib.dispatchInputInfo(text);
+    return { ...w, requiredInputs: info.requiredInputs, catchUpInput: info.catchUpInput, sendsToPeople: lib.sendsToPeople(w.file, text) };
   });
 }
 
@@ -137,20 +138,32 @@ function cronsOf(dir, file) {
 
 function catchUp({ repo, released, frozenAt, workflows, dry, wfDir, toMs }) {
   const runs = new Map();
+  const lastRunMs = new Map(); // opted-in workflows only (BRO-9147): last non-cancelled run's created_at
+  const optedIn = new Set(workflows.filter((w) => w.catchUpInput).map((w) => w.file));
   for (const f of released) {
     try {
       const n = gh(['api', `repos/${repo}/actions/workflows/${f}/runs?created=%3E%3D${encodeURIComponent(frozenAt)}&per_page=1`, '--jq', '.total_count']).trim();
       runs.set(f, Number(n) || 0);
     } catch { runs.set(f, 1); } // cannot tell: assume it ran, never double-dispatch on doubt
+    if (optedIn.has(f)) {
+      try {
+        const t = gh(['api', `repos/${repo}/actions/workflows/${f}/runs?per_page=10`, '--jq', '[.workflow_runs[] | select(.conclusion != "cancelled")][0].created_at // ""']).trim();
+        lastRunMs.set(f, t ? Date.parse(t) : 0);
+      } catch { lastRunMs.set(f, 'unknown'); } // covered: never dispatch on doubt
+    }
   }
   const cronsByFile = new Map(released.map((f) => [f, cronsOf(wfDir, f)]));
-  const { targets, skipped } = lib.catchUpTargets({ released, workflows, runsSinceFrozen: runs, cronsByFile, fromMs: Date.parse(frozenAt), toMs, fires: expectedFireTimes });
+  const { targets, skipped } = lib.catchUpTargets({ released, workflows, runsSinceFrozen: runs, cronsByFile, fromMs: Date.parse(frozenAt), toMs, fires: expectedFireTimes, lastRunMs });
   log(`catch-up: ${targets.length} to dispatch, ${skipped.length} skipped${dry ? ' (DRY RUN)' : ''}`);
-  for (const f of targets) {
+  for (const s of skipped) {
+    if (s.why === 'over-cap' || (s.why === 'required-inputs' && optedIn.has(s.file))) console.error(`::warning::catch-up skipped ${s.file}: ${s.why}`);
+  }
+  for (const { file: f, catchUpInput } of targets) {
     try {
       if (!dry) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 8000); // spread the dispatches
-      if (!dry) gh(['api', '-X', 'POST', `repos/${repo}/actions/workflows/${f}/dispatches`, '-f', 'ref=main']);
-      log(`  catch-up ${f}`);
+      // Only a workflow that declares catch_up gets the input: GitHub answers 422 to an undeclared one.
+      if (!dry) gh(['api', '-X', 'POST', `repos/${repo}/actions/workflows/${f}/dispatches`, '-f', 'ref=main', ...(catchUpInput ? ['-f', 'inputs[catch_up]=true'] : [])]);
+      log(`  catch-up ${f}${catchUpInput ? ' (catch_up=true)' : ''}`);
     } catch (e) { console.error(`  catch-up dispatch failed for ${f}: ${first(e)}`); } // fail open: the next cron still runs
   }
   return { targets, skipped };

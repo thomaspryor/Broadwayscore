@@ -304,12 +304,45 @@ function planClockFreeze({ shows, ledger, nowMs }) {
 
 const CATCH_UP_CAP = 20; // the account cap is 40 running jobs: a post-window flood of dispatches would recreate the queue
 
+// jobs would skip a week after every freeze (ship-check 2026-12-08). The test walks every real send-* workflow instead.
+function sendsToPeople(file, text) { return CATCH_UP_NEVER.test(file) || SENDS_TO_PEOPLE_TEXT.test(text || ''); }
+// BRO-9147: GitHub starts some crons 7-9h late, and a run delayed into a freeze is dropped, so the fire BEFORE the
+// freeze never ran and the release never replayed it (it only looked inside [frozenAt, now]). A workflow opts in to a
+// wider, per-fire check by declaring a boolean workflow_dispatch input `catch_up` (and giving every required input a
+// default); the catch-up dispatch then passes catch_up=true so the workflow can keep its paid steps off.
+const CATCH_UP_LOOKBACK_MS = 10 * HOUR;
+const CATCH_UP_INPUT = 'catch_up';
+
+/**
+ * Parse a workflow's workflow_dispatch inputs. Returns {catchUpInput, requiredInputs}. YAML is parsed with js-yaml
+ * (`on` can load as the string "on" or boolean true); when it cannot be parsed the answer is the conservative one:
+ * not opted in, and any `required: true` text blocks a bare dispatch (never guess an input name: GitHub 422s unknown ones).
+ */
+function dispatchInputInfo(text) {
+  const fallback = { catchUpInput: false, requiredInputs: /required:\s*true/.test(text || '') };
+  let doc;
+  try { doc = require('js-yaml').load(String(text || '')); } catch { return fallback; }
+  if (!doc || typeof doc !== 'object') return fallback;
+  const on = doc.on !== undefined ? doc.on : doc[true];
+  const wd = on && typeof on === 'object' ? on.workflow_dispatch : null;
+  const inputs = wd && typeof wd === 'object' && wd.inputs && typeof wd.inputs === 'object' ? wd.inputs : {};
+  const decl = inputs[CATCH_UP_INPUT];
+  const catchUpInput = !!decl && decl.type === 'boolean';
+  const requiredInputs = Object.values(inputs).some((i) => i && i.required === true && (i.default === undefined || i.default === null));
+  return { catchUpInput, requiredInputs: catchUpInput ? requiredInputs : fallback.requiredInputs };
+}
+
 /**
  * One catch-up dispatch for each re-enabled workflow whose schedule was swallowed: it has a cron, a cron fire time fell
  * inside the freeze window [fromMs, toMs), it can be dispatched with no required input, and it had no run created
  * since the freeze began. workflow_run-only workflows follow their upstream and are left alone. At most CATCH_UP_CAP
  * per release (the rest wait for their own next cron). runsSinceFrozen: Map file -> runs created at/after frozenAt;
  * cronsByFile: Map file -> cron expressions; fires(exprs, fromMs, toMs) -> fire times (cron-fire-rate.expectedFireTimes).
+ *
+ * Opted-in workflows (w.catchUpInput) differ (BRO-9147): the window starts CATCH_UP_LOOKBACK_MS before the freeze, and
+ * coverage is per fire: the LATEST fire in the window is covered only when the workflow's last non-cancelled run was
+ * created at/after it. lastRunMs: Map file -> epoch ms | 0 (never ran) | 'unknown' (API error: covered, never dispatch
+ * on doubt). Opted-in targets come first so the cap never cuts them. targets: [{file, catchUpInput}].
  */
 const CATCH_UP_NEVER = /broadcast|newsletter|email|mail|social|digest|reddit|notif|welcome|^send-/i;
 // A file name misses jobs like money-welcome.yml or btc-results-preview.yml (BRO-8902 drill 2026-12-08), so the
@@ -318,24 +351,35 @@ const SENDS_TO_PEOPLE_TEXT = /scripts\/(?:lib\/)?(?:send-[\w-]+|[\w-]*welcome[\w
 // Not keyed on RESEND_API_KEY etc.: owner alerts hold the same keys, so 69 of 133 freeze targets matched and weekly
 // jobs would skip a week after every freeze (ship-check 2026-12-08). The test walks every real send-* workflow instead.
 function sendsToPeople(file, text) { return CATCH_UP_NEVER.test(file) || SENDS_TO_PEOPLE_TEXT.test(text || ''); }
-function catchUpTargets({ released, workflows, runsSinceFrozen, cronsByFile, fromMs, toMs, fires, cap = CATCH_UP_CAP }) {
+function catchUpTargets({ released, workflows, runsSinceFrozen, cronsByFile, fromMs, toMs, fires, lastRunMs, cap = CATCH_UP_CAP }) {
   const byFile = new Map(workflows.map((w) => [w.file, w]));
+  const optedIn = (f) => !!(byFile.get(f) && byFile.get(f).catchUpInput);
+  const ordered = [...released.filter(optedIn), ...released.filter((f) => !optedIn(f))];
   const out = [];
   const skipped = [];
-  for (const f of released) {
+  for (const f of ordered) {
     const w = byFile.get(f);
     if (!w) { skipped.push({ file: f, why: 'workflow-gone' }); continue; }
     if (!w.triggers.schedule) { skipped.push({ file: f, why: 'no-schedule' }); continue; }
     if (!w.triggers.dispatch) { skipped.push({ file: f, why: 'not-dispatchable' }); continue; }
     if (w.requiredInputs) { skipped.push({ file: f, why: 'required-inputs' }); continue; }
     if (w.sendsToPeople || CATCH_UP_NEVER.test(f)) { skipped.push({ file: f, why: 'sends-to-people' }); continue; } // rule 17: a catch-up never fires email, broadcast or social sends
-    if ((runsSinceFrozen.get(f) || 0) > 0) { skipped.push({ file: f, why: 'ran-during-freeze' }); continue; }
-    if (cronsByFile && fires) {
+    const wide = !!w.catchUpInput && cronsByFile && fires && lastRunMs && lastRunMs.has(f);
+    if (wide) {
       const exprs = cronsByFile.get(f) || [];
-      if (!exprs.length || fires(exprs, fromMs, toMs).length === 0) { skipped.push({ file: f, why: 'no-cron-fire-in-window' }); continue; }
+      const fl = exprs.length ? fires(exprs, fromMs - CATCH_UP_LOOKBACK_MS, toMs) : [];
+      if (!fl.length) { skipped.push({ file: f, why: 'no-cron-fire-in-window' }); continue; }
+      const last = lastRunMs.get(f);
+      if (last === 'unknown' || last >= Math.max(...fl)) { skipped.push({ file: f, why: 'ran-after-last-fire' }); continue; }
+    } else {
+      if ((runsSinceFrozen.get(f) || 0) > 0) { skipped.push({ file: f, why: 'ran-during-freeze' }); continue; }
+      if (cronsByFile && fires) {
+        const exprs = cronsByFile.get(f) || [];
+        if (!exprs.length || fires(exprs, fromMs, toMs).length === 0) { skipped.push({ file: f, why: 'no-cron-fire-in-window' }); continue; }
+      }
     }
     if (out.length >= cap) { skipped.push({ file: f, why: 'over-cap' }); continue; }
-    out.push(f);
+    out.push({ file: f, catchUpInput: !!w.catchUpInput });
   }
   return { targets: out, skipped };
 }
@@ -362,5 +406,5 @@ module.exports = {
   auditDisabled, releaseSome,
   NEVER_FREEZE, NEVER_FREEZE_PATTERN, PRESS_NIGHT_FREEZABLE_CRITICAL, MAX_FREEZE_HOURS, STUCK_GRACE_MIN,
   parseCriticalCrons, planFreeze, restrictToOnly, clampHours, buildLedger, beginFreeze, recordDisabled, recordFailedDisable, ledgerFiles,
-  planUnfreeze, finishUnfreeze, stuckFreeze, planClockFreeze, planExpiryKick, KICK_GRACE_MIN, KICK_COOLDOWN_MIN, KICK_MAX, KICK_SLOW_COOLDOWN_MIN, catchUpTargets, CATCH_UP_CAP,
+  planUnfreeze, finishUnfreeze, stuckFreeze, planClockFreeze, planExpiryKick, KICK_GRACE_MIN, KICK_COOLDOWN_MIN, KICK_MAX, KICK_SLOW_COOLDOWN_MIN, catchUpTargets, CATCH_UP_CAP, CATCH_UP_LOOKBACK_MS, dispatchInputInfo,
 };

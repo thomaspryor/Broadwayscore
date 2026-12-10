@@ -153,7 +153,7 @@ test('catch-up: one dispatch per scheduled workflow that missed its run, none fo
   const workflows = [wf('missed.yml'), wf('ran.yml'), wf('inputs.yml'), wf('chained.yml', { schedule: false, workflowRun: ['x'] }), wf('nodispatch.yml', { dispatch: false })];
   workflows[2].requiredInputs = true;
   const r = f.catchUpTargets({ released: ['missed.yml', 'ran.yml', 'inputs.yml', 'chained.yml', 'nodispatch.yml', 'gone.yml'], workflows, runsSinceFrozen: new Map([['ran.yml', 2]]) });
-  assert.deepEqual(r.targets, ['missed.yml']);
+  assert.deepEqual(r.targets, [{ file: 'missed.yml', catchUpInput: false }]);
   assert.equal(r.skipped.length, 5);
 });
 
@@ -302,7 +302,7 @@ test('cron-health honors the ledger only while frozen and within 1h of expiry (t
 test('catch-up never dispatches a send-path workflow (rule 17), and an ambiguous disable error stays pending', () => {
   const wf = (file) => ({ file, triggers: { schedule: true, dispatch: true }, requiredInputs: false });
   const r = f.catchUpTargets({ released: ['opening-night-broadcast.yml', 'update-x.yml'], workflows: [wf('opening-night-broadcast.yml'), wf('update-x.yml')], runsSinceFrozen: new Map() });
-  assert.deepEqual(r.targets, ['update-x.yml']);
+  assert.deepEqual(r.targets, [{ file: 'update-x.yml', catchUpInput: false }]);
   assert.equal(r.skipped[0].why, 'sends-to-people');
   const src = fs.readFileSync(new URL('../../scripts/automation-freeze.js', import.meta.url), 'utf8');
   assert.match(src, /HTTP 4\\d\\d/, 'only a clear 4xx may drop a file from pending');
@@ -350,7 +350,7 @@ test('catch-up skips every real workflow that runs a send script, whatever its f
   assert.ok(senders.includes('money-welcome.yml') && senders.includes('btc-results-preview.yml'), 'fixture: known send jobs found');
   const wf = (file) => ({ file, triggers: { schedule: true, dispatch: true }, requiredInputs: false, sendsToPeople: f.sendsToPeople(file, fs.readFileSync(`${dir}/${file}`, 'utf8')) });
   const r = f.catchUpTargets({ released: senders, workflows: senders.map(wf), runsSinceFrozen: new Map() });
-  assert.deepEqual(r.targets, [], `send jobs a catch-up would fire: ${r.targets.join(', ')}`);
+  assert.deepEqual(r.targets, [], `send jobs a catch-up would fire: ${r.targets.map((t) => t.file).join(', ')}`);
   assert.equal(f.sendsToPeople('update-x.yml', 'run: node scripts/update-x.js'), false, 'an ordinary job still catches up');
 });
 
@@ -392,4 +392,64 @@ test('freeze-expiry-kick CLI: dry run against fixtures', async (t) => {
   const run = (now) => execFileSync('node', [cli, '--dry-run', `--ledger=${ledgerFile}`, `--runs=${runsFile}`, `--now=${now}`], { encoding: 'utf8' });
   assert.match(run('2026-12-08T14:40:00Z'), /DRY RUN, would dispatch automation-freeze\.yml action=clock: freeze expired 17 min ago/);
   assert.match(run('2026-12-08T14:20:00Z'), /no kick \(not-expired\)/);
+});
+
+// BRO-9147: GitHub starts a daily cron 7-9h late; a run delayed into the freeze is dropped, and the release catch-up only
+// looked inside [frozenAt, now], so the pre-freeze fire was never replayed. Opted-in workflows get a lookback + per-fire check.
+test('catch-up (BRO-9147): an opted-in 14:00 fire with no run before an 18:00 freeze is replayed; a later run covers it; others unchanged', () => {
+  const { expectedFireTimes } = require('../../scripts/lib/cron-fire-rate.js');
+  const D = Date.parse('2026-12-09T00:00:00Z');
+  const frozenAt = D + 18 * H;
+  const toMs = D + 27 * H; // 03:00 next day
+  const mk = (file, catchUpInput) => ({ file, catchUpInput, triggers: { schedule: true, dispatch: true }, requiredInputs: false });
+  const cronsByFile = new Map([['opt.yml', ['0 14 * * 1-6']], ['plain.yml', ['0 14 * * 1-6']]]);
+  const base = { released: ['plain.yml', 'opt.yml'], workflows: [mk('opt.yml', true), mk('plain.yml', false)], runsSinceFrozen: new Map(), cronsByFile, fromMs: frozenAt, toMs, fires: expectedFireTimes };
+  // last run the day before: the 14:00 fire never ran
+  const miss = f.catchUpTargets({ ...base, lastRunMs: new Map([['opt.yml', D - 10 * H]]) });
+  assert.deepEqual(miss.targets, [{ file: 'opt.yml', catchUpInput: true }], 'opted-in is replayed; the non-opted workflow keeps today\'s window and is NOT targeted');
+  assert.ok(miss.skipped.some((s) => s.file === 'plain.yml' && s.why === 'no-cron-fire-in-window'));
+  // a run created after the fire covers it
+  assert.deepEqual(f.catchUpTargets({ ...base, lastRunMs: new Map([['opt.yml', D + 15 * H]]) }).targets, []);
+  // never ran = replay; API error = covered, never dispatch on doubt
+  assert.equal(f.catchUpTargets({ ...base, lastRunMs: new Map([['opt.yml', 0]]) }).targets.length, 1);
+  assert.equal(f.catchUpTargets({ ...base, lastRunMs: new Map([['opt.yml', 'unknown']]) }).targets.length, 0);
+});
+
+test('catch-up (BRO-9147): opted-in targets are ordered before the cap and never cut by it', () => {
+  const { expectedFireTimes } = require('../../scripts/lib/cron-fire-rate.js');
+  const names = Array.from({ length: 25 }, (_, i) => `w${String(i).padStart(2, '0')}.yml`);
+  const mk = (file, catchUpInput) => ({ file, catchUpInput, triggers: { schedule: true, dispatch: true }, requiredInputs: false });
+  const workflows = [...names.map((n) => mk(n, false)), mk('zz-opted.yml', true)];
+  const cronsByFile = new Map([...names, 'zz-opted.yml'].map((n) => [n, ['0 14 * * 1-6']]));
+  const D = Date.parse('2026-12-09T00:00:00Z');
+  const r = f.catchUpTargets({ released: [...names, 'zz-opted.yml'], workflows, runsSinceFrozen: new Map(), cronsByFile, fromMs: D + 12 * H, toMs: D + 20 * H, fires: expectedFireTimes, lastRunMs: new Map([['zz-opted.yml', D - H]]) });
+  assert.equal(r.targets.length, f.CATCH_UP_CAP);
+  assert.equal(r.targets[0].file, 'zz-opted.yml');
+});
+
+test('catch-up (BRO-9147): input parsing is exact; a required input needs a default; unparsable yaml opts OUT', () => {
+  const y = (inputs) => `on:\n  schedule:\n    - cron: '0 14 * * 1-6'\n  workflow_dispatch:\n    inputs:\n${inputs}\n`;
+  const catchUp = '      catch_up:\n        type: boolean\n        default: false';
+  const reqDefault = '      a:\n        required: true\n        default: all\n        type: choice';
+  const reqNoDefault = '      a:\n        required: true\n        type: choice';
+  assert.deepEqual(f.dispatchInputInfo(y(`${reqDefault}\n${catchUp}`)), { catchUpInput: true, requiredInputs: false });
+  assert.deepEqual(f.dispatchInputInfo(y(`${reqNoDefault}\n${catchUp}`)), { catchUpInput: true, requiredInputs: true });
+  assert.deepEqual(f.dispatchInputInfo(y(reqDefault)), { catchUpInput: false, requiredInputs: true }, 'no opt-in: today\'s conservative required check');
+  assert.equal(f.dispatchInputInfo('on: [unclosed\n  catch_up: boolean: x:').catchUpInput, false);
+});
+
+test('catch-up (BRO-9147) class guard: scrape-new-aggregators opts in, and a catch-up run keeps the paid Google fallback off', () => {
+  const text = fs.readFileSync('.github/workflows/scrape-new-aggregators.yml', 'utf8');
+  assert.deepEqual(f.dispatchInputInfo(text), { catchUpInput: true, requiredInputs: false }, 'declares boolean catch_up and every required input has a default');
+  const step = text.slice(text.indexOf('SKIP_FLAG="--skip-google-fallback"'));
+  const wdBranch = step.indexOf('"workflow_dispatch" ]');
+  const catchBranch = step.indexOf('"${INPUT_CATCH_UP}" = "true"');
+  assert.match(text, /INPUT_CATCH_UP: \$\{\{ inputs\.catch_up \}\}/);
+  assert.ok(wdBranch > 0 && catchBranch > wdBranch, 'the catch_up override must come after (and beat) the workflow_dispatch branch');
+  assert.match(step.slice(catchBranch, catchBranch + 200), /SKIP_FLAG="--skip-google-fallback"/);
+});
+
+test('catch-up (BRO-9147): a dispatch sends inputs[catch_up] only for an opted-in workflow (GitHub 422s undeclared inputs)', () => {
+  const src = fs.readFileSync('scripts/automation-freeze.js', 'utf8');
+  assert.match(src, /catchUpInput \? \['-f', 'inputs\[catch_up\]=true'\] : \[\]/);
 });
