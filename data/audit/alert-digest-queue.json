@@ -471,7 +471,7 @@
   {
     "conditionKey": "dispatch-launch-refusals",
     "title": "Dispatch paused: the Mac keeps refusing new workers",
-    "description": "launch refusals: the last 3 launches were all refused by the runner (newest 2026-12-10T06:32:46.669Z: disk-pressure: Storage deferred: 19.3 GiB free, 21.0 GiB needed (3 this job + 3 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
+    "description": "launch refusals: the last 3 launches were all refused by the runner (newest 2026-12-10T12:39:36.284Z: disk-pressure: Storage deferred: 19.9 GiB free, 21.0 GiB needed (3 this job + 3 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
     "severity": "error",
     "url": null,
     "decision": false,
@@ -480,7 +480,7 @@
     "model": null,
     "tracked": null,
     "fields": [],
-    "queuedAt": "2026-12-10T06:34:58.313Z"
+    "queuedAt": "2026-12-10T12:41:57.844Z"
   },
   {
     "conditionKey": "red-first-skip:BRO-9091",
