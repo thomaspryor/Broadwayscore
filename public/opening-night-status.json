@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T10:38:01.188Z",
+  "generatedAt": "2026-12-10T11:26:10.259Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1368,24 +1368,24 @@
       "liveScore": 84,
       "scoreDrift": null,
       "belowThreshold": true,
-      "reviewsNeeded": 4,
+      "reviewsNeeded": 3,
       "siteFileExists": true,
-      "total": 1,
+      "total": 2,
       "t1": 1,
-      "t2": 0,
+      "t2": 1,
       "t3": 0,
-      "positive": 1,
+      "positive": 2,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "1/8 total",
+          "2/8 total",
           "T1:1/3",
-          "T2:0/2",
-          "hi-conf:1/6"
+          "T2:1/2",
+          "hi-conf:2/6"
         ],
-        "highConfidence": 1,
+        "highConfidence": 2,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -1465,10 +1465,6 @@
           "isDualMarket": true
         },
         {
-          "name": "WhatsOnStage",
-          "isDualMarket": true
-        },
-        {
           "name": "The Arts Desk",
           "isDualMarket": false
         },
@@ -1510,6 +1506,18 @@
           "t2": 0,
           "t3": 0,
           "p": 1,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-10T11:26:10.259Z",
+          "rc": 2,
+          "s": 84,
+          "t1": 1,
+          "t2": 1,
+          "t3": 0,
+          "p": 2,
           "m": 0,
           "n": 0,
           "bc": "waiting"
