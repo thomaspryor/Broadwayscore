@@ -380,6 +380,7 @@ jobs:
         env:
           BASE: ${{ steps.rebase.outputs.base }}
         run: |
+          # lint-allow-swallow: advisory by design (rule 19); the verdict is the run_proof output and ::warning:: lines, never a failure
           [ -f scripts/land-run-proof-check.js ] || { echo "run_proof=unknown" >> "$GITHUB_OUTPUT"; echo "land-run-proof-check.js not on this tree yet; skipping"; exit 0; }
           node scripts/land-run-proof-check.js --base="$BASE" --tip=HEAD || true
 
