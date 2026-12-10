@@ -89,9 +89,13 @@ test('no inflated show-title links on the Award Score list @mobile', async ({ pa
   expect(res?.status()).toBe(200);
   const heights = await page.$$eval('main a[href^="/show/"]', els => els
     .filter(e => /[A-Za-z]/.test(e.textContent || '') && !e.querySelector('img'))
-    .slice(0, 20).map(e => e.getBoundingClientRect().height));
+    .slice(0, 20).map(e => {
+      // Box height minus the text's own height, so a 3-line title is fine.
+      const r = document.createRange(); r.selectNodeContents(e);
+      return Math.round(e.getBoundingClientRect().height - r.getBoundingClientRect().height);
+    }));
   expect(heights.length, 'show-title links found').toBeGreaterThan(5);
-  expect(heights.filter(h => h >= 40), 'title links still 44px tall: add tap-compact').toEqual([]);
+  expect(heights.filter(h => h >= 16), 'title links still a 44px box: add tap-compact').toEqual([]);
 });
 
 // Site-wide: plain brand-colored text links ("See all ->", "All Shows", "How
@@ -105,7 +109,10 @@ for (const path of TEXT_LINK_PAGES) {
     const res = await page.goto(path, { waitUntil: 'networkidle' });
     expect(res?.status()).toBe(200);
     const { n, problems } = await page.evaluate(() => {
-      const sel = 'main .tap-compact, main a.text-brand:not([class*="min-h-"]), main button.text-brand:not([class*="min-h-"])';
+      // Must match the globals.css selector: boxed controls (bg, border,
+      // vertical padding) keep the 44px floor and are checked below.
+      const not = ':not([class*="min-h-"]):not([class*="bg-"]):not([class*="border"]):not([class*="py-"]):not([class*=" p-"]):not([class^="p-"])';
+      const sel = `main .tap-compact, main a.text-brand${not}, main button.text-brand${not}`;
       const els = Array.from(document.querySelectorAll<HTMLElement>(sel))
         .map(el => ({ el, r: el.getBoundingClientRect(), cs: getComputedStyle(el) }))
         .filter(x => x.r.width > 1 && x.r.height > 1);
@@ -121,6 +128,13 @@ for (const path of TEXT_LINK_PAGES) {
         if (a.r.left - 4 < b.r.right && a.r.right + 4 > b.r.left && a.r.top - 12 < b.r.bottom && a.r.bottom + 12 > b.r.top) {
           out.push(`touch area of "${(a.el.textContent || '').trim().slice(0, 25)}" covers "${(b.el.textContent || '').trim().slice(0, 25)}"`);
         }
+      }
+      // Boxed brand controls (filter chips, pill CTAs, active tabs) must
+      // still get the 44px tap floor on phones.
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>('main a.text-brand, main button.text-brand'))) {
+        if (el.matches('.tap-compact') || el.matches(`a${not}, button${not}`) || /min-h-/.test(el.className)) continue;
+        const cs = getComputedStyle(el), h = el.getBoundingClientRect().height;
+        if (cs.display !== 'inline' && h > 1 && h < 43) out.push(`boxed control "${(el.textContent || '').trim().slice(0, 25)}" shrank to ${Math.round(h)}px`);
       }
       return { n: els.length, problems: out };
     });
