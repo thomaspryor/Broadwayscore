@@ -46,8 +46,9 @@ export function evidenceIn(body) {
   const commands = [...text.matchAll(EXECUTED_RE)].map((m) => executedCommand(m[1])).filter(Boolean);
   const bypass = [];
   for (const m of text.matchAll(NO_LIVE_RUN_RE)) {
-    const scoped = m[1].match(/^`?((?:scripts|\.github)\/[\w./-]+)`?\s*[:—–-]\s*(.{15,})$/);
-    if (scoped) { if (bypassAccepted(scoped[2])) bypass.push({ file: scoped[1], reason: scoped[2].trim() }); }
+    // A line that names a script is scoped to it; a reason under 15 chars is refused, never downgraded to a bare bypass.
+    const scoped = m[1].match(/^`?((?:scripts|\.github)\/[\w./-]+)`?\s*[:—–-]\s*(.*)$/);
+    if (scoped) { if (scoped[2].trim().length >= 15 && bypassAccepted(scoped[2])) bypass.push({ file: scoped[1], reason: scoped[2].trim() }); }
     else if (bypassAccepted(m[1])) bypass.push({ file: null, reason: m[1].trim() });
   }
   return { commands, bypass };

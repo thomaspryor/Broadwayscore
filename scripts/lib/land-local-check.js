@@ -538,10 +538,12 @@ function cleanupStaleRuns(root, temp = os.tmpdir(), now = Date.now(), { procDir 
 
 /** BRO-9138: advisory run-proof report for base..head (scripts/land-run-proof-check.js always exits 0); never throws. */
 function printRunProof(base, head, runner = run) {
+  if (process.env.LAND_RUN_PROOF_DISABLED === 'true') return; // same kill switch as land.yml
   try {
     const r = runner('node', [path.join(ROOT, 'scripts', 'land-run-proof-check.js'), `--base=${base}`, `--tip=${head}`], { cwd: ROOT, timeout: 120_000 });
     const out = String(r.stdout || '').trim();
-    if (out) console.log(out.replace(/^::warning[^:]*::/gm, 'land-local-check: WARNING (advisory, land.yml shows the same) '));
+    if (!out) console.log(`land-local-check: run-proof check printed nothing (exit ${r.code}${r.stderr ? `: ${String(r.stderr).trim().slice(0, 200)}` : ''}); advisory, continuing`);
+    else console.log(out.replace(/^::warning[^:]*::/gm, 'land-local-check: WARNING (advisory, land.yml shows the same) '));
   } catch (e) {
     console.log(`land-local-check: run-proof check could not run (${e.message}); advisory, continuing`);
   }

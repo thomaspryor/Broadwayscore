@@ -90,7 +90,16 @@ test('land-local-check prints the run-proof report and never throws (advisory)',
   try {
     printRunProof('b', 'h', () => ({ code: 0, stdout: 'land-run-proof: missing (1 ...)\n::warning title=BRO-9138 no run record (advisory)::scripts/x.js was edited' }));
     printRunProof('b', 'h', () => { throw new Error('spawn failed'); });
+    printRunProof('b', 'h', () => ({ code: 1, stdout: '', stderr: 'timed out' }));
   } finally { console.log = orig; }
   assert.match(logs[0], /land-local-check: WARNING \(advisory, land\.yml shows the same\) scripts\/x\.js was edited/);
   assert.match(logs[1], /could not run \(spawn failed\); advisory/);
+  assert.match(logs[2], /printed nothing \(exit 1: timed out\)/);
+});
+
+test('a scoped NO-LIVE-RUN with a too-short reason is refused, never downgraded to a bare bypass (ship-check finding)', () => {
+  const short = judgeRunProof({ commits: [commit('a1', 'NO-LIVE-RUN: scripts/x.js: sends email\n', ['scripts/x.js'])], index });
+  assert.equal(short.status, 'missing');
+  const other = evidenceIn('NO-LIVE-RUN: scripts/x.js: sends email\n');
+  assert.deepEqual(other.bypass, []);
 });

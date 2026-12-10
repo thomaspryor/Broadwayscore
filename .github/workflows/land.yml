@@ -368,7 +368,7 @@ jobs:
       # land time when an edited runnable script has no run record (EXECUTED: /
       # NO-LIVE-RUN: line in a branch commit message, rules in
       # scripts/lib/land-run-proof.mjs). ADVISORY (CLAUDE.md rule 19):
-      # continue-on-error, bounded to 2 min, the CLI always exits 0. Node
+      # continue-on-error, bounded to 1 min, the CLI always exits 0. Node
       # built-ins only, so the runner's node runs it even when npm ci is skipped.
       # Branch's own copy, like the receipt step: read it from $BASE before arming.
       # Rollback: repo variable LAND_RUN_PROOF_DISABLED=true.
@@ -376,7 +376,7 @@ jobs:
         id: runproof
         if: ${{ !cancelled() && steps.rebase.outputs.base != '' && vars.LAND_RUN_PROOF_DISABLED != 'true' }}
         continue-on-error: true
-        timeout-minutes: 2
+        timeout-minutes: 1
         env:
           BASE: ${{ steps.rebase.outputs.base }}
         run: |
