@@ -278,25 +278,30 @@ function briefCoversPair(ledger, ids) {
  * or {due: false, why, ...}; why is one of ineligible, done, no-london-run (reason says why),
  * brief-exists, no-score-post, not-yet, too-old. The post goes out at SCORE_POST_LOCAL_HOUR on the
  * day after the show's score post went out, so the score post always comes first.
+ * The video lane's finite recovery backlog may bypass the text ledger and age
+ * limit with backfill; its own ledger and daily cap still control posting.
  */
-function londonCompareDecision(show, { shows, ledger, now, slim, done }) {
+function londonCompareDecision(show, { shows, ledger, now, slim, done }, { backfill = false } = {}) {
   if (!isEligibleShow(show, { slim })) return { due: false, why: 'ineligible' };
   if (done.has(`london-compare:${show.id}`)) return { due: false, why: 'done' };
   const { london, reason } = findLondonRun(show, shows, { hasScore: id => hasSiteScore(slim, id) });
   if (!london) return { due: false, why: 'no-london-run', reason };
-  if (briefCoversPair(ledger, [show.id, london.id])) return { due: false, why: 'brief-exists', london };
+  if (!backfill && briefCoversPair(ledger, [show.id, london.id])) return { due: false, why: 'brief-exists', london };
   const score = sentScoreEntry(ledger, show.id);
-  if (!score) return { due: false, why: 'no-score-post', london };
+  if (!score && !backfill) return { due: false, why: 'no-score-post', london };
   const tz = C.MARKETS[show.category].tz;
-  const slot = zonedTime(addDaysYmd(localParts(new Date(score.dueAt), tz).ymd, 1), C.SCORE_POST_LOCAL_HOUR, tz).getTime();
+  // Video recovery may predate the text lane's ledger. It still waits until
+  // the morning after opening, even if an early score post is already present.
+  const scoreSlot = score ? zonedTime(addDaysYmd(localParts(new Date(score.dueAt), tz).ymd, 1), C.SCORE_POST_LOCAL_HOUR, tz).getTime() : 0;
+  const slot = backfill ? Math.max(scoreSlot, morningAfter(show)) : scoreSlot;
   if (now < slot - C.CREATE_LEAD_MINUTES * MIN_MS) return { due: false, why: 'not-yet', london, slot };
-  if (now - slot > C.LONDON_COMPARE_LOOKBACK_DAYS * DAY_MS) return { due: false, why: 'too-old', london, slot };
+  if (!backfill && now - slot > C.LONDON_COMPARE_LOOKBACK_DAYS * DAY_MS) return { due: false, why: 'too-old', london, slot };
   return { due: true, london, slot };
 }
 
 /**
  * London comparison posts whose slot is reached (or within the creation lead): a Broadway or
- * Off-Broadway show whose score post went out and that has exactly one London run
+ * Off-Broadway show whose score post went out and that has a resolved London run
  * (transfer-detection.js findLondonRun). The post carries the Phase A compare card.
  */
 function findLondonCompareEvents({ shows, ledger, now, slim }) {

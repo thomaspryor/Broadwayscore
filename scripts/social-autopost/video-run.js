@@ -48,8 +48,7 @@ function loadLedger() {
 }
 
 function writeLedger(ledger) {
-  ledger.posts = ledger.posts.slice(-MAX_LEDGER);
-  ledger.failures = ledger.failures.slice(-MAX_LEDGER);
+  Object.assign(ledger, V.compactVideoLedger(ledger, MAX_LEDGER));
   ledger._meta = { ...ledger._meta, lastUpdated: new Date().toISOString() };
   fs.writeFileSync(LEDGER_FILE, `${JSON.stringify(ledger, null, 2)}\n`);
 }
@@ -218,7 +217,7 @@ async function main() {
   }
   const reasons = {}; for (const s of found.skipped) reasons[s.why] = (reasons[s.why] || 0) + 1;
   log(`due now: ${found.events.length}; not due: ${Object.entries(reasons).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`);
-  for (const e of found.events.slice(0, 10)) log(`  ${e.fmt}: ${e.show.title} (${e.show.id}), slot ${new Date(e.slot).toISOString().slice(0, 10)}`);
+  for (const e of found.events.slice(0, 10)) log(`  ${e.fmt}: ${e.show.title} (${e.show.id}), slot ${new Date(e.slot).toISOString().slice(0, 10)}${e.london ? `, London ${e.london.id}` : ''}`);
   const { pick, why } = V.pickToday(found.events, ledger, now);
   if (flag('check')) { if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `due=${pick ? 1 : 0}\n`); log(pick ? `due: ${pick.show.id}` : `nothing due: ${why}`); return; }
   if (!pick) { log(`nothing to post: ${why}`); return; }

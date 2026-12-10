@@ -270,28 +270,55 @@ function _sameTitle(a, b) {
   return da.length >= 3 && da === dedupNormalizeTitle(b);
 }
 
+// Confirmed production chains whose historical rows lack id-based priorRuns.
+// Keep this evidence explicit: title and recency alone cannot identify a staging.
+const LONDON_PRODUCTION_CHAINS = [
+  // https://shubert.nyc/press/rosamund-pike-to-make-broadway-debut-in-inter-alia-this-fall/
+  ['inter-alia-2026', 'inter-alia-west-end-2026', 'inter-alia-west-end-2025'],
+  // https://shubert.nyc/press/the-olivier-award-winning-smash-hit-play-giant-by-mark-rosenblatt-will-open-on-broadway-in-march-2026/
+  ['giant-2026', 'giant-west-end-2025', 'giant-royal-court-off-west-end-2024'],
+  // Existing transferOf/transferredTo: Robert Icke's Wyndham's staging, not the Old Vic revival.
+  ['oedipus-2025', 'oedipus-west-end-2024'],
+  // Dated priorRuns in shows.json: London Palladium and Theatre Royal Drury Lane respectively.
+  // https://thejamielloydcompany.com/news/
+  ['evita-2026', 'evita-west-end-2025'],
+  ['much-ado-about-nothing-2026', 'much-ado-about-nothing-west-end-2025'],
+  // Broadway follows London on the same international production's itinerary.
+  // https://apnews.com/article/2c2425dfa5df51aa9e20cb7632cfd6d0
+  ['now-you-see-me-live-2026', 'now-you-see-me-live-off-west-end-2026'],
+  // Tye Blue directs both productions (creativeTeam); the 2022 NY premiere predates London.
+  ['titanique-2026', 'titanique-west-end-2024'],
+  // https://shubert.nyc/press/the-comedy-about-spies-infiltrates-broadway/
+  // https://www.mischiefcomedy.com/news/17-venues-announced-for-the-first-ever-uk-tour-of-the-comedy-about-spies/
+  ['the-comedy-about-spies-2027', 'the-comedy-about-spies-west-end-2026', 'the-comedy-about-spies-west-end-2025'],
+];
+
 /**
- * The one London run of a Broadway / Off-Broadway show, or why there is none.
- * A match needs all of:
- *  - exactly one West End / Off-West End row with the same normalized title
- *    (any type counts toward "exactly one", so Medea the opera next to Medea
- *    the play, or four Much Ado productions, match nothing);
- *  - that row has the same type (musical / play), both known;
- *  - it started 0 to LONDON_COMPARE_MAX_YEARS years before the New York one
- *    (opening date, else previews date);
- *  - neither row is a classic revival;
- *  - both have a Critic Score (hasScore).
- *
- * @param {Object} show - the New York row
- * @param {Array<Object>} shows - full shows.json array
- * @param {{hasScore: function(string): boolean}} opts
- * @returns {{london: Object|null, reason: string}}
+ * Resolve confirmed production chains before the conservative title fallback.
+ * Unverified multiple runs still skip: neither the latest date nor a shared
+ * playwright/director alone proves that two revivals are the same production.
  */
 function findLondonRun(show, shows, { hasScore } = {}) {
   if (!show || !NY_CATEGORIES.has(show.category)) return { london: null, reason: 'not a Broadway or Off-Broadway show' };
   const candidates = (Array.isArray(shows) ? shows : []).filter(s => s && s.id !== show.id && LONDON_CATEGORIES.has(s.category) && _sameTitle(show.title, s.title));
   if (show.provisional === true) return { london: null, reason: 'a provisional New York row' };
   if (candidates.length === 0) return { london: null, reason: 'no London run with this title' };
+  const chain = LONDON_PRODUCTION_CHAINS.find(ids => ids[0] === show.id);
+  if (chain) {
+    const ny = _runStart(show);
+    if (ny === null) return { london: null, reason: 'a run has no opening or previews date' };
+    // The registry identifies the staging, not its availability. Keep type,
+    // dates and scores as runtime guards, and never substitute another revival.
+    const runs = candidates.filter(s => chain.includes(s.id) && s.provisional !== true &&
+      show.type && s.type === show.type && _runStart(s) !== null &&
+      _runStart(s) <= ny && ny - _runStart(s) <= LONDON_COMPARE_MAX_YEARS * YEAR_MS);
+    if (!runs.length) return { london: null, reason: 'no earlier London run in the confirmed production chain' };
+    if (typeof hasScore !== 'function' || !hasScore(show.id)) return { london: null, reason: 'a run has no Critic Score' };
+    const scored = runs.filter(s => hasScore(s.id)).sort((a, b) => _runStart(b) - _runStart(a));
+    if (!scored.length) return { london: null, reason: 'a run has no Critic Score' };
+    if (scored.length > 1 && _runStart(scored[0]) === _runStart(scored[1])) return { london: null, reason: 'ambiguous: London runs share an opening date' };
+    return { london: scored[0], reason: 'most recent scored London run in the confirmed production chain' };
+  }
   if (candidates.length > 1) return { london: null, reason: `ambiguous: ${candidates.map(c => c.id).join(', ')}` };
   const london = candidates[0];
   if (!show.type || !london.type || show.type !== london.type) return { london: null, reason: `different type (${show.type || 'unknown'} vs ${london.type || 'unknown'})` };

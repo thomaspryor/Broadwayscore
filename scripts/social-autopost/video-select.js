@@ -23,6 +23,15 @@ function londonCandidates(shows) {
   return pairCache.get(shows);
 }
 
+// BRO-9135: recover missed comparisons through the normal capped daily lane.
+// This finite backlog bypasses the text post's age/prerequisite, not score,
+// opening-date, eligibility, video ledger, retry or spend checks.
+const COMPARE_BACKFILL = new Set([
+  'inter-alia-2026', 'giant-2026', 'oedipus-2025', 'evita-2026',
+  'much-ado-about-nothing-2026', 'now-you-see-me-live-2026',
+  'the-comedy-about-spies-2027', 'titanique-2026',
+]);
+
 const keyOf = ev => `${ev.type}:${ev.show.id}`; // 'score:<id>' (reveal) or 'london-compare:<id>' (compare), the select.js key shapes
 
 /** Entry is finished when every network has a Buffer post or it was abandoned. */
@@ -58,6 +67,18 @@ function attempts(ledger, key, now) {
   return { today: runs(f.filter(x => nyDay(Date.parse(x.at)) === nyDay(now))), total: runs(f.filter(x => x.kind !== 'skip')), skippedToday: f.some(x => x.kind === 'skip' && nyDay(Date.parse(x.at)) === nyDay(now)) };
 }
 
+/** Keep the finite recovery backlog's delivery/retry history when trimming operational rows. */
+function compactVideoLedger(ledger, maxEntries) {
+  const keys = new Set([...COMPARE_BACKFILL].map(id => `london-compare:${id}`));
+  const retain = (rows, needed) => [...rows.slice(0, -maxEntries).filter(needed), ...rows.slice(-maxEntries)];
+  // At most eight recovery posts and their bounded real attempts survive beyond
+  // the usual 300 rows. Keep partial deliveries too; a completed-key tombstone
+  // alone would forget a single network's post or the first few failed tries.
+  return { ...ledger,
+    posts: retain(ledger.posts || [], p => keys.has(`${p.type}:${p.showId}`)),
+    failures: retain(ledger.failures || [], f => f.kind !== 'skip' && keys.has(f.key)) };
+}
+
 /**
  * Videos made this month (New York time), the number the monthly spend cap counts. One make is one voice and one copy review, so a
  * post counts once however many networks it went to (its channels share createdAt), and a failed attempt counts once per run (shared `at`).
@@ -84,9 +105,16 @@ function findVideoEvents({ shows, textLedger, videoLedger, now, reviewsByShow, s
   for (const show of shows) {
     if (!S.isEligibleShow(show, { allowOpera: true, allowTouring: true, shows, slim })) continue;
     if (!videoWorthy(show, { slim })) { skipped.push({ show, why: 'not-important' }); continue; }
-    const cmp = C.VIDEO.formats.includes('compare') && londonCandidates(shows).has(show.id) ? S.londonCompareDecision(show, { shows, ledger: textLedger, now, slim, done }) : { due: false };
+    const backfill = COMPARE_BACKFILL.has(show.id);
+    const cmp = C.VIDEO.formats.includes('compare') && londonCandidates(shows).has(show.id) ? S.londonCompareDecision(show, { shows, ledger: textLedger, now, slim, done }, { backfill }) : { due: false };
     // both formats can be due for one show: the compare sorts first, and the score video takes the next free day (BRO-7418)
-    if (cmp.due) events.push({ type: 'london-compare', fmt: 'compare', show, london: cmp.london, slot: cmp.slot });
+    if (cmp.due) {
+      // A sent text score used to supply this prerequisite. Recovery can have
+      // no text entry, so it must check confidence directly before rendering.
+      const settled = backfill ? S.scoreSettled(show, ctx) : { ok: true };
+      if (settled.ok) events.push({ type: 'london-compare', fmt: 'compare', show, london: cmp.london, slot: cmp.slot });
+      else skipped.push({ show, why: settled.why });
+    }
     const d = S.scoreDecision(show, ctx, { ignoreAge: true });
     if (!d.due) { if (d.why !== 'done' && d.why !== 'ineligible') skipped.push({ show, why: d.why }); continue; }
     if (now - d.slot > lookbackDays * DAY_MS) { skipped.push({ show, why: 'too-old' }); continue; }
@@ -116,4 +144,4 @@ function pickToday(events, videoLedger, now, { maxMakes = C.VIDEO.maxMakesPerMon
   return { pick: null, why: events.length ? 'every due video is waiting after failed attempts' : 'nothing due' };
 }
 
-module.exports = { makesThisMonth, videoWorthy, videoDoneKeys, entryDone, busyNetworks, attempts, findVideoEvents, pickToday, keyOf, nyDay, NETWORKS };
+module.exports = { compactVideoLedger, makesThisMonth, videoWorthy, videoDoneKeys, entryDone, busyNetworks, attempts, findVideoEvents, pickToday, keyOf, nyDay, NETWORKS };

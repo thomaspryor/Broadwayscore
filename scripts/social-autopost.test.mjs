@@ -774,7 +774,7 @@ test('london matcher: more than one candidate, a different type, a revival, a lo
   const ado = lshow('much-ado-2026', 'Much Ado About Nothing', 'broadway', 'play', '2026-10-01');
   assert.match(find(ado, [ado, ...many]).reason, /ambiguous/);
   const one = lshow('x-we', 'Giant', 'west-end', 'play', '2025-01-01');
-  const gi = lshow('giant-2026', 'Giant', 'broadway', 'play', '2026-10-01');
+  const gi = lshow('unlinked-giant-2026', 'Giant', 'broadway', 'play', '2026-10-01');
   assert.ok(find(gi, [gi, one]).london);
   assert.match(find({ ...gi, isRevival: true }, [gi, one]).reason, /classic revival/);
   assert.match(find(gi, [gi, { ...one, originalProductionId: 'giant-1998' }]).reason, /classic revival/);
@@ -794,7 +794,7 @@ test('london matcher on the real data: Benjamin Button matches, the known false-
   const hasScore = () => true; // the traps must fail on their own, not for want of a score
   const run = id => td.findLondonRun(shows.find(s => s.id === id), shows, { hasScore });
   assert.equal(run('the-curious-case-of-benjamin-button-off-broadway-2026').london.id, 'the-curious-case-of-benjamin-button-west-end-2024');
-  for (const id of ['medea-off-broadway-2026', 'othello-off-broadway-2026', 'much-ado-about-nothing-2026', 'giant-2026', 'romeo-and-juliet-off-broadway-2026']) {
+  for (const id of ['medea-off-broadway-2026', 'othello-off-broadway-2026', 'romeo-and-juliet-off-broadway-2026']) {
     const s = shows.find(x => x.id === id);
     if (s) assert.equal(run(id).london, null, `${id} must not match: ${run(id).reason}`);
   }
