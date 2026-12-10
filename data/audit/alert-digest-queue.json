@@ -886,5 +886,36 @@
       }
     ],
     "queuedAt": "2026-12-10T05:41:30.679Z"
+  },
+  {
+    "conditionKey": "land:land/add-to-list-popover",
+    "title": "Landing blocked: rebase red on land/add-to-list-popover",
+    "description": "land.yml did not land land/add-to-list-popover: the rebase gate went red at aa935577ca. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/add-to-list-popover @ aa935577ca (origin/land/add-to-list-popover) → origin/main @ d7187e687b REFUSED: rebase: branch would not rebase cleanly onto origin/main @ d7187e687b: Rebasing (1/2) error: could not apply cb8af8a5e25... fix(show-page): Add to list menu no longer hides under the Critic Scorecard (BRO-9113) hint: Resolve all conflicts manually, mark them as resolved with hint: \"gi Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48479516259",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/add-to-list-popover"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "aa935577ca0b44bc4f08d569846991aa73f07132"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48479516259"
+      }
+    ],
+    "queuedAt": "2026-12-10T05:57:03.749Z"
   }
 ]
