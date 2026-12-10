@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads curated data/venue-rooms.json, which hand data edits change, so it runs in the drift lane, not the blocking batch
 // BRO-9121: guards for data/venue-rooms.json (curated per-room seat counts). Static file, no live data.
 import test from 'node:test';
 import assert from 'node:assert/strict';
