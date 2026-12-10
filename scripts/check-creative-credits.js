@@ -18,8 +18,10 @@
  * does not have it, and the check died on ENOENT there (BRO-9119). It then
  * reads the tracked public/data/mobile-shows.json, which
  * scripts/generate-mobile-data.js builds from shows.json with the full
- * creativeTeam as `ct: [{n, r}]` (every member, no truncation), so an
- * --absent check there is not vacuous. The source used is printed.
+ * creativeTeam as `ct: [{n, r}]` (every member, no truncation). It fails
+ * closed (exit 2) when the feed is over MAX_FEED_AGE_DAYS old or has no `ct`
+ * for the show, so an --absent check there is never vacuous. The source used
+ * is printed.
  */
 'use strict';
 const fs = require('fs');
@@ -62,9 +64,28 @@ function loadShows(root) {
   const feed = JSON.parse(fs.readFileSync(feedPath, 'utf8'));
   const shows = (feed.shows || []).map((s) => ({
     id: s.id,
-    creativeTeam: Array.isArray(s.ct) ? s.ct.map((m) => ({ name: m.n, role: m.r })) : [],
+    // null, not []: the generator omits ct for an empty team, so a missing ct
+    // cannot prove a name is absent (an --absent check would pass vacuously).
+    creativeTeam: Array.isArray(s.ct) ? s.ct.map((m) => ({ name: m.n, role: m.r })) : null,
   }));
-  return { shows, source: 'public/data/mobile-shows.json (data/shows.json absent)' };
+  return { shows, source: 'public/data/mobile-shows.json (data/shows.json absent)', feedTs: feed._ts || null };
+}
+
+// The feed is rebuilt from shows.json on every data rebuild (several a day).
+// Older than this, it may not reflect the current credits, so it proves nothing.
+const MAX_FEED_AGE_DAYS = 3;
+
+/**
+ * PURE. Why the feed cannot answer for this show, or null when it can.
+ * @returns {string|null}
+ */
+function feedUnusableReason(show, feedTs, now = new Date()) {
+  const ts = feedTs ? new Date(feedTs) : null;
+  if (!ts || isNaN(ts.getTime())) return 'mobile feed has no valid _ts, so its freshness is unknown';
+  const ageDays = (now.getTime() - ts.getTime()) / 86400000;
+  if (ageDays > MAX_FEED_AGE_DAYS) return `mobile feed is ${ageDays.toFixed(1)} days old (max ${MAX_FEED_AGE_DAYS})`;
+  if (!Array.isArray(show.creativeTeam)) return `mobile feed has no creative team for ${show.id}`;
+  return null;
 }
 
 function main(argv) {
@@ -74,9 +95,13 @@ function main(argv) {
   const showId = get('show');
   const want = { absent: list('absent'), present: list('present') };
   if (!showId || (want.absent.length + want.present.length) === 0) { console.error(USAGE); return 2; }
-  const { shows, source } = loadShows(path.join(__dirname, '..'));
+  const { shows, source, feedTs } = loadShows(path.join(__dirname, '..'));
   const show = shows.find((s) => s && s.id === showId);
   if (!show) { console.error(`unknown show id: ${showId}`); return 2; }
+  if (feedTs !== undefined) {
+    const why = feedUnusableReason(show, feedTs);
+    if (why) { console.error(`cannot verify ${showId}: ${why}`); return 2; }
+  }
   const { ok, problems } = checkCredits(show, want);
   console.log(`${ok ? `PASS ${showId}: creative credits as expected` : `FAIL ${showId}: ${problems.join('; ')}`} [source: ${source}]`);
   return ok ? 0 : 1;
@@ -84,4 +109,4 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { checkCredits, normName, loadShows };
+module.exports = { checkCredits, normName, loadShows, feedUnusableReason, MAX_FEED_AGE_DAYS };

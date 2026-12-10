@@ -88,6 +88,15 @@ function normalizeRole(role) {
   return map[role] || role;
 }
 
+// Fuzzy name key: strip Jr/Sr/III, punctuation, extra spacing.
+function normalizeNameForCompare(n) {
+  return n
+    .replace(/\s+(jr|sr|iii|ii|iv)\.?$/i, '')
+    .replace(/[.,]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 // Compare two creative teams and return discrepancies
 function compareCreativeTeams(showTeam, ibdbTeam, showTitle) {
   const discrepancies = [];
@@ -104,7 +113,13 @@ function compareCreativeTeams(showTeam, ibdbTeam, showTitle) {
   }
 
   if (!ibdbTeam || ibdbTeam.length === 0) {
-    return discrepancies; // Can't compare if IBDB returned nothing
+    // BRO-9119: an empty IBDB extraction is inconclusive, never a match.
+    discrepancies.push({
+      type: 'ibdb-empty',
+      message: 'IBDB returned no creative team; nothing compared (inconclusive)',
+      severity: 'info'
+    });
+    return discrepancies;
   }
 
   // Build role→names maps for both sides
@@ -153,12 +168,6 @@ function compareCreativeTeams(showTeam, ibdbTeam, showTitle) {
 
     // Check for name mismatches in the same role
     // Use fuzzy matching: strip Jr/Sr/III, normalize spacing
-    const normalizeNameForCompare = (n) => n
-      .replace(/\s+(jr|sr|iii|ii|iv)\.?$/i, '')
-      .replace(/[.,]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-
     const showNormalized = showNames.map(normalizeNameForCompare);
     const ibdbNormalized = ibdbNames.map(normalizeNameForCompare);
 
@@ -182,6 +191,29 @@ function compareCreativeTeams(showTeam, ibdbTeam, showTitle) {
           severity: role === 'Director' ? 'high' : 'medium'
         });
       }
+    }
+  }
+
+  // BRO-9119: the per-role loop above only checks IBDB's names against
+  // shows.json, so an invented credit IBDB does not list at all passed as a
+  // match (Just in Time's "Jeanine Tesori, Composer": IBDB has no composer
+  // role for a jukebox show). Flag every key-role shows.json name that matches
+  // no IBDB name in any role. Design/orchestration roles stay skipped, as above.
+  const allIbdb = ibdbTeam.map((e) => normalizeNameForCompare(String(e.name || '').toLowerCase()));
+  for (const entry of showTeam) {
+    const role = normalizeRole(entry.role);
+    if (/Design|Orchestrations|Music Supervision|Music Direction/.test(role)) continue;
+    // "A, B & C" style multi-name entries: every part must be on IBDB.
+    const parts = String(entry.name || '').toLowerCase().split(/\s*(?:,|&|\band\b)\s*/).map(normalizeNameForCompare).filter(Boolean);
+    const missing = parts.filter((p) => !allIbdb.some((n) => n === p || n.includes(p) || p.includes(n)));
+    if (missing.length > 0) {
+      discrepancies.push({
+        type: 'not-on-ibdb',
+        role,
+        message: `${entry.role}: shows.json credits "${entry.name}" but IBDB lists no such person${entry._source ? '' : ' (unsourced)'}`,
+        showName: entry.name,
+        severity: entry._source ? 'medium' : 'high'
+      });
     }
   }
 
@@ -377,7 +409,9 @@ async function main() {
   }
 }
 
-main()
+if (require.main !== module) {
+  module.exports = { compareCreativeTeams };
+} else main()
   .catch(e => {
     console.error('Audit failed:', e);
     process.exit(1);

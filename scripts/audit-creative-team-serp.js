@@ -34,7 +34,9 @@
  * scheduled run.
  *
  * Usage:
- *   node scripts/audit-creative-team-serp.js [--limit=N] [--show=ID] [--closed-within-days=N] [--fix] [--adjudicate] [--include-verified]
+ *   node scripts/audit-creative-team-serp.js [--limit=N] [--show=ID] [--closed-within-days=N] [--fix] [--adjudicate] [--include-verified] [--route=ibdb]
+ *   --route=ibdb: audit the IBDB-route shows (Broadway + ibdbUrl) by SERP, for
+ *   those where audit-creative-team.js --unsourced reported 'ibdb-empty'.
  *
  * Checkpoints to data/audit/creative-team-serp-audit.json every 5 shows —
  * safe to interrupt and re-run; already-audited members are skipped via the
@@ -52,7 +54,7 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { isCreativeAuditTarget } = require('./lib/creative-team-audit-targets');
+const { creativeAuditRoute } = require('./lib/creative-team-audit-targets');
 
 const USAGE = `audit-creative-team-serp.js — Retro-audit creativeTeam entries that predate the 2026-05-26 SERP guard.
 
@@ -73,6 +75,12 @@ const closedWithinArg = args.find(a => a.startsWith('--closed-within-days='));
 const CLOSED_WITHIN_DAYS = closedWithinArg ? Number(closedWithinArg.split('=')[1]) : 0;
 if (!Number.isInteger(CLOSED_WITHIN_DAYS) || CLOSED_WITHIN_DAYS < 0) {
   console.error(`--closed-within-days needs a whole number of days >= 0, got "${closedWithinArg}"`);
+  process.exit(2);
+}
+const routeArg = args.find(a => a.startsWith('--route='));
+const ROUTE = routeArg ? routeArg.split('=')[1] : 'serp';
+if (!['serp', 'ibdb'].includes(ROUTE)) {
+  console.error(`--route must be serp (default) or ibdb, got "${ROUTE}"`);
   process.exit(2);
 }
 const limitArg = args.find(a => a.startsWith('--limit='));
@@ -243,9 +251,12 @@ async function main() {
   const checkpoint = loadCheckpoint();
 
   // BRO-8655: closed shows too, when --closed-within-days=N (or --show) asks.
-  let targets = showsData.shows.filter(s => isCreativeAuditTarget(s, {
+  // BRO-9119: --route=ibdb audits the Broadway+ibdbUrl shows by SERP instead,
+  // for when IBDB yields no team (audit-creative-team.js reports those as
+  // 'ibdb-empty': its extractor drops any team over 15 entries).
+  let targets = showsData.shows.filter(s => creativeAuditRoute(s, {
     closedWithinDays: CLOSED_WITHIN_DAYS, includeVerified: INCLUDE_VERIFIED, showId: SHOW_ID,
-  }));
+  }) === ROUTE);
   if (LIMIT) targets = targets.slice(0, LIMIT);
 
   console.log(`Auditing ${targets.length} shows (${targets.reduce((n, s) => n + s.creativeTeam.length, 0)} members)\n`);

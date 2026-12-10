@@ -61,3 +61,21 @@ test('loadShows prefers data/shows.json when it exists', () => {
   assert.equal(source, 'data/shows.json');
   assert.equal(shows[0].creativeTeam[0].name, 'Isaac Oliver');
 });
+
+const { feedUnusableReason } = require('./check-creative-credits.js');
+const now = new Date('2026-12-10T12:00:00Z');
+test('feed fallback fails closed when stale, undated, or missing the team', () => {
+  const show = { id: 'jit', creativeTeam: [{ name: 'Warren Leight', role: 'Book' }] };
+  assert.equal(feedUnusableReason(show, '2026-12-10T07:00:00Z', now), null);
+  assert.match(feedUnusableReason(show, '2026-12-01T07:00:00Z', now), /days old/);
+  assert.match(feedUnusableReason(show, null, now), /no valid _ts/);
+  assert.match(feedUnusableReason({ id: 'jit', creativeTeam: null }, '2026-12-10T07:00:00Z', now), /no creative team/);
+});
+test('loadShows maps a show with no ct to a null team, not an empty one', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ccc-'));
+  fs.mkdirSync(path.join(root, 'public', 'data'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'public', 'data', 'mobile-shows.json'), JSON.stringify({ _ts: '2026-12-10T07:00:00Z', shows: [{ id: 'x' }] }));
+  const { shows, feedTs } = loadShows(root);
+  assert.equal(shows[0].creativeTeam, null);
+  assert.equal(feedTs, '2026-12-10T07:00:00Z');
+});
