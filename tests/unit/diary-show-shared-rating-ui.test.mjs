@@ -19,10 +19,24 @@ test('shared rating controls live in one file', () => {
 
 test('diary page and show page both use the shared controls', () => {
   for (const [label, src] of [['diary', diary], ['hero', hero]]) {
-    for (const name of ['TapToRateRow', 'SeenItLink', 'LocalRatingNote', 'RateItButton']) {
+    for (const name of ['TapToRateRow', 'LocalRatingNote', 'RateItButton']) {
       assert.match(src, new RegExp(`<${name}\\b`), `${label} renders <${name}>`);
     }
   }
+  assert.match(diary, /<SeenItLink\b/, 'diary renders <SeenItLink>');
+});
+
+// Owner pick "A" (2026-12-10): on the show page, "Seen it" (log a viewing with no
+// stars) is a built-in row of the Add to list menu, not a link on the card.
+test('show page puts Seen it in the Add to list menu, not on the card', () => {
+  assert.doesNotMatch(hero, /<SeenItLink\b/, 'hero no longer renders the Seen it link');
+  assert.match(hero, /seenIt=\{showRateButton && !ratePanelOpen \? \{ seen: hasRating, onClick: handleRateIt \}/);
+  assert.match(hero, /wantToSee=\{\{ on: onWatchlist, onClick: handleWantToSee, label: getWatchlistCtaLabel\(/);
+  const menu = read('src/components/user/ShowPageAddToListButton.tsx');
+  assert.match(menu, /data-testid="add-to-list-seen-it"/);
+  assert.match(menu, /Logs a viewing, no stars needed/);
+  // .card's `contain: layout` traps the menu's z-50; without z-10 on the hero card the next card covers the open menu.
+  assert.match(hero, /className=\{`card relative z-10 /, 'hero card stacks above the next card');
 });
 
 test('neither page carries its own copy of the controls', () => {

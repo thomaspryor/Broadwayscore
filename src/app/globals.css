@@ -628,6 +628,16 @@
   }
 }
 
+/* Layered so a utility on the same link wins (max-[399px]:sr-only needs its
+   position: absolute to stay out of the flex row). */
+@layer components {
+  @media (pointer: coarse) {
+    .tap-compact {
+      position: relative;
+    }
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
@@ -770,6 +780,16 @@ img {
     min-width: auto;
   }
 
+  /* Small text links and disclosure rows inside cards ("See all award scores",
+     cast "Source", the tier "Counts" key, "Other Major Awards"): the 44px
+     floor turned each 16px line into 44px and left empty bands at card
+     bottoms and between rows (owner, 2026-12-10). They keep a 44px touch
+     area through the ::before in the pointer: coarse block below instead. */
+  .tap-compact {
+    min-height: auto;
+    min-width: auto;
+  }
+
   /* Exception for the showtime picker's icon row (matinee/evening/custom/clear)
      — same "N adjacent icons must fit a ~100px card" problem as .star-compact
      above. (The Add-to-Calendar icon that also used it is now a labeled
@@ -809,6 +829,13 @@ body.btc-standalone > div > main {
 /* Outlet tier chip (BRO-4881): an invisible ~44px-tall tap area around the
    18px chip on touch screens of any width, without changing the layout. */
 @media (pointer: coarse) {
+  /* 12px up and down: ~42px of touch area, and never reaching across the
+     12px row gap into a neighbouring link's text (the e2e guard checks). */
+  .tap-compact::before {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
   .tier-chip::before {
     content: "";
     position: absolute;

@@ -179,7 +179,7 @@ function TonyAwardsPanel({
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="w-full flex items-center justify-between text-left group"
+            className="tap-compact w-full flex items-center justify-between text-left group"
             aria-expanded={expanded}
             aria-controls={listId}
           >
@@ -280,7 +280,7 @@ function OlivierAwardsPanel({
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="w-full flex items-center justify-between text-left group"
+            className="tap-compact w-full flex items-center justify-between text-left group"
             aria-expanded={expanded}
             aria-controls={listId}
           >
@@ -370,11 +370,11 @@ function OtherAwardsPanel({
     : `${totalNoms} nom${totalNoms === 1 ? '' : 's'}`;
 
   return (
-    <div className="mt-4 pt-4 border-t border-white/5">
+    <div className="mt-3 pt-3 border-t border-white/5">
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between text-left group"
+        className="tap-compact w-full flex items-center justify-between text-left group"
         aria-expanded={expanded}
         aria-controls={listId}
       >
@@ -576,10 +576,10 @@ export default function AwardScoreCard({ showId, awards, result, openingDate, ca
       )}
 
       {(hasTony || hasPulitzer || result.displayScore > 0) && (
-        <div className="mt-1.5 -mb-1 sm:-mb-2 flex flex-wrap items-center gap-x-5 gap-y-1">
+        <div className="mt-3 sm:mt-1.5 sm:-mb-2 flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link
             href={awards?.tony?.season ? `/award-score/${seasonSlug(awards.tony.season)}` : '/award-score'}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
+            className="tap-compact inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover transition-colors group"
           >
             <span>See all award scores</span>
             <span className="inline-block transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
@@ -589,7 +589,7 @@ export default function AwardScoreCard({ showId, awards, result, openingDate, ca
           {awards?.tony?.season === '2025-26' && (
             <Link
               href="/tony-awards/winners-2026"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors group"
+              className="tap-compact inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors group"
             >
               <span>2026 Tony winners</span>
               <span className="inline-block transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>

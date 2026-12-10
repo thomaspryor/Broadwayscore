@@ -11,6 +11,25 @@ interface ShowPageAddToListButtonProps {
   showId: string;
   /** 'hero' matches the redesigned hero's action buttons ("Add to list" on phones, "List" from sm). */
   variant?: 'default' | 'hero';
+  /** Built-in rows above the custom lists (owner pick "A", 2026-12-10): "Seen it" logs a
+   *  viewing with no stars (was the "Seen it? Add without rating" link, BRO-7628), and
+   *  "Want to See" mirrors the button beside this one. Omit to show custom lists only. */
+  seenIt?: { seen: boolean; onClick: () => void };
+  wantToSee?: { on: boolean; onClick: () => void; label?: string };
+}
+
+function CheckBox({ checked }: { checked: boolean }) {
+  return (
+    <span className={`w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center transition-colors ${
+      checked ? 'bg-brand border-brand' : 'border-white/20'
+    }`}>
+      {checked && (
+        <svg className="w-3 h-3 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      )}
+    </span>
+  );
 }
 
 const TRIGGER_CLASS: Record<NonNullable<ShowPageAddToListButtonProps['variant']>, string> = {
@@ -18,7 +37,7 @@ const TRIGGER_CLASS: Record<NonNullable<ShowPageAddToListButtonProps['variant']>
   hero: 'flex items-center justify-center gap-1.5 h-10 w-full px-2 sm:h-12 sm:w-auto sm:px-4 rounded-lg border transition-all bg-white/10 border-white/15 text-white hover:bg-white/15 hover:border-white/25 cursor-pointer whitespace-nowrap',
 };
 
-export default function ShowPageAddToListButton({ showId, variant = 'default' }: ShowPageAddToListButtonProps) {
+export default function ShowPageAddToListButton({ showId, variant = 'default', seenIt, wantToSee }: ShowPageAddToListButtonProps) {
   const { user, isAuthenticated, loading: authLoading, showSignIn } = useAuth();
   const { lists, getLists, addToList, removeFromList, createList } = useUserLists(user?.id || null);
   const { showToast } = useToastSafe();
@@ -157,15 +176,55 @@ export default function ShowPageAddToListButton({ showId, variant = 'default' }:
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1 w-56 bg-[#1a1a2e] border border-white/10 rounded-lg shadow-xl z-50 overflow-hidden">
+        <div className="absolute right-0 top-full mt-1 w-64 bg-[#1a1a2e] border border-white/10 rounded-lg shadow-xl z-50 overflow-hidden">
           {/* Header */}
           <div className="px-3 py-2 border-b border-white/10 text-xs font-semibold text-gray-400 uppercase tracking-wider">
             Add to List
           </div>
 
+          {/* Built-in rows: everyone has these, before any custom list. */}
+          {(seenIt || wantToSee) && (
+            <div className="py-1 border-b border-white/10" data-testid="add-to-list-builtins">
+              {seenIt && (
+                <button
+                  type="button"
+                  onClick={() => { setOpen(false); seenIt.onClick(); }}
+                  data-testid="add-to-list-seen-it"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm hover:bg-white/5 transition-colors"
+                >
+                  {/* An action, not a checkbox: tapping always opens a new viewing. */}
+                  <svg className="w-4 h-4 flex-shrink-0 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m-7-7h14" />
+                  </svg>
+                  <span className="flex flex-col min-w-0">
+                    <span className="text-gray-200">Seen it</span>
+                    <span className="text-[11px] leading-tight text-fg-muted">
+                      {seenIt.seen ? 'Log another viewing' : 'Logs a viewing, no stars needed'}
+                    </span>
+                  </span>
+                </button>
+              )}
+              {wantToSee && (
+                <button
+                  type="button"
+                  onClick={() => { setOpen(false); wantToSee.onClick(); }}
+                  data-testid="add-to-list-want-to-see"
+                  aria-pressed={wantToSee.on}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm hover:bg-white/5 transition-colors"
+                >
+                  <CheckBox checked={wantToSee.on} />
+                  <span className="text-gray-200">{wantToSee.label || 'Want to See'}</span>
+                </button>
+              )}
+            </div>
+          )}
+          {(seenIt || wantToSee) && lists.length > 0 && (
+            <div className="px-3 pt-2 text-[11px] font-semibold text-fg-muted uppercase tracking-wider">Your lists</div>
+          )}
+
           {/* List items */}
           <div className="max-h-48 overflow-y-auto">
-            {lists.length === 0 && !creating && (
+            {lists.length === 0 && !creating && !(seenIt || wantToSee) && (
               <div className="px-3 py-3 text-xs text-fg-muted text-center">
                 No lists yet
               </div>
