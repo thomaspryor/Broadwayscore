@@ -4,11 +4,11 @@
     "name": "Elysa Gardner",
     "outlet": "new-york-sun",
     "tier": 2,
-    "total": 468,
-    "lastDate": "2026-12-07",
+    "total": 470,
+    "lastDate": "2026-12-09",
     "externalCount": 112,
-    "ourCount": 447,
-    "missingCount": 73,
+    "ourCount": 449,
+    "missingCount": 72,
     "missing": [
       {
         "url": "https://nystagereview.com/2026/08/08/casey-likes-back-to-the-past-as-a-youngun-remembers-it/",
@@ -32,15 +32,6 @@
         "url": "https://nystagereview.com/2025/02/15/melissa-errico-at-birdland-theater-for-valentines-day-a-touch-of-venus/",
         "title": "Melissa Errico at Birdland Theater: For Valentine's Day, A Touch of Venus",
         "date": "2025-02-15",
-        "source": "nysr",
-        "sources": [
-          "nysr"
-        ]
-      },
-      {
-        "url": "https://nystagereview.com/2025/02/06/urinetown-encores-musical-minds-its-pees-cues/",
-        "title": "Urinetown: Encores Musical Minds Its Pees (& Cues)",
-        "date": "2025-02-06",
         "source": "nysr",
         "sources": [
           "nysr"
@@ -735,10 +726,10 @@
     "name": "Jackson McHenry",
     "outlet": "vulture",
     "tier": 1,
-    "total": 172,
+    "total": 173,
     "lastDate": "2026-11-18",
     "externalCount": 50,
-    "ourCount": 148,
+    "ourCount": 150,
     "missingCount": 4,
     "missing": [
       {
@@ -823,36 +814,6 @@
     ]
   },
   {
-    "slug": "jonathan-mandell",
-    "name": "Jonathan Mandell",
-    "outlet": "nyt-theater",
-    "tier": 2,
-    "total": 747,
-    "lastDate": "2026-12-08",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/jonathan-mandell/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "david-barbour",
-    "name": "David Barbour",
-    "outlet": "lighting-and-sound-america",
-    "tier": 2,
-    "total": 632,
-    "lastDate": "2026-12-04",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/david-barbour/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
     "slug": "charles-isherwood",
     "name": "Charles Isherwood",
     "outlet": "wsj",
@@ -868,11 +829,26 @@
     ]
   },
   {
+    "slug": "jonathan-mandell",
+    "name": "Jonathan Mandell",
+    "outlet": "nyt-theater",
+    "tier": 2,
+    "total": 753,
+    "lastDate": "2026-12-08",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/jonathan-mandell/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "chris-jones",
     "name": "Chris Jones",
     "outlet": "chicagotribune",
     "tier": 2,
-    "total": 945,
+    "total": 946,
     "lastDate": "2026-12-06",
     "error": "fetch-failed",
     "errors": [
@@ -883,11 +859,26 @@
     ]
   },
   {
+    "slug": "david-barbour",
+    "name": "David Barbour",
+    "outlet": "lighting-and-sound-america",
+    "tier": 2,
+    "total": 633,
+    "lastDate": "2026-12-09",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/david-barbour/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "joe-dziemianowicz",
     "name": "Joe Dziemianowicz",
     "outlet": "nydailynews",
     "tier": 2,
-    "total": 510,
+    "total": 509,
     "lastDate": "2026-12-01",
     "error": "all-sources-failed",
     "errors": [
@@ -898,32 +889,32 @@
     ]
   },
   {
-    "slug": "robert-hofler",
-    "name": "Robert Hofler",
-    "outlet": "thewrap",
-    "tier": 2,
-    "total": 524,
-    "lastDate": "2026-12-07",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/robert-hofler/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
     "slug": "matt-windman",
     "name": "Matt Windman",
     "outlet": "amny",
     "tier": 2,
-    "total": 514,
+    "total": 515,
     "lastDate": "2026-12-06",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/matt-windman/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "robert-hofler",
+    "name": "Robert Hofler",
+    "outlet": "thewrap",
+    "tier": 2,
+    "total": 525,
+    "lastDate": "2026-12-09",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/robert-hofler/articles: All scraping methods failed"
       }
     ]
   },
@@ -935,7 +926,7 @@
     "total": 481,
     "lastDate": "2026-10-27",
     "externalCount": 1,
-    "ourCount": 411,
+    "ourCount": 412,
     "missingCount": 0,
     "missing": [],
     "errors": [
@@ -946,27 +937,12 @@
     ]
   },
   {
-    "slug": "adam-feldman",
-    "name": "Adam Feldman",
-    "outlet": "timeout",
-    "tier": 1,
-    "total": 430,
-    "lastDate": "2026-12-01",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/adam-feldman/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
     "slug": "zachary-stewart",
     "name": "Zachary Stewart",
     "outlet": "theatermania",
     "tier": 2,
-    "total": 472,
-    "lastDate": "2026-12-08",
+    "total": 474,
+    "lastDate": "2026-12-09",
     "error": "all-sources-failed",
     "errors": [
       {
@@ -991,13 +967,19 @@
     ]
   },
   {
-    "slug": "dominic-cavendish",
-    "name": "Dominic Cavendish",
-    "outlet": "telegraph",
+    "slug": "adam-feldman",
+    "name": "Adam Feldman",
+    "outlet": "timeout",
     "tier": 1,
-    "total": 406,
-    "lastDate": "2026-12-02",
-    "error": "no-articles-found"
+    "total": 430,
+    "lastDate": "2026-12-01",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/adam-feldman/articles: All scraping methods failed"
+      }
+    ]
   },
   {
     "slug": "samuel-l-leiter",
@@ -1015,12 +997,27 @@
     ]
   },
   {
+    "slug": "dominic-cavendish",
+    "name": "Dominic Cavendish",
+    "outlet": "telegraph",
+    "tier": 1,
+    "total": 403,
+    "lastDate": "2026-12-02",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/dominic-cavendish/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "andrzej-lukowski",
     "name": "Andrzej Lukowski",
     "outlet": "timeout-london",
     "tier": 1,
     "total": 410,
-    "lastDate": "2026-12-07",
+    "lastDate": "2026-12-09",
     "error": "all-sources-failed",
     "errors": [
       {
@@ -1034,28 +1031,13 @@
     "name": "Brian Scott Lipton",
     "outlet": "cititour",
     "tier": 2,
-    "total": 406,
-    "lastDate": "2026-12-06",
+    "total": 407,
+    "lastDate": "2026-12-09",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/brian-scott-lipton/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "david-sheward",
-    "name": "David Sheward",
-    "outlet": "theater-life",
-    "tier": 2,
-    "total": 390,
-    "lastDate": "2026-12-04",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/david-sheward/articles: All scraping methods failed"
       }
     ]
   },
@@ -1075,12 +1057,27 @@
     ]
   },
   {
+    "slug": "david-sheward",
+    "name": "David Sheward",
+    "outlet": "theater-life",
+    "tier": 2,
+    "total": 390,
+    "lastDate": "2026-12-04",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/david-sheward/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "david-finkle",
     "name": "David Finkle",
     "outlet": "nysr",
     "tier": 2,
-    "total": 361,
-    "lastDate": "2026-12-06",
+    "total": 362,
+    "lastDate": "2026-12-09",
     "error": "all-sources-failed",
     "errors": [
       {
@@ -1094,9 +1091,30 @@
     "name": "Nick Curtis",
     "outlet": "standard",
     "tier": 1,
-    "total": 401,
+    "total": 402,
     "lastDate": "2026-12-08",
-    "error": "no-articles-found"
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/nick-curtis/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "victor-gluck",
+    "name": "Victor Gluck",
+    "outlet": "theater-scene",
+    "tier": 2,
+    "total": 360,
+    "lastDate": "2026-12-07",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/victor-gluck/articles: All scraping methods failed"
+      }
+    ]
   },
   {
     "slug": "clive-davis",
@@ -1105,7 +1123,13 @@
     "tier": 1,
     "total": 357,
     "lastDate": "2026-12-08",
-    "error": "no-articles-found"
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/clive-davis/articles: All scraping methods failed"
+      }
+    ]
   },
   {
     "slug": "sarah-crompton",
@@ -1114,16 +1138,13 @@
     "tier": 2,
     "total": 345,
     "lastDate": "2026-12-08",
-    "error": "no-articles-found"
-  },
-  {
-    "slug": "victor-gluck",
-    "name": "Victor Gluck",
-    "outlet": "theater-scene",
-    "tier": 2,
-    "total": 359,
-    "lastDate": "2026-12-07",
-    "error": "no-articles-found"
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/sarah-crompton/articles: All scraping methods failed"
+      }
+    ]
   },
   {
     "slug": "arifa-akbar",
@@ -1137,6 +1158,51 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/arifa-akbar/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "frank-scheck",
+    "name": "Frank Scheck",
+    "outlet": "nysr",
+    "tier": 2,
+    "total": 331,
+    "lastDate": "2026-12-09",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/frank-scheck/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "stuart-king",
+    "name": "Stuart King",
+    "outlet": "london-box-office",
+    "tier": 2,
+    "total": 342,
+    "lastDate": "2026-12-08",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/stuart-king/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "david-cote",
+    "name": "David Cote",
+    "outlet": "timeout",
+    "tier": 1,
+    "total": 331,
+    "lastDate": "2026-10-05",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/david-cote/articles: All scraping methods failed"
       }
     ]
   },
@@ -1156,80 +1222,17 @@
     ]
   },
   {
-    "slug": "frank-scheck",
-    "name": "Frank Scheck",
-    "outlet": "nysr",
-    "tier": 2,
-    "total": 332,
-    "lastDate": "2026-12-07",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/frank-scheck/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "david-cote",
-    "name": "David Cote",
-    "outlet": "timeout",
-    "tier": 1,
-    "total": 330,
-    "lastDate": "2026-10-05",
-    "error": "no-articles-found"
-  },
-  {
-    "slug": "stuart-king",
-    "name": "Stuart King",
-    "outlet": "london-box-office",
-    "tier": 2,
-    "total": 341,
-    "lastDate": "2026-12-08",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/stuart-king/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "susannah-clapp",
-    "name": "Susannah Clapp",
-    "outlet": "observer",
-    "tier": 2,
-    "total": 300,
-    "lastDate": "2026-12-04",
-    "error": "no-articles-found"
-  },
-  {
     "slug": "dominic-maxwell",
     "name": "Dominic Maxwell",
     "outlet": "times-uk",
     "tier": 1,
-    "total": 282,
+    "total": 283,
     "lastDate": "2026-12-05",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/dominic-maxwell/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "howard-miller",
-    "name": "Howard Miller",
-    "outlet": "talkinbroadway",
-    "tier": 2,
-    "total": 293,
-    "lastDate": "2026-12-01",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/howard-miller/articles: All scraping methods failed"
       }
     ]
   },
@@ -1249,13 +1252,64 @@
     ]
   },
   {
+    "slug": "susannah-clapp",
+    "name": "Susannah Clapp",
+    "outlet": "observer",
+    "tier": 2,
+    "total": 300,
+    "lastDate": "2026-12-04",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/susannah-clapp/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "howard-miller",
+    "name": "Howard Miller",
+    "outlet": "talkinbroadway",
+    "tier": 2,
+    "total": 292,
+    "lastDate": "2026-12-01",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/howard-miller/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "fiona-mountford",
     "name": "Fiona Mountford",
     "outlet": "i-paper",
     "tier": 1,
     "total": 276,
     "lastDate": "2026-12-01",
-    "error": "no-articles-found"
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/fiona-mountford/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "roma-torre",
+    "name": "Roma Torre",
+    "outlet": "ny1",
+    "tier": 2,
+    "total": 274,
+    "lastDate": "2026-12-03",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/roma-torre/articles: All scraping methods failed"
+      }
+    ]
   },
   {
     "slug": "michael-billington",
@@ -1273,17 +1327,17 @@
     ]
   },
   {
-    "slug": "roma-torre",
-    "name": "Roma Torre",
-    "outlet": "ny1",
-    "tier": 2,
-    "total": 273,
-    "lastDate": "2026-12-03",
+    "slug": "mark-kennedy",
+    "name": "Mark Kennedy",
+    "outlet": "ap",
+    "tier": 1,
+    "total": 252,
+    "lastDate": "2025-11-09",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/roma-torre/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/mark-kennedy/articles: All scraping methods failed"
       }
     ]
   },
@@ -1322,58 +1376,13 @@
     "name": "Greg Evans",
     "outlet": "deadline",
     "tier": 1,
-    "total": 258,
+    "total": 256,
     "lastDate": "2026-12-06",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/greg-evans/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "mark-kennedy",
-    "name": "Mark Kennedy",
-    "outlet": "ap",
-    "tier": 1,
-    "total": 252,
-    "lastDate": "2025-11-09",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/mark-kennedy/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "michael-sommers",
-    "name": "Michael Sommers",
-    "outlet": "nysr",
-    "tier": 2,
-    "total": 232,
-    "lastDate": "2026-11-23",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/michael-sommers/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "aleks-sierz",
-    "name": "Aleks Sierz",
-    "outlet": "artsdesk",
-    "tier": 2,
-    "total": 228,
-    "lastDate": "2026-11-26",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/aleks-sierz/articles: All scraping methods failed"
       }
     ]
   },
@@ -1393,6 +1402,21 @@
     ]
   },
   {
+    "slug": "michael-sommers",
+    "name": "Michael Sommers",
+    "outlet": "nysr",
+    "tier": 2,
+    "total": 233,
+    "lastDate": "2026-12-09",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/michael-sommers/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "michael-dale",
     "name": "Michael Dale",
     "outlet": "broadwayworld",
@@ -1404,6 +1428,21 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/michael-dale/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "aleks-sierz",
+    "name": "Aleks Sierz",
+    "outlet": "artsdesk",
+    "tier": 2,
+    "total": 228,
+    "lastDate": "2026-11-26",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/aleks-sierz/articles: All scraping methods failed"
       }
     ]
   },
@@ -1442,58 +1481,13 @@
     "name": "Melissa Rose Bernardo",
     "outlet": "nysr",
     "tier": 2,
-    "total": 217,
+    "total": 218,
     "lastDate": "2026-12-07",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/melissa-rose-bernardo/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "alexis-soloski",
-    "name": "Alexis Soloski",
-    "outlet": "guardian",
-    "tier": 1,
-    "total": 199,
-    "lastDate": "2026-10-29",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/alexis-soloski/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "alice-saville",
-    "name": "Alice Saville",
-    "outlet": "independent",
-    "tier": 1,
-    "total": 205,
-    "lastDate": "2026-11-20",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/alice-saville/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "johnny-oleksinski",
-    "name": "Johnny Oleksinski",
-    "outlet": "nypost",
-    "tier": 2,
-    "total": 205,
-    "lastDate": "2026-12-06",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/johnny-oleksinski/articles: All scraping methods failed"
       }
     ]
   },
@@ -1513,17 +1507,47 @@
     ]
   },
   {
-    "slug": "mark-shenton",
-    "name": "Mark Shenton",
-    "outlet": "thestage",
+    "slug": "alexis-soloski",
+    "name": "Alexis Soloski",
+    "outlet": "guardian",
     "tier": 1,
-    "total": 178,
-    "lastDate": "2025-05-10",
+    "total": 200,
+    "lastDate": "2026-10-29",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/mark-shenton/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/alexis-soloski/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "johnny-oleksinski",
+    "name": "Johnny Oleksinski",
+    "outlet": "nypost",
+    "tier": 2,
+    "total": 205,
+    "lastDate": "2026-12-06",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/johnny-oleksinski/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "alice-saville",
+    "name": "Alice Saville",
+    "outlet": "independent",
+    "tier": 1,
+    "total": 206,
+    "lastDate": "2026-12-09",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/alice-saville/articles: All scraping methods failed"
       }
     ]
   },
@@ -1543,6 +1567,21 @@
     ]
   },
   {
+    "slug": "mark-shenton",
+    "name": "Mark Shenton",
+    "outlet": "thestage",
+    "tier": 1,
+    "total": 178,
+    "lastDate": "2025-05-10",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/mark-shenton/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "catey-sullivan",
     "name": "Catey Sullivan",
     "outlet": "chicago-sun-times",
@@ -1554,51 +1593,6 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/catey-sullivan/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "dave-fargnoli",
-    "name": "Dave Fargnoli",
-    "outlet": "thestage",
-    "tier": 1,
-    "total": 161,
-    "lastDate": "2026-12-08",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/dave-fargnoli/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "charles-mcnulty",
-    "name": "Charles McNulty",
-    "outlet": "latimes",
-    "tier": 1,
-    "total": 162,
-    "lastDate": "2026-11-20",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/charles-mcnulty/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "robert-gore-langton",
-    "name": "Robert Gore-Langton",
-    "outlet": "mail-on-sunday",
-    "tier": 1,
-    "total": 155,
-    "lastDate": "2026-09-20",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/robert-gore-langton/articles: All scraping methods failed"
       }
     ]
   },
@@ -1618,17 +1612,47 @@
     ]
   },
   {
-    "slug": "michael-musto",
-    "name": "Michael Musto",
-    "outlet": "village-voice",
-    "tier": 2,
-    "total": 130,
-    "lastDate": "2026-04-23",
+    "slug": "charles-mcnulty",
+    "name": "Charles McNulty",
+    "outlet": "latimes",
+    "tier": 1,
+    "total": 163,
+    "lastDate": "2026-11-20",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/michael-musto/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/charles-mcnulty/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "dave-fargnoli",
+    "name": "Dave Fargnoli",
+    "outlet": "thestage",
+    "tier": 1,
+    "total": 161,
+    "lastDate": "2026-12-08",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/dave-fargnoli/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "robert-gore-langton",
+    "name": "Robert Gore-Langton",
+    "outlet": "mail-on-sunday",
+    "tier": 1,
+    "total": 155,
+    "lastDate": "2026-09-20",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/robert-gore-langton/articles: All scraping methods failed"
       }
     ]
   },
@@ -1648,27 +1672,12 @@
     ]
   },
   {
-    "slug": "chris-omaweng",
-    "name": "Chris Omaweng",
-    "outlet": "londontheatre1",
-    "tier": 2,
-    "total": 153,
-    "lastDate": "2026-12-05",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/chris-omaweng/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
     "slug": "tim-bano",
     "name": "Tim Bano",
     "outlet": "thestage",
     "tier": 1,
-    "total": 148,
-    "lastDate": "2026-11-25",
+    "total": 149,
+    "lastDate": "2026-12-10",
     "error": "all-sources-failed",
     "errors": [
       {
@@ -1678,11 +1687,41 @@
     ]
   },
   {
+    "slug": "michael-musto",
+    "name": "Michael Musto",
+    "outlet": "village-voice",
+    "tier": 2,
+    "total": 130,
+    "lastDate": "2026-04-23",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/michael-musto/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "chris-omaweng",
+    "name": "Chris Omaweng",
+    "outlet": "londontheatre1",
+    "tier": 2,
+    "total": 154,
+    "lastDate": "2026-12-09",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/chris-omaweng/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "holly-o-mahony",
     "name": "Holly O'Mahony",
     "outlet": "thestage",
     "tier": 1,
-    "total": 122,
+    "total": 123,
     "lastDate": "2026-12-04",
     "error": "all-sources-failed",
     "errors": [
@@ -1708,21 +1747,6 @@
     ]
   },
   {
-    "slug": "howard-loxton",
-    "name": "Howard Loxton",
-    "outlet": "british-theatre",
-    "tier": 2,
-    "total": 123,
-    "lastDate": "2026-03-18",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/howard-loxton/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
     "slug": "marc-miller",
     "name": "Marc Miller",
     "outlet": "talkinbroadway",
@@ -1738,17 +1762,17 @@
     ]
   },
   {
-    "slug": "brittani-samuel",
-    "name": "Brittani Samuel",
-    "outlet": "broadwaynews",
-    "tier": 1,
-    "total": 117,
-    "lastDate": "2026-11-13",
+    "slug": "howard-loxton",
+    "name": "Howard Loxton",
+    "outlet": "british-theatre",
+    "tier": 2,
+    "total": 123,
+    "lastDate": "2026-03-18",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/brittani-samuel/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/howard-loxton/articles: All scraping methods failed"
       }
     ]
   },
@@ -1768,21 +1792,6 @@
     ]
   },
   {
-    "slug": "claire-allfree",
-    "name": "Claire Allfree",
-    "outlet": "telegraph",
-    "tier": 1,
-    "total": 118,
-    "lastDate": "2026-12-08",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/claire-allfree/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
     "slug": "aliya-al-hassan",
     "name": "Aliya Al-Hassan",
     "outlet": "broadwayworld",
@@ -1798,17 +1807,32 @@
     ]
   },
   {
-    "slug": "paulanne-simmons",
-    "name": "Paulanne Simmons",
-    "outlet": "theater-life",
-    "tier": 2,
-    "total": 109,
-    "lastDate": "2026-12-04",
+    "slug": "claire-allfree",
+    "name": "Claire Allfree",
+    "outlet": "telegraph",
+    "tier": 1,
+    "total": 118,
+    "lastDate": "2026-12-08",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/paulanne-simmons/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/claire-allfree/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "brittani-samuel",
+    "name": "Brittani Samuel",
+    "outlet": "broadwaynews",
+    "tier": 1,
+    "total": 117,
+    "lastDate": "2026-11-13",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/brittani-samuel/articles: All scraping methods failed"
       }
     ]
   },
@@ -1847,13 +1871,28 @@
     "name": "Joey Sims",
     "outlet": "theatrely",
     "tier": 2,
-    "total": 112,
+    "total": 111,
     "lastDate": "2026-12-06",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/joey-sims/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "paulanne-simmons",
+    "name": "Paulanne Simmons",
+    "outlet": "theater-life",
+    "tier": 2,
+    "total": 109,
+    "lastDate": "2026-12-04",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/paulanne-simmons/articles: All scraping methods failed"
       }
     ]
   },
@@ -1908,7 +1947,7 @@
     "outlet": "nytimes",
     "tier": 1,
     "total": 105,
-    "lastDate": "2026-12-08",
+    "lastDate": "2026-12-09",
     "error": "fetch-failed",
     "errors": [
       {
@@ -1972,21 +2011,6 @@
     ]
   },
   {
-    "slug": "scott-matthewman",
-    "name": "Scott Matthewman",
-    "outlet": "thereviewshub",
-    "tier": 2,
-    "total": 84,
-    "lastDate": "2026-12-08",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/scott-matthewman/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
     "slug": "lane-williamson",
     "name": "Lane Williamson",
     "outlet": "exeunt-magazine",
@@ -2002,11 +2026,26 @@
     ]
   },
   {
+    "slug": "scott-matthewman",
+    "name": "Scott Matthewman",
+    "outlet": "thereviewshub",
+    "tier": 2,
+    "total": 84,
+    "lastDate": "2026-12-08",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/scott-matthewman/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "gillian-russo",
     "name": "Gillian Russo",
     "outlet": "nytg",
     "tier": 2,
-    "total": 85,
+    "total": 84,
     "lastDate": "2026-11-15",
     "error": "all-sources-failed",
     "errors": [
@@ -2021,52 +2060,13 @@
     "name": "Rachel Weinberg",
     "outlet": "broadwayworld",
     "tier": 2,
-    "total": 86,
+    "total": 87,
     "lastDate": "2026-11-18",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/rachel-weinberg/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "rex-reed",
-    "name": "Rex Reed",
-    "outlet": "observer",
-    "tier": 2,
-    "total": 83,
-    "lastDate": "2025-08-11",
-    "error": "no-articles-found"
-  },
-  {
-    "slug": "tom-wicker",
-    "name": "Tom Wicker",
-    "outlet": "thestage",
-    "tier": 1,
-    "total": 82,
-    "lastDate": "2026-11-30",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/tom-wicker/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "christopher-kelly",
-    "name": "Christopher Kelly",
-    "outlet": "njcom",
-    "tier": 2,
-    "total": 81,
-    "lastDate": "2026-03-24",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/christopher-kelly/articles: All scraping methods failed"
       }
     ]
   },
@@ -2082,6 +2082,66 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/cindy-marcolina/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "tom-wicker",
+    "name": "Tom Wicker",
+    "outlet": "thestage",
+    "tier": 1,
+    "total": 83,
+    "lastDate": "2026-11-30",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/tom-wicker/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "christopher-kelly",
+    "name": "Christopher Kelly",
+    "outlet": "njcom",
+    "tier": 2,
+    "total": 82,
+    "lastDate": "2026-03-24",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/christopher-kelly/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "rex-reed",
+    "name": "Rex Reed",
+    "outlet": "observer",
+    "tier": 2,
+    "total": 83,
+    "lastDate": "2025-08-11",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/rex-reed/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "joel-benjamin",
+    "name": "Joel Benjamin",
+    "outlet": "theater-scene",
+    "tier": 2,
+    "total": 80,
+    "lastDate": "2025-08-15",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/joel-benjamin/articles: All scraping methods failed"
       }
     ]
   },
@@ -2112,21 +2172,6 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/steven-oxman/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "joel-benjamin",
-    "name": "Joel Benjamin",
-    "outlet": "theater-scene",
-    "tier": 2,
-    "total": 80,
-    "lastDate": "2025-08-15",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/joel-benjamin/articles: All scraping methods failed"
       }
     ]
   },
@@ -2176,6 +2221,21 @@
     ]
   },
   {
+    "slug": "kenji-fujishima",
+    "name": "Kenji Fujishima",
+    "outlet": "theatermania",
+    "tier": 2,
+    "total": 74,
+    "lastDate": "2026-11-23",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/kenji-fujishima/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "mark-fisher",
     "name": "Mark Fisher",
     "outlet": "guardian",
@@ -2187,6 +2247,51 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/mark-fisher/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "julia-rank",
+    "name": "Julia Rank",
+    "outlet": "london-theatre",
+    "tier": 2,
+    "total": 71,
+    "lastDate": "2026-12-06",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/julia-rank/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "alex-wood",
+    "name": "Alex Wood",
+    "outlet": "whatsonstage",
+    "tier": 2,
+    "total": 72,
+    "lastDate": "2026-11-23",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/alex-wood/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "helen-hawkins",
+    "name": "Helen Hawkins",
+    "outlet": "artsdesk",
+    "tier": 2,
+    "total": 71,
+    "lastDate": "2026-12-09",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/helen-hawkins/articles: All scraping methods failed"
       }
     ]
   },
@@ -2206,90 +2311,6 @@
     ]
   },
   {
-    "slug": "julia-rank",
-    "name": "Julia Rank",
-    "outlet": "london-theatre",
-    "tier": 2,
-    "total": 70,
-    "lastDate": "2026-12-06",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/julia-rank/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "kenji-fujishima",
-    "name": "Kenji Fujishima",
-    "outlet": "theatermania",
-    "tier": 2,
-    "total": 73,
-    "lastDate": "2026-11-23",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/kenji-fujishima/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "alex-wood",
-    "name": "Alex Wood",
-    "outlet": "whatsonstage",
-    "tier": 2,
-    "total": 73,
-    "lastDate": "2026-11-23",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/alex-wood/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "natasha-tripney",
-    "name": "Natasha Tripney",
-    "outlet": "thestage",
-    "tier": 1,
-    "total": 71,
-    "lastDate": "2025-10-16",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/natasha-tripney/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "keith-mckenna",
-    "name": "Keith Mckenna",
-    "outlet": "british-theatre",
-    "tier": 2,
-    "total": 67,
-    "lastDate": "2026-12-03",
-    "error": "no-articles-found"
-  },
-  {
-    "slug": "helen-hawkins",
-    "name": "Helen Hawkins",
-    "outlet": "artsdesk",
-    "tier": 2,
-    "total": 70,
-    "lastDate": "2026-12-09",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/helen-hawkins/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
     "slug": "sandy-macdonald",
     "name": "Sandy MacDonald",
     "outlet": "nysr",
@@ -2301,6 +2322,21 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/sandy-macdonald/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "keith-mckenna",
+    "name": "Keith Mckenna",
+    "outlet": "british-theatre",
+    "tier": 2,
+    "total": 67,
+    "lastDate": "2026-12-03",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/keith-mckenna/articles: All scraping methods failed"
       }
     ]
   },
@@ -2320,32 +2356,32 @@
     ]
   },
   {
+    "slug": "natasha-tripney",
+    "name": "Natasha Tripney",
+    "outlet": "thestage",
+    "tier": 1,
+    "total": 71,
+    "lastDate": "2025-10-16",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/natasha-tripney/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "joseph-pisano",
     "name": "Joseph Pisano",
     "outlet": "theater-scene",
     "tier": 2,
-    "total": 66,
-    "lastDate": "2026-11-17",
+    "total": 67,
+    "lastDate": "2026-12-09",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/joseph-pisano/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "theo-bosanquet",
-    "name": "Theo Bosanquet",
-    "outlet": "whatsonstage",
-    "tier": 2,
-    "total": 66,
-    "lastDate": "2026-11-30",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/theo-bosanquet/articles: All scraping methods failed"
       }
     ]
   },
@@ -2365,6 +2401,21 @@
     ]
   },
   {
+    "slug": "theo-bosanquet",
+    "name": "Theo Bosanquet",
+    "outlet": "whatsonstage",
+    "tier": 2,
+    "total": 66,
+    "lastDate": "2026-11-30",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/theo-bosanquet/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "holly-williams",
     "name": "Holly Williams",
     "outlet": "thestage",
@@ -2378,15 +2429,6 @@
         "error": "muckrack https://muckrack.com/holly-williams/articles: All scraping methods failed"
       }
     ]
-  },
-  {
-    "slug": "paul-vale",
-    "name": "Paul Vale",
-    "outlet": "thestage",
-    "tier": 1,
-    "total": 61,
-    "lastDate": "2026-12-07",
-    "error": "no-articles-found"
   },
   {
     "slug": "raven-snook",
@@ -2404,15 +2446,6 @@
     ]
   },
   {
-    "slug": "caroline-cao",
-    "name": "Caroline Cao",
-    "outlet": "nytg",
-    "tier": 2,
-    "total": 61,
-    "lastDate": "2026-11-30",
-    "error": "no-articles-found"
-  },
-  {
     "slug": "amelia-merrill",
     "name": "Amelia Merrill",
     "outlet": "nytg",
@@ -2428,26 +2461,32 @@
     ]
   },
   {
-    "slug": "christine-malcom",
-    "name": "Christine Malcom",
-    "outlet": "talkinbroadway",
+    "slug": "caroline-cao",
+    "name": "Caroline Cao",
+    "outlet": "nytg",
     "tier": 2,
-    "total": 59,
-    "lastDate": "2025-11-18",
-    "error": "no-articles-found"
-  },
-  {
-    "slug": "rachel-halliburton",
-    "name": "Rachel Halliburton",
-    "outlet": "artsdesk",
-    "tier": 2,
-    "total": 58,
-    "lastDate": "2026-12-08",
+    "total": 61,
+    "lastDate": "2026-11-30",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/rachel-halliburton/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/caroline-cao/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "paul-vale",
+    "name": "Paul Vale",
+    "outlet": "thestage",
+    "tier": 1,
+    "total": 62,
+    "lastDate": "2026-12-09",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/paul-vale/articles: All scraping methods failed"
       }
     ]
   },
@@ -2482,6 +2521,51 @@
     ]
   },
   {
+    "slug": "christine-malcom",
+    "name": "Christine Malcom",
+    "outlet": "talkinbroadway",
+    "tier": 2,
+    "total": 59,
+    "lastDate": "2026-11-21",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/christine-malcom/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "rachel-halliburton",
+    "name": "Rachel Halliburton",
+    "outlet": "artsdesk",
+    "tier": 2,
+    "total": 58,
+    "lastDate": "2026-12-08",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/rachel-halliburton/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "austin-fimmano",
+    "name": "Austin Fimmano",
+    "outlet": "nytg",
+    "tier": 2,
+    "total": 57,
+    "lastDate": "2026-12-06",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/austin-fimmano/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "richard-maguire",
     "name": "Richard Maguire",
     "outlet": "thereviewshub",
@@ -2508,21 +2592,6 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/matt-trueman/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "austin-fimmano",
-    "name": "Austin Fimmano",
-    "outlet": "nytg",
-    "tier": 2,
-    "total": 57,
-    "lastDate": "2026-12-06",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/austin-fimmano/articles: All scraping methods failed"
       }
     ]
   },
@@ -2557,6 +2626,21 @@
     ]
   },
   {
+    "slug": "kate-kellaway",
+    "name": "Kate Kellaway",
+    "outlet": "observer",
+    "tier": 2,
+    "total": 50,
+    "lastDate": "2026-07-17",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/kate-kellaway/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "david-jays",
     "name": "David Jays",
     "outlet": "sunday-times",
@@ -2583,36 +2667,6 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/mark-lawson/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "kate-kellaway",
-    "name": "Kate Kellaway",
-    "outlet": "observer",
-    "tier": 2,
-    "total": 50,
-    "lastDate": "2026-07-17",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/kate-kellaway/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "diane-snyder",
-    "name": "Diane Snyder",
-    "outlet": "telegraph",
-    "tier": 1,
-    "total": 46,
-    "lastDate": "2025-04-04",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/diane-snyder/articles: All scraping methods failed"
       }
     ]
   },
@@ -2647,12 +2701,27 @@
     ]
   },
   {
+    "slug": "diane-snyder",
+    "name": "Diane Snyder",
+    "outlet": "telegraph",
+    "tier": 1,
+    "total": 46,
+    "lastDate": "2025-04-04",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/diane-snyder/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "allison-considine",
     "name": "Allison Considine",
     "outlet": "nytg",
     "tier": 2,
-    "total": 48,
-    "lastDate": "2026-11-09",
+    "total": 49,
+    "lastDate": "2026-12-09",
     "error": "all-sources-failed",
     "errors": [
       {
@@ -2673,21 +2742,6 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/shehrazade-zafar-arif/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "erinmarie-reiter",
-    "name": "ErinMarie Reiter",
-    "outlet": "broadwayworld",
-    "tier": 2,
-    "total": 41,
-    "lastDate": "2026-11-25",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/erinmarie-reiter/articles: All scraping methods failed"
       }
     ]
   },
@@ -2722,6 +2776,21 @@
     ]
   },
   {
+    "slug": "erinmarie-reiter",
+    "name": "ErinMarie Reiter",
+    "outlet": "broadwayworld",
+    "tier": 2,
+    "total": 41,
+    "lastDate": "2026-11-25",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/erinmarie-reiter/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "kate-wyver",
     "name": "Kate Wyver",
     "outlet": "guardian",
@@ -2741,8 +2810,8 @@
     "name": "Vera Liber",
     "outlet": "british-theatre",
     "tier": 2,
-    "total": 38,
-    "lastDate": "2026-12-04",
+    "total": 39,
+    "lastDate": "2026-12-09",
     "error": "all-sources-failed",
     "errors": [
       {
@@ -2788,20 +2857,11 @@
     "tier": 2,
     "total": 37,
     "lastDate": "2025-06-26",
-    "error": "no-articles-found"
-  },
-  {
-    "slug": "john-cutler",
-    "name": "John Cutler",
-    "outlet": "thereviewshub",
-    "tier": 2,
-    "total": 36,
-    "lastDate": "2026-12-04",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/john-cutler/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/tina-st-angelo-wetzel/articles: All scraping methods failed"
       }
     ]
   },
@@ -2817,6 +2877,21 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/demetrios-matheou/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "john-cutler",
+    "name": "John Cutler",
+    "outlet": "thereviewshub",
+    "tier": 2,
+    "total": 36,
+    "lastDate": "2026-12-04",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/john-cutler/articles: All scraping methods failed"
       }
     ]
   },
@@ -2851,21 +2926,6 @@
     ]
   },
   {
-    "slug": "david-kaufman",
-    "name": "David Kaufman",
-    "outlet": "theater-scene",
-    "tier": 2,
-    "total": 32,
-    "lastDate": "2025-03-02",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/david-kaufman/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
     "slug": "rachel-graham",
     "name": "Rachel Graham",
     "outlet": "theatermania",
@@ -2896,47 +2956,17 @@
     ]
   },
   {
-    "slug": "emlyn-travis",
-    "name": "Emlyn Travis",
-    "outlet": "ew",
+    "slug": "david-kaufman",
+    "name": "David Kaufman",
+    "outlet": "theater-scene",
     "tier": 2,
     "total": 32,
-    "lastDate": "2026-08-25",
+    "lastDate": "2025-03-02",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/emlyn-travis/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "houman-barekat",
-    "name": "Houman Barekat",
-    "outlet": "nytimes",
-    "tier": 1,
-    "total": 30,
-    "lastDate": "2026-12-02",
-    "error": "fetch-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/houman-barekat/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "cameron-kelsall",
-    "name": "Cameron Kelsall",
-    "outlet": "exeunt-magazine",
-    "tier": 2,
-    "total": 32,
-    "lastDate": "2026-11-10",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/cameron-kelsall/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/david-kaufman/articles: All scraping methods failed"
       }
     ]
   },
@@ -2956,17 +2986,47 @@
     ]
   },
   {
-    "slug": "isobel-lewis",
-    "name": "Isobel Lewis",
-    "outlet": "independent",
-    "tier": 1,
-    "total": 28,
-    "lastDate": "2026-11-26",
+    "slug": "emlyn-travis",
+    "name": "Emlyn Travis",
+    "outlet": "ew",
+    "tier": 2,
+    "total": 32,
+    "lastDate": "2026-08-25",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/isobel-lewis/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/emlyn-travis/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "cameron-kelsall",
+    "name": "Cameron Kelsall",
+    "outlet": "exeunt-magazine",
+    "tier": 2,
+    "total": 32,
+    "lastDate": "2026-11-10",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/cameron-kelsall/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "houman-barekat",
+    "name": "Houman Barekat",
+    "outlet": "nytimes",
+    "tier": 1,
+    "total": 30,
+    "lastDate": "2026-12-02",
+    "error": "fetch-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/houman-barekat/articles: All scraping methods failed"
       }
     ]
   },
@@ -2986,6 +3046,21 @@
     ]
   },
   {
+    "slug": "shania-russell",
+    "name": "Shania Russell",
+    "outlet": "ew",
+    "tier": 2,
+    "total": 29,
+    "lastDate": "2026-11-19",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/shania-russell/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "ryan-leeds",
     "name": "Ryan Leeds",
     "outlet": "broadway-blog",
@@ -3001,17 +3076,17 @@
     ]
   },
   {
-    "slug": "shania-russell",
-    "name": "Shania Russell",
-    "outlet": "ew",
-    "tier": 2,
-    "total": 29,
-    "lastDate": "2026-11-19",
+    "slug": "isobel-lewis",
+    "name": "Isobel Lewis",
+    "outlet": "independent",
+    "tier": 1,
+    "total": 28,
+    "lastDate": "2026-11-26",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/shania-russell/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/isobel-lewis/articles: All scraping methods failed"
       }
     ]
   },
@@ -3076,17 +3151,32 @@
     ]
   },
   {
-    "slug": "zac-thriffiley",
-    "name": "Zac Thriffiley",
-    "outlet": "broadwayworld",
+    "slug": "patrick-christiano",
+    "name": "Patrick Christiano",
+    "outlet": "theater-life",
     "tier": 2,
-    "total": 26,
-    "lastDate": "2026-11-21",
+    "total": 27,
+    "lastDate": "2026-04-24",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/zac-thriffiley/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/patrick-christiano/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "sonny-waheed",
+    "name": "Sonny Waheed",
+    "outlet": "thereviewshub",
+    "tier": 2,
+    "total": 26,
+    "lastDate": "2026-11-25",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/sonny-waheed/articles: All scraping methods failed"
       }
     ]
   },
@@ -3121,37 +3211,49 @@
     ]
   },
   {
-    "slug": "sonny-waheed",
-    "name": "Sonny Waheed",
-    "outlet": "thereviewshub",
+    "slug": "toby-zinman",
+    "name": "Toby Zinman",
+    "outlet": "philadelphia-inquirer",
     "tier": 2,
     "total": 26,
-    "lastDate": "2026-11-25",
+    "lastDate": "2026-04-09",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/sonny-waheed/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/toby-zinman/articles: All scraping methods failed"
       }
     ]
-  },
-  {
-    "slug": "patrick-christiano",
-    "name": "Patrick Christiano",
-    "outlet": "theater-life",
-    "tier": 2,
-    "total": 26,
-    "lastDate": "2026-04-24",
-    "error": "no-articles-found"
   },
   {
     "slug": "mike-davis",
     "name": "Mike Davis",
     "outlet": "chicago-sun-times",
     "tier": 2,
-    "total": 25,
-    "lastDate": "2026-12-02",
-    "error": "no-articles-found"
+    "total": 26,
+    "lastDate": "2026-12-07",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/mike-davis/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "zac-thriffiley",
+    "name": "Zac Thriffiley",
+    "outlet": "broadwayworld",
+    "tier": 2,
+    "total": 26,
+    "lastDate": "2026-11-21",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/zac-thriffiley/articles: All scraping methods failed"
+      }
+    ]
   },
   {
     "slug": "dalton-ross",
@@ -3169,41 +3271,17 @@
     ]
   },
   {
-    "slug": "toby-zinman",
-    "name": "Toby Zinman",
-    "outlet": "philadelphia-inquirer",
-    "tier": 2,
-    "total": 26,
-    "lastDate": "2026-04-09",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/toby-zinman/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
     "slug": "lorin-wertheimer",
     "name": "Lorin Wertheimer",
     "outlet": "exeunt-magazine",
     "tier": 2,
     "total": 23,
     "lastDate": "2026-11-21",
-    "error": "no-articles-found"
-  },
-  {
-    "slug": "jane-edwardes",
-    "name": "Jane Edwardes",
-    "outlet": "sunday-times",
-    "tier": 1,
-    "total": 23,
-    "lastDate": "2026-11-26",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/jane-edwardes/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/lorin-wertheimer/articles: All scraping methods failed"
       }
     ]
   },
@@ -3238,13 +3316,49 @@
     ]
   },
   {
+    "slug": "jane-edwardes",
+    "name": "Jane Edwardes",
+    "outlet": "sunday-times",
+    "tier": 1,
+    "total": 23,
+    "lastDate": "2026-11-26",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/jane-edwardes/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "natalie-o-donoghue",
     "name": "Natalie O'Donoghue",
     "outlet": "broadwayworld",
     "tier": 2,
     "total": 22,
     "lastDate": "2026-10-06",
-    "error": "no-articles-found"
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/natalie-o-donoghue/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "debbie-gilpin",
+    "name": "Debbie Gilpin",
+    "outlet": "broadwayworld",
+    "tier": 2,
+    "total": 22,
+    "lastDate": "2026-11-13",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/debbie-gilpin/articles: All scraping methods failed"
+      }
+    ]
   },
   {
     "slug": "stephen-bates",
@@ -3277,30 +3391,6 @@
     ]
   },
   {
-    "slug": "catherine-love",
-    "name": "Catherine Love",
-    "outlet": "guardian",
-    "tier": 1,
-    "total": 21,
-    "lastDate": "2026-10-17",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/catherine-love/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "siobhan-murphy",
-    "name": "Siobhan Murphy",
-    "outlet": "thestage",
-    "tier": 1,
-    "total": 21,
-    "lastDate": "2026-12-07",
-    "error": "no-articles-found"
-  },
-  {
     "slug": "jared-fessler",
     "name": "Jared Fessler",
     "outlet": "broadwayworld",
@@ -3331,47 +3421,32 @@
     ]
   },
   {
-    "slug": "debbie-gilpin",
-    "name": "Debbie Gilpin",
-    "outlet": "broadwayworld",
-    "tier": 2,
+    "slug": "catherine-love",
+    "name": "Catherine Love",
+    "outlet": "guardian",
+    "tier": 1,
     "total": 21,
-    "lastDate": "2026-11-13",
+    "lastDate": "2026-10-17",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/debbie-gilpin/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/catherine-love/articles: All scraping methods failed"
       }
     ]
   },
   {
-    "slug": "gareth-carr",
-    "name": "Gareth Carr",
-    "outlet": "whatsonstage",
-    "tier": 2,
-    "total": 20,
-    "lastDate": "2026-10-02",
+    "slug": "siobhan-murphy",
+    "name": "Siobhan Murphy",
+    "outlet": "thestage",
+    "tier": 1,
+    "total": 21,
+    "lastDate": "2026-12-07",
     "error": "all-sources-failed",
     "errors": [
       {
         "source": "muckrack",
-        "error": "muckrack https://muckrack.com/gareth-carr/articles: All scraping methods failed"
-      }
-    ]
-  },
-  {
-    "slug": "kimberly-ramirez",
-    "name": "Kimberly Ramirez",
-    "outlet": "talkinbroadway",
-    "tier": 2,
-    "total": 20,
-    "lastDate": "2026-10-14",
-    "error": "all-sources-failed",
-    "errors": [
-      {
-        "source": "muckrack",
-        "error": "muckrack https://muckrack.com/kimberly-ramirez/articles: All scraping methods failed"
+        "error": "muckrack https://muckrack.com/siobhan-murphy/articles: All scraping methods failed"
       }
     ]
   },
@@ -3391,6 +3466,21 @@
     ]
   },
   {
+    "slug": "gareth-carr",
+    "name": "Gareth Carr",
+    "outlet": "whatsonstage",
+    "tier": 2,
+    "total": 20,
+    "lastDate": "2026-10-02",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/gareth-carr/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "lucinda-everett",
     "name": "Lucinda Everett",
     "outlet": "whatsonstage",
@@ -3406,6 +3496,21 @@
     ]
   },
   {
+    "slug": "cheryl-markosky",
+    "name": "Cheryl Markosky",
+    "outlet": "broadwayworld",
+    "tier": 2,
+    "total": 20,
+    "lastDate": "2026-12-09",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/cheryl-markosky/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
     "slug": "emma-john",
     "name": "Emma John",
     "outlet": "guardian",
@@ -3417,6 +3522,21 @@
       {
         "source": "muckrack",
         "error": "muckrack https://muckrack.com/emma-john/articles: All scraping methods failed"
+      }
+    ]
+  },
+  {
+    "slug": "kimberly-ramirez",
+    "name": "Kimberly Ramirez",
+    "outlet": "talkinbroadway",
+    "tier": 2,
+    "total": 20,
+    "lastDate": "2026-10-14",
+    "error": "all-sources-failed",
+    "errors": [
+      {
+        "source": "muckrack",
+        "error": "muckrack https://muckrack.com/kimberly-ramirez/articles: All scraping methods failed"
       }
     ]
   }
