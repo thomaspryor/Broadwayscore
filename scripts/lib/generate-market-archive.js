@@ -79,6 +79,7 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
   let outletRegistry = {};
   let audienceBuzz = {};
   let venueInfo = {};
+  let venueRooms = {};
 
   try {
     const showsData = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf-8'));
@@ -91,6 +92,11 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     venueInfo = JSON.parse(fs.readFileSync(path.join(dataDir, 'venue-info.json'), 'utf-8')).venues || {};
   } catch (err) {
     console.warn('⚠ venue-info.json not found — no Off-Off-Broadway labels in the archive');
+  }
+  try {
+    venueRooms = JSON.parse(fs.readFileSync(path.join(dataDir, 'venue-rooms.json'), 'utf-8')).rooms || {};
+  } catch (err) {
+    console.warn('⚠ venue-rooms.json not found — no per-room Off-Off-Broadway overrides in the archive');
   }
 
   reviews = loadReviewsWithBlog();
@@ -182,7 +188,7 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     // badge in search results instead of its actual genre.
     if (show.genre) entry.genre = show.genre;
     // Off-Off-Broadway label + panel filter (BRO-9115): same rule data-core applies to active shows.
-    if (offOffBroadwayFor(show, venueInfo)) entry.offOffBroadway = true;
+    if (offOffBroadwayFor(show, venueInfo, venueRooms)) entry.offOffBroadway = true;
     if (show.tags?.length > 0) entry.tags = show.tags;
     if (show.creativeTeam?.length > 0) entry.creativeTeam = show.creativeTeam;
     if (show.images) entry.images = show.images;

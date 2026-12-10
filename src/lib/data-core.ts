@@ -59,6 +59,7 @@ import venueComplexesWestEndData from '../../data/venue-complexes-west-end.json'
 // Verified venue facts for Off-Broadway + London pages (BRO-8088): only fields two
 // independent web-search models agreed on (scripts/research-venue-details.js).
 import venueInfoData from '../../data/venue-info.json';
+import venueRoomsData from '../../data/venue-rooms.json';
 // Access facts, seat-view links and Broadway official websites (BRO-8112): only what two models
 // agreed on AND quoted from the venue's own page (scripts/research-venue-access.js).
 import venueAccessData from '../../data/venue-access.json';
@@ -76,6 +77,7 @@ type VenueInfoEntry = {
   lng?: number;
 };
 const VENUE_INFO = (venueInfoData as unknown as { venues: Record<string, VenueInfoEntry> }).venues;
+const VENUE_ROOMS = (venueRoomsData as unknown as { rooms: Record<string, { capacity: number }> }).rooms;
 
 type AccessFlag = 'wheelchair' | 'stepFree' | 'elevator' | 'hearingLoop' | 'assistiveListening';
 type VenueAccessEntry = {
@@ -124,7 +126,7 @@ export function withVerifiedVenueAddress<T extends { category?: string; venue?: 
  * that reaches a page goes through this (build and show-refresh slice alike, render parity).
  */
 export function withOffOffBroadway<T extends { category?: string; venue?: string | null }>(show: T): T & { offOffBroadway?: boolean; venueSeats?: number } {
-  const hit = offOffBroadwayFor(show, VENUE_INFO);
+  const hit = offOffBroadwayFor(show, VENUE_INFO, VENUE_ROOMS);
   return hit ? { ...show, offOffBroadway: true, venueSeats: hit.seats } : show;
 }
 

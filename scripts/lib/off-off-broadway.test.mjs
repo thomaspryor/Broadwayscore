@@ -36,3 +36,15 @@ test('only Off-Broadway shows are labelled (never Broadway, West End, regional)'
     assert.equal(offOffBroadwayFor({ category, venue: 'Tiny' }, V), null, String(category));
   }
 });
+
+test('BRO-9121: a room entry beats the venue-level number in both directions', () => {
+  const rooms = {
+    'tiny-studio': { capacity: 60 },       // small room in an unlabelled complex
+    'big-room': { capacity: 120 },         // large room in a venue whose page says 99
+  };
+  const venues = { ...V, 'off-broadway/tiny-studio': { fields: {} }, 'off-broadway/big-room': { fields: { capacity: 99 } } };
+  assert.deepEqual(offOffBroadwayFor(ob('Tiny Studio'), venues, rooms), { seats: 60 });
+  assert.equal(offOffBroadwayFor(ob('Big Room'), venues, rooms), null);
+  assert.deepEqual(offOffBroadwayFor(ob('Big Room'), venues), { seats: 99 });
+  assert.deepEqual(offOffBroadwayFor(ob('Tiny'), V, rooms), { seats: 45 }); // no room entry: venue number still applies
+});
