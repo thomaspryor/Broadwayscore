@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T08:24:13.966Z",
+  "generatedAt": "2026-12-10T08:39:09.009Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -133,9 +133,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "onceaweektheatre",
+      "error": "write EPROTO 00CDDC996A770000:error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal error:../deps/openssl/ope"
     }
   ],
-  "itemsScanned": 1135,
+  "itemsScanned": 1132,
   "matchedGaps": 4,
   "possibleGaps": 3,
   "gaps": [

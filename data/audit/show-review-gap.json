@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-10T08:21:46.218Z",
-  "windowDays": 1095,
-  "targets": 56,
-  "auditedThisRun": 26,
-  "carriedForward": 3126,
+  "generatedAt": "2026-12-10T08:37:14.048Z",
+  "windowDays": 21,
+  "targets": 5,
+  "auditedThisRun": 5,
+  "carriedForward": 3147,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 695,
-    "missingCurrentRun": 1791,
+    "withGap": 693,
+    "missingCurrentRun": 1803,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 855,
     "totalRecoverable": 45,
     "totalRecovered": 118,
     "humanExcluded": 65,
-    "automatedExcluded": 907,
-    "automatedExcludedListed": 676,
-    "priorProductionCitations": 10023
+    "automatedExcluded": 904,
+    "automatedExcludedListed": 674,
+    "priorProductionCitations": 10075
   },
   "results": [
     {
@@ -158486,15 +158486,128 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-12",
       "aggregatorArticles": [
+        "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway",
         "https://playbill.com/article/what-are-the-reviews-for-andy-karl-in-a-christmas-carol-off-broadway"
       ],
       "aggregatorListedUrls": [
+        "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
+        "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
+        "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
+        "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
+        "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
+        "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
+        "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
+        "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
         "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/"
       ],
       "dirFiles": 2,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
+        {
+          "url": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
+          "host": "1minutecritic.com",
+          "knownOutletId": "one-minute-critic",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
+          "host": "therecs.co.uk",
+          "knownOutletId": "the-recs",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
           "host": "nystagereview.com",
@@ -158516,19 +158629,84 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 102,
+        "count": 198,
         "byReason": {
-          "non-review-host": 25,
-          "not-http-url": 20,
-          "aggregator-internal-nav": 42,
-          "aggregator-section-root": 5,
-          "non-stage-review": 1,
-          "production-database-listing": 9
+          "aggregator-internal-nav": 98,
+          "not-http-url": 25,
+          "production-database-listing": 19,
+          "aggregator-section-root": 9,
+          "non-review-host": 43,
+          "non-stage-review": 2,
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway",
+          "publishDate": "2025-12-05"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
+          "host": "1minutecritic.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
+          "host": "culturesauce.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
+          "host": "therecs.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
+          "host": "theatermania.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
       "ingestResults": [
         {
           "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
@@ -158573,7 +158751,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-09T21:12:38.175Z"
+      "computedAt": "2026-12-10T08:37:14.048Z"
     },
     {
       "showId": "drunk-dracula-nyc-off-broadway-2026",
@@ -295021,99 +295199,14 @@
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-sound-off-on-la-cage-aux-folles-at-new-york-city-center-encores"
+        "https://playbill.com/article/reviews-sound-off-on-la-cage-aux-folles-at-new-york-city-center-encores",
+        "https://www.broadwayworld.com/article/Review-Roundup-LA-CAGE-AUX-FOLLES-Starring-Billy-Porter-Wayne-Brady-20260620"
       ],
-      "aggregatorListedUrls": [
-        "https://1minutecritic.com/la-cage-aux-folles-billy-porter-wayne-brady-review/",
-        "https://cititour.com/NYC_News/Billy-Porter-and-Wayne-Brady-Are-Stellar-in-La-Cage-Aux-Folles/10790",
-        "https://culturesauce.com/la-cage-aux-folles-wayne-brady-billy-porter-off-broadway-review/",
-        "https://newyorktheater.me/2026/06/18/la-cage-aux-folles-encores-review-billy-porter-and-wayne-brady-lead-an-all-black-cast/",
-        "https://nystagereview.com/2026/06/19/la-cage-aux-folles-the-drag-show-is-what-it-is-again-almost/",
-        "https://www.theatermania.com/news/review-wayne-brady-and-billy-porter-in-a-la-cage-aux-folles-thats-still-finding-the-best-of-times_1842484/",
-        "https://www.thewrap.com/creative-content/theater/la-cage-aux-folles-off-broadway-review-billy-porter-wayne-brady/"
-      ],
-      "dirFiles": 1,
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
-      "missing": [
-        {
-          "url": "https://1minutecritic.com/la-cage-aux-folles-billy-porter-wayne-brady-review/",
-          "host": "1minutecritic.com",
-          "knownOutletId": "one-minute-critic",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-sound-off-on-la-cage-aux-folles-at-new-york-city-center-encores"
-            }
-          ]
-        },
-        {
-          "url": "https://cititour.com/NYC_News/Billy-Porter-and-Wayne-Brady-Are-Stellar-in-La-Cage-Aux-Folles/10790",
-          "host": "cititour.com",
-          "knownOutletId": "cititour",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-sound-off-on-la-cage-aux-folles-at-new-york-city-center-encores"
-            }
-          ]
-        },
-        {
-          "url": "https://culturesauce.com/la-cage-aux-folles-wayne-brady-billy-porter-off-broadway-review/",
-          "host": "culturesauce.com",
-          "knownOutletId": "culturesauce",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-sound-off-on-la-cage-aux-folles-at-new-york-city-center-encores"
-            }
-          ]
-        },
-        {
-          "url": "https://newyorktheater.me/2026/06/18/la-cage-aux-folles-encores-review-billy-porter-and-wayne-brady-lead-an-all-black-cast/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-sound-off-on-la-cage-aux-folles-at-new-york-city-center-encores"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2026/06/19/la-cage-aux-folles-the-drag-show-is-what-it-is-again-almost/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-sound-off-on-la-cage-aux-folles-at-new-york-city-center-encores"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-wayne-brady-and-billy-porter-in-a-la-cage-aux-folles-thats-still-finding-the-best-of-times_1842484/",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-sound-off-on-la-cage-aux-folles-at-new-york-city-center-encores"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thewrap.com/creative-content/theater/la-cage-aux-folles-off-broadway-review-billy-porter-wayne-brady/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-sound-off-on-la-cage-aux-folles-at-new-york-city-center-encores"
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
@@ -295123,219 +295216,46 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 99,
+        "count": 442,
         "byReason": {
-          "aggregator-internal-nav": 43,
-          "not-http-url": 20,
+          "aggregator-internal-nav": 251,
+          "not-http-url": 115,
           "production-database-listing": 6,
-          "aggregator-section-root": 5,
-          "non-review-host": 24,
-          "non-stage-review": 1
+          "aggregator-section-root": 9,
+          "non-review-host": 48,
+          "non-stage-review": 1,
+          "roundup-page": 3,
+          "podcast-episode": 2,
+          "live-under-other-show": 7
         }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
+      "otherShowArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-sound-off-on-la-cage-aux-folles-at-new-york-city-center-encores",
+          "ownerShowId": "encores-la-cage-aux-folles-off-broadway-2026",
+          "owned": 7,
+          "total": 7
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-LA-CAGE-AUX-FOLLES-Starring-Billy-Porter-Wayne-Brady-20260620",
+          "ownerShowId": "encores-la-cage-aux-folles-off-broadway-2026",
+          "owned": 6,
+          "total": 6
+        }
+      ],
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://1minutecritic.com/la-cage-aux-folles-billy-porter-wayne-brady-review/",
-          "host": "1minutecritic.com",
-          "outletId": "one-minute-critic",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "la-cage-aux-folles-regional-2026: https://1minutecritic.com/la-cage-aux-folles-billy-porter-wayne-brady-review/ is already owned by encores-la-cage-aux-folles-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/encores-la-cage-aux-folles-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://cititour.com/NYC_News/Billy-Porter-and-Wayne-Brady-Are-Stellar-in-La-Cage-Aux-Folles/10790",
-          "host": "cititour.com",
-          "outletId": "cititour",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "la-cage-aux-folles-regional-2026: https://cititour.com/NYC_News/Billy-Porter-and-Wayne-Brady-Are-Stellar-in-La-Cage-Aux-Folles/10790 is already owned by encores-la-cage-aux-folles-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/encores-la-cage-aux-folles-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://culturesauce.com/la-cage-aux-folles-wayne-brady-billy-porter-off-broadway-review/",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "la-cage-aux-folles-regional-2026: https://culturesauce.com/la-cage-aux-folles-wayne-brady-billy-porter-off-broadway-review/ is already owned by encores-la-cage-aux-folles-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/encores-la-cage-aux-folles-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://newyorktheater.me/2026/06/18/la-cage-aux-folles-encores-review-billy-porter-and-wayne-brady-lead-an-all-black-cast/",
-          "host": "newyorktheater.me",
-          "outletId": "nyt-theater",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "la-cage-aux-folles-regional-2026: https://newyorktheater.me/2026/06/18/la-cage-aux-folles-encores-review-billy-porter-and-wayne-brady-lead-an-all-black-cast/ is already owned by encores-la-cage-aux-folles-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/encores-la-cage-aux-folles-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://nystagereview.com/2026/06/19/la-cage-aux-folles-the-drag-show-is-what-it-is-again-almost/",
-          "host": "nystagereview.com",
-          "outletId": "nysr",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "la-cage-aux-folles-regional-2026: https://nystagereview.com/2026/06/19/la-cage-aux-folles-the-drag-show-is-what-it-is-again-almost/ is already owned by encores-la-cage-aux-folles-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/encores-la-cage-aux-folles-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://www.theatermania.com/news/review-wayne-brady-and-billy-porter-in-a-la-cage-aux-folles-thats-still-finding-the-best-of-times_1842484/",
-          "host": "theatermania.com",
-          "outletId": "theatermania"
-        },
-        {
-          "url": "https://www.thewrap.com/creative-content/theater/la-cage-aux-folles-off-broadway-review-billy-porter-wayne-brady/",
-          "host": "thewrap.com",
-          "outletId": "thewrap"
-        }
-      ],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "one-minute-critic",
-            "outlet": "one-minute-critic",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://1minutecritic.com/la-cage-aux-folles-billy-porter-wayne-brady-review/"
-          },
-          {
-            "outletId": "cititour",
-            "outlet": "cititour",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://cititour.com/NYC_News/Billy-Porter-and-Wayne-Brady-Are-Stellar-in-La-Cage-Aux-Folles/10790"
-          },
-          {
-            "outletId": "culturesauce",
-            "outlet": "culturesauce",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://culturesauce.com/la-cage-aux-folles-wayne-brady-billy-porter-off-broadway-review/"
-          },
-          {
-            "outletId": "nyt-theater",
-            "outlet": "nyt-theater",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://newyorktheater.me/2026/06/18/la-cage-aux-folles-encores-review-billy-porter-and-wayne-brady-lead-an-all-black-cast/"
-          },
-          {
-            "outletId": "nysr",
-            "outlet": "nysr",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://nystagereview.com/2026/06/19/la-cage-aux-folles-the-drag-show-is-what-it-is-again-almost/"
-          },
-          {
-            "outletId": "theatermania",
-            "outlet": "theatermania",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theatermania.com/news/review-wayne-brady-and-billy-porter-in-a-la-cage-aux-folles-thats-still-finding-the-best-of-times_1842484/"
-          },
-          {
-            "outletId": "thewrap",
-            "outlet": "thewrap",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thewrap.com/creative-content/theater/la-cage-aux-folles-off-broadway-review-billy-porter-wayne-brady/"
-          }
-        ],
+        "verdict": "no-census-yet",
+        "missing": [],
         "suppressedMissing": [],
-        "candidates": [
-          {
-            "url": "https://1minutecritic.com/la-cage-aux-folles-billy-porter-wayne-brady-review/",
-            "outletId": "one-minute-critic",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-09T22:07:06.661Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_News/Billy-Porter-and-Wayne-Brady-Are-Stellar-in-La-Cage-Aux-Folles/10790",
-            "outletId": "cititour",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-09T22:07:06.661Z"
-          },
-          {
-            "url": "https://culturesauce.com/la-cage-aux-folles-wayne-brady-billy-porter-off-broadway-review/",
-            "outletId": "culturesauce",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-09T22:07:06.661Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2026/06/18/la-cage-aux-folles-encores-review-billy-porter-and-wayne-brady-lead-an-all-black-cast/",
-            "outletId": "nyt-theater",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-09T22:07:06.661Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/06/19/la-cage-aux-folles-the-drag-show-is-what-it-is-again-almost/",
-            "outletId": "nysr",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-09T22:07:06.661Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-wayne-brady-and-billy-porter-in-a-la-cage-aux-folles-thats-still-finding-the-best-of-times_1842484/",
-            "outletId": "theatermania",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-09T22:07:06.661Z"
-          },
-          {
-            "url": "https://www.thewrap.com/creative-content/theater/la-cage-aux-folles-off-broadway-review-billy-porter-wayne-brady/",
-            "outletId": "thewrap",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-09T22:07:06.661Z"
-          }
-        ],
+        "candidates": [],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 0,
-        "candidateCount": 7
+        "candidateCount": 0
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T08:37:14.048Z"
     },
     {
       "showId": "la-distance-bam-off-broadway-2026",
@@ -401581,11 +401501,11 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
+        "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
         "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
         "https://www.pinkprincetheatre.com/post/review-pinocchio-shakespeare-s-globe",
-        "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
         "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
-        "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
+        "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
         "https://musicaltheatrereview.com/pinocchio-shakespeares-globe",
         "https://musicaltheatrereview.com/pinocchio-shakespeares-globe/",
         "https://www.usefanpath.com/shakespeare-s-globe-pinocchio-2026-12-02-756282",
@@ -401859,8 +401779,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 1,
             "error": null
           },
           {
@@ -401869,7 +401789,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 0,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -401879,7 +401799,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -401890,7 +401810,7 @@
             "geo": "gb",
             "ok": true,
             "results": 3,
-            "accepted": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -401900,21 +401820,26 @@
             "geo": "gb",
             "ok": true,
             "results": 4,
-            "accepted": 2,
+            "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 3,
+        "resultCount": 1,
         "error": null
       },
       "candidatesRejected": {
-        "count": 4,
+        "count": 16,
         "byReason": {
-          "non-review-host": 2,
-          "ticket-seller-product-page": 1,
-          "write-path-blocked": 1
+          "non-review-host": 6,
+          "roundup-page": 2,
+          "ticketing-listing": 3,
+          "write-path-blocked": 1,
+          "ticketing-reseller": 1,
+          "show-listing-page": 1,
+          "aggregator-roundup": 1,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -402053,6 +401978,12 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
+            "outletId": "londontheatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-06T13:10:42.263Z"
+          },
+          {
             "url": "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
             "outletId": "allthatdazzles.co.uk",
             "state": "live",
@@ -402069,12 +402000,6 @@
             "outletId": "southlondon.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-07T22:13:44.894Z"
-          },
-          {
-            "url": "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
-            "outletId": "londontheatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-06T13:10:42.263Z"
           },
           {
             "url": "https://www.broadwayworld.com/westend/article/Review-PINOCCHIO-Globe-Theatre-20251222",
@@ -402123,7 +402048,7 @@
         "liveCount": 5,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-10T05:46:37.272Z"
+      "computedAt": "2026-12-10T08:37:14.048Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -431959,28 +431884,14 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.newyorktheatreguide.com/reviews/saigon-off-broadway-review",
-        "https://www.nytimes.com/2026/12/08/theater/saigon-review-caroline-guiela-nguyen.html",
         "https://www.nytimes.com/theater/saigon-review-caroline-guiela-nguyen",
-        "https://www.theatermania.com/news/review-saigon-a-vietnamese-french-melodrama-at-st-anns-warehouse_1861537/",
-        "https://www.nytimes.com/2026/12/01/theater/big-apple-circus-saigon-penelope-off-broadway-december.html"
+        "https://www.nytimes.com/2026/12/08/theater/saigon-review-caroline-guiela-nguyen.html",
+        "https://www.theatermania.com/news/review-saigon-a-vietnamese-french-melodrama-at-st-anns-warehouse_1861537/"
       ],
       "dirFiles": 7,
       "dirClean": 5,
       "inReviewsJson": 5,
-      "missing": [
-        {
-          "url": "https://www.nytimes.com/2026/12/01/theater/big-apple-circus-saigon-penelope-off-broadway-december.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "adriandimanlig.com",
@@ -431995,45 +431906,92 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Saigon\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Saigon\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Saigon\" review warehouse",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Saigon\" Nguyen review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Saigon St. Ann's Warehouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Saigon St. Ann's Warehouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Saigon St. Ann's Warehouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "production-database-listing": 2,
+          "non-review-host": 4,
+          "live-under-other-show": 1,
+          "ticketing-listing": 1,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://www.nytimes.com/2026/12/01/theater/big-apple-circus-saigon-penelope-off-broadway-december.html",
-          "host": "nytimes.com",
-          "outletId": "nytimes",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 49 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=nytimes.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for t"
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "nytimes",
-            "outlet": "nytimes",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.nytimes.com/2026/12/01/theater/big-apple-circus-saigon-penelope-off-broadway-december.html"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -432043,13 +432001,13 @@
             "firstSeenAt": "2026-12-08T05:04:27.840Z"
           },
           {
-            "url": "https://www.nytimes.com/2026/12/08/theater/saigon-review-caroline-guiela-nguyen.html",
+            "url": "https://www.nytimes.com/theater/saigon-review-caroline-guiela-nguyen",
             "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-09T02:51:11.152Z"
           },
           {
-            "url": "https://www.nytimes.com/theater/saigon-review-caroline-guiela-nguyen",
+            "url": "https://www.nytimes.com/2026/12/08/theater/saigon-review-caroline-guiela-nguyen.html",
             "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-09T02:51:11.152Z"
@@ -432059,21 +432017,14 @@
             "outletId": "theatermania.com",
             "state": "live",
             "firstSeenAt": "2026-12-09T02:51:11.152Z"
-          },
-          {
-            "url": "https://www.nytimes.com/2026/12/01/theater/big-apple-circus-saigon-penelope-off-broadway-december.html",
-            "outletId": "nytimes",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-03T17:17:25.753Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 3,
-        "candidateCount": 4
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-10T05:46:37.272Z"
+      "computedAt": "2026-12-10T08:37:14.048Z"
     },
     {
       "showId": "saint-joan-citizens-regional-2026",
@@ -496577,20 +496528,21 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-17",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/off-broadway/article/Review-Roundup-Joshua-Henry-and-Julia-Harriman-Star-in-THE-CONVERSATION-Off-Broadway-20261207",
-        "https://playbill.com/article/what-are-the-reviews-for-joshua-henry-julia-harriman-musical-the-conversation-off-broadway"
+        "https://playbill.com/article/what-are-the-reviews-for-joshua-henry-julia-harriman-musical-the-conversation-off-broadway",
+        "https://www.broadwayworld.com/off-broadway/article/Review-Roundup-Joshua-Henry-and-Julia-Harriman-Star-in-THE-CONVERSATION-Off-Broadway-20261207"
       ],
       "aggregatorListedUrls": [
-        "https://www.timeout.com/newyork/theater/the-conversation-musical-review-joshua-henry-julia-harriman",
-        "https://newyorktheater.me/2026/12/07/the-conversation-review-joshua-henry-sings-his-own-songs/",
-        "https://nystagereview.com/2026/12/07/the-conversation-love-on-the-rocks/",
-        "https://nystagereview.com/2026/12/07/the-conversation-great-singing-but-not-much-to-say/",
-        "https://www.newyorktheatreguide.com/reviews/the-conversation-off-broadway-review-joshua-henry-julia-harriman",
         "https://1minutecritic.com/the-conversation-musical-joshua-henry-review/",
         "https://culturesauce.com/the-conversation-joshua-henry-julia-harriman-review/",
+        "https://nystagereview.com/2026/12/07/the-conversation-love-on-the-rocks/",
+        "https://nystagereview.com/2026/12/07/the-conversation-great-singing-but-not-much-to-say/",
+        "https://newyorktheater.me/2026/12/07/the-conversation-review-joshua-henry-sings-his-own-songs/",
+        "https://www.newyorktheatreguide.com/reviews/the-conversation-off-broadway-review-joshua-henry-julia-harriman",
         "https://www.nytimes.com/2026/12/08/theater/the-conversation-review-joshua-henry.html",
-        "https://www.theatermania.com/news/review-the-conversation-a-musical-7-year-itch-with-joshua-henry-and-julia-harriman_1861429/",
+        "https://www.timeout.com/newyork/theater/the-conversation-musical-review-joshua-henry-julia-harriman",
         "https://1minutecritic.com/the-conversation-musical-joshua-henry-review",
+        "https://www.theatermania.com/news/review-the-conversation-a-musical-7-year-itch-with-joshua-henry-and-julia-harriman_1861429/",
+        "https://theaterscene.com/reviews/the-conversation",
         "https://culturesauce.com/the-conversation-joshua-henry-julia-harriman-review",
         "https://www.amny.com/entertainment/city-of-conversation-theater-review-rich-in-character-and-story-1-8033617/",
         "https://www.broadwayblack.com/productions/the-conversation/"
@@ -496642,10 +496594,6 @@
           "count": 1
         },
         {
-          "host": "theaterscene.com",
-          "count": 1
-        },
-        {
           "host": "twi-ny.com",
           "count": 1
         }
@@ -496654,21 +496602,80 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Conversation\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Conversation\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Conversation\" review astor",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Conversation Astor Place Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Conversation Astor Place Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Conversation Astor Place Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 398,
+        "count": 406,
         "byReason": {
-          "non-review-host": 40,
-          "not-http-url": 76,
           "aggregator-internal-nav": 258,
+          "not-http-url": 76,
+          "production-database-listing": 9,
           "aggregator-section-root": 9,
+          "non-review-host": 45,
+          "non-stage-review": 1,
           "roundup-page": 3,
           "podcast-episode": 2,
-          "production-database-listing": 8,
-          "non-stage-review": 1,
-          "bare-host": 1
+          "bare-host": 1,
+          "ticketing-reseller": 1,
+          "show-listing-page": 1
         }
       },
       "dedupedVariants": [],
@@ -496722,14 +496729,14 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.timeout.com/newyork/theater/the-conversation-musical-review-joshua-henry-julia-harriman",
-            "outletId": "timeout.com",
+            "url": "https://1minutecritic.com/the-conversation-musical-joshua-henry-review/",
+            "outletId": "1minutecritic.com",
             "state": "live",
             "firstSeenAt": "2026-12-08T05:04:27.840Z"
           },
           {
-            "url": "https://newyorktheater.me/2026/12/07/the-conversation-review-joshua-henry-sings-his-own-songs/",
-            "outletId": "newyorktheater.me",
+            "url": "https://culturesauce.com/the-conversation-joshua-henry-julia-harriman-review/",
+            "outletId": "culturesauce.com",
             "state": "live",
             "firstSeenAt": "2026-12-08T05:04:27.840Z"
           },
@@ -496746,20 +496753,14 @@
             "firstSeenAt": "2026-12-08T05:04:27.840Z"
           },
           {
+            "url": "https://newyorktheater.me/2026/12/07/the-conversation-review-joshua-henry-sings-his-own-songs/",
+            "outletId": "newyorktheater.me",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T05:04:27.840Z"
+          },
+          {
             "url": "https://www.newyorktheatreguide.com/reviews/the-conversation-off-broadway-review-joshua-henry-julia-harriman",
             "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T05:04:27.840Z"
-          },
-          {
-            "url": "https://1minutecritic.com/the-conversation-musical-joshua-henry-review/",
-            "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T05:04:27.840Z"
-          },
-          {
-            "url": "https://culturesauce.com/the-conversation-joshua-henry-julia-harriman-review/",
-            "outletId": "culturesauce.com",
             "state": "live",
             "firstSeenAt": "2026-12-08T05:04:27.840Z"
           },
@@ -496770,16 +496771,28 @@
             "firstSeenAt": "2026-12-08T16:37:21.345Z"
           },
           {
-            "url": "https://www.theatermania.com/news/review-the-conversation-a-musical-7-year-itch-with-joshua-henry-and-julia-harriman_1861429/",
-            "outletId": "theatermania.com",
+            "url": "https://www.timeout.com/newyork/theater/the-conversation-musical-review-joshua-henry-julia-harriman",
+            "outletId": "timeout.com",
             "state": "live",
-            "firstSeenAt": "2026-12-09T11:33:29.541Z"
+            "firstSeenAt": "2026-12-08T05:04:27.840Z"
           },
           {
             "url": "https://1minutecritic.com/the-conversation-musical-joshua-henry-review",
             "outletId": "1minutecritic.com",
             "state": "live",
             "firstSeenAt": "2026-12-08T12:16:09.432Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-the-conversation-a-musical-7-year-itch-with-joshua-henry-and-julia-harriman_1861429/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-09T11:33:29.541Z"
+          },
+          {
+            "url": "https://theaterscene.com/reviews/the-conversation",
+            "outletId": "theaterscene.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-10T08:37:14.048Z"
           },
           {
             "url": "https://culturesauce.com/the-conversation-joshua-henry-julia-harriman-review",
@@ -496804,10 +496817,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 8,
-        "candidateCount": 10
+        "liveCount": 9,
+        "candidateCount": 11
       },
-      "computedAt": "2026-12-10T05:46:37.272Z"
+      "computedAt": "2026-12-10T08:37:14.048Z"
     },
     {
       "showId": "the-cook-regional-2026",
