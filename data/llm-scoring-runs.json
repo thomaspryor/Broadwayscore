@@ -385528,47 +385528,47 @@
     "logKeepsSince": "2026-12-08T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-10T01:04:42.027Z",
-    "completedAt": "2026-12-10T01:05:00.605Z",
-    "totalReviews": 253,
-    "processed": 4,
-    "skipped": 248,
+    "startedAt": "2026-12-10T01:03:09.534Z",
+    "completedAt": "2026-12-10T01:06:46.973Z",
+    "totalReviews": 88291,
+    "processed": 17,
+    "skipped": 88266,
     "errors": 1,
     "tokensUsed": {
-      "input": 22550,
-      "output": 1296,
-      "cacheRead": 11421,
-      "cacheWrite": 3807,
-      "total": 58167
+      "input": 135200,
+      "output": 6412,
+      "cacheRead": 76048,
+      "cacheWrite": 15089,
+      "total": 346770
     },
-    "costUsd": 0.05458865,
-    "runId": "48444955120",
+    "costUsd": 0.141902425,
+    "runId": "48444560062",
     "source": "index",
     "errorDetails": [
       {
-        "showId": "the-imaginary-invalid-2026",
-        "outletId": "washpost",
-        "error": "input_validation_failed:body_too_short"
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
       }
     ],
     "logKeepsSince": "2026-12-09T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-10T01:09:58.223Z",
-    "completedAt": "2026-12-10T01:09:58.316Z",
-    "totalReviews": 0,
-    "processed": 0,
+    "startedAt": "2026-12-10T01:07:01.082Z",
+    "completedAt": "2026-12-10T01:10:30.243Z",
+    "totalReviews": 8,
+    "processed": 8,
     "skipped": 0,
     "errors": 0,
     "tokensUsed": {
-      "input": 0,
-      "output": 0,
+      "input": 23694,
+      "output": 1881,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0
+      "total": 25575
     },
-    "costUsd": 0,
-    "runId": "48444955120",
+    "costUsd": 0.02145565,
+    "runId": "48444560062",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-09T00:00:00.000Z"
