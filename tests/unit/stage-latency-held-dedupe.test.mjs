@@ -27,17 +27,28 @@ test('refresh window is shorter than the freshness window with a cadence of marg
   assert.ok(HELD_REFRESH_MS + 30 * 60 * 1000 < HELD_FRESH_MS);
 });
 
-test('steady state: 8 rebuild runs 30 min apart write 4 lines, not 8', () => {
+test('burst: 12 rebuild runs 5 min apart write 3 lines, not 12', () => {
   const f = tmpLog();
   const h = harness(f, Date.parse('2026-12-10T00:00:00Z'));
   let written = 0;
-  for (let run = 0; run < 8; run++) {
+  for (let run = 0; run < 12; run++) {
     const emitter = h.make(); // a fresh process each run, reading the log
     if (emitter('show-a', 'skippedUpcomingShows')) written++;
+    h.advance(5 * 60 * 1000);
+  }
+  assert.equal(written, 3);
+  assert.equal(lines(f).filter((e) => e.stage === 'held').length, 3);
+});
+
+test('runs 30+ min apart still write every time (never worse than before the dedupe)', () => {
+  const f = tmpLog();
+  const h = harness(f, Date.parse('2026-12-10T00:00:00Z'));
+  let written = 0;
+  for (let run = 0; run < 6; run++) {
+    if (h.make()('show-a', 'skippedUpcomingShows')) written++;
     h.advance(30 * 60 * 1000);
   }
-  assert.equal(written, 4);
-  assert.equal(lines(f).filter((e) => e.stage === 'held').length, 4);
+  assert.equal(written, 6);
 });
 
 test('the show never stops looking held between runs', () => {

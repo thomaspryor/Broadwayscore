@@ -440,8 +440,8 @@ const SHOW_HELD_REASONS = new Set(['skippedUpcomingShows', 'skippedPreviewsShows
 const HELD_FRESH_MS = 2 * 60 * 60 * 1000;
 // BRO-9112: a held show's line is re-written only after this long (or when a review is first seen after it). Under the
 // freshness window, so with rebuild's ~30 min cadence the SLA always sees a
-// fresh line (worst gap = refresh + one cadence = 75 min < 120 min).
-const HELD_REFRESH_MS = 45 * 60 * 1000;
+// fresh line (worst gap = refresh + one cadence, never worse than the pre-dedupe cadence).
+const HELD_REFRESH_MS = 25 * 60 * 1000;
 
 /**
  * Is `now` (UTC) strictly before the show's opening date? Only then is a
