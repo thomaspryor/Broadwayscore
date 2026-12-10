@@ -13,6 +13,14 @@ the conversation stays small.
 
 ## 0. Reset
 
+Push access (BRO-8923, owner answered Option A on 2026-12-10): before the first
+land push, make sure Broadwayscore is attached with push access. If a push to
+`land/...` is refused for permission, or the session was started with the repo
+read-only, call `mcp__claude-code-remote__add_repo` with owner `thomaspryor`,
+repo `Broadwayscore`, access `push`, then `register_repo_root` for the existing
+checkout. Landing still goes only through the guarded `land/` branches, never
+a direct push to main.
+
 In /home/user/Broadwayscore: `git fetch origin main && git checkout -f -B worker-base origin/main && git clean -fd -e .claude/worktrees`
 (retry the fetch with backoff on network errors), then `npm ci --no-audit --no-fund --ignore-scripts`
 (the session starts without node_modules, so the first card's VERIFY dies with MODULE_NOT_FOUND; BRO-8981),
