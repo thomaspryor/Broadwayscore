@@ -78,9 +78,13 @@ describe('consumers use the right bar', () => {
     });
   }
   test('ranked audience-buzz page uses the full-confidence bar', () => {
-    const src = read('src/app/audience-buzz/page.tsx');
-    assert.ok(/total >= FULL_CONFIDENCE_AUDIENCE_REVIEWS/.test(src));
-    assert.ok(!/MIN_AUDIENCE_REVIEWS/.test(src));
+    // The ranking lives in src/lib/audience-buzz-rows.ts (shared with the app feed, BRO-9116).
+    const rows = read('src/lib/audience-buzz-rows.ts');
+    assert.ok(/MIN_BW_AUDIENCE_REVIEWS = FULL_CONFIDENCE_AUDIENCE_REVIEWS/.test(rows));
+    assert.ok(/>= minReviews/.test(rows));
+    const page = read('src/app/audience-buzz/page.tsx');
+    assert.ok(/audienceBuzzRows\([^)]*MIN_BW_AUDIENCE_REVIEWS/.test(page), 'page ranks at MIN_BW_AUDIENCE_REVIEWS');
+    for (const src of [rows, page]) assert.ok(!/\bMIN_AUDIENCE_REVIEWS/.test(src));
   });
   test('fantasy config uses the full-confidence value', () => {
     assert.ok(/audience-grade\.json'\)\.fullConfidenceReviews/.test(read('scripts/generate-fantasy-config.js')));

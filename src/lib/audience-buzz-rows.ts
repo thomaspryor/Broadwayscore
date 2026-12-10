@@ -35,7 +35,8 @@ export function audienceBuzzRows<S extends RowShow>(
 }
 
 /**
- * The /west-end/audience-buzz show list: getWestEndShows() minus Off-West End.
+ * The /west-end/audience-buzz show list: getWestEndShows() minus Off-West End
+ * (category 'off-west-end' is left out on purpose: it has its own audience rows).
  * getWestEndShows() keeps opera (ENO at the Coliseum) out, as
  * getBroadwayShows() does for the Broadway page.
  */
