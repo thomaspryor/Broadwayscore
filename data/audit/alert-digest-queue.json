@@ -362,5 +362,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-10T20:13:22.532Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9116-phase3-web",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9116-phase3-web",
+    "description": "land.yml did not land land/bro-9116-phase3-web: the unit-tests-node gate went red at 7ddce96cca. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48648244445",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9116-phase3-web"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "7ddce96ccab1681a087fce9df1e2ea5f8217f481"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48648244445"
+      }
+    ],
+    "queuedAt": "2026-12-10T21:21:44.556Z"
   }
 ]
