@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9044",
   "planId": "91e215df-9a21-48c2-930e-db6c38de0e30",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-10T21:09:45.428Z",
   "submitter": {
     "name": null,
@@ -122,5 +122,69 @@
         "description": "bro-9044: Unknown twin becomes the duplicate of the named file."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-10T21:26:42.988Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "eureka-day-west-end-2022/thestage--sam-marlowe.json duplicateClearReason: null -> \"bro-9044: thestage--sam-marlowe.json carries the named byline, thestage--unknown.json is the Unknown twin of the same url; pointer reversed so the named critic is published (same effect as heal-duplicate-of-direction.js)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "eureka-day-west-end-2022/thestage--sam-marlowe.json duplicateOf: \"thestage--unknown.json\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "eureka-day-west-end-2022/thestage--unknown.json duplicateOf: null -> \"thestage--sam-marlowe.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-to-man-west-end-2026/thereviewshub--the-reviews-hub-london.json duplicateClearReason: null -> \"bro-9044: thereviewshub--the-reviews-hub-london.json carries the named byline, thereviewshub--unknown.json is the Unknown twin of the same url; pointer reversed so the named critic is published (same effect as heal-duplicate-of-direction.js)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-to-man-west-end-2026/thereviewshub--the-reviews-hub-london.json duplicateOf: \"thereviewshub--unknown.json\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-to-man-west-end-2026/thereviewshub--unknown.json duplicateOf: null -> \"thereviewshub--the-reviews-hub-london.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oleanna-west-end-2021/standard--jessie-thompson.json duplicateClearReason: null -> \"bro-9044: standard--jessie-thompson.json carries the named byline, standard--unknown.json is the Unknown twin of the same url; pointer reversed so the named critic is published (same effect as heal-duplicate-of-direction.js)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oleanna-west-end-2021/standard--jessie-thompson.json duplicateOf: \"standard--unknown.json\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oleanna-west-end-2021/standard--unknown.json duplicateOf: null -> \"standard--jessie-thompson.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "white-rabbit-red-rabbit-west-end-2024/london-theatre--holly-omahony.json duplicateClearReason: null -> \"bro-9044: london-theatre--holly-omahony.json carries the named byline, london-theatre--unknown.json is the Unknown twin of the same url; pointer reversed so the named critic is published (same effect as heal-duplicate-of-direction.js)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "white-rabbit-red-rabbit-west-end-2024/london-theatre--holly-omahony.json duplicateOf: \"london-theatre--unknown.json\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "white-rabbit-red-rabbit-west-end-2024/london-theatre--unknown.json duplicateOf: null -> \"london-theatre--holly-omahony.json\""
+    }
+  ],
+  "executedIn": "ci"
 }
