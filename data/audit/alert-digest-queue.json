@@ -948,5 +948,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-10T08:22:52.660Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9119-creative-audit-scope",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9119-creative-audit-scope",
+    "description": "land.yml did not land land/bro-9119-creative-audit-scope: the scripts-lib-tests gate went red at d8ed0ac391. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48504994633",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9119-creative-audit-scope"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "d8ed0ac3912e5d1b944c411f5cb825bace062a5f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48504994633"
+      }
+    ],
+    "queuedAt": "2026-12-10T08:38:09.213Z"
   }
 ]
