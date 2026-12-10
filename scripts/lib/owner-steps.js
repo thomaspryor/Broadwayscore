@@ -195,7 +195,7 @@ function main(argv) {
   return 0;
 }
 
-module.exports = { RECIPES, render, ownerBlock, isManualOutsideAsk, REPLY_ONLY_RE, lintOwnerSteps, googleWebClientId, SITE_ORIGINS };
+module.exports = { RECIPES, render, ownerBlock, isManualOutsideAsk, lintOwnerSteps, googleWebClientId, SITE_ORIGINS };
 
 if (require.main === module) {
   try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exitCode = 2; }

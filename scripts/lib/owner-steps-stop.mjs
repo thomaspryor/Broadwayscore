@@ -17,8 +17,8 @@
 //
 // Second class (owner 2026-12-10): a closing that asks the owner to close / mark Done / move a Linear card, or to approve
 // a forced close (card-close-ask.js). Hard rule, not a nudge: checked BEFORE the NO-OWNER-STEPS bypass (that bypass is
-// about missing links) and blocks up to CARD_CLOSE_BUDGET times a session instead of the rollout budget. Kill switch
-// still applies. Pinned by card-close-ask.test.mjs.
+// about missing links) and blocks up to CARD_CLOSE_BUDGET times a session instead of the rollout budget. Own kill switch
+// CARD_CLOSE_ASK_STOP_DISABLE=1 (OWNER_STEPS_STOP_DISABLE=1 turns off both). Pinned by card-close-ask.test.mjs.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -50,7 +50,7 @@ export function blockMessage(problems) {
 export function stopHookDecision({ lastMessage = '', env = process.env }) {
   if (env.CLAUDE_CODE_REMOTE !== 'true') return { decision: 'allow', reason: 'not a cloud session' };
   if (env.OWNER_STEPS_STOP_DISABLE === '1') return { decision: 'allow', reason: 'OWNER_STEPS_STOP_DISABLE=1' };
-  const cardAsk = findCardCloseAsk(lastMessage);
+  const cardAsk = env.CARD_CLOSE_ASK_STOP_DISABLE === '1' ? null : findCardCloseAsk(lastMessage);
   if (cardAsk) {
     return {
       decision: 'block',

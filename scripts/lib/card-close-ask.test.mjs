@@ -30,6 +30,12 @@ test('other phrasings of the same ask are flagged', () => {
     'You need to: move the card to Done.',
     'You need to: tell me to try the force override again.',
     'ACTION NEEDED FROM YOU — re-run the close with --force',
+    'You need to: mark it Done in Linear.',
+    'You need to: put BRO-9044 in Done.',
+    'You need to: take BRO-9044 off the board.',
+    'You need to: check Linear and close BRO-9044.',
+    'You need to: close it yourself.',
+    'You need to: close the card yourself, or tell me to try the override again.',
   ]) assert.ok(findCardCloseAsk(m), m);
 });
 
@@ -43,6 +49,15 @@ test('ordinary closings pass', () => {
     'You need to: move the preview link to your phone.',
     'ACTION NEEDED FROM YOU — none',
     'The card stays open; it will close by itself once its check passes.',
+    'You need to: set up the card reader.',
+    'You need to: complete the ticket form at https://example.com/form',
+    'You need to: cancel the card on file in Stripe.',
+    'You need to: move the credit card to the new account.',
+    'You need to: mark the card as reviewed in the app.',
+    'You need to: approve the override of the visual gate.',
+    'You need to: override the DNS record at the registrar.',
+    'You need to: close the browser tab.',
+    "You need to: don't close the card, it closes by itself.",
   ]) assert.equal(findCardCloseAsk(m), null, m);
 });
 
@@ -54,6 +69,7 @@ test('stop check blocks it, and the owner-steps bypass does not silence it', () 
   const bypassed = stopHookDecision({ lastMessage: `${INCIDENT}\nNO-OWNER-STEPS: Google gives no direct page for this setting`, env: ENV });
   assert.equal(bypassed.decision, 'block');
   assert.equal(stopHookDecision({ lastMessage: INCIDENT, env: { ...ENV, OWNER_STEPS_STOP_DISABLE: '1' } }).decision, 'allow');
+  assert.equal(stopHookDecision({ lastMessage: INCIDENT, env: { ...ENV, CARD_CLOSE_ASK_STOP_DISABLE: '1' } }).decision, 'allow');
   assert.equal(stopHookDecision({ lastMessage: INCIDENT, env: {} }).decision, 'allow');
 });
 
