@@ -453,3 +453,11 @@ test('catch-up (BRO-9147): a dispatch sends inputs[catch_up] only for an opted-i
   const src = fs.readFileSync('scripts/automation-freeze.js', 'utf8');
   assert.match(src, /catchUpInput \? \['-f', 'inputs\[catch_up\]=true'\] : \[\]/);
 });
+
+// BRO-9147 ship-check: a botched edit left `function sendsToPeople` declared twice (legal in sloppy JS, so nothing failed).
+test('automation-freeze.js declares each top-level function once', () => {
+  const src = fs.readFileSync('scripts/lib/automation-freeze.js', 'utf8');
+  const names = [...src.matchAll(/^function\s+(\w+)/gm)].map((m) => m[1]);
+  const dup = names.filter((n, i) => names.indexOf(n) !== i);
+  assert.deepEqual(dup, []);
+});

@@ -304,8 +304,6 @@ function planClockFreeze({ shows, ledger, nowMs }) {
 
 const CATCH_UP_CAP = 20; // the account cap is 40 running jobs: a post-window flood of dispatches would recreate the queue
 
-// jobs would skip a week after every freeze (ship-check 2026-12-08). The test walks every real send-* workflow instead.
-function sendsToPeople(file, text) { return CATCH_UP_NEVER.test(file) || SENDS_TO_PEOPLE_TEXT.test(text || ''); }
 // BRO-9147: GitHub starts some crons 7-9h late, and a run delayed into a freeze is dropped, so the fire BEFORE the
 // freeze never ran and the release never replayed it (it only looked inside [frozenAt, now]). A workflow opts in to a
 // wider, per-fire check by declaring a boolean workflow_dispatch input `catch_up` (and giving every required input a

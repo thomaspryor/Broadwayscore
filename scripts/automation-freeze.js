@@ -148,7 +148,8 @@ function catchUp({ repo, released, frozenAt, workflows, dry, wfDir, toMs }) {
     if (optedIn.has(f)) {
       try {
         const t = gh(['api', `repos/${repo}/actions/workflows/${f}/runs?per_page=10`, '--jq', '[.workflow_runs[] | select(.conclusion != "cancelled")][0].created_at // ""']).trim();
-        lastRunMs.set(f, t ? Date.parse(t) : 0);
+        const ms = t ? Date.parse(t) : 0;
+        lastRunMs.set(f, Number.isFinite(ms) ? ms : 'unknown'); // unparseable: covered, never dispatch on doubt
       } catch { lastRunMs.set(f, 'unknown'); } // covered: never dispatch on doubt
     }
   }
