@@ -108,6 +108,10 @@ function subtypeOf(title) {
 // A show id slug ("much-ado-about-nothing-2026", "the-snowman-off-west-end-2026").
 const SHOW_ID_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*-(?:19|20)\d\d(?:-\d+)?$/;
 
+// titleKind of the WHOLE text: titleKind alone keeps only what follows an inner ": ", so
+// "Hair (2009) and Spider-Man: Turn Off the Dark" would match the show "Turn Off the Dark".
+const wholeKind = (v) => cardDedupe.titleKind(String(v || '').replace(/:\s/g, ' '));
+
 /**
  * Subject keys for classKey (BRO-8979): titleKind() of every show's title and id,
  * so "<Problem>: <Show>" titles can be keyed by the problem. Empty kinds dropped.
@@ -117,7 +121,7 @@ function subjectKeysFromShows(shows) {
   const out = new Set();
   for (const s of shows || []) {
     for (const v of [s && s.title, s && s.id]) {
-      const k = v ? cardDedupe.titleKind(v) : '';
+      const k = v ? wholeKind(v) : '';
       if (k) out.add(k);
     }
   }
@@ -131,10 +135,13 @@ function subjectKeysFromShows(shows) {
 function subjectSuffix(t, subjects) {
   const i = t.indexOf(': ');
   if (i <= 0) return null;
+  // A ": " inside an open parenthetical ("(..., About: Other)") is not the title's split.
+  const head = t.slice(0, i);
+  if ((head.match(/\(/g) || []).length > (head.match(/\)/g) || []).length) return null;
   const suffix = t.slice(i + 2).replace(/\s*\([^)]*\)\s*$/, '').trim();
   if (!suffix) return null;
   if (SHOW_ID_SLUG_RE.test(suffix)) return suffix;
-  const k = cardDedupe.titleKind(suffix);
+  const k = wholeKind(suffix);
   return k && subjects && subjects.has(k) ? suffix : null;
 }
 

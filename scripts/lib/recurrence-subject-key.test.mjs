@@ -158,3 +158,16 @@ test('root-card titles name the problem, not one show', () => {
   assert.ok(!/galileo/i.test(name), name);
   assert.match(name, /Opening-night reviews stuck/);
 });
+
+test('a suffix matches a show only as a whole, never by the tail after an inner colon', () => {
+  const subj = rc.subjectKeysFromShows([{ title: 'Turn Off the Dark' }, { title: 'Spider-Man: Turn Off the Dark' }]);
+  const t = 'shows.json missing two 2008-2017 Broadway musicals: Hair (2009) and Spider-Man: Turn Off the Dark';
+  assert.equal(rc.classKey(t, { subjects: subj }), rc.classKey(t));
+  assert.equal(rc.classKey('Missing review from a tracked outlet: Spider-Man: Turn Off the Dark', { subjects: subj }), 'missing review from tracked outlet');
+});
+
+test('a colon inside an open parenthetical is not the problem/subject split', () => {
+  const subj = rc.subjectKeysFromShows([{ title: 'Other' }]);
+  const t = "Theatr scraper never sees shows whose Theatr genre is not Theatre (Billy Crystal 860 listed as 'Billy Crystal', About: Other)";
+  assert.equal(rc.classKey(t, { subjects: subj }), rc.classKey(t));
+});
