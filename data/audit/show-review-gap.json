@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-10T23:13:57.123Z",
-  "windowDays": 1095,
-  "targets": 81,
-  "auditedThisRun": 29,
-  "carriedForward": 3123,
+  "generatedAt": "2026-12-10T23:29:02.420Z",
+  "windowDays": 21,
+  "targets": 4,
+  "auditedThisRun": 4,
+  "carriedForward": 3148,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 695,
-    "missingCurrentRun": 1776,
+    "withGap": 694,
+    "missingCurrentRun": 1775,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 857,
     "totalRecoverable": 43,
     "totalRecovered": 115,
     "humanExcluded": 63,
-    "automatedExcluded": 912,
-    "automatedExcludedListed": 680,
-    "priorProductionCitations": 10036
+    "automatedExcluded": 914,
+    "automatedExcludedListed": 679,
+    "priorProductionCitations": 10005
   },
   "results": [
     {
@@ -282761,18 +282761,89 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"KEVIN!!!!!\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"KEVIN!!!!!\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"KEVIN!!!!!\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"KEVIN!!!!!\" Cutbacks review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 111,
+        "count": 118,
         "byReason": {
-          "non-review-host": 20,
-          "aggregator-internal-nav": 69,
+          "non-review-host": 22,
+          "aggregator-internal-nav": 70,
           "not-http-url": 6,
           "production-database-listing": 11,
           "aggregator-section-root": 4,
-          "non-stage-review": 1
+          "non-stage-review": 1,
+          "roundup-page": 1,
+          "write-path-blocked": 1,
+          "venue-production-page": 1,
+          "event-listing": 1
         }
       },
       "dedupedVariants": [],
@@ -282865,7 +282936,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-10T23:13:57.123Z"
+      "computedAt": "2026-12-10T23:29:02.420Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -396288,12 +396359,75 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Peppa Pig's Big Family Show!\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Peppa Pig's Big Family Show!\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Peppa Pig's Big Family Show!\" review haymarket",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Peppa Pig's Big Family Show! Haymarket, Theatre Royal review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Peppa Pig's Big Family Show! Haymarket, Theatre Royal review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Peppa Pig's Big Family Show! Haymarket, Theatre Royal review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 3,
+          "ticketing-listing": 1,
+          "non-review-path": 1,
+          "ticket-seller-product-page": 1,
+          "ticketing-reseller": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -396307,7 +396441,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-10T23:13:57.123Z"
+      "computedAt": "2026-12-10T23:29:02.420Z"
     },
     {
       "showId": "pepper-slit-live-in-her-living-room-off-broadway-2026",
@@ -437597,12 +437731,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Seven in One Blow, or The Brave Little Kid\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Seven in One Blow, or The Brave Little Kid\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Seven in One Blow, or The Brave Little Kid\" review axis",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Seven in One Blow, or The Brave Little Kid Axis Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Seven in One Blow, or The Brave Little Kid Axis Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Seven in One Blow, or The Brave Little Kid Axis Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 3,
+          "non-review-path": 1,
+          "aggregator-internal-nav": 4,
+          "news-roundup-site": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -437726,7 +437922,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-10T23:13:57.123Z"
+      "computedAt": "2026-12-10T23:29:02.420Z"
     },
     {
       "showId": "sexual-misconduct-of-the-middle-classes-off-broadway-2026",
@@ -452201,28 +452397,10 @@
         "https://www.travelwithpau.com/sophies-surprise-christmas-party-review/",
         "https://valentinedsides.com/2026/11/19/sophies-surprise-christmas-party-review/"
       ],
-      "dirFiles": 17,
-      "dirClean": 15,
+      "dirFiles": 19,
+      "dirClean": 16,
       "inReviewsJson": 15,
-      "missing": [
-        {
-          "url": "https://www.travelwithpau.com/sophies-surprise-christmas-party-review/",
-          "host": "travelwithpau.com",
-          "knownOutletId": null,
-          "sources": [
-            {
-              "source": "bestoftheatre",
-              "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-sophies-surprise-christmas-party-underbelly-boulevard-soho"
-            }
-          ],
-          "listingDate": "2026-11-24",
-          "listingSource": "bestoftheatre",
-          "weRef": true,
-          "weRefSources": [
-            "bestoftheatre"
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "broadwayworld.com",
@@ -452266,8 +452444,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -452293,11 +452470,11 @@
         },
         "allSourcesFailed": false,
         "currentRunRows": 10,
-        "corroborated": 8,
+        "corroborated": 9,
         "perSource": {
           "bestoftheatre": {
-            "cited": 8,
-            "corroborated": 8
+            "cited": 9,
+            "corroborated": 9
           }
         }
       },
@@ -452333,28 +452510,9 @@
           "zeroCharAttempts": 3
         }
       ],
-      "weIngestBlocked": [
-        {
-          "url": "https://www.travelwithpau.com/sophies-surprise-christmas-party-review/",
-          "host": "travelwithpau.com",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "travelwithpau.com",
-            "outlet": "travelwithpau.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.travelwithpau.com/sophies-surprise-christmas-party-review/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -452406,25 +452564,24 @@
             "firstSeenAt": "2026-12-01T00:08:24.510Z"
           },
           {
-            "url": "https://valentinedsides.com/2026/11/19/sophies-surprise-christmas-party-review/",
-            "outletId": "valentinedsides.com",
+            "url": "https://www.travelwithpau.com/sophies-surprise-christmas-party-review/",
+            "outletId": "travelwithpau.com",
             "state": "live",
             "firstSeenAt": "2026-12-01T00:08:24.510Z"
           },
           {
-            "url": "https://www.travelwithpau.com/sophies-surprise-christmas-party-review/",
-            "outletId": "travelwithpau.com",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "url": "https://valentinedsides.com/2026/11/19/sophies-surprise-christmas-party-review/",
+            "outletId": "valentinedsides.com",
+            "state": "live",
             "firstSeenAt": "2026-12-01T00:08:24.510Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 9,
+        "liveCount": 10,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T23:29:02.420Z"
     },
     {
       "showId": "sorry-for-your-loss-off-broadway-2023",
