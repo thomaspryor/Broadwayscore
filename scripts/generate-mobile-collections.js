@@ -26,7 +26,7 @@ const path = require('path');
 const zlib = require('zlib');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
-const USAGE = `generate-mobile-collections.js: write the app's Box Office and Audience Buzz feeds.
+const USAGE = `generate-mobile-collections.js: write the app's Box Office, Audience Buzz, Collections (browse/) and Gold Lists (gold/) feeds.
 
 Usage:
   node scripts/generate-mobile-collections.js            write public/data/{box-office,audience-buzz}-mobile.json
