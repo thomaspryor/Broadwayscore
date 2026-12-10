@@ -1339,7 +1339,7 @@ function checkQuality() {
     // scored-review-percentage drop, which is not what this measures).
     runCheck('Quality: opening date vs review dates', () => {
       const name = 'Quality: opening date vs review dates';
-      const { scanOpeningDateContradictions, loadAcks } = require('./lib/opening-date-contradiction');
+      const { scanOpeningDateContradictions, scanOpeningDateTooEarly, loadAcks } = require('./lib/opening-date-contradiction');
       const rtDir = path.join(DATA_DIR, 'review-texts');
       const rtSkip = reviewTextsSkipReason();
       if (rtSkip) {
@@ -1352,7 +1352,10 @@ function checkQuality() {
         const sample = flagged.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, reviews ${f.pressNight})`).join('; ');
         return { name, status: 'warn', message: `${flagged.length} show(s) store an opening date later than their reviews: ${sample}`, hint: 'node scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>' };
       }
-      return { name, status: 'pass', message: `No opening date contradicts its reviews (${acked.length} acked)` };
+      // BRO-8955: too-EARLY mirror, advisory only (rule 19): named in the pass message, never a warn yet.
+      const early = scanOpeningDateTooEarly(shows, rtDir, loadAcks()).flagged;
+      const earlyNote = early.length ? `; advisory, ${early.length} stored date(s) look too early: ${early.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, first review ${f.firstReview})`).join('; ')}` : '';
+      return { name, status: 'pass', message: `No opening date contradicts its reviews (${acked.length} acked)${earlyNote}` };
     }),
 
     runCheck('Quality: star-vs-score mismatch', () => {

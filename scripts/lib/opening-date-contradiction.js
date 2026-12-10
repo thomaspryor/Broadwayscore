@@ -150,6 +150,77 @@ function findOpeningDateContradiction(show, reviewFiles, opts = {}) {
   };
 }
 
+// BRO-8955: the mirror case. A stored date that is too EARLY (the previews start
+// copied into openingDate) makes the opening-night watcher fire on the wrong
+// night. Bigfoot Ripped My Dog In Half (SoHo Playhouse) stored 2026-11-20 (= its
+// previewsStartDate, no openingDateSource) while every dated review landed
+// 2026-12-02 or later (BRO-8948). Detect-only and advisory: many shows
+// legitimately open on their first performance (one-night events, no press
+// night), so this needs 2+ outlets whose earliest review is 5+ days later.
+const TOO_EARLY_GAP_DAYS = 5;
+const TOO_EARLY_MIN_OUTLETS = 2;
+
+/**
+ * Stored openingDate equals previewsStartDate (or has no openingDateSource) while
+ * reviews from 2+ distinct outlets all land TOO_EARLY_GAP_DAYS+ after it and none
+ * lands before it. Mirror of findOpeningDateContradiction (that one: too LATE).
+ * @returns {null|{id, openingDate, openingDateSource, reason, firstReview, outlets, gapDays}}
+ */
+function findOpeningDateTooEarly(show, reviewFiles, opts = {}) {
+  if (!show || !show.openingDate) return null;
+  const open = normalizeDate(show.openingDate);
+  if (!open) return null;
+  const openMs = Date.parse(open);
+  const nowMs = opts.now == null ? Date.now() : +new Date(opts.now);
+  if (!(nowMs >= openMs)) return null;
+
+  const previews = show.previewsStartDate ? normalizeDate(show.previewsStartDate) : null;
+  const sameAsPreviews = !!previews && previews === open;
+  const noSource = !show.openingDateSource;
+  if (!sameAsPreviews && !noSource) return null;
+
+  const byOutlet = new Map();
+  for (const review of reviewFiles || []) {
+    if (!countsAsRunReview(review)) continue;
+    const day = reviewDay(review.publishDate || review.date);
+    const key = outletKey(review);
+    if (!day || !key) continue;
+    if (Math.abs(Date.parse(day) - openMs) > WINDOW_DAYS * DAY_MS) continue;
+    if (isWithinPriorRun(day, show.priorRuns) || isWithinTourLeg(day, show.tourLegs)) continue;
+    const prev = byOutlet.get(key);
+    if (!prev || day < prev) byOutlet.set(key, day);
+  }
+
+  const days = [...byOutlet.values()].sort();
+  if (days.length < TOO_EARLY_MIN_OUTLETS) return null;
+  const firstReview = days[0];
+  const gapDays = Math.round((Date.parse(firstReview) - openMs) / DAY_MS);
+  if (gapDays < TOO_EARLY_GAP_DAYS) return null;
+
+  return {
+    id: show.id,
+    openingDate: open,
+    openingDateSource: show.openingDateSource || null,
+    reason: sameAsPreviews ? 'previews-start' : 'no-source',
+    firstReview,
+    outlets: days.length,
+    gapDays,
+  };
+}
+
+/** Scan every show for the too-early shape. Returns { flagged, acked }. */
+function scanOpeningDateTooEarly(shows, reviewTextsDir, acks, opts = {}) {
+  const flagged = [];
+  const acked = [];
+  for (const show of shows || []) {
+    if (!show || !show.openingDate) continue;
+    const finding = findOpeningDateTooEarly(show, readShowReviewFiles(reviewTextsDir, show.id), opts);
+    if (!finding) continue;
+    (isAcked(finding, acks) ? acked : flagged).push(finding);
+  }
+  return { flagged, acked };
+}
+
 /** @returns {Array<{id, openingDate, ackedAt, note}>} */
 function loadAcks(ackPath = ACK_PATH) {
   try {
@@ -211,6 +282,10 @@ module.exports = {
   reviewDay,
   countsAsRunReview,
   findOpeningDateContradiction,
+  TOO_EARLY_GAP_DAYS,
+  TOO_EARLY_MIN_OUTLETS,
+  findOpeningDateTooEarly,
+  scanOpeningDateTooEarly,
   loadAcks,
   isAcked,
   addAck,

@@ -12,6 +12,7 @@ const {
   reviewDay,
   countsAsRunReview,
   findOpeningDateContradiction,
+  findOpeningDateTooEarly,
   isAcked,
   addAck,
 } = require('./opening-date-contradiction.js');
@@ -125,4 +126,47 @@ test('BRO-7895: a still-future opening is not scanned', () => {
   const show = { id: 'f', openingDate: '2026-12-20', previewsStartDate: '2026-11-20' };
   const files = OUTLETS.slice(0, 5).map((o) => review(o, '2026-12-01'));
   assert.equal(findOpeningDateContradiction(show, files, { now: Date.parse('2026-12-05T00:00:00Z') }), null);
+});
+
+// BRO-8955: the too-EARLY mirror. Bigfoot Ripped My Dog In Half (SoHo Playhouse)
+// stored openingDate 2026-11-20 = previewsStartDate with no openingDateSource;
+// the real press night was 2026-12-02 (BRO-8948).
+const BIGFOOT = { id: 'bigfoot-ripped-my-dog-in-half-off-broadway-2026', openingDate: '2026-11-20', previewsStartDate: '2026-11-20', discoverySource: 'manual-user-request' };
+const NOW = Date.parse('2026-12-08T00:00:00Z');
+
+test('BRO-8955: opening == previews start, reviews 12+ days later from 2 outlets, is flagged', () => {
+  const files = [review('theatermania', '2026-12-02'), review('broadwayworld', '2026-12-03'), review('tdf', '2026-12-04')];
+  const f = findOpeningDateTooEarly(BIGFOOT, files, { now: NOW });
+  assert.equal(f.reason, 'previews-start');
+  assert.equal(f.firstReview, '2026-12-02');
+  assert.equal(f.gapDays, 12);
+  assert.equal(f.outlets, 3);
+});
+
+test('BRO-8955: no openingDateSource alone also qualifies; a labelled source with a different previews date does not', () => {
+  const files = [review('theatermania', '2026-12-02'), review('broadwayworld', '2026-12-03')];
+  const noSource = { id: 'x', openingDate: '2026-11-22', previewsStartDate: '2026-11-10' };
+  assert.equal(findOpeningDateTooEarly(noSource, files, { now: NOW }).reason, 'no-source');
+  const labelled = { ...noSource, openingDateSource: 'playbill' };
+  assert.equal(findOpeningDateTooEarly(labelled, files, { now: NOW }), null);
+});
+
+test('BRO-8955: a review before the stored date, one outlet only, or a gap under 5 days is not flagged', () => {
+  const late = [review('theatermania', '2026-12-02'), review('broadwayworld', '2026-12-03')];
+  assert.ok(findOpeningDateTooEarly(BIGFOOT, late, { now: NOW }));
+  assert.equal(findOpeningDateTooEarly(BIGFOOT, [...late, review('variety', '2026-11-20')], { now: NOW }), null);
+  assert.equal(findOpeningDateTooEarly(BIGFOOT, [review('theatermania', '2026-12-02'), review('theatermania', '2026-12-05')], { now: NOW }), null);
+  assert.equal(findOpeningDateTooEarly(BIGFOOT, [review('theatermania', '2026-11-24'), review('broadwayworld', '2026-11-25')], { now: NOW }), null);
+});
+
+test('BRO-8955: one-night / first-performance shows with no later reviews, and still-future openings, stay quiet', () => {
+  assert.equal(findOpeningDateTooEarly(BIGFOOT, [], { now: NOW }), null);
+  const future = { id: 'f', openingDate: '2026-12-20', previewsStartDate: '2026-12-20' };
+  assert.equal(findOpeningDateTooEarly(future, [review('a', '2026-12-30'), review('b', '2026-12-31')], { now: NOW }), null);
+});
+
+test('BRO-8955: the too-early and too-late predicates never both fire on the same fixture', () => {
+  const files = [review('theatermania', '2026-12-02'), review('broadwayworld', '2026-12-03'), ...OUTLETS.slice(0, 4).map((o) => review(o, '2026-12-03'))];
+  assert.ok(findOpeningDateTooEarly(BIGFOOT, files, { now: NOW }));
+  assert.equal(findOpeningDateContradiction(BIGFOOT, files, { now: NOW }), null);
 });
