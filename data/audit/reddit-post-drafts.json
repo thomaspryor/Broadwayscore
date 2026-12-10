@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "skipped",
-    "postedDetectionFailingSince": "2026-12-10T12:33:06.990Z",
+    "postedDetection": "ok",
+    "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-10T12:33:39.612Z"
+    "lastRun": "2026-12-10T13:33:31.366Z"
   },
   "drafts": {
     "fences-off-west-end-2026": {
@@ -4135,31 +4135,33 @@
       "showTitle": "Imitation of Life",
       "market": "off-broadway",
       "subreddit": "offbroadwayNYC",
-      "score": 63,
-      "reviewCount": 8,
+      "score": 60,
+      "reviewCount": 9,
       "url": "https://broadwayscorecard.com/show/imitation-of-life-off-broadway",
-      "notability": 7,
+      "notability": 8,
       "createdAt": "2026-12-10T12:33:39.611Z",
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for Imitation of Life at The Shed. 63/100 from 8 critics, with a TheWrap rave and a New York Stage Review pan",
-      "body": "I found 8 reviews: 1 rave, 1 positive, 3 mixed, 3 negative. It's the John Legend/Lynn Nottage musical, and it opened at The Shed on December 9.\n\nhttps://broadwayscorecard.com/show/imitation-of-life-off-broadway\n\nRobert Hofler at TheWrap was the big fan, saying they took the original apart \"to magnificent effect.\" Meanwhile Michael Sommers at New York Stage Review called it \"a dud that proves more earnest than entertaining.\"\n\nAdrienne Warren is the one thing nearly everyone agrees on. Brian Scott Lipton at Cititour said her \"monumental work is breathtaking (and possibly breath-defying).\" Even Elysa Gardner's negative review at The New York Sun says that if you're going anyway, focus on Warren.\n\nAudiences are at a B- (across Show Score, Mezzanine, and Theatr).\n\nI haven't seen this one yet, and I remain undecided on going. Anyone caught it?",
-      "why": "The title pairs the score with the sharpest split (a TheWrap rave against a flat pan), and the body gives Adrienne Warren as the one point nearly every review shares, so people can decide for themselves.",
-      "expectedPushback": "Someone saying a 63 out of 100 is a meaningless number for a musical, and that they'll make up their own mind about an Adrienne Warren show.",
-      "suggestedReply": "Totally fair, I mostly just like having all the reviews in one place. The Critic Score is a weighted average of the published critic reviews, and honestly the quotes are the more useful part.",
+      "title": "Reviews are in for Imitation of Life at The Shed. 60/100 from 9 critics, with a TheWrap rave and a pan in the same pile",
+      "body": "I found 9 reviews: 1 rave, 1 positive, 3 mixed, 4 negative.\n\nRobert Hofler at TheWrap is the rave, saying they've \"blown it apart to magnificent effect.\" Meanwhile Michael Sommers at New York Stage Review called it \"a dud that proves more earnest than entertaining.\" The general complaint is that it's overstuffed and underdeveloped, but Adrienne Warren gets praised even in the lukewarm reviews. Brian Scott Lipton at Cititour wrote that her \"monumental work is breathtaking (and possibly breath-defying).\"\n\nAudiences are a little kinder at a B- (across Show Score, Mezzanine, and Theatr).\n\nhttps://broadwayscorecard.com/show/imitation-of-life-off-broadway\n\nI haven't seen this one yet. Still undecided on going, but Warren is tempting. Anyone seen it?",
+      "why": "The hook is a rave and a flat-out pan sitting in the same pile, with Adrienne Warren as the one thing nearly everyone agrees on, which gives the 60 a story instead of just a number.",
+      "expectedPushback": "Someone will say a 60 off 9 reviews doesn't mean anything and that you should just go see the John Legend/Lynn Nottage show for yourself.",
+      "suggestedReply": "Fair, nine reviews is a small pile and I'd never tell anyone to skip something because of a number. I mostly like having all the reviews in one place so I can read what people actually wrote.",
       "personalLines": [
-        "Still undecided on this one, though Adrienne Warren is tempting.",
-        "I haven't seen it yet, and the split reviews have me curious rather than sold.",
-        "Not sure this one's for me yet, but I'd like to hear from people who've seen it."
+        "Still undecided on this one, but Warren might tip me.",
+        "I haven't seen it yet, and the mixed reviews have me a little less sure I need to rush.",
+        "Now I kind of want to see it just to find out which side of the pile I land on."
       ],
-      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+Imitation+of+Life+at+The+Shed.+63%2F100+from+8+critics%2C+with+a+TheWrap+rave+and+a+New+York+Stage+Review+pan&text=I+found+8+reviews%3A+1+rave%2C+1+positive%2C+3+mixed%2C+3+negative.+It%27s+the+John+Legend%2FLynn+Nottage+musical%2C+and+it+opened+at+The+Shed+on+December+9.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fimitation-of-life-off-broadway%0A%0ARobert+Hofler+at+TheWrap+was+the+big+fan%2C+saying+they+took+the+original+apart+%22to+magnificent+effect.%22+Meanwhile+Michael+Sommers+at+New+York+Stage+Review+called+it+%22a+dud+that+proves+more+earnest+than+entertaining.%22%0A%0AAdrienne+Warren+is+the+one+thing+nearly+everyone+agrees+on.+Brian+Scott+Lipton+at+Cititour+said+her+%22monumental+work+is+breathtaking+%28and+possibly+breath-defying%29.%22+Even+Elysa+Gardner%27s+negative+review+at+The+New+York+Sun+says+that+if+you%27re+going+anyway%2C+focus+on+Warren.%0A%0AAudiences+are+at+a+B-+%28across+Show+Score%2C+Mezzanine%2C+and+Theatr%29.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+caught+it%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Imitation+of+Life+at+The+Shed.+63%2F100+from+8+critics%2C+with+a+TheWrap+rave+and+a+New+York+Stage+Review+pan&text=I+found+8+reviews%3A+1+rave%2C+1+positive%2C+3+mixed%2C+3+negative.+It%27s+the+John+Legend%2FLynn+Nottage+musical%2C+and+it+opened+at+The+Shed+on+December+9.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fimitation-of-life-off-broadway%0A%0ARobert+Hofler+at+TheWrap+was+the+big+fan%2C+saying+they+took+the+original+apart+%22to+magnificent+effect.%22+Meanwhile+Michael+Sommers+at+New+York+Stage+Review+called+it+%22a+dud+that+proves+more+earnest+than+entertaining.%22%0A%0AAdrienne+Warren+is+the+one+thing+nearly+everyone+agrees+on.+Brian+Scott+Lipton+at+Cititour+said+her+%22monumental+work+is+breathtaking+%28and+possibly+breath-defying%29.%22+Even+Elysa+Gardner%27s+negative+review+at+The+New+York+Sun+says+that+if+you%27re+going+anyway%2C+focus+on+Warren.%0A%0AAudiences+are+at+a+B-+%28across+Show+Score%2C+Mezzanine%2C+and+Theatr%29.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+caught+it%3F",
+      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+Imitation+of+Life+at+The+Shed.+60%2F100+from+9+critics%2C+with+a+TheWrap+rave+and+a+pan+in+the+same+pile&text=I+found+9+reviews%3A+1+rave%2C+1+positive%2C+3+mixed%2C+4+negative.%0A%0ARobert+Hofler+at+TheWrap+is+the+rave%2C+saying+they%27ve+%22blown+it+apart+to+magnificent+effect.%22+Meanwhile+Michael+Sommers+at+New+York+Stage+Review+called+it+%22a+dud+that+proves+more+earnest+than+entertaining.%22+The+general+complaint+is+that+it%27s+overstuffed+and+underdeveloped%2C+but+Adrienne+Warren+gets+praised+even+in+the+lukewarm+reviews.+Brian+Scott+Lipton+at+Cititour+wrote+that+her+%22monumental+work+is+breathtaking+%28and+possibly+breath-defying%29.%22%0A%0AAudiences+are+a+little+kinder+at+a+B-+%28across+Show+Score%2C+Mezzanine%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fimitation-of-life-off-broadway%0A%0AI+haven%27t+seen+this+one+yet.+Still+undecided+on+going%2C+but+Warren+is+tempting.+Anyone+seen+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Imitation+of+Life+at+The+Shed.+60%2F100+from+9+critics%2C+with+a+TheWrap+rave+and+a+pan+in+the+same+pile&text=I+found+9+reviews%3A+1+rave%2C+1+positive%2C+3+mixed%2C+4+negative.%0A%0ARobert+Hofler+at+TheWrap+is+the+rave%2C+saying+they%27ve+%22blown+it+apart+to+magnificent+effect.%22+Meanwhile+Michael+Sommers+at+New+York+Stage+Review+called+it+%22a+dud+that+proves+more+earnest+than+entertaining.%22+The+general+complaint+is+that+it%27s+overstuffed+and+underdeveloped%2C+but+Adrienne+Warren+gets+praised+even+in+the+lukewarm+reviews.+Brian+Scott+Lipton+at+Cititour+wrote+that+her+%22monumental+work+is+breathtaking+%28and+possibly+breath-defying%29.%22%0A%0AAudiences+are+a+little+kinder+at+a+B-+%28across+Show+Score%2C+Mezzanine%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fimitation-of-life-off-broadway%0A%0AI+haven%27t+seen+this+one+yet.+Still+undecided+on+going%2C+but+Warren+is+tempting.+Anyone+seen+it%3F",
       "crosspostSubreddit": "Broadway",
-      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Imitation+of+Life+at+The+Shed.+63%2F100+from+8+critics%2C+with+a+TheWrap+rave+and+a+New+York+Stage+Review+pan&text=I+found+8+reviews%3A+1+rave%2C+1+positive%2C+3+mixed%2C+3+negative.+It%27s+the+John+Legend%2FLynn+Nottage+musical%2C+and+it+opened+at+The+Shed+on+December+9.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fimitation-of-life-off-broadway%0A%0ARobert+Hofler+at+TheWrap+was+the+big+fan%2C+saying+they+took+the+original+apart+%22to+magnificent+effect.%22+Meanwhile+Michael+Sommers+at+New+York+Stage+Review+called+it+%22a+dud+that+proves+more+earnest+than+entertaining.%22%0A%0AAdrienne+Warren+is+the+one+thing+nearly+everyone+agrees+on.+Brian+Scott+Lipton+at+Cititour+said+her+%22monumental+work+is+breathtaking+%28and+possibly+breath-defying%29.%22+Even+Elysa+Gardner%27s+negative+review+at+The+New+York+Sun+says+that+if+you%27re+going+anyway%2C+focus+on+Warren.%0A%0AAudiences+are+at+a+B-+%28across+Show+Score%2C+Mezzanine%2C+and+Theatr%29.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+caught+it%3F",
-      "emailedAt": "2026-12-10T12:35:02.274Z",
-      "emailedScore": 63,
-      "emailedReviewCount": 8
+      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Imitation+of+Life+at+The+Shed.+60%2F100+from+9+critics%2C+with+a+TheWrap+rave+and+a+pan+in+the+same+pile&text=I+found+9+reviews%3A+1+rave%2C+1+positive%2C+3+mixed%2C+4+negative.%0A%0ARobert+Hofler+at+TheWrap+is+the+rave%2C+saying+they%27ve+%22blown+it+apart+to+magnificent+effect.%22+Meanwhile+Michael+Sommers+at+New+York+Stage+Review+called+it+%22a+dud+that+proves+more+earnest+than+entertaining.%22+The+general+complaint+is+that+it%27s+overstuffed+and+underdeveloped%2C+but+Adrienne+Warren+gets+praised+even+in+the+lukewarm+reviews.+Brian+Scott+Lipton+at+Cititour+wrote+that+her+%22monumental+work+is+breathtaking+%28and+possibly+breath-defying%29.%22%0A%0AAudiences+are+a+little+kinder+at+a+B-+%28across+Show+Score%2C+Mezzanine%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fimitation-of-life-off-broadway%0A%0AI+haven%27t+seen+this+one+yet.+Still+undecided+on+going%2C+but+Warren+is+tempting.+Anyone+seen+it%3F",
+      "emailedAt": "2026-12-10T13:34:39.906Z",
+      "emailedScore": 60,
+      "emailedReviewCount": 9,
+      "reminderAt": "2026-12-10T13:34:39.906Z",
+      "updateCount": 1
     }
   }
 }
