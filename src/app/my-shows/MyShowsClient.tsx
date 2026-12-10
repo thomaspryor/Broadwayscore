@@ -28,7 +28,6 @@ import { isWatchlistEntryRated, selectToBeRatedWatchlistEntries, selectUpcomingW
 
 import { useToastSafe } from '@/components/ui/Toast';
 import { useLocalWatchlist } from '@/hooks/useLocalWatchlist';
-import YourPredictions from '@/components/my-shows/YourPredictions';
 import { selectDeviceSavedShows } from '@/lib/device-saved-shows';
 import { addShowWithFeedback } from '@/lib/my-shows-add-feedback';
 import type { UserReview, WatchlistEntry, ShowLookup } from '@/types/user';
@@ -44,6 +43,10 @@ import { safeReplaceState } from '@/lib/safe-replace-state';
 const StatsTab = dynamic(() => import('@/components/my-shows/stats/StatsTab'), { ssr: false });
 const FeedTab = dynamic(() => import('@/components/my-shows/feed/FeedTab'), { ssr: false });
 const ImportShows = dynamic(() => import('./ImportShows'), { ssr: false });
+// Lazy (BRO-9120): it renders nothing until its fetch resolves, so loading it
+// after first paint costs no layout shift and keeps /my-shows under the 330kB
+// first-load cap. A failed chunk renders nothing (it is optional content).
+const YourPredictions = dynamic(() => import('@/components/my-shows/YourPredictions').catch(() => ({ default: () => null })), { ssr: false });
 
 const ListsTab = dynamic(() => import('./ListsTab').catch(() => {
   return { default: () => <div className="text-center py-12 text-red-400">Failed to load lists. Please refresh the page.</div> };
