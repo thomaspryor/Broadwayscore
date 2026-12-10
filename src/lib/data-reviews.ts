@@ -7,6 +7,8 @@ import type { ProfileReview, OutletProfile, CriticProfile } from './data-types';
 import { OUTLET_TIERS } from '@/config/scoring';
 import { OUTLET_LOGOS } from '@/config/outlet-logos';
 import { slugify } from './data-core';
+import { canonicalOutletId, outletSlugForId } from './outlet-id-fixes';
+import { computeStats } from './profile-stats';
 import { criticProfileKey as sharedCriticProfileKey } from '../../scripts/lib/url-slug';
 
 import reviewsData from '../../data/reviews.json';
@@ -32,105 +34,9 @@ import { resolveCriticRedirect, type SlugRedirectMap } from './slug-redirects';
 // (CRITIC_NAME_FIXES) is scripts/lib/critic-name-fixes.json, read by that
 // helper only; a second map on this side is exactly the drift S7-T1 removed.
 
-// Variant outletIds → canonical outletId (merges split profiles)
-const OUTLET_ID_FIXES: Record<string, string> = {
-  'newyorkmagazine': 'vulture',
-  'vulturecom': 'vulture',
-  'the-guardian-uk': 'guardian',
-  'ny-post': 'nypost',
-  'ny-newsday': 'newsday',
-  'entertainment-weekly': 'ew',
-  'broadwayworldcom': 'broadwayworld',
-  'chicago-tribute': 'chicagotribune',
-  'new-york-1': 'ny1',
-  'observer-david-cote': 'observer',
-  'associated-press': 'ap',
-  'associated-press-mark-kennedy': 'ap',
-  'amny-matt-windman': 'amny',
-  'amnycom': 'amny',
-  'am-ny-matt-windman': 'amny',
-  'theaterscenecom': 'theater-scene',
-  'bloomberg-news': 'bloomberg',
-  'newyorktheater': 'nyt-theater',
-  'new-york-theatre': 'nytg',
-  'new-york-theatre-guide-gillian-russo': 'nytg',
-  'financial-times-uk': 'financialtimes',
-  'the-stage-uk': 'thestage',
-  'the-telegraph-uk': 'telegraph',
-  'the-times-uk': 'the-times',
-  'the-independent-uk': 'the-independent',
-  'the-star-ledger': 'njcom',
-  'forward-samuel-eli-shepherd': 'forward',
-  '1minutecritic': 'one-minute-critic',
-  'oneminutecritic': 'one-minute-critic',
-  '1-minute-critic-matthew-wexler': 'one-minute-critic',
-  'the-record': 'northjerseycom',
-  'the-record-bergen': 'northjerseycom',
-  'bergen-record': 'northjerseycom',
-  'northjereycom': 'northjerseycom',
-  'theatre-news-online': 'theater-news-online',
-  'new-city-stage': 'newcity-stage',
-  'perezhilton': 'perez-hilton',
-  'melindas-malarky': 'melindasmalarky',
-  'fort-worth-star-telgram': 'fort-worth-star-telegram',
-  'the-faster-times': 'faster-times',
-  'the-news-herald': 'news-herald',
-  'shelby-star-patrick-ryan': 'usatoday',
-  'hollywood-soapbox-john-soltes': 'hollywood-soapbox',
-  'nytheatrecom': 'nytheatre',
-  'nytheatrereviewcom': 'nytheatre',
-  'nytheatre-review': 'nytheatre',
-  'philadelpia-inquirer': 'philadelphia-inquirer',
-  'philadlephia-inquirer': 'philadelphia-inquirer',
-  'vartiey': 'variety',
-  'varietycom': 'variety',
-  'bloombeg-news': 'bloomberg',
-  'bloomberg-jason-zinoman': 'bloomberg',
-  'bloomberg-news-jason-zinoman': 'bloomberg',
-  'bloomberg-jason-zinoman-1': 'bloomberg',
-  'washingtion-post': 'washpost',
-  'washinton-post': 'washpost',
-  'hollywoodwood-reporter': 'hollywood-reporter',
-  'hollywood-reporter-david-rooney': 'hollywood-reporter',
-  'villiage-voice': 'village-voice',
-  'village-voice-michael-feingold': 'village-voice',
-  'village-voice-michael-musto': 'village-voice',
-  'theater-news-online-jeremy-gerard': 'theater-news-online',
-  'theater-news-online-joe-dziemianowicz': 'theater-news-online',
-  'theater-news-online-david-cote': 'theater-news-online',
-  'theater-news-online-brian-scott-lipton': 'theater-news-online',
-  'theatre-news-online-jeremy-gerard': 'theater-news-online',
-  'theatre-news-online-joe-dziemianowicz': 'theater-news-online',
-  'theatre-news-online-david-cote': 'theater-news-online',
-  'theaternewsonline-joe-dziemianowicz': 'theater-news-online',
-  'showbiz411-roger-friedman': 'showbiz411',
-  'showbiz411-roger-friedman-1': 'showbiz411',
-  'enertainment-weekly': 'ew',
-  'entertainmet-weekly': 'ew',
-  'thedaily-beast': 'dailybeast',
-  'the-daily-beast': 'dailybeast',
-  'uk-guardian': 'guardian',
-  'the-guardian': 'guardian',
-  'guardiancom': 'guardian',
-  'new-york-magazine': 'vulture',
-  'new-york-magazine-vulture': 'vulture',
-  'nymag-vulture': 'vulture',
-  'nbcnewyork': 'nbcny',
-  'nbc-new-york': 'nbcny',
-  'time-out': 'timeout',
-  'time-out-new-york': 'timeout',
-  'timeout-new-york': 'timeout',
-  'new-york-daily-news': 'nydailynews',
-  'ny-daily-news': 'nydailynews',
-  'wall-street-journal': 'wsj',
-  'huffingtonpost': 'huffpost',
-  'the-huffington-post': 'huffpost',
-  'backsatage': 'backstage',
-  'backstage-magazine': 'backstage',
-  'the-theatre-times-michael-appler': 'theater-news-online',
-  'joe-dziemianowicz': 'theater-news-online',
-  'jeremy-gerard': 'theater-news-online',
-};
+// Variant outletIds → canonical outletId (merges split profiles): the
+// OUTLET_ID_FIXES map lives in ./outlet-id-fixes (pure) so the app feed
+// generators canonicalize ids exactly as the profile pages do (BRO-9116).
 
 // Garbage outletIds that are review fragments, not real outlets — skip entirely
 const GARBAGE_OUTLET_IDS = new Set([
@@ -343,6 +249,7 @@ export function isInheritedReview(review: { inheritedFromShowId?: string | null 
   return !!review.inheritedFromShowId;
 }
 
+const profileReviewShowIds = new WeakMap<ProfileReview, string>();
 for (const review of reviews) {
   if (isInheritedReview(review)) continue;
   const show = showMetaMap.get(review.showId);
@@ -355,7 +262,7 @@ for (const review of reviews) {
   // Normalize outletId — skip garbage entries
   const rawOutletId = review.outletId;
   if (GARBAGE_OUTLET_IDS.has(rawOutletId)) continue;
-  const outletId = OUTLET_ID_FIXES[rawOutletId] || rawOutletId;
+  const outletId = canonicalOutletId(rawOutletId);
 
   // The emitted display name, as is (see the note above the outlet map).
   const criticName = typeof review.criticName === 'string' && review.criticName.trim() ? review.criticName.trim() : null;
@@ -386,6 +293,8 @@ for (const review of reviews) {
     quote: review.pullQuote || null,
   };
 
+  profileReviewShowIds.set(profileReview, review.showId);
+
   // Group by outletId (canonical)
   const outletKey = outletId;
   if (!outletReviewsMap.has(outletKey)) outletReviewsMap.set(outletKey, []);
@@ -399,16 +308,7 @@ for (const review of reviews) {
 // Compute stats helper
 // ============================================
 
-function computeStats(reviews: ProfileReview[]): { avg: number; high: number; low: number } {
-  if (reviews.length === 0) return { avg: 0, high: 0, low: 0 };
-  let sum = 0, high = -Infinity, low = Infinity;
-  for (const r of reviews) {
-    sum += r.reviewScore;
-    if (r.reviewScore > high) high = r.reviewScore;
-    if (r.reviewScore < low) low = r.reviewScore;
-  }
-  return { avg: Math.round(sum / reviews.length), high, low };
-}
+// computeStats: ./profile-stats (shared with the app's critic/outlet files).
 
 // ============================================
 // Build Outlet Profiles
@@ -607,8 +507,22 @@ export function getAllCriticSlugs(): string[] {
   return Array.from(criticSlugMap.keys());
 }
 
+/**
+ * Outlet page slug for a review's outletId. Raw reviews.json ids are
+ * canonicalized first (OUTLET_ID_FIXES), as the profile pages group them, so a
+ * variant id ("vulturecom") links the page its reviews are listed on.
+ */
 export function getOutletSlugById(outletId: string): string | null {
-  return outletIdToSlug.get(outletId) || null;
+  return outletSlugForId(outletIdToSlug, outletId);
+}
+
+/**
+ * The shows.json id of the show a critic/outlet profile review is about
+ * (ProfileReview carries only the slug; kept out of the type so the page
+ * payloads do not grow). Undefined for objects this module did not build.
+ */
+export function profileReviewShowId(r: ProfileReview): string | undefined {
+  return profileReviewShowIds.get(r);
 }
 
 export function getCriticSlugByName(name: string): string | null {

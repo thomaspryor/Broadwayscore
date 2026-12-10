@@ -15,6 +15,22 @@ const fs = require('fs');
 const path = require('path');
 
 const MIN_KEEP_RATIO = 0.5;
+
+/**
+ * Write a file so a reader (the deploy, a concurrent build step) never sees it
+ * half written: write <file>.tmp-<pid>, then rename over the target (atomic on
+ * one filesystem). The temp file is removed if the write fails.
+ */
+function writeFileAtomic(file, data) {
+  const tmp = `${file}.tmp-${process.pid}`;
+  try {
+    fs.writeFileSync(tmp, data);
+    fs.renameSync(tmp, file);
+  } catch (e) {
+    try { fs.unlinkSync(tmp); } catch { /* never written */ }
+    throw e;
+  }
+}
 const SHARD_FILE = /^(cast|creative)-[0-9a-f]{3}\.json$/;
 
 /**
@@ -63,7 +79,7 @@ function writePeopleShards(outDir, shardsByKind, { minRatio = MIN_KEEP_RATIO } =
       res.total += json.length;
       res.files++;
       if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === json) continue;
-      fs.writeFileSync(file, json);
+      writeFileAtomic(file, json);
       res.written++;
     }
   }
@@ -74,20 +90,36 @@ function writePeopleShards(outDir, shardsByKind, { minRatio = MIN_KEEP_RATIO } =
 }
 
 /**
+ * Pure-ish (reads the directory only): whether a flat set of app files
+ * { "<name>.json": object } may replace the files of `pattern` in outDir, by
+ * the same shrink floor as writePeopleShards. Callers writing several sets that
+ * must agree (BRO-9116 critics + outlets) plan every set first and write none
+ * when any plan is kept.
+ * @returns {{ kept: string|null, existing: number, files: number }}
+ */
+function planFileSet(outDir, files, pattern, { minRatio = MIN_KEEP_RATIO } = {}) {
+  const names = Object.keys(files);
+  const bad = names.find(n => !pattern.test(n));
+  if (bad) throw new Error(`file name "${bad}" does not match ${pattern}`);
+  const existing = fs.existsSync(outDir) ? fs.readdirSync(outDir).filter(f => pattern.test(f)).length : 0;
+  return { kept: shrinkFloorReason(names.length, existing, minRatio), existing, files: names.length };
+}
+
+/**
  * Write a flat set of app files { "<name>.json": object } to outDir with the
  * same shrink floor as writePeopleShards (BRO-9116 critic and outlet files).
  * Only files matching `pattern` count as ours: they are compared for the
  * floor and removed when no longer produced; anything else is left alone.
+ * Each file is written atomically (writeFileAtomic).
  * @returns {{ kept: string|null, written: number, removed: number, files: number, largest: number, largestName: string|null, total: number }}
  */
 function writeFileSet(outDir, files, pattern, { minRatio = MIN_KEEP_RATIO } = {}) {
+  const plan = planFileSet(outDir, files, pattern, { minRatio });
+  const res = { kept: plan.kept, written: 0, removed: 0, files: 0, largest: 0, largestName: null, total: 0 };
+  if (res.kept) return res;
   fs.mkdirSync(outDir, { recursive: true });
   const ours = fs.readdirSync(outDir).filter(f => pattern.test(f));
   const names = Object.keys(files);
-  const bad = names.find(n => !pattern.test(n));
-  if (bad) throw new Error(`file name "${bad}" does not match ${pattern}`);
-  const res = { kept: shrinkFloorReason(names.length, ours.length, minRatio), written: 0, removed: 0, files: 0, largest: 0, largestName: null, total: 0 };
-  if (res.kept) return res;
   for (const name of names) {
     const json = JSON.stringify(files[name]);
     const file = path.join(outDir, name);
@@ -95,7 +127,7 @@ function writeFileSet(outDir, files, pattern, { minRatio = MIN_KEEP_RATIO } = {}
     res.total += json.length;
     res.files++;
     if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === json) continue;
-    fs.writeFileSync(file, json);
+    writeFileAtomic(file, json);
     res.written++;
   }
   const keep = new Set(names);
@@ -105,4 +137,4 @@ function writeFileSet(outDir, files, pattern, { minRatio = MIN_KEEP_RATIO } = {}
   return res;
 }
 
-module.exports = { MIN_KEEP_RATIO, shrinkFloorReason, writePeopleShards, writeFileSet };
+module.exports = { MIN_KEEP_RATIO, shrinkFloorReason, writeFileAtomic, writePeopleShards, planFileSet, writeFileSet };

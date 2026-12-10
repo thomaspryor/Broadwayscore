@@ -11,10 +11,13 @@
  *
  * Output is gitignored and built in prebuild: scores change with every review.
  * Always rebuilt (a few seconds); unchanged files are not rewritten; files no
- * longer produced are removed unless the new set is empty or under half of the
- * existing one (missing private data), in which case the previous files stay
- * (scripts/lib/people-mobile-write.js writeFileSet). Any failure warns and
- * exits 0: the site build never fails over this feed.
+ * longer produced are removed. Critics and outlets link each other, so both
+ * sets are planned first and written together or not at all: when either set
+ * is empty, or under half of the files on disk (missing private data), neither
+ * is written and the previous files stay (scripts/lib/people-mobile-write.js
+ * planFileSet / writeFileSet). Each file is written atomically (temp file +
+ * rename). Any failure prints a ::warning:: and exits 1; prebuild runs this
+ * with `|| echo ::warning::`, so the site build never fails over this feed.
  *
  * Usage: node scripts/generate-critics-mobile.js [--slug=<critic-slug>] [--outlet=<outlet-slug>]
  *   --slug / --outlet print that entry and exit without writing.
@@ -44,6 +47,7 @@ Usage:
 
 function warn(msg) {
   console.log(`::warning::[critics-mobile] ${msg}; previous critic/outlet files kept`);
+  process.exitCode = 1;
 }
 
 function arg(name) {
@@ -53,6 +57,22 @@ function arg(name) {
 
 function gz(json) {
   return zlib.gzipSync(json).length;
+}
+
+/**
+ * Why the critic and outlet sets must not be written (neither of them), or
+ * null: either set is empty (a fresh container must not log success with
+ * nothing to show) or trips the shrink floor against the files on disk.
+ */
+function decideCriticOutletWrite(writer, criticFiles, outletFiles, criticCount, dirs = { critics: CRITICS_DIR, outlets: OUTLETS_DIR }) {
+  const outletCount = Object.keys(outletFiles).length;
+  if (!criticCount || !outletCount) return `${criticCount} critics and ${outletCount} outlets built (both must be non-zero)`;
+  const reasons = [];
+  const pc = writer.planFileSet(dirs.critics, criticFiles, CRITIC_FILE);
+  if (pc.kept) reasons.push(`critics: ${pc.kept}`);
+  const po = writer.planFileSet(dirs.outlets, outletFiles, OUTLET_FILE);
+  if (po.kept) reasons.push(`outlets: ${po.kept}`);
+  return reasons.length ? reasons.join('; ') : null;
 }
 
 function main() {
@@ -98,11 +118,15 @@ function main() {
   const outletFiles = {};
   for (const [id, o] of Object.entries(feeds.outlets)) outletFiles[`${id}.json`] = o;
 
-  const { writeFileSet } = require('./lib/people-mobile-write');
-  const rc = writeFileSet(CRITICS_DIR, criticFiles, CRITIC_FILE);
-  if (rc.kept) warn(`critic set too small, nothing written or removed: ${rc.kept}`);
-  const ro = writeFileSet(OUTLETS_DIR, outletFiles, OUTLET_FILE);
-  if (ro.kept) warn(`outlet set too small, nothing written or removed: ${ro.kept}`);
+  const writer = require('./lib/people-mobile-write');
+  const decision = decideCriticOutletWrite(writer, criticFiles, outletFiles, critics);
+  if (decision) {
+    warn(`nothing written or removed: ${decision}`);
+    return;
+  }
+  const rc = writer.writeFileSet(CRITICS_DIR, criticFiles, CRITIC_FILE);
+  const ro = writer.writeFileSet(OUTLETS_DIR, outletFiles, OUTLET_FILE);
+  if (rc.kept || ro.kept) warn(`a set changed under us between plan and write: ${rc.kept || ro.kept}`);
 
   const size = (files, name) => {
     if (!name) return 'n/a';
@@ -112,9 +136,12 @@ function main() {
   let gzSum = 0, gzMax = 0;
   for (const f of Object.values(criticFiles)) { const g = gz(JSON.stringify(f)); gzSum += g; gzMax = Math.max(gzMax, g); }
   const nC = Object.keys(criticFiles).length;
+  if (feeds.skippedOutlets && feeds.skippedOutlets.length) console.log(`::warning::[critics-mobile] ${feeds.skippedOutlets.length} outlet(s) skipped (slug not a valid app id): ${feeds.skippedOutlets.slice(0, 5).join(', ')}`);
   if (!rc.kept) console.log(`[critics-mobile] v${lib.CRITICS_SCHEMA_VERSION}: ${critics} critics in ${nC} files (gz avg ${(gzSum / Math.max(nC, 1) / 1024).toFixed(1)}KB, max ${(gzMax / 1024).toFixed(1)}KB; largest ${size(criticFiles, rc.largestName)}); ${rc.written} written, ${rc.removed} removed`);
   if (!ro.kept) console.log(`[critics-mobile] v${lib.OUTLETS_SCHEMA_VERSION}: ${ro.files} outlets (largest ${size(outletFiles, ro.largestName)}); ${ro.written} written, ${ro.removed} removed`);
 }
+
+module.exports = { decideCriticOutletWrite };
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {
