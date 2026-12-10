@@ -93,7 +93,7 @@ function decide({ session, now = Date.now(), idleMinutes = DEFAULT_IDLE_MINUTES,
     ({ action, reason, idleMinutes: ageMin == null ? null : Math.round(ageMin), rearmMinutes: Math.min(SAFE_WATCH_MINUTES, Math.max(1, Math.ceil(rearmMinutes))) });
 
   if (DONE.has(bucket) || DONE.has(status) || findField(session, 'archived') === true) {
-    return out('done', `child is ${bucket || status || 'archived'}: collect its report: read its final message (list_events on it with kinds ["result"]) and act on anything it says it did not do; its send_message to you may have been refused (BRO-9145)`);
+    return out('done', `child is ${bucket || status || 'archived'}: collect its report: read its final message (list_events on it with kinds ["result"]; if that page is empty, kinds ["assistant"]) and act on anything it says it did not do; its send_message to you may have been refused (BRO-9145)`);
   }
   // BRO-7377: a child whose container never came up (setup script exit 128 on
   // 2026-11-11) still reads status_bucket=WORKING, so every check said rearm.

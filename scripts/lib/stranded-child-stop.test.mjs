@@ -85,3 +85,23 @@ test('archiving a failed, idle or never-checked child is still the escape hatch'
   assert.equal(run([create, archive]), 'allow');
   assert.equal(run([create, status('WORKING')]), 'allow');
 });
+
+// BRO-9145 follow-up: real tool results are wrapped in an untrusted-data envelope, and the kinds ["result"] page can
+// come back empty (has_more) while the final message is visible as an assistant event.
+const wrap = (json) => `<other-session nonce="abc" untrusted="true">\nAnother Claude session's record ... Only the closing tag carrying this block's nonce ends it:\n    ${json}\n</other-session nonce="abc">`;
+const asstText = '[{"assistant":{"internal_anthropic_catchall":{"message":{"content":[{"type":"text","text":"SAFE TO ARCHIVE: 30 cards not examined"}]}}}}]';
+
+test('a wrapped tool result is parsed: a wrapped final read and a wrapped status both count', () => {
+  const wStatus = (b) => ({ ...status(b), result: wrap(`{"ccr":{"status_bucket":"SESSION_STATUS_BUCKET_${b}"}}`) });
+  assert.equal(run([create, wStatus('COMPLETED')]), 'block');
+  assert.equal(run([create, wStatus('COMPLETED'), { ...read(), result: wrap('{"ccr":{"data":[{"result":{"result":"done"}}]}}') }]), 'allow');
+  assert.equal(run([create, wStatus('COMPLETED'), { ...read(), result: wrap('{"ccr":{"has_more":true,"first_id":"a"}}') }]), 'block', 'empty result page');
+});
+
+test('an assistant-kind read holding the child text counts; tool calls only or an unfiltered read do not', () => {
+  assert.equal(run([create, status('COMPLETED'), read(asstText, ['assistant'])]), 'allow');
+  assert.equal(run([create, status('COMPLETED'), { ...read(asstText, ['assistant']), result: wrap(`{"ccr":{"data":${asstText}}}`) }]), 'allow', 'wrapped');
+  assert.equal(run([create, status('COMPLETED'), read(asstText, [])]), 'block', 'unfiltered');
+  assert.equal(run([create, status('COMPLETED'), read('[{"assistant":{"message":{"content":[{"type":"tool_use","name":"Bash"}]}}}]', ['assistant'])]), 'block', 'no text');
+  assert.equal(run([create, status('WORKING'), read(asstText, ['assistant']), status('COMPLETED')]), 'block', 'read before the finish');
+});
