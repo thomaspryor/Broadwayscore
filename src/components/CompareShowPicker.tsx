@@ -58,7 +58,7 @@ function ShowInput({
         autoComplete="off"
       />
       {showResults && results.length > 0 && (
-        <div className="absolute z-[80] top-full mt-1 w-full sm:w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl max-h-72 overflow-y-auto">
+        <div data-popover className="absolute z-[80] top-full mt-1 w-full sm:w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl max-h-72 overflow-y-auto">
           {results.map(show => {
             const year = show.year || show.od?.slice(0, 4);
             const market = searchPillMarket(show.category, show.type === 'opera');

@@ -154,7 +154,7 @@ export default function FantasyShowPicker({
             className="fixed inset-0 bg-black/60 z-40 sm:hidden"
             onClick={() => { setIsOpen(false); setSearch(''); }}
           />
-          <div className="fixed sm:absolute inset-x-0 bottom-0 sm:bottom-auto sm:inset-x-auto sm:left-0 sm:right-0 sm:mt-1 z-50 max-h-[70vh] sm:max-h-80 overflow-y-auto rounded-t-xl sm:rounded-lg bg-surface-raised border border-white/10 shadow-xl">
+          <div data-popover className="fixed sm:absolute inset-x-0 bottom-0 sm:bottom-auto sm:inset-x-auto sm:left-0 sm:right-0 sm:mt-1 z-50 max-h-[70vh] sm:max-h-80 overflow-y-auto rounded-t-xl sm:rounded-lg bg-surface-raised border border-white/10 shadow-xl">
             {/* Mobile search header (sticky) */}
             <div className="sticky top-0 bg-surface-raised border-b border-white/10 p-3 sm:hidden">
               <input

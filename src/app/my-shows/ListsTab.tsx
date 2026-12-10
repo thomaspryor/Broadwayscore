@@ -449,7 +449,7 @@ function ListDetailView({
             </svg>
           </button>
           {showOverflow && (
-            <div className="absolute left-0 top-full mt-1 bg-surface-raised border border-white/10 rounded-lg shadow-xl overflow-hidden z-50 min-w-[160px]">
+            <div data-popover className="absolute left-0 top-full mt-1 bg-surface-raised border border-white/10 rounded-lg shadow-xl overflow-hidden z-50 min-w-[160px]">
               <button
                 type="button"
                 onClick={() => { setShowOverflow(false); onEdit(); }}

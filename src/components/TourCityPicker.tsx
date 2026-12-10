@@ -183,7 +183,7 @@ export default function TourCityPicker({ cities, shows }: { cities: TourCityOpti
           className="w-full h-11 rounded-xl bg-surface border border-white/10 px-4 text-base text-white placeholder:text-fg-muted focus:outline-none focus:border-brand/60"
         />
         {listVisible && (
-          <ul id={listId} role="listbox" aria-label="Cities" className="absolute z-20 left-0 right-0 mt-1 rounded-xl bg-surface-elevated border border-white/10 shadow-card overflow-hidden">
+          <ul data-popover id={listId} role="listbox" aria-label="Cities" className="absolute z-20 left-0 right-0 mt-1 rounded-xl bg-surface-elevated border border-white/10 shadow-card overflow-hidden">
             {matches.map((c, i) => (
               <li
                 key={c.slug}
@@ -201,7 +201,7 @@ export default function TourCityPicker({ cities, shows }: { cities: TourCityOpti
           </ul>
         )}
         {listOpen && query.trim() && matches.length === 0 && (
-          <p role="status" className="absolute z-20 left-0 right-0 mt-1 rounded-xl bg-surface-elevated border border-white/10 px-4 py-3 text-sm text-gray-400">
+          <p data-popover role="status" className="absolute z-20 left-0 right-0 mt-1 rounded-xl bg-surface-elevated border border-white/10 px-4 py-3 text-sm text-gray-400">
             No tour stops booked there yet
           </p>
         )}
