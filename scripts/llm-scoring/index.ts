@@ -1779,6 +1779,13 @@ async function main(): Promise<void> {
         } else if (rejection === 'garbage_text') {
           fileData.contentTier = 'needs-rescrape';
         }
+        // BRO-9129: isBlockedByStickyRejection() steps aside while needsRescore is set, and a rebuild
+        // recomputes contentTier, so a flagged file rejected as not_a_review was re-sent (and re-paid
+        // for) by every nightly drain. Stamp the same fullText-length fingerprint the text gates use
+        // so --needs-rescore skips it until the text changes.
+        if (rejection === 'not_a_review' && (fileData as any).needsRescore === true) {
+          stampTerminalScoringFailure(fileData, 'rescore_not_a_review');
+        }
         // BRO-8093: an OB-exempt verdict is recorded but never applied, so a
         // wrongProductionAutoCleared stamp on the same file did not override it.
         // Without this marker scripts/lib/autoclear-vs-ensemble-scan.js reads the
@@ -1794,13 +1801,6 @@ async function main(): Promise<void> {
           delete (fileData as any).rejectionFlagNotApplied;
           delete (fileData as any).rejectionFlagNotAppliedAt;
           delete (fileData as any).rejectionFlagNotAppliedNote;
-        }
-        // BRO-9129: isBlockedByStickyRejection() steps aside while needsRescore is set, and a rebuild
-        // recomputes contentTier, so a flagged file rejected as not_a_review was re-sent (and re-paid
-        // for) by every nightly drain. Stamp the same fullText-length fingerprint the text gates use
-        // so --needs-rescore skips it until the text changes.
-        if (rejection === 'not_a_review' && (fileData as any).needsRescore === true) {
-          stampTerminalScoringFailure(fileData, 'rescore_not_a_review');
         }
         fileData.rejectedBy = 'ensemble-scoreability-check';
         fileData.rejectionReason = rejection;
