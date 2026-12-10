@@ -844,8 +844,10 @@ function matchingTitleVariants(href, show, { context = 'census' } = {}) {
     const segs = urlPathSegments(href);
     // BRO-9123: the n-1 match dropped exactly the word that sets this title apart and kept
     // another show's whole title ("andy-karl-in-a-christmas-carol" for Drunk Christmas Carol).
-    // This show's venue in the slug still vouches for it.
-    if (namesShorterShowTitleHref(href, show, tokens) && !venueTokens(row).some(w => segs.has(w))) continue;
+    // This show's venue in the slug still vouches for it. Article discovery only: a link inside a
+    // roundup already accepted for this show ('article-link') and a census hit (whose SERP headline
+    // is checked later) keep their own evidence paths.
+    if (context === 'article' && namesShorterShowTitleHref(href, show, tokens) && !venueTokens(row).some(w => segs.has(w))) continue;
     // The Met's "Tosca" vs "Tosca - English National Opera": a URL naming the
     // labelled production's venue or initials, and not this show's venue, is its.
     if (v.kind === 'billed' && context !== 'article-link') {

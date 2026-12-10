@@ -127,6 +127,9 @@ const KNOWN_MULTI_OUTLET_PAIRS = {
   // a legacy piece of his surviving in the corpus is expected, not a
   // misattribution.
   'bob-verini': ['variety'],
+  // BRO-9123: Mickey-Jo Boucher reviews on his own MickeyJoTheatre podcast/Substack (read from
+  // mickeyjotheatre.substack.com, byline "Mickey-Jo Boucher") as well as for WhatsOnStage.
+  'mickey-jo-boucher': ['mickeyjotheatre'],
 };
 
 const MIN_REVIEWS_FOR_REGISTRY = 3;
