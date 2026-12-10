@@ -190,7 +190,7 @@ test('the merge is applied where computed shows are made, and no page re-derives
   const root = pathReg.join(pathReg.dirname(new URL(import.meta.url).pathname), '..', '..');
   const read = (p) => fsReg.readFileSync(pathReg.join(root, p), 'utf8');
   assert.match(read('src/lib/data-core.ts'), /\.map\(show => withTodayTixTicketLinks\(show\)\)/);
-  assert.match(read('src/lib/show-render.ts'), /withTodayTixTicketLinks\(withVerifiedVenueAddress\(computeOneShow\(/);
+  assert.match(read('src/lib/show-render.ts'), /withTodayTixTicketLinks\(withOffOffBroadway\(withVerifiedVenueAddress\(computeOneShow\(/);
   // The show page's own fallback predates the compute-time merge and is now a
   // no-op (its show already carries the links); left as is so a logic-only
   // edit doesn't trip the visual design gate. No new page may add another.

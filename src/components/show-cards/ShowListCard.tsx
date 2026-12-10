@@ -6,7 +6,7 @@ import type { MouseEvent, KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { getOptimizedImageUrl } from '@/lib/images';
 import ShowImage from '@/components/ShowImage';
-import { getScoreTier, getScoreColorClass, ScoreBadge, MustSeeCrown, StatusBadge, FormatPill, GenrePill, ProductionPill, AudienceChip, CategoryBadge } from '@/components/show-cards';
+import { getScoreTier, getScoreColorClass, ScoreBadge, MustSeeCrown, StatusBadge, FormatPill, GenrePill, ProductionPill, AudienceChip, CategoryBadge, OffOffBroadwayPill } from '@/components/show-cards';
 import type { ScoreTier } from '@/components/show-cards';
 import { isNonTheatricalGenre } from '@/lib/genre';
 import { hasEnoughReviews } from '@/config/score-buckets';
@@ -218,6 +218,7 @@ const ShowListCard = memo(function ShowListCard({
           ? <GenrePill genre={show.genre} />
           : <FormatPill type={show.type} />)}
         {isRevival && <ProductionPill isRevival={true} />}
+        {show.offOffBroadway && <OffOffBroadwayPill />}
       </div>
       <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-fg-muted">
         {showPerformances && show.performances ? (
@@ -285,6 +286,7 @@ const ShowListCard = memo(function ShowListCard({
             lines in a ~115px column, doubling the card height (owner, 2026-11-14).
             Revival still shows; Browse already works this way. */}
         {isRevival ? <ProductionPill isRevival={true} /> : <span className="hidden sm:inline-flex"><ProductionPill isRevival={false} /></span>}
+        {show.offOffBroadway && <OffOffBroadwayPill />}
         {show.isOffWestEnd && <CategoryBadge category="off-west-end" isOpera={isOpera} />}
         {!hideStatus && <StatusBadge status={show.status} />}
       </div>

@@ -17,6 +17,7 @@ import { getGoldThreshold } from '@/config/score-buckets';
 import {
   FILTER_GROUPS,
   filterGroupsFor,
+  groupsForCategory,
   PANEL_PARAM_KEYS,
   SINGLE_PARAM_KEYS,
   findFilterOption,
@@ -116,7 +117,7 @@ export function usePanelFilters<T extends ShowCardShow>({
   // Score tier pill labels match the predicates: critics mode tiers by the
   // market (West End Gold is 85+), audience mode uses the default bands.
   const filterGroups = useMemo(
-    () => filterGroupsFor(scoreMode === 'audience' ? undefined : getGoldThreshold(category)),
+    () => groupsForCategory(filterGroupsFor(scoreMode === 'audience' ? undefined : getGoldThreshold(category)), category),
     [scoreMode, category],
   );
 

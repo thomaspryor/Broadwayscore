@@ -91,6 +91,11 @@ export const SCORE_TIER_CRITICAL_MISS = inScoreTier('stay-away');
 export const TICKETS_LOTTERY: FilterPredicate = (s) => s.tags?.includes('lottery') ?? false;
 export const TICKETS_RUSH: FilterPredicate = (s) => s.tags?.includes('rush') ?? false;
 
+// ─────────────── Venue size (BRO-9115) ───────────────
+// Off-Broadway shows in a venue with a verified capacity under 100 seats (rule:
+// scripts/lib/off-off-broadway.js, flag set in data-core). A filter, not a separate grouping.
+export const VENUE_OFF_OFF_BROADWAY: FilterPredicate = (s) => s.offOffBroadway === true;
+
 // ─────────────── Genre & format (tag-based) ───────────────
 
 const tagPredicate = (tag: string): FilterPredicate => (s) => s.tags?.includes(tag) ?? false;

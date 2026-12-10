@@ -6045,11 +6045,13 @@
       "name": "East Village Basement",
       "fields": {
         "address": "321 East 9th Street, New York, NY 10003",
-        "website": "https://www.eastvillagebasement.com/"
+        "website": "https://www.eastvillagebasement.com/",
+        "capacity": 45
       },
       "how": {
         "address": "gemini+openai",
-        "website": "gemini+openai"
+        "website": "gemini+openai",
+        "capacity": "openai+official-site"
       },
       "lat": 40.728907,
       "lng": -73.986052,
@@ -6061,14 +6063,7 @@
         "https://www.eastvillagebasement.com/rental-info",
         "https://www.tdf.org/theaters/2071/east-village-basement/"
       ],
-      "researchedAt": "2026-11-23T01:05:31.388Z",
-      "_disagreements": [
-        {
-          "field": "capacity",
-          "gemini": null,
-          "openai": 45
-        }
-      ]
+      "researchedAt": "2026-11-23T01:05:31.388Z"
     },
     "off-broadway/ellen-stewart-theatre-at-la-mama": {
       "name": "Ellen Stewart Theatre at La MaMa",

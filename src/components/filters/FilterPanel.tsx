@@ -2,7 +2,7 @@
 
 import { useEffect, useId } from 'react';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
-import { FILTER_GROUPS, type MultiGroupConfig, type SingleGroupConfig } from './filter-ui-config';
+import { FILTER_GROUPS, groupsForCategory, type MultiGroupConfig, type SingleGroupConfig } from './filter-ui-config';
 import { FilterPillGroup } from './FilterPillGroup';
 import { FilterSinglePillGroup } from './FilterSinglePillGroup';
 import { TimePeriodSection } from './TimePeriodSection';
@@ -46,7 +46,7 @@ export function FilterPanel({
   onDateRangesChange,
   onClearAll,
   resultCount,
-  groups = FILTER_GROUPS,
+  groups = groupsForCategory(FILTER_GROUPS),
   panelSort,
 }: FilterPanelProps) {
   const headingId = useId();

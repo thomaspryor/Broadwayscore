@@ -124,6 +124,21 @@ export function CategoryBadge({ category, isOpera = false }: { category?: string
   );
 }
 
+// Off-Off-Broadway label (BRO-9115): a display label on Off-Broadway shows in a venue with a
+// verified capacity under 100 seats. Not a grouping; the show stays Off-Broadway everywhere.
+// Rule: scripts/lib/off-off-broadway.js. Outline in the Off-Broadway indigo family.
+export function OffOffBroadwayPill() {
+  return (
+    <span
+      className="inline-flex items-center px-2 py-1 rounded-full text-xs leading-none font-semibold uppercase tracking-wide border border-indigo-500/30 text-indigo-300"
+      title="Off-Broadway show in a venue with fewer than 100 seats"
+      data-testid="off-off-broadway-label"
+    >
+      Off-Off-Broadway
+    </span>
+  );
+}
+
 // Production pill - solid muted fill
 export function ProductionPill({ isRevival }: { isRevival: boolean }) {
   const label = isRevival ? 'REVIVAL' : 'ORIGINAL';

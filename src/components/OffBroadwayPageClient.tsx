@@ -49,6 +49,7 @@ export interface OffBroadwayShow {
   /** Comma-joined creative team names (search only); the full team is not shipped to market list pages (BRO-5991). */
   creativeTeamNames?: string;
   category?: string;
+  offOffBroadway?: boolean; // BRO-9115: <100-seat venue label + panel filter
   subtitle?: string; // e.g. "Starts Jul 8" — shown below title on shelf cards
   subtitleColor?: string; // Tailwind text color class (default: emerald-400)
 }
@@ -471,6 +472,7 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
     shows: filteredAndSortedShows,
     awardWinnerSets,
     scoreMode,
+    category: 'off-broadway',
     singleGroups: panelSingleGroups,
     singleValueOverrides: panelSingleValueOverrides,
     onSetSingleValueOverride: setPanelSingleValue,
@@ -577,6 +579,7 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
         onClose={() => setIsPanelOpen(false)}
         selectedByGroup={panel.selectedByGroup}
         onToggle={panel.toggleOption}
+        groups={panel.filterGroups}
         singleGroups={panelSingleGroups}
         singleValueByGroup={panel.singleValueByGroup}
         onSetSingleValue={panel.setSingleValue}
