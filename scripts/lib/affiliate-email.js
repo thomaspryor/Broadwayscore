@@ -236,10 +236,10 @@ function buildAffiliateReportHtml(stats) {
           <td align="right" style="padding:6px 0;font-size:14px;font-weight:600;color:#ffffff;font-family:${FONT};font-variant-numeric:tabular-nums;">${esc(`${v.count} \u00B7 ${formatUsd(v.payout)} commission`)}</td>
         </tr>`;
     sourceHtml = card('iPhone app vs website', `
-        <p style="margin:0 0 12px;font-size:11px;color:rgba(255,255,255,0.35);font-family:${FONT};">Impact sales by where the click came from. App clicks before Dec 10, 2026 carried no tag and count as website.</p>
+        <p style="margin:0 0 12px;font-size:11px;color:rgba(255,255,255,0.35);font-family:${FONT};">Impact sales by where the click came from. App clicks before Dec 10, 2026 (or from app versions not yet updated) carry no tag and fall under Website or untagged.</p>
         <table width="100%" cellpadding="0" cellspacing="0">
           ${row('iPhone app', app)}
-          ${row('Website', web)}
+          ${row('Website or untagged', web)}
         </table>
       `);
   }

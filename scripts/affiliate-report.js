@@ -146,7 +146,7 @@ async function main() {
         const { app, web } = impact.bySource;
         console.log('By where the click came from:');
         console.log(`  iPhone app: ${app.count} sales, ${formatUsd(app.payout)} commission (${formatUsd(app.revenue)} attributed)`);
-        console.log(`  Website (and app clicks before 2026-12-10): ${web.count} sales, ${formatUsd(web.payout)} commission (${formatUsd(web.revenue)} attributed)`);
+        console.log(`  Website or untagged (incl. app clicks before 2026-12-10): ${web.count} sales, ${formatUsd(web.payout)} commission (${formatUsd(web.revenue)} attributed)`);
       }
       if (impact.todaytixMix) {
         const m = impact.todaytixMix;

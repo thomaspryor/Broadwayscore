@@ -4,11 +4,15 @@ const SURFACES = {
   show: 'Show page', showtimes: 'Showtimes', guide: 'Guides', app: 'App (tracked)',
   comparison: 'Comparison', browse: 'Browse',
   lottery: 'Lottery guide', rush: 'Rush guide', 'discount-tickets': 'Discount tickets',
-  no_visitor_id: 'No visitor id', unmatched: 'Unmatched',
+  ios_app: 'iPhone app', no_visitor_id: 'No visitor id', unmatched: 'Unmatched',
   unknown_page_type: 'Unknown page type',
 };
-const SURFACE_NOTE = 'Impact only, excluding reversed actions. Last ticket_click with the same visitor and platform at or before ReferringDate, including clicks before this report window. No visitor id may include app or other traffic; it is not confirmed app revenue. Partnerize is not included.';
+const SURFACE_NOTE = 'Impact only, excluding reversed actions. Last ticket_click with the same visitor and platform at or before ReferringDate, including clicks before this report window. iPhone app = Impact clicks the app tagged subId3=ios-app (from 2026-12-10); older app clicks fall under No visitor id. Partnerize is not included.';
 const PAGE_SIZE = 1000;
+// BRO-9150: the iOS app tags its Impact clicks subId3=ios-app. Its subId1 is
+// an app PostHog id with no web ticket_click, so it must not be joined.
+const APP_SUB_ID = 'ios-app';
+function isAppAction(a) { return String(a.SubId3 || a.subId3 || '').trim() === APP_SUB_ID; }
 // Impact's ReferringDate is truncated to whole seconds; PostHog keeps
 // milliseconds. A click at 10:50:20.776 is the same referral as 10:50:20.
 const REFERRING_SLACK_MS = 999;
@@ -44,9 +48,10 @@ function summarizeSurfaces(actions, clicks) {
   const active = activeActions(actions);
   for (const a of active) {
     const id = visitor(a.SubId1);
-    let surface = id ? 'unmatched' : 'no_visitor_id';
+    const app = isAppAction(a);
+    let surface = app ? 'ios_app' : id ? 'unmatched' : 'no_visitor_id';
     const ref = instant(a.ReferringDate);
-    if (id && platform(a.CampaignName) && Number.isFinite(ref)) {
+    if (!app && id && platform(a.CampaignName) && Number.isFinite(ref)) {
       const click = (byVisitor.get(id) || []).find(c =>
         platform(c.platform) === platform(a.CampaignName) && c.time <= ref + REFERRING_SLACK_MS);
       if (click) {
@@ -70,7 +75,7 @@ function summarizeSurfaces(actions, clicks) {
 }
 
 async function fetchSurfaceBreakdown(actions, request) {
-  const eligible = activeActions(actions).filter(a => visitor(a.SubId1) &&
+  const eligible = activeActions(actions).filter(a => !isAppAction(a) && visitor(a.SubId1) &&
     platform(a.CampaignName) && Number.isFinite(instant(a.ReferringDate)));
   if (!eligible.length) return summarizeSurfaces(actions, []);
   const key = process.env.POSTHOG_PERSONAL_API_KEY;
@@ -127,4 +132,4 @@ function formatSurfaceText(breakdown, formatUsd) {
   ].join('\n');
 }
 
-module.exports = { summarizeSurfaces, fetchSurfaceBreakdown, formatSurfaceText, SURFACE_NOTE };
+module.exports = { summarizeSurfaces, fetchSurfaceBreakdown, formatSurfaceText, SURFACE_NOTE, isAppAction, APP_SUB_ID };

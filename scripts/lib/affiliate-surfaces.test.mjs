@@ -185,3 +185,16 @@ test('click a full second after the referral is still not credited', () => {
   );
   assert.equal(bucket(result, 'unmatched').conversions, 1);
 });
+
+// BRO-9150: app-tagged actions get their own row and are never joined to web clicks.
+test('subId3=ios-app actions land in iPhone app, not Unmatched', () => {
+  const { summarizeSurfaces } = require('./affiliate-surfaces.js');
+  const r = summarizeSurfaces([
+    { CampaignName: 'TodayTix', SubId1: 'app-user', SubId3: 'ios-app', ReferringDate: '2026-12-10T10:00:00Z', Amount: '100', Payout: '5' },
+    { CampaignName: 'TodayTix', SubId1: 'web-user', ReferringDate: '2026-12-10T10:00:00Z', Amount: '50', Payout: '2' },
+  ], [{ distinct_id: 'app-user', platform: 'TodayTix', page_type: 'show', timestamp: '2026-12-10T09:00:00Z' }]);
+  const row = k => r.rows.find(x => x.surface === k);
+  assert.equal(row('ios_app').conversions, 1);
+  assert.equal(row('show').conversions, 0, 'app action must not join a web click');
+  assert.equal(row('unmatched').conversions, 1);
+});

@@ -34,7 +34,7 @@ const RATE_BUMP_DATE = new Date('2026-04-07T00:00:00Z'); // TodayTix 2% -> 5% cu
 const AFFILIATE_PLATFORM_CONFIG = require('../../src/config/affiliate-platforms.json').platforms;
 const { isPromoCodeZeroPayout } = require('./affiliate-anomaly');
 const { fetchWithOneRetry } = require('./provider-fetch-retry');
-const { fetchSurfaceBreakdown } = require('./affiliate-surfaces');
+const { fetchSurfaceBreakdown, isAppAction } = require('./affiliate-surfaces');
 const AFFILIATE_PLATFORMS = new Set(
   Object.entries(AFFILIATE_PLATFORM_CONFIG)
     .filter(([, cfg]) => cfg.revenueReporting)
@@ -335,10 +335,10 @@ function analyzeTodaytixMix(ttActions) {
 }
 
 // The iOS app tags its Impact clicks subId3=ios-app (BRO-9150); the website
-// never sets SubId3. Clicks from app builds before that tag count as website.
-const APP_SUB_ID = 'ios-app';
+// never sets SubId3. Untagged clicks (website, and app builds before the tag)
+// land in 'web', which the report labels "Website or untagged".
 function impactActionSource(a) {
-  return (a.SubId3 || a.subId3 || '') === APP_SUB_ID ? 'app' : 'web';
+  return isAppAction(a) ? 'app' : 'web';
 }
 
 function summarizeImpact(actions) {

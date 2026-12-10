@@ -54,6 +54,6 @@ test('iPhone app vs website card renders the SubId3 split (BRO-9150)', () => {
   const html = buildAffiliateReportHtml({ ...base, impact });
   assert.match(html, /iPhone app vs website/);
   assert.match(html, /iPhone app<\/td>[\s\S]*?1 · \$8\.00 commission/);
-  assert.match(html, /Website<\/td>[\s\S]*?2 · \$6\.00 commission/);
+  assert.match(html, /Website or untagged<\/td>[\s\S]*?2 · \$6\.00 commission/);
   assert.doesNotMatch(buildAffiliateReportHtml(base), /iPhone app vs website/);
 });
