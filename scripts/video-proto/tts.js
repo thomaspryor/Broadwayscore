@@ -92,7 +92,9 @@ function pcmToMp3(pcm, mp3) {
 
 /** Writes <outDir>/<name>.mp3 and <name>.words.json for plan.prompt. Returns {mp3, words, seconds}. */
 async function voice(plan, outDir, name, opts = {}) {
-  const { text, style } = splitDirections(plan.prompt);
+  const { text, style } = splitDirections(typeof plan?.prompt === 'string' ? plan.prompt : '');
+  // An empty or missing prompt used to be spoken anyway as a short junk clip (BRO-9117).
+  if (!String(text || '').trim()) throw new Error('text-to-speech: plan.prompt has no words to speak');
   fs.mkdirSync(outDir, { recursive: true });
   const mp3 = path.join(outDir, name + '.mp3');
   pcmToMp3(await realtimeSpeech(text, style, opts), mp3);
