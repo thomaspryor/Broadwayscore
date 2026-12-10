@@ -600,7 +600,7 @@ test('resolveDataRoot + prepareCheckWorkdir: a data-less worktree gets the main 
   const copied = path.join(work, 'data', 'shows.json');
   assert.equal(fs.readFileSync(copied, 'utf8'), '{"from":"main"}');
   assert.equal(fs.lstatSync(copied).isSymbolicLink(), false);
-  fs.rmSync(work, { recursive: true, force: true });
+  fs.rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   // Partial worktree data: its own reviews.json wins, only the missing shows.json comes from main.
   fs.writeFileSync(path.join(f.main, 'data', 'reviews.json'), '{"from":"main"}');
   fs.mkdirSync(path.join(f.wt, 'data'), { recursive: true });
@@ -609,7 +609,7 @@ test('resolveDataRoot + prepareCheckWorkdir: a data-less worktree gets the main 
   prepareCheckWorkdir(work2, f.wt, { install: () => true });
   assert.equal(fs.readFileSync(path.join(work2, 'data', 'reviews.json'), 'utf8'), '{"from":"wt"}');
   assert.equal(fs.readFileSync(path.join(work2, 'data', 'shows.json'), 'utf8'), '{"from":"main"}');
-  fs.rmSync(work2, { recursive: true, force: true });
+  fs.rmSync(work2, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   f.done();
 });
 
@@ -629,7 +629,7 @@ test('resolveDataRoot: a worktree with its own data keeps it; a dangling own lin
   g.done();
   const plain = fs.mkdtempSync(path.join(os.tmpdir(), 'data-root-plain-'));
   assert.equal(resolveDataRoot(plain), plain);
-  fs.rmSync(plain, { recursive: true, force: true });
+  fs.rmSync(plain, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 // ── runner ──────────────────────────────────────────────────────────────────
