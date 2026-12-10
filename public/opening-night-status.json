@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T15:50:28.023Z",
+  "generatedAt": "2026-12-10T16:54:19.770Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1364,26 +1364,26 @@
       "status": "open",
       "slug": "imitation-of-life-off-broadway",
       "thumbnail": "/images/shows/imitation-of-life-off-broadway-2026/thumbnail.webp",
-      "siteScore": 59.96,
-      "liveScore": 60,
-      "scoreDrift": 0.03999999999999915,
+      "siteScore": 61.87,
+      "liveScore": 62,
+      "scoreDrift": 0.13000000000000256,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 9,
+      "total": 10,
       "t1": 1,
-      "t2": 6,
+      "t2": 7,
       "t3": 2,
-      "positive": 2,
+      "positive": 3,
       "mixed": 3,
       "negative": 4,
       "readiness": {
         "ready": false,
         "reasons": [
-          "9/12 total",
+          "10/12 total",
           "T1:1/3"
         ],
-        "highConfidence": 9,
+        "highConfidence": 10,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -1460,10 +1460,6 @@
         },
         {
           "name": "New York Post",
-          "isDualMarket": false
-        },
-        {
-          "name": "TheaterMania",
           "isDualMarket": false
         },
         {
@@ -1748,6 +1744,18 @@
           "t2": 6,
           "t3": 2,
           "p": 2,
+          "m": 3,
+          "n": 4,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-10T16:54:19.770Z",
+          "rc": 10,
+          "s": 61.87,
+          "t1": 1,
+          "t2": 7,
+          "t3": 2,
+          "p": 3,
           "m": 3,
           "n": 4,
           "bc": "waiting"
