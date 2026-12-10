@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-8953-'));
 const { safeWriteReview } = require('../../scripts/lib/review-write-guard');
 const { approvedFixBinding } = require('../../scripts/lib/approved-fix-flag');
-const { pinApprovedExclusions, PINNED_EXCLUSION_FIELDS } = require('../../scripts/lib/approved-fix-writer-guards');
+const { PINNED_EXCLUSION_FIELDS } = require('../../scripts/lib/approved-fix-writer-guards');
 const { classifyRecord } = require('../../scripts/lib/approved-fix-drift');
 
 const body = 'Kevin Kline is a terrific comedian in this revival, and the staging sparkles throughout. '.repeat(20);
@@ -83,23 +83,47 @@ test('new content (a different body) is not covered by the old approval', () => 
   assert.equal(read(file).wrongShow, false);
 });
 
-test('stamps the writer dropped still count (read from disk)', () => {
+test('stamps the writer dropped are written back, so a second clearing write is still pinned', () => {
   const file = seed('isNonReview');
-  const rec = read(file);
-  delete rec.approvedFixes;
-  rec.isNonReview = false;
-  const incoming = { ...rec };
-  assert.equal(pinApprovedExclusions(incoming, read(file)).length, 1);
-  assert.equal(incoming.isNonReview, true);
+  const strip = () => { const r = read(file); delete r.approvedFixes; r.isNonReview = false; return r; };
+  const res = safeWriteReview(file, strip());
+  assert.equal(res.pinnedApprovedExclusions?.[0]?.field, 'isNonReview', 'the return value reports the pin');
+  assert.equal(read(file).approvedFixes.length, 1);
+  safeWriteReview(file, strip());
+  assert.equal(read(file).isNonReview, true);
 });
 
-test('a write to a new path (a move to another production) is not pinned', () => {
+test('a moved review (flag cleared at the move) is not re-flagged by its next write', () => {
   const file = seed('wrongProduction');
   const rec = { ...read(file), wrongProduction: false };
   const dest = path.join(ROOT, 'pin-dest-2009', path.basename(file));
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   safeWriteReview(dest, rec);
+  safeWriteReview(dest, { ...read(dest), textStatus: 'touched' });
   assert.equal(read(dest).wrongProduction, false);
+});
+
+test('an override added while the flag stays true is rolled back', () => {
+  const file = seed('wrongProduction');
+  safeWriteReview(file, { ...read(file), wrongProductionOverride: true, wrongProductionOverrideSetBy: 'some-heal.js' });
+  const out = read(file);
+  assert.equal(out.wrongProduction, true);
+  assert.ok(!out.wrongProductionOverride);
+  assert.ok(!out.wrongProductionOverrideSetBy);
+});
+
+test('a manual-clear exemption added by a writer is rolled back; an approved one stands', () => {
+  const file = seed('wrongShow');
+  safeWriteReview(file, { ...read(file), wrongShow: false, wrongShowManualClear: true });
+  assert.equal(read(file).wrongShow, true);
+  assert.ok(!read(file).wrongShowManualClear);
+
+  const rec = read(file);
+  rec.wrongShowManualClear = true;
+  rec.approvedFixes.push({ fixId: 'mc', field: 'wrongShowManualClear', at: '2026-12-09T00:00:00Z', newValue: true });
+  safeWriteReview(file, rec);
+  assert.equal(read(file).wrongShowManualClear, true);
+  assert.deepEqual(unexplained(file), []);
 });
 
 test('an existing override from before the clear is left alone', () => {

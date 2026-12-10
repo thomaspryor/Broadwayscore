@@ -3070,12 +3070,15 @@ function safeWriteReview(filePath, newData, options = {}) {
   // 30 days (BRO-7209/8485/8888) were writers that cleared an approved flag
   // because each had to opt in to the approval check and did not
   // (reverify-stale-cv-promoted.js twice). Pin it here, after every step that
-  // can clear a flag, on any in-place write, force or not; a move to a new
-  // path is a re-filing and is left alone. Rules: approved-fix-writer-guards.js.
+  // can clear a flag, on any in-place write, force or not, while the disk copy
+  // still holds the approved flag. The return value names what was kept
+  // (pinnedApprovedExclusions). Rules: approved-fix-writer-guards.js.
+  let pinnedApprovedExclusions = [];
   if (newData && fs.existsSync(filePath)) {
     let disk = null;
-    try { disk = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* unreadable: stamps on the incoming record still count */ }
+    try { disk = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* unreadable: nothing on disk to keep */ }
     const pinned = require('./approved-fix-writer-guards').pinApprovedExclusions(newData, disk);
+    pinnedApprovedExclusions = pinned;
     if (pinned.length) {
       if (disk && disk.contentTier === 'invalid' && newData.contentTier !== 'invalid') {
         newData.contentTier = 'invalid';
@@ -3124,7 +3127,7 @@ function safeWriteReview(filePath, newData, options = {}) {
   if (!fs.existsSync(filePath)) require('./review-provenance').stampIngestOrigin(newData);
 
   writeReviewFileAtomic(filePath, JSON.stringify(newData, null, 2) + '\n');
-  return { wrote: true, preserved, lockedSkipped, ...(autoFlaggedWrongProduction ? { autoFlaggedWrongProduction: true } : {}), ...(textDowngradeRefused ? { textDowngradeRefused } : {}) };
+  return { wrote: true, preserved, lockedSkipped, ...(pinnedApprovedExclusions.length ? { pinnedApprovedExclusions } : {}), ...(autoFlaggedWrongProduction ? { autoFlaggedWrongProduction: true } : {}), ...(textDowngradeRefused ? { textDowngradeRefused } : {}) };
 }
 
 /**
