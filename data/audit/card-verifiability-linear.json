@@ -1,57 +1,47 @@
 {
-  "generatedAt": "2026-12-09T19:16:45.798Z",
-  "total": 311,
-  "armedCount": 302,
-  "refusedCount": 9,
+  "generatedAt": "2026-12-10T21:11:01.497Z",
+  "total": 286,
+  "armedCount": 279,
+  "refusedCount": 7,
   "byKind": {
-    "shape": 8,
-    "no-section": 1
+    "shape": 7
   },
   "refused": [
     {
-      "id": "BRO-9101",
-      "name": "WE season audit: 2018-19, 2019-20 in-window fails (2022 London Theatre dates) and 2024-25 opening fail",
+      "id": "BRO-9149",
+      "name": "App Store screenshots + TestFlight description: redo with ASO skill, ban AI-tell copy",
       "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9101/we-season-audit-2018-19-2019-20-in-window-fails-2022-london-theatre",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: for s in 2018-2019 2019-2020 2024-2025; do node scripts/audit-we-historical-season.js --season=$s | grep -q 'SEASON PASS)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9149/app-store-screenshots-testflight-description-redo-with-aso-skill-ban",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: cd ../BroadwayScorecard-app && node --test scripts/asc-listing.test.mjs)",
       "kind": "shape",
-      "createdAt": "2026-12-09T18:49:04.098Z"
+      "createdAt": "2026-12-10T21:00:20.393Z"
+    },
+    {
+      "id": "BRO-9135",
+      "name": "London compare videos blocked for 11 of 16 Broadway shows: findLondonRun gives up on multiple London runs",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9135/london-compare-videos-blocked-for-11-of-16-broadway-shows",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/social-autopost/video-run.js --show=inter-alia-2026 --fmt=compare exits 0 and names inter-alia-west-end-202)",
+      "kind": "shape",
+      "createdAt": "2026-12-10T14:07:58.227Z"
+    },
+    {
+      "id": "BRO-9109",
+      "name": "Check Theater Life reviews all dated 2007-01-18 (possible scrape-day cousin of BRO-9105)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9109/check-theater-life-reviews-all-dated-2007-01-18-possible-scrape-day",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const r=require('./data/reviews.json');const a=Array.isArray(r)?r:r.reviews;process.exit(a.filter(x=>x.outlet==)",
+      "kind": "shape",
+      "createdAt": "2026-12-10T01:21:53.494Z"
     },
     {
       "id": "BRO-9099",
       "name": "Landed changes without run proof",
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9099/landed-changes-without-run-proof",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=7ca8b399c6 --expect-proven)",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=9bc4d30f45,e8f67b321b,351fc1a34b,eda0c74f4e,3e4131c952,1d4942d)",
       "kind": "shape",
       "createdAt": "2026-12-09T18:02:50.194Z"
-    },
-    {
-      "id": "BRO-9084",
-      "name": "Close-out batch: 8 card(s) with no runnable check (2026-12-09)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9084/close-out-batch-8-cards-with-no-runnable-check-2026-12-09",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-09T14:43:20.688Z"
-    },
-    {
-      "id": "BRO-9049",
-      "name": "Placeholder critic name on a named review file: ~138 files say Editorial Staff/Staff though the slug names the critic (Lost Boys TheaterMania = Pete Hempstead)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9049/placeholder-critic-name-on-a-named-review-file-138-files-say-editorial",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e 'const r=require(\"./data/reviews.json\");const a=Array.isArray(r)?r:r.reviews;const x=a.find(v=>v.showId===\"the-l)",
-      "kind": "shape",
-      "createdAt": "2026-12-09T03:58:12.991Z"
-    },
-    {
-      "id": "BRO-9044",
-      "name": "Named critic hidden behind an Unknown duplicate: 139 review files marked duplicateOf an --unknown keeper (Purpose TheaterMania shows no critic)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9044/named-critic-hidden-behind-an-unknown-duplicate-139-review-files",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const r=require('./data/reviews.json');const a=Array.isArray(r)?r:r.reviews;const x=a.find(v=>v.showId==='purpo)",
-      "kind": "shape",
-      "createdAt": "2026-12-09T02:01:34.903Z"
     },
     {
       "id": "BRO-8926",
@@ -72,15 +62,6 @@
       "createdAt": "2026-12-07T14:27:01.660Z"
     },
     {
-      "id": "BRO-6710",
-      "name": "UK regional: lift the 20 new venue-season shows and remaining below-bar shows to 3 reviews",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6710/uk-regional-lift-the-20-new-venue-season-shows-and-remaining-below-bar",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/uk-regional-coverage.js --min-shows=327 --min-share=0.80)",
-      "kind": "shape",
-      "createdAt": "2026-10-31T12:56:55.216Z"
-    },
-    {
       "id": "BRO-5996",
       "name": "Tech Scorecard: manufacturer press photos for every product (owner chose option B)",
       "priority": null,
@@ -91,19 +72,28 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 126,
-    "checked": 126,
+    "total": 111,
+    "checked": 111,
     "complete": true,
     "cards": []
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-9100",
-      "name": "CHILDSTALL: re-check child-session wait guard on a real stalled child (folded in from BRO-9086)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9100/childstall-re-check-child-session-wait-guard-on-a-real-stalled-child",
-      "cmd": "node --test tests/unit/child-session-wait-guard.test.mjs",
+      "id": "BRO-9116",
+      "name": "App: bring the website-only pages into the iOS app (critics, cast, Tonys, rankings, box office hub, guides, lists, map) without growing size or load time",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9116/app-bring-the-website-only-pages-into-the-ios-app-critics-cast-tonys",
+      "cmd": "test -f memory/app-pages-plan.md",
       "missingPaths": [
-        "tests/unit/child-session-wait-guard.test.mjs"
+        "memory/app-pages-plan.md"
+      ]
+    },
+    {
+      "id": "BRO-9111",
+      "name": "App show page: match phone website (compact lottery/box office/profitability cards, show-more, other phone-web changes)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9111/app-show-page-match-phone-website-compact-lotterybox",
+      "cmd": "node --test tests/unit/show-page-phone-web-parity.test.mjs",
+      "missingPaths": [
+        "tests/unit/show-page-phone-web-parity.test.mjs"
       ]
     },
     {
@@ -122,33 +112,6 @@
       "cmd": "node --test scripts/verify-call-sheet-asks.test.mjs",
       "missingPaths": [
         "scripts/verify-call-sheet-asks.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9093",
-      "name": "Approved-fix guard for the other wrongShow/wrongProduction clear writers",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9093/approved-fix-guard-for-the-other-wrongshowwrongproduction-clear",
-      "cmd": "node --test tests/unit/approved-fix-clear-writers.test.mjs",
-      "missingPaths": [
-        "tests/unit/approved-fix-clear-writers.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9072",
-      "name": "Show the model's capitalization range (low to high) for musicals with no disclosed figure",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9072/show-the-models-capitalization-range-low-to-high-for-musicals-with-no",
-      "cmd": "node --test tests/unit/cap-range-display.test.mjs",
-      "missingPaths": [
-        "tests/unit/cap-range-display.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9064",
-      "name": "Repair 33 stored pull quotes that start inside a quotation",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9064/repair-33-stored-pull-quotes-that-start-inside-a-quotation",
-      "cmd": "node --test tests/unit/stored-pull-quotes-mid-quotation.test.mjs",
-      "missingPaths": [
-        "tests/unit/stored-pull-quotes-mid-quotation.test.mjs"
       ]
     },
     {
@@ -185,15 +148,6 @@
       "cmd": "node --test scripts/lib/llm-triage-audit-fairness.test.mjs",
       "missingPaths": [
         "scripts/lib/llm-triage-audit-fairness.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8923",
-      "name": "DECISION NEEDED: give the scheduled BRO-7139 sessions push access to Broadwayscore",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8923/decision-needed-give-the-scheduled-bro-7139-sessions-push-access-to",
-      "cmd": "node --test scripts/tests/broadwayscore-push-access.test.mjs",
-      "missingPaths": [
-        "scripts/tests/broadwayscore-push-access.test.mjs"
       ]
     },
     {
@@ -257,15 +211,6 @@
       "cmd": "node --test scripts/e2e-gate.test.mjs",
       "missingPaths": [
         "scripts/e2e-gate.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-7946",
-      "name": "iOS: one shared helper for VoiceOver card actions, so actions can't drift from their buttons",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7946/ios-one-shared-helper-for-voiceover-card-actions-so-actions-cant-drift",
-      "cmd": "node --test tests/unit/nested-pressable-a11y.test.mjs",
-      "missingPaths": [
-        "tests/unit/nested-pressable-a11y.test.mjs"
       ]
     },
     {
@@ -440,30 +385,12 @@
       ]
     },
     {
-      "id": "BRO-4057",
-      "name": "exit-status-gate: aborted cmux-launch attempts count as live dispatches (refusal regex mismatch)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-4057/exit-status-gate-aborted-cmux-launch-attempts-count-as-live-dispatches",
-      "cmd": "node --test tests/unit/exit-status-gate.test.mjs",
-      "missingPaths": [
-        "tests/unit/exit-status-gate.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-4053",
       "name": "Daily Mail coverage gap: only 50/169 2026 West End shows have a scored Daily Mail review (Mail+ paywall)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-4053/daily-mail-coverage-gap-only-50169-2026-west-end-shows-have-a-scored",
       "cmd": "node --test tests/unit/daily-mail-coverage-gap.test.mjs",
       "missingPaths": [
         "tests/unit/daily-mail-coverage-gap.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-3569",
-      "name": "iOS E2E: diary-show/[id], (tabs)/lists, (tabs)/to-watch have zero Maestro coverage",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-3569/ios-e2e-diary-showid-tabslists-tabsto-watch-have-zero-maestro-coverage",
-      "cmd": "node --test tests/e2e/ios_maestro_coverage.test.mjs",
-      "missingPaths": [
-        "tests/e2e/ios_maestro_coverage.test.mjs"
       ]
     },
     {
