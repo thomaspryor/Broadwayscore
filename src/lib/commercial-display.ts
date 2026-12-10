@@ -1009,6 +1009,13 @@ export function formatEstimateDate(iso: string | null | undefined, form: 'short'
 }
 
 /** The note over every /biz table: what marks an estimate and whose it is (BRO-5502). */
+/** How a model recoupment estimate was made, as the show card's bar captions it (RecoupmentProgressBar, mobile app). */
+export const MODEL_METHOD_LABELS: Record<string, string> = {
+  'weekly-model': 'Our model estimate',
+  'simplified-lifetime': 'Our lifetime model estimate',
+  'ai-estimated': 'AI-estimated',
+};
+
 export const ESTIMATE_SOURCES_NOTE = "~ and Est. mark estimates: musicals use an r/Broadway analyst's weekly figure, plays use our model.";
 
 /**

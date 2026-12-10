@@ -1,6 +1,6 @@
 'use client';
 
-import { getModelRecoupmentLabels } from '@/lib/commercial-display';
+import { getModelRecoupmentLabels, MODEL_METHOD_LABELS } from '@/lib/commercial-display';
 
 interface RecoupmentProgressBarProps {
   /** Model output [pessimistic, central, optimistic] (legacy [low, high] AI shape still supported) */
@@ -24,11 +24,7 @@ function getBarColor(value: number): string {
   return 'from-orange-500 to-red-400';
 }
 
-const METHOD_LABELS: Record<string, string> = {
-  'weekly-model': 'Our model estimate',
-  'simplified-lifetime': 'Our lifetime model estimate',
-  'ai-estimated': 'AI-estimated',
-};
+const METHOD_LABELS = MODEL_METHOD_LABELS;
 
 // BRO-4623: the old ">= 200% → '~Nx returned to investors'" regime is gone.
 // The model's percentage is of capitalization plus a reserve (SVOG grants

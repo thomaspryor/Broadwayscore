@@ -46,6 +46,8 @@ const outputDir = path.join(__dirname, '../public/data/shows');
 //   v4 (BRO-8075): added `sn` (publishable seat notes, compact Where to Sit card)
 //   v5 (BRO-9111): added `fq` (show-page FAQ), `cu` (Cast Updates card),
 //   `lr.sl` (special lottery). fq/cu come from src/lib/mobile-show-extras.ts.
+//   Also `pf` (Profitability Scorecard) and `bo.h` (Box Office history extras:
+//   week, rank, market share, weeks played, sparkline) + `bo.tw` YoY/attendance.
 const DETAIL_SCHEMA_VERSION = 5;
 
 // FAQ + Cast Updates are computed by the website's own TypeScript (the show
@@ -162,6 +164,10 @@ function computePerShowHash(show, globalHash, ctx) {
   const castChanges = ctx.castChangesByShow[show.id];
   hash.update(JSON.stringify(castChanges ?? null));
   if (castChanges) hash.update(`today=${new Date().toISOString().slice(0, 10)}`);
+  // Derived cards (BRO-9111): rank/market share/sparkline depend on every
+  // show's week and the profitability labels on commercial.json + today's
+  // date, so the derived output itself is the hash input.
+  hash.update(JSON.stringify(ctx.commercialExtrasFor ? ctx.commercialExtrasFor(show) : null));
   // Cast file: hash content if present, label if absent — keeps "no cast"
   // distinguishable from "empty cast file."
   const castFile = path.join(dataDir, 'cast', `${show.id}.json`);
@@ -375,11 +381,41 @@ try {
 
 // Box office grosses — keyed by show slug
 let grossesData = {};
+let grossesWeekEnding = null;
 try {
-  grossesData = JSON.parse(fs.readFileSync(path.join(dataDir, 'grosses.json'), 'utf-8')).shows || {};
+  const grossesFile = JSON.parse(fs.readFileSync(path.join(dataDir, 'grosses.json'), 'utf-8'));
+  grossesData = grossesFile.shows || {};
+  grossesWeekEnding = grossesFile.weekEnding || null;
   console.log(`✓ Grosses: ${Object.keys(grossesData).length} shows`);
 } catch (err) {
   console.warn('⚠ grosses.json not found — Box Office will be skipped');
+}
+
+// Profitability Scorecard + Box Office history extras (BRO-9111), built by the
+// website's own TypeScript helpers (scripts/lib/mobile-show-commercial.ts) so
+// the app prints the same labels, hedges and confidence grades as the site.
+let mobileCommercial = null;
+try {
+  mobileCommercial = require('tsx/cjs/api').require('./lib/mobile-show-commercial.ts', __filename);
+  console.log('✓ Profitability + box office history helpers loaded');
+} catch (err) {
+  console.warn(`⚠ mobile-show-commercial.ts failed to load (${err.message.split('\n')[0]}) — pf / bo.h will be skipped`);
+}
+const commercialExtrasCache = new Map();
+function commercialExtrasFor(show) {
+  if (!mobileCommercial) return null;
+  if (commercialExtrasCache.has(show.id)) return commercialExtrasCache.get(show.id);
+  let extras = null;
+  try {
+    extras = {
+      pf: mobileCommercial.buildMobileProfitability(show),
+      bh: grossesData[show.slug] ? mobileCommercial.buildMobileBoxOfficeHistory(show.slug, grossesWeekEnding) : null,
+    };
+  } catch (err) {
+    console.warn(`⚠ ${show.id}: profitability/box office extras failed (${err.message}) — skipped`);
+  }
+  commercialExtrasCache.set(show.id, extras);
+  return extras;
 }
 
 // Lottery / Rush — keyed by showId
@@ -518,7 +554,7 @@ if (SHOW_ARG) {
 const HASH_CTX = {
   reviewsByShow, audienceBuzz, showScoreUrls, tonyByShow, awardsShows, criticConsensus,
   showSchedules, grossesData, lotteryRush, theaterMeta, videoReviewsByShow,
-  coverageVerdictByShow, castChangesByShow,
+  coverageVerdictByShow, castChangesByShow, commercialExtrasFor,
 };
 
 // Always compute globalHash — needed both for skip decisions AND for writing
@@ -783,6 +819,11 @@ for (const show of visibleShows) {
         gp: tw.grossPrevWeek ?? null,
         cp: tw.capacityPrevWeek ?? null,
         ap: tw.atpPrevWeek ?? null,
+        // Year-over-year + attendance (BRO-9111), omitted when absent.
+        ...(tw.grossYoY != null ? { gy: tw.grossYoY } : {}),
+        ...(tw.capacityYoY != null ? { cy: tw.capacityYoY } : {}),
+        ...(tw.atpYoY != null ? { ay: tw.atpYoY } : {}),
+        ...(tw.attendance != null ? { at: tw.attendance } : {}),
       } : null,
       at: grosses.allTime ? {
         g: grosses.allTime.gross ?? null,
@@ -790,7 +831,15 @@ for (const show of visibleShows) {
         a: grosses.allTime.attendance ?? null,
       } : null,
     };
+    // Week label, rank, market share, weeks played, sparkline, attendance
+    // deltas, partial-run totals: BoxOfficeStats' history extras (BRO-9111).
+    const bh = commercialExtrasFor(show)?.bh;
+    if (bh) detail.bo.h = bh;
   }
+
+  // Profitability Scorecard (BRO-9111): BizBuzzCard's labels, Broadway only.
+  const pf = commercialExtrasFor(show)?.pf;
+  if (pf) detail.pf = pf;
 
   // Lottery / Rush
   const lr = lotteryRush[show.id];
