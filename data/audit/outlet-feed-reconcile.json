@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T05:49:01.400Z",
+  "generatedAt": "2026-12-10T06:52:24.303Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -111,37 +111,65 @@
   "feedsChecked": 98,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
     },
     {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
     },
     {
-      "outletId": "plays-international",
-      "error": "HTTP 500 for https://playsinternational.org.uk/feed/"
+      "outletId": "london-theatre-reviews",
+      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "seeing-dance",
+      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "musical-theatre-review",
+      "error": "HTTP 401 for https://musicaltheatrereview.com/feed/"
+    },
+    {
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
+    },
+    {
+      "outletId": "exeunt-magazine",
+      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1126,
+  "itemsScanned": 926,
   "matchedGaps": 4,
-  "possibleGaps": 3,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
@@ -187,15 +215,6 @@
       "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
       "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
       "publishDate": "2026-12-08"
-    },
-    {
-      "showId": "saigon-off-broadway-2026",
-      "title": "Saigon",
-      "level": "possible",
-      "outletId": "london-theatre-reviews",
-      "url": "https://londontheatrereviews.co.uk/post.cfm?p=29745",
-      "headline": "Miss Saigon: the cast - News",
-      "publishDate": null
     },
     {
       "showId": "the-conversation-off-broadway-2026",

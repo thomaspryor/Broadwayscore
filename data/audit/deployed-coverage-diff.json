@@ -1,13 +1,64 @@
 {
-  "generatedAt": "2026-12-10T05:48:40.210Z",
+  "generatedAt": "2026-12-10T06:52:09.650Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 375,
-  "clean": 375,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 372,
+  "defective": 3,
+  "byType": {
+    "score-drift": 3
+  },
+  "shows": [
+    {
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "openingDate": "2026-12-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 62.59 vs local 62.41 (Δ0.18)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 7,
+      "deployedCount": 7,
+      "firstDefectAt": "2026-12-10T06:52:06.442Z"
+    },
+    {
+      "showId": "global-majority-off-west-end-2026",
+      "title": "Global Majority",
+      "openingDate": "2026-12-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 56.79 vs local 56.56 (Δ0.23)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 22,
+      "deployedCount": 23,
+      "firstDefectAt": "2026-12-10T06:52:06.442Z"
+    },
+    {
+      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+      "title": "Miss Bennet Christmas At Pemberley",
+      "openingDate": "2026-12-02",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.4 vs local 79.12 (Δ1.28)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 8,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-10T06:52:06.442Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
