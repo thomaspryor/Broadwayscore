@@ -32,7 +32,7 @@ function miscitationOwner(show, owners, showsById) {
 // the Encores! La Cage at City Center; drunk-christmas-carol-nyc picked up the Andy Karl
 // "A Christmas Carol" one). Its reviews are already live under that show, so every cited URL was
 // reported as missing here. The article is the other show's when: this show holds none of its
-// URLs, one single different-title show holds at least half of them live, and no other show
+// URLs, one single different-title show holds at least 80% of them live, and no other show
 // competes. Returns { ownerId, owned, total } or null.
 //   urls: the article's extracted review URLs
 //   ownersOf(u): findCrossShowOwners() entries for u (other shows only)
@@ -48,7 +48,7 @@ function articleMiscitationOwner(show, urls, ownersOf, heldHere, showsById) {
   }
   if (counts.size !== 1) return null;
   const [[ownerId, owned]] = [...counts];
-  return owned * 2 >= list.length ? { ownerId, owned, total: list.length } : null;
+  return owned * 5 >= list.length * 4 ? { ownerId, owned, total: list.length } : null;
 }
 
 module.exports = { miscitationOwner, articleMiscitationOwner, normTitle };
