@@ -156,9 +156,18 @@ const FIT_SCRIPT = `(() => {
 })()`;
 
 let browserPromise = null;
+const CLOUD_CHROMIUM = '/opt/pw-browsers/chromium';
+/** SOCIAL_CHROMIUM_PATH wins; else the pinned Playwright build; else the cloud preinstall; else undefined (Playwright default). */
+function chromiumPath(env = process.env, exists = require('fs').existsSync, pinned = () => require('playwright').chromium.executablePath()) {
+  if (env.SOCIAL_CHROMIUM_PATH) return env.SOCIAL_CHROMIUM_PATH;
+  let p; try { p = pinned(); } catch { p = null; }
+  if (p && exists(p)) return undefined;
+  return exists(CLOUD_CHROMIUM) ? CLOUD_CHROMIUM : undefined;
+}
 async function getBrowser() {
   // SOCIAL_CHROMIUM_PATH: a preinstalled Chromium when the pinned Playwright build is absent.
-  if (!browserPromise) browserPromise = require('playwright').chromium.launch(process.env.SOCIAL_CHROMIUM_PATH ? { executablePath: process.env.SOCIAL_CHROMIUM_PATH } : {});
+  // Cloud containers ship one at /opt/pw-browsers/chromium (BRO-9117: --dry-run failed there without the env var).
+  if (!browserPromise) browserPromise = require('playwright').chromium.launch({ executablePath: chromiumPath() });
   return browserPromise;
 }
 async function closeBrowser() {
@@ -292,4 +301,4 @@ async function renderRoundupCard(card, outPath) {
   return renderHtml(buildRoundupHtml(card), outPath);
 }
 
-module.exports = { buildCardHtml, buildCompareHtml, buildRoundupHtml, renderCard, renderCompareCard, renderRoundupCard, closeBrowser, SITE_CSS, TIER, W, H, MAX_ROWS, COMPARE_POSTER_PX: COMPARE_POSTER_W * ZOOM, ROW_POSTER_PX: ROW_POSTER_W * ZOOM };
+module.exports = { chromiumPath, buildCardHtml, buildCompareHtml, buildRoundupHtml, renderCard, renderCompareCard, renderRoundupCard, closeBrowser, SITE_CSS, TIER, W, H, MAX_ROWS, COMPARE_POSTER_PX: COMPARE_POSTER_W * ZOOM, ROW_POSTER_PX: ROW_POSTER_W * ZOOM };
