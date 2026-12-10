@@ -57,7 +57,7 @@ export function fitMetaDescription(text: string, max: number = META_DESCRIPTION_
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max - 1);
   const lastSpace = cut.lastIndexOf(' ');
-  const base = (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:\-\u2013(]+$/, '');
+  const base = (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.!?\-\u2013(]+$/, '');
   return base + '\u2026';
 }
 

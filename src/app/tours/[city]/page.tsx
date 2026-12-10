@@ -96,7 +96,7 @@ export async function generateMetadata(props: { params: Promise<{ city: string }
   if (hub) {
     const sec = getCityHubShows(c.slug, today);
     const title = `${hub.short} Theater: Shows Playing Now & Critic Scores`;
-    const description = `${hub.short} theater on Broadway Scorecard: ${sec.now.length + split(c, today).now.length} playing now, ${sec.soon.length + split(c, today).ahead.length} coming soon, with critic scores for touring Broadway shows and ${hub.short} productions.`;
+    const description = fitMetaDescription(`${hub.short} theater on Broadway Scorecard: ${sec.now.length + split(c, today).now.length} playing now, ${sec.soon.length + split(c, today).ahead.length} coming soon, with critic scores for touring Broadway shows and ${hub.short} productions.`);
     const url = `${BASE_URL}/tours/${c.slug}`;
     return {
       title, description, alternates: { canonical: url },

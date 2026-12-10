@@ -118,7 +118,7 @@ Statuses: Already covered, Fixed (test in tests/unit/seo-cro-audit-2026-12.test.
 
 ## Fixed
 
-- Meta descriptions over 160 characters: new `fitMetaDescription()` in `src/lib/seo.ts` (word-boundary cut with ellipsis) applied to Broadway, Off-Broadway and West End theater pages, tour city pages, Tony prediction season pages, methodology, Olivier awards, audience buzz and the research page. Homepage description rewritten to 154 characters.
+- Meta descriptions over 160 characters: new `fitMetaDescription()` in `src/lib/seo.ts` (word-boundary cut with ellipsis) applied to Broadway, Off-Broadway and West End theater pages, tour city pages, Tony prediction season pages, methodology, Olivier awards, audience buzz and the research page. Homepage description rewritten to 153 characters.
 - Homepage title shortened from 82 to 71 characters, keywords kept first.
 
 ## Owner call (one decision)

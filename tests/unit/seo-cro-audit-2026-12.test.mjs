@@ -49,7 +49,11 @@ const PAGES = [
 for (const p of PAGES) {
   test(`${p} clamps its meta description`, () => {
     const src = fs.readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
-    assert.match(src, /fitMetaDescription\(/, 'page must clamp description via fitMetaDescription');
+    const wraps = (src.match(/fitMetaDescription\(/g) || []).length;
+    const builds = (src.match(/^\s*(const description|description:)/gm) || []).length;
+    assert.ok(wraps >= 1, 'page must clamp description via fitMetaDescription');
+    if (p.includes('tours/')) assert.ok(wraps >= 2, 'both tours branches (hub and city) must clamp');
+    assert.ok(builds >= 1);
   });
 }
 
