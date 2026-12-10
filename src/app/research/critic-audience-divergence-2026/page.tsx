@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import fs from 'fs';
 import path from 'path';
-import { BASE_URL } from '@/lib/seo';
+import { BASE_URL, fitMetaDescription } from '@/lib/seo';
 
 type Row = {
   id: string;
@@ -103,7 +103,7 @@ const URL = `${BASE_URL}/research/critic-audience-divergence-2026`;
 
 export const metadata: Metadata = {
   title: TITLE,
-  description: DESCRIPTION,
+  description: fitMetaDescription(DESCRIPTION),
   alternates: { canonical: URL },
   openGraph: {
     title: TITLE,

@@ -4,7 +4,7 @@ import { getBroadwayShows } from '@/lib/data-core';
 import { getAudienceBuzz, getAudienceBuzzLastUpdated, getTotalAudienceReviews, getAudienceGrade } from '@/lib/data-audience';
 import { audienceBuzzRows, MIN_BW_AUDIENCE_REVIEWS } from '@/lib/audience-buzz-rows';
 import type { AudienceBuzzData } from '@/lib/data-types';
-import { generateBreadcrumbSchema, marketAlternates, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
+import { generateBreadcrumbSchema, marketAlternates, BASE_URL, SITE_OG_IMAGE, fitMetaDescription } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { ComputedShow } from '@/lib/engine';
 import { AudienceBuzzTable } from '@/components/SortableAudienceBuzzTable';
@@ -15,7 +15,7 @@ const bwSourceNames = getSourceNames('broadway');
 
 export const metadata: Metadata = {
   title: 'Broadway Audience Scorecard - What Real Theatergoers Think',
-  description: `AudienceGrade ratings for Broadway shows from ${bwSourceNames}. See which shows audiences love, like, or loathe based on real reviews.`,
+  description: fitMetaDescription(`AudienceGrade ratings for Broadway shows from ${bwSourceNames}. See which shows audiences love, like, or loathe based on real reviews.`),
   alternates: marketAlternates('broadway', '/audience-buzz'),
   openGraph: {
     images: [SITE_OG_IMAGE],

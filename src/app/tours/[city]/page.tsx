@@ -13,7 +13,7 @@ import { shortCity, stopKey } from '@/lib/tour-schedule';
 import { isTourListed } from '@/lib/data-core';
 import { serializeShowForClient } from '@/lib/serialize-show';
 import { formatShowDate } from '@/lib/date-utils';
-import { BASE_URL, generateBreadcrumbSchema, tourSubEvents } from '@/lib/seo';
+import { BASE_URL, fitMetaDescription, generateBreadcrumbSchema, tourSubEvents } from '@/lib/seo';
 import Breadcrumb from '@/components/Breadcrumb';
 import HowThisWorks from '@/components/HowThisWorks';
 import TicketLink from '@/components/TicketLink';
@@ -105,7 +105,7 @@ export async function generateMetadata(props: { params: Promise<{ city: string }
   }
   const season = seasonLabel(c.stops.filter(s => s.end >= today));
   const title = `Broadway Shows in ${c.city}${season ? ` ${season}` : ''}: Tour Dates & Critic Scores`;
-  const description = intro(c, today);
+  const description = fitMetaDescription(intro(c, today));
   const url = `${BASE_URL}/tours/${c.slug}`;
   return {
     title,

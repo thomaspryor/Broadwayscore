@@ -12,7 +12,7 @@ import {
 } from '@/lib/data-core';
 import type { Theater } from '@/lib/data-types';
 import { getAudienceBuzz, getAudienceGrade, hasEnoughAudienceReviews } from '@/lib/data-audience';
-import { generateBreadcrumbSchema, generateTheaterSchema, BASE_URL, WEST_END_OG_IMAGE } from '@/lib/seo';
+import { generateBreadcrumbSchema, generateTheaterSchema, BASE_URL, WEST_END_OG_IMAGE, fitMetaDescription } from '@/lib/seo';
 import { ScoreBadge, StatGrid, FormatPill, ProductionPill, StatusBadge, getScoreTier } from '@/components/show-cards';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { getTheaterAvgScore } from '@/lib/theater-avg-score';
@@ -57,7 +57,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   // Address and seat count lead (BRO-8173): what people search a venue for.
   const where = theater.address ? `, a London theatre at ${theater.address}` : ' in London';
   const capacityText = theater.capacity ? ` ${theater.capacity.toLocaleString()} seats.` : '';
-  const description = `${theater.name}${where}.${capacityText} ${currentShowText} See all ${theater.showCount} shows, scores, and theatre details.`;
+  const description = fitMetaDescription(`${theater.name}${where}.${capacityText} ${currentShowText} See all ${theater.showCount} shows, scores, and theatre details.`);
 
   return {
     title: { absolute: `${theater.name}: West End Theatre` },

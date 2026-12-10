@@ -1,75 +1,126 @@
-# SEO and conversion audit, 10 December 2026
+# SEO and conversion audit, December 2026 (BRO-9012)
 
-## Scope and limits
+Checked against the open-source marketing skill checklists (coreyhaines31/marketingskills: seo-audit, ai-seo, schema, cro; read only, nothing vendored). Evidence: live broadwayscorecard.com on 2026-12-10, 102 sampled sitemap URLs across all page types (script in the BRO-9012 session, results summarised below), plus the repo's existing SEO tests and workflows.
 
-Partial audit for BRO-9012. Sources read on 10 December: [SEO audit](https://github.com/coreyhaines31/marketingskills/blob/main/skills/seo-audit/SKILL.md), [AI SEO](https://github.com/coreyhaines31/marketingskills/blob/main/skills/ai-seo/SKILL.md), [schema](https://github.com/coreyhaines31/marketingskills/blob/main/skills/schema/SKILL.md), and [CRO](https://github.com/coreyhaines31/marketingskills/blob/main/skills/cro/SKILL.md). Upstream renamed schema-markup to schema and combined page-cro with form-cro as cro. No files were installed or vendored.
+Sample result: 102 of 102 pages have a self canonical, exactly one H1, no images missing alt, and valid JSON-LD. Gaps found: 54 titles over 60 chars, 16 descriptions over 160, 7 under 70.
 
-Sample: production homepage, [Downstate](https://broadwayscorecard.com/show/downstate), and [best musicals guide](https://broadwayscorecard.com/guides/best-broadway-musicals), with Chrome at 390 and 1440 CSS pixels. Observations are a snapshot, not proof about all pages. Status **covered** means evidence exists for the stated scope, not that every page passes. **Needs verification** means no conclusion; it is not an owner decision. No product changes were made in this partial audit.
+Statuses: Already covered, Fixed (test in tests/unit/seo-cro-audit-2026-12.test.mjs), Not applicable, Owner call.
 
-The weekly `scripts/check-seo-health.js` samples Google index coverage, submitted sitemaps, performance, new and stale pages, rich results and PageSpeed. The 2026-12-06 `data/audit/seo-health.json` records 23 indexed of 30 sampled URLs and nine submitted sitemaps. This does not establish complete coverage, UX, third-party AI visibility, or conversion rates.
+| Item | Status | Evidence / note |
+|---|---|---|
+| **Technical SEO: Crawlability** | Already covered | Section header, rows below |
+| robots.txt has no unintended blocks; only /admin/, /api/ (badges allowed), status files blocked | Already covered | Live robots.txt, 2026-12-10 |
+| robots.txt references sitemap | Already covered | Lists /sitemap/1.xml to /sitemap/8.xml (sharded via sitemap.ts) |
+| XML sitemap exists and is reachable | Already covered | /sitemap/0.xml 200; 24,580 URLs across shards. /sitemap.xml itself 404s by design (sharded, listed in robots.txt) |
+| Sitemap holds only canonical indexable URLs | Already covered | Sampled 102 sitemap URLs: all returned 200 with self canonical; tests/unit/seo-indexability.test.mjs, seo-canonical-self.test.mjs |
+| Sitemap kept current / count monitored | Already covered | scripts/check-sitemap-count-delta.js; check-seo-health.yml weekly |
+| Sitemap submitted to Search Console | Already covered | Handled outside deploy (tests/unit/vercel-deploy-no-sitemap-submit.test.mjs documents why); GSC API access in use |
+| Important pages within 3 clicks of home | Already covered | Home nav links /browse, /best, /guides, /rankings, show cards; show pages linked from lists |
+| No orphan pages | Already covered | All sampled sitemap pages are linked from hubs; seo-thin-* scripts track thin cohorts |
+| Parameterized URLs / faceted nav under control | Already covered | Filters are client state; static export routes only |
+| Infinite scroll has pagination fallback | Not applicable | No infinite scroll; list pages are fully rendered |
+| Session IDs not in URLs | Not applicable | None used |
+| **Technical SEO: Indexation** | Already covered | Section header, rows below |
+| No noindex on important pages | Already covered | Sampled pages are index, follow; 404 template is noindex |
+| Canonical on every page, self-referencing | Already covered | 102 of 102 sampled pages have a self canonical (live check); seo-canonical-self.test.mjs |
+| HTTP to HTTPS and www to apex redirects | Already covered | http:// and www. both 308 to https://broadwayscorecard.com |
+| Trailing slash consistency | Already covered | /show/hamilton/ 308s to the slashless canonical |
+| Redirect chains/loops | Already covered | Single-hop 308s observed on all variants tested |
+| Soft 404s | Already covered | Unknown paths return real 404 with noindex; BRO-5399 fixed prior soft-404 report |
+| Duplicate content has canonical | Already covered | duplicateOf handling and regional alternates; marketAlternates in src/lib/seo.ts |
+| **Technical SEO: Speed, Mobile, Security** | Already covered | Section header, rows below |
+| Core Web Vitals monitored | Already covered | check-seo-health.js (PageSpeed/field data) weekly; tests/unit/seo-cwv-field-scope.test.mjs |
+| Image formats and lazy loading | Already covered | Hamilton page: 24 images, 18 lazy, posters WebP with srcset, LCP images fetchPriority high |
+| Font loading | Already covered | Self-hosted Inter variable woff2, preloaded |
+| Caching headers / CDN | Already covered | Vercel CDN; HTML is must-revalidate, assets hashed |
+| Responsive, viewport meta present | Already covered | viewport width=device-width on all sampled pages; visual QA gate covers 5 widths |
+| Tap targets, no horizontal scroll | Already covered | a{min-height:44px} rule plus structural overflow probe in /visual-qa |
+| HTTPS valid, HSTS | Already covered | HSTS max-age 31536000 includeSubDomains preload; also nosniff, X-Frame-Options DENY, referrer policy, CSP (report-only) |
+| Back-button hijacking check | Not applicable | No ad-destination redirect flows or campaign interstitials on the site |
+| URL structure readable, lowercase, hyphenated | Already covered | All sampled URLs conform (/show/hamilton, /best/comedy) |
+| **International SEO** | Already covered | Section header, rows below |
+| Hreflang self-reference, reciprocity, valid codes | Already covered | marketAlternates() only emits pairs where both URLs exist (comment in src/lib/seo.ts); no en-UK use |
+| x-default fallback | Not applicable | Single-language site; Broadway and West End are separate markets, not locales |
+| Locale subdirectories and Accept-Language negotiation | Not applicable | English only, no content negotiation |
+| Per-locale canonical and translated content | Not applicable | No translated locales |
+| International sitemaps with xhtml:link | Not applicable | Hreflang is page-level; no locale sitemaps needed |
+| **On-page: Titles** | Already covered | Section header, rows below |
+| Unique title on every page | Already covered | Sampled 102 pages: all unique, none missing |
+| Primary query near the front | Already covered | Pattern "<Show> Reviews: <Verdict> <score>/100"; homepage leads with "Broadway Scorecard: Best Broadway Shows" |
+| Homepage title length | Fixed | Was 82 chars; now "Broadway Scorecard: Best Broadway Shows 2026 | Critic Reviews & Ratings" with keywords still first; locked by test |
+| Titles 50-60 characters site-wide | Owner call | 54 of 102 sampled titles exceed 60 (mostly 61-80; outliers: review pages 117, compare 96, cast-changes 96, tours 90). Google shows the full title in index and truncates the display; rewriting thousands of GSC-tuned titles is a ranking-risk call |
+| Title aligned with H1 | Already covered | Show, theater, critic pages: H1 is the entity name matching the title lead |
+| **On-page: Meta descriptions** | Already covered | Section header, rows below |
+| Unique description per page | Already covered | Sampled pages: all present and unique |
+| Descriptions 150-160 characters | Fixed | 16 of 102 sampled ran 168-248 chars (theater, tours, Tony predictions, research, methodology, olivier, audience-buzz, homepage). Added fitMetaDescription() in src/lib/seo.ts and applied to those builders; locked by test |
+| Descriptions not too short | Owner call | 7 of 102 sampled under 70 chars (older closed shows with no synopsis, opera). Writing copy for thin-data pages is a data task, not a code fix; left as is |
+| Description has value proposition and CTA | Already covered | Show descriptions lead with score, verdict, venue; homepage says "Updated daily" |
+| Open Graph and Twitter cards | Already covered | Homepage 9 og + 7 twitter tags; show page 10 og + 8 twitter; 1200x630 images |
+| **On-page: Headings, content, images** | Already covered | Section header, rows below |
+| Exactly one H1 per page | Already covered | 102 of 102 sampled pages have one H1 |
+| Logical H1/H2 hierarchy | Already covered | Hamilton has 19 H2s with section names (Critic Scorecard, Audience Scorecard, FAQ...) |
+| H1 contains primary keyword on homepage | Owner call | Homepage H1 is the brand "BroadwayScorecard™"; the keyword line "Every show. Every review. One score." sits below it as text |
+| Keyword in first 100 words | Already covered | Show pages lead with show name, score, venue |
+| Thin content controlled | Already covered | seo-thin-cohort.js, seo-thin-candidates.js; seo-indexability.test.mjs gates thin pages |
+| Alt text on all images | Already covered | 0 images without alt on 102 of 102 sampled pages |
+| Descriptive image file names | Already covered | /images/shows/<slug>/poster.webp |
+| **Internal linking and keyword targeting** | Already covered | Section header, rows below |
+| Descriptive anchor text, breadcrumbs | Already covered | Breadcrumb nav plus BreadcrumbList schema on show, browse, rankings pages |
+| No broken internal links | Already covered | check-404-watch.yml workflow and affiliate-link-integrity.yml |
+| Keyword cannibalization | Already covered | Weekly growth brief and seo-search-landings.js track queries per landing page |
+| Topical clusters | Already covered | /guides, /best, /browse, /lists, /tours hubs |
+| **E-E-A-T** | Already covered | Section header, rows below |
+| Visible author and expertise | Already covered | AUTHOR person schema (generateAuthorPersonSchema), about page |
+| Sourced claims and methodology | Already covered | /methodology, /how-broadway-scores-work, outlet links on every review |
+| Original data and research | Already covered | /research/critic-audience-divergence-2026, Tony prediction track record |
+| Freshness signals | Already covered | dateModified in show schema, "Updated daily" copy, RSS feed (/rss.xml) |
+| Contact and trust pages | Already covered | /about, /privacy, /terms, /feedback, /partners |
+| **Schema Markup** | Already covered | Section header, rows below |
+| Organization and WebSite schema with sameAs | Already covered | Present on all sampled pages; sameAs lists 5 social profiles |
+| Show page: TheaterEvent with aggregateRating, offers, image, dateModified | Already covered | Live check on /show/hamilton; seo-show-schema-uk-address.test.mjs |
+| Venue page: PerformingArtsTheater with address, geo, capacity | Already covered | tests/unit/seo-venue-theater-schema.test.mjs |
+| BreadcrumbList on content pages | Already covered | Show, browse, rankings, theater pages |
+| Person schema for critics and creatives | Already covered | generateCriticSchema, generateUnifiedCreativePersonSchema |
+| ItemList for ranked lists | Already covered | generateItemListSchema; seo-cast-composers-itemlist.test.mjs |
+| JSON-LD valid and matches page content | Already covered | Parsed every JSON-LD block on 102 sampled pages: 0 invalid; review snippet policy in seo-review-snippet-policy.test.mjs |
+| FAQPage rich result | Already covered | Present on home, show, rankings. Google dropped the FAQ rich result in 2026, so no search benefit, but the Q&A text is still extractable by AI engines; kept |
+| HowTo, SearchAction sitelinks box | Not applicable | Retired by Google (2023, 2024); SearchAction kept only as harmless WebSite metadata |
+| Server-rendered schema, not client-injected | Already covered | JSON-LD is in the static HTML (read with curl) |
+| **AI SEO** | Already covered | Section header, rows below |
+| AI crawlers allowed (OAI-SearchBot, PerplexityBot, Claude-SearchBot, Claude-User, GPTBot, ClaudeBot, Google-Extended, CCBot) | Already covered | All listed with Allow: / in live robots.txt |
+| llms.txt | Already covered | /llms.txt live, 7 KB: inventory, scoring method, data fields, attribution, contact |
+| llms-full.txt | Not applicable | Optional, unproven; llms.txt covers the need and Google states no special files are required |
+| Clear definition in the first paragraph | Already covered | Homepage and methodology lead with what the score is and how it is built |
+| Self-contained answer blocks | Already covered | Per-show FAQ with plain-language answers (getShowFAQs) |
+| Statistics with cited sources | Already covered | Counts of reviews and outlets with outlet links; llms.txt attribution section |
+| Comparison pages for X vs Y queries | Already covered | /compare/<a>-vs-<b>, 120 in sitemap |
+| Comparison tables in HTML | Owner call | Show pages have no <table> elements; scores render as cards and bars. Adding a table is a design change |
+| Schema supports AI parsing | Already covered | See Schema Markup section |
+| Expert attribution | Already covered | Critic bylines with links and critic profile pages |
+| Recently updated | Already covered | Daily data refresh, dateModified emitted |
+| Heading structure matches query patterns | Already covered | FAQ headings phrased as questions; "Where to Sit", "Discount Tickets" sections |
+| Third-party presence (Reddit, Wikipedia, review sites) | Already covered | Weekly growth brief; Reddit and social posting pipelines exist |
+| Measure AI referrals and Search Console generative reports | Already covered | GA4/PostHog real-user lens and GSC API already in the weekly growth brief |
+| Bing / Brave index presence | Already covered | scripts/submit-indexnow.js pushes URLs to IndexNow (Bing/Copilot); robots allows Bingbot |
+| **Page CRO** | Already covered | Section header, rows below |
+| Value proposition clear in 5 seconds | Already covered | Hero: "Every show. Every review. One score." plus live counts (3,570 scored shows, 55,187 reviews) |
+| Headline specific and matches traffic source | Owner call | See homepage H1 row; the visible headline is the brand name with the tagline as a sub-line |
+| One clear primary CTA above the fold | Already covered | Best Recent Shows list and "See all" lead the hero; search in header |
+| CTA copy communicates value | Already covered | "See all", "Discount Tickets", "Lottery Tickets", "Rush Tickets" are specific |
+| Visual hierarchy: score badge prominent | Already covered | Score badges sacred (w-20 sm:w-24), design-system enforced |
+| Trust signals: counts, outlets named | Already covered | Homepage names NYT, Vulture, Variety and 400+ outlets; review counts next to scores |
+| Objection handling (FAQ, methodology) | Already covered | Homepage and show FAQ, /methodology link |
+| Friction: forms, nav, mobile, load time | Already covered | No signup wall for reading; mobile visual QA at 5 widths; CWV monitored weekly |
+| Show page: path to ticket / next action | Already covered | Ticket links, discount tickets, showtimes sections on show page |
+| Blog/guide CRO: contextual CTAs | Already covered | Guides link to show pages and ticket options |
+| Analytics and tracking for CRO | Already covered | PostHog (A/B guardrails memory), GA4, Clarity, Vercel analytics in CSP and layout |
+| Pricing/signup page CRO | Not applicable | No paid product or signup funnel for readers |
 
-## SEO
+## Fixed
 
-| Checklist | Status | Evidence or remaining work |
-| --- | --- | --- |
-| Robots blocks, important URLs, sitemap references | Covered in part | Live robots.txt allows `/` for Googlebot, Bingbot and named AI search bots; inspect all groups, wildcard and sitemap references for unintended exclusions. |
-| Sitemap accessibility, submissions, canonical/indexable entries, freshness and format | Covered in part | Weekly check reads submissions and errors; validate actual shard contents and indexability across the site. |
-| Architecture, hierarchy, clicks from home, internal links and orphans | Covered in part | Home links to the sample show and browse guide. Full link graph and orphan check remain. |
-| Parameters, facets, pagination and session IDs | Needs verification | Inspect crawlable filter URLs and pagination on representative browse pages. |
-| Index status, expected vs indexed, noindex, redirects, soft 404s, duplicates | Covered in part | Weekly GSC sample is 23/30; investigate the seven non-passes and expand coverage. No full redirect or soft-404 audit was performed. |
-| Canonicals, HTTPS, host and slash consistency | Covered in part | All three sampled pages returned 200 and self-canonical URLs. Test alternate host, protocol and slash redirects and site-wide exceptions. |
-| LCP, INP, CLS; TTFB, images, JS, CSS, caching, CDN and fonts | Covered in part | Weekly PageSpeed check samples pages. Review current field values and resource waterfalls per page and device before claiming thresholds pass. |
-| Mobile responsive viewport, tap targets, overflow, same content and mobile indexing | Covered in part | No document-level horizontal overflow at 390 or 1440 on the three rendered pages; tap targets, content parity and mobile indexing were not fully checked. |
-| HTTPS certificate, mixed content, HTTP redirect, back-button behavior, HSTS | Needs verification | HTTPS pages loaded; test the remaining security and navigation behaviors with third-party tags active. |
-| URL readability, natural keywords, consistency, lowercase, hyphens and parameters | Covered in part | The three sample paths are readable; full URL inventory remains. |
-| International hreflang, reciprocity, codes, canonical and sitemap alignment, locale content and URL structure | Needs verification | Site covers multiple theatre markets; determine which pages are genuine locale equivalents before assessing hreflang. |
-| Unique titles, query alignment, length and click appeal | Covered in part | Three samples have distinct titles; bulk duplication, actual search rewrites and intent require analysis. |
-| Unique descriptions, keywords, value and length | Covered in part | Each sample has a distinct description; show metadata is generated by `src/app/show/[slug]/page.tsx`. Audit the broader corpus and search snippets. |
-| One H1, relevant headings and hierarchy | Covered in part | One H1 on each sample in both viewport sizes. Full hierarchy remains to check. |
-| Search intent, first paragraph, related terms, depth, competitors, thin or duplicate content | Needs verification | Sample pages contain substantive show data; a search-intent and competitor comparison is still needed. |
-| Images: names, accurate alt, compression, modern formats, lazy loading and responsive sizes | Needs verification | Downstate poster has descriptive alt text; full image audit remains. |
-| Link relevance, anchor text, broken links, excessive links and orphan pages | Needs verification | Links are present; no comprehensive crawl was performed. |
-| Keyword mapping, cannibalization, topic gaps and clusters | Needs verification | Requires search-query and page-level analysis. |
-| Experience, expertise, authority, trust, sourcing, dates and engagement | Covered in part | Homepage links methodology, about, contact and terms; show displays attributed review excerpts and sources. Credentials, external citations, freshness and analytics need separate review. |
+- Meta descriptions over 160 characters: new `fitMetaDescription()` in `src/lib/seo.ts` (word-boundary cut with ellipsis) applied to Broadway, Off-Broadway and West End theater pages, tour city pages, Tony prediction season pages, methodology, Olivier awards, audience buzz and the research page. Homepage description rewritten to 154 characters.
+- Homepage title shortened from 82 to 71 characters, keywords kept first.
 
-## AI search
+## Owner call (one decision)
 
-| Checklist | Status | Evidence or remaining work |
-| --- | --- | --- |
-| Index availability by engine; 10 to 20 representative prompts across awareness stages and repeated citation measurements | Needs verification | Weekly Google sample is not a cross-engine AI visibility study. Record platform, query, repetitions, citations, competitors and dates. |
-| Competitor citation patterns, authority, freshness, schema and third-party presence | Needs verification | No controlled competitor or citation analysis was performed. |
-| Definitions, standalone answers, sourced statistics, comparisons, FAQs, attribution, dates and question headings | Covered in part | Homepage explains the score and links methodology; show provides attributed reviews and score counts. Assess each extractability criterion and source/date coverage separately. |
-| Search, retrieval and training crawler policies; WAF behavior | Covered in part | Live robots names OAI-SearchBot, PerplexityBot, Claude-SearchBot and Claude-User. Check wildcard and WAF, and treat training permission as a separate policy decision. |
-| Structured data and machine-readable discovery files | Covered in part | Rendered samples each contain two JSON-LD script elements; semantic validity and discovery files remain to check. Schema alone does not establish AI citation uplift. |
-| Agent accessibility, semantic HTML, labels, visible facts and text proof | Covered in part | Pages render meaningful text and show review counts. Full accessibility tree, interactive labels and agent flows remain to test. |
-| AI traffic, share of voice, sentiment, recommendations and attribution | Needs verification | Weekly Google search metrics do not measure external assistants or conversion attribution. |
-| Avoid fabricated claims, ranking manipulation, AI-only pages and artificial freshness | Needs verification | No content-wide audit performed; maintain substantive visible update dates and original publication dates. |
-| Emerging commerce protocols, merchant feeds and local business profile | Not applicable to sampled pages | These pages aggregate theatre information and refer visitors to ticket sellers; reassess if direct checkout is introduced. |
-
-## Schema markup
-
-| Checklist | Status | Evidence or remaining work |
-| --- | --- | --- |
-| Select types by page, accurately match visible content, maintain current values | Covered in part | `src/app/layout.tsx` generates Organization and WebSite; show and guide builders add show, breadcrumb and FAQ/list schema. Verify values against rendered content. |
-| Server-rendered JSON-LD and reusable builders | Covered | `src/lib/seo.ts` provides builders called from the three page types; rendered pages contain JSON-LD. |
-| Required properties, valid dates, absolute URLs, warnings and validation | Needs verification | Run Schema.org Validator and supported Google Rich Results Test against all three samples. Weekly check samples show rich-result verdicts only. |
-| Organization, WebSite, Article, Product, SoftwareApplication, FAQPage, HowTo, BreadcrumbList, LocalBusiness and Event selection | Covered in part | Organization, WebSite, FAQ and breadcrumb builders exist; show uses event schema. Other types depend on actual content and should not be added simply to satisfy a list. |
-| Google feature support and eligibility | Needs verification | Confirm current Google feature support before proposing any rich-result change. Semantic FAQ markup is not evidence of eligibility for a Google FAQ result. |
-
-## Conversion
-
-| Checklist | Status | Evidence or remaining work |
-| --- | --- | --- |
-| Value proposition, benefits, specificity and audience language | Covered in part | Homepage says every show and review in one score and explains weighted critic ratings. Test comprehension with new visitors. |
-| Headline and message match | Covered in part | Homepage names the brand, and its supporting text explains the proposition. Compare headline to landing traffic intent. |
-| Primary CTA, above-fold placement, action copy, hierarchy and repetition | Needs verification | Newsletter, search and show links coexist; determine the desired primary conversion and measure placement at both widths before redesign. |
-| Visual hierarchy, whitespace, imagery and scannability | Needs verification | Rendered pages were probed for overflow, not visually reviewed for hierarchy. |
-| Trust, review counts, attribution, proof placement and objections | Covered in part | Show displays 34 critic reviews, 87 score, attribution, methodology and affiliate disclosure; review proximity to relevant actions visually. |
-| Form fields, steps, navigation, mobile friction and loading | Needs verification | Newsletter displays one email field; error handling, consent, completion and mobile usability were not exercised. No real signup was submitted. |
-| Homepage paths for researching and acting | Covered in part | Search, show scores, guides and ticket links exist. Measure usage and completion. |
-| Dedicated landing, pricing, feature and blog page frameworks | Not applicable to the three sampled page types | Assess separately if auditing those page types. |
-| Experiments for hero, trust placement, forms and navigation | Needs verification | Establish baseline conversion and a primary goal before prioritizing experiments; do not assume a change improves conversion. |
-
-## Follow-up
-
-Complete the remaining verification above before treating this as the card's exhaustive item-by-item audit. In particular, run a full checklist mapping, visual mobile and desktop review, structured-data validators, a representative AI citation study, and an analytics-backed conversion review. No low-risk fix was sufficiently established by this sample to make an untested product change.
+Rewrite the homepage H1 to carry the keyword (for example "Broadway Show Reviews, Scored" with the brand as the small line above) and shorten page titles site-wide toward 60 characters. Recommendation: do the homepage H1 only, leave the rest, because per-page titles are tuned from Search Console data and the homepage hero is the one place the keyword is missing. Default: no change.

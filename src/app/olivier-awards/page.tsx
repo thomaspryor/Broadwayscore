@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getWestEndShows } from '@/lib/data-core';
-import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
+import { generateBreadcrumbSchema, BASE_URL, fitMetaDescription } from '@/lib/seo';
 import { getScoreTier } from '@/components/show-cards/ScoreBadge';
 import awardsData from '../../../data/awards.json';
 
@@ -9,8 +9,8 @@ import awardsData from '../../../data/awards.json';
 
 export const metadata: Metadata = {
   title: { absolute: 'Olivier Awards: West End Winners, Scores & History' },
-  description:
-    'The Laurence Olivier Awards are London\u2019s highest theatre honour. Recent winners and their West End Scorecard critic ratings across Best New Musical, Best New Play, and Best Revival.',
+  description: fitMetaDescription(
+    'The Laurence Olivier Awards are London\u2019s highest theatre honour. Recent winners and their West End Scorecard critic ratings across Best New Musical, Best New Play, and Best Revival.'),
   alternates: {
     canonical: `${BASE_URL}/olivier-awards`,
   },

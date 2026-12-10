@@ -6,7 +6,7 @@ import { getOptimizedImageUrl } from '@/lib/images';
 import { BlendedTrioDisplay, ShowListCard } from '@/components/show-cards';
 import { createShowSerializer } from '@/lib/serialize-show';
 import { groupShowsByTonyShape } from '@/lib/tony-season-groups';
-import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
+import { generateBreadcrumbSchema, BASE_URL, fitMetaDescription } from '@/lib/seo';
 import { featureFlags } from '@/config/feature-flags';
 import { SeasonSelect } from '@/components/SeasonSelect';
 import FeaturedSpot from '@/components/FeaturedSpot';
@@ -58,9 +58,9 @@ export async function generateMetadata(props: { params: Promise<{ season: string
   const title = preSeason
     ? `Tony Awards ${season.ceremonyYear}: Eligible Shows So Far`
     : `Tony Awards ${season.ceremonyYear} Predictions, Odds & Predicted Winners`;
-  const description = preSeason
+  const description = fitMetaDescription(preSeason
     ? `Broadway shows that have opened in the ${season.label} Tony season so far, plus those announced without a date. Tony eligibility has not been ruled on yet and predictions are not available until nominations are announced.`
-    : `${season.ceremonyYear} Tony Award odds and predicted winners for every category. Per-category model blends critic, audience, and precursor signal, tuned on 11 years of Tony history. Updated daily.`;
+    : `${season.ceremonyYear} Tony Award odds and predicted winners for every category. Per-category model blends critic, audience, and precursor signal, tuned on 11 years of Tony history. Updated daily.`);
 
   return {
     title,
