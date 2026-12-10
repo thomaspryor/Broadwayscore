@@ -636,8 +636,8 @@
        work ->") get the same treatment site-wide (BRO-9118): one rule, so a
        new text link cannot bring the empty band back. */
     .tap-compact,
-    a.text-brand:not([class*="min-h-"]),
-    button.text-brand:not([class*="min-h-"]) {
+    a.text-brand:not([class*="min-h-"]):not([class*="bg-"]):not([class*="border"]):not([class*="py-"]):not([class*=" p-"]):not([class^="p-"]),
+    button.text-brand:not([class*="min-h-"]):not([class*="bg-"]):not([class*="border"]):not([class*="py-"]):not([class*=" p-"]):not([class^="p-"]) {
       position: relative;
     }
   }
@@ -791,8 +791,8 @@ img {
      bottoms and between rows (owner, 2026-12-10). They keep a 44px touch
      area through the ::before in the pointer: coarse block below instead. */
   .tap-compact,
-  a.text-brand:not([class*="min-h-"]),
-  button.text-brand:not([class*="min-h-"]) {
+  a.text-brand:not([class*="min-h-"]):not([class*="bg-"]):not([class*="border"]):not([class*="py-"]):not([class*=" p-"]):not([class^="p-"]),
+  button.text-brand:not([class*="min-h-"]):not([class*="bg-"]):not([class*="border"]):not([class*="py-"]):not([class*=" p-"]):not([class^="p-"]) {
     min-height: auto;
     min-width: auto;
   }
@@ -839,8 +839,8 @@ body.btc-standalone > div > main {
   /* 12px up and down: ~42px of touch area, and never reaching across the
      12px row gap into a neighbouring link's text (the e2e guard checks). */
   .tap-compact::before,
-  a.text-brand:not([class*="min-h-"])::before,
-  button.text-brand:not([class*="min-h-"])::before {
+  a.text-brand:not([class*="min-h-"]):not([class*="bg-"]):not([class*="border"]):not([class*="py-"]):not([class*=" p-"]):not([class^="p-"])::before,
+  button.text-brand:not([class*="min-h-"]):not([class*="bg-"]):not([class*="border"]):not([class*="py-"]):not([class*=" p-"]):not([class^="p-"])::before {
     content: "";
     position: absolute;
     inset: -12px -4px;
