@@ -30,6 +30,7 @@ const { versionedImagePath } = require('./lib/versioned-image-path');
 // added; a tour's fixed-city TodayTix links dropped, since the app has no
 // per-stop links). Raw show.ticketLinks alone left the app behind the web.
 const { mergeTodayTixLinks } = require('../src/lib/ticket-link-merge');
+const { mobileTicketLinks } = require('./lib/mobile-feed-fields');
 const REGIONAL_TICKETS = (() => {
   try { return JSON.parse(fs.readFileSync(path.join(__dirname, '../data/tour-tickets.json'), 'utf8')).regional || {}; } catch { return {}; }
 })();
@@ -259,7 +260,8 @@ const mobileShows = visibleShows.map(show => {
     entry.ct = show.creativeTeam.map(m => ({ n: m.name, r: m.role }));
   }
   if (ticketLinks?.length > 0) {
-    entry.tl = ticketLinks.map(l => ({ p: l.platform, u: l.url }));
+    // `pf` = lowest ticket price when known (BRO-9111: the app's "from $67").
+    entry.tl = mobileTicketLinks(ticketLinks);
   }
   if (show.officialUrl) entry.ou = show.officialUrl;
 

@@ -57,7 +57,10 @@ const outputDir = path.join(__dirname, '../public/data/shows');
 //   from src/lib/mobile-show-people.ts. Cast/creative `p` is written only
 //   when the app's personSlugGuess(name) is wrong (0 = no page). `fq` dropped
 //   (the app no longer shows the FAQ). People data comes from there; without data/cast-manifest.json it
-//   falls back to the v5 plain `ca` rows.
+//   falls back to the v5 plain `ca` rows. Also `sh.ws` (current week + up to
+//   3 ahead; `sh.wk` is now the current week, not the last stored one),
+//   `ty` on lottery/rush options, and OBA / Critics Circle / Evening Standard /
+//   WhatsOnStage in `aw.oth` (scripts/lib/mobile-feed-fields.js).
 const DETAIL_SCHEMA_VERSION = 6;
 
 // FAQ + Cast Updates are computed by the website's own TypeScript (the show
@@ -201,7 +204,7 @@ function computePerShowHash(show, globalHash, ctx) {
   hash.update(JSON.stringify(ctx.tonyByShow[show.id] ?? null));
   hash.update(JSON.stringify(ctx.awardsShows[show.id] ?? null));
   hash.update(JSON.stringify(ctx.criticConsensus[show.id] ?? null));
-  hash.update(JSON.stringify(ctx.showSchedules[show.id] ?? null));
+  hash.update(JSON.stringify(ctx.showtimesFor ? ctx.showtimesFor(show) : (ctx.showSchedules[show.id] ?? null)));
   hash.update(JSON.stringify(ctx.grossesData[show.slug] ?? null));
   hash.update(JSON.stringify(ctx.lotteryRush[show.id] ?? null));
   hash.update(JSON.stringify(ctx.theaterMeta[show.venue] ?? null));
@@ -383,17 +386,9 @@ try {
   console.warn('⚠ awards.json not found — award score will be skipped');
 }
 
-// Display labels for non-Tony ceremonies, mirroring the site's
-// OTHER_CEREMONY_CONFIGS order/naming in AwardScoreCard.tsx.
-const OTHER_CEREMONY_LABELS = [
-  ['lortel', 'Lortel Award'],
-  ['dramadesk', 'Drama Desk'],
-  ['outerCriticsCircle', 'Outer Critics'],
-  ['dramaLeague', 'Drama League'],
-  ['nyDramaCritics', 'NY Drama Critics'],
-  ['obie', 'Obie Award'],
-  ['olivier', 'Olivier'],
-];
+// Non-Tony ceremonies, the lottery/rush entry and the showtimes weeks are
+// built by scripts/lib/mobile-feed-fields.js (unit-tested there).
+const { mobileShowtimes, mobileLotteryRush, mobileOtherAwards } = require('./lib/mobile-feed-fields');
 
 // Marquee-first sublabel, e.g. "Won Best Musical + 10 more".
 function awardSublabel(entry) {
@@ -421,11 +416,20 @@ try {
 
 // Show schedules — keyed by showId
 let showSchedules = {};
+let schedulesCurrentMonday = null;
 try {
-  showSchedules = JSON.parse(fs.readFileSync(path.join(dataDir, 'show-schedules.json'), 'utf-8')).shows || {};
+  const schedulesFile = JSON.parse(fs.readFileSync(path.join(dataDir, 'show-schedules.json'), 'utf-8'));
+  showSchedules = schedulesFile.shows || {};
+  schedulesCurrentMonday = schedulesFile.currentMonday || null;
   console.log(`✓ Show schedules: ${Object.keys(showSchedules).length} shows`);
 } catch (err) {
   console.warn('⚠ show-schedules.json not found — Showtimes will be skipped');
+}
+
+// Showtimes weeks sent for a show; also the per-show hash input, since the
+// file's currentMonday moves the window without the show's row changing.
+function showtimesFor(show) {
+  return mobileShowtimes(showSchedules[show.id], schedulesCurrentMonday);
 }
 
 // Box office grosses — keyed by show slug
@@ -625,7 +629,7 @@ function siblingProductions(show) {
 const HASH_CTX = {
   reviewsByShow, audienceBuzz, showScoreUrls, tonyByShow, awardsShows, criticConsensus,
   showSchedules, grossesData, lotteryRush, theaterMeta, videoReviewsByShow,
-  coverageVerdictByShow, castChangesByShow, commercialExtrasFor, siblingProductions,
+  coverageVerdictByShow, castChangesByShow, commercialExtrasFor, siblingProductions, showtimesFor,
 };
 
 // Always compute globalHash — needed both for skip decisions AND for writing
@@ -832,16 +836,7 @@ for (const show of visibleShows) {
     // AwardScoreCard.tsx's categoryToMarket(show.category) so the mobile
     // score agrees with the site instead of the two silently diverging.
     const scoreResult = computeSiteAwardScore(show.id, awardsShows, categoryToAwardsMarket(show.category));
-    const oth = [];
-    for (const [key, label] of OTHER_CEREMONY_LABELS) {
-      const c = awardsEntry[key];
-      if (!c) continue;
-      const w = (c.wins || []).length;
-      const nm = c.nominations ?? (c.nominatedFor || []).length;
-      if (w === 0 && nm === 0) continue;
-      oth.push({ n: label, w, nm });
-    }
-    oth.sort((a, b) => b.w - a.w);
+    const oth = mobileOtherAwards(awardsEntry);
     let pz = null;
     if (awardsEntry.pulitzer?.wins?.includes('Drama')) {
       pz = { r: 'Winner', y: awardsEntry.pulitzer.year ?? null };
@@ -871,13 +866,10 @@ for (const show of visibleShows) {
     detail.cn = { t: consensus.text, rc: consensusDisplayCount(criticScoreResult, consensus.reviewCount) };
   }
 
-  // Showtimes weekly grid (most-recent week only — keeps payload small)
-  const schedule = showSchedules[show.id];
-  if (schedule && schedule.weeks && Object.keys(schedule.weeks).length > 0) {
-    const weekKeys = Object.keys(schedule.weeks).sort();
-    const latest = weekKeys[weekKeys.length - 1];
-    detail.sh = { wk: latest, days: schedule.weeks[latest] };
-  }
+  // Showtimes: the current week (`wk`/`days`, all an older app reads) plus
+  // up to three weeks ahead in `ws` (BRO-9111).
+  const sh = showtimesFor(show);
+  if (sh) detail.sh = sh;
 
   // Box Office grosses (keyed by slug, not id)
   const grosses = grossesData[show.slug];
@@ -913,23 +905,9 @@ for (const show of visibleShows) {
   const pf = commercialExtrasFor(show)?.pf;
   if (pf) detail.pf = pf;
 
-  // Lottery / Rush
-  const lr = lotteryRush[show.id];
-  if (lr) {
-    const pick = (x) => x ? {
-      p: x.price ?? null, t: x.time ?? null, loc: x.location ?? null,
-      inst: x.instructions ?? null, url: x.url ?? null, pl: x.platform ?? null,
-    } : undefined;
-    const obj = {};
-    if (lr.lottery) obj.lo = pick(lr.lottery);
-    if (lr.rush) obj.ru = pick(lr.rush);
-    if (lr.digitalRush) obj.dr = pick(lr.digitalRush);
-    if (lr.studentRush) obj.sr = pick(lr.studentRush);
-    if (lr.standingRoom) obj.so = pick(lr.standingRoom);
-    // Special lottery (BRO-9111): its own program name ("HipTix", "LincTix").
-    if (lr.specialLottery) obj.sl = { ...pick(lr.specialLottery), nm: lr.specialLottery.name ?? null };
-    if (Object.keys(obj).length > 0) detail.lr = obj;
-  }
+  // Lottery / Rush (`ty` = general | digital rush type, BRO-9111)
+  const lr = mobileLotteryRush(lotteryRush[show.id]);
+  if (lr) detail.lr = lr;
 
   // Hero image (not in mobile-shows.json)
   // Reconcile: if shows.json says hero is null but hero.webp exists on disk, use it.
