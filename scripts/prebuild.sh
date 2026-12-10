@@ -24,6 +24,15 @@ build_show_refresh_manifest() {
     || echo '[show-refresh-manifest] WARNING: runner failed to start; show refresh is off for this build.'
 }
 
+# BRO-9111: app person files (gitignored public/data/people/). Optional app
+# feed: the script warns and keeps the previous files on any failure, and the
+# `|| echo` keeps even a crash (OOM, missing tsx) from stopping the site build
+# under set -e or skipping the steps after it.
+build_people_mobile() {
+  node scripts/generate-people-mobile.js \
+    || echo '::warning::[people-mobile] generator failed; previous person files kept.'
+}
+
 # Pin the page-parity reference to this build's canonical scores and review data
 # and to this build's show-refresh manifest (refreshBuildInstant). Must run
 # after build_show_refresh_manifest.
@@ -60,6 +69,9 @@ if [ "${CI:-}" != "true" ] && [ "${CI:-}" != "1" ] && \
    [ "${VERCEL:-}" != "1" ] && [ "${VERCEL:-}" != "true" ] && \
    [ "${REGENERATE_BUILD_DATA:-}" != "true" ]; then
   node scripts/generate-stats-shows.js
+  # App person pages (gitignored, served at /data/people/, BRO-9111), from
+  # the committed data a local build reads; CI builds them further down.
+  build_people_mobile
   build_show_refresh_manifest
   echo "Using committed build data (local build). Set REGENERATE_BUILD_DATA=true to refresh it."
   exit 0
@@ -84,6 +96,11 @@ node scripts/generate-outlet-logos.js
 # comment documents (compute-gold-lists.js/generate-mobile-show-details.js showing a
 # different score than the live show page — task #1908).
 node scripts/generate-blog-reviews-for-scoring.js
+# App person pages: /cast + /creative profiles as small bucketed files
+# (gitignored, served at /data/people/, BRO-9111). Their show scores come from
+# data-core, so this runs after the cast manifest, the slug redirects and the
+# blog reviews above (else person pages carry the previous build's scores).
+build_people_mobile
 # Always regenerate public show JSONs — they must match the reviews.json
 # used by show pages in THIS build. Skipping this causes 0.1-0.9 pt drift
 # when rebuild workflows commit stale public JSONs between deploys. (~30s)

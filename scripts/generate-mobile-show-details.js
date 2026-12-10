@@ -44,7 +44,118 @@ const outputDir = path.join(__dirname, '../public/data/shows');
 // v3 (card parity): added `aw` (award score/tier/Pulitzer/other ceremonies),
 //   `vs.sum`, `acc`, `tlk`; vr thumbnails absolutized + numeric scores
 //   v4 (BRO-8075): added `sn` (publishable seat notes, compact Where to Sit card)
-const DETAIL_SCHEMA_VERSION = 4;
+//   v5 (BRO-9111): added `fq` (show-page FAQ), `cu` (Cast Updates card),
+//   `lr.sl` (special lottery). fq/cu come from src/lib/mobile-show-extras.ts.
+//   Also `pf` (Profitability Scorecard) and `bo.h` (Box Office history extras:
+//   week, rank, market share, weeks played, sparkline) + `bo.tw` YoY/attendance.
+//   v6 (BRO-9111 cast/person parity): cast rows gain `p` (person page slug),
+//   `f` (flags), `tc`/`tw` (Tony chip); new `cc` (current cast; a number is
+//   an index into `ca`), `ccu`, `rp` (first 4 notable replacements) + `rpn`
+//   (their total), `ctp` (Creative Team principals, `p` = creative
+//   slug), `abc` (About credit lines), `op` (Other Productions rows, tours
+//   included), `cmp` (Compare links), `im` (intermissions). People data comes
+//   from src/lib/mobile-show-people.ts. Cast/creative `p` is written only
+//   when the app's personSlugGuess(name) is wrong (0 = no page). `fq` dropped
+//   (the app no longer shows the FAQ). People data comes from there; without data/cast-manifest.json it
+//   falls back to the v5 plain `ca` rows. Also `sh.ws` (current week + up to
+//   3 ahead; `sh.wk` is now the current week, not the last stored one),
+//   `ty` on lottery/rush options, and OBA / Critics Circle / Evening Standard /
+//   WhatsOnStage in `aw.oth` (scripts/lib/mobile-feed-fields.js).
+const DETAIL_SCHEMA_VERSION = 6;
+
+// Cast Updates / Other Productions / Compare are computed by the website's own
+// TypeScript (the show page's CastUpdatesCard rules), loaded through tsx on
+// first use. (The per-show hash loads mobile-show-people.ts on every run, since
+// its output is a hash input; see peopleExtrasFor.)
+let mobileExtras = null;
+function getMobileExtras() {
+  if (!mobileExtras) mobileExtras = require('tsx/cjs/api').require('../src/lib/mobile-show-extras.ts', __filename);
+  return mobileExtras;
+}
+
+// Cast/creative sections need data/cast-manifest.json, rebuilt here on every
+// run (about 0.2s) from data/cast/: an existing manifest can be older than the
+// cast files (a backfill since the last prebuild), and a stale one would put
+// last week's cast in `ca`. If loading still fails the plain v5 cast list is
+// written, so the rest still generates. Runs before the global hash reads it.
+function ensureCastManifest() {
+  try {
+    require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'build-cast-manifest.js')], { stdio: 'inherit' });
+  } catch (e) {
+    console.warn(`[mobile-show-details] cast manifest build failed: ${e.message}`);
+  }
+}
+
+// Optional sections whose builder failed this run (module load or a throw).
+// Their files are written without those sections, so the hash cache is not
+// saved: the next run sees the changed bytes and regenerates them instead of
+// skipping the degraded files for as long as the inputs stay the same.
+const degradedSections = new Set();
+
+let mobilePeople;
+function getMobilePeople() {
+  if (mobilePeople !== undefined) return mobilePeople;
+  mobilePeople = null;
+  try {
+    mobilePeople = require('tsx/cjs/api').require('../src/lib/mobile-show-people.ts', __filename);
+  } catch (e) {
+    degradedSections.add('people');
+    console.warn(`[mobile-show-details] cast/person extras skipped: ${e.message}`);
+  }
+  return mobilePeople;
+}
+
+// Per-show cast/creative sections, guarded per show like commercialExtrasFor:
+// one odd show drops only its own people sections (and the hash cache is not
+// saved, so it regenerates next run). Cached: the hash and the writer share it.
+const peopleExtrasCache = new Map();
+function peopleExtrasFor(show) {
+  if (peopleExtrasCache.has(show.id)) return peopleExtrasCache.get(show.id);
+  const people = getMobilePeople();
+  let out = null;
+  if (people) {
+    try {
+      out = {
+        sections: people.mobileCastSections(show.id),
+        ctp: people.mobileCreativePrincipals(show.id),
+        abc: people.mobileAboutCredits(show.id),
+      };
+    } catch (e) {
+      degradedSections.add('people');
+      console.warn(`[mobile-show-details] ${show.id}: cast/person extras failed (${e.message}); skipped`);
+    }
+  }
+  peopleExtrasCache.set(show.id, out);
+  return out;
+}
+
+// Cast Updates / Other Productions / Compare (mobile-show-extras.ts), guarded
+// like the people and commercial sections: a module load failure or one odd
+// show drops only these sections, never the whole generator run.
+let mobileExtrasLoadFailed = false;
+function mobileExtrasFor(show) {
+  if (mobileExtrasLoadFailed) return null;
+  let extras;
+  try {
+    extras = getMobileExtras();
+  } catch (e) {
+    mobileExtrasLoadFailed = true;
+    degradedSections.add('extras');
+    console.warn(`[mobile-show-details] mobile-show-extras.ts failed to load (${e.message.split('\n')[0]}); cu / op / cmp skipped`);
+    return null;
+  }
+  try {
+    return {
+      cu: extras.mobileCastUpdates(show.id, show.status),
+      op: extras.mobileOtherProductions(show.id),
+      cmp: extras.mobileComparisons(show.slug),
+    };
+  } catch (e) {
+    degradedSections.add('extras');
+    console.warn(`[mobile-show-details] ${show.id}: cu / op / cmp failed (${e.message}); skipped`);
+    return null;
+  }
+}
 
 // ===========================================
 // HASH-GATE (two-layer, per-show)
@@ -79,90 +190,17 @@ const PRUNE_LEDGER = path.join(__dirname, '../data/audit/mobile-detail-prune-can
 const HASH_CACHE_DIR = path.join(__dirname, '../data/cache/mobile-show-details');
 const HASH_CACHE_FILE = path.join(HASH_CACHE_DIR, 'last-hash.json');
 
-// Files that affect ALL shows (folded into globalHash, not per-show)
-const GLOBAL_INPUT_FILES = [
-  'data/outlet-registry.json',          // outlet display names + tier overrides → every review entry
-  'data/blog-reviews-for-scoring.json', // unioned with reviews.json via loadReviewsWithBlog
-  'data/curated-historical-shows.json', // affects shouldHideReviews for every show
-  'data/score-gate-overrides.json', // per-show minReviews overrides change cs for that show (BRO-7750)
-  'src/config/outlet-tiers.json',       // authoritative tier resolution for every outlet
-  'data/image-sources.json',            // recorded hero source, checked against rejectedImageUrls
-];
-
-function hashFileIfExists(hash, relPath) {
-  const full = path.join(__dirname, '..', relPath);
-  if (fs.existsSync(full)) {
-    hash.update(relPath);
-    hash.update(fs.readFileSync(full));
-  }
-}
-
+// GLOBAL_INPUT_FILES, computeGlobalHash and computePerShowHash live in
+// scripts/lib/mobile-detail-hash.js (unit-tested there).
+const mobileDetailHash = require('./lib/mobile-detail-hash');
+const ROOT_DIR = path.join(__dirname, '..');
 function computeGlobalHash() {
-  const hash = crypto.createHash('sha256');
-  // Schema version + script source: editing the script or bumping the schema
-  // version invalidates every show (correct — output format / logic changed).
-  hash.update(`schema=${DETAIL_SCHEMA_VERSION}`);
-  hash.update(fs.readFileSync(__filename));
-  // Global data files
-  for (const rel of GLOBAL_INPUT_FILES) hashFileIfExists(hash, rel);
-  // ALL scripts/lib/*.js — catches transitive logic changes
-  // (compute-critic-score.js, outlet-tiers.js, etc.). Coarse but correct:
-  // any lib edit could affect any show's output.
-  const libDir = path.join(__dirname, 'lib');
-  if (fs.existsSync(libDir)) {
-    const libFiles = fs.readdirSync(libDir).filter(f => f.endsWith('.js')).sort();
-    for (const f of libFiles) {
-      hash.update(`lib/${f}`);
-      hash.update(fs.readFileSync(path.join(libDir, f)));
-    }
-  }
-  return hash.digest('hex');
+  return mobileDetailHash.computeGlobalHash({
+    root: ROOT_DIR, schemaVersion: DETAIL_SCHEMA_VERSION, scriptFile: __filename, libDir: path.join(__dirname, 'lib'),
+  });
 }
-
-// Per-show inputs: stable across runs because all sources come from
-// JSON.parse of files (V8 preserves insertion order). Coerce undefined → null
-// before stringify — `JSON.stringify(undefined)` returns the literal undefined,
-// not a string, which would corrupt the hash chain on shows missing a slice.
 function computePerShowHash(show, globalHash, ctx) {
-  const hash = crypto.createHash('sha256');
-  hash.update(globalHash);
-  hash.update(JSON.stringify(show ?? null));
-  hash.update(JSON.stringify(ctx.reviewsByShow[show.id] ?? null));
-  hash.update(JSON.stringify(ctx.audienceBuzz[show.id] ?? null));
-  hash.update(JSON.stringify(ctx.showScoreUrls[show.id] ?? null));
-  hash.update(JSON.stringify(ctx.tonyByShow[show.id] ?? null));
-  hash.update(JSON.stringify(ctx.awardsShows[show.id] ?? null));
-  hash.update(JSON.stringify(ctx.criticConsensus[show.id] ?? null));
-  hash.update(JSON.stringify(ctx.showSchedules[show.id] ?? null));
-  hash.update(JSON.stringify(ctx.grossesData[show.slug] ?? null));
-  hash.update(JSON.stringify(ctx.lotteryRush[show.id] ?? null));
-  hash.update(JSON.stringify(ctx.theaterMeta[show.venue] ?? null));
-  hash.update(JSON.stringify(ctx.videoReviewsByShow[show.id] ?? null));
-  hash.update(JSON.stringify(ctx.coverageVerdictByShow[show.id] ?? null));
-  // Cast file: hash content if present, label if absent — keeps "no cast"
-  // distinguishable from "empty cast file."
-  const castFile = path.join(dataDir, 'cast', `${show.id}.json`);
-  if (fs.existsSync(castFile)) {
-    hash.update('cast=present');
-    hash.update(fs.readFileSync(castFile));
-  } else {
-    hash.update('cast=absent');
-  }
-  // Hero bytes (BRO-5736): detail.hi carries ?v=<md5 of the file>, so replaced
-  // art must change this show's hash or the skip gate keeps the stale suffix.
-  // Hash every candidate file: the recorded path and the on-disk fallbacks.
-  const heroDir = path.join(__dirname, '..', 'public', 'images', 'shows', String(show.id));
-  const heroFiles = new Set(['webp', 'jpg', 'png'].map(ext => path.join(heroDir, `hero.${ext}`)));
-  if (typeof show.images?.hero === 'string' && show.images.hero.startsWith('/images/') && !show.images.hero.includes('..')) {
-    heroFiles.add(path.join(__dirname, '..', 'public', show.images.hero));
-  }
-  for (const hf of [...heroFiles].sort()) {
-    if (fs.existsSync(hf)) {
-      hash.update(`hero=${path.basename(hf)}`);
-      hash.update(fs.readFileSync(hf));
-    }
-  }
-  return hash.digest('hex');
+  return mobileDetailHash.computePerShowHash(show, globalHash, ctx, { root: ROOT_DIR });
 }
 
 // sha256 of the exact bytes written to a show's output file. Stored
@@ -305,17 +343,9 @@ try {
   console.warn('⚠ awards.json not found — award score will be skipped');
 }
 
-// Display labels for non-Tony ceremonies, mirroring the site's
-// OTHER_CEREMONY_CONFIGS order/naming in AwardScoreCard.tsx.
-const OTHER_CEREMONY_LABELS = [
-  ['lortel', 'Lortel Award'],
-  ['dramadesk', 'Drama Desk'],
-  ['outerCriticsCircle', 'Outer Critics'],
-  ['dramaLeague', 'Drama League'],
-  ['nyDramaCritics', 'NY Drama Critics'],
-  ['obie', 'Obie Award'],
-  ['olivier', 'Olivier'],
-];
+// Non-Tony ceremonies, the lottery/rush entry and the showtimes weeks are
+// built by scripts/lib/mobile-feed-fields.js (unit-tested there).
+const { mobileShowtimes, mobileLotteryRush, mobileOtherAwards } = require('./lib/mobile-feed-fields');
 
 // Marquee-first sublabel, e.g. "Won Best Musical + 10 more".
 function awardSublabel(entry) {
@@ -343,20 +373,66 @@ try {
 
 // Show schedules — keyed by showId
 let showSchedules = {};
+let schedulesCurrentMonday = null;
 try {
-  showSchedules = JSON.parse(fs.readFileSync(path.join(dataDir, 'show-schedules.json'), 'utf-8')).shows || {};
+  const schedulesFile = JSON.parse(fs.readFileSync(path.join(dataDir, 'show-schedules.json'), 'utf-8'));
+  showSchedules = schedulesFile.shows || {};
+  schedulesCurrentMonday = schedulesFile.currentMonday || null;
   console.log(`✓ Show schedules: ${Object.keys(showSchedules).length} shows`);
 } catch (err) {
   console.warn('⚠ show-schedules.json not found — Showtimes will be skipped');
 }
 
+// Showtimes weeks sent for a show; also the per-show hash input, since the
+// file's currentMonday moves the window without the show's row changing.
+function showtimesFor(show) {
+  return mobileShowtimes(showSchedules[show.id], schedulesCurrentMonday);
+}
+
 // Box office grosses — keyed by show slug
 let grossesData = {};
+let grossesWeekEnding = null;
 try {
-  grossesData = JSON.parse(fs.readFileSync(path.join(dataDir, 'grosses.json'), 'utf-8')).shows || {};
+  const grossesFile = JSON.parse(fs.readFileSync(path.join(dataDir, 'grosses.json'), 'utf-8'));
+  grossesData = grossesFile.shows || {};
+  grossesWeekEnding = grossesFile.weekEnding || null;
   console.log(`✓ Grosses: ${Object.keys(grossesData).length} shows`);
 } catch (err) {
   console.warn('⚠ grosses.json not found — Box Office will be skipped');
+}
+
+// Profitability Scorecard + Box Office history extras (BRO-9111), built by the
+// website's own TypeScript helpers (scripts/lib/mobile-show-commercial.ts) so
+// the app prints the same labels, hedges and confidence grades as the site.
+let mobileCommercial = null;
+try {
+  mobileCommercial = require('tsx/cjs/api').require('./lib/mobile-show-commercial.ts', __filename);
+  console.log('✓ Profitability + box office history helpers loaded');
+} catch (err) {
+  degradedSections.add('commercial');
+  console.warn(`⚠ mobile-show-commercial.ts failed to load (${err.message.split('\n')[0]}) — pf / bo.h will be skipped`);
+}
+const commercialExtrasCache = new Map();
+function commercialExtrasFor(show) {
+  if (!mobileCommercial) return null;
+  if (commercialExtrasCache.has(show.id)) return commercialExtrasCache.get(show.id);
+  // Separate guards: a box office history failure must not drop the
+  // Profitability card too (and the reverse).
+  const extras = { pf: null, bh: null };
+  try {
+    extras.pf = mobileCommercial.buildMobileProfitability(show);
+  } catch (err) {
+    degradedSections.add('pf');
+    console.warn(`⚠ ${show.id}: profitability extras failed (${err.message}) — skipped`);
+  }
+  try {
+    extras.bh = grossesData[show.slug] ? mobileCommercial.buildMobileBoxOfficeHistory(show.slug, grossesWeekEnding) : null;
+  } catch (err) {
+    degradedSections.add('bo.h');
+    console.warn(`⚠ ${show.id}: box office history extras failed (${err.message}) — skipped`);
+  }
+  commercialExtrasCache.set(show.id, extras);
+  return extras;
 }
 
 // Lottery / Rush — keyed by showId
@@ -424,6 +500,15 @@ try {
   console.warn('⚠ show-review-gap.json not found — cov field will be skipped');
 }
 
+// Cast changes (BRO-9111) — only for the per-show hash; `cu` itself comes
+// from the website's getCastChanges via mobile-show-extras.ts.
+let castChangesByShow = {};
+try {
+  castChangesByShow = JSON.parse(fs.readFileSync(path.join(dataDir, 'cast-changes.json'), 'utf-8')).shows || {};
+} catch (err) {
+  console.warn('⚠ cast-changes.json not found');
+}
+
 // ===========================================
 // INDEX DATA
 // ===========================================
@@ -480,18 +565,42 @@ if (SHOW_ARG) {
   }
 }
 
+// `op` (Other Productions) carries each sibling production's score and
+// poster, so a show re-generates when a sibling's entry or reviews change.
+// Same match as data-core getOtherProductions (title or transfer link); a
+// looser match only costs an extra regeneration.
+let siblingIndex = null;
+function siblingProductions(show) {
+  const norm = t => String(t || '').toLowerCase().replace(/[\u2018\u2019\u2032'']/g, "'").replace(/[^\w\s']/g, '').trim();
+  if (!siblingIndex) {
+    siblingIndex = new Map();
+    for (const s of shows) {
+      const k = norm(s.title);
+      if (!siblingIndex.has(k)) siblingIndex.set(k, []);
+      siblingIndex.get(k).push(s);
+    }
+  }
+  const out = (siblingIndex.get(norm(show.title)) || []).filter(s => s.id !== show.id);
+  for (const s of shows) {
+    if (s.id !== show.id && (s.id === show.transferOf || s.transferOf === show.id) && !out.includes(s)) out.push(s);
+  }
+  return out.map(s => [s, reviewsByShow[s.id] ?? null]);
+}
+
 // Per-show hash gate setup. computePerShowHash() reads from these — bundle
 // them into a context object so the helper doesn't depend on hoisted
 // globals (and is unit-testable later if we want).
 const HASH_CTX = {
   reviewsByShow, audienceBuzz, showScoreUrls, tonyByShow, awardsShows, criticConsensus,
   showSchedules, grossesData, lotteryRush, theaterMeta, videoReviewsByShow,
-  coverageVerdictByShow,
+  coverageVerdictByShow, castChangesByShow, commercialExtrasFor, siblingProductions, showtimesFor,
+  peopleExtrasFor,
 };
 
 // Always compute globalHash — needed both for skip decisions AND for writing
 // a fresh cache after --force runs (otherwise --force leaves a stale cache
 // that would skip-incorrectly on the next non-force run).
+ensureCastManifest();
 const globalHash = computeGlobalHash();
 const cachedHashes = FORCE_REGEN ? null : readCachedHash();
 // If globalHash invalidated, ignore all per-show entries (treat as cold cache).
@@ -692,16 +801,7 @@ for (const show of visibleShows) {
     // AwardScoreCard.tsx's categoryToMarket(show.category) so the mobile
     // score agrees with the site instead of the two silently diverging.
     const scoreResult = computeSiteAwardScore(show.id, awardsShows, categoryToAwardsMarket(show.category));
-    const oth = [];
-    for (const [key, label] of OTHER_CEREMONY_LABELS) {
-      const c = awardsEntry[key];
-      if (!c) continue;
-      const w = (c.wins || []).length;
-      const nm = c.nominations ?? (c.nominatedFor || []).length;
-      if (w === 0 && nm === 0) continue;
-      oth.push({ n: label, w, nm });
-    }
-    oth.sort((a, b) => b.w - a.w);
+    const oth = mobileOtherAwards(awardsEntry);
     let pz = null;
     if (awardsEntry.pulitzer?.wins?.includes('Drama')) {
       pz = { r: 'Winner', y: awardsEntry.pulitzer.year ?? null };
@@ -731,13 +831,10 @@ for (const show of visibleShows) {
     detail.cn = { t: consensus.text, rc: consensusDisplayCount(criticScoreResult, consensus.reviewCount) };
   }
 
-  // Showtimes weekly grid (most-recent week only — keeps payload small)
-  const schedule = showSchedules[show.id];
-  if (schedule && schedule.weeks && Object.keys(schedule.weeks).length > 0) {
-    const weekKeys = Object.keys(schedule.weeks).sort();
-    const latest = weekKeys[weekKeys.length - 1];
-    detail.sh = { wk: latest, days: schedule.weeks[latest] };
-  }
+  // Showtimes: the current week (`wk`/`days`, all an older app reads) plus
+  // up to three weeks ahead in `ws` (BRO-9111).
+  const sh = showtimesFor(show);
+  if (sh) detail.sh = sh;
 
   // Box Office grosses (keyed by slug, not id)
   const grosses = grossesData[show.slug];
@@ -751,6 +848,11 @@ for (const show of visibleShows) {
         gp: tw.grossPrevWeek ?? null,
         cp: tw.capacityPrevWeek ?? null,
         ap: tw.atpPrevWeek ?? null,
+        // Year-over-year + attendance (BRO-9111), omitted when absent.
+        ...(tw.grossYoY != null ? { gy: tw.grossYoY } : {}),
+        ...(tw.capacityYoY != null ? { cy: tw.capacityYoY } : {}),
+        ...(tw.atpYoY != null ? { ay: tw.atpYoY } : {}),
+        ...(tw.attendance != null ? { at: tw.attendance } : {}),
       } : null,
       at: grosses.allTime ? {
         g: grosses.allTime.gross ?? null,
@@ -758,23 +860,19 @@ for (const show of visibleShows) {
         a: grosses.allTime.attendance ?? null,
       } : null,
     };
+    // Week label, rank, market share, weeks played, sparkline, attendance
+    // deltas, partial-run totals: BoxOfficeStats' history extras (BRO-9111).
+    const bh = commercialExtrasFor(show)?.bh;
+    if (bh) detail.bo.h = bh;
   }
 
-  // Lottery / Rush
-  const lr = lotteryRush[show.id];
-  if (lr) {
-    const pick = (x) => x ? {
-      p: x.price ?? null, t: x.time ?? null, loc: x.location ?? null,
-      inst: x.instructions ?? null, url: x.url ?? null, pl: x.platform ?? null,
-    } : undefined;
-    const obj = {};
-    if (lr.lottery) obj.lo = pick(lr.lottery);
-    if (lr.rush) obj.ru = pick(lr.rush);
-    if (lr.digitalRush) obj.dr = pick(lr.digitalRush);
-    if (lr.studentRush) obj.sr = pick(lr.studentRush);
-    if (lr.standingRoom) obj.so = pick(lr.standingRoom);
-    if (Object.keys(obj).length > 0) detail.lr = obj;
-  }
+  // Profitability Scorecard (BRO-9111): BizBuzzCard's labels, Broadway only.
+  const pf = commercialExtrasFor(show)?.pf;
+  if (pf) detail.pf = pf;
+
+  // Lottery / Rush (`ty` = general | digital rush type, BRO-9111)
+  const lr = mobileLotteryRush(lotteryRush[show.id]);
+  if (lr) detail.lr = lr;
 
   // Hero image (not in mobile-shows.json)
   // Reconcile: if shows.json says hero is null but hero.webp exists on disk, use it.
@@ -894,6 +992,26 @@ for (const show of visibleShows) {
       }
     }
   } catch { /* skip if cast file is malformed */ }
+
+  // v6 cast groups + people links (BRO-9111), the web CastSection's own data.
+  const people = peopleExtrasFor(show);
+  if (people) {
+    for (const k of ['ca', 'cc', 'ccu', 'rp', 'rpn']) {
+      if (people.sections[k]) detail[k] = people.sections[k];
+    }
+    if (people.ctp.length > 0) detail.ctp = people.ctp;
+    if (people.abc.length > 0) detail.abc = people.abc;
+  }
+  if (show.intermissions !== undefined && show.intermissions !== null) detail.im = show.intermissions;
+
+  // FAQ + Cast Updates (BRO-9111): the show page's own sections, computed by
+  // the website's code (src/lib/mobile-show-extras.ts).
+  // `fq` (FAQ) is no longer written: the app stopped showing the FAQ, so it
+  // was wasted bytes in every download (v6).
+  const extras = mobileExtrasFor(show);
+  if (extras?.cu) detail.cu = extras.cu;
+  if (extras?.op?.length > 0) detail.op = extras.op;
+  if (extras?.cmp?.length > 0) detail.cmp = extras.cmp;
 
   // Coverage Verdict (task #906) — compact public summary only, see loader above.
   const cov = publicCoverageVerdict(coverageVerdictByShow[show.id], detail.rv, { showId: show.id });
@@ -1042,6 +1160,8 @@ console.log(`mobile-details: cache=${cacheStatus} globalHash=${(globalHash || ''
 // and force-regen.
 if (SHOW_ARG) {
   console.log(`✓ --show=${SHOW_ARG} scoped run — hash cache left untouched`);
+} else if (degradedSections.size > 0) {
+  console.warn(`⚠ Hash cache NOT written: ${[...degradedSections].join(', ')} failed this run, so its files must regenerate next run`);
 } else {
   try {
     writeCachedHash(globalHash, newShowHashes, totalProcessed, pruneCandidatesForCache);

@@ -42,7 +42,7 @@ test('local prebuild only regenerates ignored prerequisites, including with NODE
       'generate-related-shows-mobile.js', 'generate-show-schedules-mobile.js',
       'build-actor-slugs-manifest.js',
       'build-cast-manifest.js', 'build-coverage-floor-snapshot.js', 'generate-stats-shows.js',
-      'run-show-refresh-manifest.js',
+      'generate-people-mobile.js', 'run-show-refresh-manifest.js',
     ]);
   }
 });
@@ -58,6 +58,11 @@ test('CI, Vercel and an explicit local refresh retain the full publishing path',
   ]) assert.ok(ci.calls.includes(generator), generator);
   assert.ok(ci.calls.indexOf('build-cast-manifest.js') < ci.calls.indexOf('build-slug-redirects.js'));
   assert.ok(ci.calls.indexOf('generate-blog-reviews-for-scoring.js') < ci.calls.indexOf('generate-mobile-show-details.js'));
+  // BRO-9111: app person pages read scores from data-core, so they follow the
+  // cast manifest, slug redirects and blog reviews (else they carry stale scores).
+  for (const before of ['build-cast-manifest.js', 'build-slug-redirects.js', 'generate-blog-reviews-for-scoring.js']) {
+    assert.ok(ci.calls.indexOf(before) < ci.calls.indexOf('generate-people-mobile.js'), before);
+  }
   assert.ok(ci.calls.indexOf('generate-mobile-data.js') < ci.calls.indexOf('generate-stats-shows.js'));
   // BRO-8056: the show-refresh manifest hashes the final data files, so it runs
   // after every generator; the page-parity snapshot pins that manifest, so it follows it.

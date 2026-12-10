@@ -2,14 +2,20 @@
 
 import { useState } from 'react';
 import type { ShowCastChanges, CastEvent, CastHistoryEntry } from '@/lib/data-types';
+import {
+  CAST_UPDATES_INITIAL_COUNT as INITIAL_COUNT,
+  CAST_HISTORY_INITIAL_COUNT as INITIAL_HISTORY_COUNT,
+  castEventLabel,
+  castEventDateParts,
+  castHistoryDateText,
+  castShownRole,
+  castUpdatesForDisplay,
+} from '@/lib/cast-updates-display';
 
 interface CastUpdatesCardProps {
   castChanges: ShowCastChanges;
   showStatus: string;
 }
-
-const INITIAL_COUNT = 3;
-const INITIAL_HISTORY_COUNT = 3;
 
 function PersonIcon() {
   return (
@@ -59,40 +65,6 @@ function ChevronDownIcon({ className }: { className?: string }) {
   );
 }
 
-// Use UTC-based formatting to avoid timezone-related hydration mismatch
-function formatEventDate(dateStr: string): string {
-  const date = new Date(dateStr);
-  if (isNaN(date.getTime())) return dateStr;
-
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return `${months[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
-}
-
-function formatDateRanges(dates: string[]): string {
-  if (dates.length === 0) return '';
-  if (dates.length === 1) return formatEventDate(dates[0]);
-  const sorted = [...dates].sort();
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const groups: string[][] = [[sorted[0]]];
-  for (let i = 1; i < sorted.length; i++) {
-    const prev = new Date(sorted[i - 1]);
-    const curr = new Date(sorted[i]);
-    if ((curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24) <= 1.5) {
-      groups[groups.length - 1].push(sorted[i]);
-    } else {
-      groups.push([sorted[i]]);
-    }
-  }
-  return groups.map(group => {
-    if (group.length === 1) return formatEventDate(group[0]);
-    const s = new Date(group[0]), e = new Date(group[group.length - 1]);
-    if (s.getUTCFullYear() === e.getUTCFullYear() && s.getUTCMonth() === e.getUTCMonth()) {
-      return `${months[s.getUTCMonth()]} ${s.getUTCDate()}\u2013${e.getUTCDate()}, ${s.getUTCFullYear()}`;
-    }
-    return `${formatEventDate(group[0])} \u2013 ${formatEventDate(group[group.length - 1])}`;
-  }).join(', ');
-}
-
 function getEventConfig(event: CastEvent): {
   colorClass: string;
   bgClass: string;
@@ -107,7 +79,7 @@ function getEventConfig(event: CastEvent): {
         bgClass: 'bg-rose-500/15',
         borderClass: 'border-rose-500/20',
         icon: <ArrowLeftIcon />,
-        label: 'Departing',
+        label: castEventLabel(event),
       };
     case 'arrival':
       return {
@@ -115,7 +87,7 @@ function getEventConfig(event: CastEvent): {
         bgClass: 'bg-emerald-500/15',
         borderClass: 'border-emerald-500/20',
         icon: <ArrowRightIcon />,
-        label: event.endDate ? 'Joining (Limited)' : 'Joining',
+        label: castEventLabel(event),
       };
     case 'absence':
       return {
@@ -123,7 +95,7 @@ function getEventConfig(event: CastEvent): {
         bgClass: 'bg-amber-500/15',
         borderClass: 'border-amber-500/20',
         icon: <CalendarIcon />,
-        label: 'Out',
+        label: castEventLabel(event),
       };
     case 'note':
       return {
@@ -131,7 +103,7 @@ function getEventConfig(event: CastEvent): {
         bgClass: 'bg-blue-500/15',
         borderClass: 'border-blue-500/20',
         icon: <CalendarIcon />,
-        label: 'Update',
+        label: castEventLabel(event),
       };
     case 'closure':
       return {
@@ -139,7 +111,7 @@ function getEventConfig(event: CastEvent): {
         bgClass: 'bg-rose-500/15',
         borderClass: 'border-rose-500/20',
         icon: <CalendarIcon />,
-        label: 'Show closes',
+        label: castEventLabel(event),
       };
   }
 }
@@ -163,22 +135,16 @@ function CastEventRow({ event }: { event: CastEvent }) {
               <span className="text-white font-semibold text-sm">{event.name}</span>
             ) : null}
             <span className={`text-xs font-medium ${config.colorClass}`}>{config.label}</span>
-            {event.role && event.role !== 'Unknown' && (
+            {castShownRole(event.role) && (
               <span className="text-fg-muted text-xs">as {event.role}</span>
             )}
           </div>
 
           {/* Date info */}
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
-            {event.date && (
-              <span>
-                {formatEventDate(event.date)}
-                {event.endDate && ` \u2013 ${formatEventDate(event.endDate)}`}
-              </span>
-            )}
-            {event.dates && event.dates.length > 0 && (
-              <span>{formatDateRanges(event.dates)}</span>
-            )}
+            {castEventDateParts(event).map((part, i) => (
+              <span key={i}>{part}</span>
+            ))}
           </div>
 
           {/* Note */}
@@ -224,20 +190,14 @@ function HistoryEntryRow({ entry }: { entry: CastHistoryEntry }) {
             {entry.name ? (
               <span className="text-white font-semibold text-sm">{entry.name}</span>
             ) : null}
-            {entry.role && entry.role !== 'Unknown' && (
+            {castShownRole(entry.role) && (
               <span className="text-fg-muted text-xs">as {entry.role}</span>
             )}
           </div>
 
-          {(entry.since || entry.until) && (
+          {castHistoryDateText(entry) && (
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
-              <span>
-                {entry.since && entry.until
-                  ? `${formatEventDate(entry.since)} – ${formatEventDate(entry.until)}`
-                  : entry.until
-                  ? `Through ${formatEventDate(entry.until)}`
-                  : `Since ${formatEventDate(entry.since as string)}`}
-              </span>
+              <span>{castHistoryDateText(entry)}</span>
             </div>
           )}
 
@@ -262,31 +222,16 @@ function HistoryEntryRow({ entry }: { entry: CastHistoryEntry }) {
   );
 }
 
-function sortEvents(events: CastEvent[]): CastEvent[] {
-  const typeOrder: Record<string, number> = { closure: -1, departure: 0, arrival: 1, absence: 2, note: 3 };
-  return [...events].sort((a, b) => {
-    const typeA = typeOrder[a.type] ?? 4;
-    const typeB = typeOrder[b.type] ?? 4;
-    if (typeA !== typeB) return typeA - typeB;
-    if (a.date && b.date) return a.date.localeCompare(b.date);
-    if (a.date) return -1;
-    if (b.date) return 1;
-    return 0;
-  });
-}
-
 export default function CastUpdatesCard({ castChanges, showStatus }: CastUpdatesCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [historyExpanded, setHistoryExpanded] = useState(false);
 
   // Upcoming events don't make sense once a show has closed; history still does.
-  const upcoming = showStatus === 'closed' ? [] : (castChanges.upcoming || []);
-  const history = castChanges.history || [];
+  // Null when there's nothing upcoming and no past-cast history.
+  const shown = castUpdatesForDisplay(castChanges, showStatus);
+  if (!shown) return null;
 
-  // Don't render if there's nothing upcoming and no past-cast history
-  if (upcoming.length === 0 && history.length === 0) return null;
-
-  const sorted = sortEvents(upcoming);
+  const { upcoming: sorted, history } = shown;
   const hasMore = sorted.length > INITIAL_COUNT;
   const displayed = expanded ? sorted : sorted.slice(0, INITIAL_COUNT);
   const hiddenCount = sorted.length - INITIAL_COUNT;

@@ -423,6 +423,26 @@ test('parity (BRO-8526): every PREBUILD_OUTPUTS generator is run by prebuild.sh 
   }
 });
 
+// Gitignored public/data/ outputs that prebuild.sh does NOT write (so they may
+// hold something no build can recreate). Everything else ignored under
+// public/data/ must be a PREBUILD_OUTPUTS entry, or the GC keeps every worktree
+// that ran a build (BRO-8526; public/data/people/ was missed in BRO-9111).
+const NOT_PREBUILD_PUBLIC_DATA = new Set([
+  'public/data/commercial.json', // scripts/generate-commercial-export.js, run by hand only
+  'public/data/commercial.csv',
+]);
+
+test('parity (BRO-9111): every gitignored public/data/ entry is a registered prebuild output', () => {
+  const ignore = fs.readFileSync(path.join(REPO_ROOT_FOR_PARITY, '.gitignore'), 'utf8');
+  const entries = ignore.split('\n').map((l) => l.trim()).filter((l) => /^\/?public\/data\//.test(l)).map((l) => l.replace(/^\//, ''));
+  assert.ok(entries.includes('public/data/people/'), '.gitignore still ignores public/data/people/');
+  for (const e of entries) {
+    if (NOT_PREBUILD_PUBLIC_DATA.has(e)) continue;
+    assert.ok(Object.prototype.hasOwnProperty.call(PREBUILD_OUTPUTS, e), `${e} is gitignored under public/data/ but not in PREBUILD_OUTPUTS (or NOT_PREBUILD_PUBLIC_DATA)`);
+    assert.equal(classifyIgnoredEntry(e, {}), 'prebuild-output');
+  }
+});
+
 test('parity: every file setup-local-data.sh copies into data/ is a known setup copy', () => {
   const src = fs.readFileSync(SETUP_SCRIPT, 'utf8');
   for (const arr of ['COPY_FILES', 'GENERATED_FILES']) {
