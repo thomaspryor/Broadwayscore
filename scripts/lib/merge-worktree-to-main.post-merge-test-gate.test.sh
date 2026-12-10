@@ -89,6 +89,8 @@ setup() {
   # assumed — a review predicted it would still score GREEN and that was wrong).
   # Any future sibling require() of the gate needs its own cp line here.
   cp "$REPO_ROOT/scripts/lib/exec-error-detail.js" "$d/main/scripts/lib/"
+  # exec-error-detail.js clips via pii-scan.js clipRedacted() (BRO-9050).
+  cp "$REPO_ROOT/scripts/lib/pii-scan.js" "$d/main/scripts/lib/"
   # scopedTestTmpdir() for the per-run throwaway TMPDIR (BRO-8179).
   cp "$REPO_ROOT/scripts/lib/tmpdir-for-tests.js" "$d/main/scripts/lib/"
   # readTsxManifest() for the tsx-manifest skip in selectTestFiles (BRO-4842).
