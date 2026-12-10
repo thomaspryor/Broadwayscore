@@ -374,6 +374,14 @@ function defaultDeps() {
       try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders }, { maxWaitMs, onWait, timeoutMs, priority }); } catch (e) {
         if (cc && (AC.isConnectRefused(e) || (e.cause && AC.isConnectRefused(e.cause)))) { ccDirectRefused = true; return viaFiles(); }
         if (cc && (e.rateLimited || isIndexOutage(e))) return viaFiles();
+        // BRO-8826 (2026-12-10): web.archive.org refusing this network is not fixed by waiting; a high-priority Wayback
+        // index query the limiter refused is asked once through the capped proxy lane. Any proxy miss keeps the direct error.
+        if (e.rateLimited && RL.proxyLaneApplies(url, { priority })) {
+          let body;
+          try { body = await RL.proxyIndexFetch(url, e, { fetchViaProxy: (u, o) => require('./scraper').fetchWithScrapingBee(u, o) }); } catch (_) { throw e; }
+          if (AC.classifyArchiveResponse(200, body)) throw AC.authRequiredError(url);
+          return body;
+        }
         throw e;
       }
       if (cc && r.status >= 500) return viaFiles(); // overloaded index server: the files answer the same query

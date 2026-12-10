@@ -167,3 +167,78 @@ test('cluster.idx cache refuses to download when free disk is below the floor (f
     assert.equal(got, null); assert.equal(calls, 0);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// BRO-8826 (2026-12-10): web.archive.org refused this Mac's network for days (direct 503 "Temporarily Offline", proxy 200);
+// the 4-shard sweep answered WAYBACK_CDX on 10/274 reviews. A refused high-priority exact lookup now goes through a capped proxy lane.
+const EXACT = 'https://web.archive.org/cdx/search/cdx?url=nytimes.com%2F2014%2F04%2F04%2Ftheater%2Fx.html&fl=original,timestamp,statuscode&limit=5';
+const PREFIX = 'https://web.archive.org/cdx/search/cdx?url=nytimes.com%2F2014%2F04%2F&matchType=prefix&limit=100';
+
+test('proxy lane applies only to high-priority Wayback exact index lookups, and is capped/off by env', () => {
+  assert.equal(RL.proxyLaneApplies(EXACT, { env: {} }), true);
+  assert.equal(RL.proxyLaneApplies('https://archive.org/wayback/available?url=x.com', { env: {} }), true);
+  assert.equal(RL.proxyLaneApplies(PREFIX, { env: {} }), false, 'prefix scans stay on the slow lane');
+  assert.equal(RL.proxyLaneApplies(EXACT, { priority: 'low', env: {} }), false);
+  assert.equal(RL.proxyLaneApplies(EXACT, { priority: 'normal', env: {} }), false, 'the prefix lane run in a gap is not a driver');
+  assert.equal(RL.proxyLaneApplies('https://web.archive.org/web/2014id_/http://x.com/', { env: {} }), false, 'snapshots are not index queries');
+  assert.equal(RL.proxyLaneApplies('https://data.commoncrawl.org/cc-index/x', { env: {} }), false);
+  assert.equal(RL.proxyLaneApplies(EXACT, { env: { ARCHIVE_PROXY_DAILY_CAP: '0' } }), false);
+  assert.equal(RL.proxyDailyCap({}), RL.PROXY_DAILY_CAP_DEFAULT);
+  assert.equal(RL.proxyDailyCap({ ARCHIVE_PROXY_DAILY_CAP: 'junk' }), RL.PROXY_DAILY_CAP_DEFAULT);
+});
+
+test('proxy lane budget is shared across processes and resets each UTC day', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  try {
+    const env = { ARCHIVE_RATE_DIR: dir, ARCHIVE_PROXY_DAILY_CAP: '5' };
+    const code = `const RL=require(process.env.LIB);(async()=>{let ok=0;for(let i=0;i<4;i++){if((await RL.takeProxyBudget('web.archive.org')).ok)ok++;}console.log(ok);})()`;
+    const oks = (await Promise.all([child(code, env), child(code, env)])).map(Number);
+    assert.equal(oks[0] + oks[1], 5, `8 asks against a cap of 5 granted ${oks}`);
+    const day2 = Date.parse('2099-01-02T00:00:01Z');
+    assert.equal((await RL.takeProxyBudget('web.archive.org', { dir, env, now: () => day2 })).ok, true, 'a new UTC day starts a fresh budget');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('proxyIndexFetch returns the proxied body; a skip, empty answer or spent cap keeps the direct error', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  try {
+    const env = { ARCHIVE_PROXY_DAILY_CAP: '2' };
+    const direct = RL.rateLimitedError('web.archive.org', 'HTTP 503');
+    const calls = [];
+    const ok = async (u, o) => { calls.push([u, o.renderJs]); return { content: 'com,nytimes)/x 20140404 http://x 200\n' }; };
+    assert.match(await RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: ok, dir, env }), / 200\n$/);
+    assert.deepEqual(calls[0], [EXACT, false], 'asked once, no JS (1 credit)');
+    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: async (u, o) => { o.onSkip('sb-breaker'); return null; }, dir, env }), (e) => e.kind === 'proxy_unavailable' && e.direct === direct && /sb-breaker/.test(e.message));
+    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: ok, dir, env }), /daily cap 2\/2/);
+    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: undefined, dir, env }), /no proxy/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('gap-url-find fetchText: a refused high-priority Wayback lookup answers through the proxy; the prefix lane does not', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
+  const prev = { d: process.env.ARCHIVE_RATE_DIR, c: process.env.ARCHIVE_PROXY_DAILY_CAP };
+  const scraper = require('./scraper.js');
+  const realSb = scraper.fetchWithScrapingBee;
+  try {
+    process.env.ARCHIVE_RATE_DIR = dir; process.env.ARCHIVE_PROXY_DAILY_CAP = '10';
+    // web.archive.org in a 10-minute shared backoff: a short-budget call is refused without any network request.
+    writeFileSync(path.join(dir, 'web.archive.org.json'), JSON.stringify({ nextSlotMs: Date.now() + 600000, backoffUntilMs: Date.now() + 600000, backoffMs: 600000 }));
+    const seen = [];
+    scraper.fetchWithScrapingBee = async (u) => { seen.push(u); return { content: 'com,nytimes)/x 20140404120000 http://x 200\n' }; };
+    const { defaultDeps } = require('./gap-url-find.js');
+    const { fetchText } = defaultDeps();
+    const body = await fetchText(EXACT, { maxWaitMs: 1000, timeoutMs: 5000 });
+    assert.match(body, / 200\n$/);
+    assert.deepEqual(seen, [EXACT]);
+    await assert.rejects(fetchText(EXACT, { maxWaitMs: 1000, timeoutMs: 5000, priority: 'low' }), (e) => e.rateLimited === true);
+    await assert.rejects(fetchText(PREFIX, { maxWaitMs: 1000, timeoutMs: 5000 }), (e) => e.rateLimited === true);
+    assert.equal(seen.length, 1, 'the prefix lane and prefix scans never paid for the proxy');
+    // proxy skipped (SB breaker): the direct rate_limited error stands, so callers keep reading it as pacing.
+    scraper.fetchWithScrapingBee = async (u, o) => { o.onSkip('sb-breaker'); return null; };
+    await assert.rejects(fetchText(EXACT, { maxWaitMs: 1000, timeoutMs: 5000 }), (e) => e.rateLimited === true);
+  } finally {
+    scraper.fetchWithScrapingBee = realSb;
+    if (prev.d === undefined) delete process.env.ARCHIVE_RATE_DIR; else process.env.ARCHIVE_RATE_DIR = prev.d;
+    if (prev.c === undefined) delete process.env.ARCHIVE_PROXY_DAILY_CAP; else process.env.ARCHIVE_PROXY_DAILY_CAP = prev.c;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

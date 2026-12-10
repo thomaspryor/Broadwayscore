@@ -250,4 +250,54 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
   return r;
 }
 
-module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled };
+// BRO-8826 (2026-12-10): web.archive.org's index (CDX + availability API) can refuse this Mac's network for days while
+// answering every other IP: from 2026-12-09 ~20:00Z each direct query (authenticated too) got the 503 "Temporarily Offline"
+// page, the same query through ScrapingBee answered 200, and the 4-shard sweep answered WAYBACK_CDX on 10 of 274 reviews.
+// No local pacing fixes another network's block, so a high-priority Wayback index query the limiter refuses (refusal,
+// shared backoff or a queue too long for the review) is asked once through the proxy (1 credit, no JS), under a shared
+// daily cap. The low-priority prefix lane never uses it (its 6,500-query backlog would eat the cap).
+const PROXY_DAILY_CAP_DEFAULT = 1500;
+/** The proxy lane's daily request cap (ARCHIVE_PROXY_DAILY_CAP; 0 turns the lane off). Pure. */
+function proxyDailyCap(env = process.env) {
+  const raw = env.ARCHIVE_PROXY_DAILY_CAP;
+  const n = Number(raw);
+  return raw !== undefined && raw !== '' && Number.isFinite(n) && n >= 0 ? Math.floor(n) : PROXY_DAILY_CAP_DEFAULT;
+}
+/** True when the proxy lane may carry this query: a Wayback exact index lookup (never a matchType=prefix scan), a driver's
+ * high-priority call (the prefix lane runs 'low' or 'normal'), lane on. Pure. */
+function proxyLaneApplies(url, { priority = 'high', env = process.env } = {}) {
+  if (priority !== 'high' || proxyDailyCap(env) <= 0) return false;
+  if (governedHost(url) !== WAYBACK) return false;
+  const u = String(url);
+  return /\/cdx\/search\/cdx|\/wayback\/available/.test(u) && !/[?&]matchType=prefix(?:&|$)/.test(u);
+}
+/** Take one request from the lane's shared daily budget (<dir>/<host>.proxy.json {day, used}). Resolves {ok, used, cap}. */
+async function takeProxyBudget(host, { now = Date.now, dir = stateDir(), env = process.env } = {}) {
+  const cap = proxyDailyCap(env);
+  if (cap <= 0) return { ok: false, used: 0, cap };
+  return withState(`${host}.proxy`, (s) => {
+    const day = new Date(now()).toISOString().slice(0, 10);
+    const used = s.day === day ? (s.used || 0) : 0;
+    if (used >= cap) return [null, { ok: false, used, cap }];
+    return [{ day, used: used + 1 }, { ok: true, used: used + 1, cap }];
+  }, { dir, now });
+}
+/**
+ * Ask a Wayback index url through the proxy. fetchViaProxy = scraper.js fetchWithScrapingBee (its own credit guards
+ * still apply). Resolves the body text; throws (kind 'proxy_unavailable', carrying .direct = the direct error) when the
+ * lane is capped, the proxy skips, or it answers nothing, so the caller keeps the direct failure's meaning.
+ */
+async function proxyIndexFetch(url, directErr, { fetchViaProxy, now = Date.now, dir = stateDir(), env = process.env } = {}) {
+  const fail = (why) => { const e = new Error(`proxy_unavailable: ${why}; direct: ${directErr && directErr.message}`); e.kind = 'proxy_unavailable'; e.direct = directErr; return e; };
+  if (typeof fetchViaProxy !== 'function') throw fail('no proxy');
+  const b = await takeProxyBudget(WAYBACK, { now, dir, env }).catch(() => ({ ok: false, used: -1, cap: -1 }));
+  if (!b.ok) throw fail(`daily cap ${b.used}/${b.cap}`);
+  let skipped = null;
+  const got = await fetchViaProxy(url, { renderJs: false, fallbackFrom: 'wayback-index-proxy', onSkip: (w) => { skipped = w; } });
+  if (skipped) throw fail(`proxy skipped (${skipped})`);
+  if (!got || typeof got.content !== 'string' || got.status === 404) throw fail('proxy returned nothing');
+  try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host: WAYBACK, reason: 'proxy_lane', proxyUsed: b.used, cap: b.cap, pid: process.pid }) + '\n'); } catch { /* best effort */ }
+  return got.content;
+}
+
+module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, takeProxyBudget, proxyIndexFetch };
