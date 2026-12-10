@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9122",
   "planId": "f3429c9b-f85a-4238-9c58-088d69fedaa8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-10T22:25:12.088Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,14 @@
         "args": "--show=sophies-surprise-christmas-party-off-west-end-2026 --url=https://www.travelwithpau.com/sophies-surprise-christmas-party-review/ --outlet=travelwithpau --critic=\"Pau Durbano\" --publish-date=2026-11-16"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-10T22:56:46.394Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
