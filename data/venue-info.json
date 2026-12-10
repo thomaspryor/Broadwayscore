@@ -4738,12 +4738,14 @@
       "fields": {
         "address": "1395 Lexington Avenue, New York, NY 10128",
         "website": "https://www.92ny.org/",
-        "operator": "The 92nd Street Y, New York"
+        "operator": "The 92nd Street Y, New York",
+        "capacity": 248
       },
       "how": {
         "address": "gemini+openai",
         "website": "gemini+openai",
-        "operator": "gemini+openai"
+        "operator": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "lat": 40.783044,
       "lng": -73.952766,
@@ -4752,7 +4754,8 @@
         "https://en.wikipedia.org/wiki/92nd_Street_Y",
         "https://www.92ny.org/",
         "https://www.92ny.org/getmedia/cf69e940-7989-4fdd-afb8-67d52ad7032b/bh_seatingchart.pdf?ext=.pdf",
-        "https://www.beyerblinderbelle.com/about/news/read/2023/03/92ny-reopens-buttenwieser-hall-at-the-arnhold-center/"
+        "https://www.beyerblinderbelle.com/about/news/read/2023/03/92ny-reopens-buttenwieser-hall-at-the-arnhold-center/",
+        "https://evergreene.com/projects/buttenwieser-hall-92ny/"
       ],
       "researchedAt": "2026-11-23T00:58:09.748Z",
       "_disagreements": [
@@ -4825,12 +4828,14 @@
       "fields": {
         "address": "466 Grand Street, New York, NY 10002",
         "website": "https://www.abronsartscenter.org/",
-        "operator": "Henry Street Settlement"
+        "operator": "Henry Street Settlement",
+        "capacity": 300
       },
       "how": {
         "address": "gemini+openai",
         "website": "gemini+openai",
-        "operator": "gemini+openai"
+        "operator": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "lat": 40.715245,
       "lng": -73.983741,
@@ -4840,7 +4845,13 @@
         "https://en.wikipedia.org/wiki/Henry_Street_Settlement",
         "https://www.naatco.org/show/isabel",
         "https://www.henrystreet.org/contact/space-rental/",
-        "https://www.abronsartscenter.org/about/history/"
+        "https://www.abronsartscenter.org/about/history/",
+        "https://www.abronsartscenter.org/",
+        "https://en.wikipedia.org/wiki/Off-Broadway",
+        "https://www.nyc-arts.org/organizations/abrons-arts-center",
+        "https://www.abronsartscenter.org/about/",
+        "https://www.abronsartscenter.org/about/contact",
+        "https://www.abronsartscenter.org/about/history"
       ],
       "researchedAt": "2026-11-23T01:06:25.813Z",
       "_disagreements": [
@@ -5369,13 +5380,15 @@
         "address": "651 Fulton St, Brooklyn, NY 11217",
         "website": "https://www.bam.org/",
         "yearOpened": 1904,
-        "operator": "Brooklyn Academy of Music"
+        "operator": "Brooklyn Academy of Music",
+        "capacity": 837
       },
       "how": {
         "address": "gemini+openai",
         "website": "gemini+openai",
         "yearOpened": "gemini+openai",
-        "operator": "gemini+openai"
+        "operator": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "lat": 40.686783,
       "lng": -73.975823,
@@ -5385,7 +5398,8 @@
         "https://www.bam.org/rentals/harvey-theater",
         "https://www.bam.org/visit",
         "https://www.bam.org/about/history/bam-hamm-archives/bam-buildings",
-        "https://www.bam.org/theater/2026/la-distance"
+        "https://www.bam.org/theater/2026/la-distance",
+        "https://www.bam.org/hamlet"
       ],
       "researchedAt": "2026-11-23T01:00:19.506Z",
       "_disagreements": [
@@ -5875,12 +5889,14 @@
       "fields": {
         "website": "https://www.publictheater.org/",
         "yearOpened": 1962,
-        "operator": "The Public Theater"
+        "operator": "The Public Theater",
+        "capacity": 1800
       },
       "how": {
         "website": "gemini+openai",
         "yearOpened": "gemini+openai",
-        "operator": "gemini+openai"
+        "operator": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "sources": [
         "https://en.wikipedia.org/wiki/Delacorte_Theater",
@@ -5888,7 +5904,9 @@
         "https://ww.publictheater.org/plan-your-visit/contact-us/",
         "https://publictheater.org/plan-your-visit/directions/",
         "https://www.centralparknyc.org/locations/delacorte-theater",
-        "https://kotobuki-seating-international.reportablenews.com/pr/kotobuki-seating-international-brings-comfort-and-accessibility-to-the-revitalized-delacorte-theater-in-central-park"
+        "https://kotobuki-seating-international.reportablenews.com/pr/kotobuki-seating-international-brings-comfort-and-accessibility-to-the-revitalized-delacorte-theater-in-central-park",
+        "https://publictheater.org/media/s1teartf/know-before-you-guide-to-the-delacorte-2025.pdf",
+        "https://www.tdf.org/theaters/848/delacorte-theater/"
       ],
       "researchedAt": "2026-11-23T01:05:09.093Z",
       "_disagreements": [
@@ -5977,12 +5995,14 @@
       "fields": {
         "address": "85 Avenue A, New York, NY 10009",
         "website": "https://dromnyc.com/",
-        "yearOpened": 2007
+        "yearOpened": 2007,
+        "capacity": 150
       },
       "how": {
         "address": "gemini+openai",
         "website": "gemini+openai",
-        "yearOpened": "gemini+openai"
+        "yearOpened": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "lat": 40.725327,
       "lng": -73.984447,
@@ -5992,7 +6012,11 @@
         "https://www.ticketweb.com/venue/drom-new-york-ny/215805",
         "https://dromnyc.com/about/",
         "https://www.venuescanner.com/us/venues/new-york/manhattan/book/drom-nyc/private-event",
-        "https://www.schtickapole.com/events-1/"
+        "https://www.schtickapole.com/events-1/",
+        "https://dromnyc.com",
+        "https://independentvenueweek.com",
+        "https://www.todaytix.com",
+        "https://directory.bizbash.com/venue/drom-nyc/"
       ],
       "researchedAt": "2026-11-23T01:01:46.315Z",
       "_disagreements": [
@@ -6514,13 +6538,15 @@
         "address": "132 West 22nd Street, New York, NY 10011",
         "website": "https://irishrep.org/",
         "yearOpened": 1995,
-        "operator": "Irish Repertory Theatre Company Inc"
+        "operator": "Irish Repertory Theatre Company Inc",
+        "capacity": 148
       },
       "how": {
         "address": "gemini+openai",
         "website": "gemini+openai",
         "yearOpened": "gemini+openai",
-        "operator": "gemini+openai"
+        "operator": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "lat": 40.742619,
       "lng": -73.994763,
@@ -6530,7 +6556,12 @@
         "https://irishrep.org/",
         "https://www.tdf.org/theaters/880/irish-repertory-theatre/",
         "https://www.nyc.gov/site/ddc/about/press-releases/2016/pr-081916-irish-rep-theatre.page",
-        "https://apps.irs.gov/pub/epostcard/cor/133531713_202307_990_2024042322369691.pdf"
+        "https://apps.irs.gov/pub/epostcard/cor/133531713_202307_990_2024042322369691.pdf",
+        "https://www.nyc-arts.org/organizations/irish-repertory-theatre",
+        "https://www.tdf.org/show-finder/irish-repertory-theatre/",
+        "https://www.nyc.gov/html/ddc/html/pr2016/pr-08-19-16.shtml",
+        "https://irishrep.org",
+        "https://irishrep.org/about-us"
       ],
       "researchedAt": "2026-11-23T00:56:53.670Z",
       "_disagreements": [
@@ -7043,10 +7074,12 @@
     "off-broadway/manhattan-movement-arts-center": {
       "name": "Manhattan Movement & Arts Center",
       "fields": {
-        "address": "248 West 60th Street, New York, NY 10023"
+        "address": "248 West 60th Street, New York, NY 10023",
+        "capacity": 199
       },
       "how": {
-        "address": "gemini+openai"
+        "address": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "lat": 40.771836,
       "lng": -73.989475,
@@ -7055,7 +7088,9 @@
         "https://www.stagebuddy.com/venue/manhattan-movement-arts-center",
         "https://www.mmac-theater.com/about",
         "https://www.manhattanmovement.com/contact",
-        "https://hungrycaterpillarshow.com/nyc/mmac-tickets.php"
+        "https://hungrycaterpillarshow.com/nyc/mmac-tickets.php",
+        "https://www.mmac-theater.com/",
+        "https://www.manhattanmovement.com/history"
       ],
       "researchedAt": "2026-11-23T01:07:37.359Z",
       "_disagreements": [
@@ -7772,13 +7807,15 @@
         "address": "566 LaGuardia Place, New York, NY 10012",
         "website": "https://nyuskirball.org/",
         "yearOpened": 2003,
-        "operator": "New York University"
+        "operator": "New York University",
+        "capacity": 853
       },
       "how": {
         "address": "gemini+openai",
         "website": "gemini+openai",
         "yearOpened": "gemini+openai",
-        "operator": "gemini+openai"
+        "operator": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "lat": 40.729826,
       "lng": -73.997731,
@@ -7788,7 +7825,10 @@
         "https://nyuskirball.org/about/",
         "https://nyuskirball.org/about/venue-rental/",
         "https://nyuskirball.org/performance/kramer-fauci/",
-        "https://meet.nyu.edu/life/performing-arts-spaces-at-our-new-york-city-campus/"
+        "https://meet.nyu.edu/life/performing-arts-spaces-at-our-new-york-city-campus/",
+        "https://nyuskirball.org",
+        "https://nyuskirball.org/about/contact/",
+        "https://nyuskirball.org/about/faqs/"
       ],
       "researchedAt": "2026-11-23T01:07:16.336Z",
       "_disagreements": [
@@ -8407,13 +8447,15 @@
         "address": "425 Lafayette Street, New York, NY 10003",
         "website": "https://www.publictheater.org/",
         "yearOpened": 1967,
-        "operator": "The Public Theater"
+        "operator": "The Public Theater",
+        "capacity": 275
       },
       "how": {
         "address": "gemini+openai",
         "website": "gemini+openai",
         "yearOpened": "gemini+openai",
-        "operator": "gemini+openai"
+        "operator": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "lat": 40.728929,
       "lng": -73.991805,
@@ -8423,7 +8465,11 @@
         "https://publictheater.org/media/uzgbwlez/barbaralee-theater-announcement-press-release-final-web.pdf",
         "https://publictheater.org/plan-your-visit/accessibility-pages/venue-accessibility/",
         "https://publictheater.org/",
-        "https://www.americantheatre.org/2017/10/17/flow-it-show-it-50-years-of-hair/"
+        "https://www.americantheatre.org/2017/10/17/flow-it-show-it-50-years-of-hair/",
+        "https://www.theatreinnewyork.com/theatre/anspacher-theater",
+        "https://www.broadwayworld.com/off-broadway/theatre/Public-Theater-Anspacher-Theater-3814",
+        "https://publictheater.org/plan-your-visit/directions/",
+        "https://www.offbroadwayalliance.com/off-broadway-producers-resource-directory/theaters/"
       ],
       "researchedAt": "2026-11-23T01:05:32.589Z",
       "_disagreements": [
@@ -9432,12 +9478,14 @@
       "fields": {
         "address": "259 West 30th Street, New York, NY 10001",
         "website": "https://www.urbanstages.org/",
-        "operator": "Urban Stages"
+        "operator": "Urban Stages",
+        "capacity": 74
       },
       "how": {
         "address": "gemini+openai",
         "website": "gemini+openai",
-        "operator": "gemini+openai"
+        "operator": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "lat": 40.749655,
       "lng": -73.994435,
@@ -9447,7 +9495,11 @@
         "https://www.broadwayworld.com",
         "https://www.urbanstages.org/urbanstages-new-pages",
         "https://www.timeout.com/newyork/theater/30th-street-theater",
-        "https://www.offoffonline.com/offoffonline/2026/4/1/bent-through-glass"
+        "https://www.offoffonline.com/offoffonline/2026/4/1/bent-through-glass",
+        "https://www.urbanstages.org/mission-and-programs",
+        "https://www.urbanstages.org/",
+        "https://www.tdf.org/theaters/976/urban-stages--30th-street-theater/",
+        "https://www.broadwayworld.com/theatre/urban-stages"
       ],
       "researchedAt": "2026-11-23T01:07:36.950Z",
       "_disagreements": [
@@ -10400,13 +10452,15 @@
         "address": "425 Lafayette Street, New York, NY 10003",
         "website": "https://www.publictheater.org/",
         "yearOpened": 1967,
-        "operator": "The Public Theater"
+        "operator": "The Public Theater",
+        "capacity": 275
       },
       "how": {
         "address": "gemini+openai",
         "website": "gemini+openai",
         "yearOpened": "gemini+openai",
-        "operator": "gemini+openai"
+        "operator": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "lat": 40.728929,
       "lng": -73.991805,
@@ -10416,7 +10470,11 @@
         "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEOhkEH2_Ts6DKYeRMy_XMMfeaFhxIx0Ax41seBx6t3MkQv0Di5jEViZJjKG0M1bnDVP1F9gt6KAKiopTLPu35wo7ndAS_bnHlO8SoWzltU1v_Y900pPDCOqcZTdQLnxTVtrc6xTpw=",
         "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFoIlf6vhVkR5pqsWaHvmgKY-4h0mXkrqNa-EVBE5Gtyq_mmBmG9sVhbceObvPE8eES89L0gL3-7gjQtC9oo5m-zFdXRW8-HzqZ8P_X3F9q4_jk3vJO4IY3RS4NqcS4tr6CKVkl-D7C96xIbDUZyb8pUTrcDmI5nvmgaKLHXkQp7OTa75Vk9yikOMog6MLcQX3R5JWXPUuiyDbQoWpFoSFtbjniKQxoFFqZD9UxVT-SUM5bfOVCmBfljWwPrWtpUuJRF9J11n4=",
         "https://publictheater.org/media/uzgbwlez/barbaralee-theater-announcement-press-release-final-web.pdf",
-        "https://publictheater.org/plan-your-visit/directions/"
+        "https://publictheater.org/plan-your-visit/directions/",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGmMJTMsFVFjlJi2ZD0Vg9WH53f0E4HSaQCW6jQ03LCBsHQ2A5RF28emWBWVI-5d_kalbnAA39TqemThcYBhg45ZHEZRcEeGuJndHB1fEgLRZE40kFdoKZkiXSVyRlfefOVqaLPsQbqCo8tPMXlVhrR8CY=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGwE6QYTVwWQib80poQPB_uHlb464xtO9BYxSqsGESOVw8dH7IiZVqR2slUD3AZkow00Afb0hG6uzHknhCR9tg-zOeTmBuS6nAFhKZe25POoqZ_f7JSRkKTNBZrDBNSVxKzzZ2nmjLvfDPswE4WKgN_O5jKc9_vXzqyzRp-hzMoFf_6dbCJ2K7iW5wSrj4fC4hZEgPdlV2nDvZ7PFPLzuZbdHLH6TYrUHohN5OBSrfisHKZek2zr1esYa0s9m_HcQYBejQoZO8=",
+        "https://publictheater.org/plan-your-visit/accessibility-pages/venue-accessibility/",
+        "https://theatricalindex.com/theatre/view/id/322/Public%20-%20Anspacher"
       ],
       "researchedAt": "2026-11-23T01:01:28.670Z",
       "_disagreements": [
@@ -11508,12 +11566,14 @@
       "fields": {
         "address": "108 East 15th Street, New York, NY 10003",
         "website": "https://www.vineyardtheatre.org/",
-        "operator": "Vineyard Theatre and Workshop Center Inc"
+        "operator": "Vineyard Theatre and Workshop Center Inc",
+        "capacity": 132
       },
       "how": {
         "address": "gemini+openai",
         "website": "gemini+openai",
-        "operator": "gemini+openai"
+        "operator": "gemini+openai",
+        "capacity": "gemini+openai"
       },
       "lat": 40.734803,
       "lng": -73.988918,
@@ -11523,7 +11583,10 @@
         "https://vineyardtheatre.org/visit/",
         "https://vineyardtheatre.org/about/",
         "https://vineyardtheatre.org/wp-content/uploads/2019/07/Vineyard-Theatre_Capital-Project-Management-Consultant_July-2019_final.pdf",
-        "https://vineyardtheatre.org/wp-content/uploads/2019/09/FY18-Form-990.pdf"
+        "https://vineyardtheatre.org/wp-content/uploads/2019/09/FY18-Form-990.pdf",
+        "https://vineyardtheatre.org/",
+        "https://apps.vineyardtheatre.org/rent-the-dimson/",
+        "https://apps.vineyardtheatre.org/about/"
       ],
       "researchedAt": "2026-11-23T00:57:48.234Z",
       "_disagreements": [
