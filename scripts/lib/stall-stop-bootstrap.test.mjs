@@ -162,6 +162,29 @@ test('turn identity preserves changed closings, retries, transcript growth, sess
   assert.equal(call({ session_id: '' }), 'CHECK');
 });
 
+test('BRO-9136: turn dedup works without sha256sum (macOS) and without any sha hasher', () => {
+  const helper = path.join(REPO, 'scripts/lib/stall-stop-runner.sh');
+  const which = (c) => spawnSync('bash', ['-c', `command -v ${c}`], { encoding: 'utf8' }).stdout.trim();
+  for (const hide of [['sha256sum'], ['sha256sum', 'shasum']]) {
+    const dir = tmp('bsc-nohash-'); const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
+    for (const c of ['jq', 'wc', 'mkdir', 'cat', 'cmp', 'tr', 'cksum', 'shasum', 'perl', 'sha256sum']) {
+      const p = which(c); if (p && !hide.includes(c)) fs.symlinkSync(p, path.join(bin, c));
+    }
+    const transcript = path.join(dir, 'session.jsonl');
+    fs.writeFileSync(transcript, JSON.stringify(lines[0]) + '\n');
+    const input = JSON.stringify({ hook_event_name: 'Stop', session_id: 'mac', transcript_path: transcript, last_assistant_message: CLOSING, stop_hook_active: false });
+    const call = () => {
+      const r = spawnSyncStdinFile('/bin/bash', ['-c', 'hook=verify-edits.sh; input=$(cat); source "$1"; echo CHECK', 'probe', helper], {
+        input, encoding: 'utf8', env: { PATH: bin, TMPDIR: dir, VE_ONLY_CODES: 'CHILDSTALL' }, timeout: 10000,
+      });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout.trim();
+    };
+    assert.equal(call(), 'CHECK', `first stop must be checked (hidden: ${hide})`);
+    assert.equal(call(), '', `the same turn must be deduped (hidden: ${hide})`);
+  }
+});
+
 test('e2e from an app-repo cwd: the BRO-6854 stop (child, KEEP OPEN, nothing running) is blocked', () => {
   const r = stopThroughApp(CLOSING);
   assert.equal(r.status, 2, r.stderr + r.stdout);

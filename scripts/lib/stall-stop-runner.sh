@@ -17,10 +17,16 @@ fi
 if [ "$hook" = verify-edits.sh ] && [ -n "${VE_ONLY_CODES:-}" ]; then
   identity=$(printf '%s' "$input" | jq -cer 'select(.hook_event_name == "Stop" and (.session_id | type == "string" and length > 0) and (.transcript_path | type == "string" and length > 0)) | [.session_id, .transcript_path, (.last_assistant_message // ""), (.stop_hook_active // false)]' 2>/dev/null)
   transcript=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/null)
-  if [ -n "$identity" ] && [ -f "$transcript" ] && command -v sha256sum >/dev/null 2>&1; then
+  # BRO-9136: macOS has no sha256sum (only shasum), and requiring it silently
+  # disabled the dedup on the Mac. Use whichever hasher exists; cksum is POSIX.
+  if command -v sha256sum >/dev/null 2>&1; then stall_hash() { sha256sum; }
+  elif command -v shasum >/dev/null 2>&1; then stall_hash() { shasum -a 256; }
+  else stall_hash() { cksum | tr ' ' '-'; }
+  fi
+  if [ -n "$identity" ] && [ -f "$transcript" ]; then
     size=$(wc -c < "$transcript" 2>/dev/null)
     if [ -n "$size" ]; then
-      digest=$(printf '%s\n' "$identity" "$size" "$VE_ONLY_CODES" | sha256sum)
+      digest=$(printf '%s\n' "$identity" "$size" "$VE_ONLY_CODES" | stall_hash)
       lock="${TMPDIR:-/tmp}/bsc-stall-${UID}-${digest%% *}"
       # Atomic even when both hooks start together. An unavailable temp dir
       # must not bypass the gate. Locks live only for this container/turn.
