@@ -46,6 +46,9 @@ node scripts/build-actor-slugs-manifest.js
 # /cast/[slug] profile pages). Without this, every /cast/[slug] 404s because
 # next.config.js excludes data/cast/** from the serverless bundle.
 node scripts/build-cast-manifest.js
+# App person pages: /cast + /creative profiles as small bucketed files
+# (gitignored, served at /data/people/, BRO-9111). Needs the cast manifest above.
+node scripts/generate-people-mobile.js
 # Coverage-floor snapshot — data/audit/** is excluded from the server
 # functions, so pages re-rendered at runtime read this slim copy of the
 # floor's verdicts/stamps/acks instead (BRO-5811; traced via next.config.js).

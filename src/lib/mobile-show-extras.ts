@@ -6,7 +6,7 @@
 // Inputs match page.tsx's baseline render (show-render.ts baselineRender):
 // the build's ComputedShow, consensus and audience buzz for this show.
 
-import { getShowById } from './data-core';
+import { getShowById, getOtherProductions } from './data-core';
 import { getCriticConsensus } from './data-consensus';
 import { getAudienceBuzz } from './data-audience';
 import { getLotteryRush } from './data-lottery';
@@ -15,6 +15,10 @@ import { getCastChanges } from './data-cast';
 import { computeShowTBD } from './show-score-tbd';
 import { getShowFAQs, getShowFAQExtras } from './seo';
 import { castEventDateParts, castEventLabel, castHistoryDateText, castShownRole, castUpdatesForDisplay } from './cast-updates-display';
+import { hasEnoughReviews } from '@/config/score-buckets';
+import { scoreGateArg } from '@/config/scoring';
+import { versionedImagePath } from '../../scripts/lib/versioned-image-path';
+import { getComparisonsForShow } from '@/config/comparisons';
 
 /** `fq`: the show page's FAQ, one {q, a} per question (ShowFAQSection). */
 export function mobileShowFAQs(showId: string): { q: string; a: string }[] {
@@ -78,4 +82,46 @@ export function mobileCastUpdates(showId: string, showStatus: string): { up?: Mo
     });
   }
   return out;
+}
+
+/**
+ * `op`: "Other Productions of <title>" (getOtherProductions), tours included.
+ * Each row has the app list's own row shape (MobileShow), so the app renders a
+ * production it has no list row for (a tour) with its usual poster card.
+ */
+export interface MobileProductionRow {
+  id: string; t: string; s: string; v: string; st: string; ty?: string; cat?: string;
+  od?: string; cd?: string; img?: { th?: string; po?: string };
+  cs?: number; cr?: { s: number; rc: number; l: string; t1: number; t2: number; q: 0 | 1 };
+}
+
+export function mobileOtherProductions(showId: string): MobileProductionRow[] {
+  const show = getShowById(showId);
+  if (!show) return [];
+  return getOtherProductions(show).map(s => {
+    const row: MobileProductionRow = { id: s.id, t: s.title, s: s.slug, v: s.venue || '', st: s.status };
+    if (s.type) row.ty = s.type;
+    if (s.category && s.category !== 'broadway') row.cat = s.category;
+    if (s.openingDate) row.od = s.openingDate;
+    if (s.closingDate) row.cd = s.closingDate;
+    const img: { th?: string; po?: string } = {};
+    if (s.images?.thumbnail) img.th = versionedImagePath(s.images.thumbnail);
+    if (s.images?.poster) img.po = versionedImagePath(s.images.poster);
+    if (img.th || img.po) row.img = img;
+    const c = s.criticScore;
+    if (c) {
+      const q = hasEnoughReviews(c.reviewCount, s.category, (c.tier1Count || 0) + (c.tier2Count || 0), scoreGateArg(s));
+      row.cs = c.score;
+      row.cr = { s: c.score, rc: c.reviewCount, l: c.label, t1: c.tier1Count || 0, t2: c.tier2Count || 0, q: q ? 1 : 0 };
+    }
+    return row;
+  });
+}
+
+/** `cmp`: the page-bottom "Compare: vs X" links (first six), `o` = the label after "vs". */
+export function mobileComparisons(showSlug: string): { s: string; o: string }[] {
+  return getComparisonsForShow(showSlug).slice(0, 6).map(c => ({
+    s: c.slug,
+    o: c.otherSlug.replace(/-\d{4}$/, '').replace(/-/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase()),
+  }));
 }

@@ -87,7 +87,7 @@ import { isShowIndexable } from '@/lib/seo-indexability';
 // Group A: personalized, auth-dependent, client-only (see ShowPageUserButtons).
 import { ShowPageWatchlistButton, ShowPageAddToListButton } from '@/components/user/ShowPageUserButtons';
 import { isPreOpeningStatus } from '@/lib/pre-opening';
-import { getCreditSentences } from '@/lib/show-credits';
+import { getCreditSentences, getCreativePrincipals } from '@/lib/show-credits';
 
 export const revalidate = 86400;
 
@@ -518,10 +518,8 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
   // A hidden London id (ABBA Arena) has no /west-end/theater page: render the venue as text, not a 404 link (BRO-5970).
   const londonVenueHidden = HIDDEN_LONDON_IDS.has(show.id);
   const venueSlug = show.venue ? slugify(foldVenueName(show.venue)) : null;
-  const PRINCIPAL_ROLES = /^(director|co-director|book|music|lyrics|playwright|composer|lyricist|book writer|co-writer|author|translator|adaptation|english lyrics)/i;
   const creativePrincipals = featureFlags.creativePages && show.creativeTeam
-    ? show.creativeTeam
-        .filter(m => PRINCIPAL_ROLES.test(m.role))
+    ? getCreativePrincipals(show.creativeTeam)
         .map(m => ({ name: m.name, role: m.role, link: getCreativeLink(m.name, m.role) }))
     : [];
 
