@@ -1,33 +1,67 @@
 {
   "processed": [
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/harry-theatre-life--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonlivinglarge--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/north-west-end--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/thestage--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--brian-penn.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json"
+    "jack-and-the-beanstalk-off-west-end-2026/timeout-london--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/londontheatre1--unknown.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "much-ado-about-nothing-2026/npr--unknown.json",
+    "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json"
   ],
-  "failed": [],
+  "failed": [
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/harry-theatre-life--unknown.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonlivinglarge--unknown.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/north-west-end--unknown.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/thestage--unknown.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--brian-penn.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json"
+      "jack-and-the-beanstalk-off-west-end-2026/timeout-london--unknown.json",
+      "jack-and-the-beanstalk-off-west-end-2026/londontheatre1--unknown.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+      "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json"
+    ],
     "scrapingbee": [],
-    "brightdata": [],
-    "archiveToday": [],
-    "archive": []
+    "brightdata": [
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json"
+    ],
+    "archiveToday": [
+      "data/review-texts/divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "data/review-texts/the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "data/review-texts/the-conversation-off-broadway-2026/the-recs--unknown.json"
+    ],
+    "archive": [
+      "much-ado-about-nothing-2026/npr--unknown.json"
+    ]
   },
-  "startTime": "2026-12-10T15:25:28.046Z",
-  "lastProcessed": "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
-  "log": []
+  "startTime": "2026-12-10T15:21:28.766Z",
+  "lastProcessed": "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+  "log": [
+    {
+      "t": "2026-12-10T15:29:50.414Z",
+      "event": "bb-session",
+      "session": "905a5c93",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
