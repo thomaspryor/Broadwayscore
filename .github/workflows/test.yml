@@ -1805,6 +1805,8 @@ on:
       # gold-lists, digest) are listed so an edit re-checks parity against the gate.
       - 'scripts/enrich-west-end-dates.js'
       - 'scripts/generate-mobile-show-details.js'
+      - 'scripts/generate-critics-mobile.js' # BRO-9116: tests/unit/mobile-critics.test.ts + help-flag guard
+      - 'scripts/check-mobile-critic-links.js' # BRO-9116: tests/unit/mobile-critics.test.ts (findDanglingLinks) + help-flag guard
       - 'scripts/compute-gold-lists.js'
       - 'scripts/send-opening-digest.js'
       - 'scripts/send-reddit-post-email.js' # BRO-7075: named by tests/unit/email-type-floor.test.mjs
