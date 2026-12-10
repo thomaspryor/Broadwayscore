@@ -23,6 +23,7 @@ import { FIZZLE_MIN_RETURNED_PCT, isLossDesignation } from '../../scripts/lib/co
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { getSeason } from '@/lib/commercial-metrics';
 import { pickRegionalShelf } from '@/lib/regional-shelf';
+import { tonySeasonForCeremonyYear } from '@/lib/tony-cutoffs';
 
 // Context object passed to dataFilter/customSort — avoids importing heavy data modules here
 export interface BrowseFilterContext {
@@ -137,6 +138,29 @@ export function isAnnouncedCurrent(show: ComputedShow): boolean {
 // which local getters read as Dec 31 west of UTC (BRO-5848).
 function openedInYear(show: ComputedShow, year: number): boolean {
   return !!show.openingDate && Number(show.openingDate.slice(0, 4)) === year;
+}
+
+// "All the shows that opened in YEAR" pages must keep the ones that have since
+// closed (BRO-9116: new-broadway-shows-2025 filtered status === 'open' and fell
+// to 4 of the year's 35 openings once the year was over). A show has opened when
+// it is running or closed; a run that closed before its opening night (shut in
+// previews) never opened.
+function openedAndInYear(show: ComputedShow, year: number): boolean {
+  if (!openedInYear(show, year)) return false;
+  if (show.status !== 'open' && show.status !== 'closed') return false;
+  return !(show.closingDate && show.openingDate && show.closingDate < show.openingDate);
+}
+
+// Tony nominee (or winner) at the ceremony held in `ceremonyYear`, read from
+// data/awards.json, the same data behind /tony-awards (getAwardWinnerSets counts
+// a nominee the same way). awards.json records the season ("2024-25"), so the
+// ceremony year maps through tony-cutoffs. BRO-9116: tony-nominated-2025 used
+// to require a 'tony-nominated-2025' show tag that no show carries, so it listed 0.
+function isTonyNomineeForCeremony(awards: ShowAwards | undefined, ceremonyYear: number): boolean {
+  const tony = awards?.tony;
+  const season = tonySeasonForCeremonyYear(ceremonyYear)?.label;
+  if (!tony || !season || tony.season !== season) return false;
+  return (tony.nominations ?? 0) > 0 || (tony.wins?.length ?? 0) > 0;
 }
 
 // Broadway season (Jul-Jun) from opening date: the same helper the
@@ -440,10 +464,8 @@ export const BROWSE_PAGES: Record<string, BrowsePageConfig> = {
     h1: 'New Broadway Shows in 2025',
     metaTitle: 'New Broadway Shows in 2025',
     metaDescription: 'All the new Broadway shows that opened in 2025. Fresh productions, world premieres, and exciting new musicals and plays on the Great White Way.',
-    intro: 'Discover all the exciting new productions that opened on Broadway in 2025. From world premieres to highly anticipated transfers, these fresh shows are bringing new stories, new music, and new experiences to the Great White Way. Whether you\'re looking for the next big musical or an acclaimed new play, this is where you\'ll find Broadway\'s newest offerings. Many of these shows are still building buzz, making now the perfect time to see them before they become the next must-see hits.',
-    filter: (show) => {
-      return show.status === 'open' && openedInYear(show, 2025);
-    },
+    intro: 'Every production that opened on Broadway in 2025, from world premieres to highly anticipated transfers and revivals, each with its CriticScore. The list covers the whole year, so it includes shows that have since closed alongside the ones still running. Use it to see how each of the year\'s openings fared with critics, or to find the 2025 shows you can still catch.',
+    filter: (show) => openedAndInYear(show, 2025),
     sort: 'opening-date',
     relatedPages: ['2024-2025-broadway-season', 'best-broadway-show-right-now', 'broadway-shows-closing-soon', 'tony-nominated-2025'],
   },
@@ -599,11 +621,7 @@ export const BROWSE_PAGES: Record<string, BrowsePageConfig> = {
     metaTitle: '2025 Tony Award Nominees on Broadway',
     metaDescription: 'See the 2025 Tony Award nominated shows still running on Broadway. Catch these celebrated productions before they close.',
     intro: 'The 2025 Tony Award nominees represent the best of the recent Broadway season. While some nominees have since closed, these shows are still running, giving you the chance to see the productions that captured the attention of Tony voters. Whether they took home the top prizes or were recognized with nominations, these shows offer exceptional theatrical experiences that have been celebrated by industry insiders.',
-    filter: (show) => {
-      if (show.status !== 'open') return false;
-      const tags = show.tags?.map(t => t.toLowerCase()) || [];
-      return tags.includes('tony-nominated-2025');
-    },
+    dataFilter: (show, ctx) => show.status === 'open' && isTonyNomineeForCeremony(ctx.getShowAwards(show.id), 2025),
     sort: 'score',
     relatedPages: ['tony-winners-on-broadway', 'new-broadway-shows-2025', 'best-broadway-show-right-now'],
   },
@@ -820,9 +838,7 @@ export const BROWSE_PAGES: Record<string, BrowsePageConfig> = {
     metaTitle: 'New Broadway Shows Opening in 2026',
     metaDescription: 'All the new Broadway shows opening in 2026. Fresh productions, world premieres, and anticipated transfers hitting the Great White Way this year.',
     intro: 'Discover all the exciting new productions opening on Broadway in 2026. From world premieres to highly anticipated transfers, these fresh shows are bringing new stories, new music, and new experiences to the Great White Way. Whether you\'re looking for the next big musical or an acclaimed new play, this is where you\'ll find Broadway\'s newest offerings.',
-    filter: (show) => {
-      return show.status === 'open' && openedInYear(show, 2026);
-    },
+    filter: (show) => openedAndInYear(show, 2026),
     sort: 'opening-date',
     sectionGroup: (show) => {
       const month = formatShowDate(show.openingDate, { month: 'long' });
@@ -1121,7 +1137,7 @@ export const BROWSE_PAGES: Record<string, BrowsePageConfig> = {
     metaDescription: 'All the new West End shows opening in London in 2026. Fresh productions, transfers, and world premieres hitting the West End this year.',
     intro: 'Discover all the new productions that have opened on the West End in 2026. From world premieres to highly anticipated transfers, these shows are bringing fresh stories and experiences to London\'s theatre district. Whether you\'re looking for the next big musical or an acclaimed new play, this is where you\'ll find the West End\'s newest offerings for the year.',
     filter: (show) => {
-      return show.category === 'west-end' && show.status === 'open' && openedInYear(show, 2026);
+      return show.category === 'west-end' && openedAndInYear(show, 2026);
     },
     sort: 'opening-date',
     source: 'west-end',
