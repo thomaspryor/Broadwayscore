@@ -23,10 +23,8 @@ const GUARD = /approved-fix|approvedFix|canChangeApprovedField|canRecoverReview|
 export const UNGUARDED_BASELINE = new Set(`
 scripts/audit-exclusion-flags.js
 scripts/classify-non-reviews.js
-scripts/fix-non-review-misclassifications.js
 scripts/heal-duplicate-of-direction.js
 scripts/fix-unknown-critics.js
-scripts/clear-stale-roundup-flags.js
 scripts/rebuild-all-reviews.js
 scripts/audit-corpus-contamination.js
 scripts/audit-same-job-breadcrumb-coverage.js
