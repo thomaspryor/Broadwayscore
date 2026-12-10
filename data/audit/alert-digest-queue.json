@@ -577,5 +577,24 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-10T01:37:24.837Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Rebuild Reviews",
+    "title": "Cron's latest run failed (not yet stale): Rebuild Reviews",
+    "description": "Rebuild Reviews: Latest run failed (last success 1h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48453431514",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/48453431514)"
+      }
+    ],
+    "queuedAt": "2026-12-10T02:05:29.271Z"
   }
 ]
