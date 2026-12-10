@@ -1,23 +1,57 @@
 {
   "processed": [
-    "imitation-of-life-off-broadway-2026/adriandimanlig--unknown.json"
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json"
   ],
-  "failed": [],
+  "failed": [
+    "the-conversation-off-broadway-2026/nytimes--new-york-times-games.json",
+    "the-conversation-off-broadway-2026/theconversation--derek-wilding.json",
+    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
+    "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "imitation-of-life-off-broadway-2026/adriandimanlig--unknown.json"
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-10T22:28:30.483Z",
-  "lastProcessed": "imitation-of-life-off-broadway-2026/adriandimanlig--unknown.json",
-  "log": []
+  "startTime": "2026-12-10T23:21:44.094Z",
+  "lastProcessed": "the-conversation-off-broadway-2026/theconversation--noah-d-cohen.json",
+  "log": [
+    {
+      "t": "2026-12-10T23:22:10.036Z",
+      "event": "bb-session",
+      "session": "34fc2430",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-10T23:22:10.741Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-10T23:22:37.178Z",
+      "event": "bb-session",
+      "session": "21c5d325",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
