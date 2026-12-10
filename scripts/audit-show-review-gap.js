@@ -79,6 +79,7 @@ const { classifyFlaggedMiss, shouldReverify, countAutomatedExcludedListed, makeH
 const { getSyndicationPrimaries } = require('./lib/syndication-pairs');
 const { safeWriteReview, invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
 const { ingestFailureReason } = require('./lib/ingest-failure-reason');
+const { clipRedacted } = require('./lib/pii-scan');
 const { partitionUnextractable, updateZeroCharCounts } = require('./lib/gap-unextractable'); // BRO-4765
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -1480,7 +1481,7 @@ async function auditShow(show, opts = {}) {
               ok: true, results: (serpResults || []).length, accepted, error: null,
             });
           } catch (e) {
-            const err = (e.message || '').slice(0, 120);
+            const err = clipRedacted(e.message || '', 120); // BRO-9050: persisted to the public audit file
             queryStatus.push({
               arm: step.arm, query: step.query, page: step.page, geo: step.geo,
               ok: false, results: 0, accepted: 0, error: err,

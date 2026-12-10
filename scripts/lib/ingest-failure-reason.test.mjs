@@ -63,3 +63,25 @@ test('parent timeout keeps the child stderr, not only "spawnSync ETIMEDOUT"', as
   assert.match(reason, /ETIMEDOUT/);
   assert.match(reason, /Paywall detected on thestage\.co\.uk/);
 });
+
+// BRO-9050: a 600-char slice landed inside Scrapingdog's support address
+// ("info@scrapingdog.com" -> "info@scrapingdog.co"), which the PII lint then
+// flagged in data/audit/show-review-gap.json and turned main's test.yml red.
+// Every cut position through the address must leave nothing the lint flags.
+test('clipping never leaves a half email address the committed-PII lint flags', () => {
+  const { scanJsonValue } = require('./pii-scan');
+  const { execErrorDetail } = require('./exec-error-detail');
+  const vendor = 'Scrapingdog HTTP 400: Oops! If the issue continues, feel free to email us at info@scrapingdog.com.';
+  const real = 'contact jane.doe@gmail.com for help';
+  for (const body of [vendor, real]) {
+    const at = body.indexOf('@');
+    for (let pad = INGEST_REASON_MAX - at - 20; pad <= INGEST_REASON_MAX - at + 20; pad++) {
+      const msg = `${'x'.repeat(pad)} ${body}`;
+      const reason = ingestFailureReason(new Error(msg));
+      assert.ok(reason.length <= INGEST_REASON_MAX);
+      assert.deepEqual(scanJsonValue({ reason }), [], `pad=${pad}: ${reason.slice(-40)}`);
+      const short = execErrorDetail(new Error(msg), pad + 1 + at + 5);
+      assert.deepEqual(scanJsonValue({ short }), [], `execErrorDetail pad=${pad}: ${short.slice(-40)}`);
+    }
+  }
+});

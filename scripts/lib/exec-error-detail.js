@@ -12,10 +12,13 @@
 // "Domain collision on timeout.com" (BRO-4956).
 const NOISE_LINE = /^\s*⚠️\s+Domain collision on /;
 
+const { clipRedacted } = require('./pii-scan');
+
 function execErrorDetail(err, maxLen = 200) {
   const raw = String(err && err.message || err).replace(/^Command failed:[^\n]*\n?/, '');
   const detail = raw.split('\n').filter((l) => !NOISE_LINE.test(l)).join('\n').trim() || String(err && err.message || err);
-  return maxLen ? detail.slice(0, maxLen) : detail;
+  // BRO-9050: clipping must not leave a half email address (callers persist this).
+  return maxLen ? clipRedacted(detail, maxLen) : detail;
 }
 
 module.exports = { execErrorDetail };

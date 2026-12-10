@@ -240,6 +240,21 @@ function redactEmails(value) {
   return out + s.slice(cursor);
 }
 
+/**
+ * BRO-9050: clip a diagnostic string (scraper/child-process error text) for a
+ * committed audit file. A plain .slice() can cut a vendor mailbox mid-domain
+ * ("info@scrapingdog.com" -> "info@scrapingdog.co"), which no longer matches
+ * VENDOR_DOMAINS and turns test.yml's PII lint red on main. Real addresses are
+ * redacted first; a trailing address cut by the clip is dropped whole.
+ */
+function clipRedacted(value, maxLen) {
+  const s = redactEmails(value);
+  if (!maxLen || s.length <= maxLen) return s;
+  const cut = s.slice(0, maxLen);
+  const tail = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]*$/.exec(cut);
+  return tail ? cut.slice(0, tail.index).trimEnd() : cut;
+}
+
 function formatPath(pathSegs) {
   return pathSegs.reduce(
     (acc, seg) => (typeof seg === 'number' ? `${acc}[${seg}]` : acc ? `${acc}.${seg}` : String(seg)),
@@ -327,4 +342,4 @@ function redactEmailsDeep(v) {
   return v;
 }
 
-module.exports = { redactEmailsDeep, EMAIL_RE, maskEmail, redactEmails, formatPath, scanJsonValue, scanJsonlValue, isRedactedPlaceholder, firstRealEmail };
+module.exports = { clipRedacted, redactEmailsDeep, EMAIL_RE, maskEmail, redactEmails, formatPath, scanJsonValue, scanJsonlValue, isRedactedPlaceholder, firstRealEmail };

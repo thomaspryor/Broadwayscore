@@ -5,6 +5,7 @@
  * so the audit file could not say why a real review was uncollectable.
  */
 const { execErrorDetail } = require('./exec-error-detail');
+const { clipRedacted } = require('./pii-scan');
 
 const INGEST_REASON_MAX = 600;
 
@@ -16,7 +17,8 @@ function ingestFailureReason(err) {
   const detail = stderr && !base.includes(stderr.split('\n').pop()) && !/\n/.test(base)
     ? `${base} | ${execErrorDetail({ message: stderr }, 0)}`
     : base;
-  return detail.slice(0, INGEST_REASON_MAX);
+  // BRO-9050: never cut an email address mid-domain (written to public audit files).
+  return clipRedacted(detail, INGEST_REASON_MAX);
 }
 
 module.exports = { ingestFailureReason, INGEST_REASON_MAX };
