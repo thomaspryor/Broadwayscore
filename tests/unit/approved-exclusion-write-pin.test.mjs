@@ -4,7 +4,7 @@
 // every in-place write, so a writer that forgets (here: the exact mutation
 // reverify-stale-cv-promoted.js made on present-laughter-2010 and sing-street) cannot
 // undo it. Drives the real write guard over a temp corpus.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
 const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-8953-'));
+after(() => fs.rmSync(ROOT, { recursive: true, force: true }));
 const { safeWriteReview } = require('../../scripts/lib/review-write-guard');
 const { approvedFixBinding } = require('../../scripts/lib/approved-fix-flag');
 const { PINNED_EXCLUSION_FIELDS } = require('../../scripts/lib/approved-fix-writer-guards');
