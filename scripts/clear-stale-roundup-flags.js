@@ -59,6 +59,8 @@ const FORCE_BULK = args.includes('--force-bulk');
 const SHOW_FILTER = (args.find(a => a.startsWith('--show=')) || '').split('=')[1] || '';
 const DIR_OVERRIDE = (args.find(a => a.startsWith('--dir=')) || '').split('=')[1] || '';
 
+const { canChangeApprovedField } = require('./lib/approved-fix-writer-guards');
+
 const REVIEW_TEXTS_DIR = DIR_OVERRIDE || path.join(__dirname, '..', 'data', 'review-texts');
 
 // listShowDirs skips dangling symlinks with a ::warning:: instead of crashing
@@ -82,6 +84,9 @@ for (const name of showDirs) {
     if (data.isRoundupArticle !== true) continue;
     flagged++;
     if (!isLikelyStaleRoundupFlag(data)) continue;
+    // BRO-8953: a raw write bypasses the write guard's approved-exclusion pin,
+    // so this sweep must not clear an approved isRoundupArticle itself.
+    if (!canChangeApprovedField(data, 'isRoundupArticle', null)) continue;
     toClear.push({ filePath, label: `${name}/${f}` });
   }
 }

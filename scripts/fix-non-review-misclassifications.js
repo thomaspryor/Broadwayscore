@@ -186,6 +186,12 @@ for (const showDir of showDirs) {
       signals,
     };
 
+    // BRO-8953: never auto-recover a review a person approved as a non-review.
+    if (!require('./lib/approved-fix-writer-guards').canChangeApprovedField(data, 'isNonReview', null)) {
+      console.log(`  HELD (approved isNonReview): ${entry.file}`);
+      continue;
+    }
+
     if (dryRun) {
       results.fixed.push(entry);
       console.log(`[WOULD FIX] ${entry.file} | ${entry.outlet}/${entry.critic} | score=${score} | confidence=${confidence} | ${signals.join(', ')}`);

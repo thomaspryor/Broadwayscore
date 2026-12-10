@@ -40,6 +40,7 @@ const { verifyContent, resolveCvMarket } = require('./lib/content-verifier');
 const { isLongRunningProduction } = require('./lib/long-runner-registry');
 const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { safeWriteReview } = require('./lib/review-write-guard');
+const { canChangeApprovedField } = require('./lib/approved-fix-writer-guards');
 const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
@@ -315,7 +316,11 @@ async function main() {
         // audit-stale-cv-hash.js runs — while isNonReview stayed true and the
         // review stayed excluded forever, permanently invisible). Gated on high
         // confidence to match isNonReviewDemotedByFreshCV's own bar (review-guards.js).
-        if (plan.clearNonReview) {
+        // BRO-8953: an approved isNonReview=true is a human verdict, same as the
+        // wrongShow/wrongProduction hold above (clearHeldReason, BRO-9093).
+        if (plan.clearNonReview && !canChangeApprovedField(data, 'isNonReview', null)) {
+          console.log('  (approved isNonReview held — not clearing; hash still corrected)');
+        } else if (plan.clearNonReview) {
           data.isNonReview = false;
           // null, not delete — neither field has a CLEAR_BREADCRUMBS entry, so
           // a delete is silently reverted by safeWriteReview's merge-mode

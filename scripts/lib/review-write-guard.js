@@ -3066,6 +3066,25 @@ function safeWriteReview(filePath, newData, options = {}) {
     }
   }
 
+  // BRO-8953: an approved exclusion survives every writer. Three drift cards in
+  // 30 days (BRO-7209/8485/8888) were writers that cleared an approved flag
+  // because each had to opt in to the approval check and did not
+  // (reverify-stale-cv-promoted.js twice). Pin it here, after every step that
+  // can clear a flag, on any in-place write, force or not; a move to a new
+  // path is a re-filing and is left alone. Rules: approved-fix-writer-guards.js.
+  if (newData && fs.existsSync(filePath)) {
+    let disk = null;
+    try { disk = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* unreadable: stamps on the incoming record still count */ }
+    const pinned = require('./approved-fix-writer-guards').pinApprovedExclusions(newData, disk);
+    if (pinned.length) {
+      if (disk && disk.contentTier === 'invalid' && newData.contentTier !== 'invalid') {
+        newData.contentTier = 'invalid';
+        if (disk.contentTierReason) newData.contentTierReason = disk.contentTierReason;
+      }
+      console.warn(`[review-write-guard] ${path.basename(filePath)}: kept approved exclusion ${pinned.map((p) => `${p.field}=true (fix ${p.fixId || '?'}, writer sent ${JSON.stringify(p.was)})`).join(', ')}`);
+    }
+  }
+
   // BRO-5367: a cleared wrongShow/wrongProduction leaves the 'invalid' tier it
   // caused; reclassify it here, after every step that can set those flags
   // again, so the review does not drop off the site when an auto-clear stamp
