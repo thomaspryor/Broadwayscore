@@ -194,10 +194,11 @@ test('BRO-8955: acks are per finding kind; an advisory ack never hides a too-lat
   assert.equal(isAcked(late, both), true);
 });
 
-test('BRO-8955: scanOpeningDateTooEarly reads review files and honours acks', async () => {
+test('BRO-8955: scanOpeningDateTooEarly reads review files and honours acks', async (t) => {
   const fs = await import('node:fs'); const os = await import('node:os'); const path = await import('node:path');
   const { scanOpeningDateTooEarly } = require('./opening-date-contradiction.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'odte-'));
+  const { makeTmpDir } = require('./tmpdir-for-tests.js');
+  const dir = makeTmpDir(t, 'odte-');
   fs.mkdirSync(path.join(dir, BIGFOOT.id));
   const body = Array(400).fill('word').join(' ');
   for (const [o, d] of [['theatermania', '2026-12-02'], ['broadwayworld', '2026-12-03']]) {
