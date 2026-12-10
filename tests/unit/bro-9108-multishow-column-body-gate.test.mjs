@@ -41,3 +41,15 @@ test('validator: a 967-char section fails the gate unless exempt', () => {
   assert.equal(validateScoreableText(section, 'The Imaginary Invalid', { isExcerpt: false }).reason, 'body_too_short');
   assert.equal(validateScoreableText(section, 'The Imaginary Invalid', { isExcerpt: isExemptFromBodyLengthGate(row()) }).ok, true);
 });
+
+// Source pin: the scorer view keys on what applyMultiShowTrim writes. If it stops setting these
+// fields the exemption silently stops firing and body_too_short returns (BRO-9108).
+import { readFileSync } from 'node:fs';
+test('applyMultiShowTrim still writes the fields isMultiShowColumnReview reads', () => {
+  const src = readFileSync(new URL('../../scripts/llm-scoring/index.ts', import.meta.url), 'utf8');
+  const fn = src.slice(src.indexOf('function applyMultiShowTrim'), src.indexOf('function applyMultiShowTrim') + 1500);
+  assert.match(fn, /__preTrimFullText\s*=/);
+  assert.match(fn, /fullText\s*=\s*trimResult\.text/);
+  assert.match(fn, /multiShowTrim\s*=/);
+  assert.match(fn, /originalLength/);
+});

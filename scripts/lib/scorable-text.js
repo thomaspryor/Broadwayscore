@@ -231,7 +231,9 @@ function isMultiShowColumnReview(data) {
   // short-text exemptions; the page it came from must be the 1500+ page the flagger accepted.
   const trim = data.multiShowTrim;
   if (trim && typeof trim.originalLength === 'number' && typeof data.__preTrimFullText === 'string') {
-    return trim.originalLength >= 1500 && len >= MIN_SHORT_PARTIAL_CHARS;
+    // Sibling predicates only exempt text under the gate; a 1000+ section never needs it, and
+    // exempting it would flip the validator into excerpt mode for nothing.
+    return data.__preTrimFullText.trim().length >= 1500 && len >= MIN_SHORT_PARTIAL_CHARS && len < 1000;
   }
   // The stored row (rescore-lifecycle.js isBlockedFromRescore): still the whole page.
   return len >= 1500;
