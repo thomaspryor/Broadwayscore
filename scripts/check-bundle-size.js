@@ -15,7 +15,7 @@
  * Thresholds:
  *   - Shared JS: warn if grows >5kB from baseline
  *   - Any page: warn if First Load JS grows >10kB from baseline
- *   - Any page: FAIL if First Load JS exceeds 260kB absolute cap
+ *   - Any page: FAIL if First Load JS exceeds PAGE_JS_ABSOLUTE_CAP (330kB)
  */
 
 const { parseBuildOutput: parseBuildTable } = require('./lib/bundle-size-parse.js');

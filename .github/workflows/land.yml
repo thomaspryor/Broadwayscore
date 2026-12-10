@@ -622,6 +622,33 @@ jobs:
           fi
           bash scripts/lib/land-gauntlet.sh "$RUNNER_TEMP/land-gauntlet/branch"
 
+      # BRO-9137: the page-size cap was only measured after the merge
+      # (check-performance.yml, push: main), so a PR that pushed a page over it
+      # landed clean and turned main red (BRO-7830, BRO-8416, BRO-9120). Measure
+      # the rebased tree before it lands. ADVISORY first (CLAUDE.md section 19):
+      # a breach is a warning + job-summary note; arm it later by removing
+      # continue-on-error once it has run clean on real lands. Only runs when
+      # the diff can change the bundle. Kill switch: repo var
+      # LAND_BUNDLE_SIZE_DISABLED=true.
+      - name: Check bundle size before landing (advisory, BRO-9137)
+        if: steps.plan.outputs.skip_gauntlet != 'true' && vars.LAND_BUNDLE_SIZE_DISABLED != 'true'
+        id: bundle_size
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          BASE: ${{ steps.rebase.outputs.base }}
+        run: |
+          [ -f scripts/lib/bundle-size-relevant-paths.js ] || { echo "relevance helper not on this tree yet; skipping"; exit 0; }
+          REL=$(node scripts/lib/bundle-size-relevant-paths.js --base "$BASE" --head HEAD)
+          echo "$REL"
+          [ "$REL" = "relevant=true" ] || { echo "diff cannot change the bundle; skipping"; exit 0; }
+          set -o pipefail
+          if ! node scripts/check-bundle-size.js --ci 2>&1 | tee /tmp/bundle-size-preland.txt; then
+            { echo "### Bundle size over budget before landing"; echo; echo "This land will turn Bundle Size Check red on main. Tail of the check:"; echo '```'; tail -25 /tmp/bundle-size-preland.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::bundle-size check failed on the rebased branch (advisory): the page cap is exceeded"
+            exit 1
+          fi
+
       # BRO-7324: part 2/2 ran on "Checks (shard 2/2)"; fetch its result and
       # merge it into the branch dir BEFORE any gate is judged. Fail closed:
       # when that part is missing, late, cancelled or unreadable, this step runs
