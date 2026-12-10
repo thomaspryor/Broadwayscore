@@ -2364,10 +2364,15 @@ const CV_INPUT_TRUNCATION_TEXT = /\btruncat|\bcut off\b|\bcuts off\b|\bmid-sente
 function cvVerdictInputTruncated(cv, data, opts) {
   if (!cv) return false;
   if (cv.truncatedFetch === true) return true;
+  // BRO-8954: demotion trusts only recorded signals (stamps, partial-fetch tier), not the verifier's
+  // free-text wording ("abrupt closing", "paywalled interview") or the mid-word heuristic, and a
+  // stub is a genuinely thin non-review.
+  if (opts && opts.stampsOnly) {
+    return cv.truncated === true || !!(data && ['truncated', 'excerpt'].includes(data.contentTier));
+  }
   if (data && ['truncated', 'excerpt', 'stub'].includes(data.contentTier)) return true;
   const said = [...(Array.isArray(cv.issues) ? cv.issues : []), cv.reasoning || ''].join(' ');
   if (cv.truncated === true || CV_INPUT_TRUNCATION_TEXT.test(said) || /\bonly the (?:lede|lead|opening|first paragraph)/i.test(said)) return true;
-  if (opts && opts.stampsOnly) return false; // BRO-8954: demotion trusts recorded signals, not the mid-word heuristic
   const text = String((data && data.fullText) || '').trim();
   return text.length > 0 && /[A-Za-z0-9,]$/.test(text);
 }
@@ -3492,8 +3497,8 @@ function isNonReviewDemotedByFreshCV(data, opts) {
       // Scoring-only release when no score exists yet: the scorer skips a flagged file, so without
       // this a never-scored label could not be corroborated; rebuild still needs the real score.
       // Only partially fetched bodies (truncated/excerpt): a stub/invalid tier is a genuinely thin non-review.
-      && (hasHighConfidenceLlmScore(data)
-        || (!!(opts && opts.forScoring) && ['truncated', 'excerpt'].includes(data.contentTier)))) return true;
+      && ((hasHighConfidenceLlmScore(data) && freshEnsembleScoreSinceCv(data))
+        || (!!(opts && opts.forScoring) && !['stub', 'invalid'].includes(data.contentTier)))) return true;
   // BRO-7050: a lone automated classifier verdict on an aggregator-listed / full-text-scored review is advisory.
   if (soloVerdictHeld(data, 'nonReview').held) return true;
   if (cv.articleType !== 'review') return false;

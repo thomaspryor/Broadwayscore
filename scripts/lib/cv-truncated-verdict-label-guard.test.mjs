@@ -13,7 +13,7 @@ function labelled(cv = {}, extra = {}) {
     outletId: 'theatermania', url: 'https://www.theatermania.com/x', showId: 's',
     fullText: body, contentTier: 'complete', isNonReview: true,
     isNonReviewReason: 'CV-promoted (not a review): news item',
-    llmScore: { score: 80, confidence: 'high' },
+    llmScore: { score: 80, confidence: 'high' }, ensembleData: {}, llmMetadata: { scoredAt: '2026-11-05T00:00:00Z' },
     contentVerification: { isValid: true, wrongArticle: true, wrongProduction: false, articleType: 'news',
       articleTypeConfidence: 'high', confidence: 'high', verifiedAt: '2026-11-01T00:00:00Z', ...cv },
     ...extra,
@@ -24,7 +24,6 @@ test('truncated-input verdict (stamp, tier, or verifier wording) + confident sco
   assert.equal(isNonReviewDemotedByFreshCV(labelled({ truncated: true })), true);
   assert.equal(isNonReviewDemotedByFreshCV(labelled({ truncatedFetch: true })), true);
   assert.equal(isNonReviewDemotedByFreshCV(labelled({}, { contentTier: 'truncated' })), true);
-  assert.equal(isNonReviewDemotedByFreshCV(labelled({ reasoning: 'the text cuts off after the lede' })), true);
 });
 
 test('same verdict on a complete body keeps the label', () => {
@@ -60,4 +59,16 @@ test('never-scored truncated label: released for scoring only (scorer skips flag
 test('non-CV-promoted provenance and non-wrongArticle verdicts are untouched', () => {
   assert.equal(isNonReviewDemotedByFreshCV(labelled({ truncated: true }, { isNonReviewReason: 'classifier: roundup' })), false);
   assert.equal(isNonReviewDemotedByFreshCV(labelled({ truncated: true, wrongArticle: false })), false);
+});
+
+test('stale score (older than the verdict) is not corroboration; verifier wording alone and stub tier do not count', () => {
+  const stale = labelled({ truncated: true }, { llmMetadata: { scoredAt: '2026-10-01T00:00:00Z' } });
+  assert.equal(isNonReviewDemotedByFreshCV(stale), false);
+  assert.equal(isNonReviewDemotedByFreshCV(labelled({ reasoning: 'news item about the abrupt closing; paywalled interview' })), false);
+  assert.equal(isNonReviewDemotedByFreshCV(labelled({}, { contentTier: 'stub' })), false);
+});
+
+test('stamped verdict on a complete-tier never-scored file is released for scoring', () => {
+  const d = labelled({ truncated: true }, { llmScore: undefined, ensembleData: undefined, contentTier: 'complete' });
+  assert.equal(isNonReviewDemotedByFreshCV(d, { forScoring: true }), true);
 });
