@@ -10,7 +10,7 @@ const { rooms } = JSON.parse(fs.readFileSync(file, 'utf8'));
 
 test('every room entry has a seat count, a name, the venue\'s own https page and a check date', () => {
   for (const [key, r] of Object.entries(rooms)) {
-    assert.match(key, /^[a-z0-9-]+$/, `${key}: key must be slugify(show.venue)`);
+    assert.match(key, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${key}: key must be slugify(show.venue)`);
     assert.ok(Number.isInteger(r.capacity) && r.capacity > 0 && r.capacity < 1000, `${key}: capacity`);
     assert.ok(typeof r.room === 'string' && r.room.length > 0, `${key}: room name`);
     assert.match(String(r.source), /^https:\/\//, `${key}: source must be the venue's own page`);

@@ -12,17 +12,18 @@ const dataDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const readData = (name) => JSON.parse(fs.readFileSync(path.join(dataDir, name), 'utf8'));
 const venueInfo = readData('venue-info.json').venues;
 const shows = readData('shows.json').shows;
+const venueRooms = readData('venue-rooms.json').rooms;
 
 test('real data: East Village Basement (45 seats, venue page max occupancy) is labelled', () => {
   const evb = shows.filter((s) => s.venue === 'East Village Basement');
   assert.ok(evb.length >= 1);
-  for (const s of evb) assert.deepEqual(offOffBroadwayFor(s, venueInfo), { seats: 45 });
+  for (const s of evb) assert.deepEqual(offOffBroadwayFor(s, venueInfo, venueRooms), { seats: 45 });
 });
 
 test('real data: every labelled show sits in a venue with a verified capacity under 100', () => {
-  const labelled = shows.filter((s) => offOffBroadwayFor(s, venueInfo));
+  const labelled = shows.filter((s) => offOffBroadwayFor(s, venueInfo, venueRooms));
   assert.ok(labelled.length > 50, `expected dozens of labelled shows, got ${labelled.length}`);
   for (const s of labelled) assert.equal(s.category, 'off-broadway');
   // Broadway houses never carry the label.
-  assert.equal(shows.filter((s) => s.category === 'broadway' && offOffBroadwayFor(s, venueInfo)).length, 0);
+  assert.equal(shows.filter((s) => s.category === 'broadway' && offOffBroadwayFor(s, venueInfo, venueRooms)).length, 0);
 });

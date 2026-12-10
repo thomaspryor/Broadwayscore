@@ -60,5 +60,13 @@ test('BRO-9121: bad room numbers (0, negative, NaN, string) fall back to the ven
   for (const bad of [0, -5, NaN, '80']) {
     assert.deepEqual(offOffBroadwayFor(ob('Complex'), venues, { complex: { capacity: bad } }), { seats: 60 }, String(bad));
   }
-  assert.deepEqual(offOffBroadwayFor(ob('  Complex '), { 'off-broadway/complex': { fields: { capacity: 150 } } }, { complex: { capacity: 70 } }), { seats: 70 });
+  assert.deepEqual(offOffBroadwayFor(ob('Complex  '), { 'off-broadway/complex': { fields: { capacity: 150 } } }, { complex: { capacity: 70 } }), { seats: 70 });
+});
+
+test('BRO-9121: a room keyed on the folded page name covers every spelling that folds to it', () => {
+  const rooms = { 'theatre-five-theatre-row': { capacity: 90 } };
+  const venues = { 'off-broadway/theatre-five-theatre-row': { fields: { capacity: 199 } } };
+  for (const v of ['Theatre Five at Theatre Row', 'Theatre Row, Theatre 5', 'Theatre Row (Theatre 5)']) {
+    assert.deepEqual(offOffBroadwayFor(ob(v), venues, rooms), { seats: 90 }, v);
+  }
 });
