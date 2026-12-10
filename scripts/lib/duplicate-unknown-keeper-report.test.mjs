@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const { buildFlipActions } = require('./duplicate-unknown-keeper-report.js');
 const { executeReviewFieldEditIn } = require('./review-field-edit.js');
 
