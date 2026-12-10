@@ -29,8 +29,6 @@
     "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
     "much-ado-about-nothing-2026/npr--unknown.json",
     "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/a-youngish-perspective--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/onin--unknown.json",
     "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
     "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
     "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
@@ -41,13 +39,14 @@
     "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
     "nine-night-off-west-end-2026/islingtontribune--unknown.json",
     "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--jadd-virji.json",
-    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json"
+    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json"
   ],
   "failed": [
-    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
-    "a-christmas-carol-west-end-2026/plays-to-see--unknown.json"
+    "kevin-off-broadway-2026/variety--payton-turkeltaub.json"
   ],
-  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
@@ -77,8 +76,6 @@
       "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
       "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
       "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/a-youngish-perspective--unknown.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/onin--unknown.json",
       "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
       "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
       "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
@@ -87,12 +84,18 @@
       "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
       "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
       "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--jadd-virji.json",
-      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json"
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
@@ -104,12 +107,18 @@
     ]
   },
   "startTime": "2026-12-10T18:37:05.379Z",
-  "lastProcessed": "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+  "lastProcessed": "the-conversation-off-broadway-2026/smh--callum-godde.json",
   "log": [
     {
       "t": "2026-12-10T18:37:23.882Z",
       "event": "bb-session",
       "session": "217bc2b8",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-10T21:22:37.860Z",
+      "event": "bb-session",
+      "session": "e5749c5d",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
