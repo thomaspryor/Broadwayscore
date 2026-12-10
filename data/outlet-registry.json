@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-09T02:41:11.413Z",
+    "lastUpdated": "2026-12-10T09:26:38.589Z",
     "version": "2.1.0",
     "lastChange": "BRO-5823: register deadline-detroit (tier 3), marqueebymarquis and thebuffalohive (tier 4); mastheads read from each site 2026-12-09"
   },
@@ -16573,6 +16573,22 @@
       "region": "san-francisco",
       "accessModel": "free",
       "displayNameReviewed": true
+    },
+    "goodmenproject": {
+      "displayName": "The Good Men Project",
+      "tier": 3,
+      "aliases": [
+        "goodmenproject"
+      ],
+      "domain": "goodmenproject.com"
+    },
+    "neveralone": {
+      "displayName": "Never Alone",
+      "tier": 4,
+      "aliases": [
+        "neveralone"
+      ],
+      "domain": "neveralone.substack.com"
     }
   },
   "_aliasIndex": {
