@@ -19539,7 +19539,7 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-10T11:14:58.125Z",
+      "lastSeen": "2026-12-10T13:21:46.711Z",
       "lastNotifiedAt": "2026-12-10T05:46:38.108Z",
       "lastSurfacedAt": null,
       "notifyCount": 97,
@@ -19571,7 +19571,7 @@
         "the-conversation-off-broadway-2026",
         "fourteen-again-off-west-end-2026"
       ],
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -54818,7 +54818,7 @@
       "linearIdentifier": null
     },
     "review-gap:opening-window:pinocchio-globe-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"Pinocchio - Globe\" missing 1 cited review(s)",
       "firstSeen": "2026-12-03T03:44:54.781Z",
@@ -54829,7 +54829,9 @@
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 13,
+      "resolvedAt": "2026-12-10T13:21:46.513Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "live-data-test:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4)": {
       "status": "resolved",
@@ -55191,13 +55193,13 @@
       "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
       "firstSeen": "2026-12-04T06:17:05.353Z",
       "incidentOpenedAt": "2026-12-04T06:17:05.353Z",
-      "lastSeen": "2026-12-10T06:51:35.884Z",
+      "lastSeen": "2026-12-10T13:27:31.645Z",
       "lastNotifiedAt": "2026-12-04T06:17:05.353Z",
       "lastSurfacedAt": "2026-12-04T06:17:05.353Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 21
+      "silentRefires": 22
     },
     "outlet-ground-truth:a-christmas-carol-off-broadway-2026:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/": {
       "status": "open",

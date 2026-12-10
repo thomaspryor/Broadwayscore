@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T11:16:58.298Z",
+  "generatedAt": "2026-12-10T13:28:50.180Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -7,6 +7,11 @@
       "id": "galileo-2026",
       "title": "Galileo",
       "openingDate": "2026-12-06"
+    },
+    {
+      "id": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "openingDate": "2026-12-09"
     },
     {
       "id": "monument-west-end-2026",
@@ -135,19 +140,10 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1130,
-  "matchedGaps": 5,
-  "possibleGaps": 5,
+  "itemsScanned": 1135,
+  "matchedGaps": 3,
+  "possibleGaps": 4,
   "gaps": [
-    {
-      "showId": "divine-beyond-the-flamingos-off-broadway-2026",
-      "title": "Divine Beyond The Flamingos",
-      "level": "matched",
-      "outletId": "the-recs",
-      "url": "https://therecs.co.uk/divine-beyond-the-flamingos-marjorie-s-deane-little-theatre/",
-      "headline": "Divine: Beyond The Flamingos! – Marjorie S. Deane Little Theatre ★★",
-      "publishDate": "2026-12-10"
-    },
     {
       "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
       "title": "Minor Music at the End of the World",
@@ -155,15 +151,6 @@
       "outletId": "adriandimanlig",
       "url": "https://www.adriandimanlig.com/viewpoints-next-wave-contemplates-humanitys-next-chapter-saidiya-harmans-minor-music-at-the-end-of-the-world-nehprii-ameniis-human/",
       "headline": "VIEWPOINTS – NEXT WAVE contemplates humanity’s next chapter: Saidiya Harman’s MINOR MUSIC AT THE END OF THE WORLD, Nehprii Amenii’s “HUMAN”",
-      "publishDate": "2026-12-08"
-    },
-    {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "level": "matched",
-      "outletId": "a-youngish-perspective",
-      "url": "https://ayoungishperspective.co.uk/2026/12/08/in-conversation-with-corey-bovell/",
-      "headline": "IN CONVERSATION WITH: Corey Bovell",
       "publishDate": "2026-12-08"
     },
     {
@@ -201,15 +188,6 @@
       "url": "https://www.thereviewshub.com/the-snow-queen-of-spitsbergen-half-moon-theatre-london/",
       "headline": "The Snow Queen of Spitsbergen – Half Moon Theatre, London",
       "publishDate": "2026-12-10"
-    },
-    {
-      "showId": "monument-west-end-2026",
-      "title": "Monument",
-      "level": "possible",
-      "outletId": "london-theatre",
-      "url": "https://londontheatre.co.uk/reviews/monument-review-royal-court",
-      "headline": "'Monument' review — this gripping, immersive play leaves the whole room shaking",
-      "publishDate": null
     },
     {
       "showId": "saigon-off-broadway-2026",
