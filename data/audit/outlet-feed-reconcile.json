@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T01:38:51.816Z",
+  "generatedAt": "2026-12-10T03:14:51.120Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -123,6 +123,10 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
+      "outletId": "plays-international",
+      "error": "HTTP 500 for https://playsinternational.org.uk/feed/"
+    },
+    {
       "outletId": "theartsdispatch",
       "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
@@ -135,7 +139,7 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1133,
+  "itemsScanned": 1122,
   "matchedGaps": 4,
   "possibleGaps": 3,
   "gaps": [
