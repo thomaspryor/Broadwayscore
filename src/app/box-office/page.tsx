@@ -7,7 +7,7 @@ import { generateBreadcrumbSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { ThisWeekTable, AllTimeTable } from '@/components/SortableBoxOfficeTable';
 import { featureFlags } from '@/config/feature-flags';
 import { getBoxOfficeMarketPage } from '@/lib/data-commercial';
-import { thisWeekRows } from '@/lib/box-office-this-week';
+import { thisWeekRows, allTimeLeaderRows } from '@/lib/box-office-this-week';
 import MarketOverview from '@/components/box-office/MarketOverview';
 import { MarketMovers, PerSeatRanking, Standouts, PriceMapSection } from '@/components/box-office/MarketStories';
 import NewMusicalsChart from '@/components/box-office/NewMusicalsChart';
@@ -74,24 +74,8 @@ export default function BoxOfficePage() {
   // the reporting week still have valid grosses for that week)
   const showsWithGrosses = thisWeekRows(allShows, getShowGrosses);
 
-  // Get all-time leaders (including closed shows). The source table has one row
-  // per title, but a title's row can sit on two productions (Mamma Mia! 2001 and
-  // 2025, Chicago 1975 and 1996, BRO-5012); list each title once, highest first.
-  const seenAllTime = new Set<string>();
-  const allTimeLeaders = allShows
-    .map(show => ({
-      show,
-      grosses: getShowGrosses(show.slug),
-    }))
-    .filter(item => item.grosses?.allTime?.gross)
-    .sort((a, b) => (b.grosses?.allTime?.gross || 0) - (a.grosses?.allTime?.gross || 0))
-    .filter(item => {
-      const key = item.show.title.trim().toLowerCase();
-      if (seenAllTime.has(key)) return false;
-      seenAllTime.add(key);
-      return true;
-    })
-    .slice(0, 10);
+  // All-time leaders (including closed shows), each title once (BRO-5012).
+  const allTimeLeaders = allTimeLeaderRows(allShows, getShowGrosses);
 
   // Box Office v3 market page (unreleased): computed only when both flags are on.
   const market = featureFlags.commercial && featureFlags.boxOfficeV2 ? getBoxOfficeMarketPage() : null;

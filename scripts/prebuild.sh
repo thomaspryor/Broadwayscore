@@ -24,6 +24,14 @@ build_show_refresh_manifest() {
     || echo '[show-refresh-manifest] WARNING: runner failed to start; show refresh is off for this build.'
 }
 
+# BRO-9116: the app's ranked-list feeds (box-office-mobile.json,
+# audience-buzz-mobile.json; gitignored). Runs on BOTH CI paths. Warn-only:
+# a failed app feed must not stop the site build under set -e.
+generate_mobile_collections() {
+  node scripts/generate-mobile-collections.js \
+    || echo '::warning::[mobile-collections] generate-mobile-collections.js failed; app Box Office / Audience Buzz feeds are missing from this build.'
+}
+
 # Pin the page-parity reference to this build's canonical scores and review data
 # and to this build's show-refresh manifest (refreshBuildInstant). Must run
 # after build_show_refresh_manifest.
@@ -98,6 +106,7 @@ node scripts/generate-mobile-show-details.js
 if [ "$SKIP_HEAVY_PREBUILD" = "true" ]; then
   echo "Skipping heavy prebuild (code-only change — committed data files are current)"
   node scripts/generate-stats-shows.js
+  generate_mobile_collections
   build_show_refresh_manifest
   pin_parity_snapshot
   exit 0
@@ -106,6 +115,7 @@ fi
 # Full prebuild: regenerate all data files
 node scripts/generate-search-shows.js
 node scripts/compute-gold-lists.js
+generate_mobile_collections
 node scripts/generate-review-og-images.js
 node scripts/generate-mobile-data.js
 # After generate-mobile-data.js: projects its output (see the fast path above).

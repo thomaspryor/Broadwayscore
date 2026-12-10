@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
-import { getAudienceBuzz, getAudienceBuzzLastUpdated, getTotalAudienceReviews, getAudienceGrade, FULL_CONFIDENCE_AUDIENCE_REVIEWS } from '@/lib/data-audience';
+import { getAudienceBuzz, getAudienceBuzzLastUpdated, getTotalAudienceReviews, getAudienceGrade } from '@/lib/data-audience';
+import { audienceBuzzRows, MIN_BW_AUDIENCE_REVIEWS } from '@/lib/audience-buzz-rows';
 import type { AudienceBuzzData } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -77,18 +78,8 @@ export default function AudienceBuzzPage() {
   const marketSources = getSourcesForMarket('broadway');
 
   // Get all shows with audience buzz data
-  const showsWithBuzz = allShows
-    .filter(show => show.status === 'open')
-    .map(show => ({
-      show,
-      buzz: getAudienceBuzz(show.id),
-    }))
-    .filter(item => {
-      if (!item.buzz || item.buzz.combinedScore <= 0) return false;
-      const total = getTotalAudienceReviews(item.buzz, item.show);
-      return total >= FULL_CONFIDENCE_AUDIENCE_REVIEWS; // ranked page: full-confidence bar
-    })
-    .sort((a, b) => (b.buzz?.combinedScore || 0) - (a.buzz?.combinedScore || 0));
+  // Ranked page: full-confidence bar. Shared with the app feed (BRO-9116).
+  const showsWithBuzz = audienceBuzzRows(allShows, getAudienceBuzz, MIN_BW_AUDIENCE_REVIEWS);
 
   // Group by grade
   const byGrade = showsWithBuzz.reduce((acc, item) => {
