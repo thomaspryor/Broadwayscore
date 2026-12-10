@@ -199,12 +199,12 @@ function compareCreativeTeams(showTeam, ibdbTeam, showTitle) {
   // match (Just in Time's "Jeanine Tesori, Composer": IBDB has no composer
   // role for a jukebox show). Flag every key-role shows.json name that matches
   // no IBDB name in any role. Design/orchestration roles stay skipped, as above.
-  const allIbdb = ibdbTeam.map((e) => normalizeNameForCompare(String(e.name || '').toLowerCase()));
+  const allIbdb = ibdbTeam.map((e) => normalizeNameForCompare(String(e.name || '').toLowerCase())).filter(Boolean); // '' would match every name
   for (const entry of showTeam) {
     const role = normalizeRole(entry.role);
     if (/Design|Orchestrations|Music Supervision|Music Direction/.test(role)) continue;
     // "A, B & C" style multi-name entries: every part must be on IBDB.
-    const parts = String(entry.name || '').toLowerCase().split(/\s*(?:,|&|\band\b)\s*/).map(normalizeNameForCompare).filter(Boolean);
+    const parts = String(entry.name || '').toLowerCase().replace(/,\s*(jr|sr|iii|ii|iv)\.?(?=\s|,|&|$)/g, '').split(/\s*(?:,|&|\band\b)\s*/).map(normalizeNameForCompare).filter(Boolean);
     const missing = parts.filter((p) => !allIbdb.some((n) => n === p || n.includes(p) || p.includes(n)));
     if (missing.length > 0) {
       discrepancies.push({

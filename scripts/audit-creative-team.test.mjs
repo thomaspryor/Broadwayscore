@@ -37,3 +37,12 @@ test('an empty IBDB extraction is inconclusive, not a match', () => {
   assert.equal(d.length, 1);
   assert.equal(d[0].type, 'ibdb-empty');
 });
+
+test('a "Name, Jr." credit is not split into a bogus "jr" name', () => {
+  const d = compareCreativeTeams([{ name: 'Harry Connick, Jr.', role: 'Music' }], [{ name: 'Harry Connick Jr.', role: 'Music' }], 'x');
+  assert.deepEqual(d.filter((x) => x.type === 'not-on-ibdb'), []);
+});
+test('an IBDB entry with an empty name does not disable the not-on-ibdb check', () => {
+  const d = compareCreativeTeams([{ name: 'Jeanine Tesori', role: 'Composer' }], [{ name: 'Alex Timbers', role: 'Director' }, { name: '', role: 'Book' }], 'x');
+  assert.deepEqual(d.filter((x) => x.type === 'not-on-ibdb').map((x) => x.showName), ['Jeanine Tesori']);
+});
