@@ -165,4 +165,7 @@ test("defaultDetail: Node's runner SecurityWarning on stderr does not hide the r
   // Only noise and no stdout: the exec message, not the warning.
   const quiet = { stderr: err.stderr, stdout: '', message: 'Command failed: node x.js\n' + err.stderr };
   assert.equal(defaultDetail(quiet), 'Command failed: node x.js');
+  // The FAIL line past the 400-char head is still promoted into the detail.
+  const long = { stderr: err.stderr, stdout: 'ok   x: 0 fail\n'.repeat(40) + '  FAIL no review-texts at /w/data/review-texts (--require-review-texts)\n' };
+  assert.equal(envCauseOf(defaultDetail(long))?.key, 'private-texts-absent');
 });
