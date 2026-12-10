@@ -93,3 +93,38 @@ test('no inflated show-title links on the Award Score list @mobile', async ({ pa
   expect(heights.length, 'show-title links found').toBeGreaterThan(5);
   expect(heights.filter(h => h >= 40), 'title links still 44px tall: add tap-compact').toEqual([]);
 });
+
+// Site-wide: plain brand-colored text links ("See all ->", "All Shows", "How
+// scores work ->") are compact on phones through one globals.css rule
+// (BRO-9118). Fails if one is a 44px box again, or if two links' touch areas
+// (12px above/below, 4px aside) reach each other's text.
+const TEXT_LINK_PAGES = ['/biz', '/west-end', '/off-broadway', '/audience-buzz', '/box-office', '/critics'];
+for (const path of TEXT_LINK_PAGES) {
+  test(`compact brand text links @mobile: ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 430, height: 932 });
+    const res = await page.goto(path, { waitUntil: 'networkidle' });
+    expect(res?.status()).toBe(200);
+    const { n, problems } = await page.evaluate(() => {
+      const sel = 'main .tap-compact, main a.text-brand:not([class*="min-h-"]), main button.text-brand:not([class*="min-h-"])';
+      const els = Array.from(document.querySelectorAll<HTMLElement>(sel))
+        .map(el => ({ el, r: el.getBoundingClientRect(), cs: getComputedStyle(el) }))
+        .filter(x => x.r.width > 1 && x.r.height > 1);
+      const out: string[] = [];
+      for (const x of els) {
+        if (x.cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || x.cs.borderTopWidth !== '0px') continue;
+        const rg = document.createRange();
+        rg.selectNodeContents(x.el);
+        if (x.r.height >= 40 && x.r.height - rg.getBoundingClientRect().height >= 16) out.push(`"${(x.el.textContent || '').trim().slice(0, 30)}" is ${Math.round(x.r.height)}px tall`);
+      }
+      for (const a of els) for (const b of els) {
+        if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+        if (a.r.left - 4 < b.r.right && a.r.right + 4 > b.r.left && a.r.top - 12 < b.r.bottom && a.r.bottom + 12 > b.r.top) {
+          out.push(`touch area of "${(a.el.textContent || '').trim().slice(0, 25)}" covers "${(b.el.textContent || '').trim().slice(0, 25)}"`);
+        }
+      }
+      return { n: els.length, problems: out };
+    });
+    expect(n, 'brand text links found').toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+  });
+}
