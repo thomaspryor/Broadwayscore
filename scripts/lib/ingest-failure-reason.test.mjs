@@ -80,8 +80,23 @@ test('clipping never leaves a half email address the committed-PII lint flags', 
       const reason = ingestFailureReason(new Error(msg));
       assert.ok(reason.length <= INGEST_REASON_MAX);
       assert.deepEqual(scanJsonValue({ reason }), [], `pad=${pad}: ${reason.slice(-40)}`);
-      const short = execErrorDetail(new Error(msg), pad + 1 + at + 5);
-      assert.deepEqual(scanJsonValue({ short }), [], `execErrorDetail pad=${pad}: ${short.slice(-40)}`);
+    }
+    // execErrorDetail clip: sweep the cut across every char of the address.
+    const prefix = 'Fetch failed for https://example.org/review: ';
+    for (let cut = prefix.length + at - 3; cut <= prefix.length + body.length; cut++) {
+      const short = execErrorDetail(new Error(prefix + body), cut);
+      assert.ok(short.startsWith(prefix.trimEnd()), `cut=${cut}: diagnostic prefix lost`);
+      assert.deepEqual(scanJsonValue({ short }), [], `execErrorDetail cut=${cut}: ${short.slice(-40)}`);
     }
   }
+});
+
+test('clipRedacted keeps complete tokens that end exactly at the cut', () => {
+  const { clipRedacted, redactEmails } = require('./pii-scan');
+  for (const tail of ['git@github.com', 'package@1.2.3', 'info@scrapingdog.com']) {
+    const s = redactEmails(`Permission denied for ${tail}`); // real addresses are redacted first
+    assert.equal(clipRedacted(`${s} and more text`, s.length), s);
+  }
+  assert.equal(clipRedacted('email us at info@scrapingdog.com.', 30), 'email us at');
+  assert.equal(clipRedacted('short message', 600), 'short message');
 });

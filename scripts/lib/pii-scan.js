@@ -251,6 +251,9 @@ function clipRedacted(value, maxLen) {
   const s = redactEmails(value);
   if (!maxLen || s.length <= maxLen) return s;
   const cut = s.slice(0, maxLen);
+  // Only a token the clip actually split: a complete one that ends at the cut
+  // (next char is not part of an address) is kept as-is.
+  if (!/[A-Za-z0-9.-]/.test(s[maxLen])) return cut;
   const tail = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]*$/.exec(cut);
   return tail ? cut.slice(0, tail.index).trimEnd() : cut;
 }
