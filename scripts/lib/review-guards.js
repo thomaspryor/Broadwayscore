@@ -2361,12 +2361,13 @@ function cvWrongArticleFamily(cv) {
  * or the stored body stops mid-word.
  */
 const CV_INPUT_TRUNCATION_TEXT = /\btruncat|\bcut off\b|\bcuts off\b|\bmid-sentence\b|\babrupt|\bpaywall|\bfragment\b/i;
-function cvVerdictInputTruncated(cv, data) {
+function cvVerdictInputTruncated(cv, data, opts) {
   if (!cv) return false;
   if (cv.truncatedFetch === true) return true;
   if (data && ['truncated', 'excerpt', 'stub'].includes(data.contentTier)) return true;
   const said = [...(Array.isArray(cv.issues) ? cv.issues : []), cv.reasoning || ''].join(' ');
   if (cv.truncated === true || CV_INPUT_TRUNCATION_TEXT.test(said) || /\bonly the (?:lede|lead|opening|first paragraph)/i.test(said)) return true;
+  if (opts && opts.stampsOnly) return false; // BRO-8954: demotion trusts recorded signals, not the mid-word heuristic
   const text = String((data && data.fullText) || '').trim();
   return text.length > 0 && /[A-Za-z0-9,]$/.test(text);
 }
@@ -3483,6 +3484,11 @@ function isNonReviewDemotedByFreshCV(data, opts) {
   // refused it (a roundup or interview whose booleans said clean). That verdict must not
   // overrule the label here either, or the refusal only stops the script, not the rebuild.
   if (cv.clearRefusal) return false;
+  // BRO-8954: promotion refuses a not-a-review verdict formed on cut-off text (BRO-8581), but
+  // labels written before that guard outlived it. A CV-promoted label whose verdict was formed on
+  // truncated input is non-conclusive: a confident ensemble score (any text source) outranks it.
+  if (isCvPromotedProvenance && cv.wrongArticle === true && cv.wrongProduction !== true
+      && cvVerdictInputTruncated(cv, data, { stampsOnly: true }) && hasHighConfidenceLlmScore(data)) return true;
   // BRO-7050: a lone automated classifier verdict on an aggregator-listed / full-text-scored review is advisory.
   if (soloVerdictHeld(data, 'nonReview').held) return true;
   if (cv.articleType !== 'review') return false;
