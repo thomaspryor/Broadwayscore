@@ -27,4 +27,28 @@ function miscitationOwner(show, owners, showsById) {
   return null;
 }
 
-module.exports = { miscitationOwner, normTitle };
+// BRO-8524: the same rule at article level. A SERP-found Playbill/BWW roundup can be ANOTHER
+// show's (la-cage-aux-folles-regional-2026, a San Francisco run, picked up Playbill's roundup of
+// the Encores! La Cage at City Center; drunk-christmas-carol-nyc picked up the Andy Karl
+// "A Christmas Carol" one). Its reviews are already live under that show, so every cited URL was
+// reported as missing here. The article is the other show's when: this show holds none of its
+// URLs, one single different-title show holds at least half of them live, and no other show
+// competes. Returns { ownerId, owned, total } or null.
+//   urls: the article's extracted review URLs
+//   ownersOf(u): findCrossShowOwners() entries for u (other shows only)
+//   heldHere(u): true when this show's own folder already carries u (flagged or not)
+function articleMiscitationOwner(show, urls, ownersOf, heldHere, showsById) {
+  const list = [...new Set(urls || [])];
+  if (!show || list.length === 0) return null;
+  const counts = new Map();
+  for (const u of list) {
+    if (heldHere(u)) return null;
+    const owner = miscitationOwner(show, ownersOf(u), showsById);
+    if (owner) counts.set(owner, (counts.get(owner) || 0) + 1);
+  }
+  if (counts.size !== 1) return null;
+  const [[ownerId, owned]] = [...counts];
+  return owned * 2 >= list.length ? { ownerId, owned, total: list.length } : null;
+}
+
+module.exports = { miscitationOwner, articleMiscitationOwner, normTitle };

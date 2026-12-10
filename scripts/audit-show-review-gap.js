@@ -1059,6 +1059,13 @@ function acceptSerpCensusResult(sr, { show, showInfo, priorVetted = false }) {
     candidateRejections.byReason[reason] = (candidateRejections.byReason[reason] || 0) + 1;
     return null;
   }
+  // BRO-8524: a review already live under a different-title show is that show's
+  // (the Encores! La Cage reviews surfaced in the SF La Cage census).
+  if (miscitationOwner(show, findCrossShowOwners(u, show.id, REVIEW_TEXTS_DIR), ssShowsById())) {
+    candidateRejections.count++;
+    candidateRejections.byReason['live-under-other-show'] = (candidateRejections.byReason['live-under-other-show'] || 0) + 1;
+    return null;
+  }
   // Weak-specificity gate (ship-check 2026-07-24): isGenericShowTitle's raw
   // word-count test misses titles that are 2+ words on paper but reduce to a
   // SINGLE significant token once titleTokens() strips stopwords/short words
@@ -1316,6 +1323,17 @@ async function auditShow(show, opts = {}) {
   for (const art of articles) {
     const extracted = await extractAggregatorReviewUrls(art, show);
     if (!extracted) continue;
+    // BRO-8524: a roundup whose reviews another (different-title) show already holds live is
+    // that show's article, not a list of this show's missing reviews.
+    const otherOwner = articleMiscitationOwner(show, extracted.urls,
+      (u) => findCrossShowOwners(u, show.id, REVIEW_TEXTS_DIR),
+      (u) => showDirHoldsUrl(path.join(REVIEW_TEXTS_DIR, show.id), u), ssShowsById());
+    if (otherOwner) {
+      result.aggregatorArticles = result.aggregatorArticles.filter((a) => a !== art);
+      (result.otherShowArticles = result.otherShowArticles || []).push({ url: art, ownerShowId: otherOwner.ownerId, owned: otherOwner.owned, total: otherOwner.total });
+      console.log(`  ↪  aggregator article belongs to ${otherOwner.ownerId} (${otherOwner.owned}/${otherOwner.total} of its URLs live there): ${art} — skipped for ${show.id}`);
+      continue;
+    }
     for (const u of extracted.urls) {
       addSourceUrl(u, 'aggregator-article', art);
       if (extracted.priorRun) bwPriorCandidateUrls.add(u);
@@ -2452,8 +2470,8 @@ function currentRunUncollected(r, { blocklist, ignoreCensusTagged = false } = {}
 const { planRoundupGapAlerts, computeResidualCounts } = require('./lib/roundup-gap-plan');
 const { aggregatorArticleConflict } = require('./lib/bww-roundup-owner-guard');
 const { slowMarketListedGap, SLOW_MARKETS } = require('./lib/slow-market-gap');
-const { miscitationOwner } = require('./lib/show-score-miscitation');
-const { findCrossShowOwners } = require('./lib/url-ownership');
+const { miscitationOwner, articleMiscitationOwner } = require('./lib/show-score-miscitation');
+const { findCrossShowOwners, showDirHoldsUrl } = require('./lib/url-ownership');
 
 // BRO-5493: every show with a residual gap this run folds into ONE alert/card.
 // The key is fixed so the next run hits the same ledger row + Linear tracker
