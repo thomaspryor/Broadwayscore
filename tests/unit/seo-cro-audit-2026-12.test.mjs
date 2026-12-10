@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads the committed audit doc under data/audit/ (a directory bots also write), so it runs in check-corpus-drift.yml, not the blocking batch.
 /**
  * BRO-9012: locks in the fixes from data/audit/seo-cro-audit-2026-12.md.
  * Meta descriptions over ~160 characters get cut by Google at a point it picks; the
