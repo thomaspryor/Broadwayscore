@@ -282,22 +282,42 @@ async function takeProxyBudget(host, { now = Date.now, dir = stateDir(), env = p
     return [{ day, used: used + 1 }, { ok: true, used: used + 1, cap }];
   }, { dir, now });
 }
+/** Give back a slot taken for a call that never reached the proxy (it skipped: breaker, budget, cooldown). */
+async function releaseProxyBudget(host, { now = Date.now, dir = stateDir() } = {}) {
+  return withState(`${host}.proxy`, (s) => {
+    const day = new Date(now()).toISOString().slice(0, 10);
+    return s.day === day && s.used > 0 ? [{ day, used: s.used - 1 }, null] : [null, null];
+  }, { dir, now });
+}
+// The proxy answered exact lookups in 9-15s live (2026-12-10); less time than this left is not worth a credit.
+const PROXY_MIN_MS = 6000;
 /**
- * Ask a Wayback index url through the proxy. fetchViaProxy = scraper.js fetchWithScrapingBee (its own credit guards
- * still apply). Resolves the body text; throws (kind 'proxy_unavailable', carrying .direct = the direct error) when the
- * lane is capped, the proxy skips, or it answers nothing, so the caller keeps the direct failure's meaning.
+ * Ask a Wayback index url through the proxy. fetchViaProxy = scraper.js fetchWithScrapingBee (its own credit guards,
+ * daily breaker and per-run budget still apply). The lane has its own cap and is not gated on a run's allowPaid: that
+ * flag governs paid SERP searches, and every Wayback lookup runs in the pooled free stage, so gating on it would switch
+ * the lane off everywhere. Resolves the body text; throws (kind 'proxy_unavailable', carrying .direct = the direct error)
+ * when the lane is capped, too little time is left, the proxy skips, errors, answers non-200 or runs past timeoutMs, so
+ * the caller keeps the direct failure's meaning. A skip gives its cap slot back (no request was made).
  */
-async function proxyIndexFetch(url, directErr, { fetchViaProxy, now = Date.now, dir = stateDir(), env = process.env } = {}) {
+async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 20000, now = Date.now, dir = stateDir(), env = process.env } = {}) {
   const fail = (why) => { const e = new Error(`proxy_unavailable: ${why}; direct: ${directErr && directErr.message}`); e.kind = 'proxy_unavailable'; e.direct = directErr; return e; };
   if (typeof fetchViaProxy !== 'function') throw fail('no proxy');
+  if (!(timeoutMs >= PROXY_MIN_MS)) throw fail(`only ${Math.round((timeoutMs || 0) / 1000)}s left`);
   const b = await takeProxyBudget(WAYBACK, { now, dir, env }).catch(() => ({ ok: false, used: -1, cap: -1 }));
   if (!b.ok) throw fail(`daily cap ${b.used}/${b.cap}`);
   let skipped = null;
-  const got = await fetchViaProxy(url, { renderJs: false, fallbackFrom: 'wayback-index-proxy', onSkip: (w) => { skipped = w; } });
-  if (skipped) throw fail(`proxy skipped (${skipped})`);
-  if (!got || typeof got.content !== 'string' || got.status === 404) throw fail('proxy returned nothing');
+  let timer = null;
+  // The proxy request cannot be aborted mid-flight (scraper.js owns its socket); the caller stops waiting at timeoutMs.
+  const timedOut = new Promise((resolve) => { timer = setTimeout(() => resolve({ timedOut: true }), timeoutMs); });
+  let got;
+  try {
+    got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: 'wayback-index-proxy', onSkip: (w) => { skipped = w; } }), timedOut]);
+  } catch (e) { got = null; } finally { clearTimeout(timer); }
+  if (skipped) { await releaseProxyBudget(WAYBACK, { now, dir }).catch(() => {}); throw fail(`proxy skipped (${skipped})`); }
+  if (got && got.timedOut) throw fail(`proxy slower than ${Math.round(timeoutMs / 1000)}s`);
+  if (!got || typeof got.content !== 'string' || (got.status != null && got.status !== 200)) throw fail('proxy returned nothing');
   try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host: WAYBACK, reason: 'proxy_lane', proxyUsed: b.used, cap: b.cap, pid: process.pid }) + '\n'); } catch { /* best effort */ }
   return got.content;
 }
 
-module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, takeProxyBudget, proxyIndexFetch };
+module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, takeProxyBudget, releaseProxyBudget, PROXY_MIN_MS, proxyIndexFetch };

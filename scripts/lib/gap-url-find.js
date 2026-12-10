@@ -378,7 +378,8 @@ function defaultDeps() {
         // index query the limiter refused is asked once through the capped proxy lane. Any proxy miss keeps the direct error.
         if (e.rateLimited && RL.proxyLaneApplies(url, { priority })) {
           let body;
-          try { body = await RL.proxyIndexFetch(url, e, { fetchViaProxy: (u, o) => require('./scraper').fetchWithScrapingBee(u, o) }); } catch (_) { throw e; }
+          // proxyTried: fetchIndexWithRetry does not retry it (a retry would pay the proxy again for the same miss).
+          try { body = await RL.proxyIndexFetch(url, e, { timeoutMs, fetchViaProxy: (u, o) => require('./scraper').fetchWithScrapingBee(u, o) }); } catch (_) { e.proxyTried = true; throw e; }
           if (AC.classifyArchiveResponse(200, body)) throw AC.authRequiredError(url);
           return body;
         }
@@ -748,6 +749,7 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
       if (e.rateLimited) {
         if (probing) breaker[openKey] = now();
         if (e.waitTooLong) { e.timeBudget = true; throw e; }
+        if (e.proxyTried) throw e; // BRO-8826: the proxy lane already missed this query; a retry would pay it again
         if (i < n - 1) continue;
         throw e;
       }

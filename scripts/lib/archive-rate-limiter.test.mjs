@@ -198,19 +198,30 @@ test('proxy lane budget is shared across processes and resets each UTC day', asy
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('proxyIndexFetch returns the proxied body; a skip, empty answer or spent cap keeps the direct error', async () => {
+test('proxyIndexFetch returns the proxied body; skip (refunded), error, non-200, timeout, short budget or spent cap keep the direct error', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'arl-'));
   try {
-    const env = { ARCHIVE_PROXY_DAILY_CAP: '2' };
+    const env = { ARCHIVE_PROXY_DAILY_CAP: '3' };
+    const used = () => JSON.parse(readFileSync(path.join(dir, 'web.archive.org.proxy.json'), 'utf8')).used;
     const direct = RL.rateLimitedError('web.archive.org', 'HTTP 503');
     const calls = [];
     const ok = async (u, o) => { calls.push([u, o.renderJs]); return { content: 'com,nytimes)/x 20140404 http://x 200\n' }; };
     assert.match(await RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: ok, dir, env }), / 200\n$/);
     assert.deepEqual(calls[0], [EXACT, false], 'asked once, no JS (1 credit)');
+    assert.equal(used(), 1);
+    // a skip made no request: its slot is given back
     await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: async (u, o) => { o.onSkip('sb-breaker'); return null; }, dir, env }), (e) => e.kind === 'proxy_unavailable' && e.direct === direct && /sb-breaker/.test(e.message));
-    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: ok, dir, env }), /daily cap 2\/2/);
+    assert.equal(used(), 1, 'skipped call refunded');
+    // a request that was made keeps its slot, whatever it answered
+    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: async () => ({ content: '<html>err</html>', status: 503 }), dir, env }), /returned nothing/);
+    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: async () => { throw new Error('boom'); }, dir, env }), /returned nothing/);
+    assert.equal(used(), 3);
+    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: ok, dir, env }), /daily cap 3\/3/);
     await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: undefined, dir, env }), /no proxy/);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+    const env2 = { ARCHIVE_PROXY_DAILY_CAP: '10' };
+    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: ok, timeoutMs: RL.PROXY_MIN_MS - 1, dir: dir + '-b', env: env2 }), /left/);
+    await assert.rejects(RL.proxyIndexFetch(EXACT, direct, { fetchViaProxy: () => new Promise((r) => { setTimeout(() => r({ content: 'late' }), RL.PROXY_MIN_MS + 4000).unref(); }), timeoutMs: RL.PROXY_MIN_MS, dir: dir + '-b', env: env2 }), /slower than/);
+  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(dir + '-b', { recursive: true, force: true }); }
 });
 
 test('gap-url-find fetchText: a refused high-priority Wayback lookup answers through the proxy; the prefix lane does not', async () => {
@@ -226,19 +237,34 @@ test('gap-url-find fetchText: a refused high-priority Wayback lookup answers thr
     scraper.fetchWithScrapingBee = async (u) => { seen.push(u); return { content: 'com,nytimes)/x 20140404120000 http://x 200\n' }; };
     const { defaultDeps } = require('./gap-url-find.js');
     const { fetchText } = defaultDeps();
-    const body = await fetchText(EXACT, { maxWaitMs: 1000, timeoutMs: 5000 });
+    const body = await fetchText(EXACT, { maxWaitMs: 1000, timeoutMs: 20000 });
     assert.match(body, / 200\n$/);
     assert.deepEqual(seen, [EXACT]);
-    await assert.rejects(fetchText(EXACT, { maxWaitMs: 1000, timeoutMs: 5000, priority: 'low' }), (e) => e.rateLimited === true);
-    await assert.rejects(fetchText(PREFIX, { maxWaitMs: 1000, timeoutMs: 5000 }), (e) => e.rateLimited === true);
+    await assert.rejects(fetchText(EXACT, { maxWaitMs: 1000, timeoutMs: 20000, priority: 'low' }), (e) => e.rateLimited === true);
+    await assert.rejects(fetchText(PREFIX, { maxWaitMs: 1000, timeoutMs: 20000 }), (e) => e.rateLimited === true);
     assert.equal(seen.length, 1, 'the prefix lane and prefix scans never paid for the proxy');
     // proxy skipped (SB breaker): the direct rate_limited error stands, so callers keep reading it as pacing.
     scraper.fetchWithScrapingBee = async (u, o) => { o.onSkip('sb-breaker'); return null; };
-    await assert.rejects(fetchText(EXACT, { maxWaitMs: 1000, timeoutMs: 5000 }), (e) => e.rateLimited === true);
+    await assert.rejects(fetchText(EXACT, { maxWaitMs: 1000, timeoutMs: 20000 }), (e) => e.rateLimited === true);
   } finally {
     scraper.fetchWithScrapingBee = realSb;
     if (prev.d === undefined) delete process.env.ARCHIVE_RATE_DIR; else process.env.ARCHIVE_RATE_DIR = prev.d;
     if (prev.c === undefined) delete process.env.ARCHIVE_PROXY_DAILY_CAP; else process.env.ARCHIVE_PROXY_DAILY_CAP = prev.c;
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('fetchIndexWithRetry: a proxy miss is not retried (one paid try per query); a proxied answer resets nothing it should not', async () => {
+  const { fetchIndexWithRetry } = require('./gap-url-find.js');
+  let n = 0;
+  const miss = Object.assign(RL.rateLimitedError('web.archive.org', 'HTTP 503'), { proxyTried: true });
+  const deps = { indexBreaker: {}, fetchText: async () => { n++; throw miss; } };
+  await assert.rejects(fetchIndexWithRetry(EXACT, deps, { method: 'WAYBACK_CDX', sleep: async () => {} }), (e) => e === miss);
+  assert.equal(n, 1, 'asked once, not INDEX_TRIES times');
+  assert.equal(deps.indexBreaker.WAYBACK_CDX || 0, 0, 'a proxy miss is pacing, never index trouble');
+  // without proxyTried a plain rate_limited refusal still retries (unchanged)
+  let m = 0;
+  const deps2 = { indexBreaker: {}, fetchText: async () => { m++; if (m < 2) throw RL.rateLimitedError('web.archive.org', 'HTTP 503'); return 'ok'; } };
+  assert.equal(await fetchIndexWithRetry(EXACT, deps2, { method: 'WAYBACK_CDX', sleep: async () => {} }), 'ok');
+  assert.equal(m, 2);
 });
