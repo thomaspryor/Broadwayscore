@@ -250,7 +250,7 @@ function flatOneWordTitle(title) {
   return words.length === 1 && /^[A-Z0-9]/.test(words[0]) && !/^(the|a|an)$/i.test(words[0]) ? words[0] : null;
 }
 const QUOTE_OPEN = /[\u201c\u2018"']/;
-const QUOTE_CLOSE = /[\u201d\u2019"',.]/;
+const QUOTE_CLOSE = /^[,.]?[\u201d\u2019"']/; // a real closing quote, optionally after a comma or period ("Proof,"), never a bare one
 
 /** First character offsets of each title in `text` (case-insensitive words, capitalized first letter), longest first. */
 function flatMentions(text, defs) {
@@ -267,7 +267,7 @@ function flatMentions(text, defs) {
       if (taken[i] || !/^[A-Z0-9]/.test(words[i].w)) continue;
       // a one-word title counts only as a quoted title: opening quote before it AND closing quote right after it
       // (so a quoted phrase like \u201cProof positive\u201d is not the show)
-      if (quoted && !(words[i].pos > 0 && QUOTE_OPEN.test(folded[words[i].pos - 1]) && QUOTE_CLOSE.test(folded[words[i].pos + words[i].w.length] || ''))) continue;
+      if (quoted && !(words[i].pos > 0 && QUOTE_OPEN.test(folded[words[i].pos - 1]) && QUOTE_CLOSE.test(folded.slice(words[i].pos + words[i].w.length, words[i].pos + words[i].w.length + 2)))) continue;
       let ok = true;
       for (let j = 0; j < v.length; j++) if (taken[i + j] || words[i + j].lw !== v[j]) { ok = false; break; }
       if (!ok) continue;
@@ -381,7 +381,14 @@ function flatSectionReport(text, showTitle, { aliases = [], knownTitles = [] } =
   const tv = [showTitle, ...aliases].map(flatTitleWords).filter(Boolean);
   const defs = [{ key: targetKey, variants: tv }];
   const seen = new Set([targetKey]);
-  for (const t of knownTitles) { const key = norm(t); const w = flatTitleWords(t); if (key && w && !seen.has(key)) { seen.add(key); defs.push({ key, variants: [w] }); } }
+  const tSig = new Set(tv.map((v) => v.join(' ').toLowerCase()));
+  for (const t of knownTitles) {
+    const key = norm(t); const w = flatTitleWords(t);
+    if (!key || seen.has(key)) continue;
+    if (w) { seen.add(key); defs.push({ key, variants: [w] }); continue; }
+    const one = flatOneWordTitle(t); // same one-word quoted-only siblings the isolator uses
+    if (one && !tSig.has(one.toLowerCase())) { seen.add(key); defs.push({ key, variants: [[one]], quotedOnly: true }); }
+  }
   return { footers: ends.length, targetVariants: tv.map((v) => v.join(' ')), sections: secs.map((rawSec, secIdx) => {
     const sec = flatSectionBody(rawSec, defs, secIdx); // the same body the owner check reads
     const found = flatMentions(sec, defs); const counts = {};

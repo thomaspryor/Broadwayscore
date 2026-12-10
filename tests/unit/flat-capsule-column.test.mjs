@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { isolateFlatColumnSection } = require('../../scripts/lib/column-section-extract.js');
+const { isolateFlatColumnSection, flatSectionReport } = require('../../scripts/lib/column-section-extract.js');
 
 const filler = (w, n) => Array.from({ length: n }, (_, i) => `${w}${i % 7}`).join(' ');
 const prose = (n) => `${filler('lively', n)}.`;
@@ -102,4 +102,24 @@ test('BRO-9027: corpus sweep fetches a missing baseline sha on a shallow checkou
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../../scripts/flat-column-corpus-sweep.js', import.meta.url), 'utf8');
   assert.match(src, /'fetch'[^\n]*sha/, 'loadBaseline must git fetch the sha when git show fails');
+});
+
+// Ship-check round 2 (three reviewers): a bare comma or period after a quoted word is not a closing quote.
+test('a quoted clause that merely starts with the target word and a comma is not a title mention', () => {
+  const sec = `${intro} \u201cGiant\u201d returns. One critic: \u201cProof, however, is elusive.\u201d Another: \u201cProof. Nothing more.\u201d ${prose(150)} ${FOOT(1)}`;
+  const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: [...KNOWN, 'Giant'] });
+  assert.equal(r.action, 'refuse');
+});
+
+test('a genuinely quoted one-word title with a comma inside the quotes still counts', () => {
+  const sec = `${intro} \u2018Proof\u2019 \u201cProof,\u201d returns. ${prose(150)} ${FOOT(1)}`;
+  const r = isolateFlatColumnSection(column(sec), 'Proof', { knownTitles: KNOWN });
+  assert.equal(r.action, 'isolated');
+});
+
+test('flatSectionReport defines one-word siblings the same way the isolator does', () => {
+  const sec = `${intro} \u2018Giant\u2019 \u201cGiant\u201d returns. ${prose(150)} ${FOOT(1)}`;
+  const rep = flatSectionReport(column(sec), 'Proof', { knownTitles: [...KNOWN, 'Giant'] });
+  const hit = rep.sections.find((x) => Object.keys(x.counts).some((k) => /giant/i.test(k)));
+  assert.ok(hit, 'the one-word sibling shows up in the report counts');
 });
