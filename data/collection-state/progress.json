@@ -1,27 +1,36 @@
 {
   "processed": [
-    "cinderella-buttons-undone-off-west-end-2026/jonathan-baz--unknown.json",
-    "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
-    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json"
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "cinderella-buttons-undone-off-west-end-2026/jonathan-baz--unknown.json",
-      "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
-      "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json"
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-10T03:45:59.816Z",
-  "lastProcessed": "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
-  "log": []
+  "startTime": "2026-12-10T03:46:18.428Z",
+  "lastProcessed": "the-conversation-off-broadway-2026/the-recs--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-10T03:46:21.189Z",
+      "event": "bb-session",
+      "session": "eebb84f7",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
