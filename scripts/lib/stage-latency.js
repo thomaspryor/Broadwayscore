@@ -272,7 +272,10 @@ function readPendingTerminalShowIds({ logFile, now = new Date(), days = TRACKED_
  */
 function compactRebuiltLines(logFile) {
   let text;
-  try { text = fs.readFileSync(logFile, 'utf8'); } catch { return { changed: false, before: 0, after: 0, dropped: 0 }; }
+  try { text = fs.readFileSync(logFile, 'utf8'); } catch (err) {
+    if (err && err.code !== 'ENOENT') console.warn(`[stage-latency] compactRebuiltLines: cannot read ${logFile}: ${err.code || err.message}`);
+    return { changed: false, before: 0, after: 0, dropped: 0 };
+  }
   const lines = text.split('\n').filter(Boolean);
   // Consumers match by TIMESTAMP ('rebuilt' at >= event at), and concurrent runs
   // can append an event line after a later-stamped 'rebuilt', so decide by `at`,
@@ -303,13 +306,13 @@ function compactRebuiltLines(logFile) {
       if (k < ev.length && ev[k] <= r.at) prevKept = r.at; else drop.add(r.i);
     }
   }
-  const before = text.length;
+  const before = Buffer.byteLength(text, 'utf8');
   if (!drop.size) return { changed: false, before, after: before, dropped: 0 };
   const body = lines.filter((_, i) => !drop.has(i)).join('\n') + '\n';
   const tmp = `${logFile}.compact-tmp-${process.pid}`;
   fs.writeFileSync(tmp, body);
   fs.renameSync(tmp, logFile);
-  return { changed: true, before, after: body.length, dropped: drop.size };
+  return { changed: true, before, after: Buffer.byteLength(body, 'utf8'), dropped: drop.size };
 }
 
 /**
