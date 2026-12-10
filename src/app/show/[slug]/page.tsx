@@ -680,8 +680,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
             <div className="flex-1 min-w-0">
               {/* Pills row — desktop only (mobile pills moved below poster) */}
               <div className="hidden sm:flex flex-wrap items-center gap-1.5 mb-2" data-testid="show-pills-row">
-                <CategoryBadge category={show.category} isOpera={isOpera} />
-                {show.offOffBroadway && <OffOffBroadwayPill />}
+                {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOpera} />}
                 <FormatPill type={show.type} />
                 <ProductionPill isRevival={show.isRevival === true} />
                 {show.limitedRun && <LimitedRunBadge />}
