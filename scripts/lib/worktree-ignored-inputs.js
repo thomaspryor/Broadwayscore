@@ -61,6 +61,11 @@ const DISPOSABLE_PATTERNS = [
   /^(tsconfig\.tsbuildinfo|next-env\.d\.ts|expo-env\.d\.ts)$/,
   /^data\/site-image-versions\.json$/, // rewritten by next.config.js on every build/dev start
   /^data\/audit\/[^/].*[^/]$/, // ignored audit ledgers/logs (same class is_safe_dirty allows)
+  // BRO-9156: Linear API usage diagnostics. linear-usage-ledger.js now writes
+  // only to the MAIN checkout; worktree copies are pre-anchoring leftovers.
+  // As "local inputs" they kept every idle job worktree on 2026-12-10 (48
+  // worktrees, 56GiB) and the Mac sat 0.1GiB short of an iOS build.
+  /^\.linear-usage-ledger\.jsonl$/,
 ];
 
 // BRO-8526: pure derived output that scripts/prebuild.sh rewrites whole on

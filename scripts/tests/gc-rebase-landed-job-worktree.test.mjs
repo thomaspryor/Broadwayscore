@@ -379,11 +379,11 @@ test('gatherIgnoredInputs: a setup copy much older than the newest setup link is
 test('ignored-input classifier: disposable vs keep', () => {
   for (const e of ['.cache/', 'data/audit/outlet-census/.cache/', 'scripts/x/__pycache__/', 'tsconfig.tsbuildinfo',
     'next-env.d.ts', 'expo-env.d.ts', '.expo/', 'dist/', 'ios/', 'node_modules/', '.claude/visual-qa/',
-    'data/audit/intake-ledger.jsonl', 'data/site-image-versions.json']) {
+    'data/audit/intake-ledger.jsonl', 'data/site-image-versions.json', '.linear-usage-ledger.jsonl']) {
     assert.notEqual(classifyIgnoredEntry(e, {}), null, e);
   }
   for (const e of ['data/finances/', 'data/grosses.json', 'data/opening-night-sent.json', 'data/review-texts/', 'data/aggregator-archive/', 'data/shows.json', '.env',
-    '.env.local', 'data/subscribers.json', '.claude/settings.local.json', 'nested-repo/']) {
+    '.env.local', 'data/subscribers.json', '.claude/settings.local.json', 'nested-repo/', 'sub/.linear-usage-ledger.jsonl']) {
     assert.equal(classifyIgnoredEntry(e, {}), null, e);
   }
   assert.equal(classifyIgnoredEntry('.env', { isSymlink: true }), 'symlink');
