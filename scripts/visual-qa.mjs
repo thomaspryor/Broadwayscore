@@ -35,6 +35,7 @@ import { OWNER_APPROVAL_INSTRUCTION } from './lib/visual-qa-agent-instructions.m
 import { WIDTHS, AD_NETWORK_URL_RE, launchChromium } from './lib/visual-capture.mjs';
 import { devServerReachable } from './lib/dev-server-reachable.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
+import { probeOpenMenus } from './lib/open-menu-probe.mjs';
 
 // BRO-7849: cloud-visual-qa.mjs waits on this same check before it starts a capture.
 export { devServerReachable };
@@ -296,6 +297,7 @@ async function captureScreenshots({ url, paths, branch, outDir, elements }) {
   const elementCrops = [];
   const overflowReport = [];
   const redirectReport = [];
+  const menuReport = [];
   try {
     for (const path of paths) {
       const pathSlug = slugify(path);
@@ -375,6 +377,18 @@ async function captureScreenshots({ url, paths, branch, outDir, elements }) {
               console.error(`[visual-qa] WARN: crop failed for "${sel}" @ ${width}: ${err?.message}`);
             }
           }
+
+          // Open-menu probe (BRO-9113): screenshots show every menu closed, so a
+          // dropdown opening UNDER the next card passed review. Runs last: it
+          // clicks buttons, so the screenshots and crops above stay untouched.
+          // VISUAL_QA_MENU_PROBE=0 turns it off.
+          if (process.env.VISUAL_QA_MENU_PROBE !== '0') {
+            try {
+              menuReport.push(...await probeOpenMenus(page, { path, viewport: width }));
+            } catch (err) {
+              console.error(`[visual-qa] WARN: open-menu probe failed at ${path} @ ${width}: ${err?.message}`);
+            }
+          }
         } finally {
           await context.close();
         }
@@ -383,7 +397,7 @@ async function captureScreenshots({ url, paths, branch, outDir, elements }) {
   } finally {
     await browser.close();
   }
-  return { screenshots, elementCrops, overflowReport, redirectReport };
+  return { screenshots, elementCrops, overflowReport, redirectReport, menuReport };
 }
 
 // ── LLM review ──────────────────────────────────────────────────────────────
@@ -663,7 +677,7 @@ Then re-run this command.`);
   // BRO-8156: snapshot the UI files' blobs BEFORE capture; if they change before the verdict is written, the pixels
   // may not match the recorded blobs, so no blob is recorded (commit proof and scope reuse then fail toward asking).
   const preScope = (() => { try { const S = createRequire(import.meta.url)('./lib/visual-scope.js'); const f = S.uiWorkingFiles(process.cwd()); return JSON.stringify({ f, h: S.blobHashes(process.cwd(), f) }); } catch { return null; } })();
-  const { screenshots, elementCrops, overflowReport, redirectReport } = await captureScreenshots({
+  const { screenshots, elementCrops, overflowReport, redirectReport, menuReport } = await captureScreenshots({
     url: args.url, paths: args.paths, branch, outDir, elements: args.elements,
   });
   const elapsed = Math.round((Date.now() - t0) / 1000);
@@ -680,6 +694,11 @@ Then re-run this command.`);
       const axes = [o.xClip ? `xClip(sw=${o.scrollWidth},cw=${o.clientWidth})` : null, o.yClip ? `yClip(sh=${o.scrollHeight},ch=${o.clientHeight})` : null].filter(Boolean).join(' ');
       console.error(`  - ${o.viewport}px ${o.path} ${o.selector} ${axes} text="${o.textPreview}"`);
     }
+  }
+
+  if (menuReport.length > 0) {
+    console.error('[visual-qa] 🛑 COVERED MENU FINDINGS (a menu opens under something else):');
+    for (const m of menuReport.slice(0, 10)) console.error(`  - ${m.viewport}px ${m.path} button "${m.button}" -> ${m.covered}/${m.sampled} points covered by ${m.coveredBy.join(' | ')}`);
   }
 
   // Roles must be computed before LLM review so the prompt branches by role.
@@ -743,6 +762,8 @@ Then re-run this command.`);
 
   const overallPass = redirectReport.length > 0
     ? false // screenshots are of the wrong page — nothing below can be trusted
+    : menuReport.length > 0
+      ? false // a menu opens hidden under other content (BRO-9113)
     : demoFlagFindings.length > 0
       ? false // changed file is invisible in production — never a silent PASS
       : verdicts
@@ -783,6 +804,7 @@ Then re-run this command.`);
     elementCropsDigest,
     overflowReportForHash,
     redirectReport,
+    menuReport,
     verdicts,
     features: runFeatures, // NEXT_PUBLIC_FEATURES this run rendered with — part of hash (changes screenshot content)
     overallPass,
@@ -865,6 +887,11 @@ Then re-run this command.`);
     }
     console.log('  Production never gets these flags (vercel-deploy.yml blocks it). Re-run without them, or get');
     console.log('  explicit owner sign-off that this file is intentionally demo-only before treating this as shippable.');
+  }
+  if (menuReport.length > 0) {
+    console.log('');
+    console.log(`🛑 COVERED MENUS (${menuReport.length}): a menu opens under other content. Mark the open menu element data-popover (globals.css lifts its card):`);
+    for (const m of menuReport.slice(0, 10)) console.log(`  - ${m.viewport}px ${m.path} "${m.button}": ${m.covered}/${m.sampled} points covered by ${m.coveredBy.join(' | ')}`);
   }
   if (redirectReport.length > 0) {
     console.log('');

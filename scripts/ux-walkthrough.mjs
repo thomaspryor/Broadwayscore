@@ -51,6 +51,7 @@ import { captureTabletHeader } from './lib/header-overflow-probe.mjs';
 // BRO-7448: the cloud image ships a different chromium build than the pinned one.
 import { launchExtras } from './lib/playwright-exe.js';
 import { testControlForDeadness } from './lib/ux-dead-control.js';
+import { probeOpenMenus } from './lib/open-menu-probe.mjs';
 
 // The dedup normalizer lives in ONE place. This file used to carry its own
 // copy, and when scripts/lib/ux-walkthrough-filing.js was fixed to fold
@@ -825,10 +826,27 @@ async function captureMatrix({ browser, session, baseUrl, outDir }) {
       await page.waitForTimeout(1500);
       await pushShot(`${vp.label}__show_hero_rated`);
 
+      // Covered-menu probe (BRO-9113): opens each menu button and flags a menu
+      // painted under other content. The show page's signed-in "Add to list"
+      // menu opened behind the Critic Scorecard; signed-out visual QA cannot
+      // see that button, so the nightly signed-in pass checks it.
+      const coveredMenus = async (pagePath, stateName) => {
+        try {
+          for (const m of await probeOpenMenus(page, { path: pagePath, viewport: vp.width })) {
+            findings.push({
+              summary: `Menu hidden under other content: tapping "${m.button}" on ${pagePath} (${vp.label}) opens a menu with ${m.covered}/${m.sampled} sampled points painted by ${m.coveredBy.join(' | ')}`,
+              screenshot: `${vp.label}__${stateName}`, severity: 'high', tag: 'covered-menu',
+            });
+          }
+        } catch (err) { console.error(`[ux-walkthrough] covered-menu probe failed on ${pagePath}: ${err?.message}`); }
+      };
+      await coveredMenus('/show/hamilton', 'show_hero_rated');
+
       // ── browse / homepage, signed-in ──
       await page.goto(`${baseUrl}/`, { waitUntil: 'load', timeout: 20000 });
       await page.waitForTimeout(1500);
       await pushShot(`${vp.label}__homepage_signed_in`);
+      await coveredMenus('/', 'homepage_signed_in');
     });
   }
   return { shots, findings };
