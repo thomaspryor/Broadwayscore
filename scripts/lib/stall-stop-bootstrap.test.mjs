@@ -162,12 +162,12 @@ test('turn identity preserves changed closings, retries, transcript growth, sess
   assert.equal(call({ session_id: '' }), 'CHECK');
 });
 
-test('BRO-9136: turn dedup works without sha256sum (macOS) and without any sha hasher', () => {
+test('BRO-9136: turn dedup works without sha256sum (macOS); with no SHA-256 tool it checks every time', () => {
   const helper = path.join(REPO, 'scripts/lib/stall-stop-runner.sh');
   const which = (c) => spawnSync('bash', ['-c', `command -v ${c}`], { encoding: 'utf8' }).stdout.trim();
-  for (const hide of [['sha256sum'], ['sha256sum', 'shasum']]) {
+  for (const [hide, second] of [[['sha256sum'], ''], [['sha256sum', 'shasum'], 'CHECK']]) {
     const dir = tmp('bsc-nohash-'); const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
-    for (const c of ['jq', 'wc', 'mkdir', 'cat', 'cmp', 'tr', 'cksum', 'shasum', 'perl', 'sha256sum']) {
+    for (const c of ['jq', 'wc', 'mkdir', 'cat', 'cmp', 'shasum', 'perl', 'sha256sum']) {
       const p = which(c); if (p && !hide.includes(c)) fs.symlinkSync(p, path.join(bin, c));
     }
     const transcript = path.join(dir, 'session.jsonl');
@@ -181,7 +181,8 @@ test('BRO-9136: turn dedup works without sha256sum (macOS) and without any sha h
       return r.stdout.trim();
     };
     assert.equal(call(), 'CHECK', `first stop must be checked (hidden: ${hide})`);
-    assert.equal(call(), '', `the same turn must be deduped (hidden: ${hide})`);
+    assert.equal(call(), second, `second stop of the same turn (hidden: ${hide})`);
+    if (!second) assert.match(fs.readdirSync(dir).find((n) => n.startsWith('bsc-stall-')) || '', /-[0-9a-f]{64}$/);
   }
 });
 
