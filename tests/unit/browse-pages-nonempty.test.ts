@@ -87,4 +87,25 @@ test('the two BRO-9116 pages list what their titles promise', async () => {
     assert.ok((t?.nominations ?? 0) > 0 || (t?.wins?.length ?? 0) > 0, `${s.id} has no 2025 Tony nomination`);
     assert.equal(s.status, 'open', `${s.id} is not still playing`);
   }
+
+  // Completeness, from fixed facts rather than the page's own filter: these
+  // shows opened on Broadway in 2025 (some since closed) and must all be listed.
+  const KNOWN_2025_OPENINGS = [
+    'all-out-2025', 'marjorie-prime-2025', 'chess-2025',
+    'just-in-time-2025', 'operation-mincemeat-2025', 'buena-vista-social-club-2025',
+  ];
+  const new2025Ids = new Set(new2025.shows.map((s) => s.id));
+  for (const id of KNOWN_2025_OPENINGS) assert.ok(new2025Ids.has(id), `${id} missing from new-broadway-shows-2025`);
+
+  // 2025 (78th) Tony nominees: each one still running must be on the page.
+  const KNOWN_2025_TONY_NOMINEES = [
+    'oh-mary-2024', 'maybe-happy-ending-2024', 'buena-vista-social-club-2025',
+    'just-in-time-2025', 'operation-mincemeat-2025', 'stranger-things-2024',
+  ];
+  const { getShowById } = await import('../../src/lib/data-core');
+  const tonyIds = new Set(tony.shows.map((s) => s.id));
+  for (const id of KNOWN_2025_TONY_NOMINEES) {
+    if (getShowById(id)?.status !== 'open') continue;
+    assert.ok(tonyIds.has(id), `${id} is a running 2025 Tony nominee missing from tony-nominated-2025`);
+  }
 });
