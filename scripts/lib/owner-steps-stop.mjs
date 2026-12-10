@@ -14,6 +14,11 @@
 // Decisions that would block are logged to .cache/owner-steps-stop.log. Fails open on any error.
 // Bypass: NO-OWNER-STEPS: <15+ chars>. Kill switch OWNER_STEPS_STOP_DISABLE=1. Wired in .claude/hooks/verify-edits.sh
 // as [VE:OWNERSTEPS]; pinned by owner-steps-stop.test.mjs.
+//
+// Second class (owner 2026-12-10): a closing that asks the owner to close / mark Done / move a Linear card, or to approve
+// a forced close (card-close-ask.js). Hard rule, not a nudge: checked BEFORE the NO-OWNER-STEPS bypass (that bypass is
+// about missing links) and blocks up to CARD_CLOSE_BUDGET times a session instead of the rollout budget. Kill switch
+// still applies. Pinned by card-close-ask.test.mjs.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -24,6 +29,7 @@ import { isMainModule } from './is-main-module.mjs';
 
 const require = createRequire(import.meta.url);
 const { lintOwnerSteps, ownerBlock, RECIPES } = require('./owner-steps.js');
+const { findCardCloseAsk, CARD_CLOSE_MESSAGE } = require('./card-close-ask.js');
 
 export const OWNER_STEPS_BLOCKING_FROM = '2026-11-28';
 const BYPASS_RE = /^[ \t>*_-]*NO-OWNER-STEPS(?:\*\*)?[ \t]*:[ \t]*(\S.{14,})$/im;
@@ -44,6 +50,15 @@ export function blockMessage(problems) {
 export function stopHookDecision({ lastMessage = '', env = process.env }) {
   if (env.CLAUDE_CODE_REMOTE !== 'true') return { decision: 'allow', reason: 'not a cloud session' };
   if (env.OWNER_STEPS_STOP_DISABLE === '1') return { decision: 'allow', reason: 'OWNER_STEPS_STOP_DISABLE=1' };
+  const cardAsk = findCardCloseAsk(lastMessage);
+  if (cardAsk) {
+    return {
+      decision: 'block',
+      key: 'card-close-' + createHash('sha1').update(cardAsk).digest('hex').slice(0, 12),
+      reason: 'card-close-ask',
+      message: `${CARD_CLOSE_MESSAGE}\nOffending ask: ${cardAsk}`,
+    };
+  }
   if (BYPASS_RE.test(lastMessage)) return { decision: 'allow', reason: 'NO-OWNER-STEPS bypass' };
   const problems = lintOwnerSteps(lastMessage);
   if (!problems.length) return { decision: 'allow', reason: 'no unusable owner steps' };
@@ -64,6 +79,8 @@ function logHit(entry) {
 }
 
 export const SESSION_BUDGET = 3;
+// The card-close ask keeps blocking past the nudge budget, but still fails open eventually so a stop can never loop forever.
+export const CARD_CLOSE_BUDGET = 5;
 
 export function main(argv, { env = process.env, now = new Date(), stdin = null } = {}) {
   if (!argv.includes('--stop-hook')) { process.stderr.write('usage: owner-steps-stop.mjs --stop-hook  (reads the Stop hook JSON on stdin)\n'); return 0; }
@@ -74,15 +91,16 @@ export function main(argv, { env = process.env, now = new Date(), stdin = null }
   const counter = path.join(os.tmpdir(), `owner-steps-stop-${createHash('sha1').update(String(input.transcript_path || input.session_id || '') + '\u0000' + d.key).digest('hex').slice(0, 12)}`);
   let n = 0;
   try { n = parseInt(fs.readFileSync(counter, 'utf8'), 10) || 0; } catch { /* first block */ }
-  const budget = blockBudget(now);
+  const cardClose = d.reason === 'card-close-ask';
+  const budget = cardClose ? CARD_CLOSE_BUDGET : blockBudget(now);
   logHit({ session: input.session_id || null, blocked: n < budget, n, budget, reason: d.reason });
   if (n >= budget) return 0;
   // A per-session cap too: the per-block key changes on every rewrite, so a block the linter can never accept (no link
   // exists) would otherwise be refused on every stop (ship-check).
-  const sessionCounter = path.join(os.tmpdir(), `owner-steps-stop-s-${createHash('sha1').update(String(input.transcript_path || input.session_id || '')).digest('hex').slice(0, 12)}`);
+  const sessionCounter = path.join(os.tmpdir(), `owner-steps-stop-s${cardClose ? 'c' : ''}-${createHash('sha1').update(String(input.transcript_path || input.session_id || '')).digest('hex').slice(0, 12)}`);
   let s = 0;
   try { s = parseInt(fs.readFileSync(sessionCounter, 'utf8'), 10) || 0; } catch { /* first block */ }
-  if (s >= SESSION_BUDGET) return 0;
+  if (s >= (cardClose ? CARD_CLOSE_BUDGET : SESSION_BUDGET)) return 0;
   try { fs.writeFileSync(counter, String(n + 1)); fs.writeFileSync(sessionCounter, String(s + 1)); } catch { /* best effort */ }
   process.stderr.write(d.message + '\n');
   return 2;

@@ -611,6 +611,12 @@ async function main(argv = process.argv.slice(2), deps = {}) {
               `\nTo move it anyway, pass --force "<reason ≥10 chars>", ` +
                 `or set LINEAR_DONE_GATE_DISABLED=1 for automation that must not block.\n`
             );
+            // Owner 2026-12-10: refused closes kept ending as "close the card yourself" asks. The owner never closes cards.
+            console.error(
+              `Never ask the owner to close this card or approve a forced close. If --force is not available: fix the ` +
+                `card's check (a "VERIFY (correction):" line, equal or stronger) or leave the card Paused with an evidence ` +
+                `comment, and tell the owner nothing is needed.\n`
+            );
             process.exit(5);
           }
         }
