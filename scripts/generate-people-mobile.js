@@ -80,6 +80,17 @@ function main() {
   console.log(`[people-mobile] v${PEOPLE_SCHEMA_VERSION}: ${r.persons} people in ${r.files} files (avg ${(r.total / Math.max(r.files, 1) / 1024).toFixed(1)}KB, largest ${(r.largest / 1024).toFixed(1)}KB); ${r.written} written, ${r.removed} removed`);
 }
 
+const USAGE = `generate-people-mobile.js: write the app's cast and creative person files.
+
+Usage:
+  node scripts/generate-people-mobile.js            write public/data/people/{cast,creative}-<hhh>.json
+  node scripts/generate-people-mobile.js --help, -h  print this usage and exit`;
+
+if (require('./lib/cli-help.js').hasHelpFlag(process.argv.slice(2))) {
+  console.log(USAGE);
+  process.exit(0);
+}
+
 try {
   main();
 } catch (e) {

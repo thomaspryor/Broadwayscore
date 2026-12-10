@@ -142,6 +142,8 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
   const weeklyGross = grosses?.thisWeek?.gross ?? null;
   const allTimeGross = grosses?.allTime?.gross ?? null;
   const trend = getRecoupmentTrend(show.slug);
+  // Intentionally NOT isBroadwayCategory: closing outlooks exist only for
+  // Broadway rows in commercial.json, and a row with no category must not get one.
   const outlook = show.category === 'broadway' ? getClosingOutlook(show.slug) : null;
 
   // ---- Same derivations as BizBuzzCard (prod: no v3 break-even section) ----
