@@ -5,14 +5,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { applyMerges } = require('../../scripts/audit-critic-splits.js');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 
-test('applyMerges records the real byline spelling, apostrophe included', () => {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aliases-')), 'a.json');
+test('applyMerges records the real byline spelling, apostrophe included', (t) => {
+  const file = path.join(makeTmpDir(t, 'aliases-'), 'a.json');
   fs.writeFileSync(file, JSON.stringify({ aliases: {} }));
   const pair = {
     verdict: 'merge',
