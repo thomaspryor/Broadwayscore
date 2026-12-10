@@ -14,8 +14,9 @@ const mkL = (o = {}) => ({ showId: 's', criticName: 'Jane Doe', outletId: 'nytim
 const mkW = (o = {}) => ({ showId: 's', criticName: 'Unknown', outletId: 'nytimes', url, fullText: 'y'.repeat(3100), ...o });
 const recsOf = (L, W) => [{ file: 'nytimes--jane-doe.json', data: L }, { file: 'nytimes--unknown.json', data: W }];
 
-test('plan actions apply cleanly through the real executor and reverse the pointers', () => {
+test('plan actions apply cleanly through the real executor and reverse the pointers', (t) => {
   const D = fs.mkdtempSync(path.join(os.tmpdir(), 'flip-'));
+  t.after(() => fs.rmSync(D, { recursive: true, force: true }));
   fs.mkdirSync(path.join(D, 's'));
   const L = mkL(); const W = mkW();
   fs.writeFileSync(path.join(D, 's/nytimes--jane-doe.json'), JSON.stringify(L));

@@ -43,7 +43,7 @@ function buildFlipActions(show, records, issue) {
   const nv = (v) => (v === undefined ? null : v);
   const out = [];
   const claimed = new Set();
-  for (const row of classify(records)) {
+  for (const row of classify(records).sort((a, b) => a.file.localeCompare(b.file))) {
     if (row.veto !== 'FLIPPABLE') continue;
     const L = byFile.get(row.file); const W = byFile.get(row.winner);
     // Skip what a field-edit plan cannot reverse safely: a different url (not the same article), a text-level
@@ -84,7 +84,7 @@ function main(argv) {
     for (const show of fs.readdirSync(TEXTS)) {
       if (only && show !== only) continue;
       const dir = path.join(TEXTS, show);
-      let names; try { names = fs.readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { continue; }
+      let names; try { names = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort(); } catch { continue; }
       const records = [];
       for (const f of names) { try { records.push({ file: f, data: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }); } catch { /* skip */ } }
       acts.push(...buildFlipActions(show, records, issue));
