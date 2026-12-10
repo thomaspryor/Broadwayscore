@@ -150,7 +150,8 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
-    { name: 'Browse', url: `${BASE_URL}/browse` },
+    // /browse has no index page (it redirects to /lists), so the crumb points at /lists.
+    { name: 'Lists', url: `${BASE_URL}/lists` },
     { name: config.title, url: `${BASE_URL}/browse/${params.slug}` },
   ]);
 

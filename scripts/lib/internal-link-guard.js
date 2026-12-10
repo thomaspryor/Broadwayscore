@@ -39,7 +39,10 @@ function extractLinks(source) {
     let m;
     while ((m = re.exec(source))) {
       const line = source.slice(0, m.index).split('\n').length;
-      out.push({ href: m[1].replace(/\/$/, '') || '/', line });
+      // `/browse/${slug}` is a link to some /browse/<slug>, never to /browse itself:
+      // keep a placeholder segment so an exact-path redirect on /browse does not match it.
+      const dynamicTail = source[re.lastIndex] === '$' && m[1].endsWith('/');
+      out.push({ href: dynamicTail ? `${m[1]}:dynamic` : m[1].replace(/\/$/, '') || '/', line });
     }
   }
   return out;

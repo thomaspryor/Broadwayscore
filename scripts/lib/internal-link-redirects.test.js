@@ -26,6 +26,12 @@ test('extractLinks + findRedirectingLinks flag a redirecting href', () => {
   assert.strictEqual(findRedirectingLinks(src, m).length, 2);
 });
 
+test('a template-built subpath is not a link to its exact-path parent', () => {
+  const m = loadRedirectMatchers({ redirects: [{ source: '/hub', destination: '/new', permanent: true }, { source: '/hub/:slug', destination: '/x', permanent: true }] });
+  const src = 'href={`/hub/${slug}`}\nurl: `${BASE_URL}/hub/${s}`\nurl: `${BASE_URL}/hub`';
+  assert.deepStrictEqual(findRedirectingLinks(src, m).map(h => [h.line, h.redirect]), [[1, '/hub/:slug'], [2, '/hub/:slug'], [3, '/hub']]);
+});
+
 test('no src link points at a vercel.json redirect source', () => {
   const hits = scanRepo();
   assert.strictEqual(hits.length, 0, hits.map(h => `${h.file}:${h.line} ${h.href} -> ${h.destination}`).join('\n'));
