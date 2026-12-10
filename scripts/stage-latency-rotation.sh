@@ -33,9 +33,13 @@ echo "[stage-latency-rotation] $LOG_FILE is ${SIZE_BEFORE} bytes"
 
 ROTATE_STATUS=0
 node -e "
-  const { rotateIfNeeded } = require('./scripts/lib/stage-latency.js');
+  const { rotateIfNeeded, compactRebuiltLines } = require('./scripts/lib/stage-latency.js');
+  // BRO-7661: drop per-show 'rebuilt' lines no event needs BEFORE size rotation,
+  // so review-level history survives instead of being tail-truncated away.
+  const c = compactRebuiltLines('$LOG_FILE');
+  if (c.changed) console.log('[stage-latency-rotation] compacted ' + c.dropped + ' redundant rebuilt lines (' + c.before + ' -> ' + c.after + ' bytes)');
   const rotated = rotateIfNeeded('$LOG_FILE');
-  process.exit(rotated ? 0 : 3);
+  process.exit(rotated || c.changed ? 0 : 3);
 " || ROTATE_STATUS=$?
 
 if [ "$ROTATE_STATUS" -eq 3 ]; then

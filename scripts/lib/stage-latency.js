@@ -206,6 +206,112 @@ function readTrackedShowIds({ logFile, now = new Date(), days = TRACKED_WINDOW_D
   return out;
 }
 
+// Stages that put a show "in need of" a per-show 'rebuilt' terminal: a review
+// or show-level hold the SLA consumers must later see cleared. 'rebuilt' itself
+// and per-show 'deployed-live' are terminals, not needs.
+const NEEDS_TERMINAL_STAGES = new Set([
+  'review-first-seen', 'review-text-collected', 'scored', 'excluded', 'held', 'pending-unrecoverable',
+]);
+
+/**
+ * Shows with an event newer than their latest per-show 'rebuilt' line.
+ *
+ * Why (BRO-7661): rebuild ran ~160x/day and wrote a per-show 'rebuilt' for every
+ * tracked show each time (~97% of the log, ~8 MB/day), so size rotation kept
+ * ~3 days and dropped the review-level history the time-to-publish SLA needs
+ * (0 reviews evaluated, alert never cleared). Every consumer
+ * (opening-night-sla, time-to-publish-sla) reads only the FIRST per-show
+ * 'rebuilt' at/after an event, so one line per event is exactly as informative.
+ *
+ * Reads the WHOLE log (not a tail): with sparse terminals a tail scan would miss
+ * a show's last 'rebuilt' and re-emit, or miss an event and starve a terminal.
+ *
+ * @returns {Set<string>|null} null when the log is unreadable (caller falls back)
+ */
+function readPendingTerminalShowIds({ logFile, now = new Date(), days = TRACKED_WINDOW_DAYS } = {}) {
+  const file = logFile || process.env.STAGE_LATENCY_LOG || DEFAULT_LOG;
+  let text;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    if (err && err.code === 'ENOENT') return new Set();
+    process.stderr.write(`[stage-latency] pending-terminal scan failed: ${err.message}\n`);
+    return null;
+  }
+  const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
+  const lastEvent = new Map();
+  const lastRebuilt = new Map();
+  for (const line of text.split('\n')) {
+    if (!line) continue;
+    let e;
+    try { e = JSON.parse(line); } catch { continue; }
+    if (!e || !e.showId || !e.at) continue;
+    if (e.stage === 'rebuilt' && !e.reviewKey) {
+      if (!lastRebuilt.has(e.showId) || e.at > lastRebuilt.get(e.showId)) lastRebuilt.set(e.showId, e.at);
+    } else if (NEEDS_TERMINAL_STAGES.has(e.stage) && e.at >= cutoff) {
+      if (!lastEvent.has(e.showId) || e.at > lastEvent.get(e.showId)) lastEvent.set(e.showId, e.at);
+    }
+  }
+  const out = new Set();
+  for (const [showId, at] of lastEvent) {
+    const rb = lastRebuilt.get(showId);
+    if (!rb || at > rb) out.add(showId);
+  }
+  return out;
+}
+
+/**
+ * Drop per-show 'rebuilt' lines that no event needs: keep only the first one
+ * after each need-event for that show (file order). Global (showId-less) lines,
+ * every non-'rebuilt' line and unparseable lines are kept verbatim. Decided by timestamp, not file order. Atomic
+ * tmp+rename like rotateIfNeeded. Idempotent. One-off repair for the pre-fix
+ * flood plus a safety net run by the daily rotation cron (never on the append
+ * path: it reads the whole file).
+ *
+ * @returns {{changed:boolean, before:number, after:number, dropped:number}}
+ */
+function compactRebuiltLines(logFile) {
+  let text;
+  try { text = fs.readFileSync(logFile, 'utf8'); } catch { return { changed: false, before: 0, after: 0, dropped: 0 }; }
+  const lines = text.split('\n').filter(Boolean);
+  // Consumers match by TIMESTAMP ('rebuilt' at >= event at), and concurrent runs
+  // can append an event line after a later-stamped 'rebuilt', so decide by `at`,
+  // never by file order.
+  const eventTimes = new Map(); // showId -> [at]
+  const rebuilds = new Map();   // showId -> [{ i, at }]
+  lines.forEach((line, i) => {
+    let e;
+    try { e = JSON.parse(line); } catch { return; }
+    if (!e || !e.showId || !e.at) return;
+    if (e.stage === 'rebuilt' && !e.reviewKey) {
+      if (!rebuilds.has(e.showId)) rebuilds.set(e.showId, []);
+      rebuilds.get(e.showId).push({ i, at: e.at });
+    } else if (NEEDS_TERMINAL_STAGES.has(e.stage)) {
+      if (!eventTimes.has(e.showId)) eventTimes.set(e.showId, []);
+      eventTimes.get(e.showId).push(e.at);
+    }
+  });
+  // Keep a rebuilt iff some event lies in (previous kept rebuilt, this rebuilt].
+  const drop = new Set();
+  for (const [showId, list] of rebuilds) {
+    list.sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : x.i - y.i));
+    const ev = (eventTimes.get(showId) || []).sort();
+    let prevKept = '';
+    let k = 0;
+    for (const r of list) {
+      while (k < ev.length && ev[k] <= prevKept) k++;
+      if (k < ev.length && ev[k] <= r.at) prevKept = r.at; else drop.add(r.i);
+    }
+  }
+  const before = text.length;
+  if (!drop.size) return { changed: false, before, after: before, dropped: 0 };
+  const body = lines.filter((_, i) => !drop.has(i)).join('\n') + '\n';
+  const tmp = `${logFile}.compact-tmp-${process.pid}`;
+  fs.writeFileSync(tmp, body);
+  fs.renameSync(tmp, logFile);
+  return { changed: true, before, after: body.length, dropped: drop.size };
+}
+
 /**
  * Which shows get a per-show 'rebuilt' terminal this run.
  *
@@ -456,6 +562,9 @@ module.exports = {
   EXCLUDED_STAGE_WINDOW_MS,
   rotateIfNeeded,
   readTrackedShowIds,
+  readPendingTerminalShowIds,
+  compactRebuiltLines,
+  NEEDS_TERMINAL_STAGES,
   selectTerminalShowIds,
   MAX_LOG_BYTES,
   RETAIN_BYTES,
