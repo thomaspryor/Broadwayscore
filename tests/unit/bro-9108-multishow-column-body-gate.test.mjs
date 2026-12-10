@@ -31,7 +31,7 @@ test('scorer view: the post-trim 967-char row is exempt (the real failure)', () 
 });
 test('scorer view: a sub-300-char remnant or a short original page stays gated', () => {
   assert.equal(isExemptFromBodyLengthGate(trimmedRow(SECTION.slice(0, 200))), false);
-  assert.equal(isExemptFromBodyLengthGate(trimmedRow(SECTION, { multiShowTrim: { originalLength: 900 } })), false);
+  assert.equal(isExemptFromBodyLengthGate(trimmedRow(SECTION, { __preTrimFullText: PAGE.slice(0, 900), multiShowTrim: { originalLength: 900 } })), false);
 });
 test('both views agree for the same row (BRO-2985 class)', () => {
   assert.equal(isExemptFromBodyLengthGate(row()), isExemptFromBodyLengthGate(trimmedRow(SECTION)));
