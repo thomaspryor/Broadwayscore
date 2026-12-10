@@ -3,8 +3,9 @@
  * Off-Off-Broadway display label (BRO-9115). Owner decision 2026-12-10: there are only two
  * groupings (Broadway / not Broadway); Off-Broadway shows in a venue with fewer than 100 seats
  * additionally carry a small "Off-Off-Broadway" LABEL. Category, scoring, counts and browse
- * sections are untouched. Seat counts come only from verified data/venue-info.json (two
- * independent sources agreed); a venue with no verified capacity gets no label.
+ * sections are untouched. Seat counts come only from data/venue-info.json, where a capacity is
+ * published only after two web-search models agree or one model is backed by the venue's own
+ * page (the `how.capacity` field says which); a venue with no capacity gets no label.
  * One place derives the flag: nothing sets it per show.
  */
 const { stubTheaterName } = require('./page-name-sources');

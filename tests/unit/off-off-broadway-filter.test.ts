@@ -37,3 +37,17 @@ test('the flag is carried to client payloads and the label is rendered', () => {
   assert.match(read("src/components/show-page/ShowHeroRedesign.tsx"), /show\.offOffBroadway \? <OffOffBroadwayPill \/> : <CategoryBadge/);
   assert.match(read("src/app/show/[slug]/page.tsx"), /show\.offOffBroadway \? <OffOffBroadwayPill \/> : <CategoryBadge/);
 });
+
+test('a filter group scoped to one market never filters another market (stale ?venue_size= guard)', () => {
+  // The hook must build its URL parse and predicate list from the groups that exist on the page.
+  // Iterating the full FILTER_GROUPS made /broadway?venue_size=off-off-broadway an empty page
+  // with no chip to remove (BRO-9115 ship-check).
+  const hook = fs.readFileSync(path.join(__dirname, '../..', 'src/lib/hooks/usePanelFilters.ts'), 'utf8');
+  assert.doesNotMatch(hook, /for \(const group of FILTER_GROUPS\)/);
+  assert.doesNotMatch(hook, /FILTER_GROUPS\.map\(/);
+  assert.match(hook, /const pageGroups = useMemo\(\(\) => groupsForCategory\(FILTER_GROUPS, category\)/);
+  for (const cat of ['broadway', 'west-end', 'off-west-end', undefined]) {
+    const ids = groupsForCategory(FILTER_GROUPS, cat as never).map((g) => g.paramKey);
+    assert.ok(!ids.includes('venue_size'), `venue_size must not exist for ${cat}`);
+  }
+});

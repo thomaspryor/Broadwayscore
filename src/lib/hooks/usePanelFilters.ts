@@ -121,6 +121,10 @@ export function usePanelFilters<T extends ShowCardShow>({
     [scoreMode, category],
   );
 
+  // Groups that exist on this page (BRO-9115): a stale ?venue_size= on a page that does not offer
+  // the group must not filter the list, or the user gets an empty page and no chip to remove.
+  const pageGroups = useMemo(() => groupsForCategory(FILTER_GROUPS, category), [category]);
+
   // Stable reference for the optional singleGroups prop — empty array if omitted
   const singleGroupsList = useMemo<SingleGroupConfig[]>(() => singleGroups ?? [], [singleGroups]);
 
@@ -149,7 +153,7 @@ export function usePanelFilters<T extends ShowCardShow>({
   // Parse selected ids per paramKey from URL (multi-select)
   const selectedByGroup = useMemo(() => {
     const out: Record<string, ReadonlySet<string>> = {};
-    for (const group of FILTER_GROUPS) {
+    for (const group of pageGroups) {
       const raw = searchParams?.get(group.paramKey);
       if (!raw) {
         out[group.paramKey] = new Set();
@@ -182,16 +186,16 @@ export function usePanelFilters<T extends ShowCardShow>({
       out[group.paramKey] = known ? raw : group.defaultValue;
     }
     return out;
-  }, [searchParams, singleGroupsList, singleValueOverrides]);
+  }, [searchParams, singleGroupsList, singleValueOverrides, pageGroups]);
 
   // Collect active predicates (multi-option = OR within group, AND across groups)
   const activePredicatesByGroup: { paramKey: string; predicates: FilterOption[] }[] = useMemo(() => {
-    return FILTER_GROUPS.map((group) => {
+    return pageGroups.map((group) => {
       const selected = selectedByGroup[group.paramKey];
       const matched = group.options.filter((opt) => selected.has(opt.id));
       return { paramKey: group.paramKey, predicates: matched };
     }).filter((g) => g.predicates.length > 0);
-  }, [selectedByGroup]);
+  }, [selectedByGroup, pageGroups]);
 
   const filteredShows = useMemo(() => {
     const hasGroupFilters = activePredicatesByGroup.length > 0;
