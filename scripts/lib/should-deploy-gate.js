@@ -149,6 +149,7 @@ const SITE_DATA_FILES = [
   'data/venue-complexes.json',
   'data/venue-info.json',
   'data/venue-metros.json',
+  'data/venue-rooms.json',
   'data/video-creators.json',
   'data/video-reviews.json',
   'data/west-end-venues.json',

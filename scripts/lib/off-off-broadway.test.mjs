@@ -48,3 +48,9 @@ test('BRO-9121: a room entry beats the venue-level number in both directions', (
   assert.deepEqual(offOffBroadwayFor(ob('Big Room'), venues), { seats: 99 });
   assert.deepEqual(offOffBroadwayFor(ob('Tiny'), V, rooms), { seats: 45 }); // no room entry: venue number still applies
 });
+
+test('BRO-9121: a room of 100+ seats returns null even when the venue page says under 100; bad room numbers fall back to the venue', () => {
+  const venues = { 'off-broadway/complex': { fields: { capacity: 60 } } };
+  assert.equal(offOffBroadwayFor(ob('Complex'), venues, { complex: { capacity: 100 } }), null);
+  assert.deepEqual(offOffBroadwayFor(ob('Complex'), venues, { complex: { capacity: 99 } }), { seats: 99 });
+});
