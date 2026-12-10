@@ -31,16 +31,30 @@ const DONE_BUCKET_RE = /COMPLETED|REVIEW_READY/i; // child-idle-watch.js DONE bu
 export function parseToolJson(text) {
   const t = String(text || '');
   try { return JSON.parse(t); } catch { /* wrapped */ }
+  // Saved event pages can hold raw control characters (hook-replay.mjs): escape them, then retry.
+  const esc = t.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+  if (esc !== t) { const r = parseToolJson(esc); if (r) return r; }
   // A wrapped result: try each object start (pretty-printed or compact) up to the last '}', first parse wins.
   const b = t.lastIndexOf('}');
   const re = /\{\s*"/g; let m; let tries = 0;
-  while ((m = re.exec(t)) && m.index < b && tries++ < 50) {
+  while ((m = re.exec(t)) && m.index < b && tries++ < 500) {
     try { return JSON.parse(t.slice(m.index, b + 1)); } catch { /* next start */ }
   }
   return null;
 }
-const hasText = (ev) => { // an assistant event whose message holds a text block: the child's own words
-  const m = ev && ((ev.internal_anthropic_catchall && ev.internal_anthropic_catchall.message) || ev.message);
+// Mirrors child-idle-watch.js decide(): a recoverable error, or activity more than 3 min past the error, is stale.
+function initErrorIsCurrent(c) {
+  const e = c && c.external_metadata && c.external_metadata.last_init_error;
+  if (!e) return false;
+  if (typeof e !== 'object') return true; // a bare message: nothing says it is stale
+  if (/^\s*true\s*$/i.test(String(e.recoverable))) return false;
+  const at = Date.parse(e.at || c.created_at || ''); const up = Date.parse(c.updated_at || '');
+  return !(Number.isFinite(at) && Number.isFinite(up) && up - at > 3 * 60000);
+}
+const hasText = (ev) => { // an assistant event whose message holds a text block: the child's own words, not a subagent's
+  const inner = ev && (ev.internal_anthropic_catchall || ev);
+  if (!inner || inner.agent_id || inner.isSidechain || inner.parent_tool_use_id) return false;
+  const m = inner.message;
   return !!(m && Array.isArray(m.content) && m.content.some((x) => x && x.type !== 'tool_use' && typeof x.text === 'string' && x.text.trim()));
 };
 
@@ -57,7 +71,11 @@ export function holdsResultEvent(text, input = []) {
   const d = (o.ccr || o).data;
   if (!Array.isArray(d)) return false;
   if (d.some((e) => e && typeof e === 'object' && e.result && typeof e.result === 'object')) return true;
-  return newestFinalOnly && kinds.includes('assistant') && d.some((e) => e && typeof e === 'object' && hasText(e.assistant));
+  if (!newestFinalOnly || !kinds.includes('assistant')) return false;
+  // The newest page runs oldest to newest: its last event is the child's latest message. Credit it only when
+  // that last event is the child's own text (its closing words), never earlier narration on the same page.
+  const last = d[d.length - 1];
+  return !!(last && typeof last === 'object' && hasText(last.assistant));
 }
 
 const toolName = (n) => String(n || '').toLowerCase().split('__').pop(); // both server spellings (claude-code-remote / Claude_Code_Remote)
@@ -93,7 +111,7 @@ export function childStates(transcriptPath) {
           // Only get_session is authoritative (list_events carries historical text). Read the field, not any mention.
           const k = kids.get(u.input.session_id); if (!k) continue;
           let bucket = null;
-          try { const o2 = parseToolJson(text); const c2 = o2.ccr || o2; bucket = c2.status_bucket || c2.session_status || null; if (c2.external_metadata && c2.external_metadata.last_init_error) bucket = 'FAILED'; } catch { /* not JSON */ }
+          try { const o2 = parseToolJson(text); const c2 = o2.ccr || o2; bucket = c2.status_bucket || c2.session_status || null; if (initErrorIsCurrent(c2)) bucket = 'FAILED'; } catch { /* not JSON */ }
           if (bucket === null) { const m = text.match(/"status_bucket"\s*:\s*"([A-Z_]+)"/); if (m) bucket = m[1]; }
           const prev = k.lastBucket;
           if (bucket) k.lastBucket = String(bucket).replace(/^SESSION_STATUS_(?:BUCKET_)?/, '');

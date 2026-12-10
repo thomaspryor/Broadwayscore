@@ -118,3 +118,38 @@ test('review fixes: pretty-printed wrapped JSON parses; an older page or mixed k
   assert.equal(holdsResultEvent(narr, { kinds: ['assistant', 'user'] }), false);
   assert.equal(holdsResultEvent(narr, ['assistant']), true);
 });
+
+test('codex fixes: only the newest own-text event counts; subagent text never; a stale init error is not FAILED', async () => {
+  const { holdsResultEvent, parseToolJson, childStates } = await import('./stranded-child-stop.mjs');
+  const ev = (text, extra = {}) => ({ assistant: { message: { content: [{ type: 'text', text }] }, ...extra } });
+  const tool = { assistant: { message: { content: [{ type: 'tool_use', name: 'Bash' }] } } };
+  const page = (d) => JSON.stringify({ data: d });
+  assert.equal(holdsResultEvent(page([ev('starting'), ev('done: all landed')]), ['assistant']), true);
+  assert.equal(holdsResultEvent(page([ev('starting'), tool]), ['assistant']), false);
+  assert.equal(holdsResultEvent(page([ev('starting'), ev('sub progress', { agent_id: 'a1' })]), ['assistant']), false);
+  const sub = { assistant: { internal_anthropic_catchall: { agent_id: 'a1', message: { content: [{ type: 'text', text: 'x' }] } } } };
+  assert.equal(holdsResultEvent(page([sub]), ['assistant']), false);
+  assert.equal(parseToolJson('pre\n{"data":["a\u0001b"]}\npost').data[0], 'a\u0001b');
+  assert.equal(typeof childStates, 'function');
+});
+
+test('init error: recoverable or moved past is not FAILED; a fresh one is', async () => {
+  const { childStates } = await import('./stranded-child-stop.mjs');
+  const fs = await import('node:fs'); const os = await import('node:os'); const path = await import('node:path');
+  const KID = 'session_01ABCDEFGHIJKLMNOPQRSTUV';
+  const states = (meta) => {
+    const lines = [
+      { type: 'assistant', message: { content: [{ type: 'tool_use', id: 't1', name: 'mcp__claude-code-remote__create_session', input: { title: 'k' } }] } },
+      { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't1', content: `{"ccr":{"id":"${KID}"}}` }] } },
+      { type: 'assistant', message: { content: [{ type: 'tool_use', id: 't2', name: 'mcp__claude-code-remote__get_session', input: { session_id: KID } }] } },
+      { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't2', content: JSON.stringify({ ccr: { id: KID, status_bucket: 'WORKING', ...meta } }) }] } },
+    ];
+    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ie-')), 't.jsonl');
+    fs.writeFileSync(f, lines.map((l) => JSON.stringify(l)).join('\n'));
+    return [...childStates(f).values()][0].lastBucket;
+  };
+  const at = '2026-12-10T10:00:00Z';
+  assert.equal(states({ updated_at: '2026-12-10T10:01:00Z', external_metadata: { last_init_error: { message: 'x', at } } }), 'FAILED');
+  assert.equal(states({ updated_at: '2026-12-10T10:30:00Z', external_metadata: { last_init_error: { message: 'x', at } } }), 'WORKING');
+  assert.equal(states({ updated_at: '2026-12-10T10:01:00Z', external_metadata: { last_init_error: { message: 'x', at, recoverable: true } } }), 'WORKING');
+});
