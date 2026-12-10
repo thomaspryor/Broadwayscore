@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-09T23:58:34.836Z",
+  "generatedAt": "2026-12-10T01:35:35.901Z",
   "windowDays": 1095,
-  "targets": 14,
-  "auditedThisRun": 14,
-  "carriedForward": 3137,
+  "targets": 25,
+  "auditedThisRun": 23,
+  "carriedForward": 3129,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 690,
-    "missingCurrentRun": 1800,
+    "withGap": 695,
+    "missingCurrentRun": 1810,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 842,
+    "totalFlaggedMisses": 844,
     "totalRecoverable": 44,
     "totalRecovered": 118,
     "humanExcluded": 61,
-    "automatedExcluded": 900,
-    "automatedExcludedListed": 667,
-    "priorProductionCitations": 10057
+    "automatedExcluded": 902,
+    "automatedExcludedListed": 669,
+    "priorProductionCitations": 10031
   },
   "results": [
     {
@@ -56362,12 +56362,83 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Anthony DeVito: Jersey Boy\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Anthony DeVito: Jersey Boy\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Anthony DeVito: Jersey Boy\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Anthony DeVito: Jersey Boy\" DeVito review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Anthony DeVito: Jersey Boy SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Anthony DeVito: Jersey Boy SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Anthony DeVito: Jersey Boy SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 14,
+        "byReason": {
+          "non-review-host": 5,
+          "no-review-evidence": 2,
+          "ticketing-reseller": 7
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -56381,7 +56452,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-09T23:07:30.107Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "anthropology-regional-2026",
@@ -69418,7 +69489,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-09T23:58:34.836Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "ballad-lines-off-west-end-2026",
@@ -83892,16 +83963,32 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206",
+        "https://stageraw.com/stage-raw-review-big-fish",
+        "https://sigtrib.com/theatre-review-musical-theatre-wests-big-fish/",
+        "https://aroundthetownchicago.com/theatre-reviews/big-fish-3/",
+        "https://www.spotlightonlake.com/posts/marriotts-big-fish-review-carol-moore",
+        "https://www.greaterlansingtheatre.net/reviews/big-fish",
         "https://www.fltimes.com/arts_and_entertainment/theater-review-big-fish",
         "https://www.yourobserver.com/news/feb/theater-review-big-fish",
         "https://chancetheater.com/production/big-fish",
-        "https://www.spotlightonlake.com/posts/marriotts-big-fish-review-carol-moore",
         "https://aroundthetownchicago.com/theatre-reviews/big-fish-3"
       ],
       "dirFiles": 4,
       "dirClean": 2,
       "inReviewsJson": 2,
       "missing": [
+        {
+          "url": "https://www.greaterlansingtheatre.net/reviews/big-fish",
+          "host": "greaterlansingtheatre.net",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.fltimes.com/arts_and_entertainment/theater-review-big-fish",
           "host": "fltimes.com",
@@ -83939,13 +84026,37 @@
           ]
         }
       ],
-      "dirOnly": [
-        {
-          "host": "stageraw.com",
-          "count": 1
-        }
-      ],
+      "dirOnly": [],
       "flaggedMisses": [
+        {
+          "url": "https://aroundthetownchicago.com/theatre-reviews/big-fish-3/",
+          "host": "aroundthetownchicago.com",
+          "knownOutletId": "around-the-town-chicago",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "around-the-town-chicago--unknown.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://aroundthetownchicago.com/theatre-reviews/big-fish-3"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
         {
           "url": "https://www.spotlightonlake.com/posts/marriotts-big-fish-review-carol-moore",
           "host": "spotlightonlake.com",
@@ -84008,17 +84119,95 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Big Fish\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Big Fish\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Big Fish\" review broadwater",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 3,
+          "aggregator-internal-nav": 1,
+          "roundup-page": 1
+        }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 2,
+      "nonReviewCandidates": [
+        {
+          "url": "https://sigtrib.com/theatre-review-musical-theatre-wests-big-fish/",
+          "host": "sigtrib.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2014-11-07"
+        }
+      ],
+      "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.greaterlansingtheatre.net/reviews/big-fish",
+          "host": "greaterlansingtheatre.net",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.fltimes.com/arts_and_entertainment/theater-review-big-fish",
           "host": "fltimes.com",
@@ -84047,6 +84236,13 @@
         "verdict": "incomplete",
         "missing": [
           {
+            "outletId": "greaterlansingtheatre.net",
+            "outlet": "greaterlansingtheatre.net",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.greaterlansingtheatre.net/reviews/big-fish"
+          },
+          {
             "outletId": "fltimes.com",
             "outlet": "fltimes.com",
             "critic": "Unknown",
@@ -84066,6 +84262,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://chancetheater.com/production/big-fish"
+          },
+          {
+            "outletId": "around-the-town-chicago",
+            "outlet": "around-the-town-chicago",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://aroundthetownchicago.com/theatre-reviews/big-fish-3/"
           },
           {
             "outletId": "spotlightonlake",
@@ -84091,6 +84294,19 @@
             "firstSeenAt": "2026-12-08T00:57:01.044Z"
           },
           {
+            "url": "https://stageraw.com/stage-raw-review-big-fish",
+            "outletId": "stageraw.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          },
+          {
+            "url": "https://www.greaterlansingtheatre.net/reviews/big-fish",
+            "outletId": "greaterlansingtheatre.net",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          },
+          {
             "url": "https://www.fltimes.com/arts_and_entertainment/theater-review-big-fish",
             "outletId": "fltimes.com",
             "state": "GAP",
@@ -84112,6 +84328,13 @@
             "firstSeenAt": "2026-12-08T00:57:01.044Z"
           },
           {
+            "url": "https://aroundthetownchicago.com/theatre-reviews/big-fish-3/",
+            "outletId": "around-the-town-chicago",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          },
+          {
             "url": "https://www.spotlightonlake.com/posts/marriotts-big-fish-review-carol-moore",
             "outletId": "spotlightonlake",
             "state": "GAP",
@@ -84127,11 +84350,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 1,
-        "candidateCount": 6
+        "excluded": [
+          {
+            "url": "https://sigtrib.com/theatre-review-musical-theatre-wests-big-fish/",
+            "host": "sigtrib.com",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 2,
+        "candidateCount": 8
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "big-man-little-man-off-west-end-2026",
@@ -105423,6 +105652,44 @@
       "computedAt": "2026-11-11T06:23:47.154Z"
     },
     {
+      "showId": "charles-dickens-a-christmas-carol-regional-2026",
+      "title": "Charles Dickens’ “A Christmas Carol”",
+      "openingDate": "2026-12-13",
+      "status": "upcoming",
+      "category": "regional",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-10T01:35:35.901Z"
+    },
+    {
       "showId": "charlie-and-the-chocolate-factory-moonlight-regional-2026",
       "title": "Charlie and the Chocolate Factory",
       "openingDate": "2026-07-08",
@@ -110431,11 +110698,14 @@
       "aggregatorListedUrls": [
         "https://www.pinkprincetheatre.com/post/review-cinderella-lyric-hammersmith",
         "https://theatreandtonic.co.uk/blog/cinderella-at-lyric-hammersmith-review-2026",
-        "https://www.britishtheatreguide.info/cinderella-lyric-hammersmi-22783",
-        "https://www.britishtheatreguide.info/cinderella-lyric-hammersmi-26230",
-        "https://www.londontheatre.co.uk/reviews/cinderella-review-lyric-hammersmith-2026",
-        "https://www.timeout.com/london/theatre/cinderella-59-review",
         "https://www.britishtheatreguide.info/reviews/cinderella-lyric-hammersmi-26230",
+        "https://www.timeout.com/london/theatre/cinderella-59-review",
+        "https://www.londontheatre.co.uk/reviews/cinderella-review-lyric-hammersmith-2026",
+        "https://emmatheatrics.wixsite.com/emma-theatrics/post/cinderella-lyric-hammersmith-theatre",
+        "https://www.britishtheatreguide.info/cinderella-lyric-hammersmi-22783",
+        "https://www.essentialsurrey.co.uk/theatre-arts/theatre-reviews/cinderella-lyric-hammersmith-review-2026/",
+        "https://www.ayoungertheatre.com/review-cinderella-lyric-hammersmith",
+        "https://www.britishtheatreguide.info/cinderella-lyric-hammersmi-26230",
         "https://www.londonboxoffice.co.uk/news/post/review-cinderella-lyric-hammersmith",
         "https://www.whatsonstage.com/news/cinderella-pantomime-at-lyric-hammersmith-theatre-review_1738043/",
         "https://theatreweekly.com/review-cinderella-at-lyric-hammersmith-theatre",
@@ -110453,7 +110723,6 @@
         "https://www.britishtheatreguide.info/cinderella-lyric-hammersmi-8310",
         "https://theatreweekly.com/review-cinderella-at-lyric-hammersmith-theatre/",
         "https://northwestend.com/cinderella-lyric-hammersmith-2/",
-        "https://emmatheatrics.wixsite.com/emma-theatrics/post/cinderella-lyric-hammersmith-theatre",
         "https://www.theguardian.com/stage/dec/cinderella-lyric-hammersmith-review",
         "https://www.usefanpath.com/events/cinderella-2026-2027-01-02-11aabf",
         "http://www.stagetopage.co.uk/2026/11/cinderella-review.html",
@@ -110461,13 +110730,25 @@
         "https://megaphoneoz.com/review-cinderella-at-the-lyric-theatre/",
         "https://www.telegraph.co.uk/culture/theatre/theatre-reviews/9730333/Cinderella-Lyric-Hammersmith-review.html",
         "https://www.telegraph.co.uk/culture/theatre/3690541/Cinderella-at-Lyric-Hammersmith-review.html",
-        "https://www.thestage.co.uk/reviews/cinderella-review-lyceum-theatre-sheffield",
-        "https://www.londonboxoffice.co.uk/news/post/cinderella-sadlers-wells-review"
+        "https://www.londonboxoffice.co.uk/news/post/cinderella-sadlers-wells-review",
+        "https://www.thestage.co.uk/reviews/cinderella-review-lyceum-theatre-sheffield"
       ],
-      "dirFiles": 51,
-      "dirClean": 18,
-      "inReviewsJson": 18,
+      "dirFiles": 53,
+      "dirClean": 19,
+      "inReviewsJson": 19,
       "missing": [
+        {
+          "url": "https://www.essentialsurrey.co.uk/theatre-arts/theatre-reviews/cinderella-lyric-hammersmith-review-2026/",
+          "host": "essentialsurrey.co.uk",
+          "knownOutletId": "essentialsurrey",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.theguardian.com/stage/dec/cinderella-lyric-hammersmith-review",
           "host": "theguardian.com",
@@ -110484,18 +110765,6 @@
           "url": "https://www.usefanpath.com/events/cinderella-2026-2027-01-02-11aabf",
           "host": "usefanpath.com",
           "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "http://www.stagetopage.co.uk/2026/11/cinderella-review.html",
-          "host": "stagetopage.co.uk",
-          "knownOutletId": "stagetopage",
           "serpCensus": true,
           "sources": [
             {
@@ -110551,23 +110820,6 @@
               "sourceUrl": null
             }
           ]
-        },
-        {
-          "url": "https://www.londonboxoffice.co.uk/news/post/cinderella-sadlers-wells-review",
-          "host": "londonboxoffice.co.uk",
-          "knownOutletId": "london-box-office",
-          "sources": [
-            {
-              "source": "lbo-roundup",
-              "sourceUrl": "https://www.londonboxoffice.co.uk/news/post/cinderella-sadlers-wells-review"
-            }
-          ],
-          "weRef": true,
-          "weRefSources": [
-            "lbo-roundup"
-          ],
-          "weRefStars": 4,
-          "weRefStarsSource": "lbo-roundup"
         }
       ],
       "dirOnly": [
@@ -110577,6 +110829,35 @@
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://www.londonboxoffice.co.uk/news/post/cinderella-sadlers-wells-review",
+          "host": "londonboxoffice.co.uk",
+          "knownOutletId": "london-box-office",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "london-box-office--stuart-king.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.londonboxoffice.co.uk/news/post/cinderella-sadlers-wells-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
         {
           "url": "https://www.thestage.co.uk/reviews/cinderella-review-lyceum-theatre-sheffield",
           "host": "thestage.co.uk",
@@ -110628,8 +110909,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -110657,6 +110937,10 @@
         "currentRunRows": 15,
         "corroborated": 14,
         "perSource": {
+          "lbo-roundup": {
+            "cited": 1,
+            "corroborated": 1
+          },
           "bestoftheatre": {
             "cited": 14,
             "corroborated": 14
@@ -110664,15 +110948,86 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Cinderella\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Cinderella\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Cinderella\" review lyric",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Cinderella Lyric Hammersmith Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Cinderella Lyric Hammersmith Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Cinderella Lyric Hammersmith Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 9,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 3,
+        "byReason": {
+          "non-review-host": 1,
+          "census-junk-host": 1,
+          "roundup-page": 1
+        }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 1,
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.ayoungertheatre.com/review-cinderella-lyric-hammersmith",
+          "host": "ayoungertheatre.com",
+          "knownOutletId": "a-younger-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2015-11-30"
+        }
+      ],
+      "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -110692,24 +111047,24 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.telegraph.co.uk/culture/theatre/3690541/Cinderella-at-Lyric-Hammersmith-review.html",
+          "url": "https://www.telegraph.co.uk/culture/theatre/theatre-reviews/9730333/Cinderella-Lyric-Hammersmith-review.html",
           "host": "telegraph.co.uk",
           "outletId": "sunday-telegraph",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 71 cookies for telegraph.co.uk from bundle\n⚠️  Cookie-plain fetch failed: HTTP 402\n⚠️  Scrapingdog failed (dynamic=false, domain=telegraph.co.uk): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "cinderella-lyric-hammersmith-off-west-end-2026: https://www.telegraph.co.uk/culture/theatre/theatre-reviews/9730333/Cinderella-Lyric-Hammersmith-review.html dated 2012-12-07, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://www.londonboxoffice.co.uk/news/post/cinderella-sadlers-wells-review",
-          "host": "londonboxoffice.co.uk",
-          "outletId": "london-box-office",
+          "url": "https://www.essentialsurrey.co.uk/theatre-arts/theatre-reviews/cinderella-lyric-hammersmith-review-2026/",
+          "host": "essentialsurrey.co.uk",
+          "outletId": "essentialsurrey",
           "provisional": false,
           "ok": true,
           "noop": false,
@@ -110734,22 +111089,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
-        },
-        {
-          "url": "http://www.stagetopage.co.uk/2026/11/cinderella-review.html",
-          "host": "stagetopage.co.uk",
-          "outletId": "stagetopage",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (rate_limited: web.archive.org shared backoff, 319s to wait), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/stage/nov/cinderella-review-lyric-hammersmith",
@@ -110764,19 +111104,35 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
-        }
-      ],
-      "ingestSkippedByCap": [
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (rate_limited: web.archive.org shared backoff, 316s to wait), capture unknown"
+        },
         {
-          "url": "https://www.telegraph.co.uk/culture/theatre/theatre-reviews/9730333/Cinderella-Lyric-Hammersmith-review.html",
+          "url": "https://www.telegraph.co.uk/culture/theatre/3690541/Cinderella-at-Lyric-Hammersmith-review.html",
           "host": "telegraph.co.uk",
-          "outletId": "sunday-telegraph"
+          "outletId": "sunday-telegraph",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "cinderella-lyric-hammersmith-off-west-end-2026: https://www.telegraph.co.uk/culture/theatre/3690541/Cinderella-at-Lyric-Hammersmith-review.html dated 2008-12-09, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         }
       ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "essentialsurrey",
+            "outlet": "essentialsurrey",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.essentialsurrey.co.uk/theatre-arts/theatre-reviews/cinderella-lyric-hammersmith-review-2026/"
+          },
           {
             "outletId": "guardian",
             "outlet": "guardian",
@@ -110790,13 +111146,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.usefanpath.com/events/cinderella-2026-2027-01-02-11aabf"
-          },
-          {
-            "outletId": "stagetopage",
-            "outlet": "stagetopage",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "http://www.stagetopage.co.uk/2026/11/cinderella-review.html"
           },
           {
             "outletId": "guardian",
@@ -110856,20 +111205,8 @@
             "firstSeenAt": "2026-11-23T00:39:43.029Z"
           },
           {
-            "url": "https://www.britishtheatreguide.info/cinderella-lyric-hammersmi-22783",
+            "url": "https://www.britishtheatreguide.info/reviews/cinderella-lyric-hammersmi-26230",
             "outletId": "britishtheatreguide.info",
-            "state": "live",
-            "firstSeenAt": "2026-11-21T07:01:31.926Z"
-          },
-          {
-            "url": "https://www.britishtheatreguide.info/cinderella-lyric-hammersmi-26230",
-            "outletId": "britishtheatreguide.info",
-            "state": "live",
-            "firstSeenAt": "2026-11-24T08:17:40.328Z"
-          },
-          {
-            "url": "https://www.londontheatre.co.uk/reviews/cinderella-review-lyric-hammersmith-2026",
-            "outletId": "londontheatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-23T00:39:43.029Z"
           },
@@ -110880,10 +111217,28 @@
             "firstSeenAt": "2026-11-26T21:21:39.942Z"
           },
           {
-            "url": "https://www.britishtheatreguide.info/reviews/cinderella-lyric-hammersmi-26230",
-            "outletId": "britishtheatreguide.info",
+            "url": "https://www.londontheatre.co.uk/reviews/cinderella-review-lyric-hammersmith-2026",
+            "outletId": "londontheatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-23T00:39:43.029Z"
+          },
+          {
+            "url": "https://emmatheatrics.wixsite.com/emma-theatrics/post/cinderella-lyric-hammersmith-theatre",
+            "outletId": "emmatheatrics.wixsite.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T23:06:23.196Z"
+          },
+          {
+            "url": "https://www.britishtheatreguide.info/cinderella-lyric-hammersmi-22783",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-11-21T07:01:31.926Z"
+          },
+          {
+            "url": "https://www.britishtheatreguide.info/cinderella-lyric-hammersmi-26230",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-11-24T08:17:40.328Z"
           },
           {
             "url": "https://www.londonboxoffice.co.uk/news/post/review-cinderella-lyric-hammersmith",
@@ -110988,10 +111343,17 @@
             "firstSeenAt": "2026-11-24T13:27:11.233Z"
           },
           {
-            "url": "https://emmatheatrics.wixsite.com/emma-theatrics/post/cinderella-lyric-hammersmith-theatre",
-            "outletId": "emmatheatrics.wixsite.com",
+            "url": "http://www.stagetopage.co.uk/2026/11/cinderella-review.html",
+            "outletId": "stagetopage.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-08T23:06:23.196Z"
+            "firstSeenAt": "2026-11-25T01:16:10.475Z"
+          },
+          {
+            "url": "https://www.essentialsurrey.co.uk/theatre-arts/theatre-reviews/cinderella-lyric-hammersmith-review-2026/",
+            "outletId": "essentialsurrey",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
           },
           {
             "url": "https://www.theguardian.com/stage/dec/cinderella-lyric-hammersmith-review",
@@ -111006,13 +111368,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-02T14:52:17.974Z"
-          },
-          {
-            "url": "http://www.stagetopage.co.uk/2026/11/cinderella-review.html",
-            "outletId": "stagetopage",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-25T01:16:10.475Z"
           },
           {
             "url": "https://www.theguardian.com/stage/nov/cinderella-review-lyric-hammersmith",
@@ -111058,11 +111413,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 17,
-        "candidateCount": 24
+        "excluded": [
+          {
+            "url": "https://www.ayoungertheatre.com/review-cinderella-lyric-hammersmith",
+            "host": "ayoungertheatre.com",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 18,
+        "candidateCount": 25
       },
-      "computedAt": "2026-12-09T12:45:09.007Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "cinderella-regional-2023",
@@ -148124,7 +148485,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (rate_limited: web.archive.org HTTP 503 (shared backoff 240s)), capture unknown"
         },
         {
           "url": "https://itsnotaboutme.tv/news/theatre-destiny-of-desire/",
@@ -148154,7 +148515,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: no usable HTML (187 chars); no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: no usable HTML (187 chars); archive.org index unavailable (rate_limited: web.archive.org shared backoff, 223s to wait), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -148334,7 +148695,7 @@
         "liveCount": 9,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-09T12:45:09.007Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "detroit-67-regional-2026",
@@ -149095,9 +149456,7 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://theatreandtonic.co.uk/blog/diana-the-untold-and-untrue-story-review",
-        "https://www.allthatdazzles.co.uk/post/review-diana-the-untold-and-untrue-story-pleasance-theatre",
         "https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration",
-        "https://www.curtaincallreviews.co.uk/diana-the-untold-and-untrue-story",
         "https://www.flolondon.co.uk/all-posts/diana-the-untold-and-untrue-story-at-the-kings-head-theatre-review",
         "https://www.scenemag.co.uk/review-diana-the-untold-and-untrue-story",
         "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-3/",
@@ -149108,6 +149467,8 @@
         "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-2/",
         "https://artsreview.com.au/diana-the-untold-and-untrue-story",
         "https://www.scenemag.co.uk/review-diana-the-untold-and-untrue-story/",
+        "https://www.allthatdazzles.co.uk/post/review-diana-the-untold-and-untrue-story-pleasance-theatre",
+        "https://www.curtaincallreviews.co.uk/diana-the-untold-and-untrue-story",
         "https://www.dailyinfo.co.uk/blog/17992/diana-the-untold-and-untrue-story-at-the-old-fire-station",
         "https://oazis.app/en/event/diana-the-untold-and-untrue-story-new-york-2026-12-04"
       ],
@@ -149382,86 +149743,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Diana: The Untold and Untrue Story\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Diana: The Untold and Untrue Story\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Diana: The Untold and Untrue Story\" review soho",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Diana: The Untold and Untrue Story\" Karp review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Diana: The Untold and Untrue Story SoHo Playhouse review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Diana: The Untold and Untrue Story SoHo Playhouse review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Diana: The Untold and Untrue Story SoHo Playhouse review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 9,
-        "byReason": {
-          "non-review-host": 4,
-          "no-review-evidence": 1,
-          "other-place": 1,
-          "venue-production-page": 1,
-          "aggregator-internal-nav": 1,
-          "merch-store": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 4,
@@ -149491,37 +149778,7 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.allthatdazzles.co.uk/post/review-diana-the-untold-and-untrue-story-king-s-head-theatre",
-          "host": "allthatdazzles.co.uk",
-          "outletId": "all-that-dazzles-uk",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with all-that-dazzles-uk--daz-gale.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://www.allthatdazzles.co.uk/post/review-diana-the-untold-and-untrue-story-pleasance-theatre\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": null,\n  \"incomingUrl\": \"https://www.allthatdazzles.co.uk/post/review-diana-the-untold-and-untrue-story-king-s-head-theatre\",\n  \"incomingPublishDate\": \"2024-04-21\"\n}\n\nManual remediation required: rename or clear the"
-        },
-        {
-          "url": "https://www.operationlivetheatre.com/post/review-diana-the-untold-and-untrue-story",
-          "host": "operationlivetheatre.com",
-          "outletId": "operationlivetheatre",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://www.operationlivetheatre.com/post/review-diana-the-untold-and-untrue-story dated 2023-04-02, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://ilovemanchester.com/diana-the-untold-and-untrue-story-review-hope-mill-theatre",
+          "url": "https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration",
           "host": "ilovemanchester.com",
           "outletId": "ilovemanchester",
           "provisional": false,
@@ -149533,10 +149790,10 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://ilovemanchester.com/diana-the-untold-and-untrue-story-review-hope-mill-theatre dated 2025-05-13, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration dated 2023-10-05, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-2/",
+          "url": "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-3/",
           "host": "fairypoweredproductions.com",
           "outletId": "fairypoweredproductions",
           "provisional": false,
@@ -149548,7 +149805,37 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-2/ dated 2024-04-20, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-3/ dated 2025-07-10, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
+          "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story/",
+          "host": "artsreview.com.au",
+          "outletId": "arts-review-au",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://artsreview.com.au/diana-the-untold-and-untrue-story/ dated 2025-02-25, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
+          "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story",
+          "host": "artsreview.com.au",
+          "outletId": "arts-review-au",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://artsreview.com.au/diana-the-untold-and-untrue-story dated 2025-02-25, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://theatreandtonic.co.uk/blog/diana-the-untold-and-untrue-story-review",
@@ -149568,24 +149855,24 @@
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration",
+          "url": "https://www.allthatdazzles.co.uk/post/review-diana-the-untold-and-untrue-story-king-s-head-theatre",
+          "host": "allthatdazzles.co.uk",
+          "outletId": "all-that-dazzles-uk"
+        },
+        {
+          "url": "https://www.operationlivetheatre.com/post/review-diana-the-untold-and-untrue-story",
+          "host": "operationlivetheatre.com",
+          "outletId": "operationlivetheatre"
+        },
+        {
+          "url": "https://ilovemanchester.com/diana-the-untold-and-untrue-story-review-hope-mill-theatre",
           "host": "ilovemanchester.com",
           "outletId": "ilovemanchester"
         },
         {
-          "url": "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-3/",
+          "url": "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-2/",
           "host": "fairypoweredproductions.com",
           "outletId": "fairypoweredproductions"
-        },
-        {
-          "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story/",
-          "host": "artsreview.com.au",
-          "outletId": "arts-review-au"
-        },
-        {
-          "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story",
-          "host": "artsreview.com.au",
-          "outletId": "arts-review-au"
         }
       ],
       "censusVerdict": {
@@ -149824,7 +150111,7 @@
         "liveCount": 0,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-09T12:45:09.007Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "dick-whittington-adults-only-off-west-end-2026",
@@ -238769,12 +239056,73 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Henchmen\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Henchmen\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Henchmen\" review bramble",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Henchmen Bramble Arts Loft, Chicago, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 3,
+          "census-junk-host": 1,
+          "bare-host": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -238802,7 +239150,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "henry-iv-off-broadway-2025",
@@ -283550,86 +283898,14 @@
       "openingDate": "2026-12-05",
       "status": "open",
       "category": "off-broadway",
-      "aggregatorArticles": [
-        "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
-        "http://deadline.com/2017/06/review-kevin-spacey-as-clarence-darrow-1202114751/",
-        "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
-        "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
-        "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
         "https://stagebuddy.com/theater/theater-review/review-kevin"
       ],
       "dirFiles": 6,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
-        {
-          "url": "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
-          "host": "amny.com",
-          "knownOutletId": "amny",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://deadline.com/2017/06/review-kevin-spacey-as-clarence-darrow-1202114751/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
         {
           "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
           "host": "stagebuddy.com",
@@ -283652,63 +283928,12 @@
         "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 111,
-        "byReason": {
-          "aggregator-internal-nav": 67,
-          "not-http-url": 6,
-          "production-database-listing": 11,
-          "aggregator-section-root": 4,
-          "non-review-host": 20,
-          "non-stage-review": 1,
-          "roundup-page": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow",
-          "publishDate": "2017-06-16"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
-          "host": "amny.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://deadline.com/2017/06/review-kevin-spacey-as-clarence-darrow-1202114751/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
       "ingestResults": [
         {
           "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
@@ -283753,7 +283978,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -294610,7 +294835,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-09T21:12:38.175Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "kinky-boots-the-musical-west-end-2026",
@@ -339177,7 +339402,8 @@
       "status": "upcoming",
       "category": "regional",
       "aggregatorArticles": [
-        "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+        "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway",
+        "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
       ],
       "aggregatorListedUrls": [
         "https://culturesauce.com/2025/09/18/mexodus-off-broadway-review/",
@@ -339187,7 +339413,12 @@
         "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
         "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
         "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
-        "https://www.thewrap.com/mexodus-off-broadway-review/"
+        "https://www.thewrap.com/mexodus-off-broadway-review/",
+        "https://rachelweinbergreviews.com/2026/11/13/review-mexodus-at-the-studebaker-theatre/",
+        "https://www.broadwayworld.com/chicago/article/Review-MEXODUS-at-Studebaker-Theater-20261113",
+        "https://chicagoreader.com/theater/mexodus-studebaker-theater-teatro-vista",
+        "https://blackstarreviews.com/%F0%9F%93%BA-episode-33-mexodus-off-broadway-review-%E2%98%85%E2%98%85%E2%98%85/",
+        "https://hotchka.com/mexodus-review-baltimore-center-stage"
       ],
       "dirFiles": 1,
       "dirClean": 0,
@@ -339214,6 +339445,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
             }
           ],
           "priorRun": true,
@@ -339227,6 +339462,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
             }
           ],
           "priorRun": true,
@@ -339240,6 +339479,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
             }
           ],
           "priorRun": true,
@@ -339253,6 +339496,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
             }
           ],
           "priorRun": true,
@@ -339266,6 +339513,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
             }
           ],
           "priorRun": true,
@@ -339292,10 +339543,62 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://rachelweinbergreviews.com/2026/11/13/review-mexodus-at-the-studebaker-theatre/",
+          "host": "rachelweinbergreviews.com",
+          "knownOutletId": "rachelweinbergreviews",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.broadwayworld.com/chicago/article/Review-MEXODUS-at-Studebaker-Theater-20261113",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://chicagoreader.com/theater/mexodus-studebaker-theater-teatro-vista",
+          "host": "chicagoreader.com",
+          "knownOutletId": "chicago-reader",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://blackstarreviews.com/%F0%9F%93%BA-episode-33-mexodus-off-broadway-review-%E2%98%85%E2%98%85%E2%98%85/",
+          "host": "blackstarreviews.com",
+          "knownOutletId": "blackstarreviews",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
         }
       ],
       "dirOnly": [],
@@ -339303,20 +339606,80 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "out-of-window"
+        "ran": true,
+        "complete": true,
+        "query": "\"Mexodus\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Mexodus\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Mexodus\" review american",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 116,
+        "count": 417,
         "byReason": {
-          "aggregator-internal-nav": 67,
-          "not-http-url": 6,
+          "non-review-host": 56,
           "production-database-listing": 11,
-          "aggregator-section-root": 4,
-          "non-review-host": 24,
+          "aggregator-internal-nav": 267,
+          "census-junk-host": 2,
+          "no-review-evidence": 1,
+          "not-http-url": 65,
+          "aggregator-section-root": 8,
           "non-stage-review": 1,
-          "census-junk-host": 1,
-          "roundup-page": 2
+          "roundup-page": 3,
+          "podcast-episode": 1,
+          "ticketing-reseller": 2
         }
       },
       "dedupedVariants": [],
@@ -339324,6 +339687,20 @@
         {
           "url": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway",
           "publishDate": "2025-09-19"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918",
+          "publishDate": "2025-09-18"
+        }
+      ],
+      "nonReviewCandidates": [
+        {
+          "url": "https://hotchka.com/mexodus-review-baltimore-center-stage",
+          "host": "hotchka.com",
+          "knownOutletId": "hotchka",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2024-03-22"
         }
       ],
       "automatedExcludedListed": 0,
@@ -339386,19 +339763,144 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [],
+      "ingestResults": [
+        {
+          "url": "https://rachelweinbergreviews.com/2026/11/13/review-mexodus-at-the-studebaker-theatre/",
+          "host": "rachelweinbergreviews.com",
+          "outletId": "rachelweinbergreviews",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://www.broadwayworld.com/chicago/article/Review-MEXODUS-at-Studebaker-Theater-20261113",
+          "host": "broadwayworld.com",
+          "outletId": "broadwayworld",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "ingest no-op — exit 0 but no file with this URL landed in this show dir"
+        },
+        {
+          "url": "https://chicagoreader.com/theater/mexodus-studebaker-theater-teatro-vista",
+          "host": "chicagoreader.com",
+          "outletId": "chicago-reader",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+        },
+        {
+          "url": "https://blackstarreviews.com/%F0%9F%93%BA-episode-33-mexodus-off-broadway-review-%E2%98%85%E2%98%85%E2%98%85/",
+          "host": "blackstarreviews.com",
+          "outletId": "blackstarreviews",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "mexodus-regional-2026: https://blackstarreviews.com/%F0%9F%93%BA-episode-33-mexodus-off-broadway-review-%E2%98%85%E2%98%85%E2%98%85/ has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        }
+      ],
       "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "no-census-yet",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "rachelweinbergreviews",
+            "outlet": "rachelweinbergreviews",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://rachelweinbergreviews.com/2026/11/13/review-mexodus-at-the-studebaker-theatre/"
+          },
+          {
+            "outletId": "broadwayworld",
+            "outlet": "broadwayworld",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.broadwayworld.com/chicago/article/Review-MEXODUS-at-Studebaker-Theater-20261113"
+          },
+          {
+            "outletId": "chicago-reader",
+            "outlet": "chicago-reader",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://chicagoreader.com/theater/mexodus-studebaker-theater-teatro-vista"
+          },
+          {
+            "outletId": "blackstarreviews",
+            "outlet": "blackstarreviews",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://blackstarreviews.com/%F0%9F%93%BA-episode-33-mexodus-off-broadway-review-%E2%98%85%E2%98%85%E2%98%85/"
+          }
+        ],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://rachelweinbergreviews.com/2026/11/13/review-mexodus-at-the-studebaker-theatre/",
+            "outletId": "rachelweinbergreviews",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/chicago/article/Review-MEXODUS-at-Studebaker-Theater-20261113",
+            "outletId": "broadwayworld",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          },
+          {
+            "url": "https://chicagoreader.com/theater/mexodus-studebaker-theater-teatro-vista",
+            "outletId": "chicago-reader",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          },
+          {
+            "url": "https://blackstarreviews.com/%F0%9F%93%BA-episode-33-mexodus-off-broadway-review-%E2%98%85%E2%98%85%E2%98%85/",
+            "outletId": "blackstarreviews",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          }
+        ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://hotchka.com/mexodus-review-baltimore-center-stage",
+            "host": "hotchka.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
-        "candidateCount": 0
+        "candidateCount": 4
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "mexodus-tour-2026",
@@ -345076,11 +345578,39 @@
       "category": "west-end",
       "previewsStartDate": "2026-12-03",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://www.timeout.com/london/theatre/monument-1-review",
+        "https://www.timeout.com/london/theatre/monument-1"
+      ],
+      "dirFiles": 1,
       "dirClean": 0,
       "inReviewsJson": 0,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://www.timeout.com/london/theatre/monument-1-review",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/monument-1",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
@@ -345123,29 +345653,158 @@
             "passive": true
           }
         },
-        "allSourcesFailed": false
+        "allSourcesFailed": false,
+        "currentRunRows": 0,
+        "corroborated": 0,
+        "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Monument\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Monument\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Monument\" review court",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Monument Royal Court review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Monument Royal Court review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Monument Royal Court review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 4,
+          "venue-production-page": 2,
+          "aggregator-internal-nav": 1,
+          "event-listing": 1
+        }
       },
       "dedupedVariants": [],
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://www.timeout.com/london/theatre/monument-1-review",
+          "host": "timeout.com",
+          "outletId": "timeout-london",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/monument-1",
+          "host": "timeout.com",
+          "outletId": "timeout-london",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/monument-west-end-2026/timeout-london--tim-bano.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "no-census-yet",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "timeout-london",
+            "outlet": "timeout-london",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.timeout.com/london/theatre/monument-1-review"
+          },
+          {
+            "outletId": "timeout-london",
+            "outlet": "timeout-london",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.timeout.com/london/theatre/monument-1"
+          }
+        ],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://www.timeout.com/london/theatre/monument-1-review",
+            "outletId": "timeout-london",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/theatre/monument-1",
+            "outletId": "timeout-london",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          }
+        ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 0,
-        "candidateCount": 0
+        "candidateCount": 1
       },
-      "computedAt": "2026-12-09T23:07:30.107Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "moon-man-walk-regional-2026",
@@ -375152,12 +375811,83 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Old Fools\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Old Fools\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Old Fools\" review court",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Old Fools\" Bernays review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Old Fools Court Square Theater review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Old Fools Court Square Theater review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Old Fools Court Square Theater review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 14,
+        "byReason": {
+          "non-review-host": 10,
+          "aggregator-internal-nav": 3,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -375171,7 +375901,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "old-friends-west-end-2023",
@@ -396635,7 +397365,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-09T21:12:38.175Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "people-of-the-book-off-broadway-2024",
@@ -397225,12 +397955,75 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Peppa Pig's Big Family Show!\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Peppa Pig's Big Family Show!\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Peppa Pig's Big Family Show!\" review haymarket",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Peppa Pig's Big Family Show! Haymarket, Theatre Royal review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Peppa Pig's Big Family Show! Haymarket, Theatre Royal review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Peppa Pig's Big Family Show! Haymarket, Theatre Royal review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 3,
+          "census-junk-host": 2,
+          "ticketing-reseller": 2,
+          "ticketing-listing": 1,
+          "ticket-seller-product-page": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -397244,7 +398037,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "pepper-slit-live-in-her-living-room-off-broadway-2026",
@@ -432991,23 +433784,67 @@
           "inheritReviews": false
         }
       ],
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-the-reviews-for-the-metropolitan-operas-new-samson-et-dalila"
+      ],
       "aggregatorListedUrls": [
+        "https://www.nytimes.com/2018/09/25/arts/music/review-met-opera-samson-dalila.html",
+        "https://observer.com/2018/09/samson-et-dalila-review-met-orgy-still-boring/",
+        "http://operawire.com/metropolitan-opera-2018-19-review-samson-et-dalila/",
+        "https://www.broadwayworld.com/bwwopera/article/Review-Big-Voices-Raise-Temperature-of-Mets-SAMSON-ET-DALILA-20261129",
         "https://operawire.com/metropolitan-opera-2026-27-review-samson-et-dalila/",
         "https://bachtrack.com/review-samson-dalila-hilley-akhmetshina-metropolitan-opera-new-york-november-2026",
-        "https://newyorkclassicalreview.com/2026/11/powerful-singing-visual-spectacle-overcomes-staging-lapses-in-mets-samson-et-dalila-revival/",
-        "https://www.broadwayworld.com/bwwopera/article/Review-Big-Voices-Raise-Temperature-of-Mets-SAMSON-ET-DALILA-20261129",
+        "https://bachtrack.com/fr_FR/22/296/view/31897",
         "https://artsreviewhub.com/samson-et-dalila-the-metropolitan-opera-new-york",
-        "https://parterre.com/broadcast/110320/samson-et-dalila/",
+        "https://newyorkclassicalreview.com/2026/11/powerful-singing-visual-spectacle-overcomes-staging-lapses-in-mets-samson-et-dalila-revival/",
         "https://aftercurtain.com/shows/operas/samson-et-dalila",
         "https://www.the-tls.com/arts/music/samson-et-dalila-by-camille-saint-saens-theatre-review-anna-picard",
         "https://bachtrack.com/samson-et-dalila-metropolitan-opera-27-november-2026",
+        "https://parterre.com/broadcast/110320/samson-et-dalila/",
         "https://playstosee.com/reviews/opera-reviews/samson-et-dalila-2/"
       ],
       "dirFiles": 10,
       "dirClean": 6,
       "inReviewsJson": 6,
       "missing": [
+        {
+          "url": "https://www.nytimes.com/2018/09/25/arts/music/review-met-opera-samson-dalila.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-metropolitan-operas-new-samson-et-dalila"
+            }
+          ]
+        },
+        {
+          "url": "https://observer.com/2018/09/samson-et-dalila-review-met-orgy-still-boring/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-metropolitan-operas-new-samson-et-dalila"
+            }
+          ]
+        },
+        {
+          "url": "https://bachtrack.com/fr_FR/22/296/view/31897",
+          "host": "bachtrack.com",
+          "knownOutletId": "bachtrack",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://aftercurtain.com/shows/operas/samson-et-dalila",
           "host": "aftercurtain.com",
@@ -433109,17 +433946,101 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Samson et Dalila\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Samson et Dalila\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Samson et Dalila\" review metropolitan",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Samson et Dalila Metropolitan Opera House review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Samson et Dalila Metropolitan Opera House review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Samson et Dalila Metropolitan Opera House review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 123,
+        "byReason": {
+          "non-review-host": 32,
+          "production-database-listing": 12,
+          "aggregator-internal-nav": 63,
+          "not-http-url": 9,
+          "aggregator-section-root": 4,
+          "non-stage-review": 3
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-the-reviews-for-the-metropolitan-operas-new-samson-et-dalila",
+          "publishDate": "2018-09-25"
+        }
+      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.nytimes.com/2018/09/25/arts/music/review-met-opera-samson-dalila.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://observer.com/2018/09/samson-et-dalila-review-met-orgy-still-boring/",
+          "host": "observer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://aftercurtain.com/shows/operas/samson-et-dalila",
           "host": "aftercurtain.com",
@@ -433129,6 +434050,21 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://bachtrack.com/fr_FR/22/296/view/31897",
+          "host": "bachtrack.com",
+          "outletId": "bachtrack",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (rate_limited: web.archive.org HTTP 503 (shared backoff 60s)), capture unknown"
+        },
         {
           "url": "https://www.the-tls.com/arts/music/samson-et-dalila-by-camille-saint-saens-theatre-review-anna-picard",
           "host": "the-tls.com",
@@ -433141,8 +434077,8 @@
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
-          "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "zeroChar": true,
+          "reason": "Article extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
         },
         {
           "url": "https://bachtrack.com/samson-et-dalila-metropolitan-opera-27-november-2026",
@@ -433164,6 +434100,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "bachtrack",
+            "outlet": "bachtrack",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://bachtrack.com/fr_FR/22/296/view/31897"
+          },
           {
             "outletId": "aftercurtain.com",
             "outlet": "aftercurtain.com",
@@ -433203,6 +434146,18 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "http://operawire.com/metropolitan-opera-2018-19-review-samson-et-dalila/",
+            "outletId": "operawire.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/bwwopera/article/Review-Big-Voices-Raise-Temperature-of-Mets-SAMSON-ET-DALILA-20261129",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T19:20:21.877Z"
+          },
+          {
             "url": "https://operawire.com/metropolitan-opera-2026-27-review-samson-et-dalila/",
             "outletId": "operawire.com",
             "state": "live",
@@ -433215,22 +434170,23 @@
             "firstSeenAt": "2026-12-01T15:55:26.458Z"
           },
           {
+            "url": "https://artsreviewhub.com/samson-et-dalila-the-metropolitan-opera-new-york",
+            "outletId": "artsreviewhub.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T23:06:23.196Z"
+          },
+          {
             "url": "https://newyorkclassicalreview.com/2026/11/powerful-singing-visual-spectacle-overcomes-staging-lapses-in-mets-samson-et-dalila-revival/",
             "outletId": "newyorkclassicalreview.com",
             "state": "live",
             "firstSeenAt": "2026-11-29T00:39:01.940Z"
           },
           {
-            "url": "https://www.broadwayworld.com/bwwopera/article/Review-Big-Voices-Raise-Temperature-of-Mets-SAMSON-ET-DALILA-20261129",
-            "outletId": "broadwayworld.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-30T19:20:21.877Z"
-          },
-          {
-            "url": "https://artsreviewhub.com/samson-et-dalila-the-metropolitan-opera-new-york",
-            "outletId": "artsreviewhub.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T23:06:23.196Z"
+            "url": "https://bachtrack.com/fr_FR/22/296/view/31897",
+            "outletId": "bachtrack",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
           },
           {
             "url": "https://aftercurtain.com/shows/operas/samson-et-dalila",
@@ -433273,7 +434229,7 @@
         "liveCount": 5,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-09T12:45:09.007Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "sandra-off-broadway-2022",
@@ -438741,12 +439697,72 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Seven in One Blow, or The Brave Little Kid\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Seven in One Blow, or The Brave Little Kid\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Seven in One Blow, or The Brave Little Kid\" review axis",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Seven in One Blow, or The Brave Little Kid Axis Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Seven in One Blow, or The Brave Little Kid Axis Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Seven in One Blow, or The Brave Little Kid Axis Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 6,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -438870,7 +439886,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "sexual-misconduct-of-the-middle-classes-off-broadway-2026",
@@ -439439,22 +440455,37 @@
       "openingDate": "2026-11-23",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+      ],
       "aggregatorListedUrls": [
+        "http://www.nytimes.com/2016/03/18/theater/review-she-loves-me-is-a-daydream-of-the-ordinary.html",
+        "http://wtop.com/arts/2016/03/review-revival-of-she-loves-me-worth-skipping-work-to-see/",
+        "http://variety.com/2016/legit/reviews/she-loves-me-review-broadway-1201732721/",
+        "http://www.timeout.com/newyork/theater/she-loves-me",
+        "http://www.newsday.com/entertainment/theater/she-loves-me-review-laura-benanti-zachary-levi-delight-1.11583747",
+        "http://www.wsj.com/articles/she-loves-me-the-sweet-scent-of-perfection-1458261001",
+        "http://nypost.com/2016/03/17/she-loves-me-and-the-robber-bridegroom-prove-old-shows-rock/",
+        "http://www.amny.com/entertainment/she-loves-me-review-laura-benanti-shines-in-splendid-revival-1.11588840",
+        "http://deadline.com/2016/03/she-loves-me-and-hold-on-to-me-darling-review-1201722296/",
+        "http://www.thewrap.com/she-loves-me-broadway-review-zachary-levi-laura-benanti-musical/",
+        "http://www.vulture.com/2016/03/theater-review-she-loves-me.html",
+        "http://www.ew.com/article/2016/03/17/she-loves-me-broadway-review",
+        "https://www.washingtonpost.com/news/arts-and-entertainment/wp/2016/03/17/why-she-loves-me-remains-easy-to-love/",
+        "https://evanstonroundtable.com/2026/11/19/she-loves-me-threater-review/",
+        "https://thetech.com/2026/11/12/she-loves-me-review",
+        "https://www.theatreinla.com/she-loves-me",
         "https://stageraw.com/stage-raw-review-she-loves-me-2",
         "https://stageraw.com/stage-raw-review-she-loves-me-2/",
         "https://splashmags.com/2026/11/she-loves-me-a-1963-broadway-musical-returns/",
         "https://www.onstageblog.com/reviews/review-she-loves-me-live-on-broadwayhd",
-        "https://thetech.com/2026/11/12/she-loves-me-review",
         "https://chancetheater.com/stagescenelas-wow-review-of-she-loves-me/",
         "https://chancetheater.com/oc-registers-review-of-she-loves-me",
         "https://www.yourobserver.com/news/dec/theater-review-she-loves-me",
-        "https://www.theatreinla.com/she-loves-me",
         "https://thebouldermag.com/theater-review-she-loves-me",
         "https://www.discoverhollywood.com/she-loves-me-theatre-review",
         "https://chancetheater.com/stagescenelas-wow-review-of-she-loves-me",
         "https://alextimes.com/arts/theatre/review-classic-romcom-she-loves-me-makes-us-all-romantics/",
-        "https://evanstonroundtable.com/2026/11/19/she-loves-me-threater-review/",
         "https://aroundthetownchicago.com/theatre-reviews/she-loves-me",
         "https://mdtheatreguide.com/2026/10/theatre-review-she-loves-me-at-the-little-theatre-of-alexandria/"
       ],
@@ -439463,9 +440494,178 @@
       "inReviewsJson": 2,
       "missing": [
         {
-          "url": "https://www.onstageblog.com/reviews/review-she-loves-me-live-on-broadwayhd",
-          "host": "onstageblog.com",
-          "knownOutletId": "onstage-blog",
+          "url": "http://www.nytimes.com/2016/03/18/theater/review-she-loves-me-is-a-daydream-of-the-ordinary.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "http://wtop.com/arts/2016/03/review-revival-of-she-loves-me-worth-skipping-work-to-see/",
+          "host": "wtop.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/2016/legit/reviews/she-loves-me-review-broadway-1201732721/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/she-loves-me",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/she-loves-me-review-laura-benanti-zachary-levi-delight-1.11583747",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "http://www.wsj.com/articles/she-loves-me-the-sweet-scent-of-perfection-1458261001",
+          "host": "wsj.com",
+          "knownOutletId": "wsj",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "http://nypost.com/2016/03/17/she-loves-me-and-the-robber-bridegroom-prove-old-shows-rock/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "http://www.amny.com/entertainment/she-loves-me-review-laura-benanti-shines-in-splendid-revival-1.11588840",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "http://deadline.com/2016/03/she-loves-me-and-hold-on-to-me-darling-review-1201722296/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "http://www.thewrap.com/she-loves-me-broadway-review-zachary-levi-laura-benanti-musical/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "http://www.vulture.com/2016/03/theater-review-she-loves-me.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "http://www.ew.com/article/2016/03/17/she-loves-me-broadway-review",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "https://www.washingtonpost.com/news/arts-and-entertainment/wp/2016/03/17/why-she-loves-me-remains-easy-to-love/",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317"
+            }
+          ]
+        },
+        {
+          "url": "https://thetech.com/2026/11/12/she-loves-me-review",
+          "host": "thetech.com",
+          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -439475,9 +440675,21 @@
           ]
         },
         {
-          "url": "https://thetech.com/2026/11/12/she-loves-me-review",
-          "host": "thetech.com",
-          "knownOutletId": null,
+          "url": "https://www.theatreinla.com/she-loves-me",
+          "host": "theatreinla.com",
+          "knownOutletId": "theatreinla",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.onstageblog.com/reviews/review-she-loves-me-live-on-broadwayhd",
+          "host": "onstageblog.com",
+          "knownOutletId": "onstage-blog",
           "serpCensus": true,
           "sources": [
             {
@@ -439514,18 +440726,6 @@
           "url": "https://www.yourobserver.com/news/dec/theater-review-she-loves-me",
           "host": "yourobserver.com",
           "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.theatreinla.com/she-loves-me",
-          "host": "theatreinla.com",
-          "knownOutletId": "theatreinla",
           "serpCensus": true,
           "sources": [
             {
@@ -439676,17 +440876,180 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"She Loves Me\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"She Loves Me\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"She Loves Me\" review westchester",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "She Loves Me Westchester Playhouse, Los Angeles, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "She Loves Me Westchester Playhouse, Los Angeles, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "She Loves Me Westchester Playhouse, Los Angeles, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 290,
+        "byReason": {
+          "non-review-host": 33,
+          "aggregator-internal-nav": 192,
+          "no-review-evidence": 1,
+          "not-http-url": 54,
+          "aggregator-section-root": 4,
+          "roundup-page": 4,
+          "podcast-episode": 1,
+          "stored-date-before-production": 1
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-SHE-LOVES-ME-Opens-on-Broadway-Updating-LIVE-20160317",
+          "publishDate": "2016-03-17"
+        }
+      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "http://www.nytimes.com/2016/03/18/theater/review-she-loves-me-is-a-daydream-of-the-ordinary.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://wtop.com/arts/2016/03/review-revival-of-she-loves-me-worth-skipping-work-to-see/",
+          "host": "wtop.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2016/legit/reviews/she-loves-me-review-broadway-1201732721/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/she-loves-me",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/she-loves-me-review-laura-benanti-zachary-levi-delight-1.11583747",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.wsj.com/articles/she-loves-me-the-sweet-scent-of-perfection-1458261001",
+          "host": "wsj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://nypost.com/2016/03/17/she-loves-me-and-the-robber-bridegroom-prove-old-shows-rock/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.amny.com/entertainment/she-loves-me-review-laura-benanti-shines-in-splendid-revival-1.11588840",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2016/03/she-loves-me-and-hold-on-to-me-darling-review-1201722296/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thewrap.com/she-loves-me-broadway-review-zachary-levi-laura-benanti-musical/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.vulture.com/2016/03/theater-review-she-loves-me.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.ew.com/article/2016/03/17/she-loves-me-broadway-review",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.washingtonpost.com/news/arts-and-entertainment/wp/2016/03/17/why-she-loves-me-remains-easy-to-love/",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://thetech.com/2026/11/12/she-loves-me-review",
           "host": "thetech.com",
@@ -439739,21 +441102,6 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.onstageblog.com/reviews/review-she-loves-me-live-on-broadwayhd",
-          "host": "onstageblog.com",
-          "outletId": "onstage-blog",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=onstageblog.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
           "url": "https://www.theatreinla.com/she-loves-me",
           "host": "theatreinla.com",
           "outletId": "theatreinla",
@@ -439766,7 +441114,22 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (rate_limited: web.archive.org HTTP 503 (shared backoff 480s)), capture unknown"
+        },
+        {
+          "url": "https://www.onstageblog.com/reviews/review-she-loves-me-live-on-broadwayhd",
+          "host": "onstageblog.com",
+          "outletId": "onstage-blog",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=onstageblog.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (rate_limited: web.archive.org shared backoff, 470s to wait), capture unknown"
         },
         {
           "url": "https://www.discoverhollywood.com/she-loves-me-theatre-review",
@@ -439789,18 +441152,25 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "onstage-blog",
-            "outlet": "onstage-blog",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.onstageblog.com/reviews/review-she-loves-me-live-on-broadwayhd"
-          },
-          {
             "outletId": "thetech.com",
             "outlet": "thetech.com",
             "critic": "Unknown",
             "stars": null,
             "url": "https://thetech.com/2026/11/12/she-loves-me-review"
+          },
+          {
+            "outletId": "theatreinla",
+            "outlet": "theatreinla",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theatreinla.com/she-loves-me"
+          },
+          {
+            "outletId": "onstage-blog",
+            "outlet": "onstage-blog",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.onstageblog.com/reviews/review-she-loves-me-live-on-broadwayhd"
           },
           {
             "outletId": "chancetheater.com",
@@ -439822,13 +441192,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.yourobserver.com/news/dec/theater-review-she-loves-me"
-          },
-          {
-            "outletId": "theatreinla",
-            "outlet": "theatreinla",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theatreinla.com/she-loves-me"
           },
           {
             "outletId": "thebouldermag.com",
@@ -439901,18 +441264,25 @@
             "firstSeenAt": "2026-11-28T06:50:33.778Z"
           },
           {
-            "url": "https://www.onstageblog.com/reviews/review-she-loves-me-live-on-broadwayhd",
-            "outletId": "onstage-blog",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-29T00:39:01.940Z"
-          },
-          {
             "url": "https://thetech.com/2026/11/12/she-loves-me-review",
             "outletId": "thetech.com",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-28T00:00:43.130Z"
+          },
+          {
+            "url": "https://www.theatreinla.com/she-loves-me",
+            "outletId": "theatreinla",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-02T12:48:43.523Z"
+          },
+          {
+            "url": "https://www.onstageblog.com/reviews/review-she-loves-me-live-on-broadwayhd",
+            "outletId": "onstage-blog",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-29T00:39:01.940Z"
           },
           {
             "url": "https://chancetheater.com/stagescenelas-wow-review-of-she-loves-me/",
@@ -439934,13 +441304,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-29T08:18:45.830Z"
-          },
-          {
-            "url": "https://www.theatreinla.com/she-loves-me",
-            "outletId": "theatreinla",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-02T12:48:43.523Z"
           },
           {
             "url": "https://thebouldermag.com/theater-review-she-loves-me",
@@ -439997,7 +441360,7 @@
         "liveCount": 2,
         "candidateCount": 13
       },
-      "computedAt": "2026-12-09T12:45:09.007Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "shear-madness-off-broadway-2015",
@@ -480128,36 +481491,143 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-28",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
+      "aggregatorListedUrls": [
+        "https://www.theatermania.com/off-broadway/that-tap-dance-show_1858464"
+      ],
       "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://www.theatermania.com/off-broadway/that-tap-dance-show_1858464",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "out-of-window"
+        "ran": true,
+        "complete": true,
+        "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 16,
+        "byReason": {
+          "non-review-host": 7,
+          "production-database-listing": 1,
+          "venue-production-page": 1,
+          "aggregator-internal-nav": 1,
+          "news-roundup-site": 1,
+          "merch-store": 1,
+          "show-listing-page": 2,
+          "tag-index-page": 1,
+          "census-junk-host": 1
+        }
       },
       "dedupedVariants": [],
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://www.theatermania.com/off-broadway/that-tap-dance-show_1858464",
+          "host": "theatermania.com",
+          "outletId": "theatermania",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=true, domain=theatermania.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "no-census-yet",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "theatermania",
+            "outlet": "theatermania",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theatermania.com/off-broadway/that-tap-dance-show_1858464"
+          }
+        ],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://www.theatermania.com/off-broadway/that-tap-dance-show_1858464",
+            "outletId": "theatermania",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          }
+        ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 0,
-        "candidateCount": 0
+        "candidateCount": 1
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025",
@@ -535404,519 +536874,26 @@
       "openingDate": "2026-12-10",
       "status": "upcoming",
       "category": "regional",
-      "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake",
-        "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://apnews.com/article/little-mermaid-halle-movie-review-0c1f706c41049400684c4c7bbaa51594",
-        "https://www.avclub.com/the-little-mermaid-remake-film-review-1850444615",
-        "https://www.bbc.com/culture/article/20230522-the-little-mermaid-review-a-spectacle-with-an-allure-and-vitality-of-its-own",
-        "https://blackgirlnerds.com/review-the-little-mermaid-brings-magic-to-live-action/",
-        "https://www.cnn.com/2023/05/22/entertainment/the-little-mermaid-review/index.html",
-        "https://collider.com/the-little-mermaid-2023-review/",
-        "https://www.thedailybeast.com/obsessed/the-little-mermaid-review-halle-bailey-is-a-perfect-ariel",
-        "https://deadline.com/2023/05/the-little-mermaid-review-rob-marshalls-live-action-take-disney-animated-classic-1235368418/",
-        "https://www.empireonline.com/movies/reviews/the-little-mermaid/",
-        "https://ew.com/movies/movie-reviews/the-little-mermaid-review-halle-bailey/",
-        "https://www.standard.co.uk/culture/film/the-little-mermaid-movie-review-halle-bailey-melissa-mccarthy-b1082787.html",
-        "https://www.gamesradar.com/the-little-mermaid-2023-review/",
-        "https://geeksofcolor.co/2023/05/22/the-little-mermaid-review/",
-        "https://www.theguardian.com/film/2023/may/22/the-little-mermaid-review-ariel-disney-halle-bailey",
-        "https://www.hollywoodreporter.com/movies/movie-reviews/the-little-mermaid-review-halle-bailey-melissa-mccarthy-1235484161/",
-        "https://www.independent.co.uk/arts-entertainment/films/reviews/little-mermaid-review-remake-b2343334.html",
-        "https://www.indiewire.com/criticism/movies/the-little-mermaid-review-2023-live-action-1234864226/",
-        "https://inews.co.uk/culture/film/the-little-mermaid-review-a-shockingly-ropey-remake-2351787",
-        "https://www.latimes.com/entertainment-arts/movies/story/2023-05-22/little-mermaid-review-disney-halle-bailey-melissa-mccarthy",
-        "https://mashable.com/article/the-little-mermaid-review-2023",
-        "https://metro.co.uk/2023/05/22/the-little-mermaid-review-halle-bailey-flips-her-fins-to-stardom-18823261/",
-        "https://www.screendaily.com/reviews/the-little-mermaid-review/5182460.article",
-        "https://screenrant.com/the-little-mermaid-review/",
-        "https://www.slashfilm.com/1292418/the-little-mermaid-review/",
-        "https://www.telegraph.co.uk/films/0/the-little-mermaid-halle-bailey-disney-review/",
-        "https://www.thetimes.co.uk/article/the-little-mermaid-remake-film-review-disney-halle-bailey-s7kmg32hn",
-        "https://www.usatoday.com/story/entertainment/movies/2023/05/22/the-little-mermaid-movie-review-halle-bailey-disney-remake/70239548007/",
-        "https://variety.com/2023/film/reviews/the-little-mermaid-review-halle-bailey-melissa-mccarthy-1235620560/",
-        "https://www.vox.com/culture/23730350/little-mermaid-remake-review-halle-bailey-visuals",
-        "https://www.thewrap.com/the-little-mermaid-review-halle-bailey/",
-        "https://deadline.com/2019/11/the-little-mermaid-live-review-disney-musical-event-aulii-cravlaho-queen-latifah-john-stamos-shaggy-graham-phillips-1202778544/",
-        "https://ew.com/tv-reviews/2019/11/06/little-mermaid-live-review/",
-        "https://www.hollywoodreporter.com/review/little-mermaid-live-review-1252669",
-        "https://www.nytimes.com/2019/11/06/arts/television/review-the-little-mermaid-live-disney.html",
-        "https://www.usatoday.com/story/entertainment/tv/2019/11/05/little-mermaid-live-review-abc-terrible-musical-not-live-enough/4166621002/",
-        "https://variety.com/2019/tv/reviews/the-little-mermaid-live-review-1203394692/"
+        "https://suzzisspotlight.com/2026/11/13/review-disneys-the-little-mermaid-allegro",
+        "https://theorangecurtainrev.com/musical-theatre-orange-county-presents-the-little-mermaid-pylusd-performing-arts-center-in-plancentia-review/"
       ],
       "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
         {
-          "url": "https://apnews.com/article/little-mermaid-halle-movie-review-0c1f706c41049400684c4c7bbaa51594",
-          "host": "apnews.com",
-          "knownOutletId": "ap",
+          "url": "https://suzzisspotlight.com/2026/11/13/review-disneys-the-little-mermaid-allegro",
+          "host": "suzzisspotlight.com",
+          "knownOutletId": null,
+          "serpCensus": true,
           "sources": [
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
+              "source": "serp-census",
+              "sourceUrl": null
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.avclub.com/the-little-mermaid-remake-film-review-1850444615",
-          "host": "avclub.com",
-          "knownOutletId": "av-club",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.bbc.com/culture/article/20230522-the-little-mermaid-review-a-spectacle-with-an-allure-and-vitality-of-its-own",
-          "host": "bbc.com",
-          "knownOutletId": "bbc-news",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://blackgirlnerds.com/review-the-little-mermaid-brings-magic-to-live-action/",
-          "host": "blackgirlnerds.com",
-          "knownOutletId": "black-girl-nerds",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.cnn.com/2023/05/22/entertainment/the-little-mermaid-review/index.html",
-          "host": "cnn.com",
-          "knownOutletId": "cnn",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://collider.com/the-little-mermaid-2023-review/",
-          "host": "collider.com",
-          "knownOutletId": "collider",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thedailybeast.com/obsessed/the-little-mermaid-review-halle-bailey-is-a-perfect-ariel",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://deadline.com/2023/05/the-little-mermaid-review-rob-marshalls-live-action-take-disney-animated-classic-1235368418/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.empireonline.com/movies/reviews/the-little-mermaid/",
-          "host": "empireonline.com",
-          "knownOutletId": "empire",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://ew.com/movies/movie-reviews/the-little-mermaid-review-halle-bailey/",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/film/the-little-mermaid-movie-review-halle-bailey-melissa-mccarthy-b1082787.html",
-          "host": "standard.co.uk",
-          "knownOutletId": "standard",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.gamesradar.com/the-little-mermaid-2023-review/",
-          "host": "gamesradar.com",
-          "knownOutletId": "gamesradar",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://geeksofcolor.co/2023/05/22/the-little-mermaid-review/",
-          "host": "geeksofcolor.co",
-          "knownOutletId": "geeks-of-color",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theguardian.com/film/2023/may/22/the-little-mermaid-review-ariel-disney-halle-bailey",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/the-little-mermaid-review-halle-bailey-melissa-mccarthy-1235484161/",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.independent.co.uk/arts-entertainment/films/reviews/little-mermaid-review-remake-b2343334.html",
-          "host": "independent.co.uk",
-          "knownOutletId": "independent",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.indiewire.com/criticism/movies/the-little-mermaid-review-2023-live-action-1234864226/",
-          "host": "indiewire.com",
-          "knownOutletId": "indiewire",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://inews.co.uk/culture/film/the-little-mermaid-review-a-shockingly-ropey-remake-2351787",
-          "host": "inews.co.uk",
-          "knownOutletId": "i-paper",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.latimes.com/entertainment-arts/movies/story/2023-05-22/little-mermaid-review-disney-halle-bailey-melissa-mccarthy",
-          "host": "latimes.com",
-          "knownOutletId": "latimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://mashable.com/article/the-little-mermaid-review-2023",
-          "host": "mashable.com",
-          "knownOutletId": "mashable",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://metro.co.uk/2023/05/22/the-little-mermaid-review-halle-bailey-flips-her-fins-to-stardom-18823261/",
-          "host": "metro.co.uk",
-          "knownOutletId": "metro-uk",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.screendaily.com/reviews/the-little-mermaid-review/5182460.article",
-          "host": "screendaily.com",
-          "knownOutletId": "screen-daily",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://screenrant.com/the-little-mermaid-review/",
-          "host": "screenrant.com",
-          "knownOutletId": "screen-rant",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.slashfilm.com/1292418/the-little-mermaid-review/",
-          "host": "slashfilm.com",
-          "knownOutletId": "slash-film",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.telegraph.co.uk/films/0/the-little-mermaid-halle-bailey-disney-review/",
-          "host": "telegraph.co.uk",
-          "knownOutletId": "sunday-telegraph",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thetimes.co.uk/article/the-little-mermaid-remake-film-review-disney-halle-bailey-s7kmg32hn",
-          "host": "thetimes.co.uk",
-          "knownOutletId": "sunday-times",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.usatoday.com/story/entertainment/movies/2023/05/22/the-little-mermaid-movie-review-halle-bailey-disney-remake/70239548007/",
-          "host": "usatoday.com",
-          "knownOutletId": "usatoday",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://variety.com/2023/film/reviews/the-little-mermaid-review-halle-bailey-melissa-mccarthy-1235620560/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.vox.com/culture/23730350/little-mermaid-remake-review-halle-bailey-visuals",
-          "host": "vox.com",
-          "knownOutletId": "vox",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thewrap.com/the-little-mermaid-review-halle-bailey/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://deadline.com/2019/11/the-little-mermaid-live-review-disney-musical-event-aulii-cravlaho-queen-latifah-john-stamos-shaggy-graham-phillips-1202778544/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://ew.com/tv-reviews/2019/11/06/little-mermaid-live-review/",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/review/little-mermaid-live-review-1252669",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2019/11/06/arts/television/review-the-little-mermaid-live-disney.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.usatoday.com/story/entertainment/tv/2019/11/05/little-mermaid-live-review-abc-terrible-musical-not-live-enough/4166621002/",
-          "host": "usatoday.com",
-          "knownOutletId": "usatoday",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://variety.com/2019/tv/reviews/the-little-mermaid-live-review-1203394692/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         }
       ],
       "dirOnly": [],
@@ -535924,301 +536901,132 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "out-of-window"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Little Mermaid\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Little Mermaid\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Little Mermaid\" review coast",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Little Mermaid North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Little Mermaid North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Little Mermaid North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 232,
+        "count": 11,
         "byReason": {
-          "aggregator-internal-nav": 135,
-          "not-http-url": 11,
-          "production-database-listing": 26,
-          "aggregator-section-root": 8,
-          "non-review-host": 48,
-          "non-stage-review": 2,
-          "roundup-page": 2
+          "non-review-host": 8,
+          "production-database-listing": 1,
+          "aggregator-internal-nav": 1,
+          "show-listing-page": 1
         }
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
+      "nonReviewCandidates": [
         {
-          "url": "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake",
-          "publishDate": "2023-05-22"
-        },
-        {
-          "url": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc",
-          "publishDate": "2019-11-06"
+          "url": "https://theorangecurtainrev.com/musical-theatre-orange-county-presents-the-little-mermaid-pylusd-performing-arts-center-in-plancentia-review/",
+          "host": "theorangecurtainrev.com",
+          "knownOutletId": "theorangecurtainrev",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2017-07-25"
         }
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://apnews.com/article/little-mermaid-halle-movie-review-0c1f706c41049400684c4c7bbaa51594",
-          "host": "apnews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.avclub.com/the-little-mermaid-remake-film-review-1850444615",
-          "host": "avclub.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.bbc.com/culture/article/20230522-the-little-mermaid-review-a-spectacle-with-an-allure-and-vitality-of-its-own",
-          "host": "bbc.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://blackgirlnerds.com/review-the-little-mermaid-brings-magic-to-live-action/",
-          "host": "blackgirlnerds.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.cnn.com/2023/05/22/entertainment/the-little-mermaid-review/index.html",
-          "host": "cnn.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://collider.com/the-little-mermaid-2023-review/",
-          "host": "collider.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thedailybeast.com/obsessed/the-little-mermaid-review-halle-bailey-is-a-perfect-ariel",
-          "host": "thedailybeast.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://deadline.com/2023/05/the-little-mermaid-review-rob-marshalls-live-action-take-disney-animated-classic-1235368418/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.empireonline.com/movies/reviews/the-little-mermaid/",
-          "host": "empireonline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ew.com/movies/movie-reviews/the-little-mermaid-review-halle-bailey/",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/film/the-little-mermaid-movie-review-halle-bailey-melissa-mccarthy-b1082787.html",
-          "host": "standard.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.gamesradar.com/the-little-mermaid-2023-review/",
-          "host": "gamesradar.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://geeksofcolor.co/2023/05/22/the-little-mermaid-review/",
-          "host": "geeksofcolor.co",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theguardian.com/film/2023/may/22/the-little-mermaid-review-ariel-disney-halle-bailey",
-          "host": "theguardian.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/the-little-mermaid-review-halle-bailey-melissa-mccarthy-1235484161/",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.independent.co.uk/arts-entertainment/films/reviews/little-mermaid-review-remake-b2343334.html",
-          "host": "independent.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.indiewire.com/criticism/movies/the-little-mermaid-review-2023-live-action-1234864226/",
-          "host": "indiewire.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://inews.co.uk/culture/film/the-little-mermaid-review-a-shockingly-ropey-remake-2351787",
-          "host": "inews.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.latimes.com/entertainment-arts/movies/story/2023-05-22/little-mermaid-review-disney-halle-bailey-melissa-mccarthy",
-          "host": "latimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://mashable.com/article/the-little-mermaid-review-2023",
-          "host": "mashable.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://metro.co.uk/2023/05/22/the-little-mermaid-review-halle-bailey-flips-her-fins-to-stardom-18823261/",
-          "host": "metro.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.screendaily.com/reviews/the-little-mermaid-review/5182460.article",
-          "host": "screendaily.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://screenrant.com/the-little-mermaid-review/",
-          "host": "screenrant.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.slashfilm.com/1292418/the-little-mermaid-review/",
-          "host": "slashfilm.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.telegraph.co.uk/films/0/the-little-mermaid-halle-bailey-disney-review/",
-          "host": "telegraph.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thetimes.co.uk/article/the-little-mermaid-remake-film-review-disney-halle-bailey-s7kmg32hn",
-          "host": "thetimes.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.usatoday.com/story/entertainment/movies/2023/05/22/the-little-mermaid-movie-review-halle-bailey-disney-remake/70239548007/",
-          "host": "usatoday.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://variety.com/2023/film/reviews/the-little-mermaid-review-halle-bailey-melissa-mccarthy-1235620560/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.vox.com/culture/23730350/little-mermaid-remake-review-halle-bailey-visuals",
-          "host": "vox.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/the-little-mermaid-review-halle-bailey/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://deadline.com/2019/11/the-little-mermaid-live-review-disney-musical-event-aulii-cravlaho-queen-latifah-john-stamos-shaggy-graham-phillips-1202778544/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ew.com/tv-reviews/2019/11/06/little-mermaid-live-review/",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/review/little-mermaid-live-review-1252669",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2019/11/06/arts/television/review-the-little-mermaid-live-disney.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.usatoday.com/story/entertainment/tv/2019/11/05/little-mermaid-live-review-abc-terrible-musical-not-live-enough/4166621002/",
-          "host": "usatoday.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://variety.com/2019/tv/reviews/the-little-mermaid-live-review-1203394692/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
+          "url": "https://suzzisspotlight.com/2026/11/13/review-disneys-the-little-mermaid-allegro",
+          "host": "suzzisspotlight.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
           "censusGateOn": true
         }
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "no-census-yet",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "suzzisspotlight.com",
+            "outlet": "suzzisspotlight.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://suzzisspotlight.com/2026/11/13/review-disneys-the-little-mermaid-allegro"
+          }
+        ],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://suzzisspotlight.com/2026/11/13/review-disneys-the-little-mermaid-allegro",
+            "outletId": "suzzisspotlight.com",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          }
+        ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://theorangecurtainrev.com/musical-theatre-orange-county-presents-the-little-mermaid-pylusd-performing-arts-center-in-plancentia-review/",
+            "host": "theorangecurtainrev.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
-        "candidateCount": 0
+        "candidateCount": 1
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "the-little-mermaid-the-musical-off-broadway-2026",
@@ -560773,38 +561581,246 @@
       "category": "west-end",
       "previewsStartDate": "2026-12-02",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
+      "aggregatorListedUrls": [
+        "https://northernartsreview.co.uk/central-north/rehearsal-images-released-for-jim-cartwrights-modern-classic-the-rise-and-fall-of-little-voice/",
+        "https://www.timeout.com/london/theatre/the-rise-and-fall-of-little-voice-8",
+        "https://westendwilma.com/review-the-rise-and-fall-of-little-voice-park-theatre/",
+        "https://northernartsreview.co.uk/central-north/the-national-theatres-brand-new-production-of-jim-cartwrights-the-rise-and-fall-of-little-voice-to-play-at-lowry-salford/"
+      ],
       "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://northernartsreview.co.uk/central-north/rehearsal-images-released-for-jim-cartwrights-modern-classic-the-rise-and-fall-of-little-voice/",
+          "host": "northernartsreview.co.uk",
+          "knownOutletId": "northernartsreview",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
-      "weReference": null,
+      "weReference": {
+        "rowCount": 0,
+        "sources": {
+          "westendtheatre": {
+            "found": false,
+            "rows": 0,
+            "emptyParse": false,
+            "error": null,
+            "fetchErrors": 0
+          },
+          "theatre-reviews": {
+            "found": false,
+            "rows": 0,
+            "emptyParse": false,
+            "error": null,
+            "fetchErrors": 0
+          },
+          "lbo-roundup": {
+            "found": false,
+            "rows": 0,
+            "emptyParse": false,
+            "error": null,
+            "fetchErrors": 0
+          },
+          "bestoftheatre": {
+            "found": false,
+            "rows": 0,
+            "emptyParse": false,
+            "error": null,
+            "fetchErrors": 0
+          },
+          "thestage-archive": {
+            "found": false,
+            "rows": 0,
+            "emptyParse": false,
+            "error": null,
+            "passive": true
+          }
+        },
+        "allSourcesFailed": false,
+        "currentRunRows": 0,
+        "corroborated": 0,
+        "perSource": {}
+      },
       "serpCensus": {
-        "ran": false,
-        "reason": "out-of-window"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Rise and Fall of Little Voice\" review dorfman",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The Rise and Fall of Little Voice\" Hastie review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 1,
+        "count": 10,
         "byReason": {
-          "write-path-blocked": 1
+          "non-review-host": 6,
+          "venue-production-page": 1,
+          "aggregator-internal-nav": 1,
+          "write-path-blocked": 1,
+          "no-review-evidence": 1
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/london/theatre/the-rise-and-fall-of-little-voice-8",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "nonReviewVerdict": "timeout-listing-blurb",
+          "nonReviewDetail": "unauthored-and-pre-opening"
+        },
+        {
+          "url": "https://westendwilma.com/review-the-rise-and-fall-of-little-voice-park-theatre/",
+          "host": "westendwilma.com",
+          "knownOutletId": "west-end-wilma",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2018-08-27"
+        },
+        {
+          "url": "https://northernartsreview.co.uk/central-north/the-national-theatres-brand-new-production-of-jim-cartwrights-the-rise-and-fall-of-little-voice-to-play-at-lowry-salford/",
+          "host": "northernartsreview.co.uk",
+          "knownOutletId": "northernartsreview",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-07-16"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://northernartsreview.co.uk/central-north/rehearsal-images-released-for-jim-cartwrights-modern-classic-the-rise-and-fall-of-little-voice/",
+          "host": "northernartsreview.co.uk",
+          "outletId": "northernartsreview",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "no-census-yet",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "northernartsreview",
+            "outlet": "northernartsreview",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://northernartsreview.co.uk/central-north/rehearsal-images-released-for-jim-cartwrights-modern-classic-the-rise-and-fall-of-little-voice/"
+          }
+        ],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://northernartsreview.co.uk/central-north/rehearsal-images-released-for-jim-cartwrights-modern-classic-the-rise-and-fall-of-little-voice/",
+            "outletId": "northernartsreview",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          }
+        ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/london/theatre/the-rise-and-fall-of-little-voice-8",
+            "host": "timeout.com",
+            "reason": "timeout-listing-blurb"
+          },
+          {
+            "url": "https://westendwilma.com/review-the-rise-and-fall-of-little-voice-park-theatre/",
+            "host": "westendwilma.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://northernartsreview.co.uk/central-north/the-national-theatres-brand-new-production-of-jim-cartwrights-the-rise-and-fall-of-little-voice-to-play-at-lowry-salford/",
+            "host": "northernartsreview.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
-        "candidateCount": 0
+        "candidateCount": 1
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "the-roaring-girl-regional-2026",
@@ -566801,7 +567817,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-09T23:58:34.836Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -596387,12 +597403,75 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Trilogies: Triathlon\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Trilogies: Triathlon\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Trilogies: Triathlon\" review culture",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Trilogies: Triathlon Culture Club review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Trilogies: Triathlon Culture Club review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Trilogies: Triathlon Culture Club review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "non-review-host": 1,
+          "aggregator-internal-nav": 5,
+          "census-junk-host": 3,
+          "ticketing-listing": 1,
+          "ugc-platform": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -596434,7 +597513,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-09T12:45:09.007Z"
+      "computedAt": "2026-12-10T01:35:35.901Z"
     },
     {
       "showId": "tristan-and-yseult-off-broadway-2026",
@@ -632639,23 +633718,29 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-09T23:58:34.836Z",
+    "at": "2026-12-10T01:35:35.901Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "a-christmas-carol-off-broadway-2026",
-      "a-christmas-carol-the-musical-off-broadway-2026",
-      "fourteen-again-off-west-end-2026"
+      "diana-the-untold-and-untrue-story-off-broadway-2026",
+      "trilogies-triathlon-off-broadway-2026",
+      "samson-et-dalila-off-broadway-2026",
+      "she-loves-me-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "a-midsummer-nights-dream-jentes-regional-2026"
+      "charles-dickens-a-christmas-carol-regional-2026",
+      "destiny-of-desire-regional-2026"
     ],
-    "neverAuditedDueAtStart": 0,
+    "neverAuditedDueAtStart": 1,
     "oldestDueRowAtStart": {
-      "showId": "a-midsummer-nights-dream-jentes-regional-2026",
-      "computedAt": "2026-12-09T10:46:08.901Z",
-      "ageHours": 13.1
+      "showId": "hayward-regional-2026",
+      "computedAt": "2026-11-10T00:11:09.172Z",
+      "ageHours": 721
     },
-    "oldestDueRowAfterRun": null
+    "oldestDueRowAfterRun": {
+      "showId": "hayward-regional-2026",
+      "computedAt": "2026-11-10T00:11:09.172Z",
+      "ageHours": 721.4
+    }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T00:03:31.178Z",
+  "generatedAt": "2026-12-10T01:38:28.887Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,26 +7,24 @@
   "clean": 370,
   "defective": 1,
   "byType": {
-    "missing-from-prod": 1
+    "score-drift": 1
   },
   "shows": [
     {
-      "showId": "showstopper-the-improvised-musical-west-end-2023",
-      "title": "Showstopper! The Improvised Musical",
-      "openingDate": "2015-09-01",
+      "showId": "annie-regional-2026-drury-lane-oakbrook",
+      "title": "Annie",
+      "openingDate": "2026-11-13",
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: north-west-end"
+          "type": "score-drift",
+          "detail": "deployed cs 86.53 vs local 86.08 (Δ0.45)"
         }
       ],
-      "missingFromProd": [
-        "north-west-end"
-      ],
-      "localCount": 10,
-      "deployedCount": 9,
-      "firstDefectAt": "2026-12-10T00:03:22.336Z"
+      "missingFromProd": [],
+      "localCount": 7,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-10T01:38:20.803Z"
     }
   ],
   "persistentDefective": 0,

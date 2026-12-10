@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T00:03:49.773Z",
+  "generatedAt": "2026-12-10T01:38:51.816Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -12,6 +12,11 @@
       "id": "monument-west-end-2026",
       "title": "Monument",
       "openingDate": "2026-12-09"
+    },
+    {
+      "id": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "openingDate": "2026-12-10"
     },
     {
       "id": "maria-stuarda-off-broadway-2026",
@@ -91,10 +96,6 @@
   ],
   "skipped": [
     {
-      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "anthony-devito-jersey-boy-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -134,7 +135,7 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1134,
+  "itemsScanned": 1133,
   "matchedGaps": 4,
   "possibleGaps": 3,
   "gaps": [
