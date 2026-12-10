@@ -1,15 +1,15 @@
 {
   "system": "commercial model",
-  "status": "warn",
-  "lastChecked": "2026-12-09T16:01:51.886Z",
+  "status": "pass",
+  "lastChecked": "2026-12-10T16:57:40.380Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Commercial model: stored vs fresh run",
-      "status": "warn",
-      "message": "32 of 484 records differ from a fresh run (32 same-day, 0 drift, 0 method): aladdin [same-day] run 2026-12-09 stored 1711.3%, same inputs give 1591.5%; mamma-mia [same-day] run 2026-12-09 stored 106.1%, same inputs give 102.3%; sunset-boulevard-2017 [same-day] run 2026-12-09 stored 30.1%, same inputs give 29.3%; fela-2012 [same-day] run 2026-12-09 stored -17.6%, same inputs give -15.8%; beaches [same-day] run 2026-12-09 stored -18.5%, same inputs give -16%"
+      "status": "pass",
+      "message": "484 records match a fresh run"
     },
     {
       "name": "Commercial model: Boring Waltz fit",

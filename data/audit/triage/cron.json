@@ -1,7 +1,7 @@
 {
   "system": "cron",
   "status": "warn",
-  "lastChecked": "2026-12-09T16:01:51.887Z",
+  "lastChecked": "2026-12-10T16:57:40.380Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,17 +9,17 @@
     {
       "name": "Cron: Update Show Status",
       "status": "pass",
-      "message": "20h ago, success"
+      "message": "18h ago, success"
     },
     {
       "name": "Cron: Rebuild Reviews",
       "status": "pass",
-      "message": "1h ago, success"
+      "message": "1h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: Collect Review Texts",
       "status": "pass",
-      "message": "1h ago, success (newest run in progress)"
+      "message": "2h ago, success"
     },
     {
       "name": "Cron: LLM Ensemble Score",
@@ -29,77 +29,77 @@
     {
       "name": "Cron: Test Suite",
       "status": "pass",
-      "message": "1h ago, success (newest run in progress)"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Opening Night Broadcast",
       "status": "pass",
-      "message": "0h ago, success"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Update Lottery/Rush",
       "status": "pass",
-      "message": "2d ago, success"
+      "message": "3d ago, success"
     },
     {
       "name": "Cron: Weekly Grosses",
       "status": "pass",
-      "message": "15h ago, success"
+      "message": "12h ago, success"
     },
     {
       "name": "Cron: Update Show Score",
       "status": "pass",
-      "message": "5h ago, success"
+      "message": "0h ago, success"
     },
     {
       "name": "Cron: Update Mezzanine",
       "status": "pass",
-      "message": "5h ago, success"
+      "message": "0h ago, success"
     },
     {
       "name": "Cron: Update Cast Changes",
       "status": "pass",
-      "message": "4d ago, success"
+      "message": "17h ago, success"
     },
     {
       "name": "Cron: NYT Critics Picks",
       "status": "pass",
-      "message": "10h ago, success"
+      "message": "22h ago, success"
     },
     {
       "name": "Cron: Weekly Video Reviews",
       "status": "pass",
-      "message": "2d ago, success"
+      "message": "3d ago, success"
     },
     {
       "name": "Cron: Weekly Show Origins",
       "status": "pass",
-      "message": "2d ago, success"
+      "message": "3d ago, success"
     },
     {
       "name": "Cron: Reverse Discovery",
       "status": "pass",
-      "message": "7h ago, success"
+      "message": "8h ago, success"
     },
     {
       "name": "Cron: Cron Health Watchdog",
       "status": "pass",
-      "message": "3h ago, ran (success; liveness-only check)"
+      "message": "15h ago, ran (success; liveness-only check)"
     },
     {
       "name": "Cron: Affiliate Link Integrity",
       "status": "pass",
-      "message": "2d ago, success"
+      "message": "3d ago, success"
     },
     {
       "name": "Cron: Cloud Memory Reconcile",
       "status": "pass",
-      "message": "7h ago, success"
+      "message": "8h ago, success"
     },
     {
       "name": "Cron: exempt-cron liveness",
       "status": "warn",
-      "message": "18 of 144 exempt scheduled workflow(s) stopped starting: audit-cross-production-weekly.yml (last start 572h ago, limit 192h); audit-imageless-scored-shows.yml (last start 31h ago, limit 28h); audit-time-bomb-tests.yml (last start 881h ago, limit 192h); detect-revivals-ibdb.yml (no scheduled start in last 5 runs, limit 192h); detect-star-band-regressions.yml (last start 37h ago, limit 30h); evidence-review-catchup.yml (last start 35h ago, limit 26h); main-infra-rerun.yml (last start 28h ago, limit 24h); mirror-data-to-gitlab.yml (last start 39h ago, limit 30h); mirror-review-texts-to-gitlab.yml (last start 38h ago, limit 30h); money-signup-notify.yml (last start 31h ago, limit 24h); money-welcome.yml (last start 36h ago, limit 25h); ops-status-snapshot.yml (last start 29h ago, limit 25h); self-heal-orphan-show-files.yml (last start 51h ago, limit 48h); sentry-triage.yml (last start 38h ago, limit 30h); social-video.yml (last start 29h ago, limit 27h); submit-indexnow.yml (last start 73h ago, limit 30h); vercel-build-guard.yml (last start 36h ago, limit 25h); vercel-demo.yml (last start 37h ago, limit 32h)."
+      "message": "65 of 144 exempt scheduled workflow(s) stopped starting: adjudicate-review-queue.yml (last start 66h ago, limit 48h); audit-critic-coverage.yml (last start 67h ago, limit 48h); audit-cross-production-weekly.yml (last start 597h ago, limit 192h); audit-imageless-scored-shows.yml (last start 56h ago, limit 28h); audit-provisional-venues.yml (last start 58h ago, limit 48h); audit-review-quality.yml (last start 209h ago, limit 192h); audit-time-bomb-tests.yml (last start 906h ago, limit 192h); backfill-cast.yml (last start 61h ago, limit 48h); backfill-meta-evidence.yml (last start 197h ago, limit 192h); backfill-review-dates.yml (last start 66h ago, limit 48h); brand-mention-monitor.yml (last start 62h ago, limit 48h); check-cookie-health.yml (last start 139h ago, limit 120h); check-corpus-drift.yml (last start 67h ago, limit 48h); check-linear-drain-health.yml (last start 60h ago, limit 48h); check-review-count-drift.yml (last start 66h ago, limit 48h); check-show-freshness.yml (last start 71h ago, limit 48h); city-finder-daily.yml (last start 65h ago, limit 48h); clear-stale-duplicate-of.yml (last start 64h ago, limit 48h); clear-stale-roundup-flags.yml (last start 202h ago, limit 192h); codex-runner.yml (last start 53h ago, limit 29h); collect-outlet-reviews.yml (last start 62h ago, limit 48h); collect-talkinbroadway-index.yml (last start 61h ago, limit 48h); commercial-stale-closures.yml (last start 68h ago, limit 48h); coverage-adversarial-probe.yml (last start 62h ago, limit 48h); critic-reach.yml (last start 73h ago, limit 48h); dedupe-same-url-bylines.yml (last start 64h ago, limit 48h); dependabot-auto-merge.yml (last start 65h ago, limit 48h); detect-revivals-ibdb.yml (no scheduled start in last 5 runs, limit 192h); detect-star-band-regressions.yml (last start 62h ago, limit 30h); discover-tour-stop-reviews.yml (last start 57h ago, limit 48h); drain-not-attempted.yml (last start 57h ago, limit 48h); drain-self-contradictory-clears.yml (last start 65h ago, limit 48h); evidence-review-catchup.yml (last start 60h ago, limit 26h); fantasy-weekly.yml (last start 59h ago, limit 48h); finance-ingest.yml (last start 64h ago, limit 48h); fix-circular-duplicate-pairs.yml (last start 64h ago, limit 48h); historical-backfill.yml (last start 68h ago, limit 47h); lighthouse-post-deploy.yml (last start 64h ago, limit 48h); live-site-watch.yml (last start 58h ago, limit 48h); main-infra-rerun.yml (last start 53h ago, limit 24h); mirror-data-to-gitlab.yml (last start 64h ago, limit 30h); mirror-review-texts-to-gitlab.yml (last start 63h ago, limit 30h); money-signup-notify.yml (last start 56h ago, limit 24h); money-welcome.yml (last start 61h ago, limit 25h); monitor-scheduled-email-count.yml (last start 61h ago, limit 48h); newsletter-state-reconcile.yml (last start 69h ago, limit 48h); ops-status-snapshot.yml (last start 54h ago, limit 25h); outlet-registry-baseline-maintenance.yml (last start 68h ago, limit 48h); poll-loureviews.yml (last start 68h ago, limit 48h); promote-owe-venue-candidates.yml (last start 60h ago, limit 48h); promote-we-aggregator.yml (last start 61h ago, limit 48h); review-refresh.yml (last start 66h ago, limit 48h); scrape-new-aggregators.yml (last start 62h ago, limit 48h); scrape-thestage-roundups.yml (last start 205h ago, limit 192h); self-heal-orphan-show-files.yml (last start 76h ago, limit 48h); sentry-triage.yml (last start 63h ago, limit 30h); social-video.yml (last start 54h ago, limit 27h); stage-latency-rotation.yml (last start 51h ago, limit 48h); submit-indexnow.yml (last start 98h ago, limit 30h); sync-followers.yml (last start 64h ago, limit 48h); test-ugc-roundtrip.yml (last start 62h ago, limit 48h); ux-walkthrough.yml (last start 62h ago, limit 48h); vercel-build-guard.yml (last start 61h ago, limit 25h); vercel-demo.yml (last start 62h ago, limit 32h); verify-schema.yml (last start 66h ago, limit 48h)."
     },
     {
       "name": "Cron: failing every scheduled run",

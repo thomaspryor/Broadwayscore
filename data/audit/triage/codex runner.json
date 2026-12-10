@@ -1,15 +1,15 @@
 {
   "system": "codex runner",
-  "status": "error",
-  "lastChecked": "2026-12-09T16:01:51.889Z",
+  "status": "pass",
+  "lastChecked": "2026-12-10T16:57:40.381Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Codex runner: landing cards",
-      "status": "error",
-      "message": "No Codex runner summary in the last 24h: the runner is not running (it should post one every 2 hours)."
+      "status": "pass",
+      "message": "33 run(s), 2 card(s) landed, 0 crashed mid-card, Claude check $1.29 ($0.65 per landed card) in the last 24h."
     }
   ]
 }
