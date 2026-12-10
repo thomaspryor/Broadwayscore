@@ -25,11 +25,15 @@ build_show_refresh_manifest() {
 }
 
 # BRO-9116: the app's ranked-list feeds (box-office-mobile.json,
-# audience-buzz-mobile.json; gitignored). Runs on BOTH CI paths. Warn-only:
-# a failed app feed must not stop the site build under set -e.
+# audience-buzz-mobile.json, browse/, gold/; gitignored). Runs on BOTH CI paths
+# (the fast path's gold feed reads the committed data/gold-lists-computed.json).
+# Warn-only: a failed app feed must not stop the site build under set -e. The
+# budget check then warns when a screen's first load passes 30 KB gzipped.
 generate_mobile_collections() {
   node scripts/generate-mobile-collections.js \
-    || echo '::warning::[mobile-collections] generate-mobile-collections.js failed; app Box Office / Audience Buzz feeds are missing from this build.'
+    || echo '::warning::[mobile-collections] generate-mobile-collections.js failed; some app list feeds (Box Office, Audience Buzz, Collections, Gold Lists) are missing or stale in this build.'
+  node scripts/check-mobile-json-budget.js \
+    || echo '::warning::[mobile-json-budget] an app screen feed is missing or over its 30 KB gzip first-load budget (see the lines above).'
 }
 
 # BRO-9111: app person files (gitignored public/data/people/). Optional app
