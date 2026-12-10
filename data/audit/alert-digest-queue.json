@@ -736,6 +736,20 @@
     "queuedAt": "2026-12-10T05:47:41.223Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:imitation-of-life-off-broadway-2026:2026-12-09",
+    "title": "Opening-night lane for imitation-of-life-off-broadway-2026: 0 unpublished, 19 failed, 224 errors",
+    "description": "passes 118, admitted 2\nfailed: https://playbill.com/article/reviews-sound-off-on-john-legend-lynn-nottage-musical-imitation-of-life (score failed for good after 1 attempt(s): not a review: roundup page (Playbill Verdict roundup article (multi-outlet quote compilation)))\nfailed: https://broadwayworld.com/article/Review-Roundup-IMITATION-OF-LIFE-by-Lynn-Nottage-and-John-Legend-20261209 (score failed for good after 1 attempt(s): not a review: roundup page (BroadwayWorld Review-Roundup article (multi-outlet quote compilation)))\nfailed: https://nysun.com/article/supreme-court-grills-attorney-for-city-that-forced-jewish-man-to-apply-for-a-permit-to-pray-at-his-home (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nfailed: https://nysun.com/article/trouble-for-bidens-presidential-center-as-saddened-library-selected-to-house-it-expresses-surprise-by-announcement (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nfailed: https://nysun.com/article/the-gallerist-natalie-portmans-art-satire-exhibits-mild-amusement (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nerror: google-news: https://playbill.com/article/reviews-sound-off-on-john-legend-lynn-nottage-musical-imitation-of-life: score failed for good after 1 attempt(s): not a review: roundup page (Playbill Verdict roundup article (multi-outlet quote compilation))\nerror: google-news: https://broadwayworld.com/article/Review-Roundup-IMITATION-OF-LIFE-by-Lynn-Nottage-and-John-Legend-20261209: score failed for good after 1 attempt(s): not a review: roundup page (BroadwayWorld Review-Roundup article (multi-outlet quote compilation))\nerror: google-news: https://nysun.com/article/adrienne-warren-brightens-pale-imitation-of-life: fetch deferred (pre-embargo direct-only window), retry at 2026-12-10T01:34:58.535Z: Direct fetch failed: 429\nerror: google-news: https://nysun.com/article/princess-dianas-revenge-dress-shatters-record-for-most-expensive-gown-sold-at-action: fetch deferred (pre-embargo direct-only window), retry at 2026-12-10T01:34:58.546Z: Direct fetch failed: 429\nerror: google-news: https://nysun.com/article/trouble-for-bidens-presidential-center-as-saddened-library-selected-to-house-it-expresses-surprise-by-announcement: fetch deferred (pre-embargo direct-only window), retry at 2026-12-10T01:34:58.557Z: Direct fetch failed: 429",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-10T05:55:59.230Z"
+  },
+  {
     "conditionKey": "opening-night-lane-summary:anthony-devito-jersey-boy-off-broadway-2026:2026-12-09",
     "title": "Opening-night lane for anthony-devito-jersey-boy-off-broadway-2026: 0 unpublished, 0 failed, 31 errors",
     "description": "passes 117, admitted 0\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404",
