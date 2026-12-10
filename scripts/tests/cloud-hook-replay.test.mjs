@@ -70,7 +70,8 @@ test('(b) SAFE TO ARCHIVE with a stranded create_session child -> BLOCKED (never
 test('(b) no false positive: child WORKING/COMPLETED/archived, or no child, is not blocked by STRANDEDKID', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chr-b2-'));
   const arch = use('mcp__claude-code-remote__archive_session', { session_id: KID }, '{}');
-  for (const calls of [[CREATE, getKid('WORKING')], [CREATE, getKid('COMPLETED')], [CREATE, getKid('FAILED'), arch], []]) {
+  const readFinal = use('mcp__claude-code-remote__list_events', { session_id: KID, kinds: ['result'] }, `{"ccr":{"data":[{"result":{"result":"done, 2 cards not examined"}}]}}`);
+  for (const calls of [[CREATE, getKid('WORKING')], [CREATE, getKid('COMPLETED'), readFinal], [CREATE, getKid('FAILED'), arch], []]) {
     const r = runHook(transcript(dir, calls), SAFE);
     assert.doesNotMatch(r.stderr, /VE:STRANDEDKID/, r.stderr.slice(0, 300));
   }
@@ -91,10 +92,20 @@ test('(c) over the NO-* bypass budget -> BLOCKED; within budget and fenced/short
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('(b) BRO-9145: a COMPLETED child whose final message was never read blocks, archived or not', () => {
+  const arch = use('mcp__claude-code-remote__archive_session', { session_id: KID }, '{}');
+  for (const calls of [[CREATE, getKid('COMPLETED')], [CREATE, getKid('COMPLETED'), arch]]) {
+    const r = runHook(transcript(fs.mkdtempSync(path.join(os.tmpdir(), 'chr-f-')), calls), SAFE);
+    assert.equal(r.status, 2, r.stderr.slice(0, 300));
+    assert.match(r.stderr, /never read its final message/);
+  }
+});
+
 test('(b) status is read from the get_session field, not any mention in the text', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chr-b3-'));
   const tricky = use('mcp__claude-code-remote__get_session', { session_id: KID }, `{"ccr":{"id":"${KID}","title":"SESSION_STATUS_BUCKET_FAILED retry","status_bucket":"SESSION_STATUS_BUCKET_COMPLETED"}}`);
-  const r = runHook(transcript(dir, [CREATE, tricky]), SAFE);
+  const read = use('mcp__claude-code-remote__list_events', { session_id: KID, kinds: ['result'] }, `{"ccr":{"data":[{"result":{}}]}}`);
+  const r = runHook(transcript(dir, [CREATE, tricky, read]), SAFE);
   assert.doesNotMatch(r.stderr, /VE:STRANDEDKID/, r.stderr.slice(0, 300));
   const initFail = use('mcp__claude-code-remote__get_session', { session_id: KID }, `{"ccr":{"id":"${KID}","status_bucket":"SESSION_STATUS_BUCKET_WORKING","external_metadata":{"last_init_error":"setup failed"}}}`);
   const r2 = runHook(transcript(fs.mkdtempSync(path.join(os.tmpdir(), 'chr-b4-')), [CREATE, initFail]), SAFE);

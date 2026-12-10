@@ -4,8 +4,12 @@
 // no event to the parent, so waiting for an event never wakes anyone. This gate reads the transcript instead: for
 // each child it takes the latest status_bucket the parent saw (get_session / list_events results) and refuses the
 // closing when the child was never checked since it was created, or its last bucket is FAILED, BLOCKED or IDLE.
-// WORKING and COMPLETED pass (owner 2026-10-22: a child that is working owns its work), and so does archive_session
-// on the child. Cloud only, fails open, two blocks per session, kill STRANDED_CHILD_STOP_DISABLE=1.
+// WORKING passes (owner 2026-10-22: a child that is working owns its work). COMPLETED passes only once the parent
+// has read the child's final message (BRO-9145: a worker ended "about 30 cards ... were not examined", its send to the
+// parent was refused, and the parent archived it unread): a list_events on the child with kinds ["result"] that
+// returned events, or a REPORT-BACK peer message from it. archive_session on the child passes, except a COMPLETED
+// child nobody read. The read must come after the parent saw the child finish. Kill this part alone:
+// STRANDED_CHILD_FINAL_READ_DISABLE=1. Cloud only, fails open, two blocks per session, kill STRANDED_CHILD_STOP_DISABLE=1.
 // Wired in .claude/hooks/verify-edits.sh as [VE:STRANDEDKID]; pinned by scripts/tests/cloud-hook-replay.test.mjs.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -17,10 +21,22 @@ export const BLOCK_BUDGET = 2;
 const SAFE_RE = /^\W*SAFE TO (?:ARCHIVE|EXIT)\b/i;
 const BAD_BUCKET_RE = /(FAILED|BLOCKED|IDLE)/i;
 const SID_RE = /\b(?:session|cse)_[0-9A-Za-z]{10,}/;
+const PEER_ENVELOPE_RE = /<(cross-session-message|agent-message)\b[^>]*?\bfrom(?:-session)?="([^"]*)"[^>]*>/g;
+export const READ_FINAL_HINT = 'read its final message (list_events on it with kinds ["result"]) and act on anything it says it did not do or could not finish';
+
+const DONE_BUCKET_RE = /COMPLETED|REVIEW_READY/i; // child-idle-watch.js DONE buckets: a finished turn whose report must be read
+
+/** true only when a list_events output holds a top-level result event (the child's final message). */
+export function holdsResultEvent(text) {
+  try {
+    const o = JSON.parse(text); const d = (o.ccr || o).data;
+    return Array.isArray(d) && d.some((e) => e && typeof e === 'object' && e.result && typeof e.result === 'object');
+  } catch { return false; }
+}
 
 const toolName = (n) => String(n || '').toLowerCase().split('__').pop(); // both server spellings (claude-code-remote / Claude_Code_Remote)
 
-/** Walk the transcript; -> Map childId -> { title, lastBucket|null, archived } */
+/** Walk the transcript; -> Map childId -> { title, lastBucket|null, archived, finalRead } */
 export function childStates(transcriptPath) {
   const uses = new Map(); // tool_use id -> { name, input }
   const kids = new Map();
@@ -30,6 +46,13 @@ export function childStates(transcriptPath) {
     let o; try { o = JSON.parse(raw); } catch { continue; }
     if (o.isSidechain) continue;
     const c = o.message && o.message.content;
+    if (o.type === 'user') { // BRO-9145: a REPORT-BACK that did arrive is a read of the child's final message
+      const t = typeof c === 'string' ? c : Array.isArray(c) ? c.filter((b) => b && b.type === 'text').map((b) => b.text || '').join('\n') : '';
+      for (const m of t.matchAll(PEER_ENVELOPE_RE)) {
+        if (!/REPORT-BACK/.test(t.slice(m.index, m.index + 4000))) continue; // a progress ping or question is not the report
+        for (const [id, k] of kids) if (m[2] && m[2].includes(id.replace(/^(?:session|cse)_/, ''))) k.reportBack = true;
+      }
+    }
     if (!Array.isArray(c)) continue;
     for (const b of c) {
       if (o.type === 'assistant' && b && b.type === 'tool_use') uses.set(b.id, { name: toolName(b.name), input: b.input || {} });
@@ -39,14 +62,21 @@ export function childStates(transcriptPath) {
         if (b.is_error) continue;
         if (u.name === 'create_session') {
           const id = (text.match(SID_RE) || [])[0];
-          if (id) kids.set(id, { title: u.input.title || id, prompt: String(u.input.prompt || ''), lastBucket: null, archived: false }); // prompt: BRO-8468 card match
+          if (id) kids.set(id, { title: u.input.title || id, prompt: String(u.input.prompt || ''), lastBucket: null, archived: false, finalRead: false, reportBack: false }); // prompt: BRO-8468 card match
         } else if (u.name === 'get_session') {
           // Only get_session is authoritative (list_events carries historical text). Read the field, not any mention.
           const k = kids.get(u.input.session_id); if (!k) continue;
           let bucket = null;
           try { const o2 = JSON.parse(text); const c2 = o2.ccr || o2; bucket = c2.status_bucket || c2.session_status || null; if (c2.external_metadata && c2.external_metadata.last_init_error) bucket = 'FAILED'; } catch { /* not JSON */ }
           if (bucket === null) { const m = text.match(/"status_bucket"\s*:\s*"([A-Z_]+)"/); if (m) bucket = m[1]; }
+          const prev = k.lastBucket;
           if (bucket) k.lastBucket = String(bucket).replace(/^SESSION_STATUS_(?:BUCKET_)?/, '');
+          // A read counts only after the parent saw this turn finish: a new finish (or a return to work) needs a new read.
+          if (/WORKING/i.test(k.lastBucket || '') || (DONE_BUCKET_RE.test(k.lastBucket || '') && !DONE_BUCKET_RE.test(prev || ''))) k.finalRead = false;
+          if (/WORKING/i.test(k.lastBucket || '')) k.reportBack = false;
+        } else if (u.name === 'list_events') {
+          const k = kids.get(u.input.session_id); if (!k) continue;
+          if (DONE_BUCKET_RE.test(k.lastBucket || '') && holdsResultEvent(text)) k.finalRead = true;
         } else if (u.name === 'archive_session') {
           const k = kids.get(u.input.session_id); if (k) k.archived = true;
         }
@@ -63,6 +93,8 @@ export function decide({ kids, closing = '', env = process.env }) {
   if (!SAFE_RE.test(lastLine)) return { decision: 'allow', reason: 'not a SAFE TO ARCHIVE closing' };
   const stranded = [];
   for (const [id, k] of kids) {
+    const unreadDone = env.STRANDED_CHILD_FINAL_READ_DISABLE !== '1' && DONE_BUCKET_RE.test(k.lastBucket || '') && !k.finalRead && !k.reportBack;
+    if (unreadDone) { stranded.push(`${k.title} (${id}): finished, but you never read its final message`); continue; }
     if (k.archived) continue;
     if (k.lastBucket === null) stranded.push(`${k.title} (${id}): never checked since it was started`);
     else if (BAD_BUCKET_RE.test(k.lastBucket)) stranded.push(`${k.title} (${id}): last status ${k.lastBucket}`);
@@ -73,7 +105,8 @@ export function decide({ kids, closing = '', env = process.env }) {
     message: [
       'BLOCKED (BRO-8083): SAFE TO ARCHIVE while a session this one started may be stranded. A finished or failed child sends no event, so nobody will wake you.',
       ...stranded.map((s) => `- ${s}`),
-      'Call get_session on each child now. If it failed, is blocked or is idle without landing, fix or restart it, or say KEEP OPEN with what wakes you. When it is COMPLETED or has landed, or you archive it, stop again.',
+      'Call get_session on each child now. If it failed, is blocked or is idle without landing, fix or restart it, or say KEEP OPEN with what wakes you.',
+      `For a finished child, ${READ_FINAL_HINT}: a refused send_message means its report never reached you. Then stop again.`,
     ].join('\n'),
   };
 }

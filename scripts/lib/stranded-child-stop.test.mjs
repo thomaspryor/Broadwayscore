@@ -1,0 +1,87 @@
+// BRO-9145: a COMPLETED child passes the STRANDEDKID gate only after the parent read its final message.
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { childStates, decide } from './stranded-child-stop.mjs';
+
+const KID = 'session_01Qf9FhcvFq7B4CnFGDoNvnn';
+const ENV = { CLAUDE_CODE_REMOTE: 'true' };
+const SAFE = 'done\n\nSAFE TO ARCHIVE';
+let n = 0;
+const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'scs-'));
+after(() => fs.rmSync(ROOT, { recursive: true, force: true }));
+function tx(steps) {
+  const lines = [];
+  for (const s of steps) {
+    if (s.peer) { lines.push(JSON.stringify({ type: 'user', message: { role: 'user', content: s.peer } })); continue; }
+    const id = `tu-${n++}`;
+    lines.push(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name: `mcp__claude-code-remote__${s.name}`, input: s.input }] } }));
+    lines.push(JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content: s.result, is_error: !!s.err }] } }));
+  }
+  const p = path.join(ROOT, `t${n++}.jsonl`);
+  fs.writeFileSync(p, lines.join('\n') + '\n');
+  return p;
+}
+const create = { name: 'create_session', input: { title: 'Board batch' }, result: `{"ccr":{"id":"${KID}"}}` };
+const status = (b) => ({ name: 'get_session', input: { session_id: KID }, result: `{"ccr":{"status_bucket":"SESSION_STATUS_BUCKET_${b}"}}` });
+const read = (data = '[{"result":{"result":"30 cards not examined"}}]', kinds = ['result'], sid = KID) =>
+  ({ name: 'list_events', input: { session_id: sid, kinds }, result: `{"ccr":{"data":${data}}}` });
+const archive = { name: 'archive_session', input: { session_id: KID }, result: '{}' };
+const run = (steps) => decide({ kids: childStates(tx(steps)), closing: SAFE, env: ENV }).decision;
+
+test('COMPLETED and never read blocks; archiving it unread still blocks', () => {
+  assert.equal(run([create, status('COMPLETED')]), 'block');
+  assert.equal(run([create, status('COMPLETED'), archive]), 'block');
+});
+
+test('COMPLETED with its final result read after the finish passes; a read before the finish does not', () => {
+  assert.equal(run([create, status('COMPLETED'), read()]), 'allow');
+  assert.equal(run([create, status('COMPLETED'), read(), archive]), 'allow');
+  assert.equal(run([create, status('WORKING'), read(), status('COMPLETED'), archive]), 'block', 'progress read before it finished');
+  assert.equal(run([create, read(), status('COMPLETED')]), 'block', 'read before any status poll');
+});
+
+test('REVIEW_READY counts as finished', () => {
+  assert.equal(run([create, status('REVIEW_READY')]), 'block');
+  assert.equal(run([create, status('REVIEW_READY'), read()]), 'allow');
+  assert.equal(run([create, status('COMPLETED'), read(), status('REVIEW_READY')]), 'allow', 'done to done is the same finish');
+});
+
+test('a read that returned no events, an unfiltered read, another session or an errored read does not count', () => {
+  assert.equal(run([create, status('COMPLETED'), read('[]')]), 'block');
+  assert.equal(run([create, status('COMPLETED'), read('[{"assistant":{}}]', [])]), 'block', 'unfiltered read without the result event');
+  assert.equal(run([create, status('COMPLETED'), read('[{"assistant":{"tool_input":{"result":{"x":1}}}}]', [])]), 'block', 'nested result payload');
+  assert.equal(run([create, status('COMPLETED'), read(undefined, [])]), 'allow', 'unfiltered read that holds the result event');
+  assert.equal(run([create, status('COMPLETED'), { ...read(), result: 'not json "result":{' }]), 'block', 'unparseable output');
+  assert.equal(run([create, status('COMPLETED'), read(undefined, ['result'], 'session_01OtherOtherOther12')]), 'block');
+  assert.equal(run([create, status('COMPLETED'), { ...read(), err: true }]), 'block');
+});
+
+test('a child that went back to work after the read needs a fresh read', () => {
+  assert.equal(run([create, status('COMPLETED'), read(), status('WORKING'), status('COMPLETED')]), 'block');
+  assert.equal(run([create, status('COMPLETED'), read(), status('WORKING'), status('COMPLETED'), read()]), 'allow');
+});
+
+test('only a REPORT-BACK peer message from the child counts as the read', () => {
+  const peer = { peer: `<cross-session-message from="${KID}">REPORT-BACK BRO-1: done</cross-session-message>` };
+  assert.equal(run([create, status('COMPLETED'), peer]), 'allow');
+  assert.equal(run([create, peer, status('COMPLETED')]), 'allow');
+  assert.equal(run([create, status('COMPLETED'), { peer: `<cross-session-message from="${KID}">still working, 3 of 10 done</cross-session-message>` }]), 'block', 'progress ping');
+  assert.equal(run([create, peer, status('WORKING'), status('COMPLETED')]), 'block', 'report from an earlier turn');
+  const cse = 'cse_01Qf9FhcvFq7B4CnFGDoNvnn';
+  assert.equal(run([{ ...create, result: `{"ccr":{"id":"${cse}"}}` }, { ...status('COMPLETED'), input: { session_id: cse } }, { peer: '<agent-message from="session_01Qf9FhcvFq7B4CnFGDoNvnn">REPORT-BACK</agent-message>' }]), 'allow', 'cse_ child, session_ envelope');
+});
+
+test('STRANDED_CHILD_FINAL_READ_DISABLE=1 turns off only the final-read check', () => {
+  const r = (steps) => decide({ kids: childStates(tx(steps)), closing: SAFE, env: { ...ENV, STRANDED_CHILD_FINAL_READ_DISABLE: '1' } }).decision;
+  assert.equal(r([create, status('COMPLETED')]), 'allow');
+  assert.equal(r([create, status('WORKING')]), run([create, status('WORKING')]));
+});
+
+test('archiving a failed, idle or never-checked child is still the escape hatch', () => {
+  for (const b of ['FAILED', 'IDLE', 'BLOCKED']) assert.equal(run([create, status(b), archive]), 'allow', b);
+  assert.equal(run([create, archive]), 'allow');
+  assert.equal(run([create, status('WORKING')]), 'allow');
+});
