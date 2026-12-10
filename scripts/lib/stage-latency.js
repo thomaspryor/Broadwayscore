@@ -438,6 +438,10 @@ function reviewIdentity(showId, reviewKey) {
 // still not open), so the line stops counting soon after the show opens.
 const SHOW_HELD_REASONS = new Set(['skippedUpcomingShows', 'skippedPreviewsShows']);
 const HELD_FRESH_MS = 2 * 60 * 60 * 1000;
+// BRO-9112: a held show's line is re-written only after this long. Half the
+// freshness window, so with rebuild's ~30 min cadence the SLA always sees a
+// fresh line (worst gap = refresh + one cadence = 90 min < 120 min).
+const HELD_REFRESH_MS = 60 * 60 * 1000;
 
 /**
  * Is `now` (UTC) strictly before the show's opening date? Only then is a
@@ -510,6 +514,45 @@ function excludedReviewIdentities(entries) {
 }
 
 /**
+ * One show-level 'held' line per refresh window, not one per rebuild run
+ * (BRO-9112: 923 lines in the log, a held show re-emitted every run). The
+ * first call reads each show's latest held line (same reason) from the log
+ * once; later calls consult the in-process map. A line is still re-written
+ * when the show's reason changed or the last line is older than
+ * HELD_REFRESH_MS, so isShowHeld's HELD_FRESH_MS window never lapses.
+ *
+ * @returns {(showId: string, reason: string) => boolean} true when a line was written
+ */
+function createHeldStageEmitter({ logFile, emit = emitStage, now } = {}) {
+  let latest = null;
+  const load = () => {
+    latest = new Map();
+    const file = logFile || process.env.STAGE_LATENCY_LOG || DEFAULT_LOG;
+    let text = '';
+    try { text = fs.readFileSync(file, 'utf8'); } catch { return; }
+    for (const line of text.split('\n')) {
+      if (!line.includes('"held"')) continue;
+      let e;
+      try { e = JSON.parse(line); } catch { continue; }
+      if (!e || e.stage !== 'held' || !e.showId || e.reviewKey || !e.at) continue;
+      const prev = latest.get(e.showId);
+      if (!prev || e.at > prev.at) latest.set(e.showId, { at: e.at, reason: e.metadata && e.metadata.reason });
+    }
+  };
+  return function maybeEmitHeld(showId, reason) {
+    if (!showId) return false;
+    if (!latest) load();
+    const t = (now ? now() : new Date()).getTime();
+    const prev = latest.get(showId);
+    if (prev && prev.reason === reason && t - Date.parse(prev.at) < HELD_REFRESH_MS) return false;
+    const at = new Date(t).toISOString();
+    latest.set(showId, { at, reason });
+    emit({ showId, stage: 'held', at, metadata: { reason } });
+    return true;
+  };
+}
+
+/**
  * One 'excluded' line per review, ever. rebuild runs every ~30 min and calls
  * logExclusion for every excluded file each time, so emitting on every call
  * would write ~hundreds of lines per run (the task #388 flood). The first call
@@ -552,6 +595,8 @@ module.exports = {
   emitStage,
   SHOW_HELD_REASONS,
   HELD_FRESH_MS,
+  HELD_REFRESH_MS,
+  createHeldStageEmitter,
   latestShowHeldAt,
   isShowHeld,
   isBeforeOpeningDate,

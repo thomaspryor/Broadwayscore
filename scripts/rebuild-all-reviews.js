@@ -79,8 +79,9 @@ const {
   combinedColumnQuoteLacksOwnShow, quoteFromOtherShowPassage, hasBodyFurniture,
 } = require('./lib/pull-quote-guards');
 const { isTrailerOnlyTruncation, isKnownTrailerComplete, trailerSafeBody, PAYWALL_PROMPT_TAIL_RE } = require('./lib/trailer-signatures');
-const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
+const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, createHeldStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
 const emitExcludedStage = createExcludedStageEmitter();
+const emitHeldStage = createHeldStageEmitter();
 let _heldTrackedShows = null; // lazy: readTrackedShowIds() once per run, only if a held show is seen
 const { buildMultiProdDirectorGuard, inheritPriorRunReviews, findPriorRunSiblings, supersededPriorRunReviews, preWindowExemptPriorRuns } = require('./lib/prior-run-sibling');
 const { inheritUrlFromDuplicateLosers } = require('./lib/duplicate-fold-url');
@@ -388,7 +389,7 @@ function exclusionSideEffects(statKey, showId, file, details, data) {
   if ((!file || file === '-') && SHOW_HELD_REASONS.has(statKey) && showId
       && isHeldBeforeOpening(statKey, showById[showId] && showById[showId].openingDate)) {
     if (!_heldTrackedShows) { try { _heldTrackedShows = readTrackedShowIds(); } catch { _heldTrackedShows = new Set(); } }
-    if (_heldTrackedShows.has(showId)) emitStage({ showId, stage: 'held', metadata: { reason: statKey } });
+    if (_heldTrackedShows.has(showId)) emitHeldStage(showId, statKey);
   }
   if (data && data.url && data.outletId) {
     emitExcludedStage(showId || 'unknown', statKey, data,
