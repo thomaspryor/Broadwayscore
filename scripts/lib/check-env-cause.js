@@ -47,7 +47,7 @@ const CAUSES = [
     // resolveDataRoot, a machine without the data clone) died on ENOENT and was
     // misread as "NOT ON MAIN: merge the branch first" (BRO-8711). Only these
     // gitignored names: a deleted TRACKED data file stays a real failure.
-    re: /ENOENT[^\n]*'[^'\n]*\bdata\/(?:shows|reviews|grosses|grosses-history|commercial|critic-consensus|critic-registry|critic-slug-aliases|audience-buzz|deleted-shows|diary-shows|retired-show-ids|season-payback-history|mezzanine-productions-raw|opening-night-sent)\.json'/,
+    re: /ENOENT[^\n]*'(?:[^'\n]*\/)?data\/(?:shows|reviews|grosses|grosses-history|commercial|critic-consensus|critic-registry|critic-slug-aliases|audience-buzz|deleted-shows|diary-shows|retired-show-ids|season-payback-history|mezzanine-productions-raw|opening-night-sent)\.json'/,
     plain: 'its check needs the private show data, which this checkout did not have',
   },
   {

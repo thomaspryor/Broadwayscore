@@ -706,7 +706,8 @@ const NPM_NOISE_RE = /^npm (?:notice|warn)\b.*$/gim;
 // output on stdout (BRO-8711: "fail no review-texts at ...") never reached
 // the reason or envCauseOf. Runner noise, not the command's words.
 const NODE_RUNNER_NOISE_RE = /^\(node:\d+\) SecurityWarning: The flag --allow-[\w-]+ must be used with extreme caution\..*$|^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)$/gm;
-const ERROR_LINE_RE = /❌|\bERROR\b|\bFAILED\b|\w*Error:/;
+// BRO-9154: also an audit's own `FAIL <check>` line, so a reason past the 400-char head still reaches envCauseOf.
+const ERROR_LINE_RE = /❌|\bERROR\b|\bFAILED\b|\w*Error:|^FAIL\b/;
 const defaultDetail = (err) => {
   if (!err) return '';
   const rawStderr = String(err.stderr || '');
