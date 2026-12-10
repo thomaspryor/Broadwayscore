@@ -210,3 +210,32 @@ test('BRO-8955: scanOpeningDateTooEarly reads review files and honours acks', as
   assert.equal(acked.flagged.length, 0);
   assert.equal(acked.acked.length, 1);
 });
+
+// BRO-9125: a SOURCED press night that was later postponed. Imitation of Life
+// (The Shed) stored 2026-12-03 from Playbill; it opened 2026-12-09 and every
+// review landed that night. The sourced date needs 4+ outlets in one tight cluster.
+test('BRO-9125: sourced date with a tight 4+ outlet cluster 5+ days later is flagged as postponed', () => {
+  const show = { id: 'imitation-of-life-off-broadway-2026', openingDate: '2026-12-03', openingDateSource: 'playbill', previewsStartDate: '2026-11-21' };
+  const files = ['thewrap', 'nysr', 'nytg', 'cititour', 'culturesauce'].map((o) => review(o, '2026-12-09'));
+  const now = Date.parse('2026-12-20T00:00:00Z');
+  const f = findOpeningDateTooEarly(show, files, { now });
+  assert.equal(f.reason, 'postponed');
+  assert.equal(f.gapDays, 6);
+  // only 3 outlets: a sourced date stays trusted
+  assert.equal(findOpeningDateTooEarly(show, files.slice(0, 3), { now }), null);
+  // spread-out late reviews (no press-night cluster) are a normal slow trickle
+  const spread = ['a', 'b', 'c', 'd'].map((o, i) => review(o, `2026-12-${String(9 + i * 3).padStart(2, '0')}`));
+  assert.equal(findOpeningDateTooEarly(show, spread, { now }), null);
+  // 3 clustered + 1 straggler passes 75% but has only 3 outlets in the cluster: not flagged
+  assert.equal(findOpeningDateTooEarly(show, [...files.slice(0, 3), review('late', '2026-12-19')], { now }), null);
+  // one review before the stored date: the stored date stands
+  assert.equal(findOpeningDateTooEarly(show, [...files, review('early', '2026-12-02')], { now }), null);
+  // gap under 5 days on the sourced path
+  assert.equal(findOpeningDateTooEarly(show, files.map((r) => ({ ...r, publishDate: '2026-12-06' })), { now }), null);
+  // no previews date, labelled source: still the postponed shape
+  assert.equal(findOpeningDateTooEarly({ ...show, previewsStartDate: undefined }, files, { now }).reason, 'postponed');
+  // unlabelled date with a different previews start gets its own label, never "postponed"
+  assert.equal(findOpeningDateTooEarly({ ...show, openingDateSource: undefined }, files, { now }).reason, 'unlabelled-cluster');
+  // too-late never fires on the same sourced input (BRO-8955 disjointness)
+  assert.equal(findOpeningDateContradiction(show, files, { now }), null);
+});

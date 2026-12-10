@@ -159,6 +159,13 @@ function findOpeningDateContradiction(show, reviewFiles, opts = {}) {
 // night), so this needs 2+ outlets whose earliest review is 5+ days later.
 const TOO_EARLY_GAP_DAYS = 5;
 const TOO_EARLY_MIN_OUTLETS = 2;
+// BRO-9125: a sourced press night that was later postponed (Imitation of Life
+// 2026: stored 2026-12-03 from Playbill, opened 2026-12-09, all 8 reviews on
+// 12-09). A sourced date needs a stronger shape than a previews-copied one:
+// 4+ outlets whose first reviews form one tight press-night cluster.
+const POSTPONED_MIN_OUTLETS = 4;
+const POSTPONED_CLUSTER_DAYS = 2;
+const POSTPONED_CLUSTER_SHARE = 0.75;
 
 /**
  * Stored openingDate equals previewsStartDate (or has no openingDateSource) while
@@ -181,7 +188,7 @@ function findOpeningDateTooEarly(show, reviewFiles, opts = {}) {
   const previews = show.previewsStartDate ? normalizeDate(show.previewsStartDate) : null;
   const sameAsPreviews = !!previews && previews === open;
   const noSource = !show.openingDateSource && !previews;
-  if (!sameAsPreviews && !noSource) return null;
+  const sourced = !sameAsPreviews && !noSource;
 
   const byOutlet = new Map();
   for (const review of reviewFiles || []) {
@@ -197,17 +204,22 @@ function findOpeningDateTooEarly(show, reviewFiles, opts = {}) {
   }
 
   const days = [...byOutlet.values()].sort();
-  if (days.length < TOO_EARLY_MIN_OUTLETS) return null;
+  if (days.length < (sourced ? POSTPONED_MIN_OUTLETS : TOO_EARLY_MIN_OUTLETS)) return null;
   const firstReview = days[0];
   const gapDays = Math.round((Date.parse(firstReview) - openMs) / DAY_MS);
   if (gapDays < TOO_EARLY_GAP_DAYS) return null;
+  if (sourced) {
+    const firstMs = Date.parse(firstReview);
+    const inCluster = days.filter((d) => Date.parse(d) - firstMs <= POSTPONED_CLUSTER_DAYS * DAY_MS).length;
+    if (inCluster < POSTPONED_MIN_OUTLETS || inCluster / days.length < POSTPONED_CLUSTER_SHARE) return null;
+  }
 
   return {
     id: show.id,
     openingDate: open,
     openingDateSource: show.openingDateSource || null,
     kind: 'too-early',
-    reason: sameAsPreviews ? 'previews-start' : 'no-source',
+    reason: sameAsPreviews ? 'previews-start' : (noSource ? 'no-source' : (show.openingDateSource ? 'postponed' : 'unlabelled-cluster')),
     firstReview,
     outlets: days.length,
     gapDays,
@@ -296,6 +308,7 @@ module.exports = {
   findOpeningDateContradiction,
   TOO_EARLY_GAP_DAYS,
   TOO_EARLY_MIN_OUTLETS,
+  POSTPONED_MIN_OUTLETS,
   findOpeningDateTooEarly,
   scanOpeningDateTooEarly,
   loadAcks,
