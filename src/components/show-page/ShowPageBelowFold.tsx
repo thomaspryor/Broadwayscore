@@ -563,7 +563,7 @@ export default function ShowPageBelowFold({
                     href={getGoogleMapsUrl(show.theaterAddress)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-gray-400 hover:text-brand transition-colors"
+                    className="tap-compact inline-flex items-center gap-1 text-gray-400 hover:text-brand transition-colors"
                   >
                     <MapPinIcon />
                     {show.theaterAddress}

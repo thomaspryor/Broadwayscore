@@ -192,7 +192,7 @@ function CastEventRow({ event }: { event: CastEvent }) {
               href={event.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-1 mt-1.5 py-1 px-1 -ml-1 text-xs ${config.colorClass} hover:brightness-125 transition-all`}
+              className={`tap-compact inline-flex items-center gap-1 mt-1.5 px-1 -ml-1 text-xs ${config.colorClass} hover:brightness-125 transition-all`}
             >
               Source
               <ExternalLinkIcon />
@@ -250,7 +250,7 @@ function HistoryEntryRow({ entry }: { entry: CastHistoryEntry }) {
               href={entry.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 mt-1.5 py-1 px-1 -ml-1 text-xs text-gray-400 hover:text-white hover:brightness-125 transition-all"
+              className="tap-compact inline-flex items-center gap-1 mt-1.5 px-1 -ml-1 text-xs text-gray-400 hover:text-white hover:brightness-125 transition-all"
             >
               Source
               <ExternalLinkIcon />

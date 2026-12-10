@@ -49,7 +49,7 @@ import {
   getScoreTier,
 } from '@/components/show-cards';
 import MiniStars from '@/components/user/Stars';
-import { StarTile, TapToRateRow, SeenItLink, LocalRatingNote, RateItButton, WantToSeeButton } from '@/components/user/RateActions';
+import { StarTile, TapToRateRow, LocalRatingNote, RateItButton, WantToSeeButton } from '@/components/user/RateActions';
 import { getMobileStarRowState } from '@/lib/mobile-star-row';
 import WatchlistPlanCard, { PlanRow, DateTile } from '@/components/user/WatchlistPlanCard';
 import { buildPlannedShowEvent } from '@/lib/calendar-event';
@@ -612,8 +612,10 @@ function Inner({
   const userFeaturesEnabled = featureFlags.userAccounts;
 
   return (
+    // relative z-10: .card sets `contain: layout`, which traps the Add to list menu's
+    // z-50 inside this card, so the next card painted over the open menu and took its taps.
     <div
-      className={`card p-4 sm:p-5 space-y-4 lg:space-y-3 ${preOpening ? 'lg:relative lg:pl-[13.75rem] lg:min-h-[19rem] lg:space-y-4' : ''}`}
+      className={`card relative z-10 p-4 sm:p-5 space-y-4 lg:space-y-3 ${preOpening ? 'lg:relative lg:pl-[13.75rem] lg:min-h-[19rem] lg:space-y-4' : ''}`}
       data-testid="show-hero-redesign"
       data-pre-opening={preOpening ? 'true' : undefined}
     >
@@ -868,10 +870,6 @@ function Inner({
       {userFeaturesEnabled && (
         <TapToRateRow state={mobileStarState} onPick={handlePosterStarsPick} rowProps={preloadHandlers} />
       )}
-      {/* BRO-7628: log a viewing without stars. */}
-      {userFeaturesEnabled && mobileStarState === 'visible' && !ratePanelOpen && (
-        <SeenItLink variant="phone" onClick={handleRateIt} />
-      )}
       {userFeaturesEnabled && (
         // Phones never get an auto-width column: rows are two equal columns, and "Log another
         // viewing" (too long for half a phone row at 14px) takes its own full-width row, so every
@@ -900,12 +898,15 @@ function Inner({
           {/* Custom lists, signed-in only: for signed-out visitors it was a third
               control that led straight to a sign-in wall (owner, 2026-10-06).
               Reads "Add to list" on phones, "List" from sm up. */}
-          {isAuthenticated && <LazyChunkBoundary><ShowPageAddToListButton showId={show.id} variant="hero" /></LazyChunkBoundary>}
+          {isAuthenticated && <LazyChunkBoundary><ShowPageAddToListButton
+            showId={show.id}
+            variant="hero"
+            // "Seen it" (log a viewing, no stars) lives here now, not as a link on the card (owner pick "A", 2026-12-10).
+            // Hidden while the rating panel is open: reopening it would drop an unsaved edit.
+            seenIt={showRateButton && !ratePanelOpen ? { seen: hasRating, onClick: handleRateIt } : undefined}
+            wantToSee={{ on: onWatchlist, onClick: handleWantToSee, label: getWatchlistCtaLabel({ onWatchlist, hasRating, isClosed }) }}
+          /></LazyChunkBoundary>}
         </div>
-      )}
-      {/* Same gate as the phone link: known to have no rating (account or device). */}
-      {userFeaturesEnabled && mobileStarState === 'visible' && !ratePanelOpen && (
-        <SeenItLink variant="desktop" onClick={handleRateIt} />
       )}
 
       {/* Your plans — date + showtime for a watchlisted show, edited in a
