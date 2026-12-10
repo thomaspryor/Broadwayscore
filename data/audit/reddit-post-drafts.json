@@ -1,44 +1,11 @@
 {
   "_meta": {
-    "postedDetection": "ok",
-    "postedDetectionFailingSince": null,
+    "postedDetection": "skipped",
+    "postedDetectionFailingSince": "2026-12-10T12:33:06.990Z",
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-10T06:49:51.932Z"
+    "lastRun": "2026-12-10T12:33:39.612Z"
   },
   "drafts": {
-    "good-time-charlie-off-broadway-2026": {
-      "showId": "good-time-charlie-off-broadway-2026",
-      "showTitle": "Good Time Charlie",
-      "market": "off-broadway",
-      "subreddit": "offbroadwayNYC",
-      "score": 75,
-      "reviewCount": 15,
-      "url": "https://broadwayscorecard.com/show/good-time-charlie-off-broadway",
-      "notability": 11,
-      "createdAt": "2026-10-11T07:50:25.913Z",
-      "status": "ready",
-      "source": "claude-sonnet-5-5",
-      "lintProblems": [],
-      "title": "Reviews are in for Good Time Charlie! 75/100 from 15 critics, and only one pan",
-      "body": "I found 15 reviews: 5 raves, 6 positive, 3 mixed, 1 negative. It opened at the Public's Martinson Hall, and it's Ryan J. Haddad's autobiographical tribute to his gay uncle.\n\nhttps://broadwayscorecard.com/show/good-time-charlie-off-broadway\n\nZachary Stewart at TheaterMania called it \"a perfectly lovely evening at the theater.\" Meanwhile Jackson McHenry at Vulture wrote \"a warm, winking, sometimes sprawling tale of queer inheritance.\" Michael Sommers at New York Stage Review was one of the mixed ones, saying its themes are \"more squandered than explored.\"\n\nAudiences are at a B (across Show Score, Mezzanine, and Reddit).\n\nSo it sounds sweet, maybe a little too sweet for some. I haven't seen this one yet, but I'm leaning toward going. Anyone seen it?",
-      "why": "It leads with the show and the number, then a quiet hook (only one pan among 15 reviews) and a real critic split between 'lovely' and 'squandered', ending with an honest question to a sub that actually goes to the Public.",
-      "expectedPushback": "Someone will say a small, personal show about Haddad's uncle shouldn't get boiled down to a number, and that they'll just wait to see it themselves.",
-      "suggestedReply": "Totally fair, and honestly I'd rather you read the reviews than trust the number. I just like having them all in one place, and I'm curious what you think if you go.",
-      "personalLines": [
-        "I haven't seen this one yet, and I'm leaning toward going.",
-        "Still undecided on this one, though the reviews are warmer than I expected.",
-        "I haven't seen it yet. Sounds lovely, but I'm not sure it's a rush for me."
-      ],
-      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+Good+Time+Charlie%21+75%2F100+from+15+critics%2C+and+only+one+pan&text=I+found+15+reviews%3A+5+raves%2C+6+positive%2C+3+mixed%2C+1+negative.+It+opened+at+the+Public%27s+Martinson+Hall%2C+and+it%27s+Ryan+J.+Haddad%27s+autobiographical+tribute+to+his+gay+uncle.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fgood-time-charlie-off-broadway%0A%0AZachary+Stewart+at+TheaterMania+called+it+%22a+perfectly+lovely+evening+at+the+theater.%22+Meanwhile+Jackson+McHenry+at+Vulture+wrote+%22a+warm%2C+winking%2C+sometimes+sprawling+tale+of+queer+inheritance.%22+Michael+Sommers+at+New+York+Stage+Review+was+one+of+the+mixed+ones%2C+saying+its+themes+are+%22more+squandered+than+explored.%22%0A%0AAudiences+are+at+a+B+%28across+Show+Score%2C+Mezzanine%2C+and+Reddit%29.%0A%0ASo+it+sounds+sweet%2C+maybe+a+little+too+sweet+for+some.+I+haven%27t+seen+this+one+yet%2C+but+I%27m+leaning+toward+going.+Anyone+seen+it%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Good+Time+Charlie%21+75%2F100+from+15+critics%2C+and+only+one+pan&text=I+found+15+reviews%3A+5+raves%2C+6+positive%2C+3+mixed%2C+1+negative.+It+opened+at+the+Public%27s+Martinson+Hall%2C+and+it%27s+Ryan+J.+Haddad%27s+autobiographical+tribute+to+his+gay+uncle.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fgood-time-charlie-off-broadway%0A%0AZachary+Stewart+at+TheaterMania+called+it+%22a+perfectly+lovely+evening+at+the+theater.%22+Meanwhile+Jackson+McHenry+at+Vulture+wrote+%22a+warm%2C+winking%2C+sometimes+sprawling+tale+of+queer+inheritance.%22+Michael+Sommers+at+New+York+Stage+Review+was+one+of+the+mixed+ones%2C+saying+its+themes+are+%22more+squandered+than+explored.%22%0A%0AAudiences+are+at+a+B+%28across+Show+Score%2C+Mezzanine%2C+and+Reddit%29.%0A%0ASo+it+sounds+sweet%2C+maybe+a+little+too+sweet+for+some.+I+haven%27t+seen+this+one+yet%2C+but+I%27m+leaning+toward+going.+Anyone+seen+it%3F",
-      "crosspostSubreddit": "Broadway",
-      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Good+Time+Charlie%21+75%2F100+from+15+critics%2C+and+only+one+pan&text=I+found+15+reviews%3A+5+raves%2C+6+positive%2C+3+mixed%2C+1+negative.+It+opened+at+the+Public%27s+Martinson+Hall%2C+and+it%27s+Ryan+J.+Haddad%27s+autobiographical+tribute+to+his+gay+uncle.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fgood-time-charlie-off-broadway%0A%0AZachary+Stewart+at+TheaterMania+called+it+%22a+perfectly+lovely+evening+at+the+theater.%22+Meanwhile+Jackson+McHenry+at+Vulture+wrote+%22a+warm%2C+winking%2C+sometimes+sprawling+tale+of+queer+inheritance.%22+Michael+Sommers+at+New+York+Stage+Review+was+one+of+the+mixed+ones%2C+saying+its+themes+are+%22more+squandered+than+explored.%22%0A%0AAudiences+are+at+a+B+%28across+Show+Score%2C+Mezzanine%2C+and+Reddit%29.%0A%0ASo+it+sounds+sweet%2C+maybe+a+little+too+sweet+for+some.+I+haven%27t+seen+this+one+yet%2C+but+I%27m+leaning+toward+going.+Anyone+seen+it%3F",
-      "emailedAt": "2026-10-11T07:51:06.300Z",
-      "refreshedAt": "2026-10-12T08:01:05.544Z",
-      "previousReviewCount": 12,
-      "previousScore": 75,
-      "reminderAt": "2026-10-12T08:01:34.654Z"
-    },
     "fences-off-west-end-2026": {
       "showId": "fences-off-west-end-2026",
       "showTitle": "Fences",
@@ -4162,6 +4129,37 @@
       "emailedScore": 78,
       "emailedReviewCount": 8,
       "updateCount": 2
+    },
+    "imitation-of-life-off-broadway-2026": {
+      "showId": "imitation-of-life-off-broadway-2026",
+      "showTitle": "Imitation of Life",
+      "market": "off-broadway",
+      "subreddit": "offbroadwayNYC",
+      "score": 63,
+      "reviewCount": 8,
+      "url": "https://broadwayscorecard.com/show/imitation-of-life-off-broadway",
+      "notability": 7,
+      "createdAt": "2026-12-10T12:33:39.611Z",
+      "status": "ready",
+      "source": "claude-sonnet-5-5",
+      "lintProblems": [],
+      "title": "Reviews are in for Imitation of Life at The Shed. 63/100 from 8 critics, with a TheWrap rave and a New York Stage Review pan",
+      "body": "I found 8 reviews: 1 rave, 1 positive, 3 mixed, 3 negative. It's the John Legend/Lynn Nottage musical, and it opened at The Shed on December 9.\n\nhttps://broadwayscorecard.com/show/imitation-of-life-off-broadway\n\nRobert Hofler at TheWrap was the big fan, saying they took the original apart \"to magnificent effect.\" Meanwhile Michael Sommers at New York Stage Review called it \"a dud that proves more earnest than entertaining.\"\n\nAdrienne Warren is the one thing nearly everyone agrees on. Brian Scott Lipton at Cititour said her \"monumental work is breathtaking (and possibly breath-defying).\" Even Elysa Gardner's negative review at The New York Sun says that if you're going anyway, focus on Warren.\n\nAudiences are at a B- (across Show Score, Mezzanine, and Theatr).\n\nI haven't seen this one yet, and I remain undecided on going. Anyone caught it?",
+      "why": "The title pairs the score with the sharpest split (a TheWrap rave against a flat pan), and the body gives Adrienne Warren as the one point nearly every review shares, so people can decide for themselves.",
+      "expectedPushback": "Someone saying a 63 out of 100 is a meaningless number for a musical, and that they'll make up their own mind about an Adrienne Warren show.",
+      "suggestedReply": "Totally fair, I mostly just like having all the reviews in one place. The Critic Score is a weighted average of the published critic reviews, and honestly the quotes are the more useful part.",
+      "personalLines": [
+        "Still undecided on this one, though Adrienne Warren is tempting.",
+        "I haven't seen it yet, and the split reviews have me curious rather than sold.",
+        "Not sure this one's for me yet, but I'd like to hear from people who've seen it."
+      ],
+      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+Imitation+of+Life+at+The+Shed.+63%2F100+from+8+critics%2C+with+a+TheWrap+rave+and+a+New+York+Stage+Review+pan&text=I+found+8+reviews%3A+1+rave%2C+1+positive%2C+3+mixed%2C+3+negative.+It%27s+the+John+Legend%2FLynn+Nottage+musical%2C+and+it+opened+at+The+Shed+on+December+9.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fimitation-of-life-off-broadway%0A%0ARobert+Hofler+at+TheWrap+was+the+big+fan%2C+saying+they+took+the+original+apart+%22to+magnificent+effect.%22+Meanwhile+Michael+Sommers+at+New+York+Stage+Review+called+it+%22a+dud+that+proves+more+earnest+than+entertaining.%22%0A%0AAdrienne+Warren+is+the+one+thing+nearly+everyone+agrees+on.+Brian+Scott+Lipton+at+Cititour+said+her+%22monumental+work+is+breathtaking+%28and+possibly+breath-defying%29.%22+Even+Elysa+Gardner%27s+negative+review+at+The+New+York+Sun+says+that+if+you%27re+going+anyway%2C+focus+on+Warren.%0A%0AAudiences+are+at+a+B-+%28across+Show+Score%2C+Mezzanine%2C+and+Theatr%29.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+caught+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Imitation+of+Life+at+The+Shed.+63%2F100+from+8+critics%2C+with+a+TheWrap+rave+and+a+New+York+Stage+Review+pan&text=I+found+8+reviews%3A+1+rave%2C+1+positive%2C+3+mixed%2C+3+negative.+It%27s+the+John+Legend%2FLynn+Nottage+musical%2C+and+it+opened+at+The+Shed+on+December+9.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fimitation-of-life-off-broadway%0A%0ARobert+Hofler+at+TheWrap+was+the+big+fan%2C+saying+they+took+the+original+apart+%22to+magnificent+effect.%22+Meanwhile+Michael+Sommers+at+New+York+Stage+Review+called+it+%22a+dud+that+proves+more+earnest+than+entertaining.%22%0A%0AAdrienne+Warren+is+the+one+thing+nearly+everyone+agrees+on.+Brian+Scott+Lipton+at+Cititour+said+her+%22monumental+work+is+breathtaking+%28and+possibly+breath-defying%29.%22+Even+Elysa+Gardner%27s+negative+review+at+The+New+York+Sun+says+that+if+you%27re+going+anyway%2C+focus+on+Warren.%0A%0AAudiences+are+at+a+B-+%28across+Show+Score%2C+Mezzanine%2C+and+Theatr%29.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+caught+it%3F",
+      "crosspostSubreddit": "Broadway",
+      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Imitation+of+Life+at+The+Shed.+63%2F100+from+8+critics%2C+with+a+TheWrap+rave+and+a+New+York+Stage+Review+pan&text=I+found+8+reviews%3A+1+rave%2C+1+positive%2C+3+mixed%2C+3+negative.+It%27s+the+John+Legend%2FLynn+Nottage+musical%2C+and+it+opened+at+The+Shed+on+December+9.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fimitation-of-life-off-broadway%0A%0ARobert+Hofler+at+TheWrap+was+the+big+fan%2C+saying+they+took+the+original+apart+%22to+magnificent+effect.%22+Meanwhile+Michael+Sommers+at+New+York+Stage+Review+called+it+%22a+dud+that+proves+more+earnest+than+entertaining.%22%0A%0AAdrienne+Warren+is+the+one+thing+nearly+everyone+agrees+on.+Brian+Scott+Lipton+at+Cititour+said+her+%22monumental+work+is+breathtaking+%28and+possibly+breath-defying%29.%22+Even+Elysa+Gardner%27s+negative+review+at+The+New+York+Sun+says+that+if+you%27re+going+anyway%2C+focus+on+Warren.%0A%0AAudiences+are+at+a+B-+%28across+Show+Score%2C+Mezzanine%2C+and+Theatr%29.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+caught+it%3F",
+      "emailedAt": "2026-12-10T12:35:02.274Z",
+      "emailedScore": 63,
+      "emailedReviewCount": 8
     }
   }
 }
