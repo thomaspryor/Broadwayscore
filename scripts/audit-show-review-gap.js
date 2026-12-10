@@ -739,10 +739,10 @@ function namesLongerShowTitle(href, show, shows = null, tokensOverride = null) {
 }
 // BRO-9123: mirror of namesLongerShowTitle (scripts/lib/names-shorter-show-title.js).
 function namesShorterShowTitleHref(href, show, tokens, shows = null) {
-  if (!tokens || tokens.length < 3) return null;
+  if (!show || !tokens || tokens.length < 3) return null;
   let slugTokens;
   try { slugTokens = titleTokens(decodeURIComponent(new URL(href).pathname)); } catch { return null; }
-  if (!shows && !_showTitleTokens) namesLongerShowTitle('https://x.invalid/', show); // warm the shared list
+  if (!shows && !_showTitleTokens) namesLongerShowTitle('https://x.invalid/', show, null, tokens); // warm the shared list
   const list = shows ? shows.map(s => ({ id: s.id, tokens: titleTokens(s.title) })) : (_showTitleTokens || []);
   const row = shows ? show : fullShowRow(show);
   const rowsById = shows ? new Map(shows.map(s => [s.id, s])) : _showRowsById;
