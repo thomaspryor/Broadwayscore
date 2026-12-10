@@ -23,3 +23,16 @@ test('applyMerges records the real byline spelling, apostrophe included', (t) =>
   const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.ok(doc.aliases['aubry-d-arminio'].includes("aubrey d'arminio"), JSON.stringify(doc.aliases));
 });
+
+test('applyMerges keeps the hyphen in a hyphenated byline so the exact lookup finds it', (t) => {
+  const file = path.join(makeTmpDir(t, 'aliases-'), 'a.json');
+  fs.writeFileSync(file, JSON.stringify({ aliases: {} }));
+  const pair = {
+    verdict: 'merge',
+    canonical: { slug: 'mary-jane-oneil', name: "Mary Jane O'Neil" },
+    variant: { slug: 'mary-jane-o-neil', name: "Mary-Jane O'Neil", spellings: ["Mary-Jane O'Neil"] },
+  };
+  assert.ok(applyMerges([pair], file) >= 1);
+  const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.ok(doc.aliases['mary-jane-oneil'].includes("mary-jane o'neil"), JSON.stringify(doc.aliases));
+});

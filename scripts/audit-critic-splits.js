@@ -155,9 +155,10 @@ function applyMerges(pairs, aliasPath = path.join(ROOT, 'data', 'auto-critic-ali
     // normalizeCritic() looks aliases up by the exact lower-cased byline, so a de-slugged
     // string ("aubrey d arminio") never matches "aubrey d'arminio" (BRO-9034). Record the
     // real spellings as well as the spaced slug.
-    const forms = new Set([p.variant.slug.replace(/-/g, ' '), ...(p.variant.spellings || [p.variant.name]).map(n => String(n).toLowerCase().trim())]);
+    const spaced = p.variant.slug.replace(/-/g, ' ');
+    const forms = new Set([spaced, ...(p.variant.spellings || [p.variant.name]).map(n => String(n).toLowerCase().trim())]);
     for (const form of forms) {
-      const res = recordAlias(doc.aliases, p.canonical.slug, form);
+      const res = recordAlias(doc.aliases, p.canonical.slug, form, { exact: form !== spaced });
       if (res.added) added++;
     }
   }
