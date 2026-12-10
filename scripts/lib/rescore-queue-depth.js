@@ -31,18 +31,19 @@ const path = require('path');
 const { listShowDirs } = require('./list-show-dirs');
 const { isScoreable } = require('./is-scoreable');
 const { isBlockedFromRescore } = require('./rescore-lifecycle');
-const { showContext } = require('./scoring-queue-counts');
+const { showContext, isActionableRescore } = require('./scoring-queue-counts');
 
 /**
  * @param {string} reviewTextsDir - path to data/review-texts
  * @param {Map<string,Object|string>} titleById - showId -> shows.json record (loadShowsById), or a bare
  *   title. isScoreable's guards need category/status/type, not just the title (BRO-4563)
- * @returns {{totalFlagged:number, notScoreable:number, blocked:number, unblocked:number, byReasonUnblocked:Object<string,number>}}
+ * @returns {{totalFlagged:number, notScoreable:number, blocked:number, parked:number, unblocked:number, byReasonUnblocked:Object<string,number>}}
  */
 function computeRescoreQueueDepth(reviewTextsDir, titleById) {
   let totalFlagged = 0;
   let notScoreable = 0;
   let blocked = 0;
+  let parked = 0;
   let unblocked = 0;
   const byReasonUnblocked = {};
 
@@ -74,13 +75,21 @@ function computeRescoreQueueDepth(reviewTextsDir, titleById) {
         blocked++;
         continue;
       }
+      // BRO-9129: the scorer's own selector is the canonical "can this be picked up
+      // right now?" answer (isActionableRescore). Locked files, manual-clear fallback
+      // cooldown and files with no scorable text are skipped by --needs-rescore but
+      // used to be counted here, pinning the queue at 11 for 5+ days. Parked, not work.
+      if (!isActionableRescore(data, { show, showTitle: show && show.title, filePath: fp })) {
+        parked++;
+        continue;
+      }
       unblocked++;
       const reason = data.rescoreReason || '(none)';
       byReasonUnblocked[reason] = (byReasonUnblocked[reason] || 0) + 1;
     }
   }
 
-  return { totalFlagged, notScoreable, blocked, unblocked, byReasonUnblocked };
+  return { totalFlagged, notScoreable, blocked, parked, unblocked, byReasonUnblocked };
 }
 
 module.exports = { computeRescoreQueueDepth };

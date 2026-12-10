@@ -121,3 +121,44 @@ describe('computeRescoreQueueDepth', () => {
     assert.equal(r.unblocked, 1);
   });
 });
+
+// BRO-9129: the stall monitor sat at 11 for 5+ days because it counted files the
+// scorer's own --needs-rescore selector (isActionableRescore) never picks up.
+describe('computeRescoreQueueDepth agrees with the scorer selector (BRO-9129)', () => {
+  test('a _locked flagged review is parked, not unblocked work', () => {
+    seedFile('outlet--critic.json', baseScoreable({ _locked: true }));
+    const r = computeRescoreQueueDepth(tmpDir, titleById);
+    assert.equal(r.totalFlagged, 1);
+    assert.equal(r.unblocked, 0);
+    assert.equal(r.parked, 1);
+  });
+
+  test('every counted-unblocked file is selectable by isActionableRescore (class guard)', () => {
+    const { isActionableRescore, showContext } = require('../../scripts/lib/scoring-queue-counts.js');
+    seedFile('a--one.json', baseScoreable());
+    seedFile('b--two.json', baseScoreable({ _locked: true }));
+    const r = computeRescoreQueueDepth(tmpDir, titleById);
+    let selectable = 0;
+    for (const f of ['a--one.json', 'b--two.json']) {
+      const d = JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf8'));
+      if (isActionableRescore(d, { show: showContext('Demo Show'), showTitle: 'Demo Show', filePath: path.join(showDir, f) })) selectable++;
+    }
+    assert.equal(r.unblocked, selectable);
+  });
+});
+
+describe('not_a_review rejection of a flagged file is stamped (BRO-9129)', () => {
+  test('index.ts stamps rescore_not_a_review so the drain stops re-sending it', () => {
+    const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../../scripts/llm-scoring/index.ts'), 'utf8');
+    assert.match(src, /rejection === 'not_a_review' && \(fileData as any\)\.needsRescore === true\)\s*\{\s*stampTerminalScoringFailure\(fileData, 'rescore_not_a_review'\)/);
+  });
+
+  test('the stamp makes isBlockedFromRescore true until fullText changes', () => {
+    const { stampTerminalScoringFailure, isBlockedFromRescore } = require('../../scripts/lib/rescore-lifecycle.js');
+    const d = baseScoreable();
+    stampTerminalScoringFailure(d, 'rescore_not_a_review');
+    assert.equal(isBlockedFromRescore(d), true);
+    d.fullText += ' more';
+    assert.equal(isBlockedFromRescore(d), false);
+  });
+});

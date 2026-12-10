@@ -1814,6 +1814,13 @@ async function main(): Promise<void> {
           : null;
         fileData.promptVersion = PROMPT_VERSION;
         stampRejectedTextFingerprint(fileData); // BRO-5047: skip until text/prompt change
+        // BRO-9129: isBlockedByStickyRejection() steps aside while needsRescore is set, and a rebuild
+        // recomputes contentTier, so a flagged file rejected as not_a_review was re-sent (and re-paid
+        // for) by every nightly drain. Stamp the same fullText-length fingerprint the text gates use
+        // so --needs-rescore skips it until the text changes.
+        if (rejection === 'not_a_review' && (fileData as any).needsRescore === true) {
+          stampTerminalScoringFailure(fileData, 'rescore_not_a_review');
+        }
         saveReviewFile(filePath, fileData, { skipRejectionReasonClear: true });
       }
 
