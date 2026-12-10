@@ -1,32 +1,32 @@
 {
-  "generatedAt": "2026-12-09T23:09:26.008Z",
+  "generatedAt": "2026-12-10T00:03:31.178Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 368,
-  "clean": 367,
+  "checked": 371,
+  "clean": 370,
   "defective": 1,
   "byType": {
     "missing-from-prod": 1
   },
   "shows": [
     {
-      "showId": "maria-stuarda-off-broadway-2026",
-      "title": "Maria Stuarda",
-      "openingDate": "2026-12-06",
+      "showId": "showstopper-the-improvised-musical-west-end-2023",
+      "title": "Showstopper! The Improvised Musical",
+      "openingDate": "2015-09-01",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: bachtrack"
+          "detail": "1 scored outlet(s) absent from the deployed payload: north-west-end"
         }
       ],
       "missingFromProd": [
-        "bachtrack"
+        "north-west-end"
       ],
-      "localCount": 4,
-      "deployedCount": 3,
-      "firstDefectAt": "2026-12-09T23:09:17.962Z"
+      "localCount": 10,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-10T00:03:22.336Z"
     }
   ],
   "persistentDefective": 0,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T23:09:47.210Z",
+  "generatedAt": "2026-12-10T00:03:49.773Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -7,11 +7,6 @@
       "id": "galileo-2026",
       "title": "Galileo",
       "openingDate": "2026-12-06"
-    },
-    {
-      "id": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "openingDate": "2026-12-03"
     },
     {
       "id": "monument-west-end-2026",
@@ -24,24 +19,9 @@
       "openingDate": "2026-12-06"
     },
     {
-      "id": "kilgallen-off-broadway-2026",
-      "title": "Kilgallen",
-      "openingDate": "2026-12-03"
-    },
-    {
       "id": "saigon-off-broadway-2026",
       "title": "Saigon",
       "openingDate": "2026-12-07"
-    },
-    {
-      "id": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "openingDate": "2026-12-03"
-    },
-    {
-      "id": "global-majority-off-west-end-2026",
-      "title": "Global Majority",
-      "openingDate": "2026-12-03"
     },
     {
       "id": "kevin-off-broadway-2026",
@@ -123,10 +103,6 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "a-christmas-carol-a-musical-ghost-story-regional-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "the-extraordinary-nutcracker-regional-2026",
       "reason": "no data/review-texts directory for this show"
     }
@@ -156,61 +132,12 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "chicagotribune",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1123,
-  "matchedGaps": 9,
-  "possibleGaps": 6,
+  "itemsScanned": 1134,
+  "matchedGaps": 4,
+  "possibleGaps": 3,
   "gaps": [
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "level": "matched",
-      "outletId": "monstagigz",
-      "url": "https://monstagigz.com/2026/12/09/theatre-review-jack-and-the-beanstalk-starring-kate-butch-at-the-emerald-theatre/",
-      "headline": "THEATRE REVIEW: Jack and the Beanstalk starring Kate Butch at the Emerald Theatre",
-      "publishDate": "2026-12-09"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "level": "matched",
-      "outletId": "the-spy-in-the-stalls",
-      "url": "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-3/",
-      "headline": "JACK AND THE BEANSTALK★★★★The Arts Theatre Cambridge",
-      "publishDate": "2026-12-02"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "level": "matched",
-      "outletId": "harry-theatre-life",
-      "url": "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-jack-and-the-beanstalk-the-all-drag-panto-star-ophelia-lo",
-      "headline": "The Pantoland Diaries: An Interview with Jack and the Beanstalk - The All-Drag Panto star Ophelia Love (London)",
-      "publishDate": "2026-12-07"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/jack-and-the-beanstalk-greenwich-theatre-london/",
-      "headline": "Jack and the Beanstalk – Greenwich Theatre, London",
-      "publishDate": "2026-12-05"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/jack-and-the-beanstalk-kings-theatre-portsmouth/",
-      "headline": "Jack and the Beanstalk – Kings Theatre, Portsmouth",
-      "publishDate": "2026-12-09"
-    },
     {
       "showId": "minor-music-at-the-end-of-the-world-off-broadway-2026",
       "title": "Minor Music at the End of the World",
@@ -248,15 +175,6 @@
       "publishDate": "2026-12-09"
     },
     {
-      "showId": "global-majority-off-west-end-2026",
-      "title": "Global Majority",
-      "level": "possible",
-      "outletId": "standard",
-      "url": "https://standard.co.uk/culture/theatre/global-majority-review-bush-theatre-b1307654.html",
-      "headline": "Global Majority at Bush Theatre: Polished, hectic and provoking",
-      "publishDate": null
-    },
-    {
       "showId": "hole-off-broadway-2026",
       "title": "Hole!",
       "level": "possible",
@@ -264,24 +182,6 @@
       "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
       "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
       "publishDate": "2026-12-08"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/26-potted-panto-apollo-theatre-london-2/",
-      "headline": "Potted Panto – Apollo Theatre, London",
-      "publishDate": "2026-12-08"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/rapunzel-city-varieties-leeds/",
-      "headline": "Rapunzel: The Rock ‘n’ Roll Panto – City Varieties Music Hall, Leeds",
-      "publishDate": "2026-12-04"
     },
     {
       "showId": "saigon-off-broadway-2026",
