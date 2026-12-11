@@ -1,0 +1,46 @@
+{
+  "processed": [
+    "the-rise-and-fall-of-little-voice-west-end-2026/broadwayworld--unknown.json",
+    "the-rise-and-fall-of-little-voice-west-end-2026/financialtimes--unknown.json"
+  ],
+  "failed": [
+    "the-rise-and-fall-of-little-voice-west-end-2026/sunday-times--clive-davis.json",
+    "the-rise-and-fall-of-little-voice-west-end-2026/telegraph--unknown.json",
+    "the-rise-and-fall-of-little-voice-west-end-2026/times-uk--clive-davis.json"
+  ],
+  "skipped": [],
+  "tierBreakdown": {
+    "playwright": [],
+    "amp": [],
+    "browserbase": [
+      "data/review-texts/the-rise-and-fall-of-little-voice-west-end-2026/financialtimes--unknown.json",
+      "the-rise-and-fall-of-little-voice-west-end-2026/financialtimes--unknown.json"
+    ],
+    "directCookies": [],
+    "scrapingdog": [],
+    "scrapingbee": [],
+    "brightdata": [
+      "the-rise-and-fall-of-little-voice-west-end-2026/broadwayworld--unknown.json"
+    ],
+    "archiveToday": [
+      "data/review-texts/the-rise-and-fall-of-little-voice-west-end-2026/sunday-times--clive-davis.json",
+      "data/review-texts/the-rise-and-fall-of-little-voice-west-end-2026/times-uk--clive-davis.json"
+    ],
+    "archive": []
+  },
+  "startTime": "2026-12-11T20:20:27.185Z",
+  "lastProcessed": "the-rise-and-fall-of-little-voice-west-end-2026/times-uk--clive-davis.json",
+  "log": [
+    {
+      "t": "2026-12-11T20:20:47.352Z",
+      "event": "bb-session",
+      "session": "cfd21131",
+      "url": "https://www.ft.com/content/d1e5f8f4-3dee-48d8-b578-99ce34927b66?syn-25a6b1a6=1"
+    },
+    {
+      "t": "2026-12-11T20:20:48.346Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
+    }
+  ]
+}
