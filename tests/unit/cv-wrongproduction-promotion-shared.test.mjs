@@ -16,7 +16,8 @@ import os from 'node:os';
 
 const require = createRequire(import.meta.url);
 const check = require('../../scripts/lib/opening-night-checks/cv-wrongproduction-unhandled.check.js');
-const { cvWrongProductionPromotion } = require('../../scripts/lib/cv-wrongproduction-promotion.js');
+const promo = require('../../scripts/lib/cv-wrongproduction-promotion.js');
+const { cvWrongProductionPromotion } = promo;
 const { contentHash } = require('../../scripts/lib/content-verifier.js');
 
 const SHOW = {
@@ -70,6 +71,21 @@ const FILES = {
       contentHash: contentHash(OWN_CAST_TEXT),
     },
   }),
+  // Strong different-show evidence must not hide behind a date waiver.
+  'low-strong-early.json': file('low-strong-early', {
+    allowEarlyDate: true,
+    contentVerification: {
+      wrongProduction: true, confidence: 'low', verifiedAt: '2026-12-09T22:26:42.934Z',
+      reasoning: 'The scraped content reviews a completely different show.', issues: ['reviews a different show'],
+      contentHash: contentHash(OWN_CAST_TEXT),
+    },
+  }),
+  // Cast named, but the verifier also says this is not a review of one show.
+  'own-cast-wrong-article.json': (() => {
+    const f = file('own-cast-wrong-article');
+    f.contentVerification = { ...f.contentVerification, wrongArticle: true };
+    return f;
+  })(),
 };
 
 let root;
@@ -101,13 +117,23 @@ describe('BRO-7894 shared CV wrongProduction promotion gate', () => {
     const r = runSweep();
     assert.equal(r.details.handledCounts['rebuild-declined:own-cast-evidence'], 1);
     const flagged = r.details.violations.map((v) => v.filename).sort();
-    assert.deepEqual(flagged, ['low-strong.json', 'real-bypass.json', 'stale.json']);
+    assert.deepEqual(flagged, ['low-strong-early.json', 'low-strong.json', 'own-cast-wrong-article.json', 'real-bypass.json', 'stale.json']);
   });
 
   it('the opening-night checklist (no setAsideHandled) still reports every file', () => {
     const reviewsDoc = { [SHOW.id]: Object.values(FILES).map((d) => ({ url: d.url, outletId: d.outletId, criticName: d.criticName })) };
     const r = check.run(SHOW, { reviewTextsRoot: root, reviewsDoc });
     assert.equal(r.details.violations.length, Object.keys(FILES).length);
+  });
+
+  it('every reason the gate can return is classified handled or not-handled, never both', () => {
+    const src = fs.readFileSync(new URL('../../scripts/lib/cv-wrongproduction-promotion.js', import.meta.url), 'utf8');
+    const reasons = [...src.matchAll(/reason: '([a-z-]+)'/g)].map((m) => m[1]);
+    assert.ok(reasons.length >= 10);
+    for (const r of reasons) {
+      assert.ok(promo.DELIBERATE_DECLINE_REASONS.has(r) !== promo.NOT_HANDLED_REASONS.has(r), `${r} must be in exactly one set`);
+    }
+    for (const r of promo.LOW_STRONG_HANDLED_REASONS) assert.ok(promo.DELIBERATE_DECLINE_REASONS.has(r), r);
   });
 
   it('rebuild-all-reviews.js decides every CV wrongProduction promotion through the shared gate', () => {

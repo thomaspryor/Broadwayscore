@@ -11,7 +11,7 @@ const {
   explainExclusion,
   computeCvIsStale,
 } = require('../review-guards');
-const { cvWrongProductionPromotion, DELIBERATE_DECLINE_REASONS } = require('../cv-wrongproduction-promotion');
+const { cvWrongProductionPromotion, DELIBERATE_DECLINE_REASONS, LOW_STRONG_HANDLED_REASONS } = require('../cv-wrongproduction-promotion');
 const { laneBypasses } = require('../opening-night-lane/trust-model');
 const { isWithinPriorRun, isWithinOptOutPriorRun, isWithinTourLeg } = require('../wrong-production-autoclear');
 const { parseDate } = require('../date-utils');
@@ -171,7 +171,11 @@ function handledReason(data, show, filePath, opts = {}) {
     const { reason } = cvWrongProductionPromotion(data, show, {
       cvLowButStrong, laneHolds: laneBypasses(data, 'wrongProduction', show),
     });
-    if (DELIBERATE_DECLINE_REASONS.has(reason)) return `rebuild-declined:${reason}`;
+    const handledSet = cvLowButStrong ? LOW_STRONG_HANDLED_REASONS : DELIBERATE_DECLINE_REASONS;
+    // Own-cast evidence answers "which production", not "is this a review of one show":
+    // a wrongArticle verdict (roundup, preview, other-show piece) stays a violation.
+    if (reason === 'own-cast-evidence' && cv.wrongArticle === true) return null;
+    if (handledSet.has(reason)) return `rebuild-declined:${reason}`;
   }
   return null;
 }

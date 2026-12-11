@@ -59,10 +59,18 @@ function cvWrongProductionPromotion(data, show, opts = {}) {
 }
 
 // Decline reasons that mean "the rebuild looked at this verdict and deliberately
-// shipped the review anyway" (the sweep counts these as handled).
+// shipped the review anyway because the production is vouched for" (the sweep
+// counts these as handled). allow-early-date is NOT one: it waives a date guard
+// and says nothing about which production a review covers. Every reason the
+// function can return must sit in exactly one of these two sets (unit-tested).
 const DELIBERATE_DECLINE_REASONS = new Set([
-  'skip-audit', 'allow-early-date', 'allow-cross-market', 'lane',
+  'skip-audit', 'allow-cross-market', 'lane',
   'venue-carveout', 'prior-run', 'tour-leg', 'cv-advisory', 'own-cast-evidence',
 ]);
+const NOT_HANDLED_REASONS = new Set(['already-flagged', 'allow-early-date']);
+// A low-confidence verdict with explicit "different show" evidence (Schmigadoon)
+// is set aside only by an operator decision about this production, never by a
+// content carve-out (those do not apply to it anyway) or a date waiver.
+const LOW_STRONG_HANDLED_REASONS = new Set(['skip-audit', 'allow-cross-market', 'lane', 'prior-run', 'tour-leg']);
 
-module.exports = { cvWrongProductionPromotion, DELIBERATE_DECLINE_REASONS };
+module.exports = { cvWrongProductionPromotion, DELIBERATE_DECLINE_REASONS, NOT_HANDLED_REASONS, LOW_STRONG_HANDLED_REASONS };
