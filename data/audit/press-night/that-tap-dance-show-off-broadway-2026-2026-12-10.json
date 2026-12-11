@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "showId": "that-tap-dance-show-off-broadway-2026",
+  "night": "2026-12-10",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-11T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-11T02:30:06.093Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-11T04:55:33.452Z",
+    "lastOkSampleAt": "2026-12-11T04:55:33.452Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-11T04:00:23.632Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-11T05:00:25.432Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-48658434310",
+    "stoodDownSeenAt": "2026-12-11T05:00:25.502Z",
+    "checks": [
+      {
+        "at": "2026-12-11T05:00:25.502Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-48658434310 holds that-tap-dance-show-off-broadway-2026 2026-12-10",
+        "holder": "gha-48658434310"
+      }
+    ]
+  }
+}
