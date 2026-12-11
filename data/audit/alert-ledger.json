@@ -39512,7 +39512,7 @@
       "resolvedAt": "2026-11-08T17:39:27.653Z"
     },
     "test-yml:data-validation-red:validate-market-expansion": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Validate market expansion",
       "firstSeen": "2026-11-08T17:41:33.442Z",
@@ -39524,7 +39524,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 28
+      "silentRefires": 28,
+      "resolvedAt": "2026-12-11T20:12:32.211Z",
+      "resolveReason": "step passed"
     },
     "cron-health-failed:Commercial Pending Review": {
       "status": "resolved",
@@ -40709,7 +40711,7 @@
       "firstSeen": "2026-11-09T20:22:26.713Z",
       "incidentOpenedAt": "2026-12-11T12:53:31.342Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-11T19:04:40.164Z",
+      "lastSeen": "2026-12-11T20:12:32.259Z",
       "lastNotifiedAt": "2026-12-11T12:53:31.342Z",
       "lastSurfacedAt": "2026-12-11T12:53:31.342Z",
       "notifyCount": 10,
@@ -40717,7 +40719,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-7500",
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
