@@ -58681,6 +58681,25 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
+    },
+    "workflow-alert:ugc-tests-red-on-main": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "UGC tests are red on main",
+      "firstSeen": "2026-12-11T04:55:31.435Z",
+      "incidentOpenedAt": "2026-12-11T04:55:31.435Z",
+      "lastSeen": "2026-12-11T04:55:31.435Z",
+      "lastNotifiedAt": "2026-12-11T04:55:31.435Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9185",
+      "dispatch": {
+        "requestedAt": "2026-12-11T04:55:31.435Z",
+        "mode": "dispatch-at-filing",
+        "runId": "48715675221",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48715675221"
+      }
     }
   }
 }
