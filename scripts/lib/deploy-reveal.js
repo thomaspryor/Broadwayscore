@@ -130,11 +130,18 @@ function skipForCategory(showId, before, after, revealCategories) {
  * { reveal: boolean, reason: string, file: string|null }.
  */
 function classifyReveal(files, read, { codePaths = [], maxShowFiles = MAX_SHOW_FILES, openingIds = null, revealCategories = null } = {}) {
-  let skipped = 0;
+  // BRO-9192: a data reveal (reviews, nyt picks, fail-open reasons) outranks a code change, so
+  // the 'code' reason means code ONLY and resolveUrgency can hold it to the code floor without
+  // ever delaying a real review reveal.
   const isCode = (f) => codePaths.some((p) => (p.endsWith('/') ? f.startsWith(p) : f === p));
-  for (const f of files) {
-    if (isCode(f)) return { reveal: true, reason: 'code', file: f };
-  }
+  const codeFile = files.find(isCode);
+  const r = classifyDataReveal(files, read, { maxShowFiles, openingIds, revealCategories });
+  if (r.reveal || !codeFile) return r;
+  return { reveal: true, reason: 'code', file: codeFile };
+}
+
+function classifyDataReveal(files, read, { maxShowFiles, openingIds, revealCategories }) {
+  let skipped = 0;
   if (files.includes(NYT_PICKS)) {
     let pair;
     try { pair = read(NYT_PICKS); } catch { pair = null; }
@@ -195,6 +202,11 @@ function classifyReveal(files, read, { codePaths = [], maxShowFiles = MAX_SHOW_F
   return { reveal: false, reason: allShows.length ? `no-visible-change(${scope} show files${skipNote})` : 'no-reveal-paths', file: null };
 }
 
+/** Pure (BRO-9192): is the live deploy younger than the code floor? Unknown age or floor 0 = no. */
+function codeFloorApplies(ageSec, floorSec) {
+  return floorSec > 0 && ageSec != null && Number.isFinite(Number(ageSec)) && Number(ageSec) < floorSec;
+}
+
 /**
  * Pure: should this trigger keep ship-now semantics?
  * - not urgent -> routine
@@ -203,10 +215,13 @@ function classifyReveal(files, read, { codePaths = [], maxShowFiles = MAX_SHOW_F
  *   handling in decide() covers a private-only data advance
  * - otherwise urgent only on a reveal (classification error = reveal)
  */
-function resolveUrgency({ urgent, alwaysShip, baselineSha, headSha, reveal }) {
+function resolveUrgency({ urgent, alwaysShip, baselineSha, headSha, reveal, baselineAgeSec = null, codeMinIntervalSec = 0 }) {
   if (!urgent) return { urgent: false, why: 'routine-trigger' };
   if (alwaysShip) return { urgent: true, why: 'always-ship-source' };
   if (!baselineSha || baselineSha === headSha) return { urgent: true, why: 'no-range' };
+  // BRO-9192: a range whose ONLY reveal is code rides the code floor like any routine landing.
+  // Unknown age or a disabled floor keeps ship-now.
+  if (reveal && reveal.reveal && reveal.reason === 'code' && codeFloorApplies(baselineAgeSec, codeMinIntervalSec)) return { urgent: false, why: 'code-floor' };
   if (!reveal || reveal.reveal) return { urgent: true, why: `reveal:${reveal ? reveal.reason : 'unknown'}` };
   return { urgent: false, why: `no-reveal:${reveal.reason}` };
 }
@@ -271,7 +286,7 @@ function classifyRange(base, head, { codePaths = [], revealCategories = DEFAULT_
   }
 }
 
-module.exports = { isNonBroadwayShowEntry, NON_BROADWAY_ID_RE, DEFAULT_REVEAL_CATEGORIES, NON_BROADWAY_CATEGORIES, revealCategoriesFromEnv, skipForCategory, reviewProjection, classifyReveal, isShowFile, openingIdsFrom, nytPicksChanged, resolveUrgency, classifyRange, catFileBatch, MAX_SHOW_FILES, MAX_ANY_SHOW_FILES, STATUS_MAX_AGE_SEC, REVEAL_DATA_FILES };
+module.exports = { codeFloorApplies, isNonBroadwayShowEntry, NON_BROADWAY_ID_RE, DEFAULT_REVEAL_CATEGORIES, NON_BROADWAY_CATEGORIES, revealCategoriesFromEnv, skipForCategory, reviewProjection, classifyReveal, isShowFile, openingIdsFrom, nytPicksChanged, resolveUrgency, classifyRange, catFileBatch, MAX_SHOW_FILES, MAX_ANY_SHOW_FILES, STATUS_MAX_AGE_SEC, REVEAL_DATA_FILES };
 
 // CLI: `node scripts/lib/deploy-reveal.js <base> <head>` prints reveal=true|false
 // and reason=..., one per line (GITHUB_OUTPUT-ready). Used by the opening-night

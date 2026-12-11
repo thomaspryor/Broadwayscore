@@ -339,3 +339,31 @@ test('BRO-8281 id hint is segment-anchored and the SLA helper never drops a Broa
   assert.equal(dr.isNonBroadwayShowEntry({ id: 'detour-2026', category: 'off-broadway' }), false);
   assert.equal(dr.isNonBroadwayShowEntry(null), false);
 });
+
+// ---- BRO-9192: code-only reveal rides the code floor; data reveals outrank code ----
+test('BRO-9192: classifyReveal - a data reveal outranks a code change in the same range', () => {
+  const mk = (b, a) => ({ before: b, after: a });
+  const r = classifyReveal(['src/app/page.tsx', SHOW], readOf(fx('sweeney-before'), fx('sweeney-after')), { codePaths: CODE_PATHS });
+  assert.equal(r.reveal, true);
+  assert.notEqual(r.reason, 'code');
+  const n = classifyReveal(['src/app/page.tsx', 'data/nyt-critics-picks.json'], () => mk('{"picks":[]}', '{"picks":["x"]}'), { codePaths: CODE_PATHS });
+  assert.equal(n.reveal, true);
+  // fail-open reasons are never reported as code
+  assert.equal(classifyReveal(['src/a.ts', SHOW], () => null, { codePaths: CODE_PATHS }).reason, 'read-error');
+  // code alone still reports code
+  assert.equal(classifyReveal(['src/a.ts'], () => null, { codePaths: CODE_PATHS }).reason, 'code');
+});
+test('BRO-9192: resolveUrgency - code-only reveal inside the floor is routine; data, null age, always-ship are not', () => {
+  const A = 'a'.repeat(40);
+  const B = 'b'.repeat(40);
+  const o = { urgent: true, alwaysShip: false, baselineSha: A, headSha: B, codeMinIntervalSec: 1800 };
+  const code = { reveal: true, reason: 'code' };
+  assert.deepEqual(resolveUrgency({ ...o, reveal: code, baselineAgeSec: 300 }), { urgent: false, why: 'code-floor' });
+  assert.equal(resolveUrgency({ ...o, reveal: code, baselineAgeSec: 1800 }).urgent, true);
+  assert.equal(resolveUrgency({ ...o, reveal: code, baselineAgeSec: null }).urgent, true);
+  assert.equal(resolveUrgency({ ...o, reveal: code, baselineAgeSec: 300, codeMinIntervalSec: 0 }).urgent, true);
+  for (const reason of ['first-reviews', 'reviews-changed', 'nyt-picks', 'read-error', 'baseline-fetch-error']) {
+    assert.equal(resolveUrgency({ ...o, reveal: { reveal: true, reason }, baselineAgeSec: 60 }).urgent, true, reason);
+  }
+  assert.equal(resolveUrgency({ ...o, alwaysShip: true, reveal: code, baselineAgeSec: 60 }).urgent, true);
+});

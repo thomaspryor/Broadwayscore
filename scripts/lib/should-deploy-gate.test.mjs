@@ -700,3 +700,39 @@ test('BRO-8397: the gate pins the same Vercel project id as sync-vercel-env.js',
   assert.ok(src.includes(`const PROJECT_ID = '${PROJECT_ID}'`));
   assert.ok(!/require\('\.\/sync-vercel-env/.test(src), 'requiring it adds a VERCEL_TOKEN secret gap to every workflow that loads the gate');
 });
+
+// ---- BRO-9192: code floor (112 READY prod deploys in 24h vs limit 60) ----
+const { DEFAULT_CODE_MIN_INTERVAL_MIN } = require('./should-deploy-gate.js');
+const codeBase = { ...base, minIntervalSec: 45 * 60, codeMinIntervalSec: 30 * 60, codeDiffResult: 'dirty', diffResult: 'dirty' };
+
+test('BRO-9192: a positively-dirty code landing inside the code floor is held, not built', () => {
+  for (const age of [2, 5, 17, 29]) {
+    assert.deepEqual(decide({ ...codeBase, deployAgeSec: age * 60 }), { proceed: false, reason: 'code-min-interval' }, `age ${age}m`);
+  }
+});
+test('BRO-9192: at or past the code floor the landing ships (code-changed)', () => {
+  assert.deepEqual(decide({ ...codeBase, deployAgeSec: 30 * 60 }), { proceed: true, reason: 'code-changed' });
+  assert.deepEqual(decide({ ...codeBase, deployAgeSec: 44 * 60 }), { proceed: true, reason: 'code-changed' });
+});
+test('BRO-9192: unknown code diff, unknown age and a disabled floor all fail open', () => {
+  for (const codeDiffResult of ['error', null]) assert.equal(decide({ ...codeBase, deployAgeSec: 120, codeDiffResult }).reason, 'code-changed');
+  assert.equal(decide({ ...codeBase, deployAgeSec: null }).proceed, true);
+  assert.equal(decide({ ...codeBase, deployAgeSec: 120, codeMinIntervalSec: 0 }).reason, 'code-changed');
+});
+test('BRO-9192: resolveGateTiming - code floor default 30m, 0 disables, capped to the min interval', () => {
+  assert.equal(DEFAULT_CODE_MIN_INTERVAL_MIN, 30);
+  assert.equal(resolveGateTiming({}).codeMinIntervalSec, 30 * 60);
+  assert.equal(resolveGateTiming({ GATE_CODE_MIN_INTERVAL_MIN: '' }).codeMinIntervalSec, 30 * 60);
+  assert.equal(resolveGateTiming({ GATE_CODE_MIN_INTERVAL_MIN: '0' }).codeMinIntervalSec, 0);
+  assert.equal(resolveGateTiming({ GATE_CODE_MIN_INTERVAL_MIN: '120' }).codeMinIntervalSec, 45 * 60);
+  assert.equal(resolveGateTiming({ GATE_MIN_INTERVAL_MIN: '0' }).codeMinIntervalSec, 0);
+});
+// Replay guard: the 2026-12-10/11 production tuples (live age in minutes, codeDiff dirty) that all built.
+// Reverting the floor makes every one of them proceed again, which is what pushed the day to 112 builds.
+test('BRO-9192 replay: the observed code-changed burst (live age 2-17m) builds none of them now', () => {
+  const observedAges = [12, 17, 4, 2, 12, 13, 10, 7, 14, 10, 8, 17, 10, 16, 5, 22, 8, 9, 11, 18, 5, 2, 6, 6, 8, 7, 7, 16, 16, 18, 16, 3, 5];
+  const built = observedAges.filter((m) => decide({ ...codeBase, deployAgeSec: m * 60 }).proceed);
+  assert.deepEqual(built, [], 'every landing inside the 30m floor is held');
+  const before = observedAges.filter((m) => decide({ ...codeBase, codeMinIntervalSec: 0, deployAgeSec: m * 60 }).proceed);
+  assert.equal(before.length, observedAges.length, 'without the floor all of them build (the regression this guards)');
+});

@@ -98,7 +98,7 @@ const fs = require('fs');
 const path = require('path');
 const { DATA_TRACKED_FILES, blobShaMetaKey } = require('./core-data-blob-meta.js');
 const { runGitOrThrow } = require('./git-proc-guard.js'); // BRO-7458
-const { classifyRange, resolveUrgency, revealCategoriesFromEnv } = require('./deploy-reveal.js'); // BRO-8236
+const { classifyRange, resolveUrgency, revealCategoriesFromEnv, codeFloorApplies } = require('./deploy-reveal.js'); // BRO-8236
 
 // Tracked data/*.json the site imports from src/ (BRO-4614). Exact paths, not a
 // data/ prefix: data/audit/ churns constantly and never changes the site.
@@ -204,6 +204,16 @@ const BACKSTOP_OVER_INTERVAL_MARGIN_SEC = 15 * 60;
 // bypasses everything.
 const DEFAULT_MIN_INTERVAL_MIN = 45;
 
+// BRO-9192 (2026-12-11: 112 READY prod deploys in 24h vs limit 60): the CODE_PATHS bypass above let every src/
+// landing build at once (58 of 93 logged builds, live deploy only 2-17 min old; 80 of 111 gaps under 10 min),
+// and a code-only 'reveal' did the same for opening-night / rebuild-fast dispatches. A code landing now waits
+// until the live deploy is at least this old (30 min => <= ~48 code builds/day, the BRO-8028 target); the next
+// trigger past it ships everything held, and the 5-min cron is that trigger. Only a POSITIVELY dirty code diff
+// is held (unknown still fails open). GATE_CODE_MIN_INTERVAL_MIN overrides (0 disables); /go-live-now and the
+// press-night lane are ALWAYS_SHIP and never held. Needs the min interval on (it lives inside that branch) and
+// is capped to it.
+const DEFAULT_CODE_MIN_INTERVAL_MIN = 30;
+
 // Immediate path: changing any of these is a code/config/dependency landing.
 const CODE_PATHS = [
   'src/',
@@ -295,7 +305,7 @@ function classifyDiffExit(code) {
  *   nothing else: urgent triggers, code/site diffs and the backstop still build.
  * @returns {{proceed: boolean, reason: string}}
  */
-function decide({ eventName, gateDisabled, baselineSha, deployAgeSec, headSha, diffResult, dataDiffResult, codeDiffResult = null, minIntervalSec = 0, backstopSec = DEFAULT_STALENESS_BACKSTOP_SEC, showRefreshCovered = false }) {
+function decide({ eventName, gateDisabled, baselineSha, deployAgeSec, headSha, diffResult, dataDiffResult, codeDiffResult = null, minIntervalSec = 0, codeMinIntervalSec = 0, backstopSec = DEFAULT_STALENESS_BACKSTOP_SEC, showRefreshCovered = false }) {
   if (gateDisabled) return { proceed: true, reason: 'kill-switch' };
 
   if (eventName !== 'schedule') {
@@ -322,7 +332,11 @@ function decide({ eventName, gateDisabled, baselineSha, deployAgeSec, headSha, d
   // BRO-8028 min-interval throttle (routine triggers only; see header). Unknown
   // age fails open below; a code-path diff that is dirty OR unknown ships.
   if (minIntervalSec > 0 && deployAgeSec != null && deployAgeSec < minIntervalSec) {
-    if (baselineSha !== headSha && codeDiffResult !== 'clean') return { proceed: true, reason: 'code-changed' };
+    if (baselineSha !== headSha && codeDiffResult !== 'clean') {
+      // BRO-9192: hold a positively-dirty code landing inside the code floor (unknown diff still ships).
+      if (codeDiffResult === 'dirty' && codeFloorApplies(deployAgeSec, codeMinIntervalSec)) return { proceed: false, reason: 'code-min-interval' };
+      return { proceed: true, reason: 'code-changed' };
+    }
     return { proceed: false, reason: 'min-interval' };
   }
   if (baselineSha === headSha) {
@@ -389,6 +403,8 @@ function resolveGateTiming(env) {
   };
   const mi = resolveEnvNumber(env.GATE_MIN_INTERVAL_MIN, { def: DEFAULT_MIN_INTERVAL_MIN, min: 0, max: 720 });
   note('GATE_MIN_INTERVAL_MIN', mi, env.GATE_MIN_INTERVAL_MIN);
+  const cm = resolveEnvNumber(env.GATE_CODE_MIN_INTERVAL_MIN, { def: DEFAULT_CODE_MIN_INTERVAL_MIN, min: 0, max: 720 });
+  note('GATE_CODE_MIN_INTERVAL_MIN', cm, env.GATE_CODE_MIN_INTERVAL_MIN);
   const bs = resolveEnvNumber(env.GATE_BACKSTOP_MIN, { def: DEFAULT_STALENESS_BACKSTOP_MIN, min: 60, max: 1440 });
   note('GATE_BACKSTOP_MIN', bs, env.GATE_BACKSTOP_MIN);
   const minIntervalSec = mi.value * 60;
@@ -397,7 +413,8 @@ function resolveGateTiming(env) {
     backstopSec = minIntervalSec + BACKSTOP_OVER_INTERVAL_MARGIN_SEC;
     warnings.push(`backstop ${bs.value}m is not above the min interval ${mi.value}m; using ${backstopSec / 60}m`);
   }
-  return { minIntervalSec, backstopSec, warnings };
+  const codeMinIntervalSec = Math.min(cm.value * 60, minIntervalSec);
+  return { minIntervalSec, codeMinIntervalSec, backstopSec, warnings };
 }
 
 /** Pure: does the site diff matter? Past the backstop decide() proceeds without it. Mirrors decide()'s `>`. */
@@ -692,7 +709,7 @@ async function main() {
   // Non-urgent dispatch/workflow_run triggers are judged like a cron tick
   // (content gate + min interval); urgent ones keep "ship now" semantics.
   const urgentTrigger = isUrgent({ eventName: rawEvent, source: process.env.GATE_SOURCE, triggerWorkflow: process.env.GATE_TRIGGER_WORKFLOW });
-  const { minIntervalSec, backstopSec, warnings } = resolveGateTiming(process.env);
+  const { minIntervalSec, codeMinIntervalSec, backstopSec, warnings } = resolveGateTiming(process.env);
   for (const w of warnings) console.log(`::warning::[content-gate] ${w}`);
   const gateDisabled = process.env.GATE_DISABLED === 'true';
   const headSha = process.env.GATE_HEAD_SHA || git(['rev-parse', 'HEAD']).trim();
@@ -715,7 +732,7 @@ async function main() {
       reveal = { reveal: true, reason: 'baseline-fetch-error', file: null };
     }
   }
-  const urgency = resolveUrgency({ urgent: urgentTrigger, alwaysShip, baselineSha: baseline.sha, headSha, reveal });
+  const urgency = resolveUrgency({ urgent: urgentTrigger, alwaysShip, baselineSha: baseline.sha, headSha, reveal, baselineAgeSec: baseline.ageSec, codeMinIntervalSec });
   const urgent = urgency.urgent;
   const eventName = urgent ? rawEvent : 'schedule';
 
@@ -760,6 +777,7 @@ async function main() {
     dataDiffResult,
     codeDiffResult: codeDiff.result,
     minIntervalSec,
+    codeMinIntervalSec,
     backstopSec,
   };
   let decision = decide(decideInput);
@@ -786,7 +804,7 @@ async function main() {
   const short = (s) => (s ? s.slice(0, 10) : 'unknown');
   const verb = proceed ? 'DEPLOY' : 'SKIP';
   console.log(
-    `::notice::[content-gate] ${verb} — reason=${reason} baseline=${short(baseline.sha)} head=${short(headSha)} deployAge=${baseline.ageSec != null ? Math.round(baseline.ageSec / 60) + 'm' : 'unknown'} event=${rawEvent} source=${process.env.GATE_SOURCE || '-'} urgent=${urgent} urgency=${urgency.why} codeChanged=${codeChanged == null ? '-' : codeChanged} dataDiff=${dataDiffResult || 'unknown'} minInterval=${Math.round(minIntervalSec / 60)}m backstop=${Math.round(backstopSec / 60)}m`
+    `::notice::[content-gate] ${verb} — reason=${reason} baseline=${short(baseline.sha)} head=${short(headSha)} deployAge=${baseline.ageSec != null ? Math.round(baseline.ageSec / 60) + 'm' : 'unknown'} event=${rawEvent} source=${process.env.GATE_SOURCE || '-'} urgent=${urgent} urgency=${urgency.why} codeChanged=${codeChanged == null ? '-' : codeChanged} dataDiff=${dataDiffResult || 'unknown'} minInterval=${Math.round(minIntervalSec / 60)}m codeFloor=${Math.round(codeMinIntervalSec / 60)}m backstop=${Math.round(backstopSec / 60)}m`
   );
   if (refresh) console.log(`::notice::[content-gate] show-refresh covered=${refresh.covered} (${refresh.why})`);
   if (reveal) console.log(`::notice::[content-gate] reveal=${reveal.reveal} (${reveal.reason}${reveal.file ? ' ' + reveal.file : ''})`);
@@ -802,7 +820,7 @@ async function main() {
 
 module.exports = {
   // Back-compat alias (pre-BRO-8198 name); the live value comes from resolveGateTiming().
-  STALENESS_BACKSTOP_SEC: DEFAULT_STALENESS_BACKSTOP_SEC, decide, isUrgent, isAlwaysShip, CODE_PATHS, URGENT_SOURCES, ALWAYS_SHIP_SOURCES, DEFAULT_MIN_INTERVAL_MIN, classifyDiffExit, compareDataShas, SITE_PATHS, SITE_DATA_FILES, DEFAULT_STALENESS_BACKSTOP_SEC, DATA_TRACKED_FILES, resolveEnvNumber, resolveGateTiming, diffWindowOpen, freshnessAlertHours, gateOutputLines, codeChangedFlag, SHOW_REFRESH_COVERED, wantsShowRefreshCheck, showRefreshCoverage, fetchReaderOn, runDiff };
+  STALENESS_BACKSTOP_SEC: DEFAULT_STALENESS_BACKSTOP_SEC, decide, isUrgent, isAlwaysShip, CODE_PATHS, URGENT_SOURCES, ALWAYS_SHIP_SOURCES, DEFAULT_MIN_INTERVAL_MIN, DEFAULT_CODE_MIN_INTERVAL_MIN, classifyDiffExit, compareDataShas, SITE_PATHS, SITE_DATA_FILES, DEFAULT_STALENESS_BACKSTOP_SEC, DATA_TRACKED_FILES, resolveEnvNumber, resolveGateTiming, diffWindowOpen, freshnessAlertHours, gateOutputLines, codeChangedFlag, SHOW_REFRESH_COVERED, wantsShowRefreshCheck, showRefreshCoverage, fetchReaderOn, runDiff };
 
 // `--meta-args`: print `<name>BlobSha=<git blob sha>` for each tracked file
 // present in data/, one per line, for vercel-deploy.yml to stamp onto the
