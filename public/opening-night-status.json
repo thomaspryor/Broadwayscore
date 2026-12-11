@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T09:54:03.449Z",
+  "generatedAt": "2026-12-11T10:21:17.096Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -2639,23 +2639,23 @@
       "status": "open",
       "slug": "monument-west-end",
       "thumbnail": "/images/shows/monument-west-end-2026/thumbnail.webp",
-      "siteScore": 82.38,
+      "siteScore": 82.26,
       "liveScore": 82,
-      "scoreDrift": -0.37999999999999545,
+      "scoreDrift": -0.2600000000000051,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 9,
+      "total": 10,
       "t1": 4,
       "t2": 4,
-      "t3": 1,
-      "positive": 8,
+      "t3": 2,
+      "positive": 9,
       "mixed": 1,
       "negative": 0,
       "readiness": {
         "ready": true,
         "reasons": [],
-        "highConfidence": 9,
+        "highConfidence": 10,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -2884,6 +2884,18 @@
           "t2": 4,
           "t3": 1,
           "p": 8,
+          "m": 1,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-11T10:21:17.096Z",
+          "rc": 10,
+          "s": 82.26,
+          "t1": 4,
+          "t2": 4,
+          "t3": 2,
+          "p": 9,
           "m": 1,
           "n": 0,
           "bc": "waiting"
