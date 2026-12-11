@@ -188,10 +188,20 @@ async function titleOf(button: Locator): Promise<string> {
   return label.split(',')[0];
 }
 
-async function openSheet(page: Page) {
+/** Opens the sheet on its start screen (BRO-8203), without choosing. */
+async function openStart(page: Page) {
   await page.goto('/');
   const sheet = page.getByTestId('welcome-sheet');
   await sheet.waitFor({ state: 'visible', timeout: 30_000 });
+  await expect(sheet).toHaveAttribute('data-step', 'start');
+  return sheet;
+}
+
+/** Opens the sheet and picks "Add shows I've seen", the order the older tests below assume. */
+async function openSheet(page: Page) {
+  const sheet = await openStart(page);
+  await sheet.getByTestId('welcome-start-seen').click();
+  await expect(sheet).toHaveAttribute('data-step', 'shows');
   return sheet;
 }
 
@@ -493,5 +503,68 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
     expect(box!.width).toBeLessThanOrEqual(470);
     expect(box!.x + box!.width).toBeGreaterThanOrEqual(1430);
     expect(box!.height).toBeGreaterThanOrEqual(890);
+  });
+
+  test('start screen: wants first, then the seen screen, which finishes the welcome (BRO-8203)', async ({ page }) => {
+    const be = newBackend();
+    await installBackend(page, be);
+    await signInAs(page);
+    const sheet = await openStart(page);
+    await expect(sheet.getByRole('heading', { name: 'What would you like to do first?' })).toBeVisible();
+    await sheet.getByTestId('welcome-start-want').click();
+    await expect(sheet).toHaveAttribute('data-step', 'want');
+    await expect(sheet.getByText('Welcome · Step 1 of 2')).toBeVisible();
+
+    const wantGrid = sheet.getByTestId('welcome-want-grid');
+    await expect(wantGrid).toBeVisible({ timeout: 20_000 });
+    const wanted = (await wantGrid.locator('li button').nth(0).getAttribute('aria-label') || '').split(',')[0];
+    await wantGrid.locator('li button').nth(0).click();
+    // Not the last screen, so it moves on rather than finishing.
+    await expect(sheet.getByTestId('welcome-done')).toHaveText('Next');
+    await sheet.getByTestId('welcome-done').click();
+    await expect(sheet).toHaveAttribute('data-step', 'shows');
+    await expect(sheet.getByText('Welcome · Step 2 of 2')).toBeVisible();
+    expect(be.writes.filter(w => w.table === 'watchlist' && w.method === 'POST').length).toBe(1);
+
+    // The bookmark just saved is shown as already in My Shows, not offered as seen.
+    const wantedOnGrid = sheet.locator(`[data-testid="welcome-grid"] li button[aria-label^="${wanted.replace(/"/g, '\\"')},"]`);
+    if (await wantedOnGrid.count()) await expect(wantedOnGrid).toBeDisabled();
+
+    // Skip on the last screen finishes the welcome.
+    await expect(sheet.getByTestId('welcome-next')).toHaveText(/Skip/);
+    await sheet.getByTestId('welcome-next').click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByText(/Saved to your account: 1 to see\./)).toBeVisible();
+
+    const events = await sentEvents(page);
+    expect(events.find(x => x.e === 'onboarding_start_choice')?.p).toMatchObject({ choice: 'want' });
+    expect(events.filter(x => x.e === 'onboarding_completed')).toHaveLength(1);
+    expect(events.find(x => x.e === 'onboarding_completed')?.p).toMatchObject({ want_added: 1, shows_added: 0 });
+  });
+
+  test('start screen: Explore the site first closes it, writes nothing, and is counted', async ({ page }) => {
+    const be = newBackend();
+    await installBackend(page, be);
+    await signInAs(page);
+    const sheet = await openStart(page);
+    await sheet.getByTestId('welcome-start-explore').click();
+    await expect(sheet).toBeHidden();
+    expect(be.writes).toEqual([]);
+    expect(be.claims).toBe(1);
+    const events = await sentEvents(page);
+    expect(events.find(x => x.e === 'onboarding_start_choice')?.p).toMatchObject({ choice: 'explore' });
+    expect(events.some(x => x.e === 'onboarding_skipped')).toBe(false);
+  });
+
+  test('start screen: the close button closes it and is tracked as a start-screen close', async ({ page }) => {
+    const be = newBackend();
+    await installBackend(page, be);
+    await signInAs(page);
+    const sheet = await openStart(page);
+    await sheet.getByRole('button', { name: /close/i }).first().click();
+    await expect(sheet).toBeHidden();
+    expect(be.writes).toEqual([]);
+    const events = await sentEvents(page);
+    expect(events.find(x => x.e === 'onboarding_skipped')?.p).toMatchObject({ step: 'start', via: 'close' });
   });
 });

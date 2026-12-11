@@ -2,9 +2,9 @@
 
 /**
  * One-time welcome for a brand-new account (BRO-4619, reshaped in BRO-6917
- * Part 4). Opened by WelcomeGate after claim_onboarding() succeeds. Two
- * skippable screens in a side panel (full screen on phones), mirroring the iOS
- * quiz:
+ * Part 4). Opened by WelcomeGate after claim_onboarding() succeeds. A start
+ * screen (BRO-8203, design F) asks where to begin, then two skippable screens
+ * in a side panel (full screen on phones), in the order they chose:
  *   shows — tap the shows you've seen (stars optional), per market, or search
  *   want  — bookmark the shows you'd like to see (score on each poster)
  * Decisions live in src/lib/welcome-onboarding.ts.
@@ -23,6 +23,8 @@ import { supabaseRestInsert, supabaseRestSelect } from '@/lib/supabase-rest';
 import { trackUgc, type UgcProps } from '@/lib/ugc-analytics';
 import {
   nextWelcomeStep,
+  WELCOME_STEPS,
+  welcomeOrderFor,
   welcomeClosesLabel,
   welcomeMarketFor,
   welcomeSaveStep,
@@ -31,6 +33,7 @@ import {
   welcomeWriteFor,
   type WelcomeMarket,
   type WelcomeShow,
+  type WelcomeStartChoice,
   type WelcomeStep,
   type WelcomeWantShow,
 } from '@/lib/welcome-onboarding';
@@ -40,7 +43,10 @@ const MARKET_OPTIONS: { value: WelcomeMarket; label: string }[] = [
   { value: 'west-end', label: 'West End' },
 ];
 
-const STEP_NUMBER: Record<WelcomeStep, number> = { shows: 1, want: 2 };
+const START_OPTIONS: { choice: Exclude<WelcomeStartChoice, 'explore'>; title: string; detail: string }[] = [
+  { choice: 'seen', title: 'Add shows I’ve seen', detail: 'Build your personal show history' },
+  { choice: 'want', title: 'Save shows I want to see', detail: 'Keep your next theater trip in mind' },
+];
 
 /**
  * Where a show already being in My Shows makes its poster unpickable. At save
@@ -60,6 +66,9 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
   // Cache, other open copies and analytics stay in step through the hook.
   const { addToWatchlist, removeFromWatchlist } = useWatchlist(userId);
   const toast = useToastSafe();
+  // false = the start screen ("What would you like to do first?").
+  const [started, setStarted] = useState(false);
+  const [order, setOrder] = useState<readonly WelcomeStep[]>(WELCOME_STEPS);
   const [step, setStep] = useState<WelcomeStep>('shows');
   const pageMarket = useCurrentMarket();
   const [market, setMarket] = useState<WelcomeMarket>(() => welcomeMarketFor(pageMarket));
@@ -221,6 +230,37 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
     setCloseAnyway(false);
   };
 
+  type Counts = { seenAdded: number; wantAdded: number; unratedAdded: number };
+  /**
+   * After a screen is saved: on to the next screen in their order, or, when
+   * this was the last one, finish the welcome. A close-time save leaves
+   * instead of moving on.
+   */
+  const advance = (from: WelcomeStep, counts: Counts, thenClose = false) => {
+    const next = nextWelcomeStep(from, order);
+    if (!next) {
+      track('onboarding_completed', { market, shows_added: counts.seenAdded, want_added: counts.wantAdded });
+      leave(counts);
+    } else if (thenClose) {
+      leave(counts);
+    } else {
+      go(next);
+    }
+  };
+
+  /** The start screen's choice. Explore closes the sheet; the welcome is spent either way. */
+  const start = (choice: WelcomeStartChoice) => {
+    track('onboarding_start_choice', { choice, market });
+    if (choice === 'explore') {
+      onClose();
+      return;
+    }
+    const chosen = welcomeOrderFor(choice);
+    setOrder(chosen);
+    setStarted(true);
+    go(chosen[0]);
+  };
+
   /**
    * Saves the seen picks. thenClose: they closed the sheet with picks still
    * unsaved, so save them on the way out instead of dropping them.
@@ -233,8 +273,7 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
       setShowsAdded(entries.length);
       setUnratedAdded(unrated);
       track('onboarding_step_completed', { step: 'shows', shows_added: entries.length, rated });
-      if (thenClose) leave({ seenAdded: entries.length, wantAdded: 0, unratedAdded: unrated });
-      else go(nextWelcomeStep('shows'));
+      advance('shows', { seenAdded: entries.length, wantAdded: wantsAdded, unratedAdded: unrated }, thenClose);
       return;
     }
     if (savingRef.current) return;
@@ -312,8 +351,7 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
     setShowsAdded(totalAdded);
     setUnratedAdded(totalUnrated);
     track('onboarding_step_completed', { step: 'shows', shows_added: added, rated, failed, bookmarks_cleared: bookmarksCleared });
-    if (thenClose) leave({ seenAdded: totalAdded, wantAdded: 0, unratedAdded: totalUnrated });
-    else go(nextWelcomeStep('shows'));
+    advance('shows', { seenAdded: totalAdded, wantAdded: wantsAdded, unratedAdded: totalUnrated }, thenClose);
   };
 
   /** Saves the bookmarks from the second screen, then leaves. */
@@ -321,7 +359,9 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
     const ids = Array.from(wants);
     if (preview || ids.length === 0) {
       if (ids.length > 0) track('onboarding_step_completed', { step: 'want', want_added: ids.length });
-      leave({ seenAdded: showsAdded, wantAdded: ids.length, unratedAdded });
+      setWantsAdded(wantsAdded + ids.length);
+      setWants(new Set());
+      advance('want', { seenAdded: showsAdded, wantAdded: wantsAdded + ids.length, unratedAdded }, thenClose);
       return;
     }
     if (savingRef.current) return;
@@ -354,8 +394,12 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
       return;
     }
     track('onboarding_step_completed', { step: 'want', want_added: added, failed });
-    track('onboarding_completed', { market, shows_added: showsAdded, want_added: totalWants });
-    leave({ seenAdded: showsAdded, wantAdded: totalWants, unratedAdded });
+    setWantsAdded(totalWants);
+    setWants(new Set());
+    // Saved first (wants-first order): now on the watchlist, so the seen
+    // screen shows them as already in My Shows instead of offering them.
+    setExisting(prev => ({ ...prev, watchlist: new Set([...Array.from(prev.watchlist), ...Array.from(done)]) }));
+    advance('want', { seenAdded: showsAdded, wantAdded: totalWants, unratedAdded }, thenClose);
   };
 
   const failSave = (onClose: boolean) => {
@@ -367,6 +411,12 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
 
   const skip = (via: 'skip' | 'close') => {
     if (saving) return;
+    if (!started) {
+      // Closed on the start screen, before choosing.
+      track('onboarding_skipped', { step: 'start', via });
+      onClose();
+      return;
+    }
     track('onboarding_skipped', { step, via });
     if (via === 'close') {
       if (step === 'shows' && picks.size > 0 && !closeAnyway) {
@@ -377,17 +427,14 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
         void saveWants({ thenClose: true });
         return;
       }
-      leave({ seenAdded: showsAdded, wantAdded: step === 'want' ? wantsAdded : 0, unratedAdded });
-      return;
-    }
-    if (step === 'want') {
-      // Reaching the end of the second screen with nothing to add still finishes the welcome.
-      track('onboarding_completed', { market, shows_added: showsAdded, want_added: wantsAdded });
       leave({ seenAdded: showsAdded, wantAdded: wantsAdded, unratedAdded });
       return;
     }
-    go(nextWelcomeStep(step));
+    // Skipping the last screen with nothing to add still finishes the welcome.
+    advance(step, { seenAdded: showsAdded, wantAdded: wantsAdded, unratedAdded });
   };
+
+  const isLastStep = nextWelcomeStep(step, order) === null;
 
   const pickCount = picks.size;
   const wantCount = wants.size;
@@ -410,11 +457,56 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
       closeOnBackdrop={false}
       ariaLabel="Welcome to Broadway Scorecard"
     >
-      <div className="flex flex-col h-full min-h-0" data-testid="welcome-sheet" data-step={step}>
+      <div className="flex flex-col h-full min-h-0" data-testid="welcome-sheet" data-step={started ? step : 'start'}>
+        {!started ? (
+          <div className="flex flex-col flex-1 min-h-0 overflow-y-auto px-5 pt-5 pb-6" data-testid="welcome-start">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand mt-1">Welcome to Broadway Scorecard</p>
+              <ModalCloseButton onClick={() => skip('close')} className="p-3 -m-3" />
+            </div>
+            <h2 className="text-2xl font-bold text-white leading-tight mt-3">What would you like to do first?</h2>
+            <p className="text-sm text-gray-400 mt-2">Choose a starting point. You can always do the rest later.</p>
+            <div className="mt-6 space-y-3">
+              {START_OPTIONS.map(opt => (
+                <button
+                  key={opt.choice}
+                  type="button"
+                  onClick={() => start(opt.choice)}
+                  className="card-interactive w-full flex items-center gap-4 p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  data-testid={`welcome-start-${opt.choice}`}
+                >
+                  <span className="w-10 h-10 rounded-full bg-surface-overlay flex items-center justify-center flex-shrink-0 text-brand" aria-hidden="true">
+                    {opt.choice === 'seen' ? (
+                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6L12 2z" /></svg>
+                    ) : (
+                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+                    )}
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-base font-semibold text-white">{opt.title}</span>
+                    <span className="block text-sm text-gray-400 mt-0.5">{opt.detail}</span>
+                  </span>
+                  <svg className="w-5 h-5 text-gray-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => start('explore')}
+              className="btn-ghost text-sm mt-5 self-center min-h-[44px] px-3"
+              data-testid="welcome-start-explore"
+            >
+              Explore the site first
+            </button>
+          </div>
+        ) : (
+        <>
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 flex-shrink-0">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-brand mb-1">
-              Welcome · Step {STEP_NUMBER[step]} of 2
+              Welcome · Step {order.indexOf(step) + 1} of {order.length}
             </p>
             <h2 className="text-xl font-bold text-white leading-tight">
               {step === 'shows' ? 'Which have you seen?' : 'Which do you want to see?'}
@@ -553,7 +645,7 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
                     className="btn-primary text-sm disabled:opacity-50"
                     data-testid="welcome-next"
                   >
-                    {saving ? 'Saving…' : 'Next'}
+                    {saving ? 'Saving…' : isLastStep ? 'Done' : 'Next'}
                   </button>
                 )}
               </div>
@@ -641,12 +733,14 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
                     className="btn-primary text-sm disabled:opacity-50"
                     data-testid="welcome-done"
                   >
-                    {saving ? 'Saving…' : 'Done'}
+                    {saving ? 'Saving…' : isLastStep ? 'Done' : 'Next'}
                   </button>
                 )}
               </div>
             </div>
           </>
+        )}
+        </>
         )}
       </div>
     </Modal>
