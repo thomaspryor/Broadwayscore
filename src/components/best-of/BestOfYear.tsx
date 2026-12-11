@@ -20,15 +20,15 @@ import { selectYearBestLists, audienceWithoutReddit, BEST_OF_RULES } from '../..
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
 const YEAR = 2026;
-const AS_OF = 'December 11, 2026';
+export const AS_OF = 'December 11, 2026';
 const AS_OF_ISO = '2026-12-11';
 
 export type BestOfMarket = 'broadway' | 'off-broadway';
-const MARKETS: Record<BestOfMarket, { label: string; path: string; getShows: () => ReturnType<typeof getBroadwayShows> }> = {
+export const MARKETS: Record<BestOfMarket, { label: string; path: string; getShows: () => ReturnType<typeof getBroadwayShows> }> = {
   broadway: { label: 'Broadway', path: `/best-of-${YEAR}`, getShows: getBroadwayShows },
   'off-broadway': { label: 'Off-Broadway', path: `/best-of-${YEAR}/off-broadway`, getShows: getOffBroadwayShows },
 };
-const titleFor = (m: BestOfMarket) => m === 'broadway' ? `Broadway Scorecard's Best of ${YEAR}` : `Broadway Scorecard's Best of ${YEAR}: Off-Broadway`;
+export const titleFor = (m: BestOfMarket) => m === 'broadway' ? `Broadway Scorecard's Best of ${YEAR}` : `Broadway Scorecard's Best of ${YEAR}: Off-Broadway`;
 const descriptionFor = (m: BestOfMarket) => `The top ${MARKETS[m].label} shows that opened in ${YEAR}, three ways: what critics loved, what audiences loved, and the overall Top 5 that weighs both equally.`;
 
 type Row = {
@@ -39,7 +39,7 @@ type Row = {
 };
 type Ranked = Row & { rank: number; overallScore?: number };
 
-function getLists(market: BestOfMarket) {
+export function getBestOfLists(market: BestOfMarket) {
   const rows: Row[] = MARKETS[market].getShows().map(s => {
     const buzz = getAudienceBuzz(s.id);
     const aud = buzz
@@ -73,8 +73,9 @@ export function bestOfMetadata(market: BestOfMarket): Metadata {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, images: [{ url: `${BASE_URL}/og/home.png`, width: 1200, height: 630 }] },
-    twitter: { card: 'summary', title, description },
+    // Share image comes from the route's opengraph-image.tsx (renderBestOfOgImage).
+    openGraph: { title, description, url, type: 'article' },
+    twitter: { card: 'summary_large_image', title, description },
   };
 }
 
@@ -166,7 +167,7 @@ function ListSection({ id, heading, blurb, entries, mode, market }: { id: string
 }
 
 export function BestOfYear({ market }: { market: BestOfMarket }) {
-  const { critics, audiences, overall, rules, stillToOpen } = getLists(market);
+  const { critics, audiences, overall, rules, stillToOpen } = getBestOfLists(market);
   const { label, path } = MARKETS[market];
   const title = titleFor(market);
   const criticMin = Math.max(rules.criticMinReviews, getMarketMinReviews(market));
