@@ -24,3 +24,20 @@ test('phone audience grade box matches the critic box size', () => {
   assert.match(row, /className="w-16 h-16 rounded-xl[^"]*text-3xl/);
   assert.doesNotMatch(row, /w-14 h-14/);
 });
+
+// Owner 2026-12-11: audience grade sits under Critics' Take, above the buttons,
+// and only the count is underlined ("Based on" stays plain) on both rows.
+test('phone audience row sits after Critics\' Take and before the action cluster', () => {
+  const take = hero.indexOf('data-testid="hero-critics-take"');
+  const aud = hero.indexOf('data-testid="hero-audience-row"');
+  const cluster = hero.indexOf('data-testid="hero-action-cluster"');
+  assert.ok(take > 0 && aud > take && cluster > aud, `order take=${take} audience=${aud} cluster=${cluster}`);
+});
+
+test('phone rows say "Based on" and underline only the count', () => {
+  for (const id of ['hero-critic-row', 'hero-audience-row']) {
+    const row = section(id);
+    assert.match(row, /Based on <span className=\{COUNT_UNDERLINE\}>/, id);
+    assert.doesNotMatch(row, /<p className="[^"]*underline[^"]*">/, `${id}: whole line underlined`);
+  }
+});
