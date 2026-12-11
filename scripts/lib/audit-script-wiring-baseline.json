@@ -4,7 +4,7 @@
     "audit-star-bands.js": {
       "bucket": "a",
       "rank": 1,
-      "reason": "CLAUDE.md \u00a73 star-band invariant; core data only; live run today shows 1 review out of band (scoreSource originalScore-priority0)"
+      "reason": "CLAUDE.md §3 star-band invariant; core data only; live run today shows 1 review out of band (scoreSource originalScore-priority0)"
     },
     "audit-announced-cast.js": {
       "bucket": "a",
@@ -507,6 +507,10 @@
       "bucket": "b",
       "rank": 0,
       "reason": "BRO-4799 count of reviews with no publish date in reviews.json against a --max ceiling; run by hand as the BRO-4799 acceptance check. Counting is covered by tests/unit/audit-undated-reviews.test.mjs, which CI runs."
+    },
+    "audit-archive-timestamp-dates.js": {
+      "bucket": "b",
+      "reason": "BRO-9173 advisory sweep for publish dates taken from an archive capture of a non-review page; needs the private review-texts corpus, run by hand. Guard logic is covered by scripts/lib/archive-date-guard.test.js, which CI runs."
     }
   }
 }
