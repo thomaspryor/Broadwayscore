@@ -9,6 +9,7 @@ import { getOptimizedImageUrl } from '@/lib/images';
 import Breadcrumb from '@/components/Breadcrumb';
 import { BASE_URL, SITE_OG_IMAGE, generateBreadcrumbSchema } from '@/lib/seo';
 import { formatShowDate } from '@/lib/date-utils';
+import { getOutletLogoUrl, getOutletConfig } from '@/config/outlet-logos';
 
 export function generateStaticParams() {
   return getAllCollections().map(c => ({ slug: c.slug }));
@@ -42,6 +43,29 @@ const CATEGORY_LABEL: Record<string, string> = { broadway: 'Broadway', 'off-broa
 function surname(critic: string) {
   const parts = critic.trim().split(/\s+/);
   return parts[parts.length - 1];
+}
+
+function OutletMark({ outlet, short }: { outlet: string; short: string }) {
+  const logo = getOutletLogoUrl(outlet);
+  const cfg = getOutletConfig(outlet);
+  if (logo) {
+    return (
+      <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center overflow-hidden" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo} alt="" className="w-4 h-4 object-contain" loading="lazy" />
+      </span>
+    );
+  }
+  const abbrev = cfg?.abbrev || short.slice(0, 3);
+  return (
+    <span
+      className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-white leading-none ${abbrev.length > 2 ? 'text-[7px]' : 'text-[9px]'}`}
+      style={{ backgroundColor: cfg?.color || '#374151' }}
+      aria-hidden="true"
+    >
+      {abbrev}
+    </span>
+  );
 }
 
 function fmtPoints(n: number) {
@@ -111,16 +135,18 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                 <thead>
                   <tr className="border-b border-white/10 text-left align-bottom">
                     <th scope="col" className="sticky left-0 z-10 bg-surface-raised px-3 py-2 text-xs font-bold uppercase tracking-wider text-fg-muted">Show</th>
-                    <th scope="col" className="px-2 py-2 text-center text-xs font-bold uppercase tracking-wider text-fg-muted"><span className="hidden sm:inline">Our score</span><span className="sm:hidden">Score</span></th>
+                    <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">Critic<br />Score</th>
+                    {year ? <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">{year}<br />Rank</th> : null}
                     {lists.map(l => (
                       <th key={l.id} scope="col" className="px-1.5 py-2 text-center font-normal">
                         <a href={l.url} target="_blank" rel="noopener noreferrer" title={`${l.critic}, ${l.outlet}`} className="group inline-flex flex-col items-center">
-                          <span className="text-[10px] font-bold tracking-wider text-gray-200 uppercase group-hover:text-brand">{l.outletShort}</span>
-                          <span className="text-[10px] text-fg-muted whitespace-nowrap">{surname(l.critic)}</span>
+                          <OutletMark outlet={l.outlet} short={l.outletShort} />
+                          <span className="mt-1 text-[10px] font-semibold text-gray-300 whitespace-nowrap group-hover:text-brand">{surname(l.critic)}</span>
+                          <span className="sr-only">{l.outlet}</span>
                         </a>
                       </th>
                     ))}
-                    <th scope="col" className="px-3 py-2 text-right text-xs font-bold uppercase tracking-wider text-fg-muted">Points</th>
+                    <th scope="col" className="px-3 py-2 text-right text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">Year-End<br />Points</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -132,10 +158,10 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                     const place = placeOf(row);
                     return (
                       <tr key={row.key} className="border-b border-white/5 last:border-0">
-                        <th scope="row" className="sticky left-0 z-10 bg-surface-raised px-3 py-2 text-left font-normal">
-                          <div className="flex items-center gap-2.5 min-w-[10rem] sm:min-w-[16rem] max-w-[12rem] sm:max-w-[22rem]">
-                            <span className="w-5 shrink-0 text-right text-xs font-bold tabular-nums text-fg-muted">{place}</span>
-                            <div className="w-10 h-10 shrink-0 overflow-hidden rounded bg-surface-overlay">
+                        <th scope="row" className="sticky left-0 z-10 bg-surface-raised px-2 sm:px-3 py-1.5 sm:py-2 text-left font-normal">
+                          <div className="flex items-center gap-2 sm:gap-2.5 w-[9.5rem] sm:w-auto sm:min-w-[16rem] sm:max-w-[22rem]">
+                            <span className="w-4 sm:w-5 shrink-0 text-right text-xs font-bold tabular-nums text-fg-muted">{place}</span>
+                            <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 overflow-hidden rounded bg-surface-overlay">
                               {show?.images && (
                                 <ShowImage
                                   sizes="40px"
@@ -151,19 +177,14 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             </div>
                             <div className="min-w-0">
                               {show ? (
-                                <Link href={`/show/${show.slug}`} className="block text-sm sm:text-base font-bold leading-tight text-white hover:text-brand transition-colors">{row.title}</Link>
+                                <Link href={`/show/${show.slug}`} className="block text-[13px] sm:text-base font-bold leading-snug text-white hover:text-brand transition-colors line-clamp-2">{row.title}</Link>
                               ) : (
-                                <span className="block text-sm sm:text-base font-bold leading-tight text-white">{row.title}</span>
-                              )}
-                              {yr && catLabel && (
-                                <span className="mt-0.5 block text-[11px] leading-tight text-fg-muted">
-                                  No. {yr.rank} of {yr.pool} {catLabel} {yr.year} openings
-                                </span>
+                                <span className="block text-[13px] sm:text-base font-bold leading-snug text-white line-clamp-2">{row.title}</span>
                               )}
                             </div>
                           </div>
                         </th>
-                        <td className="px-2 py-2">
+                        <td className="px-2 py-1.5 sm:py-2">
                           <div className="flex justify-center">
                             <ScoreBadge
                               size="xs"
@@ -174,11 +195,23 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             />
                           </div>
                         </td>
+                        {year ? (
+                          <td className="px-2 py-1.5 sm:py-2 text-center whitespace-nowrap" title={yr && catLabel ? `No. ${yr.rank} of ${yr.pool} ${catLabel} shows that opened in ${yr.year}, by Critic Score` : undefined}>
+                            {yr && catLabel ? (
+                              <>
+                                <span className="block font-bold tabular-nums text-white">{yr.rank}</span>
+                                <span className="block text-[10px] text-fg-muted">of {yr.pool} {catLabel === 'Off-Broadway' ? 'Off-Bway' : 'Bway'}</span>
+                              </>
+                            ) : (
+                              <span className="text-white/25" aria-label="Not ranked">–</span>
+                            )}
+                          </td>
+                        ) : null}
                         {lists.map(l => {
                           const named = l.id in row.ranks;
                           const rank = row.ranks[l.id];
                           return (
-                            <td key={l.id} className="px-1.5 py-2 text-center">
+                            <td key={l.id} className="px-1.5 py-1.5 sm:py-2 text-center">
                               {named ? (
                                 rank != null ? (
                                   <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded bg-brand px-1 text-xs font-extrabold tabular-nums text-gray-900" title={`No. ${rank} on ${l.critic}'s list`}>{rank}</span>
@@ -191,7 +224,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             </td>
                           );
                         })}
-                        <td className="px-3 py-2 text-right">
+                        <td className="px-3 py-1.5 sm:py-2 text-right">
                           <span className="font-bold tabular-nums text-white">{fmtPoints(row.points)}</span>
                           <span className="block text-[11px] text-fg-muted whitespace-nowrap">{row.count} of {tally.listCount}</span>
                         </td>
@@ -232,13 +265,13 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
 
           <div className="mt-8 max-w-3xl space-y-2 text-xs text-fg-muted">
             <p>
-              How the points work: on a ranked list, No. 1 earns 10 points, No. 2 earns 9, down to 1 point for No. 10 and below.
+              How Year-End Points work: on a ranked list, No. 1 earns 10 points, No. 2 earns 9, down to 1 point for No. 10 and below.
               A pick on an unranked list earns 5.5, the average, so a critic who doesn&rsquo;t rank neither helps nor hurts a show.
               Every list counts the same. Shows tied on points share a place; more lists breaks the tie in the order shown.
             </p>
             <p>
-              Our score is our Critic Score, from every review we track, not from these lists.
-              {year ? ` "No. 3 of 34 Broadway ${year} openings" ranks a show by that score against every show of the same kind that opened in calendar ${year} and has a score. Tied scores share a number.` : ''}
+              Critic Score is our score from every review we track, not from these lists.
+              {year ? ` ${year} Rank places a show by its Critic Score among every show of the same kind (Broadway or Off-Broadway) that opened in calendar ${year} and has a score. "3 of 34 Bway" means third of 34 Broadway openings. Tied scores share a number.` : ''}
             </p>
           </div>
         </div>
