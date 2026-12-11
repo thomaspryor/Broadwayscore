@@ -43,3 +43,12 @@ test('real shows.json: aint-too-proud-2019 is not blocked', async () => {
   if (!bway) return;
   assert.equal(newestSiblingOf(bway, buildNewestProductionIndex(shows, TODAY)), null);
 });
+
+test('tours and regionals are never treated as an older sibling', () => {
+  const bway = show('aint-too-proud-2019', 'broadway', '2019-03-21');
+  const tour = show('aint-too-proud-tour-2018', 'tour', '2018-01-01');
+  const regional = show('aint-too-proud-regional-2017', 'regional', '2017-01-01', { venue: 'Berkeley Rep' });
+  const index = buildNewestProductionIndex([bway, tour, regional], TODAY);
+  assert.equal(newestSiblingOf(tour, index), null);
+  assert.equal(newestSiblingOf(regional, index), null);
+});

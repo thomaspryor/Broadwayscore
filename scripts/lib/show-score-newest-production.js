@@ -40,7 +40,12 @@ function buildNewestProductionIndex(shows, today) {
 }
 
 /** The production that blocks `show` (null when `show` is itself the newest). */
+// Tours/regionals never own a Show Score page themselves, so they are never
+// treated as an "older" sibling either (keeps their pre-BRO-9158 behavior: no
+// duplicate-URL removal in processShow, regionals discover freely; the
+// findConflictingShowId check still stops them taking another show's page).
 function newestSiblingOf(show, index) {
+  if (!canBlockOlderProduction(show)) return null;
   const newest = index[productionGroupKey(show)];
   if (!newest || newest.id === show.id) return null;
   return newest;
