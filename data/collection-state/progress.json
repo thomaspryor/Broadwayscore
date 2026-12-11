@@ -1,30 +1,33 @@
 {
   "processed": [
-    "hole-off-broadway-2026/theater-scene--unknown.json"
+    "one-day-the-musical-west-end-2026/all-that-dazzles-uk--unknown.json",
+    "one-day-the-musical-west-end-2026/artsdesk--unknown.json",
+    "one-day-the-musical-west-end-2026/london-theatre--unknown.json"
+  ],
+  "failed": [
+    "one-day-the-musical-west-end-2026/guardian--unknown.json",
+    "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
+    "one-day-the-musical-west-end-2026/standard--unknown.json",
+    "one-day-the-musical-west-end-2026/telegraph--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "one-day-the-musical-west-end-2026/all-that-dazzles-uk--unknown.json",
+      "one-day-the-musical-west-end-2026/artsdesk--unknown.json",
+      "one-day-the-musical-west-end-2026/london-theatre--unknown.json"
+    ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [
-      "hole-off-broadway-2026/theater-scene--unknown.json"
-    ],
+    "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-11T04:31:28.707Z",
-  "lastProcessed": "hole-off-broadway-2026/theater-scene--unknown.json",
-  "log": [
-    {
-      "t": "2026-12-11T04:32:18.472Z",
-      "event": "bb-session",
-      "session": "822df69a",
-      "url": "https://www.theaterscene.net/plays/offbway-plays/hole/tony-marinelli/"
-    }
-  ]
+  "startTime": "2026-12-11T04:31:18.005Z",
+  "lastProcessed": "one-day-the-musical-west-end-2026/telegraph--unknown.json",
+  "log": []
 }
