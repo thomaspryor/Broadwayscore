@@ -58697,7 +58697,7 @@
       "linearIdentifier": null
     },
     "workflow-alert:ugc-tests-red-on-main": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "UGC tests are red on main",
       "firstSeen": "2026-12-11T04:55:31.435Z",
@@ -58713,7 +58713,9 @@
         "mode": "dispatch-at-filing",
         "runId": "48715675221",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48715675221"
-      }
+      },
+      "resolvedAt": "2026-12-11T05:17:09.163Z",
+      "resolveReason": "clear in latest run"
     }
   }
 }
