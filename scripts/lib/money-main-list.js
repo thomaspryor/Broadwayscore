@@ -31,8 +31,9 @@ function planMoneyImports(rows, current, imported, isTestEmail = () => false) {
     seen.add(email);
     if (email.endsWith('@bsc-test.dev') || isTestEmail(email)) { skipped.test++; continue; }
     if (imported.has(email)) { skipped.handledBefore++; continue; }
-    // Left the Scorecard list: not a sign-up we act on. Not marked, so a
-    // later re-signup (unsubscribed_at cleared) still joins.
+    // Left the Scorecard list before being imported: not a sign-up we act
+    // on, and not marked. (The signup RPC does not clear unsubscribed_at on a
+    // repeat sign-up, so today such a person stays skipped.)
     if (row.unsubscribed_at) { skipped.unsubscribed++; continue; }
     markImported.push(email);
     if (current.has(email)) { skipped.alreadyOnList++; continue; }

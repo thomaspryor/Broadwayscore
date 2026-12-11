@@ -401,7 +401,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `NEW_YORKER_EMAIL` | 4 cross-repo writers (of 4 workflows using it) |
 | `NEW_YORKER_PASSWORD` | 4 cross-repo writers (of 4 workflows using it) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 2 cross-repo writers (of 8 workflows using it): `data-health-check.yml`, `rebuild-fast.yml` |
-| `NEXT_PUBLIC_SUPABASE_URL` | 4 cross-repo writers (of 23 workflows using it) |
+| `NEXT_PUBLIC_SUPABASE_URL` | 5 cross-repo writers (of 24 workflows using it) |
 | `NORTHJERSEY_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `NORTHJERSEY_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `NYDAILYNEWS_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
@@ -423,7 +423,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `REVIEW_TEXTS_TOKEN` | 145 cross-repo writers (of 264 workflows using it) |
 | `SCRAPINGBEE_API_KEY` | 83 cross-repo writers (of 111 workflows using it) |
 | `SCRAPINGDOG_API_KEY` | 86 cross-repo writers (of 114 workflows using it) |
-| `SUPABASE_SERVICE_ROLE_KEY` | 4 cross-repo writers (of 21 workflows using it) |
+| `SUPABASE_SERVICE_ROLE_KEY` | 5 cross-repo writers (of 22 workflows using it) |
 | `THEATR_REFRESH_TOKEN` | 1 cross-repo writers (of 1 workflows using it): `update-theatr.yml` |
 | `TR_EMAIL` | 1 cross-repo writers (of 6 workflows using it): `review-refresh.yml` |
 | `TR_PASSWORD` | 1 cross-repo writers (of 6 workflows using it): `review-refresh.yml` |

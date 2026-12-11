@@ -49,6 +49,7 @@ jobs:
           # Profitability Scorecard sign-ups also join the main list (BRO-9174)
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          REQUIRE_MONEY_IMPORT: '1'
         run: node scripts/sync-followers.js ${{ (github.event_name == 'workflow_dispatch' && inputs.full_resync) && '--full' || '' }}
 
       - name: Push core data to private repo

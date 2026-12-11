@@ -612,7 +612,10 @@ async function main() {
 
   // --- 2b. Profitability Scorecard sign-ups join the main list too (BRO-9174) ---
   // Each address is added once; the handled set lives in subscribers.json so a
-  // later unsubscribe from the main list sticks. Missing Supabase env = skip.
+  // later unsubscribe from the main list sticks. If that set is ever lost, the
+  // backstop is Resend: syncResendAudience never touches an existing contact,
+  // so anyone who unsubscribed there (footer link, bounce, complaint) stays
+  // unsubscribed even if they reappear in this file. Missing Supabase env = skip.
   const cityState = readCityState();
   let moneyImported = cityState.moneyImported || [];
   try {
@@ -622,6 +625,9 @@ async function main() {
       key: process.env.SUPABASE_SERVICE_ROLE_KEY,
     });
     if (!moneyRows) {
+      // sync-followers.yml sets REQUIRE_MONEY_IMPORT: a missing secret there
+      // must not pass as a quiet skip. Other callers have no Supabase env.
+      if (process.env.REQUIRE_MONEY_IMPORT === '1') throw new Error('Supabase env missing');
       console.log('\nSkipping Scorecard sign-ups (no Supabase env)');
     } else {
       const plan = planMoneyImports(moneyRows, generalSubscribers, new Set(moneyImported), isTestEmail);
