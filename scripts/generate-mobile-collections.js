@@ -152,6 +152,21 @@ function buildBizFeed({ generatedAt = new Date().toISOString() } = {}) {
   return { index, files: new Map() };
 }
 
+/** People indexes (BRO-9116 Round 2): actors and the four creative indexes. Exported for tests. */
+function buildPeopleIndexFeed({ generatedAt = new Date().toISOString() } = {}) {
+  const { buildPeopleIndexMobile } = require('../src/lib/mobile-people-index.ts');
+  const { getCreativeProfiles, getUnifiedSlugForName } = require('../src/lib/data-creative.ts');
+  const { getCastIndexProfiles, splitCastIndex } = require('../src/lib/cast-index.ts');
+  const unified = (p) => getUnifiedSlugForName(p.name) || p.slug;
+  return buildPeopleIndexMobile({
+    generatedAt,
+    groups: [
+      { kind: 'cast', profiles: splitCastIndex(getCastIndexProfiles()).main },
+      ...['director', 'composer', 'lyricist', 'playwright'].map((kind) => ({ kind, profiles: getCreativeProfiles(kind), slugOf: unified })),
+    ],
+  });
+}
+
 /**
  * Replaces <dir> with index.json plus one <key>.json per file; returns the largest file's sizes.
  * Writes a staging directory first and swaps it in only when every file is written, so a
@@ -209,7 +224,7 @@ function main() {
         console.log(`[mobile-collections] ${name}: ${counts}; ${raw} B raw, ${gzip} B gzip -9`);
       }
     }),
-    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed]].map(([dir, build]) => runGroup(dir, () => {
+    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed], ['people-index', buildPeopleIndexFeed]].map(([dir, build]) => runGroup(dir, () => {
       const r = writeFeedDir(path.join(OUT_DIR, dir), build());
       console.log(`[mobile-collections] ${dir}/: index + ${r.count} files; index ${r.index.raw} B raw, ${r.index.gzip} B gzip; `
         + `largest ${r.largest.name} ${r.largest.raw} B raw, ${r.largest.gzip} B gzip -9`);
@@ -218,7 +233,7 @@ function main() {
   if (ok.includes(false)) process.exit(1);
 }
 
-module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, writeFeedDir, sizes };
+module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, buildPeopleIndexFeed, writeFeedDir, sizes };
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {

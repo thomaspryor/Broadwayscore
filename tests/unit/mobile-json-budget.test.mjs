@@ -62,13 +62,15 @@ function fixtureDir({ bigList = false, dropList = false, dropGoldIndex = false }
   w('theaters/b-majestic.json', { v: 1, rows: [] });
   w('tours/index.json', { v: 1, places: [{ slug: 'boston-ma' }] });
   w('tours/boston-ma.json', { v: 1, rows: [] });
+  w('people-index/index.json', { v: 1, lists: [{ kind: 'director' }] });
+  w('people-index/director.json', { v: 1, rows: [] });
   return dir;
 }
 
 test('collect: one screen per list and per gold type, each = index + its file', () => {
   const dir = fixtureDir();
   const screens = collectMobileScreens(dir);
-  assert.deepEqual(screens.map((s) => s.screen), ['box-office', 'audience-buzz', 'biz', 'collection:small', 'collection:big', 'gold:critical-gold', 'theater:b-majestic', 'tour-city:boston-ma']);
+  assert.deepEqual(screens.map((s) => s.screen), ['box-office', 'audience-buzz', 'biz', 'collection:small', 'collection:big', 'gold:critical-gold', 'theater:b-majestic', 'tour-city:boston-ma', 'people:director']);
   const big = screens.find((s) => s.screen === 'collection:big');
   assert.equal(big.files.length, 2);
   const indexGz = zlib.gzipSync(fs.readFileSync(path.join(dir, 'browse/index.json')), { level: 9 }).length;

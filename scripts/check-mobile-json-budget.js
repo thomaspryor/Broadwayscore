@@ -89,6 +89,7 @@ function collectMobileScreens(dataDir) {
     { dir: 'gold', key: 'types', id: 'type', screen: 'gold' },
     { dir: 'theaters', key: 'places', id: 'slug', screen: 'theater' },
     { dir: 'tours', key: 'places', id: 'slug', screen: 'tour-city' },
+    { dir: 'people-index', key: 'lists', id: 'kind', screen: 'people' },
   ];
   for (const f of feeds) {
     const indexPath = path.join(dataDir, f.dir, 'index.json');
