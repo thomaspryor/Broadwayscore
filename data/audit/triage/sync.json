@@ -1,7 +1,7 @@
 {
   "system": "sync",
   "status": "pass",
-  "lastChecked": "2026-12-10T16:57:40.377Z",
+  "lastChecked": "2026-12-11T04:38:08.614Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Sync: review-texts vs reviews.json",
       "status": "pass",
-      "message": "88342 files, 55541 reviews (surplus: 32801)"
+      "message": "88415 files, 55564 reviews (surplus: 32851)"
     },
     {
       "name": "Sync: open show coverage",
@@ -29,12 +29,12 @@
     {
       "name": "Sync: baseline drift",
       "status": "pass",
-      "message": "6401 shows, 357 open, 55541 reviews (all at or above baseline)"
+      "message": "6404 shows, 368 open, 55564 reviews (all at or above baseline)"
     },
     {
       "name": "Sync: grosses weekEnding",
       "status": "pass",
-      "message": "weekEnding 12/6/2026 (4d ago)"
+      "message": "weekEnding 12/6/2026 (5d ago)"
     }
   ]
 }

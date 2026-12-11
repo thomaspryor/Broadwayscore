@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-10T16:57:40.377Z",
+  "lastChecked": "2026-12-11T04:38:08.614Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -48,8 +48,8 @@
     },
     {
       "name": "Data: Tours To You pages not checked",
-      "status": "pass",
-      "message": "Skipped (a tour job report is missing or stale): All 224 Tours To You show pages read within 4 days"
+      "status": "warn",
+      "message": "47 of 224 Tours To You show pages have not been read in over 4 days (on-your-feet-1, suffs-1, summer, sweeney-todd, the-addams-family, the-bands-visit, the-book-of-mormon, the-book-of-mormon-1, ...). A tour on one of them can't be added until it is."
     },
     {
       "name": "Data: national tours added automatically",
@@ -84,32 +84,32 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "3 of 311 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8899 Compact critic review cards (option B score rail) + show page top options"
+      "message": "3 of 286 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8926 Arm the press-window landing hold (LAND_PRESS_HOLD=enforce) after one advisory press night"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-09"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-10"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 3 review(s) with no usable text, 3 rejected although verified as a review, 0 never scored; 20 with a blocked URL (0 published on the site), across 846 current shows"
+      "message": "Unexplained: 35 review(s) with no usable text, 3 rejected although verified as a review, 0 never scored; 20 with a blocked URL (0 published on the site), across 853 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (53932 checked)"
+      "message": "No published review score contradicts the critic's rating (53955 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "7 early publish date(s) awaiting recheck (limit 40); 265 already attempted and not yet confirmed"
+      "message": "8 early publish date(s) awaiting recheck (limit 40); 265 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 5893 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 5915 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -123,8 +123,8 @@
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
-      "status": "warn",
-      "message": "1 aggregator-reviewed show(s) not in the catalogue. Oldest: \"Donna Vivino-Led KILGALLEN is Now Playing\" (bww-roundup — missing 2d)"
+      "status": "pass",
+      "message": "No aggregator-reviewed show is missing from the catalogue"
     }
   ]
 }
