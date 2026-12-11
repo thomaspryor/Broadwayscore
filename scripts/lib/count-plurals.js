@@ -11,6 +11,10 @@ const BARE_COUNT = /\$?\{([^{}]+)\}(?:\{' '\}|&nbsp;|\s)+(shows|reviews)\b(?!\s*
 
 // File -> expression -> reason the count cannot render as 1.
 const ALLOWED = {
+  'src/components/best-of/BestOfYear.tsx': {
+    'MARKETS[m].label': 'A market name ("Broadway", "Off-Broadway"), not a count: "the top Broadway shows".',
+    label: 'A market name ("Broadway", "Off-Broadway"), not a count: "no other Off-Broadway shows".',
+  },
   'src/components/HomePageClient.tsx': {
     'totalReviews.toLocaleString()': 'Site-wide critic-review total, in the thousands.',
   },
