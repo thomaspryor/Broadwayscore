@@ -248,8 +248,9 @@ async function processFeed(feed, state, candidates, counters) {
   }
 
   // BRO-9171: every other money topic, show matched in the article BODY (no headline requirement).
-  const moneyFindings = await scanMoney(fresh, feed, candidates, counters, htmlCache);
-  return { findings: matched, moneyFindings, capHit: false, mostRecentGuid: items[0]?.guid };
+  const moneyCapped = { v: false };
+  const moneyFindings = await scanMoney(fresh, feed, candidates, counters, htmlCache, { capped: moneyCapped });
+  return { findings: matched, moneyFindings, capHit: counters.llmCalls >= LLM_CALL_CAP && fresh.length > 0 && moneyCapped.v, mostRecentGuid: items[0]?.guid };
 }
 
 /**
@@ -266,7 +267,7 @@ async function scanMoney(fresh, feed, candidates, counters, htmlCache, deps = {}
   for (const item of fresh) {
     const topics = moneyTopicsIn(`${item.title} ${item.description || ''}`);
     if (topics.length === 0) continue;
-    if (counters.llmCalls >= LLM_CALL_CAP) { log(`    🛑 LLM call cap hit — money pass stops`); break; }
+    if (counters.llmCalls >= LLM_CALL_CAP) { log(`    🛑 LLM call cap hit — money pass stops`); if (deps.capped) deps.capped.v = true; break; }
     let html = htmlCache.get(item.link);
     if (html === undefined) {
       try {
@@ -278,7 +279,7 @@ async function scanMoney(fresh, feed, candidates, counters, htmlCache, deps = {}
     const named = showsNamedInText(`${item.title} ${item.description || ''} ${require('./lib/recoupment-classify').extractArticleText(html)}`, candidates, { max: 2 });
     if (named.length === 0) { log(`    skip money (no show named): ${item.title.slice(0, 80)}`); continue; }
     for (const show of named) {
-      if (counters.llmCalls >= LLM_CALL_CAP) break;
+      if (counters.llmCalls >= LLM_CALL_CAP) { if (deps.capped) deps.capped.v = true; break; }
       counters.llmCalls++;
       counters.perFeed[feed.outletId] = (counters.perFeed[feed.outletId] || 0) + 1;
       const verdict = await classify(show.title, item.link, html, { show });
@@ -302,7 +303,7 @@ function writeMoneyFindings(findings, paths = {}) {
     // Never change who detected an existing row (a rss-poller recoupment claim stays auto-apply eligible).
     const merged = existing.detectedBy && existing.detectedBy !== 'money-news-watch'
       ? { ...existing, ...Object.fromEntries(Object.entries(f.row).filter(([k]) => !['detectedBy', 'confidence', 'sourceHost'].includes(k) && existing[k] == null)) }
-      : { ...existing, ...f.row };
+      : { ...f.row }; // own row: replace whole so fields and provenance stay from one article
     pending.shows[f.show.slug] = merged;
   }
   pending.lastUpdated = new Date().toISOString();

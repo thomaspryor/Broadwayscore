@@ -364,7 +364,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     figures: figures.slice(0, MAX_ITEMS),
     moves: moves.slice(0, MAX_ITEMS),
   };
-  const newsCount = (totals.recoupments + totals.closings + totals.figures + totals.moves) + (yoy ? 1 : 0);
+  const newsCount = (totals.recoupments + totals.closings + totals.figures) + (yoy ? 1 : 0)  // unattached moves have no section, so they are not news;
   return { window: w, sections, totals, boxOffice: box, yoy, scoreboard, stat, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
 }
 

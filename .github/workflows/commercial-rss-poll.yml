@@ -150,7 +150,7 @@ jobs:
         # or stranded.
         if: always() && inputs.dry_run != true
         run: |
-          bash scripts/lib/git-add-existing.sh data/commercial-pending-review.json data/commercial-rss-state.json
+          bash scripts/lib/git-add-existing.sh data/commercial-pending-review.json data/commercial-rss-state.json data/commercial-research-queue.json data/money-news-ledger.json
           if git diff --staged --quiet; then
             echo "No poll output to commit"
           else
@@ -405,7 +405,7 @@ jobs:
           # BRO-334/BRO-346.
           GIT_NET_TIMEOUT_SEC: '30'
         run: |
-          bash scripts/lib/git-add-existing.sh data/commercial-pending-review.json data/commercial-rss-state.json
+          bash scripts/lib/git-add-existing.sh data/commercial-pending-review.json data/commercial-rss-state.json data/commercial-research-queue.json data/money-news-ledger.json
           bash scripts/lib/stage-data-changes.sh
           if git diff --staged --quiet; then
             echo "No changes to commit"

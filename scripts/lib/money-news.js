@@ -45,7 +45,7 @@ function isMoneyText(text) { return moneyTopicsIn(text).length > 0; }
  */
 function mentionCount(text, title) {
   const esc = String(title).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return (String(text).match(new RegExp(`\\b${esc}\\b`, 'gi')) || []).length;
+  return (String(text).match(new RegExp(`(?<![A-Za-z0-9])${esc}(?![A-Za-z0-9])`, 'gi')) || []).length;
 }
 
 /**
