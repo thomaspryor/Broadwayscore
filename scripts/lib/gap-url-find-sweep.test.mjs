@@ -277,3 +277,8 @@ test('SWEEP_NO_WAIT=1 (BRO-9097 one-off batch): shards ignore per-review waits; 
   assert.equal(d.GAP_BACKOFF_BASE_H, '12');
   assert.equal(d.GAP_NON_EVIDENCE_COOLDOWN_MIN, undefined);
 });
+
+test('BRO-9097: a shard gets a proxy-lane SB credit budget above scraper.js\'s 250 default (the lanes went silent mid-run)', () => {
+  const e = W.shardEnv({ slice: { serp: 750, bd: 75 }, parentPid: 1, budgetMin: 60, backoffBaseH: 12, acceptMax: 400, n: 4 });
+  assert.ok(Number(e.SB_CREDIT_BUDGET) >= 2000, `SB_CREDIT_BUDGET=${e.SB_CREDIT_BUDGET}`);
+});

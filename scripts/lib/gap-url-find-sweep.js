@@ -167,6 +167,7 @@ function backoffBaseH(passGapBaseH) {
   return passGapBaseH > 0 ? passGapBaseH : DEFAULTS.passGapBaseH;
 }
 
+const SHARD_SB_CREDIT_BUDGET = 4000;
 /** The driver env for one shard. Every cap the URL_FIND path reads gets the shard's slice. */
 function shardEnv({ slice, parentPid, budgetMin, backoffBaseH, acceptMax, n, noWait = false }) {
   const perShardAccepts = Math.max(1, Math.ceil(acceptMax / n));
@@ -190,6 +191,10 @@ function shardEnv({ slice, parentPid, budgetMin, backoffBaseH, acceptMax, n, noW
     // web.archive.org requests across all shards, shared backoff on refusal), so each keeps the nightly per-process gap.
     // (The old N x 4s per-process stretch made a review wait ~64s a query and run out its method budget: 28/73 method_time_budget.)
     GAP_URL_FIND_INDEX_GAP_MS: String(require('./gap-url-find').INDEX_MIN_GAP_MS),
+    // BRO-9097: the archive proxy lanes (Wayback + Common Crawl index, 1 SB credit a query, own daily caps) draw on scraper.js's
+    // per-process SB_CREDIT_BUDGET (default 250): a 60-min shard spent it in minutes and the lanes went silent. The daily
+    // caps (ARCHIVE_PROXY_DAILY_CAP / CC_PROXY_DAILY_CAP) are the real bound; this is the per-shard runaway guard.
+    SB_CREDIT_BUDGET: String(SHARD_SB_CREDIT_BUDGET),
     // BRO-9097 (owner 2026-12-09, "one-off big batch"): SWEEP_NO_WAIT=1 searches every due review now, ignoring the
     // per-review backoff and cooldowns (a manual override, GAP_URL_FIND_COOLDOWN_H=0), so two passes run back to back.
     ...(noWait ? { GAP_URL_FIND_COOLDOWN_H: '0', GAP_BACKOFF_BASE_H: '0.01', GAP_NON_EVIDENCE_COOLDOWN_MIN: '0' } : {}),
