@@ -593,6 +593,12 @@ async function buildCoreShard(ctx: DateContext): Promise<MetadataRoute.Sitemap> 
       changeFrequency: 'weekly' as const,
       priority: 0.85,
     },
+    {
+      url: `${BASE_URL}/top-10-of-2026`,
+      lastModified: ctx.latestDate,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    },
     ...GOLD_LIST_CONFIGS.flatMap(config => {
       const seasons = getSeasonsForList(config.type);
       return [
