@@ -18,6 +18,7 @@ const HEADER = [
 const SITE = 'https://broadwayscorecard.com/show/';
 const TYPES = { broadway: 'Broadway', 'off-broadway': 'Off-Broadway' };
 const LIVE_STATUSES = new Set(['open', 'previews', 'upcoming', 'announced']);
+const DEFAULT_MAX_UPDATES = 120;
 const STATUS_RANK = { previews: 0, open: 1, upcoming: 2, announced: 3 };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -31,12 +32,16 @@ function formatDate(iso) {
   return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`;
 }
 
+function norm(v) {
+  return String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
 function people(list) {
   const seen = new Set();
   for (const p of Array.isArray(list) ? list : []) {
-    const name = String((p && p.name) || '').trim().toLowerCase();
+    const name = norm(p && p.name);
     if (!name) continue;
-    seen.add(`${name}|${String((p && p.role) || '').trim().toLowerCase()}`);
+    seen.add(`${name}|${norm(p && p.role)}`);
   }
   return [...seen].sort();
 }
@@ -50,6 +55,7 @@ function changedFields(before, after) {
   const out = [];
   if (!sameList(people(before.cast), people(after.cast))) out.push('cast');
   if (!sameList(people(before.creativeTeam), people(after.creativeTeam))) out.push('creative team');
+  if ((before.previewsStartDate || null) !== (after.previewsStartDate || null)) out.push('first preview date');
   if ((before.openingDate || null) !== (after.openingDate || null)) out.push('opening date');
   if ((before.closingDate || null) !== (after.closingDate || null)) out.push('closing date');
   if ((before.venue || null) !== (after.venue || null)) out.push('theater');
@@ -89,7 +95,7 @@ function newShowCheck(show) {
  * @returns {{rows: Array<Array<string|boolean>>, counts: object}}
  */
 function diffShows(baseline, current, opts = {}) {
-  const maxUpdates = opts.maxUpdates || 80;
+  const maxUpdates = opts.maxUpdates ?? DEFAULT_MAX_UPDATES;
   const before = new Map((baseline || []).map((s) => [s.id, s]));
   const added = [];
   const updated = [];
@@ -97,7 +103,8 @@ function diffShows(baseline, current, opts = {}) {
   for (const show of current || []) {
     if (!isListable(show)) continue;
     const prev = before.get(show.id);
-    if (!prev) {
+    // A show that was on the site but not on the Broadway/Off-Broadway lists (West End, regional...) and moved onto them is new to the volunteer.
+    if (!prev || !isListable(prev)) {
       const row = baseRow(show);
       row[2] = 'New show';
       row[6] = newShowCheck(show);
@@ -133,4 +140,43 @@ function diffShows(baseline, current, opts = {}) {
   };
 }
 
-module.exports = { HEADER, diffShows, changedFields, formatDate, people, isListable };
+/**
+ * Refuse a baseline that cannot be a real snapshot, so a bad fetch never turns every show into "New show".
+ * @returns {void} throws on a baseline that is missing, empty or far smaller than the current list.
+ */
+function assertSaneBaseline(baselineShows, currentShows) {
+  if (!Array.isArray(baselineShows) || baselineShows.length === 0) {
+    throw new Error('Baseline has no shows array. Refusing to write a sheet that would call every show new.');
+  }
+  if (!Array.isArray(currentShows) || currentShows.length === 0) {
+    throw new Error('Current shows.json has no shows array.');
+  }
+  const base = baselineShows.filter(isListable).length;
+  const now = currentShows.filter(isListable).length;
+  if (base < now * 0.5) {
+    throw new Error(`Baseline has ${base} Broadway/Off-Broadway shows against ${now} now. Refusing: that looks like a bad snapshot, not real growth.`);
+  }
+}
+
+/** Parse --since: a date (00:00 UTC) or a full UTC timestamp. Returns epoch ms, or null if invalid or in the future. */
+function parseSince(text, nowMs = Date.now()) {
+  const t = String(text || '');
+  const m = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?)Z)?$/.exec(t);
+  if (!m) return null;
+  const ms = Date.parse(m[2] ? `${m[1]}T${m[2]}Z` : `${m[1]}T00:00:00Z`);
+  return Number.isFinite(ms) && ms <= nowMs ? ms : null;
+}
+
+/** Remove a credential from text that may be shown or logged. */
+function scrubSecrets(text, token) {
+  let out = String(text);
+  if (token) out = out.split(token).join('***');
+  out = out.replace(/x-access-token:[^@\s]+@/g, 'x-access-token:***@');
+  if (token) out = out.split(Buffer.from(`x-access-token:${token}`).toString('base64')).join('***');
+  return out;
+}
+
+module.exports = {
+  HEADER, DEFAULT_MAX_UPDATES, diffShows, changedFields, formatDate, people, isListable,
+  assertSaneBaseline, parseSince, scrubSecrets,
+};
