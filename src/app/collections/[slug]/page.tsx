@@ -85,6 +85,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
   const anyRanked = lists.some(l => l.ranked);
 
   // Competition rank by points: tied points share a number.
+  const maxPoints = Math.max(1, ...tally.rows.map(r => r.points));
   const placeOf = (row: CollectionTallyRow) => tally.rows.filter(r => r.points > row.points).length + 1;
 
   const breadcrumbSchema = generateBreadcrumbSchema([
@@ -135,8 +136,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                 <thead>
                   <tr className="border-b border-white/10 text-left align-bottom">
                     <th scope="col" className="sticky left-0 z-10 bg-surface-raised px-3 py-2 text-xs font-bold uppercase tracking-wider text-fg-muted">Show</th>
-                    <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">Critic<br />Score</th>
-                    {year ? <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">{year}<br />Rank</th> : null}
+                    <th scope="col" className="px-3 py-2 text-left text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">Year-End<br />Points</th>
                     {lists.map(l => (
                       <th key={l.id} scope="col" className="px-1.5 py-2 text-center font-normal">
                         <a href={l.url} target="_blank" rel="noopener noreferrer" title={`${l.critic}, ${l.outlet}`} className="group inline-flex flex-col items-center">
@@ -146,7 +146,8 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                         </a>
                       </th>
                     ))}
-                    <th scope="col" className="px-3 py-2 text-right text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">Year-End<br />Points</th>
+                    {year ? <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">{year}<br />Rank</th> : null}
+                    <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">Critic<br />Score</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -184,29 +185,18 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             </div>
                           </div>
                         </th>
-                        <td className="px-2 py-1.5 sm:py-2">
-                          <div className="flex justify-center">
-                            <ScoreBadge
-                              size="xs"
-                              score={cs?.score ?? null}
-                              reviewCount={cs ? cs.reviewCount : undefined}
-                              category={show?.category}
-                              tier1And2Count={cs ? (cs.tier1Count ?? 0) + (cs.tier2Count ?? 0) : undefined}
-                            />
+                        <td className="px-3 py-1.5 sm:py-2">
+                          <div className="w-[5.5rem] sm:w-28">
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-lg sm:text-xl font-extrabold tabular-nums text-brand leading-none">{fmtPoints(row.points)}</span>
+                              <span className="text-[10px] text-fg-muted">pts</span>
+                            </div>
+                            <div className="mt-1 h-1.5 rounded-full bg-surface-overlay overflow-hidden" aria-hidden="true">
+                              <div className="h-full rounded-full bg-brand/80" style={{ width: `${(row.points / maxPoints) * 100}%` }} />
+                            </div>
+                            <span className="mt-0.5 block text-[10px] text-fg-muted whitespace-nowrap">on {row.count} of {tally.listCount} lists</span>
                           </div>
                         </td>
-                        {year ? (
-                          <td className="px-2 py-1.5 sm:py-2 text-center whitespace-nowrap" title={yr && catLabel ? `No. ${yr.rank} of ${yr.pool} ${catLabel} shows that opened in ${yr.year}, by Critic Score` : undefined}>
-                            {yr && catLabel ? (
-                              <>
-                                <span className="block font-bold tabular-nums text-white">{yr.rank}</span>
-                                <span className="block text-[10px] text-fg-muted">of {yr.pool} {catLabel === 'Off-Broadway' ? 'Off-Bway' : 'Bway'}</span>
-                              </>
-                            ) : (
-                              <span className="text-white/25" aria-label="Not ranked">–</span>
-                            )}
-                          </td>
-                        ) : null}
                         {lists.map(l => {
                           const named = l.id in row.ranks;
                           const rank = row.ranks[l.id];
@@ -224,9 +214,28 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             </td>
                           );
                         })}
-                        <td className="px-3 py-1.5 sm:py-2 text-right">
-                          <span className="font-bold tabular-nums text-white">{fmtPoints(row.points)}</span>
-                          <span className="block text-[11px] text-fg-muted whitespace-nowrap">{row.count} of {tally.listCount}</span>
+                        {year ? (
+                          <td className="px-2 py-1.5 sm:py-2 text-center whitespace-nowrap" title={yr && catLabel ? `No. ${yr.rank} of ${yr.pool} ${catLabel} shows that opened in ${yr.year}, by Critic Score` : undefined}>
+                            {yr && catLabel ? (
+                              <>
+                                <span className="block font-bold tabular-nums text-white">{yr.rank}</span>
+                                <span className="block text-[10px] text-fg-muted">of {yr.pool} {catLabel === 'Off-Broadway' ? 'Off-Bway' : 'Bway'}</span>
+                              </>
+                            ) : (
+                              <span className="text-white/25" aria-label="Not ranked">–</span>
+                            )}
+                          </td>
+                        ) : null}
+                        <td className="px-2 py-1.5 sm:py-2">
+                          <div className="flex justify-center">
+                            <ScoreBadge
+                              size="xs"
+                              score={cs?.score ?? null}
+                              reviewCount={cs ? cs.reviewCount : undefined}
+                              category={show?.category}
+                              tier1And2Count={cs ? (cs.tier1Count ?? 0) + (cs.tier2Count ?? 0) : undefined}
+                            />
+                          </div>
                         </td>
                       </tr>
                     );
