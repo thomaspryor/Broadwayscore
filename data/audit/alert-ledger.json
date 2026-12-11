@@ -9999,12 +9999,13 @@
       "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 12 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-10T17:01:30.958Z",
+      "lastSeen": "2026-12-11T04:41:58.400Z",
       "lastNotifiedAt": "2026-12-10T17:01:30.958Z",
       "lastSurfacedAt": "2026-12-09T14:24:38.071Z",
       "notifyCount": 67,
       "cardId": null,
-      "linearIdentifier": "BRO-5613"
+      "linearIdentifier": "BRO-5613",
+      "silentRefires": 1
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40398,22 +40399,20 @@
       "linearIdentifier": "BRO-7955"
     },
     "syndicated-critic-pairs:unexplained": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 6 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 1 show/critic pair counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
-      "incidentOpenedAt": "2026-11-09T09:57:37.244Z",
-      "lastSeen": "2026-12-08T13:24:01.260Z",
-      "lastNotifiedAt": "2026-12-08T13:24:01.260Z",
+      "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
+      "lastSeen": "2026-12-11T04:42:11.163Z",
+      "lastNotifiedAt": "2026-12-11T04:42:11.163Z",
       "lastSurfacedAt": null,
-      "notifyCount": 29,
+      "notifyCount": 30,
       "cardId": null,
-      "linearIdentifier": "BRO-7207",
-      "resolvedAt": "2026-12-09T14:25:04.450Z",
-      "resolveReason": "no unexplained same-critic outlet pairs"
+      "linearIdentifier": "BRO-9183"
     },
     "default-critic-diversity:unflagged": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
@@ -40423,7 +40422,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 24,
       "cardId": null,
-      "linearIdentifier": "BRO-9142"
+      "linearIdentifier": "BRO-9142",
+      "resolvedAt": "2026-12-11T04:43:05.110Z",
+      "resolveReason": "every multi-critic defaultCritic outlet is marked multiAuthor"
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -49528,16 +49529,15 @@
       "disposition": "auto",
       "title": "Untracked scrapingbee spend: ledger explains only 0%, 0% of billed",
       "firstSeen": "2026-11-23T11:26:03.656Z",
-      "incidentOpenedAt": "2026-11-28T10:54:46.617Z",
-      "lastSeen": "2026-11-30T03:36:51.055Z",
-      "lastNotifiedAt": "2026-11-28T10:54:46.617Z",
+      "incidentOpenedAt": "2026-12-11T04:44:52.539Z",
+      "lastSeen": "2026-12-11T04:44:52.539Z",
+      "lastNotifiedAt": "2026-12-11T04:44:52.539Z",
       "lastSurfacedAt": null,
-      "notifyCount": 2,
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-8425",
+      "linearIdentifier": "BRO-9184",
       "notifyCountAtRelease": 1,
-      "sweptTracker": "BRO-8131",
-      "silentRefires": 5
+      "sweptTracker": "BRO-8131"
     },
     "land:land/bro-8125-nyt": {
       "status": "resolved",
