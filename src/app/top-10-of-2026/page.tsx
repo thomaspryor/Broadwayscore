@@ -38,7 +38,7 @@ function getEntries() {
     reviewCount: s.criticScore?.reviewCount ?? 0,
     show: s,
   }));
-  return selectYearTopTen(rows, YEAR, (r: { show: Parameters<typeof displaysCriticScore>[0] }) => displaysCriticScore(r.show)) as Array<typeof rows[number] & { rank: number }>;
+  return selectYearTopTen(rows, YEAR, (r: { show: Parameters<typeof displaysCriticScore>[0] }) => displaysCriticScore(r.show)) as Array<typeof rows[number] & { rank: number; tied: boolean }>;
 }
 
 export const metadata: Metadata = {
@@ -123,7 +123,7 @@ export default function Top10Page() {
           <p>
             <strong className="text-gray-400">Who is eligible:</strong> Broadway productions that opened between
             January 1 and December 31, {YEAR} (the calendar year, not the Tony season), with at least {minReviews} scored
-            critic reviews so the Critic Score is shown. Revivals and new works both count. Ranked by unrounded Critic Score.
+            critic reviews so the Critic Score is shown. Revivals and new works both count. Ranked by the rounded Critic Score shown on each badge; shows with the same score share a rank, and every show tied at No. 10 is included.
           </p>
           <p>
             Scores for recent openings can still move as late reviews arrive.{' '}
