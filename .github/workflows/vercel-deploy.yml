@@ -131,6 +131,7 @@ jobs:
           GATE_SOURCE: ${{ inputs.source }}
           GATE_TRIGGER_WORKFLOW: ${{ github.event.workflow_run.name }}
           GATE_MIN_INTERVAL_MIN: ${{ vars.DEPLOY_MIN_INTERVAL_MIN }}
+          GATE_CODE_MIN_INTERVAL_MIN: ${{ vars.DEPLOY_CODE_MIN_INTERVAL_MIN }}
           # BRO-8198: staleness backstop in minutes (default 180). Kill switch:
           # set repo var DEPLOY_BACKSTOP_MIN=360 to restore the old 6h bound
           # (health-check's freshness alert bars then move to 11h/15h with it).
@@ -370,6 +371,7 @@ jobs:
           # BRO-8261: same timing knobs as the gate job, so the min-interval and
           # backstop kill switches also reach the pre-warm gate call below.
           GATE_MIN_INTERVAL_MIN: ${{ vars.DEPLOY_MIN_INTERVAL_MIN }}
+          GATE_CODE_MIN_INTERVAL_MIN: ${{ vars.DEPLOY_CODE_MIN_INTERVAL_MIN }}
           GATE_BACKSTOP_MIN: ${{ vars.DEPLOY_BACKSTOP_MIN }}
         run: |
           stop_here() {

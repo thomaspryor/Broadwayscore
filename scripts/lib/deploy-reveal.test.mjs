@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { reviewProjection, classifyReveal, resolveUrgency, classifyRange, openingIdsFrom, nytPicksChanged, isShowFile, MAX_SHOW_FILES, MAX_ANY_SHOW_FILES } = require('./deploy-reveal.js');
+const { reviewProjection, classifyReveal, resolveUrgency, classifyRange, openingIdsFrom, nytPicksChanged, codeFloorApplies, isShowFile, MAX_SHOW_FILES, MAX_ANY_SHOW_FILES } = require('./deploy-reveal.js');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const { CODE_PATHS, URGENT_SOURCES, ALWAYS_SHIP_SOURCES, isUrgent, isAlwaysShip, decide } = require('./should-deploy-gate.js');
 
@@ -346,8 +346,10 @@ test('BRO-9192: classifyReveal - a data reveal outranks a code change in the sam
   const r = classifyReveal(['src/app/page.tsx', SHOW], readOf(fx('sweeney-before'), fx('sweeney-after')), { codePaths: CODE_PATHS });
   assert.equal(r.reveal, true);
   assert.notEqual(r.reason, 'code');
-  const n = classifyReveal(['src/app/page.tsx', 'data/nyt-critics-picks.json'], () => mk('{"picks":[]}', '{"picks":["x"]}'), { codePaths: CODE_PATHS });
+  const n = classifyReveal(['src/app/page.tsx', 'data/nyt-critics-picks.json'], () => mk('{"urls":[]}', '{"urls":["x"]}'), { codePaths: CODE_PATHS });
   assert.equal(n.reveal, true);
+  assert.equal(n.reason, 'nyt-picks');
+  assert.equal(codeFloorApplies('', 1800), false);
   // fail-open reasons are never reported as code
   assert.equal(classifyReveal(['src/a.ts', SHOW], () => null, { codePaths: CODE_PATHS }).reason, 'read-error');
   // code alone still reports code

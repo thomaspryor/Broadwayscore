@@ -703,7 +703,7 @@ test('BRO-8397: the gate pins the same Vercel project id as sync-vercel-env.js',
 
 // ---- BRO-9192: code floor (112 READY prod deploys in 24h vs limit 60) ----
 const { DEFAULT_CODE_MIN_INTERVAL_MIN } = require('./should-deploy-gate.js');
-const codeBase = { ...base, minIntervalSec: 45 * 60, codeMinIntervalSec: 30 * 60, codeDiffResult: 'dirty', diffResult: 'dirty' };
+const codeBase = { ...base, minIntervalSec: 45 * 60, codeMinIntervalSec: 30 * 60, codeDiffResult: 'dirty', diffResult: 'dirty', dataDiffResult: 'clean' };
 
 test('BRO-9192: a positively-dirty code landing inside the code floor is held, not built', () => {
   for (const age of [2, 5, 17, 29]) {
@@ -735,4 +735,10 @@ test('BRO-9192 replay: the observed code-changed burst (live age 2-17m) builds n
   assert.deepEqual(built, [], 'every landing inside the 30m floor is held');
   const before = observedAges.filter((m) => decide({ ...codeBase, codeMinIntervalSec: 0, deployAgeSec: m * 60 }).proceed);
   assert.equal(before.length, observedAges.length, 'without the floor all of them build (the regression this guards)');
+});
+
+test('BRO-9192: pending core data (dirty/unknown) is never held behind a code floor', () => {
+  for (const dataDiffResult of ['dirty', 'error', null]) {
+    assert.deepEqual(decide({ ...codeBase, deployAgeSec: 5 * 60, dataDiffResult }), { proceed: true, reason: 'code-changed' }, String(dataDiffResult));
+  }
 });

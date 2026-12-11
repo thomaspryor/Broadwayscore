@@ -204,7 +204,7 @@ function classifyDataReveal(files, read, { maxShowFiles, openingIds, revealCateg
 
 /** Pure (BRO-9192): is the live deploy younger than the code floor? Unknown age or floor 0 = no. */
 function codeFloorApplies(ageSec, floorSec) {
-  return floorSec > 0 && ageSec != null && Number.isFinite(Number(ageSec)) && Number(ageSec) < floorSec;
+  return floorSec > 0 && typeof ageSec === 'number' && Number.isFinite(ageSec) && ageSec < floorSec;
 }
 
 /**

@@ -334,7 +334,8 @@ function decide({ eventName, gateDisabled, baselineSha, deployAgeSec, headSha, d
   if (minIntervalSec > 0 && deployAgeSec != null && deployAgeSec < minIntervalSec) {
     if (baselineSha !== headSha && codeDiffResult !== 'clean') {
       // BRO-9192: hold a positively-dirty code landing inside the code floor (unknown diff still ships).
-      if (codeDiffResult === 'dirty' && codeFloorApplies(deployAgeSec, codeMinIntervalSec)) return { proceed: false, reason: 'code-min-interval' };
+      // Pending core-data (dirty/unknown) is never held behind code: only a positively clean data diff may wait.
+      if (codeDiffResult === 'dirty' && dataDiffResult === 'clean' && codeFloorApplies(deployAgeSec, codeMinIntervalSec)) return { proceed: false, reason: 'code-min-interval' };
       return { proceed: true, reason: 'code-changed' };
     }
     return { proceed: false, reason: 'min-interval' };
