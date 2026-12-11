@@ -35,7 +35,7 @@ test('plan actions apply cleanly through the real executor and reverse the point
 });
 
 test('pairs a field-edit plan cannot reverse are skipped', () => {
-  assert.deepEqual(buildFlipActions('s', recsOf(mkL({ duplicateTextOf: 'nytimes--unknown.json' }), mkW()), 'B'), []);
+  assert.deepEqual(buildFlipActions('s', recsOf(mkL({ duplicateTextOf: 'other--x.json' }), mkW()), 'B'), []);
   assert.deepEqual(buildFlipActions('s', recsOf(mkL(), mkW({ url: 'https://nyt.com/b' })), 'B'), []);
   assert.deepEqual(buildFlipActions('s', [recsOf(mkL(), mkW())[1], { file: 'x--a.json', data: { criticName: 'A B' } }], 'B'), []);
 });
@@ -45,4 +45,10 @@ test('two named files sharing one Unknown winner flip only the first', () => {
   const recs = [...recsOf(mkL(), mkW()), { file: 'nytimes--other-person.json', data: L2 }];
   const files = new Set(buildFlipActions('s', recs, 'B').map((a) => a.file));
   assert.equal(files.size, 2); // one named file + the winner, not both named files
+});
+
+test('BRO-9161: http/utm url variants and a text pointer at the twin are still reversible', () => {
+  const acts = buildFlipActions('s', recsOf(mkL({ url: 'http://www.nyt.com/a?utm_source=x', duplicateTextOf: 'nytimes--unknown.json' }), mkW({ url: 'https://nyt.com/a' })), 'B');
+  assert.ok(acts.some((a) => a.field === 'duplicateTextOf' && a.newValue === null && a.oldValue === 'nytimes--unknown.json'));
+  assert.ok(acts.some((a) => a.field === 'duplicateOf' && a.file === 's/nytimes--unknown.json' && a.newValue === 'nytimes--jane-doe.json'));
 });
