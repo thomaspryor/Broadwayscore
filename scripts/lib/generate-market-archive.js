@@ -157,8 +157,13 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     if (showReviews.length >= minReviewsOf(show)) return true;
     // BRO-9209: closed Off-Off-Broadway shows short of the minimum still ship when they have a
     // review or an audience grade; the page lists them per oobListingTier (behind its pill unless scored).
-    return !!(alsoInclude && alsoInclude(show, {
-      reviewCount: showReviews.length,
+    if (!alsoInclude) return false;
+    // Count what the page will count (the scorer's reviewCount, none before the display cutoff),
+    // so a kept show is never one the page then hides as having no review.
+    const openingYear = show.openingDate ? new Date(show.openingDate).getFullYear() : 9999;
+    const scored = openingYear < SCORE_DISPLAY_YEAR_CUTOFF ? null : computeCriticScore(showReviews, categoryOf(show));
+    return !!(alsoInclude(show, {
+      reviewCount: scored ? scored.reviewCount : 0,
       hasAudienceScore: audienceFor(show).audienceCombinedScore !== null,
       offOffBroadway: !!offOffBroadwayFor(show, venueInfo, venueRooms),
     }));

@@ -200,8 +200,8 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
       else window.localStorage.removeItem(OOB_STORAGE_KEY);
     } catch { /* storage blocked */ }
     const urlParams = new URLSearchParams(window.location.search);
-    if (next) urlParams.set(OOB_PARAM, '1');
-    else urlParams.delete(OOB_PARAM);
+    // Explicit oob=0 so a shared "off" link is not overridden by the recipient's remembered choice.
+    urlParams.set(OOB_PARAM, next ? '1' : '0');
     const paramString = urlParams.toString();
     replaceLocationSearch(paramString ? `/off-broadway?${paramString}` : '/off-broadway');
   }, []);
