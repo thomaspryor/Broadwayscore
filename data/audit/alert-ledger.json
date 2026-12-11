@@ -56686,12 +56686,13 @@
       "title": "Test red on main: plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure]",
       "firstSeen": "2026-12-07T23:08:49.860Z",
       "incidentOpenedAt": "2026-12-07T23:08:49.860Z",
-      "lastSeen": "2026-12-11T05:17:27.101Z",
+      "lastSeen": "2026-12-11T05:45:00.354Z",
       "lastNotifiedAt": "2026-12-11T05:17:27.101Z",
       "lastSurfacedAt": "2026-12-11T05:17:27.101Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/scraper-email-sd-total": {
       "status": "resolved",
@@ -58632,13 +58633,13 @@
       "title": "Landing blocked: rebase red on land/bro-9163-collections",
       "firstSeen": "2026-12-11T04:26:12.294Z",
       "incidentOpenedAt": "2026-12-11T04:26:12.294Z",
-      "lastSeen": "2026-12-11T04:54:09.185Z",
+      "lastSeen": "2026-12-11T05:45:00.230Z",
       "lastNotifiedAt": "2026-12-11T04:26:12.294Z",
       "lastSurfacedAt": "2026-12-11T04:26:12.294Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "health-check:Quality: Show Score unmapped": {
       "status": "open",
