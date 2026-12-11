@@ -24,6 +24,7 @@ function slugifyTitle(title) {
 /** Normalize a title for fuzzy comparison (strip parenthetical suffixes, punctuation, etc.) */
 function normalizeTitle(title) {
   return (title || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // BRO-9165: "Am\u00e9lie" matches Show Score's "Amelie"
     .toLowerCase()
     .replace(/\s*\(broadway\)\s*/i, '')      // Strip "(Broadway)"
     .replace(/\s*\(london\)\s*/i, '')        // Strip "(London)"

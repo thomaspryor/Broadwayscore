@@ -280,6 +280,8 @@ const PLAIN_HEALTH = [
   // BRO-7040: the two rows that reached the owner under their raw check names
   // on 2026-11-05. Quality: Show Score gap is refined with show names below.
   [/^Quality: Show Score gap/, () => 'Some shows have no audience score yet'],
+  // BRO-9165: closed shows with no Show Score page mapped (Ain't Too Proud, feedback #1239).
+  [/^Quality: Show Score unmapped/, () => 'Some past shows are missing their Show Score audience reviews'],
   [/^Revenue: affiliate health/, () => 'Ticket-link click numbers look unusual'],
   // BRO-7047: the remaining visitor-classified checks that showed their raw name.
   // One specific regex per check (renderAutofixBlock dedups on this output).

@@ -1605,6 +1605,40 @@ function checkQuality() {
       };
     }),
 
+    // BRO-9165 (reader feedback #1239, Ain't Too Proud): a Show Score era NYC show with
+    // no Show Score URL at all. The check above needs a cached URL and an open show, so a
+    // closed, never-mapped show showed an audience score from 18 reviews instead of 1,046.
+    runCheck('Quality: Show Score unmapped', () => {
+      const name = 'Quality: Show Score unmapped';
+      const files = ['shows.json', 'show-score-urls.json', 'audience-buzz.json'].map((f) => path.join(DATA_DIR, f));
+      if (!files.every((f) => fs.existsSync(f))) {
+        return { name, status: 'pass', message: 'Skipped (shows, show-score-urls or audience-buzz not present)' };
+      }
+      const { findUnmappedShows, findScorelessClosedShows } = require('./lib/showscore-gap-detector');
+      let shows, urlFile, buzz;
+      try {
+        shows = readJSON(files[0])?.shows;
+        urlFile = readJSON(files[1]);
+        buzz = readJSON(files[2])?.shows;
+      } catch (parseErr) {
+        return { name, status: 'warn', message: `Could not parse data: ${parseErr.message}`, hint: 'Likely a mid-write file, should clear on the next run' };
+      }
+      const hits = findUnmappedShows(shows, urlFile?.shows, buzz, urlFile?._discoveryAttempts);
+      const scoreless = findScorelessClosedShows(shows, urlFile?.shows, buzz).length;
+      const bway = hits.filter((h) => h.category === 'broadway');
+      const ob = hits.length - bway.length;
+      if (bway.length === 0) {
+        return { name, status: 'pass', message: `Every Show Score era Broadway show has a Show Score page or score (${ob} off-Broadway still unmapped and ${scoreless} closed shows mapped but scoreless; the weekly run works through them, each retried monthly)` };
+      }
+      const ids = bway.slice(0, 5).map((h) => h.id).join(', ');
+      return {
+        name,
+        status: 'warn',
+        message: `${bway.length} Broadway show(s) from the Show Score era have no Show Score URL or score (${ids}${bway.length > 5 ? ', ...' : ''}); ${ob} off-Broadway too, and ${scoreless} closed shows mapped but scoreless`,
+        hint: 'The weekly update-show-score run tries discovery (Show Score search, then slug guesses) for a few of these each week and retries each one monthly. One still listed after a try has a page the checks refused: search show-score.com for it and add the URL to data/show-score-urls.json, then run update-show-score with show_id set.',
+      };
+    }),
+
     // Outlet stub-rate monitor (card #100): when an outlet redesigns its
     // site, its article-extractor.js pattern can silently stop matching —
     // extractArticleTextFromUrl returns 0 chars, the review saves as

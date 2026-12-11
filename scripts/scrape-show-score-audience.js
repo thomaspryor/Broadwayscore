@@ -22,6 +22,8 @@
 // renders); these SB-primary scripts used to be unmetered, so raise the default.
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
+const { findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill } = require('./lib/showscore-gap-detector');
+const { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
 const { buildNewestProductionIndex, newestSiblingOf } = require('./lib/show-score-newest-production');
 const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
 const { servesUkPageForUsShow, allowsUkShowScorePage, isUkPageForShow, pageRatingOf, storedRatingMatchesPage } = require('./lib/show-score-canonical');
@@ -156,6 +158,11 @@ const MAX_DISCOVERIES = shardMode ? 100 : 10;
 let deadUrlRediscoveriesLeft = 3;
 // Cooldown before retrying discovery for a show (7 days, disabled in shard mode)
 const DISCOVERY_COOLDOWN_MS = shardMode ? 0 : 7 * 24 * 60 * 60 * 1000;
+// BRO-9165: closed shows the plain weekly run also tries to discover (see main()).
+const closedBackfillIds = new Set();
+// Slug guesses for a backfill show after search: each miss is a paid fetch, and
+// search already covers retitled pages, so only the likeliest few are tried.
+const BACKFILL_SLUG_GUESSES = 3;
 
 function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
@@ -424,6 +431,28 @@ function isValidShowScorePage(html, url, showTitle, options = {}) {
 }
 
 /**
+ * BRO-9165: candidate page URLs from Show Score's server-rendered search page.
+ * Never throws: a failed search just leaves slug guessing to run as before.
+ */
+async function searchShowScoreCandidates(show) {
+  // Every term runs (each is one free direct fetch): a full-title hit the page
+  // checks later refuse must not hide the shorter term's right page.
+  const found = [];
+  for (const term of searchTermsForShow(show)) {
+    try {
+      const r = await fetchPage(showScoreSearchUrl(term), { directOnly: true, skipVerify: true });
+      const hits = extractSearchCandidates(r && r.content, show).filter(u => !found.includes(u));
+      if (hits.length > 0) console.log(`  Search "${term}" found: ${hits.join(', ')}`);
+      found.push(...hits);
+      if (found.length >= MAX_SEARCH_CANDIDATES) break;
+    } catch (e) {
+      if (verbose) console.log(`  Search "${term}" failed: ${e.message}`);
+    }
+  }
+  return found.slice(0, MAX_SEARCH_CANDIDATES);
+}
+
+/**
  * Discover Show Score URL for a show by trying candidate patterns
  */
 async function discoverShowScoreUrl(show) {
@@ -441,8 +470,13 @@ async function discoverShowScoreUrl(show) {
     console.log(`  Older production — looking for own page (newest uses: ${newestUrl})`);
   }
 
-  const candidates = generateCandidateUrls(show);
-  if (verbose) console.log(`  Trying ${candidates.length} URL patterns...`);
+  // BRO-9165: Show Score's own search first. It finds retitled pages slug
+  // guessing never builds (Tina -> tina-the-tina-turner-musical) and costs one
+  // free direct fetch; its hits get the same page checks below.
+  const searchCandidates = await searchShowScoreCandidates(show);
+  const slugGuesses = generateCandidateUrls(show);
+  const candidates = [...new Set([...searchCandidates, ...(closedBackfillIds.has(show.id) ? slugGuesses.slice(0, BACKFILL_SLUG_GUESSES) : slugGuesses)])];
+  if (verbose) console.log(`  Trying ${candidates.length} URL patterns (${searchCandidates.length} from search)...`);
 
   for (const url of candidates) {
     if (isProductionMismatch(urlData, show.id, url)) {
@@ -1014,6 +1048,21 @@ async function main() {
     }
   } else if (!includeAll) {
     console.log(`Processing open shows only (${shows.length}). Use --all for all shows.`);
+    // BRO-9165: the scheduled run never looked at closed shows, so a closed show
+    // that was never mapped (Ain't Too Proud, reader feedback #1239) stayed
+    // without Show Score data forever. Each plain run also tries discovery for a
+    // few unmapped closed NYC shows from the Show Score era (monthly retry).
+    // A mapped closed show whose scrape never produced a score (a failed same-run
+    // scrape after discovery) is retried through the same monthly queue.
+    // Not with --limit: a limited manual run stays that size.
+    if (!shardMode && !showLimit) {
+      const unmapped = findUnmappedShows(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {}, urlData._discoveryAttempts || {});
+      const scoreless = findScorelessClosedShows(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {});
+      for (const id of pickClosedDiscoveryBackfill([...unmapped, ...scoreless])) closedBackfillIds.add(id);
+      if (closedBackfillIds.size > 0) {
+        console.log(`Also trying ${closedBackfillIds.size} closed show(s) with no Show Score score (${unmapped.length} unmapped, ${scoreless.length} mapped but scoreless): ${[...closedBackfillIds].join(', ')}`);
+      }
+    }
   }
 
   // Shard mode: partition shows across parallel workers
@@ -1033,10 +1082,15 @@ async function main() {
   if (showLimit) {
     shows = shows.slice(0, showLimit);
   }
+  // BRO-9165: after the shard and limit steps (the backfill is skipped for both).
+  if (closedBackfillIds.size > 0) {
+    shows = shows.concat(showsData.shows.filter(s => closedBackfillIds.has(s.id) && !shows.includes(s)));
+  }
 
   // ── Phase 0: Listings-based discovery (scrapes Show Score's actual listings pages) ──
   // This is the PRIMARY discovery method. Phase A (slug guessing) is a fallback.
-  const uncachedBefore = shows.filter(s => !getCachedUrl(s.id)).length;
+  // Listings only list running shows, so the closed backfill never triggers this pass.
+  const uncachedBefore = shows.filter(s => !getCachedUrl(s.id) && !closedBackfillIds.has(s.id)).length;
   if (uncachedBefore > 0 && !shardMode) {
     // Only run listings discovery in non-shard mode (shard runs are for scoring, not discovery)
     console.log(`\n── Listings Discovery Phase: ${uncachedBefore} uncached shows ──`);
@@ -1073,11 +1127,12 @@ async function main() {
   if (uncachedShows.length > 0) {
     // Filter out shows we attempted recently
     const now = Date.now();
-    const discoveryTargets = uncachedShows.filter(s => {
+    const cooled = uncachedShows.filter(s => {
       const meta = urlData._discoveryAttempts && urlData._discoveryAttempts[s.id];
       if (!meta) return true;
       return (now - new Date(meta).getTime()) > DISCOVERY_COOLDOWN_MS;
-    }).slice(0, MAX_DISCOVERIES);
+    });
+    const discoveryTargets = discoveryTargetsWithBackfill(cooled, closedBackfillIds, MAX_DISCOVERIES);
 
     if (discoveryTargets.length > 0) {
       console.log(`\n── Discovery Phase: ${discoveryTargets.length} uncached shows (max ${MAX_DISCOVERIES}) ──\n`);
