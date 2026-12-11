@@ -20,9 +20,15 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const collection = getCollection(slug);
   if (!collection) return { title: 'Page Not Found' };
   const tally = getCollectionTally(collection);
-  const top = tally.rows[0];
-  const title = `${collection.title}: Critics' Year-End Lists, Tallied`;
-  const description = `${tally.listCount} critics' lists from ${tally.outletCount} publications, ${tally.showCount} shows.${top ? ` The most-named show: ${top.title}, on ${top.count} of ${tally.listCount} lists.` : ''}`;
+  const leaders = tally.rows.slice(0, tally.tiedAtTop);
+  const isCriticLists = collection.kind === 'critic-lists';
+  const title = isCriticLists ? `${collection.title}: Critics' Year-End Lists, Tallied` : collection.title;
+  let lead = '';
+  if (leaders.length === 1) lead = ` The most-named show: ${leaders[0].title}, on ${leaders[0].count} of ${tally.listCount} lists.`;
+  else if (leaders.length > 1 && leaders.length <= 3) lead = ` Tied for most named: ${leaders.map(r => r.title).join(', ')}, each on ${leaders[0].count} of ${tally.listCount} lists.`;
+  const description = isCriticLists
+    ? `${tally.listCount} critics' lists from ${tally.outletCount} publications, ${tally.showCount} shows.${lead}`
+    : collection.description;
   const url = `${BASE_URL}/collections/${slug}`;
   return {
     title,
@@ -62,12 +68,14 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
   const updating = isCollectionStillUpdating(collection);
   const lastAdded = collection.lists.map(l => l.addedAt).filter(Boolean).sort().pop();
 
-  const top = tally.rows[0];
+  // A clear No. 1 gets the hero; a tie for the most lists crowns nobody and
+  // the tied shows lead the grouped list instead (ship-check, BRO-9163).
+  const top = tally.tiedAtTop === 1 ? tally.rows[0] : undefined;
   const topShow = top ? showFor(top) : undefined;
 
   // Group by how many lists named the show: "Named on 4 lists", "on 3", ...
   const groups: { count: number; rows: CollectionTallyRow[] }[] = [];
-  for (const row of tally.rows.slice(1)) {
+  for (const row of tally.rows.slice(top ? 1 : 0)) {
     const g = groups.find(x => x.count === row.count);
     if (g) g.rows.push(row);
     else groups.push({ count: row.count, rows: [row] });
@@ -163,7 +171,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
           {groups.map(g => (
             <section key={g.count} className="mt-8">
               <h2 className="text-lg font-bold text-white">
-                Named on {g.count} {g.count === 1 ? 'list' : 'lists'}
+                {!top && g.count === tally.rows[0]?.count && g.rows.length > 1 ? 'Tied for most named: ' : ''}Named on {g.count} {g.count === 1 ? 'list' : 'lists'}
                 <span className="ml-2 text-sm font-normal text-fg-muted">{g.rows.length} {g.rows.length === 1 ? 'show' : 'shows'}</span>
               </h2>
               <div className="mt-3 space-y-2" role="list">
