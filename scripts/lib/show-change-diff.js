@@ -27,6 +27,87 @@ function diffClosingDate(prev, curr) {
   return null;
 }
 
+/**
+ * A closing date further out than this sends no alert (owner, 2026-12-11; the
+ * iOS "closing date announced" push has used the same 60 days since
+ * 2026-11-17). A date months away is not urgent news, so it only annoys.
+ */
+const CLOSING_ALERT_MAX_DAYS_OUT = 60;
+
+/** Days from New York's today to a YYYY-MM-DD date, or null for a malformed or impossible date. */
+function daysUntil(closingDate, now = new Date()) {
+  if (typeof closingDate !== 'string' || !YMD.test(closingDate)) return null;
+  const close = new Date(`${closingDate}T00:00:00Z`);
+  // Reject impossible dates that Date would roll over (2027-02-30 -> March 2).
+  if (Number.isNaN(close.getTime()) || close.toISOString().slice(0, 10) !== closingDate) return null;
+  // Shows close on New York dates; after ~7pm ET the UTC date is already tomorrow.
+  const nyToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(now);
+  return Math.round((close.getTime() - Date.parse(`${nyToday}T00:00:00Z`)) / 86_400_000);
+}
+
+/**
+ * True when a closing date is close enough to alert followers about: New
+ * York's today up to CLOSING_ALERT_MAX_DAYS_OUT days ahead. Past, missing or
+ * malformed dates are false.
+ * @param {string|null|undefined} closingDate YYYY-MM-DD
+ * @param {Date} [now]
+ */
+function isClosingAlertWorthy(closingDate, now = new Date(), maxDaysOut = CLOSING_ALERT_MAX_DAYS_OUT) {
+  const daysOut = daysUntil(closingDate, now);
+  return daysOut !== null && daysOut >= 0 && daysOut <= maxDaysOut;
+}
+
+/**
+ * The closing change a follower email reports: diffClosingDate, but only when
+ * the new date is within CLOSING_ALERT_MAX_DAYS_OUT days (else null).
+ */
+function closingAlertChange(prev, curr, now = new Date()) {
+  return isClosingAlertWorthy(curr, now) ? diffClosingDate(prev, curr) : null;
+}
+
+/**
+ * Defer, don't drop: when a show's closing date changed to a date still more
+ * than 60 days out, keep the previous closingDate in the baseline so the next
+ * runs keep seeing the change, and it is reported once the date comes within
+ * 60 days. Without this the far date becomes the baseline and the change is
+ * never reported at all. Returns a new state object; dates that are past or
+ * malformed are not held (they would never qualify).
+ */
+function holdDeferredClosingDates(currentState, previousState, now = new Date()) {
+  const out = { ...currentState };
+  for (const [showId, current] of Object.entries(currentState || {})) {
+    const prev = previousState && previousState[showId];
+    if (!prev || !current || prev.closingDate === current.closingDate) continue;
+    if (!diffClosingDate(prev.closingDate, current.closingDate)) continue;
+    const daysOut = daysUntil(current.closingDate, now);
+    if (daysOut === null || daysOut <= CLOSING_ALERT_MAX_DAYS_OUT) continue;
+    out[showId] = { ...current, closingDate: prev.closingDate ?? null };
+  }
+  return out;
+}
+
+const isClosingType = type => typeof type === 'string' && type.startsWith('closing-');
+
+/**
+ * Pending (queued, not yet sent) closing changes that no longer hold: the
+ * show's current date is outside the 60-day window, or differs from the date
+ * the change was about. Returns a new changes object.
+ */
+function prunePendingClosingChanges(changes, currentState, now = new Date()) {
+  const out = {};
+  for (const [showId, list] of Object.entries(changes || {})) {
+    const current = currentState && currentState[showId];
+    const date = current ? current.closingDate : null;
+    const kept = (list || []).filter(c => {
+      if (!isClosingType(c.type)) return true;
+      if (!isClosingAlertWorthy(date, now)) return false;
+      return !c.closingDate || c.closingDate === date;
+    });
+    if (kept.length) out[showId] = kept;
+  }
+  return out;
+}
+
 /** New York shows only for v1: London closing dates are often booking tranches (olt-enrichment.js). */
 function isNycCategory(category) {
   const show = { category };
@@ -90,4 +171,4 @@ function planShowEvents({ shows, existing, maxNew = MAX_NEW_EVENTS }) {
   };
 }
 
-module.exports = { diffClosingDate, isNycCategory, planShowEvents, MIN_SHOWS, MAX_NEW_EVENTS };
+module.exports = { diffClosingDate, closingAlertChange, isClosingAlertWorthy, holdDeferredClosingDates, prunePendingClosingChanges, isClosingType, CLOSING_ALERT_MAX_DAYS_OUT, isNycCategory, planShowEvents, MIN_SHOWS, MAX_NEW_EVENTS };

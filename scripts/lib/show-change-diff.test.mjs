@@ -83,3 +83,76 @@ test('planShowEvents: a truncated feed aborts instead of writing', () => {
   assert.match(r.abort, /minimum/);
   assert.deepEqual(r.events, []);
 });
+
+test('closingAlertChange: only a closing date within 60 days is news (owner 2026-12-11)', () => {
+  const { closingAlertChange, isClosingAlertWorthy, CLOSING_ALERT_MAX_DAYS_OUT } = require('./show-change-diff.js');
+  const now = new Date('2026-12-11T15:00:00Z');
+  assert.equal(CLOSING_ALERT_MAX_DAYS_OUT, 60);
+  // Announced: 3 weeks out alerts, 4 months out does not.
+  assert.equal(closingAlertChange(null, '2027-01-01', now), 'closing-announced');
+  assert.equal(closingAlertChange(null, '2027-04-11', now), null);
+  // Edges: today and exactly 60 days alert; 61 days and the past do not.
+  assert.equal(isClosingAlertWorthy('2026-12-11', now), true);
+  assert.equal(isClosingAlertWorthy('2027-02-09', now), true);
+  assert.equal(isClosingAlertWorthy('2027-02-10', now), false);
+  assert.equal(isClosingAlertWorthy('2026-12-10', now), false);
+  assert.equal(isClosingAlertWorthy(null, now), false);
+  assert.equal(isClosingAlertWorthy('soon', now), false);
+  // Moves: judged on the new date.
+  assert.equal(closingAlertChange('2027-01-04', '2027-01-25', now), 'closing-extended');
+  assert.equal(closingAlertChange('2027-01-04', '2027-06-28', now), null);
+  assert.equal(closingAlertChange('2027-06-28', '2027-01-04', now), 'closing-shortened');
+  // Unchanged or removed stays null.
+  assert.equal(closingAlertChange('2027-01-04', '2027-01-04', now), null);
+  assert.equal(closingAlertChange('2027-01-04', null, now), null);
+});
+
+test('isClosingAlertWorthy: New York day, impossible dates rejected', () => {
+  const { isClosingAlertWorthy } = require('./show-change-diff.js');
+  // 01:30 UTC Dec 12 is still Dec 11 in New York: a Dec 11 closing is today, not past.
+  assert.equal(isClosingAlertWorthy('2026-12-11', new Date('2026-12-12T01:30:00Z')), true);
+  assert.equal(isClosingAlertWorthy('2027-02-30', new Date('2026-12-11T15:00:00Z')), false);
+});
+
+test('detectChanges: a far closing date is deferred, then reported once within 60 days', () => {
+  const { detectChanges } = require('../detect-show-changes.js');
+  const { holdDeferredClosingDates } = require('./show-change-diff.js');
+  const base = { status: 'open', openingDate: '2026-01-01', reviewCount: 10, score: 80 };
+  const run = (prevState, currState, iso) => {
+    const now = new Date(iso);
+    const changes = detectChanges(currState, prevState, { now });
+    return { changes: changes.s || [], baseline: holdDeferredClosingDates(currState, prevState, now) };
+  };
+  // Dec 11: closing announced for Jun 1 (172 days out): no alert, baseline keeps "no date".
+  const r1 = run({ s: { ...base, closingDate: null } }, { s: { ...base, closingDate: '2027-06-01' } }, '2026-12-11T15:00:00Z');
+  assert.equal(r1.changes.filter(c => c.type.startsWith('closing-')).length, 0);
+  assert.equal(r1.baseline.s.closingDate, null);
+  // Apr 2 (60 days out): the deferred announcement goes out, with its date.
+  const r2 = run(r1.baseline, { s: { ...base, closingDate: '2027-06-01' } }, '2027-04-02T15:00:00Z');
+  const closing = r2.changes.filter(c => c.type.startsWith('closing-'));
+  assert.equal(closing.length, 1);
+  assert.equal(closing[0].type, 'closing-announced');
+  assert.equal(closing[0].closingDate, '2027-06-01');
+  assert.equal(r2.baseline.s.closingDate, '2027-06-01');
+  // A near date is reported at once and becomes the baseline.
+  const r3 = run({ s: { ...base, closingDate: null } }, { s: { ...base, closingDate: '2027-01-04' } }, '2026-12-11T15:00:00Z');
+  assert.equal(r3.changes[0].type, 'closing-announced');
+  assert.equal(r3.baseline.s.closingDate, '2027-01-04');
+  // A past or removed date is never held.
+  assert.equal(holdDeferredClosingDates({ s: { closingDate: '2026-01-01' } }, { s: { closingDate: null } }, new Date('2026-12-11T15:00:00Z')).s.closingDate, '2026-01-01');
+});
+
+test('prunePendingClosingChanges: queued closing news must still be current and within 60 days', () => {
+  const { prunePendingClosingChanges } = require('./show-change-diff.js');
+  const now = new Date('2026-12-11T15:00:00Z');
+  const pending = {
+    near: [{ type: 'closing-announced', closingDate: '2027-01-04' }, { type: 'new-reviews' }],
+    moved: [{ type: 'closing-announced', closingDate: '2027-01-04' }],
+    far: [{ type: 'closing-announced', message: 'Closing date announced: April 11, 2027' }],
+  };
+  const state = { near: { closingDate: '2027-01-04' }, moved: { closingDate: '2027-01-18' }, far: { closingDate: '2027-04-11' } };
+  const out = prunePendingClosingChanges(pending, state, now);
+  assert.deepEqual(out.near.map(c => c.type), ['closing-announced', 'new-reviews']);
+  assert.equal(out.moved, undefined, 'a queued change about an old date is dropped');
+  assert.equal(out.far, undefined, 'a legacy queued change for a far date is dropped');
+});

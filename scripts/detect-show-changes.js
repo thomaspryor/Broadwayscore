@@ -17,7 +17,7 @@
 
 require('./lib/cli-help').exitOnHelp(module);
 const { isStaleBaseline, stampDetectedAt } = require('./lib/follow-digest-prune');
-const { diffClosingDate } = require('./lib/show-change-diff');
+const { closingAlertChange, holdDeferredClosingDates, prunePendingClosingChanges, isClosingType } = require('./lib/show-change-diff');
 const { getShowConsensusText } = require('./lib/critic-consensus-lookup');
 const fs = require('fs');
 const path = require('path');
@@ -216,21 +216,25 @@ function detectChanges(currentState, previousState, extras) {
       });
     }
 
-    // Closing date change — split into subtypes (pure diff: scripts/lib/show-change-diff.js)
-    const closingChange = diffClosingDate(prev.closingDate, current.closingDate);
+    // Closing date change — split into subtypes (pure diff + 60-day window: scripts/lib/show-change-diff.js)
+    // Only a date within 60 days is news (owner 2026-12-11).
+    const closingChange = closingAlertChange(prev.closingDate, current.closingDate, extras?.now);
     if (closingChange === 'closing-announced') {
       showChanges.push({
         type: 'closing-announced',
+        closingDate: current.closingDate,
         message: `Closing date announced: ${formatDate(current.closingDate)}`,
       });
     } else if (closingChange === 'closing-extended') {
       showChanges.push({
         type: 'closing-extended',
+        closingDate: current.closingDate,
         message: `Run extended through ${formatDate(current.closingDate)}`,
       });
     } else if (closingChange === 'closing-shortened') {
       showChanges.push({
         type: 'closing-shortened',
+        closingDate: current.closingDate,
         message: `Closing date moved up to ${formatDate(current.closingDate)}`,
       });
     }
@@ -379,14 +383,16 @@ function main() {
   // already be "consumed," so it can never be re-queued. Same-type entries
   // still take the fresher (newly detected) version; different-type pending
   // entries are preserved alongside the new ones.
-  const changes = {};
-  for (const [showId, pendingChanges] of Object.entries(prevPendingChanges)) {
-    changes[showId] = pendingChanges;
-  }
+  // Queued closing news is re-checked against today's date (60-day window,
+  // still the show's current date) before it is carried forward.
+  const changes = prunePendingClosingChanges(prevPendingChanges, currentState);
   for (const [showId, newShowChanges] of Object.entries(newChanges)) {
     const pending = changes[showId] || [];
     const newTypes = new Set(newShowChanges.map(c => c.type));
-    const preserved = pending.filter(c => !newTypes.has(c.type));
+    // A new closing change replaces every queued closing change (announced,
+    // extended, shortened): only the latest date is news.
+    const hasNewClosing = newShowChanges.some(c => isClosingType(c.type));
+    const preserved = pending.filter(c => !newTypes.has(c.type) && !(hasNewClosing && isClosingType(c.type)));
     changes[showId] = [...preserved, ...newShowChanges];
   }
 
@@ -405,7 +411,9 @@ function main() {
   // Write digest
   const digest = {
     generatedAt: new Date().toISOString(),
-    currentState,
+    // A far-off new closing date stays out of the baseline until it is within
+    // 60 days, so it is reported then rather than never.
+    currentState: staleBaseline ? currentState : holdDeferredClosingDates(currentState, previousState),
     changes,
   };
 
