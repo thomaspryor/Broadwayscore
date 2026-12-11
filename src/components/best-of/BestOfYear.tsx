@@ -116,9 +116,7 @@ function ScoreColumn({ entry, mode, market }: { entry: Ranked; mode: 'critics' |
   );
 }
 
-function rankedBy(entry: Ranked, mode: 'critics' | 'audiences' | 'overall') {
-  if (mode === 'critics') return `Critic Score ${Math.round(entry.criticScore as number)}`;
-  if (mode === 'audiences') return `Audience score ${Math.round(entry.audienceScore as number)}`;
+function rankedBy(entry: Ranked) {
   return `Critics ${Math.round(entry.criticScore as number)}, audiences ${Math.round(entry.audienceScore as number)}`;
 }
 
@@ -145,8 +143,8 @@ function ListSection({ id, heading, blurb, entries, mode, market }: { id: string
                 {entry.isRevival !== undefined && <ProductionPill isRevival={entry.isRevival} />}
               </div>
               <p className="text-xs text-gray-400 mt-1.5 truncate">
-                {rankedBy(entry, mode)}
-                {entry.openingDate && <span className="text-fg-muted"> · Opened {formatGoldListDate(entry.openingDate)}</span>}
+                {mode === 'overall' && <span className="sm:hidden">{rankedBy(entry)}</span>}
+                {entry.openingDate && <span className={`text-fg-muted ${mode === 'overall' ? 'hidden sm:inline' : ''}`}>Opened {formatGoldListDate(entry.openingDate)}</span>}
               </p>
             </div>
             <ScoreColumn entry={entry} mode={mode} market={market} />
@@ -162,7 +160,6 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
   const { label, path } = MARKETS[market];
   const title = titleFor(market);
   const criticMin = Math.max(rules.criticMinReviews, getMarketMinReviews(market));
-  const onAll = overall.filter(o => critics.some(c => c.id === o.id) && audiences.some(a => a.id === o.id));
   const other: BestOfMarket = market === 'broadway' ? 'off-broadway' : 'broadway';
 
   const breadcrumbSchema = generateBreadcrumbSchema([
@@ -181,7 +178,7 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
     })),
     `${title}: Overall Top 5`,
   );
-  const pill = 'shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 text-[13px] sm:text-sm rounded-full bg-surface-raised text-gray-200 hover:text-brand';
+  const pill = 'shrink-0 inline-flex items-center justify-center h-8 whitespace-nowrap px-2 min-[380px]:px-3 text-[13px] sm:text-sm leading-none rounded-full bg-surface-raised text-gray-200 hover:text-brand';
 
   return (
     <div className="min-h-screen bg-surface">
@@ -191,22 +188,11 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
           ? [{ label: 'Home', href: '/' }, { label: `Best of ${YEAR}` }]
           : [{ label: 'Home', href: '/' }, { label: `Best of ${YEAR}`, href: MARKETS.broadway.path }, { label: label }]} />
 
-        <div className="mb-8">
-          <p className="text-xs sm:text-sm font-semibold uppercase tracking-wide text-brand mb-1">Broadway Scorecard &middot; {label}</p>
-          <h1 className="text-3xl sm:text-4xl leading-tight font-bold text-white mb-3 whitespace-nowrap" aria-label={title}>Best of {YEAR}</h1>
-          <p className="text-gray-300 leading-relaxed">
-            The {label} plays and musicals that opened in {YEAR}, ranked three ways: what critics loved, what audiences loved,
-            and an overall Top 5 that counts both equally.
-            {onAll.length > 0 && <> {new Intl.ListFormat('en', { type: 'conjunction' }).format(onAll.map(o => o.title))} {onAll.length === 1 ? 'is the only show on' : 'made'} all three lists.</>}
-          </p>
-          <p className="text-xs text-fg-muted mt-2">
-            Includes shows that opened through {AS_OF}. Scores update as new reviews and ratings come in.{' '}
-            {stillToOpen === 0
-              ? <>No other {label} shows open before the end of the year.</>
-              : <>{stillToOpen} more {label} {stillToOpen === 1 ? 'show opens' : 'shows open'} before the end of the year and will be considered once they open.</>}
-            {' '}See also <Link href={`/collections/best-of-${YEAR}`} className="text-brand underline underline-offset-2">critics&apos; own year-end lists, tallied</Link>.
-          </p>
-          <nav className="flex flex-nowrap gap-1.5 sm:gap-2 mt-4 text-sm overflow-x-auto">
+        <div className="mb-6">
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand mb-1">Broadway Scorecard &middot; {label}</p>
+          <h1 className="text-2xl sm:text-3xl leading-tight font-bold text-white mb-1 whitespace-nowrap" aria-label={title}>Best of {YEAR}</h1>
+          <p className="text-sm text-gray-400">The top {label} shows that opened in {YEAR}.</p>
+          <nav className="flex flex-nowrap items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 mt-3 overflow-x-auto">
             <a href="#critics" className={pill}>Critics</a>
             <a href="#audiences" className={pill}>Audiences</a>
             <a href="#overall" className={pill}>Overall</a>
@@ -214,21 +200,21 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
           </nav>
         </div>
 
-        <ListSection id="critics" heading="Critics' Top 5" blurb="Ranked by Critic Score, our weighted average of every major review." entries={critics} mode="critics" market={market} />
-        <ListSection id="audiences" heading="Audiences' Top 5" blurb="Ranked by audience score from Show Score, Mezzanine, Theatr and Broadway.com ratings." entries={audiences} mode="audiences" market={market} />
-        <ListSection id="overall" heading="Overall Top 5" blurb="Half Critic Score, half audience score. The shows critics and theatergoers agreed on." entries={overall} mode="overall" market={market} />
+        <ListSection id="critics" heading="Critics' Top 5" blurb="Ranked by Critic Score." entries={critics} mode="critics" market={market} />
+        <ListSection id="audiences" heading="Audiences' Top 5" blurb="Ranked by audience score." entries={audiences} mode="audiences" market={market} />
+        <ListSection id="overall" heading="Overall Top 5" blurb="Critic Score and audience score, weighted equally." entries={overall} mode="overall" market={market} />
 
-        <footer className="text-sm text-fg-muted border-t border-white/5 pt-6 space-y-2">
+        <footer className="text-xs text-fg-muted border-t border-white/5 pt-5 space-y-2 leading-relaxed">
           <p>
-            <strong className="text-gray-400">Who is eligible:</strong> {label} plays and musicals that opened between
-            January 1 and {AS_OF} (calendar {YEAR}, not the Tony season). Revivals and new works both count.
-            The critics list needs at least {criticMin} scored reviews; the audience list needs at least {rules.audienceMinReviews} audience ratings; the overall list needs both.
+            {label} shows that opened January 1 to {AS_OF}
+            {stillToOpen > 0 && <> ({stillToOpen} more {stillToOpen === 1 ? 'opens' : 'open'} before year end)</>}.
+            Critics list: {criticMin}+ reviews. Audience list: {rules.audienceMinReviews}+ ratings, Reddit excluded. Overall: both.
+            Ties go to the unrounded score. Scores update as reviews come in.
           </p>
           <p>
-            <strong className="text-gray-400">How it&apos;s ranked:</strong> by the exact score, so close calls are decided by the decimals behind the rounded number on each badge.
-            Reddit is left out of every audience score on this page so all shows are measured the same way.
-            Scores for recent openings can still move as late reviews and ratings arrive.{' '}
-            <Link href="/methodology" className="text-brand hover:text-brand-hover">How scores work</Link>
+            <Link href="/methodology" className="text-brand underline underline-offset-2">How scores work</Link>
+            {' '}&middot;{' '}
+            <Link href={`/collections/best-of-${YEAR}`} className="text-brand underline underline-offset-2">Critics&apos; year-end lists, tallied</Link>
           </p>
         </footer>
       </div>
