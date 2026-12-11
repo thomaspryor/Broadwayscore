@@ -45,6 +45,7 @@ const { guardRejectionWarning } = require('./lib/recoupment-production-guard');
 const { pickRecoupmentCandidates, RSS_SCOPE } = require('./lib/recoupment-scan-scope');
 const { hostGate, shouldAlertDeadFeed, deadFeedAlertOpts, untrustedClaimAlertOpts, alertLanded } = require('./lib/commercial-feed-health');
 const { runMain } = require('./lib/run-main');
+const { moneyTopicsIn, showsNamedInText, classifyMoneyArticle, buildMoneyPendingRow } = require('./lib/money-news');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 
 // ---- args ----
@@ -177,7 +178,7 @@ async function processFeed(feed, state, candidates, counters) {
     state.feeds[feed.outletId] = feedState;
     // Same shape as success so main() can read .findings (BRO-6167: a bare [] made
     // main throw before writeState, so errorCount never persisted).
-    return { findings: [], capHit: false, mostRecentGuid: null, error: e.message };
+    return { findings: [], moneyFindings: [], capHit: false, mostRecentGuid: null, error: e.message };
   }
 
   // Reset error count on success
@@ -188,6 +189,7 @@ async function processFeed(feed, state, candidates, counters) {
   log(`  ${items.length} items parsed → ${fresh.length} new+in-window`);
 
   const matched = [];
+  const htmlCache = new Map();
   for (const item of fresh) {
     const hayTitle = item.title;
     const hayDesc = item.description || '';
@@ -200,13 +202,14 @@ async function processFeed(feed, state, candidates, counters) {
     if (counters.llmCalls >= LLM_CALL_CAP) {
       log(`    🛑 LLM call cap (${LLM_CALL_CAP}) hit — deferring "${hayTitle.slice(0, 60)}"`);
       // Don't bump lastSeenGuid past this item — next run picks it up.
-      return { findings: matched, capHit: true, mostRecentGuid: items[0]?.guid };
+      return { findings: matched, moneyFindings: [], capHit: true, mostRecentGuid: items[0]?.guid };
     }
     log(`    🔎 match → ${show.slug} :: ${hayTitle.slice(0, 90)}`);
     let html;
     try {
       const fetched = await fetchPage(item.link, { timeout: 25_000 });
       html = typeof fetched === 'string' ? fetched : (fetched?.content || '');
+      htmlCache.set(item.link, html);
     } catch (e) {
       log(`      ✗ fetch failed: ${e.message}`);
       continue;
@@ -244,7 +247,80 @@ async function processFeed(feed, state, candidates, counters) {
     matched.push({ show, url: item.link, host, verdict, rssItem: item, gate });
   }
 
-  return { findings: matched, capHit: false, mostRecentGuid: items[0]?.guid };
+  // BRO-9171: every other money topic, show matched in the article BODY (no headline requirement).
+  const moneyFindings = await scanMoney(fresh, feed, candidates, counters, htmlCache);
+  return { findings: matched, moneyFindings, capHit: false, mostRecentGuid: items[0]?.guid };
+}
+
+/**
+ * Money-topic pass over one feed's fresh items (BRO-9171). An item enters when
+ * its title or description trips any money topic. The body is fetched once
+ * (reusing the recoupment pass's copy), every candidate show named in it is
+ * classified (max 2 per article), and a verdict with an exact-production fact
+ * at medium+ confidence becomes a finding. Injectable fetch and LLM for tests.
+ */
+async function scanMoney(fresh, feed, candidates, counters, htmlCache, deps = {}) {
+  const fetch = deps.fetchPage || fetchPage;
+  const classify = deps.classify || classifyMoneyArticle;
+  const out = [];
+  for (const item of fresh) {
+    const topics = moneyTopicsIn(`${item.title} ${item.description || ''}`);
+    if (topics.length === 0) continue;
+    if (counters.llmCalls >= LLM_CALL_CAP) { log(`    🛑 LLM call cap hit — money pass stops`); break; }
+    let html = htmlCache.get(item.link);
+    if (html === undefined) {
+      try {
+        const fetched = await fetch(item.link, { timeout: 25_000 });
+        html = typeof fetched === 'string' ? fetched : (fetched?.content || '');
+        htmlCache.set(item.link, html);
+      } catch (e) { log(`      ✗ money fetch failed: ${e.message}`); continue; }
+    }
+    const named = showsNamedInText(`${item.title} ${item.description || ''} ${require('./lib/recoupment-classify').extractArticleText(html)}`, candidates, { max: 2 });
+    if (named.length === 0) { log(`    skip money (no show named): ${item.title.slice(0, 80)}`); continue; }
+    for (const show of named) {
+      if (counters.llmCalls >= LLM_CALL_CAP) break;
+      counters.llmCalls++;
+      counters.perFeed[feed.outletId] = (counters.perFeed[feed.outletId] || 0) + 1;
+      const verdict = await classify(show.title, item.link, html, { show });
+      log(`    💰 ${show.slug} [${topics.join(',')}] claims=${verdict.claims.length} match=${verdict.productionMatch} conf=${verdict.confidence}`);
+      const row = buildMoneyPendingRow(verdict, { url: item.link, host: hostnameOf(item.link), headline: item.title, now: new Date().toISOString() });
+      if (row) out.push({ show, url: item.link, host: row.sourceHost, row, topics, publishedAt: item.pubDate ? item.pubDate.toISOString() : null });
+    }
+  }
+  return out;
+}
+
+/** Persist money findings: pending rows, news-hit queue entries, speed ledger. Exported for tests via deps paths. */
+function writeMoneyFindings(findings, paths = {}) {
+  const pendingPath = paths.pending || PENDING_PATH;
+  const queuePath = paths.queue || dataPath('commercial-research-queue.json', { writable: true });
+  const ledgerPath = paths.ledger || dataPath('money-news-ledger.json', { writable: true });
+  const pending = fs.existsSync(pendingPath) ? loadJSON(pendingPath) : { shows: {}, lastUpdated: null };
+  pending.shows = pending.shows || {};
+  for (const f of findings) {
+    const existing = pending.shows[f.show.slug] || {};
+    // Never change who detected an existing row (a rss-poller recoupment claim stays auto-apply eligible).
+    const merged = existing.detectedBy && existing.detectedBy !== 'money-news-watch'
+      ? { ...existing, ...Object.fromEntries(Object.entries(f.row).filter(([k]) => !['detectedBy', 'confidence', 'sourceHost'].includes(k) && existing[k] == null)) }
+      : { ...existing, ...f.row };
+    pending.shows[f.show.slug] = merged;
+  }
+  pending.lastUpdated = new Date().toISOString();
+  fs.writeFileSync(pendingPath, JSON.stringify(pending, null, 2) + '\n');
+
+  const { addToQueue } = require('./lib/commercial-queue');
+  let queue = fs.existsSync(queuePath) ? loadJSON(queuePath) : { shows: [], triggers: {} };
+  queue = addToQueue(queue, [...new Set(findings.map(f => f.show.slug))], 'news-hit');
+  fs.writeFileSync(queuePath, JSON.stringify(queue, null, 2) + '\n');
+
+  const ledger = fs.existsSync(ledgerPath) ? loadJSON(ledgerPath) : { entries: [] };
+  const seen = new Set(ledger.entries.map(e => `${e.slug}|${e.url}`));
+  const now = new Date().toISOString();
+  for (const f of findings) {
+    if (seen.has(`${f.show.slug}|${f.url}`)) continue;
+    ledger.entries.push({ slug: f.show.slug, url: f.url, host: f.host, topics: f.topics, fields: f.row.moneyClaims.map(c => c.field), sourceDate: f.row.sourceDate || (f.publishedAt || '').slice(0, 10) || null, detectedAt: now, onSiteAt: null });
+  }
+  fs.writeFileSync(ledgerPath, JSON.stringify(ledger, null, 2) + '\n');
 }
 
 // ---- main ----
@@ -278,12 +354,14 @@ async function main() {
 
   const counters = { llmCalls: 0, perFeed: {} };
   const allFindings = [];
+  const allMoney = [];
   const feedResults = {};
 
   for (const feed of feeds) {
     const result = await processFeed(feed, state, candidates, counters);
     feedResults[feed.outletId] = result;
     for (const f of result.findings) allFindings.push(f);
+    for (const f of (result.moneyFindings || [])) allMoney.push(f);
   }
 
   log(`\n========== SUMMARY ==========`);
@@ -299,7 +377,8 @@ async function main() {
   // they go to a human via one aggregate alert (BRO-6167).
   const reviewFindings = allFindings.filter(f => f.gate === 'review');
   const pendingFindings = allFindings.filter(f => f.gate !== 'review');
-  log(`Promotable findings: ${pendingFindings.length} (+${reviewFindings.length} for human review)`);
+  log(`Promotable findings: ${pendingFindings.length} (+${reviewFindings.length} for human review) | money claims: ${allMoney.length}`);
+  for (const f of allMoney) log(`  💰 ${f.show.slug}: ${f.row.moneyClaims.map(c => `${c.field}=${c.value}`).join(', ')} (${f.host}) ${f.url}`);
   for (const f of allFindings) {
     log(`  ✅ ${f.show.slug}: ${f.verdict.recoupedDate || 'date?'} (${f.host})`);
     log(`     ${f.url}`);
@@ -358,6 +437,10 @@ async function main() {
     log(`\nWrote ${written} entries to ${path.relative(process.cwd(), PENDING_PATH)}`);
   }
 
+  // Money claims (BRO-9171): never auto-applied. A pending row the daily verified pass checks against the cited
+  // page, a news-hit research trigger, and a line in the speed ledger. Written before lastSeenGuid moves.
+  if (allMoney.length > 0) writeMoneyFindings(allMoney);
+
   // Bump state per feed only if processing succeeded (no early return from cap).
   // capHit:true means we bailed mid-feed — leave lastSeenGuid alone so next run
   // retries those items.
@@ -391,7 +474,7 @@ async function main() {
 }
 
 // Export pure helpers for unit tests.
-module.exports = { processFeed, diffNewItems, matchShow, pickCandidates, RECOUP_REGEX, SIXTY_DAYS_MS, ARTICLE_DATE_MAX_AGE_MS, PER_FEED_LLM_WARN_THRESHOLD };
+module.exports = { scanMoney, writeMoneyFindings, processFeed, diffNewItems, matchShow, pickCandidates, RECOUP_REGEX, SIXTY_DAYS_MS, ARTICLE_DATE_MAX_AGE_MS, PER_FEED_LLM_WARN_THRESHOLD };
 
 if (require.main === module) {
   // BRO-4623: runMain awaits scraper cleanup() and exits explicitly; a bare
