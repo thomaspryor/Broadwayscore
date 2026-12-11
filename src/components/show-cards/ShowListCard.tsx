@@ -114,6 +114,9 @@ const ShowListCard = memo(function ShowListCard({
   const criticTier = getScoreTier(criticScore, tierMarket);
   const reviewCount = show.criticScore?.reviewCount ?? 0;
   const t1t2 = (show.criticScore?.tier1Count ?? 0) + (show.criticScore?.tier2Count ?? 0);
+  // A score below the market's review gate is "Not Yet Rated" in critics mode, so the audience
+  // view's small Critics chip must not show it either (BRO-9209).
+  const criticRated = criticScore != null && hasEnoughReviews(reviewCount, category, t1t2, scoreGateArg(show));
 
   if (scoreMode === 'audience') {
     if (show.audienceCombinedScore != null && show.status !== 'previews') {
@@ -375,7 +378,7 @@ const ShowListCard = memo(function ShowListCard({
                 >
                   {audienceGrade.grade}
                 </div>
-                {criticScore != null && (
+                {criticRated && criticScore != null && (
                   <div
                     className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-semibold tracking-tight mt-1"
                     style={{ backgroundColor: `${criticTier?.color ?? '#6b7280'}20`, color: criticTier?.color ?? '#6b7280' }}
