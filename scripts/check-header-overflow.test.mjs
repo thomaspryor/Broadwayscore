@@ -33,3 +33,16 @@ test('Sign in / My Shows label hides below md, control keeps its aria-label', ()
 test('the measured overflow probe exists', () => {
   assert.ok(existsSync(new URL('./check-header-overflow.mjs', import.meta.url)));
 });
+
+// BRO-9176: at 320px (iPhone SE) the hamburger was clipped off the right edge.
+// The fix is size choices below 360px in MarketNav; this pins them (revert = red).
+test('MarketNav shrinks logo, gap and pill below 360px so the menu fits at 320', () => {
+  const src = read('src/components/MarketNav.tsx');
+  assert.equal((src.match(/text-xs min-\[360px\]:text-base min-\[390px\]:text-lg sm:text-3xl/g) || []).length, 3, 'all 3 logo variants (Broadway, West End, Opera)');
+  assert.match(src, /gap-1 min-\[360px\]:gap-2 sm:gap-3/);
+  assert.match(src, /px-1\.5 min-\[360px\]:px-2 sm:px-2\.5/);
+});
+
+test('the measured probe covers 320 by default', () => {
+  assert.match(read('scripts/check-header-overflow.mjs'), /const WIDTHS = \[320,/);
+});

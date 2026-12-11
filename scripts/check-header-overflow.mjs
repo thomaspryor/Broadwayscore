@@ -17,7 +17,8 @@ import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { probe } from './lib/header-overflow-probe.mjs';
 
-const WIDTHS = [360, 414, 640, 768, 900, 1024, 1280, 1440];
+// 320 = iPhone SE (BRO-9176: the hamburger was clipped there, live, for a long time).
+const WIDTHS = [320, 360, 414, 640, 768, 900, 1024, 1280, 1440];
 
 function parseArgs(argv) {
   const args = { url: null, paths: ['/'], widths: WIDTHS, requireAccount: false, simulateSignedIn: false };

@@ -74,7 +74,7 @@ export default function MarketNav({ stats }: { stats: MarketStats }) {
   }, [pathname]);
 
   return (
-    <div className="flex items-center gap-2 sm:gap-3" ref={dropdownRef}>
+    <div className="flex items-center gap-1 min-[360px]:gap-2 sm:gap-3" ref={dropdownRef}>
       {/* Logo — changes per market AND per domain (operascorecard.com → Opera).
           Opera-domain swap happens client-side after hydration; SSR renders the
           Broadway default so search engines + first-paint stay consistent across
@@ -85,11 +85,11 @@ export default function MarketNav({ stats }: { stats: MarketStats }) {
           the build and route checks cover that instead. */}
       <Link href={isOpera ? '/opera' : (isWestEnd || isOffWestEnd ? '/west-end' : '/')} className="flex items-center shrink-0 group ph-no-rageclick">
         {isOpera ? (
-          <span className="text-base min-[390px]:text-lg sm:text-3xl font-extrabold text-white tracking-tight">Opera<span className="bg-gradient-to-r from-[#f0627a] to-[#c4213f] bg-clip-text text-transparent">Scorecard</span></span>
+          <span className="text-xs min-[360px]:text-base min-[390px]:text-lg sm:text-3xl font-extrabold text-white tracking-tight">Opera<span className="bg-gradient-to-r from-[#f0627a] to-[#c4213f] bg-clip-text text-transparent">Scorecard</span></span>
         ) : isWestEnd || isOffWestEnd ? (
-          <span className="text-base min-[390px]:text-lg sm:text-3xl font-extrabold text-white tracking-tight">WestEnd<span className="bg-gradient-to-r from-pink-400 to-pink-500 bg-clip-text text-transparent">Scorecard</span></span>
+          <span className="text-xs min-[360px]:text-base min-[390px]:text-lg sm:text-3xl font-extrabold text-white tracking-tight">WestEnd<span className="bg-gradient-to-r from-pink-400 to-pink-500 bg-clip-text text-transparent">Scorecard</span></span>
         ) : (
-          <span className="text-base min-[390px]:text-lg sm:text-3xl font-extrabold text-white tracking-tight">Broadway<span className="text-gradient">Scorecard</span></span>
+          <span className="text-xs min-[360px]:text-base min-[390px]:text-lg sm:text-3xl font-extrabold text-white tracking-tight">Broadway<span className="text-gradient">Scorecard</span></span>
         )}
         <span className="hidden sm:inline text-xs text-gray-400 font-normal align-super ml-0.5">™</span>
       </Link>
@@ -98,7 +98,7 @@ export default function MarketNav({ stats }: { stats: MarketStats }) {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={`
-          flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold mt-0.5 shrink-0
+          flex items-center gap-1 px-1.5 min-[360px]:px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold mt-0.5 shrink-0
           border transition-colors whitespace-nowrap
           ${isOpen
             ? 'bg-white/10 border-white/20 text-white'
