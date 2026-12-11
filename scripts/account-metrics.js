@@ -129,7 +129,7 @@ async function fetchMoneySignupTrend(now = Date.now()) {
   const since = new Date(now - 35 * 86400000).toISOString();
   const rows = [];
   for (let from = 0; from < 200000; from += 1000) {
-    const batch = await supabaseGet(`/rest/v1/money_scorecard_signups?select=created_at&created_at=gte.${encodeURIComponent(since)}&order=created_at`, { range: `${from}-${from + 999}` });
+    const batch = await supabaseGet(`/rest/v1/money_scorecard_signups?select=created_at&created_at=gte.${encodeURIComponent(since)}&order=created_at,email`, { range: `${from}-${from + 999}` });
     rows.push(...batch);
     if (batch.length < 1000) break;
   }
@@ -172,7 +172,7 @@ async function routeAlerts(alerts) {
       severity: 'error',
       disposition: 'human',
       url: DASHBOARD_URL,
-      cooldownHours: 24,
+      cooldownHours: a.cooldownHours || 24,
     });
     // These keys are not page-worthy: the router downgrades them to the
     // owner's morning digest by design (scripts/lib/page-worthy-alerts.js).
@@ -218,6 +218,7 @@ async function main() {
   }
 
   const data = m.buildDashboardData({ accounts, ph });
+  if (!SIMULATE && !moneyTrend) data.failed.push('moneySignups');
   data.alerts = firing.map(({ key, title, description }) => ({ key, title, description }));
   if (accounts) {
     fs.writeFileSync(path.join(OUT, 'account-dashboard.json'), JSON.stringify(data, null, 2) + '\n');

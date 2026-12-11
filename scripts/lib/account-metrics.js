@@ -337,9 +337,8 @@ SELECT toString(properties.reason) AS reason, count() AS n, count(DISTINCT disti
 FROM events
 WHERE event = 'one_tap_not_displayed' AND timestamp >= now() - INTERVAL 30 DAY
 GROUP BY reason ORDER BY n DESC`,
-    // Health over the last 24 h, for the alerts. No Real Users lens: the
-    // owner's own failed sign-in counts.
-    // Finished sign-ups per source: last 7 days vs the 28 days before (BRO-9174).
+    // New accounts per source (is_new_user, so returning sign-ins neither hide a
+    // broken sign-up nor fake a drop): last 7 days vs the 28 days before (BRO-9174).
     // Keyed on the path that actually finished (context on sign_in_completed), not
     // the first prompt the device saw: desktop One Tap is seen by nearly everyone,
     // so first-seen attribution would make menu/header look like they collapsed.
@@ -348,8 +347,11 @@ SELECT toString(properties.context) AS src,
   count(DISTINCT if(timestamp >= now() - INTERVAL 7 DAY, distinct_id, NULL)) AS last7,
   count(DISTINCT if(timestamp < now() - INTERVAL 7 DAY, distinct_id, NULL)) AS prior28
 FROM events
-WHERE event = 'sign_in_completed' AND timestamp >= now() - INTERVAL 35 DAY
+WHERE event = 'sign_in_completed' AND toString(properties.is_new_user) = 'true'
+  AND timestamp >= now() - INTERVAL 35 DAY
 GROUP BY src ORDER BY prior28 DESC LIMIT 500`,
+    // Health over the last 24 h, for the alerts. No Real Users lens: the
+    // owner's own failed sign-in counts.
     health: `
 SELECT
   countIf(event = 'one_tap_not_displayed' AND properties.$device_type = 'Desktop') AS one_tap_skips,
@@ -656,7 +658,10 @@ function evaluateSourceDropAlerts(rows) {
     out.push({
       key: ALERT_KEYS.signupSourceDrop + src,
       firing: big && last7 < weekly * T.sourceDropRatio,
-      resolvable: !big || last7 >= weekly * T.sourceDropClearRatio,
+      // Clear only on evidence of recovery: a baseline that ages out under the
+      // floor while the source stays at 0 is not a fix.
+      resolvable: last7 > 0 && last7 >= weekly * T.sourceDropClearRatio,
+      cooldownHours: 168, // a lasting drop reminds weekly, not in every daily digest
       title: `Sign-ups from "${label}" fell by more than half`,
       description: `${last7 === 1 ? "1 person" : `${last7} people`} finished signing up from "${label}" in the last 7 days, against an average of ${weekly.toFixed(1)} a week over the 4 weeks before. ` +
         'Check what changed there recently (a moved or removed sign-in prompt, a new condition before it shows).',

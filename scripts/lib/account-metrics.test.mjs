@@ -417,7 +417,7 @@ test('evaluateSourceDropAlerts fires when one source falls below half its own we
   const rows = [
     { src: 'watchlist_saved', last7: 3, prior28: 32 }, // real, 2026-11-14
     { src: 'show_rating_save', last7: 12, prior28: 40 },
-    { src: 'header', last7: 1, prior28: 8 },           // 2 a week: too small to alert
+    { src: 'header', last7: 2, prior28: 8 },           // 2 a week: too small to alert
   ];
   const alerts = m.evaluateSourceDropAlerts(rows);
   const byKey = (src) => alerts.find((a) => a.key === m.ALERT_KEYS.signupSourceDrop + src);
@@ -426,12 +426,17 @@ test('evaluateSourceDropAlerts fires when one source falls below half its own we
   assert.match(byKey('watchlist_saved').description, /^3 people .* 8\.0 a week/);
   assert.equal(byKey('show_rating_save').firing, false);
   assert.equal(byKey('header').firing, false, 'a source under the weekly floor never alerts');
-  assert.equal(byKey('header').resolvable, true);
+  assert.equal(byKey('header').resolvable, true, 'back at its usual level');
+  assert.equal(byKey('watchlist_saved').cooldownHours, 168, 'a lasting drop reminds weekly');
 });
 
 test('evaluateSourceDropAlerts: a removed prompt (last7 = 0) fires; it clears only well above the trigger', () => {
   const gone = m.evaluateSourceDropAlerts([{ src: 'money_scorecard_email', last7: 0, prior28: 40 }])[0];
   assert.equal(gone.firing, true);
+  assert.equal(gone.resolvable, false);
+  const agedOut = m.evaluateSourceDropAlerts([{ src: 'watchlist_saved', last7: 0, prior28: 8 }])[0];
+  assert.equal(agedOut.firing, false, 'baseline now under the floor');
+  assert.equal(agedOut.resolvable, false, 'still at zero: an aged-out baseline is not a recovery');
   assert.match(gone.title, /Profitability Scorecard email sign-up/);
   const half = m.evaluateSourceDropAlerts([{ src: 'menu', last7: 6, prior28: 40 }])[0];
   assert.equal(half.firing, false);
@@ -446,6 +451,7 @@ test('sourceTrend query keys on the path that finished, not the first prompt see
   const q = m.buildQueries().sourceTrend;
   assert.match(q, /event = 'sign_in_completed'/);
   assert.match(q, /properties\.context/);
+  assert.match(q, /is_new_user\) = 'true'/, 'new accounts only: returning sign-ins must not mask a broken sign-up');
   assert.doesNotMatch(q, /sign_in_prompt_shown/);
   assert.match(q, /LIMIT \d+/);
 });
