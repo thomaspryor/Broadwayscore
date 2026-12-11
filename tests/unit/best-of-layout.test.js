@@ -9,7 +9,7 @@ const src = fs.readFileSync(path.join(__dirname, '../../src/components/best-of/B
 test('nav pills center their text vertically', () => {
   const pill = src.match(/const pill = '([^']+)'/);
   assert.ok(pill, 'pill class constant exists');
-  for (const cls of ['inline-flex', 'items-center', 'leading-none']) assert.ok(pill[1].split(/\s+/).includes(cls), `pill has ${cls}`);
+  for (const cls of ['inline-flex', 'items-center', 'leading-none', 'h-8', 'px-2', 'min-[380px]:px-3']) assert.ok(pill[1].split(/\s+/).includes(cls), `pill has ${cls}`);
 });
 
 test('no generated editorial line about shows on all lists', () => {
@@ -24,8 +24,9 @@ test('eligibility fine print sits below the lists, not in the header', () => {
   assert.ok(asOfUse > footer, 'the cutoff date is first shown in the footer');
 });
 
-test('critics and audience cards do not repeat the badge score as text', () => {
+test('critics cards do not repeat the badge score as text', () => {
   assert.ok(!/Critic Score \$\{/.test(src), 'no "Critic Score N" text');
-  assert.ok(!/Audience score \$\{/.test(src), 'no "Audience score N" text');
-  assert.ok(/mode === 'overall' && <span className="sm:hidden">\{rankedBy\(entry\)\}/.test(src), 'score text only on overall cards, phones only');
+  assert.ok(/if \(mode === 'critics'\) return null;/.test(src), 'rankedBy returns nothing for critics cards');
+  // Audience tiles show only a letter grade, so their number stays (several shows share A+).
+  assert.ok(/Audience score \$\{/.test(src), 'audience cards keep the number behind the grade');
 });

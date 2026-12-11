@@ -116,8 +116,12 @@ function ScoreColumn({ entry, mode, market }: { entry: Ranked; mode: 'critics' |
   );
 }
 
-function rankedBy(entry: Ranked) {
-  return `Critics ${Math.round(entry.criticScore as number)}, audiences ${Math.round(entry.audienceScore as number)}`;
+function rankedBy(entry: Ranked, mode: 'critics' | 'audiences' | 'overall') {
+  // Critics cards show no text: the badge already shows the number. Audience tiles show only a
+  // letter grade, so the number explains the order. Overall badges are hidden on phones.
+  if (mode === 'critics') return null;
+  if (mode === 'audiences') return `Audience score ${Math.round(entry.audienceScore as number)}`;
+  return `Critics\u00a0${Math.round(entry.criticScore as number)} · Audience\u00a0${Math.round(entry.audienceScore as number)}`;
 }
 
 function ListSection({ id, heading, blurb, entries, mode, market }: { id: string; heading: string; blurb: string; entries: Ranked[]; mode: 'critics' | 'audiences' | 'overall'; market: BestOfMarket }) {
@@ -142,10 +146,13 @@ function ListSection({ id, heading, blurb, entries, mode, market }: { id: string
                 {entry.type && <FormatPill type={entry.type} />}
                 {entry.isRevival !== undefined && <ProductionPill isRevival={entry.isRevival} />}
               </div>
-              <p className="text-xs text-gray-400 mt-1.5 truncate">
-                {mode === 'overall' && <span className="sm:hidden">{rankedBy(entry)}</span>}
-                {entry.openingDate && <span className={`text-fg-muted ${mode === 'overall' ? 'hidden sm:inline' : ''}`}>Opened {formatGoldListDate(entry.openingDate)}</span>}
-              </p>
+              {(entry.openingDate || mode !== 'critics') && (
+                <p className={`text-xs text-gray-400 mt-1.5 ${mode === 'overall' ? '' : 'truncate'}`}>
+                  {mode === 'audiences' && <>{rankedBy(entry, mode)}{entry.openingDate && ' · '}</>}
+                  {mode === 'overall' && <span className="sm:hidden">{rankedBy(entry, mode)}</span>}
+                  {entry.openingDate && <span className={`text-fg-muted ${mode === 'overall' ? 'hidden sm:inline' : ''}`}>Opened {formatGoldListDate(entry.openingDate)}</span>}
+                </p>
+              )}
             </div>
             <ScoreColumn entry={entry} mode={mode} market={market} />
           </Link>
@@ -209,7 +216,7 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
             {label} shows that opened January 1 to {AS_OF}
             {stillToOpen > 0 && <> ({stillToOpen} more {stillToOpen === 1 ? 'opens' : 'open'} before year end)</>}.
             Critics list: {criticMin}+ reviews. Audience list: {rules.audienceMinReviews}+ ratings, Reddit excluded. Overall: both.
-            Ties go to the unrounded score. Scores update as reviews come in.
+            Ties are broken by the unrounded score, then by title. Scores update as reviews come in.
           </p>
           <p>
             <Link href="/methodology" className="text-brand underline underline-offset-2">How scores work</Link>
