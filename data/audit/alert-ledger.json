@@ -26362,12 +26362,13 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-11T21:04:29.061Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-11T21:04:29.061Z",
+      "lastSeen": "2026-12-11T23:22:51.858Z",
       "lastNotifiedAt": "2026-12-11T21:04:29.061Z",
       "lastSurfacedAt": "2026-12-11T21:04:29.061Z",
       "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -48490,7 +48491,7 @@
       "resolveReason": "absent"
     },
     "live-data-test:tests/unit/outlet-registry-live-data.test.mjs::no census host is an unresolved probable move of a registered outlet": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no census host is an unresolved probable move of a registered outlet (tests/unit/outlet-registry-live-data.test.mjs)",
       "firstSeen": "2026-11-22T01:44:47.666Z",
@@ -48501,7 +48502,9 @@
       "lastSurfacedAt": "2026-12-11T21:04:29.082Z",
       "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-11T23:22:51.878Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-7101-arm-gates": {
       "status": "resolved",
@@ -55256,12 +55259,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-11T21:04:29.037Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-11T21:04:29.037Z",
+      "lastSeen": "2026-12-11T23:22:51.835Z",
       "lastNotifiedAt": "2026-12-11T21:04:29.037Z",
       "lastSurfacedAt": "2026-12-11T21:04:29.037Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
