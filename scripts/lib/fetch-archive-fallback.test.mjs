@@ -66,7 +66,7 @@ async function withRefusingArchive(fn) {
 test('a refused snapshot read is answered through the snapshot proxy lane (own cap file)', async () => {
   await withRefusingArchive(async (dir) => {
     const asked = [];
-    const r = await FAF.archiveFetch(SNAP, { fetchViaProxy: async (u, o) => { asked.push([u, o.fallbackFrom]); return { content: '<html>Sticks and Bones review</html>', status: 200 }; } });
+    const r = await FAF.archiveFetch(SNAP, { fetchViaProxy: async (u, o) => { asked.push([u, o.fallbackFrom]); return { content: '<html>Sticks and Bones review ' + 'text '.repeat(200) + '</html>', status: 200 }; } });
     assert.equal(r.status, 200);
     assert.match(await r.text(), /Sticks and Bones/);
     assert.deepEqual(asked, [[SNAP, 'wayback-snapshot-proxy']]);
@@ -90,3 +90,18 @@ test('an exact index lookup relayed with IA\'s upstream_error auth envelope is a
   });
 });
 
+
+test('ship-check: an empty relayed index body or an IA error page snapshot stays non-evidence, never "no capture"', async () => {
+  await withRefusingArchive(async () => {
+    await assert.rejects(FAF.archiveFetch(CDXQ, { fetchViaProxy: async () => ({ content: '', status: 200 }) }), (e) => e.rateLimited === true && e.proxyTried === true);
+    await assert.rejects(FAF.archiveFetch(SNAP, { fetchViaProxy: async () => ({ content: '<html>short</html>', status: 200 }) }), (e) => e.rateLimited === true);
+    const chrome = '<html><head><title>Wayback Machine</title></head><body>' + 'x'.repeat(2000) + '</body></html>';
+    await assert.rejects(FAF.archiveFetch(SNAP, { fetchViaProxy: async () => ({ content: chrome, status: 200 }) }), (e) => e.rateLimited === true);
+    const errs = [];
+    // and through the strategy's listing: a refused + empty-relayed listing is an outage (onError), not archive_empty
+    const saved = globalThis.fetch;
+    assert.deepEqual(await FAF.listCaptureTimestamps('https://example.com/a', { onError: (e) => errs.push(e), fetchJson: async (u) => JSON.parse((await (await FAF.archiveFetch(u, { fetchViaProxy: async () => ({ content: '', status: 200 }) })).text()) || '[]') }), []);
+    assert.equal(errs.length, 1);
+    globalThis.fetch = saved;
+  });
+});

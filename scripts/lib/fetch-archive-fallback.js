@@ -62,13 +62,14 @@ const ARCHIVE_QUEUE_MAX_MS = 90000;
 // BRO-9097: a request the limiter refuses (queue too long, shared backoff, 429/503) is asked once through the capped
 // proxy lane when it is an exact index lookup or a snapshot read (the same lane gap-url-find.js uses for exact lookups).
 // Any proxy miss rethrows the ORIGINAL rate_limited error, so the caller's non-evidence meaning is unchanged.
+const WAYBACK_ERROR_PAGE_RE = /<title>\s*Wayback Machine\s*<\/title>/i;
 async function archiveFetch(u, { timeoutMs = CDX_TIMEOUT_MS, headers, fetchViaProxy = null } = {}) {
   const RL = require('./archive-rate-limiter');
   try {
     return await RL.rateLimitedFetch(u, headers ? { headers } : {}, { maxWaitMs: ARCHIVE_QUEUE_MAX_MS, timeoutMs });
   } catch (e) {
     if (!e || !e.rateLimited) throw e;
-    const index = !(process.env.NODE_TEST_CONTEXT && !process.env.ARCHIVE_PROXY_DAILY_CAP) && RL.proxyLaneApplies(u, { priority: 'high' });
+    const index = RL.proxyLaneApplies(u, { priority: 'high' });
     const snap = !index && RL.snapshotProxyApplies(u);
     if (!index && !snap) throw e;
     if (!fetchViaProxy && process.env.NODE_TEST_CONTEXT) throw e; // a unit test never pays a live proxy call
@@ -76,6 +77,9 @@ async function archiveFetch(u, { timeoutMs = CDX_TIMEOUT_MS, headers, fetchViaPr
     try {
       body = await RL.proxyIndexFetch(u, e, { host: snap ? RL.WAYBACK_SNAPSHOT_LANE : RL.WAYBACK, timeoutMs: Math.min(timeoutMs, 45000), fetchViaProxy: fetchViaProxy || ((x, o) => require('./scraper').fetchWithScrapingBee(x, o)) });
     } catch (_) { e.proxyTried = true; throw e; }
+    // Ship-check: an empty relayed body is not IA's empty answer (output=json answers "[]"), and a short body or the
+    // Wayback chrome on an id_/raw read is IA's error page: both stay the original non-evidence error, never "no capture".
+    if (!String(body).trim() || (snap && (String(body).length < 500 || WAYBACK_ERROR_PAGE_RE.test(String(body).slice(0, 4000))))) { e.proxyTried = true; throw e; }
     // An index answer relayed by the proxy can be IA's 200 "upstream_error" auth envelope: a blocked route, never rows.
     // (Snapshot bodies are never classified: a review quoting the phrase would read as blocked.)
     if (index) { const AC = require('./archive-cdx'); if (AC.classifyArchiveResponse(200, body)) throw AC.authRequiredError(u); }
