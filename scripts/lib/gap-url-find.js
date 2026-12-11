@@ -364,7 +364,19 @@ function defaultDeps() {
       const reqHeaders = AC.archiveRequestHeaders(url, headers);
       // BRO-8822: once Common Crawl's index server has refused this IP, read its index files for the rest of the process.
       const cc = AC.isCcIndexUrl(url);
-      const viaFiles = () => ccViaFiles(url, timeoutMs, { onWait, maxWaitMs });
+      const filesOnly = () => ccViaFiles(url, timeoutMs, { onWait, maxWaitMs });
+      // BRO-9097: the CC index through the proxy (its own daily cap) before the ZipNum files, which answer S3 "SlowDown"
+      // 503 to nearly every read from here. A "No Captures" 404 is the empty answer (thrown status 404); any other proxy
+      // miss falls through to the files (proxyTried: fetchIndexWithRetry never pays the proxy again for it).
+      const viaFiles = async (directErr = null) => {
+        if (!RL.ccProxyApplies(url)) return filesOnly();
+        try {
+          return await RL.proxyIndexFetch(url, directErr, { host: RL.CC_INDEX, timeoutMs: Math.min(timeoutMs, 50000), fetchViaProxy: defaultDeps.ccProxyFetch || ((u, o) => require('./scraper').fetchWithScrapingBee(u, o)) });
+        } catch (pe) {
+          if (pe.ccNoCaptures) throw pe;
+          try { return await filesOnly(); } catch (fe) { if (pe.proxyCharged) fe.proxyTried = true; throw fe; }
+        }
+      };
       if (cc && ccDirectRefused) return viaFiles();
       let r;
       // BRO-8826: every archive request (retries and confirmations included) takes a slot from the shared cross-process limiter;
@@ -372,8 +384,8 @@ function defaultDeps() {
       // index.commoncrawl.org refusals stay the BRO-8822 file-route fallback (they never reach the Wayback backoff).
       // BRO-8862: priority 'low' = the Wayback prefix lane; the drivers' exact lookups (default 'high') go first.
       try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders }, { maxWaitMs, onWait, timeoutMs, priority }); } catch (e) {
-        if (cc && (AC.isConnectRefused(e) || (e.cause && AC.isConnectRefused(e.cause)))) { ccDirectRefused = true; return viaFiles(); }
-        if (cc && (e.rateLimited || isIndexOutage(e))) return viaFiles();
+        if (cc && (AC.isConnectRefused(e) || (e.cause && AC.isConnectRefused(e.cause)))) { ccDirectRefused = true; return viaFiles(e); }
+        if (cc && (e.rateLimited || isIndexOutage(e))) return viaFiles(e);
         // BRO-8826 (2026-12-10): web.archive.org refusing this network is not fixed by waiting; a high-priority Wayback
         // index query the limiter refused is asked once through the capped proxy lane. Any proxy miss keeps the direct error.
         if (e.rateLimited && RL.proxyLaneApplies(url, { priority })) {
@@ -746,6 +758,8 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
       last = e;
       // BRO-8826: the shared limiter / backoff pausing us is pacing, not index trouble: it never touches the breaker. A wait too long for
       // this review's budget ends the query as out of time (the method stays open); a refused/reset/503 retries after the shared backoff.
+      // BRO-9097: a query the CC proxy lane already paid for (then the files failed) is not retried: a retry pays again.
+      if (e.proxyTried && !e.rateLimited && e.status !== 404) { if (probing) breaker[openKey] = now(); throw e; }
       if (e.rateLimited) {
         if (probing) breaker[openKey] = now();
         if (e.waitTooLong) { e.timeBudget = true; throw e; }

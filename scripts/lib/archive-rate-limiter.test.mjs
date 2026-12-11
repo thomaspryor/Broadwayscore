@@ -268,3 +268,38 @@ test('fetchIndexWithRetry: a proxy miss is not retried (one paid try per query);
   assert.equal(await fetchIndexWithRetry(EXACT, deps2, { method: 'WAYBACK_CDX', sleep: async () => {} }), 'ok');
   assert.equal(m, 2);
 });
+
+test('BRO-9097: CC index proxy lane: own cap, body passes, only a "No Captures" 404 is empty, other 404s/collinfo 404 are misses', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arl-cc-'));
+  try {
+    const env = { CC_PROXY_DAILY_CAP: '5', ARCHIVE_PROXY_DAILY_CAP: '0' };
+    const Q = 'https://index.commoncrawl.org/CC-MAIN-2024-10-index?url=nytimes.com/2009/*&output=json';
+    const COLL = 'https://index.commoncrawl.org/collinfo.json';
+    assert.equal(RL.ccProxyApplies(Q, { env }), true, 'CC lane on even with the Wayback lane off');
+    assert.equal(RL.ccProxyApplies(Q, { env: { CC_PROXY_DAILY_CAP: '0' } }), false);
+    assert.equal(RL.ccProxyApplies('https://web.archive.org/cdx/search/cdx?url=x', { env }), false);
+    assert.equal(RL.ccProxyApplies(Q, { env: { NODE_TEST_CONTEXT: 'child-v8' } }), false, 'off under node --test unless a test opts in');
+    assert.equal(RL.ccProxyApplies(Q, { env: {} }), true, 'on by default outside tests');
+    assert.equal(RL.proxyDailyCap({}, RL.CC_INDEX), RL.CC_PROXY_DAILY_CAP_DEFAULT);
+    assert.equal(RL.proxyDailyCap({ CC_PROXY_DAILY_CAP: '9' }), RL.PROXY_DAILY_CAP_DEFAULT, 'Wayback cap ignores the CC env');
+    const used = () => JSON.parse(readFileSync(path.join(dir, 'index.commoncrawl.org.proxy.json'), 'utf8')).used;
+    const seen = [];
+    const ok = async (u, o) => { seen.push(o); return { content: '{"url":"x"}\n' }; };
+    assert.equal(await RL.proxyIndexFetch(Q, null, { host: RL.CC_INDEX, fetchViaProxy: ok, dir, env }), '{"url":"x"}\n');
+    assert.equal(seen[0].transparentStatus, true, 'CC asks for the target status');
+    assert.equal(seen[0].fallbackFrom, 'cc-index-proxy');
+    assert.equal(used(), 1);
+    assert.equal(existsSync(path.join(dir, 'web.archive.org.proxy.json')), false, 'Wayback budget untouched');
+    const nf = (body) => async () => ({ content: '', status: 404, notFoundBody: body });
+    await assert.rejects(RL.proxyIndexFetch(Q, null, { host: RL.CC_INDEX, fetchViaProxy: nf('{"message": "No Captures found for: x"}'), dir, env }), (e) => e.status === 404 && e.ccNoCaptures === true && e.proxyCharged === true);
+    await assert.rejects(RL.proxyIndexFetch(Q, null, { host: RL.CC_INDEX, fetchViaProxy: nf('<html>Not Found</html>'), dir, env }), (e) => e.kind === 'proxy_unavailable' && e.status !== 404 && e.proxyCharged === true);
+    await assert.rejects(RL.proxyIndexFetch(COLL, null, { host: RL.CC_INDEX, fetchViaProxy: nf('No Captures found'), dir, env }), (e) => e.kind === 'proxy_unavailable' && !e.ccNoCaptures);
+    assert.equal(used(), 4);
+    await assert.rejects(RL.proxyIndexFetch(Q, null, { host: RL.CC_INDEX, fetchViaProxy: async (u, o) => { o.onSkip('sb-budget'); return null; }, dir, env }), (e) => e.kind === 'proxy_unavailable' && !e.proxyCharged);
+    assert.equal(used(), 4, 'skip refunded to the CC budget');
+    await RL.proxyIndexFetch(Q, null, { host: RL.CC_INDEX, fetchViaProxy: ok, dir, env });
+    await assert.rejects(RL.proxyIndexFetch(Q, null, { host: RL.CC_INDEX, fetchViaProxy: ok, dir, env }), (e) => /daily cap 5\/5/.test(e.message) && !e.proxyCharged);
+    // a Wayback 404 through the proxy is still a plain miss (unchanged)
+    await assert.rejects(RL.proxyIndexFetch(EXACT, null, { fetchViaProxy: nf('No Captures found'), dir, env: { ARCHIVE_PROXY_DAILY_CAP: '3' } }), (e) => e.kind === 'proxy_unavailable' && !e.ccNoCaptures);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

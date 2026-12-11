@@ -257,11 +257,23 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
 // shared backoff or a queue too long for the review) is asked once through the proxy (1 credit, no JS), under a shared
 // daily cap. The low-priority prefix lane never uses it (its 6,500-query backlog would eat the cap).
 const PROXY_DAILY_CAP_DEFAULT = 1500;
-/** The proxy lane's daily request cap (ARCHIVE_PROXY_DAILY_CAP; 0 turns the lane off). Pure. */
-function proxyDailyCap(env = process.env) {
-  const raw = env.ARCHIVE_PROXY_DAILY_CAP;
-  const n = Number(raw);
-  return raw !== undefined && raw !== '' && Number.isFinite(n) && n >= 0 ? Math.floor(n) : PROXY_DAILY_CAP_DEFAULT;
+// BRO-9097 (2026-12-11): index.commoncrawl.org refuses this Mac at connect and the ZipNum file fallback on
+// data.commoncrawl.org answers S3 "SlowDown" 503 to nearly every read, while the same index query through ScrapingBee
+// answers (collinfo 200, "No Captures" 404). Common Crawl index queries get their own lane and cap (CC_PROXY_DAILY_CAP).
+const CC_PROXY_DAILY_CAP_DEFAULT = 3000;
+/** The proxy lane's daily request cap for a host (ARCHIVE_PROXY_DAILY_CAP for Wayback, CC_PROXY_DAILY_CAP for the CC index; 0 = off). Pure. */
+function proxyDailyCap(env = process.env, host = WAYBACK) {
+  const isCc = host === CC_INDEX;
+  const raw = isCc ? env.CC_PROXY_DAILY_CAP : env.ARCHIVE_PROXY_DAILY_CAP;
+  const def = isCc ? CC_PROXY_DAILY_CAP_DEFAULT : PROXY_DAILY_CAP_DEFAULT;
+  const n0 = Number(raw);
+  return raw !== undefined && raw !== '' && Number.isFinite(n0) && n0 >= 0 ? Math.floor(n0) : def;
+}
+/** True when a Common Crawl index url (a query or collinfo.json) may go through the CC proxy lane. Pure. */
+// Under node --test the lane is off unless the test sets CC_PROXY_DAILY_CAP itself: a unit test never pays a live proxy call.
+function ccProxyApplies(url, { env = process.env } = {}) {
+  if (env.NODE_TEST_CONTEXT && (env.CC_PROXY_DAILY_CAP === undefined || env.CC_PROXY_DAILY_CAP === '')) return false;
+  return governedHost(url) === CC_INDEX && proxyDailyCap(env, CC_INDEX) > 0;
 }
 /** True when the proxy lane may carry this query: a Wayback exact index lookup (never a matchType=prefix scan), a driver's
  * high-priority call (the prefix lane runs 'low' or 'normal'), lane on. Pure. */
@@ -273,7 +285,7 @@ function proxyLaneApplies(url, { priority = 'high', env = process.env } = {}) {
 }
 /** Take one request from the lane's shared daily budget (<dir>/<host>.proxy.json {day, used}). Resolves {ok, used, cap}. */
 async function takeProxyBudget(host, { now = Date.now, dir = stateDir(), env = process.env } = {}) {
-  const cap = proxyDailyCap(env);
+  const cap = proxyDailyCap(env, host);
   if (cap <= 0) return { ok: false, used: 0, cap };
   return withState(`${host}.proxy`, (s) => {
     const day = new Date(now()).toISOString().slice(0, 10);
@@ -299,11 +311,16 @@ const PROXY_MIN_MS = 6000;
  * when the lane is capped, too little time is left, the proxy skips, errors, answers non-200 or runs past timeoutMs, so
  * the caller keeps the direct failure's meaning. A skip gives its cap slot back (no request was made).
  */
-async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 20000, now = Date.now, dir = stateDir(), env = process.env } = {}) {
+// BRO-9097: host = CC_INDEX asks a Common Crawl index url under its own cap. Only a 404 whose body says "No Captures"
+// is CC's empty answer (thrown with status 404, ccNoCaptures); any other 404 (bad collection path, collinfo, an SB-side
+// 404) is proxy_unavailable, never "no captures" (a wrong empty answer would close a review for good).
+async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 20000, now = Date.now, dir = stateDir(), env = process.env, host = WAYBACK } = {}) {
   const fail = (why) => { const e = new Error(`proxy_unavailable: ${why}; direct: ${directErr && directErr.message}`); e.kind = 'proxy_unavailable'; e.direct = directErr; return e; };
+  const charged = (why) => { const e = fail(why); e.proxyCharged = true; return e; }; // a request was made (SB bills it)
+  const isCc = host === CC_INDEX;
   if (typeof fetchViaProxy !== 'function') throw fail('no proxy');
   if (!(timeoutMs >= PROXY_MIN_MS)) throw fail(`only ${Math.round((timeoutMs || 0) / 1000)}s left`);
-  const b = await takeProxyBudget(WAYBACK, { now, dir, env }).catch(() => ({ ok: false, used: -1, cap: -1 }));
+  const b = await takeProxyBudget(host, { now, dir, env }).catch(() => ({ ok: false, used: -1, cap: -1 }));
   if (!b.ok) throw fail(`daily cap ${b.used}/${b.cap}`);
   let skipped = null;
   let timer = null;
@@ -311,13 +328,19 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
   const timedOut = new Promise((resolve) => { timer = setTimeout(() => resolve({ timedOut: true }), timeoutMs); });
   let got;
   try {
-    got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: 'wayback-index-proxy', onSkip: (w) => { skipped = w; } }), timedOut]);
+    got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: isCc ? 'cc-index-proxy' : 'wayback-index-proxy', ...(isCc ? { transparentStatus: true } : {}), onSkip: (w) => { skipped = w; } }), timedOut]);
   } catch (e) { got = null; } finally { clearTimeout(timer); }
-  if (skipped) { await releaseProxyBudget(WAYBACK, { now, dir }).catch(() => {}); throw fail(`proxy skipped (${skipped})`); }
-  if (got && got.timedOut) throw fail(`proxy slower than ${Math.round(timeoutMs / 1000)}s`);
-  if (!got || typeof got.content !== 'string' || (got.status != null && got.status !== 200)) throw fail('proxy returned nothing');
-  try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host: WAYBACK, reason: 'proxy_lane', proxyUsed: b.used, cap: b.cap, pid: process.pid }) + '\n'); } catch { /* best effort */ }
+  if (skipped) { await releaseProxyBudget(host, { now, dir }).catch(() => {}); throw fail(`proxy skipped (${skipped})`); }
+  if (got && got.timedOut) throw charged(`proxy slower than ${Math.round(timeoutMs / 1000)}s`);
+  const logUse = () => { try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host, reason: 'proxy_lane', proxyUsed: b.used, cap: b.cap, pid: process.pid }) + '\n'); } catch { /* best effort */ } };
+  if (isCc && got && got.status === 404) {
+    if (!/no captures found/i.test(String(got.notFoundBody || '')) || /collinfo\.json/.test(String(url))) throw charged('proxy 404 without "No Captures" (not an empty answer)');
+    logUse();
+    const e = new Error('HTTP 404 (No Captures, via proxy)'); e.status = 404; e.ccNoCaptures = true; e.proxyCharged = true; throw e;
+  }
+  if (!got || typeof got.content !== 'string' || (got.status != null && got.status !== 200)) throw charged('proxy returned nothing');
+  logUse();
   return got.content;
 }
 
-module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, takeProxyBudget, releaseProxyBudget, PROXY_MIN_MS, proxyIndexFetch };
+module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, CC_PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, ccProxyApplies, takeProxyBudget, releaseProxyBudget, PROXY_MIN_MS, proxyIndexFetch };

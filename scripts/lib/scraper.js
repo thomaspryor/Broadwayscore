@@ -1113,7 +1113,7 @@ async function fetchWithScrapingBee(url, options = {}) {
           if (res.statusCode === 200) {
             resolve(data);
           } else if (options.transparentStatus && res.statusCode === 404) {
-            resolve({ notFound: true });
+            resolve({ notFound: true, body: data }); // BRO-9097: the body says WHY (CC "No Captures" vs a bad collection path)
           } else {
             const err = new Error(`ScrapingBee HTTP ${res.statusCode}: ${data.slice(0, 200)}`);
             err.statusCode = res.statusCode;
@@ -1127,7 +1127,7 @@ async function fetchWithScrapingBee(url, options = {}) {
 
     sbHostCooldown.record(url, true);
     recordSbCall({ url, fn: sbMode, success: true, status: 200, credits: creditCost, fallbackFrom: options.fallbackFrom || null, elapsed_ms: Date.now() - startedAt });
-    if (response && response.notFound) return { content: '', status: 404, format: 'html', source: 'scrapingbee' };
+    if (response && response.notFound) return { content: '', status: 404, notFoundBody: String(response.body || ''), format: 'html', source: 'scrapingbee' };
     return {
       content: response,
       format: 'html',
