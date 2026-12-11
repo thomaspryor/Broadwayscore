@@ -83,3 +83,25 @@ Owner's words: these shows should be "available on the site for people to find i
 **Order.** Option C replaces A/B as the scope choice and makes broad intake (step 4) low-risk, since new shows land search-only. Sequence: build the search-only tier first (1 to 2 sessions, web + app), stamp the 47 existing shows, then steps 1 to 3 add the 12 critic-named shows (most will have 2+ reviews and land on browse), then step 4 intake tags new rows `listing: "search-only"` behind its default-off switch.
 
 **Cost.** The tier itself costs nothing to run. Intake adds poster fetching per new show; its dry run reports the monthly figure first.
+
+## Option D: page-by-page rule with an "Include Off-Off-Broadway" toggle (owner direction, 2026-12-11, supersedes C)
+
+Owner said option C was not specific enough about which pages, and gave the rule: an Off-Off-Broadway (OOB) show with a critic review or an audience score belongs on the Off-Broadway page, behind a clear visible option to include OOB; OOB shows with a critic score show by default. Surface inventory by repo-sweeper, figures from data/shows.json + reviews.json + audience-buzz.json on 2026-12-11.
+
+**Tiers (116 OOB-labelled, non-opera):** 60 with a critic score (3+ reviews, the off-broadway minimum in `min-reviews.js`); 39 with 1-2 reviews or audience grade only; 17 with neither. Only 11 are not closed.
+
+| Surface | Today (file) | After |
+|---|---|---|
+| Homepage `/` | Broadway + notable Off-Broadway only (`homepage-notability.ts:76`) | No change |
+| `/off-broadway` critics view | needs criticScore + 3 reviews (`OffBroadwayPageClient.tsx:367-376`); OOB mixed in with pill; OOB filter only in panel (`filter-ui-config.ts:~164`) | Visible "Include Off-Off-Broadway" toggle above STATUS, URL param, remembered. Off: unchanged. On: adds OOB with >=1 critic review or an audience score, cards show review count / audience grade when no score |
+| `/off-broadway` audience view | any audienceCombinedScore | OOB without a critic score moves behind the same toggle |
+| Closed archive `off-broadway-archive.json` | closed, 3+ reviews (`generate-market-archive.js:135-141`) | Also emit closed OOB with 1-2 reviews or audience score, flagged, shown only with toggle on |
+| `/browse/*` off-broadway pages (`browse-pages.ts`, `getBrowseList` data-core.ts:1478) | include OOB unfiltered | OOB only with a critic score; no toggle |
+| `/best-of-2026/off-broadway`, `/collections/*` | score / critic-pick driven | No change |
+| `/off-broadway/theater` + venue pages | include OOB venues and shows | No change |
+| Header + my-shows search (`generate-search-shows.js:59-62,125-141`) | all enabled-category shows; closed unscored as last-ranked archive tier | No change |
+| Show page | closed zero-review says awaiting (`review-expectation.ts`) | "No critic reviews" for closed shows with zero reviews 30+ days after closing |
+| iOS app (`generate-mobile-data.js:171-177`) | closed unscored excluded, so app search misses them | Add closed unscored shows to app search data; app Off-Broadway list applies the default rule; toggle in a later app update |
+| Rankings, Tony, box office, rush, lotteries, discounts, theater (Broadway) | Broadway only | No change |
+
+**Implementation shape.** One pure helper (e.g. `scripts/lib/off-off-broadway-visibility.js`, `oobListingTier(show) -> 'default' | 'toggle' | 'hidden'`) used by the page client, the archive generator, `getBrowseList` and the app feed, with a unit test requiring the real function (each tier, red/green). Steps 1-3 (12 critic-named shows by hand, unblock reject scripts, social/poller skip for no-review OOB) and optional step 4 intake are unchanged; intake rows land in whichever tier their data puts them.
