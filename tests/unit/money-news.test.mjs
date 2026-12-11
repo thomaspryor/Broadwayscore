@@ -6,6 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture');
+process.on('exit', useShowsFixture([]));
 const mn = require('../../scripts/lib/money-news');
 const { scanMoney, writeMoneyFindings } = require('../../scripts/poll-trade-press-rss');
 
