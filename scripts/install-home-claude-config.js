@@ -28,6 +28,15 @@
  *   the one-line loop in .claude/CLOUD.md, "Owner one-time setup" (it globs
  *   the checkouts under /home/user and runs this file from each).
  *
+ * Project threads (BRO-9168): a Claude Projects thread (CLAUDE_CODE_ENTRYPOINT=remote_projects,
+ * HOME=/root) reads no project settings at all, so /home/user/.claude/settings.json never fires
+ * there; only user settings ($HOME/.claude/settings.json) load. When the target is the cloud
+ * /home/user and $HOME is elsewhere, this also merges the THREAD_HOOKS below into
+ * $HOME/.claude/settings.json, each gated on that entrypoint so ordinary sessions (which get them
+ * as project settings) never run them twice. Owner decision 2026-12-11: the safety guards on in
+ * threads, the Stop chain (verify-edits.sh) and the send_later block off. The file's other
+ * content (autoMode, the setup script's stall Stop hook) is kept; ours carry THREAD_MARK.
+ *
  * Usage: node scripts/install-home-claude-config.js [--target <dir>] [--check | --uninstall] [--adopt-hookless-settings]
  *   --target defaults to the directory holding this checkout (/home/user in cloud,
  *   which is $HOME there; $HOME needs CLAUDE_CODE_REMOTE=true).
@@ -109,6 +118,113 @@ function buildSettings(repoSettings, target) {
   const spend = {};
   for (const key of SPEND_KEYS) if (repoSettings[key] !== undefined) spend[key] = repoSettings[key];
   return { settings: { [MARK_KEY]: MARK, ...spend, hooks }, wired, allow: allowOf(repoSettings) };
+}
+
+// BRO-9168: the hooks project threads run from user settings (owner's list, 2026-12-11, plus
+// infra-post-write-audit, the PostToolUse half of infra-plan-review-gate). Every PreToolUse and
+// PostToolUse hook in .claude/settings.json is in exactly one of these two lists (test-enforced),
+// so a new hook is a deliberate on/off call, never silently on in threads.
+const THREAD_HOOKS = [
+  'worktree-enforce.sh', 'pre-push-visual-gate.sh', 'pre-push-review-gate.sh', 'pre-push-land-preflight.sh',
+  'pr-write-guard.sh', 'block-resend-broadcasts.sh', 'bulk-dispatch-loop-guard.sh', 'github-main-guard.sh',
+  'infra-plan-review-gate.sh', 'infra-post-write-audit.sh',
+];
+const THREAD_OFF = {
+  'block-prompting-remote-tools.sh': 'owner 2026-12-11: threads schedule their own check-ins with send_later',
+  'check-skill-redaction.sh': 'not in the owner list',
+  'pre-merge-review-gate.sh': 'not in the owner list (threads never merge PRs)',
+  'land-cancel-guard.sh': 'not in the owner list',
+  'allow-linear-writes.sh': 'a permission auto-allow, not a guard',
+  'enterworktree-guard.sh': 'not in the owner list',
+};
+const THREAD_EVENTS = ['PreToolUse', 'PostToolUse'];
+const THREAD_GATE = '[ "$CLAUDE_CODE_ENTRYPOINT" = remote_projects ] || exit 0; ';
+const THREAD_MARK = ' # bsc-thread-hooks (install-home-claude-config.js, BRO-9168)';
+const isThreadHook = (h) => !!h && typeof h.command === 'string' && h.command.endsWith(THREAD_MARK);
+
+// The thread hook groups: same matchers, timeouts and runner command as the /home/user wiring.
+function buildThreadHooks(repoSettings, target) {
+  const out = {};
+  for (const event of THREAD_EVENTS) {
+    for (const group of (repoSettings.hooks || {})[event] || []) {
+      const hooks = [];
+      for (const h of group.hooks || []) {
+        const m = HOOK_RE.exec(h.command || '');
+        if (h.type !== 'command' || !m || !THREAD_HOOKS.includes(m[1])) continue;
+        hooks.push({ ...h, command: THREAD_GATE + hookCommand(target, m[1]) + THREAD_MARK });
+      }
+      if (hooks.length) (out[event] = out[event] || []).push({ ...group, hooks });
+    }
+  }
+  return out;
+}
+
+// Thread wiring applies only to the cloud layout: target /home/user (BSC_CLOUD_HOME in tests),
+// on Linux, with $HOME somewhere else. A Mac run, a --target elsewhere or a worktree run never
+// touches the real ~/.claude/settings.json.
+function threadSettingsPath(target) {
+  const real = (x) => { try { return fs.realpathSync(x); } catch { return path.resolve(x); } };
+  const cloudHome = process.env.BSC_CLOUD_HOME || '/home/user';
+  if (process.platform !== 'linux' || path.resolve(target) !== path.resolve(cloudHome)) return null;
+  if (real(os.homedir()) === real(target)) return null;
+  return path.join(os.homedir(), '.claude', 'settings.json');
+}
+
+// The merged user settings, or { skip: reason } when the file is not safe to touch.
+function mergeThreadHooks(text, threadHooks, remove = false) {
+  let cur = {};
+  if (text !== null) {
+    try { cur = JSON.parse(text); } catch { return { skip: 'is not valid JSON; left alone' }; }
+    if (!cur || typeof cur !== 'object' || Array.isArray(cur)) return { skip: 'is not a JSON object; left alone' };
+  }
+  if (cur.hooks !== undefined && (!cur.hooks || typeof cur.hooks !== 'object' || Array.isArray(cur.hooks))) return { skip: 'has a hooks value that is not an object; left alone' };
+  const hooks = { ...(cur.hooks || {}) };
+  for (const [event, groups] of Object.entries(hooks)) {
+    if (!Array.isArray(groups)) return { skip: `has hooks.${event} that is not a list; left alone` };
+    const kept = [];
+    for (const g of groups) {
+      if (!g || !Array.isArray(g.hooks) || !g.hooks.some(isThreadHook)) { kept.push(g); continue; }
+      const rest = g.hooks.filter((h) => !isThreadHook(h));
+      if (rest.length) kept.push({ ...g, hooks: rest });
+    }
+    if (kept.length) hooks[event] = kept; else delete hooks[event];
+  }
+  if (!remove) for (const [event, groups] of Object.entries(threadHooks)) hooks[event] = [...(hooks[event] || []), ...groups];
+  const next = { ...cur };
+  if (Object.keys(hooks).length) next.hooks = hooks; else delete next.hooks;
+  return { settings: next };
+}
+
+function readText(p) {
+  try { return fs.readFileSync(p, 'utf8'); } catch { return null; }
+}
+
+// Install (or remove) the thread hooks. Never throws: the /home/user install's result stands alone.
+// Returns a list of messages; drift entries start with DRIFT when check is set.
+function syncThreadHooks(target, { check = false, remove = false } = {}) {
+  const p = threadSettingsPath(target);
+  if (!p) return [];
+  try {
+    const repoSettings = readJson(path.join(REPO_ROOT, '.claude', 'settings.json'));
+    if (!repoSettings) return [`WARN: cannot read .claude/settings.json; ${p} not updated`];
+    const threadHooks = buildThreadHooks(repoSettings, target);
+    const text = readText(p);
+    const r = mergeThreadHooks(text, threadHooks, remove);
+    if (r.skip) return [check ? `DRIFT: ${p} ${r.skip}` : `WARN: ${p} ${r.skip}`];
+    const next = JSON.stringify(r.settings, null, 2) + '\n';
+    if (check) return next === text ? [] : [`DRIFT: ${p} thread hooks missing or out of date`];
+    if (next === text || (text === null && remove)) return [];
+    JSON.parse(next); // never write what will not parse back
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    if (readText(p) !== text) return [`WARN: ${p} changed while merging; run again`];
+    const tmp = `${p}.tmp-${process.pid}`;
+    fs.writeFileSync(tmp, next);
+    fs.renameSync(tmp, p);
+    const n = Object.values(threadHooks).flat().reduce((a, g) => a + g.hooks.length, 0);
+    return [remove ? `removed thread hooks from ${p}` : `wired ${n} thread hooks into ${p}`];
+  } catch (e) {
+    return [`WARN: thread hooks not updated: ${e.message}`];
+  }
 }
 
 function readJson(p) {
@@ -252,11 +368,13 @@ function main(argv) {
   const p = plan(target, argv.includes('--adopt-hookless-settings'));
   if (argv.includes('--uninstall')) {
     uninstall(p);
+    syncThreadHooks(target, { remove: true }).forEach((x) => console.log(`[home-claude-config] ${x}`));
     console.log(`[home-claude-config] removed what this script installed under ${target}/.claude`);
     return 0;
   }
   if (argv.includes('--check')) {
-    const d = [...refusals(target, p).filter((x) => !/is \$HOME|is this checkout/.test(x)), ...drift(p)];
+    const d = [...refusals(target, p).filter((x) => !/is \$HOME|is this checkout/.test(x)), ...drift(p),
+      ...syncThreadHooks(target, { check: true }).map((x) => x.replace(/^DRIFT: /, ''))];
     if (d.length) { d.forEach((x) => console.log(`[home-claude-config] DRIFT: ${x}`)); return 1; }
     console.log(`[home-claude-config] OK: ${p.wired.length} hooks wired, ${p.links.map((l) => l.name).join(' + ')} linked under ${target}/.claude`);
     return 0;
@@ -264,6 +382,7 @@ function main(argv) {
   const r = refusals(target, p);
   if (r.length) { r.forEach((x) => console.error(`[home-claude-config] REFUSED: ${x}`)); return 2; }
   install(target, p);
+  syncThreadHooks(target).forEach((x) => console.log(`[home-claude-config] ${x}`));
   console.log(`[home-claude-config] wired ${p.wired.length} hooks and linked ${p.links.map((l) => l.name).join(' + ')} under ${target}/.claude`);
   return 0;
 }
@@ -275,4 +394,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildSettings, hookCommand, plan, refusals, drift, MARK, MARK_KEY };
+module.exports = { buildSettings, hookCommand, plan, refusals, drift, MARK, MARK_KEY, buildThreadHooks, mergeThreadHooks, syncThreadHooks, THREAD_HOOKS, THREAD_OFF, THREAD_MARK };
