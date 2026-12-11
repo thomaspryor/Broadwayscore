@@ -12,6 +12,7 @@ const { spawnSync } = require('child_process');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 const { buildResearchPrompt, parseResearchOutput, buildResearchRow } = require('./lib/money-research');
 const { runMain } = require('./lib/run-main');
+require('./lib/cli-help').exitOnHelp(module);
 
 const arg = (k) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
 const flag = (k) => process.argv.includes(`--${k}`);

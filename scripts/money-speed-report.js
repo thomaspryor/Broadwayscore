@@ -9,6 +9,7 @@ const path = require('path');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 const { evaluate, ALERT_HOURS } = require('./lib/money-speed');
 const { runMain } = require('./lib/run-main');
+require('./lib/cli-help').exitOnHelp(module);
 
 function dataPath(f, writable) {
   const local = path.join(__dirname, '..', 'data', f);
