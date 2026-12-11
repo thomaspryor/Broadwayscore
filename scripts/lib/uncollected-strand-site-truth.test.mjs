@@ -40,17 +40,25 @@ test('text on disk but nothing on site is surfaced (advisory), not hidden by usa
   assert.equal(assessShow(show, files, { nowMs }).diskNotOnSite, false);
 });
 
-test('loadSiteReviewCounts: missing, truncated or garbage file returns null (unknown is never zero)', () => {
+test('loadSiteReviewCounts: missing, truncated or garbage file returns null (unknown is never zero)', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-truth-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const garbage = path.join(dir, 'garbage.json');
+  fs.writeFileSync(garbage, '{not json');
+  assert.equal(loadSiteReviewCounts(garbage), null);
+  const nulls = path.join(dir, 'nulls.json');
+  fs.writeFileSync(nulls, JSON.stringify({ reviews: Array.from({ length: 1500 }, () => null) }));
+  assert.equal(loadSiteReviewCounts(nulls), null);
   assert.equal(loadSiteReviewCounts(path.join(dir, 'nope.json')), null);
   const small = path.join(dir, 'small.json');
   fs.writeFileSync(small, JSON.stringify({ reviews: [{ showId: 'a' }] }));
   assert.equal(loadSiteReviewCounts(small), null);
   const big = path.join(dir, 'big.json');
-  fs.writeFileSync(big, JSON.stringify({ reviews: Array.from({ length: 1200 }, (_, i) => ({ showId: i < 1100 ? 'a' : 'b' })) }));
+  fs.writeFileSync(big, JSON.stringify({ reviews: [...Array.from({ length: 1200 }, (_, i) => ({ showId: i < 1100 ? 'a' : 'b', assignedScore: 80 })), { showId: 'c' }] }));
   const m = loadSiteReviewCounts(big);
   assert.equal(m.get('a'), 1100);
   assert.equal(m.get('b'), 100);
+  assert.equal(m.get('c'), undefined, 'unscored row is not rendered, so not on site');
 });
 
 test('class guard: the audit script feeds assessShow the site count', () => {

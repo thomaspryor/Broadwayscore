@@ -91,6 +91,9 @@ async function main() {
   const nowMs = Date.now();
   // BRO-9180: "on site" = reviews.json, not files on disk. null => disk-only rule.
   const siteCounts = loadSiteReviewCounts(path.join('data', 'reviews.json'));
+  if (!siteCounts) {
+    console.error('WARN: data/reviews.json missing/unusable; site-truth check OFF, falling back to the disk-only blackout rule (BRO-9180)');
+  }
 
   const findings = [];
   const agedStubs = [];

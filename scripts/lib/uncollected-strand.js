@@ -384,9 +384,16 @@ function loadSiteReviewCounts(reviewsJsonPath) {
   try {
     const raw = JSON.parse(require('fs').readFileSync(reviewsJsonPath, 'utf8'));
     const rows = Array.isArray(raw) ? raw : raw.reviews;
-    if (!Array.isArray(rows) || rows.length < 1000) return null; // truncated/stub file: do not trust
+    if (!Array.isArray(rows)) return null;
+    // Only rows the site can render count: reviews without a numeric assignedScore are excluded by the engine.
     const m = new Map();
-    for (const r of rows) if (r && r.showId) m.set(r.showId, (m.get(r.showId) || 0) + 1);
+    let valid = 0;
+    for (const r of rows) {
+      if (!r || typeof r !== 'object' || !r.showId || !Number.isFinite(r.assignedScore)) continue;
+      valid++;
+      m.set(r.showId, (m.get(r.showId) || 0) + 1);
+    }
+    if (valid < 1000) return null; // truncated/stub/corrupt snapshot: unknown is never zero
     return m;
   } catch {
     return null;
