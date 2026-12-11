@@ -16,7 +16,6 @@ import { filterNonCriticalErrors } from './helpers/console-errors';
 
 const SHOW_SLUG = 'hamilton-2015'; // Stable, long-running show for testing
 const SECOND_SHOW_SLUG = 'wicked-2003';
-const THIRD_SHOW_SLUG = 'chicago-1996';
 
 test.describe('My Shows Page (Unauthenticated)', () => {
   test('shows sign-in prompt when not authenticated', async ({ page }) => {
@@ -111,10 +110,10 @@ test.describe('Sign-In Modal', () => {
 });
 
 test.describe('Show Page Rating Section', () => {
-  // Save first, ask on the 3rd save (BRO-4616, BRO-6917 part 2): saves 1 and 2
-  // only show a quiet toast; the 3rd opens the sign-in sheet; closing it keeps
-  // the save. Within the cooldown a later save does not ask again.
-  test('Want to See saves for a signed-out visitor, asks to sign in on the 3rd save', async ({ page }) => {
+  // Save first, then ask (BRO-4616; back to the first save, BRO-9174): the
+  // first save opens the sign-in sheet; closing it keeps the save. Within the
+  // cooldown a later save does not ask again.
+  test('Want to See saves for a signed-out visitor, asks to sign in on the first save', async ({ page }) => {
     await page.goto(`/show/${SHOW_SLUG}`);
     await page.waitForLoadState('networkidle');
 
@@ -123,22 +122,19 @@ test.describe('Show Page Rating Section', () => {
       return;
     }
     const onList = page.getByRole('button', { name: /on your list/i });
-    for (const slug of [SHOW_SLUG, SECOND_SHOW_SLUG]) {
-      await page.goto(`/show/${slug}`);
-      await page.waitForLoadState('networkidle');
-      await page.getByRole('button', { name: /want to see/i }).first().click();
-      await expect(onList.first()).toBeVisible({ timeout: 5000 });
-      await expect(signInDialog(page)).toBeHidden();
-    }
-
-    await page.goto(`/show/${THIRD_SHOW_SLUG}`);
-    await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: /want to see/i }).first().click();
     await expect(signInDialog(page)).toBeVisible({ timeout: 5000 });
     await expect(signInDialog(page).getByText('Keep your list with a free account')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(signInDialog(page)).toBeHidden({ timeout: 3000 });
     await expect(onList.first()).toBeVisible({ timeout: 5000 });
+
+    // A second save inside the cooldown only shows the quiet toast.
+    await page.goto(`/show/${SECOND_SHOW_SLUG}`);
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: /want to see/i }).first().click();
+    await expect(onList.first()).toBeVisible({ timeout: 5000 });
+    await expect(signInDialog(page)).toBeHidden();
   });
 
   test('Rate it opens the editor and Save asks a signed-out visitor to sign in', async ({ page }) => {

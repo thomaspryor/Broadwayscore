@@ -122,6 +122,10 @@ const SOURCE_LABELS = {
   diary: 'Diary',
   delete_account_reauth: 'Re-sign-in to delete account',
   app: 'iPhone app',
+  watchlist_saved: 'Saving to the watchlist',
+  watchlist_toast: 'Watchlist saved note',
+  predict_the_score: 'Predict the Score',
+  money_scorecard_email: 'Profitability Scorecard email sign-up',
   unknown: 'Unknown',
 };
 
@@ -148,6 +152,13 @@ const THRESHOLDS = {
   // an account that stays never-signed-in until the code is typed. A few a day
   // are people who gave up; this many in 24 hours is a script asking for codes.
   unfinishedEmailCodes: 25,
+  // One sign-up source falling off (BRO-9174): the Nov 4 watchlist change cut
+  // that source from ~9 sign-ups a week to ~1 and nothing noticed, because
+  // One Tap growth kept the total up. Compare each source's last 7 days with
+  // its own weekly average over the 4 weeks before. Small sources are noise.
+  sourceDropMinWeekly: 4,   // baseline sign-ups/week a source needs before it can alert
+  sourceDropRatio: 0.5,     // fire when the last 7 days fall below half the baseline
+  sourceDropClearRatio: 0.75, // clear only once back above three quarters (no flapping)
   unfinishedEmailCodesClear: 10, // resolve only well below the trigger, so 3-hourly runs do not flap
   // Google One Tap (BRO-7936): the site sees about a dozen desktop One Tap
   // attempts a day. The first floor (20 devices) never fired during the real
@@ -164,6 +175,7 @@ const ALERT_KEYS = {
   signInCheckBlind: 'ugc:signin-check-blind:', // + provider; digest: the daily check could not tell
   emailCodeFlood: 'ugc:email-code-flood',
   oneTapOrigin: 'ugc:one-tap-unregistered-origin',
+  signupSourceDrop: 'ugc:signup-source-drop:', // + source (BRO-9174)
 };
 
 // Email-code sign-in went live on this day (BRO-6575). Older email accounts
@@ -327,6 +339,17 @@ WHERE event = 'one_tap_not_displayed' AND timestamp >= now() - INTERVAL 30 DAY
 GROUP BY reason ORDER BY n DESC`,
     // Health over the last 24 h, for the alerts. No Real Users lens: the
     // owner's own failed sign-in counts.
+    // Finished sign-ups per source: last 7 days vs the 28 days before (BRO-9174).
+    // Keyed on the path that actually finished (context on sign_in_completed), not
+    // the first prompt the device saw: desktop One Tap is seen by nearly everyone,
+    // so first-seen attribution would make menu/header look like they collapsed.
+    sourceTrend: `
+SELECT toString(properties.context) AS src,
+  count(DISTINCT if(timestamp >= now() - INTERVAL 7 DAY, distinct_id, NULL)) AS last7,
+  count(DISTINCT if(timestamp < now() - INTERVAL 7 DAY, distinct_id, NULL)) AS prior28
+FROM events
+WHERE event = 'sign_in_completed' AND timestamp >= now() - INTERVAL 35 DAY
+GROUP BY src ORDER BY prior28 DESC LIMIT 500`,
     health: `
 SELECT
   countIf(event = 'one_tap_not_displayed' AND properties.$device_type = 'Desktop') AS one_tap_skips,
@@ -613,6 +636,35 @@ function evaluateAlerts(health) {
   ];
 }
 
+/**
+ * One alert per sign-up source whose last 7 days fell below half its own weekly
+ * average over the 28 days before (BRO-9174). rows = sourceTrend query rows; null
+ * (query failed) = no alerts either way. A source that disappears entirely (prompt
+ * removed) shows up as last7 = 0 and fires; it clears once its old baseline ages out.
+ */
+function evaluateSourceDropAlerts(rows) {
+  if (!rows) return [];
+  const T = THRESHOLDS;
+  const out = [];
+  for (const r of rows) {
+    const src = r.src == null || r.src === '' ? null : String(r.src);
+    if (!src) continue;
+    const last7 = num(r.last7);
+    const weekly = num(r.prior28) / 4;
+    const label = SOURCE_LABELS[src] || src;
+    const big = weekly >= T.sourceDropMinWeekly;
+    out.push({
+      key: ALERT_KEYS.signupSourceDrop + src,
+      firing: big && last7 < weekly * T.sourceDropRatio,
+      resolvable: !big || last7 >= weekly * T.sourceDropClearRatio,
+      title: `Sign-ups from "${label}" fell by more than half`,
+      description: `${last7 === 1 ? "1 person" : `${last7} people`} finished signing up from "${label}" in the last 7 days, against an average of ${weekly.toFixed(1)} a week over the 4 weeks before. ` +
+        'Check what changed there recently (a moved or removed sign-in prompt, a new condition before it shows).',
+    });
+  }
+  return out;
+}
+
 /** The JSON /admin/accounts reads (pushed to the private repo, never this public one). */
 function buildDashboardData({ now = Date.now(), accounts, ph }) {
   const phOk = (k) => ph && ph[k] != null;
@@ -700,6 +752,7 @@ module.exports = {
   WELCOME_STEPS,
   mergeDaily,
   evaluateAlerts,
+  evaluateSourceDropAlerts,
   buildDashboardData,
   weeklySummaryLines,
   deviceGroup,

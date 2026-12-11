@@ -123,6 +123,21 @@ async function collectAccounts() {
   return m.summarizeAccounts(users, { ratings, watchlist, lists, seen });
 }
 
+// Profitability Scorecard email sign-ups live in their own table, not in PostHog's
+// sign-in events, so the source-drop check reads them here (BRO-9174). Counts only.
+async function fetchMoneySignupTrend(now = Date.now()) {
+  const since = new Date(now - 35 * 86400000).toISOString();
+  const rows = [];
+  for (let from = 0; from < 200000; from += 1000) {
+    const batch = await supabaseGet(`/rest/v1/money_scorecard_signups?select=created_at&created_at=gte.${encodeURIComponent(since)}&order=created_at`, { range: `${from}-${from + 999}` });
+    rows.push(...batch);
+    if (batch.length < 1000) break;
+  }
+  const cut = now - 7 * 86400000;
+  const last7 = rows.filter((r) => Date.parse(r.created_at) >= cut).length;
+  return { src: 'money_scorecard_email', last7, prior28: rows.length - last7 };
+}
+
 async function collectPostHog() {
   const { phQueryFull } = require('./lib/posthog-query');
   const out = {};
@@ -187,6 +202,13 @@ async function main() {
   // Bot flood on email sign-in codes (BRO-6644): read from the account list, so it runs even when PostHog fails.
   const emailAlert = m.evaluateEmailCodeAlert(accounts && accounts.emailCodes);
   if (emailAlert) alerts.push(emailAlert);
+  // A single sign-up source falling off while the total holds up (BRO-9174).
+  let moneyTrend = null;
+  if (!SIMULATE) {
+    try { moneyTrend = await fetchMoneySignupTrend(); } catch (e) { console.error(`[account-metrics] money sign-up trend failed: ${e.message}`); }
+  }
+  alerts.push(...m.evaluateSourceDropAlerts(ph.sourceTrend || null));
+  alerts.push(...m.evaluateSourceDropAlerts(moneyTrend ? [moneyTrend] : null));
   const firing = alerts.filter((a) => a.firing);
   if (SIMULATE) {
     console.log(`SIMULATION (${SIMULATE}): nothing is sent.`);
