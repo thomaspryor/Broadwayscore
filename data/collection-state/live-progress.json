@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-11T12:20:23.124Z",
-  "processed": 35,
-  "failed": 3,
-  "successRate": "92.1%",
+  "updatedAt": "2026-12-11T12:52:41.228Z",
+  "processed": 148,
+  "failed": 68,
+  "successRate": "68.5%",
   "tierBreakdown": {
-    "playwright": 31,
+    "playwright": 115,
     "amp": 0,
     "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 6,
+    "scrapingdog": 10,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 3
+    "brightdata": 3,
+    "archiveToday": 9,
+    "archive": 20
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 3,
   "recentActivity": [
     {
       "t": "2026-12-11T11:48:10.457Z",
@@ -32,6 +32,17 @@
       "event": "bb-session",
       "session": "89fa0173",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-11T12:52:04.095Z",
+      "event": "bb-session",
+      "session": "fba2002f",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-11T12:52:04.552Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
     }
   ]
 }
