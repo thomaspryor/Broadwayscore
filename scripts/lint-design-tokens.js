@@ -60,6 +60,15 @@ const RULES = [
     pattern: /\b(bg|text|border|ring|from|to|via|fill|stroke|divide|outline|shadow|decoration|placeholder)-\[#[0-9a-fA-F]{3,8}\]/g,
     fix: 'Use a design token, a score-buckets.ts color, or a src/config/branding.ts value instead of a hardcoded hex.',
   },
+  {
+    id: 'clamped-link',
+    // On phones globals.css gives every <a> a 44px minimum height. A link that is itself
+    // line-clamped keeps its text at the top of that box, so a one-line title sits high in
+    // its row (owner screenshot of /collections/best-of-2026, 2026-12-11). Put line-clamp on
+    // an inner <span>, and center it (flex items-center) or use tap-compact on the link.
+    pattern: /<(?:Link|a)\b[^>]*\bclassName=[^>]*\bline-clamp-\d/g,
+    fix: 'Move line-clamp-N to an inner <span>; give the link "flex items-center" (keeps the 44px tap area) or "tap-compact relative block".',
+  },
 ];
 
 // Files that define the palette itself.
