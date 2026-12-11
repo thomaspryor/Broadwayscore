@@ -1194,8 +1194,16 @@
         {
           "at": "2026-12-02T07:16:12.722Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-11T12:48:42.754Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-11T12:48:42.754Z",
+        "note": "auto (BRO-7312): 3 targeted searches of cititour for its-a-wonderful-life-a-live-radio-play-2026 found no review (2026-11-27, 2026-12-02, 2026-12-11)"
+      }
     },
     "its-a-wonderful-life-a-live-radio-play-2026::nypost": {
       "showId": "its-a-wonderful-life-a-live-radio-play-2026",
@@ -1210,8 +1218,16 @@
         {
           "at": "2026-12-03T11:56:44.122Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-11T12:48:42.754Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-11T12:48:42.754Z",
+        "note": "auto (BRO-7312): 3 targeted searches of nypost for its-a-wonderful-life-a-live-radio-play-2026 found no review (2026-11-27, 2026-12-03, 2026-12-11)"
+      }
     },
     "its-a-wonderful-life-a-live-radio-play-2026::theatrely": {
       "showId": "its-a-wonderful-life-a-live-radio-play-2026",
@@ -1226,8 +1242,16 @@
         {
           "at": "2026-12-03T11:56:44.122Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-11T12:48:42.754Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-11T12:48:42.754Z",
+        "note": "auto (BRO-7312): 3 targeted searches of theatrely for its-a-wonderful-life-a-live-radio-play-2026 found no review (2026-11-27, 2026-12-03, 2026-12-11)"
+      }
     },
     "its-a-wonderful-life-a-live-radio-play-2026::variety": {
       "showId": "its-a-wonderful-life-a-live-radio-play-2026",
@@ -1242,8 +1266,16 @@
         {
           "at": "2026-12-03T11:56:44.122Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-11T12:48:42.754Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-11T12:48:42.754Z",
+        "note": "auto (BRO-7312): 3 targeted searches of variety for its-a-wonderful-life-a-live-radio-play-2026 found no review (2026-11-27, 2026-12-03, 2026-12-11)"
+      }
     },
     "a-christmas-carol-west-end-2026::thestage": {
       "showId": "a-christmas-carol-west-end-2026",
@@ -1258,8 +1290,16 @@
         {
           "at": "2026-12-04T18:18:02.791Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-11T12:48:58.205Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-11T12:48:58.205Z",
+        "note": "auto (BRO-7312): 3 targeted searches of thestage for a-christmas-carol-west-end-2026 found no review (2026-11-28, 2026-12-04, 2026-12-11)"
+      }
     },
     "a-christmas-carol-west-end-2026::timeout-london": {
       "showId": "a-christmas-carol-west-end-2026",
@@ -1274,8 +1314,16 @@
         {
           "at": "2026-12-04T18:18:02.791Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-11T12:48:58.205Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-11T12:48:58.205Z",
+        "note": "auto (BRO-7312): 3 targeted searches of timeout-london for a-christmas-carol-west-end-2026 found no review (2026-11-28, 2026-12-04, 2026-12-11)"
+      }
     },
     "adriana-mater-english-national-opera-west-end-2026::timeout-london": {
       "showId": "adriana-mater-english-national-opera-west-end-2026",
@@ -1322,6 +1370,10 @@
         {
           "at": "2026-12-06T18:09:55.357Z",
           "outcome": "existing_file"
+        },
+        {
+          "at": "2026-12-11T12:48:15.552Z",
+          "outcome": "existing_file"
         }
       ]
     },
@@ -1349,18 +1401,12 @@
           "collectorOutcome": "rejected",
           "reason": "no-publish-date",
           "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2"
-        }
-      ]
-    },
-    "inter-alia-2026::theater-scene": {
-      "showId": "inter-alia-2026",
-      "outletId": "theater-scene",
-      "openingDate": "2026-12-01",
-      "firstSeenMissingAt": "2026-12-05T13:08:55.681Z",
-      "attempts": [
+        },
         {
-          "at": "2026-12-05T13:09:27.533Z",
-          "outcome": "no_evidence"
+          "at": "2026-12-11T12:48:48.868Z",
+          "outcome": "rejected",
+          "reason": "onMerge-aborted",
+          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2"
         }
       ]
     },
@@ -1373,6 +1419,10 @@
         {
           "at": "2026-12-05T13:09:27.533Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-11T12:49:05.836Z",
+          "outcome": "no_evidence"
         }
       ]
     },
@@ -1384,6 +1434,10 @@
       "attempts": [
         {
           "at": "2026-12-05T13:09:27.533Z",
+          "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-11T12:49:05.836Z",
           "outcome": "no_evidence"
         }
       ]
@@ -1403,7 +1457,52 @@
           "outcome": "no_evidence"
         }
       ]
+    },
+    "the-dead-1904-off-broadway-2026::theatermania": {
+      "showId": "the-dead-1904-off-broadway-2026",
+      "outletId": "theatermania",
+      "openingDate": "2026-12-01",
+      "firstSeenMissingAt": "2026-12-11T12:48:09.838Z",
+      "attempts": [
+        {
+          "at": "2026-12-11T12:48:15.317Z",
+          "outcome": "no_evidence"
+        }
+      ]
+    },
+    "galileo-2026::talkinbroadway": {
+      "showId": "galileo-2026",
+      "outletId": "talkinbroadway",
+      "openingDate": "2026-12-06",
+      "firstSeenMissingAt": "2026-12-11T12:48:09.838Z",
+      "attempts": [
+        {
+          "at": "2026-12-11T12:49:12.448Z",
+          "outcome": "no_evidence"
+        }
+      ]
+    },
+    "galileo-2026::theater-scene": {
+      "showId": "galileo-2026",
+      "outletId": "theater-scene",
+      "openingDate": "2026-12-06",
+      "firstSeenMissingAt": "2026-12-11T12:48:09.838Z",
+      "attempts": []
+    },
+    "galileo-2026::timeout": {
+      "showId": "galileo-2026",
+      "outletId": "timeout",
+      "openingDate": "2026-12-06",
+      "firstSeenMissingAt": "2026-12-11T12:48:09.838Z",
+      "attempts": []
+    },
+    "maria-stuarda-off-broadway-2026::theatermania": {
+      "showId": "maria-stuarda-off-broadway-2026",
+      "outletId": "theatermania",
+      "openingDate": "2026-12-06",
+      "firstSeenMissingAt": "2026-12-11T12:48:09.838Z",
+      "attempts": []
     }
   },
-  "lastSyncAt": "2026-12-07T23:11:26.629Z"
+  "lastSyncAt": "2026-12-11T12:48:09.838Z"
 }
