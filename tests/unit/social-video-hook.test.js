@@ -2,12 +2,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const HP = require('../../scripts/video-proto/hook-plan');
 const HR = require('../../scripts/video-proto/hook-render');
 const { checkFraming } = require('../../scripts/video-proto/script-rules');
 const { synth } = require('../../scripts/video-proto/audio');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 
 const H = {
   score: 87, label: 'Critical Gold', rc: 34, grade: 'A-', counts: { rave: 21, positive: 12, mixed: 1, negative: 0 },
@@ -107,8 +107,8 @@ test('placement keeps the scene and captions inside each app safe area', () => {
   }
 });
 
-test('sfxGain softens only the effects; 1 is the old mix', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-'));
+test('sfxGain softens only the effects; 1 is the old mix', (t) => {
+  const dir = makeTmpDir(t, 'sfx-');
   const ev = Array.from({ length: 10 }, (_, i) => ({ t: 0.2 + i * 0.1, k: 'tick', p: i / 10 }));
   const rms = f => { const b = fs.readFileSync(f).subarray(44); let s = 0; for (let i = 0; i < b.length; i += 2) s += b.readInt16LE(i) ** 2; return Math.sqrt(s / (b.length / 2)); };
   synth(ev, 2.5, path.join(dir, 'a.wav'), 'sfx');
