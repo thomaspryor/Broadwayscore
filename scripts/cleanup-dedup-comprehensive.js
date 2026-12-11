@@ -13,6 +13,7 @@
  */
 
 const fs = require('fs');
+const { preferNamedKeeper } = require('./lib/duplicate-keeper');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const path = require('path');
 const { normalizeUrl } = require('./lib/review-normalization');
@@ -344,6 +345,9 @@ function cleanupSameShowUrlDupes() {
         if (!OUTLET_ALIAS_MAP[outlet]) s += 50;
         return { ...e, score: s, outlet, critic };
       }).sort((a,b) => b.score - a.score);
+      // BRO-9161: a named critic's file keeps the URL over an --unknown sibling, whatever the length/score ranking says.
+      const ranked = preferNamedKeeper(scored);
+      scored.splice(0, scored.length, ...ranked);
       const best = scored[0];
       const bestCritic = (best.data.criticName || '').toLowerCase().trim();
       for (const dupe of scored.slice(1)) {

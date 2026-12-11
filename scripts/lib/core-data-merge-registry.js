@@ -496,6 +496,14 @@ const CORE_DATA_MERGE_REGISTRY = [
     verifiedBy: '2026-10-16 (BRO-4861): sole writer scripts/audit-coverage-holes.js --counts, invoked only by data-health-check.yml\'s "Coverage holes on current shows" step and committed by its "Commit digest + coverage snapshots (apiFallbackSafe)" step (BRO-8806: the audit now runs before the health check; the later provider-spend step still stages it as a no-op safety net). Counts only (no file names or text), regenerated each run — nothing to union.',
   },
   {
+    file: 'audit/duplicate-unknown-keeper-baseline.json',
+    surface: 'public-repo',
+    status: 'single-writer',
+    apiFallbackSafe: true,
+    concurrencyGroup: 'data-health-check',
+    verifiedBy: '2026-12-11 (BRO-9161): sole writer scripts/lib/duplicate-unknown-keeper-report.js --baseline, invoked only by data-health-check.yml\'s "Unknown-keeper duplicate pairs (rise alert)" step and committed by its "Commit digest + coverage snapshots (apiFallbackSafe)" step. Counts only (flippable, total, date), no review text; regenerated when the count falls, nothing to union.',
+  },
+  {
     file: 'audit/abandoned-review-rescue.json',
     surface: 'public-repo',
     status: 'single-writer',

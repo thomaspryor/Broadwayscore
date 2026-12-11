@@ -13,6 +13,7 @@
  */
 
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
+const { preferNamedKeeper } = require('./lib/duplicate-keeper');
 const fs = require('fs');
 const path = require('path');
 const { normalizeOutlet, normalizeCritic, mergeReviews } = require('./lib/review-normalization');
@@ -328,6 +329,7 @@ function pass4_sameShowDedup(reviews) {
 
       // Sort by priority (winner first)
       group.sort(compareReviewPriority);
+      group.splice(0, group.length, ...preferNamedKeeper(group)); // BRO-9161
       const winner = group[0];
 
       const winnerCritic = (winner.data.criticName || '').toLowerCase().trim();
@@ -389,6 +391,7 @@ function pass4_sameShowDedup(reviews) {
       if (group.length < 2) continue;
 
       group.sort(compareReviewPriority);
+      group.splice(0, group.length, ...preferNamedKeeper(group)); // BRO-9161
       const winner = group[0];
 
       for (let i = 1; i < group.length; i++) {

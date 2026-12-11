@@ -92,6 +92,31 @@ function main(argv) {
     console.log(JSON.stringify(acts));
     return 0;
   }
+  // BRO-9161: advisory rise alert. FLIPPABLE = a named file the heal could safely promote; a rise over the stored
+  // baseline means a writer is creating new Unknown-keeper pairs again. Exit 1 on a rise (workflow is continue-on-error).
+  const baselineArg = argv.find((a) => a.startsWith('--baseline='));
+  if (baselineArg) {
+    if (only) { console.error('ERROR: --baseline cannot be combined with --show (a one-show count is not the corpus count)'); return 1; }
+    const flippable = all.filter((r) => r.veto === 'FLIPPABLE').length;
+    const file = baselineArg.slice(11);
+    let base = null;
+    try {
+      base = JSON.parse(fs.readFileSync(file, 'utf8')).flippable;
+      if (!Number.isFinite(base)) { console.error(`ERROR: baseline ${file} has no numeric flippable; fix or delete it`); return 1; }
+    } catch (e) {
+      if (!e || e.code !== 'ENOENT') { console.error(`ERROR: cannot read baseline ${file}: ${e && e.message}`); return 1; }
+    }
+    const out = { flippable, total: all.length, at: new Date().toISOString() };
+    console.log(`unknown-keeper FLIPPABLE ${flippable} (baseline ${base == null ? 'none' : base}), total ${all.length}`);
+    const rose = base != null && flippable > base;
+    if (rose) {
+      const msg = `Unknown-keeper pairs rose: ${flippable} fixable now vs baseline ${base}. A writer is crowning outlet--unknown files again (BRO-9161). List: node scripts/lib/duplicate-unknown-keeper-report.js`;
+      console.log(`::warning::${msg}`);
+      if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- WARNING: ${msg}\n`); } catch { /* summary is best effort */ } }
+    }
+    if (base == null || flippable < base || argv.includes('--update-baseline')) fs.writeFileSync(file, JSON.stringify({ ...out }, null, 2) + '\n');
+    return rose ? 1 : 0;
+  }
   const json = argv.includes('--json');
   const info = json ? console.error : console.log; // keep stdout a pure JSON document under --json
   const tally = {};

@@ -501,6 +501,15 @@ jobs:
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
         run: node scripts/audit-coverage-holes.js --recent-days=14 --alert --counts=data/audit/coverage-holes.json
 
+      # BRO-9161: same-URL pairs where the site shows the outlet--unknown file while a named critic's file is
+      # the loser. Advisory first (CLAUDE.md rule 19): exits 1 only when the fixable count rises above the
+      # committed baseline (data/audit/duplicate-unknown-keeper-baseline.json); continue-on-error keeps the job green.
+      - name: Unknown-keeper duplicate pairs (rise alert)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node scripts/lib/duplicate-unknown-keeper-report.js --baseline=data/audit/duplicate-unknown-keeper-baseline.json
+
       # BRO-8449: included reviews whose url names another place (tour or regional) with no fresh
       # "another production" verdict. Advisory first (CLAUDE.md rule 19): --strict is red on any unjudged
       # file, continue-on-error keeps the job green until the weekly re-verify has cleared the backlog.
@@ -676,6 +685,7 @@ jobs:
           git add data/audit/star-band-drift.json 2>/dev/null || true
           # BRO-8806: the other --counts= audits also run before the health check now; stage their counts here.
           git add data/audit/coverage-holes.json 2>/dev/null || true
+          git add data/audit/duplicate-unknown-keeper-baseline.json 2>/dev/null || true
           git add data/audit/url-place-included.json 2>/dev/null || true
           git add data/audit/early-publish-dates.json 2>/dev/null || true
           if git diff --staged --quiet; then
