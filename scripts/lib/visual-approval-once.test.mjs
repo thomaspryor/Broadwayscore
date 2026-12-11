@@ -7,13 +7,13 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { createRequire } from 'node:module';
-import { mkdtempSync, writeFileSync, utimesSync, mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync, utimesSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { classifyOwnerReply, classifyOwnerReplyTier } from './owner-reply-classifier.mjs';
 import { queryApprovalOf, findShotAfterUiEdit } from './transcript-scan.mjs';
 import { OWNER_YES, GRAY_YES } from './owner-reply-fixtures.mjs';
+const { makeTmpDir } = createRequire(import.meta.url)('./tmpdir-for-tests.js');
 
 const require = createRequire(import.meta.url);
 const D = require('./visual-design-diff.js');
@@ -97,8 +97,8 @@ test('A: the card message approves through the lowered bound', () => {
   assert.equal(queryApprovalOf(events, HASH, { after: VERDICT_AFTER, shot }).approved, true);
 });
 
-test('A: the CLI wires --ui-files/--cwd (file mtime after the shots refuses, before accepts)', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'bro9220-'));
+test('A: the CLI wires --ui-files/--cwd (file mtime after the shots refuses, before accepts)', (t) => {
+  const dir = makeTmpDir(t, 'bro9220-');
   mkdirSync(join(dir, 'src'));
   const ui = join(dir, 'src/x.tsx'); writeFileSync(ui, 'x');
   const line = (o) => JSON.stringify(o);
@@ -169,8 +169,8 @@ test('B: a tail that critiques the change is never swallowed by the leading yes'
   }
 });
 
-test('A: a deleted UI file (no mtime) does not disable the shot bound', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'bro9220b-'));
+test('A: a deleted UI file (no mtime) does not disable the shot bound', (t) => {
+  const dir = makeTmpDir(t, 'bro9220b-');
   mkdirSync(join(dir, 'src'));
   const ui = join(dir, 'src/x.tsx'); writeFileSync(ui, 'x'); utimesSync(ui, new Date(T(5)), new Date(T(5)));
   const tr = join(dir, 't.jsonl');
