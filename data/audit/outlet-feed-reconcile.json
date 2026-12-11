@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T06:46:08.371Z",
+  "generatedAt": "2026-12-11T08:12:34.303Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -122,15 +122,11 @@
       "reason": "no data/review-texts directory for this show"
     }
   ],
-  "feedsChecked": 98,
+  "feedsChecked": 99,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "theater-pizzazz",
-      "error": "HTTP 503 for https://theaterpizzazz.com/feed/"
+      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
     },
     {
       "outletId": "cote-notices",
@@ -149,7 +145,7 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1130,
+  "itemsScanned": 1144,
   "matchedGaps": 1,
   "possibleGaps": 5,
   "gaps": [

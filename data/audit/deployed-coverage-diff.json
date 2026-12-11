@@ -1,67 +1,13 @@
 {
-  "generatedAt": "2026-12-11T06:45:49.704Z",
+  "generatedAt": "2026-12-11T08:12:22.912Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 380,
-  "clean": 377,
-  "defective": 3,
-  "byType": {
-    "score-drift": 2,
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "the-little-mermaid-regional-2026",
-      "title": "The Little Mermaid",
-      "openingDate": "2026-12-10",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: thestage"
-        }
-      ],
-      "missingFromProd": [
-        "thestage"
-      ],
-      "localCount": 1,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-11T06:45:45.880Z"
-    },
-    {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "openingDate": "2026-12-09",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 60.58 vs local 62.94 (Δ2.36)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 11,
-      "deployedCount": 12,
-      "firstDefectAt": "2026-12-11T06:45:45.880Z"
-    },
-    {
-      "showId": "saigon-off-broadway-2026",
-      "title": "Saigon",
-      "openingDate": "2026-12-07",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 85.09 vs local 84.21 (Δ0.88)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 5,
-      "deployedCount": 6,
-      "firstDefectAt": "2026-12-11T06:45:45.880Z"
-    }
-  ],
+  "clean": 380,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
