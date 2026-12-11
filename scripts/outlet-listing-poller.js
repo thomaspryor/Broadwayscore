@@ -104,6 +104,7 @@ const {
   latestReviewDateByOutlet,
   isFeedStale,
   bulkTouchedLastmod, undateItems, feedMatchCandidates, // BRO-7470
+  slugNamesOtherHouse, // BRO-9179
 } = require('./lib/outlet-listing-helpers');
 
 // ---------------------------------------------------------------------------
@@ -227,7 +228,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-9179: LBO's news sitemap lists every article with a lastmod (~5k URLs, ~1MB). Only individual byline
   // reviews are taken ("<show>-<venue>-review" or "review-<show>-<venue>"); review-round-up pages quote other
   // outlets and stay with scrape-london-box-office-roundups.js. Exported for the class guard.
-  'london-box-office': { strategy: 'sitemap', urlTemplate: () => 'https://www.londonboxoffice.co.uk/news-sitemap.xml', urlFilter: LBO_INDIVIDUAL_REVIEW_URL_FILTER },
+  'london-box-office': { strategy: 'sitemap', urlTemplate: () => 'https://www.londonboxoffice.co.uk/news-sitemap.xml', urlFilter: LBO_INDIVIDUAL_REVIEW_URL_FILTER, slugNamesVenue: true },
   vulture:             { strategy: 'sitemap', urlTemplate: year => `https://www.vulture.com/sitemaps/sitemap-${year}.xml`, urlFilter: /theater-review|-reviewed\.|broadway[^/]*review/i },
 
   // Listing-page HTML strategies (known-good review index URLs)
@@ -1571,7 +1572,13 @@ async function main() {
       // BRO-8640: an item naming one production's house belongs to that production only.
       // The shows it drops stay out of the page-confirm and venue-headline paths below too.
       const titleMatched = preferNamedMarket(findMatchingShows(headline, urlSlug, showPool, description, { publishDate }), headline, urlSlug);
-      const venueKept = preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate });
+      // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
+      const slugOtherHouse = (show) => {
+        if (!outletCfg.slugNamesVenue || !slugNamesOtherHouse(show, urlSlug, allShows)) return false;
+        console.log(`  [venue-veto] ${show.id}: slug names another house, item dropped: ${urlSlug.slice(0, 100)}`);
+        return true;
+      };
+      const venueKept = preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate }).filter((s) => !slugOtherHouse(s));
       const venueDropped = new Set(titleMatched.filter((s) => !venueKept.includes(s)).map((s) => s.id));
       let feedMatched = venueKept.filter(censusOk);
       // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
@@ -1608,7 +1615,7 @@ async function main() {
       const candidates = [
         ...feedMatchCandidates(feedMatched, { confirmAll, publishDate }), // undated → page date must be in the run (BRO-7470)
         ...findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed }),
-      ].filter(c => censusOk(c.show) && !venueDropped.has(c.show.id))
+      ].filter(c => censusOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show))
         .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
         .filter(c => !alreadyFiled(c.show.id, outletId, url) && !isRejectedCached(url, c.show.id)
           && !(!censusDry && isUnconfirmedCached(unconfirmedCache, url, c.show.id)));

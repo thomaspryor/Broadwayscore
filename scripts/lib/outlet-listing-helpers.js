@@ -449,6 +449,38 @@ function headlineNamesOtherHouse(show, headline) {
   return false;
 }
 
+// BRO-9179: an outlet whose review slugs end in the house ("cinderella-sadlers-wells-review",
+// "review-cinderella-lyric-hammersmith": London Box Office) names the production it reviews, but a sitemap gives
+// no headline, so the "<Title> at <House>" veto above never sees it. True when the slug, with the show's own title
+// words taken out, names a distinctive word of ANOTHER London house and none of this show's house words. A slug
+// with no house in it (about half of LBO's older ones: "review-annie") never vetoes. Backtest over every live
+// London Box Office file (2026-12-11): 0 of the correct matches vetoed.
+const SLUG_HOUSE_IGNORED = new Set([...AT_KEEP_IGNORED, 'review', 'reviews', 'upstairs', 'downstairs', 'musical', 'opera', 'play', 'ballet', 'national', 'old', 'grand', 'park']);
+const slugHouseWordsCache = new WeakMap();
+function londonHouseWords(allShows) {
+  if (slugHouseWordsCache.has(allShows)) return slugHouseWordsCache.get(allShows);
+  const vc = require('./venue-classification');
+  const out = new Set();
+  for (const s of allShows || []) {
+    if (!s || !s.venue || !vc.isLondonMarket(s.category)) continue;
+    for (const w of venueWordsOf(s)) if (w.length >= 4 && !SLUG_HOUSE_IGNORED.has(w)) out.add(w);
+  }
+  slugHouseWordsCache.set(allShows, out);
+  return out;
+}
+function slugNamesOtherHouse(show, urlSlug, allShows) {
+  if (!show || !urlSlug || !require('./venue-classification').isLondonMarket(show.category) || !venuePhrase(show)) return false;
+  const fold = (t) => foldDiacritics(String(t || '')).toLowerCase().replace(/['‘’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean).map(stemWord);
+  const titleWords = new Set(fold(show.title));
+  const words = fold(String(urlSlug).split('/').filter(Boolean).pop());
+  const mine = venueWordsOf(show);
+  // Our own house anywhere in the slug keeps it, title included ("Pinocchio (Globe)" / pinocchio-shakespeares-globe-review).
+  if (words.some((w) => mine.has(w) && !SLUG_HOUSE_IGNORED.has(w))) return false;
+  const rest = words.filter((w) => !titleWords.has(w));
+  const houses = londonHouseWords(allShows);
+  return rest.some((w) => houses.has(w) && !mine.has(w));
+}
+
 function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate = null } = {}) {
   if (!Array.isArray(shows) || shows.length === 0) return shows;
   shows = shows.filter((s) => {
@@ -1556,6 +1588,7 @@ module.exports = {
   preferNamedMarket,
   preferNamedVenue,
   headlineNamesOtherHouse,
+  slugNamesOtherHouse, // BRO-9179
   findPageConfirmCandidates,
   titleLedHeadline,
   itemReadsAsReview,

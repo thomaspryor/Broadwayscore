@@ -83,7 +83,7 @@ async function discoverLboRoundupHtml(show, opts = {}) {
         sitemapXml = smResult?.content || null;
       } catch (e) { stats.fetchErrors++; /* sitemap fetch failed, continue */ }
       if (sitemapXml) {
-        const match = findLboRoundupInSitemap(sitemapXml, show);
+        const match = findLboRoundupInSitemap(sitemapXml, show, { allShows: opts.allShows || loadAllShows(dataDir) });
         if (match) {
           log(`    Sitemap match: ${match}`);
           try {
@@ -130,8 +130,28 @@ async function discoverLboRoundupHtml(show, opts = {}) {
  * opening-night lane's LBO adapter (opening-night-lane/west-end-adapters.js) reads the sitemap through its own routed,
  * recorded fetch and shares this matcher with discoverLboRoundupHtml (BRO-5956).
  */
-function findLboRoundupInSitemap(sitemapXml, show) {
+function loadAllShows(dataDir = DEFAULT_DATA_DIR) {
+  try { return JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf8')).shows || null; } catch (e) { return null; }
+}
+
+/**
+ * opts.allShows (BRO-9179): every show, so that (a) a show whose title carries a company suffix ("Adriana Mater -
+ * English National Opera", slug adriana-mater-london-coliseum-review) also matches on its main title when no other
+ * show shares it, and (b) a slug that names ANOTHER London house is not this show's review ("cinderella-sadlers-
+ * wells-review" is not the London Palladium Cinderella). Without it both checks are skipped (old behaviour).
+ */
+function findLboRoundupInSitemap(sitemapXml, show, opts = {}) {
   if (!sitemapXml || !show) return null;
+  const allShows = Array.isArray(opts.allShows) ? opts.allShows : null;
+  const candidates = [show];
+  if (allShows) {
+    const { mainTitleSplit, mainTitleIsUnique } = require('./show-names');
+    const split = mainTitleSplit(show.title);
+    if (split && mainTitleIsUnique(show.title, split.main, allShows.map((s) => s && s.title).filter(Boolean))) {
+      candidates.push({ ...show, title: split.main });
+    }
+  }
+  const { slugNamesOtherHouse } = allShows ? require('./outlet-listing-helpers') : {};
   const reviewUrls = [...sitemapXml.matchAll(/<loc>(https:\/\/www\.londonboxoffice\.co\.uk\/news\/post\/[^<]*review[^<]*)<\/loc>/gi)]
     .map(m => m[1])
     .filter(url => {
@@ -155,11 +175,14 @@ function findLboRoundupInSitemap(sitemapXml, show) {
     // practice (verified against the Death Note roundup slug — 2
     // dropped words: high; 3: medium), so it doesn't risk false
     // positives on an unrelated short show title.
+    if (allShows && slugNamesOtherHouse(show, url.split('/').pop(), allShows)) return false;
     const words = slug.split(' ').filter(Boolean);
     for (let drop = 0; drop <= 3 && drop < words.length; drop++) {
       const candidate = words.slice(0, words.length - drop).join(' ');
-      const r = matchTitleToShow(candidate, [show], { market: 'west-end' });
-      if (r && r.show && r.confidence === 'high') return true;
+      for (const c of candidates) {
+        const r = matchTitleToShow(candidate, [c], { market: 'west-end' });
+        if (r && r.show && r.confidence === 'high') return true;
+      }
     }
     return false;
   });
@@ -175,4 +198,4 @@ function findLboRoundupInSitemap(sitemapXml, show) {
     || findHighConfidence(reviewUrls.filter((u) => !isRoundupSlug(u))) || null;
 }
 
-module.exports = { discoverLboRoundupHtml, findLboRoundupInSitemap };
+module.exports = { discoverLboRoundupHtml, findLboRoundupInSitemap, loadAllShows };

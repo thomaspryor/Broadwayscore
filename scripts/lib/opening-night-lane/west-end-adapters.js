@@ -217,8 +217,8 @@ function lboRoundupAdapter() {
   return {
     name: 'lbo-roundup', kind: 'aggregator', phase: 'cheap', fetchTimeoutMs: 45000,
     async discover({ show, fetchText }) {
-      const { findLboRoundupInSitemap } = require('../lbo-roundup-discover');
-      const url = findLboRoundupInSitemap(await fetchText(LBO_SITEMAP), show);
+      const { findLboRoundupInSitemap, loadAllShows } = require('../lbo-roundup-discover');
+      const url = findLboRoundupInSitemap(await fetchText(LBO_SITEMAP), show, { allShows: loadAllShows() }); // BRO-9179
       if (!url) return [];
       const html = await fetchText(url);
       const { validateRoundupPageTitle } = require('../show-matching');
