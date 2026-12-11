@@ -34,7 +34,8 @@
  */
 'use strict';
 
-const { hasInlineDecision, findDecisionQuestion } = require('./decision-card-parse.js');
+const { hasInlineDecision, findDecisionQuestion, parseDecisionDescription } = require('./decision-card-parse.js');
+const { askingSessionUrlOfIssue } = require('./owner-decision-session-link.js');
 
 // The digest-autofix / canary pipeline files its own recurring rows as issues
 // and dispatches them itself. They legitimately live in In Review and are not
@@ -106,7 +107,7 @@ function isRealInReview(issue) {
 //   * the crown/OWNER test applies to the TITLE only, and needs OWNER after the crown (OWNER_TITLE_RE);
 //   * "owner-only" counts only as the start of a line ("OWNER-ONLY: why").
 // The open-issues query carries no description or comments, so the digest first runs
-// enrichForOwnerMarkers() on the idle cards that have no marker yet; stuck-card-closer reads the
+// enrichForOwnerMarkers() on the idle cards; stuck-card-closer reads the
 // same fields from the full card. A card whose text cannot be read counts as owner-marked
 // (shown), never as technical.
 const AWAITING_OWNER_LABEL = 'awaiting-owner';
@@ -135,13 +136,12 @@ function hasOwnerMarker(issue) {
 }
 
 const OWNER_MARKER_QUERY = `query($id: String!) {
-  issue(id: $id) { description comments(first: 100) { nodes { body } } }
+  issue(id: $id) { description createdAt comments(first: 100) { nodes { body createdAt } } }
 }`;
 const MAX_ENRICH = 40;
 
 /**
- * Fill description + commentText on the idle In Review cards that carry no
- * marker yet, so a DECISION NEEDED that lives in the body or in a worker's
+ * Fill description + commentText on idle In Review cards, so a DECISION NEEDED that lives in the body or in a worker's
  * report comment still reaches the owner. Mutates and returns `issues`.
  * A failed read sets ownerMarkerUnknown (shown to the owner, fail safe); cards
  * past MAX_ENRICH are treated the same way rather than silently hidden.
@@ -149,7 +149,7 @@ const MAX_ENRICH = 40;
  * @param {(query:string, vars:object)=>Promise<any>} graphql
  */
 async function enrichForOwnerMarkers(issues, graphql, { now = new Date(), idleAfterMs = IDLE_AFTER_MS } = {}) {
-  const todo = (issues || []).filter((i) => isRealInReview(i) && !hasOwnerMarker(i)
+  const todo = (issues || []).filter((i) => isRealInReview(i)
     && idleMs(i, now) !== null && idleMs(i, now) >= idleAfterMs);
   let n = 0;
   for (const issue of todo) {
@@ -159,6 +159,8 @@ async function enrichForOwnerMarkers(issues, graphql, { now = new Date(), idleAf
       const full = data && data.issue;
       if (!full) { issue.ownerMarkerUnknown = true; continue; }
       issue.description = full.description || '';
+      issue.createdAt = full.createdAt;
+      issue.comments = full.comments;
       issue.commentText = ((full.comments && full.comments.nodes) || []).map((c) => c && c.body).filter(Boolean).join('\n');
     } catch (_) {
       issue.ownerMarkerUnknown = true;
@@ -222,8 +224,20 @@ function buildInReviewRows(issues, { now = new Date(), ownerOnly = false } = {})
       const title = rawTitle.length > MAX_TITLE_CHARS
         ? `${rawTitle.slice(0, MAX_TITLE_CHARS - 1)}…`
         : rawTitle;
+      // Comments can contain an inline marker in a worker report. Normalize its
+      // prefix only after the shared marker filter has accepted that line.
+      const commentText = ANSWERED_RE.test(issue.commentText || '') ? '' : (issue.commentText || '');
+      const decisionText = [issue.description || '', commentText].join('\n');
+      let decision = parseDecisionDescription(decisionText);
+      if (!decision) {
+        const inline = decisionText.split('\n').find((line) => hasInlineDecision(line));
+        if (inline) decision = parseDecisionDescription(inline.replace(/^.*?(?=DECISION NEEDED)/i, '').replace(/^(DECISION NEEDED(?:\s*\([^)]*\))?)\s*[–—-]\s*/i, '$1: '));
+      }
       return {
         title: `${id}: ${title}`,
+        identifier: issue.identifier,
+        decision,
+        sessionUrl: askingSessionUrlOfIssue(issue, { now }),
         // "idle", never "unreviewed" — see idleMs()'s header for why this
         // data cannot support the stronger claim.
         detail:

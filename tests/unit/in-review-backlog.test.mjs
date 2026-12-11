@@ -379,3 +379,27 @@ describe('owner marker (BRO-6166): a mention is not a request for the owner', ()
     assert.deepEqual(rows.map((r) => r.title.split(':')[0]), ['BRO-9001']);
   });
 });
+
+test('RULE21: review rows carry the actual ask and its chat after enrichment', async () => {
+  const issues = [issue({ identifier: 'BRO-9014', labels: { nodes: [{ name: 'awaiting-owner' }] } })];
+  await enrichForOwnerMarkers(issues, async () => ({ issue: {
+    description: '', comments: { nodes: [{ body: 'DECISION NEEDED: Which option should we choose?\n\n<!-- session: https://claude.ai/code/session_abc -->', createdAt: daysAgo(4) }] },
+  } }), { now: NOW });
+  const [row] = buildInReviewRows(issues, { now: NOW, ownerOnly: true });
+  assert.equal(row.decision.question, 'Which option should we choose?');
+  assert.equal(row.sessionUrl, 'https://claude.ai/code/session_abc');
+  assert.equal(row.identifier, 'BRO-9014');
+});
+
+test('RULE21: description, inline report and missing ask produce usable review rows', () => {
+  const rows = buildInReviewRows([
+    issue({ identifier: 'BRO-10', description: '## DECISION NEEDED\n\nApprove the launch?' }),
+    issue({ identifier: 'BRO-11', commentText: 'Report. DECISION NEEDED: Pick A or B?' }),
+    issue({ identifier: 'BRO-12', title: 'OWNER: approve the budget' }),
+  ], { now: NOW, ownerOnly: true });
+  assert.equal(rows[0].decision.question, 'Approve the launch?');
+  assert.equal(rows[1].decision.question, 'Pick A or B?');
+  assert.equal(rows[2].decision, null);
+  const { chatUrlFor } = require('../../scripts/lib/owner-decision-session-link.js');
+  for (const row of rows) assert.match(chatUrlFor(row), /^https:\/\/claude\.ai\//);
+});
