@@ -50,13 +50,22 @@ function rankBy(pool, key, limit) {
 }
 
 /**
+ * The list's "opened through" date: today's date in New York (where the shows open),
+ * capped at Dec 31 of the list year. A UTC date would count tomorrow's openings from 7pm ET.
+ */
+function bestOfCutoffIso(now, year) {
+  const ny = now.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  return [ny, `${year}-12-31`].sort()[0];
+}
+
+/**
  * rows: [{ id, title, category, openingDate, criticScore, audienceScore, audienceCount, ... }]
  * Returns { critics, audiences, overall }, each ranked 1..limit.
  */
 function selectYearBestLists(rows, year, opts = {}) {
   const {
     category = 'broadway', types = null, criticOk = () => true, criticMinReviews = 0, audienceMinReviews = 15, limit = 5,
-    today = new Date().toISOString().slice(0, 10),
+    today = bestOfCutoffIso(new Date(), year),
   } = opts;
   const base = rows.filter(r => r && r.category === category && openedInYear(r.openingDate, year) && r.openingDate <= today
     && (!types || types.includes(r.type)));
@@ -79,4 +88,4 @@ const BEST_OF_RULES = {
   'off-broadway': { category: 'off-broadway', types: ['play', 'musical'], criticMinReviews: 10, audienceMinReviews: 100 },
 };
 
-module.exports = { openedInYear, audienceWithoutReddit, selectYearBestLists, EXCLUDED_AUDIENCE_SOURCES, BEST_OF_RULES };
+module.exports = { bestOfCutoffIso, openedInYear, audienceWithoutReddit, selectYearBestLists, EXCLUDED_AUDIENCE_SOURCES, BEST_OF_RULES };

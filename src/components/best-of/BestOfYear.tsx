@@ -17,13 +17,13 @@ import { AudienceGradeTile } from '@/components/show-cards/AudienceGradeTile';
 import { RankBadge, formatGoldListDate } from '@/components/gold-list/GoldListCards';
 import Breadcrumb from '@/components/Breadcrumb';
 import { generateBreadcrumbSchema, generateItemListSchema } from '@/lib/seo';
-import { selectYearBestLists, audienceWithoutReddit, BEST_OF_RULES } from '../../../scripts/lib/year-top-ten';
+import { selectYearBestLists, audienceWithoutReddit, bestOfCutoffIso, BEST_OF_RULES } from '../../../scripts/lib/year-top-ten';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
 const YEAR = 2026;
-// The cutoff follows the build date (the site rebuilds at least every 3h) and stops at Dec 31,
-// so shows that open later in the year join the lists without a manual edit.
-const AS_OF_ISO = [new Date().toISOString().slice(0, 10), `${YEAR}-12-31`].sort()[0];
+// The cutoff follows the build date in New York (the site rebuilds at least every 3h) and stops
+// at Dec 31, so shows that open later in the year are considered without a manual edit.
+const AS_OF_ISO = bestOfCutoffIso(new Date(), YEAR);
 export const AS_OF = new Date(`${AS_OF_ISO}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 export type BestOfMarket = 'broadway' | 'off-broadway';
@@ -203,8 +203,8 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
             Includes shows that opened through {AS_OF}. Scores update as new reviews and ratings come in.{' '}
             {stillToOpen === 0
               ? <>No other {label} shows open before the end of the year.</>
-              : <>{stillToOpen} more {label} {stillToOpen === 1 ? 'show opens' : 'shows open'} before the end of the year and will join these lists once they open.</>}
-            {' '}See also <Link href={`/collections/best-of-${YEAR}`} className="text-brand hover:underline">critics&apos; own year-end lists, tallied</Link>.
+              : <>{stillToOpen} more {label} {stillToOpen === 1 ? 'show opens' : 'shows open'} before the end of the year and will be considered once they open.</>}
+            {' '}See also <Link href={`/collections/best-of-${YEAR}`} className="text-brand underline underline-offset-2">critics&apos; own year-end lists, tallied</Link>.
           </p>
           <nav className="flex flex-nowrap gap-1.5 sm:gap-2 mt-4 text-sm overflow-x-auto">
             <a href="#critics" className={pill}>Critics</a>

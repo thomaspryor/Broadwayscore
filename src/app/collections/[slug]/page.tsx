@@ -289,7 +289,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
             </p>
             {ownBestOf && (
               <p>
-                Want our own picks? <Link href={ownBestOf} className="text-brand hover:underline">Broadway Scorecard&rsquo;s Best of {year}</Link> ranks the year by Critic Score and audience ratings.
+                Want our own picks? <Link href={ownBestOf} className="text-brand underline underline-offset-2">Broadway Scorecard&rsquo;s Best of {year}</Link> ranks the year by Critic Score and audience ratings.
               </p>
             )}
           </div>
