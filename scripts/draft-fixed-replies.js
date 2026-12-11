@@ -22,6 +22,7 @@
  *        button), ANTHROPIC_API_KEY (reply explains the fix; else stock wording)
  */
 require('./lib/cli-help').exitOnHelp(module);
+require('./lib/llm-usage-install'); // LLM spend meter before any client (BRO-5043)
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
@@ -59,8 +60,9 @@ const GRACE_MIN = 30; // auto-fix emails its own draft right after closing; do n
 // BRO-9164: needs-manual-review reports used to be skipped outright, so a
 // report a session fixed by hand (#1239) never got a follow-up. They are now
 // included, from this date only, so turning it on does not flood the owner with
-// old closes (backfill: --cutoff=YYYY-MM-DD --include-old-reviewed).
-const NEEDS_REVIEW_FROM = '2026-12-10';
+// old closes (backfill: --cutoff=YYYY-MM-DD --include-old-reviewed). Owner chose
+// 2026-12-11 to backfill the six missed since #1203 (closed 2026-11-24).
+const NEEDS_REVIEW_FROM = '2026-11-24';
 
 function selectIssuesNeedingDraft(issues, cutoffIso, now = Date.now(), { includeOldReviewed = false } = {}) {
   const cutoff = Date.parse(cutoffIso);

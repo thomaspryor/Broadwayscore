@@ -27,8 +27,8 @@ assert.deepStrictEqual(selectIssuesNeedingDraft(null, '2026-11-17T00:00:00Z'), [
 const reviewed = (closed_at) => ({ ...base, closed_at, labels: [{ name: 'bug-diagnosis' }, { name: 'needs-manual-review' }] });
 const late = Date.parse('2026-12-12T00:00:00Z');
 assert.deepStrictEqual(selectIssuesNeedingDraft([{ number: 1239, ...reviewed('2026-12-11T01:14:02Z') }], '2026-11-17T00:00:00Z', late).map((i) => i.number), [1239]);
-assert.deepStrictEqual(selectIssuesNeedingDraft([{ number: 1228, ...reviewed('2026-12-09T18:01:35Z') }], '2026-11-17T00:00:00Z', late), []);
-assert.deepStrictEqual(selectIssuesNeedingDraft([{ number: 1228, ...reviewed('2026-12-09T18:01:35Z') }], '2026-11-17T00:00:00Z', late, { includeOldReviewed: true }).map((i) => i.number), [1228]);
+assert.deepStrictEqual(selectIssuesNeedingDraft([{ number: 1228, ...reviewed('2026-11-20T18:01:35Z') }], '2026-11-17T00:00:00Z', late), []);
+assert.deepStrictEqual(selectIssuesNeedingDraft([{ number: 1228, ...reviewed('2026-11-20T18:01:35Z') }], '2026-11-17T00:00:00Z', late, { includeOldReviewed: true }).map((i) => i.number), [1228]);
 assert.ok(Date.parse(`${NEEDS_REVIEW_FROM}T00:00:00Z`) <= Date.parse('2026-12-11T01:14:02Z'));
 
 const shows = [{ id: 'gotta-dance-2026', title: 'Gotta Dance', slug: 'gotta-dance' }, { id: 'a', title: 'Dup' }, { id: 'b', title: 'Dup' }];
