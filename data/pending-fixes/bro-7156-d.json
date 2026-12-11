@@ -1,0 +1,108 @@
+{
+  "issueNumber": "bro-7156-d",
+  "planId": "43afff40-0a5b-4a46-a8f1-dd73e62956bb",
+  "status": "pending",
+  "createdAt": "2026-12-11T19:36:44.629Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Type the next 9 untyped off-broadway venue stubs from their venue pages: Jimi Darkness=musical (SoHo 'rock musical'); UNTOLD STORIES=special (SoHo: wordless mime show); Big Stuff=play (two-hander comedy); Nuovo Orizzonte=play (solo show); Lara Ricote: INKLING, Tom Cashman: NPC, Frankie McNair - Huge Ass Mindset=play (stand-up hours, matching prior SoHo solo-comedy typing); HOME=play (A.R.T./NY credits a Playwright); Terror Is The Order of the Day=play (TDF: 'A Tragedy of the French Revolution')",
+    "steps": [
+      "shows.json: jimi-darkness-alcoholic-superhero-off-broadway-2027.type",
+      "shows.json: untold-stories-off-broadway-2027.type",
+      "shows.json: big-stuff-off-broadway-2027.type",
+      "shows.json: nuovo-orizzonte-off-broadway-2027.type",
+      "shows.json: lara-ricote-inkling-off-broadway-2027.type",
+      "shows.json: tom-cashman-npc-nearly-proficient-comedian-off-broadway-2027.type",
+      "shows.json: frankie-mcnair-huge-ass-mindset-off-broadway-2027.type",
+      "shows.json: home-off-broadway-2027.type",
+      "shows.json: terror-is-the-order-of-the-day-off-broadway-2027.type"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jimi-darkness-alcoholic-superhero-off-broadway-2027",
+        "field": "type",
+        "oldValue": null,
+        "newValue": "musical",
+        "description": "shows.json: jimi-darkness-alcoholic-superhero-off-broadway-2027.type"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "untold-stories-off-broadway-2027",
+        "field": "type",
+        "oldValue": null,
+        "newValue": "special",
+        "description": "shows.json: untold-stories-off-broadway-2027.type"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "big-stuff-off-broadway-2027",
+        "field": "type",
+        "oldValue": null,
+        "newValue": "play",
+        "description": "shows.json: big-stuff-off-broadway-2027.type"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "nuovo-orizzonte-off-broadway-2027",
+        "field": "type",
+        "oldValue": null,
+        "newValue": "play",
+        "description": "shows.json: nuovo-orizzonte-off-broadway-2027.type"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "lara-ricote-inkling-off-broadway-2027",
+        "field": "type",
+        "oldValue": null,
+        "newValue": "play",
+        "description": "shows.json: lara-ricote-inkling-off-broadway-2027.type"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "tom-cashman-npc-nearly-proficient-comedian-off-broadway-2027",
+        "field": "type",
+        "oldValue": null,
+        "newValue": "play",
+        "description": "shows.json: tom-cashman-npc-nearly-proficient-comedian-off-broadway-2027.type"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "frankie-mcnair-huge-ass-mindset-off-broadway-2027",
+        "field": "type",
+        "oldValue": null,
+        "newValue": "play",
+        "description": "shows.json: frankie-mcnair-huge-ass-mindset-off-broadway-2027.type"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "home-off-broadway-2027",
+        "field": "type",
+        "oldValue": null,
+        "newValue": "play",
+        "description": "shows.json: home-off-broadway-2027.type"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "terror-is-the-order-of-the-day-off-broadway-2027",
+        "field": "type",
+        "oldValue": null,
+        "newValue": "play",
+        "description": "shows.json: terror-is-the-order-of-the-day-off-broadway-2027.type"
+      }
+    ]
+  }
+}
