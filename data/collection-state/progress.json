@@ -1,12 +1,15 @@
 {
   "processed": [
-    "a-christmas-carol-the-musical-off-broadway-2026/thereviewshub--unknown.json"
+    "the-rise-and-fall-of-little-voice-west-end-2026/londontheatre1--unknown.json"
   ],
-  "failed": [],
+  "failed": [
+    "the-rise-and-fall-of-little-voice-west-end-2026/sunday-times--clive-davis.json",
+    "the-rise-and-fall-of-little-voice-west-end-2026/times-uk--clive-davis.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "a-christmas-carol-the-musical-off-broadway-2026/thereviewshub--unknown.json"
+      "the-rise-and-fall-of-little-voice-west-end-2026/londontheatre1--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -14,10 +17,13 @@
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/the-rise-and-fall-of-little-voice-west-end-2026/sunday-times--clive-davis.json",
+      "data/review-texts/the-rise-and-fall-of-little-voice-west-end-2026/times-uk--clive-davis.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-11T17:08:11.056Z",
-  "lastProcessed": "a-christmas-carol-the-musical-off-broadway-2026/thereviewshub--unknown.json",
+  "startTime": "2026-12-11T17:09:12.426Z",
+  "lastProcessed": "the-rise-and-fall-of-little-voice-west-end-2026/times-uk--clive-davis.json",
   "log": []
 }
