@@ -1,7 +1,6 @@
 'use client';
 
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { track } from '@vercel/analytics';
 
 import { buildAffiliateUrl, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
 
@@ -93,9 +92,6 @@ export default function TicketLink({
 
   const handleClick = () => {
     if (typeof window === 'undefined') return;
-
-    // Vercel Analytics
-    track('ticket_click', { show_id: showId, platform, page_type: pageType, is_affiliate: isAffiliate });
 
     // PostHog — send via sendBeacon for guaranteed delivery.
     // PostHog SDK batches capture() on a 30s timer. With target="_blank", the page

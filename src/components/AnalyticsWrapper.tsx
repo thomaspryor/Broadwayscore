@@ -1,6 +1,5 @@
 'use client';
 
-import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import Script from 'next/script';
 import { usePathname } from 'next/navigation';
@@ -273,7 +272,6 @@ export default function AnalyticsWrapper() {
 
   return (
     <>
-      <Analytics beforeSend={vercelBeforeSend} />
       <SpeedInsights beforeSend={vercelBeforeSend} />
       {GA_MEASUREMENT_ID && (
         <>

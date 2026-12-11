@@ -13,7 +13,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { track } from '@vercel/analytics';
 import { captureEvent } from '@/lib/posthog-events';
 import { gaEvent } from '@/lib/analytics/ga-event';
 import { usePostHogFlag } from '@/lib/hooks';
@@ -283,7 +282,6 @@ export function ProGateProvider({ children, pageViewThreshold = emailCaptureConf
         localStorage.setItem(GATE_DISMISSED_KEY, String(Date.now()));
       } catch { /* localStorage unavailable — cooldown just won't persist */ }
     }
-    track('gate_modal_dismissed', { trigger: modalTrigger, copyVersion: COPY_VERSION, ...gateFireMeta });
     captureEvent('gate_modal_dismissed', { trigger: modalTrigger, copyVersion: COPY_VERSION, ...gateFireMeta });
     gaEvent('gate_modal_dismissed', { trigger: modalTrigger, copyVersion: COPY_VERSION, ...gateFireMeta });
   }, [modalBlocking, modalTrigger, gateFireMeta]);
@@ -470,7 +468,7 @@ export function ProGateProvider({ children, pageViewThreshold = emailCaptureConf
       localStorage.setItem(PAGE_VIEW_KEY, JSON.stringify(views));
 
       // Track in analytics
-      track('biz_page_view', { page });
+      captureEvent('biz_page_view', { page });
 
       // Check if should show gate (skip if already shown a passive modal this
       // session, or already scheduled a page_view_limit attempt — a ref, not
@@ -492,7 +490,7 @@ export function ProGateProvider({ children, pageViewThreshold = emailCaptureConf
   }, [isClient, pageViewThreshold, hasEmail, passiveModalFired, triggerGate]);
 
   const trackBlockedAction = useCallback((action: string) => {
-    track('csv_click_blocked', { action, had_email: hasEmail });
+    captureEvent('csv_click_blocked', { action, had_email: hasEmail });
   }, [hasEmail]);
 
   return (
