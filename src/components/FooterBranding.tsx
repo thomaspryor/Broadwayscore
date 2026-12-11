@@ -18,7 +18,9 @@ export default function FooterBranding({ totalReviews }: { totalReviews: number 
           <span className="text-[8px] text-fg-muted font-normal align-super">™</span>
         </div>
         <SocialIcons />
-        <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-sm text-gray-400">
+        {/* Wraps as inline rows on phones; one link per line made the
+            footer a tall column (BRO-9181). */}
+        <div className="flex flex-wrap justify-center items-center gap-x-4 sm:gap-x-2 text-sm text-gray-400 [&>a]:inline-flex [&>a]:items-center [&>button]:inline-flex [&>button]:items-center [&>button]:min-h-[44px] sm:[&>button]:min-h-0">
           <Link href="/about" className="hover:text-white transition-colors">About</Link>
           <span aria-hidden="true" className="text-white/25 hidden sm:inline">|</span>
           <Link href="/methodology" className="hover:text-white transition-colors">Methodology</Link>
@@ -29,7 +31,7 @@ export default function FooterBranding({ totalReviews }: { totalReviews: number 
           <span aria-hidden="true" className="text-white/25 hidden sm:inline">|</span>
           <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
           <span aria-hidden="true" className="text-white/25 hidden sm:inline">|</span>
-          <span>Every show. Every review. One score.</span>
+          <span className="basis-full sm:basis-auto mt-1 sm:mt-0">Every show. Every review. One score.</span>
         </div>
         <p className="text-xs text-fg-muted mt-1">
           Aggregating <span className="text-gray-400 font-medium">{totalReviews.toLocaleString()}</span> critic reviews and counting...

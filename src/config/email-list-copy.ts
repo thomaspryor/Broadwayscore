@@ -53,7 +53,6 @@ export const ACCOUNT_PROMO_COPY = {
   heading: (london: boolean) => `Your ${london ? 'theatre' : 'theater'} record, free`,
   pitch: 'Rate the shows you’ve seen and save the ones you want to see, on any phone or computer.',
   signedOutButton: 'Create a free account',
-  signedInButton: 'Go to My Shows',
   linkSignedOut: 'Create a free account',
   linkSignedIn: 'My Shows',
 } as const;
