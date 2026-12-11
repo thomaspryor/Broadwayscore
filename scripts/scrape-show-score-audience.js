@@ -22,6 +22,7 @@
 // renders); these SB-primary scripts used to be unmetered, so raise the default.
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
+const { buildNewestProductionIndex, newestSiblingOf } = require('./lib/show-score-newest-production');
 const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
 const { servesUkPageForUsShow, allowsUkShowScorePage, isUkPageForShow, pageRatingOf, storedRatingMatchesPage } = require('./lib/show-score-canonical');
 const { removeSourceWithTombstone } = require('./lib/reconcile-audience-buzz');
@@ -125,24 +126,15 @@ for (const s of showsData.shows) showMapById[s.id] = s;
 // When only ONE page exists, only the newest production gets the data.
 // Exclude shows whose previews haven't started — they can't have real audience data.
 const today = new Date().toISOString().split('T')[0];
-const mostRecentByTitle = {};
-for (const s of showsData.shows) {
-  const previewDate = s.previewsStartDate || s.openingDate;
-  if (previewDate && previewDate > today) continue; // Skip future shows
-  const titleBase = s.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*\(.*?\)\s*$/, '').trim();
-  const existing = mostRecentByTitle[titleBase];
-  if (!existing || (s.openingDate || '') > (existing.openingDate || '')) {
-    mostRecentByTitle[titleBase] = s;
-  }
-}
+// BRO-9158: newest = newest page-owning production in the same market pool, so a
+// newer tour/regional/West End sibling can no longer block a Broadway production.
+const newestProductionIndex = buildNewestProductionIndex(showsData.shows, today);
 
 /**
  * Check if this show is the most recent production of its title.
  */
 function isMostRecentProduction(show) {
-  const titleBase = show.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*\(.*?\)\s*$/, '').trim();
-  const newest = mostRecentByTitle[titleBase];
-  return !newest || newest.id === show.id;
+  return !newestSiblingOf(show, newestProductionIndex);
 }
 
 /**
@@ -150,9 +142,7 @@ function isMostRecentProduction(show) {
  * Returns null if the show IS the newest or if the newest has no cached URL.
  */
 function getNewestProductionUrl(show) {
-  if (isMostRecentProduction(show)) return null;
-  const titleBase = show.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*\(.*?\)\s*$/, '').trim();
-  const newestShow = mostRecentByTitle[titleBase];
+  const newestShow = newestSiblingOf(show, newestProductionIndex);
   return newestShow ? getCachedUrl(newestShow.id) : null;
 }
 const urlData = JSON.parse(fs.readFileSync(urlsPath, 'utf8'));
