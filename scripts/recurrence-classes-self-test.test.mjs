@@ -7,6 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./lib/shows-json-fixture.js');
+process.on('exit', useShowsFixture([{ id: 'a-show-west-end-2019', title: 'A Show' }]));
 const rc = require('./lib/recurrence-classes.js');
 
 const NOW = Date.parse('2026-12-11T12:00:00Z');
