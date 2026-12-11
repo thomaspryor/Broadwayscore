@@ -12,7 +12,8 @@
  * can prove a draft never addresses the reader without touching the network.
  */
 
-const SIGNATURE = 'Tom\nBroadway Scorecard™';
+// Owner 2026-12-11 (BRO-9186): sign off as plain "Tom", no brand line.
+const SIGNATURE = 'Tom';
 const { READER_REPLY_CLOSING_LINE: CLOSING_LINE } = require('./reader-reply-closing');
 const FROM = 'Tom at Broadway Scorecard <updates@broadwayscorecard.com>';
 const DRAFT_FROM = 'Broadway Scorecard Drafts <updates@broadwayscorecard.com>';
@@ -61,11 +62,11 @@ function buildReplyText(type, name, show, opts = {}) {
   switch (type) {
     case 'fixed':
       subject = show ? `Re: ${show}` : 'Re: your feedback';
-      body = `${hi}\n\nThank you for writing in${about}. You were right. We looked into it and pushed a fix, and it is live now.${link}\n\nFeedback like yours makes the site better.`;
+      body = `${hi}\n\nThanks so much for writing in${about}. You were right, and I've fixed it. It's live on the site now.${link}\n\nIt's just me running the site, so notes like yours really help.`;
       break;
     case 'reviews-added':
       subject = show ? `Re: ${show}` : 'Re: your request';
-      body = `${hi}\n\nThanks for asking about${show ? ` ${show}` : ' that show'}. The reviews are now on the site.${link}\n\nIf anything still looks off, reply to this email and I will look into it.`;
+      body = `${hi}\n\nThanks for asking about${show ? ` ${show}` : ' that show'}. The reviews are on the site now.${link}\n\nIf anything still looks off, just reply and I'll take a look.`;
       break;
     case 'praise':
       subject = name && name !== 'Anonymous' ? `Thanks ${name}!` : 'Thank you!';
@@ -73,15 +74,15 @@ function buildReplyText(type, name, show, opts = {}) {
       break;
     case 'content':
       subject = show ? `Re: ${show}` : 'Re: your request';
-      body = `${hi}\n\nThanks for writing in${about}. Requests like this are how we find gaps in our coverage, and I’ll take a look at adding it.`;
+      body = `${hi}\n\nThanks for writing in${about}. Requests like this are how I find gaps in the site, and I'll take a look at adding it.`;
       break;
     case 'feature':
       subject = name && name !== 'Anonymous' ? `Thanks ${name}!` : 'Thanks for the idea!';
-      body = `${hi}\n\nThank you for sharing that idea. I’ve added it to our list. It helps to hear what people want to see.`;
+      body = `${hi}\n\nThanks so much for sharing that idea. I've added it to my list. It really helps to hear what people want to see.`;
       break;
     default: // 'acknowledged'
       subject = show ? `Re: ${show}` : 'Re: your feedback';
-      body = `${hi}\n\nThank you for writing in${about}. I appreciate you taking the time to flag this.\n\nWe’ve noted it and will keep it in mind as we keep improving the site.`;
+      body = `${hi}\n\nThanks so much for writing in${about}. I really appreciate you taking the time to flag this, and I'll keep it in mind as I keep working on the site.`;
       break;
   }
   return { subject, text: `${body}\n\n${CLOSING_LINE}\n\n${SIGNATURE}` };

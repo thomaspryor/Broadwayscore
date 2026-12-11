@@ -24,7 +24,8 @@ const OWNER = 'owner@example.com';
     const r = buildReplyText(t, 'Marianne', 'Gotta Dance', { url: 'https://broadwayscorecard.com/show/gotta-dance' });
     assert.ok(!/—|–/.test(r.subject + r.text), `${t}: no dashes`);
     assert.ok(r.text.startsWith('Hi Marianne,'), `${t}: greeting`);
-    assert.ok(r.text.endsWith('Tom\nBroadway Scorecard™'), `${t}: signature`);
+    assert.ok(r.text.endsWith('\n\nTom'), `${t}: signature`);
+    assert.ok(!/\b(we|our)\b|Thomas/i.test(r.text), `${t}: first person singular, no corporate 'we' (BRO-9186)`);
   }
   assert.ok(buildReplyText('fixed', null, null).text.startsWith('Hi there,'));
   assert.ok(buildReplyText('fixed', 'A', 'S', { url: 'https://x.test/s' }).text.includes('https://x.test/s'));
@@ -48,7 +49,7 @@ const OWNER = 'owner@example.com';
     assert.strictEqual(sent.length, 1, 'exactly one email');
     assert.deepStrictEqual(sent[0].to, [OWNER], 'draft goes to OWNER_EMAIL only, never the reader');
     assert.strictEqual(sent[0].reply_to, 'marianne@example.com');
-    assert.ok(sent[0].text.includes('The reviews are now on the site') && sent[0].text.includes('/show/gotta-dance'));
+    assert.ok(sent[0].text.includes('The reviews are on the site now') && sent[0].text.includes('/show/gotta-dance'));
     assert.ok(sent[0].text.includes('Nothing has been sent to the reader'));
     assert.strictEqual(live[0].entry.replyDraftedAt, 'NOW');
     // Re-run: already drafted, no second email.

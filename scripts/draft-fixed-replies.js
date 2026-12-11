@@ -166,7 +166,7 @@ async function main() {
         continue;
       }
       const url = live === false ? null : showLinkFor(reader.show, shows);
-      const reply = await FF.buildReaderReply({ reader, fixNote, url, complete });
+      const reply = await FF.buildReaderReply({ reader, fixNote, url, complete, reportedAt: issue.created_at, fixedAt: issue.closed_at });
       // Claim first: the label is the only dedupe state, so a label that
       // cannot be set must stop this run from emailing (else every cycle repeats).
       if (!dryRun && !(await markReplyDrafted(issue.number, { token, repo: REPO }))) {
