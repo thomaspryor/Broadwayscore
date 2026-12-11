@@ -245,7 +245,10 @@ test('BRO-720 wiring: rebuild imports isDateOnlyAutoReason from the autoclear li
 test('BRO-5805 wiring: wrong-production and film/TV CV promotions are gated on ppOwnShowEvidence, not-a-review is not', () => {
   const src = fs.readFileSync(new URL('./rebuild-all-reviews.js', import.meta.url), 'utf8');
   assert.ok(/const ppOwnShowEvidence = !cvLowButStrong && ownShowTextEvidence\(d\.fullText, showById\[sid\]\)\.strong;/.test(src));
-  assert.ok(/!ppVenueCarveout && !ppOwnShowEvidence\) \{/.test(src), 'wrongProduction promotion');
+  // BRO-7894: the wrongProduction promotion decision lives in the shared cvWrongProductionPromotion gate.
+  assert.ok(/cvWrongProductionPromotion\(d, showById\[sid\], \{ cvLowButStrong,/.test(src), 'wrongProduction promotion routes through the shared gate');
+  const wpGate = fs.readFileSync(new URL('./lib/cv-wrongproduction-promotion.js', import.meta.url), 'utf8');
+  assert.ok(/!lowStrong && ownShowTextEvidence\(data\.fullText, show\)\.strong\) return \{ promote: false, reason: 'own-cast-evidence' \}/.test(wpGate), 'wrongProduction promotion gated on own-cast evidence');
   // Cast overlap shows which show a text is about, not that it is a review: the not-a-review branch stays ungated.
   // BRO-6233: the routing moved into cvWrongArticlePromotion (review-guards.js); the nonReview branch there must carry no ppOwnShowEvidence term.
   const guardsSrc = fs.readFileSync(new URL('./lib/review-guards.js', import.meta.url), 'utf8');
