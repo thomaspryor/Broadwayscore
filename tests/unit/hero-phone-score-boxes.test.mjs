@@ -41,3 +41,8 @@ test('phone rows say "Based on" and underline only the count', () => {
     assert.doesNotMatch(row, /<p className="[^"]*underline[^"]*">/, `${id}: whole line underlined`);
   }
 });
+
+test('phone count wording handles a single review or rating', () => {
+  assert.match(section('hero-critic-row'), /reviewCount === 1 \? 'review' : 'reviews'/);
+  assert.match(section('hero-audience-row'), /audienceCount === 1 \? 'rating' : 'ratings'/);
+});

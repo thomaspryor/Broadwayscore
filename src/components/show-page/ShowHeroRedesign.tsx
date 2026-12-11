@@ -851,7 +851,7 @@ function Inner({
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Audience Grade</p>
             <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: audienceGrade!.color }} data-testid="hero-audience-verdict">{audienceGrade!.label}</p>
-            {audienceCount > 0 && <p className="text-[13px] mt-1 leading-snug text-fg-muted">Based on <span className={COUNT_UNDERLINE}>{audienceCount.toLocaleString('en-US')} ratings</span>{audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? ' (small sample)' : ''}</p>}
+            {audienceCount > 0 && <p className="text-[13px] mt-1 leading-snug text-fg-muted">Based on <span className={COUNT_UNDERLINE}>{audienceCount.toLocaleString('en-US')} {audienceCount === 1 ? 'rating' : 'ratings'}</span>{audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? ' (small sample)' : ''}</p>}
           </div>
           <div
             className="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl font-extrabold"
