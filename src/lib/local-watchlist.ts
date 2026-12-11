@@ -16,8 +16,12 @@ export const LIST_KEY = 'bsc_local_watchlist';
 const PROMPTED_KEY = 'bsc_local_watchlist_prompted_at';
 export const LOCAL_WATCHLIST_SYNC = 'local-watchlist-sync';
 
-/** The sign-in sheet appears right after this many local saves (the save happens first). Saves before it get only a quiet inline note… */
-export const PROMPT_AT_COUNT = 3;
+/**
+ * The sign-in sheet appears right after this many local saves (the save happens first).
+ * Owner call 2026-12-11 (BRO-9174): back to the first save. Asking on the 3rd save
+ * (Nov 4 to Dec 11) cut watchlist sign-ups from ~9 a week to ~1, since few people save three.
+ */
+export const PROMPT_AT_COUNT = 1;
 /** …and not again for this long after it was shown. */
 export const PROMPT_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000;
 /** Bound the list so a runaway loop can't fill storage. */

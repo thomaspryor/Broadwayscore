@@ -20,6 +20,7 @@
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const DRAFTS_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/drafts';
+const MESSAGES_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/messages';
 const TIMEOUT_MS = 20000;
 
 // RFC 2047 encoded-word for a header value that is not plain ASCII.
@@ -63,15 +64,26 @@ async function accessToken(env, fetchImpl) {
 }
 
 /**
- * @param {{to: string, subject: string, text: string, env?: object, fetchImpl?: Function}} p
+ * @param {{to: string, subject: string, text: string, repliedSinceIso?: string|null, env?: object, fetchImpl?: Function}} p
+ *   repliedSinceIso: skip (alreadyReplied) when the owner sent this address any mail since then
  * @returns {Promise<{ok: true, id: string, existing?: boolean} | {ok: false, reason: string}>}  never throws
  */
-async function createGmailDraft({ to, subject, text, env = process.env, fetchImpl = fetch }) {
+async function createGmailDraft({ to, subject, text, repliedSinceIso = null, env = process.env, fetchImpl = fetch }) {
   try {
     if (env.GMAIL_DRAFTS_DISABLED === '1') return { ok: false, reason: 'disabled' };
     const raw = buildRawMessage({ to, subject, text });
     const auth = await accessToken(env, fetchImpl);
     if (!auth.token) return { ok: false, reason: auth.reason };
+    // Owner, 2026-12-11: he often answers a reader by hand before the report
+    // closes. If he already sent this reader anything since the report came in,
+    // make no draft (a check that fails leaves the draft to be made).
+    if (repliedSinceIso) {
+      const after = Math.floor(Date.parse(repliedSinceIso) / 1000);
+      const sq = encodeURIComponent(`in:sent to:${to.trim()} after:${after}`);
+      const sent = await fetchImpl(`${MESSAGES_URL}?maxResults=1&q=${sq}`, { headers: { Authorization: `Bearer ${auth.token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const sentBody = await sent.json().catch(() => ({}));
+      if (sent.ok && Array.isArray(sentBody.messages) && sentBody.messages.length) return { ok: false, reason: 'already-replied', alreadyReplied: true };
+    }
     // Idempotent: a retry after a failed run must not stack a second draft.
     const q = encodeURIComponent(`to:${to.trim()} subject:"${String(subject || '').replace(/"/g, '')}"`);
     const found = await fetchImpl(`${DRAFTS_URL}?maxResults=5&q=${q}`, { headers: { Authorization: `Bearer ${auth.token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -91,4 +103,4 @@ async function createGmailDraft({ to, subject, text, env = process.env, fetchImp
   }
 }
 
-module.exports = { buildRawMessage, encodeHeader, isPlainAddress, createGmailDraft, DRAFTS_URL, TOKEN_URL };
+module.exports = { buildRawMessage, encodeHeader, isPlainAddress, createGmailDraft, DRAFTS_URL, MESSAGES_URL, TOKEN_URL };

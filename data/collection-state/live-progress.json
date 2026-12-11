@@ -1,19 +1,134 @@
 {
-  "updatedAt": "2026-12-11T04:33:00.514Z",
-  "processed": 2,
-  "failed": 1,
-  "successRate": "66.7%",
+  "updatedAt": "2026-12-11T06:02:48.272Z",
+  "processed": 289,
+  "failed": 164,
+  "successRate": "63.8%",
   "tierBreakdown": {
-    "playwright": 2,
+    "playwright": 213,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 18,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 0
+    "brightdata": 10,
+    "archiveToday": 18,
+    "archive": 48
   },
   "browserbaseSessions": 0,
-  "recentActivity": []
+  "recentActivity": [
+    {
+      "t": "2026-12-11T04:41:38.019Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-11T04:42:31.404Z",
+      "event": "bb-session",
+      "session": "6b63ae66",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-11T04:43:00.907Z",
+      "event": "bb-session",
+      "session": "18f663ae",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-11T04:43:23.047Z",
+      "event": "bb-session",
+      "session": "0837bd8a",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-11T04:45:56.331Z",
+      "event": "bb-session",
+      "session": "9d6429bc",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-11T04:49:46.980Z",
+      "event": "bb-session",
+      "session": "5a94d867",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-11T04:49:47.556Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-11T04:50:04.184Z",
+      "event": "bb-session",
+      "session": "6d9f24a4",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-11T04:50:04.769Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-11T05:00:09.190Z",
+      "event": "bb-session",
+      "session": "0c629f9e",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-11T05:29:56.982Z",
+      "event": "bb-session",
+      "session": "2e923431",
+      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
+    },
+    {
+      "t": "2026-12-11T05:29:57.295Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-11T05:48:38.546Z",
+      "event": "bb-session",
+      "session": "d24ae771",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-11T05:48:38.810Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-11T05:48:41.960Z",
+      "event": "bb-session",
+      "session": "3eae9228",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-11T05:49:18.522Z",
+      "event": "bb-session",
+      "session": "8edef2b0",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-11T05:50:55.092Z",
+      "event": "bb-session",
+      "session": "7b4acc64",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-11T05:53:06.130Z",
+      "event": "bb-session",
+      "session": "bc31a365",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-11T05:53:06.505Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-11T05:56:12.034Z",
+      "event": "bb-session",
+      "session": "4509086c",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    }
+  ]
 }

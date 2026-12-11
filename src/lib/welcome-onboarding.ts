@@ -27,6 +27,20 @@ export const WELCOME_CLOCK_SKEW_MS = 2 * 60 * 1000;
 export const WELCOME_STEPS = ['shows', 'want'] as const;
 export type WelcomeStep = typeof WELCOME_STEPS[number];
 
+/**
+ * The start screen (BRO-8203, owner pick "F: Choose your starting point"):
+ * half of new accounts closed the sheet early, so it first asks where they
+ * want to begin. 'seen' and 'want' set the order of the two screens;
+ * 'explore' closes the sheet and spends the welcome.
+ */
+export const WELCOME_START_CHOICES = ['seen', 'want', 'explore'] as const;
+export type WelcomeStartChoice = typeof WELCOME_START_CHOICES[number];
+
+/** The order of the two screens for a start choice. Both screens always follow. */
+export function welcomeOrderFor(choice: Exclude<WelcomeStartChoice, 'explore'>): readonly WelcomeStep[] {
+  return choice === 'want' ? ['want', 'shows'] : WELCOME_STEPS;
+}
+
 export function welcomeSeenKey(userId: string): string {
   return `bsc_welcome_seen:${userId}`;
 }
@@ -56,9 +70,14 @@ export function shouldOfferWelcome(input: {
   return age >= -WELCOME_CLOCK_SKEW_MS && age <= WELCOME_ACCOUNT_MAX_AGE_MS;
 }
 
-export function nextWelcomeStep(step: WelcomeStep): WelcomeStep {
-  const i = WELCOME_STEPS.indexOf(step);
-  return WELCOME_STEPS[Math.min(i + 1, WELCOME_STEPS.length - 1)];
+/**
+ * The screen after this one in the chosen order, or null when this is the
+ * last: whichever screen is last finishes the welcome (onboarding_completed),
+ * so wants-first ends on the seen screen.
+ */
+export function nextWelcomeStep(step: WelcomeStep, order: readonly WelcomeStep[] = WELCOME_STEPS): WelcomeStep | null {
+  const i = order.indexOf(step);
+  return i >= 0 && i < order.length - 1 ? order[i + 1] : null;
 }
 
 // ─── Which posters to show ──────────────────────────────────────────────

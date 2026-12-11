@@ -166,7 +166,7 @@ async function main() {
         continue;
       }
       const url = live === false ? null : showLinkFor(reader.show, shows);
-      const reply = await FF.buildReaderReply({ reader, fixNote, url, complete });
+      const reply = await FF.buildReaderReply({ reader, fixNote, url, complete, reportedAt: issue.created_at, fixedAt: issue.closed_at });
       // Claim first: the label is the only dedupe state, so a label that
       // cannot be set must stop this run from emailing (else every cycle repeats).
       if (!dryRun && !(await markReplyDrafted(issue.number, { token, repo: REPO }))) {
@@ -175,7 +175,7 @@ async function main() {
       }
       let draft = { ok: false, reason: 'no-reader-email' };
       if (reader.email) {
-        draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: reader.email, subject: reply.subject, text: reply.text });
+        draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: reader.email, subject: reply.subject, text: reply.text, repliedSinceIso: issue.created_at });
       }
       const mail = FF.buildFixedFollowupEmail({ issueNumber: issue.number, reader, fixNote, live, sha, reply, draft });
       const subject = threadSubject({ show: reader.show, issueNumber: issue.number });
@@ -194,7 +194,7 @@ async function main() {
         continue;
       }
       drafted++;
-      console.log(`  #${issue.number}: ${mail.status} email sent; gmail draft ${draft.ok ? (draft.existing ? 'already there' : 'created') : `not created (${draft.reason})`}${reader.email ? ` for ${maskEmail(reader.email)}` : ''}`);
+      console.log(`  #${issue.number}: ${mail.status} email sent; gmail draft ${draft.ok ? (draft.existing ? 'already there' : 'created') : draft.alreadyReplied ? 'skipped (owner already replied)' : `not created (${draft.reason})`}${reader.email ? ` for ${maskEmail(reader.email)}` : ''}`);
     } catch (err) {
       console.log(`  #${issue.number}: follow-up failed (${err.message}); will retry next run`);
     }

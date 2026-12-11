@@ -80,8 +80,11 @@ test('footer promotes the account next to the email box, not a second email butt
   assert.doesNotMatch(branding, /HeaderSubscribeButton/);
 });
 
-test('sign-in modal headline offers account creation', () => {
-  assert.match(read('src/components/auth/SignInModal.tsx'), /generic: 'Sign in or create a free account'/);
+test('sign-in modal offers account creation, not just "sign in" (BRO-4893)', () => {
+  // Design B (BRO-8203) leads with "Your shows, saved."; the line under it names both paths.
+  const modal = read('src/components/auth/SignInModal.tsx');
+  assert.match(modal, /generic: 'Create a free account or sign in to:'/);
+  assert.match(modal, /ariaLabel="Sign in or create a free account"/);
 });
 
 test('signInSourceFromSearch reads ?signin=1 and the email name', () => {

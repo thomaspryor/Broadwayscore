@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-10T17:21:18.316Z",
-  "scanned": 5140,
-  "showsWithViolations": 2,
-  "totalViolations": 2,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-11T05:02:32.992Z",
+  "scanned": 5145,
+  "showsWithViolations": 3,
+  "totalViolations": 3,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "its-a-wonderful-life-off-west-end-2026"
+  ],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -13,7 +15,8 @@
   "actionableKeys": [],
   "violationKeys": [
     "galileo-2026",
-    "a-midsummer-nights-dream-jentes-regional-2026"
+    "a-midsummer-nights-dream-jentes-regional-2026",
+    "its-a-wonderful-life-off-west-end-2026"
   ],
   "hits": [
     {
@@ -33,6 +36,18 @@
       "title": "A Midsummer Night's Dream",
       "openingDate": "2026-11-17",
       "message": "a-midsummer-nights-dream-jentes-regional-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 4
+        }
+      ]
+    },
+    {
+      "showId": "its-a-wonderful-life-off-west-end-2026",
+      "title": "It’s a Wonderful Life",
+      "openingDate": "2026-11-24",
+      "message": "its-a-wonderful-life-off-west-end-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
       "violations": [
         {
           "titleMatch": false,

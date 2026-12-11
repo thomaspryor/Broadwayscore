@@ -21,7 +21,8 @@
 const { buildReplyText, buildMailtoLink } = require('./feedback-reply-drafts.js');
 const { READER_REPLY_CLOSING_LINE } = require('./reader-reply-closing');
 
-const SIGNATURE = 'Tom\nBroadway Scorecard™';
+// Owner 2026-12-11 (BRO-9186): sign off as plain "Tom", no brand line.
+const SIGNATURE = 'Tom';
 const BOT_LOGINS = new Set(['github-actions[bot]', 'github-actions']);
 const TRUSTED_ASSOC = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -75,6 +76,23 @@ function shouldSendNow({ live, sha = null, closedAt, now = Date.now() }) {
 
 // ---------- reader reply ----------
 
+// Owner 2026-12-11 (BRO-9186): when the reply goes out long after the reader
+// wrote, open with a short, real apology and say when it was fixed.
+const LATE_REPLY_DAYS = 7;
+function formatDay(iso) {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return null;
+  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' });
+}
+/** Apology (and fix date) line for a late reply, or null when the reply is prompt. */
+function lateReplyLine({ reportedAt, fixedAt, now = Date.now() } = {}) {
+  const reported = Date.parse(reportedAt || '');
+  if (!Number.isFinite(reported) || now - reported < LATE_REPLY_DAYS * 86400000) return null;
+  const fixed = Date.parse(fixedAt || '');
+  const day = Number.isFinite(fixed) && now - fixed >= 2 * 86400000 ? formatDay(fixedAt) : null;
+  return day ? `Sorry it's taken me so long to get back to you. I fixed this on ${day}.` : "Sorry it's taken me so long to get back to you.";
+}
+
 function greeting(name) {
   return name && name !== 'Anonymous' ? `Hi ${name},` : 'Hi there,';
 }
@@ -92,7 +110,9 @@ function explanationLooksSafe(p) {
 function buildExplainPrompt({ show, readerMessage, fixNote }) {
   return [
     'You write one short paragraph of an email from Tom, who runs Broadway Scorecard (a theater review aggregator), to a reader who reported a problem.',
-    'Explain in plain words what was wrong and what changed, based ONLY on the internal fix note below. 2 to 4 sentences, first person ("I" or "we").',
+    // Owner voice, 2026-12-11 (BRO-9186): "not corporate, I'm just one guy with this labor of love project."
+    'Voice: Tom is one person running the site as a labor of love, not a company. Write the way a friendly person writes to someone who helped him: warm, casual and plain. Use "I", never "we", "our team" or "the team". No corporate phrases like "we apologize for any inconvenience", "rest assured" or "we value your feedback".',
+    'Explain in plain words what was wrong and what changed, based ONLY on the internal fix note below. 2 to 4 sentences, first person ("I").',
     'If the note says nothing was wrong or explains why things stay as they are, explain that kindly instead of claiming a fix.',
     'Rules: no greeting, no sign-off, no thanks line (those are added around it). No file names, ticket numbers, commit ids, code, tool or model names. No em dashes. No exclamation marks. Do not invent numbers that are not in the note.',
     '',
@@ -110,8 +130,9 @@ function buildExplainPrompt({ show, readerMessage, fixNote }) {
  * @param {{reader: {name?: string, show?: string, message?: string}, fixNote?: string|null, url?: string|null, live?: boolean|null, complete?: (prompt: string) => Promise<string>}} p
  * @returns {Promise<{subject: string, text: string, explained: boolean}>}
  */
-async function buildReaderReply({ reader, fixNote, url, complete }) {
+async function buildReaderReply({ reader, fixNote, url, complete, reportedAt = null, fixedAt = null, now = Date.now() }) {
   const r = reader || {};
+  const late = lateReplyLine({ reportedAt, fixedAt, now });
   let para = null;
   if (fixNote && complete) {
     try {
@@ -119,11 +140,20 @@ async function buildReaderReply({ reader, fixNote, url, complete }) {
       if (explanationLooksSafe(out)) para = out;
     } catch { /* fall back to stock wording */ }
   }
-  if (!para) return { ...buildReplyText('fixed', r.name, r.show, { url }), explained: false };
+  if (!para) {
+    const stock = buildReplyText('fixed', r.name, r.show, { url });
+    let text = stock.text;
+    if (late) {
+      const day = (late.match(/I fixed this on (.+)\.$/) || [])[1];
+      text = text.replace("You were right, and I've fixed it.", `Sorry it's taken me so long to get back to you. You were right, and ${day ? `I fixed it on ${day}` : "I've fixed it"}.`);
+    }
+    return { ...stock, text, explained: false };
+  }
   const subject = r.show ? `Re: ${r.show}` : 'Re: your feedback';
   const about = r.show ? ` about ${r.show}` : '';
   const link = url ? `\n\nHere is the page: ${url}` : '';
-  const text = `${greeting(r.name)}\n\nThank you for writing in${about}.\n\n${para}${link}\n\n${READER_REPLY_CLOSING_LINE}\n\n${SIGNATURE}`;
+  const thanks = `Thanks so much for writing in${about}.${late ? ` ${late}` : ''}`;
+  const text = `${greeting(r.name)}\n\n${thanks}\n\n${para}${link}\n\n${READER_REPLY_CLOSING_LINE}\n\n${SIGNATURE}`;
   return { subject, text, explained: true };
 }
 
@@ -145,6 +175,8 @@ function buildFixedFollowupEmail(o) {
   const mailto = r.email ? buildMailtoLink(r.email, o.reply.subject, o.reply.text) : null;
   const draftLine = !r.email
     ? 'No reader email on file, so there is nothing to reply to.'
+    : o.draft && o.draft.alreadyReplied
+      ? `You already wrote to ${r.email} after this report came in, so no draft was made. The suggested wording is below in case you want to follow up.`
     : o.draft && o.draft.ok
       ? `A reply to ${r.email} is waiting in your Gmail Drafts. Nothing has been sent. Read it, edit if you like, and press Send.`
       : `Could not put the reply in your Gmail Drafts (${(o.draft && o.draft.reason) || 'unknown'}). Use the button below instead. Nothing has been sent.`;
@@ -157,7 +189,7 @@ ${note ? `<p style="margin:14px 0 4px;font-weight:700;">What changed</p><div sty
 <p style="margin:18px 0 4px;font-weight:700;">Reply to the reader</p>
 <p style="margin:0 0 6px;color:#444;">${escapeHtml(draftLine)}</p>
 ${r.email ? `<div style="padding:10px 14px;border-left:3px solid #ddd;white-space:pre-wrap;font-size:14px;color:#333;">${escapeHtml(o.reply.text)}</div>` : ''}
-${mailto && !(o.draft && o.draft.ok) ? `<p style="margin:12px 0 0;"><a href="${escapeHtml(mailto)}" style="display:inline-block;padding:10px 16px;background:#444;color:#fff;border-radius:6px;text-decoration:none;">Open reply as email</a></p>` : ''}
+${mailto && !(o.draft && (o.draft.ok || o.draft.alreadyReplied)) ? `<p style="margin:12px 0 0;"><a href="${escapeHtml(mailto)}" style="display:inline-block;padding:10px 16px;background:#444;color:#fff;border-radius:6px;text-decoration:none;">Open reply as email</a></p>` : ''}
 <p style="margin:22px 0 0;font-size:12px;color:#999;">Issue <a href="https://github.com/thomaspryor/Broadwayscore/issues/${escapeHtml(String(o.issueNumber))}" style="color:#999;">#${escapeHtml(String(o.issueNumber))}</a>.</p>
 </body></html>`;
 
@@ -166,7 +198,7 @@ ${mailto && !(o.draft && o.draft.ok) ? `<p style="margin:12px 0 0;"><a href="${e
     note ? `What changed:\n${note}\n` : '',
     draftLine,
     r.email ? `\n${o.reply.text}` : '',
-    mailto && !(o.draft && o.draft.ok) ? `\nOpen as email: ${mailto}` : '',
+    mailto && !(o.draft && (o.draft.ok || o.draft.alreadyReplied)) ? `\nOpen as email: ${mailto}` : '',
   ].filter((l) => l !== '').join('\n');
 
   return { html, text, status };
@@ -174,5 +206,5 @@ ${mailto && !(o.draft && o.draft.ok) ? `<p style="margin:12px 0 0;"><a href="${e
 
 module.exports = {
   fixNoteFromComments, landedShaFromNote, shouldSendNow, WAIT_FOR_LIVE_H, WAIT_IF_UNSURE_H,
-  explanationLooksSafe, buildExplainPrompt, buildReaderReply, buildFixedFollowupEmail,
+  explanationLooksSafe, buildExplainPrompt, buildReaderReply, lateReplyLine, LATE_REPLY_DAYS, buildFixedFollowupEmail,
 };

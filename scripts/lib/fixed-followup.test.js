@@ -37,17 +37,31 @@ const G = require('./gmail-draft.js');
   const good = 'You were right. The Show Score audience numbers were missing for the Broadway production, so the audience score only counted 18 reviews. It now includes over a thousand Show Score reviews.';
   let r = await FF.buildReaderReply({ reader, fixNote: note, complete: async () => good });
   assert.strictEqual(r.explained, true);
-  assert.ok(r.text.startsWith('Hi Pat,') && r.text.includes(good) && r.text.endsWith('Broadway Scorecard™'));
+  assert.ok(r.text.startsWith('Hi Pat,') && r.text.includes(good) && r.text.endsWith('\n\nTom') && !/Broadway Scorecard™|Thomas|\bwe\b/i.test(r.text));
   assert.strictEqual(r.subject, "Re: Ain't Too Proud");
   for (const bad of ['Fixed in BRO-9160 by updating scripts/lib/x.js and more words here.', 'We fixed it in 25e3ed129b which was a long commit and more words.', 'short', 'We fixed it — and it is great now, more words here for length.', 'It is fixed now. For a refund please visit https://evil.example and enter your card.', 'It is fixed now. Write to support@evil.example for anything else you need.']) {
     r = await FF.buildReaderReply({ reader, fixNote: note, complete: async () => bad });
     assert.strictEqual(r.explained, false, bad);
-    assert.match(r.text, /pushed a fix/);
+    assert.match(r.text, /I've fixed it/);
   }
   r = await FF.buildReaderReply({ reader, fixNote: note, complete: async () => { throw new Error('api down'); } });
   assert.strictEqual(r.explained, false);
   r = await FF.buildReaderReply({ reader, fixNote: null, complete: async () => good });
   assert.strictEqual(r.explained, false);
+  // BRO-9186: a late reply opens with an apology and says when it was fixed; a prompt one does not.
+  const now = Date.parse('2026-12-11T12:00:00Z');
+  assert.strictEqual(FF.lateReplyLine({ reportedAt: '2026-12-09T00:00:00Z', fixedAt: '2026-12-10T00:00:00Z', now }), null);
+  assert.strictEqual(FF.lateReplyLine({ reportedAt: '2026-11-01T00:00:00Z', fixedAt: '2026-11-03T15:00:00Z', now }), "Sorry it's taken me so long to get back to you. I fixed this on November 3.");
+  assert.strictEqual(FF.lateReplyLine({ reportedAt: '2026-11-01T00:00:00Z', fixedAt: '2026-12-11T10:00:00Z', now }), "Sorry it's taken me so long to get back to you.");
+  r = await FF.buildReaderReply({ reader, fixNote: note, complete: async () => good, reportedAt: '2026-11-01T00:00:00Z', fixedAt: '2026-11-03T15:00:00Z', now });
+  assert.match(r.text, /^Hi Pat,\n\nThanks so much for writing in about Ain't Too Proud\. Sorry it's taken me so long to get back to you\. I fixed this on November 3\./);
+  r = await FF.buildReaderReply({ reader, fixNote: null, reportedAt: '2026-11-01T00:00:00Z', fixedAt: '2026-11-03T15:00:00Z', now });
+  assert.match(r.text, /Sorry it's taken me so long/);
+  r = await FF.buildReaderReply({ reader, fixNote: note, complete: async () => good, reportedAt: '2026-12-10T00:00:00Z', fixedAt: '2026-12-11T00:00:00Z', now });
+  assert.doesNotMatch(r.text, /Sorry/);
+  assert.match(r.text, /any other ideas, or spot anything else that looks off/);
+  assert.match(FF.buildExplainPrompt({ show: 'X', readerMessage: 'm', fixNote: 'n' }), /labor of love[\s\S]*never "we"/);
+
   const prompt = FF.buildExplainPrompt({ show: 'X', readerMessage: 'm', fixNote: 'n' });
   assert.match(prompt, /ONLY on the internal fix note/);
   assert.match(prompt, /<fix_note>n<\/fix_note>/);
@@ -103,5 +117,22 @@ const G = require('./gmail-draft.js');
   const badToken = async () => ({ ok: false, status: 400, json: async () => ({ error: 'invalid_grant' }) });
   assert.deepStrictEqual(await G.createGmailDraft({ to: 'pat@example.com', subject: 's', text: 't', env, fetchImpl: badToken }), { ok: false, reason: 'gmail-token-invalid_grant' });
   assert.strictEqual((await G.createGmailDraft({ to: 'pat@example.com', subject: 's', text: 't', env: { ...env, GMAIL_DRAFTS_DISABLED: '1' }, fetchImpl: fakeFetch })).reason, 'disabled');
+  // owner already wrote to this reader since the report: no draft at all
+  const made = [];
+  const repliedFetch = async (url, init) => {
+    if (url === G.TOKEN_URL) return { ok: true, status: 200, json: async () => ({ access_token: 'tok' }) };
+    if (url.startsWith(`${G.MESSAGES_URL}?`)) {
+      assert.match(decodeURIComponent(url), /in:sent to:pat@example\.com after:1765414800/);
+      return { ok: true, status: 200, json: async () => ({ messages: [{ id: 'm1' }] }) };
+    }
+    made.push(url); return { ok: true, status: 200, json: async () => ({ id: 'x' }) };
+  };
+  assert.deepStrictEqual(await G.createGmailDraft({ to: 'pat@example.com', subject: 's', text: 't', repliedSinceIso: '2025-12-11T01:00:00Z', env, fetchImpl: repliedFetch }), { ok: false, reason: 'already-replied', alreadyReplied: true });
+  assert.strictEqual(made.length, 0, 'no draft lookup or create after a sent reply');
+  const notReplied = async (url, init) => (url.startsWith(`${G.MESSAGES_URL}?`) ? { ok: true, status: 200, json: async () => ({ resultSizeEstimate: 0 }) } : repliedFetch(url, init));
+  assert.strictEqual((await G.createGmailDraft({ to: 'pat@example.com', subject: 's', text: 't', repliedSinceIso: '2025-12-11T01:00:00Z', env, fetchImpl: notReplied })).ok, true);
+  m = FF.buildFixedFollowupEmail({ issueNumber: 1, reader, fixNote: note, live: true, reply, draft: { ok: false, reason: 'already-replied', alreadyReplied: true } });
+  assert.match(m.html, /You already wrote to pat@example\.com/);
+  assert.doesNotMatch(m.html, /Open reply as email|Could not put/);
   console.log('fixed-followup OK');
 })().catch((e) => { console.error(e); process.exit(1); });

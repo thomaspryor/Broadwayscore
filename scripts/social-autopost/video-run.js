@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: only reads the site poster; never writes show art (BRO-7390 coverage test)
 /**
  * Automatic TikTok + YouTube Shorts (BRO-7414). One video per qualifying show event, at most one per network per New
  * York day, posted through Buffer and read back until Buffer says sent.
@@ -10,6 +11,10 @@
  *   --check       print due=0|1 to $GITHUB_OUTPUT so the workflow can skip rendering setup
  *   --self-test   make the due video, save it as a Buffer DRAFT on each channel, delete the drafts (nothing is published or recorded)
  *   --live-limit=N (default 1)   --show=ID [--fmt=compare] (dry run only)   --cancel-queued   --now=ISO   --out=DIR
+ *   --render      dry run that also makes the due video (or the --show video, for every network) and posts nothing
+ *
+ * Score videos use the hook look by default (config VIDEO.style, BRO-9117): scripts/video-proto/hook-plan.js writes the
+ * fact-checked script, hook-render.js draws it per channel. SOCIAL_VIDEO_STYLE=classic goes back to voscript.js + render.js.
  *
  * Kill switch: SOCIAL_VIDEO_DISABLED=true. Selection is video-select.js (reuses select.js decisions). The voice is
  * scripts/video-proto/tts.js, the picture is scripts/video-proto/render.js per channel, captions are channel-captions.js
@@ -86,6 +91,7 @@ function skipError(msg) { const err = new Error(msg); err.skip = true; return er
 function makeVideo(ev, targets, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   const id = ev.show.id, name = planName(ev), planFile = path.join(outDir, `${name}.plan.json`);
+  const hook = ev.fmt === 'reveal' && C.VIDEO.style === 'hook';
   if (ev.fmt !== 'reveal' && ev.fmt !== 'compare') throw new Error(`video format ${ev.fmt} is not wired into the live path`);
   if (ev.fmt === 'compare') {
     // portrait posters of both productions (the compare card's art rule); no usable poster means no video (owner rule 2026-10-26), tried again tomorrow
@@ -94,6 +100,14 @@ function makeVideo(ev, targets, outDir) {
     if (held) throw skipError(`no usable poster: ${held.slice(0, 160)}`);
     // the fixed compare template, copy-reviewed (up to 3 tries); a blocked script exits non-zero and the event waits
     run('node', ['compare-make.js', id, ev.london.id, outDir, name]);
+  } else if (hook) {
+    // the key art must pass the poster check; the background is the site's own full poster
+    const art = run('node', ['fetch-art.js', id]);
+    const held = art.split('\n').find(l => /HELD|UNKNOWN SHOW/.test(l));
+    if (held) throw skipError(`no usable poster: ${held.slice(0, 160)}`);
+    if (!fs.existsSync(path.join(ROOT, 'public', 'images', 'shows', id, 'poster.webp'))) throw skipError('no site poster yet');
+    // fact-checked hook script (GPT writes, Gemini checks, template fallback) plus the two-model copy review; a block exits non-zero
+    run('node', ['hook-plan.js', id, outDir, name]);
   } else {
     run('node', ['fetch-art.js', id]);
     // the two-model copy review runs inside voscript; a blocked script exits non-zero and the event waits
@@ -106,6 +120,16 @@ function makeVideo(ev, targets, outDir) {
   if (!plan || !plan.review || !plan.review.pass) throw new Error('plan did not pass copy review');
   run('node', ['tts.js', planFile, outDir, name]);
   const comp = ev.fmt === 'compare' ? 'compare' : 'reveal-voiced', files = {};
+  if (hook) {
+    let thumbMs = null;
+    for (const n of targets) {
+      run('node', ['hook-render.js', outDir, name, `--channel=${n}`], { timeout: 25 * 60e3 });
+      const f = path.join(outDir, `hook-${n}.mp4`), meta = readJson(path.join(outDir, `hook-${n}.json`), {});
+      if (!fs.existsSync(f)) throw new Error(`render produced no ${f}`);
+      files[n] = f; thumbMs = meta.thumbnailOffsetMs || thumbMs;
+    }
+    return { plan, planFile, files, thumbMs };
+  }
   for (const n of targets) {
     run('node', ['render.js', comp, outDir, `--channel=${n}`], { env: { VO_DIR: outDir, VO_NAME: name, ...(ev.fmt === 'reveal' ? { VO_OFF: '0.15' } : {}), VO_FUZZY_CUES: '1' }, timeout: 25 * 60e3 });
     const f = path.join(outDir, `${comp}-${n}.mp4`);
@@ -172,7 +196,7 @@ async function main() {
   const live = (flag('live') || selfTest) && !flag('dry-run');
   if (process.env.SOCIAL_VIDEO_DISABLED === 'true' && !flag('cancel-queued')) { log('disabled by SOCIAL_VIDEO_DISABLED'); return; }
   if (live && !process.env.BUFFER_API_KEY) throw new Error('--live needs BUFFER_API_KEY (refusing to run without it)');
-  const outDir = arg('out') || path.join(require('os').tmpdir(), 'social-video');
+  const outDir = path.resolve(arg('out') || path.join(require('os').tmpdir(), 'social-video')); // children run in scripts/video-proto
   const { loadContext } = require('./run.js');
   const ctx = loadContext();
   const ledger = loadLedger();
@@ -189,7 +213,7 @@ async function main() {
     writeLedger(ledger); log(`cancelled ${n} queued post(s)`); return;
   }
 
-  if (process.env.BUFFER_API_KEY && !flag('dry-run') && !flag('check')) { const n = await verifySent(ledger, now); if (n) writeLedger(ledger); }
+  if (process.env.BUFFER_API_KEY && !flag('dry-run') && !flag('check') && !flag('render')) { const n = await verifySent(ledger, now); if (n) writeLedger(ledger); }
   if (flag('verify')) { if (!process.env.BUFFER_API_KEY) throw new Error('--verify needs BUFFER_API_KEY'); return; }
 
   const days = arg('report-days');
@@ -220,6 +244,15 @@ async function main() {
   for (const e of found.events.slice(0, 10)) log(`  ${e.fmt}: ${e.show.title} (${e.show.id}), slot ${new Date(e.slot).toISOString().slice(0, 10)}${e.london ? `, London ${e.london.id}` : ''}`);
   const { pick, why } = V.pickToday(found.events, ledger, now);
   if (flag('check')) { if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `due=${pick ? 1 : 0}\n`); log(pick ? `due: ${pick.show.id}` : `nothing due: ${why}`); return; }
+  if (!live && flag('render')) {
+    // a preview: make the video exactly as a live run would, then stop before Buffer (nothing hosted, posted or recorded).
+    // With --show it is that show on every network, whatever today's cadence says.
+    const ev = arg('show') ? { ...found.events[0], targets: Object.keys(C.VIDEO.channels) } : pick;
+    if (!ev) { log(`nothing to render: ${why}`); return; }
+    const dir = path.join(outDir, `${ev.show.id}-${ev.fmt}`), made = makeVideo(ev, ev.targets, dir);
+    for (const n of ev.targets) log(`rendered ${n}: ${made.files[n]}${made.thumbMs ? ` (thumbnail at ${made.thumbMs} ms)` : ''}`);
+    return;
+  }
   if (!pick) { log(`nothing to post: ${why}`); return; }
   log(`${live ? 'making' : 'would make'} ${pick.fmt} video for ${pick.show.title} -> ${pick.targets.join(', ')}`);
   if (!live) return;
@@ -244,7 +277,7 @@ async function selfTestEvent(ev, outDir, now, ctx) {
   for (const n of ev.targets) {
     const url = await hostVideo(fs.readFileSync(made.files[n]), `selftest/${ev.show.id}-${ev.fmt}-${n}.mp4`);
     const text = captionFor(made.planFile, n);
-    const post = await buffer.createVideoPost({ channel: channels[n], text, videoUrl: url, title, thumbnailOffsetMs: C.VIDEO.thumbnailOffsetMs, dueAt: new Date(now + 864e5), draft: true });
+    const post = await buffer.createVideoPost({ channel: channels[n], text, videoUrl: url, title, thumbnailOffsetMs: made.thumbMs || C.VIDEO.thumbnailOffsetMs, dueAt: new Date(now + 864e5), draft: true });
     log(`${n}: draft ${post.id} accepted (${post.status}); title "${title}"; caption ${text.length} chars`);
     await buffer.deletePost(post.id); log(`${n}: draft deleted`);
   }
@@ -286,7 +319,7 @@ async function postEventInner(ev, ledger, outDir, now, ctx) {
       if (existing) { row.channels[n] = { postId: existing.id, createdAt: new Date(now).toISOString(), result: existing.status === 'sent' ? 'sent' : undefined, note: 'already on the channel' }; log(`${n}: already posted (${existing.id}), not posting again`); continue; }
       const url = await hostVideo(fs.readFileSync(made.files[n]), `${year}/${month}/${ev.show.id}-${ev.fmt}-${n}.mp4`);
       const dueAt = new Date(S.nextWindowSlot(now + 10 * 60e3, C.MARKETS[ev.show.category].tz));
-      const post = await buffer.createVideoPost({ channel: ch, text: captionFor(planFile, n), videoUrl: url, title, thumbnailOffsetMs: C.VIDEO.thumbnailOffsetMs, dueAt });
+      const post = await buffer.createVideoPost({ channel: ch, text: captionFor(planFile, n), videoUrl: url, title, thumbnailOffsetMs: made.thumbMs || C.VIDEO.thumbnailOffsetMs, dueAt });
       row.channels[n] = { postId: post.id, url, createdAt: new Date(now).toISOString() };
       row.dueAt = row.dueAt && Date.parse(row.dueAt) > dueAt.getTime() ? row.dueAt : dueAt.toISOString();
       writeLedger(ledger); // checkpoint: a later failure must not forget this post

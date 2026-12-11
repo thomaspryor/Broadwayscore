@@ -100,6 +100,9 @@ function sameArticleUrl(a, b) {
   if (!a || !b) return false;
   if (a === b) return true;
   try { if (normalizeUrl(a) === normalizeUrl(b)) return true; } catch { /* fall through */ }
+  // BRO-9178: listing-html pollers build URLs on the bare host (extractListingUrls strips "www."), while stored reviews
+  // keep the www form the SERP or an ingest wrote. Same article, so www / scheme differences are not a different URL.
+  try { const bare = (u) => normalizeUrl(u).replace(/^https?:\/\/(?:www\.)?/, ''); if (bare(a) === bare(b)) return true; } catch { /* fall through */ }
   const id = (u) => { const m = String(u).match(/^https?:\/\/(?:www\.)?standard\.co\.uk\/.*-b(\d+)\.html(?:[?#].*)?$/i); return m ? m[1] : null; };
   const ia = id(a);
   return ia !== null && ia === id(b);

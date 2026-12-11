@@ -1,62 +1,62 @@
 {
-  "generatedAt": "2026-12-11T01:25:32.980Z",
+  "generatedAt": "2026-12-11T05:41:24.555Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 373,
-  "clean": 371,
-  "defective": 2,
+  "checked": 380,
+  "clean": 377,
+  "defective": 3,
   "byType": {
-    "missing-from-prod": 2,
-    "score-drift": 2
+    "score-drift": 3
   },
   "shows": [
     {
-      "showId": "matthew-bournes-cinderella-off-west-end-2026",
-      "title": "Matthew Bourne's Cinderella",
+      "showId": "hole-off-broadway-2026",
+      "title": "Hole!",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 81.58 vs local 80.08 (Δ1.5)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-11T05:41:20.682Z"
+    },
+    {
+      "showId": "maria-stuarda-off-broadway-2026",
+      "title": "Maria Stuarda",
+      "openingDate": "2026-12-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.6 vs local 85 (Δ0.6)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 5,
+      "firstDefectAt": "2026-12-11T05:41:20.682Z"
+    },
+    {
+      "showId": "inter-alia-2026",
+      "title": "Inter Alia",
       "openingDate": "2026-12-01",
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "4 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, thestage, west-end-best-friend, whatsonstage"
-        },
-        {
           "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 70.93)"
+          "detail": "deployed cs 74.16 vs local 74.01 (Δ0.15)"
         }
       ],
-      "missingFromProd": [
-        "all-that-dazzles-uk",
-        "thestage",
-        "west-end-best-friend",
-        "whatsonstage"
-      ],
-      "localCount": 5,
-      "deployedCount": 1,
-      "firstDefectAt": "2026-12-11T01:08:53.854Z"
-    },
-    {
-      "showId": "jumpers-off-west-end-2026",
-      "title": "Jumpers",
-      "openingDate": "2026-11-25",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: plays-international"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 66.52 vs local 65.82 (Δ0.7)"
-        }
-      ],
-      "missingFromProd": [
-        "plays-international"
-      ],
-      "localCount": 20,
-      "deployedCount": 19,
-      "firstDefectAt": "2026-12-11T01:08:53.854Z"
+      "missingFromProd": [],
+      "localCount": 29,
+      "deployedCount": 30,
+      "firstDefectAt": "2026-12-11T05:41:20.682Z"
     }
   ],
   "persistentDefective": 0,

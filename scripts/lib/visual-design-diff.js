@@ -275,6 +275,35 @@ function skeleton(ts, sf, env = process.env) {
     || (ts.isVariableStatement(n) && n.declarationList.declarations.length === 1 && ts.isIdentifier(n.declarationList.declarations[0].name)
       && candidates.get(n.declarationList.declarations[0].name.text)?.stmt === n && n.declarationList.declarations[0].name.text) || null;
   let urlQuiet = 0;
+  // BRO-9177: text-only wording expressions. Kill switch: VISUAL_COPY_EXPR_DISABLED=1.
+  const copyOn = env.VISUAL_COPY_EXPR_DISABLED !== '1';
+  const COPY_BLOCK_TAG = /^(style|script|template|textarea|title|option|svg|math)$/;
+  const copyChild = (je) => {
+    const p = je.parent;
+    if (!p || !ts.isJsxElement(p)) return false;
+    const t = p.openingElement.tagName;
+    if (!ts.isIdentifier(t) || !/^[a-z][a-z0-9]*$/.test(t.text) || COPY_BLOCK_TAG.test(t.text)) return false; // no hyphenated custom elements
+    for (let a = p.parent; a; a = a.parent) if (ts.isJsxElement(a) && ts.isIdentifier(a.openingElement.tagName) && COPY_BLOCK_TAG.test(a.openingElement.tagName.text)) return false; // inside <svg>/<math>
+    return true;
+  };
+  const CMP = new Set([K.EqualsEqualsEqualsToken, K.ExclamationEqualsEqualsToken, K.EqualsEqualsToken, K.ExclamationEqualsToken, K.LessThanToken, K.LessThanEqualsToken, K.GreaterThanToken, K.GreaterThanEqualsToken, K.AmpersandAmpersandToken, K.BarBarToken, K.QuestionQuestionToken]);
+  const isPred = (e) => {
+    if (ts.isParenthesizedExpression(e)) return isPred(e.expression);
+    if (ts.isIdentifier(e) || ts.isNumericLiteral(e) || ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return true;
+    if (e.kind === K.TrueKeyword || e.kind === K.FalseKeyword || e.kind === K.NullKeyword) return true;
+    if (ts.isPropertyAccessExpression(e)) return isPred(e.expression);
+    if (ts.isElementAccessExpression(e)) return isPred(e.expression) && isPred(e.argumentExpression);
+    if (ts.isPrefixUnaryExpression(e)) return e.operator === K.ExclamationToken && isPred(e.operand);
+    if (ts.isBinaryExpression(e)) return CMP.has(e.operatorToken.kind) && isPred(e.left) && isPred(e.right);
+    return false;
+  };
+  const isCopy = (e) => {
+    if (ts.isParenthesizedExpression(e)) return isCopy(e.expression);
+    if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return e.text.trim() !== '';
+    if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.PlusToken) return isCopy(e.left) && isCopy(e.right);
+    if (ts.isConditionalExpression(e)) return isPred(e.condition) && isCopy(e.whenTrue) && isCopy(e.whenFalse);
+    return false;
+  };
   const visit = (n) => {
     const bn = candidates.size ? bindingName(n) : null;
     if (bn && U.has(bn)) { quiet++; urlQuiet++; try { inner(n); } finally { quiet--; urlQuiet--; } return; }
@@ -310,6 +339,10 @@ function skeleton(ts, sf, env = process.env) {
     }
     if (ts.isExportDeclaration(n)) { out.push(`export ${n.moduleSpecifier ? n.moduleSpecifier.getText(sf) : ''} ${norm(n.exportClause ? n.exportClause.getText(sf) : '*')}`); return; }
     if (ts.isJsxText(n)) return; // copy is not design
+    // BRO-9177: a wording expression is copy too, same as JsxText: `{n === 1 ? 'rating' : 'ratings'}` as a child of a plain
+    // tag, with non-blank string branches and a side-effect-free condition. Skipped whole, so text <-> expression is symmetric.
+    // className/style/attributes, custom-component children, <style>/<script>, blank branches and any other call stay design.
+    if (copyOn && !quiet && ts.isJsxExpression(n) && n.expression && copyChild(n) && isCopy(n.expression)) return;
     // `useEffect(...)` as a statement: adding or removing one draws nothing, so the statement wrapper is not recorded.
     if (ts.isExpressionStatement(n) && !quiet && isQuietRoot(n.expression)) { visit(n.expression); return; }
     if (quiet) {

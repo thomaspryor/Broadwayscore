@@ -441,12 +441,15 @@ async function searchShowScoreCandidates(show) {
   for (const term of searchTermsForShow(show)) {
     try {
       const r = await fetchPage(showScoreSearchUrl(term), { directOnly: true, skipVerify: true });
+      // A results page with no show tiles at all is a blocked or changed page, not "no match":
+      // say so, or discovery quietly falls back to slug guessing (BRO-9165 backfill, run 2).
+      if (!/show__poster-wrapper/.test((r && r.content) || '')) console.log(`  ⚠️ Search "${term}" returned no result tiles (blocked or markup changed?)`);
       const hits = extractSearchCandidates(r && r.content, show).filter(u => !found.includes(u));
       if (hits.length > 0) console.log(`  Search "${term}" found: ${hits.join(', ')}`);
       found.push(...hits);
       if (found.length >= MAX_SEARCH_CANDIDATES) break;
     } catch (e) {
-      if (verbose) console.log(`  Search "${term}" failed: ${e.message}`);
+      console.log(`  ⚠️ Search "${term}" failed: ${e.message}`);
     }
   }
   return found.slice(0, MAX_SEARCH_CANDIDATES);

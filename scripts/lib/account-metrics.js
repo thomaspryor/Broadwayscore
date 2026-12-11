@@ -90,6 +90,7 @@ const ACTION_LABELS = {
   onboarding_step_completed: 'Finished a welcome step',
   onboarding_skipped: 'Skipped or closed the welcome screen',
   onboarding_completed: 'Finished the welcome screen',
+  onboarding_start_choice: 'Picked where to start on the welcome screen',
   onboarding_search_pick: 'Searched for a show on the welcome screen',
   onboarding_market_switch: 'Switched Broadway / West End on the welcome screen',
   onboarding_import_source: 'Picked an app to import from on the welcome screen',
@@ -121,6 +122,10 @@ const SOURCE_LABELS = {
   diary: 'Diary',
   delete_account_reauth: 'Re-sign-in to delete account',
   app: 'iPhone app',
+  watchlist_saved: 'Saving to the watchlist',
+  watchlist_toast: 'Watchlist saved note',
+  predict_the_score: 'Predict the Score',
+  money_scorecard_email: 'Profitability Scorecard sign-ups',
   unknown: 'Unknown',
 };
 
@@ -147,6 +152,13 @@ const THRESHOLDS = {
   // an account that stays never-signed-in until the code is typed. A few a day
   // are people who gave up; this many in 24 hours is a script asking for codes.
   unfinishedEmailCodes: 25,
+  // One sign-up source falling off (BRO-9174): the Nov 4 watchlist change cut
+  // that source from ~9 sign-ups a week to ~1 and nothing noticed, because
+  // One Tap growth kept the total up. Compare each source's last 7 days with
+  // its own weekly average over the 4 weeks before. Small sources are noise.
+  sourceDropMinWeekly: 4,   // baseline sign-ups/week a source needs before it can alert
+  sourceDropRatio: 0.5,     // fire when the last 7 days fall below half the baseline
+  sourceDropClearRatio: 0.75, // clear only once back above three quarters (no flapping)
   unfinishedEmailCodesClear: 10, // resolve only well below the trigger, so 3-hourly runs do not flap
   // Google One Tap (BRO-7936): the site sees about a dozen desktop One Tap
   // attempts a day. The first floor (20 devices) never fired during the real
@@ -163,6 +175,7 @@ const ALERT_KEYS = {
   signInCheckBlind: 'ugc:signin-check-blind:', // + provider; digest: the daily check could not tell
   emailCodeFlood: 'ugc:email-code-flood',
   oneTapOrigin: 'ugc:one-tap-unregistered-origin',
+  signupSourceDrop: 'ugc:signup-source-drop:', // + source (BRO-9174)
 };
 
 // Email-code sign-in went live on this day (BRO-6575). Older email accounts
@@ -298,7 +311,8 @@ SELECT dev,
   countIf(n_completed > 0) AS completed,
   countIf(n_closed > 0) AS closed_early,
   countIf(n_searched > 0) AS searched,
-  countIf(n_switched > 0) AS switched_market
+  countIf(n_switched > 0) AS switched_market,
+  countIf(n_explored > 0) AS explored
 FROM (
   SELECT distinct_id,
     argMinIf(if(coalesce(properties.$host, '') = '', 'App', properties.$device_type), timestamp, event = 'onboarding_shown') AS dev,
@@ -310,7 +324,8 @@ FROM (
     countIf(event = 'onboarding_completed') AS n_completed,
     countIf(event = 'onboarding_skipped' AND toString(properties.via) = 'close' AND toString(properties.step) != 'done') AS n_closed,
     countIf(event = 'onboarding_search_pick') AS n_searched,
-    countIf(event = 'onboarding_market_switch') AS n_switched
+    countIf(event = 'onboarding_market_switch') AS n_switched,
+    countIf(event = 'onboarding_start_choice' AND toString(properties.choice) = 'explore') AS n_explored
   FROM events
   WHERE timestamp >= now() - INTERVAL 30 DAY AND event LIKE 'onboarding_%'
   GROUP BY distinct_id
@@ -322,6 +337,19 @@ SELECT toString(properties.reason) AS reason, count() AS n, count(DISTINCT disti
 FROM events
 WHERE event = 'one_tap_not_displayed' AND timestamp >= now() - INTERVAL 30 DAY
 GROUP BY reason ORDER BY n DESC`,
+    // New accounts per source (is_new_user, so returning sign-ins neither hide a
+    // broken sign-up nor fake a drop): last 7 days vs the 28 days before (BRO-9174).
+    // Keyed on the path that actually finished (context on sign_in_completed), not
+    // the first prompt the device saw: desktop One Tap is seen by nearly everyone,
+    // so first-seen attribution would make menu/header look like they collapsed.
+    sourceTrend: `
+SELECT toString(properties.context) AS src,
+  count(DISTINCT if(timestamp >= now() - INTERVAL 7 DAY, distinct_id, NULL)) AS last7,
+  count(DISTINCT if(timestamp < now() - INTERVAL 7 DAY, distinct_id, NULL)) AS prior28
+FROM events
+WHERE event = 'sign_in_completed' AND toString(properties.is_new_user) = 'true'
+  AND timestamp >= now() - INTERVAL 35 DAY
+GROUP BY src ORDER BY prior28 DESC LIMIT 500`,
     // Health over the last 24 h, for the alerts. No Real Users lens: the
     // owner's own failed sign-in counts.
     health: `
@@ -535,7 +563,7 @@ function summarizeActions(rows) {
     .sort((a, b) => b.last30 - a.last30);
 }
 
-const WELCOME_STEPS = ['shown', 'picked', 'skipped_shows', 'import_tapped', 'imported', 'completed', 'closed_early', 'searched', 'switched_market'];
+const WELCOME_STEPS = ['shown', 'picked', 'skipped_shows', 'import_tapped', 'imported', 'completed', 'closed_early', 'searched', 'switched_market', 'explored'];
 
 /** Welcome rows (per device type) → phone / computer / other / all totals. */
 function summarizeWelcome(rows) {
@@ -608,6 +636,38 @@ function evaluateAlerts(health) {
       description: `In the last 24 hours the accounts features logged ${h.errors} errors on ${h.errorDevices} devices (offline and expired-session errors not counted).`,
     },
   ];
+}
+
+/**
+ * One alert per sign-up source whose last 7 days fell below half its own weekly
+ * average over the 28 days before (BRO-9174). rows = sourceTrend query rows; null
+ * (query failed) = no alerts either way. A source that disappears entirely (prompt
+ * removed) shows up as last7 = 0 and fires; it clears only when sign-ups come back.
+ */
+function evaluateSourceDropAlerts(rows) {
+  if (!rows) return [];
+  const T = THRESHOLDS;
+  const out = [];
+  for (const r of rows) {
+    const src = r.src == null || r.src === '' ? null : String(r.src);
+    if (!src) continue;
+    const last7 = num(r.last7);
+    const weekly = num(r.prior28) / 4;
+    const label = SOURCE_LABELS[src] || src;
+    const big = weekly >= T.sourceDropMinWeekly;
+    out.push({
+      key: ALERT_KEYS.signupSourceDrop + src,
+      firing: big && last7 < weekly * T.sourceDropRatio,
+      // Clear only on evidence of recovery: a baseline that ages out under the
+      // floor while the source stays at 0 is not a fix.
+      resolvable: last7 > 0 && last7 >= weekly * T.sourceDropClearRatio,
+      cooldownHours: 168, // a lasting drop reminds weekly, not in every daily digest
+      title: `Sign-ups from "${label}" fell by more than half`,
+      description: `${last7 === 1 ? "1 person" : `${last7} people`} finished signing up from "${label}" in the last 7 days, against an average of ${weekly.toFixed(1)} a week over the 4 weeks before. ` +
+        'Check what changed there recently (a moved or removed sign-in prompt, a new condition before it shows).',
+    });
+  }
+  return out;
 }
 
 /** The JSON /admin/accounts reads (pushed to the private repo, never this public one). */
@@ -697,6 +757,7 @@ module.exports = {
   WELCOME_STEPS,
   mergeDaily,
   evaluateAlerts,
+  evaluateSourceDropAlerts,
   buildDashboardData,
   weeklySummaryLines,
   deviceGroup,

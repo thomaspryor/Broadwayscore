@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 // Shape written by scripts/lib/account-metrics.js buildDashboardData (BRO-4615).
 interface Step { shown: number; started: number; completed: number; acted: number }
-type WelcomeStep = Record<'shown' | 'picked' | 'skipped_shows' | 'import_tapped' | 'imported' | 'completed' | 'closed_early' | 'searched' | 'switched_market', number>;
+type WelcomeStep = Record<'shown' | 'picked' | 'skipped_shows' | 'import_tapped' | 'imported' | 'completed' | 'closed_early' | 'searched' | 'switched_market' | 'explored', number>;
 interface SourceRow extends Step { source: string; label: string; device: 'mobile' | 'desktop' | 'other' }
 interface Payload {
   generatedAt: string;
@@ -297,6 +297,7 @@ export default function Dashboard() {
               `${data.welcome.all.import_tapped} tapped an app to import from`,
               `${data.welcome.all.searched} searched for a show`,
               `${data.welcome.all.switched_market} switched Broadway / West End`,
+              `${data.welcome.all.explored ?? 0} chose to explore the site first`,
             ].join(' · ')}
           </p>
         </Card>

@@ -4,10 +4,14 @@ const fs = require('fs');
 const SR = 44100;
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
-function synth(events, dur, file, style = 'groove') {
+// opts.sfxGain scales the effects (ticks, pops, chimes) only, never the music bed; 1 keeps the old mix.
+function synth(events, dur, file, style = 'groove', { sfxGain = 1 } = {}) {
+  if (!(sfxGain >= 0 && sfxGain <= 2)) throw new Error(`sfxGain must be between 0 and 2 (got ${sfxGain})`);
   const N = Math.floor(SR * dur), L = new Float32Array(N), R = new Float32Array(N);
+  let level = 1; // 1 while the bed is written, sfxGain while the effects are
   // add a voice at time t0; pan -1..1
   const add = (t0, len, gain, pan, fn) => {
+    gain *= level;
     const i0 = Math.floor(t0 * SR), gl = gain * (1 - Math.max(0, pan)), gr = gain * (1 + Math.min(0, pan));
     for (let i = 0; i < len * SR && i0 + i < N; i++) { const v = fn(i / SR); L[i0 + i] += v * gl; R[i0 + i] += v * gr; }
   };
@@ -44,6 +48,7 @@ function synth(events, dur, file, style = 'groove') {
     const pad = [110, 164.81, 246.94, 329.63, 392];
     for (let i = 0; i < N; i++) { const t = i / SR; let v = 0; pad.forEach((f, k) => v += Math.sin(TAU * f * t + k) * (0.5 + 0.5 * Math.sin(t * 0.4 + k))); L[i] += v * 0.018; R[i] += v * 0.018; }
   }
+  level = sfxGain;
   for (const e of events) {
     if (style === 'quiet') {
       if (e.k === 'tick') { const f = 700 + 700 * (e.p || 0); add(e.t, 0.12, 0.16, 0, s => Math.sin(TAU * f * s) * Math.exp(-s * 60)); }

@@ -61,6 +61,17 @@ const DESIGN_CASES = {
   'imported binding now another export': [`return <A/>;`, `return <A/>;`, "import {B as A} from 'a';"],
   'children identifier swapped': [`return <div>{a && <A/>}</div>;`, `return <div>{b && <A/>}</div>;`],
   'conditional identifier swapped': [`return <div>{a ? <A/> : <B/>}</div>;`, `return <div>{c ? <A/> : <B/>}</div>;`],
+  'BRO-9177 className changed next to the same wording edit': [`return <span className="a">{n} ratings</span>;`, `return <span className="b">{n} {n === 1 ? 'rating' : 'ratings'}</span>;`],
+  'BRO-9177 element added next to a wording edit': [`return <p>{n} ratings</p>;`, `return <p><b/>{n} {n === 1 ? 'rating' : 'ratings'}</p>;`],
+  'BRO-9177 empty branch toggles presence': [`return <p>{c ? 'More' : 'Less'}</p>;`, `return <p>{c ? 'More' : ''}</p>;`],
+  'BRO-9177 whitespace-only string child': [`return <p>{"a"}</p>;`, `return <p>{" "}</p>;`],
+  'BRO-9177 style child is CSS': [`return <style>{"a{color:red}"}</style>;`, `return <style>{"a{color:blue}"}</style>;`],
+  'BRO-9177 svg text descendant': [`return <svg><text>{"A"}</text></svg>;`, `return <svg><text>{"BBBB"}</text></svg>;`],
+  'BRO-9177 hyphenated custom element': [`return <my-icon>{"small"}</my-icon>;`, `return <my-icon>{"large"}</my-icon>;`],
+  'BRO-9177 method call in the condition': [`return <p>{ok ? 'a' : 'b'}</p>;`, `return <p>{w.includes('x') ? 'a' : 'b'}</p>;`],
+  'BRO-9177 option child': [`return <select><option>{"a"}</option></select>;`, `return <select><option>{"aaaaaaaa"}</option></select>;`],
+  'BRO-9177 condition with a state-setting call': [`return <p>{ok() ? 'a' : 'b'}</p>;`, `return <p>{setS(1) ? 'a' : 'b'}</p>;`],
+  'BRO-9177 identifier branch (can be an element)': [`return <p>{c ? 'a' : 'b'}</p>;`, `return <p>{c ? 'a' : icon}</p>;`],
   'ternary class swapped': [`return <div className={on ? "p-2" : "p-4"}/>;`, `return <div className={on ? "p-4" : "p-2"}/>;`],
   'aria attribute changed': [`return <div aria-hidden="true"/>;`, `return <div aria-hidden="false"/>;`],
   'aria expression changed': [`return <div aria-hidden={a}/>;`, `return <div aria-hidden={b}/>;`],
@@ -91,6 +102,11 @@ for (const [name, [a, b, headB]] of Object.entries(DESIGN_CASES)) {
 }
 const FIX_CASES = {
   'reworded copy': [`return <p>Hello</p>;`, `return <p>Hi there</p>;`],
+  // BRO-9177: the commit the owner was asked to approve (a one-word plural swap) and its relatives.
+  'BRO-9177 plural wording expression (text -> ternary)': [`return <p>Based on <span className="u">{n.toLocaleString('en-US')} ratings</span></p>;`, `return <p>Based on <span className="u">{n.toLocaleString('en-US')} {n === 1 ? 'rating' : 'ratings'}</span></p>;`],
+  'BRO-9177 ternary -> text': [`return <p>{n === 1 ? 'rating' : 'ratings'}</p>;`, `return <p>ratings</p>;`],
+  'BRO-9177 reworded string child of a plain tag': [`return <p>{"Hi"}</p>;`, `return <p>{"Hello"}</p>;`],
+  'BRO-9177 condition changed, both branches copy': [`return <p>{a ? 'x' : 'y'}</p>;`, `return <p>{!a && b ? 'x' : 'z'}</p>;`],
   'changed href expression': [`return <a href={u(x)}>go</a>;`, `return <a href={u(y)}>go</a>;`],
   'changed inline handler logic': [`return <button onClick={()=>{ if(!a) return; run(a); }}/>;`, `return <button onClick={()=>{ if(!a||!b) return; run(a); }}/>;`],
   'effect added with an early return null': [`return <A/>;`, `useEffect(()=>{ if (u()) return null; },[]); return <A/>;`],
@@ -139,7 +155,7 @@ test('BRO-8177 RED: with VISUAL_LOGIC_ONLY_DISABLED=1 every logic-only case is d
 const LOGIC_DESIGN = {
   'className change': [`return <div className="p-2"/>;`, `return <div className="p-4"/>;`],
   'JSX structure change next to a handler edit': [`const h=()=>run(a); return <div><button onClick={h}/></div>;`, `const h=()=>run(b); return <div><button onClick={h}/><A/></div>;`],
-  'rendered string literal in JSX': [`return <p>{"Hi"}</p>;`, `return <p>{"Hello"}</p>;`],
+  'rendered string literal in a custom component child': [`return <A>{"Hi"}</A>;`, `return <A>{"Hello"}</A>;`],
   'same-page query href (switches what the page shows)': [`return <Link href="?tab=a">go</Link>;`, `return <Link href="?tab=b">go</Link>;`],
   'hash href': [`return <a href="#a">go</a>;`, `return <a href="#b">go</a>;`],
   'href built from an unknown base': [`return <a href={\`\${base}/a\`}>go</a>;`, `return <a href={\`\${base}/b\`}>go</a>;`],
@@ -266,4 +282,10 @@ test('RED control: with the self-clear block cut out of the hook, the fix-only c
   const reverted = join(fx.root, 'reverted-hook.sh'); writeFileSync(reverted, cut);
   assert.equal(runHook(fx, { hook: reverted }).status, 2);
   assert.equal(runHook(fx).status, 0); // and the real hook passes the same fixture
+});
+
+test('BRO-9177 RED: with VISUAL_COPY_EXPR_DISABLED=1 the plural wording edit is design again', { skip: SKIP_TS }, () => {
+  const [a, b] = FIX_CASES['BRO-9177 plural wording expression (text -> ternary)'];
+  const o = D.classifyFile({ file: 'src/x.tsx', oldSource: wrap(a), newSource: wrap(b), env: { VISUAL_COPY_EXPR_DISABLED: '1' } });
+  assert.equal(o.design, true, o.reason);
 });

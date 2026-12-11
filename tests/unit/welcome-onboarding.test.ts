@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import {
   WELCOME_ACCOUNT_MAX_AGE_MS,
   nextWelcomeStep,
+  welcomeOrderFor,
   pickWantShows,
   pickWelcomeShows,
   shouldOfferWelcome,
@@ -49,7 +50,11 @@ test('welcomeSeenKey is per account', () => {
 
 test('steps run shows -> want and stop at want', () => {
   assert.equal(nextWelcomeStep('shows'), 'want');
-  assert.equal(nextWelcomeStep('want'), 'want');
+  assert.equal(nextWelcomeStep('want'), null, 'the last screen has no next: it finishes the welcome');
+  // Wants first (BRO-8203 start screen): the seen screen comes second and is the last.
+  assert.equal(nextWelcomeStep('want', welcomeOrderFor('want')), 'shows');
+  assert.equal(nextWelcomeStep('shows', welcomeOrderFor('want')), null);
+  assert.deepEqual([...welcomeOrderFor('seen')], ['shows', 'want']);
 });
 
 const show = (o: Partial<WelcomeShowSource> & { id: string }): WelcomeShowSource => ({

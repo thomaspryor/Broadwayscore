@@ -267,7 +267,8 @@ test('the sign-up funnel counts welcome-screen picks as saving something', () =>
 test('welcome query keeps only devices that saw the welcome screen', () => {
   const q = m.buildQueries().welcome;
   assert.match(q, /WHERE n_shown > 0/);
-  for (const k of m.WELCOME_STEPS) assert.match(q, new RegExp(`AS ${k}\\b`), `query returns ${k}`);
+  for (const k of m.WELCOME_STEPS) assert.match(q, new RegExp(`AS ${k}\\b`), `query returns ${k}`);  // BRO-8203 start screen: "Explore the site first" is counted, not lumped in with closes.
+  assert.match(q, /onboarding_start_choice' AND toString\(properties\.choice\) = 'explore'/);
 });
 
 test('summarizeWelcome splits phones from computers and feeds the dashboard and Monday email', () => {
@@ -407,4 +408,50 @@ test('One Tap skips are reported and origin alerts fire at real desktop traffic 
   assert.equal(alert({ one_tap_skips: 2, one_tap_origin: 2, one_tap_devices: 2 }).resolvable, false, 'still erroring, below floor: stay open');
   assert.match(alert({ one_tap_skips: 14, one_tap_origin: 14, one_tap_devices: 13 }).description, /Authorized JavaScript origins/);
   assert.equal(m.buildDashboardData({ accounts: null, ph: { oneTapSkips: null } }).oneTapSkips, null);
+});
+
+// BRO-9174: the Nov 4 watchlist change cut that source from ~8 sign-ups a week to
+// 1-3 and nothing alerted, because One Tap kept the total up. Rows are the real
+// PostHog sourceTrend numbers as of 2026-11-14 (watchlist) and a quiet source.
+test('evaluateSourceDropAlerts fires when one source falls below half its own weekly average', () => {
+  const rows = [
+    { src: 'watchlist_saved', last7: 3, prior28: 32 }, // real, 2026-11-14
+    { src: 'show_rating_save', last7: 12, prior28: 40 },
+    { src: 'header', last7: 2, prior28: 8 },           // 2 a week: too small to alert
+  ];
+  const alerts = m.evaluateSourceDropAlerts(rows);
+  const byKey = (src) => alerts.find((a) => a.key === m.ALERT_KEYS.signupSourceDrop + src);
+  assert.equal(byKey('watchlist_saved').firing, true);
+  assert.match(byKey('watchlist_saved').title, /Saving to the watchlist/);
+  assert.match(byKey('watchlist_saved').description, /^3 people .* 8\.0 a week/);
+  assert.equal(byKey('show_rating_save').firing, false);
+  assert.equal(byKey('header').firing, false, 'a source under the weekly floor never alerts');
+  assert.equal(byKey('header').resolvable, true, 'back at its usual level');
+  assert.equal(byKey('watchlist_saved').cooldownHours, 168, 'a lasting drop reminds weekly');
+});
+
+test('evaluateSourceDropAlerts: a removed prompt (last7 = 0) fires; it clears only well above the trigger', () => {
+  const gone = m.evaluateSourceDropAlerts([{ src: 'money_scorecard_email', last7: 0, prior28: 40 }])[0];
+  assert.equal(gone.firing, true);
+  assert.equal(gone.resolvable, false);
+  const agedOut = m.evaluateSourceDropAlerts([{ src: 'watchlist_saved', last7: 0, prior28: 8 }])[0];
+  assert.equal(agedOut.firing, false, 'baseline now under the floor');
+  assert.equal(agedOut.resolvable, false, 'still at zero: an aged-out baseline is not a recovery');
+  assert.match(gone.title, /Profitability Scorecard sign-ups/);
+  const half = m.evaluateSourceDropAlerts([{ src: 'menu', last7: 6, prior28: 40 }])[0];
+  assert.equal(half.firing, false);
+  assert.equal(half.resolvable, false, 'between half and three quarters: neither fires nor clears');
+  const back = m.evaluateSourceDropAlerts([{ src: 'menu', last7: 8, prior28: 40 }])[0];
+  assert.equal(back.resolvable, true);
+  assert.deepEqual(m.evaluateSourceDropAlerts(null), [], 'a failed query is not a drop');
+  assert.deepEqual(m.evaluateSourceDropAlerts([{ src: null, last7: 0, prior28: 99 }]), [], 'rows with no source are skipped');
+});
+
+test('sourceTrend query keys on the path that finished, not the first prompt seen', () => {
+  const q = m.buildQueries().sourceTrend;
+  assert.match(q, /event = 'sign_in_completed'/);
+  assert.match(q, /properties\.context/);
+  assert.match(q, /is_new_user\) = 'true'/, 'new accounts only: returning sign-ins must not mask a broken sign-up');
+  assert.doesNotMatch(q, /sign_in_prompt_shown/);
+  assert.match(q, /LIMIT \d+/);
 });
