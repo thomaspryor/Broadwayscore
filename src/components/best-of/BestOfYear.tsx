@@ -177,7 +177,7 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
     })),
     `${title}: Overall Top 5`,
   );
-  const pill = 'px-3 py-1 rounded-full bg-surface-raised text-gray-200 hover:text-brand';
+  const pill = 'shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 text-[13px] sm:text-sm rounded-full bg-surface-raised text-gray-200 hover:text-brand';
 
   return (
     <div className="min-h-screen bg-surface">
@@ -188,7 +188,8 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
           : [{ label: 'Home', href: '/' }, { label: `Best of ${YEAR}`, href: MARKETS.broadway.path }, { label: label }]} />
 
         <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl leading-tight font-bold text-white mb-3">{title}</h1>
+          <p className="text-xs sm:text-sm font-semibold uppercase tracking-wide text-brand mb-1">Broadway Scorecard &middot; {label}</p>
+          <h1 className="text-3xl sm:text-4xl leading-tight font-bold text-white mb-3 whitespace-nowrap" aria-label={title}>Best of {YEAR}</h1>
           <p className="text-gray-300 leading-relaxed">
             The {label} plays and musicals that opened in {YEAR}, ranked three ways: what critics loved, what audiences loved,
             and an overall Top 5 that counts both equally.
@@ -200,17 +201,17 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
               ? <>No other {label} shows open before the end of the year.</>
               : <>{stillToOpen} more {label} {stillToOpen === 1 ? 'show opens' : 'shows open'} before the end of the year; we&apos;ll update these lists in January.</>}
           </p>
-          <nav className="flex flex-wrap gap-2 mt-4 text-sm">
-            <a href="#overall" className={pill}>Overall</a>
+          <nav className="flex flex-nowrap gap-1.5 sm:gap-2 mt-4 text-sm overflow-x-auto">
             <a href="#critics" className={pill}>Critics</a>
             <a href="#audiences" className={pill}>Audiences</a>
-            <Link href={MARKETS[other].path} className={`${pill} text-brand`}>{MARKETS[other].label} lists &rarr;</Link>
+            <a href="#overall" className={pill}>Overall</a>
+            <Link href={MARKETS[other].path} className={`${pill} text-brand`}>{MARKETS[other].label} &rarr;</Link>
           </nav>
         </div>
 
-        <ListSection id="overall" heading="Overall Top 5" blurb="Half Critic Score, half audience score. The shows critics and theatergoers agreed on." entries={overall} mode="overall" market={market} />
         <ListSection id="critics" heading="Critics' Top 5" blurb="Ranked by Critic Score, our weighted average of every major review." entries={critics} mode="critics" market={market} />
         <ListSection id="audiences" heading="Audiences' Top 5" blurb="Ranked by audience score from Show Score, Mezzanine, Theatr and Broadway.com ratings." entries={audiences} mode="audiences" market={market} />
+        <ListSection id="overall" heading="Overall Top 5" blurb="Half Critic Score, half audience score. The shows critics and theatergoers agreed on." entries={overall} mode="overall" market={market} />
 
         <footer className="text-sm text-fg-muted border-t border-white/5 pt-6 space-y-2">
           <p>
