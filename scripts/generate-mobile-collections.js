@@ -167,6 +167,28 @@ function buildPeopleIndexFeed({ generatedAt = new Date().toISOString() } = {}) {
   });
 }
 
+/** Awards feed (BRO-9116 Round 2): the /tony-awards hub. One file, index.json. Exported for tests. */
+function buildAwardsFeed({ generatedAt = new Date().toISOString() } = {}) {
+  const { buildAwardsMobile } = require('../src/lib/mobile-awards.ts');
+  const t = require('../src/lib/data-tony-predictions.ts');
+  const { getBroadwayShows } = require('../src/lib/data-core.ts');
+  const { versionedImagePath } = require('./lib/versioned-image-path');
+  const { collectionRow } = require('../src/lib/mobile-collections.ts');
+  const all = getBroadwayShows();
+  const bySlug = new Map(all.map((s) => [s.slug, s]));
+  const season = t.getTonySeasonWindow();
+  const announced = t.hasNominationsBeenAnnounced(season);
+  const index = buildAwardsMobile({
+    generatedAt,
+    season: { label: season.label, ceremonyYear: season.ceremonyYear, nominationsAnnounced: announced },
+    categories: t.groupIntoCategories(t.getEligibleShows(all, season), announced ? { nomineesOnly: true, season } : undefined),
+    winners: t.getHistoricalWinners(all),
+    showOf: (slug) => bySlug.get(slug) || null,
+    rowOf: (show, note, i) => collectionRow(show, note, versionedImagePath, i),
+  });
+  return { index, files: new Map() };
+}
+
 /**
  * Replaces <dir> with index.json plus one <key>.json per file; returns the largest file's sizes.
  * Writes a staging directory first and swaps it in only when every file is written, so a
@@ -224,7 +246,7 @@ function main() {
         console.log(`[mobile-collections] ${name}: ${counts}; ${raw} B raw, ${gzip} B gzip -9`);
       }
     }),
-    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed], ['people-index', buildPeopleIndexFeed]].map(([dir, build]) => runGroup(dir, () => {
+    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed], ['people-index', buildPeopleIndexFeed], ['awards', buildAwardsFeed]].map(([dir, build]) => runGroup(dir, () => {
       const r = writeFeedDir(path.join(OUT_DIR, dir), build());
       console.log(`[mobile-collections] ${dir}/: index + ${r.count} files; index ${r.index.raw} B raw, ${r.index.gzip} B gzip; `
         + `largest ${r.largest.name} ${r.largest.raw} B raw, ${r.largest.gzip} B gzip -9`);
@@ -233,7 +255,7 @@ function main() {
   if (ok.includes(false)) process.exit(1);
 }
 
-module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, buildPeopleIndexFeed, writeFeedDir, sizes };
+module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, buildPeopleIndexFeed, buildAwardsFeed, writeFeedDir, sizes };
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {
