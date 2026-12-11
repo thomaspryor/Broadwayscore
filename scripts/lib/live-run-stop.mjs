@@ -65,9 +65,13 @@ export const WAIT_TO_SEE_RE = new RegExp([
 export const defersProof = (text) => WAIT_TO_SEE_RE.test(String(text || '').replace(/```[\s\S]*?```/g, '').replace(/"[^"\n]{1,200}"|“[^”\n]{1,200}”/g, '""'));
 // A bypass whose reason is only "it runs on a schedule" is refused: every scheduled workflow can be dispatched or dry-run now.
 // A schedule word plus a money/email reason is a real reason (CLAUDE.md sections 8 and 17): those must not be dispatched.
-const REAL_COST_REASON_RE = /\b(?:e-?mail|broadcast|subscribers?|readers?|resend|send(?:s|ing)?|\$\d|money|paid|spend\w*|cost\w*|charge\w*|credits?|quota)\b/i;
-const SCHEDULE_ONLY_REASON_RE = /\b(?:cron|schedul\w*|tomorrow|tonight|overnight|next run|nightly|daily run|only runs|runs (?:at|every|on))\b/i;
-const NO_LIVE_RUN_RE = /^[ \t>*_-]*NO-LIVE-RUN(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(\S.{14,})$/im;
+// Exported for scripts/lib/land-run-proof.mjs (BRO-9157): one copy of the bypass rules, so the land-time check and this
+// Stop hook cannot drift apart.
+export const REAL_COST_REASON_RE = /\b(?:e-?mail|broadcast|subscribers?|readers?|resend|send(?:s|ing)?|\$\d|money|paid|spend\w*|cost\w*|charge\w*|credits?|quota)\b/i;
+export const SCHEDULE_ONLY_REASON_RE = /\b(?:cron|schedul\w*|tomorrow|tonight|overnight|next run|nightly|daily run|only runs|runs (?:at|every|on))\b/i;
+export const NO_LIVE_RUN_RE = /^[ \t>*_-]*NO-LIVE-RUN(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(\S.{14,})$/im;
+/** PURE. A bypass reason that is only "it runs on a schedule" is refused unless it names a money/email cost. */
+export const bypassAccepted = (why) => !SCHEDULE_ONLY_REASON_RE.test(why) || REAL_COST_REASON_RE.test(why);
 const RESULT_READ_TOOL_RE = /^mcp__github__(?:actions_get|get_job_logs|actions_list)$/;
 // BRO-8548: the REST forms of the same two steps. `gh api` is the only gh surface a cloud session has (porcelain is refused),
 // so a worker that dispatches with `gh api -X POST repos/o/r/actions/workflows/<wf>/dispatches` and reads
@@ -331,7 +335,7 @@ export function stopHookDecision({ lastMessage = '', events = null, env = proces
   // BRO-7738: a claim another Stop hook refused is not a boundary (lastAcceptedClaimIndex).
   const from = lastAcceptedClaimIndex(events, lastMessage);
   const allBypass = new RegExp(NO_LIVE_RUN_RE.source, 'gim');
-  const accepted = (why) => !SCHEDULE_ONLY_REASON_RE.test(why) || REAL_COST_REASON_RE.test(why);
+  const accepted = bypassAccepted;
   // BRO-7790: a bypass names the file it covers ("NO-LIVE-RUN: scripts/x.js: <reason>"). A bare bypass still covers a
   // chunk with ONE live file; with two or more it covers none, so one email script cannot excuse its neighbours.
   const fileBypass = new Set();

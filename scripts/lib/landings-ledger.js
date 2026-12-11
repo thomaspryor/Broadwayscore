@@ -12,7 +12,7 @@
  * conditionKey `direct-push:<sha>`.
  *
  * Row shape (append-only JSONL, committed to main by land.yml):
- *   { ts, branch, sha, tip, base, runUrl, attempts }
+ *   { ts, branch, sha, tip, base, runUrl, attempts[, receipt, timing, runProof] }
  *     branch  the land/** branch name
  *     sha     the sha now on main (the rebased tip)
  *     tip     the branch tip the checks verified (pre-rebase)
@@ -43,6 +43,9 @@ const BOT_ACTOR_RE = /\[bot\]$/i;
 // in step with DIRECT_PUSH_CODE_PATH_RE in scripts/lib/direct-push-guard.sh.
 const CODE_PATH_RE = /^(src\/|scripts\/|supabase\/|\.github\/workflows\/|CLAUDE\.md$|next\.config\.(js|ts|mjs)$|tsconfig\.json$|package\.json$|package-lock\.json$)/;
 
+// land-run-proof-check.js's run_proof output values (scripts/lib/land-run-proof.mjs judgeRunProof + the CLI's 'unknown').
+const RUN_PROOF_VALUES = ['none', 'ok', 'missing', 'unknown'];
+
 function isCodePath(p) {
   return CODE_PATH_RE.test(String(p || ''));
 }
@@ -68,7 +71,7 @@ function readLandings(repoDir) {
   return { available: true, rows: parseLandings(fs.readFileSync(p, 'utf8')) };
 }
 
-function appendLanding({ repoDir = process.cwd(), branch, sha, tip = null, base = null, runUrl = null, attempts = null, receipt = null, timing = null } = {}) {
+function appendLanding({ repoDir = process.cwd(), branch, sha, tip = null, base = null, runUrl = null, attempts = null, receipt = null, timing = null, runProof = null } = {}) {
   if (!branch || !sha) throw new Error('appendLanding requires branch and sha');
   const row = {
     ts: new Date().toISOString(),
@@ -83,6 +86,9 @@ function appendLanding({ repoDir = process.cwd(), branch, sha, tip = null, base 
   if (receipt) row.receipt = String(receipt);
   // BRO-7324: per-gate Checks timing (advisory), read by land-timing-report.js --gates.
   if (timing && typeof timing === 'object' && !Array.isArray(timing)) row.timing = timing;
+  // BRO-9157: the Checks job's advisory run-proof verdict (BRO-9138), read by land-run-proof-telemetry.mjs to decide
+  // arming on data (CLAUDE.md rule 19). Only the four values land-run-proof-check.js writes; anything else is dropped.
+  if (RUN_PROOF_VALUES.includes(String(runProof || ''))) row.runProof = String(runProof);
   const p = path.join(repoDir, LANDINGS_REL);
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.appendFileSync(p, `${JSON.stringify(row)}\n`);
@@ -180,6 +186,7 @@ module.exports = {
   BOT_COMMITTER_NAME_RE,
   BOT_ACTOR_RE,
   CODE_PATH_RE,
+  RUN_PROOF_VALUES,
   isCodePath,
   parseLandings,
   readLandings,

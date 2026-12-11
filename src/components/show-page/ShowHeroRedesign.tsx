@@ -169,6 +169,9 @@ interface ShowHeroRedesignProps {
 // engines and link previews read) shipped with no title or score (BRO-4597).
 // Deep-link params are read after mount instead (readDeepLink below).
 
+/** Phone hero: only the count is underlined, never "Based on" (owner 2026-12-11). */
+const COUNT_UNDERLINE = 'underline underline-offset-[3px] decoration-white/25';
+
 export default function ShowHeroRedesign(props: ShowHeroRedesignProps) {
   // BRO-7803: the live-score overlay (when one applies) replaces the score region's inputs.
   return <Inner {...useLiveHeroProps(props)} />;
@@ -749,7 +752,7 @@ function Inner({
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Critic Score</p>
             {/* The verdict word gets its own large line, as on Metacritic (owner 2026-12-07: "lost, too small"). */}
             {tier && <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: tier.color }} data-testid="hero-critic-verdict">{tier.label}</p>}
-            <p className="text-[13px] mt-1 leading-snug text-fg-muted underline underline-offset-[3px] decoration-white/25">{arrivalLine ?? <>Based on {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</>}</p>
+            <p className="text-[13px] mt-1 leading-snug text-fg-muted">{arrivalLine ?? <>Based on <span className={COUNT_UNDERLINE}>{reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</span></>}</p>
           </div>
           <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="lg" showCrown />
         </a>
@@ -814,21 +817,6 @@ function Inner({
       {hasEnoughCriticReviews && criticReviewsForBar.length > 0 && (
         <ScoreBreakdownBar reviews={criticReviewsForBar} category={getTierMarket(show)} className="max-sm:!mt-3" />
       )}
-      {!preOpening && hasEnoughCriticReviews && dualScoreCards && (
-        <a href="#audience" className="sm:hidden flex items-center gap-3 !mt-3.5" data-testid="hero-audience-row">
-          <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Audience Grade</p>
-            <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: audienceGrade!.color }} data-testid="hero-audience-verdict">{audienceGrade!.label}</p>
-            {audienceCount > 0 && <p className="text-[13px] mt-1 leading-snug text-fg-muted underline underline-offset-[3px] decoration-white/25">{audienceCount.toLocaleString('en-US')} {audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? 'ratings (small sample)' : 'ratings'}</p>}
-          </div>
-          <div
-            className="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl font-extrabold"
-            style={{ background: audienceGrade!.color, color: audienceGrade!.textColor }}
-          >
-            {audienceGrade!.grade}
-          </div>
-        </a>
-      )}
 
       {/* Critics' Take — inline directly below the breakdown bar with NO
           card chrome. Per user feedback the rounded-card border made the
@@ -855,6 +843,23 @@ function Inner({
       {/* Who's in it and who made it, for a show with no reviews to read yet (BRO-7426). */}
       {!(hasEnoughCriticReviews && consensusText) && (criticsTakeMode === 'synopsis' || preOpening) && creditSentences && creditSentences.length > 0 && (
         <p className="mt-2 text-sm leading-relaxed text-fg-muted" data-testid="hero-credits">{creditSentences.join(' ')}</p>
+      )}
+
+      {/* Phones: audience grade under Critics' Take, above the buttons (owner 2026-12-11). */}
+      {!preOpening && hasEnoughCriticReviews && dualScoreCards && (
+        <a href="#audience" className="sm:hidden flex items-center gap-3 !mt-4" data-testid="hero-audience-row">
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Audience Grade</p>
+            <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: audienceGrade!.color }} data-testid="hero-audience-verdict">{audienceGrade!.label}</p>
+            {audienceCount > 0 && <p className="text-[13px] mt-1 leading-snug text-fg-muted">Based on <span className={COUNT_UNDERLINE}>{audienceCount.toLocaleString('en-US')} ratings</span>{audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? ' (small sample)' : ''}</p>}
+          </div>
+          <div
+            className="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl font-extrabold"
+            style={{ background: audienceGrade!.color, color: audienceGrade!.textColor }}
+          >
+            {audienceGrade!.grade}
+          </div>
+        </a>
       )}
 
       {/* Action cluster — user buttons + tickets share ONE space-y-2 group so

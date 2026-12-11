@@ -4,6 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// BRO-9097: the CC proxy lane (paid) is off here unless a test injects defaultDeps.ccProxyFetch; never a live SB call from a unit test.
+process.env.CC_PROXY_DAILY_CAP = '0';
+process.env.CC_PROXY_RETRY_MS = '5';
 const AC = require('./archive-cdx.js');
 const UF = require('./gap-url-find.js');
 
@@ -68,4 +71,62 @@ test('BRO-8822 ship-check: file-route 404 becomes 502 (never "no captures"); its
   await assert.rejects(() => UF.fetchIndexWithRetry('https://index.commoncrawl.org/CC-MAIN-2019-13-index?url=x/*', deps, { method: 'COMMON_CRAWL', sleep: async () => {} }), (e) => e.indexDown && !e.failureClass);
   assert.equal(probes, 0);
   UF.resetIndexBreaker(deps.indexBreaker); UF.resetIndexPacing();
+});
+
+test('BRO-9097: CC index via the proxy lane first: body answers, "No Captures" 404 is the empty answer, a miss falls to the files without a paid retry', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs'); const { tmpdir } = await import('node:os'); const path = (await import('node:path')).default;
+  const dir = mkdtempSync(path.join(tmpdir(), 'cc-proxy-'));
+  const realFetch = globalThis.fetch; const prev = { cap: process.env.CC_PROXY_DAILY_CAP, d: process.env.ARCHIVE_RATE_DIR };
+  const proxied = []; const viaFiles = [];
+  try {
+    process.env.CC_PROXY_DAILY_CAP = '50'; process.env.ARCHIVE_RATE_DIR = dir;
+    globalThis.fetch = async () => { throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }) }); };
+    UF.resetCcRoute();
+    UF.defaultDeps.ccFileRoute = async (u) => { viaFiles.push(u); throw Object.assign(new Error('data.commoncrawl.org HTTP 503'), { status: 503 }); };
+    let answer = { content: '{"url":"https://www.nytimes.com/x","timestamp":"20091022","status":"200"}\n' };
+    UF.defaultDeps.ccProxyFetch = async (u, o) => { proxied.push([u, o.transparentStatus]); return typeof answer === 'function' ? answer() : answer; };
+    const d = UF.defaultDeps();
+    assert.match(await d.fetchText('https://index.commoncrawl.org/CC-MAIN-2009-index?url=nytimes.com/x'), /nytimes/);
+    assert.deepEqual(proxied[0][1], true); assert.equal(viaFiles.length, 0, 'answered by the proxy, files never read');
+    answer = { content: '', status: 404, notFoundBody: '{"message": "No Captures found for: x"}' };
+    await assert.rejects(() => d.fetchText('https://index.commoncrawl.org/q2'), (e) => e.status === 404 && e.ccNoCaptures);
+    // fetchIndexWithRetry reads that 404 as an empty answer (no captures), not an error
+    assert.equal(await UF.fetchIndexWithRetry('https://index.commoncrawl.org/q2b', { fetchText: d.fetchText }, { method: 'COMMON_CRAWL', sleep: async () => {} }).catch((e) => e.status), 404);
+    // a non-"No Captures" proxy 404 is a miss: the files are asked, and their failure is not retried (the proxy was paid)
+    answer = { content: '', status: 404, notFoundBody: '<html>404</html>' };
+    proxied.length = 0; viaFiles.length = 0;
+    await assert.rejects(() => UF.fetchIndexWithRetry('https://index.commoncrawl.org/q3', { fetchText: d.fetchText, indexBreaker: {} }, { method: 'COMMON_CRAWL', sleep: async () => {} }), (e) => e.status === 503 && e.proxyTried);
+    assert.equal(proxied.length, 1, 'one paid proxy try for the query'); assert.equal(viaFiles.length, 1);
+  } finally {
+    globalThis.fetch = realFetch; delete UF.defaultDeps.ccProxyFetch; delete UF.defaultDeps.ccFileRoute; UF.resetCcRoute();
+    process.env.CC_PROXY_DAILY_CAP = prev.cap; if (prev.d === undefined) delete process.env.ARCHIVE_RATE_DIR; else process.env.ARCHIVE_RATE_DIR = prev.d;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('BRO-9097: an upstream CC 502/504 through the proxy is asked again (bounded); a proxy timeout or cap is not', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs'); const { tmpdir } = await import('node:os'); const path = (await import('node:path')).default;
+  const dir = mkdtempSync(path.join(tmpdir(), 'cc-retry-'));
+  const realFetch = globalThis.fetch; const prev = { cap: process.env.CC_PROXY_DAILY_CAP, d: process.env.ARCHIVE_RATE_DIR, r: process.env.CC_PROXY_RETRY_MS };
+  try {
+    process.env.CC_PROXY_DAILY_CAP = '50'; process.env.ARCHIVE_RATE_DIR = dir;
+    globalThis.fetch = async () => { throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }) }); };
+    UF.resetCcRoute();
+    const files = []; UF.defaultDeps.ccFileRoute = async (u) => { files.push(u); throw Object.assign(new Error('HTTP 503'), { status: 503 }); };
+    let calls = 0;
+    UF.defaultDeps.ccProxyFetch = async () => { calls++; return calls < 3 ? null : { content: '{"url":"https://variety.com/x"}\n' }; };
+    const d = UF.defaultDeps();
+    assert.match(await d.fetchText('https://index.commoncrawl.org/q1', { timeoutMs: 60000 }), /variety/);
+    assert.equal(calls, 3, 'two upstream misses, answered on the third proxy try'); assert.equal(files.length, 0);
+    calls = 0; UF.defaultDeps.ccProxyFetch = async () => { calls++; return null; };
+    await assert.rejects(() => d.fetchText('https://index.commoncrawl.org/q2', { timeoutMs: 60000 }), (e) => e.status === 503 && e.proxyTried);
+    assert.equal(calls, 4, 'at most CC_PROXY_TRIES (4) paid tries, then the files');
+    calls = 0; UF.defaultDeps.ccProxyFetch = async (u, o) => { calls++; o.onSkip('sb-budget'); return null; };
+    await assert.rejects(() => d.fetchText('https://index.commoncrawl.org/q3', { timeoutMs: 60000 }), (e) => e.status === 503 && !e.proxyTried);
+    assert.equal(calls, 1, 'a skip (no request made) is not retried and marks nothing paid');
+  } finally {
+    globalThis.fetch = realFetch; delete UF.defaultDeps.ccProxyFetch; delete UF.defaultDeps.ccFileRoute; UF.resetCcRoute();
+    process.env.CC_PROXY_DAILY_CAP = prev.cap; if (prev.d === undefined) delete process.env.ARCHIVE_RATE_DIR; else process.env.ARCHIVE_RATE_DIR = prev.d;
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

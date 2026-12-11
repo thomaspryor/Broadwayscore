@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
 
 const require = createRequire(import.meta.url);
+// Results must not depend on the session running the tests: a project thread sets this (BRO-9168).
+delete process.env.CLAUDE_CODE_ENTRYPOINT;
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const INSTALLER = path.join(REPO_ROOT, 'scripts', 'install-home-claude-config.js');
 const { buildSettings, MARK_KEY } = require(INSTALLER);
@@ -460,4 +462,99 @@ test('peer messaging tools are allowed by exact name and reach the cloud multi-r
   for (const r of wanted) assert.ok(real.permissions.allow.includes(r), `repo allows ${r}`);
   const { allow } = buildSettings(real, '/home/user');
   for (const r of wanted) assert.ok(allow.includes(r), `installer carries ${r} into the home settings`);
+});
+
+// BRO-9168: project threads (CLAUDE_CODE_ENTRYPOINT=remote_projects) read user settings only, so the
+// guards go into $HOME/.claude/settings.json, gated on that entrypoint, next to what is already there.
+const { THREAD_HOOKS, THREAD_OFF, THREAD_MARK, mergeThreadHooks } = require(INSTALLER);
+
+test('every PreToolUse/PostToolUse hook is classified on or off for project threads', () => {
+  const repo = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.claude', 'settings.json'), 'utf8'));
+  const names = new Set();
+  for (const ev of ['PreToolUse', 'PostToolUse']) for (const g of repo.hooks[ev] || []) for (const h of g.hooks) {
+    const m = /\.claude\/hooks\/([\w.-]+\.sh)/.exec(h.command); if (m) names.add(m[1]);
+  }
+  for (const n of names) assert.equal(THREAD_HOOKS.includes(n) + Object.hasOwn(THREAD_OFF, n), 1, `${n}: put it in THREAD_HOOKS or THREAD_OFF`);
+  for (const n of [...THREAD_HOOKS, ...Object.keys(THREAD_OFF)]) assert.ok(names.has(n), `${n} is listed but not wired in .claude/settings.json`);
+  assert.ok(!THREAD_HOOKS.includes('block-prompting-remote-tools.sh') && !THREAD_HOOKS.includes('verify-edits.sh'));
+});
+
+function threadFixture(name, userSettings) {
+  const { target } = makeTarget(name);
+  const home = path.join(scratch, `${name}-home`);
+  fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+  const p = path.join(home, '.claude', 'settings.json');
+  if (userSettings !== undefined) fs.writeFileSync(p, typeof userSettings === 'string' ? userSettings : JSON.stringify(userSettings, null, 2));
+  const go = (args = []) => run(['--target', target, ...args], { HOME: home, BSC_CLOUD_HOME: target });
+  return { target, home, p, go };
+}
+
+const stall = { type: 'command', command: 'for r in /home/user/Broadwayscore; do exec bash x stop; done; exit 0' };
+const ownerPre = { matcher: 'Bash', hooks: [{ type: 'command', command: 'echo owner-guard' }] };
+
+test('thread hooks merge into user settings, keep the rest, are idempotent and uninstall cleanly', { skip: process.platform !== 'linux' }, () => {
+  const orig = { autoMode: { allow: ['$defaults'] }, hooks: { Stop: [{ hooks: [stall] }], PreToolUse: [ownerPre] } };
+  const { p, go } = threadFixture('thread-merge', orig);
+  assert.equal(go().status, 0);
+  const once = fs.readFileSync(p, 'utf8');
+  const s = JSON.parse(once);
+  assert.deepEqual(s.autoMode, orig.autoMode);
+  assert.deepEqual(s.hooks.Stop, orig.hooks.Stop, 'the stall Stop hook survives; no Stop hook added');
+  assert.deepEqual(s.hooks.PreToolUse[0], ownerPre, 'owner entry kept, first');
+  const ours = Object.values(s.hooks).flat().flatMap((g) => g.hooks).filter((h) => h.command.endsWith(THREAD_MARK));
+  assert.equal(ours.length, THREAD_HOOKS.length);
+  for (const n of THREAD_HOOKS) assert.ok(ours.some((h) => h.command.includes(` ${n}; exit 0${THREAD_MARK}`)), n);
+  assert.ok(ours.find((h) => h.command.includes('pre-push-land-preflight.sh')).timeout === 280, 'timeouts kept');
+  assert.ok(!JSON.stringify(s).includes('block-prompting-remote-tools') && !JSON.stringify(s).includes('verify-edits'));
+  assert.equal(go().status, 0);
+  assert.equal(fs.readFileSync(p, 'utf8'), once, 're-run writes nothing new');
+  assert.equal(go(['--check']).status, 0);
+  fs.writeFileSync(p, JSON.stringify(JSON.parse(once)));  // the setup python's own formatting
+  assert.equal(go(['--check']).status, 0, 'reformatting alone is not drift');
+  assert.equal(go(['--uninstall']).status, 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(p, 'utf8')), orig);
+  assert.equal(go(['--check']).status, 1, '--check reports the missing thread hooks');
+});
+
+test('a corrupt or odd-shaped user settings file is left byte-identical', { skip: process.platform !== 'linux' }, () => {
+  for (const [i, bad] of ['{bad', '[]', '{"hooks":[]}', '{"hooks":{"PreToolUse":{}}}'].entries()) {
+    const { p, go } = threadFixture(`thread-bad-${i}`, bad);
+    const r = go();
+    assert.equal(r.status, 0, 'the /home/user install still succeeds');
+    assert.match(r.stderr, /left alone/);
+    assert.equal(fs.readFileSync(p, 'utf8'), bad);
+    assert.equal(go(['--check']).status, 0, 'an untouchable user file is a warning, not drift (no false BRO-5221 alarm)');
+  }
+});
+
+test('outside the cloud layout the real user settings are never touched', () => {
+  const { home, p } = threadFixture('thread-off');
+  const { target } = makeTarget('thread-off-target');
+  // BSC_CLOUD_HOME names another dir, as on a Mac or a --target run.
+  run(['--target', target], { HOME: home, BSC_CLOUD_HOME: path.join(scratch, 'nowhere') });
+  assert.ok(!fs.existsSync(p));
+});
+
+test('a generated thread hook runs only in a project thread', { skip: process.platform !== 'linux' }, () => {
+  const { target, p, go } = threadFixture('thread-gate', {});
+  assert.equal(go().status, 0);
+  const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+  const h = s.hooks.PreToolUse.flatMap((g) => g.hooks).find((x) => x.command.includes('block-resend-broadcasts.sh'));
+  const payload = JSON.stringify({ hook_event_name: 'PreToolUse', cwd: target, tool_name: 'Bash',
+    tool_input: { command: 'curl -X POST https://api.resend.com/broadcasts/abc/send' } });
+  const runAs = (ep) => spawnSyncStdinFile('bash', ['-c', h.command], { cwd: target, input: payload, encoding: 'utf8', timeout: 30000,
+    env: { ...process.env, HOME: fakeHome, CLAUDE_PROJECT_DIR: '', CLAUDE_CODE_ENTRYPOINT: ep } });
+  assert.equal(runAs('remote_projects').status, 2, 'blocks a direct Resend broadcast send in a thread');
+  assert.equal(runAs('remote').status, 0, 'ordinary sessions: no-op (project settings already run it)');
+  // Working inside the checkout, whose .claude/settings.json wires the hook: the runner must not
+  // assume project settings ran it, because a thread loads none (BRO-9168 review finding).
+  const inRepo = spawnSyncStdinFile('bash', ['-c', h.command], { cwd: REPO_ROOT, input: payload.replace(JSON.stringify(target), JSON.stringify(REPO_ROOT)), encoding: 'utf8', timeout: 30000,
+    env: { ...process.env, HOME: fakeHome, CLAUDE_PROJECT_DIR: REPO_ROOT, CLAUDE_CODE_ENTRYPOINT: 'remote_projects' } });
+  assert.equal(inRepo.status, 2, 'still blocks with the session dir inside the checkout');
+});
+
+test('mergeThreadHooks drops a stale thread hook from a mixed group and keeps its neighbour', () => {
+  const stale = { type: 'command', command: `old${THREAD_MARK}` };
+  const r = mergeThreadHooks(JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [stale, { type: 'command', command: 'keep' }] }] } }), {});
+  assert.deepEqual(r.settings.hooks.PreToolUse, [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'keep' }] }]);
 });

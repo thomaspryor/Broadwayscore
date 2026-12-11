@@ -38,6 +38,10 @@ function classify(records) {
 // BRO-9044: field-edit actions (with real oldValues, no review text) that reverse each FLIPPABLE pair,
 // the CI-plan equivalent of heal-duplicate-of-direction.js --fix. Loser (named) becomes canonical; the
 // Unknown winner points at it. Order matters: clear the loser's pointer before the winner sets its own.
+function sameArticleUrl(u) {
+  return String(u || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+}
+
 function buildFlipActions(show, records, issue) {
   const byFile = new Map(records.map((r) => [r.file, r.data]));
   const nv = (v) => (v === undefined ? null : v);
@@ -48,13 +52,17 @@ function buildFlipActions(show, records, issue) {
     const L = byFile.get(row.file); const W = byFile.get(row.winner);
     // Skip what a field-edit plan cannot reverse safely: a different url (not the same article), a text-level
     // duplicate pointer the cycle walk would refuse, or a winner another named file already claimed.
-    if (!L.url || L.url !== W.url || L.duplicateTextOf != null || claimed.has(row.winner)) continue;
+    // BRO-9161: same article = same url after dropping protocol, www, query and trailing slash (the BRO-9044 skips were
+    // http vs https and a utm tail). duplicateTextOf pointing at this very twin is cleared too (clear-only field); one
+    // pointing at any other file is left alone.
+    if (!L.url || sameArticleUrl(L.url) !== sameArticleUrl(W.url) || (L.duplicateTextOf != null && L.duplicateTextOf !== row.winner) || claimed.has(row.winner)) continue;
     claimed.add(row.winner);
     const mk = (file, field, oldValue, newValue, description) => ({ type: 'review-field-edit', file: `${show}/${file}`, field, oldValue: nv(oldValue), newValue, description });
     const why = `${issue}: ${row.file} carries the named byline, ${row.winner} is the Unknown twin of the same url; pointer reversed so the named critic is published (same effect as heal-duplicate-of-direction.js)`;
     out.push(mk(row.file, 'duplicateClearReason', L.duplicateClearReason, why, `${issue}: record why the pointer is cleared so it is kept.`));
     out.push(mk(row.file, 'duplicateOf', L.duplicateOf, null, `${issue}: named file becomes canonical.`));
     // duplicateReason is not clearable by a plan (the write guard restores it); it is inert once duplicateOf is null.
+    if (L.duplicateTextOf != null) out.push(mk(row.file, 'duplicateTextOf', L.duplicateTextOf, null, `${issue}: text-level pointer to the Unknown twin dropped so the named file stays canonical.`));
     if (L._duplicateOfCleared != null) out.push(mk(row.file, '_duplicateOfCleared', L._duplicateOfCleared, null, `${issue}: drop stale legacy clear note.`));
     out.push(mk(row.winner, 'duplicateOf', W.duplicateOf, row.file, `${issue}: Unknown twin becomes the duplicate of the named file.`));
   }

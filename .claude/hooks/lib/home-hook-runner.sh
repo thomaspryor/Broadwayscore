@@ -35,7 +35,7 @@ common_dir() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/
 OURS="$(common_dir "$R")"
 [ -n "$OURS" ] || exit 0
 [ "$hook" = session-start.sh ] && command -v node >/dev/null 2>&1 && node "$R/scripts/lib/hook-liveness.js" --runner "$R/.claude/hooks/lib/home-hook-runner.sh" 2>/dev/null  # BRO-7180: before the dedupe, which would hide a total misfire
-P="${CLAUDE_PROJECT_DIR:-$cwd}"; [ "$(common_dir "$P")" = "$OURS" ] && grep -q "\.claude/hooks/$hook" "$(git -C "$P" rev-parse --show-toplevel)/.claude/settings.json" 2>/dev/null && exit 0  # BRO-6126: the SESSION dir's project settings already run it (not the cwd: a /home/user session in a worktree ran no hook)
+P="${CLAUDE_PROJECT_DIR:-$cwd}"; [ "${CLAUDE_CODE_ENTRYPOINT:-}" != remote_projects ] && [ "$(common_dir "$P")" = "$OURS" ] && grep -q "\.claude/hooks/$hook" "$(git -C "$P" rev-parse --show-toplevel)/.claude/settings.json" 2>/dev/null && exit 0  # BRO-6126: the SESSION dir's project settings already run it (not the cwd: a /home/user session in a worktree ran no hook). BRO-9168: a project thread reads no project settings, so never dedupe there
 # in_other_repo DIR: true when DIR is inside a git repo that is not this one
 # (worktrees of this repo share its common dir, so they count as ours).
 in_other_repo() {

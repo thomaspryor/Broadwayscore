@@ -106,6 +106,8 @@ const FEEDBACK_EDITABLE_FIELDS = {
   'commercial.json': [
     'designation', 'capitalization', 'weeklyRunningCost',
     'capitalizationSource', 'notes', 'recouped', 'recoupedDate',
+    // BRO-9171: the raise figure and its citation (a source mislabelled "Bloomberg" for a Broadway Journal minimum-capitalization figure).
+    'capitalActual', 'capitalActualSource',
     'recoupedSource', 'sources', 'humanReviewedDesignation', 'nonprofitOrg',
     'isEstimate', 'weeklyRunningCostSource', 'costMethodology',
     'needsLossEvidence', 'designationBasis',

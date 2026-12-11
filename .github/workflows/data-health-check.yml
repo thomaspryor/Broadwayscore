@@ -613,6 +613,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/lib/land-timing-report.js --days=7 --check-invariants
 
+      # BRO-9157: trailing-7-day count of lands whose edited runnable scripts carried a run record (runProof ok)
+      # vs not (missing), from data/audit/landings.jsonl, so arming the advisory BRO-9138 land-time run-proof
+      # check is decided on data (CLAUDE.md rule 19). Read-only, writes nothing, always exits 0.
+      - name: Land run-proof telemetry (7 days)
+        if: always()
+        # lint-allow-swallow: advisory report (CLAUDE.md rule 19); prints counts to the log and step summary, gates nothing.
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node scripts/lib/land-run-proof-telemetry.mjs --days=7
+
       # BRO-2529: isolated commit for the 4 files "Affiliate health monitor"
       # and "Run health check" already wrote to disk above, positioned
       # immediately after the write with NO other push-with-retry.sh call in

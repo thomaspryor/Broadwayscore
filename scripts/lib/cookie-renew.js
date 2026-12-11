@@ -44,7 +44,10 @@ const KEYCHAIN_SERVICE = 'broadwayscorecard-cookie-renew';
 //   authCookies   cookies whose expiry schedules a renewal (planRenewal);
 //                 each measured, see the comment on the entry
 //   ciConfirm     CI's check-cookie-health Layer 3 can actually see this
-//                 outlet's login, so a push is confirmed there
+//                 outlet's login, so a push is confirmed there. Must be false
+//                 for any outlet check-cookie-health marks ciLiveUnverifiable*
+//                 (its warn is never a pass, so confirm would always "fail");
+//                 guarded by tests/unit/cookie-renew-outlets.test.mjs
 //   localOnly     cookies serve the local browser driver only; never pushed
 // The Stage was the first outlet (BRO-4183); BRO-7705 added the other six.
 const RENEW_OUTLETS = {
@@ -74,7 +77,9 @@ const RENEW_OUTLETS = {
     loginUrl: 'https://myaccount.nytimes.com/auth/login',
     login: 'nyt-otp',
     authCookies: ['NYT-S'],
-    ciConfirm: true,
+    // CI can't see a NYT login (check-cookie-health ciLiveUnverifiable,
+    // BRO-7757); the local in-profile probe is the confirmation.
+    ciConfirm: false,
   },
   // New Yorker (Condé Nast ID): email one-time code (newyorker-otp-login.js).
   // CN_access ~2 months. Paywall is client-side, so the probe is in-browser.
@@ -96,7 +101,8 @@ const RENEW_OUTLETS = {
     loginUrl: 'https://www.washingtonpost.com/subscribe/signin/',
     login: 'two-step-password',
     authCookies: ['wapo_secure_login_id', 'wapo_login_id'],
-    ciConfirm: true,
+    // CI can't see a WaPo login (ciLiveUnverifiable, BRO-7757).
+    ciConfirm: false,
   },
   // The Times: single-step email + password on login.thetimes.com (Auth0,
   // thetimes-login.js). authId ~weeks (10.4d left on 2026-11-17). Plain fetch

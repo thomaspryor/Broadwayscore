@@ -363,10 +363,23 @@ function section(n, title, inner) {
 }
 
 /**
+ * First-email wording when the quick auto-fixer can't do a report itself
+ * (BRO-9164, #1239). It used to open "No automatic fix was possible", which
+ * read as final although a card was filed and a session fixed it later.
+ */
+function handoffSummary({ queued, reason }) {
+  const why = clipWords(String(reason || '').replace(/\s*—\s*/g, ', '), 280);
+  return queued
+    ? `Handed off to the board. The quick auto-fixer can only change a few data files, so this one goes to a fix session instead.${why ? ` Why: ${why}` : ''} You will get a follow-up in this thread when it is fixed and live. Tap below only if you want it started right now.`
+    : `Not handed off yet. The quick auto-fixer can't do this one itself, and nothing is being worked on yet.${why ? ` Why: ${why}` : ''} Tap below to start a fix session.`;
+}
+
+/**
  * @param {object} o
  * @param {number|string} o.issueNumber
  * @param {{name?:string,email?:string,show?:string,message?:string}} o.reader
  * @param {boolean} o.alreadyFixed
+ * @param {string} [o.statusLabel]  chip text when not already fixed (default 'Needs a fix')
  * @param {string[]} [o.fixedEvidence]   lines proving it is already fixed
  * @param {{summary:string,steps?:string[],riskLevel?:string}} [o.plan]
  * @param {string} [o.approveUrl]
@@ -382,8 +395,8 @@ function section(n, title, inner) {
 function buildProposalEmail(o) {
   const r = o.reader || {};
   const who = r.name && r.name !== 'Anonymous' ? r.name : 'A reader';
-  const status = o.alreadyFixed ? 'Already fixed' : 'Needs a fix';
-  const chipColor = o.alreadyFixed ? '#166534' : '#9a3412';
+  const status = o.alreadyFixed ? 'Already fixed' : (o.statusLabel || 'Needs a fix');
+  const chipColor = o.alreadyFixed ? '#166534' : status === 'Handed off' ? '#1d4ed8' : '#9a3412';
   const li = (items) => `<ul style="margin:6px 0 0;padding-left:20px;color:#444;">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
 
   // 1. specific fix
@@ -394,7 +407,7 @@ function buildProposalEmail(o) {
     s1 = `<p style="margin:0;">This looks fixed already. Nothing to approve.</p>${ev.length ? li(ev) : ''}${cat.length ? `<p style="margin:8px 0 0;color:#444;">In the catalog now:</p>${li(cat)}` : ''}<p style="margin:8px 0 0;color:#666;">The GitHub issue is closed with a comment.</p>`;
   } else {
     const steps = (o.plan && o.plan.steps) || [];
-    s1 = `<p style="margin:0;">${escapeHtml((o.plan && o.plan.summary) || '')}</p>${steps.length ? li(steps.map((x) => escapeHtml(x))) : ''}${o.plan && o.plan.riskLevel === 'n/a' ? '' : `<p style="margin:8px 0 0;color:#666;">Risk: ${escapeHtml((o.plan && o.plan.riskLevel) || 'Unknown')}.</p>`}${o.approveUrl ? button(o.approveUrl, 'Approve fix', '#16a34a') : ''}${o.rejectUrl ? `<p style="margin:0;font-size:13px;"><a href="${escapeHtml(o.rejectUrl)}" style="color:#999;">Reject</a></p>` : ''}${o.startFixUrl ? `${button(o.startFixUrl, 'Start a fix session', '#16a34a')}<p style="margin:0;font-size:13px;color:#666;">One tap starts a Claude session on it now. It closes the report when the fix is live.</p>` : ''}`;
+    s1 = `<p style="margin:0;">${escapeHtml((o.plan && o.plan.summary) || '')}</p>${steps.length ? li(steps.map((x) => escapeHtml(x))) : ''}${o.plan && o.plan.riskLevel === 'n/a' ? '' : `<p style="margin:8px 0 0;color:#666;">Risk: ${escapeHtml((o.plan && o.plan.riskLevel) || 'Unknown')}.</p>`}${o.approveUrl ? button(o.approveUrl, 'Approve fix', '#16a34a') : ''}${o.rejectUrl ? `<p style="margin:0;font-size:13px;"><a href="${escapeHtml(o.rejectUrl)}" style="color:#999;">Reject</a></p>` : ''}${o.startFixUrl ? `${button(o.startFixUrl, 'Start a fix session', '#16a34a')}<p style="margin:0;font-size:13px;color:#666;">One tap starts a Claude session on it now. It closes the report when the fix is live, and you get a follow-up in this thread.</p>` : ''}`;
   }
 
   // 2. root cause
@@ -419,7 +432,7 @@ function buildProposalEmail(o) {
   // 4. reply draft
   // No reader email means nobody to reply to: no draft at all (owner, #1218).
   const reply = o.reply || {};
-  const s4 = !reply.mailto ? '' : `<p style="margin:0 0 6px;color:#666;">${o.alreadyFixed ? 'Ready to send.' : 'Send once the fix is live.'} You send this yourself. We never email the reader.</p><div style="padding:10px 14px;background:#f6f6f6;border-radius:6px;white-space:pre-wrap;font-size:14px;">${escapeHtml(reply.text || '')}</div>${button(reply.mailto, 'Open draft to reader', '#444444')}`;
+  const s4 = !reply.mailto ? '' : `<p style="margin:0 0 6px;color:#666;">${o.alreadyFixed ? 'Ready to send.' : 'When the fix is live, a reply that explains it goes into your Gmail Drafts and this thread gets a follow-up.'} You send it yourself. We never email the reader.</p><div style="padding:10px 14px;background:#f6f6f6;border-radius:6px;white-space:pre-wrap;font-size:14px;">${escapeHtml(reply.text || '')}</div>${button(reply.mailto, 'Open draft to reader', '#444444')}`;
 
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
 <body style="margin:0;padding:24px;font-family:${FONT};font-size:15px;line-height:1.55;color:#222;max-width:640px;">
@@ -455,7 +468,7 @@ module.exports = {
   proposalsDisabled, loadLedger, saveLedger, decideSend, minutesBetween, recordSent,
   findCatalogMatches, selectAutoCloseMatch, routerAlreadyInCatalog, checkPlanAlreadyApplied, scanSimilar,
   buildRootCauseUrl, buildReaderReplyDraft, buildProposalEmail,
-  startFixConditionKey, buildStartFixUrl, clipWords,
+  startFixConditionKey, buildStartFixUrl, clipWords, handoffSummary,
   isContentAdditionBody, buildNeedsReviewDiagnosis,
   ALREADY_FIXED_HEADING, buildAlreadyFixedComment, hasAlreadyFixedComment, selectStrandedAlreadyFixed, isStillClosable,
 };
