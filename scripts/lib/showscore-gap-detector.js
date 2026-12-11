@@ -130,6 +130,8 @@ function findScorelessClosedShows(shows, urls, buzz, now = Date.now()) {
   return hits;
 }
 
+const { isBroadwayCategory } = require('./venue-classification');
+
 // A closed show with no page stays closed: retry its discovery monthly, not weekly.
 const CLOSED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -149,7 +151,7 @@ function pickClosedDiscoveryBackfill(unmapped, now = Date.now(), limit = 8) {
     // keep the slots from the rest of the list (ship-check finding); Broadway, then
     // newest, break ties.
     .sort((a, b) => (Date.parse(a.lastAttempt) || 0) - (Date.parse(b.lastAttempt) || 0)
-      || (a.category === 'broadway' ? 0 : 1) - (b.category === 'broadway' ? 0 : 1)
+      || (isBroadwayCategory(a) ? 0 : 1) - (isBroadwayCategory(b) ? 0 : 1)
       || b.openingDate.localeCompare(a.openingDate))
     .slice(0, limit)
     .map((h) => h.id);

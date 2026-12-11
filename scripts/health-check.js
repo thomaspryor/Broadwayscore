@@ -1625,7 +1625,8 @@ function checkQuality() {
       }
       const hits = findUnmappedShows(shows, urlFile?.shows, buzz, urlFile?._discoveryAttempts);
       const scoreless = findScorelessClosedShows(shows, urlFile?.shows, buzz).length;
-      const bway = hits.filter((h) => h.category === 'broadway');
+      const { isBroadwayCategory } = require('./lib/venue-classification');
+      const bway = hits.filter((h) => isBroadwayCategory(h));
       const ob = hits.length - bway.length;
       if (bway.length === 0) {
         return { name, status: 'pass', message: `Every Show Score era Broadway show has a Show Score page or score (${ob} off-Broadway still unmapped and ${scoreless} closed shows mapped but scoreless; the weekly run works through them, each retried monthly)` };

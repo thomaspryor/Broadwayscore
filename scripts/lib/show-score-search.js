@@ -15,6 +15,7 @@
  */
 
 const { normalizeTitle } = require('./show-score-title-match');
+const { isBroadwayCategory } = require('./venue-classification');
 
 const SS_ORIGIN = 'https://www.show-score.com';
 const MAX_SEARCH_CANDIDATES = 3;
@@ -25,8 +26,8 @@ function showScoreSearchUrl(title) {
 
 /** Show Score sections a show's page can live in (NYC only; London has its own listings discovery). */
 function sectionsForShow(show) {
+  if (isBroadwayCategory(show)) return ['broadway-shows'];
   const c = String((show && show.category) || '').toLowerCase();
-  if (c === 'broadway') return ['broadway-shows'];
   // Off-off-Broadway pages are refused by the scraper's isValidShowScorePage by design.
   if (c === 'off-broadway') return ['off-broadway-shows'];
   return [];
