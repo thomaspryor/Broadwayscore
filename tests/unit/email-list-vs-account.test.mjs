@@ -72,9 +72,11 @@ test('footer stays inside UserProviders (nudge needs auth)', () => {
 });
 
 test('footer promotes the account next to the email box, not a second email button (BRO-4946)', () => {
-  const layout = read('src/app/layout.tsx');
-  assert.match(layout, /<FooterAccountBox \/>/);
-  assert.match(layout, /<FooterEmailCapture \/>/);
+  // BRO-9181: both now live in FooterSignupBand, which the layout renders.
+  assert.match(read('src/app/layout.tsx'), /<FooterSignupBand \/>/);
+  const band = read('src/components/FooterSignupBand.tsx');
+  assert.match(band, /<FooterAccountBox \/>/);
+  assert.match(band, /<FooterEmailCapture \/>/);
   const branding = read('src/components/FooterBranding.tsx');
   assert.match(branding, /<FooterAccountLink \/>/);
   assert.doesNotMatch(branding, /HeaderSubscribeButton/);
