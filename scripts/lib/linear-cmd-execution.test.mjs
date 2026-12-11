@@ -227,24 +227,6 @@ __test7632('BRO-7632: bullet, bold and lowercase VERIFY forms are checked too; s
   __assert7632.match(h, /environment problem/);
 });
 
-// BRO-8124 class guard: this file leaked 3 linear-done-verify-* checkouts per
-// run (109 found in /tmp on 2026-11-23). Runs last: any checkout this process
-// still owns after the tests above finished is a leak.
-test('BRO-8124: no linear-done-verify checkout owned by this process survives the tests', () => {
-  const leaked = [];
-  for (const root of new Set([os.tmpdir(), '/tmp'])) {
-    let names = [];
-    try { names = fs.readdirSync(root).filter((n) => n.startsWith('linear-done-verify-')); } catch { continue; }
-    for (const n of names) {
-      try {
-        const owner = JSON.parse(fs.readFileSync(path.join(root, n, '.acceptance-owner.json'), 'utf8'));
-        if (owner.pid === process.pid) leaked.push(path.join(root, n));
-      } catch { /* not ours */ }
-    }
-  }
-  assert.deepEqual(leaked, []);
-});
-
 // BRO-9059: an app card's check runs in the app clone only on an explicit hint.
 test('BRO-9059: chooseVerifyRepo picks the app clone only on an explicit hint with the clone present', () => {
   const { chooseVerifyRepo } = require(path.join(REPO, 'scripts/lib/linear-cmd-execution.js'));
@@ -272,4 +254,27 @@ test('BRO-9059: makeVerifyCmdEvidence runs an app-hinted check in the app repo, 
   const unrouted = verify('node --test tests/unit/app-only.test.mjs');
   if (skipForStorageDeferral(t, unrouted)) return;
   assert.equal(unrouted.allowed, false);
+  // no app clone here (cloud): refused as environment, never run against web
+  const noClone = makeVerifyCmdEvidence({ repo: web.work, appRepo: path.join(web.root, 'absent'), log: () => {} })('node --test tests/unit/app-only.test.mjs', { repo: 'app' });
+  assert.equal(noClone.allowed, false);
+  assert.equal(noClone.verdict, 'verify-cmd-app-clone-missing');
 });
+
+// BRO-8124 class guard: this file leaked 3 linear-done-verify-* checkouts per
+// run (109 found in /tmp on 2026-11-23). Runs last: any checkout this process
+// still owns after the tests above finished is a leak.
+test('BRO-8124: no linear-done-verify checkout owned by this process survives the tests', () => {
+  const leaked = [];
+  for (const root of new Set([os.tmpdir(), '/tmp'])) {
+    let names = [];
+    try { names = fs.readdirSync(root).filter((n) => n.startsWith('linear-done-verify-')); } catch { continue; }
+    for (const n of names) {
+      try {
+        const owner = JSON.parse(fs.readFileSync(path.join(root, n, '.acceptance-owner.json'), 'utf8'));
+        if (owner.pid === process.pid) leaked.push(path.join(root, n));
+      } catch { /* not ours */ }
+    }
+  }
+  assert.deepEqual(leaked, []);
+});
+

@@ -26,11 +26,12 @@ class ExitTrap extends Error {
 }
 
 function makeCachedVerifier({ cmd, sha, fallback }) {
-  return function verifyCmdEvidence(c) {
-    if (String(c).trim() === String(cmd).trim()) {
+  return function verifyCmdEvidence(c, opts) {
+    // BRO-9059: the cached pass came from a WEB checkout; an app-routed check must really run.
+    if (!(opts && opts.repo === 'app') && String(c).trim() === String(cmd).trim()) {
       return { allowed: true, verdict: 'pass', reason: 'the nightly recheck ran this command against fresh origin/main moments ago and it passed', notOnMain: false, sha: sha || null };
     }
-    return (fallback || makeVerifyCmdEvidence())(c);
+    return (fallback || makeVerifyCmdEvidence())(c, opts);
   };
 }
 

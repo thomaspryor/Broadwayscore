@@ -150,7 +150,9 @@ function checkDoneEvidence({ targetStateType, title = '', description = '', comm
   const comments = [...(Array.isArray(existingComments) ? existingComments : []), commentText].filter(Boolean);
   // BRO-9059: an iPhone-app card (app-repo PR-EVIDENCE commit, the BRO-8796 signal) runs its
   // recorded check in the app clone; its VERIFY names app-repo tests absent from web main.
-  if (typeof verifyCmdEvidence === 'function' && APP_REPO_EVIDENCE_RE.test([description, ...comments].join('\n'))) {
+  // THIS close comment only, same scope as recordedCheckCloseCheck: an old app PR-EVIDENCE line
+  // elsewhere on a web card must not send its web VERIFY to the app clone (ship-check finding).
+  if (typeof verifyCmdEvidence === 'function' && APP_REPO_EVIDENCE_RE.test(commentText || '')) {
     const runVerifyCmd = verifyCmdEvidence;
     verifyCmdEvidence = (cmd) => runVerifyCmd(cmd, { repo: 'app' });
   }

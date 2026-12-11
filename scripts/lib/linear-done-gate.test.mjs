@@ -561,5 +561,7 @@ test('BRO-9059: app-repo PR-EVIDENCE routes the recorded check to the app clone;
   const base = { targetStateType: 'completed', description: 'VERIFY: node --test tests/unit/startup-link.test.mjs', existingComments: [], verifyCmdEvidence: stub };
   checkLinearDoneTransition({ ...base, commentText: 'PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/e63896025407ef04e8e9d940b18392fc26aebaf0)', verifyEvidence: () => ({ verified: false, reason: 'commit does not name this card' }) });
   checkLinearDoneTransition({ ...base, commentText: 'done, see VERIFY above' });
-  assert.deepEqual(seen, ['app', undefined]);
+  // an OLD app PR-EVIDENCE line in history does not reroute a later web close
+  checkLinearDoneTransition({ ...base, existingComments: ['PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/e63896025407ef04e8e9d940b18392fc26aebaf0)'], commentText: 'web fix landed' });
+  assert.deepEqual(seen, ['app', undefined, undefined]);
 });

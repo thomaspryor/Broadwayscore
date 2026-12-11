@@ -129,7 +129,13 @@ function makeVerifyCmdEvidence({ repo = path.join(__dirname, '..', '..'), appRep
     try {
       const appRepoPresent = Boolean(hint === 'app' && appRepo && require('fs').existsSync(path.join(appRepo, '.git')));
       const runRepo = chooseVerifyRepo({ hint, webRepo: repo, appRepo, appRepoPresent });
-      if (hint === 'app' && runRepo !== appRepo) log(`[linear-cmd-execution] app-repo card, but no app clone at ${appRepo}; running against ${repo}`);
+      // An app card's check must never fall back to web (a same-named web path could pass it):
+      // no app clone here (cloud) is an environment refusal, not a verdict (ship-check finding).
+      if (hint === 'app' && runRepo !== appRepo) {
+        return { allowed: false, verdict: 'verify-cmd-app-clone-missing', notOnMain: false, sha: null,
+          reason: `this is an iPhone-app card (app-repo PR-EVIDENCE), but there is no app clone at ${appRepo || '(none)'} to run \`${cmd}\` in. ` +
+            'Close it from a machine with ~/BroadwayScorecard-app (or set BSC_APP_REPO), or record PR-EVIDENCE citing a commit that names this card.' };
+      }
       checkout = makeFreshCheckout({ repo: runRepo, prefix: 'linear-done-verify-' });
       log(`[linear-cmd-execution] running \`${cmd}\` against ${runRepo === repo ? '' : `${path.basename(runRepo)} `}origin/main @ ${checkout.sha ? checkout.sha.slice(0, 9) : 'unknown'}…`);
       const verifyResult = runVerify(checkout.wt, cmd, { attempts: VERIFY_ATTEMPTS, timeoutMs, prepared: checkout.prepared, unpreparedReason: checkout.unpreparedReason });
