@@ -1,32 +1,21 @@
 {
-  "updatedAt": "2026-12-11T23:21:52.976Z",
-  "processed": 191,
-  "failed": 87,
-  "successRate": "68.7%",
+  "updatedAt": "2026-12-11T23:26:01.856Z",
+  "processed": 204,
+  "failed": 119,
+  "successRate": "63.2%",
   "tierBreakdown": {
-    "playwright": 132,
+    "playwright": 143,
     "amp": 0,
     "browserbase": 6,
     "directCookies": 0,
-    "scrapingdog": 15,
+    "scrapingdog": 17,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 17,
-    "archive": 39
+    "brightdata": 4,
+    "archiveToday": 18,
+    "archive": 40
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 7,
   "recentActivity": [
-    {
-      "t": "2026-12-11T20:20:47.352Z",
-      "event": "bb-session",
-      "session": "cfd21131",
-      "url": "https://www.ft.com/content/d1e5f8f4-3dee-48d8-b578-99ce34927b66?syn-25a6b1a6=1"
-    },
-    {
-      "t": "2026-12-11T20:20:48.346Z",
-      "event": "bb-cookie-inject",
-      "domain": "ft.com"
-    },
     {
       "t": "2026-12-11T21:14:59.064Z",
       "event": "bb-session",
@@ -83,6 +72,63 @@
       "t": "2026-12-11T22:42:20.744Z",
       "event": "bb-session",
       "session": "93726c20",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-11T23:09:16.837Z",
+      "event": "bb-session",
+      "session": "70608aa7",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-11T23:09:17.264Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-11T23:09:39.368Z",
+      "event": "bb-session",
+      "session": "1adba1ec",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-11T23:10:10.127Z",
+      "event": "bb-session",
+      "session": "b1de5230",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-11T23:11:34.131Z",
+      "event": "bb-session",
+      "session": "a5db4233",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-11T23:13:25.370Z",
+      "event": "bb-session",
+      "session": "379bbfbf",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-11T23:13:25.765Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-11T23:13:42.514Z",
+      "event": "bb-session",
+      "session": "9c1986a2",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-11T23:13:42.939Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-11T23:16:22.245Z",
+      "event": "bb-session",
+      "session": "0d268bd6",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     }
   ]
