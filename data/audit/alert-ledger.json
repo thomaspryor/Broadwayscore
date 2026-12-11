@@ -26356,20 +26356,18 @@
       "resolveReason": "job-green"
     },
     "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)",
       "firstSeen": "2026-10-24T13:07:31.042Z",
-      "incidentOpenedAt": "2026-11-19T03:00:05.071Z",
+      "incidentOpenedAt": "2026-12-11T21:04:29.061Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-19T03:00:05.071Z",
-      "lastNotifiedAt": "2026-11-19T03:00:05.071Z",
-      "lastSurfacedAt": "2026-11-19T03:00:05.071Z",
-      "notifyCount": 11,
+      "lastSeen": "2026-12-11T21:04:29.061Z",
+      "lastNotifiedAt": "2026-12-11T21:04:29.061Z",
+      "lastSurfacedAt": "2026-12-11T21:04:29.061Z",
+      "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-11-19T09:20:26.183Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -48492,21 +48490,18 @@
       "resolveReason": "absent"
     },
     "live-data-test:tests/unit/outlet-registry-live-data.test.mjs::no census host is an unresolved probable move of a registered outlet": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no census host is an unresolved probable move of a registered outlet (tests/unit/outlet-registry-live-data.test.mjs)",
       "firstSeen": "2026-11-22T01:44:47.666Z",
-      "incidentOpenedAt": "2026-11-28T04:24:25.543Z",
+      "incidentOpenedAt": "2026-12-11T21:04:29.082Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-28T13:33:44.086Z",
-      "lastNotifiedAt": "2026-11-28T04:24:25.543Z",
-      "lastSurfacedAt": "2026-11-28T04:24:25.543Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-11T21:04:29.082Z",
+      "lastNotifiedAt": "2026-12-11T21:04:29.082Z",
+      "lastSurfacedAt": "2026-12-11T21:04:29.082Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2,
-      "resolvedAt": "2026-11-28T15:45:57.429Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/bro-7101-arm-gates": {
       "status": "resolved",
@@ -55255,21 +55250,18 @@
       "silentRefires": 17
     },
     "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs)",
       "firstSeen": "2026-12-04T05:49:35.336Z",
-      "incidentOpenedAt": "2026-12-04T05:49:35.336Z",
+      "incidentOpenedAt": "2026-12-11T21:04:29.037Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-05T17:50:23.972Z",
-      "lastNotifiedAt": "2026-12-05T13:42:28.741Z",
-      "lastSurfacedAt": "2026-12-05T13:42:28.741Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-11T21:04:29.037Z",
+      "lastNotifiedAt": "2026-12-11T21:04:29.037Z",
+      "lastSurfacedAt": "2026-12-11T21:04:29.037Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-06T01:31:45.894Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
