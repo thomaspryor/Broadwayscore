@@ -1087,20 +1087,6 @@
     "queuedAt": "2026-12-11T12:53:31.405Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-11.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-11T13:32:08.738Z"
-  },
-  {
     "conditionKey": "outlet-ground-truth:kevin-off-broadway-2026:https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
     "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania — still happening after 7 days",
     "description": "Filed BRO-9206: this has been happening for 7+ days without clearing.\n\ntheatermania lists a review we don't hold (https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/), and automatic ingest did not recover it.",
@@ -1144,5 +1130,19 @@
       }
     ],
     "queuedAt": "2026-12-11T16:05:22.917Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-11.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-11T16:38:46.193Z"
   }
 ]

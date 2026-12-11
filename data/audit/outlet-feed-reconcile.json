@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T13:37:11.164Z",
+  "generatedAt": "2026-12-11T16:39:55.990Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -169,10 +169,6 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "theater-pizzazz",
-      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -187,10 +183,14 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1153,
-  "matchedGaps": 7,
+  "itemsScanned": 1155,
+  "matchedGaps": 11,
   "possibleGaps": 9,
   "gaps": [
     {
@@ -215,6 +215,15 @@
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
       "title": "A Christmas Carol",
       "level": "matched",
+      "outletId": "londontheatre1",
+      "url": "https://www.londontheatre1.com/reviews/a-christmas-carol-jack-studio-theatre/",
+      "headline": "A Christmas Carol | Jack Studio Theatre",
+      "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
       "outletId": "thereviewshub",
       "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
       "headline": "A Christmas Carol – Albany Theatre, Coventry",
@@ -230,6 +239,15 @@
       "publishDate": "2026-12-11"
     },
     {
+      "showId": "monument-west-end-2026",
+      "title": "Monument",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/11/review-monument/",
+      "headline": "REVIEW: Monument",
+      "publishDate": "2026-12-11"
+    },
+    {
       "showId": "souvenir-regional-2026",
       "title": "Souvenir",
       "level": "matched",
@@ -237,6 +255,15 @@
       "url": "https://www.chicagotribune.com/2026/12/08/review-souvenir-florence-foster-jenkins-theo/",
       "headline": "Review: Florence Foster Jenkins’ story is perfectly pitched in ‘Souvenir’ at Theo Ubique",
       "publishDate": "2026-12-08"
+    },
+    {
+      "showId": "that-tap-dance-show-off-broadway-2026",
+      "title": "That Tap Dance Show",
+      "level": "matched",
+      "outletId": "off-off-online",
+      "url": "https://www.offoffonline.com/offoffonline/2026/12/2/that-tap-dance-show-MyAhh",
+      "headline": "That Tap Dance Show",
+      "publishDate": "2026-12-11"
     },
     {
       "showId": "the-conversation-off-broadway-2026",
@@ -253,8 +280,17 @@
       "level": "matched",
       "outletId": "adriandimanlig",
       "url": "https://www.adriandimanlig.com/viewpoints-tony-winners-in-search-of-the-next-big-thing-adrienne-warren-in-imitation-of-life-joshua-henry-in-the-conversation/",
-      "headline": "VIEWPOINTS – Tony-winners in search of the next big thing: Adrienne Warren in IMITATION OF LIFE, Joshua Henry in THE CONVERSATION",
+      "headline": "VIEWPOINTS – Tony-winners in search of the next big thing: Adrienne Warren leads IMITATION OF LIFE, Joshua Henry co-stars in THE CONVERSATION",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "level": "matched",
+      "outletId": "londontheatre1",
+      "url": "https://www.londontheatre1.com/reviews/the-rise-and-fall-of-little-voice-national-theatre/",
+      "headline": "The Rise and Fall of Little Voice | National Theatre",
+      "publishDate": "2026-12-11"
     },
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",

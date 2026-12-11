@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-11T13:30:41.403Z",
+  "generatedAt": "2026-12-11T16:37:50.701Z",
   "windowDays": 1095,
-  "targets": 130,
-  "auditedThisRun": 24,
-  "carriedForward": 3139,
+  "targets": 135,
+  "auditedThisRun": 15,
+  "carriedForward": 3148,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 700,
-    "missingCurrentRun": 1790,
+    "withGap": 701,
+    "missingCurrentRun": 1792,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 870,
     "totalRecoverable": 44,
     "totalRecovered": 118,
     "humanExcluded": 67,
-    "automatedExcluded": 922,
+    "automatedExcluded": 924,
     "automatedExcludedListed": 689,
-    "priorProductionCitations": 9989
+    "priorProductionCitations": 9994
   },
   "results": [
     {
@@ -55295,12 +55295,84 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Anthony DeVito: Jersey Boy\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Anthony DeVito: Jersey Boy\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Anthony DeVito: Jersey Boy\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Anthony DeVito: Jersey Boy\" DeVito review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Anthony DeVito: Jersey Boy SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Anthony DeVito: Jersey Boy SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Anthony DeVito: Jersey Boy SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "non-review-host": 5,
+          "no-review-evidence": 3,
+          "show-hub": 1,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -55314,7 +55386,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-11T10:01:36.634Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "anthropology-regional-2026",
@@ -68326,12 +68398,73 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Balkan Erotic Epic\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Balkan Erotic Epic\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Balkan Erotic Epic\" review avenue",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Balkan Erotic Epic Park Avenue Armory review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Balkan Erotic Epic Park Avenue Armory review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Balkan Erotic Epic Park Avenue Armory review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 6,
+          "show-listing-page": 1,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -68379,7 +68512,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-11T10:01:36.634Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "ballad-lines-off-west-end-2026",
@@ -150959,18 +151092,17 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.allthatdazzles.co.uk/post/review-dick-whittington-adults-only-king-s-head-theatre",
-        "https://www.beyondthecurtain.co.uk/2026/11/joseph-vella-dick-whittington-kings.html",
         "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-2/",
-        "https://fairypoweredproductions.com/dick-whittington-review-6/",
         "https://whatsgoodtodo.com/dick-whittington-adults-only-at-kings-head-theatre-london-review/",
         "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-2",
         "https://www.thereviewshub.com/dick-whittington-adults-only-kings-head-theatre-london/",
+        "https://www.beyondthecurtain.co.uk/2026/11/joseph-vella-dick-whittington-kings.html",
         "https://www.timeout.com/london/dick-whittington-and-his-cat-6-review",
         "https://www.hayleyclapperton.co.uk/the-adult-pantomime-big-dick-whittington",
         "https://johnhargreaves.com/index.php/theatre-reviews/dick-whittington",
         "https://johnhargreaves.com/index.php/theatre-reviews/dick-whittington/"
       ],
-      "dirFiles": 9,
+      "dirFiles": 10,
       "dirClean": 4,
       "inReviewsJson": 4,
       "missing": [
@@ -151084,84 +151216,14 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Dick Whittington: Adults Only\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Dick Whittington: Adults Only\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Dick Whittington: Adults Only\" review king",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Dick Whittington: Adults Only King's Head Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Dick Whittington: Adults Only King's Head Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Dick Whittington: Adults Only King's Head Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 3,
-        "byReason": {
-          "non-review-host": 1,
-          "write-path-blocked": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://fairypoweredproductions.com/dick-whittington-review-6/",
-          "host": "fairypoweredproductions.com",
-          "knownOutletId": "fairypoweredproductions",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2021-12-08"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -151328,17 +151390,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://fairypoweredproductions.com/dick-whittington-review-6/",
-            "host": "fairypoweredproductions.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 4,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-10T23:13:57.123Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
@@ -167297,9 +167353,9 @@
         "https://aroundthetownchicago.com/theatre-reviews/engines-and-instruments-of-flight-a-fantasia-in-three-acts-reviewed-by-frank-meccia/",
         "https://thirdcoastreview.com/stages/2026/11/23/review-jackalope-theatre-engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west"
       ],
-      "dirFiles": 8,
-      "dirClean": 7,
-      "inReviewsJson": 7,
+      "dirFiles": 12,
+      "dirClean": 10,
+      "inReviewsJson": 10,
       "missing": [],
       "dirOnly": [
         {
@@ -167311,6 +167367,10 @@
           "count": 1
         },
         {
+          "host": "chicagoreader.com",
+          "count": 1
+        },
+        {
           "host": "suntimes.com",
           "count": 1
         },
@@ -167319,7 +167379,15 @@
           "count": 1
         },
         {
+          "host": "stageandcinema.com",
+          "count": 1
+        },
+        {
           "host": "thefourthwalsh.com",
+          "count": 1
+        },
+        {
+          "host": "wernerstheatrereviews.wordpress.com",
           "count": 1
         }
       ],
@@ -167360,7 +167428,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "english-2025",
@@ -238978,7 +239046,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-11T10:01:36.634Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "henry-iv-off-broadway-2025",
@@ -255884,12 +255952,15 @@
         "https://cititour.com/NYC_Broadway/Imitation-of-Life/1419",
         "https://nystagereview.com/2026/12/09/imitation-of-life-musical-melodrama-suffers-from-excess/",
         "https://nystagereview.com/2026/12/09/imitation-of-life-mothers-and-daughters-and-waffles-and-music/",
+        "https://newyorktheater.me/2026/12/10/imitation-of-life-review/",
         "https://www.newyorktheatreguide.com/reviews/imitation-of-life-off-broadway-review-john-legend-lynn-nottage",
         "https://www.theatermania.com/news/review-imitation-of-life-john-legend-and-lynn-nottages-golden-age-throwback_1861696/",
         "https://www.thewrap.com/creative-content/theater/imitation-of-life-review-john-legend-musical-off-broadway/",
+        "https://www.nytimes.com/2026/12/10/theater/imitation-of-life-review-legend-nottage-warren.html",
+        "https://www.vulture.com/article/review-feeding-emotions-in-imitation-of-life-and-saigon.html",
         "https://culturesauce.com/john-legend-imititation-of-life-musical-off-broadway-review/",
         "https://1minutecritic.com/imitation-of-life-john-legend-lynn-nottage-review",
-        "https://www.nytimes.com/2026/12/10/theater/imitation-of-life-review-legend-nottage-warren.html",
+        "https://www.harpersbazaar.com/culture/film-tv/a74379520/imitation-of-life-musical/",
         "https://www.hollywoodreporter.com/lifestyle/arts/imitation-of-life-musical-off-broadway-john-legend-1236503310/",
         "https://www.priceless.com/product/imitation-of-life-priceless-experience",
         "https://www.newyorker.com/goings-on-about-town/movies/imitation-of-life",
@@ -255956,34 +256027,119 @@
         {
           "host": "nysun.com",
           "count": 1
-        },
-        {
-          "host": "newyorktheater.me",
-          "count": 1
-        },
-        {
-          "host": "vulture.com",
-          "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.harpersbazaar.com/culture/film-tv/a74379520/imitation-of-life-musical/",
+          "host": "harpersbazaar.com",
+          "knownOutletId": "harpersbazaar",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "harpersbazaar--unknown.json",
+              "flag": "clean",
+              "urlInDir": "https://www.harpersbazaar.com/culture/film-tv/a74379520/imitation-of-life-musical/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Imitation of Life\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Imitation of Life\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Imitation of Life\" review shed",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Imitation of Life The Shed review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Imitation of Life The Shed review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Imitation of Life The Shed review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 434,
+        "count": 441,
         "byReason": {
+          "non-review-host": 55,
+          "aggregator-internal-nav": 243,
           "not-http-url": 111,
-          "aggregator-internal-nav": 245,
+          "production-database-listing": 10,
           "aggregator-section-root": 9,
-          "non-review-host": 52,
-          "roundup-page": 5,
-          "production-database-listing": 9,
           "non-stage-review": 1,
-          "podcast-episode": 2
+          "roundup-page": 8,
+          "podcast-episode": 2,
+          "show-listing-page": 1,
+          "ticketing-reseller": 1
         }
       },
       "dedupedVariants": [],
@@ -256112,6 +256268,12 @@
             "firstSeenAt": "2026-12-09T22:07:06.661Z"
           },
           {
+            "url": "https://newyorktheater.me/2026/12/10/imitation-of-life-review/",
+            "outletId": "newyorktheater.me",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T16:37:50.701Z"
+          },
+          {
             "url": "https://www.newyorktheatreguide.com/reviews/imitation-of-life-off-broadway-review-john-legend-lynn-nottage",
             "outletId": "newyorktheatreguide.com",
             "state": "live",
@@ -256130,6 +256292,18 @@
             "firstSeenAt": "2026-12-09T22:07:06.661Z"
           },
           {
+            "url": "https://www.nytimes.com/2026/12/10/theater/imitation-of-life-review-legend-nottage-warren.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-10T17:49:30.153Z"
+          },
+          {
+            "url": "https://www.vulture.com/article/review-feeding-emotions-in-imitation-of-life-and-saigon.html",
+            "outletId": "vulture.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T16:37:50.701Z"
+          },
+          {
             "url": "https://culturesauce.com/john-legend-imititation-of-life-musical-off-broadway-review/",
             "outletId": "culturesauce.com",
             "state": "live",
@@ -256140,12 +256314,6 @@
             "outletId": "1minutecritic.com",
             "state": "live",
             "firstSeenAt": "2026-12-11T04:48:45.572Z"
-          },
-          {
-            "url": "https://www.nytimes.com/2026/12/10/theater/imitation-of-life-review-legend-nottage-warren.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-10T17:49:30.153Z"
           },
           {
             "url": "https://www.hollywoodreporter.com/lifestyle/arts/imitation-of-life-musical-off-broadway-john-legend-1236503310/",
@@ -256177,11 +256345,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 8,
-        "candidateCount": 12
+        "excluded": [
+          {
+            "url": "https://www.harpersbazaar.com/culture/film-tv/a74379520/imitation-of-life-musical/",
+            "host": "harpersbazaar.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
+        "liveCount": 10,
+        "candidateCount": 14
       },
-      "computedAt": "2026-12-11T10:01:36.634Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "imitations-off-west-end-2026",
@@ -265806,8 +265980,12 @@
         "https://www.talkinbroadway.com/page/world/ItsaWonderfulLifeALiveRadioPlay.html",
         "https://www.theaterscene.net/plays/broadway-plays/its-a-wonderful-life-a-live-radio-play/samuel-l-leiter/",
         "https://pagesonstages.com/2026/11/18/its-a-wonderful-life-bway/",
-        "https://exeuntnyc.com/reviews/review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre/",
         "https://stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play",
+        "https://exeuntnyc.com/reviews/review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre/",
+        "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
+        "http://www.lightingandsoundamerica.com/news/story.asp?ID=C94RL7",
+        "https://tvandcity.com/its-a-wonderful-life-broadway-review-radio-play",
+        "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review",
         "https://www.timeout.com/newyork/its-a-wonderful-life-a-live-radio-play-1",
         "https://www.timeout.com/newyork/theater/its-a-wonderful-life-a-live-radio-play-1",
         "https://theaterscene.com/reviews/its-a-wonderful-life-a-live-radio-play",
@@ -265826,6 +266004,18 @@
       "dirClean": 28,
       "inReviewsJson": 28,
       "missing": [
+        {
+          "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
+          "host": "mickeyjotheatre.substack.com",
+          "knownOutletId": "mickeyjotheatre",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
           "host": "thewaxconspiracy.com",
@@ -265921,10 +266111,6 @@
           "count": 1
         },
         {
-          "host": "lightingandsoundamerica.com",
-          "count": 1
-        },
-        {
           "host": "nysun.com",
           "count": 1
         },
@@ -265942,10 +266128,6 @@
         },
         {
           "host": "totaltheater1.wordpress.com",
-          "count": 1
-        },
-        {
-          "host": "tvandcity.com",
           "count": 1
         },
         {
@@ -265986,17 +266168,86 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"It’s A Wonderful Life: A Live Radio Play\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"It’s A Wonderful Life: A Live Radio Play\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"It’s A Wonderful Life: A Live Radio Play\" review broadhurst",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"It’s A Wonderful Life: A Live Radio Play\" Landry review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "It’s A Wonderful Life: A Live Radio Play Broadhurst Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "It’s A Wonderful Life: A Live Radio Play Broadhurst Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "It’s A Wonderful Life: A Live Radio Play Broadhurst Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 8,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 304,
+        "count": 315,
         "byReason": {
-          "not-http-url": 64,
+          "non-review-host": 34,
           "aggregator-internal-nav": 206,
+          "not-http-url": 65,
           "aggregator-section-root": 4,
-          "non-review-host": 27,
-          "roundup-page": 3
+          "roundup-page": 4,
+          "show-listing-page": 1,
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [
@@ -266041,6 +266292,21 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
+          "host": "mickeyjotheatre.substack.com",
+          "outletId": "mickeyjotheatre",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        },
         {
           "url": "https://exeuntnyc.com/reviews/review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre/attachment/6-lisa-rinna-megan-hilty_0400/",
           "host": "exeuntnyc.com",
@@ -266091,6 +266357,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "mickeyjotheatre",
+            "outlet": "mickeyjotheatre",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647"
+          },
           {
             "outletId": "thewaxconspiracy.com",
             "outlet": "thewaxconspiracy.com",
@@ -266234,16 +266507,34 @@
             "firstSeenAt": "2026-11-20T20:48:04.246Z"
           },
           {
+            "url": "https://stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play",
+            "outletId": "stagebuddy.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-25T04:28:38.089Z"
+          },
+          {
             "url": "https://exeuntnyc.com/reviews/review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre/",
             "outletId": "exeuntnyc.com",
             "state": "live",
             "firstSeenAt": "2026-11-24T21:51:27.339Z"
           },
           {
-            "url": "https://stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play",
-            "outletId": "stagebuddy.com",
+            "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=C94RL7",
+            "outletId": "lightingandsoundamerica.com",
             "state": "live",
-            "firstSeenAt": "2026-11-25T04:28:38.089Z"
+            "firstSeenAt": "2026-12-11T16:37:50.701Z"
+          },
+          {
+            "url": "https://tvandcity.com/its-a-wonderful-life-broadway-review-radio-play",
+            "outletId": "tvandcity.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T16:37:50.701Z"
+          },
+          {
+            "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review",
+            "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T16:37:50.701Z"
           },
           {
             "url": "https://www.timeout.com/newyork/its-a-wonderful-life-a-live-radio-play-1",
@@ -266280,6 +266571,13 @@
             "outletId": "stagebuddy.com",
             "state": "live",
             "firstSeenAt": "2026-11-18T10:53:49.262Z"
+          },
+          {
+            "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
+            "outletId": "mickeyjotheatre",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-11T16:37:50.701Z"
           },
           {
             "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
@@ -266339,10 +266637,10 @@
             "reason": "collected-and-excluded"
           }
         ],
-        "liveCount": 18,
-        "candidateCount": 24
+        "liveCount": 20,
+        "candidateCount": 27
       },
-      "computedAt": "2026-12-11T00:52:17.266Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-regional-2025",
@@ -283311,14 +283609,86 @@
       "openingDate": "2026-12-05",
       "status": "open",
       "category": "off-broadway",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+      ],
       "aggregatorListedUrls": [
+        "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
+        "http://deadline.com/2017/06/review-kevin-spacey-as-clarence-darrow-1202114751/",
+        "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
+        "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
+        "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
         "https://stagebuddy.com/theater/theater-review/review-kevin"
       ],
       "dirFiles": 8,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
+        {
+          "url": "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://deadline.com/2017/06/review-kevin-spacey-as-clarence-darrow-1202114751/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
           "host": "stagebuddy.com",
@@ -283337,16 +283707,134 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"KEVIN!!!!!\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"KEVIN!!!!!\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"KEVIN!!!!!\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"KEVIN!!!!!\" Cutbacks review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 122,
+        "byReason": {
+          "non-review-host": 28,
+          "aggregator-internal-nav": 69,
+          "not-http-url": 6,
+          "production-database-listing": 11,
+          "aggregator-section-root": 4,
+          "non-stage-review": 2,
+          "roundup-page": 2
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow",
+          "publishDate": "2017-06-16"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2017/06/review-kevin-spacey-as-clarence-darrow-1202114751/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
       "ingestResults": [
         {
           "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
@@ -283354,14 +283842,14 @@
           "outletId": "stagebuddy",
           "provisional": false,
           "ok": false,
-          "noop": true,
+          "noop": false,
           "conflict": false,
           "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
+          "expected": false,
+          "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "kevin-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-kevin dated 2016-12-05, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "spawnSync node ETIMEDOUT | ⚠️  Playwright failed: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://stagebuddy.com/theater/theater-review/review-kevin\", waiting until \"domcontentloaded\"\n\n⚠️  Scrapingdog failed (dynamic=false, domain=stagebuddy.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com."
         }
       ],
       "ingestSkippedByCap": [],
@@ -283391,7 +283879,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-11T10:01:36.634Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -343112,86 +343600,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Miss Julie\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Miss Julie\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Miss Julie\" review space",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Miss Julie\" Strindberg review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Miss Julie The Space at Irondale review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Miss Julie The Space at Irondale review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Miss Julie The Space at Irondale review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 4,
-          "show-listing-page": 2,
-          "census-junk-host": 1,
-          "no-review-evidence": 1,
-          "ticketing-listing": 1,
-          "stored-date-before-production": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -343242,9 +343656,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.islingtontribune.co.uk/article/review-miss-julie-at-park-theatre",
-          "host": "islingtontribune.co.uk",
-          "outletId": "islingtontribune",
+          "url": "https://artsfuse.org/150145/fuse-theater-review-harbor-stage-companys-miss-julie-a-respectable-tragedy/",
+          "host": "artsfuse.org",
+          "outletId": "artsfuse",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -343254,12 +343668,12 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "miss-julie-off-broadway-2026: https://www.islingtontribune.co.uk/article/review-miss-julie-at-park-theatre dated 2024-06-21, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "miss-julie-off-broadway-2026: https://artsfuse.org/150145/fuse-theater-review-harbor-stage-companys-miss-julie-a-respectable-tragedy/ dated 2016-09-20, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://limelight-arts.com.au/reviews/miss-julie-company-16-liminal-space",
-          "host": "limelight-arts.com.au",
-          "outletId": "limelight-magazine-au",
+          "url": "https://howlround.com/reclaiming-miss-julie",
+          "host": "howlround.com",
+          "outletId": "howlround",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -343269,22 +343683,22 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "miss-julie-off-broadway-2026: https://limelight-arts.com.au/reviews/miss-julie-company-16-liminal-space dated 2025-08-04, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "miss-julie-off-broadway-2026: https://howlround.com/reclaiming-miss-julie dated 2017-05-17, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://limelight-arts.com.au/reviews/miss-julie-company-16-liminal-space/",
-          "host": "limelight-arts.com.au",
-          "outletId": "limelight-magazine-au",
+          "url": "https://alwaystimefortheatre.com/miss-julie-new-layers-in-hong-kong-relocation",
+          "host": "alwaystimefortheatre.com",
+          "outletId": "always-time-for-theatre",
           "provisional": false,
           "ok": false,
-          "noop": true,
+          "noop": false,
           "conflict": false,
           "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
+          "expected": false,
+          "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "miss-julie-off-broadway-2026: https://limelight-arts.com.au/reviews/miss-julie-company-16-liminal-space/ dated 2025-08-04, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://variety.com/legit/reviews/legit-review-miss-julie-1200441248",
@@ -343302,9 +343716,9 @@
           "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
-          "url": "https://www.operationlivetheatre.com/post/miss-julie",
-          "host": "operationlivetheatre.com",
-          "outletId": "operationlivetheatre",
+          "url": "https://limelight-arts.com.au/reviews/miss-julie-company-16-liminal-space",
+          "host": "limelight-arts.com.au",
+          "outletId": "limelight-magazine-au",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -343314,24 +343728,24 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "miss-julie-off-broadway-2026: https://www.operationlivetheatre.com/post/miss-julie dated 2024-06-12, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "miss-julie-off-broadway-2026: https://limelight-arts.com.au/reviews/miss-julie-company-16-liminal-space dated 2025-08-04, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://artsfuse.org/150145/fuse-theater-review-harbor-stage-companys-miss-julie-a-respectable-tragedy/",
-          "host": "artsfuse.org",
-          "outletId": "artsfuse"
+          "url": "https://www.operationlivetheatre.com/post/miss-julie",
+          "host": "operationlivetheatre.com",
+          "outletId": "operationlivetheatre"
         },
         {
-          "url": "https://howlround.com/reclaiming-miss-julie",
-          "host": "howlround.com",
-          "outletId": "howlround"
+          "url": "https://www.islingtontribune.co.uk/article/review-miss-julie-at-park-theatre",
+          "host": "islingtontribune.co.uk",
+          "outletId": "islingtontribune"
         },
         {
-          "url": "https://alwaystimefortheatre.com/miss-julie-new-layers-in-hong-kong-relocation",
-          "host": "alwaystimefortheatre.com",
-          "outletId": "always-time-for-theatre"
+          "url": "https://limelight-arts.com.au/reviews/miss-julie-company-16-liminal-space/",
+          "host": "limelight-arts.com.au",
+          "outletId": "limelight-magazine-au"
         }
       ],
       "censusVerdict": {
@@ -343500,7 +343914,7 @@
         "liveCount": 0,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-11T00:52:17.266Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "miss-julie-regional-2026",
@@ -345242,21 +345656,44 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.londontheatre.co.uk/reviews/monument-review-royal-court",
-        "https://www.thestage.co.uk/reviews/monument-review-jerwood-theatre-upstairs-royal-court-london",
         "https://www.theguardian.com/stage/2026/dec/10/monument-review-royal-court-theatre-london-rhys-warrington",
         "https://www.timeout.com/london/theatre/monument-1-review",
+        "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review",
         "https://www.timeout.com/london/theatre/monument-1",
+        "https://www.thestage.co.uk/reviews/monument-review-jerwood-theatre-upstairs-royal-court-london",
         "https://www.whatsonstage.com/news/monument-at-the-royal-court-review_1739388/",
         "https://www.londonboxoffice.co.uk/news/post/monument-royal-court-upstairs-review",
         "https://www.allthatdazzles.co.uk/post/review-monument-royal-court-jerwood-theatre-upstairs",
         "https://www.standard.co.uk/culture/theatre/monument-at-royal-court-theatre-review-b1308512.html",
         "https://www.broadwayworld.com/westend/article/Review-MONUMENT-Royal-Court-Theatre-20261210"
       ],
-      "dirFiles": 11,
-      "dirClean": 9,
-      "inReviewsJson": 9,
-      "missing": [],
-      "dirOnly": [],
+      "dirFiles": 13,
+      "dirClean": 11,
+      "inReviewsJson": 11,
+      "missing": [
+        {
+          "url": "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "everything-theatre.co.uk",
+          "count": 1
+        },
+        {
+          "host": "thereviewshub.com",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
@@ -345313,30 +345750,112 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Monument\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Monument\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Monument\" review court",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Monument Royal Court review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Monument Royal Court review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Monument Royal Court review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "venue-production-page": 2,
+          "non-review-host": 3,
+          "event-listing": 1,
+          "ticketing-listing": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review",
+          "host": "theatreandtonic.co.uk",
+          "outletId": "theatreandtonic",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "complete",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "theatreandtonic",
+            "outlet": "theatreandtonic",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review"
+          }
+        ],
         "suppressedMissing": [],
         "candidates": [
           {
             "url": "https://www.londontheatre.co.uk/reviews/monument-review-royal-court",
             "outletId": "londontheatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T05:35:44.682Z"
-          },
-          {
-            "url": "https://www.thestage.co.uk/reviews/monument-review-jerwood-theatre-upstairs-royal-court-london",
-            "outletId": "thestage.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-11T05:35:44.682Z"
           },
@@ -345357,6 +345876,12 @@
             "outletId": "timeout.com",
             "state": "live",
             "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          },
+          {
+            "url": "https://www.thestage.co.uk/reviews/monument-review-jerwood-theatre-upstairs-royal-court-london",
+            "outletId": "thestage.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T05:35:44.682Z"
           },
           {
             "url": "https://www.whatsonstage.com/news/monument-at-the-royal-court-review_1739388/",
@@ -345387,14 +345912,21 @@
             "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-12-11T10:01:36.634Z"
+          },
+          {
+            "url": "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review",
+            "outletId": "theatreandtonic",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-11T16:37:50.701Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 9,
-        "candidateCount": 9
+        "candidateCount": 10
       },
-      "computedAt": "2026-12-11T10:01:36.634Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "moon-man-walk-regional-2026",
@@ -402377,11 +402909,11 @@
       "aggregatorListedUrls": [
         "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
         "https://www.pinkprincetheatre.com/post/review-pinocchio-shakespeare-s-globe",
+        "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
         "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
         "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
         "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
         "https://musicaltheatrereview.com/pinocchio-shakespeares-globe",
-        "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
         "https://musicaltheatrereview.com/pinocchio-shakespeares-globe/",
         "https://www.usefanpath.com/shakespeare-s-globe-pinocchio-2026-12-02-756282",
         "https://www.usefanpath.com/events/shakespeare-s-globe-pinocchio-2026-12-02-756282/",
@@ -402410,9 +402942,9 @@
           ]
         },
         {
-          "url": "https://musicaltheatrereview.com/pinocchio-shakespeares-globe",
-          "host": "musicaltheatrereview.com",
-          "knownOutletId": "musical-theatre-review",
+          "url": "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
+          "host": "timewellspentmag.com",
+          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -402422,9 +402954,9 @@
           ]
         },
         {
-          "url": "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
-          "host": "timewellspentmag.com",
-          "knownOutletId": null,
+          "url": "https://musicaltheatrereview.com/pinocchio-shakespeares-globe",
+          "host": "musicaltheatrereview.com",
+          "knownOutletId": "musical-theatre-review",
           "serpCensus": true,
           "sources": [
             {
@@ -402644,12 +403176,74 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Pinocchio - Globe\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Pinocchio - Globe\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Pinocchio - Globe\" review globe",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Pinocchio - Globe Globe Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Pinocchio - Globe Globe Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Pinocchio - Globe Globe Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 1,
+          "ticketing-listing": 2,
+          "write-path-blocked": 1,
+          "ticket-seller-product-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -402749,18 +403343,18 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "musical-theatre-review",
-            "outlet": "musical-theatre-review",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://musicaltheatrereview.com/pinocchio-shakespeares-globe"
-          },
-          {
             "outletId": "timewellspentmag.com",
             "outlet": "timewellspentmag.com",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe"
+          },
+          {
+            "outletId": "musical-theatre-review",
+            "outlet": "musical-theatre-review",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://musicaltheatrereview.com/pinocchio-shakespeares-globe"
           },
           {
             "outletId": "musical-theatre-review",
@@ -402817,18 +403411,18 @@
             "firstSeenAt": "2026-12-07T18:22:41.812Z"
           },
           {
-            "url": "https://musicaltheatrereview.com/pinocchio-shakespeares-globe",
-            "outletId": "musical-theatre-review",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-28T17:51:53.390Z"
-          },
-          {
             "url": "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
             "outletId": "timewellspentmag.com",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-07T12:46:33.579Z"
+          },
+          {
+            "url": "https://musicaltheatrereview.com/pinocchio-shakespeares-globe",
+            "outletId": "musical-theatre-review",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-28T17:51:53.390Z"
           },
           {
             "url": "https://musicaltheatrereview.com/pinocchio-shakespeares-globe/",
@@ -402857,7 +403451,7 @@
         "liveCount": 5,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-11T11:06:19.644Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -404493,10 +405087,6 @@
         "https://thespyinthestalls.com/2026/12/potted-panto-7",
         "https://ayoungishperspective.co.uk/2026/12/09/review-potted-panto-2/",
         "https://southlondon.co.uk/lifestyle/review-potted-panto-at-the-apollo-theatre/",
-        "https://theatresoutheast.com/potted-panto-garrick-theatre-review/",
-        "https://www.thestage.co.uk/reviews/potted-panto",
-        "https://www.ayoungertheatre.com/review-potted-panto-garrick-theatre",
-        "https://www.timeout.com/london/theatre/potted-panto",
         "https://ayoungishperspective.co.uk/2026/12/09/review-potted-panto-2",
         "https://www.thereviewshub.com/26-potted-panto-apollo-theatre-london-2/",
         "https://thespyinthestalls.com/2026/12/potted-panto-7/",
@@ -404618,8 +405208,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -404654,119 +405243,14 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Potted Panto\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Potted Panto\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Potted Panto\" review apollo",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Potted Panto\" Clarkson review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Potted Panto Apollo Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Potted Panto Apollo Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Potted Panto Apollo Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 15,
-        "byReason": {
-          "non-review-host": 6,
-          "write-path-blocked": 4,
-          "non-review-path": 3,
-          "ugc-platform": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.timeout.com/london/theatre/potted-panto",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "nonReviewVerdict": "timeout-listing-blurb",
-          "nonReviewDetail": "unauthored-and-pre-opening"
-        },
-        {
-          "url": "https://theatresoutheast.com/potted-panto-garrick-theatre-review/",
-          "host": "theatresoutheast.com",
-          "knownOutletId": "theatre-south-east",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2016-12-12"
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/potted-panto",
-          "host": "thestage.co.uk",
-          "knownOutletId": "thestage",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2020-12-07"
-        },
-        {
-          "url": "https://www.ayoungertheatre.com/review-potted-panto-garrick-theatre",
-          "host": "ayoungertheatre.com",
-          "knownOutletId": "a-younger-theatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2016-12-21"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
@@ -404900,32 +405384,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.timeout.com/london/theatre/potted-panto",
-            "host": "timeout.com",
-            "reason": "timeout-listing-blurb"
-          },
-          {
-            "url": "https://theatresoutheast.com/potted-panto-garrick-theatre-review/",
-            "host": "theatresoutheast.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.thestage.co.uk/reviews/potted-panto",
-            "host": "thestage.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.ayoungertheatre.com/review-potted-panto-garrick-theatre",
-            "host": "ayoungertheatre.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 5,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-11T10:01:36.634Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "potus-off-broadway-2026",
@@ -496935,21 +497398,81 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Conversation\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Conversation\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Conversation\" review astor",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Conversation Astor Place Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Conversation Astor Place Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Conversation Astor Place Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 402,
+        "count": 408,
         "byReason": {
+          "non-review-host": 47,
           "aggregator-internal-nav": 258,
           "not-http-url": 76,
           "production-database-listing": 8,
           "aggregator-section-root": 9,
-          "non-review-host": 44,
           "non-stage-review": 1,
-          "bare-host": 1,
           "roundup-page": 3,
-          "podcast-episode": 2
+          "podcast-episode": 2,
+          "ticketing-reseller": 1,
+          "no-review-evidence": 1,
+          "bare-host": 1,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -497085,7 +497608,7 @@
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-11T11:06:19.644Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "the-cook-regional-2026",
@@ -547070,71 +547593,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Parlour of Deceptions\" Off-Broadway review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Parlour of Deceptions\" Off-Broadway review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Parlour of Deceptions\" review salmagundi",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Parlour of Deceptions The Salmagundi Club review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Parlour of Deceptions The Salmagundi Club review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Parlour of Deceptions The Salmagundi Club review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 5,
-        "byReason": {
-          "non-review-host": 5
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -547206,7 +547670,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-11T10:01:36.634Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "the-pass-off-broadway-2026",
@@ -566795,9 +567259,11 @@
       "previewsStartDate": "2026-12-09",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review",
+        "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-477003",
+        "https://susanelkin.co.uk/articles/susan-elkin-reviews-smartest-giant-town",
         "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-605378",
-        "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre",
-        "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review"
+        "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre"
       ],
       "dirFiles": 4,
       "dirClean": 0,
@@ -566819,9 +567285,9 @@
       "dirOnly": [],
       "flaggedMisses": [
         {
-          "url": "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre",
-          "host": "musicaltheatrereview.com",
-          "knownOutletId": "musical-theatre-review",
+          "url": "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
           "recoverable": false,
           "recoverableFile": null,
           "recoverableOutletId": null,
@@ -566829,9 +567295,9 @@
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "musical-theatre-review--susan-elkin.json",
+              "file": "timeout-london--james-manning.json",
               "flag": "wrongProduction",
-              "urlInDir": "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre"
+              "urlInDir": "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review"
             }
           ],
           "exclusion": "automatedExcluded",
@@ -566848,9 +567314,9 @@
           "reverify": true
         },
         {
-          "url": "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
+          "url": "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-477003",
+          "host": "primarytimes.co.uk",
+          "knownOutletId": "primarytimes",
           "recoverable": false,
           "recoverableFile": null,
           "recoverableOutletId": null,
@@ -566858,9 +567324,42 @@
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "timeout-london--james-manning.json",
+              "file": "primarytimes--unknown.json",
+              "flag": "clean",
+              "urlInDir": "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-477003"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
+          "url": "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre",
+          "host": "musicaltheatrereview.com",
+          "knownOutletId": "musical-theatre-review",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "musical-theatre-review--susan-elkin.json",
               "flag": "wrongProduction",
-              "urlInDir": "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review"
+              "urlInDir": "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre"
             }
           ],
           "exclusion": "automatedExcluded",
@@ -566893,8 +567392,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -566924,14 +567422,86 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Smartest Giant in Town\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Smartest Giant in Town\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Smartest Giant in Town\" review martin",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Smartest Giant in Town St. Martin's Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Smartest Giant in Town St. Martin's Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Smartest Giant in Town St. Martin's Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "non-review-host": 6,
+          "ticketing-listing": 3,
+          "ticketing-reseller": 1,
+          "ticket-seller-product-page": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://susanelkin.co.uk/articles/susan-elkin-reviews-smartest-giant-town",
+          "host": "susanelkin.co.uk",
+          "knownOutletId": "susanelkin",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2021-06-28"
+        }
+      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "ingestResults": [
@@ -566963,18 +567533,18 @@
             "url": "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-605378"
           },
           {
-            "outletId": "musical-theatre-review",
-            "outlet": "musical-theatre-review",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre"
-          },
-          {
             "outletId": "timeout-london",
             "outlet": "timeout-london",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review"
+          },
+          {
+            "outletId": "musical-theatre-review",
+            "outlet": "musical-theatre-review",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre"
           }
         ],
         "suppressedMissing": [],
@@ -566987,26 +567557,37 @@
             "firstSeenAt": "2026-12-10T13:21:44.836Z"
           },
           {
-            "url": "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre",
-            "outletId": "musical-theatre-review",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-10T13:21:44.836Z"
-          },
-          {
             "url": "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review",
             "outletId": "timeout-london",
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-12-09T21:12:38.175Z"
+          },
+          {
+            "url": "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre",
+            "outletId": "musical-theatre-review",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-10T13:21:44.836Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://susanelkin.co.uk/articles/susan-elkin-reviews-smartest-giant-town",
+            "host": "susanelkin.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-477003",
+            "host": "primarytimes.co.uk",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-11T10:01:36.634Z"
+      "computedAt": "2026-12-11T16:37:50.701Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -633420,29 +634001,27 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-11T13:30:41.402Z",
+    "at": "2026-12-11T16:37:50.701Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-old-man-and-the-old-moon-regional-2026",
-      "dick-whittington-and-his-cat-off-west-end-2026",
-      "elf-the-musical-melbourne-regional-2026",
-      "frozen-regional-2026"
+      "dick-whittington-adults-only-off-west-end-2026",
+      "miss-julie-off-broadway-2026",
+      "its-a-wonderful-life-a-live-radio-play-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "the-lion-king-regional-2026",
-      "downstate-2026"
+      "engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026"
     ],
-    "neverAuditedDueAtStart": 13,
+    "neverAuditedDueAtStart": 5,
     "oldestDueRowAtStart": {
       "showId": "nero-off-west-end-2026",
       "computedAt": "2026-11-26T20:16:06.785Z",
-      "ageHours": 352.8
+      "ageHours": 356
     },
     "oldestDueRowAfterRun": {
       "showId": "nero-off-west-end-2026",
       "computedAt": "2026-11-26T20:16:06.785Z",
-      "ageHours": 353.2
+      "ageHours": 356.4
     }
   }
 }
