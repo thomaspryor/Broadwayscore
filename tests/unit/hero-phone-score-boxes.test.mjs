@@ -1,0 +1,26 @@
+// Owner 2026-12-11 (BRO-9111): on phones the critic score box and the
+// audience grade box are the same size (64px), matching the app.
+// ScoreBadge "lg" is w-16 h-16 on phones, so the grade box must be w-16 h-16 too.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const hero = readFileSync(new URL('../../src/components/show-page/ShowHeroRedesign.tsx', import.meta.url), 'utf8');
+const badge = readFileSync(new URL('../../src/components/show-cards/ScoreBadge.tsx', import.meta.url), 'utf8');
+
+const section = (id) => {
+  const start = hero.indexOf(`data-testid="${id}"`);
+  assert.ok(start > 0, `${id} row not found`);
+  return hero.slice(start, hero.indexOf('</a>', start));
+};
+
+test('phone critic row uses the lg ScoreBadge (64px on phones)', () => {
+  assert.match(section('hero-critic-row'), /<ScoreBadge[^>]*size="lg"/);
+  assert.match(badge, /lg: 'w-16 h-16 /);
+});
+
+test('phone audience grade box matches the critic box size', () => {
+  const row = section('hero-audience-row');
+  assert.match(row, /className="w-16 h-16 rounded-xl[^"]*text-3xl/);
+  assert.doesNotMatch(row, /w-14 h-14/);
+});

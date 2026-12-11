@@ -752,7 +752,7 @@ function Inner({
             {tier && <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: tier.color }} data-testid="hero-critic-verdict">{tier.label}</p>}
             <p className="text-[13px] mt-1 leading-snug text-fg-muted underline underline-offset-[3px] decoration-white/25">{arrivalLine ?? <>Based on {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</>}</p>
           </div>
-          <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="md" showCrown />
+          <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="lg" showCrown />
         </a>
         <div className={`hidden sm:grid lg:hidden gap-2.5 ${dualScoreCards ? 'grid-cols-2' : 'grid-cols-1'}`}>
           <a href="#critic-reviews" className={`card p-3 sm:p-4 flex ${scoreCardLayout} hover:bg-surface-overlay transition-colors`}>
@@ -823,7 +823,7 @@ function Inner({
             {audienceCount > 0 && <p className="text-[13px] mt-1 leading-snug text-fg-muted underline underline-offset-[3px] decoration-white/25">{audienceCount.toLocaleString('en-US')} {audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? 'ratings (small sample)' : 'ratings'}</p>}
           </div>
           <div
-            className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 text-2xl font-extrabold"
+            className="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl font-extrabold"
             style={{ background: audienceGrade!.color, color: audienceGrade!.textColor }}
           >
             {audienceGrade!.grade}
