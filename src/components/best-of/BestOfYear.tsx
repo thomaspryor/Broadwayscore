@@ -108,7 +108,7 @@ function ScoreColumn({ entry, mode, market }: { entry: Ranked; mode: 'critics' |
         {mode !== 'critics' && (
           <div className="flex flex-col items-center gap-1">
             <span className={labelClass}>Audience</span>
-            <AudienceGradeTile score={entry.audienceScore} small={mode === 'overall'} />
+            <AudienceGradeTile score={entry.audienceScore} size={mode === 'audiences' ? 'md' : 'xs'} />
           </div>
         )}
       </div>
@@ -216,7 +216,7 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
             {label} shows that opened January 1 to {AS_OF}
             {stillToOpen > 0 && <> ({stillToOpen} more {stillToOpen === 1 ? 'opens' : 'open'} before year end)</>}.
             Critics list: {criticMin}+ reviews. Audience list: {rules.audienceMinReviews}+ ratings, Reddit excluded. Overall: both.
-            Ties are broken by the unrounded score, then by title. Scores update as reviews come in.
+            Ties are broken by the exact score before rounding. Scores update as reviews come in.
           </p>
           <p>
             <Link href="/methodology" className="text-brand underline underline-offset-2">How scores work</Link>

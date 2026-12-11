@@ -1,12 +1,16 @@
 import { getAudienceGrade } from '@/lib/data-audience';
+import { SCORE_BOX_SIZE_CLASSES, type ScoreBoxSize } from './ScoreBadge';
 
-/** Compact square audience letter-grade tile (A+ gets the shared gold treatment). */
-export function AudienceGradeTile({ score, small }: { score: number | null; small?: boolean }) {
+/**
+ * Square audience letter-grade tile (A+ gets the shared gold treatment). Sizes match ScoreBadge's,
+ * so pass the same size as the critic badge beside it (BRO-9211).
+ */
+export function AudienceGradeTile({ score, size = 'md' }: { score: number | null; size?: ScoreBoxSize }) {
   const g = getAudienceGrade(score);
   const isAplus = g.grade === 'A+';
   return (
     <div
-      className={`${small ? 'w-10 h-10 text-base' : 'w-11 h-11 text-lg'} rounded-lg flex items-center justify-center font-bold shadow-sm ${isAplus ? 'audience-top-grade' : ''}`}
+      className={`${SCORE_BOX_SIZE_CLASSES[size]} flex items-center justify-center font-bold shadow-sm ${isAplus ? 'audience-top-grade' : ''}`}
       style={isAplus ? undefined : { backgroundColor: g.color, color: g.textColor }}
       title={g.tooltip}
       aria-label={`Audience grade ${g.grade}`}

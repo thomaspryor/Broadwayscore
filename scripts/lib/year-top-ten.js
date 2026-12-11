@@ -12,7 +12,7 @@
  * Audiences list needs `audienceMinReviews` non-Reddit audience ratings (the
  * ranked-list bar in src/config/audience-grade.json). Overall needs both.
  * Ranked by the unrounded score, so near-ties are broken by the decimals;
- * exact ties fall back to title order.
+ * exact ties share a rank (listed in title order).
  *
  * Off-Broadway (owner 2026-12-11 "do Off-Broadway as well") uses the same
  * lists with plays and musicals only and higher floors (BEST_OF_RULES), since
@@ -46,7 +46,13 @@ function rankBy(pool, key, limit) {
   return [...pool]
     .sort((a, b) => b[key] - a[key] || String(a.title).localeCompare(String(b.title)))
     .slice(0, limit)
-    .map((s, i) => ({ ...s, rank: i + 1 }));
+    // Exact ties (same unrounded score) share a rank; title order only fixes the display order.
+    .map((s, i, arr) => ({ ...s, rank: i + 1 }))
+    .map((s, i, arr) => {
+      let j = i;
+      while (j > 0 && arr[j - 1][key] === s[key]) j--;
+      return { ...s, rank: j + 1 };
+    });
 }
 
 /**
