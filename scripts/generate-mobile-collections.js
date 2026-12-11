@@ -88,6 +88,39 @@ function buildGoldFeed({ generatedAt = new Date().toISOString() } = {}) {
   });
 }
 
+/** Theaters feed (BRO-9116 Round 1): Broadway, Off-Broadway and West End houses. Exported for tests. */
+function buildTheatersFeed({ generatedAt = new Date().toISOString() } = {}) {
+  const { buildTheatersMobile } = require('../src/lib/mobile-places.ts');
+  const { getAllTheaters, getAllOffBroadwayTheaters, getAllLondonTheaters } = require('../src/lib/data-core.ts');
+  const { versionedImagePath } = require('./lib/versioned-image-path');
+  // The web theater page's photo rule: a curated exterior (or a renamed house's
+  // current building), served from /images/theaters/<slug>.jpg when the file exists.
+  const photo = (group, t) => {
+    if (group !== 'broadway') return null;
+    const slug = (t.nowKnownAs && t.nowKnownAs.slug) || (t.images && t.images.exterior ? t.slug : null);
+    if (!slug || !fs.existsSync(path.join(ROOT, 'public', 'images', 'theaters', `${slug}.jpg`))) return null;
+    return versionedImagePath(`/images/theaters/${slug}.jpg`);
+  };
+  return buildTheatersMobile({
+    generatedAt,
+    imagePath: versionedImagePath,
+    theaterPhoto: photo,
+    groups: [
+      { group: 'broadway', theaters: getAllTheaters() },
+      { group: 'off-broadway', theaters: getAllOffBroadwayTheaters() },
+      { group: 'west-end', theaters: getAllLondonTheaters() },
+    ],
+  });
+}
+
+/** Tour cities feed (BRO-9116 Round 1): the /tours/<city> pages' coming stops. Exported for tests. */
+function buildToursFeed({ generatedAt = new Date().toISOString(), today = new Date().toISOString().slice(0, 10) } = {}) {
+  const { buildToursMobile } = require('../src/lib/mobile-places.ts');
+  const { getTourCities } = require('../src/lib/data-tour-cities.ts');
+  const { versionedImagePath } = require('./lib/versioned-image-path');
+  return buildToursMobile({ generatedAt, today, imagePath: versionedImagePath, cities: [...getTourCities(today).values()] });
+}
+
 /**
  * Replaces <dir> with index.json plus one <key>.json per file; returns the largest file's sizes.
  * Writes a staging directory first and swaps it in only when every file is written, so a
@@ -145,7 +178,7 @@ function main() {
         console.log(`[mobile-collections] ${name}: ${counts}; ${raw} B raw, ${gzip} B gzip -9`);
       }
     }),
-    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed]].map(([dir, build]) => runGroup(dir, () => {
+    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed]].map(([dir, build]) => runGroup(dir, () => {
       const r = writeFeedDir(path.join(OUT_DIR, dir), build());
       console.log(`[mobile-collections] ${dir}/: index + ${r.count} files; index ${r.index.raw} B raw, ${r.index.gzip} B gzip; `
         + `largest ${r.largest.name} ${r.largest.raw} B raw, ${r.largest.gzip} B gzip -9`);
@@ -154,7 +187,7 @@ function main() {
   if (ok.includes(false)) process.exit(1);
 }
 
-module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, writeFeedDir, sizes };
+module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, writeFeedDir, sizes };
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {

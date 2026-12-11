@@ -10,6 +10,8 @@
  *   Audience Buzz  public/data/audience-buzz-mobile.json
  *   a Collection   public/data/browse/index.json + browse/<slug>.json   (one per list in the index)
  *   a Gold List    public/data/gold/index.json + gold/<type>.json        (one per type in the index)
+ *   a Theater      public/data/theaters/index.json + theaters/<key>.json (BRO-9116 Round 1)
+ *   a Tour city    public/data/tours/index.json + tours/<city>.json
  *
  * Missing files and oversize screens are reported separately: a missing file
  * means the generator failed (or a list in the index has no file), an oversize
@@ -84,6 +86,8 @@ function collectMobileScreens(dataDir) {
   const feeds = [
     { dir: 'browse', key: 'lists', id: 'slug', screen: 'collection' },
     { dir: 'gold', key: 'types', id: 'type', screen: 'gold' },
+    { dir: 'theaters', key: 'places', id: 'slug', screen: 'theater' },
+    { dir: 'tours', key: 'places', id: 'slug', screen: 'tour-city' },
   ];
   for (const f of feeds) {
     const indexPath = path.join(dataDir, f.dir, 'index.json');

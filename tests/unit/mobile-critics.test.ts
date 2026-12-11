@@ -10,6 +10,7 @@ import path from 'node:path';
 import {
   buildMobileCritic, buildMobileOutlet, buildMobileCriticFeeds, rowDate, rowScore, newestFirst, meanScore,
   isAppOutletId, showIdsBySlug, OUTLET_ROW_CAP, CRITIC_OUTLETS_MAX,
+  buildMobileOutletIndex, OUTLET_INDEX_ID, OUTLET_INDEX_SCHEMA_VERSION,
 } from '../../src/lib/mobile-critics';
 import { mobileBucket } from '../../src/lib/mobile-bucket';
 import { computeStats } from '../../src/lib/profile-stats';
@@ -299,4 +300,21 @@ test('the detail generator warns loudly (::warning::) when the critic-link libra
   assert.ok(fn.length > 0, 'getCriticLinkLib exists');
   assert.match(fn.slice(fn.indexOf('catch')), /::warning::\[mobile-show-details\] critic\/outlet links skipped/);
   assert.match(src, /criticLinksWith\(getCriticLinkLib\(\), r\)/, 'rows go through the shared isAppOutletId rule');
+});
+
+test('buildMobileOutletIndex (BRO-9116 Round 1): every outlet, most reviews first, name breaks ties, true total', () => {
+  const mk = (id: string, n: string, t: 1 | 2 | 3 | 4 | null, c: number, a: number | null) => ({ v: 1, id, n, t, c, a, r: [] });
+  const idx = buildMobileOutletIndex({
+    b: mk('b', 'Beta', 2, 10, 70), a: mk('a', 'Alpha', 1, 10, null), c: mk('c', 'Gamma', null, 40, 55), [OUTLET_INDEX_ID]: mk(OUTLET_INDEX_ID, 'Index', 4, 999, 1),
+  });
+  assert.equal(idx.v, OUTLET_INDEX_SCHEMA_VERSION);
+  assert.deepEqual(idx.o, [['c', 'Gamma', null, 40, 55], ['a', 'Alpha', 1, 10, null], ['b', 'Beta', 2, 10, 70]]);
+  assert.equal(idx.total, 60);
+});
+
+test('buildMobileCriticFeeds: an outlet slugged "index" gets no file, so it cannot overwrite outlets/index.json', (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const feeds = buildMobileCriticFeeds([], [{ slug: OUTLET_INDEX_ID, name: 'Index', tier: 3, reviews: [], reviewCount: 0 } as unknown as OutletProfile], new Map());
+  assert.equal(feeds.outlets[OUTLET_INDEX_ID], undefined);
+  assert.deepEqual(feeds.skippedOutlets, [OUTLET_INDEX_ID]);
 });

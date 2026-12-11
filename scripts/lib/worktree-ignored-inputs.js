@@ -90,6 +90,8 @@ const PREBUILD_OUTPUTS = {
   // Whole directories (git lists an ignored dir once, with its trailing slash).
   'public/data/browse/': 'scripts/generate-mobile-collections.js',
   'public/data/gold/': 'scripts/generate-mobile-collections.js',
+  'public/data/theaters/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 1
+  'public/data/tours/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 1
   'public/data/stats-shows.json': 'scripts/generate-stats-shows.js',
   // Overwritten whole from the TRACKED data/show-schedules*.json; nothing else writes them.
   'public/data/show-schedules.json': 'scripts/generate-show-schedules-mobile.js',

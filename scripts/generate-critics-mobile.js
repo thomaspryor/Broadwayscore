@@ -4,6 +4,7 @@
  * screens (BRO-9116). Writes
  *   public/data/critics/c-<hhh>.json   {"v":1,"critics":{"<slug>":critic}}, <hhh> = mobileBucket(slug)
  *   public/data/outlets/<slug>.json    one outlet, newest 400 rows, true total in "c"
+ *   public/data/outlets/index.json     every outlet [id,name,tier,count,mean], most reviews first (BRO-9116 Round 1)
  * from the same profiles the website's /critics/[slug] and
  * /critics/outlets/[slug] pages render (src/lib/mobile-critics.ts), so slugs,
  * outlet ids and per-review scores match the web. Format:
@@ -117,6 +118,9 @@ function main() {
   }
   const outletFiles = {};
   for (const [id, o] of Object.entries(feeds.outlets)) outletFiles[`${id}.json`] = o;
+  // The app's outlets index (BRO-9116 Round 1) rides the same file set, so it is
+  // written, shrink-checked and kept together with the outlet files it lists.
+  if (Object.keys(feeds.outlets).length) outletFiles[`${lib.OUTLET_INDEX_ID}.json`] = lib.buildMobileOutletIndex(feeds.outlets);
 
   const writer = require('./lib/people-mobile-write');
   const decision = decideCriticOutletWrite(writer, criticFiles, outletFiles, critics);

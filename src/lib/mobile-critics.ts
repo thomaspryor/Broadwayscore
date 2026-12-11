@@ -190,6 +190,34 @@ export function buildMobileOutlet(
   };
 }
 
+/** Outlet index row: [id, name, tier, review count, mean score]. */
+export type MobileOutletIndexRow = [string, string, 1 | 2 | 3 | 4 | null, number, number | null];
+
+/**
+ * The app's outlets index (BRO-9116 Round 1), written as outlets/index.json next
+ * to the per-outlet files: every outlet that has an app file, most reviews first
+ * (the web /critics/outlets default sort), name breaking ties. The app applies
+ * the web's 5-review floor itself, so a reader can still find a small outlet.
+ */
+export interface MobileOutletIndex {
+  v: number;
+  /** Total reviews across every outlet (the web page's header figure). */
+  total: number;
+  o: MobileOutletIndexRow[];
+}
+
+export const OUTLET_INDEX_SCHEMA_VERSION = 1;
+/** Reserved outlet file name for the index; isAppOutletId still allows "index", so the builder skips such a slug. */
+export const OUTLET_INDEX_ID = 'index';
+
+export function buildMobileOutletIndex(outlets: Readonly<Record<string, MobileOutlet>>): MobileOutletIndex {
+  const rows = Object.values(outlets)
+    .filter(o => o.id !== OUTLET_INDEX_ID)
+    .map(o => [o.id, o.n, o.t, o.c, o.a] as MobileOutletIndexRow)
+    .sort((a, b) => (b[3] - a[3]) || a[1].localeCompare(b[1]));
+  return { v: OUTLET_INDEX_SCHEMA_VERSION, total: rows.reduce((s, r) => s + r[3], 0), o: rows };
+}
+
 export interface MobileCriticFeeds {
   /** bucket → { "v":1, "critics": { slug: MobileCritic } } */
   criticShards: Record<string, { v: number; critics: Record<string, MobileCritic> }>;
@@ -217,7 +245,7 @@ export function buildMobileCriticFeeds(
   for (const o of outlets) {
     // One odd slug must not cost every other file: skip it (its rows carry no
     // outlet link either, see appOutletId / isAppOutletId).
-    if (!isAppOutletId(o.slug)) {
+    if (!isAppOutletId(o.slug) || o.slug === OUTLET_INDEX_ID) {
       skippedOutlets.push(o.slug);
       console.warn(`[critics-mobile] outlet slug "${o.slug}" does not match ${OUTLET_ID_RE}; no app file for it`);
       continue;
