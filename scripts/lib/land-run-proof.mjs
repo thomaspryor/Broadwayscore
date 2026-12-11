@@ -19,18 +19,20 @@
 import { classifyPath, safeRunCommand } from './landed-change-proof.mjs';
 import { CMD_WRAPPER_PREFIX } from './review-coverage.mjs';
 
-// Mirrors live-run-stop.mjs (CMD_START, NOT_A_RUN_RE, NO_LIVE_RUN_RE and the bypass reason rules), which does not export them.
+import { NO_LIVE_RUN_RE as NO_LIVE_RUN_LINE_RE, bypassAccepted } from './live-run-stop.mjs';
+
+// CMD_START and NOT_A_RUN_RE stay local on purpose: NOT_A_RUN_RE here also refuses --check/-c (a syntax check is not a
+// run), which live-run-stop's does not. The NO-LIVE-RUN line and the bypass reason rules come from live-run-stop.mjs
+// (BRO-9157) so the two checks accept the same bypasses.
 const CMD_START = `(?:^|[;&|(\\n])\\s*(?:${CMD_WRAPPER_PREFIX}\\s+)*`;
 const NOT_A_RUN_RE = /(?:^|\s)(?:--help|-h|--version|--check|-c)(?:\s|$)/;
 const EXECUTED_RE = /^[ \t>*_-]*(?:\*\*|__)?EXECUTED(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(\S.*)$/gim;
-const NO_LIVE_RUN_RE = /^[ \t>*_-]*(?:\*\*|__)?NO-LIVE-RUN(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(\S.{14,})$/gim;
-const REAL_COST_REASON_RE = /\b(?:e-?mail|broadcast|subscribers?|readers?|resend|send(?:s|ing)?|\$\d|money|paid|spend\w*|cost\w*|charge\w*|credits?|quota)\b/i;
-const SCHEDULE_ONLY_REASON_RE = /\b(?:cron|schedul\w*|tomorrow|tonight|overnight|next run|nightly|daily run|only runs|runs (?:at|every|on))\b/i;
+const NO_LIVE_RUN_RE = new RegExp(NO_LIVE_RUN_LINE_RE.source, 'gim');
 
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** PURE. A bypass reason that is only "it runs on a schedule" is refused unless it names a money/email cost. */
-export const bypassAccepted = (why) => !SCHEDULE_ONLY_REASON_RE.test(why) || REAL_COST_REASON_RE.test(why);
+/** PURE. A bypass reason that is only "it runs on a schedule" is refused unless it names a money/email cost (live-run-stop.mjs). */
+export { bypassAccepted };
 
 /** PURE. The command part of an EXECUTED: line (before " — " / " -- " / " – "), backticks dropped. */
 export function executedCommand(text) {
