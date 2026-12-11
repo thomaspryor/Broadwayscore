@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9173b",
   "planId": "38771eec-7b5e-459f-8663-30c9186f6d34",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-11T04:30:27.655Z",
   "submitter": {
     "name": null,
@@ -41,5 +41,24 @@
         "description": "what-we-did-before-our-moth-days-off-broadway-2026/theatermania--zachary-stewart.json: dateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-11T06:13:53.048Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cold-war-choir-practice-off-broadway-2026/theatermania--linda-buchwald.json publishDate: \"November 9, 2025\" -> \"2026-03-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dirty-books-off-broadway-2025/theatermania--zachary-stewart.json publishDate: \"February 10, 2026\" -> \"2025-11-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "what-we-did-before-our-moth-days-off-broadway-2026/theatermania--zachary-stewart.json dateSource: \"extracted-from-archive-timestamp\" -> \"show-score-listing\""
+    }
+  ],
+  "executedIn": "ci"
 }
