@@ -2353,7 +2353,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     file: 'subscribers.json',
     surface: 'private-core-data',
     status: 'single-writer',
-    note: 'written by scripts/sync-followers.js from three workflows with separate concurrency groups (BRO-3514; this note used to name one)',
+    note: 'written by scripts/sync-followers.js from three workflows with separate concurrency groups (BRO-3514; this note used to name one). The Profitability Scorecard import (moneyImported, BRO-9174) runs only in sync-followers.yml, which has the Supabase env; an overwrite that loses it is redone by its next daily run',
     writers: ['opening-night-broadcast.yml', 'send-follow-notifications.yml', 'sync-followers.yml'],
     multiWriterMitigation: 'sync-followers.js is an incremental Formspree accumulator whose watermark is the fetch START minus 10 min and does not advance on a failed/partial fetch (BRO-3514), so signups lost with an overwritten file are re-fetched by the next run',
   },

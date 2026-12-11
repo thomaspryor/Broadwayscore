@@ -211,6 +211,7 @@ function readCityState() {
     if (prev.cities) out.cities = prev.cities;
     if (prev.cityPushed) out.cityPushed = prev.cityPushed;
     if (prev.cityTaggedAt) out.cityTaggedAt = prev.cityTaggedAt;
+    if (Array.isArray(prev.moneyImported)) out.moneyImported = prev.moneyImported;
     return out;
   } catch { return {}; }
 }
@@ -609,6 +610,33 @@ async function main() {
 
   console.log(`\nSubscriber results: ${subscribersAdded} subscribed, ${subscribersRemoved} unsubscribed, ${generalSubscribers.size} total`);
 
+  // --- 2b. Profitability Scorecard sign-ups join the main list too (BRO-9174) ---
+  // Each address is added once; the handled set lives in subscribers.json so a
+  // later unsubscribe from the main list sticks. Missing Supabase env = skip.
+  const cityState = readCityState();
+  let moneyImported = cityState.moneyImported || [];
+  try {
+    const { planMoneyImports, fetchMoneySignups } = require('./lib/money-main-list');
+    const moneyRows = await fetchMoneySignups({
+      url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      key: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    });
+    if (!moneyRows) {
+      console.log('\nSkipping Scorecard sign-ups (no Supabase env)');
+    } else {
+      const plan = planMoneyImports(moneyRows, generalSubscribers, new Set(moneyImported), isTestEmail);
+      for (const e of plan.toAdd) generalSubscribers.add(e);
+      moneyImported = Array.from(new Set([...moneyImported, ...plan.markImported])).sort();
+      const sk = plan.skipped;
+      console.log(`\nScorecard sign-ups: ${moneyRows.length} rows, ${plan.toAdd.length} added to the main list, ${sk.alreadyOnList} already on it, ${sk.handledBefore} handled before, ${sk.unsubscribed} unsubscribed, ${sk.test} test, ${sk.invalid} invalid`);
+    }
+  } catch (err) {
+    console.error(`\nScorecard sign-up import failed (main list unchanged by it): ${err.message}`);
+    // Finish the rest of the sync, then fail the run so the miss is seen
+    // (a rotated key would otherwise skip every import silently).
+    process.exitCode = 1;
+  }
+
   const subscribersList = Array.from(generalSubscribers).filter(e => !isTestEmail(e)).sort();
   if (!DRY_RUN) {
     const subscribersData = {
@@ -617,7 +645,8 @@ async function main() {
         totalSubscribers: subscribersList.length,
       },
       subscribers: subscribersList,
-      ...readCityState(),
+      ...cityState,
+      ...(moneyImported.length ? { moneyImported } : {}),
     };
     fs.writeFileSync(SUBSCRIBERS_PATH, JSON.stringify(subscribersData, null, 2));
     console.log(`Saved ${subscribersList.length} subscribers to ${SUBSCRIBERS_PATH}`);

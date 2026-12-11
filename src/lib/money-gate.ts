@@ -3,10 +3,12 @@
  *
  * The /biz section and each show page's Profitability Scorecard section are their own
  * sub-site: show-level detail unlocks with a one-step email sign-up, stored on
- * a list separate from every other capture on the site (owner, 2026-10-25).
+ * its own list (owner, 2026-10-25). Since 2026-12-11 (BRO-9174) sync-followers.js
+ * also adds each sign-up to the main opening-night list, once.
  * Sign-ups go to Supabase's money_scorecard_signups table through the
  * money_scorecard_signup() function (supabase/migrations/20261025_money_scorecard_signups.sql),
- * never to Formspree, the Resend audience or the account system. The owner alone
+ * never to Formspree or the account system (the main list is filled by the
+ * daily sync above, not by this page). The owner alone
  * gets one transactional email per new sign-up (money-signup-notify.yml, BRO-6763);
  * nobody on the list is ever emailed from it.
  *
@@ -58,7 +60,7 @@ export function completeMoneySignIn(email: string): Promise<void> {
 
 /** What the gate tells readers their email is used for. Owner-editable. */
 export const MONEY_EMAIL_USE =
-  'Occasional Profitability Scorecard emails: new recoupments, closings and big estimate changes. Unsubscribe anytime. Separate from our newsletter.';
+  'Occasional Profitability Scorecard emails (new recoupments, closings and big estimate changes), plus our opening-night review emails. Unsubscribe anytime.';
 
 /**
  * localStorage keys that mark an existing reader: the main list's subscribed
