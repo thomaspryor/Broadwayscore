@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-10T23:02:28.000Z",
+    "lastUpdated": "2026-12-11T09:30:34.951Z",
     "version": "2.1.0",
     "lastChange": "BRO-9123: register mickeyjotheatre (tier 4, Mickey-Jo Boucher's review podcast/newsletter on Substack; Lear review cited by bestoftheatre)"
   },
@@ -16612,6 +16612,17 @@
         "neveralone"
       ],
       "domain": "neveralone.substack.com"
+    },
+    "cinematiclife": {
+      "displayName": "Cinematic Life",
+      "tier": 3,
+      "aliases": [
+        "cinematiclife"
+      ],
+      "domain": "cinematiclife.co.uk",
+      "region": "london",
+      "regionInferredBy": "backfillMissingOutletRegions (BRO-133)",
+      "regionInferredAt": "2026-12-11T09:30:34.951Z"
     }
   },
   "_aliasIndex": {
