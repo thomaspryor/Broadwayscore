@@ -578,20 +578,6 @@
     "queuedAt": "2026-12-11T04:40:05.753Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-11.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-11T05:37:03.666Z"
-  },
-  {
     "conditionKey": "opening-night-lane-summary:that-tap-dance-show-off-broadway-2026:2026-12-10",
     "title": "Opening-night lane for that-tap-dance-show-off-broadway-2026: 0 unpublished, 0 failed, 31 errors",
     "description": "passes 116, admitted 0\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404",
@@ -960,6 +946,20 @@
       }
     ],
     "queuedAt": "2026-12-11T06:06:34.340Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-11.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-11T06:44:58.030Z"
   },
   {
     "conditionKey": "opening-night-cv-wrongproduction-unhandled-the-little-mermaid-regional-2026",

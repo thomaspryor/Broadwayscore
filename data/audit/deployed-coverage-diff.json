@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T05:41:24.555Z",
+  "generatedAt": "2026-12-11T06:45:49.704Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,56 +7,59 @@
   "clean": 377,
   "defective": 3,
   "byType": {
-    "score-drift": 3
+    "score-drift": 2,
+    "missing-from-prod": 1
   },
   "shows": [
     {
-      "showId": "hole-off-broadway-2026",
-      "title": "Hole!",
-      "openingDate": "2026-12-08",
+      "showId": "the-little-mermaid-regional-2026",
+      "title": "The Little Mermaid",
+      "openingDate": "2026-12-10",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 81.58 vs local 80.08 (Δ1.5)"
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: thestage"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 10,
-      "deployedCount": 10,
-      "firstDefectAt": "2026-12-11T05:41:20.682Z"
+      "missingFromProd": [
+        "thestage"
+      ],
+      "localCount": 1,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-11T06:45:45.880Z"
     },
     {
-      "showId": "maria-stuarda-off-broadway-2026",
-      "title": "Maria Stuarda",
-      "openingDate": "2026-12-06",
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "openingDate": "2026-12-09",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 85.6 vs local 85 (Δ0.6)"
+          "detail": "deployed cs 60.58 vs local 62.94 (Δ2.36)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 4,
-      "deployedCount": 5,
-      "firstDefectAt": "2026-12-11T05:41:20.682Z"
+      "localCount": 11,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-11T06:45:45.880Z"
     },
     {
-      "showId": "inter-alia-2026",
-      "title": "Inter Alia",
-      "openingDate": "2026-12-01",
+      "showId": "saigon-off-broadway-2026",
+      "title": "Saigon",
+      "openingDate": "2026-12-07",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 74.16 vs local 74.01 (Δ0.15)"
+          "detail": "deployed cs 85.09 vs local 84.21 (Δ0.88)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 29,
-      "deployedCount": 30,
-      "firstDefectAt": "2026-12-11T05:41:20.682Z"
+      "localCount": 5,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-11T06:45:45.880Z"
     }
   ],
   "persistentDefective": 0,

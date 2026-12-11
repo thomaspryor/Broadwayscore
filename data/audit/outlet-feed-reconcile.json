@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T05:41:35.659Z",
+  "generatedAt": "2026-12-11T06:46:08.371Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -74,6 +74,11 @@
       "openingDate": "2026-12-06"
     },
     {
+      "id": "that-tap-dance-show-off-broadway-2026",
+      "title": "That Tap Dance Show",
+      "openingDate": "2026-12-10"
+    },
+    {
       "id": "divine-beyond-the-flamingos-off-broadway-2026",
       "title": "Divine Beyond The Flamingos",
       "openingDate": "2026-12-08"
@@ -109,10 +114,6 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "that-tap-dance-show-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -129,19 +130,11 @@
     },
     {
       "outletId": "theater-pizzazz",
-      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
+      "error": "HTTP 503 for https://theaterpizzazz.com/feed/"
     },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "south-london",
-      "error": "Timeout fetching https://southlondon.co.uk/feed/"
-    },
-    {
-      "outletId": "theatre-vibe",
-      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -157,18 +150,9 @@
     }
   ],
   "itemsScanned": 1130,
-  "matchedGaps": 2,
-  "possibleGaps": 4,
+  "matchedGaps": 1,
+  "possibleGaps": 5,
   "gaps": [
-    {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "level": "matched",
-      "outletId": "culturesauce",
-      "url": "https://culturesauce.com/john-legend-imitation-of-life-musical-off-broadway-review/",
-      "headline": "John Legend’s ‘Imitation of Life’ musical stumbles despite Adrienne Warren’s fierce star turn (Off Broadway review)",
-      "publishDate": "2026-12-09"
-    },
     {
       "showId": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
@@ -186,6 +170,15 @@
       "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
       "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
       "publishDate": "2026-12-08"
+    },
+    {
+      "showId": "kevin-off-broadway-2026",
+      "title": "KEVIN!!!!!",
+      "level": "possible",
+      "outletId": "operawire",
+      "url": "https://operawire.com/toledo-opera-to-present-holiday-cabaret/",
+      "headline": "Toledo Opera to Present ‘Holiday Cabaret’",
+      "publishDate": "2026-12-11"
     },
     {
       "showId": "kevin-off-broadway-2026",
