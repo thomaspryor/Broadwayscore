@@ -59,9 +59,14 @@ test('an opera is positively exempt (tracker skips it on purpose)', () => {
   assert.equal(owed('opera-show').owed, false);
 });
 
-test('producer loadInputs exposes a working readOwed on real inputs (executes the wiring, no source regex)', () => {
-  const { loadInputs } = require('./produce-press-night-digest-snapshot.js');
-  const inp = loadInputs('2026-11-23', NOW);
-  assert.equal(typeof inp.readOwed, 'function');
-  assert.equal(inp.readOwed('definitely-not-a-show-id').owed, null);
+test('buildSection passes readOwed to the grade (a dropped pass-through re-opens the class)', () => {
+  const { buildSection } = require('./lib/press-night-digest.js');
+  const owed = draftOwedReader({ shows, sentShows: {}, reviews, now: NOW, newsletterIssues: issues });
+  const sec = buildSection({
+    night: '2026-11-23', records: [], shows, sentShows: {}, readNumbers: () => ({ score: 70, reviewCount: 14 }),
+    readReadiness: (id, m) => evaluateBroadcastReadiness(reviews.filter((r) => r.showId === id), m), readOwed: owed, nowMs: NOW,
+  });
+  const missesOf = (id) => sec.entries.find((e) => e.showId === id).misses.length;
+  assert.equal(missesOf('covered-show'), 0);
+  assert.equal(missesOf('uncovered-show'), 1);
 });
