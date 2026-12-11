@@ -9,7 +9,10 @@ const {
   hasDifferentStateProductionSignal,
   shouldSkipWrongProductionAudit,
   explainExclusion,
+  computeCvIsStale,
 } = require('../review-guards');
+const { cvWrongProductionPromotion, DELIBERATE_DECLINE_REASONS } = require('../cv-wrongproduction-promotion');
+const { laneBypasses } = require('../opening-night-lane/trust-model');
 const { isWithinPriorRun, isWithinOptOutPriorRun, isWithinTourLeg } = require('../wrong-production-autoclear');
 const { parseDate } = require('../date-utils');
 const { buildMentionRegex, sourceTextNamesShow } = require('./slug-mismatch.check');
@@ -111,6 +114,10 @@ function isCorroboratedTemporalOverride(data, show) {
  *   is re-judged). The juan-a-ramirez class (low + OVERRIDE but explicit
  *   different-show evidence) stays a violation, as does a file whose CURRENT
  *   publishDate is no longer within 30 days of opening.
+ * - 'rebuild-declined:<reason>' (BRO-7894): cvWrongProductionPromotion, the
+ *   rebuild's own promotion gate, declined this current (non-stale) verdict on
+ *   purpose. Before this class, every new own-cast-evidence review re-fired the
+ *   daily digest row (BRO-5437/6459/6523/7836).
  *
  * Only the lifetime sweep sets these aside (context.setAsideHandled); the
  * opening-night checklist's ±2-day run still reports every one for a human.
@@ -152,6 +159,19 @@ function handledReason(data, show, filePath, opts = {}) {
       && !hasDifferentCityProductionSignal(cv.issues, cv.reasoning, show)
       && !hasDifferentStateProductionSignal(cv.issues, cv.reasoning, show)) {
     return 'temporal-override-low-confidence';
+  }
+  // BRO-7894: the rebuild read this same, current verdict and deliberately declined to
+  // promote it (BRO-5805 own-cast evidence, BRO-6716 venue carve-out, medium CV vs a
+  // confident ensemble, a lane, an allow flag). Same function the rebuild calls, so a
+  // carve-out added there is honored here with no mirror to maintain. A stale verdict
+  // (text changed since it was verified: the url-swap path that reintroduced
+  // juan-a-ramirez) and a low-confidence "different show" verdict stay violations.
+  const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
+  if (show && (cv.confidence === 'high' || cv.confidence === 'medium' || cvLowButStrong) && !computeCvIsStale(data)) {
+    const { reason } = cvWrongProductionPromotion(data, show, {
+      cvLowButStrong, laneHolds: laneBypasses(data, 'wrongProduction', show),
+    });
+    if (DELIBERATE_DECLINE_REASONS.has(reason)) return `rebuild-declined:${reason}`;
   }
   return null;
 }

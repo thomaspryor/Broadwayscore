@@ -94,6 +94,7 @@ const { otherFitsReviewYearBetter, showRunYears } = require('./lib/url-cross-pro
 const { humanClearsWrongProduction, shouldPromoteViaStaleCvReasonFallback, decideEarlyFileExclusion, isRoundupUrl, isLikelyStaleRoundupFlag, isLikelyStaleSuspectedMisattribution, getCriticRegistry, isVenueMismatch, shouldSkipWrongProductionAudit, shouldSkipCrossShowUrlFlag, multiShowSplitGroup, isMultiShowSplitSibling, shouldSkipRoundupAudit, isRoundupPageAsReview, isQuotingRoundupHostUrl, cvBlocksUkWrongProductionAutoClear, buildShowKeywordSet, findShowKeywordInText, checkLlmVerificationAgainstKeywords, pickRerouteTarget, buildMultiProdYearGuard, isIncludableForRebuild, hasIncludableSyndicationPrimary, isRejectedByReasonExclusion, isFullTextWrongAuthorActive, isRejectedAtExclusion, isRegistrationWallStubExclusion, duplicateOfInheritedFlag, duplicateOfRefIsCopy, hasStrongDifferentShowSignal, hasHighConfidenceLlmScore, canonicalizeUrlForDedup, areSameCriticFuzzy, isStaleCvPromotedWrongProduction, isStaleCvPromotedWrongShow, isMisFamilyCvPromotedWrongShow, isStaleGenericHomepageWrongShow, isStaleBulkTitleWrongShow, computeCvIsStale, applyVenueClassificationCarveout, cvWrongProductionIsVenueCarveout, isVenueCarveoutPersistedWrongProduction, isOwnCastEvidencePersistedWrongProduction, isEnsembleCategoryQuibbleRejection, isReviewWithinOwnProductionWindow, isPrematureReviewForUnopenedShow, isNonReviewDemotedByFreshCV, isReviewContentTrustworthy, cvFlagVetoedInWindow, soloVerdictHeld, isNamedNonReviewUrlRecord, isRefusedSubmissionUrlRecord, isCancelledBeforeOpeningShow, isUnverifiableWebSearchRow, isPreviewFirstLookPiece, isCombinedReviewOfOtherMemberOnly, isBodylessAggregatorScoreUncorroborated, cvNonReviewHumanCleared, cvWrongArticleFamily, cvArticleTypeNonReview, cvArticleTypeVerdictIsPartialWindow, cvWrongArticlePromotion, wrongShowCleared, wrongShowExplicitlyCleared, evaluateLateDateGuard, evaluateUrlYearGuard, evaluateDirectorGuard } = require('./lib/review-guards');
 const { urlYearsExcludingTitle, urlYearNoteIsShowTitleYear } = require('./lib/show-title-years');
 const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
+const { cvWrongProductionPromotion } = require('./lib/cv-wrongproduction-promotion'); // BRO-7894
 const { canonicalizeCritic } = require('./lib/critic-canonicalization');
 const { isSoft404Body } = require('./lib/soft-404-body');
 const { shouldFillDefaultCritic } = require('./lib/critic-fill-rules');
@@ -2818,9 +2819,9 @@ const crossShowFingerprints = new Map();
         // show" strong-signal promotion is preserved.
         // BRO-6716: also covers the Off-Broadway "not Broadway" category quibble.
         const ppVenueCarveout = cvWrongProductionIsVenueCarveout(cv, showById[sid], d.publishDate, cvLowButStrong);
-        if (cv.wrongProduction === true && d.wrongProduction !== true
-            && !shouldSkipWrongProductionAudit(d) && !d.allowEarlyDate && !d.allowCrossMarket && !laneHolds(d, 'wrongProduction')
-            && !ppCvWpAdvisory && !ppInPriorRun && !ppInTourLeg && !ppVenueCarveout && !ppOwnShowEvidence) {
+        // BRO-7894: the promotion decision is the shared cvWrongProductionPromotion (the
+        // lifetime sweep reads the same function); the pp* booleans above feed only the stats.
+        if (cvWrongProductionPromotion(d, showById[sid], { cvLowButStrong, laneHolds: laneHolds(d, 'wrongProduction') }).promote) {
           // [GUARD:CV-PRE-PASS] DoaS Apr 9-10 #10: was the source of the bug.
           d.wrongProduction = true;
           invalidateWrongProductionAutoClear(d);
@@ -3049,11 +3050,9 @@ const processShowBody = (showId) => {
           const uInPriorRun = isWithinPriorRun(ud.publishDate, showById[showId]?.priorRuns);
           // Same gate for a declared tourLegs window.
           const uInTourLeg = isWithinTourLeg(ud.publishDate, showById[showId]?.tourLegs);
-          // BRO-6716: the venue/category carve-out applies here too (was pre-pass only).
-          const uVenueCarveout = cvWrongProductionIsVenueCarveout(ucv, showById[showId], ud.publishDate);
-          if (ucv.wrongProduction === true && ud.wrongProduction !== true && !shouldSkipWrongProductionAudit(ud) && !ud.allowEarlyDate && !ud.allowCrossMarket && !laneHolds(ud, 'wrongProduction') && !uCvWpAdvisory && !uInPriorRun && !uInTourLeg && !uVenueCarveout
-              // BRO-6716: the BRO-5805 own-cast veto was pre-pass only; without it here a healed file re-flags every rebuild.
-              && !ownShowTextEvidence(ud.fullText, showById[showId]).strong) {
+          // BRO-7894: shared promotion gate (incl. BRO-6716 venue + BRO-5805 own-cast vetoes). Low
+          // confidence never reaches here, so cvLowButStrong is false on this path.
+          if (cvWrongProductionPromotion(ud, showById[showId], { cvLowButStrong: false, laneHolds: laneHolds(ud, 'wrongProduction') }).promote) {
             // [GUARD:CV-PRE-PASS-UPCOMING]
             ud.wrongProduction = true;
             invalidateWrongProductionAutoClear(ud);
@@ -3762,15 +3761,10 @@ const processShowBody = (showId) => {
           const cvInPriorRun = isWithinPriorRun(data.publishDate, showById[showId]?.priorRuns);
           // Same gate for a declared tourLegs window.
           const cvInTourLeg = isWithinTourLeg(data.publishDate, showById[showId]?.tourLegs);
-          if (cv.wrongProduction === true && data.wrongProduction !== true
-              && !shouldSkipWrongProductionAudit(data)
-              && promotionEligibleConfidence && !data.allowEarlyDate && !data.allowCrossMarket && !laneHolds(data, 'wrongProduction')
-              && !cvWpAdvisory && !cvInPriorRun && !cvInTourLeg
-              // BRO-6716: the main loop never consulted the venue/category carve-out, so a
-              // review the pre-pass spared was re-flagged here in memory every rebuild.
-              && !cvWrongProductionIsVenueCarveout(cv, showById[showId], data.publishDate, cvLowButStrong)
-              // BRO-6716: BRO-5805 own-cast veto, same as the pre-pass (else a healed file re-flags each rebuild).
-              && !(!cvLowButStrong && ownShowTextEvidence(data.fullText, showById[showId]).strong)) {
+          // BRO-7894: shared promotion gate, same function as the pre-pass and the lifetime sweep
+          // (BRO-6716 venue + BRO-5805 own-cast vetoes included).
+          if (promotionEligibleConfidence
+              && cvWrongProductionPromotion(data, showById[showId], { cvLowButStrong, laneHolds: laneHolds(data, 'wrongProduction') }).promote) {
             // [GUARD:CV-MAIN-LOOP]
             data.wrongProduction = true;
             invalidateWrongProductionAutoClear(data);
