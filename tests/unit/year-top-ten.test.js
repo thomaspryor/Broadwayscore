@@ -1,29 +1,51 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { selectYearTopTen } = require('../../scripts/lib/year-top-ten');
+const { selectYearBestLists, audienceWithoutReddit } = require('../../scripts/lib/year-top-ten');
 const { hasEnoughReviews } = require('../../scripts/lib/min-reviews');
-const ok = s => hasEnoughReviews(s.reviewCount, s.category);
-const mk = (id, score, o = {}) => ({ id, title: id, category: 'broadway', openingDate: '2026-04-01', score, reviewCount: 30, ...o });
+const criticOk = s => hasEnoughReviews(s.reviewCount, s.category);
+const mk = (id, criticScore, audienceScore, o = {}) => ({ id, title: id, category: 'broadway', openingDate: '2026-04-01', criticScore, reviewCount: 30, audienceScore, audienceCount: 500, ...o });
+const opts = { criticOk, today: '2026-12-11' };
 
-test('keeps calendar-2026 Broadway openings only', () => {
-  const r = selectYearTopTen([mk('a', 80), mk('b', 90, { openingDate: '2025-12-31' }), mk('c', 85, { category: 'off-broadway' }), mk('d', 70, { openingDate: '2026-12-01' })], 2026, ok);
-  assert.deepStrictEqual(r.map(x => x.id), ['a', 'd']);
+test('keeps calendar-year Broadway openings up to today only', () => {
+  const r = selectYearBestLists([
+    mk('a', 80, 80), mk('b', 90, 90, { openingDate: '2025-12-31' }), mk('c', 85, 85, { category: 'off-broadway' }),
+    mk('d', 70, 70, { openingDate: '2026-12-01' }), mk('e', 99, 99, { openingDate: '2026-12-20' }),
+  ], 2026, opts);
+  assert.deepStrictEqual(r.critics.map(x => x.id), ['a', 'd']);
+  assert.deepStrictEqual(r.overall.map(x => x.id), ['a', 'd']);
 });
-test('drops shows under the review minimum', () => {
-  const r = selectYearTopTen([mk('a', 95, { reviewCount: 2 }), mk('b', 70)], 2026, ok);
-  assert.deepStrictEqual(r.map(x => x.id), ['b']);
+
+test('three lists rank by their own score, overall is the 50/50 mean', () => {
+  const r = selectYearBestLists([mk('critic-fav', 90, 70), mk('crowd-fav', 70, 95), mk('both', 85, 88)], 2026, opts);
+  assert.deepStrictEqual(r.critics.map(x => x.id), ['critic-fav', 'both', 'crowd-fav']);
+  assert.deepStrictEqual(r.audiences.map(x => x.id), ['crowd-fav', 'both', 'critic-fav']);
+  assert.deepStrictEqual(r.overall.map(x => x.id), ['both', 'crowd-fav', 'critic-fav']);
+  assert.strictEqual(r.overall[0].overallScore, 86.5);
 });
-test('ties share a rank (competition ranking) and are flagged', () => {
-  const r = selectYearTopTen([mk('a', 86.81), mk('b', 86.78), mk('c', 86.48), mk('d', 70)], 2026, ok);
-  assert.deepStrictEqual(r.map(x => x.rank), [1, 1, 3, 4]);
-  assert.deepStrictEqual(r.map(x => x.tied), [true, true, false, false]);
+
+test('review minimums apply per list; overall needs both', () => {
+  const r = selectYearBestLists([mk('few-critics', 95, 80, { reviewCount: 2 }), mk('few-fans', 80, 99, { audienceCount: 5 }), mk('ok', 70, 70)], 2026, opts);
+  assert.deepStrictEqual(r.critics.map(x => x.id), ['few-fans', 'ok']);
+  assert.deepStrictEqual(r.audiences.map(x => x.id), ['few-critics', 'ok']);
+  assert.deepStrictEqual(r.overall.map(x => x.id), ['ok']);
 });
-test('ties at the cut line are all kept; caps otherwise', () => {
-  const shows = Array.from({ length: 14 }, (_, i) => mk('s' + i, 60 + i));
-  assert.strictEqual(selectYearTopTen(shows, 2026, ok).length, 10);
-  const t = [...shows, mk('x', 64.2)]; // rounds to 64, ties s4 (rank 10)
-  assert.strictEqual(selectYearTopTen(t, 2026, ok).length, 11);
+
+test('caps at the limit and breaks near-ties by the unrounded score', () => {
+  const shows = Array.from({ length: 8 }, (_, i) => mk('s' + i, 60 + i, 60 + i));
+  shows.push(mk('near', 66.6, 50)); // rounds to 67 like s7 (67) but sits just below it
+  const r = selectYearBestLists(shows, 2026, opts);
+  assert.strictEqual(r.critics.length, 5);
+  assert.deepStrictEqual(r.critics.map(x => x.id), ['s7', 'near', 's6', 's5', 's4']);
+  assert.deepStrictEqual(r.critics.map(x => x.rank), [1, 2, 3, 4, 5]);
 });
-test('excludes openings after today', () => {
-  assert.deepStrictEqual(selectYearTopTen([mk('a', 80, { openingDate: '2026-12-20' })], 2026, ok, 10, '2026-12-11'), []);
+
+test('audienceWithoutReddit drops Reddit and suppressed sources', () => {
+  const sources = {
+    showScore: { score: 80, reviewCount: 100 },
+    reddit: { score: 60, reviewCount: 1000, positiveRate: 0.5 },
+    mezzanine: { score: 99, reviewCount: 100, suppressed: true },
+  };
+  const a = audienceWithoutReddit(sources, { category: 'broadway', status: 'open', openingDate: '2026-04-01' });
+  assert.strictEqual(a.score, 80);
+  assert.strictEqual(a.count, 100);
 });
