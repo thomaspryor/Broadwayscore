@@ -585,5 +585,36 @@
       }
     ],
     "queuedAt": "2026-12-11T03:05:52.061Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9164-feedback-followup",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9164-feedback-followup",
+    "description": "land.yml did not land land/bro-9164-feedback-followup: the unit-tests-node gate went red at 1a579ea545. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48700970591",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9164-feedback-followup"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "1a579ea545f4e3caa10f09af5caa8a213bbc709d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48700970591"
+      }
+    ],
+    "queuedAt": "2026-12-11T03:12:11.937Z"
   }
 ]
