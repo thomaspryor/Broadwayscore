@@ -15,6 +15,10 @@ export const OWNER_YES = [
   // BRO-9170 (2026-12-11), verbatim: read as a hard stop, so the owner was asked for yet another yes.
   "So you can make them go live, yes. And please don't ask me again to reply yes because of some annoying",
   "yes, don't ask me again",
+  // BRO-9220 (2026-12-11), reconstructed from the card's verbatim quote: a clear yes, then a complaint whose time words
+  // ("before", "when") read as a hard stop.
+  'Yes. But also, you had sent those screenshots before when I said yes. I get hit with this annoying ask, say yes, I need your permission multiple times across many sessions. It is really frustrating and slows down things a lot and burns tokens.',
+  'Yes. Why do I keep getting asked this?',
 ];
 
 // Every one of these is a stop or a conditional: approving it would ship against the owner's wish.

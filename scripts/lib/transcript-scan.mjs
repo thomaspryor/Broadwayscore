@@ -370,7 +370,26 @@ function optionLetterApproves(events, idx, after) {
   return false;
 }
 
-export function queryApprovalOf(events, hash, { after = null } = {}) {
+const SHOT_EXT_RE = /\.(?:png|jpe?g|webp)$/i;
+/**
+ * BRO-9220: the first screenshot the session sent to the owner AFTER the UI files last changed (uiMtimeMs). The owner's
+ * yes that follows it approves this diff even when it came before visual-qa wrote its verdict (BRO-8705: asked twice).
+ * @returns {{index:number, ts:string}[]|null} every such shot, oldest first (the yes pairs with the last one before it)
+ */
+export function findShotAfterUiEdit(events, uiMtimeMs) {
+  if (!Number.isFinite(uiMtimeMs)) return null;
+  const out = [];
+  for (let i = 0; i < events.length; i++) {
+    const e = events[i];
+    if (e.kind !== 'assistant_tool_use' || e.name !== 'SendUserFile') continue;
+    const t = Date.parse(e.ts || '');
+    const files = Array.isArray(e.input?.files) ? e.input.files : [];
+    if (t > uiMtimeMs && files.some((f) => typeof f === 'string' && SHOT_EXT_RE.test(f))) out.push({ index: i, ts: e.ts });
+  }
+  return out.length ? out : null;
+}
+
+export function queryApprovalOf(events, hash, { after = null, shot = null } = {}) {
   const re = approvalRe(hash);
   if (!re) return { approved: false, reason: 'invalid hash' };
   // Find the LAST user_text the owner actually wrote: skip synthetic records
@@ -388,8 +407,18 @@ export function queryApprovalOf(events, hash, { after = null } = {}) {
       // Freshness: a plain yes must come after the verdict it approves was
       // written, so an old yes cannot green-light a newer verdict now that
       // synthetic records no longer act as a barrier.
-      if (approved && after != null) {
-        const a = Date.parse(after), t = Date.parse(e.ts || '');
+      // BRO-9220: `shot` (findShotAfterUiEdit) lowers the bound for a plain/hash yes only, and only when that yes is the first
+      // real owner message after the shot. Option letters and the judge keep the verdict bound.
+      let plainAfter = after;
+      const prior = (Array.isArray(shot) ? shot : shot ? [shot] : []).filter((x) => x && x.ts && x.index < i);
+      const last = prior[prior.length - 1];
+      if (last && (exact || plain)) {
+        let firstAfterShot = true;
+        for (let j = last.index + 1; j < i; j++) if (events[j].kind === 'user_text' && !events[j].synthetic) { firstAfterShot = false; break; }
+        if (firstAfterShot) plainAfter = last.ts;
+      }
+      if (approved && plainAfter != null) {
+        const a = Date.parse(plainAfter), t = Date.parse(e.ts || '');
         if (!(t >= a)) { approved = false; reason = 'owner reply is older than the verdict'; }
       }
       // BRO-7873: a reply the rules did not approve MAY go to the judge, but only if it passed the
@@ -824,7 +853,15 @@ async function main() {
       // BRO-7873: the judge may wait on an LLM call (each provider has its own timeout); cap the whole scan here, not in the hook.
       // Empty output already means "not approved" to the push gate, so a stalled scan fails toward asking.
       setTimeout(() => process.exit(0), 11000);
-      result = await queryApprovalOfJudged(events, hash, { after });
+      // BRO-9220: --ui-files + --cwd (the hook passes them only when the verdict passes and is current for this diff).
+      let shot = null;
+      if (args['ui-files'] && args['shot-bound'] !== 'off') {
+        const cwd = args.cwd || process.cwd();
+        let m = 0, ok = true;
+        for (const f of String(args['ui-files']).split(/[,\n]/).filter(Boolean)) { try { m = Math.max(m, statSync(`${cwd}/${f}`).mtimeMs); } catch (e) { if (e?.code !== 'ENOENT') ok = false; /* a deleted file has no mtime to compare */ } }
+        if (ok && m > 0) shot = findShotAfterUiEdit(events, m);
+      }
+      result = await queryApprovalOfJudged(events, hash, { after, shot });
       break;
     }
     case 'reference-attached':

@@ -165,6 +165,31 @@ function skeleton(ts, sf, env = process.env) {
   for (const st of sf.statements) {
     if (ts.isImportDeclaration(st) && ts.isStringLiteral(st.moduleSpecifier) && st.moduleSpecifier.text === 'next/link' && st.importClause && st.importClause.name) linkNames.add(st.importClause.name.text);
   }
+  // BRO-9220: Vercel Analytics / Speed Insights draw nothing. A JSX element whose tag is imported from exactly one of these
+  // modules is skipped whole (self-closing, or only whitespace children), and a bare `track(...)` / `track(...);` statement
+  // imported from them is not recorded. Resolved by import binding, so a local component with the same name still counts.
+  // Kill switch for just this exemption: VISUAL_TELEMETRY_QUIET_DISABLED=1.
+  const TELEMETRY_MODULES = /^@vercel\/(analytics(\/(react|next))?|speed-insights(\/(react|next))?)$/;
+  const telemetryNames = new Set(); // local bindings imported from a telemetry module
+  if (env.VISUAL_TELEMETRY_QUIET_DISABLED !== '1') {
+    for (const st of sf.statements) {
+      if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier) || !TELEMETRY_MODULES.test(st.moduleSpecifier.text) || !st.importClause || st.importClause.isTypeOnly) continue;
+      const c = st.importClause;
+      if (c.name) telemetryNames.add(c.name.text);
+      if (c.namedBindings && ts.isNamedImports(c.namedBindings)) for (const el of c.namedBindings.elements) telemetryNames.add(el.name.text);
+    }
+  }
+  const telemetryEl = (x) => {
+    const open = ts.isJsxSelfClosingElement(x) ? x : ts.isJsxElement(x) ? x.openingElement : null;
+    if (!open || !ts.isIdentifier(open.tagName) || !telemetryNames.has(open.tagName.text)) return false;
+    if (ts.isJsxElement(x) && x.children.some((ch) => !(ts.isJsxText(ch) && ch.containsOnlyTriviaWhiteSpaces))) return false;
+    // Attribute values that run code (a call, an assignment, an inline function) could change what draws: keep the element.
+    return !open.attributes.properties.some((a) => ts.isJsxSpreadAttribute(a) || (a.initializer && ts.isJsxExpression(a.initializer) && a.initializer.expression && hasEffect(a.initializer.expression)));
+  };
+  const telemetryCall = (x) => ts.isExpressionStatement(x) && ts.isCallExpression(x.expression) && ts.isIdentifier(x.expression.expression)
+    && telemetryNames.has(x.expression.expression.text) && !x.expression.arguments.some((a) => ts.isSpreadElement(a) || hasEffect(a));
+  // Arguments that could run code that draws (a call, an assignment, an inline function) keep the statement in the skeleton.
+  function hasEffect(a) { let f = false; const w = (y) => { if (f) return; if (ts.isJsxElement(y) || ts.isJsxSelfClosingElement(y) || ts.isJsxFragment(y) || ts.isCallExpression(y) || ts.isNewExpression(y) || ts.isArrowFunction(y) || ts.isFunctionExpression(y) || ts.isAwaitExpression(y) || (ts.isBinaryExpression(y) && y.operatorToken.kind >= K.FirstAssignment && y.operatorToken.kind <= K.LastAssignment) || ts.isPrefixUnaryExpression(y) && (y.operator === K.PlusPlusToken || y.operator === K.MinusMinusToken)) { f = true; return; } ts.forEachChild(y, w); }; w(a); return f; }
   // href/to on a plain <a> or next/link's Link only (a custom component may derive an active class from href).
   const safeHrefAttr = (a) => /^(href|to)$/.test(a.name.getText(sf)) && (() => { const t = a.parent.parent.tagName.getText(sf); return t === 'a' || linkNames.has(t); })();
   const strip = (e) => { while (e && ts.isParenthesizedExpression(e)) e = e.expression; return e; };
@@ -239,13 +264,14 @@ function skeleton(ts, sf, env = process.env) {
     w(sf);
     for (const [k, c] of [...candidates]) if (c.dup) candidates.delete(k); // two bindings, one name: cannot tell them apart
   }
-  const H = new Set(), U = new Set();
+  const H = new Set(), U = new Set(), T = new Set();
   if (candidates.size) {
     const uses = new Map(); // name -> [{ q, url, owner }]
     const declName = (x) => { const p = x.parent; return p && (ts.isFunctionDeclaration(p) || ts.isVariableDeclaration(p)) && p.name === x; };
     const notRef = (x) => { const p = x.parent; return p && ((ts.isPropertyAccessExpression(p) && p.name === x) || (ts.isPropertyAssignment(p) && p.name === x) || (ts.isJsxAttribute(p) && p.name === x)); };
-    const walk = (x, q, owner) => {
+    const walk = (x, q, owner, t) => {
       if (isQuietRoot(x)) q = true;
+      if (telemetryEl(x)) { q = true; t = true; }
       const own = (ts.isFunctionDeclaration(x) && x.name && candidates.get(x.name.text)?.stmt === x && x.name.text)
         || (ts.isVariableStatement(x) && x.declarationList.declarations.length === 1 && ts.isIdentifier(x.declarationList.declarations[0].name)
           && candidates.get(x.declarationList.declarations[0].name.text)?.stmt === x && x.declarationList.declarations[0].name.text);
@@ -255,15 +281,17 @@ function skeleton(ts, sf, env = process.env) {
         const direct = l && (strip(l.top) === x || (ts.isCallExpression(strip(l.top)) && strip(l.top).expression === x));
         const url = !!l && (l.kind === 'log' || direct || leadsWithUrl(l.top));
         if (!uses.has(x.text)) uses.set(x.text, []);
-        uses.get(x.text).push({ q, url, owner });
+        uses.get(x.text).push({ q, url, owner, t: !!t });
       }
-      ts.forEachChild(x, (c) => walk(c, q, owner));
+      ts.forEachChild(x, (c) => walk(c, q, owner, t));
     };
-    walk(sf, false, null);
+    walk(sf, false, null, false);
     for (const [name, c] of candidates) {
       if (!uses.has(name)) continue; // unused: recorded in full
       if (c.fn) H.add(name);
       if (c.urlLead) U.add(name);
+      // BRO-9220: a JSX-free helper whose every use is an attribute of a telemetry element (beforeSend) draws nothing: skipped whole.
+      if (c.fn && uses.get(name).every((u) => u.t) && !/\bset[A-Z]\w*\(|\bdispatch\(|setTimeout|setInterval|requestAnimationFrame|\bdocument\.|\bwindow\.|classList|\.style\b|createElement|cloneElement/.test(c.stmt.getText(sf))) T.add(name);
     }
     for (let changed = true; changed;) {
       changed = false;
@@ -306,6 +334,7 @@ function skeleton(ts, sf, env = process.env) {
   };
   const visit = (n) => {
     const bn = candidates.size ? bindingName(n) : null;
+    if (bn && T.has(bn)) return; // BRO-9220
     if (bn && U.has(bn)) { quiet++; urlQuiet++; try { inner(n); } finally { quiet--; urlQuiet--; } return; }
     if (bn && H.has(bn)) { quiet++; try { inner(n); } finally { quiet--; } return; }
     if (isQuietRoot(n)) { quiet++; try { inner(n); } finally { quiet--; } return; }
@@ -339,6 +368,7 @@ function skeleton(ts, sf, env = process.env) {
     }
     if (ts.isExportDeclaration(n)) { out.push(`export ${n.moduleSpecifier ? n.moduleSpecifier.getText(sf) : ''} ${norm(n.exportClause ? n.exportClause.getText(sf) : '*')}`); return; }
     if (ts.isJsxText(n)) return; // copy is not design
+    if (telemetryEl(n) || telemetryCall(n)) return; // BRO-9220: draws nothing
     // BRO-9177: a wording expression is copy too, same as JsxText: `{n === 1 ? 'rating' : 'ratings'}` as a child of a plain
     // tag, with non-blank string branches and a side-effect-free condition. Skipped whole, so text <-> expression is symmetric.
     // className/style/attributes, custom-component children, <style>/<script>, blank branches and any other call stay design.

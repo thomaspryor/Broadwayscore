@@ -94,12 +94,57 @@ export function isApproveClause(clause) {
   return APPROVE_RE.test(clause) || BARE_GO_RE.test(clause.trim());
 }
 
+// BRO-9220: "Yes. But also, you had sent those screenshots before when I said yes. I get hit with this annoying ask..."
+// was refused because the owner's commentary after a clear yes carried time words ("before", "when"). When the FIRST
+// sentence is a firm yes on its own, the rest is read by a narrower rule: a tail clause only stops the push if it holds,
+// conditions, delays, negates or asks for a change. Time words alone ("later", "once CI passes", "after I look") still stop,
+// unless the clause looks back ("sent", "said", "had", "already", "again") and has no push word or change verb.
+// Only past-reference words are neutralised. once/after/later/next/soon stay stops: "Once you've sent the screenshots" is a condition.
+const TAIL_TIME_RE = /\b(?:before|when|earlier|previously)\b/gi;
+const TAIL_LOOKBACK_RE = /\b(?:sent|said|told|asked|had|already|again|earlier|previously|last time|every time|keep|kept)\b/i;
+const TAIL_PUSH_RE = /\b(?:ship|push|deploy|land|merge|publish|release|go live|live|do it|go)\b/i;
+// "I don't want to be asked", "I don't like this": a feeling, not a hold. Only when the clause has no push word or change verb.
+const FEELING_NEGATION_RE = /\b(?:don'?t|do not|dont)\s+(?:really\s+)?(?:want|like|enjoy|understand|get|see why|think I should)\b/gi;
+
+function tailStopKind(clause) {
+  const pushy = TAIL_PUSH_RE.test(clause) || CHANGE_VERB_RE.test(clause);
+  let probe = clause;
+  if (!pushy) probe = probe.replace(FEELING_NEGATION_RE, ' ');
+  if (/^also$/i.test(clause.trim())) return null; // "But also, ...": a connective, the next clause carries the content
+  if (!pushy && TAIL_LOOKBACK_RE.test(probe)) probe = probe.replace(TAIL_TIME_RE, ' ');
+  return stopKind(probe) ?? (pushy && CHANGE_VERB_RE.test(clause) && !DEFERRAL_AFTER_VERB_RE.test(clause) ? 'soft' : null);
+}
+
+/** First sentence (a terminator followed by whitespace or the end, so "v1.2" and "e.g." do not split) and the rest. */
+function splitFirstSentence(text) {
+  const m = /^([^]*?[.!?\n])(?=\s|$)/.exec(text.trim());
+  if (!m) return null;
+  return { first: m[1], terminator: m[1].slice(-1), rest: text.trim().slice(m[1].length).trim() };
+}
+
+/** @returns {'approve'|'hard-stop'|null} a firm leading yes followed by commentary the narrower tail rule does not stop. */
+const ASK_PROCESS_RE = /\b(?:ask(?:s|ed|ing)?|permission|approv(?:e|al|als)|(?:say|said|saying|reply|replied|type|typed)\s+(?:yes|it)|screenshots?|sessions?|tokens?|annoy(?:ed|ing)?|frustrat\w*|repeat(?:ed|edly)?|again|every\s+time|keep\s+(?:getting|asking)|slows?\s+(?:down|things)|burns?)\b/i;
+function leadingYesTail(text) {
+  const parts = splitFirstSentence(text);
+  if (!parts || !parts.rest || parts.terminator === '?') return null;
+  const firstClauses = splitClauses(parts.first);
+  if (!firstClauses.length || firstClauses.some(isStopClause)) return null;
+  const strong = firstClauses.some((c) => isApproveClause(c) && !WEAK_APPROVE_RE.test(c.trim()) && !isOnlyWeakYes(c));
+  if (!strong || firstClauses.some((c) => !isApproveClause(c))) return null;
+  // The tail must be about the ask itself (being asked again, the screenshots, the cost of it). A tail that critiques the
+  // change ("the old one was better", "I don't want this") is never swallowed: those fall back to stop / the judge.
+  if (!parts.rest.split(/(?<=[.!?\n])\s+/).every((sent) => !sent.trim() || ASK_PROCESS_RE.test(sent))) return null;
+  const tail = splitClauses(parts.rest);
+  return tail.every((c) => tailStopKind(c) === null) ? 'approve' : null;
+}
+
 /** @returns {'approve'|'stop'|'neutral'} */
 export function classifyOwnerReply(text) {
   if (!text || typeof text !== 'string') return 'neutral';
   // iPhone keyboards type curly apostrophes: "don’t" must read as "don't".
-  const clauses = splitClauses(text.replace(/[\u2018\u2019\u02BC]/g, "'"));
-  if (clauses.some(isStopClause)) return 'stop';
+  const norm = text.replace(/[\u2018\u2019\u02BC]/g, "'");
+  const clauses = splitClauses(norm);
+  if (clauses.some(isStopClause)) return leadingYesTail(norm) ? 'approve' : 'stop';
   return clauses.some(isApproveClause) ? 'approve' : 'neutral';
 }
 
@@ -114,8 +159,10 @@ export function classifyOwnerReply(text) {
  */
 export function classifyOwnerReplyTier(text) {
   if (!text || typeof text !== 'string' || !text.trim()) return 'hard-stop';
-  const clauses = splitClauses(text.replace(/[\u2018\u2019\u02BC]/g, "'"));
+  const norm = text.replace(/[\u2018\u2019\u02BC]/g, "'");
+  const clauses = splitClauses(norm);
   const kinds = clauses.map(stopKind);
+  if (leadingYesTail(norm)) return 'hard-approve';
   if (kinds.includes('hard')) return 'hard-stop';
   if (kinds.includes('soft')) return 'gray';
   if (!clauses.some(isApproveClause)) return 'gray';

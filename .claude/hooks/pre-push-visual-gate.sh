@@ -368,7 +368,9 @@ if [ "$_CURRENT" = 1 ] && [ -n "$_SFA" ] && jq -e --arg g "$UI_FILES_GATED" '(.u
   _AFTER_ARG="--after=$_SFA"
 fi
 # <<< BRO-8156 scope reuse
-APPROVAL_RESULT=$(node "$SCAN" --query=approval-of "$VERDICT_HASH" --transcript="$transcript" "$_AFTER_ARG" 2>/dev/null)  # BRO-7295: yes must be newer than the verdict
+# BRO-9220: a yes that followed this session's screenshots of THIS diff counts although it predates the verdict (one ask per change).
+_SHOT_ARGS=(); [ "$_CURRENT" = 1 ] && [ "${VISUAL_ONE_ASK_DISABLED:-}" != 1 ] && _SHOT_ARGS=(--ui-files="$(printf '%s' "$UI_FILES_GATED" | paste -sd, -)" --cwd="$SESSION_ROOT")
+APPROVAL_RESULT=$(node "$SCAN" --query=approval-of "$VERDICT_HASH" --transcript="$transcript" "$_AFTER_ARG" ${_SHOT_ARGS[@]+"${_SHOT_ARGS[@]}"} 2>/dev/null)  # BRO-7295: yes must be newer than the verdict
 APPROVED=$(echo "$APPROVAL_RESULT" | jq -r '.approved // false' 2>/dev/null)
 
 if [ "$APPROVED" != "true" ]; then
@@ -384,7 +386,7 @@ if [ "$APPROVED" != "true" ]; then
     [ -n "$_RIL_DETECTOR_LINE" ] && echo "$_RIL_DETECTOR_LINE"
     _FIX_LINE "$VERDICT_PATH"
     _SMALL_LINE
-    echo "Do NOT ask the owner until every item below is done; then send ONE message with the screenshots. Any clear yes after that message clears the gate (\"ship it\", \"looks good\", \"yes\", \"go\", ...): the reader (transcript-scan.mjs, BRO-7848) accepts all of them. NEVER ask the owner to type, copy or paste a hash/token/APPROVED: string. Other bypasses (you, not the owner): \"ship immediately for: <reason>\" | NO-VERIFY: <reason>."
+    echo "Do NOT ask the owner until every item below is done; then send ONE message with the screenshots. Any clear yes after that message clears the gate (\"ship it\", \"looks good\", \"yes\", \"go\", ...): the reader (transcript-scan.mjs, BRO-7848) accepts all of them. BRO-9220: a yes already given after screenshots of THIS exact diff (sent after your last UI edit) still counts once /visual-qa passes on it, so do not re-ask the owner; ask once, and only if no such yes exists. NEVER ask the owner to type, copy or paste a hash/token/APPROVED: string. Other bypasses (you, not the owner): \"ship immediately for: <reason>\" | NO-VERIFY: <reason>."
     _LAND_SUMMARY
   } >&2
   exit 2
