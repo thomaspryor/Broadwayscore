@@ -14,10 +14,15 @@ import { getBestOfLists, MARKETS, type BestOfMarket } from './BestOfYear';
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
+// Only the show-image subfolder: naming the public/ root would make Next trace all of public/ into the
+// server bundle (src-no-traced-data-dir.test.mjs).
+const SHOW_IMAGES_DIR = path.join(process.cwd(), 'public', 'images', 'shows');
+const SHOW_IMAGES_PREFIX = '/images/shows/';
+
 async function thumbDataUri(imagePath: string | null): Promise<string | null> {
-  if (!imagePath || !imagePath.startsWith('/images/')) return null;
-  const file = path.join(process.cwd(), 'public', imagePath.split(/[?#]/)[0]);
-  if (!file.startsWith(path.join(process.cwd(), 'public')) || !fs.existsSync(file)) return null;
+  if (!imagePath || !imagePath.startsWith(SHOW_IMAGES_PREFIX)) return null;
+  const file = path.join(SHOW_IMAGES_DIR, imagePath.split(/[?#]/)[0].slice(SHOW_IMAGES_PREFIX.length));
+  if (!file.startsWith(SHOW_IMAGES_DIR + path.sep) || !fs.existsSync(file)) return null;
   try {
     const buf = await sharp(file).resize(160, 160, { fit: 'cover' }).jpeg({ quality: 80 }).toBuffer();
     return `data:image/jpeg;base64,${buf.toString('base64')}`;
