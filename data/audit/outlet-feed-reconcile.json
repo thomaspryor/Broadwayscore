@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T18:00:53.749Z",
+  "generatedAt": "2026-12-11T19:25:55.342Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -165,33 +165,65 @@
   "feedsChecked": 100,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+      "outletId": "london-theatre-reviews",
+      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
     },
     {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "seeing-dance",
+      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
+    },
+    {
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+    },
+    {
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
+    },
+    {
+      "outletId": "exeunt-magazine",
+      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
     },
     {
       "outletId": "stagebuddy",
       "error": "Timeout fetching https://stagebuddy.com/feed"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1153,
-  "matchedGaps": 9,
-  "possibleGaps": 8,
+  "itemsScanned": 947,
+  "matchedGaps": 6,
+  "possibleGaps": 5,
   "gaps": [
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -210,33 +242,6 @@
       "url": "https://www.britishtheatreguide.info/reviews/a-christmas-car-the-albany-thea-26301",
       "headline": "A Christmas Carol",
       "publishDate": "2026-12-09"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "londontheatre1",
-      "url": "https://www.londontheatre1.com/reviews/a-christmas-carol-jack-studio-theatre/",
-      "headline": "A Christmas Carol | Jack Studio Theatre",
-      "publishDate": "2026-12-11"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
-      "headline": "A Christmas Carol – Albany Theatre, Coventry",
-      "publishDate": "2026-12-09"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "title": "A Christmas Carol",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/a-christmas-carol-jack-studio-london/",
-      "headline": "A Christmas Carol – Jack Studio, London",
-      "publishDate": "2026-12-11"
     },
     {
       "showId": "hole-off-broadway-2026",
@@ -318,33 +323,6 @@
       "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
       "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
       "publishDate": "2026-12-08"
-    },
-    {
-      "showId": "kevin-off-broadway-2026",
-      "title": "KEVIN!!!!!",
-      "level": "possible",
-      "outletId": "operawire",
-      "url": "https://operawire.com/toledo-opera-to-present-holiday-cabaret/",
-      "headline": "Toledo Opera to Present ‘Holiday Cabaret’",
-      "publishDate": "2026-12-11"
-    },
-    {
-      "showId": "kevin-off-broadway-2026",
-      "title": "KEVIN!!!!!",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/the-snow-queen-of-spitsbergen-half-moon-theatre-london/",
-      "headline": "The Snow Queen of Spitsbergen – Half Moon Theatre, London",
-      "publishDate": "2026-12-10"
-    },
-    {
-      "showId": "saigon-off-broadway-2026",
-      "title": "Saigon",
-      "level": "possible",
-      "outletId": "london-theatre-reviews",
-      "url": "https://londontheatrereviews.co.uk/post.cfm?p=29745",
-      "headline": "Miss Saigon: the cast - News",
-      "publishDate": null
     }
   ]
 }
