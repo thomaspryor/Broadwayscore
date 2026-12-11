@@ -365,7 +365,7 @@ function defaultDeps() {
       const reqHeaders = AC.archiveRequestHeaders(url, headers);
       // BRO-8822: once Common Crawl's index server has refused this IP, read its index files for the rest of the process.
       const cc = AC.isCcIndexUrl(url);
-      const filesOnly = () => ccViaFiles(url, timeoutMs, { onWait, maxWaitMs });
+      const filesOnly = (tmo = timeoutMs) => ccViaFiles(url, tmo, { onWait, maxWaitMs });
       // BRO-9097: the CC index through the proxy (its own daily cap) before the ZipNum files, which answer S3 "SlowDown"
       // 503 to nearly every read from here. A "No Captures" 404 is the empty answer (thrown status 404); any other proxy
       // miss falls through to the files (proxyTried: fetchIndexWithRetry never pays the proxy again for it).
@@ -388,7 +388,7 @@ function defaultDeps() {
             if (t < tries - 1) await new Promise((r) => setTimeout(r, Number(process.env.CC_PROXY_RETRY_MS || CC_PROXY_RETRY_MS)));
           }
         }
-        try { return await filesOnly(); } catch (fe) { if (pe && pe.proxyCharged) fe.proxyTried = true; throw fe; }
+        try { return await filesOnly(Math.max(5000, end - Date.now())); } catch (fe) { if (pe && pe.proxyCharged) fe.proxyTried = true; throw fe; } // the files get what the proxy tries left
       };
       if (cc && ccDirectRefused) return viaFiles();
       let r;
