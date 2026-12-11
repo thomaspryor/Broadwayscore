@@ -36,7 +36,10 @@ function pickLboIndividualReviewUrls(urls, show, pool, opts = {}) {
     if (!/\/news\/post\/review-.+/i.test(u) && !/-review\/?$/i.test(u)) continue;
     const slug = u.replace(/^https?:\/\/[^/]+/, '').replace(/^\/news\/post\//i, '').replace(/\/$/, '');
     const m = matchSlugToShow(slug, pool, opts.year ? { year: opts.year } : {});
-    if (m && m.show && m.show.id === show.id && m.confidence === 'high' && !out.includes(u)) out.push(u);
+    if (!(m && m.show && m.show.id === show.id && m.confidence === 'high') || out.includes(u)) continue;
+    // BRO-9179: a slug naming another London house is that production's review, not this show's.
+    if (require('./outlet-listing-helpers').slugNamesOtherHouse(show, slug, opts.allShows || pool)) continue;
+    out.push(u);
   }
   return out;
 }

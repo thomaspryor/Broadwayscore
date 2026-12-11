@@ -28,6 +28,7 @@ const { serpQuery } = require('./lib/url-discovery');
 const cheerio = require('cheerio');
 const { matchTitleToShow, matchSlugToShow, loadShows, titleWordsMatch, buildSiblingCategoriesFromShows } = require('./lib/show-matching');
 const { pickLboIndividualReviewUrls } = require('./lib/lbo-individual-serp');
+const { slugNamesOtherHouse } = require('./lib/outlet-listing-helpers');
 const { checkArchiveCategory } = require('./lib/archive-cache-guard');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { matchLboRoundup, resolveLboRoundupProduction, readLboRoundupArchive } = require('./lib/lbo-roundup-match');
@@ -498,6 +499,12 @@ async function scrapeLBORoundups() {
     }
 
     if (!match || !match.show) continue;
+    // BRO-9179: the slug names the house; another house's production is not this show's review
+    // (Julius Caesar Remixed at the Omnibus was filed to the Sam Wanamaker Julius Caesar, 2026-11-17).
+    if (slugNamesOtherHouse(match.show, postSlug, shows)) {
+      console.log(`  [venue-veto] ${match.show.id}: slug names another house, skipped: ${postSlug}`);
+      continue;
+    }
     if (targetShowIds && !targetShowIds.includes(match.show.id)) continue;
     matchedIndividual.push({ url, show: match.show, extractedTitle: postSlug, via });
   }
