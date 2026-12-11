@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-11T11:08:18.127Z",
+  "generatedAt": "2026-12-11T13:32:08.737Z",
   "windowDays": 45,
-  "showsScanned": 284,
+  "showsScanned": 297,
   "gaps": [
     {
       "showId": "msblackforpresident-off-broadway-2026",
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 772.1010958333334,
+      "fileAgeHours": 774.4974055555556,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 749.5538408333333,
+      "nonTerminalAgeHours": 751.9512325,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=one-day-the-musical-west-end-2026 --url=https://www.telegraph.co.uk/theatre/one-day-the-musical-garrick-theatre-review --outlet=telegraph   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-12-11T04:05:36.332Z",
-      "fileAgeHours": 7.043533055555556,
+      "fileAgeHours": 9.441979444444444,
       "gapSeenAt": "2026-12-11T05:37:03.665Z",
-      "nonTerminalAgeHours": 5.520683888888889,
+      "nonTerminalAgeHours": 7.918075555555555,
       "needsManualRecovery": false
     },
     {
@@ -58,9 +58,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 350.9205486111111,
+      "fileAgeHours": 353.3189875,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 280.733435,
+      "nonTerminalAgeHours": 283.1308266666667,
       "needsManualRecovery": true
     },
     {
@@ -78,34 +78,10 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 741.3329986111111,
+      "fileAgeHours": 743.7314244444444,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 740.1893958333334,
+      "nonTerminalAgeHours": 742.5867875,
       "needsManualRecovery": true
-    },
-    {
-      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
-      "title": "Cinderella",
-      "openingDate": "2026-11-21",
-      "file": "times-uk--debra-craine.json",
-      "outletId": "times-uk",
-      "tier": 1,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.thetimes.com/culture/theatre-dance/article/cinderella-review-matthew-bourne-3bm383sln",
-      "recovery": {
-        "attempted": true,
-        "ok": false,
-        "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
-      },
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=cinderella-lyric-hammersmith-off-west-end-2026 --url=https://www.thetimes.com/culture/theatre-dance/article/cinderella-review-matthew-bourne-3bm383sln --outlet=times-uk --critic=\"Debra Craine\"   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2026-12-11T09:40:49.840Z",
-      "fileAgeHours": 1.4575952777777779,
-      "gapSeenAt": "2026-12-11T11:08:18.127Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
     }
   ],
   "contradictions": []

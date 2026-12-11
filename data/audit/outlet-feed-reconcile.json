@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T11:09:40.047Z",
+  "generatedAt": "2026-12-11T13:37:11.164Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -102,6 +102,46 @@
       "id": "big-fish-regional-2026",
       "title": "Big Fish",
       "openingDate": "2026-12-06"
+    },
+    {
+      "id": "flying-monkeys-regional-2026",
+      "title": "Flying Monkeys",
+      "openingDate": "2026-12-08"
+    },
+    {
+      "id": "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026",
+      "title": "It's a Horrible Life - A Golden Girls Lost Episodes Musical Parody",
+      "openingDate": "2026-12-08"
+    },
+    {
+      "id": "souvenir-regional-2026",
+      "title": "Souvenir",
+      "openingDate": "2026-12-07"
+    },
+    {
+      "id": "a-view-from-the-bridge-regional-2026",
+      "title": "A View from the Bridge",
+      "openingDate": "2026-12-07"
+    },
+    {
+      "id": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-12-08"
+    },
+    {
+      "id": "an-irish-carol-regional-2026",
+      "title": "An Irish Carol",
+      "openingDate": "2026-12-08"
+    },
+    {
+      "id": "the-tall-girls-regional-2026",
+      "title": "The Tall Girls",
+      "openingDate": "2026-12-08"
+    },
+    {
+      "id": "tropical-secrets-regional-2026",
+      "title": "Tropical Secrets",
+      "openingDate": "2026-12-08"
     }
   ],
   "skipped": [
@@ -147,20 +187,66 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "londonpubtheatres",
-      "error": "Timeout fetching https://www.londonpubtheatres.com/feed/rss2"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1133,
-  "matchedGaps": 1,
-  "possibleGaps": 5,
+  "itemsScanned": 1153,
+  "matchedGaps": 7,
+  "possibleGaps": 9,
   "gaps": [
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "plays-to-see",
+      "url": "https://playstosee.com/reviews/a-christmas-carol-11/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=a-christmas-carol-11",
+      "headline": "A Christmas Carol",
+      "publishDate": "2026-12-05"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "british-theatre",
+      "url": "https://www.britishtheatreguide.info/reviews/a-christmas-car-the-albany-thea-26301",
+      "headline": "A Christmas Carol",
+      "publishDate": "2026-12-09"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-albany-theatre-coventry-2/",
+      "headline": "A Christmas Carol – Albany Theatre, Coventry",
+      "publishDate": "2026-12-09"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-jack-studio-london/",
+      "headline": "A Christmas Carol – Jack Studio, London",
+      "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "souvenir-regional-2026",
+      "title": "Souvenir",
+      "level": "matched",
+      "outletId": "chicagotribune",
+      "url": "https://www.chicagotribune.com/2026/12/08/review-souvenir-florence-foster-jenkins-theo/",
+      "headline": "Review: Florence Foster Jenkins’ story is perfectly pitched in ‘Souvenir’ at Theo Ubique",
+      "publishDate": "2026-12-08"
+    },
+    {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/11/in-conversation-with-caleb-barron-ellie-jay-cooper/",
+      "headline": "IN CONVERSATION WITH: Caleb Barron & Ellie Jay Cooper",
+      "publishDate": "2026-12-11"
+    },
     {
       "showId": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
@@ -169,6 +255,42 @@
       "url": "https://www.adriandimanlig.com/viewpoints-tony-winners-in-search-of-the-next-big-thing-adrienne-warren-in-imitation-of-life-joshua-henry-in-the-conversation/",
       "headline": "VIEWPOINTS – Tony-winners in search of the next big thing: Adrienne Warren in IMITATION OF LIFE, Joshua Henry in THE CONVERSATION",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "possible",
+      "outletId": "frontmezzjunkies",
+      "url": "https://frontmezzjunkies.com/2026/12/06/scrooge-and-the-spirit-of-1949-sing-strong-at-the-grand-theatre-london/",
+      "headline": "Scrooge and the Spirit of 1949 Sing Strong at the Grand Theatre, London",
+      "publishDate": "2026-12-06"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "possible",
+      "outletId": "artsdesk",
+      "url": "https://theartsdesk.com/theatre/christmas-carol-old-vic-review-giles-terera-sensational-scrooge-rolls-royce-christmas-show",
+      "headline": "A Christmas Carol, Old Vic review - Giles Terera is a sensational Scrooge in this Rolls-Royce Christmas show",
+      "publishDate": null
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "possible",
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/starkids-vhs-christmas-carol-golden-goose-theatre-london-review",
+      "headline": "STARKID’S VHS Christmas Carol at Golden Goose Theatre, London Review",
+      "publishDate": "2026-12-05"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "level": "possible",
+      "outletId": "jackstage",
+      "url": "https://www.jackstage.co.uk/post/christmas-carol-goes-wrong-review-leeds-grand-theatre-uk-tour",
+      "headline": "Christmas Carol Goes Wrong Review - Leeds Grand Theatre (UK Tour)",
+      "publishDate": "2026-12-09"
     },
     {
       "showId": "hole-off-broadway-2026",
