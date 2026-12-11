@@ -3,10 +3,10 @@
     "blind": false,
     "count": 1,
     "reason": "ok",
-    "at": "2026-12-09T22:57:55.758Z"
+    "at": "2026-12-11T00:57:04.655Z"
   },
   "venueReaders": {
-    "at": "2026-12-09T22:57:55.758Z",
+    "at": "2026-12-11T00:57:04.655Z",
     "readers": 54,
     "active": 199,
     "activeCovered": 110,
@@ -111,7 +111,7 @@
     ]
   },
   "venueReadersLondon": {
-    "at": "2026-12-09T22:57:55.758Z",
+    "at": "2026-12-11T00:57:04.655Z",
     "readers": 23,
     "active": 100,
     "activeCovered": 32,
@@ -178,14 +178,14 @@
         "reason": "Shakespeare's Globe site has no dated listing or public feed in its HTML (probed 2026-09-30)"
       },
       {
+        "venue": "Barbican Theatre",
+        "recentShows": 7,
+        "reason": "Spektrix account (barbicancentre) is ~3,000 events / 4.9 MB with no usable performance counts, and its Theatre art form holds 3-day dance and circus visits: not read (BRO-4398 review)"
+      },
+      {
         "venue": "The Arts at Marble Arch",
         "recentShows": 6,
         "reason": "TodayTix-run venue (The Arts at Marble Arch); its shows are TodayTix listings"
-      },
-      {
-        "venue": "Barbican Theatre",
-        "recentShows": 6,
-        "reason": "Spektrix account (barbicancentre) is ~3,000 events / 4.9 MB with no usable performance counts, and its Theatre art form holds 3-day dance and circus visits: not read (BRO-4398 review)"
       },
       {
         "venue": "Sam Wanamaker Playhouse",
@@ -241,7 +241,7 @@
       },
       {
         "venue": "Marylebone Theatre",
-        "recentShows": 7,
+        "recentShows": 8,
         "reader": "Marylebone Theatre"
       }
     ]
