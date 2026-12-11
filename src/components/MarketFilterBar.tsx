@@ -27,6 +27,13 @@ interface MarketFilterBarProps {
   onBroadwayModeChange?: (m: 'plus' | 'only') => void;
   /** Count for the Bway-only pill when the primary is split */
   broadwayOnlyCount?: number;
+  /**
+   * Off-Broadway page only (BRO-9209): replaces the Broadway+ pill with an
+   * Off-Off-Bway toggle placed after the Off-Bway pill. On adds Off-Off-Broadway
+   * shows that have a review or an audience grade but no critic score yet.
+   * Broadway stays reachable from the header market menu.
+   */
+  offOffToggle?: { value: boolean; onChange: (next: boolean) => void };
   className?: string;
 }
 
@@ -46,6 +53,7 @@ export default function MarketFilterBar({
   broadwayMode,
   onBroadwayModeChange,
   broadwayOnlyCount,
+  offOffToggle,
   className,
 }: MarketFilterBarProps) {
   const isNyc = pair === 'nyc';
@@ -101,7 +109,7 @@ export default function MarketFilterBar({
       className={`flex items-center gap-1.5 overflow-x-auto flex-nowrap scrollbar-hide min-w-0 flex-1 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent_100%)] sm:[mask-image:none] ${className ?? ''}`}
     >
       {/* Primary market pill — split into Broadway+ / Bway only on the homepage */}
-      {isNyc && broadwayMode ? (
+      {isNyc && offOffToggle ? null : isNyc && broadwayMode ? (
         <>
           {/* No counts on the split buttons — the row is at width capacity and
               they're a view toggle (like CRITICS/AUDIENCE), not a nav pill */}
@@ -155,11 +163,31 @@ export default function MarketFilterBar({
         )}
         {secondary.label}
         {!(isNyc && broadwayMode) && (
-          <span className={`text-[10px] font-medium tabular-nums ${countClass(secondaryActive, secondaryAccent)}`}>
+          // Off-Broadway page phones: the count makes room for the Off-Off pill (BRO-9209)
+          <span className={`text-[10px] font-medium tabular-nums ${offOffToggle ? 'hidden sm:inline' : ''} ${countClass(secondaryActive, secondaryAccent)}`}>
             {secondaryCount}
           </span>
         )}
       </Link>
+
+      {/* Off-Off-Bway toggle (Off-Broadway page only): same pill, purple when on */}
+      {isNyc && offOffToggle && (
+        <button
+          type="button"
+          onClick={() => offOffToggle.onChange(!offOffToggle.value)}
+          aria-pressed={offOffToggle.value}
+          title="Include Off-Off-Broadway shows (theatres under 100 seats) that have a review or an audience grade"
+          aria-label="Include Off-Off-Broadway shows"
+          className={`${pillBase} flex-shrink-0 ${offOffToggle.value ? secondaryActiveClass : secondaryIdleClass}`}
+        >
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${offOffToggle.value ? dotActiveClass : 'bg-gray-600'}`}
+            aria-hidden="true"
+          />
+          <span className="sm:hidden">Off-Off</span>
+          <span className="hidden sm:inline">Off-Off-Bway</span>
+        </button>
+      )}
 
       {/* Divider */}
       <div className="w-px h-5 bg-white/10 flex-shrink-0 mx-0.5" aria-hidden="true" />

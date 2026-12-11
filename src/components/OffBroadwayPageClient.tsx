@@ -17,6 +17,7 @@ import { TYPE_GROUP, buildStatusGroup, STATUS_OPTIONS_WITH_PREVIEWS, PANEL_PARAM
 import { usePanelFilters } from '@/lib/hooks/usePanelFilters';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
+import { oobListingTier } from '../../scripts/lib/oob-listing-tier';
 import { getNextSort, getSortArrow, normalizeSort } from '@/lib/sort-toggle';
 import { getShowListEmptyState } from '@/lib/show-list-empty-state';
 import ScrollRow from '@/components/ScrollRow';
@@ -95,6 +96,23 @@ function obHasEnoughReviews(show: OffBroadwayShow): boolean {
   return hasEnoughReviews(rc, 'off-broadway', t1t2, scoreGateArg(show));
 }
 
+/**
+ * Off-Off-Broadway listing tier (BRO-9209): 'toggle' shows appear only with the
+ * Off-Off-Bway pill on, 'hidden' ones never in the list (search still finds them).
+ */
+function obListingTier(show: OffBroadwayShow): 'default' | 'toggle' | 'hidden' {
+  return oobListingTier({
+    offOffBroadway: show.offOffBroadway,
+    hasCriticScore: !!show.criticScore && obHasEnoughReviews(show),
+    reviewCount: show.criticScore?.reviewCount ?? 0,
+    hasAudienceScore: show.audienceCombinedScore !== null,
+  });
+}
+
+/** URL param + remembered preference for the Off-Off-Bway pill (BRO-9209). */
+const OOB_PARAM = 'oob';
+const OOB_STORAGE_KEY = 'bsc-ob-include-oob';
+
 // Map URL params to internal values
 const statusParamToFilter: Record<StatusParam, StatusFilter> = {
   now_playing: 'open',
@@ -167,6 +185,27 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
   // Separate synchronous state for search input — startTransition drops keystrokes on controlled inputs
   const [searchInput, setSearchInput] = useState('');
 
+  // Off-Off-Bway pill (BRO-9209): off by default; ?oob=1 or the remembered choice turns it on.
+  const [includeOob, setIncludeOob] = useState(false);
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get(OOB_PARAM);
+    let stored: string | null = null;
+    try { stored = window.localStorage.getItem(OOB_STORAGE_KEY); } catch { /* storage blocked */ }
+    if (param === '1' || (param === null && stored === '1')) setIncludeOob(true);
+  }, []);
+  const changeIncludeOob = useCallback((next: boolean) => {
+    setIncludeOob(next);
+    try {
+      if (next) window.localStorage.setItem(OOB_STORAGE_KEY, '1');
+      else window.localStorage.removeItem(OOB_STORAGE_KEY);
+    } catch { /* storage blocked */ }
+    const urlParams = new URLSearchParams(window.location.search);
+    if (next) urlParams.set(OOB_PARAM, '1');
+    else urlParams.delete(OOB_PARAM);
+    const paramString = urlParams.toString();
+    replaceLocationSearch(paramString ? `/off-broadway?${paramString}` : '/off-broadway');
+  }, []);
+
   // Apply deep-link filters (?status=, ?sort=, ...) after mount; see filtersFromParams.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -227,6 +266,8 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
       scoreMode: DEFAULT_SCORE_MODE,
       q: '',
     });
+    setIncludeOob(false);
+    try { window.localStorage.removeItem(OOB_STORAGE_KEY); } catch { /* storage blocked */ }
     replaceLocationSearch('/off-broadway');
   }, []);
 
@@ -365,6 +406,10 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
     }
 
     let result = allShows.filter(show => {
+      // Off-Off-Broadway shows without a critic score: only with the pill on, never if they have
+      // neither a review nor an audience grade (BRO-9209).
+      const oobTier = show.status === 'previews' || show.status === 'upcoming' ? 'default' : obListingTier(show);
+      if (oobTier === 'hidden' || (oobTier === 'toggle' && !includeOob)) return false;
       if (scoreMode === 'audience') {
         return show.audienceCombinedScore !== null && show.status !== 'previews';
       } else {
@@ -372,6 +417,7 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
         if (show.status === 'previews' || show.status === 'upcoming') {
           return statusFilter === 'previews' || statusFilter === 'all';
         }
+        if (oobTier === 'toggle') return true;
         // Open and closed shows: require minimum reviews for a score
         return show.criticScore && obHasEnoughReviews(show);
       }
@@ -447,7 +493,7 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
     });
 
     return result;
-  }, [allShows, fuseResults, statusFilter, type, searchQuery, sort, scoreMode]);
+  }, [allShows, fuseResults, statusFilter, type, searchQuery, sort, scoreMode, includeOob]);
 
   const panelSingleGroups = useMemo(
     () => [TYPE_GROUP, buildStatusGroup(STATUS_OPTIONS_WITH_PREVIEWS)],
@@ -599,6 +645,7 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
           secondaryCount={marketOpenCounts.offBroadway}
           typeValue={type}
           onTypeChange={(t) => updateParams({ type: t })}
+          offOffToggle={{ value: includeOob, onChange: changeIncludeOob }}
         />
 
         <ScoreToggle

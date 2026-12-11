@@ -66,8 +66,10 @@ function getReviewYearNote(show, showReviews) {
  *   HIDDEN_LONDON_IDS-style hub exclusions in data-core.ts.
  * @param {number | ((show: object) => number)} [opts.minReviews=5] - minimum
  *   reviews for a closed show to be archived; a function resolves it per show.
+ * @param {(show: object, facts: {reviewCount: number, hasAudienceScore: boolean, offOffBroadway: boolean}) => boolean} [opts.alsoInclude]
+ *   - keeps a closed show that is short of minReviews (BRO-9209: Off-Off-Broadway toggle tier).
  */
-function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket, label, excludeIds, minReviews = 5 }) {
+function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket, label, excludeIds, minReviews = 5, alsoInclude }) {
   const categoryOf = typeof entryCategory === 'function' ? entryCategory : () => entryCategory;
   const minReviewsOf = typeof minReviews === 'function' ? minReviews : () => minReviews;
   if (!fs.existsSync(outputDir)) {
@@ -130,6 +132,19 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     return { score: result.s, reviewCount: result.rc, tier1Count: result.t1, tier2Count: result.t2 };
   }
 
+  function audienceFor(show) {
+    const buzz = audienceBuzz[show.id];
+    let audienceCombinedScore = null;
+    let audienceGrade = null;
+    // Active audience reviews, for the list pages' "Most audience reviews" sort (BRO-8901).
+    const audienceReviewCount = buzz ? require('./audience-review-count').countVisibleAudienceReviews(buzz.sources, show) : 0;
+    if (buzz && buzz.combinedScore != null && audienceReviewCount >= MIN_AUDIENCE_REVIEWS) {
+      audienceCombinedScore = buzz.combinedScore;
+      audienceGrade = getAudienceGrade(buzz.combinedScore);
+    }
+    return { audienceCombinedScore, audienceGrade, audienceReviewCount };
+  }
+
   // Closed shows in this market with enough scored reviews (5 by default)
   const archiveShows = shows.filter(show => {
     if (show.status !== 'closed') return false;
@@ -139,7 +154,14 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     if (excludeIds && excludeIds.has(show.id)) return false;
     if (!belongsToMarket(show)) return false;
     const showReviews = reviewsByShow[show.id] || [];
-    return showReviews.length >= minReviewsOf(show);
+    if (showReviews.length >= minReviewsOf(show)) return true;
+    // BRO-9209: closed Off-Off-Broadway shows short of the minimum still ship when they have a
+    // review or an audience grade; the page lists them per oobListingTier (behind its pill unless scored).
+    return !!(alsoInclude && alsoInclude(show, {
+      reviewCount: showReviews.length,
+      hasAudienceScore: audienceFor(show).audienceCombinedScore !== null,
+      offOffBroadway: !!offOffBroadwayFor(show, venueInfo, venueRooms),
+    }));
   });
 
   const archiveData = archiveShows.map(show => {
@@ -150,18 +172,7 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     const category = categoryOf(show);
     const criticScore = hideReviews ? null : computeCriticScore(showReviews, category);
 
-    const buzz = audienceBuzz[show.id];
-    let audienceCombinedScore = null;
-    let audienceGrade = null;
-    // Active audience reviews, for the list pages' "Most audience reviews" sort (BRO-8901).
-    const audienceReviewCount = buzz ? require('./audience-review-count').countVisibleAudienceReviews(buzz.sources, show) : 0;
-    if (buzz && buzz.combinedScore != null) {
-      const totalReviews = audienceReviewCount;
-      if (totalReviews >= MIN_AUDIENCE_REVIEWS) {
-        audienceCombinedScore = buzz.combinedScore;
-        audienceGrade = getAudienceGrade(buzz.combinedScore);
-      }
-    }
+    const { audienceCombinedScore, audienceGrade, audienceReviewCount } = audienceFor(show);
 
     const entry = {
       id: show.id,
