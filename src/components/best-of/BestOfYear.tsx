@@ -133,7 +133,7 @@ function ListSection({ id, heading, blurb, entries, mode, market }: { id: string
               {entry.thumbnail ? (
                 <img src={getOptimizedImageUrl(entry.thumbnail, 'thumbnail')} alt={`${entry.title} ${entry.type || 'show'}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" width={80} height={80} loading="eager" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center"><span className="text-2xl font-bold text-gray-500" aria-hidden="true">{entry.title.charAt(0)}</span></div>
+                <div className="w-full h-full flex items-center justify-center"><span className="text-2xl font-bold text-fg-muted" aria-hidden="true">{entry.title.charAt(0)}</span></div>
               )}
             </div>
             <div className="flex-1 min-w-0">
