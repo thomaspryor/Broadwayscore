@@ -13,6 +13,10 @@
  * ranked-list bar in src/config/audience-grade.json). Overall needs both.
  * Ranked by the unrounded score, so near-ties are broken by the decimals;
  * exact ties fall back to title order.
+ *
+ * Off-Broadway (owner 2026-12-11 "do Off-Broadway as well") uses the same
+ * lists with plays and musicals only and higher floors (BEST_OF_RULES), since
+ * a 3-review floor let tiny-sample shows and Met Opera runs top the lists.
  */
 const { calculateCombinedScore } = require('./audience-weighting');
 
@@ -47,9 +51,13 @@ function rankBy(pool, key, limit) {
  * Returns { critics, audiences, overall }, each ranked 1..limit.
  */
 function selectYearBestLists(rows, year, opts = {}) {
-  const { criticOk = () => true, audienceMinReviews = 15, limit = 5, today = new Date().toISOString().slice(0, 10) } = opts;
-  const base = rows.filter(r => r && r.category === 'broadway' && openedInYear(r.openingDate, year) && r.openingDate <= today);
-  const withCritic = base.filter(r => typeof r.criticScore === 'number' && criticOk(r) === true);
+  const {
+    category = 'broadway', types = null, criticOk = () => true, criticMinReviews = 0, audienceMinReviews = 15, limit = 5,
+    today = new Date().toISOString().slice(0, 10),
+  } = opts;
+  const base = rows.filter(r => r && r.category === category && openedInYear(r.openingDate, year) && r.openingDate <= today
+    && (!types || types.includes(r.type)));
+  const withCritic = base.filter(r => typeof r.criticScore === 'number' && criticOk(r) === true && (r.reviewCount || 0) >= criticMinReviews);
   const withAudience = base.filter(r => typeof r.audienceScore === 'number' && (r.audienceCount || 0) >= audienceMinReviews);
   const audienceIds = new Set(withAudience.map(r => r.id));
   const both = withCritic
@@ -62,4 +70,10 @@ function selectYearBestLists(rows, year, opts = {}) {
   };
 }
 
-module.exports = { openedInYear, audienceWithoutReddit, selectYearBestLists, EXCLUDED_AUDIENCE_SOURCES };
+/** Per-market rules shown on each page. */
+const BEST_OF_RULES = {
+  broadway: { category: 'broadway', types: ['play', 'musical'], criticMinReviews: 0, audienceMinReviews: 15 },
+  'off-broadway': { category: 'off-broadway', types: ['play', 'musical'], criticMinReviews: 10, audienceMinReviews: 100 },
+};
+
+module.exports = { openedInYear, audienceWithoutReddit, selectYearBestLists, EXCLUDED_AUDIENCE_SOURCES, BEST_OF_RULES };

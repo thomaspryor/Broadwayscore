@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { selectYearBestLists, audienceWithoutReddit } = require('../../scripts/lib/year-top-ten');
+const { selectYearBestLists, audienceWithoutReddit, BEST_OF_RULES } = require('../../scripts/lib/year-top-ten');
 const { hasEnoughReviews } = require('../../scripts/lib/min-reviews');
 const criticOk = s => hasEnoughReviews(s.reviewCount, s.category);
 const mk = (id, criticScore, audienceScore, o = {}) => ({ id, title: id, category: 'broadway', openingDate: '2026-04-01', criticScore, reviewCount: 30, audienceScore, audienceCount: 500, ...o });
@@ -48,4 +48,18 @@ test('audienceWithoutReddit drops Reddit and suppressed sources', () => {
   const a = audienceWithoutReddit(sources, { category: 'broadway', status: 'open', openingDate: '2026-04-01' });
   assert.strictEqual(a.score, 80);
   assert.strictEqual(a.count, 100);
+});
+
+test('off-Broadway rules: plays and musicals only, higher floors', () => {
+  const ob = (id, c, a, o = {}) => mk(id, c, a, { category: 'off-broadway', type: 'play', ...o });
+  const rows = [
+    ob('tiny', 95, 95, { reviewCount: 3, audienceCount: 18 }),
+    ob('opera', 92, 92, { type: 'opera' }),
+    ob('real', 85, 90, { reviewCount: 17, audienceCount: 1000 }),
+    mk('broadway-show', 99, 99, { type: 'play' }),
+  ];
+  const r = selectYearBestLists(rows, 2026, { ...BEST_OF_RULES['off-broadway'], today: '2026-12-11' });
+  assert.deepStrictEqual(r.critics.map(x => x.id), ['real']);
+  assert.deepStrictEqual(r.audiences.map(x => x.id), ['real']);
+  assert.deepStrictEqual(r.overall.map(x => x.id), ['real']);
 });
