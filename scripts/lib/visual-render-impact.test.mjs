@@ -53,8 +53,8 @@ test('className change stays gated', () => {
 });
 
 test('JSX change stays gated', () => {
-  const n = swap(BASE, '<Analytics beforeSend={vercelBeforeSend} />', '<Analytics beforeSend={vercelBeforeSend} debug />');
-  assert.equal(check(n).exempt, false);
+  // BRO-8705 removed <Analytics/>; <SpeedInsights/> is the JSX element left in the live file.
+  assert.equal(check(swap(BASE, '<SpeedInsights beforeSend={vercelBeforeSend} />', '<SpeedInsights beforeSend={vercelBeforeSend} debug />')).exempt, false);
   assert.equal(check(swap(BASE, '<SpeedInsights beforeSend={vercelBeforeSend} />', '<SpeedInsights beforeSend={vercelBeforeSend} sampleRate={1} />')).exempt, false);
 });
 
