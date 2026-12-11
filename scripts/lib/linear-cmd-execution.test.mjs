@@ -244,3 +244,32 @@ test('BRO-8124: no linear-done-verify checkout owned by this process survives th
   }
   assert.deepEqual(leaked, []);
 });
+
+// BRO-9059: an app card's check runs in the app clone only on an explicit hint.
+test('BRO-9059: chooseVerifyRepo picks the app clone only on an explicit hint with the clone present', () => {
+  const { chooseVerifyRepo } = require(path.join(REPO, 'scripts/lib/linear-cmd-execution.js'));
+  const w = '/web', a = '/app';
+  assert.equal(chooseVerifyRepo({ hint: 'app', webRepo: w, appRepo: a, appRepoPresent: true }), a);
+  assert.equal(chooseVerifyRepo({ hint: 'app', webRepo: w, appRepo: a, appRepoPresent: false }), w); // cloud: no app clone
+  assert.equal(chooseVerifyRepo({ hint: null, webRepo: w, appRepo: a, appRepoPresent: true }), w);   // never inferred
+  assert.equal(chooseVerifyRepo({ hint: 'app', webRepo: w, appRepo: null, appRepoPresent: true }), w);
+});
+
+test('BRO-9059: makeVerifyCmdEvidence runs an app-hinted check in the app repo, an unhinted one in the web repo', (t) => {
+  const web = makeRepo();
+  const app = makeRepo();
+  t.after(() => { for (const r of [web, app]) fs.rmSync(r.root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); });
+  fs.writeFileSync(path.join(web.work, 'a.txt'), 'a\n');
+  web.git('add', '-A'); web.git('commit', '-q', '-m', 'base'); web.git('push', '-q', 'origin', 'main');
+  fs.mkdirSync(path.join(app.work, 'tests', 'unit'), { recursive: true });
+  fs.writeFileSync(path.join(app.work, 'tests', 'unit', 'app-only.test.mjs'), "import { test } from 'node:test';\ntest('ok', () => {});\n");
+  app.git('add', '-A'); app.git('commit', '-q', '-m', 'app'); app.git('push', '-q', 'origin', 'main');
+
+  const verify = makeVerifyCmdEvidence({ repo: web.work, appRepo: app.work, log: () => {} });
+  const routed = verify('node --test tests/unit/app-only.test.mjs', { repo: 'app' });
+  if (skipForStorageDeferral(t, routed)) return;
+  assert.equal(routed.allowed, true, routed.reason);
+  const unrouted = verify('node --test tests/unit/app-only.test.mjs');
+  if (skipForStorageDeferral(t, unrouted)) return;
+  assert.equal(unrouted.allowed, false);
+});

@@ -148,6 +148,12 @@ function checkDoneEvidence({ targetStateType, title = '', description = '', comm
   if (targetStateType !== 'completed') return { gated: false };
 
   const comments = [...(Array.isArray(existingComments) ? existingComments : []), commentText].filter(Boolean);
+  // BRO-9059: an iPhone-app card (app-repo PR-EVIDENCE commit, the BRO-8796 signal) runs its
+  // recorded check in the app clone; its VERIFY names app-repo tests absent from web main.
+  if (typeof verifyCmdEvidence === 'function' && APP_REPO_EVIDENCE_RE.test([description, ...comments].join('\n'))) {
+    const runVerifyCmd = verifyCmdEvidence;
+    verifyCmdEvidence = (cmd) => runVerifyCmd(cmd, { repo: 'app' });
+  }
   const verifyWithIssue = (cmd) => {
     const match = /^node scripts\/lib\/ux-walkthrough-resolution\.js --key=([a-f0-9]{32})$/.exec(cmd);
     if (!match) return typeof verifyCmdEvidence === 'function' ? verifyCmdEvidence(cmd) : null;

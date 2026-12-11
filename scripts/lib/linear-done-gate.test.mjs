@@ -552,3 +552,14 @@ test('BRO-8665: bare (non-backticked) commands are checked; globs, braces, gitig
   assert.deepEqual(missingScriptsIn('`node scripts/scrape-mezzanine-reviews.js`'), []); // gitignored
   assert.deepEqual(missingScriptsIn('`node scripts/only-on-main.js`', { exists: () => true }), []);
 });
+
+// BRO-9059: an iPhone-app card's VERIFY names app-repo tests, so the gate must ask the
+// verifier to run it in the app clone, and ONLY on the explicit BRO-8796 app-repo signal.
+test('BRO-9059: app-repo PR-EVIDENCE routes the recorded check to the app clone; a web card is not routed', () => {
+  const seen = [];
+  const stub = (cmd, opts) => { seen.push(opts && opts.repo); return { allowed: true, verdict: 'pass' }; };
+  const base = { targetStateType: 'completed', description: 'VERIFY: node --test tests/unit/startup-link.test.mjs', existingComments: [], verifyCmdEvidence: stub };
+  checkLinearDoneTransition({ ...base, commentText: 'PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/e63896025407ef04e8e9d940b18392fc26aebaf0)', verifyEvidence: () => ({ verified: false, reason: 'commit does not name this card' }) });
+  checkLinearDoneTransition({ ...base, commentText: 'done, see VERIFY above' });
+  assert.deepEqual(seen, ['app', undefined]);
+});

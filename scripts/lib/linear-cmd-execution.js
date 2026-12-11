@@ -106,12 +106,32 @@ function findPlaceholderVerify(text) {
  *   missing path, a checkout/exec error) is allowed:false — a claimed
  *   command that cannot be confirmed to pass is not done-evidence.
  */
-function makeVerifyCmdEvidence({ repo = path.join(__dirname, '..', '..'), timeoutMs = DEFAULT_TIMEOUT_MS, log = () => {} } = {}) {
-  return function verifyCmdEvidence(cmd) {
+// BRO-9059: the iPhone app's clone. An app card's VERIFY names app-repo tests
+// (tests/unit/startup-link.test.mjs) that exist only on the APP repo's
+// origin/main, so running it in a web checkout could never pass.
+const DEFAULT_APP_REPO = process.env.BSC_APP_REPO || path.join(require('os').homedir(), 'BroadwayScorecard-app');
+
+/**
+ * BRO-9059: which clone a recorded check runs in. Only an explicit hint from
+ * the caller (linear-done-gate.js passes repo:'app' when the card carries an
+ * app-repo PR-EVIDENCE commit, the BRO-8796 signal) selects the app clone,
+ * and only when that clone exists here. Never inferred from the command's
+ * paths: tests/unit/ and scripts/ exist in both repos, so a web card's
+ * unmerged test could otherwise run an unrelated app file and pass.
+ */
+function chooseVerifyRepo({ hint = null, webRepo, appRepo = null, appRepoPresent = false } = {}) {
+  return hint === 'app' && appRepo && appRepoPresent ? appRepo : webRepo;
+}
+
+function makeVerifyCmdEvidence({ repo = path.join(__dirname, '..', '..'), appRepo = DEFAULT_APP_REPO, timeoutMs = DEFAULT_TIMEOUT_MS, log = () => {} } = {}) {
+  return function verifyCmdEvidence(cmd, { repo: hint = null } = {}) {
     let checkout = null;
     try {
-      checkout = makeFreshCheckout({ repo, prefix: 'linear-done-verify-' });
-      log(`[linear-cmd-execution] running \`${cmd}\` against origin/main @ ${checkout.sha ? checkout.sha.slice(0, 9) : 'unknown'}…`);
+      const appRepoPresent = Boolean(hint === 'app' && appRepo && require('fs').existsSync(path.join(appRepo, '.git')));
+      const runRepo = chooseVerifyRepo({ hint, webRepo: repo, appRepo, appRepoPresent });
+      if (hint === 'app' && runRepo !== appRepo) log(`[linear-cmd-execution] app-repo card, but no app clone at ${appRepo}; running against ${repo}`);
+      checkout = makeFreshCheckout({ repo: runRepo, prefix: 'linear-done-verify-' });
+      log(`[linear-cmd-execution] running \`${cmd}\` against ${runRepo === repo ? '' : `${path.basename(runRepo)} `}origin/main @ ${checkout.sha ? checkout.sha.slice(0, 9) : 'unknown'}…`);
       const verifyResult = runVerify(checkout.wt, cmd, { attempts: VERIFY_ATTEMPTS, timeoutMs, prepared: checkout.prepared, unpreparedReason: checkout.unpreparedReason });
       // A synthetic dispatch record — this call has no dispatch-ledger entry
       // to look up (findCardDispatch is Notion's launch-ledger lookup; the
@@ -203,4 +223,4 @@ function makePathsOnMain({ repo = path.join(__dirname, '..', '..'), ref = 'origi
   };
 }
 
-module.exports = { makePathsOnMain, makeVerifyCmdEvidence, envRefusalHint, findPlaceholderVerify, isCheckoutTimeout, DEFAULT_TIMEOUT_MS, VERIFY_ATTEMPTS };
+module.exports = { chooseVerifyRepo, makePathsOnMain, makeVerifyCmdEvidence, envRefusalHint, findPlaceholderVerify, isCheckoutTimeout, DEFAULT_TIMEOUT_MS, VERIFY_ATTEMPTS };
