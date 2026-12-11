@@ -9,7 +9,7 @@
  * weekly volume jumped well above its own prior median (or appeared from
  * nothing). Both tools are reported side by side because GA4's Direct channel
  * is bot-inflated (~2.5x PostHog) — see memory/feedback_analytics_real_users_lens.md.
- * Vercel Web Analytics has no query API (all endpoints 404) and is omitted.
+ * Vercel Web Analytics was removed from the site in BRO-8705 (2026-12); PostHog and GA4 are the only sources.
  *
  * Both tools are queried over the SAME explicit [startDate, endDate] window,
  * and startDate is snapped back to a Monday so every baseline week is a full
@@ -657,7 +657,6 @@ function buildReport({ ga, ph, startDate, endDate, weeks, currentWeek }) {
   md += `- **GA4** counts are inflated by bots in Direct; the GA4 tables use "engaged sessions" (visits that stayed 10s+, viewed 2+ pages or converted), which drops most of that. One table shows raw sessions so the bot share is visible.\n`;
   md += `- "Usual per week" is the median of the earlier full weeks; "times usual" is this week divided by that.\n`;
   md += `- "Rising and falling" compares a typical week of the last 4 full weeks with a typical week of the 4 before (medians), so it catches steady drift without being fooled by one big week. "New sites" lists any referrer first seen mid-window with 5+ visits.\n`;
-  md += `- Vercel Web Analytics has no query API, so it is not included; check its dashboard by hand if a spike needs a third opinion.\n`;
   md += `- GA4 days are in the property's timezone and PostHog days in the project's, so week edges can differ by a few hours.\n\n`;
 
   md += `## PostHog (Real Users lens)\n\n`;

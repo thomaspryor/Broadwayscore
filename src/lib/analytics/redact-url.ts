@@ -6,9 +6,9 @@ import { AUTH_RETURN_PATHS } from '../auth-redirect';
  *
  * `/plans/<token>` and `/seen/<token>` are private, login-free links: whoever
  * holds the token can see when someone will be at the theater, or their
- * diary. PostHog (autocapture, pageviews, session replay), Vercel Analytics,
- * Speed Insights, GA and Sentry all record full URLs by default, which would
- * copy live tokens into five third-party dashboards. Every one of them routes
+ * diary. PostHog (autocapture, pageviews, session replay), Speed Insights, GA
+ * and Sentry all record full URLs by default, which would copy live tokens into
+ * four third-party dashboards (Vercel Web Analytics was removed in BRO-8705). Every one of them routes
  * its outgoing data through this module (wired in
  * src/components/AnalyticsWrapper.tsx; tests/unit/analytics-redaction.test.ts
  * fails if one stops doing so).
@@ -92,7 +92,7 @@ export function posthogBeforeSend<E extends { event?: string } | null>(event: E)
   return redactDeep(event);
 }
 
-/** Vercel Analytics / Speed Insights `beforeSend`: both send `{ url, … }`. */
+/** Speed Insights `beforeSend` (sends `{ url, … }`). Vercel Web Analytics was removed in BRO-8705. */
 export function vercelBeforeSend<E extends { url: string }>(event: E): E {
   return { ...event, url: redactPrivateShareUrl(event.url) };
 }

@@ -21,9 +21,24 @@ function walk(dir, out = []) {
   return out;
 }
 
-test('no site code imports @vercel/analytics', () => {
-  const offenders = walk(path.join(ROOT, 'src')).filter((f) => /from\s+['"]@vercel\/analytics/.test(fs.readFileSync(f, 'utf8')));
+// Any import form (static, side-effect, dynamic import(), require) and the raw
+// script host or route, in site code and in vercel.json's CSP.
+const VERCEL_WA = /['"]@vercel\/analytics(\/[^'"]*)?['"]|va\.vercel-scripts\.com|\/_vercel\/insights\/script/;
+
+test('no site code loads Vercel Web Analytics', () => {
+  const offenders = walk(path.join(ROOT, 'src')).filter((f) => VERCEL_WA.test(fs.readFileSync(f, 'utf8')));
   assert.deepEqual(offenders.map((f) => path.relative(ROOT, f)), []);
+});
+
+test('vercel.json CSP no longer allows the Web Analytics script host', () => {
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'), /va\.vercel-scripts\.com/);
+});
+
+test('the pattern catches every import form (self-check)', () => {
+  for (const s of ["import { track } from '@vercel/analytics';", "import '@vercel/analytics/react';", "await import('@vercel/analytics')", 'require("@vercel/analytics")', '<script src="/_vercel/insights/script.js">']) {
+    assert.match(s, VERCEL_WA, s);
+  }
+  assert.doesNotMatch("import { SpeedInsights } from '@vercel/speed-insights/next';", VERCEL_WA);
 });
 
 test('@vercel/analytics is not a dependency', () => {

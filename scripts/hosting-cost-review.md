@@ -62,5 +62,5 @@ changes across 4,438 ranges.
    periods. No log drain exists, so per-path / per-bot attribution needs the
    Vercel dashboard (Observability, Firewall bot view). Blocking AI crawlers via
    the firewall is a possible fix but risks search/AI visibility.
-2. Vercel Web Analytics duplicates PostHog.
+2. Vercel Web Analytics duplicated PostHog: removed from the site (BRO-8705, owner chose option A on 2026-12-11).
 3. X Premium has no code dependency.
