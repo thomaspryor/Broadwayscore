@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T09:30:33.626Z",
+  "generatedAt": "2026-12-11T09:36:20.342Z",
   "current": {
     "totalCritics": 186,
     "totalGaps": 82,
@@ -15,29 +15,6 @@
     }
   },
   "history": [
-    {
-      "date": "2026-10-05",
-      "timestamp": "2026-10-05T17:54:09.199Z",
-      "totalCritics": 86,
-      "totalGaps": 105,
-      "gapsByBucket": {
-        "A": 3,
-        "B": 5,
-        "C": 96,
-        "D": 1,
-        "E": 0
-      },
-      "gapsBySource": {
-        "muckrack": 105
-      },
-      "perCritic": {
-        "Elysa Gardner": 86,
-        "Sara Holdren": 8,
-        "Helen Shaw": 5,
-        "Jackson McHenry": 4,
-        "Laura Collins Hughes": 2
-      }
-    },
     {
       "date": "2026-10-12",
       "timestamp": "2026-10-12T19:14:29.665Z",
@@ -292,6 +269,28 @@
         "Jackson McHenry": 4,
         "Sara Holdren": 2
       }
+    },
+    {
+      "date": "2026-12-11",
+      "timestamp": "2026-12-11T09:20:40.001Z",
+      "totalCritics": 186,
+      "totalGaps": 82,
+      "gapsByBucket": {
+        "A": 0,
+        "B": 2,
+        "C": 79,
+        "D": 1,
+        "E": 0
+      },
+      "gapsBySource": {
+        "muckrack": 82
+      },
+      "perCritic": {
+        "Elysa Gardner": 72,
+        "Helen Shaw": 4,
+        "Jackson McHenry": 4,
+        "Sara Holdren": 2
+      }
     }
   ],
   "topCriticsByGap": [
@@ -304,10 +303,10 @@
     },
     {
       "name": "Helen Shaw",
-      "outlet": "vulture",
+      "outlet": "nytimes",
       "tier": 1,
       "missingCount": 4,
-      "lastDate": "2026-12-08"
+      "lastDate": "2026-12-10"
     },
     {
       "name": "Jackson McHenry",
@@ -321,28 +320,7 @@
       "outlet": "vulture",
       "tier": 1,
       "missingCount": 2,
-      "lastDate": "2026-12-08"
-    },
-    {
-      "name": "Charles Isherwood",
-      "outlet": "wsj",
-      "tier": 1,
-      "missingCount": 0,
-      "lastDate": "2026-12-07"
-    },
-    {
-      "name": "Jonathan Mandell",
-      "outlet": "nyt-theater",
-      "tier": 2,
-      "missingCount": 0,
-      "lastDate": "2026-12-08"
-    },
-    {
-      "name": "Chris Jones",
-      "outlet": "chicagotribune",
-      "tier": 2,
-      "missingCount": 0,
-      "lastDate": "2026-12-06"
+      "lastDate": "2026-12-11"
     },
     {
       "name": "David Barbour",
@@ -352,11 +330,32 @@
       "lastDate": "2026-12-09"
     },
     {
-      "name": "Joe Dziemianowicz",
-      "outlet": "nydailynews",
+      "name": "Jonathan Mandell",
+      "outlet": "nyt-theater",
       "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-12-01"
+      "lastDate": "2026-12-10"
+    },
+    {
+      "name": "Chris Jones",
+      "outlet": "chicagotribune",
+      "tier": 2,
+      "missingCount": 0,
+      "lastDate": "2026-12-06"
+    },
+    {
+      "name": "Charles Isherwood",
+      "outlet": "wsj",
+      "tier": 1,
+      "missingCount": 0,
+      "lastDate": "2026-12-07"
+    },
+    {
+      "name": "Jesse Green",
+      "outlet": "nytimes",
+      "tier": 1,
+      "missingCount": 0,
+      "lastDate": "2026-10-27"
     },
     {
       "name": "Matt Windman",
