@@ -339,6 +339,7 @@ let ccDirectRefused = false;
 // The file route reads a static CDN (cluster.idx chunks cached on disk, so a query is mostly 1-3 block reads), not
 // the overloaded index server the N x 4s sweep pacing protects: 1s between queries per process.
 const CC_FILE_GAP_MS = Number(process.env.CC_FILE_GAP_MS || 1000);
+const CC_PROXY_RETRY_MS = Number(process.env.CC_PROXY_RETRY_MS || 1500);
 function resetCcRoute() { ccDirectRefused = false; }
 /** Answer an index.commoncrawl.org url (query or collinfo.json) from data.commoncrawl.org. */
 // BRO-8862: onWait/maxWaitMs reach the range reads, so time queued behind the shared data.commoncrawl.org limiter
@@ -370,12 +371,24 @@ function defaultDeps() {
       // miss falls through to the files (proxyTried: fetchIndexWithRetry never pays the proxy again for it).
       const viaFiles = async (directErr = null) => {
         if (!RL.ccProxyApplies(url)) return filesOnly();
-        try {
-          return await RL.proxyIndexFetch(url, directErr, { host: RL.CC_INDEX, timeoutMs: Math.min(timeoutMs, 50000), fetchViaProxy: defaultDeps.ccProxyFetch || ((u, o) => require('./scraper').fetchWithScrapingBee(u, o)) });
-        } catch (pe) {
-          if (pe.ccNoCaptures) throw pe;
-          try { return await filesOnly(); } catch (fe) { if (pe.proxyCharged) fe.proxyTried = true; throw fe; }
+        // The CC index server itself times out heavy prefix+filter queries at ~10s under load (502/504 from every IP:
+        // live 2026-12-11, 3/8 answered on the first try, every one within 3 tries), so a fast upstream miss is asked
+        // again (CC_PROXY_TRIES, default 4, inside this query's time). A proxy timeout or a cap/skip is not retried.
+        const tries = Math.max(1, Number(process.env.CC_PROXY_TRIES || 4));
+        const end = Date.now() + timeoutMs;
+        let pe = null;
+        for (let t = 0; t < tries; t++) {
+          const left = end - Date.now();
+          try {
+            return await RL.proxyIndexFetch(url, directErr, { host: RL.CC_INDEX, timeoutMs: Math.min(left, 50000), fetchViaProxy: defaultDeps.ccProxyFetch || ((u, o) => require('./scraper').fetchWithScrapingBee(u, o)) });
+          } catch (e) {
+            if (e.ccNoCaptures) throw e;
+            pe = pe && pe.proxyCharged && !e.proxyCharged ? Object.assign(e, { proxyCharged: true }) : e;
+            if (!e.proxyCharged || e.noRetry || /slower than/.test(e.message)) break; // a deterministic 404 or a timeout: asking again changes nothing
+            if (t < tries - 1) await new Promise((r) => setTimeout(r, Number(process.env.CC_PROXY_RETRY_MS || CC_PROXY_RETRY_MS)));
+          }
         }
+        try { return await filesOnly(); } catch (fe) { if (pe && pe.proxyCharged) fe.proxyTried = true; throw fe; }
       };
       if (cc && ccDirectRefused) return viaFiles();
       let r;

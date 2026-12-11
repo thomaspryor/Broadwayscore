@@ -334,7 +334,7 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
   if (got && got.timedOut) throw charged(`proxy slower than ${Math.round(timeoutMs / 1000)}s`);
   const logUse = () => { try { fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host, reason: 'proxy_lane', proxyUsed: b.used, cap: b.cap, pid: process.pid }) + '\n'); } catch { /* best effort */ } };
   if (isCc && got && got.status === 404) {
-    if (!/no captures found/i.test(String(got.notFoundBody || '')) || /collinfo\.json/.test(String(url))) throw charged('proxy 404 without "No Captures" (not an empty answer)');
+    if (!/no captures found/i.test(String(got.notFoundBody || '')) || /collinfo\.json/.test(String(url))) throw Object.assign(charged('proxy 404 without "No Captures" (not an empty answer)'), { noRetry: true });
     logUse();
     const e = new Error('HTTP 404 (No Captures, via proxy)'); e.status = 404; e.ccNoCaptures = true; e.proxyCharged = true; throw e;
   }
