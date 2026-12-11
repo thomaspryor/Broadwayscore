@@ -113,6 +113,7 @@ const DEFAULT_EXEMPT_SCRIPTS = Object.freeze([
   // cron, by which time the bulk breaker has usually tripped, so 4 of 6 nights
   // fetched nothing and priceFrom went stale (BRO-9143). The script is
   // time-budgeted and tiny, so it is exempt like the opening-night callers.
+  // This list is shared, so the ScrapingBee and ScrapingDog breakers skip it too.
   'enrich-stubhub-prices.js',
 ]);
 
