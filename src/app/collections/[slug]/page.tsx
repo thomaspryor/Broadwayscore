@@ -230,7 +230,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             {yr && catLabel ? (
                               <>
                                 <span className="block font-bold tabular-nums text-white">#{yr.rank}</span>
-                                <span className="block text-[10px] text-fg-muted">of {yr.pool} {catLabel === 'Off-Broadway' ? 'Off-Bway' : 'Bway'}</span>
+                                <span className="block text-[10px] text-fg-muted whitespace-nowrap">of {yr.pool} {catLabel === 'Off-Broadway' ? 'Off\u00a0BW' : 'BW'}</span>
                               </>
                             ) : (
                               <span className="text-white/25" aria-label="Not ranked">–</span>
@@ -280,7 +280,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
             </p>
             <p>
               Critic Score is our score from every review we track, not from these lists.
-              {year ? ` ${year} Rank places a show by its Critic Score among every show of the same kind (Broadway or Off-Broadway) that opened in calendar ${year} and has a score. "#3 of 34 Bway" means third of 34 Broadway openings. Tied scores share a number.` : ''}
+              {year ? ` ${year} Rank places a show by its Critic Score among every show of the same kind (Broadway or Off-Broadway) that opened in calendar ${year} and has a score. "#3 of 34 BW" means third of 34 Broadway openings; "Off BW" is Off-Broadway. Tied scores share a number.` : ''}
             </p>
           </div>
         </div>
