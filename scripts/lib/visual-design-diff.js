@@ -169,7 +169,8 @@ function skeleton(ts, sf, env = process.env) {
   // modules is skipped whole (self-closing, or only whitespace children), and a bare `track(...)` / `track(...);` statement
   // imported from them is not recorded. Resolved by import binding, so a local component with the same name still counts.
   // Kill switch for just this exemption: VISUAL_TELEMETRY_QUIET_DISABLED=1.
-  const TELEMETRY_MODULES = /^@vercel\/(analytics(\/(react|next))?|speed-insights(\/(react|next))?)$/;
+  // Also the repo's own PostHog wrapper (src/lib/posthog-events.ts: captureEvent), which only sends events.
+  const TELEMETRY_MODULES = /^(?:@vercel\/(?:analytics(?:\/(?:react|next))?|speed-insights(?:\/(?:react|next))?)|@\/lib\/posthog-events|(?:\.{1,2}\/)+(?:lib\/)?posthog-events)$/;
   const telemetryNames = new Set(); // local bindings imported from a telemetry module
   if (env.VISUAL_TELEMETRY_QUIET_DISABLED !== '1') {
     for (const st of sf.statements) {

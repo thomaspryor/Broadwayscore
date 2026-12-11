@@ -207,3 +207,10 @@ test('C: a telemetry element carrying JSX or a state-writing helper stays design
   const helperB = base.replace('export default', "function bs(e){ setOpen(true); return e; }\nexport default").replace('<>', '<><Analytics beforeSend={bs} />');
   assert.equal(cls(base, helperB).design, true);
 });
+
+test('C: captureEvent() from the repo PostHog wrapper is non-rendering, a look-alike module is not', () => {
+  const withCap = "import { captureEvent } from '@/lib/posthog-events';\nexport default function W(){\n  captureEvent('x', { a: 1 });\n  return <div className=\"a\">hi</div>;\n}";
+  const without = "export default function W(){\n  return <div className=\"a\">hi</div>;\n}";
+  assert.equal(cls(withCap, without).design, false);
+  assert.equal(cls(withCap.replace('@/lib/posthog-events', '@/lib/other'), without).design, true);
+});
