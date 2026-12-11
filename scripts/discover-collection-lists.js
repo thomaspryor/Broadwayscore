@@ -9,12 +9,19 @@
  *   2. a web search for autoDiscover.searchQueries (new list articles)
  * Each page's text goes to an LLM that returns the year-end lists it names
  * (outlet, critic, url, show titles). New lists (outlet + critic not already
- * present) are matched to our shows by exact normalized title and appended.
+ * present) are matched to our shows by exact normalized title and appended,
+ * tagged autoAdded:true so a bad one is easy to find and drop.
  * Existing lists are never rewritten, so a hand fix sticks.
+ * autoDiscover.checked remembers each page read (url -> text hash), so an
+ * unchanged page is not sent to the LLM again and a search hit is read once.
+ * Exits 1 when it could not do its job (no API key, every page failed), so the
+ * daily run goes red instead of quietly finding nothing.
  *
  * Usage: node scripts/discover-collection-lists.js [--dry-run] [--collection=best-of-2026] [--no-search]
  *        [--page-file=<path> --page-url=<url>]   (extract from a saved page, no fetch)
  */
+require('./lib/llm-usage-install'); // LLM spend meter, before any client is built (BRO-5043)
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
@@ -59,14 +66,22 @@ function matchShowId(title, shows, year) {
   return hits.length === 1 ? hits[0].id : null;
 }
 
+/**
+ * One list per critic per year. Keyed on the critic alone: outlets go by several
+ * names ("Vulture" / "New York Magazine", "NYT" / "The New York Times").
+ */
 function listIdentity(outlet, critic) {
-  return `${normalizeTitle(outlet)}|${normalizeTitle(critic)}`;
+  return normalizeTitle(critic);
 }
 
 /** Reject what an extractor might invent or garble. Returns a reason or null. */
-function invalidReason(list) {
+function invalidReason(list, pageText) {
   if (!list || typeof list !== 'object') return 'not an object';
   if (!list.outlet || !list.critic) return 'missing outlet or critic';
+  if (normalizeTitle(list.critic).split(' ').length < 2) return 'critic is not a full name';
+  if (/\b(staff|editors?|readers?|critics)\b/i.test(list.critic)) return 'unsigned list';
+  // The extractor must not invent attribution: the critic's name has to be on the page it read.
+  if (pageText != null && !normalizeTitle(pageText).includes(normalizeTitle(list.critic))) return 'critic not named on the page';
   if (!/^https?:\/\//.test(list.url || '')) return 'missing url';
   if (!Array.isArray(list.entries) || list.entries.length < 3) return 'fewer than 3 shows';
   if (list.entries.length > 30) return 'more than 30 shows';
@@ -98,12 +113,16 @@ function slugify(s) {
  */
 function mergeExtracted(collection, extracted, shows, today) {
   const have = new Set(collection.lists.map(l => listIdentity(l.outlet, l.critic)));
+  // A list's own article URL is a second identity (the roundup or page URL is not: many lists share it).
+  const shared = new Set([...((collection.autoDiscover || {}).roundupUrls || [])].map(cleanUrl));
+  const haveUrls = new Set(collection.lists.filter(l => l.source === 'original' || !shared.has(cleanUrl(l.url))).map(l => cleanUrl(l.url)));
   const ids = new Set(collection.lists.map(l => l.id));
   const added = [];
   const skipped = [];
   for (const raw of extracted) {
     if (raw && raw.outlet && raw.critic && have.has(listIdentity(raw.outlet, raw.critic))) continue; // already on the page
-    const why = invalidReason(raw);
+    if (raw && raw.url && !shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && haveUrls.has(cleanUrl(raw.url))) continue;
+    const why = invalidReason(raw, raw && raw.pageText);
     if (why) { skipped.push({ outlet: raw && raw.outlet, critic: raw && raw.critic, why }); continue; }
     const ident = listIdentity(raw.outlet, raw.critic);
     if (added.length >= MAX_NEW_LISTS_PER_RUN) { skipped.push({ outlet: raw.outlet, critic: raw.critic, why: 'per-run cap' }); continue; }
@@ -127,9 +146,11 @@ function mergeExtracted(collection, extracted, shows, today) {
       ranked: raw.ranked === true,
       source: raw.source || 'auto-discovery',
       addedAt: today,
+      autoAdded: true,
       entries,
     };
     have.add(ident);
+    if (!shared.has(cleanUrl(raw.url))) haveUrls.add(cleanUrl(raw.url));
     ids.add(id);
     added.push(list);
   }
@@ -186,34 +207,24 @@ function parseLlmJson(text) {
 
 // ── I/O ──────────────────────────────────────────────────────────────────────
 
-function postJson(url, headers, body) {
-  return new Promise((resolve, reject) => {
-    const req = https.request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, timeout: 120000 }, res => {
-      let data = '';
-      res.on('data', c => { data += c; });
-      res.on('end', () => (res.statusCode === 200 ? resolve(JSON.parse(data)) : reject(new Error(`HTTP ${res.statusCode}: ${data.slice(0, 200)}`))));
-    });
-    req.on('error', reject);
-    req.on('timeout', () => req.destroy(new Error('LLM request timed out')));
-    req.end(JSON.stringify(body));
+async function askLlm(prompt) {
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY not set');
+  const { EXTRACTION_SONNET } = require('./lib/models');
+  const { buildMessagesBody } = require('./lib/anthropic-request');
+  const { finalResponseText } = require('./lib/anthropic-response-text');
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify(buildMessagesBody({ model: EXTRACTION_SONNET, maxTokens: 4000, prompt })),
+    signal: AbortSignal.timeout(180000),
   });
+  const body = await res.text();
+  if (!res.ok) throw new Error(`Claude HTTP ${res.status}: ${body.slice(0, 200)}`);
+  return finalResponseText(JSON.parse(body).content);
 }
 
-async function askLlm(prompt) {
-  if (process.env.ANTHROPIC_API_KEY) {
-    const { EXTRACTION_SONNET } = require('./lib/models');
-    const j = await postJson('https://api.anthropic.com/v1/messages',
-      { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      { model: EXTRACTION_SONNET, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] });
-    return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
-  }
-  if (process.env.OPENAI_API_KEY) {
-    const j = await postJson('https://api.openai.com/v1/chat/completions',
-      { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-      { model: 'gpt-4o', temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] });
-    return j.choices?.[0]?.message?.content || '';
-  }
-  throw new Error('No ANTHROPIC_API_KEY or OPENAI_API_KEY');
+function textHash(text) {
+  return crypto.createHash('sha256').update(text).digest('hex').slice(0, 16);
 }
 
 async function readPage(url) {
@@ -263,50 +274,66 @@ async function main() {
   const only = arg('collection');
   const today = new Date().toISOString().slice(0, 10);
   const data = JSON.parse(fs.readFileSync(COLLECTIONS_PATH, 'utf8'));
-  const shows = loadShows();
+  let shows = null; // loaded only when there is something to merge
   let totalAdded = 0;
+  let changed = false;
+  const failures = [];
+  let attempted = 0;
 
   for (const [slug, collection] of Object.entries(data.collections)) {
     if (only && slug !== only) continue;
     if (!only && !isActive(collection, today)) { console.log(`[${slug}] not active today, skipped`); continue; }
+    if (!process.env.ANTHROPIC_API_KEY && !arg('page-file')) throw new Error('ANTHROPIC_API_KEY not set; cannot read lists');
+    const auto = collection.autoDiscover || {};
+    const checked = { ...(auto.checked || {}) };
 
     const pages = [];
     if (arg('page-file')) {
       pages.push({ url: arg('page-url') || 'file', text: htmlToText(fs.readFileSync(arg('page-file'), 'utf8')) });
     } else {
-      const known = new Set([...(collection.autoDiscover.roundupUrls || []), ...collection.lists.map(l => l.url)].map(cleanUrl));
-      const urls = [...(collection.autoDiscover.roundupUrls || [])];
+      const roundups = (auto.roundupUrls || []).map(cleanUrl);
+      const known = new Set([...roundups, ...collection.lists.map(l => l.url), ...Object.keys(checked)].map(cleanUrl));
+      const urls = [...roundups];
       if (!argv.includes('--no-search')) urls.push(...await searchCandidates(collection, known));
       for (const url of urls.slice(0, MAX_PAGES_PER_RUN)) {
-        try { pages.push({ url, text: await readPage(url) }); } catch (e) { console.warn(`[${slug}] fetch ${url} failed: ${e.message}`); }
+        attempted++;
+        try { pages.push({ url, text: await readPage(url) }); } catch (e) { failures.push(`fetch ${url}: ${e.message}`); console.warn(`[${slug}] fetch ${url} failed: ${e.message}`); }
       }
     }
 
     const extracted = [];
     for (const p of pages) {
-      if (p.text.length < 300) { console.warn(`[${slug}] ${p.url}: page text too short, skipped`); continue; }
+      if (p.text.length < 300) { failures.push(`${p.url}: page text too short`); console.warn(`[${slug}] ${p.url}: page text too short, skipped`); continue; }
+      const h = textHash(p.text);
+      if (checked[p.url] === h) { console.log(`[${slug}] ${p.url}: unchanged since last read`); continue; }
       try {
         const lists = parseLlmJson(await askLlm(buildPrompt(collection, p.url, p.text)));
         console.log(`[${slug}] ${p.url}: ${lists.length} lists found`);
-        for (const l of lists) extracted.push({ ...l, source: p.url === l.url ? 'original' : p.url });
-      } catch (e) { console.warn(`[${slug}] extract ${p.url} failed: ${e.message}`); }
+        for (const l of lists) extracted.push({ ...l, source: cleanUrl(p.url) === cleanUrl(l.url || '') ? 'original' : p.url, pageText: p.text });
+        if (p.url !== 'file') { checked[p.url] = h; changed = true; }
+      } catch (e) { failures.push(`extract ${p.url}: ${e.message}`); console.warn(`[${slug}] extract ${p.url} failed: ${e.message}`); }
     }
 
+    shows = shows || loadShows();
     const { collection: merged, added, skipped } = mergeExtracted(collection, extracted, shows, today);
     for (const s of skipped) console.log(`[${slug}] skipped ${s.outlet} / ${s.critic}: ${s.why}`);
     for (const l of added) {
       const matched = l.entries.filter(e => e.showId).length;
       console.log(`[${slug}] NEW ${l.outlet} / ${l.critic}: ${l.entries.length} shows (${matched} matched to our pages)`);
     }
-    data.collections[slug] = merged;
+    data.collections[slug] = { ...merged, autoDiscover: { ...auto, checked } };
     totalAdded += added.length;
   }
 
-  if (totalAdded && !dryRun) {
-    data._meta.lastUpdated = today;
+  if ((totalAdded || changed) && !dryRun) {
+    if (totalAdded) data._meta.lastUpdated = today;
     fs.writeFileSync(COLLECTIONS_PATH, `${JSON.stringify(data, null, 2)}\n`);
   }
   console.log(`${dryRun ? '[dry-run] ' : ''}${totalAdded} new list(s)`);
+  // Every page failed: the source or the LLM is broken. Go red so cron health sees it.
+  if (attempted > 0 && failures.length >= attempted) {
+    throw new Error(`every page failed (${failures.length}): ${failures.slice(0, 3).join(' | ')}`);
+  }
 }
 
 if (require.main === module) {

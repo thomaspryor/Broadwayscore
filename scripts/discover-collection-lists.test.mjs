@@ -44,7 +44,7 @@ test('merge adds new lists, skips ones already present and invented ones', () =>
 });
 
 test('validation and helpers', () => {
-  assert.equal(invalidReason({ outlet: 'A', critic: 'B', url: 'ftp://x', entries: ['a', 'b', 'c'] }), 'missing url');
+  assert.equal(invalidReason({ outlet: 'A', critic: 'Bea Smith', url: 'ftp://x', entries: ['a', 'b', 'c'] }), 'missing url');
   assert.equal(shortOutlet('The Wall Street Journal'), 'WSJ');
   assert.equal(shortOutlet('Chicago Reader'), 'CR');
   assert.equal(isActive({ kind: 'critic-lists', autoDiscover: { activeFrom: '2026-11-20', activeUntil: '2027-01-31' } }, '2027-02-01'), false);
@@ -76,4 +76,36 @@ test('cleanUrl drops tracking params; social posts are not candidates', () => {
   const { cleanUrl, isListCandidate } = require('./discover-collection-lists.js');
   assert.equal(cleanUrl('https://ew.com/a-2026?srsltid=abc#x'), 'https://ew.com/a-2026');
   assert.equal(isListCandidate('https://www.facebook.com/x/posts/best-theater-of-2026', '', 2026), false);
+});
+
+test('attribution guards: critic must be a named person on the page that was read', () => {
+  const ok = { outlet: 'Slant', critic: 'Dan Rubins', url: 'https://s/x', entries: ['a', 'b', 'c'] };
+  assert.equal(invalidReason(ok, 'The best of the year, by Dan Rubins.'), null);
+  assert.equal(invalidReason(ok, 'A page that never names this critic.'), 'critic not named on the page');
+  assert.equal(invalidReason({ ...ok, critic: 'Staff Writers' }, 'Staff Writers'), 'unsigned list');
+  assert.equal(invalidReason({ ...ok, critic: 'Rubins' }, 'Rubins'), 'critic is not a full name');
+});
+
+test('dedupe: same critic under another outlet name, or the same article URL, is not added twice', () => {
+  const collection = { year: 2026, autoDiscover: { roundupUrls: ['https://bww/roundup'] }, lists: [
+    { id: 'vult-sara-holdren', outlet: 'Vulture', critic: 'Sara Holdren', url: 'https://bww/roundup', source: 'https://bww/roundup', entries: [] },
+    { id: 'ew-dalton-ross', outlet: 'Entertainment Weekly', critic: 'Dalton Ross', url: 'https://ew.com/best-2026', source: 'original', entries: [] },
+  ] };
+  const extracted = [
+    { outlet: 'New York Magazine', critic: 'Sara Holdren', url: 'https://vulture.com/x', entries: ['A', 'B', 'C'] },
+    { outlet: 'EW', critic: 'D. Ross', url: 'https://ew.com/best-2026?srsltid=1', entries: ['A', 'B', 'C'] },
+    { outlet: 'Time Out', critic: 'Adam Feldman', url: 'https://bww/roundup', entries: ['A', 'B', 'C'] },
+  ];
+  const { added } = mergeExtracted(collection, extracted, SHOWS, '2026-12-12');
+  assert.deepEqual(added.map(l => l.critic), ['Adam Feldman'], 'a shared roundup URL is not an identity');
+  assert.equal(added[0].autoAdded, true);
+});
+
+test('a run that cannot read lists exits 1 instead of reporting "0 new"', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const env = { ...process.env };
+  delete env.ANTHROPIC_API_KEY;
+  const r = spawnSync(process.execPath, [new URL('./discover-collection-lists.js', import.meta.url).pathname, '--collection=best-of-2026', '--no-search', '--dry-run'], { env, encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /ANTHROPIC_API_KEY not set/);
 });
