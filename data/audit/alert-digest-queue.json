@@ -554,5 +554,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-11T02:49:26.280Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9117-hook-video",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9117-hook-video",
+    "description": "land.yml did not land land/bro-9117-hook-video: the scripts-lib-tests gate went red at b6dc2418a9. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48701427209",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9117-hook-video"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "b6dc2418a98f74372b804f5535f4be6b59e0e632"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48701427209"
+      }
+    ],
+    "queuedAt": "2026-12-11T03:05:52.061Z"
   }
 ]
