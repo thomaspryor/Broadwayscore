@@ -614,9 +614,13 @@ async function paidFetchPage(url, o, reserveKey) {
 // aggregator-gap sweep (Rope, Ms. Blakk for President, Inter Alia). Each known-blocked feed now holds one
 // reserved paid slot for its primary feed read, outside the shared cap. Owner chose this (Option A) over
 // raising max_paid for everyone. Pinned outlets first, then any rss feed the last health snapshot saw blocked.
+// Cost: at most min(FEED_RESERVE_MAX, maxPaid) extra paid calls per window run (8 blocked feeds on 2026-12-11,
+// ~8 window runs/day while a show is in the window: ~1.9k calls/month, ~$3 worst case at $1.50/1k).
+// maxPaid 0 (the hourly tick, or a no-spend dispatch) reserves nothing.
 const RESERVED_FEED_OUTLETS = ['new-york-notebook', 'slantmagazine', 'front-row-center'];
-const FEED_RESERVE_MAX = 10;
-function reservedFeedOutlets(runOutlets, previousHealth, { pinned = RESERVED_FEED_OUTLETS, max = FEED_RESERVE_MAX } = {}) {
+const FEED_RESERVE_MAX = 8;
+function reservedFeedOutlets(runOutlets, previousHealth, { pinned = RESERVED_FEED_OUTLETS, maxPaid = Infinity } = {}) {
+  const max = Math.max(0, Math.min(FEED_RESERVE_MAX, Number.isFinite(maxPaid) ? maxPaid : FEED_RESERVE_MAX));
   const inRun = new Set(runOutlets || []);
   const prev = (previousHealth && previousHealth.outlets) || {};
   const blocked = Object.keys(prev).filter(id => prev[id] && prev[id].directBlocked && prev[id].strategy === 'rss').sort();
@@ -1402,7 +1406,7 @@ async function main() {
   if (win) {
     let prevHealth = null;
     try { prevHealth = JSON.parse(fs.readFileSync(FEED_HEALTH_PATH, 'utf-8')); } catch { prevHealth = null; }
-    withFeedReserve(paidBudget, reservedFeedOutlets(qualifyingOutlets, prevHealth));
+    withFeedReserve(paidBudget, reservedFeedOutlets(qualifyingOutlets, prevHealth, { maxPaid: opts.maxPaid }));
     if (paidBudget.reserved.length) console.log(`Reserved paid feed slots (BRO-8742): ${paidBudget.reserved.join(', ')}`);
   }
 
@@ -1680,7 +1684,7 @@ async function main() {
   // --- Summary ---
   console.log(`\n=== Done ===`);
   console.log(`New stubs: ${totalNewStubs}`);
-  if (win) console.log(`OPENING_WINDOW_STATS fetches=${windowFetches} paid=${paidBudget.used} paidRefused=${paidBudget.refused} cap=${paidBudget.max} reservedUsed=${paidBudget.reserveUsed || 0}/${(paidBudget.reserved || []).length}`);
+  if (win) console.log(`OPENING_WINDOW_STATS fetches=${windowFetches} paid=${paidBudget.used} paidRefused=${paidBudget.refused} cap=${paidBudget.max} paidTotal=${paidBudget.used + (paidBudget.reserveUsed || 0)} reservedUsed=${paidBudget.reserveUsed || 0}/${(paidBudget.reserved || []).length}`);
   if (pageConfirmStats.overBudget > 0) console.warn(`⚠ Page-confirm budget (${PAGE_CONFIRM_MAX_FETCHES} pages${paidBudget && paidBudget.refused ? ', paid cap ' + paidBudget.max : ''}) ran out: ${pageConfirmStats.overBudget} candidate(s) not checked this run`);
   console.log(`Census listing (BRO-7076): ${censusStats.outlets} outlet(s) read, ${censusStats.items} extra item(s), ${censusStats.wouldAdd} would-add, ${censusStats.added} added; page-confirm ${censusPageStats.fetched} fetched/${censusPageStats.confirmed} confirmed/${censusPageStats.overBudget} over cap; paid ${censusFetch.stats.paid}/${censusFetch.stats.paidRefused} refused; add cap ${CENSUS_MAX_ADDS}; mode=${censusDisabled ? 'disabled' : censusWrite ? 'write' : 'report-only'}; reasons=${JSON.stringify(censusStats.reasons)}; incomplete=${censusStats.incomplete.length}${censusStats.incomplete.length ? ' [' + censusStats.incomplete.join(',') + ']' : ''}`);
   console.log(`Page-confirm (BRO-6921): ${pageConfirmStats.fetched} pages fetched, ${pageConfirmStats.confirmed} confirmed, ${pageConfirmStats.unconfirmed} not confirmed, ${pageConfirmStats.overBudget} over budget, ${pageConfirmStats.failed} fetch failures`);

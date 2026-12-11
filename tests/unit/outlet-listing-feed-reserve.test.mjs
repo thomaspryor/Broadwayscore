@@ -2,7 +2,7 @@
 // Inter Alia 12-02). Its Substack feed blocks the CI runner, so it needs one paid retry, and in the
 // opening-window run the shared paid cap (max_paid=8) was already spent by bigger outlets read first:
 // outlet-feed-health recorded "paid fetch budget exhausted". A known-blocked feed now holds a reserved slot.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -15,6 +15,8 @@ const FEED = `<?xml version="1.0"?><rss version="2.0"><channel><title>New York N
 <item><title>Review: Inter Alia</title><link>https://newyorknotebook.substack.com/p/review-inter-alia</link>
 <pubDate>Tue, 02 Dec 2026 23:00:00 GMT</pubDate><description>Rosamund Pike in Inter Alia</description></item>
 </channel></rss>`;
+const realFetchPage = scraper.fetchPage;
+after(() => { scraper.fetchPage = realFetchPage; });
 scraper.fetchPage = async (url) => { paidCalls.push(url); return { content: FEED, source: 'stub' }; };
 const poller = require('../../scripts/outlet-listing-poller.js');
 const { createPaidBudget } = require('../../scripts/lib/outlet-opening-window.js');
@@ -46,7 +48,9 @@ test('Inter Alia: NYN feed is read through its reserved slot after the shared ca
 test('reserve is one slot per outlet, only for outlets in the run, pinned first', () => {
   const ids = poller.reservedFeedOutlets(['rolandcat', 'new-york-notebook', 'nytimes', 'front-row-center'], HEALTH);
   assert.deepEqual(ids, ['new-york-notebook', 'front-row-center', 'rolandcat']);
-  assert.deepEqual(poller.reservedFeedOutlets(['a', 'b', 'c'], { outlets: { a: { strategy: 'rss', directBlocked: true }, b: { strategy: 'rss', directBlocked: true }, c: { strategy: 'rss', directBlocked: true } } }, { pinned: [], max: 2 }), ['a', 'b']);
+  const three = { outlets: { a: { strategy: 'rss', directBlocked: true }, b: { strategy: 'rss', directBlocked: true }, c: { strategy: 'rss', directBlocked: true } } };
+  assert.deepEqual(poller.reservedFeedOutlets(['a', 'b', 'c'], three, { pinned: [], maxPaid: 2 }), ['a', 'b'], 'never more reserved slots than max_paid');
+  assert.deepEqual(poller.reservedFeedOutlets(['new-york-notebook'], HEALTH, { maxPaid: 0 }), [], '--max-paid 0 stays a no-spend run');
   const b = poller.withFeedReserve(spentBudget(), ['new-york-notebook']);
   assert.equal(b.attempt('new-york-notebook'), true);
   assert.equal(b.attempt('new-york-notebook'), false, 'a second paid fetch for the same outlet hits the shared cap');
