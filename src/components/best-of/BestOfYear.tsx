@@ -16,6 +16,7 @@ import { FormatPill, ProductionPill } from '@/components/show-cards/ShowPills';
 import { AudienceGradeTile } from '@/components/show-cards/AudienceGradeTile';
 import { RankBadge, formatGoldListDate } from '@/components/gold-list/GoldListCards';
 import Breadcrumb from '@/components/Breadcrumb';
+import ShareButton from '@/components/biz/ShareButton';
 import { generateBreadcrumbSchema, generateItemListSchema } from '@/lib/seo';
 import { selectYearBestLists, audienceWithoutReddit, bestOfCutoffIso, BEST_OF_RULES } from '../../../scripts/lib/year-top-ten';
 
@@ -31,6 +32,18 @@ export const MARKETS: Record<BestOfMarket, { label: string; path: string; getSho
   broadway: { label: 'Broadway', path: `/best-of-${YEAR}`, getShows: getBroadwayShows },
   'off-broadway': { label: 'Off-Broadway', path: `/best-of-${YEAR}/off-broadway`, getShows: getOffBroadwayShows },
 };
+export type BestOfMode = 'critics' | 'audiences' | 'overall';
+export const MODES: Record<BestOfMode, { heading: string; blurb: string; tagline: string }> = {
+  critics: { heading: "Critics' Top 5", blurb: 'Ranked by Critic Score.', tagline: 'What critics loved' },
+  audiences: { heading: "Audiences' Top 5", blurb: 'Ranked by audience score.', tagline: 'What audiences loved' },
+  overall: { heading: 'Overall Top 5', blurb: 'Critic Score and audience score, weighted equally.', tagline: 'Critics and audiences, weighted equally' },
+};
+export const BEST_OF_MODES = Object.keys(MODES) as BestOfMode[];
+/** "Audiences' Top 5 of 2026": the year is in every list heading so a screenshot says which year it is. */
+export const listHeading = (mode: BestOfMode) => `${MODES[mode].heading} of ${YEAR}`;
+/** Each list has its own URL (and its own share card), so one list can be shared without the others. */
+export const listPath = (market: BestOfMarket, mode: BestOfMode) => `${MARKETS[market].path}/${mode}`;
+export const listShareTitle = (market: BestOfMarket, mode: BestOfMode) => `${MARKETS[market].label} ${listHeading(mode)}`;
 export const titleFor = (m: BestOfMarket) => m === 'broadway' ? `Broadway Scorecard's Best of ${YEAR}` : `Broadway Scorecard's Best of ${YEAR}: Off-Broadway`;
 const descriptionFor = (m: BestOfMarket) => `The top ${MARKETS[m].label} shows that opened in ${YEAR}, three ways: what critics loved, what audiences loved, and the overall Top 5 that weighs both equally.`;
 
@@ -68,13 +81,15 @@ export function getBestOfLists(market: BestOfMarket) {
   return { ...lists, rules, stillToOpen };
 }
 
-export const bestOfCanonical = (market: BestOfMarket) => `${BASE_URL}${MARKETS[market].path}`;
+export const bestOfCanonical = (market: BestOfMarket, mode?: BestOfMode) => `${BASE_URL}${mode ? listPath(market, mode) : MARKETS[market].path}`;
 
 /** Title, description and share tags. Each page adds its own alternates.canonical (seo-canonical-self.test.mjs reads the page file). */
-export function bestOfMetadata(market: BestOfMarket): Metadata {
-  const title = titleFor(market);
-  const description = descriptionFor(market);
-  const url = bestOfCanonical(market);
+export function bestOfMetadata(market: BestOfMarket, mode?: BestOfMode): Metadata {
+  const title = mode ? `${listShareTitle(market, mode)} | Broadway Scorecard` : titleFor(market);
+  const description = mode
+    ? `${MODES[mode].tagline}: the top 5 ${MARKETS[market].label} shows that opened in ${YEAR}. ${MODES[mode].blurb}`
+    : descriptionFor(market);
+  const url = bestOfCanonical(market, mode);
   return {
     title,
     description,
@@ -124,10 +139,13 @@ function rankedBy(entry: Ranked, mode: 'critics' | 'audiences' | 'overall') {
   return `Critics\u00a0${Math.round(entry.criticScore as number)} · Audience\u00a0${Math.round(entry.audienceScore as number)}`;
 }
 
-function ListSection({ id, heading, blurb, entries, mode, market }: { id: string; heading: string; blurb: string; entries: Ranked[]; mode: 'critics' | 'audiences' | 'overall'; market: BestOfMarket }) {
+function ListSection({ id, heading, blurb, entries, mode, market }: { id: string; heading: string; blurb: string; entries: Ranked[]; mode: BestOfMode; market: BestOfMarket }) {
   return (
     <section id={id} className="mb-10 scroll-mt-20">
-      <h2 className="text-2xl font-bold text-white mb-1">{heading}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-1">
+        <h2 className="text-2xl font-bold text-white">{heading}</h2>
+        <ShareButton path={listPath(market, mode)} title={listShareTitle(market, mode)} />
+      </div>
       <p className="text-sm text-gray-400 mb-4">{blurb}</p>
       <div className="space-y-3">
         {entries.map(entry => (
@@ -162,8 +180,9 @@ function ListSection({ id, heading, blurb, entries, mode, market }: { id: string
   );
 }
 
-export function BestOfYear({ market }: { market: BestOfMarket }) {
+export function BestOfYear({ market, only }: { market: BestOfMarket; only?: BestOfMode }) {
   const { critics, audiences, overall, rules, stillToOpen } = getBestOfLists(market);
+  const lists: Record<BestOfMode, Ranked[]> = { critics, audiences, overall };
   const { label, path } = MARKETS[market];
   const title = titleFor(market);
   const criticMin = Math.max(rules.criticMinReviews, getMarketMinReviews(market));
@@ -172,9 +191,10 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
     { name: title, url: `${BASE_URL}${path}` },
+    ...(only ? [{ name: listHeading(only), url: bestOfCanonical(market, only) }] : []),
   ]);
   const itemListSchema = generateItemListSchema(
-    overall.map(e => ({
+    lists[only ?? 'overall'].map(e => ({
       name: e.title,
       url: `${BASE_URL}/show/${e.slug}`,
       image: e.thumbnail ? (e.thumbnail.startsWith('http') ? e.thumbnail : `${BASE_URL}${e.thumbnail}`) : undefined,
@@ -183,7 +203,7 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
       endDate: e.closingDate || undefined,
       status: e.status || undefined,
     })),
-    `${title}: Overall Top 5`,
+    `${title}: ${MODES[only ?? 'overall'].heading}`,
   );
   const pill = 'shrink-0 inline-flex items-center justify-center h-8 whitespace-nowrap px-2 min-[380px]:px-3 text-[13px] sm:text-sm leading-none rounded-full bg-surface-raised text-gray-200 hover:text-brand';
 
@@ -191,25 +211,40 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
     <div className="min-h-screen bg-surface">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, itemListSchema]) }} />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <Breadcrumb className="mb-4" items={market === 'broadway'
-          ? [{ label: 'Home', href: '/' }, { label: `Best of ${YEAR}` }]
-          : [{ label: 'Home', href: '/' }, { label: `Best of ${YEAR}`, href: MARKETS.broadway.path }, { label: label }]} />
+        <Breadcrumb className="mb-4" items={[
+          { label: 'Home', href: '/' },
+          ...(market === 'broadway'
+            ? [only ? { label: `Best of ${YEAR}`, href: path } : { label: `Best of ${YEAR}` }]
+            : [{ label: `Best of ${YEAR}`, href: MARKETS.broadway.path }, only ? { label, href: path } : { label }]),
+          ...(only ? [{ label: MODES[only].heading }] : []),
+        ]} />
 
         <div className="mb-6">
           <p className="text-xs font-semibold uppercase tracking-wide text-brand mb-1">Broadway Scorecard &middot; {label}</p>
           <h1 className="text-2xl sm:text-3xl leading-tight font-bold text-white mb-1 whitespace-nowrap" aria-label={title}>Best of {YEAR}</h1>
           <p className="text-sm text-gray-400">The top {label} shows that opened in {YEAR}.</p>
           <nav className="flex flex-nowrap items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 mt-3 overflow-x-auto">
-            <a href="#critics" className={pill}>Critics</a>
-            <a href="#audiences" className={pill}>Audiences</a>
-            <a href="#overall" className={pill}>Overall</a>
+            {only ? (
+              <>
+                <Link href={path} className={pill}>All lists</Link>
+                {BEST_OF_MODES.filter(m => m !== only).map(m => (
+                  <Link key={m} href={listPath(market, m)} className={pill}>{m === 'critics' ? 'Critics' : m === 'audiences' ? 'Audiences' : 'Overall'}</Link>
+                ))}
+              </>
+            ) : (
+              <>
+                <a href="#critics" className={pill}>Critics</a>
+                <a href="#audiences" className={pill}>Audiences</a>
+                <a href="#overall" className={pill}>Overall</a>
+              </>
+            )}
             <Link href={MARKETS[other].path} className={`${pill} text-brand`}>{MARKETS[other].label} &rarr;</Link>
           </nav>
         </div>
 
-        <ListSection id="critics" heading="Critics' Top 5" blurb="Ranked by Critic Score." entries={critics} mode="critics" market={market} />
-        <ListSection id="audiences" heading="Audiences' Top 5" blurb="Ranked by audience score." entries={audiences} mode="audiences" market={market} />
-        <ListSection id="overall" heading="Overall Top 5" blurb="Critic Score and audience score, weighted equally." entries={overall} mode="overall" market={market} />
+        {BEST_OF_MODES.filter(m => !only || m === only).map(m => (
+          <ListSection key={m} id={m} heading={listHeading(m)} blurb={MODES[m].blurb} entries={lists[m]} mode={m} market={market} />
+        ))}
 
         <footer className="text-xs text-fg-muted border-t border-white/5 pt-5 space-y-2 leading-relaxed">
           <p>

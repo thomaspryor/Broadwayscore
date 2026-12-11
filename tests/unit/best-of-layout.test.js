@@ -17,7 +17,7 @@ test('no generated editorial line about shows on all lists', () => {
 });
 
 test('eligibility fine print sits below the lists, not in the header', () => {
-  const lastList = src.lastIndexOf('<ListSection id=');
+  const lastList = src.lastIndexOf('<ListSection key=');
   const footer = src.indexOf('<footer');
   const asOfUse = src.indexOf('{AS_OF}');
   assert.ok(lastList > 0 && footer > lastList, 'footer follows the lists');
@@ -29,4 +29,15 @@ test('critics cards do not repeat the badge score as text', () => {
   assert.ok(/if \(mode === 'critics'\) return null;/.test(src), 'rankedBy returns nothing for critics cards');
   // Audience tiles show only a letter grade, so their number stays (several shows share A+).
   assert.ok(/Audience score \$\{/.test(src), 'audience cards keep the number behind the grade');
+});
+
+test('every list heading carries the year and has a share button and its own route (BRO-9211)', () => {
+  assert.ok(/const listHeading = \(mode: BestOfMode\) => `\$\{MODES\[mode\]\.heading\} of \$\{YEAR\}`/.test(src), 'headings read "... of 2026"');
+  assert.ok(/heading=\{listHeading\(m\)\}/.test(src), 'ListSection receives the year heading');
+  assert.ok(/<ShareButton path=\{listPath\(market, mode\)\}/.test(src), 'each list header shares its own path');
+  const sitemap = fs.readFileSync(path.join(__dirname, '../../src/app/sitemap.ts'), 'utf8');
+  for (const base of ['best-of-2026', 'best-of-2026/off-broadway']) for (const l of ['critics', 'audiences', 'overall']) {
+    for (const f of ['page.tsx', 'opengraph-image.tsx']) assert.ok(fs.existsSync(path.join(__dirname, '../../src/app', base, l, f)), `${base}/${l}/${f} exists`);
+  }
+  assert.ok(/best-of-2026\$\{market\}\/\$\{list\}/.test(sitemap), 'sitemap lists the per-list routes');
 });
