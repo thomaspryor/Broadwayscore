@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { tallyCollection, normalizeTitle } = require('./collection-tally.js');
+const { tallyCollection, normalizeTitle, pickPoints } = require('./collection-tally.js');
 const data = require('../../data/collections.json');
 
 test('counts each list once per show and sorts by count', () => {
@@ -53,7 +53,7 @@ test('an unmatched title joins the row of the same title matched elsewhere', () 
   assert.equal(t.rows[0].showId, 'dos-2026');
 });
 
-test('tiedAtTop counts the rows sharing the top count', () => {
+test('tiedAtTop counts the rows sharing the top points', () => {
   const t = tallyCollection([
     { id: 'a', outlet: 'A', entries: [{ title: 'X' }, { title: 'Y' }] },
     { id: 'b', outlet: 'B', entries: [{ title: 'Y' }, { title: 'X' }, { title: 'Z' }] },
@@ -61,4 +61,26 @@ test('tiedAtTop counts the rows sharing the top count', () => {
   assert.equal(t.tiedAtTop, 2);
   assert.equal(tallyCollection([{ id: 'a', outlet: 'A', entries: [{ title: 'X' }] }, { id: 'b', outlet: 'B', entries: [{ title: 'X' }, { title: 'Y' }] }]).tiedAtTop, 1);
   assert.equal(tallyCollection([]).tiedAtTop, 0);
+});
+
+test('list points: No. 1 = 10 down to 1, unranked = 5.5', () => {
+  assert.equal(pickPoints(1), 10);
+  assert.equal(pickPoints(10), 1);
+  assert.equal(pickPoints(14), 1);
+  assert.equal(pickPoints(null), 5.5);
+});
+
+test('points set the order: two No. 1s beat three unranked mentions', () => {
+  const t = tallyCollection([
+    { id: 'a', outlet: 'A', ranked: true, entries: [{ title: 'Top' }, { title: 'Wide' }] },
+    { id: 'b', outlet: 'B', ranked: true, entries: [{ title: 'Top' }] },
+    { id: 'c', outlet: 'C', entries: [{ title: 'Wide' }] },
+    { id: 'd', outlet: 'D', entries: [{ title: 'Wide' }] },
+  ]);
+  // Top: 10 + 10 = 20. Wide: 9 + 5.5 + 5.5 = 20 -> tie on points, more lists wins the tiebreak.
+  assert.equal(t.rows[0].title, 'Wide');
+  assert.equal(t.rows[0].points, 20);
+  assert.equal(t.tiedAtTop, 2);
+  assert.deepEqual(t.rows[1].ranks, { a: 1, b: 1 });
+  assert.equal(t.rows[0].ranks.c, null);
 });

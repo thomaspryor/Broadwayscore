@@ -5,6 +5,8 @@
  */
 import collectionsData from '../../data/collections.json';
 import { tallyCollection } from '../../scripts/lib/collection-tally';
+import { getAllShows, getShowById } from './data-core';
+import { reviewsRemainingForScore } from '@/config/score-buckets';
 
 export interface CollectionEntry {
   title: string;
@@ -43,7 +45,11 @@ export interface CollectionTallyRow {
   title: string;
   showId: string | null;
   count: number;
+  /** List points: ranked No. 1 = 10 down to 1, unranked pick = 5.5 (scripts/lib/collection-tally.js). */
+  points: number;
   listIds: string[];
+  /** listId -> rank on that list, or null for an unranked pick. */
+  ranks: Record<string, number | null>;
   outlets: string[];
   bestRank: number | null;
 }
@@ -79,4 +85,39 @@ export function isCollectionStillUpdating(collection: Collection, now = new Date
   const today = now.toISOString().slice(0, 10);
   // Same window as the daily job's isActive (scripts/discover-collection-lists.js).
   return !!a?.activeUntil && today <= a.activeUntil && (!a.activeFrom || today >= a.activeFrom);
+}
+
+export interface YearRank {
+  rank: number;
+  /** Shows in the pool: same category, opened in that calendar year, with a displayable critic score. */
+  pool: number;
+  year: number;
+  category: string;
+}
+
+const yearPools = new Map<string, { id: string; score: number }[]>();
+
+/**
+ * Where a show stands among shows of its own category that opened in the same
+ * calendar year, by our critic score (owner 2026-12-11: "the second highest
+ * scoring show of this calendar year"). Only shows whose score the site
+ * displays count (the ScoreBadge minimum-review gate). Tied rounded scores
+ * share a rank. Undefined when the show is not in a pool of 5 or more.
+ */
+export function getCalendarYearRank(showId: string, year: number, today = new Date().toISOString().slice(0, 10)): YearRank | undefined {
+  const show = getShowById(showId);
+  if (!show?.category || !show.openingDate?.startsWith(String(year))) return undefined;
+  const key = `${show.category}|${year}|${today}`;
+  let pool = yearPools.get(key);
+  if (!pool) {
+    pool = getAllShows()
+      .filter(s => s.category === show.category && s.openingDate?.startsWith(String(year)) && s.openingDate <= today)
+      .filter(s => s.criticScore?.score != null
+        && reviewsRemainingForScore(s.criticScore.reviewCount ?? 0, s.category, (s.criticScore.tier1Count ?? 0) + (s.criticScore.tier2Count ?? 0)) === 0)
+      .map(s => ({ id: s.id, score: Math.round(s.criticScore!.score as number) }));
+    yearPools.set(key, pool);
+  }
+  const me = pool.find(p => p.id === showId);
+  if (!me || pool.length < 5) return undefined;
+  return { rank: pool.filter(p => p.score > me.score).length + 1, pool: pool.length, year, category: show.category };
 }

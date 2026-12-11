@@ -19,13 +19,25 @@ function normalizeTitle(title) {
     .trim();
 }
 
+/**
+ * List points (owner 2026-12-11, "some kind of weighted score"): on a ranked
+ * list No. 1 earns 10 down to 1 for No. 10 and below; an unranked pick earns
+ * 5.5, the average of 1..10, so a critic who declines to rank neither helps
+ * nor hurts a show against a ranked list. Every list counts the same.
+ */
+const UNRANKED_POINTS = 5.5;
+function pickPoints(rank) {
+  if (rank == null) return UNRANKED_POINTS;
+  return Math.max(1, 11 - rank);
+}
+
 function entryKey(entry) {
   return entry.showId ? `id:${entry.showId}` : `t:${normalizeTitle(entry.title)}`;
 }
 
 /**
  * @param {Array<{id:string, outlet:string, ranked?:boolean, entries:Array<{title:string, showId?:string|null}>}>} lists
- * @returns {{ rows: Array<{key:string, title:string, showId:string|null, count:number, listIds:string[], outlets:string[], bestRank:number|null}>, listCount:number, outletCount:number, showCount:number }}
+ * @returns {{ rows: Array<{key:string, title:string, showId:string|null, count:number, points:number, listIds:string[], ranks:Object<string,number|null>, outlets:string[], bestRank:number|null}>, listCount:number, outletCount:number, showCount:number }}
  */
 function tallyCollection(lists) {
   // An unmatched entry whose title another list matched to a show joins that
@@ -46,29 +58,30 @@ function tallyCollection(lists) {
       seenInList.add(key);
       let row = byKey.get(key);
       if (!row) {
-        row = { key, title: entry.title, showId: entry.showId || null, count: 0, listIds: [], outlets: [], bestRank: null };
+        row = { key, title: entry.title, showId: entry.showId || null, count: 0, points: 0, listIds: [], ranks: {}, outlets: [], bestRank: null };
         byKey.set(key, row);
       }
       row.count += 1;
       row.listIds.push(list.id);
       if (!row.outlets.includes(list.outlet)) row.outlets.push(list.outlet);
-      if (list.ranked) {
-        const rank = i + 1;
-        if (row.bestRank === null || rank < row.bestRank) row.bestRank = rank;
-      }
+      const rank = list.ranked ? i + 1 : null;
+      row.ranks[list.id] = rank;
+      row.points += pickPoints(rank);
+      if (rank !== null && (row.bestRank === null || rank < row.bestRank)) row.bestRank = rank;
     });
   }
   const rows = [...byKey.values()].sort((a, b) =>
-    b.count - a.count
+    b.points - a.points
+    || b.count - a.count
     || b.outlets.length - a.outlets.length
     || (a.bestRank ?? 99) - (b.bestRank ?? 99)
     || a.title.localeCompare(b.title));
   const outlets = new Set((lists || []).map(l => l.outlet));
-  // How many rows share the top count: the page says "tied" instead of
+  // How many rows share the top points: the page says "tied" instead of
   // crowning whichever row the tiebreak sorted first.
-  const topCount = rows.length ? rows[0].count : 0;
-  const tiedAtTop = rows.filter(r => r.count === topCount).length;
+  const topPoints = rows.length ? rows[0].points : 0;
+  const tiedAtTop = rows.filter(r => r.points === topPoints).length;
   return { rows, tiedAtTop, listCount: (lists || []).length, outletCount: outlets.size, showCount: rows.length };
 }
 
-module.exports = { tallyCollection, normalizeTitle, entryKey };
+module.exports = { tallyCollection, normalizeTitle, entryKey, pickPoints, UNRANKED_POINTS };
