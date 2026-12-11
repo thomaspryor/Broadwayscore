@@ -1,18 +1,45 @@
 {
   "processed": [
     "king-lear-oakland-regional-2026/theatermania--unknown.json",
-    "king-lear-oakland-regional-2026/broadwayworld--unknown.json"
+    "king-lear-oakland-regional-2026/broadwayworld--unknown.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/the-100-word-review--unknown.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "king-lear-oakland-regional-2026/theatermania--unknown.json"
+      "king-lear-oakland-regional-2026/theatermania--unknown.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-100-word-review--unknown.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
@@ -21,6 +48,13 @@
     ]
   },
   "startTime": "2026-12-11T03:13:15.191Z",
-  "lastProcessed": "king-lear-oakland-regional-2026/broadwayworld--unknown.json",
-  "log": []
+  "lastProcessed": "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-11T03:25:47.262Z",
+      "event": "bb-session",
+      "session": "986b51f6",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
