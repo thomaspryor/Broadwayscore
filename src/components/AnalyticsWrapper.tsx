@@ -61,7 +61,7 @@ export default function AnalyticsWrapper() {
 
   // Owner tagging — Real Users analytics lens.
   // ?bwsc-owner=1 once per device persists localStorage.bwsc-owner='true'.
-  // Tagged sessions stay in topline counts (Vercel + GA + PostHog) but can be
+  // Tagged sessions stay in topline counts (GA + PostHog) but can be
   // filtered out via PostHog cohort + GA4 internal-traffic comparison.
   // See memory/analytics-real-users-segment.md
   useEffect(() => {

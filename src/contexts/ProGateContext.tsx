@@ -13,7 +13,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { captureEvent } from '@/lib/posthog-events';
+import { captureEvent, captureEventWhenReady } from '@/lib/posthog-events';
 import { gaEvent } from '@/lib/analytics/ga-event';
 import { usePostHogFlag } from '@/lib/hooks';
 import { type GateTrigger, type CapturedUserData } from '@/components/EmailCaptureModal';
@@ -468,7 +468,7 @@ export function ProGateProvider({ children, pageViewThreshold = emailCaptureConf
       localStorage.setItem(PAGE_VIEW_KEY, JSON.stringify(views));
 
       // Track in analytics
-      captureEvent('biz_page_view', { page });
+      captureEventWhenReady('biz_page_view', { page });
 
       // Check if should show gate (skip if already shown a passive modal this
       // session, or already scheduled a page_view_limit attempt — a ref, not
@@ -490,7 +490,7 @@ export function ProGateProvider({ children, pageViewThreshold = emailCaptureConf
   }, [isClient, pageViewThreshold, hasEmail, passiveModalFired, triggerGate]);
 
   const trackBlockedAction = useCallback((action: string) => {
-    captureEvent('csv_click_blocked', { action, had_email: hasEmail });
+    captureEventWhenReady('csv_click_blocked', { action, had_email: hasEmail });
   }, [hasEmail]);
 
   return (

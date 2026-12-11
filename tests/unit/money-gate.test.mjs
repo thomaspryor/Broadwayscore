@@ -154,7 +154,6 @@ test('money_gate_bypassed reports why the gate was skipped, once per page view',
   assert.match(src, /export function isMoneyUnlocked\(\): boolean \{\s*return moneyUnlockReason\(\) !== null;/, 'one source of truth for unlocked');
 
   const tsx = read('src/components/biz/MoneyGate.tsx');
-  assert.match(tsx, /track\('money_gate_bypassed', \{ page, reason, when \}\);/);
   assert.match(tsx, /captureEvent\('money_gate_bypassed', \{ page, reason, when, path: window\.location\.pathname \}\);/);
   assert.match(tsx, /if \(bypassTracked\) return;\s*bypassTracked = true;/, 'once per page view');
   assert.match(tsx, /if \(mountedGates === 0\) bypassTracked = false;/, 'resets when the page is left');

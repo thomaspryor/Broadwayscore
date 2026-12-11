@@ -33,12 +33,9 @@ test('COPY_VERSION is a non-empty dated version string', () => {
     'COPY_VERSION should read as "v<n>-<YYYY-MM-DD>" so byCopyVersion breakdowns sort/segment cleanly');
 });
 
-test('gate_modal_shown (track + captureEvent) is stamped with copyVersion', () => {
-  const trackCall = MODAL_SRC.match(/track\('gate_modal_shown',\s*\{[^}]*\}\)/);
+test('gate_modal_shown (captureEvent) is stamped with copyVersion', () => {
   const captureCall = MODAL_SRC.match(/captureEvent\('gate_modal_shown',\s*\{[^}]*\}\)/);
-  assert.ok(trackCall, 'gate_modal_shown track() call must exist');
   assert.ok(captureCall, 'gate_modal_shown captureEvent() call must exist');
-  assert.match(trackCall[0], /copyVersion:\s*COPY_VERSION/, 'track(gate_modal_shown) must carry copyVersion');
   assert.match(captureCall[0], /copyVersion:\s*COPY_VERSION/, 'captureEvent(gate_modal_shown) must carry copyVersion');
 });
 
@@ -46,16 +43,12 @@ test('email_captured props object is stamped with copyVersion', () => {
   const propsMatch = MODAL_SRC.match(/const captureProps = \{[\s\S]*?\};/);
   assert.ok(propsMatch, 'email_captured captureProps object must exist');
   assert.match(propsMatch[0], /copyVersion:\s*COPY_VERSION/, 'captureProps must carry copyVersion');
-  assert.match(MODAL_SRC, /track\('email_captured',\s*captureProps\)/, 'track() must emit email_captured with captureProps');
   assert.match(MODAL_SRC, /captureEvent\('email_captured',\s*captureProps\)/, 'captureEvent() must emit email_captured with captureProps');
 });
 
-test('gate_modal_dismissed (track + captureEvent) is stamped with copyVersion', () => {
-  const trackCall = CONTEXT_SRC.match(/track\('gate_modal_dismissed',\s*\{[^}]*\}\)/);
+test('gate_modal_dismissed (captureEvent) is stamped with copyVersion', () => {
   const captureCall = CONTEXT_SRC.match(/captureEvent\('gate_modal_dismissed',\s*\{[^}]*\}\)/);
-  assert.ok(trackCall, 'gate_modal_dismissed track() call must exist');
   assert.ok(captureCall, 'gate_modal_dismissed captureEvent() call must exist');
-  assert.match(trackCall[0], /copyVersion:\s*COPY_VERSION/, 'track(gate_modal_dismissed) must carry copyVersion');
   assert.match(captureCall[0], /copyVersion:\s*COPY_VERSION/, 'captureEvent(gate_modal_dismissed) must carry copyVersion');
 });
 
