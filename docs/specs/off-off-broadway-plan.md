@@ -1,6 +1,6 @@
 # Plan: listing more Off-Off-Broadway shows (BRO-9209)
 
-Status: revised after a six-reviewer plan review, 2026-12-11. Awaiting owner decision on scope. Nothing is built yet.
+Status: revised after a six-reviewer plan review, 2026-12-11. Owner then asked (2026-12-11) for a third option, C below: downtown shows findable in search and the seen / want-to-see search, but kept off browse pages. Awaiting owner yes on C. Nothing is built yet.
 
 ## In one paragraph
 
@@ -57,3 +57,29 @@ Steps 1 to 3: a few dollars of page fetching. Step 4: ongoing poster, review and
 - Clutter: option A first; Off-Off-Broadway shows stay in the Off-Broadway grouping with their label, so browse pages do not change shape.
 - A listing page changes format: intake aborts instead of adding or closing shows.
 - `data/shows.json` is shared with CI: every data change goes through the normal land process with a fresh pull.
+
+## Option C: search-only shows (owner request, 2026-12-11)
+
+Owner's words: these shows should be "available on the site for people to find if they search", including when adding a show to their seen or want-to-see list, but "we don't want them showing up on the browse pages". Reviewed by an independent panelist (second opinion) the same day; its findings are folded in below.
+
+**The rule.** A show is *search-only* when it carries `listing: "search-only"` on its row in `data/shows.json` AND has fewer than 2 critic reviews (`criticScore?.reviewCount ?? 0`). At 2 reviews it graduates to browse automatically. The field is stamped on the row (by intake, and once by hand for existing labelled shows) instead of being derived from the seat-count label, because seat counts in `venue-info.json` / `venue-rooms.json` get re-researched and a derived rule would move dozens of shows in and out of browse with no change to the show.
+
+**Today's numbers.** 116 shows carry the Off-Off-Broadway label; 47 have fewer than 2 reviews (29 none, 18 one), of which 10 are still running or upcoming and 2 have no image. Those 47 would become search-only.
+
+**Where the flag is computed.** Once, in one helper (`scripts/lib/search-only.js`, `isSearchOnly(show)`), from the same review count the site uses, written into the slim per-show files; every other output reads the stamped result. The second opinion found the site, the search JSON and the app feed each count reviews differently, so computing it three times would disagree.
+
+**Web.**
+1. `getAllShows()` stays as is, so show pages and `getShowBySlug` keep working and the pages still pre-render.
+2. New `getBrowseShows()` (all shows minus search-only). Every listing getter moves to it: category, status, current, upcoming, homepage, collections, ranks, city hub, topic pages, related-show carousels on normal pages, off-Broadway venue index (`getAllOffBroadwayTheaters`), market stats, partners, biz, season report, critic pages, welcome shows.
+3. The prebuilt archive JSONs (`generate-homepage-archive.js`, `generate-market-archive.js`) and the stats / onboarding / gold-list generators apply the same helper. Safe today (they need 5+ reviews) but guarded so a threshold change cannot leak.
+4. Guards: a unit test that builds every listing getter and archive from a fixture with one search-only show and asserts it is absent, while `getShowBySlug` returns it; a lint check that flags new `getAllShows()` calls in `src/app` and `src/lib` listing code.
+
+**Search.** `generate-search-shows.js:61` drops closed shows with no score. Add a narrow exemption (`|| searchOnly`) so people can log a show they saw after it closed. Search-only shows are excluded from the Compare picker (no score to compare).
+
+**Show page.** Poster when we have one, the Off-Off-Broadway label, "no critic reviews" once closed. SEO: the existing thin-page rule (`seo-indexability.ts`, `SEO_THIN_NOINDEX`) applies unchanged; thin search-only pages are noindexed like any other thin page.
+
+**App.** Search-only shows stay OUT of `mobile-shows.json`, so older app builds that ignore new fields never show them in browse. They go in a separate small feed, `public/data/search-only-shows.json`, that the app merges into its search and add-to-list screens (an over-the-air app update). Show detail in the app uses the existing per-show files.
+
+**Order.** Option C replaces A/B as the scope choice and makes broad intake (step 4) low-risk, since new shows land search-only. Sequence: build the search-only tier first (1 to 2 sessions, web + app), stamp the 47 existing shows, then steps 1 to 3 add the 12 critic-named shows (most will have 2+ reviews and land on browse), then step 4 intake tags new rows `listing: "search-only"` behind its default-off switch.
+
+**Cost.** The tier itself costs nothing to run. Intake adds poster fetching per new show; its dry run reports the monthly figure first.
