@@ -1455,3 +1455,71 @@ test('BRO-7116 the opening-window alert loop counts through alertUncollected, ne
   const loop = src.slice(src.indexOf('openingWindowConditionKey(r.showId);\n'));
   assert.match(loop.slice(0, 600), /const uncollected = alertUncollected\(r\)/);
 });
+
+// BRO-9124: a roundup auditShow skips as another show's (BRO-8524, >=80% of >=2 URLs live there)
+// used to land only on result.otherShowArticles, which nothing read. The run Summary must name it.
+function runContestedRoundupAudit({ ownerHoldsAll }) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-9124-'));
+  const here = { id: 'gap-contest-revue-regional-2026', title: 'Gap Contest Revue', category: 'regional', status: 'closed', openingDate: '2026-01-10', closingDate: '2026-02-10' };
+  const owner = { id: 'gap-contest-revue-encores-2026', title: 'Gap Contest Revue at Encores', category: 'off-broadway', status: 'closed', openingDate: '2026-01-12', closingDate: '2026-01-30' };
+  fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify({ shows: [here, owner] }));
+  const texts = path.join(tmp, 'review-texts');
+  fs.mkdirSync(path.join(texts, here.id), { recursive: true });
+  fs.mkdirSync(path.join(texts, owner.id), { recursive: true });
+  const reviewUrls = ['https://www.timeout.com/newyork/theater/gap-contest-revue-review', 'https://www.nytimes.com/2026/01/13/theater/gap-contest-revue-review.html'];
+  (ownerHoldsAll ? reviewUrls : reviewUrls.slice(0, 1)).forEach((url, i) => fs.writeFileSync(path.join(texts, owner.id, `critic-${i}.json`),
+    JSON.stringify({ showId: owner.id, url, outletId: `outlet-${i}`, criticName: `Critic ${i}`, fullText: 'x'.repeat(600) })));
+  const article = 'https://playbill.com/article/reviews-gap-contest-revue';
+  const output = execFileSync(process.execPath, ['-e', `
+    const article = ${JSON.stringify(article)};
+    require('./scripts/lib/url-discovery').serpQuery = async (q) => q.includes('playbill') ? [{ link: article }] : [];
+    require('./scripts/lib/bww-rr-discover').discoverBwwRoundupUrl = async () => null;
+    require('./scripts/lib/scraper').fetchPage = async (u) => {
+      if (u !== article) throw new Error('unexpected fetch ' + u);
+      return { content: '<html><body>' + ${JSON.stringify(reviewUrls)}.map(h => '<a href="' + h + '">review</a>').join('') + '</body></html>' };
+    };
+    require('./scripts/lib/show-score-discover').fetchAllShowScoreCriticTiles = async () => [];
+    const gap = require('./scripts/audit-show-review-gap');
+    const shows = require(process.env.SHOWS_JSON_PATH).shows;
+    gap.auditShow(shows[0], { allShows: shows }).then(result => {
+      console.log(JSON.stringify({ skipped: result.otherShowArticles || [], summary: gap.otherShowArticlesSummary([result]) }));
+    }).catch(e => { console.error(e); process.exitCode = 1; });
+  `], {
+    cwd: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'),
+    encoding: 'utf8',
+    env: { ...process.env, SHOWS_JSON_PATH: path.join(tmp, 'shows.json'), REVIEW_TEXTS_DIR: texts, SERP_GAP_CENSUS_DISABLED: '1', WE_GAP_REFERENCE_DISABLED: '1' },
+  });
+  fs.rmSync(tmp, { recursive: true, force: true });
+  return { here, owner, ...JSON.parse(output.trim().split('\n').at(-1)) };
+}
+
+test('BRO-9124: a roundup another show holds live is skipped AND named in the Summary with its owner', () => {
+  const { here, owner, skipped, summary } = runContestedRoundupAudit({ ownerHoldsAll: true });
+  assert.equal(skipped.length, 1, 'auditShow skipped the contested roundup');
+  assert.equal(skipped[0].ownerShowId, owner.id);
+  assert.match(summary, /\| 1 roundup\(s\) skipped as another show's/);
+  assert.ok(summary.includes(`${here.id} → ${owner.id}`), `summary names both shows: ${summary}`);
+});
+
+test('BRO-9124: below the 80% bar the roundup is kept and the Summary adds nothing', () => {
+  const { skipped, summary } = runContestedRoundupAudit({ ownerHoldsAll: false });
+  assert.equal(skipped.length, 0);
+  assert.equal(summary, '');
+});
+
+test('BRO-9124: Summary segment counts every skip, groups by show pair, caps the list', async () => {
+  const { otherShowArticlesSummary } = require('./lib/show-score-miscitation.js');
+  assert.equal(otherShowArticlesSummary([]), '');
+  assert.equal(otherShowArticlesSummary([{ showId: 'a' }, null]), '');
+  const two = otherShowArticlesSummary([{ showId: 'a', otherShowArticles: [{ ownerShowId: 'b' }, { ownerShowId: 'b' }] }]);
+  assert.equal(two, " | 2 roundup(s) skipped as another show's, not counted above: a → b (2)");
+  const many = otherShowArticlesSummary([1, 2, 3, 4, 5, 6, 7].map(n => ({ showId: `s${n}`, otherShowArticles: [{ ownerShowId: 'o' }] })));
+  assert.match(many, /^ \| 7 roundup\(s\)/);
+  assert.match(many, /, \+2 more$/);
+});
+
+test('BRO-9124: the run Summary line carries the skipped-roundup segment', () => {
+  const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'audit-show-review-gap.js'), 'utf8');
+  const line = src.split('\n').find(l => l.includes('console.log(`Summary: '));
+  assert.ok(line && line.includes('${otherShowArticlesSummary(reportedResults)}'), 'Summary line must append otherShowArticlesSummary(reportedResults)');
+});

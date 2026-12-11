@@ -59,4 +59,25 @@ function articleMiscitationOwner(show, urls, ownersOf, heldHere, showsById) {
   return owned * 5 >= list.length * 4 ? { ownerId, owned, total: list.length } : null;
 }
 
-module.exports = { miscitationOwner, articleMiscitationOwner, normTitle };
+// BRO-9124: auditShow records each roundup it skipped as another show's on result.otherShowArticles.
+// A wrongly skipped real roundup hides that show's gaps, so the run Summary names every skip:
+// count, the show it was skipped for, and the show that owns it. '' when nothing was skipped.
+const MAX_LISTED_SKIPS = 5;
+function otherShowArticlesSummary(results) {
+  const pairs = new Map(); // "show → owner" -> article count
+  let total = 0;
+  for (const r of results || []) {
+    for (const a of (r && Array.isArray(r.otherShowArticles) ? r.otherShowArticles : [])) {
+      if (!a) continue;
+      total++;
+      const key = `${r.showId} → ${a.ownerShowId || 'unknown-owner'}`;
+      pairs.set(key, (pairs.get(key) || 0) + 1);
+    }
+  }
+  if (!total) return '';
+  const listed = [...pairs].slice(0, MAX_LISTED_SKIPS).map(([k, n]) => (n > 1 ? `${k} (${n})` : k));
+  const more = pairs.size > MAX_LISTED_SKIPS ? `, +${pairs.size - MAX_LISTED_SKIPS} more` : '';
+  return ` | ${total} roundup(s) skipped as another show's, not counted above: ${listed.join(', ')}${more}`;
+}
+
+module.exports = { miscitationOwner, articleMiscitationOwner, normTitle, otherShowArticlesSummary };
