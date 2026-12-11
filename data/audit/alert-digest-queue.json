@@ -592,6 +592,20 @@
     "queuedAt": "2026-12-11T05:37:03.666Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:that-tap-dance-show-off-broadway-2026:2026-12-10",
+    "title": "Opening-night lane for that-tap-dance-show-off-broadway-2026: 0 unpublished, 0 failed, 31 errors",
+    "description": "passes 116, admitted 0\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-11T05:54:41.550Z"
+  },
+  {
     "conditionKey": "outlet-ground-truth:cinderella-lyric-hammersmith-off-west-end-2026:https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/",
     "title": "Missing review from a tracked outlet: cinderella-lyric-hammersmith-off-west-end-2026 — whatsonstage",
     "description": "whatsonstage lists a review we don't hold (https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/), and automatic ingest did not recover it.",
