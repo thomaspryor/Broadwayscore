@@ -187,7 +187,7 @@ function ValueShowCard({ show, discountData, index }: ValueShowCardProps) {
       <div className="flex-shrink-0 flex items-center justify-center sm:flex-col sm:items-center gap-2 sm:w-20">
         <ScoreBadge score={score} size="md" showCrown />
         <span className="text-xs text-fg-muted hidden sm:block">
-          {show.criticScore?.reviewCount || 0} reviews
+          {show.criticScore?.reviewCount || 0} {show.criticScore?.reviewCount === 1 ? 'review' : 'reviews'}
         </span>
       </div>
     </Link>

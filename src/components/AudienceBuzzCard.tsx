@@ -181,7 +181,7 @@ export default function AudienceBuzzCard({
         </h2>
         {totalReviews > 0 && (
           <div className="text-[11px] font-medium tracking-[0.06em] text-fg-muted lowercase shrink-0">
-            {formatReviewCount(totalReviews)} audience reviews
+            {formatReviewCount(totalReviews)} audience {totalReviews === 1 ? 'review' : 'reviews'}
           </div>
         )}
       </header>
@@ -231,7 +231,7 @@ export default function AudienceBuzzCard({
           handful of reviews can swing the grade, so say how many it rests on. */}
       {totalReviews < FULL_CONFIDENCE_AUDIENCE_REVIEWS && (
         <p className="text-xs text-fg-muted mt-3" data-testid="audience-small-sample-note">
-          Based on {totalReviews.toLocaleString('en-US')} audience reviews. A small sample, so treat this grade as a rough read.
+          Based on {totalReviews.toLocaleString('en-US')} audience {totalReviews === 1 ? 'review' : 'reviews'}. A small sample, so treat this grade as a rough read.
         </p>
       )}
 

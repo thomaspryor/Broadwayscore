@@ -385,7 +385,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
                       ) : null;
                     })()}
                     {show.criticScore?.reviewCount ? (
-                      <span className="text-[10px] text-fg-muted">{show.criticScore.reviewCount} reviews</span>
+                      <span className="text-[10px] text-fg-muted">{show.criticScore.reviewCount} {show.criticScore.reviewCount === 1 ? 'review' : 'reviews'}</span>
                     ) : null}
                   </div>
                   {show.status !== 'closed' && sorted.length > 0 && (

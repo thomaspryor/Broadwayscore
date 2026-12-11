@@ -1186,7 +1186,7 @@ function ImportEntryRow({ entry, index, onToggle, liveResolve, onFindIt, onPickC
                 >
                   {title}{venue ? ` · ${venue}` : ''}{year ? ` (${year})` : ''}
                   {isCatalog && <span className="text-fg-muted"> · on Broadway Scorecard</span>}
-                  {ratingsCount > 0 && <span className="text-fg-muted"> · {ratingsCount} ratings</span>}
+                  {ratingsCount > 0 && <span className="text-fg-muted"> · {ratingsCount} {ratingsCount === 1 ? 'rating' : 'ratings'}</span>}
                   {city && <span className="text-fg-muted"> · {city}</span>}
                 </button>
               );

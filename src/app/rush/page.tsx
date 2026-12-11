@@ -187,7 +187,7 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
       <div className="flex-shrink-0 hidden sm:flex flex-col items-center justify-center gap-2 w-20">
         <ScoreBadge score={score} size="md" showCrown />
         <span className="text-xs text-fg-muted">
-          {show.criticScore?.reviewCount || 0} reviews
+          {show.criticScore?.reviewCount || 0} {show.criticScore?.reviewCount === 1 ? 'review' : 'reviews'}
         </span>
       </div>
     </Link>

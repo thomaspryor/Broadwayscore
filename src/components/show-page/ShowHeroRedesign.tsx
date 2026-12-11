@@ -784,7 +784,7 @@ function Inner({
                 </p>
                 {audienceCount > 0 && (
                   <p className="text-xs text-fg-muted mt-0.5 leading-snug">
-                    {audienceCount.toLocaleString('en-US')} audience reviews
+                    {audienceCount.toLocaleString('en-US')} audience {audienceCount === 1 ? 'review' : 'reviews'}
                   </p>
                 )}
                 {audienceCount > 0 && audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS && (
