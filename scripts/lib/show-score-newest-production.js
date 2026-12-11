@@ -1,13 +1,21 @@
 'use strict';
-// BRO-9158: which production of a title counts as "newest" for Show Score
-// URL discovery. scrape-show-score-audience.js only lets an OLDER production
-// discover its own page once the newest production already has one (so it can
-// skip that page). The newest used to be picked across every category, so a
-// newer national tour (never discoverable, canDiscoverShowScoreUrl) or a newer
-// West End / regional production blocked the Broadway production forever:
-// Ain't Too Proud (2019) never got its Show Score page because of
-// aint-too-proud-tour-2024. Only productions that can own a Show Score page in
-// the same market pool (NYC vs London) can block an older sibling.
+// BRO-9158: which production of a title counts as "newest" for Show Score.
+// scrape-show-score-audience.js (discovery + duplicate cleanup) and
+// merge-show-score-shards.js (bulk merge) only let an OLDER production keep a
+// Show Score page once the newest production has a different one. The newest
+// used to be picked across every category, so a newer national tour (never
+// discoverable, see canDiscoverShowScoreUrl) or a newer West End production
+// blocked a New York production forever: Ain't Too Proud (2019) never got its
+// page because of aint-too-proud-tour-2024 and aint-too-proud-west-end-2023.
+//
+// Rule (deliberately asymmetric):
+//  - A Broadway / Off-Broadway production (Show Score is a New York site) is
+//    compared only with other Broadway / Off-Broadway productions of the title.
+//  - Everything else (West End, Off-West End, tours, regionals) keeps the old
+//    conservative rule: compared with the newest page-owning production of the
+//    title in any market, so it still waits for that page and still loses a
+//    page it shares with it (BRO-4876: tours must not take the parent's score).
+// Tours and regionals never count as the newest: they own no page of their own.
 const { getShowMarketPool } = require('./venue-classification');
 
 const PAGE_OWNING_CATEGORIES = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end']);
@@ -17,38 +25,44 @@ function titleBase(title) {
     .replace(/\s*\(.*?\)\s*$/, '').trim();
 }
 
-function productionGroupKey(show) {
-  return `${getShowMarketPool(show)}|${titleBase(show.title)}`;
-}
-
-function canBlockOlderProduction(show) {
+function canOwnShowScorePage(show) {
   return !!show && PAGE_OWNING_CATEGORIES.has(show.category);
 }
 
-/** Map group key -> newest page-owning production that has started previews. */
+function isNycPageOwner(show) {
+  return canOwnShowScorePage(show) && getShowMarketPool(show) === 'nyc';
+}
+
+function keep(map, key, s) {
+  const existing = map[key];
+  if (!existing || (s.openingDate || '') > (existing.openingDate || '')) map[key] = s;
+}
+
+/**
+ * Index of the newest page-owning productions per title.
+ * @param {object[]} shows
+ * @param {string} [today] YYYY-MM-DD; productions whose previews start after it are ignored.
+ */
 function buildNewestProductionIndex(shows, today) {
-  const index = {};
+  const index = { nyc: {}, any: {} };
   for (const s of shows || []) {
-    if (!canBlockOlderProduction(s)) continue;
+    if (!s || !canOwnShowScorePage(s)) continue;
     const previewDate = s.previewsStartDate || s.openingDate;
-    if (previewDate && previewDate > today) continue; // future shows have no audience data
-    const key = productionGroupKey(s);
-    const existing = index[key];
-    if (!existing || (s.openingDate || '') > (existing.openingDate || '')) index[key] = s;
+    if (today && previewDate && previewDate > today) continue; // no audience data yet
+    const key = titleBase(s.title);
+    keep(index.any, key, s);
+    if (isNycPageOwner(s)) keep(index.nyc, key, s);
   }
   return index;
 }
 
-/** The production that blocks `show` (null when `show` is itself the newest). */
-// Tours/regionals never own a Show Score page themselves, so they are never
-// treated as an "older" sibling either (keeps their pre-BRO-9158 behavior: no
-// duplicate-URL removal in processShow, regionals discover freely; the
-// findConflictingShowId check still stops them taking another show's page).
+/** The newer production that `show` must defer to, or null when `show` is the newest. */
 function newestSiblingOf(show, index) {
-  if (!canBlockOlderProduction(show)) return null;
-  const newest = index[productionGroupKey(show)];
+  if (!show) return null;
+  const pool = isNycPageOwner(show) ? index.nyc : index.any;
+  const newest = pool[titleBase(show.title)];
   if (!newest || newest.id === show.id) return null;
   return newest;
 }
 
-module.exports = { titleBase, productionGroupKey, canBlockOlderProduction, buildNewestProductionIndex, newestSiblingOf };
+module.exports = { titleBase, canOwnShowScorePage, buildNewestProductionIndex, newestSiblingOf };

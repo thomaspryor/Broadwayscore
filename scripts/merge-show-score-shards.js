@@ -11,6 +11,7 @@
  */
 
 const fs = require('fs');
+const { buildNewestProductionIndex, newestSiblingOf } = require('./lib/show-score-newest-production');
 const path = require('path');
 const { calculateCombinedScore, getDesignation } = require('./lib/audience-weighting');
 const { loadAudienceBuzz, saveAudienceBuzz } = require('./lib/audience-buzz-write-guard');
@@ -36,24 +37,18 @@ for (const s of showsData.shows) showMapById[s.id] = s;
 const urlsPath = path.join(__dirname, '../data/show-score-urls.json');
 const shardDir = path.join(__dirname, '../data/show-score-shards');
 
-// Build multi-production lookup: for each title base, find the most recent production.
-// ShowScore sometimes has separate pages per production — older productions allowed if
-// they have their own distinct URL (different from the newest production's URL).
-const mostRecentByTitle = {};
-for (const s of showsData.shows) {
-  const titleBase = s.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*\(.*?\)\s*$/, '').trim();
-  const existing = mostRecentByTitle[titleBase];
-  if (!existing || (s.openingDate || '') > (existing.openingDate || '')) {
-    mostRecentByTitle[titleBase] = s;
-  }
+// Multi-production lookup (BRO-9158: shared with scrape-show-score-audience.js).
+// Older productions are allowed only with their own distinct URL.
+const newestProductionIndex = buildNewestProductionIndex(showsData.shows, new Date().toISOString().split('T')[0]);
+
+function newestSibling(showId) {
+  const show = showMapById[showId];
+  if (!show) return null; // Unknown show, allow
+  return newestSiblingOf(show, newestProductionIndex);
 }
 
 function isMostRecentProduction(showId) {
-  const show = showMapById[showId];
-  if (!show) return true; // Unknown show, allow
-  const titleBase = show.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*\(.*?\)\s*$/, '').trim();
-  const newest = mostRecentByTitle[titleBase];
-  return !newest || newest.id === showId;
+  return !newestSibling(showId);
 }
 
 /**
@@ -61,11 +56,7 @@ function isMostRecentProduction(showId) {
  * Uses urlData which is progressively updated during the URL merge phase.
  */
 function hasOwnShowScorePage(showId, urlStore) {
-  if (isMostRecentProduction(showId)) return true;
-  const show = showMapById[showId];
-  if (!show) return false;
-  const titleBase = show.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*\(.*?\)\s*$/, '').trim();
-  const newest = mostRecentByTitle[titleBase];
+  const newest = newestSibling(showId);
   if (!newest) return true;
   const myUrl = urlStore[showId];
   const newestUrl = urlStore[newest.id];
@@ -135,10 +126,7 @@ function main() {
     }
     if (!isMostRecentProduction(showId)) {
       // Older production: only cache if URL differs from newest production's
-      const show = showMapById[showId];
-      if (!show) continue;
-      const titleBase = show.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*\(.*?\)\s*$/, '').trim();
-      const newest = mostRecentByTitle[titleBase];
+      const newest = newestSibling(showId);
       const newestUrl = newest ? (urlData.shows[newest.id] || allUrls[newest.id]) : null;
       if (!newestUrl || url === newestUrl) {
         if (url === newestUrl) console.log(`  SKIP URL ${showId}: same as newest production`);
