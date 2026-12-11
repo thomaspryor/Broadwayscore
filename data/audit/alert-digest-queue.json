@@ -300,5 +300,36 @@
     "testId": "tests/unit/outlet-registry-live-data.test.mjs::no census host is an unresolved probable move of a registered outlet",
     "fields": [],
     "queuedAt": "2026-12-11T21:04:29.082Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9220-visual-approval-once",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9220-visual-approval-once",
+    "description": "land.yml did not land land/bro-9220-visual-approval-once: the unit-tests-node gate went red at bb31df2d1f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48876087405",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9220-visual-approval-once"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "bb31df2d1f9208ace37de83a2ec52699a680ec10"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48876087405"
+      }
+    ],
+    "queuedAt": "2026-12-11T21:14:54.513Z"
   }
 ]
