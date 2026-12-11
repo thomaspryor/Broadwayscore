@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T08:11:42.976Z",
+  "generatedAt": "2026-12-11T10:02:23.514Z",
   "windowDays": 45,
   "showsScanned": 284,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 769.1452433333334,
+      "fileAgeHours": 771.0037322222222,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 746.6107433333333,
+      "nonTerminalAgeHours": 748.4553372222222,
       "needsManualRecovery": true
     },
     {
@@ -31,20 +31,16 @@
       "outletId": "telegraph",
       "tier": 1,
       "type": "empty-body",
-      "recoverable": true,
+      "recoverable": false,
       "url": "https://www.telegraph.co.uk/theatre/one-day-the-musical-garrick-theatre-review",
-      "recovery": {
-        "attempted": true,
-        "ok": false,
-        "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 72 cookies for telegraph.co.uk from bundle\n⚠️  Cookie-plain fetch failed: HTTP 404\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
-      },
-      "recoveryCount": 2,
+      "recovery": null,
+      "recoveryCount": 3,
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=one-day-the-musical-west-end-2026 --url=https://www.telegraph.co.uk/theatre/one-day-the-musical-garrick-theatre-review --outlet=telegraph   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-12-11T04:05:36.332Z",
-      "fileAgeHours": 4.101544722222222,
+      "fileAgeHours": 5.946163055555555,
       "gapSeenAt": "2026-12-11T05:37:03.665Z",
-      "nonTerminalAgeHours": 2.577586388888889,
+      "nonTerminalAgeHours": 4.422180277777778,
       "needsManualRecovery": false
     },
     {
@@ -62,9 +58,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 347.9785483333333,
+      "fileAgeHours": 349.82316305555554,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 277.7903375,
+      "nonTerminalAgeHours": 279.6349313888889,
       "needsManualRecovery": true
     },
     {
@@ -82,9 +78,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 738.3909697222222,
+      "fileAgeHours": 740.2355713888888,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 737.2462983333334,
+      "nonTerminalAgeHours": 739.0908922222222,
       "needsManualRecovery": true
     }
   ],
