@@ -39,6 +39,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs.js');
+const { shouldWriteSnapshot } = require('./lib/cv-lifetime-snapshot-mode.js');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard.js');
 const cvWrongProductionUnhandled = require('./lib/opening-night-checks/cv-wrongproduction-unhandled.check.js');
 
@@ -61,6 +62,7 @@ Usage:
   --shows-path=         override shows.json path (default data/shows.json)
   --reviews-path=       override reviews.json path (default data/reviews.json)
   --no-snapshot         skip writing data/audit/cv-wrongproduction-lifetime.json
+  --check-only          alias for --no-snapshot
 
 Exit code: 1 if any unhandled violation is found, 0 otherwise. A full-corpus run
 (no --show) also writes data/audit/cv-wrongproduction-lifetime.json — the dead-man
@@ -193,7 +195,7 @@ function main() {
 
   let newSinceLastRun = currentKeys.size;
   let newViolationKeys = [...currentKeys];
-  if (!showArg && !argv.includes('--no-snapshot')) {
+  if (shouldWriteSnapshot(argv, showArg)) {
     let previousKeys = new Set();
     try {
       const prev = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'));
