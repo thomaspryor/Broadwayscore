@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T01:25:54.364Z",
+  "generatedAt": "2026-12-11T04:56:22.704Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -79,6 +79,16 @@
       "openingDate": "2026-12-08"
     },
     {
+      "id": "mexodus-regional-2026",
+      "title": "Mexodus",
+      "openingDate": "2026-12-10"
+    },
+    {
+      "id": "the-little-mermaid-regional-2026",
+      "title": "The Little Mermaid",
+      "openingDate": "2026-12-10"
+    },
+    {
       "id": "henchmen-regional-2026",
       "title": "Henchmen",
       "openingDate": "2026-12-06"
@@ -95,7 +105,15 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
+      "showId": "penelope-an-epic-new-musical-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
       "showId": "that-tap-dance-show-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
       "reason": "no data/review-texts directory for this show"
     },
     {
@@ -110,12 +128,16 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 403 for https://thefrontrowcenter.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -130,10 +152,19 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1134,
-  "matchedGaps": 1,
+  "itemsScanned": 1136,
+  "matchedGaps": 2,
   "possibleGaps": 4,
   "gaps": [
+    {
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "level": "matched",
+      "outletId": "culturesauce",
+      "url": "https://culturesauce.com/john-legend-imitation-of-life-musical-off-broadway-review/",
+      "headline": "John Legend’s ‘Imitation of Life’ musical stumbles despite Adrienne Warren’s fierce star turn (Off Broadway review)",
+      "publishDate": "2026-12-09"
+    },
     {
       "showId": "the-conversation-off-broadway-2026",
       "title": "The Conversation",

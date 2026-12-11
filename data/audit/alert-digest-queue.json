@@ -310,6 +310,105 @@
     "queuedAt": "2026-12-10T22:55:26.722Z"
   },
   {
+    "conditionKey": "feedback-outcomes:2026-12-11T00:10:35.442842+00:00",
+    "title": "Feedback: 1 submission(s), all handled automatically",
+    "description": "1 message from users came in. All of them are being handled automatically. Nothing needs you.\n\nAin't Too Proud — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"I noticed the audience score for Ain't Too Proud only has 18 audience reviews, which is very low for a fairly recent show. Looks like the show-score is not included for this show, which would add over 1000 more audience reviews. Not sure why the show-score isn't taken into account here, or if there are other shows affected by this bug too? Thanks.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1239",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48679207519",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-11T00:14:16.256Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9161",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9161",
+    "description": "land.yml did not land land/bro-9161: the scripts-lib-tests gate went red at 81e9602b91. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48695181317",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9161"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "81e9602b91e7b0296837941eadfe0a3208232563"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48695181317"
+      }
+    ],
+    "queuedAt": "2026-12-11T02:10:44.431Z"
+  },
+  {
+    "conditionKey": "test-yml:data-validation-red:validate-market-expansion",
+    "title": "Data audit failing: Validate market expansion",
+    "description": "The \"Validate market expansion\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48697672083",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Validate market expansion"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/48697672083)"
+      }
+    ],
+    "queuedAt": "2026-12-11T02:32:43.648Z"
+  },
+  {
+    "conditionKey": "opening-night-placeholder-synopsis-charles-dickens-a-christmas-carol-regional-2026",
+    "title": "Placeholder synopsis on Charles Dickens’ “A Christmas Carol”",
+    "description": "synopsis for charles-dickens-a-christmas-carol-regional-2026 is empty — write a specific 2-3 sentence synopsis from the show's press materials",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-11T02:49:26.280Z"
+  },
+  {
     "conditionKey": "land:land/bro-9117-hook-video",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-9117-hook-video",
     "description": "land.yml did not land land/bro-9117-hook-video: the scripts-lib-tests gate went red at b6dc2418a9. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48701427209",
@@ -477,5 +576,33 @@
       }
     ],
     "queuedAt": "2026-12-11T04:40:05.753Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-11.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-11T04:51:29.100Z"
+  },
+  {
+    "conditionKey": "outlet-ground-truth:cinderella-lyric-hammersmith-off-west-end-2026:https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/",
+    "title": "Missing review from a tracked outlet: cinderella-lyric-hammersmith-off-west-end-2026 — whatsonstage",
+    "description": "whatsonstage lists a review we don't hold (https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/), and automatic ingest did not recover it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-11T04:55:21.263Z"
   }
 ]
