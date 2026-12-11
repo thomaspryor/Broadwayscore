@@ -35,3 +35,58 @@ test('an empty CDX body (archive.org\'s "no captures") is no capture, not an out
     assert.deepEqual(errs, []);
   } finally { globalThis.fetch = real; }
 });
+
+// BRO-9097 (2026-12-11): the nightly's ARCHIVE strategy went 199/201 rate_limited (learned 60s gap, 90s queue cap).
+// A snapshot read or exact index lookup the limiter refuses is asked once through the capped proxy lane.
+const RL = require('./archive-rate-limiter.js');
+const SNAP = 'https://web.archive.org/web/20230325103818id_/https://www.newyorker.com/goings-on-about-town/theatre/sticks-bones';
+const CDXQ = 'https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fexample.com%2Fa&output=json&fl=timestamp&filter=statuscode:200&collapse=digest&limit=4';
+
+test('snapshotProxyApplies: only Wayback snapshot reads, own cap, off under test unless the cap is set', () => {
+  const env = { ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP: '10' };
+  assert.equal(RL.snapshotProxyApplies(SNAP, { env }), true);
+  assert.equal(RL.snapshotProxyApplies('https://web.archive.org/web/20230325103818/https://x.com/a', { env }), true);
+  assert.equal(RL.snapshotProxyApplies(CDXQ, { env }), false, 'an index query is the exact-lookup lane, not this one');
+  assert.equal(RL.snapshotProxyApplies('https://example.com/web/20230325103818id_/x', { env }), false);
+  assert.equal(RL.snapshotProxyApplies(SNAP, { env: { ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP: '0' } }), false);
+  assert.equal(RL.snapshotProxyApplies(SNAP, { env: { NODE_TEST_CONTEXT: '1' } }), false);
+  assert.equal(RL.proxyDailyCap({}, RL.WAYBACK_SNAPSHOT_LANE), RL.SNAPSHOT_PROXY_DAILY_CAP_DEFAULT);
+});
+
+async function withRefusingArchive(fn) {
+  const os = await import('node:os'); const fs = await import('node:fs'); const path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'faf-proxy-'));
+  const saved = { ...process.env }; const real = globalThis.fetch;
+  Object.assign(process.env, { ARCHIVE_RATE_DIR: dir, ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP: '5', ARCHIVE_PROXY_DAILY_CAP: '5', ARCHIVE_RATE_WAYBACK_GAP_MS: '0', ARCHIVE_RATE_BACKOFF_BASE_MS: '1', ARCHIVE_RATE_BACKOFF_MAX_MS: '1' });
+  globalThis.fetch = async () => new Response('Too Many Requests', { status: 429 });
+  // every test injects fetchViaProxy: a unit test never pays a live proxy call
+  try { return await fn(dir); } finally { globalThis.fetch = real; for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k]; Object.assign(process.env, saved); }
+}
+
+test('a refused snapshot read is answered through the snapshot proxy lane (own cap file)', async () => {
+  await withRefusingArchive(async (dir) => {
+    const asked = [];
+    const r = await FAF.archiveFetch(SNAP, { fetchViaProxy: async (u, o) => { asked.push([u, o.fallbackFrom]); return { content: '<html>Sticks and Bones review</html>', status: 200 }; } });
+    assert.equal(r.status, 200);
+    assert.match(await r.text(), /Sticks and Bones/);
+    assert.deepEqual(asked, [[SNAP, 'wayback-snapshot-proxy']]);
+    const fs = await import('node:fs');
+    assert.equal(JSON.parse(fs.readFileSync(`${dir}/${RL.WAYBACK_SNAPSHOT_LANE}.proxy.json`, 'utf8')).used, 1);
+  });
+});
+
+test('a proxy miss keeps the ORIGINAL rate_limited error (non-evidence), marked proxyTried', async () => {
+  await withRefusingArchive(async () => {
+    await assert.rejects(FAF.archiveFetch(SNAP, { fetchViaProxy: async () => null }), (e) => e.rateLimited === true && e.proxyTried === true && /rate_limited/.test(e.message));
+  });
+});
+
+test('an exact index lookup relayed with IA\'s upstream_error auth envelope is archive_auth_required, never rows', async () => {
+  await withRefusingArchive(async () => {
+    const env = '{"code":"upstream_error","message":"status_code=403"}';
+    await assert.rejects(FAF.archiveFetch(CDXQ, { fetchViaProxy: async () => ({ content: env, status: 200 }) }), (e) => e.authRequired === true);
+    const r = await FAF.archiveFetch(CDXQ, { fetchViaProxy: async () => ({ content: '[["timestamp"],["20230325103818"]]', status: 200 }) });
+    assert.deepEqual(JSON.parse(await r.text()), [['timestamp'], ['20230325103818']]);
+  });
+});
+

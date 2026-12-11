@@ -203,6 +203,9 @@ function main() {
     BD_REQ_BUDGET: process.env.BD_REQ_BUDGET || '25',
     SERP_QUERY_BUDGET: process.env.SERP_QUERY_BUDGET || '60',
     TIME_BUDGET_MIN: process.env.TIME_BUDGET_MIN || '90',
+    // BRO-9097: the driver's SB budget (scraper.js default 250/process, hit on Dec 10) also carries the capped Wayback
+    // proxy lanes (exact lookups + ARCHIVE snapshot reads); each lane keeps its own daily cap.
+    SB_CREDIT_BUDGET: process.env.SB_CREDIT_BUDGET || '2000',
   };
   const budget = parseInt(env.TIME_BUDGET_MIN, 10) || 90;
   const dryFlag = DRY ? ['--dry-run'] : [];

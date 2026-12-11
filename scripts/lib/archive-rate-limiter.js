@@ -261,11 +261,16 @@ const PROXY_DAILY_CAP_DEFAULT = 1500;
 // data.commoncrawl.org answers S3 "SlowDown" 503 to nearly every read, while the same index query through ScrapingBee
 // answers (collinfo 200, "No Captures" 404). Common Crawl index queries get their own lane and cap (CC_PROXY_DAILY_CAP).
 const CC_PROXY_DAILY_CAP_DEFAULT = 3000;
+// BRO-9097: Wayback snapshot reads (the ARCHIVE strategy: 1 listing + up to 4 snapshot reads a review) get their own lane
+// key and cap (ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP), so they never use up the exact-lookup lane the URL_FIND sweep relies on.
+const WAYBACK_SNAPSHOT_LANE = 'web.archive.org-snapshot';
+const SNAPSHOT_PROXY_DAILY_CAP_DEFAULT = 1500;
 /** The proxy lane's daily request cap for a host (ARCHIVE_PROXY_DAILY_CAP for Wayback, CC_PROXY_DAILY_CAP for the CC index; 0 = off). Pure. */
 function proxyDailyCap(env = process.env, host = WAYBACK) {
   const isCc = host === CC_INDEX;
-  const raw = isCc ? env.CC_PROXY_DAILY_CAP : env.ARCHIVE_PROXY_DAILY_CAP;
-  const def = isCc ? CC_PROXY_DAILY_CAP_DEFAULT : PROXY_DAILY_CAP_DEFAULT;
+  const isSnap = host === WAYBACK_SNAPSHOT_LANE;
+  const raw = isCc ? env.CC_PROXY_DAILY_CAP : isSnap ? env.ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP : env.ARCHIVE_PROXY_DAILY_CAP;
+  const def = isCc ? CC_PROXY_DAILY_CAP_DEFAULT : isSnap ? SNAPSHOT_PROXY_DAILY_CAP_DEFAULT : PROXY_DAILY_CAP_DEFAULT;
   const n0 = Number(raw);
   return raw !== undefined && raw !== '' && Number.isFinite(n0) && n0 >= 0 ? Math.floor(n0) : def;
 }
@@ -282,6 +287,16 @@ function proxyLaneApplies(url, { priority = 'high', env = process.env } = {}) {
   if (governedHost(url) !== WAYBACK) return false;
   const u = String(url);
   return /\/cdx\/search\/cdx|\/wayback\/available/.test(u) && !/[?&]matchType=prefix(?:&|$)/.test(u);
+}
+// BRO-9097 (2026-12-11): the nightly's ARCHIVE strategy reads Wayback snapshots (web/<ts>[id_]/<url>) through the shared
+// limiter too; after a few 429s its learned gap sits at 60s and every read queued past 90s (199/201 rate_limited on the
+// Dec 11 nightly). A snapshot read the limiter refuses takes the same capped proxy lane as an exact index lookup.
+/** True when a Wayback snapshot read may go through the proxy lane (lane on; under node --test only when the test sets the cap). Pure. */
+function snapshotProxyApplies(url, { env = process.env } = {}) {
+  if (env.NODE_TEST_CONTEXT && (env.ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP === undefined || env.ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP === '')) return false;
+  if (proxyDailyCap(env, WAYBACK_SNAPSHOT_LANE) <= 0) return false;
+  let u; try { u = new URL(String(url)); } catch { return false; }
+  return u.hostname.toLowerCase() === WAYBACK && /^\/web\/\d{14}(?:[a-z]{2}_)?\/\S/.test(u.pathname + u.search);
 }
 /** Take one request from the lane's shared daily budget (<dir>/<host>.proxy.json {day, used}). Resolves {ok, used, cap}. */
 async function takeProxyBudget(host, { now = Date.now, dir = stateDir(), env = process.env } = {}) {
@@ -328,7 +343,7 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
   const timedOut = new Promise((resolve) => { timer = setTimeout(() => resolve({ timedOut: true }), timeoutMs); });
   let got;
   try {
-    got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: isCc ? 'cc-index-proxy' : 'wayback-index-proxy', ...(isCc ? { transparentStatus: true } : {}), onSkip: (w) => { skipped = w; } }), timedOut]);
+    got = await Promise.race([fetchViaProxy(url, { renderJs: false, fallbackFrom: isCc ? 'cc-index-proxy' : host === WAYBACK_SNAPSHOT_LANE ? 'wayback-snapshot-proxy' : 'wayback-index-proxy', ...(isCc ? { transparentStatus: true } : {}), onSkip: (w) => { skipped = w; } }), timedOut]);
   } catch (e) { got = null; } finally { clearTimeout(timer); }
   if (skipped) { await releaseProxyBudget(host, { now, dir }).catch(() => {}); throw fail(`proxy skipped (${skipped})`); }
   if (got && got.timedOut) throw charged(`proxy slower than ${Math.round(timeoutMs / 1000)}s`);
@@ -343,4 +358,4 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
   return got.content;
 }
 
-module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, CC_PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, ccProxyApplies, takeProxyBudget, releaseProxyBudget, PROXY_MIN_MS, proxyIndexFetch };
+module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, CC_PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, ccProxyApplies, snapshotProxyApplies, WAYBACK_SNAPSHOT_LANE, SNAPSHOT_PROXY_DAILY_CAP_DEFAULT, takeProxyBudget, releaseProxyBudget, PROXY_MIN_MS, proxyIndexFetch };
