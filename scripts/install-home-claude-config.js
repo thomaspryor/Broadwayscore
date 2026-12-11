@@ -195,8 +195,9 @@ function mergeThreadHooks(text, threadHooks, remove = false) {
   return { settings: next };
 }
 
+// null only when the file is absent; any other read error throws, so the file is left alone.
 function readText(p) {
-  try { return fs.readFileSync(p, 'utf8'); } catch { return null; }
+  try { return fs.readFileSync(p, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
 }
 
 // Install (or remove) the thread hooks. Never throws: the /home/user install's result stands alone.
@@ -210,13 +211,16 @@ function syncThreadHooks(target, { check = false, remove = false } = {}) {
     const threadHooks = buildThreadHooks(repoSettings, target);
     const text = readText(p);
     const r = mergeThreadHooks(text, threadHooks, remove);
-    if (r.skip) return [check ? `DRIFT: ${p} ${r.skip}` : `WARN: ${p} ${r.skip}`];
+    // A file we must not touch is a warning, never drift: re-installing cannot fix it, and the
+    // session-start repair would otherwise blame /home/user on every start.
+    if (r.skip) { console.error(`[home-claude-config] WARN: ${p} ${r.skip}; thread hooks not installed`); return []; }
     const next = JSON.stringify(r.settings, null, 2) + '\n';
-    if (check) return next === text ? [] : [`DRIFT: ${p} thread hooks missing or out of date`];
+    // Compare content, not bytes: the setup script's python rewrites the file in its own format.
+    if (check) return text !== null && JSON.stringify(JSON.parse(text)) === JSON.stringify(r.settings) ? [] : [`DRIFT: ${p} thread hooks missing or out of date`];
     if (next === text || (text === null && remove)) return [];
     JSON.parse(next); // never write what will not parse back
     fs.mkdirSync(path.dirname(p), { recursive: true });
-    if (readText(p) !== text) return [`WARN: ${p} changed while merging; run again`];
+    if (readText(p) !== text) return [`WARN: ${p} changed while merging; thread hooks not installed, run again`];
     const tmp = `${p}.tmp-${process.pid}`;
     fs.writeFileSync(tmp, next);
     fs.renameSync(tmp, p);

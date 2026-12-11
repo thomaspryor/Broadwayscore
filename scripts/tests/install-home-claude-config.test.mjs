@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
 
 const require = createRequire(import.meta.url);
+// Results must not depend on the session running the tests: a project thread sets this (BRO-9168).
+delete process.env.CLAUDE_CODE_ENTRYPOINT;
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const INSTALLER = path.join(REPO_ROOT, 'scripts', 'install-home-claude-config.js');
 const { buildSettings, MARK_KEY } = require(INSTALLER);
@@ -507,6 +509,8 @@ test('thread hooks merge into user settings, keep the rest, are idempotent and u
   assert.equal(go().status, 0);
   assert.equal(fs.readFileSync(p, 'utf8'), once, 're-run writes nothing new');
   assert.equal(go(['--check']).status, 0);
+  fs.writeFileSync(p, JSON.stringify(JSON.parse(once)));  // the setup python's own formatting
+  assert.equal(go(['--check']).status, 0, 'reformatting alone is not drift');
   assert.equal(go(['--uninstall']).status, 0);
   assert.deepEqual(JSON.parse(fs.readFileSync(p, 'utf8')), orig);
   assert.equal(go(['--check']).status, 1, '--check reports the missing thread hooks');
@@ -517,8 +521,9 @@ test('a corrupt or odd-shaped user settings file is left byte-identical', { skip
     const { p, go } = threadFixture(`thread-bad-${i}`, bad);
     const r = go();
     assert.equal(r.status, 0, 'the /home/user install still succeeds');
-    assert.match(r.stdout, /left alone/);
+    assert.match(r.stderr, /left alone/);
     assert.equal(fs.readFileSync(p, 'utf8'), bad);
+    assert.equal(go(['--check']).status, 0, 'an untouchable user file is a warning, not drift (no false BRO-5221 alarm)');
   }
 });
 
@@ -541,6 +546,11 @@ test('a generated thread hook runs only in a project thread', { skip: process.pl
     env: { ...process.env, HOME: fakeHome, CLAUDE_PROJECT_DIR: '', CLAUDE_CODE_ENTRYPOINT: ep } });
   assert.equal(runAs('remote_projects').status, 2, 'blocks a direct Resend broadcast send in a thread');
   assert.equal(runAs('remote').status, 0, 'ordinary sessions: no-op (project settings already run it)');
+  // Working inside the checkout, whose .claude/settings.json wires the hook: the runner must not
+  // assume project settings ran it, because a thread loads none (BRO-9168 review finding).
+  const inRepo = spawnSyncStdinFile('bash', ['-c', h.command], { cwd: REPO_ROOT, input: payload.replace(JSON.stringify(target), JSON.stringify(REPO_ROOT)), encoding: 'utf8', timeout: 30000,
+    env: { ...process.env, HOME: fakeHome, CLAUDE_PROJECT_DIR: REPO_ROOT, CLAUDE_CODE_ENTRYPOINT: 'remote_projects' } });
+  assert.equal(inRepo.status, 2, 'still blocks with the session dir inside the checkout');
 });
 
 test('mergeThreadHooks drops a stale thread hook from a mixed group and keeps its neighbour', () => {
