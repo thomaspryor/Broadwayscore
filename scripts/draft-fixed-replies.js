@@ -1,15 +1,25 @@
 #!/usr/bin/env node
 /**
- * Send the owner ONE "it's fixed" draft reply per feedback bug that was closed
- * as completed (BRO-7693). The owner sends it by hand; nothing goes to a reader.
+ * Send the owner ONE "it's fixed" follow-up per feedback bug that was closed
+ * as completed (BRO-7693, BRO-9164). The owner sends the reader reply by hand;
+ * nothing goes to a reader.
+ *
+ * BRO-9164 (feedback #1239): the follow-up is a reply in the report's own
+ * owner thread ("Fixed and live"), quotes the closing note, and puts the
+ * reader reply, written from that note, in the owner's Gmail Drafts
+ * (scripts/lib/gmail-draft.js, drafts only, never send). Before, the reply
+ * was a separate Resend email and needs-manual-review reports got nothing,
+ * which is how #1239 was fixed in silence.
  *
  * Picks GitHub issues labelled bug-diagnosis, closed as completed on or after
  * LAUNCH_CUTOFF by anyone (auto-fix, approved fix, or by hand), without the
  * reply-drafted label. After the draft is emailed the
  * issue gets reply-drafted, which is the only dedupe state (no ledger).
  *
- * Usage: node scripts/draft-fixed-replies.js [--dry-run] [--cutoff=YYYY-MM-DD]
+ * Usage: node scripts/draft-fixed-replies.js [--dry-run] [--cutoff=YYYY-MM-DD] [--issue=N]
  * Env:   GH_TOKEN, RESEND_API_KEY, OWNER_EMAIL; core data checked out (reader store)
+ *        optional: GMAIL_CLIENT_ID/_SECRET/_REFRESH_TOKEN (draft in Gmail; else a mailto
+ *        button), ANTHROPIC_API_KEY (reply explains the fix; else stock wording)
  */
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
@@ -18,9 +28,10 @@ const https = require('https');
 const { loadIssueDiagnosis } = require('./lib/feedback-submitter-store.js');
 const { readerFromDiagnosis } = require('./lib/owner-fix-email.js');
 const { maskEmail } = require('./lib/pii-scan.js');
-const {
-  sendReplyOrDraft, makeResendTransport, markReplyDrafted, DRAFTED_LABEL,
-} = require('./lib/feedback-reply-drafts.js');
+const { markReplyDrafted, DRAFTED_LABEL } = require('./lib/feedback-reply-drafts.js');
+const { sendOwnerThreadEmail, threadSubject } = require('./lib/owner-email-thread.js');
+const { createGmailDraft } = require('./lib/gmail-draft.js');
+const FF = require('./lib/fixed-followup.js');
 
 const REPO = process.env.GITHUB_REPO || 'thomaspryor/Broadwayscore';
 const BASE = 'https://broadwayscorecard.com';
@@ -43,11 +54,18 @@ function ghGet(apiPath, token) {
 }
 
 /** Issues that still need a draft. Pure, so the test can pin the selection rules. */
-const SKIP_LABELS = new Set(['feedback-digest', 'auto-dispatched', 'duplicate', 'wontfix', 'invalid', 'not-a-bug', 'needs-manual-review']);
+const SKIP_LABELS = new Set(['feedback-digest', 'auto-dispatched', 'duplicate', 'wontfix', 'invalid', 'not-a-bug']);
 const GRACE_MIN = 30; // auto-fix emails its own draft right after closing; do not race it
+// BRO-9164: needs-manual-review reports used to be skipped outright, so a
+// report a session fixed by hand (#1239) never got a follow-up. They are now
+// included, from this date only, so turning it on does not flood the owner with
+// old closes (backfill: --cutoff=YYYY-MM-DD --include-old-reviewed).
+const NEEDS_REVIEW_FROM = '2026-12-10';
 
-function selectIssuesNeedingDraft(issues, cutoffIso, now = Date.now()) {
+function selectIssuesNeedingDraft(issues, cutoffIso, now = Date.now(), { includeOldReviewed = false } = {}) {
   const cutoff = Date.parse(cutoffIso);
+  const reviewedFrom = includeOldReviewed ? cutoff : Math.max(cutoff, Date.parse(`${NEEDS_REVIEW_FROM}T00:00:00Z`));
+  const has = (i, name) => (i.labels || []).some((l) => (l.name || l) === name);
   return (issues || []).filter((i) =>
     i && !i.pull_request
     && i.state === 'closed'
@@ -60,7 +78,8 @@ function selectIssuesNeedingDraft(issues, cutoffIso, now = Date.now()) {
     // duplicates are not "pushed a fix" stories: content requests have their
     // own reviews-added draft (verify-feedback-requests-live.js).
     && !(i.labels || []).some((l) => SKIP_LABELS.has(l.name || l))
-    && !(i.labels || []).some((l) => (l.name || l) === DRAFTED_LABEL));
+    && !(i.labels || []).some((l) => (l.name || l) === DRAFTED_LABEL)
+    && (!has(i, 'needs-manual-review') || Date.parse(i.closed_at) >= reviewedFrom));
 }
 
 /** Live page link only when the reader's show matches exactly one catalog entry. */
@@ -71,15 +90,54 @@ function showLinkFor(showTitle, shows) {
   return hits.length === 1 ? `${BASE}/show/${hits[0].slug || hits[0].id}` : null;
 }
 
+function unlabel(n, token) {
+  return new Promise((resolve) => {
+    const req = https.request(`https://api.github.com/repos/${REPO}/issues/${n}/labels/${DRAFTED_LABEL}`, {
+      method: 'DELETE', timeout: 30000,
+      headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'broadwayscorecard-reply-drafts', Accept: 'application/vnd.github+json' },
+    }, (r) => { r.resume(); r.on('end', () => resolve(r.statusCode < 300)); });
+    req.on('timeout', () => req.destroy());
+    req.on('error', () => resolve(false));
+    req.end();
+  });
+}
+
+function ghComments(n, token) {
+  return ghGet(`/repos/${REPO}/issues/${n}/comments?per_page=100`, token);
+}
+
+/** true live, false not yet, null could not tell (no commit, or check unsure). */
+function checkLive(sha) {
+  if (!sha) return null;
+  const { spawnSync } = require('child_process');
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'check-prod-deploy.js'), sha], { encoding: 'utf8', timeout: 180000 });
+  if (r.status === 0) return true;
+  if (r.status === 1) return false;
+  return null;
+}
+
+function makeComplete() {
+  if (!process.env.ANTHROPIC_API_KEY) return null;
+  const Anthropic = require('@anthropic-ai/sdk');
+  const { CLAUDE_SONNET } = require('./lib/models');
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  return async (prompt) => {
+    const msg = await client.messages.create({ model: CLAUDE_SONNET, max_tokens: 400, messages: [{ role: 'user', content: prompt }] });
+    return (msg.content || []).map((b) => b.text || '').join('').trim();
+  };
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
+  const includeOldReviewed = args.includes('--include-old-reviewed');
   const cutoffArg = (args.find((a) => a.startsWith('--cutoff=')) || '').slice(9);
+  const onlyIssue = parseInt((args.find((a) => a.startsWith('--issue=')) || '').slice(8), 10) || null;
   const cutoff = cutoffArg || LAUNCH_CUTOFF;
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
   if (!token) { console.log('No GH_TOKEN, nothing to do'); return; }
-  const resendKey = process.env.RESEND_API_KEY;
-  if (!dryRun && !resendKey) { console.log('No RESEND_API_KEY, nothing to do'); return; }
+  if (!dryRun && !process.env.RESEND_API_KEY) { console.log('No RESEND_API_KEY, nothing to do'); return; }
+  if (!dryRun && !process.env.OWNER_EMAIL) { console.log('No OWNER_EMAIL, nothing to do'); return; }
 
   let shows = [];
   try {
@@ -88,41 +146,59 @@ async function main() {
   } catch { /* no catalog: drafts go without a link */ }
 
   const issues = await ghGet(`/repos/${REPO}/issues?labels=bug-diagnosis&state=closed&since=${cutoff}T00:00:00Z&per_page=100&sort=updated`, token);
-  const todo = selectIssuesNeedingDraft(issues, `${cutoff}T00:00:00Z`);
-  console.log(`${todo.length} closed-as-completed bug(s) since ${cutoff} need a draft`);
-
-  const transport = dryRun
-    ? async (p) => console.log(`[dry-run] would email ${p.to.map(maskEmail).join(', ')}\nSubject: ${p.subject}`)
-    : makeResendTransport(resendKey);
+  const todo = selectIssuesNeedingDraft(issues, `${cutoff}T00:00:00Z`, Date.now(), { includeOldReviewed })
+    .filter((i) => !onlyIssue || i.number === onlyIssue);
+  console.log(`${todo.length} closed-as-completed bug(s) since ${cutoff} need a follow-up`);
+  const complete = makeComplete();
 
   let drafted = 0;
   for (const issue of todo) {
-    const diag = loadIssueDiagnosis(issue.body || '');
-    const reader = diag ? readerFromDiagnosis(diag) : null;
-    if (!reader || !reader.email) { console.log(`  #${issue.number}: no reader email on file, skipping`); continue; }
     try {
-      const res = await sendReplyOrDraft({
-        kind: 'bug-fixed',
-        type: 'fixed',
-        reader,
-        originalMessage: reader.message,
-        url: showLinkFor(reader.show, shows),
-        // Hard rule: this script only ever drafts to the owner, whatever the env says.
-        env: { ...process.env, FEEDBACK_AUTO_REPLY_KINDS: '' },
-        transport,
-      });
-      if (!res.sent) { console.log(`  #${issue.number}: no draft (${res.reason})`); continue; }
-      drafted++;
-      console.log(`  #${issue.number}: draft emailed to owner for ${maskEmail(reader.email)}`);
-      if (!dryRun && !(await markReplyDrafted(issue.number, { token, repo: REPO }))) {
-        console.log(`  WARN: #${issue.number} could not be labelled ${DRAFTED_LABEL}`);
+      const diag = loadIssueDiagnosis(issue.body || '');
+      const reader = diag ? readerFromDiagnosis(diag) : { name: null, email: null, show: null, message: null };
+      const fixNote = FF.fixNoteFromComments(await ghComments(issue.number, token), issue.closed_at);
+      const sha = FF.landedShaFromNote(fixNote);
+      const live = checkLive(sha);
+      if (!FF.shouldSendNow({ live, sha, closedAt: issue.closed_at })) {
+        console.log(`  #${issue.number}: fix ${sha} not live yet, will retry next run`);
+        continue;
       }
+      const url = live === false ? null : showLinkFor(reader.show, shows);
+      const reply = await FF.buildReaderReply({ reader, fixNote, url, complete });
+      // Claim first: the label is the only dedupe state, so a label that
+      // cannot be set must stop this run from emailing (else every cycle repeats).
+      if (!dryRun && !(await markReplyDrafted(issue.number, { token, repo: REPO }))) {
+        console.log(`  WARN: #${issue.number} could not be labelled ${DRAFTED_LABEL}; skipping so it is not sent twice`);
+        continue;
+      }
+      let draft = { ok: false, reason: 'no-reader-email' };
+      if (reader.email) {
+        draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: reader.email, subject: reply.subject, text: reply.text });
+      }
+      const mail = FF.buildFixedFollowupEmail({ issueNumber: issue.number, reader, fixNote, live, sha, reply, draft });
+      const subject = threadSubject({ show: reader.show, issueNumber: issue.number });
+      if (dryRun) {
+        console.log(`[dry-run] #${issue.number}: ${mail.status}; live=${live}; sha=${sha || '-'}; reader=${reader.email ? maskEmail(reader.email) : 'none'}; explained=${reply.explained}\nSubject: ${subject}\n${reply.text}\n`);
+        continue;
+      }
+      let res;
+      try {
+        res = await sendOwnerThreadEmail({ issueNumber: issue.number, subject, html: mail.html, text: mail.text });
+      } catch (err) { res = { sent: false, reason: err.message }; }
+      if (!res.sent) {
+        // Release the claim so the next run retries. The Gmail draft is found, not duplicated.
+        await unlabel(issue.number, token);
+        console.log(`  #${issue.number}: no email (${res.reason}); will retry next run`);
+        continue;
+      }
+      drafted++;
+      console.log(`  #${issue.number}: ${mail.status} email sent; gmail draft ${draft.ok ? (draft.existing ? 'already there' : 'created') : `not created (${draft.reason})`}${reader.email ? ` for ${maskEmail(reader.email)}` : ''}`);
     } catch (err) {
-      console.log(`  #${issue.number}: draft failed (${err.message}); will retry next run`);
+      console.log(`  #${issue.number}: follow-up failed (${err.message}); will retry next run`);
     }
   }
-  console.log(`Drafted ${drafted} reply(ies)`);
+  console.log(`Sent ${drafted} follow-up(s)`);
 }
 
-module.exports = { GRACE_MIN, SKIP_LABELS, selectIssuesNeedingDraft, showLinkFor, LAUNCH_CUTOFF };
+module.exports = { GRACE_MIN, SKIP_LABELS, NEEDS_REVIEW_FROM, selectIssuesNeedingDraft, showLinkFor, LAUNCH_CUTOFF };
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });

@@ -552,16 +552,26 @@ jobs:
         run: node scripts/card-parked-feedback.js
 
       # BRO-7693: for each feedback bug closed as completed (launch cutoff in
-      # the script), email the owner ONE "it's fixed" draft reply to send by
+      # the script), email the owner ONE "it's fixed" follow-up to send by
       # hand. Nothing goes to the reader. The reply-drafted label is the only
       # dedupe state, so a failed run simply retries next cycle.
-      - name: Email owner draft "it's fixed" replies
+      # BRO-9164: the follow-up replies in the report's owner thread, waits
+      # for the landed commit to be live, and puts the reader reply (written
+      # from the closing note) in the owner's Gmail Drafts. Drafts only: the
+      # helper has no send path. Without the Gmail grant it falls back to a
+      # mailto button; without the Anthropic key, to the stock wording.
+      - name: Email owner "it's fixed" follow-ups (+ Gmail draft replies)
         if: always()
         continue-on-error: true
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }} # check-prod-deploy.js: is the landed fix live?
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
         run: node scripts/draft-fixed-replies.js
 
       # Both notification steps above call routeAlert() (via
