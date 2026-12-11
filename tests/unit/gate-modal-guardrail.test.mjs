@@ -111,7 +111,6 @@ test('the event writer stamps the fire-time count on normal and recapture openin
     assert.match(props, /minPageViewsForPassiveGate:\s*emailCaptureConfig\.minPageViewsForPassiveGate/);
   }
   assert.match(context, /analyticsProps=\{gateFireMeta\}/);
-  for (const method of ['track', 'captureEvent']) {
-    assert.match(modal, new RegExp(`${method}\\('gate_modal_shown', \\{[^}]*\\.\\.\\.analyticsProps`));
-  }
+  // PostHog is the only sink since BRO-8705 removed Vercel Web Analytics.
+  assert.match(modal, /captureEvent\('gate_modal_shown', \{[^}]*\.\.\.analyticsProps/);
 });
