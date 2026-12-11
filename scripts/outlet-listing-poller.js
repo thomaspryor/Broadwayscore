@@ -227,7 +227,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-9178: columbiaspectator has no feed (site RSS has no arts items; probed 2026-12-11) and was SERP-only, so
   // the opening-window runs skipped it and The Fantasticks, Much Ado and To the Playground were found days later.
   // The arts section is SSR (plain fetch 200); review slugs start with "review-".
-  columbiaspectator: { strategy: 'listing-html', url: 'https://www.columbiaspectator.com/arts-and-culture/', urlFilter: /\/arts-and-culture\/\d{4}\/\d{2}\/\d{2}\/review-/, usePlainFetch: true },
+  columbiaspectator: { strategy: 'listing-html', url: 'https://www.columbiaspectator.com/arts-and-culture/', urlFilter: /\/arts-and-culture\/\d{4}\/\d{2}\/\d{2}\/review-/, usePlainFetch: true, perShowSerp: true },
   // thestage: SSR listing page; 18 reviews per page, BD fetches directly
   // urlFilter keeps /reviews/<slug> paths; drops /review-round-ups/ multi-show roundup pages
   thestage:          { strategy: 'listing-html', url: 'https://www.thestage.co.uk/reviews', urlFilter: /\/reviews\/[^/]+/ },
@@ -263,7 +263,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // /news/feed/ is a WordPress RSS feed with reviews mixed in; urlFilter keeps -review_NNN slugs.
   whatsonstage:      { strategy: 'rss', url: 'https://www.whatsonstage.com/news/feed/', urlFilter: /-review_\d+/ },
   // ArtsDesk: SSR theatre listing; review URLs contain "-review-" in path after the show/venue slug
-  artsdesk:          { strategy: 'listing-html', url: 'https://theartsdesk.com/theatre', urlFilter: /\/theatre\/[^/]+-review-/, usePlainFetch: true },
+  artsdesk:          { strategy: 'listing-html', url: 'https://theartsdesk.com/theatre', urlFilter: /\/theatre\/[^/]+-review-/, usePlainFetch: true, perShowSerp: true },
   // British Theatre Guide: /reviews/ serves an Atom feed to non-browser User-Agents — use RSS strategy
   'british-theatre': { strategy: 'rss', url: 'https://www.britishtheatreguide.info/reviews/' },
 
