@@ -135,7 +135,12 @@ const REJECTED_URL_CACHE_MAX = 1000;
 // london-theatre was listed here as "dedicated scraper" but none exists (BRO-7470):
 // Ceilidh, Julius Caesar and Dogstar were all missed by the first pass and only
 // found later by audit-aggregator-gap. It is polled via its /reviews listing below.
-const SKIP_OUTLETS = new Set(['broadwayworld', 'london-box-office', 'loureviews']);
+// london-box-office was listed here too, but its dedicated scraper (scrape-london-box-office-roundups.js) only
+// runs on the 05:00/17:00 heavy ticks and the WE poller only in the press-night windows. LBO's own byline review
+// goes up midday the day after press night (09:47, 12:38, 12:42 UTC on The Afronauts, Adriana Mater, Monument),
+// in neither, so the hourly audit-aggregator-gap sweep found all three (BRO-9179). It is polled via its news
+// sitemap below (free direct fetch, so the --max-paid 0 hourly window tick reads it).
+const SKIP_OUTLETS = new Set(['broadwayworld', 'loureviews']);
 
 // Per-outlet fetch strategies. Each entry declares a strategy + required URL/config.
 // Outlets not listed here fall back to SERP. All strategy fetches are wrapped in
@@ -149,6 +154,8 @@ const SKIP_OUTLETS = new Set(['broadwayworld', 'london-box-office', 'loureviews'
 //   gh workflow run outlet-listing-poller.yml -f lookback_days=365
 // Theater Scene review paths: .net /plays|musicals/..., .com /reviews/<slug>/ (BRO-7435). Exported for the class guard.
 const THEATER_SCENE_URL_FILTER = /\/(plays|musicals|reviews)\//;
+// BRO-9179: LBO individual review URLs, never round-ups (exported for the class guard).
+const LBO_INDIVIDUAL_REVIEW_URL_FILTER = /londonboxoffice\.co\.uk\/news\/post\/(?!review-round-?up)(?:review-[^/?#]+|[^/?#]+-review)\/?$/i;
 
 // Squarespace feeds cap at 20 posts; ?page=N walks back (BRO-8828). Use for any busy Squarespace review feed.
 const squarespaceDeepPages = (feedUrl, pages = [2, 3, 4]) => pages.map(n => ({ url: `${feedUrl}${feedUrl.includes('?') ? '&' : '?'}page=${n}`, noPaid: true }));
@@ -217,6 +224,10 @@ const OUTLET_STRATEGY_CONFIG = {
   //   theater-review-*   (most reviews — explicit theater-review slug prefix)
   //   *-reviewed.*       (multi-show reviews: "The Receptionist and The Fever Reviewed")
   //   broadway*review*   (reviews with "broadway" in slug like "becky-shaw-broadway-play-review")
+  // BRO-9179: LBO's news sitemap lists every article with a lastmod (~5k URLs, ~1MB). Only individual byline
+  // reviews are taken ("<show>-<venue>-review" or "review-<show>-<venue>"); review-round-up pages quote other
+  // outlets and stay with scrape-london-box-office-roundups.js. Exported for the class guard.
+  'london-box-office': { strategy: 'sitemap', urlTemplate: () => 'https://www.londonboxoffice.co.uk/news-sitemap.xml', urlFilter: LBO_INDIVIDUAL_REVIEW_URL_FILTER },
   vulture:             { strategy: 'sitemap', urlTemplate: year => `https://www.vulture.com/sitemaps/sitemap-${year}.xml`, urlFilter: /theater-review|-reviewed\.|broadway[^/]*review/i },
 
   // Listing-page HTML strategies (known-good review index URLs)
@@ -1796,7 +1807,7 @@ if (require.main === module) {
 module.exports = {
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
