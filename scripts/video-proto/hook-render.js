@@ -13,6 +13,7 @@ const { slim, audienceGradeOf, art } = require('./showdata.js');
 const { synth } = require('./audio.js');
 const SZ = require('./safe-zones.js');
 const { W } = require('./voscript.js');
+const { foldDiacritics } = require('../lib/title-match.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TEMPO = 1.06, TAIL = 1.8, FPS = 30;
@@ -27,7 +28,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const fold = s => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
 
 /** Lowercase letters and digits only; a number becomes its spoken words ("87" -> "eightyseven"). */
-const key = t => { const s = String(t).toLowerCase().replace(/[’']/g, ''); const d = s.replace(/[^a-z0-9]/g, ''); return /^\d{1,3}$/.test(d) && +d <= 100 ? W(+d).replace(/[^a-z]/g, '') : d; };
+const key = t => { const s = foldDiacritics(String(t)).toLowerCase().replace(/[’']/g, ''); const d = s.replace(/[^a-z0-9]/g, ''); return /^\d{1,3}$/.test(d) && +d <= 100 ? W(+d).replace(/[^a-z]/g, '') : d; };
 
 /**
  * Times for each word of the script, from the transcription of the voice. The script keeps its own spelling and

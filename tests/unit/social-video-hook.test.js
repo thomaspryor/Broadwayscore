@@ -207,3 +207,8 @@ test('alignWords keeps aligning after a garbled stretch the transcript got wrong
   assert.equal(w.find(x => x.w === 'audiences').a, 4.2);
   assert.equal(w.find(x => x.w === 'Would').a, 6.0);
 });
+
+test('alignWords matches an accented script word to the plain word the transcript heard', () => {
+  const w = HR.alignWords('Les Misérables scored', [{ word: 'Les', start: 0, end: 0.3 }, { word: 'Miserables', start: 0.3, end: 1 }, { word: 'scored', start: 1, end: 1.4 }], 1);
+  assert.deepEqual(w.map(x => x.a), [0, 0.3, 1]);
+});
