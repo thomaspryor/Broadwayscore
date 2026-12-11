@@ -130,7 +130,7 @@ const wrapper = readFileSync(join(__dirname, '..', '..', 'src', 'components', 'A
 test('wiring: every analytics tool in AnalyticsWrapper routes through the redactor', () => {
   assert.match(wrapper, /before_send:\s*posthogBeforeSend/, 'PostHog before_send');
   assert.match(wrapper, /disable_session_recording:\s*isPrivateSharePath\(/, 'PostHog replay off on /plans');
-  assert.match(wrapper, /<Analytics\s+beforeSend=\{vercelBeforeSend\}/, 'Vercel Analytics');
+  assert.doesNotMatch(wrapper, /<Analytics\b/, 'Vercel Web Analytics was removed (BRO-8705)');
   assert.match(wrapper, /<SpeedInsights\s+beforeSend=\{vercelBeforeSend\}/, 'Speed Insights');
   assert.match(wrapper, /return hasOurCode \? sentryScrub\(event\) : null/, 'Sentry beforeSend');
   assert.match(wrapper, /beforeBreadcrumb:\s*sentryScrub/, 'Sentry breadcrumbs');
@@ -140,7 +140,7 @@ test('wiring: every analytics tool in AnalyticsWrapper routes through the redact
 });
 
 test('wiring: no analytics tool is initialised that this test does not know about', () => {
-  const known = ['posthog.init(', '<Analytics', '<SpeedInsights', 'SentrySDK.init(', "gtag('config'"];
+  const known = ['posthog.init(', '<SpeedInsights', 'SentrySDK.init(', "gtag('config'"];
   const inits = wrapper.match(/\b\w+\.init\(|<[A-Z]\w*Insights?\b|<Analytics\b|gtag\('config'/g) ?? [];
   for (const i of inits) {
     assert.ok(known.some(k => i.startsWith(k.replace('(', '')) || k.startsWith(i)), `unreviewed analytics init: ${i}`);
