@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
-import { track } from '@vercel/analytics';
 import { captureEvent } from '@/lib/posthog-events';
 import { usePathname } from 'next/navigation';
 import { useCurrentMarket } from '@/hooks/useCurrentMarket';
@@ -107,7 +106,6 @@ export function useFormspreeCapture(options: FormspreeCaptureOptions): Formspree
           window.dispatchEvent(new Event('bsc_subscribed'));
         } catch { /* noop */ }
         setIsSubscribed(true);
-        track('email_captured', { source: options.source, userGroup: options.userGroup, market });
         captureEvent('email_captured', { source: options.source, userGroup: options.userGroup, market });
         return true;
       } else {

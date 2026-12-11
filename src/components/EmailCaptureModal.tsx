@@ -8,7 +8,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import { buildSignupBody } from '@/lib/signup-city';
-import { track } from '@vercel/analytics';
 import { captureEvent } from '@/lib/posthog-events';
 import { gaEvent } from '@/lib/analytics/ga-event';
 import { Modal, ModalCloseButton } from '@/components/show-cards';
@@ -95,7 +94,6 @@ export default function EmailCaptureModal({
   // Track modal shown
   useEffect(() => {
     if (isOpen) {
-      track('gate_modal_shown', { trigger, is_return_visitor: trigger === 'return_visitor', copyVersion: COPY_VERSION, ...analyticsProps });
       captureEvent('gate_modal_shown', { trigger, is_return_visitor: trigger === 'return_visitor', copyVersion: COPY_VERSION, ...analyticsProps });
       gaEvent('gate_modal_shown', { trigger, is_return_visitor: trigger === 'return_visitor', copyVersion: COPY_VERSION, ...analyticsProps });
     }
@@ -171,7 +169,6 @@ export default function EmailCaptureModal({
         copyVersion: COPY_VERSION,
         ...analyticsProps,
       };
-      track('email_captured', captureProps);
       captureEvent('email_captured', captureProps);
       gaEvent('email_captured', captureProps);
 

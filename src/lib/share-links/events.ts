@@ -1,11 +1,10 @@
 /**
- * Analytics for private share links (plans, diary): dual-fired to Vercel
- * track() and PostHog like the rest of the funnel (src/lib/posthog-events.ts).
+ * Analytics for private share links (plans, diary): sent to PostHog like the
+ * rest of the funnel (src/lib/posthog-events.ts).
  * Never pass a token or user id: URLs are already scrubbed by
  * src/lib/analytics/redact-url.ts, and props must not reintroduce what that
  * removes.
  */
-import { track } from '@vercel/analytics';
 import { captureEvent } from '@/lib/posthog-events';
 
 /**
@@ -25,10 +24,5 @@ function whenPostHogReady(fn: () => void, timeoutMs = 8000, everyMs = 250): void
 }
 
 export function trackShareEvent(name: string, props: Record<string, string | number | boolean>): void {
-  try {
-    track(name, props);
-  } catch {
-    // tracking is never critical
-  }
   whenPostHogReady(() => captureEvent(name, props));
 }
