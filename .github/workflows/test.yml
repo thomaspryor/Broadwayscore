@@ -6,6 +6,7 @@ on:
     paths:
       - 'data/collections.json' # BRO-9163: scripts/lib/collection-tally.test.mjs reads it
       - 'scripts/verify-stranded-commit.js' # BRO-2781: crown loop runs this before pushing a stranded commit
+      - 'scripts/weekly-review-sheet.js' # BRO-9222: scripts/weekly-review-sheet.test.mjs covers its diff, baseline guard and token scrubbing
       - 'scripts/enrich-awards-with-precursors.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs checks the annual awards docs against its flags
       - 'scripts/enrich-olivier-awards.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/scrape-tony-nominees.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
