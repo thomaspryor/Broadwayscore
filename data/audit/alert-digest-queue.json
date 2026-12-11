@@ -331,5 +331,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-11T22:50:39.279Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9222-weekly-review-sheet",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9222-weekly-review-sheet",
+    "description": "land.yml did not land land/bro-9222-weekly-review-sheet: the unit-tests-node gate went red at eba60cc16d. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48891964450",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9222-weekly-review-sheet"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "eba60cc16d7293a709fa2e958959789d1ce3fc52"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48891964450"
+      }
+    ],
+    "queuedAt": "2026-12-11T22:54:21.411Z"
   }
 ]
