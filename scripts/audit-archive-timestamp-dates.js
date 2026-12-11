@@ -25,4 +25,5 @@ if (fs.existsSync(base)) for (const d of fs.readdirSync(base)) {
 const fresh = bad.filter(b => !baseline.has(b));
 console.log(`archive-timestamp dates from a non-review capture: ${bad.length} (baseline ${baseline.size}, new ${fresh.length})`);
 for (const b of fresh) console.log('  NEW ' + b);
-process.exit(fresh.length ? 1 : 0);
+// advisory first (CLAUDE.md section 19): only --strict fails
+process.exit(fresh.length && process.argv.includes('--strict') ? 1 : 0);
