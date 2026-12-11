@@ -12,7 +12,7 @@
  * present) are matched to our shows by exact normalized title and appended,
  * tagged autoAdded:true so a bad one is easy to find and drop.
  * Existing lists are never rewritten, so a hand fix sticks.
- * autoDiscover.checked remembers each page read (url -> text hash), so an
+ * data/audit/collection-discovery-state.json remembers each page read (url -> text hash), so an
  * unchanged page is not sent to the LLM again and a search hit is read once.
  * Exits 1 when it could not do its job (no API key, every page failed), so the
  * daily run goes red instead of quietly finding nothing.
@@ -29,6 +29,9 @@ const { normalizeTitle } = require('./lib/collection-tally');
 
 const ROOT = path.resolve(__dirname, '..');
 const COLLECTIONS_PATH = path.join(ROOT, 'data', 'collections.json');
+// Pages already read (slug -> url -> text hash). Kept out of collections.json, which the
+// deploy gate watches, so a page that merely changed its ads does not redeploy the site.
+const STATE_PATH = path.join(ROOT, 'data', 'audit', 'collection-discovery-state.json');
 const MAX_NEW_LISTS_PER_RUN = 12;
 const MAX_PAGES_PER_RUN = 12;
 const MAX_PAGE_CHARS = 60000;
@@ -53,14 +56,14 @@ function titleVariants(title) {
  */
 function matchShowId(title, shows, year) {
   const want = new Set(titleVariants(title));
-  const from = `${year - 1}-07-01`;
   const to = `${year}-12-31`;
   const nyc = new Set(['broadway', 'off-broadway']);
   const hits = shows.filter(s => {
     if (!nyc.has(s.category)) return false;
     const d = s.openingDate || s.previewsStartDate || '';
     const closing = s.closingDate || '9999';
-    if (!(d && d <= to && closing >= `${year}-01-01` && (d >= from || closing >= `${year}-01-01`))) return false;
+    // Played at some point in the list's year (opened by Dec 31, still running on Jan 1).
+    if (!(d && d <= to && closing >= `${year}-01-01`)) return false;
     return titleVariants(s.title).some(v => want.has(v));
   });
   return hits.length === 1 ? hits[0].id : null;
@@ -70,6 +73,14 @@ function matchShowId(title, shows, year) {
  * One list per critic per year. Keyed on the critic alone: outlets go by several
  * names ("Vulture" / "New York Magazine", "NYT" / "The New York Times").
  */
+const MIN_ENTRIES_ON_PAGE = 0.8;
+const MIN_MATCHED_SHOWS = 0.5;
+
+function lastName(critic) {
+  const parts = normalizeTitle(critic).split(' ');
+  return parts[parts.length - 1];
+}
+
 function listIdentity(outlet, critic) {
   return normalizeTitle(critic);
 }
@@ -86,6 +97,12 @@ function invalidReason(list, pageText) {
   if (!Array.isArray(list.entries) || list.entries.length < 3) return 'fewer than 3 shows';
   if (list.entries.length > 30) return 'more than 30 shows';
   if (list.entries.some(e => typeof e !== 'string' || !e.trim() || e.length > 120)) return 'bad show title';
+  // The shows must be on the page too, or the extractor made the list up.
+  if (pageText != null) {
+    const page = normalizeTitle(pageText);
+    const found = list.entries.filter(e => page.includes(normalizeTitle(e))).length;
+    if (found / list.entries.length < MIN_ENTRIES_ON_PAGE) return 'shows not on the page';
+  }
   return null;
 }
 
@@ -115,13 +132,21 @@ function mergeExtracted(collection, extracted, shows, today) {
   const have = new Set(collection.lists.map(l => listIdentity(l.outlet, l.critic)));
   // A list's own article URL is a second identity (the roundup or page URL is not: many lists share it).
   const shared = new Set([...((collection.autoDiscover || {}).roundupUrls || [])].map(cleanUrl));
-  const haveUrls = new Set(collection.lists.filter(l => l.source === 'original' || !shared.has(cleanUrl(l.url))).map(l => cleanUrl(l.url)));
+  // URL -> critics' last names: one article can hold two critics' lists (Vulture), but the
+  // same article under a variant of the same name ("J. Green") is the same list.
+  const haveUrls = new Map();
+  const noteUrl = (url, critic) => {
+    const k = cleanUrl(url);
+    if (!haveUrls.has(k)) haveUrls.set(k, new Set());
+    haveUrls.get(k).add(lastName(critic));
+  };
+  for (const l of collection.lists) if (l.source === 'original' || !shared.has(cleanUrl(l.url))) noteUrl(l.url, l.critic);
   const ids = new Set(collection.lists.map(l => l.id));
   const added = [];
   const skipped = [];
   for (const raw of extracted) {
     if (raw && raw.outlet && raw.critic && have.has(listIdentity(raw.outlet, raw.critic))) continue; // already on the page
-    if (raw && raw.url && !shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && haveUrls.has(cleanUrl(raw.url))) continue;
+    if (raw && raw.url && !shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && raw.critic && (haveUrls.get(cleanUrl(raw.url)) || new Set()).has(lastName(raw.critic))) continue;
     const why = invalidReason(raw, raw && raw.pageText);
     if (why) { skipped.push({ outlet: raw && raw.outlet, critic: raw && raw.critic, why }); continue; }
     const ident = listIdentity(raw.outlet, raw.critic);
@@ -135,6 +160,11 @@ function mergeExtracted(collection, extracted, shows, today) {
       if (seen.has(k)) continue;
       seen.add(k);
       entries.push({ title: t.trim(), showId: matchShowId(t, shows, collection.year) });
+    }
+    // Mostly-unknown shows means a wrong year, a non-NYC list, or a bad read: keep it off the page.
+    if (entries.filter(e => e.showId).length / entries.length < MIN_MATCHED_SHOWS) {
+      skipped.push({ outlet: raw.outlet, critic: raw.critic, why: 'most shows not found on the site' });
+      continue;
     }
     const list = {
       id,
@@ -150,7 +180,7 @@ function mergeExtracted(collection, extracted, shows, today) {
       entries,
     };
     have.add(ident);
-    if (!shared.has(cleanUrl(raw.url))) haveUrls.add(cleanUrl(raw.url));
+    if (!shared.has(cleanUrl(raw.url))) noteUrl(raw.url, raw.critic);
     ids.add(id);
     added.push(list);
   }
@@ -196,13 +226,14 @@ PAGE TEXT:
 ${text.slice(0, MAX_PAGE_CHARS)}`;
 }
 
+/** The lists in a model answer, or null when the answer is not the JSON asked for. */
 function parseLlmJson(text) {
   const m = String(text || '').match(/\{[\s\S]*\}/);
-  if (!m) return [];
+  if (!m) return null;
   try {
     const j = JSON.parse(m[0]);
-    return Array.isArray(j.lists) ? j.lists : [];
-  } catch { return []; }
+    return Array.isArray(j.lists) ? j.lists : null;
+  } catch { return null; }
 }
 
 // ── I/O ──────────────────────────────────────────────────────────────────────
@@ -274,6 +305,7 @@ async function main() {
   const only = arg('collection');
   const today = new Date().toISOString().slice(0, 10);
   const data = JSON.parse(fs.readFileSync(COLLECTIONS_PATH, 'utf8'));
+  const state = fs.existsSync(STATE_PATH) ? JSON.parse(fs.readFileSync(STATE_PATH, 'utf8')) : {};
   let shows = null; // loaded only when there is something to merge
   let totalAdded = 0;
   let changed = false;
@@ -285,7 +317,7 @@ async function main() {
     if (!only && !isActive(collection, today)) { console.log(`[${slug}] not active today, skipped`); continue; }
     if (!process.env.ANTHROPIC_API_KEY && !arg('page-file')) throw new Error('ANTHROPIC_API_KEY not set; cannot read lists');
     const auto = collection.autoDiscover || {};
-    const checked = { ...(auto.checked || {}) };
+    const checked = { ...(state[slug] || {}) };
 
     const pages = [];
     if (arg('page-file')) {
@@ -308,9 +340,11 @@ async function main() {
       if (checked[p.url] === h) { console.log(`[${slug}] ${p.url}: unchanged since last read`); continue; }
       try {
         const lists = parseLlmJson(await askLlm(buildPrompt(collection, p.url, p.text)));
+        if (!lists) throw new Error('answer was not the JSON asked for');
         console.log(`[${slug}] ${p.url}: ${lists.length} lists found`);
         for (const l of lists) extracted.push({ ...l, source: cleanUrl(p.url) === cleanUrl(l.url || '') ? 'original' : p.url, pageText: p.text });
-        if (p.url !== 'file') { checked[p.url] = h; changed = true; }
+        // A page cut short may hide lists past the cut: read it again next time.
+        if (p.url !== 'file' && p.text.length <= MAX_PAGE_CHARS) { checked[p.url] = h; changed = true; }
       } catch (e) { failures.push(`extract ${p.url}: ${e.message}`); console.warn(`[${slug}] extract ${p.url} failed: ${e.message}`); }
     }
 
@@ -321,14 +355,16 @@ async function main() {
       const matched = l.entries.filter(e => e.showId).length;
       console.log(`[${slug}] NEW ${l.outlet} / ${l.critic}: ${l.entries.length} shows (${matched} matched to our pages)`);
     }
-    data.collections[slug] = { ...merged, autoDiscover: { ...auto, checked } };
+    data.collections[slug] = merged;
+    state[slug] = checked;
     totalAdded += added.length;
   }
 
-  if ((totalAdded || changed) && !dryRun) {
-    if (totalAdded) data._meta.lastUpdated = today;
+  if (totalAdded && !dryRun) {
+    data._meta.lastUpdated = today;
     fs.writeFileSync(COLLECTIONS_PATH, `${JSON.stringify(data, null, 2)}\n`);
   }
+  if (changed && !dryRun) fs.writeFileSync(STATE_PATH, `${JSON.stringify(state, null, 2)}\n`);
   console.log(`${dryRun ? '[dry-run] ' : ''}${totalAdded} new list(s)`);
   // Every page failed: the source or the LLM is broken. Go red so cron health sees it.
   if (attempted > 0 && failures.length >= attempted) {

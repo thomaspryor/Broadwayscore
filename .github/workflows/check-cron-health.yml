@@ -221,6 +221,7 @@ jobs:
             # BRO-7524: reddit-engagement-digest.yml has no cron anymore (dispatch only), so it is no longer watched.
             "weekly-video-reviews.yml|192|Weekly Video Reviews"
             "weekly-nyt-critics-picks.yml|72|NYT Critics Picks"
+            "discover-collection-lists.yml|36|Discover Collection Lists"
             "weekly-show-origins.yml|192|Weekly Show Origins"
             "outlet-listing-poller.yml|25|Outlet Listing Poller"
             # BRO-7051: 3h opening-window poller; throttled cron, same 12h band as opening-night-reviews.yml.

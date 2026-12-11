@@ -21,6 +21,8 @@ export interface CollectionList {
   ranked: boolean;
   source?: string;
   addedAt?: string;
+  /** Found and added by the daily discover-collection-lists job. */
+  autoAdded?: boolean;
   entries: CollectionEntry[];
 }
 

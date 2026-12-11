@@ -30,7 +30,8 @@ test('merge adds new lists, skips ones already present and invented ones', () =>
   const collection = { year: 2026, lists: [{ id: 'nyt-helen-shaw', outlet: 'The New York Times', critic: 'Helen Shaw', url: 'https://x', entries: [] }] };
   const extracted = [
     { outlet: 'New York Times', critic: 'Helen Shaw', url: 'https://x', entries: ['A', 'B', 'C'] },
-    { outlet: 'Slant', critic: 'Dan Rubins', url: 'https://slant/x', ranked: true, entries: ['Downstate', 'Othello', 'Downstate', 'Gone'] },
+    { outlet: 'Slant', critic: 'Dan Rubins', url: 'https://slant/x', ranked: true, entries: ['Downstate', 'Othello', 'Downstate', 'The Wild Party'] },
+    { outlet: 'Gothamist', critic: 'Bea Smith', url: 'https://g/x', entries: ['Downstate', 'Gone', 'Elsewhere', 'Nowhere'] },
     { outlet: 'Nobody', critic: '', url: 'https://n', entries: ['A', 'B', 'C'] },
     { outlet: 'Time Out', critic: 'Adam Feldman', url: 'https://t', entries: ['A'] },
   ];
@@ -38,9 +39,10 @@ test('merge adds new lists, skips ones already present and invented ones', () =>
   assert.equal(added.length, 1);
   assert.equal(added[0].id, 'slnt-dan-rubins');
   assert.equal(added[0].entries.length, 3, 'a title named twice counts once');
-  assert.deepEqual(added[0].entries.map(e => e.showId), ['downstate-2026', null, null]);
+  assert.deepEqual(added[0].entries.map(e => e.showId), ['downstate-2026', null, 'wild-party']);
   assert.equal(out.lists.length, 2);
-  assert.equal(skipped.length, 2);
+  assert.equal(skipped.length, 3);
+  assert.ok(skipped.some(s => s.critic === 'Bea Smith' && s.why === 'most shows not found on the site'), 'a list of mostly unknown shows stays off the page');
 });
 
 test('validation and helpers', () => {
@@ -50,7 +52,8 @@ test('validation and helpers', () => {
   assert.equal(isActive({ kind: 'critic-lists', autoDiscover: { activeFrom: '2026-11-20', activeUntil: '2027-01-31' } }, '2027-02-01'), false);
   assert.equal(isActive({ kind: 'critic-lists', autoDiscover: { activeFrom: '2026-11-20', activeUntil: '2027-01-31' } }, '2026-12-11'), true);
   assert.deepEqual(parseLlmJson('```json\n{"lists":[{"outlet":"x"}]}\n```'), [{ outlet: 'x' }]);
-  assert.deepEqual(parseLlmJson('nope'), []);
+  assert.equal(parseLlmJson('nope'), null);
+  assert.equal(parseLlmJson('{"lists": [ {"outlet": '), null);
 });
 
 test('the matcher agrees with every hand-checked match in best-of-2026', () => {
@@ -80,7 +83,8 @@ test('cleanUrl drops tracking params; social posts are not candidates', () => {
 
 test('attribution guards: critic must be a named person on the page that was read', () => {
   const ok = { outlet: 'Slant', critic: 'Dan Rubins', url: 'https://s/x', entries: ['a', 'b', 'c'] };
-  assert.equal(invalidReason(ok, 'The best of the year, by Dan Rubins.'), null);
+  assert.equal(invalidReason(ok, 'The best of the year, by Dan Rubins: A, B and C.'), null);
+  assert.equal(invalidReason(ok, 'The best of the year, by Dan Rubins: A and D.'), 'shows not on the page', 'shows the page never names were made up');
   assert.equal(invalidReason(ok, 'A page that never names this critic.'), 'critic not named on the page');
   assert.equal(invalidReason({ ...ok, critic: 'Staff Writers' }, 'Staff Writers'), 'unsigned list');
   assert.equal(invalidReason({ ...ok, critic: 'Rubins' }, 'Rubins'), 'critic is not a full name');
@@ -92,12 +96,13 @@ test('dedupe: same critic under another outlet name, or the same article URL, is
     { id: 'ew-dalton-ross', outlet: 'Entertainment Weekly', critic: 'Dalton Ross', url: 'https://ew.com/best-2026', source: 'original', entries: [] },
   ] };
   const extracted = [
-    { outlet: 'New York Magazine', critic: 'Sara Holdren', url: 'https://vulture.com/x', entries: ['A', 'B', 'C'] },
-    { outlet: 'EW', critic: 'D. Ross', url: 'https://ew.com/best-2026?srsltid=1', entries: ['A', 'B', 'C'] },
-    { outlet: 'Time Out', critic: 'Adam Feldman', url: 'https://bww/roundup', entries: ['A', 'B', 'C'] },
+    { outlet: 'New York Magazine', critic: 'Sara Holdren', url: 'https://vulture.com/x', entries: ['Downstate', 'The Wild Party', 'C'] },
+    { outlet: 'EW', critic: 'D. Ross', url: 'https://ew.com/best-2026?srsltid=1', entries: ['Downstate', 'The Wild Party', 'C'] },
+    { outlet: 'Time Out', critic: 'Adam Feldman', url: 'https://bww/roundup', entries: ['Downstate', 'The Wild Party', 'C'] },
+    { outlet: 'Entertainment Weekly', critic: 'Kristen Baldwin', url: 'https://ew.com/best-2026', entries: ['Downstate', 'The Wild Party', 'C'] },
   ];
   const { added } = mergeExtracted(collection, extracted, SHOWS, '2026-12-12');
-  assert.deepEqual(added.map(l => l.critic), ['Adam Feldman'], 'a shared roundup URL is not an identity');
+  assert.deepEqual(added.map(l => l.critic), ['Adam Feldman', 'Kristen Baldwin'], 'a shared roundup URL is not an identity; one article can hold two critics');
   assert.equal(added[0].autoAdded, true);
 });
 
