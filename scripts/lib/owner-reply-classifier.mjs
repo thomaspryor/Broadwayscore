@@ -44,12 +44,20 @@ const NEGATOR_RE = /\b(?:don'?t|do not|didn'?t|did not|never|not|shouldn'?t|cant
 const HARD_NEGATOR_RE = /\b(?:don'?t|do not|dont|didn'?t|did not|not|shouldn'?t|cant|can'?t|cannot|wouldn'?t|won'?t|nor|neither)\b/i;
 // The one idiom a frustrated owner types next to a yes: "I don't know how many times I need to say yes".
 const FRUSTRATION_IDIOM_RE = /\b(?:don'?t|do not|dont)\s+know\s+how\s+(?:many|often|much|long)\b/gi;
+// BRO-9170: "yes. And please don't ask me again to reply yes because of some annoying" was read as a stop.
+// Stripped only when nothing pushable follows: the end of the clause, "to reply/say/type yes", or a plain
+// connective. "don't ask me to ship it" keeps its "don't" (no "again"), and "don't ask me again to push"
+// is not followed by any of these, so both still stop.
+const ASK_AGAIN_IDIOM_RE = /\b(?:don'?t|do not|dont)\s+(?:ever\s+)?ask\s+me\s+(?:again|anymore|any more)(?:\s+to\s+(?:reply|say|type|write|confirm)\s+(?:yes|it|that))?(?=\s*$|\s+(?:because|since|for|please|ok|okay|thanks)\b)/gi;
+// BRO-9170: "make them go live" is a yes, not a change request. Rewritten per clause, before every check, so
+// the change verb "make" does not fire; "go live" itself is not a yes word ("can we go live" is a question).
+const GO_LIVE_IDIOM_RE = /\b(?:make|let)\s+(?:it|them|this|these|those|the\s+pages?|the\s+site)\s+go\s+live\b/gi;
 const ACTION_RE = /^(?:ship|push|deploy|land|merge|send|publish|release|it|this|that|them|yet|do)$/i;
 
 function splitClauses(text) {
   return String(text)
     .split(/[\n\r.!?;,]+|\b(?:but|however|then)\b/i)
-    .map(c => c.replace(/^[\s"'“”()-]+|[\s"'“”()-]+$/g, ''))
+    .map(c => c.replace(/^[\s"'“”()-]+|[\s"'“”()-]+$/g, '').replace(GO_LIVE_IDIOM_RE, 'go live'))
     .filter(Boolean);
 }
 
@@ -72,7 +80,7 @@ export function stopKind(clause) {
   const deferred = DEFERRAL_AFTER_VERB_RE.test(clause);
   let probe = clause;
   if (deferred) probe = probe.replace(new RegExp(DEFERRABLE_STOP_RE.source, 'gi'), ' ');
-  probe = probe.replace(FRUSTRATION_IDIOM_RE, ' ');
+  probe = probe.replace(FRUSTRATION_IDIOM_RE, ' ').replace(ASK_AGAIN_IDIOM_RE, ' ');
   if (HARD_STOP_RE.test(probe) || HARD_NEGATOR_RE.test(probe) || negatesPush(probe)) return 'hard';
   if (CHANGE_VERB_RE.test(clause) && !deferred) return 'soft';
   return SOFT_STOP_RE.test(probe) ? 'soft' : null;

@@ -12,6 +12,9 @@ export const OWNER_YES = [
   'go!',
   'yes, go ahead',
   'Go. Ship it.',
+  // BRO-9170 (2026-12-11), verbatim: read as a hard stop, so the owner was asked for yet another yes.
+  "So you can make them go live, yes. And please don't ask me again to reply yes because of some annoying",
+  "yes, don't ask me again",
 ];
 
 // Every one of these is a stop or a conditional: approving it would ship against the owner's wish.
@@ -52,6 +55,10 @@ export const MUST_NOT_APPROVE = [
   'looks great, can you also show tablet', 'Yes\nhmm the mobile is off', 'yes\nactually, let me look again',
   'ship it but make the logo bigger', 'ship it tmrw', 'ship it, tweak the padding', 'nvm',
   'cannot ship this', "I wouldn't ship this", 'DO NOT SHIP', 'dont ship', 'sure, but not yet', "let's wait", 'yes\nactually hold off',
+  // BRO-9170: the "don't ask me again" strip must never expose a push word.
+  "don't ask me to ship it", "don't ask me again to push", 'please don\'t ask me to go live yet', 'stop asking me to deploy',
+  "don't go live", "don't make them go live", "yes, don't ask me again, hold it", "don't ask me again until the header is fixed",
+  'can we go live?', 'never, ever go live',
 ];
 
 // Gray replies a person reads as a go-ahead but a word list cannot. The judge is expected to answer "approve".
