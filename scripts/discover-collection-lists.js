@@ -26,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { normalizeTitle } = require('./lib/collection-tally');
+const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const COLLECTIONS_PATH = path.join(ROOT, 'data', 'collections.json');
@@ -328,6 +329,10 @@ function loadShows() {
 
 async function main() {
   const argv = process.argv.slice(2);
+  if (hasHelpFlag(argv)) {
+    console.log('Usage: node scripts/discover-collection-lists.js [--dry-run] [--no-search] [--collection=<slug>]\nFinds new year-end lists for active collections and adds them to data/collections.json.');
+    return;
+  }
   const arg = n => (argv.find(a => a.startsWith(`--${n}=`)) || '').split('=').slice(1).join('=') || null;
   const dryRun = argv.includes('--dry-run');
   const only = arg('collection');
