@@ -1,19 +1,123 @@
 {
-  "updatedAt": "2026-12-11T04:33:00.514Z",
-  "processed": 2,
-  "failed": 1,
-  "successRate": "66.7%",
+  "updatedAt": "2026-12-11T04:52:18.713Z",
+  "processed": 217,
+  "failed": 133,
+  "successRate": "62.0%",
   "tierBreakdown": {
-    "playwright": 2,
+    "playwright": 161,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 15,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 0
+    "brightdata": 7,
+    "archiveToday": 14,
+    "archive": 35
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 10,
+  "recentActivity": [
+    {
+      "t": "2026-12-11T02:57:37.799Z",
+      "event": "bb-session",
+      "session": "4439923e",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-11T03:21:41.951Z",
+      "event": "bb-session",
+      "session": "5d1d6c72",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-11T03:25:03.291Z",
+      "event": "bb-session",
+      "session": "d6403662",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-11T03:25:03.555Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-11T03:55:40.972Z",
+      "event": "bb-session",
+      "session": "2af18ec9",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656262"
+    },
+    {
+      "t": "2026-12-11T03:55:41.600Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-11T03:59:43.491Z",
+      "event": "bb-session",
+      "session": "f77bc796",
+      "url": "https://www.chicagotribune.com/2026/11/23"
+    },
+    {
+      "t": "2026-12-11T03:59:55.896Z",
+      "event": "bb-session",
+      "session": "9fb09616",
+      "url": "https://www.chicagotribune.com/2026/11/23"
+    },
+    {
+      "t": "2026-12-11T04:41:37.395Z",
+      "event": "bb-session",
+      "session": "0bb883c7",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-11T04:41:38.019Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-11T04:42:31.404Z",
+      "event": "bb-session",
+      "session": "6b63ae66",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-11T04:43:00.907Z",
+      "event": "bb-session",
+      "session": "18f663ae",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-11T04:43:23.047Z",
+      "event": "bb-session",
+      "session": "0837bd8a",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-11T04:45:56.331Z",
+      "event": "bb-session",
+      "session": "9d6429bc",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-11T04:49:46.980Z",
+      "event": "bb-session",
+      "session": "5a94d867",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-11T04:49:47.556Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-11T04:50:04.184Z",
+      "event": "bb-session",
+      "session": "6d9f24a4",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-11T04:50:04.769Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    }
+  ]
 }
