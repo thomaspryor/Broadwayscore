@@ -336,6 +336,11 @@ const OUTLET_STRATEGY_CONFIG = {
   // headlines are dropped before show matching; max-results=100 keeps a busy opening week in one page.
   londonlivinglarge:         { strategy: 'rss', url: 'https://www.londonlivinglarge.com/feeds/posts/default?max-results=100',
     titleFilter: /^(?!.*\b(?:Gallery|Tate|Museum|Courtauld|Royal Academy|Somerset House|V&A|Whitechapel|Serpentine|Hayward|Barbican Art)\b)/i },
+  // BRO-9215: London Born & Bred (Wix blog) posts Off-West End reviews days late and SERP never surfaced them
+  // (Fly You Fools, Dick Whittington And His Cat, Stick Man all arrived via audit-aggregator-gap).
+  // blog-feed.xml lists the latest 20 posts; reviews slug as /review-of-... or /<show>-the-review, so urlFilter /review/ drops
+  // panto promo, listicle and event posts ("Cinderella: Buttons Undone!" read as a review via titleLedHeadline without it).
+  londonbornandbred:         { strategy: 'rss', url: 'https://www.londonbornandbred.co.uk/blog-feed.xml', titleOrUrlFilter: /\breview/i, titleLedReviews: true },
   // BRO-8611: Red Bus Londinium Life (WordPress) posts Off-West End press-night reviews days late and
   // SERP never surfaced them (The Bridge, Goblin, Attention all arrived via audit-aggregator-gap).
   // /feed/ lists the latest 10 posts; reviews carry "/review-" in the slug, pantomime/news posts do not.
