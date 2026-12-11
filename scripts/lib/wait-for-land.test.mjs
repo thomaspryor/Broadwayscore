@@ -11,6 +11,17 @@ const require = createRequire(import.meta.url);
 const { landVerdict, readLatestRun, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine } = require('./wait-for-land.js');
 const { retroPrompt } = require('./wait-for-land.js');
 const waitForLand = require('./wait-for-land.js');
+
+test('BRO-8237: diagnose a skipped push only when no current run is identified', () => {
+  const { skipCiDiagnosis } = waitForLand;
+  const read = () => ({ commit: { message: 'audit: ledger\n\n[skip ci]' } });
+  assert.match(skipCiDiagnosis('abc123', null, { read }), /allow-empty/);
+  assert.equal(skipCiDiagnosis('abc123', { head_sha: 'abc123', status: 'in_progress' }, { read }), null);
+  assert.equal(skipCiDiagnosis('abc123', { identityPending: true, status: 'in_progress' }, { read }), null);
+  assert.match(skipCiDiagnosis('abc123', { head_sha: 'old', status: 'completed' }, { read }), /skip/i);
+  assert.equal(skipCiDiagnosis('abc123', null, { read: () => ({ commit: { message: 'ordinary commit' } }) }), null);
+  assert.equal(skipCiDiagnosis('abc123', null, { read: () => { throw new Error('offline'); } }), null);
+});
 const { MAX_ATTEMPTS } = require('./land-retry-on-cancel.js');
 
 test('diagnostic first lines are bounded before parsing large messages', () => {

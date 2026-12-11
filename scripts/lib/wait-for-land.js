@@ -47,7 +47,7 @@
  *   6  --prod-handoff only: LANDED, production still to be checked; start the
  *      printed check-prod-deploy.js loop as its own background Bash.
  *
- *   5  no land run registered for the ref's tip within 15 min (WAIT_FOR_LAND_NO_RUN_MS): usually a commit land.yml
+ *   5  CI-skip marker with no identified run, or no run registered within 15 min: usually a commit land.yml
  *      already refused and was pushed again unchanged. Push a new commit.
  *
  * A queue cancellation (Land cancelled before it did any work) is not a refusal:
@@ -66,6 +66,7 @@ const { readLatestLandRun } = require('./land-run-identity');
 const { SITE_PATHS } = require('./should-deploy-gate');
 const { repoDepthArgs } = require('./shallow-fetch-args');
 const { runGitOrThrow } = require('./git-proc-guard');
+const { hasSkipCiMarker } = require('./skip-ci-marker');
 
 const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
 // BRO-6015: past this, a parked run likely means the sweep itself is down.
@@ -225,6 +226,16 @@ const cancellationCache = new Map();
 const readGhJson = (endpoint) => JSON.parse(runGhWithFallback(
   [endpoint], { exec: execFileSync, fallbackToken: process.env.GH_FALLBACK_TOKEN },
 ));
+
+// The pushed commit may not exist locally (the waiter can run in another checkout).
+function skipCiDiagnosis(sha, run, { read = readGhJson } = {}) {
+  if (!sha || (run && (run.head_sha === sha || (run.identityPending && run.status !== 'completed')))) return null;
+  try {
+    const message = read(`repos/${repo}/commits/${sha}`)?.commit?.message;
+    if (hasSkipCiMarker(message)) return 'The tip carries a CI-skip marker, so GitHub did not start a push-triggered Land run. Push a new unmarked commit (git commit --allow-empty -m "chore(land): trigger land.yml") or dispatch land.yml by hand.';
+  } catch (_) { /* A failed diagnostic must not interrupt normal polling. */ }
+  return null;
+}
 
 const readGhText = (endpoint) => runGhWithFallback(
   [endpoint], { exec: execFileSync, fallbackToken: process.env.GH_FALLBACK_TOKEN },
@@ -521,6 +532,7 @@ async function waitLoop(args, deadline) {
   let lastSha = null;
   let noRunSince = 0;
   let noRunSha = null;
+  let diagnosedSha = null;
   for (;;) {
     let v;
     let run = null;
@@ -580,6 +592,14 @@ async function waitLoop(args, deadline) {
       // No run ever registered for this tip: land.yml starts none for a ref pushed unchanged (the commit it already refused).
       if (lastSha !== noRunSha) { noRunSha = lastSha; noRunSince = 0; }
       if (NO_RUN_RE.test(v.why)) {
+        if (lastSha && lastSha !== diagnosedSha) {
+          diagnosedSha = lastSha;
+          const diagnosis = skipCiDiagnosis(lastSha, run);
+          if (diagnosis) {
+            console.log(`${stamp()} NO RUN: ${args.ref} tip ${lastSha.slice(0, 9)}: ${diagnosis}`);
+            return 5;
+          }
+        }
         noRunSince = noRunSince || Date.now();
         if (noRunTooLong(v.why, noRunSince, Date.now(), NO_RUN_MS)) {
           console.log(`${stamp()} NO RUN: ${args.ref} tip ${(lastSha || '').slice(0, 9)} has had no land.yml run for ${Math.round((Date.now() - noRunSince) / 60000)} min (${v.why}). It is probably a commit land.yml already refused: push a new commit.`);
@@ -609,4 +629,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { PROD_HANDOFF_EXIT, handoffLine, noRunTooLong, retroPrompt, refusedMessage, nextRef, readRefusalCause, prodDetail, reportLandedSha, landVerdict, readLatestRun, waitForProd, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine, RED_CONCLUSIONS };
+module.exports = { PROD_HANDOFF_EXIT, handoffLine, noRunTooLong, skipCiDiagnosis, retroPrompt, refusedMessage, nextRef, readRefusalCause, prodDetail, reportLandedSha, landVerdict, readLatestRun, waitForProd, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine, RED_CONCLUSIONS };
