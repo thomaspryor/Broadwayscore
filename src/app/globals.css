@@ -644,16 +644,21 @@
   }
 }
 
-/* Layered so a utility on the same link wins (max-[399px]:sr-only needs its
-   position: absolute to stay out of the flex row). */
+/* Wrapped in :where() so it has no specificity and any position utility on the
+   same element wins (absolute, fixed, sticky, sr-only). Tailwind 3's
+   @layer is not a real cascade layer, so the layer alone did not do this: the
+   reviews "more" button lost its absolute and dropped to its own line on every
+   touch phone (owner report 2026-12-11). */
 @layer components {
   @media (pointer: coarse) {
     /* Plain brand-colored text links ("See all ->", "All Shows", "How scores
        work ->") get the same treatment site-wide (BRO-9118): one rule, so a
        new text link cannot bring the empty band back. */
-    .tap-compact,
-    a.text-brand:not([class*="min-h-"]):not([class*="bg-"]):not([class*="border"]):not([class*="py-"]):not([class*=" p-"]):not([class^="p-"]),
-    button.text-brand:not([class*="min-h-"]):not([class*="bg-"]):not([class*="border"]):not([class*="py-"]):not([class*=" p-"]):not([class^="p-"]) {
+    :where(
+      .tap-compact,
+      a.text-brand:not([class*="min-h-"]):not([class*="bg-"]):not([class*="border"]):not([class*="py-"]):not([class*=" p-"]):not([class^="p-"]),
+      button.text-brand:not([class*="min-h-"]):not([class*="bg-"]):not([class*="border"]):not([class*="py-"]):not([class*=" p-"]):not([class^="p-"])
+    ) {
       position: relative;
     }
   }
