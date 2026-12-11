@@ -1,22 +1,17 @@
 {
   "processed": [
-    "one-day-the-musical-west-end-2026/all-that-dazzles-uk--unknown.json",
-    "one-day-the-musical-west-end-2026/artsdesk--unknown.json",
-    "one-day-the-musical-west-end-2026/london-theatre--unknown.json"
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json"
   ],
   "failed": [
-    "one-day-the-musical-west-end-2026/guardian--unknown.json",
-    "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
-    "one-day-the-musical-west-end-2026/standard--unknown.json",
-    "one-day-the-musical-west-end-2026/telegraph--unknown.json"
+    "galileo-2026/bobs-theater-blog--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "one-day-the-musical-west-end-2026/all-that-dazzles-uk--unknown.json",
-      "one-day-the-musical-west-end-2026/artsdesk--unknown.json",
-      "one-day-the-musical-west-end-2026/london-theatre--unknown.json"
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -24,10 +19,12 @@
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/galileo-2026/bobs-theater-blog--unknown.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-11T04:31:18.005Z",
-  "lastProcessed": "one-day-the-musical-west-end-2026/telegraph--unknown.json",
+  "startTime": "2026-12-11T04:31:26.449Z",
+  "lastProcessed": "galileo-2026/onstage-blog--chris-peterson.json",
   "log": []
 }
