@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T17:03:06.898Z",
+  "generatedAt": "2026-12-11T17:29:21.188Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -812,17 +812,17 @@
       "status": "open",
       "slug": "the-rise-and-fall-of-little-voice-west-end",
       "thumbnail": "/images/shows/the-rise-and-fall-of-little-voice-west-end-2026/thumbnail.webp",
-      "siteScore": 82.19,
-      "liveScore": 82,
-      "scoreDrift": -0.18999999999999773,
+      "siteScore": 83.96,
+      "liveScore": 84,
+      "scoreDrift": 0.04000000000000625,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 9,
+      "total": 10,
       "t1": 3,
-      "t2": 4,
+      "t2": 5,
       "t3": 2,
-      "positive": 8,
+      "positive": 9,
       "mixed": 1,
       "negative": 0,
       "readiness": {
@@ -906,10 +906,6 @@
         {
           "name": "The Spectator (UK)",
           "isDualMarket": false
-        },
-        {
-          "name": "LondonTheatre1",
-          "isDualMarket": false
         }
       ],
       "timeline": [
@@ -960,6 +956,18 @@
           "m": 1,
           "n": 0,
           "bc": "waiting"
+        },
+        {
+          "t": "2026-12-11T17:29:21.188Z",
+          "rc": 10,
+          "s": 83.96,
+          "t1": 3,
+          "t2": 5,
+          "t3": 2,
+          "p": 9,
+          "m": 1,
+          "n": 0,
+          "bc": "waiting"
         }
       ]
     },
@@ -977,24 +985,24 @@
       "liveScore": 74,
       "scoreDrift": null,
       "belowThreshold": true,
-      "reviewsNeeded": 4,
+      "reviewsNeeded": 3,
       "siteFileExists": true,
-      "total": 1,
+      "total": 2,
       "t1": 0,
       "t2": 0,
-      "t3": 1,
-      "positive": 1,
+      "t3": 2,
+      "positive": 2,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "1/12 total",
+          "2/12 total",
           "T1:0/3",
           "T2:0/3",
-          "hi-conf:1/8"
+          "hi-conf:2/8"
         ],
-        "highConfidence": 1,
+        "highConfidence": 2,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -1383,6 +1391,18 @@
           "t2": 0,
           "t3": 1,
           "p": 1,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-11T17:29:21.188Z",
+          "rc": 2,
+          "s": 74,
+          "t1": 0,
+          "t2": 0,
+          "t3": 2,
+          "p": 2,
           "m": 0,
           "n": 0,
           "bc": "waiting"
