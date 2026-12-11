@@ -58,6 +58,7 @@ const DISCOVERY_WORKFLOWS = [
 // Scheduled workflows whose name matches DISCOVERY_NAME_RE but that do not find or
 // collect reviews. Each needs a reason; the guard test fails on an unlisted match.
 const NOT_DISCOVERY = {
+  'discover-collection-lists.yml': 'finds critics\' year-end best-of lists for /collections, not reviews (BRO-9163)',
   'audit-aggregator-coverage.yml': 'reports coverage, finds nothing itself',
   'audit-critic-coverage.yml': 'reports coverage, finds nothing itself',
   'audit-census-recall.yml': 'measures the census, finds nothing itself',

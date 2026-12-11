@@ -27,7 +27,7 @@ export default function CollectionsIndexPage() {
                 <p className="text-lg font-bold text-white">{c.title}</p>
                 {c.kicker && <p className="text-xs font-bold uppercase tracking-wider text-brand">{c.kicker}</p>}
                 <p className="mt-1 text-sm text-gray-300">
-                  {t.listCount} lists · {t.outletCount} publications{t.rows[0] && t.tiedAtTop === 1 ? ` · No. 1: ${t.rows[0].title}` : t.tiedAtTop > 1 ? ` · ${t.tiedAtTop} shows tied for No. 1` : ''}
+                  {t.listCount} lists · {t.outletCount} publications{t.rows[0] && t.tiedAtTop === 1 ? ` · No. 1: ${t.rows[0].title}` : t.tiedAtTop > 1 ? ` · ${t.tiedAtTop} ${t.tiedAtTop === 1 ? 'show' : 'shows'} tied for No. 1` : ''}
                 </p>
               </Link>
             );
