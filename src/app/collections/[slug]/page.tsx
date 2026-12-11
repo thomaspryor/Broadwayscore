@@ -146,8 +146,8 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                         </a>
                       </th>
                     ))}
-                    {year ? <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">{year}<br />Rank</th> : null}
                     <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">Critic<br />Score</th>
+                    {year ? <th scope="col" className="px-2 py-2 text-center text-[10px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted leading-tight">{year}<br />Rank</th> : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -214,18 +214,6 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             </td>
                           );
                         })}
-                        {year ? (
-                          <td className="px-2 py-1.5 sm:py-2 text-center whitespace-nowrap" title={yr && catLabel ? `No. ${yr.rank} of ${yr.pool} ${catLabel} shows that opened in ${yr.year}, by Critic Score` : undefined}>
-                            {yr && catLabel ? (
-                              <>
-                                <span className="block font-bold tabular-nums text-white">{yr.rank}</span>
-                                <span className="block text-[10px] text-fg-muted">of {yr.pool} {catLabel === 'Off-Broadway' ? 'Off-Bway' : 'Bway'}</span>
-                              </>
-                            ) : (
-                              <span className="text-white/25" aria-label="Not ranked">–</span>
-                            )}
-                          </td>
-                        ) : null}
                         <td className="px-2 py-1.5 sm:py-2">
                           <div className="flex justify-center">
                             <ScoreBadge
@@ -237,6 +225,18 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             />
                           </div>
                         </td>
+                        {year ? (
+                          <td className="px-2 py-1.5 sm:py-2 text-center whitespace-nowrap" title={yr && catLabel ? `No. ${yr.rank} of ${yr.pool} ${catLabel} shows that opened in ${yr.year}, by Critic Score` : undefined}>
+                            {yr && catLabel ? (
+                              <>
+                                <span className="block font-bold tabular-nums text-white">#{yr.rank}</span>
+                                <span className="block text-[10px] text-fg-muted">of {yr.pool} {catLabel === 'Off-Broadway' ? 'Off-Bway' : 'Bway'}</span>
+                              </>
+                            ) : (
+                              <span className="text-white/25" aria-label="Not ranked">–</span>
+                            )}
+                          </td>
+                        ) : null}
                       </tr>
                     );
                   })}
@@ -280,7 +280,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
             </p>
             <p>
               Critic Score is our score from every review we track, not from these lists.
-              {year ? ` ${year} Rank places a show by its Critic Score among every show of the same kind (Broadway or Off-Broadway) that opened in calendar ${year} and has a score. "3 of 34 Bway" means third of 34 Broadway openings. Tied scores share a number.` : ''}
+              {year ? ` ${year} Rank places a show by its Critic Score among every show of the same kind (Broadway or Off-Broadway) that opened in calendar ${year} and has a score. "#3 of 34 Bway" means third of 34 Broadway openings. Tied scores share a number.` : ''}
             </p>
           </div>
         </div>
