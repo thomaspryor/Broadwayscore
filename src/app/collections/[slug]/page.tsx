@@ -115,7 +115,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
             <div className="mt-4 inline-flex flex-wrap items-center gap-x-2 rounded-md bg-surface-raised px-3 py-2 text-sm font-bold text-white">
               <span>{tally.listCount} lists</span><span className="text-fg-muted">·</span>
               <span>{tally.outletCount} publications</span><span className="text-fg-muted">·</span>
-              <span>{tally.showCount} shows</span>
+              <span>{tally.showCount} {tally.showCount === 1 ? 'show' : 'shows'}</span>
             </div>
             {updating && (
               <p className="mt-2 text-xs text-fg-muted">
@@ -227,7 +227,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                           </div>
                         </td>
                         {year ? (
-                          <td className="px-2 py-1.5 sm:py-2 text-center whitespace-nowrap" title={yr && catLabel ? `No. ${yr.rank} of ${yr.pool} ${catLabel} shows that opened in ${yr.year}, by Critic Score` : undefined}>
+                          <td className="px-2 py-1.5 sm:py-2 text-center whitespace-nowrap" title={yr && catLabel ? `No. ${yr.rank} of ${yr.pool} ${catLabel} ${yr.pool === 1 ? 'show' : 'shows'} that opened in ${yr.year}, by Critic Score` : undefined}>
                             {yr && catLabel ? (
                               <>
                                 <span className="block font-bold tabular-nums text-white">#{yr.rank}</span>
