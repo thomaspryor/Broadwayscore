@@ -976,6 +976,20 @@
     "queuedAt": "2026-12-11T08:11:42.977Z"
   },
   {
+    "conditionKey": "star-band:regressions",
+    "title": "Star-band detector: 12 review(s) flagged for anchored re-score",
+    "description": "{\"unanchored\":11,\"out-of-band\":1} across the whole corpus, by market {\"broadway\":216,\"west-end\":348,\"regional\":86,\"tour\":9}. Each was flagged needsRescore and the normal drain repairs it, no action needed.\n- [unanchored] the-thanksgiving-play-2023/nyt-theater--jonathan-mandell.json A band 89-94\n- [unanchored] my-fair-lady-2018/theatre-reviews-limited--joseph-verlezza.json A band 89-94\n- [unanchored] once-on-this-island-2017/bobs-theater-blog--robert-sholiton.json B+ band 77-82\n- [unanchored] m-butterfly-2017/bobs-theater-blog--robert-sholiton.json C+ band 59-64\n- [unanchored] man-to-man-west-end-2026/thereviewshub--the-reviews-hub-london.json 90% band 85-95\n- [unanchored] sherlock-holmes-off-west-end-2026/artsdesk--rachel-halliburton.json 4/5 stars band 71-90\n- [unanchored] the-oresteia-off-west-end-2026/artsdesk--helen-hawkins.json 2/5 stars band 31-50\n- [out-of-band] fences-off-west-end-2026/a-youngish-perspective--ella-thornburn.json 4.5/5 stars band 91-100 score 84\n- [unanchored] the-man-in-the-white-suit-west-end-2019/timeout-london--chris-waywell.json 2/5 band 31-50\n- [unanchored] mlimas-tale-off-broadway-2018/bobs-theater-blog--robert-sholiton.json B- band 65-70",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-11T09:12:48.719Z"
+  },
+  {
     "conditionKey": "404-watch:route-flood",
     "title": "A burst of missing pages in one section of the site",
     "description": "/show/[slug]: 104 different missing addresses (e.g. /show/giant-west-end-2025, /show/matthew-bournes-cinderella-west-end, /show/ted-talks-and-talks-regional-2026)\n/critics/[slug]: 92 different missing addresses (e.g. /critics/mary-j-dimeglio, /critics/the-reviews-hub, /critics/london-theatre)",
