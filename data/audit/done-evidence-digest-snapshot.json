@@ -1,21 +1,26 @@
 {
-  "generatedAt": "2026-12-10T17:07:15.883Z",
-  "bannerText": "243/281 Done(14d) verified on main · 11 FAILED · 0 vacuous · 16 stuck-but-done · 6 mis-armed, needs re-arming (BRO-7946, BRO-7075, BRO-3569, +3 more) — PARTIAL RUN: 1 check not re-run (ran out of time), so these numbers understate the board",
+  "generatedAt": "2026-12-11T04:49:52.295Z",
+  "bannerText": "205/231 Done(14d) verified on main · 8 FAILED · 0 vacuous · 12 stuck-but-done · 5 mis-armed, needs re-arming (BRO-9053, BRO-9005, BRO-7946, +2 more)",
   "items": [
     {
+      "title": "FAILED BRO-9055 — Orphan productions: research the 7 Broadway/Off-Broadway pending clusters",
+      "detail": "FAIL: 1/1 cluster(s) not yet researched: ...",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9055/orphan-productions-research-the-7-broadwayoff-broadway-pending"
+    },
+    {
+      "title": "FAILED BRO-8987 — BSC Daily: Landing blocked: scripts-lib-tests red",
+      "detail": "[check-alert-condition-absent] FAIL: \"land:land/bro-8920\" still firing — open, last fired 2026-12-07T19:37:08.994Z (81.2h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8987/bsc-daily-landing-blocked-scripts-lib-tests-red"
+    },
+    {
+      "title": "FAILED BRO-8969 — P1: ~1 in 5 background jobs never land (31 stranded, 11 failed, 13 timed out; 137 never started for disk) and nothing resumes them",
+      "detail": "No dispatch ledger at /home/runner/work/Broadwayscore/Broadwayscore/data/audit/dispatch-ledger.jsonl — it is gitignored and per-machine, written only where dispatches actually lau…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8969/p1-1-in-5-background-jobs-never-land-31-stranded-11-failed-13-timed"
+    },
+    {
       "title": "FAILED BRO-8706 — BSC Daily: Quality: expected critics missing",
-      "detail": "[check-health-row-absent] FAIL: \"Quality: expected critics missing\" still listed in the 2026-12-10T16:57:46.899Z health snapshot",
+      "detail": "[check-health-row-absent] FAIL: \"Quality: expected critics missing\" still listed in the 2026-12-11T04:38:09.321Z health snapshot",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8706/bsc-daily-quality-expected-critics-missing"
-    },
-    {
-      "title": "FAILED BRO-8555 — Recheck 2026-11-30: 2 done claims no longer hold on main",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-10T10:08:45.346Z (7.0h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8555/recheck-2026-11-30-2-done-claims-no-longer-hold-on-main"
-    },
-    {
-      "title": "FAILED BRO-8524 — Clear the 6 remaining slow-market FAIL rows (dracula, grace-pervades, memoirs, fear-of-13, christmas-carol, purple-rain)",
-      "detail": "(node:20628) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model. (Use `node --trace-warnings ...` to show …",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8524/clear-the-6-remaining-slow-market-fail-rows-dracula-grace-pervades"
     },
     {
       "title": "FAILED BRO-8465 — commercial-pending-moulin-rouge — recoupment claim needs review",
@@ -28,20 +33,15 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8415/australia-add-the-major-productions-now-playing-sydney-melbourne"
     },
     {
-      "title": "FAILED BRO-7356 — Root cause: \"Codex runner: landing cards\" keeps coming back (3 cards in 30 days)",
-      "detail": "FAIL: last case 0d ago, needs 21",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7356/root-cause-codex-runner-landing-cards-keeps-coming-back-3-cards-in-30"
+      "title": "FAILED BRO-7207 — Same-critic outlet pairs: 51 show/critic pairs counted at two outlets",
+      "detail": "[check-alert-condition-absent] FAIL: \"syndicated-critic-pairs:unexplained\" still firing — open, last fired 2026-12-11T04:42:11.163Z (0.2h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7207/same-critic-outlet-pairs-51-showcritic-pairs-counted-at-two-outlets"
     },
     {
-      "title": "FAILED BRO-9055 — Orphan productions: research the 7 Broadway/Off-Broadway pending clusters",
-      "detail": "FAIL: 1/1 cluster(s) not yet researched: ...",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9055/orphan-productions-research-the-7-broadwayoff-broadway-pending"
-    },
-    {
-      "title": "FAILED BRO-8987 — BSC Daily: Landing blocked: scripts-lib-tests red",
-      "detail": "[check-alert-condition-absent] FAIL: \"land:land/bro-8920\" still firing — open, last fired 2026-12-07T19:37:08.994Z (69.6h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8987/bsc-daily-landing-blocked-scripts-lib-tests-red"
+      "title": "FAILED BRO-7156 — Type the last 6 untyped off-broadway venue stubs before previews",
+      "detail": "❌ ERROR: 1 off-broadway shows missing required fields (title/category/status, or a type once past the announced / upcomi | ❌ FAILED: 1 error(s), 9 warning(s) | === Market Expansio…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7156/type-the-last-6-untyped-off-broadway-venue-stubs-before-previews"
     }
   ],
-  "moreCount": 19
+  "moreCount": 12
 }
