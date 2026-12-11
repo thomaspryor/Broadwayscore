@@ -1516,10 +1516,14 @@ test('BRO-9124: Summary segment counts every skip, groups by show pair, caps the
   const many = otherShowArticlesSummary([1, 2, 3, 4, 5, 6, 7].map(n => ({ showId: `s${n}`, otherShowArticles: [{ ownerShowId: 'o' }] })));
   assert.match(many, /^ \| 7 roundup\(s\)/);
   assert.match(many, /, \+2 more$/);
+  // A skip found this run is listed even when older rows fill the cap.
+  const fresh = otherShowArticlesSummary([1, 2, 3, 4, 5, 6, 7].map(n => ({ showId: `s${n}`, otherShowArticles: [{ ownerShowId: 'o' }] })), { freshShowIds: new Set(['s7']) });
+  assert.ok(fresh.includes('s7 → o'), fresh);
+  assert.ok(!many.includes('s7 → o'));
 });
 
 test('BRO-9124: the run Summary line carries the skipped-roundup segment', () => {
   const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'audit-show-review-gap.js'), 'utf8');
   const line = src.split('\n').find(l => l.includes('console.log(`Summary: '));
-  assert.ok(line && line.includes('${otherShowArticlesSummary(liveReportedResults)}'), 'Summary line must append otherShowArticlesSummary(liveReportedResults) (live on-file rows, BRO-5349)');
+  assert.ok(line && line.includes('${otherShowArticlesSummary(liveReportedResults, { freshShowIds: new Set(results.map(r => r && r.showId)) })}'), 'Summary line must append otherShowArticlesSummary(liveReportedResults) (live on-file rows, BRO-5349)');
 });

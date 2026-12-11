@@ -62,9 +62,12 @@ function articleMiscitationOwner(show, urls, ownersOf, heldHere, showsById) {
 // BRO-9124: auditShow records each roundup it skipped as another show's on result.otherShowArticles.
 // A wrongly skipped real roundup hides that show's gaps, so the run Summary names every skip:
 // count, the show it was skipped for, and the show that owns it. '' when nothing was skipped.
+// freshShowIds: shows audited this run; their skips list first so the cap never hides a new one
+// behind older carried-forward rows (ship-check, Codex).
 const MAX_LISTED_SKIPS = 5;
-function otherShowArticlesSummary(results) {
+function otherShowArticlesSummary(results, { freshShowIds = null } = {}) {
   const pairs = new Map(); // "show → owner" -> article count
+  const fresh = new Set();
   let total = 0;
   for (const r of results || []) {
     for (const a of (r && Array.isArray(r.otherShowArticles) ? r.otherShowArticles : [])) {
@@ -72,10 +75,12 @@ function otherShowArticlesSummary(results) {
       total++;
       const key = `${r.showId} → ${a.ownerShowId || 'unknown-owner'}`;
       pairs.set(key, (pairs.get(key) || 0) + 1);
+      if (freshShowIds && freshShowIds.has(r.showId)) fresh.add(key);
     }
   }
   if (!total) return '';
-  const listed = [...pairs].slice(0, MAX_LISTED_SKIPS).map(([k, n]) => (n > 1 ? `${k} (${n})` : k));
+  const ordered = [...pairs].sort(([a], [b]) => (fresh.has(b) ? 1 : 0) - (fresh.has(a) ? 1 : 0));
+  const listed = ordered.slice(0, MAX_LISTED_SKIPS).map(([k, n]) => (n > 1 ? `${k} (${n})` : k));
   const more = pairs.size > MAX_LISTED_SKIPS ? `, +${pairs.size - MAX_LISTED_SKIPS} more` : '';
   return ` | ${total} roundup(s) on file skipped as another show's, not counted above: ${listed.join(', ')}${more}`;
 }
