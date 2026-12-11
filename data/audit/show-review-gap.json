@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-11T16:37:50.701Z",
+  "generatedAt": "2026-12-11T17:58:20.269Z",
   "windowDays": 1095,
-  "targets": 135,
-  "auditedThisRun": 15,
-  "carriedForward": 3148,
+  "targets": 143,
+  "auditedThisRun": 9,
+  "carriedForward": 3154,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 701,
-    "missingCurrentRun": 1792,
+    "missingCurrentRun": 1799,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 870,
-    "totalRecoverable": 44,
-    "totalRecovered": 118,
+    "totalFlaggedMisses": 871,
+    "totalRecoverable": 45,
+    "totalRecovered": 117,
     "humanExcluded": 67,
-    "automatedExcluded": 924,
-    "automatedExcludedListed": 689,
-    "priorProductionCitations": 9994
+    "automatedExcluded": 926,
+    "automatedExcludedListed": 690,
+    "priorProductionCitations": 9987
   },
   "results": [
     {
@@ -82795,10 +82795,10 @@
       "previewsStartDate": "2026-11-27",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.silive.com/nyc/2026/11/under-the-big-top-big-apple-circus-delivers-thrills-laughs-and-a-few-jaw-dropping-surprises-in-nyc.html",
         "https://www.globetrottingmommy.com/spotlight-nyc-big-apple-circus-review/",
         "https://brewster.macaronikid.com/articles/review-big-apple-circus",
         "https://www.globetrottingmommy.com/spotlight-nyc-big-apple-circus-review",
-        "https://www.silive.com/nyc/2026/11/under-the-big-top-big-apple-circus-delivers-thrills-laughs-and-a-few-jaw-dropping-surprises-in-nyc.html",
         "https://quirkyfusion.com/big-apple-circus-metamorphosis-review/",
         "https://nycsinglemom.com/big-apple-circus-the-grand-tour-show",
         "https://mominthecity.com/big-apple-circus-review",
@@ -83163,75 +83163,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Big Apple Circus\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Big Apple Circus\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Big Apple Circus\" review marx",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Big Apple Circus Marx Brothers Playground review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Big Apple Circus Marx Brothers Playground review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Big Apple Circus Marx Brothers Playground review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "aggregator-internal-nav": 2,
-          "non-review-host": 1,
-          "bare-host": 2,
-          "ticketing-reseller": 1,
-          "no-review-evidence": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -83352,9 +83289,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://motherhoodlater.com/big-apple-circus-review-by-jo-mispel/",
-          "host": "motherhoodlater.com",
-          "outletId": "motherhood-later",
+          "url": "https://theaterscene.com/reviews/big-apple-circus",
+          "host": "theaterscene.com",
+          "outletId": "theater-scene",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -83364,12 +83301,12 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://motherhoodlater.com/big-apple-circus-review-by-jo-mispel/ dated 2019-11-01, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "big-apple-circus-off-broadway-2026: https://theaterscene.com/reviews/big-apple-circus dated 2017-11-09, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://www.picturethispost.com/big-apple-circus-review-thrills-and-then-some",
-          "host": "picturethispost.com",
-          "outletId": "picture-this-post",
+          "url": "https://patch.com/new-jersey/ridgewood/bp--big-apple-circus-review",
+          "host": "patch.com",
+          "outletId": "patch",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -83379,37 +83316,37 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://www.picturethispost.com/big-apple-circus-review-thrills-and-then-some dated 2025-01-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "big-apple-circus-off-broadway-2026: https://patch.com/new-jersey/ridgewood/bp--big-apple-circus-review dated 2012-12-12, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://phindie.com/23240-big-apple-circus-a-dilettante-at-large-review",
-          "host": "phindie.com",
-          "outletId": "phindie",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://phindie.com/23240-big-apple-circus-a-dilettante-at-large-review dated 2022-11-21, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://stagebuddy.com/theater/review-big-apple-circus-grand-tour",
+          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus",
           "host": "stagebuddy.com",
           "outletId": "stagebuddy",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=stagebuddy.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "big-apple-circus-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-big-apple-circus dated 2014-10-29, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus-grand-tour",
+          "host": "stagebuddy.com",
+          "outletId": "stagebuddy",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "big-apple-circus-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-big-apple-circus-grand-tour dated 2015-10-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.timeout.com/new-york-kids/things-to-do/big-apple-circus",
@@ -83429,22 +83366,22 @@
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://theaterscene.com/reviews/big-apple-circus",
-          "host": "theaterscene.com",
-          "outletId": "theater-scene"
+          "url": "https://motherhoodlater.com/big-apple-circus-review-by-jo-mispel/",
+          "host": "motherhoodlater.com",
+          "outletId": "motherhood-later"
         },
         {
-          "url": "https://patch.com/new-jersey/ridgewood/bp--big-apple-circus-review",
-          "host": "patch.com",
-          "outletId": "patch"
+          "url": "https://www.picturethispost.com/big-apple-circus-review-thrills-and-then-some",
+          "host": "picturethispost.com",
+          "outletId": "picture-this-post"
         },
         {
-          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus",
-          "host": "stagebuddy.com",
-          "outletId": "stagebuddy"
+          "url": "https://phindie.com/23240-big-apple-circus-a-dilettante-at-large-review",
+          "host": "phindie.com",
+          "outletId": "phindie"
         },
         {
-          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus-grand-tour",
+          "url": "https://stagebuddy.com/theater/review-big-apple-circus-grand-tour",
           "host": "stagebuddy.com",
           "outletId": "stagebuddy"
         }
@@ -83831,7 +83768,7 @@
         "liveCount": 1,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-11T00:52:17.266Z"
+      "computedAt": "2026-12-11T17:58:20.269Z"
     },
     {
       "showId": "big-feelings-off-broadway-2026",
@@ -83889,14 +83826,16 @@
         "http://www.whatsonstage.com/london-theatre/reviews/big-fish-the-other-palace-kelsey-grammer_45093.html",
         "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206",
         "https://stageraw.com/stage-raw-review-big-fish/",
+        "https://sigtrib.com/theatre-review-musical-theatre-wests-big-fish/",
+        "https://aroundthetownchicago.com/theatre-reviews/big-fish-3/",
+        "https://www.spotlightonlake.com/posts/marriotts-big-fish-review-carol-moore",
+        "https://thejasongreene.com/big-fish-the-musical-broadway-review",
         "https://stageraw.com/stage-raw-review-big-fish",
         "https://www.thebarefootreview.com.au/menu/theatre/1404-big-fish",
         "https://www.greaterlansingtheatre.net/reviews/big-fish",
         "https://www.fltimes.com/arts_and_entertainment/theater-review-big-fish",
         "https://www.yourobserver.com/news/feb/theater-review-big-fish",
         "https://chancetheater.com/production/big-fish",
-        "https://aroundthetownchicago.com/theatre-reviews/big-fish-3/",
-        "https://www.spotlightonlake.com/posts/marriotts-big-fish-review-carol-moore",
         "https://aroundthetownchicago.com/theatre-reviews/big-fish-3"
       ],
       "dirFiles": 4,
@@ -84122,16 +84061,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Big Fish\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Big Fish\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Big Fish\" review broadwater",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Big Fish Broadwater Theatre, Hollywood, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 292,
+        "count": 299,
         "byReason": {
-          "aggregator-internal-nav": 202,
+          "aggregator-internal-nav": 203,
+          "non-review-host": 31,
+          "no-review-evidence": 2,
           "not-http-url": 57,
           "aggregator-section-root": 4,
-          "non-review-host": 27,
           "roundup-page": 2
         }
       },
@@ -84140,6 +84137,24 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-BIG-FISH-at-The-Other-Palace-What-Did-the-Critics-Think-20171109",
           "publishDate": "2017-11-09"
+        }
+      ],
+      "nonReviewCandidates": [
+        {
+          "url": "https://sigtrib.com/theatre-review-musical-theatre-wests-big-fish/",
+          "host": "sigtrib.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2014-11-07"
+        },
+        {
+          "url": "https://thejasongreene.com/big-fish-the-musical-broadway-review",
+          "host": "thejasongreene.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2013-10-30"
         }
       ],
       "automatedExcludedListed": 3,
@@ -84356,11 +84371,22 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://sigtrib.com/theatre-review-musical-theatre-wests-big-fish/",
+            "host": "sigtrib.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://thejasongreene.com/big-fish-the-musical-broadway-review",
+            "host": "thejasongreene.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 2,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-11T11:06:19.644Z"
+      "computedAt": "2026-12-11T17:58:20.269Z"
     },
     {
       "showId": "big-man-little-man-off-west-end-2026",
@@ -294800,12 +294826,71 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" review apollinaire",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 3,
+        "byReason": {
+          "non-review-host": 3
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -294819,7 +294904,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-11T11:06:19.644Z"
+      "computedAt": "2026-12-11T17:58:20.269Z"
     },
     {
       "showId": "kinky-boots-the-musical-west-end-2026",
@@ -339519,161 +339604,102 @@
       "openingDate": "2026-12-10",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [
-        "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://culturesauce.com/2025/09/18/mexodus-off-broadway-review/",
-        "https://www.thedailybeast.com/obsessed/mexodus-review-could-this-show-be-the-next-hamilton/",
-        "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
-        "https://www.newyorktheatreguide.com/reviews/mexodus-off-broadway-review",
-        "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
-        "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
-        "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
-        "https://www.thewrap.com/mexodus-off-broadway-review/",
+        "https://rachelweinbergreviews.com/2026/11/13/review-mexodus-at-the-studebaker-theatre/",
         "https://chicagoreader.com/theater/mexodus-studebaker-theater-teatro-vista",
+        "https://www.bostonglobe.com/arts/mexodus-american-repertory-theater",
+        "https://chicagoonstage.com/in-mexodus-a-rocking-homecoming-awaits/",
+        "https://mickeyjotheatre.com/reviews/mexodus-daryl-roth-theatre-off-broadway-review/",
+        "https://culturesauce.com/mexodus-off-broadway-review/",
+        "https://hotchka.com/mexodus-review-baltimore-center-stage",
+        "https://blackstarreviews.com/review-mexodus",
         "https://chrisklimek.net/blog/dont-call-it-a-two-hander-mexodus-reviewed",
         "https://oazis.app/en/event/mexodus-cambridge-2026-12-23",
-        "https://rachelweinbergreviews.com/2026/11/13/review-mexodus-at-the-studebaker-theatre/",
         "https://blackstarreviews.com/%F0%9F%93%BA-episode-33-mexodus-off-broadway-review-%E2%98%85%E2%98%85%E2%98%85/"
       ],
       "dirFiles": 5,
-      "dirClean": 0,
-      "inReviewsJson": 0,
+      "dirClean": 1,
+      "inReviewsJson": 1,
       "missing": [
-        {
-          "url": "https://culturesauce.com/2025/09/18/mexodus-off-broadway-review/",
-          "host": "culturesauce.com",
-          "knownOutletId": "culturesauce",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thedailybeast.com/obsessed/mexodus-review-could-this-show-be-the-next-hamilton/",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/mexodus-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thewrap.com/mexodus-off-broadway-review/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
         {
           "url": "https://chicagoreader.com/theater/mexodus-studebaker-theater-teatro-vista",
           "host": "chicagoreader.com",
           "knownOutletId": "chicago-reader",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.bostonglobe.com/arts/mexodus-american-repertory-theater",
+          "host": "bostonglobe.com",
+          "knownOutletId": "boston-globe",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://chicagoonstage.com/in-mexodus-a-rocking-homecoming-awaits/",
+          "host": "chicagoonstage.com",
+          "knownOutletId": "chicagoonstage",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "sibling-held:mexodus-tour-2026",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://mickeyjotheatre.com/reviews/mexodus-daryl-roth-theatre-off-broadway-review/",
+          "host": "mickeyjotheatre.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://culturesauce.com/mexodus-off-broadway-review/",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://hotchka.com/mexodus-review-baltimore-center-stage",
+          "host": "hotchka.com",
+          "knownOutletId": "hotchka",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://blackstarreviews.com/review-mexodus",
+          "host": "blackstarreviews.com",
+          "knownOutletId": "blackstarreviews",
           "serpCensus": true,
           "sources": [
             {
@@ -339695,37 +339721,13 @@
           ]
         }
       ],
-      "dirOnly": [],
-      "flaggedMisses": [
+      "dirOnly": [
         {
-          "url": "https://oazis.app/en/event/mexodus-cambridge-2026-12-23",
-          "host": "oazis.app",
-          "knownOutletId": "oazis",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "oazis--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://oazis.app/en/event/mexodus-cambridge-2026-12-23"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        },
+          "host": "wbur.org",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [
         {
           "url": "https://rachelweinbergreviews.com/2026/11/13/review-mexodus-at-the-studebaker-theatre/",
           "host": "rachelweinbergreviews.com",
@@ -339745,6 +339747,35 @@
           "exclusion": "automatedExcluded",
           "basis": [
             "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
+        {
+          "url": "https://oazis.app/en/event/mexodus-cambridge-2026-12-23",
+          "host": "oazis.app",
+          "knownOutletId": "oazis",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "oazis--unknown.json",
+              "flag": "clean",
+              "urlInDir": "https://oazis.app/en/event/mexodus-cambridge-2026-12-23"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
           ],
           "sources": [
             {
@@ -339788,91 +339819,92 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Mexodus\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Mexodus\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Mexodus\" review american",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 8,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 408,
+        "count": 9,
         "byReason": {
-          "aggregator-internal-nav": 267,
-          "not-http-url": 65,
-          "production-database-listing": 11,
-          "aggregator-section-root": 8,
-          "non-review-host": 52,
-          "non-stage-review": 1,
-          "roundup-page": 2,
-          "podcast-episode": 1,
-          "census-junk-host": 1
+          "aggregator-internal-nav": 1,
+          "non-review-host": 5,
+          "no-review-evidence": 1,
+          "census-junk-host": 1,
+          "ticketing-reseller": 1
         }
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway",
-          "publishDate": "2025-09-19"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918",
-          "publishDate": "2025-09-18"
-        }
-      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://culturesauce.com/2025/09/18/mexodus-off-broadway-review/",
-          "host": "culturesauce.com",
+          "url": "https://chicagoonstage.com/in-mexodus-a-rocking-homecoming-awaits/",
+          "host": "chicagoonstage.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://www.thedailybeast.com/obsessed/mexodus-review-could-this-show-be-the-next-hamilton/",
-          "host": "thedailybeast.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/mexodus-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
-          "host": "theatrely.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
-          "host": "theatermania.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/mexodus-off-broadway-review/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
+          "url": "https://mickeyjotheatre.com/reviews/mexodus-daryl-roth-theatre-off-broadway-review/",
+          "host": "mickeyjotheatre.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
           "censusGateOn": true
         },
         {
@@ -339884,6 +339916,66 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://www.bostonglobe.com/arts/mexodus-american-repertory-theater",
+          "host": "bostonglobe.com",
+          "outletId": "boston-globe",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=bostonglobe.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=bostonglobe.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fe"
+        },
+        {
+          "url": "https://culturesauce.com/mexodus-off-broadway-review/",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "prior-production-quarantined",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "mexodus-regional-2026: https://culturesauce.com/mexodus-off-broadway-review/ dated 2025-09-18 predates this run; quarantined to _pending/ as the earlier production's review. Expected, no action needed."
+        },
+        {
+          "url": "https://hotchka.com/mexodus-review-baltimore-center-stage",
+          "host": "hotchka.com",
+          "outletId": "hotchka",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "mexodus-regional-2026: https://hotchka.com/mexodus-review-baltimore-center-stage dated 2024-03-22, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
+          "url": "https://blackstarreviews.com/review-mexodus",
+          "host": "blackstarreviews.com",
+          "outletId": "blackstarreviews",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with blackstarreviews--unknown.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://blackstarreviews.com/%F0%9F%93%BA-episode-33-mexodus-off-broadway-review-%E2%98%85%E2%98%85%E2%98%85/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": null,\n  \"incomingUrl\": \"https://blackstarreviews.com/review-mexodus\",\n  \"incomingPublishDate\": \"2025-10-01\"\n}\n\nManual remediation required: rename or clear the existing file."
+        },
         {
           "url": "https://chicagoreader.com/theater/mexodus-studebaker-theater-teatro-vista",
           "host": "chicagoreader.com",
@@ -339897,24 +339989,10 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
-      "recoveryResults": [
-        {
-          "url": "https://www.wbur.org/news/2026/12/11/hip-hop-musical-mexodus-underground-railroad-american-repertory-theater-review",
-          "host": "wbur.org",
-          "file": "wbur--jacquinn-sinclair.json",
-          "recovered": true,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": null,
-          "recoveryCount": 0,
-          "uncited": true
-        }
-      ],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -339926,6 +340004,41 @@
             "url": "https://chicagoreader.com/theater/mexodus-studebaker-theater-teatro-vista"
           },
           {
+            "outletId": "boston-globe",
+            "outlet": "boston-globe",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.bostonglobe.com/arts/mexodus-american-repertory-theater"
+          },
+          {
+            "outletId": "mickeyjotheatre.com",
+            "outlet": "mickeyjotheatre.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://mickeyjotheatre.com/reviews/mexodus-daryl-roth-theatre-off-broadway-review/"
+          },
+          {
+            "outletId": "culturesauce",
+            "outlet": "culturesauce",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://culturesauce.com/mexodus-off-broadway-review/"
+          },
+          {
+            "outletId": "hotchka",
+            "outlet": "hotchka",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://hotchka.com/mexodus-review-baltimore-center-stage"
+          },
+          {
+            "outletId": "blackstarreviews",
+            "outlet": "blackstarreviews",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://blackstarreviews.com/review-mexodus"
+          },
+          {
             "outletId": "chrisklimek.net",
             "outlet": "chrisklimek.net",
             "critic": "Unknown",
@@ -339933,18 +340046,18 @@
             "url": "https://chrisklimek.net/blog/dont-call-it-a-two-hander-mexodus-reviewed"
           },
           {
-            "outletId": "oazis",
-            "outlet": "oazis",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://oazis.app/en/event/mexodus-cambridge-2026-12-23"
-          },
-          {
             "outletId": "rachelweinbergreviews",
             "outlet": "rachelweinbergreviews",
             "critic": "Unknown",
             "stars": null,
             "url": "https://rachelweinbergreviews.com/2026/11/13/review-mexodus-at-the-studebaker-theatre/"
+          },
+          {
+            "outletId": "oazis",
+            "outlet": "oazis",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://oazis.app/en/event/mexodus-cambridge-2026-12-23"
           },
           {
             "outletId": "blackstarreviews",
@@ -339964,6 +340077,41 @@
             "firstSeenAt": "2026-12-10T01:35:35.901Z"
           },
           {
+            "url": "https://www.bostonglobe.com/arts/mexodus-american-repertory-theater",
+            "outletId": "boston-globe",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-11T17:58:20.269Z"
+          },
+          {
+            "url": "https://mickeyjotheatre.com/reviews/mexodus-daryl-roth-theatre-off-broadway-review/",
+            "outletId": "mickeyjotheatre.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-11T17:58:20.269Z"
+          },
+          {
+            "url": "https://culturesauce.com/mexodus-off-broadway-review/",
+            "outletId": "culturesauce",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-11T17:58:20.269Z"
+          },
+          {
+            "url": "https://hotchka.com/mexodus-review-baltimore-center-stage",
+            "outletId": "hotchka",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-11T17:58:20.269Z"
+          },
+          {
+            "url": "https://blackstarreviews.com/review-mexodus",
+            "outletId": "blackstarreviews",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-11T17:58:20.269Z"
+          },
+          {
             "url": "https://chrisklimek.net/blog/dont-call-it-a-two-hander-mexodus-reviewed",
             "outletId": "chrisklimek.net",
             "state": "GAP",
@@ -339971,18 +340119,18 @@
             "firstSeenAt": "2026-12-10T21:52:33.491Z"
           },
           {
-            "url": "https://oazis.app/en/event/mexodus-cambridge-2026-12-23",
-            "outletId": "oazis",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-11T06:43:26.395Z"
-          },
-          {
             "url": "https://rachelweinbergreviews.com/2026/11/13/review-mexodus-at-the-studebaker-theatre/",
             "outletId": "rachelweinbergreviews",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-10T01:35:35.901Z"
+          },
+          {
+            "url": "https://oazis.app/en/event/mexodus-cambridge-2026-12-23",
+            "outletId": "oazis",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-11T06:43:26.395Z"
           },
           {
             "url": "https://blackstarreviews.com/%F0%9F%93%BA-episode-33-mexodus-off-broadway-review-%E2%98%85%E2%98%85%E2%98%85/",
@@ -339995,9 +340143,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 0,
-        "candidateCount": 5
+        "candidateCount": 9
       },
-      "computedAt": "2026-12-11T11:06:19.644Z"
+      "computedAt": "2026-12-11T17:58:20.269Z"
     },
     {
       "showId": "mexodus-tour-2026",
@@ -397032,12 +397180,72 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Penelope: An Epic New Musical\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Penelope: An Epic New Musical\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Penelope: An Epic New Musical\" review classic",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Penelope: An Epic New Musical Classic Stage Company review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Penelope: An Epic New Musical Classic Stage Company review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Penelope: An Epic New Musical Classic Stage Company review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 4,
+        "byReason": {
+          "non-review-host": 3,
+          "show-listing-page": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -397051,7 +397259,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-11T11:06:19.644Z"
+      "computedAt": "2026-12-11T17:58:20.269Z"
     },
     {
       "showId": "people-of-the-book-off-broadway-2024",
@@ -428392,9 +428600,9 @@
         "https://stagescenela.com/2026/11/romeo-and-juliet-time-enough-for-love",
         "https://www.theatreinla.com/romeo-and-juliet-time-enough-for-love"
       ],
-      "dirFiles": 8,
-      "dirClean": 6,
-      "inReviewsJson": 6,
+      "dirFiles": 9,
+      "dirClean": 7,
+      "inReviewsJson": 7,
       "missing": [
         {
           "url": "https://www.theatreinla.com/romeo-and-juliet-time-enough-for-love",
@@ -428412,6 +428620,10 @@
       "dirOnly": [
         {
           "host": "coloradoboulevard.net",
+          "count": 1
+        },
+        {
+          "host": "discoverhollywood.com",
           "count": 1
         },
         {
@@ -428505,7 +428717,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-09T22:07:06.661Z"
+      "computedAt": "2026-12-11T17:58:20.269Z"
     },
     {
       "showId": "romeo-and-juliet-west-end-2024",
@@ -480457,8 +480669,8 @@
       "aggregatorListedUrls": [
         "https://www.theatermania.com/off-broadway/that-tap-dance-show_1858464"
       ],
-      "dirFiles": 1,
-      "dirClean": 1,
+      "dirFiles": 2,
+      "dirClean": 2,
       "inReviewsJson": 1,
       "missing": [
         {
@@ -480476,6 +480688,10 @@
       ],
       "dirOnly": [
         {
+          "host": "offoffonline.com",
+          "count": 1
+        },
+        {
           "host": "t2conline.com",
           "count": 1
         }
@@ -480484,12 +480700,65 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "aggregator-internal-nav": 3,
+          "non-review-host": 4,
+          "merch-store": 2,
+          "event-listing": 1,
+          "tag-index-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -480538,7 +480807,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-11T11:06:19.644Z"
+      "computedAt": "2026-12-11T17:58:20.269Z"
     },
     {
       "showId": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025",
@@ -540072,24 +540341,112 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-12-02",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/"
+      ],
+      "dirFiles": 1,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "usatoday--en-garde-arts.json",
+              "flag": "clean",
+              "urlInDir": "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Matter of the Disappearance of Michael Anthony Smith, Jr.\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Matter of the Disappearance of Michael Anthony Smith, Jr.\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Matter of the Disappearance of Michael Anthony Smith, Jr. Theatre Row review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "aggregator-internal-nav": 1,
+          "non-review-host": 3,
+          "no-review-evidence": 2
+        }
       },
       "dedupedVariants": [],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
         "verdict": "no-census-yet",
@@ -540097,11 +540454,17 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.usatoday.com/press-release/story/61533/en-garde-arts-presents-the-world-premiere-of-the-matter-of-the-disappearance-of-michael-anthony-smith-jr-written-by-bill-martin-and-developed-and-directed-by-seth-bockley-december-6-19/",
+            "host": "usatoday.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-11T11:06:19.644Z"
+      "computedAt": "2026-12-11T17:58:20.269Z"
     },
     {
       "showId": "the-meeting-the-interpreter-off-broadway-2024",
@@ -561039,14 +561402,46 @@
       "previewsStartDate": "2026-12-02",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.londontheatre.co.uk/reviews/the-rise-and-fall-of-little-voice-review-national-theatre",
+        "https://www.thetimes.com/culture/theatre-dance/article/the-rise-and-fall-of-little-voice-review-rpscb8z3p",
+        "https://liamodell.com/2026/12/11/the-rise-and-fall-of-little-voice-review-dorfman-theatre-national-theatre-uk-tour-francesca-mills-paul-chuckle-jill-halfpenny-jim-cartwright/",
+        "https://list.co.uk/event/the-rise-and-fall-of-little-voice-659733",
+        "https://uk.style.yahoo.com/rise-fall-little-voice-143304848",
+        "https://susanelkin.co.uk/articles/rise-fall-little-voice-susan-elkin-reviews",
         "https://www.manchester-theatre.co.uk/reviews/the-rise-and-fall-of-little-voice",
         "https://www.theatremonkey.com/show/the-rise-and-fall-of-little-voice",
-        "https://northernartsreview.co.uk/central-north/rehearsal-images-released-for-jim-cartwrights-modern-classic-the-rise-and-fall-of-little-voice/"
+        "https://northernartsreview.co.uk/central-north/rehearsal-images-released-for-jim-cartwrights-modern-classic-the-rise-and-fall-of-little-voice/",
+        "https://www.whatsonstage.com/news/the-rise-and-fall-of-little-voice-at-the-national-theatre-and-on-tour-review_1739532/",
+        "https://www.standard.co.uk/culture/theatre/the-rise-and-fall-of-little-voice-review-b1308664.html"
       ],
-      "dirFiles": 5,
-      "dirClean": 1,
-      "inReviewsJson": 0,
+      "dirFiles": 16,
+      "dirClean": 10,
+      "inReviewsJson": 9,
       "missing": [
+        {
+          "url": "https://list.co.uk/event/the-rise-and-fall-of-little-voice-659733",
+          "host": "list.co.uk",
+          "knownOutletId": "the-list",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://uk.style.yahoo.com/rise-fall-little-voice-143304848",
+          "host": "yahoo.com",
+          "knownOutletId": "yahoo",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.manchester-theatre.co.uk/reviews/the-rise-and-fall-of-little-voice",
           "host": "manchester-theatre.co.uk",
@@ -561062,11 +561457,66 @@
       ],
       "dirOnly": [
         {
+          "host": "londonboxoffice.co.uk",
+          "count": 1
+        },
+        {
+          "host": "londontheatre1.com",
+          "count": 1
+        },
+        {
+          "host": "playsinternational.org.uk",
+          "count": 1
+        },
+        {
+          "host": "thereviewshub.com",
+          "count": 1
+        },
+        {
           "host": "thestage.co.uk",
+          "count": 1
+        },
+        {
+          "host": "timeout.com",
           "count": 1
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/the-rise-and-fall-of-little-voice-review-rpscb8z3p",
+          "host": "thetimes.com",
+          "knownOutletId": "sunday-times",
+          "recoverable": true,
+          "recoverableFile": "sunday-times--clive-davis.json",
+          "recoverableOutletId": "sunday-times",
+          "recoverableCritic": "Clive Davis",
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "sunday-times--clive-davis.json",
+              "flag": "duplicate",
+              "urlInDir": "https://www.thetimes.com/culture/theatre-dance/article/the-rise-and-fall-of-little-voice-review-rpscb8z3p"
+            },
+            {
+              "file": "times-uk--clive-davis.json",
+              "flag": "emptyBody",
+              "urlInDir": "https://www.thetimes.com/culture/theatre-dance/article/the-rise-and-fall-of-little-voice-review-rpscb8z3p"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "duplicateOf",
+            "noTextOrScoreSignal"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
         {
           "url": "https://www.theatremonkey.com/show/the-rise-and-fall-of-little-voice",
           "host": "theatremonkey.com",
@@ -561128,7 +561578,7 @@
       ],
       "citedNoUrl": [],
       "weReference": {
-        "rowCount": 0,
+        "rowCount": 4,
         "sources": {
           "westendtheatre": {
             "found": false,
@@ -561145,8 +561595,8 @@
             "fetchErrors": 0
           },
           "lbo-roundup": {
-            "found": false,
-            "rows": 0,
+            "found": true,
+            "rows": 4,
             "emptyParse": false,
             "error": null,
             "fetchErrors": 0
@@ -561167,22 +561617,110 @@
           }
         },
         "allSourcesFailed": false,
-        "currentRunRows": 0,
-        "corroborated": 0,
-        "perSource": {}
+        "currentRunRows": 4,
+        "corroborated": 4,
+        "perSource": {
+          "lbo-roundup": {
+            "cited": 4,
+            "corroborated": 4
+          }
+        }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Rise and Fall of Little Voice\" review dorfman",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The Rise and Fall of Little Voice\" Hastie review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 1,
+        "count": 8,
         "byReason": {
-          "write-path-blocked": 1
+          "non-review-host": 2,
+          "write-path-blocked": 1,
+          "ticket-seller-product-page": 1,
+          "non-stage-review": 1,
+          "census-junk-host": 1,
+          "ticketing-listing": 1,
+          "venue-production-page": 1
         }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 2,
+      "nonReviewCandidates": [
+        {
+          "url": "https://susanelkin.co.uk/articles/rise-fall-little-voice-susan-elkin-reviews",
+          "host": "susanelkin.co.uk",
+          "knownOutletId": "susanelkin",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2018-08-26"
+        }
+      ],
+      "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -561193,17 +561731,87 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [],
+      "ingestResults": [
+        {
+          "url": "https://list.co.uk/event/the-rise-and-fall-of-little-voice-659733",
+          "host": "list.co.uk",
+          "outletId": "the-list",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        },
+        {
+          "url": "https://uk.style.yahoo.com/rise-fall-little-voice-143304848",
+          "host": "yahoo.com",
+          "outletId": "yahoo",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": true,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=uk.style.yahoo.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+        }
+      ],
       "ingestSkippedByCap": [],
+      "recoveryResults": [
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/the-rise-and-fall-of-little-voice-review-rpscb8z3p",
+          "host": "thetimes.com",
+          "file": "sunday-times--clive-davis.json",
+          "recovered": false,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\n⚠️  Scrapingdog failed (dynamic=false, domain=thetimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\n⚠️  outletId drift detected — operator input \"sunday-times\" resolved to \"sunday-times\" but URL domain maps to canonical \"times-uk\". Using URL-derived canonical.\nArticle extraction returned 0 chars — pattern ma",
+          "recoveryCount": 1
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/the-rise-and-fall-of-little-voice-review-rpscb8z3p",
+          "host": "thetimes.com",
+          "file": "times-uk--clive-davis.json",
+          "recovered": false,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\n⚠️  Scrapingdog failed (dynamic=false, domain=thetimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS.",
+          "recoveryCount": 1,
+          "uncited": true
+        }
+      ],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "the-list",
+            "outlet": "the-list",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://list.co.uk/event/the-rise-and-fall-of-little-voice-659733"
+          },
           {
             "outletId": "manchester-theatre.co.uk",
             "outlet": "manchester-theatre.co.uk",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.manchester-theatre.co.uk/reviews/the-rise-and-fall-of-little-voice"
+          },
+          {
+            "outletId": "sunday-times",
+            "outlet": "sunday-times",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.thetimes.com/culture/theatre-dance/article/the-rise-and-fall-of-little-voice-review-rpscb8z3p"
           },
           {
             "outletId": "theatremonkey",
@@ -561223,11 +561831,49 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.londontheatre.co.uk/reviews/the-rise-and-fall-of-little-voice-review-national-theatre",
+            "outletId": "londontheatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T17:58:20.269Z"
+          },
+          {
+            "url": "https://liamodell.com/2026/12/11/the-rise-and-fall-of-little-voice-review-dorfman-theatre-national-theatre-uk-tour-francesca-mills-paul-chuckle-jill-halfpenny-jim-cartwright/",
+            "outletId": "liamodell.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T17:58:20.269Z"
+          },
+          {
+            "url": "https://www.whatsonstage.com/news/the-rise-and-fall-of-little-voice-at-the-national-theatre-and-on-tour-review_1739532/",
+            "outletId": "whatsonstage.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T17:58:20.269Z"
+          },
+          {
+            "url": "https://www.standard.co.uk/culture/theatre/the-rise-and-fall-of-little-voice-review-b1308664.html",
+            "outletId": "standard.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T17:58:20.269Z"
+          },
+          {
+            "url": "https://list.co.uk/event/the-rise-and-fall-of-little-voice-659733",
+            "outletId": "the-list",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-11T17:58:20.269Z"
+          },
+          {
             "url": "https://www.manchester-theatre.co.uk/reviews/the-rise-and-fall-of-little-voice",
             "outletId": "manchester-theatre.co.uk",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-10T15:01:38.558Z"
+          },
+          {
+            "url": "https://www.thetimes.com/culture/theatre-dance/article/the-rise-and-fall-of-little-voice-review-rpscb8z3p",
+            "outletId": "sunday-times",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-11T17:58:20.269Z"
           },
           {
             "url": "https://www.theatremonkey.com/show/the-rise-and-fall-of-little-voice",
@@ -561245,11 +561891,22 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 0,
-        "candidateCount": 3
+        "excluded": [
+          {
+            "url": "https://susanelkin.co.uk/articles/rise-fall-little-voice-susan-elkin-reviews",
+            "host": "susanelkin.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://uk.style.yahoo.com/rise-fall-little-voice-143304848",
+            "host": "yahoo.com",
+            "reason": "syndication-portal"
+          }
+        ],
+        "liveCount": 4,
+        "candidateCount": 9
       },
-      "computedAt": "2026-12-11T11:06:19.644Z"
+      "computedAt": "2026-12-11T17:58:20.269Z"
     },
     {
       "showId": "the-roaring-girl-regional-2026",
@@ -634001,27 +634658,25 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-11T16:37:50.701Z",
+    "at": "2026-12-11T17:58:20.268Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "dick-whittington-adults-only-off-west-end-2026",
-      "miss-julie-off-broadway-2026",
-      "its-a-wonderful-life-a-live-radio-play-2026"
+      "big-apple-circus-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026"
+      "romeo-and-juliet-time-enough-for-love-regional-2026"
     ],
     "neverAuditedDueAtStart": 5,
     "oldestDueRowAtStart": {
       "showId": "nero-off-west-end-2026",
       "computedAt": "2026-11-26T20:16:06.785Z",
-      "ageHours": 356
+      "ageHours": 357.3
     },
     "oldestDueRowAfterRun": {
       "showId": "nero-off-west-end-2026",
       "computedAt": "2026-11-26T20:16:06.785Z",
-      "ageHours": 356.4
+      "ageHours": 357.7
     }
   }
 }
