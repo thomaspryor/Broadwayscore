@@ -38,8 +38,30 @@ test('grade without a reader keeps the old behaviour (a miss) so the guard is th
   assert.equal(grade(shows[0], null)[0].status, 'miss');
 });
 
-test('producer wires readOwed into the grade (a loadInputs that drops it re-opens the class)', () => {
-  const src = require('node:fs').readFileSync(new URL('./produce-press-night-digest-snapshot.js', import.meta.url), 'utf8');
-  assert.match(src, /readReadiness, readOwed \}/);
-  assert.match(require('node:fs').readFileSync(new URL('./lib/press-night-digest.js', import.meta.url), 'utf8'), /readOwed, nowMs \}\);\n\s+const \{ verdict, line, misses \}/);
+test('a show the tracker never judged (not open, no date, unknown market, absent) stays a miss, never a silent ok', () => {
+  const odd = [
+    { ...mkShow('prev-show'), status: 'previews' },
+    { ...mkShow('nodate-show'), openingDate: null },
+    { ...mkShow('other-market'), category: 'off-broadway' },
+  ];
+  const rv = odd.flatMap((s) => reviewsFor(s.id, 14));
+  const owed = draftOwedReader({ shows: odd, sentShows: {}, reviews: rv, now: NOW, newsletterIssues: [] });
+  for (const s of odd) assert.equal(owed(s.id).owed, null, s.id);
+  assert.equal(owed('not-in-catalog').owed, null);
+  const g = gradeEmails({ show: { ...odd[0], category: 'west-end' }, sentShows: {}, readNumbers: () => ({ score: 70, reviewCount: 14 }),
+    readReadiness: () => ({ ready: true }), readOwed: owed, nowMs: NOW }).filter((e) => e.kind === 'broadcast');
+  assert.equal(g[0].status, 'miss');
+});
+
+test('an opera is positively exempt (tracker skips it on purpose)', () => {
+  const op = { ...mkShow('opera-show'), type: 'opera' };
+  const owed = draftOwedReader({ shows: [op], sentShows: {}, reviews: reviewsFor('opera-show', 14), now: NOW, newsletterIssues: [] });
+  assert.equal(owed('opera-show').owed, false);
+});
+
+test('producer loadInputs exposes a working readOwed on real inputs (executes the wiring, no source regex)', () => {
+  const { loadInputs } = require('./produce-press-night-digest-snapshot.js');
+  const inp = loadInputs('2026-11-23', NOW);
+  assert.equal(typeof inp.readOwed, 'function');
+  assert.equal(inp.readOwed('definitely-not-a-show-id').owed, null);
 });

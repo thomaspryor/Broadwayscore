@@ -581,7 +581,16 @@ function draftOwedReader({ shows, sentShows, reviews, now, newsletterIssues = []
   const byId = new Map(missed.map((m) => [m.id, m]));
   return (showId) => {
     const m = byId.get(showId);
-    if (!m) return { owed: false, reason: 'the tracker owes no draft for this show (below the readiness gate, a transfer under the floor, or already handled)' };
+    if (!m) {
+      // Absence from the report is only an exemption when the tracker actually considered the show and ruled it out
+      // (opera, pre-pipeline, a transfer under the floor). A show it never looked at (missing row or date, not yet
+      // 'open', category outside the broadcast markets) is unknown, and the grade keeps its miss (BRO-9217 review).
+      const s = (shows || []).find((x) => x && x.id === showId);
+      if (!s || !s.openingDate || s.status !== 'open' || !BROADCAST_CATEGORIES.has(s.category)) {
+        return { owed: null, reason: 'the tracker could not judge this show (missing row, date, open status or market)' };
+      }
+      return { owed: false, reason: 'the tracker owes no draft for this show (opera, before the pipeline, or a transfer under the floor)' };
+    }
     if (m.state === 'covered-by-roundup') return { owed: false, reason: 'covered by the weekly round-up' };
     return { owed: true, reason: m.readiness };
   };

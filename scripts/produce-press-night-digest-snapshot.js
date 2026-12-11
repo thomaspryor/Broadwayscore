@@ -51,7 +51,7 @@ function loadAllRecords() {
   return files.map((f) => ({ showId: f, rec: readJson(path.join(dir, f), null) })).filter((x) => x.rec);
 }
 
-function loadInputs(night) {
+function loadInputs(night, nowMs = Date.now()) {
   const dir = path.join(REPO, 'data', 'audit', 'press-night');
   let files = [];
   try { files = fs.readdirSync(dir).filter((f) => f.endsWith(`-${night}.json`)).sort(); } catch { files = []; }
@@ -77,7 +77,7 @@ function loadInputs(night) {
       if (!allReviews) { const r = readJson(path.join(REPO, 'data', 'reviews.json'), []); allReviews = Array.isArray(r) ? r : (r.reviews || []); }
       const ns = readJson(path.join(REPO, 'data', 'newsletter-state.json'), null);
       owedReader = require('./lib/missed-broadcasts').draftOwedReader({
-        shows, sentShows, reviews: allReviews, now: Date.now(),
+        shows, sentShows, reviews: allReviews, now: nowMs,
         newsletterIssues: ns && Array.isArray(ns.issues) ? ns.issues : [],
       });
     }
@@ -138,7 +138,7 @@ async function main() {
   const night = arg('night') || D.lastNight(nowMs);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(night)) { console.error('--night must be YYYY-MM-DD'); return 2; }
 
-  const inputs = loadInputs(night);
+  const inputs = loadInputs(night, nowMs);
   const section = D.buildSection({ night, nowMs, ...inputs });
   const checkId = arg('check');
   if (checkId) {
