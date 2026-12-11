@@ -1,15 +1,20 @@
 {
   "system": "workflow repeat-failure",
-  "status": "warn",
-  "lastChecked": "2026-12-11T04:38:08.621Z",
+  "status": "error",
+  "lastChecked": "2026-12-11T18:13:36.924Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
   "details": [
     {
-      "name": "Workflow repeat-failure: Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed",
-      "status": "warn",
-      "message": "Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed failed 2 times in the last 24h — likely broken, not transient."
+      "name": "Workflow repeat-failure: Check Performance Budget / Bundle Size Check / Build and check bundle sizes",
+      "status": "error",
+      "message": "Check Performance Budget / Bundle Size Check / Build and check bundle sizes failed 4 times in the last 24h — likely broken, not transient."
+    },
+    {
+      "name": "Workflow repeat-failure: Check Performance Budget / Lighthouse TBT Check / Run mobile Lighthouse audit",
+      "status": "error",
+      "message": "Check Performance Budget / Lighthouse TBT Check / Run mobile Lighthouse audit failed 4 times in the last 24h — likely broken, not transient."
     }
   ]
 }

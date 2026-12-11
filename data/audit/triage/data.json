@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-11T04:38:08.614Z",
+  "lastChecked": "2026-12-11T18:13:36.917Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -28,43 +28,43 @@
     },
     {
       "name": "Data: tour automation stopped reporting",
-      "status": "warn",
-      "message": "A national-tour job has not run on schedule: daily new-tour check (scrape-new-aggregators.yml, BWW landing job): last report 3 day(s) ago."
+      "status": "pass",
+      "message": "All three national-tour jobs reported on schedule"
     },
     {
       "name": "Data: tour review sweep held",
       "status": "pass",
-      "message": "Skipped (a tour job report is missing or stale): The daily tour sweep held nothing back"
+      "message": "The daily tour sweep held nothing back"
     },
     {
       "name": "Data: tour dates need a look",
       "status": "pass",
-      "message": "Skipped (a tour job report is missing or stale): Every tour was dated automatically"
+      "message": "Every tour was dated automatically"
     },
     {
       "name": "Data: running-tour discovery failed",
       "status": "pass",
-      "message": "Skipped (a tour job report is missing or stale): Running-tour discovery on Tours To You succeeded"
+      "message": "Running-tour discovery on Tours To You succeeded"
     },
     {
       "name": "Data: Tours To You pages not checked",
-      "status": "warn",
-      "message": "47 of 224 Tours To You show pages have not been read in over 4 days (on-your-feet-1, suffs-1, summer, sweeney-todd, the-addams-family, the-bands-visit, the-book-of-mormon, the-book-of-mormon-1, ...). A tour on one of them can't be added until it is."
+      "status": "pass",
+      "message": "All 224 Tours To You show pages read within 4 days"
     },
     {
       "name": "Data: national tours added automatically",
       "status": "pass",
-      "message": "Skipped (a tour job report is missing or stale): No national tours added automatically this run"
+      "message": "No national tours added automatically this run"
     },
     {
       "name": "Data: closed national tours reopened automatically",
       "status": "pass",
-      "message": "Skipped (a tour job report is missing or stale): No closed national tours reopened"
+      "message": "No closed national tours reopened"
     },
     {
       "name": "Data: closed national tour lists new dates",
       "status": "pass",
-      "message": "Skipped (a tour job report is missing or stale): No closed national tour lists new dates"
+      "message": "No closed national tour lists new dates"
     },
     {
       "name": "Data: live show with zero critic reviews on site",
@@ -94,22 +94,22 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 35 review(s) with no usable text, 3 rejected although verified as a review, 0 never scored; 20 with a blocked URL (0 published on the site), across 853 current shows"
+      "message": "Unexplained: 8 review(s) with no usable text, 3 rejected although verified as a review, 3 never scored; 20 with a blocked URL (0 published on the site), across 866 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (53955 checked)"
+      "message": "No published review score contradicts the critic's rating (54034 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "8 early publish date(s) awaiting recheck (limit 40); 265 already attempted and not yet confirmed"
+      "message": "10 early publish date(s) awaiting recheck (limit 40); 265 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 5915 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 5937 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
