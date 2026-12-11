@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T04:56:22.704Z",
+  "generatedAt": "2026-12-11T05:41:35.659Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -128,6 +128,10 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
+      "outletId": "theater-pizzazz",
+      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -152,7 +156,7 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1136,
+  "itemsScanned": 1130,
   "matchedGaps": 2,
   "possibleGaps": 4,
   "gaps": [

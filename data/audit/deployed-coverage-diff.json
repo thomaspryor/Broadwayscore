@@ -1,13 +1,64 @@
 {
-  "generatedAt": "2026-12-11T04:56:04.059Z",
+  "generatedAt": "2026-12-11T05:41:24.555Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 380,
-  "clean": 380,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 377,
+  "defective": 3,
+  "byType": {
+    "score-drift": 3
+  },
+  "shows": [
+    {
+      "showId": "hole-off-broadway-2026",
+      "title": "Hole!",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 81.58 vs local 80.08 (Δ1.5)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-11T05:41:20.682Z"
+    },
+    {
+      "showId": "maria-stuarda-off-broadway-2026",
+      "title": "Maria Stuarda",
+      "openingDate": "2026-12-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.6 vs local 85 (Δ0.6)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 5,
+      "firstDefectAt": "2026-12-11T05:41:20.682Z"
+    },
+    {
+      "showId": "inter-alia-2026",
+      "title": "Inter Alia",
+      "openingDate": "2026-12-01",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 74.16 vs local 74.01 (Δ0.15)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 29,
+      "deployedCount": 30,
+      "firstDefectAt": "2026-12-11T05:41:20.682Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
