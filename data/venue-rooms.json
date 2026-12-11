@@ -1,6 +1,0 @@
-{
-  "_meta": {
-    "description": "Per-room seat counts for multi-space Off-Broadway venues (BRO-9121). Hand-curated, never regenerated. Key = slugify(show.venue) exactly as the show carries it, or slugify of its folded page name (page-name-sources.js stubTheaterName), which then covers every spelling that folds to it; value needs capacity (number), room (name), source (the venue's own https page stating the seat count) and checkedAt (YYYY-MM-DD). scripts/lib/off-off-broadway.js lets a room beat the venue-level number in data/venue-info.json. Add a room only from the venue's own page; leave it out when unsure (no label is the safe default)."
-  },
-  "rooms": {}
-}
