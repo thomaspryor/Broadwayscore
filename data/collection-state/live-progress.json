@@ -1,37 +1,19 @@
 {
-  "updatedAt": "2026-12-11T21:43:10.402Z",
-  "processed": 74,
-  "failed": 41,
-  "successRate": "64.3%",
+  "updatedAt": "2026-12-11T21:55:05.501Z",
+  "processed": 1,
+  "failed": 0,
+  "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 58,
+    "playwright": 1,
     "amp": 0,
-    "browserbase": 4,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 1,
-    "archiveToday": 5,
-    "archive": 8
+    "brightdata": 0,
+    "archiveToday": 0,
+    "archive": 0
   },
-  "browserbaseSessions": 1,
-  "recentActivity": [
-    {
-      "t": "2026-12-11T20:20:47.352Z",
-      "event": "bb-session",
-      "session": "cfd21131",
-      "url": "https://www.ft.com/content/d1e5f8f4-3dee-48d8-b578-99ce34927b66?syn-25a6b1a6=1"
-    },
-    {
-      "t": "2026-12-11T20:20:48.346Z",
-      "event": "bb-cookie-inject",
-      "domain": "ft.com"
-    },
-    {
-      "t": "2026-12-11T21:14:59.064Z",
-      "event": "bb-session",
-      "session": "a94c66f2",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }
