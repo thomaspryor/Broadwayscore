@@ -1,5 +1,5 @@
 'use strict';
-// A report that leaves a card open (paused / blocked / in-review) must not
+// A report that leaves a card open (paused / blocked) must not
 // reopen a card that is already Done or Canceled. Seen on BRO-7285: one session
 // closed it, a sibling session working the same card then posted a "paused"
 // report and the card went back to Paused without anyone deciding to reopen it.
@@ -8,7 +8,8 @@
 // in-review is left out on purpose: Linear's own integration closes a card when its PR lands, and a
 // session's in-review report after that is a late report, not a reopen.
 const OPEN_STATUSES = new Set(['paused', 'blocked']);
-const CLOSED_TYPES = new Set(['completed', 'canceled']);
+const { isTerminalStateType, TERMINAL_STATE_TYPE_SET } = require('./linear-state-types');
+const CLOSED_TYPES = TERMINAL_STATE_TYPE_SET;
 
 // --reopen needs a real reason: a bare flag or a text of 3+ characters, never false/0/no/off/empty.
 function isReopen(v) {
@@ -21,7 +22,7 @@ function isReopen(v) {
 function checkClosedCardReport({ status, issue, reopen }) {
   if (!OPEN_STATUSES.has(status)) return { refuse: false };
   const type = issue && issue.state && issue.state.type;
-  if (!CLOSED_TYPES.has(type)) return { refuse: false };
+  if (!isTerminalStateType(type)) return { refuse: false };
   if (isReopen(reopen)) return { refuse: false, reopened: true };
   const name = (issue.state && issue.state.name) || type;
   return {

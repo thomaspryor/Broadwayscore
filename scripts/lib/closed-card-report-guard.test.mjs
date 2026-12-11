@@ -1,7 +1,10 @@
-import test from 'node:test';
+import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { guardProcessExit } from '../../tests/helpers/process-exit-guard.mjs';
+afterEach(() => { process.exitCode = 0; });
+guardProcessExit();
 const require = createRequire(import.meta.url);
 const { checkClosedCardReport } = require('./closed-card-report-guard.js');
 const linear = require('../lib/linear-client');
@@ -48,4 +51,9 @@ test('--reopen is an allowed report flag so the override works from the CLI', ()
   const src = fs.readFileSync(new URL('../linear-session.js', import.meta.url), 'utf8');
   const m = src.match(/report: \[([^\]]*)\]/);
   assert.ok(m && m[1].includes("'reopen'"));
+});
+
+test('a Duplicate card counts as closed too', () => {
+  const dup = { identifier: 'BRO-4', state: { name: 'Duplicate', type: 'duplicate' } };
+  assert.equal(checkClosedCardReport({ status: 'paused', issue: dup }).refuse, true);
 });
