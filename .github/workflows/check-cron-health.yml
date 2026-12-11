@@ -316,6 +316,12 @@ jobs:
             # due exits 0; a run fails on a Buffer-side problem (disconnected channel, unsent post), which its
             # own notify-failure already reports, so staleness here means the job itself is not running.
             "social-autopost.yml|13|Social Autopost"
+            # BRO-9187: TikTok + YouTube Shorts lane (cron 41 */3). Its schedule fired nothing from 2026-12-08 11:14Z to
+            # 12-11 while other crons ran, and nothing noticed for 3 days because it sat in .cron-health-exempt.txt.
+            # cron-redispatch replaces a dropped run after 4h (input + redispatch-after-hours in the workflow); a run with
+            # nothing due exits 0 and the SOCIAL_VIDEO_DISABLED switch is step-level, so staleness means the job is not
+            # running. 15h = 3h gap + 12h cushion.
+            "social-video.yml|15|Social Video"
             # Same-night Express retry dispatcher (card #1889); scheduled hourly at :50.
             # A dead cron here means a queued
             # same-night retry never dispatches — the exact silent-miss this

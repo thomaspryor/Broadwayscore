@@ -15,6 +15,16 @@ on:
     - cron: '41 */3 * * *'
   workflow_dispatch:
     inputs:
+      redispatched:
+        # BRO-9187: set by scripts/cron-redispatch.js when GitHub dropped the scheduled run. The schedule went 3 days
+        # (Dec 8-11 2026) without one scheduled run while other crons fired, so the lane now rides cron-redispatch like
+        # social-autopost. A run with only this input is a plain live run (live_limit 1), which is what the cron does;
+        # the per-network daily cap and the ledger make a repeat harmless.
+        # redispatch-after-hours: 4  (3h schedule + 1h; one video a day, so a few hours late costs nothing)
+        description: 'Internal: re-dispatch of a dropped scheduled run (behaves like the cron)'
+        required: false
+        default: 'false'
+        type: string
       dry_run:
         description: 'List what is due and what would have posted over the last 3 weeks; render and post nothing'
         required: false
