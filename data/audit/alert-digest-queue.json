@@ -519,7 +519,7 @@
     "title": "Data audit failing: Validate market expansion",
     "description": "The \"Validate market expansion\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48696527193",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48697420810",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -536,9 +536,9 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/48696527193)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/48697420810)"
       }
     ],
-    "queuedAt": "2026-12-11T02:22:27.829Z"
+    "queuedAt": "2026-12-11T02:28:18.222Z"
   }
 ]
