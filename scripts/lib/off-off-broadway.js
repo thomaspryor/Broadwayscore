@@ -35,4 +35,7 @@ function offOffBroadwayFor(show, venues, rooms) {
   return cap < OFF_OFF_BROADWAY_SEAT_LIMIT ? { seats: cap } : null;
 }
 
-module.exports = { OFF_OFF_BROADWAY_SEAT_LIMIT, offOffBroadwayFor };
+// Listing tier rule (BRO-9209) lives in its own dependency-free file so the client page can import it.
+const { oobListingTier } = require('./oob-listing-tier');
+
+module.exports = { OFF_OFF_BROADWAY_SEAT_LIMIT, offOffBroadwayFor, oobListingTier };

@@ -22,10 +22,13 @@
 
 const { generateMarketArchive } = require('./lib/generate-market-archive');
 const { belongsOnOffBroadwayListing } = require('./lib/off-broadway-listing');
+const { keepClosedOobInArchive } = require('./lib/oob-listing-tier');
 
 generateMarketArchive({
   outputFilename: 'off-broadway-archive.json',
   entryCategory: 'off-broadway',
   belongsToMarket: belongsOnOffBroadwayListing,
   label: 'Off-Broadway',
+  // BRO-9209: closed Off-Off-Broadway shows with a review or an audience grade, listed behind the page's pill.
+  alsoInclude: (show, facts) => keepClosedOobInArchive(facts),
 });
