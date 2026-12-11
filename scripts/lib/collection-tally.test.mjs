@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { tallyCollection, normalizeTitle } = require('./collection-tally.js');
+const data = require('../../data/collections.json');
+
+test('counts each list once per show and sorts by count', () => {
+  const t = tallyCollection([
+    { id: 'a', outlet: 'A', ranked: true, entries: [{ title: 'X', showId: 'x' }, { title: 'Y', showId: null }, { title: 'X', showId: 'x' }] },
+    { id: 'b', outlet: 'B', entries: [{ title: 'The Y', showId: null }, { title: 'X', showId: 'x' }] },
+    { id: 'c', outlet: 'B', entries: [{ title: 'Z', showId: 'z' }, { title: 'X', showId: 'x' }] },
+  ]);
+  assert.equal(t.rows[0].showId, 'x');
+  assert.equal(t.rows[0].count, 3);
+  assert.equal(t.rows[0].bestRank, 1);
+  assert.equal(t.rows[1].count, 2, 'unmatched titles merge by normalized title ("The Y" = "Y")');
+  assert.equal(t.listCount, 3);
+  assert.equal(t.outletCount, 2);
+});
+
+test('normalizeTitle folds punctuation, accents and a leading The', () => {
+  assert.equal(normalizeTitle("The Curious Case of Benjamin Button"), normalizeTitle('Curious Case of Benjamin Button'));
+  assert.equal(normalizeTitle('Joe Turner’s Come and Gone'), normalizeTitle("Joe Turner's Come & Gone"));
+});
+
+test('best-of-2026: Death of a Salesman leads the real data', () => {
+  const t = tallyCollection(data.collections['best-of-2026'].lists);
+  assert.equal(t.rows[0].showId, 'death-of-a-salesman-2026');
+});
+
+test('every collection is well formed', () => {
+  for (const [slug, c] of Object.entries(data.collections)) {
+    assert.match(slug, /^[a-z0-9-]+$/);
+    assert.ok(c.title && c.kind && Array.isArray(c.lists), slug);
+    const ids = new Set();
+    for (const l of c.lists) {
+      assert.ok(l.id && l.outlet && l.outletShort && l.critic && l.url, `${slug}/${l.id}`);
+      assert.ok(!ids.has(l.id), `duplicate list id ${l.id}`);
+      ids.add(l.id);
+      assert.ok(l.entries.length > 0, `${l.id} has entries`);
+    }
+  }
+});

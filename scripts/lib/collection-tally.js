@@ -1,0 +1,61 @@
+'use strict';
+/**
+ * Tally for a "critic-lists" collection (data/collections.json, BRO-9163):
+ * which shows were named on the most outside lists. Shared by the
+ * /collections/[slug] page and scripts/discover-collection-lists.js so the
+ * number on the page and the number the daily job reports are one formula.
+ */
+
+/** Key for an entry: the show id when we matched one, else its normalized title. */
+function normalizeTitle(title) {
+  return String(title || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[‘’']/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/^the\s+/, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function entryKey(entry) {
+  return entry.showId ? `id:${entry.showId}` : `t:${normalizeTitle(entry.title)}`;
+}
+
+/**
+ * @param {Array<{id:string, outlet:string, ranked?:boolean, entries:Array<{title:string, showId?:string|null}>}>} lists
+ * @returns {{ rows: Array<{key:string, title:string, showId:string|null, count:number, listIds:string[], outlets:string[], bestRank:number|null}>, listCount:number, outletCount:number, showCount:number }}
+ */
+function tallyCollection(lists) {
+  const byKey = new Map();
+  for (const list of lists || []) {
+    const seenInList = new Set();
+    (list.entries || []).forEach((entry, i) => {
+      const key = entryKey(entry);
+      if (seenInList.has(key)) return; // a list naming a show twice counts once
+      seenInList.add(key);
+      let row = byKey.get(key);
+      if (!row) {
+        row = { key, title: entry.title, showId: entry.showId || null, count: 0, listIds: [], outlets: [], bestRank: null };
+        byKey.set(key, row);
+      }
+      row.count += 1;
+      row.listIds.push(list.id);
+      if (!row.outlets.includes(list.outlet)) row.outlets.push(list.outlet);
+      if (list.ranked) {
+        const rank = i + 1;
+        if (row.bestRank === null || rank < row.bestRank) row.bestRank = rank;
+      }
+    });
+  }
+  const rows = [...byKey.values()].sort((a, b) =>
+    b.count - a.count
+    || b.outlets.length - a.outlets.length
+    || (a.bestRank ?? 99) - (b.bestRank ?? 99)
+    || a.title.localeCompare(b.title));
+  const outlets = new Set((lists || []).map(l => l.outlet));
+  return { rows, listCount: (lists || []).length, outletCount: outlets.size, showCount: rows.length };
+}
+
+module.exports = { tallyCollection, normalizeTitle, entryKey };

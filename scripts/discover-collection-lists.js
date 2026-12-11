@@ -1,0 +1,316 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * Daily: find new critics' lists for "critic-lists" collections in
+ * data/collections.json (e.g. best-of-2026) and add them (BRO-9163).
+ *
+ * Sources, per collection while today is inside autoDiscover.activeFrom..activeUntil:
+ *   1. autoDiscover.roundupUrls (BroadwayWorld's running roundup of year-end lists)
+ *   2. a web search for autoDiscover.searchQueries (new list articles)
+ * Each page's text goes to an LLM that returns the year-end lists it names
+ * (outlet, critic, url, show titles). New lists (outlet + critic not already
+ * present) are matched to our shows by exact normalized title and appended.
+ * Existing lists are never rewritten, so a hand fix sticks.
+ *
+ * Usage: node scripts/discover-collection-lists.js [--dry-run] [--collection=best-of-2026] [--no-search]
+ *        [--page-file=<path> --page-url=<url>]   (extract from a saved page, no fetch)
+ */
+const fs = require('fs');
+const path = require('path');
+const https = require('https');
+const { normalizeTitle } = require('./lib/collection-tally');
+
+const ROOT = path.resolve(__dirname, '..');
+const COLLECTIONS_PATH = path.join(ROOT, 'data', 'collections.json');
+const MAX_NEW_LISTS_PER_RUN = 12;
+const MAX_PAGES_PER_RUN = 12;
+const MAX_PAGE_CHARS = 60000;
+
+// ── pure helpers (tested in discover-collection-lists.test.mjs) ──────────────
+
+/** Title forms a critic might use that our show titles drop or add. */
+function titleVariants(title) {
+  const n = normalizeTitle(title);
+  const out = new Set([n]);
+  out.add(n.replace(/^encores\s+/, ''));
+  out.add(n.replace(/^[a-z]+s\s+(?=othello|hamlet|macbeth)/, '')); // "Bedlam's Othello" -> "othello"
+  out.add(n.replace(/\s+(a|the)\s+musical$/, ''));
+  out.add(n.replace(/\s+(on broadway|off broadway)$/, ''));
+  return [...new Set([...out].map(v => normalizeTitle(v)))].filter(Boolean);
+}
+
+/**
+ * Match a list entry to one show. Returns the show id only when exactly one
+ * New York show of the collection's year carries that title; two productions
+ * of "Othello" stay unmatched rather than guessed.
+ */
+function matchShowId(title, shows, year) {
+  const want = new Set(titleVariants(title));
+  const from = `${year - 1}-07-01`;
+  const to = `${year}-12-31`;
+  const nyc = new Set(['broadway', 'off-broadway']);
+  const hits = shows.filter(s => {
+    if (!nyc.has(s.category)) return false;
+    const d = s.openingDate || s.previewsStartDate || '';
+    const closing = s.closingDate || '9999';
+    if (!(d && d <= to && closing >= `${year}-01-01` && (d >= from || closing >= `${year}-01-01`))) return false;
+    return titleVariants(s.title).some(v => want.has(v));
+  });
+  return hits.length === 1 ? hits[0].id : null;
+}
+
+function listIdentity(outlet, critic) {
+  return `${normalizeTitle(outlet)}|${normalizeTitle(critic)}`;
+}
+
+/** Reject what an extractor might invent or garble. Returns a reason or null. */
+function invalidReason(list) {
+  if (!list || typeof list !== 'object') return 'not an object';
+  if (!list.outlet || !list.critic) return 'missing outlet or critic';
+  if (!/^https?:\/\//.test(list.url || '')) return 'missing url';
+  if (!Array.isArray(list.entries) || list.entries.length < 3) return 'fewer than 3 shows';
+  if (list.entries.length > 30) return 'more than 30 shows';
+  if (list.entries.some(e => typeof e !== 'string' || !e.trim() || e.length > 120)) return 'bad show title';
+  return null;
+}
+
+function shortOutlet(outlet) {
+  const known = {
+    'the new york times': 'NYT', 'new york times': 'NYT', 'the wall street journal': 'WSJ', 'wall street journal': 'WSJ',
+    vulture: 'VULT', 'entertainment weekly': 'EW', 'slant': 'SLNT', 'slant magazine': 'SLNT', 'time out': 'TO', 'time out new york': 'TO',
+    'new york post': 'POST', 'the new yorker': 'NYER', 'variety': 'VAR', 'the hollywood reporter': 'THR', 'the washington post': 'WAPO',
+    'washington post': 'WAPO', 'the guardian': 'GUAR', 'new york magazine': 'NYMAG', 'theatermania': 'TMAN', 'broadwayworld': 'BWW',
+    'new york theater': 'NYTH', 'the daily beast': 'BEAST', 'associated press': 'AP', 'the new york sun': 'SUN', 'deadline': 'DEAD',
+    'newsday': 'NDAY', 'the stage': 'STAGE', 'observer': 'OBS', 'new york stage review': 'NYSR', 'culture sauce': 'SAUCE',
+  };
+  const k = String(outlet).toLowerCase().trim();
+  if (known[k]) return known[k];
+  const words = k.replace(/^the\s+/, '').split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words.map(w => w[0]).join('') : words[0].slice(0, 4)).toUpperCase().slice(0, 5);
+}
+
+function slugify(s) {
+  return normalizeTitle(s).replace(/\s+/g, '-');
+}
+
+/**
+ * Merge extracted lists into a collection. Pure: returns { collection, added, skipped }.
+ */
+function mergeExtracted(collection, extracted, shows, today) {
+  const have = new Set(collection.lists.map(l => listIdentity(l.outlet, l.critic)));
+  const ids = new Set(collection.lists.map(l => l.id));
+  const added = [];
+  const skipped = [];
+  for (const raw of extracted) {
+    if (raw && raw.outlet && raw.critic && have.has(listIdentity(raw.outlet, raw.critic))) continue; // already on the page
+    const why = invalidReason(raw);
+    if (why) { skipped.push({ outlet: raw && raw.outlet, critic: raw && raw.critic, why }); continue; }
+    const ident = listIdentity(raw.outlet, raw.critic);
+    if (added.length >= MAX_NEW_LISTS_PER_RUN) { skipped.push({ outlet: raw.outlet, critic: raw.critic, why: 'per-run cap' }); continue; }
+    let id = `${slugify(shortOutlet(raw.outlet))}-${slugify(raw.critic)}`;
+    while (ids.has(id)) id += '-2';
+    const seen = new Set();
+    const entries = [];
+    for (const t of raw.entries) {
+      const k = normalizeTitle(t);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      entries.push({ title: t.trim(), showId: matchShowId(t, shows, collection.year) });
+    }
+    const list = {
+      id,
+      outlet: raw.outlet.trim(),
+      outletShort: shortOutlet(raw.outlet),
+      critic: raw.critic.trim(),
+      url: raw.url,
+      publishedDate: /^\d{4}-\d{2}-\d{2}$/.test(raw.publishedDate || '') ? raw.publishedDate : null,
+      ranked: raw.ranked === true,
+      source: raw.source || 'auto-discovery',
+      addedAt: today,
+      entries,
+    };
+    have.add(ident);
+    ids.add(id);
+    added.push(list);
+  }
+  return { collection: { ...collection, lists: [...collection.lists, ...added] }, added, skipped };
+}
+
+function isActive(collection, today) {
+  const a = collection.autoDiscover;
+  if (!a || collection.kind !== 'critic-lists') return false;
+  return (!a.activeFrom || today >= a.activeFrom) && (!a.activeUntil || today <= a.activeUntil);
+}
+
+function htmlToText(html) {
+  return String(html)
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, ' $2 [$1] ')
+    .replace(/<(br|p|li|h[1-6]|div)[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&#8217;|&rsquo;/g, '’').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n\s*\n+/g, '\n')
+    .trim();
+}
+
+function buildPrompt(collection, pageUrl, text) {
+  return `You read a web page and report the critics' year-end "best theater of ${collection.year}" lists it contains or summarizes.
+
+Page URL: ${pageUrl}
+
+Rules:
+- Only lists of the best New York theater (Broadway or Off-Broadway) of ${collection.year} chosen by a named critic at a named publication. Skip worst-of lists, readers' polls, awards, staff-wide unsigned lists without a critic name, London-only or regional-only lists, and lists from earlier years.
+- One entry per critic. If a publication has two critics with separate lists, report two lists.
+- "entries": the show titles exactly as named, in the page's order. Leave out honorable mentions and "worst" picks.
+- "url": the link to the critic's original article if the page gives one, else the page URL.
+- "ranked": true only if the list is numbered.
+- "publishedDate": YYYY-MM-DD if stated, else null.
+- Report only what the page says. Do not add shows from memory.
+
+Answer with JSON only: {"lists":[{"outlet":"","critic":"","url":"","publishedDate":null,"ranked":false,"entries":[""]}]}. If there are none, {"lists":[]}.
+
+PAGE TEXT:
+${text.slice(0, MAX_PAGE_CHARS)}`;
+}
+
+function parseLlmJson(text) {
+  const m = String(text || '').match(/\{[\s\S]*\}/);
+  if (!m) return [];
+  try {
+    const j = JSON.parse(m[0]);
+    return Array.isArray(j.lists) ? j.lists : [];
+  } catch { return []; }
+}
+
+// ── I/O ──────────────────────────────────────────────────────────────────────
+
+function postJson(url, headers, body) {
+  return new Promise((resolve, reject) => {
+    const req = https.request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, timeout: 120000 }, res => {
+      let data = '';
+      res.on('data', c => { data += c; });
+      res.on('end', () => (res.statusCode === 200 ? resolve(JSON.parse(data)) : reject(new Error(`HTTP ${res.statusCode}: ${data.slice(0, 200)}`))));
+    });
+    req.on('error', reject);
+    req.on('timeout', () => req.destroy(new Error('LLM request timed out')));
+    req.end(JSON.stringify(body));
+  });
+}
+
+async function askLlm(prompt) {
+  if (process.env.ANTHROPIC_API_KEY) {
+    const { EXTRACTION_SONNET } = require('./lib/models');
+    const j = await postJson('https://api.anthropic.com/v1/messages',
+      { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      { model: EXTRACTION_SONNET, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] });
+    return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+  }
+  if (process.env.OPENAI_API_KEY) {
+    const j = await postJson('https://api.openai.com/v1/chat/completions',
+      { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      { model: 'gpt-4o', temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] });
+    return j.choices?.[0]?.message?.content || '';
+  }
+  throw new Error('No ANTHROPIC_API_KEY or OPENAI_API_KEY');
+}
+
+async function readPage(url) {
+  const { fetchPage } = require('./lib/scraper');
+  const r = await fetchPage(url, {});
+  return htmlToText(typeof r === 'string' ? r : (r && (r.content || r.html)) || '');
+}
+
+async function searchCandidates(collection, knownUrls) {
+  const { serpQuery } = require('./lib/url-discovery');
+  const out = [];
+  const dateRange = { dateMin: new Date(Date.now() - 10 * 86400000), dateMax: new Date() };
+  for (const q of collection.autoDiscover.searchQueries || []) {
+    try {
+      const results = await serpQuery(q, { nbResults: 10, dateRange, preferSpeed: false, log: () => {} });
+      for (const r of results || []) {
+        const u = cleanUrl(r.url || r.link);
+        if (u && !knownUrls.has(u) && isListCandidate(u, r.title, collection.year)) out.push(u);
+      }
+    } catch (e) { console.warn(`[search] "${q}" failed: ${e.message}`); }
+  }
+  return [...new Set(out)];
+}
+
+/** Drop query strings and fragments (Google adds ?srsltid=...) so a known URL matches. */
+function cleanUrl(u) {
+  try { const x = new URL(u); x.search = ''; x.hash = ''; return x.toString(); } catch { return u; }
+}
+
+/** A search hit worth reading: names the year and reads like a best-of list, not our own site or a forum. */
+function isListCandidate(url, title, year) {
+  const hay = `${url} ${title || ''}`.toLowerCase();
+  if (!hay.includes(String(year))) return false;
+  if (/broadwayscorecard\.com|reddit\.com|facebook\.com|twitter\.com|\/\/x\.com|threads\.net|forum\.|wikipedia\.org|youtube\.com|tiktok\.com|instagram\.com/.test(hay)) return false;
+  return /\bbest\b|top[ -]?10|top ten/.test(hay);
+}
+
+function loadShows() {
+  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
+  return Array.isArray(raw) ? raw : raw.shows;
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const arg = n => (argv.find(a => a.startsWith(`--${n}=`)) || '').split('=').slice(1).join('=') || null;
+  const dryRun = argv.includes('--dry-run');
+  const only = arg('collection');
+  const today = new Date().toISOString().slice(0, 10);
+  const data = JSON.parse(fs.readFileSync(COLLECTIONS_PATH, 'utf8'));
+  const shows = loadShows();
+  let totalAdded = 0;
+
+  for (const [slug, collection] of Object.entries(data.collections)) {
+    if (only && slug !== only) continue;
+    if (!only && !isActive(collection, today)) { console.log(`[${slug}] not active today, skipped`); continue; }
+
+    const pages = [];
+    if (arg('page-file')) {
+      pages.push({ url: arg('page-url') || 'file', text: htmlToText(fs.readFileSync(arg('page-file'), 'utf8')) });
+    } else {
+      const known = new Set([...(collection.autoDiscover.roundupUrls || []), ...collection.lists.map(l => l.url)].map(cleanUrl));
+      const urls = [...(collection.autoDiscover.roundupUrls || [])];
+      if (!argv.includes('--no-search')) urls.push(...await searchCandidates(collection, known));
+      for (const url of urls.slice(0, MAX_PAGES_PER_RUN)) {
+        try { pages.push({ url, text: await readPage(url) }); } catch (e) { console.warn(`[${slug}] fetch ${url} failed: ${e.message}`); }
+      }
+    }
+
+    const extracted = [];
+    for (const p of pages) {
+      if (p.text.length < 300) { console.warn(`[${slug}] ${p.url}: page text too short, skipped`); continue; }
+      try {
+        const lists = parseLlmJson(await askLlm(buildPrompt(collection, p.url, p.text)));
+        console.log(`[${slug}] ${p.url}: ${lists.length} lists found`);
+        for (const l of lists) extracted.push({ ...l, source: p.url === l.url ? 'original' : p.url });
+      } catch (e) { console.warn(`[${slug}] extract ${p.url} failed: ${e.message}`); }
+    }
+
+    const { collection: merged, added, skipped } = mergeExtracted(collection, extracted, shows, today);
+    for (const s of skipped) console.log(`[${slug}] skipped ${s.outlet} / ${s.critic}: ${s.why}`);
+    for (const l of added) {
+      const matched = l.entries.filter(e => e.showId).length;
+      console.log(`[${slug}] NEW ${l.outlet} / ${l.critic}: ${l.entries.length} shows (${matched} matched to our pages)`);
+    }
+    data.collections[slug] = merged;
+    totalAdded += added.length;
+  }
+
+  if (totalAdded && !dryRun) {
+    data._meta.lastUpdated = today;
+    fs.writeFileSync(COLLECTIONS_PATH, `${JSON.stringify(data, null, 2)}\n`);
+  }
+  console.log(`${dryRun ? '[dry-run] ' : ''}${totalAdded} new list(s)`);
+}
+
+if (require.main === module) {
+  main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
+}
+
+module.exports = { cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
