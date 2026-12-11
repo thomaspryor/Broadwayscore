@@ -1,37 +1,19 @@
 {
-  "updatedAt": "2026-12-10T23:33:34.453Z",
-  "processed": 27,
-  "failed": 1,
-  "successRate": "96.4%",
+  "updatedAt": "2026-12-11T00:31:58.440Z",
+  "processed": 1,
+  "failed": 0,
+  "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 24,
+    "playwright": 1,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 1,
+    "brightdata": 0,
     "archiveToday": 0,
-    "archive": 1
+    "archive": 0
   },
-  "browserbaseSessions": 2,
-  "recentActivity": [
-    {
-      "t": "2026-12-10T23:22:10.036Z",
-      "event": "bb-session",
-      "session": "34fc2430",
-      "url": "https://www.nytimes.com/2026/12/08/crosswords/wordle-review-1999.html"
-    },
-    {
-      "t": "2026-12-10T23:22:10.741Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-10T23:22:37.178Z",
-      "event": "bb-session",
-      "session": "21c5d325",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }
