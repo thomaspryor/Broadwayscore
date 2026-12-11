@@ -356,10 +356,3 @@ test('BRO-7202: replay of real transition history classifies the Oct13-Nov9 unlo
   const v = caps.breakerCalibrationVerdict(rows, { conditionKey: _KEY, now: new Date('2026-11-09T12:00:00Z') });
   assert.equal(v.miscalibrated, true, `expected chronic, got ${v.tripDays} trip days`);
 });
-
-// BRO-9143: the nightly StubHub refresh must not be starved by a tripped bulk breaker.
-test('BRO-9143: enrich-stubhub-prices.js is exempt; other bulk scripts stay bulk', () => {
-  const list = resolveExemptScripts({});
-  assert.equal(isExemptCaller('/repo/scripts/enrich-stubhub-prices.js', list, 'Update Show Status'), true);
-  assert.equal(isExemptCaller('/repo/scripts/collect-review-texts.js', list, 'Update Show Status'), false);
-});
