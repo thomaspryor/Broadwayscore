@@ -545,6 +545,13 @@ jobs:
         timeout-minutes: 1
         run: node scripts/audit-early-unmarked-publish-dates.js --counts=data/audit/early-publish-dates.json
 
+      # BRO-9173: publish dates taken from an archive capture of a page that is not the review (advisory, shadow).
+      - name: Archive-capture publish date audit
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/audit-archive-timestamp-dates.js --strict
+
       - name: Run health check
         env:
           GH_TOKEN: ${{ github.token }}
