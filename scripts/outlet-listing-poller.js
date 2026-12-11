@@ -598,13 +598,46 @@ let _rejectedCacheList = null;   // Array<{url,showId,outletId,reason,rejectedAt
 // Paid page fetches (fetchPage tiers) go through one budget. Unlimited outside opening-window mode.
 // Counts ATTEMPTS, so a dry run with blank keys still reports the real call pattern (an upper bound).
 let paidBudget = { used: 0, refused: 0, max: Infinity, attempt() { this.used++; return true; } };
-async function paidFetchPage(url, o) {
-  if (!paidBudget.attempt()) {
+// reserveKey (BRO-8742): an outlet id holding a reserved slot (withFeedReserve) spends that slot, not the shared cap.
+async function paidFetchPage(url, o, reserveKey) {
+  if (!paidBudget.attempt(reserveKey)) {
     const e = new Error('paid fetch budget exhausted');
     e.code = 'PAID_BUDGET';
     throw e;
   }
   return fetchPage(url, o);
+}
+
+// BRO-8742: in an opening-window run the outlets go in show-count order, so a low-volume outlet whose feed
+// blocks the CI runner (New York Notebook on Substack) asked for a paid retry after the shared cap (max_paid,
+// 8 per run) was spent, read 'paid fetch budget exhausted', and its review was found ~12h later by the
+// aggregator-gap sweep (Rope, Ms. Blakk for President, Inter Alia). Each known-blocked feed now holds one
+// reserved paid slot for its primary feed read, outside the shared cap. Owner chose this (Option A) over
+// raising max_paid for everyone. Pinned outlets first, then any rss feed the last health snapshot saw blocked.
+const RESERVED_FEED_OUTLETS = ['new-york-notebook', 'slantmagazine', 'front-row-center'];
+const FEED_RESERVE_MAX = 10;
+function reservedFeedOutlets(runOutlets, previousHealth, { pinned = RESERVED_FEED_OUTLETS, max = FEED_RESERVE_MAX } = {}) {
+  const inRun = new Set(runOutlets || []);
+  const prev = (previousHealth && previousHealth.outlets) || {};
+  const blocked = Object.keys(prev).filter(id => prev[id] && prev[id].directBlocked && prev[id].strategy === 'rss').sort();
+  const out = [];
+  for (const id of [...pinned, ...blocked]) {
+    if (out.length >= max) break;
+    if (inRun.has(id) && !out.includes(id)) out.push(id);
+  }
+  return out;
+}
+/** One reserved paid attempt per outlet id; anything else (and a second attempt) goes to the budget's own cap. */
+function withFeedReserve(budget, outletIds) {
+  const left = new Set(outletIds || []);
+  const shared = budget.attempt.bind(budget);
+  budget.reserved = [...left];
+  budget.reserveUsed = 0;
+  budget.attempt = (key) => {
+    if (key && left.has(key)) { left.delete(key); budget.reserveUsed++; return true; }
+    return shared();
+  };
+  return budget;
 }
 
 function _loadRejectedCache() {
@@ -799,7 +832,7 @@ function createStub(showId, outletId, outletDisplayName, url, headline, publishD
  * when `isExpected` recognises its XML root, so a block page still throws and the
  * caller falls back to SERP instead of reading "no new reviews".
  */
-async function fetchXmlWithProxyRetry(url, label, isExpected, { proxyRetry = true, timeoutMs, health, ignoreDomainSkips } = {}) {
+async function fetchXmlWithProxyRetry(url, label, isExpected, { proxyRetry = true, timeoutMs, health, ignoreDomainSkips, reserveKey } = {}) {
   try {
     const body = await fetchSimple(url, timeoutMs);
     // A 200 challenge/block page (slantmagazine's Cloudflare "Just a moment...",
@@ -811,7 +844,7 @@ async function fetchXmlWithProxyRetry(url, label, isExpected, { proxyRetry = tru
     if (!proxyRetry) throw err;
     if (health) health.directBlocked = true;
     console.log(`  [${label}] direct fetch failed (${err.message}); retrying via fetchPage`);
-    const result = await paidFetchPage(url, { renderJs: false, ...(ignoreDomainSkips ? { ignoreDomainSkips } : {}) });
+    const result = await paidFetchPage(url, { renderJs: false, ...(ignoreDomainSkips ? { ignoreDomainSkips } : {}) }, reserveKey);
     if (!isExpected(result && result.content)) {
       throw new Error(`fetchPage returned an unexpected page for ${url}`);
     }
@@ -857,7 +890,7 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
   let xml = '';
   let primaryErr = null;
   try {
-    xml = await fetchXmlWithProxyRetry(url, 'rss', looksLikeFeed, { proxyRetry, health });
+    xml = await fetchXmlWithProxyRetry(url, 'rss', looksLikeFeed, { proxyRetry, health, reserveKey: outletId });
   } catch (err) {
     if (!(config.extraUrls || []).length) throw err;
     primaryErr = err;
@@ -1366,6 +1399,13 @@ async function main() {
   const unconfirmedCache = loadUnconfirmedCache();
   const feedHealthFor = (outletId, sc) => (feedHealth[outletId] = { strategy: sc.strategy, url: null, newestAny: null, oldestAny: null, newestFiltered: null, directBlocked: false });
 
+  if (win) {
+    let prevHealth = null;
+    try { prevHealth = JSON.parse(fs.readFileSync(FEED_HEALTH_PATH, 'utf-8')); } catch { prevHealth = null; }
+    withFeedReserve(paidBudget, reservedFeedOutlets(qualifyingOutlets, prevHealth));
+    if (paidBudget.reserved.length) console.log(`Reserved paid feed slots (BRO-8742): ${paidBudget.reserved.join(', ')}`);
+  }
+
   for (const outletId of qualifyingOutlets) {
     const censusPageBase = censusPageStats.fetched; // the census page-check cap is per outlet, so one big backlog cannot starve the rest
     const outletEntry = outletRegistry[outletId] || {};
@@ -1640,7 +1680,7 @@ async function main() {
   // --- Summary ---
   console.log(`\n=== Done ===`);
   console.log(`New stubs: ${totalNewStubs}`);
-  if (win) console.log(`OPENING_WINDOW_STATS fetches=${windowFetches} paid=${paidBudget.used} paidRefused=${paidBudget.refused} cap=${paidBudget.max}`);
+  if (win) console.log(`OPENING_WINDOW_STATS fetches=${windowFetches} paid=${paidBudget.used} paidRefused=${paidBudget.refused} cap=${paidBudget.max} reservedUsed=${paidBudget.reserveUsed || 0}/${(paidBudget.reserved || []).length}`);
   if (pageConfirmStats.overBudget > 0) console.warn(`⚠ Page-confirm budget (${PAGE_CONFIRM_MAX_FETCHES} pages${paidBudget && paidBudget.refused ? ', paid cap ' + paidBudget.max : ''}) ran out: ${pageConfirmStats.overBudget} candidate(s) not checked this run`);
   console.log(`Census listing (BRO-7076): ${censusStats.outlets} outlet(s) read, ${censusStats.items} extra item(s), ${censusStats.wouldAdd} would-add, ${censusStats.added} added; page-confirm ${censusPageStats.fetched} fetched/${censusPageStats.confirmed} confirmed/${censusPageStats.overBudget} over cap; paid ${censusFetch.stats.paid}/${censusFetch.stats.paidRefused} refused; add cap ${CENSUS_MAX_ADDS}; mode=${censusDisabled ? 'disabled' : censusWrite ? 'write' : 'report-only'}; reasons=${JSON.stringify(censusStats.reasons)}; incomplete=${censusStats.incomplete.length}${censusStats.incomplete.length ? ' [' + censusStats.incomplete.join(',') + ']' : ''}`);
   console.log(`Page-confirm (BRO-6921): ${pageConfirmStats.fetched} pages fetched, ${pageConfirmStats.confirmed} confirmed, ${pageConfirmStats.unconfirmed} not confirmed, ${pageConfirmStats.overBudget} over budget, ${pageConfirmStats.failed} fetch failures`);
@@ -1750,7 +1790,8 @@ if (require.main === module) {
 
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
-  configFeedUrls, extraFeedConfig,
+  configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
+  _setPaidBudgetForTest: (b) => { paidBudget = b; },
   SKIP_OUTLETS, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
