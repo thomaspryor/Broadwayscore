@@ -22,8 +22,10 @@ interface ProviderButtonsProps {
   onSignIn: (provider: AuthProvider, event: MouseEvent<HTMLButtonElement>) => void;
   /** Both buttons off (a sign-in is already under way). */
   disabled?: boolean;
-  /** Apple only: its popup is still being set up (Safari blocks a late popup). */
+  /** Apple only: its popup is not set up (Safari blocks a late popup). */
   appleNotReady?: boolean;
+  /** Apple only: setting it up failed, so it is off but no longer "busy". */
+  appleFailed?: boolean;
   /** Label shown on both while a sign-in is under way. */
   busyLabel?: string | null;
 }
@@ -51,7 +53,7 @@ export function AppleLogo({ className = 'w-5 h-5' }: { className?: string }) {
   );
 }
 
-export default function ProviderButtons({ onSignIn, disabled = false, appleNotReady = false, busyLabel = null }: ProviderButtonsProps) {
+export default function ProviderButtons({ onSignIn, disabled = false, appleNotReady = false, appleFailed = false, busyLabel = null }: ProviderButtonsProps) {
   return (
     <div className="space-y-3">
       <button
@@ -68,7 +70,7 @@ export default function ProviderButtons({ onSignIn, disabled = false, appleNotRe
         type="button"
         onClick={e => onSignIn('apple', e)}
         disabled={disabled || appleNotReady}
-        aria-busy={appleNotReady || undefined}
+        aria-busy={(appleNotReady && !appleFailed) || undefined}
         data-provider="apple"
         className={`${BASE} bg-white text-black border-white hover:bg-[#F2F2F2]`}
       >

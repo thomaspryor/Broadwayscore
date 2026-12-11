@@ -133,6 +133,7 @@ export default function SignInModal({ isOpen, onClose, onSignIn, onSendEmailCode
             onSignIn={provider => onSignIn(provider)}
             disabled={loading}
             appleNotReady={!appleReady}
+            appleFailed={!!prepareError}
             busyLabel={loading ? 'Signing in...' : null}
           />
 

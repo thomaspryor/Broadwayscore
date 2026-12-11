@@ -131,11 +131,13 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
     if (!userId) return;
     const q = `select=show_id&user_id=eq.${encodeURIComponent(userId)}`;
     Promise.all(EXISTING_TABLES.map(t => supabaseRestSelect<{ show_id: string }>(t, q)))
-      .then(([r, w, u]) => setExisting({
-        reviews: new Set((r.data || []).map(x => x.show_id)),
-        watchlist: new Set((w.data || []).map(x => x.show_id)),
-        seen: new Set((u.data || []).map(x => x.show_id)),
-      }))
+      // Merged, not replaced: a bookmark saved on a wants-first screen may
+      // already be in the set when this (slower) lookup comes back.
+      .then(([r, w, u]) => setExisting(prev => ({
+        reviews: new Set([...Array.from(prev.reviews), ...(r.data || []).map(x => x.show_id)]),
+        watchlist: new Set([...Array.from(prev.watchlist), ...(w.data || []).map(x => x.show_id)]),
+        seen: new Set([...Array.from(prev.seen), ...(u.data || []).map(x => x.show_id)]),
+      })))
       .catch(() => {});
   }, [userId]);
 
@@ -233,19 +235,26 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
   type Counts = { seenAdded: number; wantAdded: number; unratedAdded: number };
   /**
    * After a screen is saved: on to the next screen in their order, or, when
-   * this was the last one, finish the welcome. A close-time save leaves
-   * instead of moving on.
+   * this was the last one, finish the welcome. A close-time save just leaves:
+   * it was already tracked as a close, so it never also counts as completed.
    */
   const advance = (from: WelcomeStep, counts: Counts, thenClose = false) => {
-    const next = nextWelcomeStep(from, order);
-    if (!next) {
-      track('onboarding_completed', { market, shows_added: counts.seenAdded, want_added: counts.wantAdded });
+    if (thenClose) {
       leave(counts);
-    } else if (thenClose) {
-      leave(counts);
-    } else {
-      go(next);
+      return;
     }
+    const next = nextWelcomeStep(from, order);
+    if (next) {
+      go(next);
+      return;
+    }
+    track('onboarding_completed', { market, shows_added: counts.seenAdded, want_added: counts.wantAdded });
+    leave(counts);
+  };
+
+  /** Bookmarks now on the watchlist: the seen screen shows them as already in My Shows. */
+  const markWanted = (ids: Iterable<string>) => {
+    setExisting(prev => ({ ...prev, watchlist: new Set([...Array.from(prev.watchlist), ...Array.from(ids)]) }));
   };
 
   /** The start screen's choice. Explore closes the sheet; the welcome is spent either way. */
@@ -361,6 +370,7 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
       if (ids.length > 0) track('onboarding_step_completed', { step: 'want', want_added: ids.length });
       setWantsAdded(wantsAdded + ids.length);
       setWants(new Set());
+      markWanted(ids);
       advance('want', { seenAdded: showsAdded, wantAdded: wantsAdded + ids.length, unratedAdded }, thenClose);
       return;
     }
@@ -383,6 +393,8 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
     }
     savingRef.current = false;
     setSaving(false);
+    // Saved ones (even on a partly failed try) must not be offered as seen next.
+    markWanted(done);
     const failed = ids.length - done.size;
     const totalWants = wantsAdded + added;
     if (failed > 0) {
@@ -396,9 +408,6 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
     track('onboarding_step_completed', { step: 'want', want_added: added, failed });
     setWantsAdded(totalWants);
     setWants(new Set());
-    // Saved first (wants-first order): now on the watchlist, so the seen
-    // screen shows them as already in My Shows instead of offering them.
-    setExisting(prev => ({ ...prev, watchlist: new Set([...Array.from(prev.watchlist), ...Array.from(done)]) }));
     advance('want', { seenAdded: showsAdded, wantAdded: totalWants, unratedAdded }, thenClose);
   };
 

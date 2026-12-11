@@ -542,6 +542,26 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
     expect(events.find(x => x.e === 'onboarding_completed')?.p).toMatchObject({ want_added: 1, shows_added: 0 });
   });
 
+  test('start screen: closing the last screen with picks saves them but does not count as finished', async ({ page }) => {
+    const be = newBackend();
+    await installBackend(page, be);
+    await signInAs(page);
+    const sheet = await openStart(page);
+    await sheet.getByTestId('welcome-start-want').click();
+    await expect(sheet.getByTestId('welcome-want-grid')).toBeVisible({ timeout: 20_000 });
+    await sheet.getByTestId('welcome-done').click(); // Skip: nothing bookmarked
+    await expect(sheet).toHaveAttribute('data-step', 'shows');
+    const posters = seenPosters(sheet);
+    await expect(posters.first()).toBeVisible({ timeout: 20_000 });
+    await posters.first().click();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    expect(be.writes.filter(w => w.method === 'POST' && (w.table === 'reviews' || w.table === 'seen_unrated')).length).toBe(1);
+    const events = await sentEvents(page);
+    expect(events.find(x => x.e === 'onboarding_skipped' && x.p.via === 'close')?.p).toMatchObject({ step: 'shows' });
+    expect(events.filter(x => x.e === 'onboarding_completed'), 'a close is a close, not a finish').toHaveLength(0);
+  });
+
   test('start screen: Explore the site first closes it, writes nothing, and is counted', async ({ page }) => {
     const be = newBackend();
     await installBackend(page, be);
