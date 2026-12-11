@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T01:09:02.801Z",
+  "generatedAt": "2026-12-11T01:25:32.980Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -8,7 +8,7 @@
   "defective": 2,
   "byType": {
     "missing-from-prod": 2,
-    "score-drift": 1
+    "score-drift": 2
   },
   "shows": [
     {
@@ -23,7 +23,7 @@
         },
         {
           "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 68.89)"
+          "detail": "deployed payload has no numeric cs (local 70.93)"
         }
       ],
       "missingFromProd": [
@@ -45,6 +45,10 @@
         {
           "type": "missing-from-prod",
           "detail": "1 scored outlet(s) absent from the deployed payload: plays-international"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 66.52 vs local 65.82 (Δ0.7)"
         }
       ],
       "missingFromProd": [
