@@ -70,6 +70,11 @@ const nextConfig = {
     // same-origin /images/**, which contains zero .avif files).
     formats: ['image/webp'],
   },
+  experimental: {
+    // BRO-9170: `next dev` otherwise appends an "agent upgrade" block to the
+    // tracked AGENTS.md, which then rides along in unrelated commits.
+    agentUpgrade: false,
+  },
   // Next 15 moved this out of `experimental` (BRO-3203).
   // Prevent NFT from tracing large/irrelevant files into serverless functions.
   // Primary root cause fixed in data-tony-nominees.ts (replaced process.cwd()
