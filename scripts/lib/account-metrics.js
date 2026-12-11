@@ -90,6 +90,7 @@ const ACTION_LABELS = {
   onboarding_step_completed: 'Finished a welcome step',
   onboarding_skipped: 'Skipped or closed the welcome screen',
   onboarding_completed: 'Finished the welcome screen',
+  onboarding_start_choice: 'Picked where to start on the welcome screen',
   onboarding_search_pick: 'Searched for a show on the welcome screen',
   onboarding_market_switch: 'Switched Broadway / West End on the welcome screen',
   onboarding_import_source: 'Picked an app to import from on the welcome screen',
@@ -298,7 +299,8 @@ SELECT dev,
   countIf(n_completed > 0) AS completed,
   countIf(n_closed > 0) AS closed_early,
   countIf(n_searched > 0) AS searched,
-  countIf(n_switched > 0) AS switched_market
+  countIf(n_switched > 0) AS switched_market,
+  countIf(n_explored > 0) AS explored
 FROM (
   SELECT distinct_id,
     argMinIf(if(coalesce(properties.$host, '') = '', 'App', properties.$device_type), timestamp, event = 'onboarding_shown') AS dev,
@@ -310,7 +312,8 @@ FROM (
     countIf(event = 'onboarding_completed') AS n_completed,
     countIf(event = 'onboarding_skipped' AND toString(properties.via) = 'close' AND toString(properties.step) != 'done') AS n_closed,
     countIf(event = 'onboarding_search_pick') AS n_searched,
-    countIf(event = 'onboarding_market_switch') AS n_switched
+    countIf(event = 'onboarding_market_switch') AS n_switched,
+    countIf(event = 'onboarding_start_choice' AND toString(properties.choice) = 'explore') AS n_explored
   FROM events
   WHERE timestamp >= now() - INTERVAL 30 DAY AND event LIKE 'onboarding_%'
   GROUP BY distinct_id
@@ -535,7 +538,7 @@ function summarizeActions(rows) {
     .sort((a, b) => b.last30 - a.last30);
 }
 
-const WELCOME_STEPS = ['shown', 'picked', 'skipped_shows', 'import_tapped', 'imported', 'completed', 'closed_early', 'searched', 'switched_market'];
+const WELCOME_STEPS = ['shown', 'picked', 'skipped_shows', 'import_tapped', 'imported', 'completed', 'closed_early', 'searched', 'switched_market', 'explored'];
 
 /** Welcome rows (per device type) → phone / computer / other / all totals. */
 function summarizeWelcome(rows) {

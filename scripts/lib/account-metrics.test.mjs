@@ -267,7 +267,8 @@ test('the sign-up funnel counts welcome-screen picks as saving something', () =>
 test('welcome query keeps only devices that saw the welcome screen', () => {
   const q = m.buildQueries().welcome;
   assert.match(q, /WHERE n_shown > 0/);
-  for (const k of m.WELCOME_STEPS) assert.match(q, new RegExp(`AS ${k}\\b`), `query returns ${k}`);
+  for (const k of m.WELCOME_STEPS) assert.match(q, new RegExp(`AS ${k}\\b`), `query returns ${k}`);  // BRO-8203 start screen: "Explore the site first" is counted, not lumped in with closes.
+  assert.match(q, /onboarding_start_choice' AND toString\(properties\.choice\) = 'explore'/);
 });
 
 test('summarizeWelcome splits phones from computers and feeds the dashboard and Monday email', () => {

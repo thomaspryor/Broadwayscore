@@ -72,10 +72,12 @@ test('every Continue with Apple outside the sign-in box prepares the popup first
     const r = rel(p);
     if (exempt.has(r)) continue;
     const src = readFileSync(p, 'utf8');
-    if (!/signIn\('apple'/.test(src)) continue;
+    // A direct Apple call, or the shared Google/Apple buttons (BRO-8203), whose
+    // Apple button calls back into signIn('apple') through the page's handler.
+    if (!/signIn\('apple'/.test(src) && !/<ProviderButtons\b/.test(src)) continue;
     if (!/prepareAppleSignIn\(\)/.test(src)) offenders.push(r);
   }
   assert.deepEqual(offenders, [], "these files call signIn('apple') without prepareAppleSignIn(): Safari will block the popup");
   // Positive control: the My Shows signed-out view is such a caller.
-  assert.match(read('src/app/my-shows/MyShowsClient.tsx'), /signIn\('apple'/);
+  assert.match(read('src/app/my-shows/MyShowsClient.tsx'), /<ProviderButtons\b/);
 });
