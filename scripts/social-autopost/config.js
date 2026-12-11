@@ -211,7 +211,11 @@ const VIDEO = {
   tz: 'America/New_York',
   maxAttemptsPerDay: 2, // per event; after that it waits for tomorrow
   maxAttemptsTotal: 4,  // then it is abandoned and shows in the run summary
-  thumbnailOffsetMs: 5000, // the frame where the score has landed
+  thumbnailOffsetMs: 5000, // the frame where the score has landed (a hook video sets its own, see hook-render.js)
+  // Score video look. 'hook' (BRO-9117, owner approved 2026-12-11): verdict first, score count-up, pull quotes, critics vs
+  // audiences (scripts/video-proto/hook-plan.js + hook-render.js). 'classic' is the earlier reveal and the fallback switch:
+  // SOCIAL_VIDEO_STYLE=classic.
+  style: process.env.SOCIAL_VIDEO_STYLE || 'hook',
 };
 
 module.exports = {

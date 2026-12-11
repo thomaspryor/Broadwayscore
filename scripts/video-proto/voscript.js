@@ -205,4 +205,4 @@ if (require.main === module) (async () => {
   if (P.review && !P.review.pass) { console.error('BLOCKED by copy review: ' + P.review.issues.join(' | ')); process.exit(1); }
 })().catch(e => { console.error(e.message); process.exit(1); });
 
-module.exports = { plan, W, LINES, setHistory: h => { HIST = h; } };
+module.exports = { plan, W, LINES, pickReviews, excerpt, sayOutlet, hashtags, gradeSaid, setHistory: h => { HIST = h; } };

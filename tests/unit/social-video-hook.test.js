@@ -1,0 +1,133 @@
+// BRO-9117: hook-first score video. Real functions from hook-plan.js, hook-render.js, audio.js and config.js.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const HP = require('../../scripts/video-proto/hook-plan');
+const HR = require('../../scripts/video-proto/hook-render');
+const { checkFraming } = require('../../scripts/video-proto/script-rules');
+const { synth } = require('../../scripts/video-proto/audio');
+
+const H = {
+  score: 87, label: 'Critical Gold', rc: 34, grade: 'A-', counts: { rave: 21, positive: 12, mixed: 1, negative: 0 },
+  pool: { numbers: new Set(['87', '34', '21', '12', '1', '8', '9', '2026']) },
+};
+const good = {
+  lead: 'top-tier critics',
+  script: 'Downstate scored an eighty-seven, Critical Gold, and eight of nine top-tier critics raved. None of its thirty-four reviews was negative, and audiences give it an A-minus. Would you go knowing the subject first?',
+  chip: '8 of 9 top-tier raved',
+  caption: 'Downstate has a Critic Score of 87, Critical Gold, with 8 of 9 top-tier critics raving and no negative reviews.',
+};
+
+test('opener picks a or an from the spoken number', () => {
+  assert.equal(HP.opener('Downstate', 87), 'Downstate scored an eighty-seven');
+  assert.equal(HP.opener('Galileo', 45), 'Galileo scored a forty-five');
+  assert.equal(HP.opener('Wanted', 11), 'Wanted scored an eleven');
+});
+
+test('checkDraft passes a draft that follows every rule', () => {
+  assert.deepEqual(HP.checkDraft(good, H, 'Downstate'), []);
+});
+
+test('checkDraft rejects numbers outside the fact pool, digits in the voice and a late verdict', () => {
+  const p1 = HP.checkDraft({ ...good, script: good.script.replace('eight of nine', 'five of nine') }, H, 'Downstate');
+  assert.ok(p1.some(p => /not in the facts: 5/.test(p)), p1.join('; '));
+  const p2 = HP.checkDraft({ ...good, script: good.script.replace('eight of nine', '8 of 9') }, H, 'Downstate');
+  assert.ok(p2.some(p => /spell every number/.test(p)), p2.join('; '));
+  const p3 = HP.checkDraft({ ...good, script: `It is a hit. ${good.script}` }, H, 'Downstate');
+  assert.ok(p3.some(p => /first sentence must say/.test(p)), p3.join('; '));
+});
+
+test('checkDraft wants the plain title and the score in digits in the caption (the duplicate guard reads both)', () => {
+  const p1 = HP.checkDraft({ ...good, caption: "Downstate (Broadway)'s Critic Score is 87, Critical Gold." }, H, 'Downstate');
+  assert.ok(p1.some(p => /title alone/.test(p)), p1.join('; '));
+  const p2 = HP.checkDraft({ ...good, caption: 'Downstate has a Critic Score in the high eighties, Critical Gold.' }, H, 'Downstate');
+  assert.ok(p2.some(p => /in digits \(87\)/.test(p)), p2.join('; '));
+});
+
+test('every template variant passes the draft rules and the framing rule once planned', () => {
+  for (const counts of [H.counts, { rave: 6, positive: 3, mixed: 2, negative: 9 }, { rave: 0, positive: 5, mixed: 2, negative: 4 }]) {
+    const pool = { numbers: new Set([...H.pool.numbers, ...Object.values(counts).map(String), '64', '20']) };
+    const h = { ...H, counts, pool, score: counts.negative ? 64 : 87, rc: counts.negative ? 20 : 34 };
+    for (let v = 0; v < 3; v++) {
+      const d = HP.templateDraft(h, 'A Few Good Men', v);
+      // the template may run shorter than an AI draft (a shorter video is fine), never longer
+      assert.deepEqual(HP.checkDraft(d, h, 'A Few Good Men').filter(p => !/words; it must be/.test(p)), [], `variant ${v}: ${d.script}`);
+      assert.ok(d.script.split(/\s+/).length <= HP.MAX_WORDS);
+      const plan = HP.buildPlan({ id: 'x-2026', title: 'A Few Good Men', category: 'broadway' }, h, d, [], 'broadwayscorecard.com');
+      assert.deepEqual(checkFraming(plan), [], plan.prompt);
+      assert.equal(plan.style, 'hook');
+    }
+  }
+});
+
+const heard = [['Downstate', 0, 0.5], ['scored', 0.5, 0.8], ['an', 0.8, 0.9], ['87,', 0.9, 1.5], ['Critical', 1.6, 2.0], ['Gold.', 2.0, 2.4],
+  ['Would', 3.0, 3.2], ['you', 3.2, 3.3], ['go?', 3.3, 3.8]].map(([word, start, end]) => ({ word, start, end }));
+
+test('alignWords times every script word, matching a spoken number to its digits', () => {
+  const w = HR.alignWords('[excited] Downstate scored an eighty-seven, Critical Gold. Would you go?', heard, 1);
+  assert.equal(w.length, 9);
+  assert.equal(w[3].w, 'eighty-seven,');
+  assert.equal(w[3].a, 0.9);
+  assert.ok(w[5].end && !w[4].end);
+  assert.equal(w[8].b, 3.8);
+});
+
+test('alignWords shares time across words the transcript missed and divides the tempo', () => {
+  const w = HR.alignWords('Downstate scored an eighty-seven, Critical Gold, truly. Would you go?', heard, 2);
+  const truly = w.find(x => x.w === 'truly.');
+  assert.ok(truly.a >= w[5].b && truly.b <= w[7].a, JSON.stringify(truly));
+  assert.equal(w[0].b, 0.25);
+});
+
+test('timeline lands the count when the score is said and the question card with the question', () => {
+  const words = HR.alignWords('Downstate scored an eighty-seven, Critical Gold. Would you go?', heard, 1);
+  const { T, ev } = HR.timeline({ words, score: 87, question: 'Would you go?', nQuotes: 3, hasAud: true, gold: true });
+  assert.equal(T.land, 0.85);
+  assert.equal(T.qT, 3.0);
+  assert.equal(T.dur, 3.8 + 1.8);
+  assert.equal(ev.filter(e => e.k === 'tick').length, 14);
+  assert.equal(ev.filter(e => e.k === 'chime').length, 1);
+  assert.throws(() => HR.timeline({ words, score: 74, question: 'Would you go?', nQuotes: 3, hasAud: true, gold: false }), /never says the score/);
+});
+
+test('quoteShown keeps the critic words and marks cuts, and refuses words the critic did not write', () => {
+  const full = 'Easily one of the finest works of the decade, “Downstate” is the best new play.';
+  assert.equal(HR.quoteShown(full, 'one of the finest works of the decade'), '…one of the finest works of the decade…');
+  assert.equal(HR.quoteShown('A terrific play.', 'A terrific play.'), 'A terrific play.');
+  assert.throws(() => HR.quoteShown(full, 'the finest play of the year'), /not the critic's own words/);
+});
+
+test('placement keeps the scene and captions inside each app safe area', () => {
+  for (const ch of ['tiktok', 'youtube']) {
+    const { place, capBox } = HR.placement(ch);
+    assert.ok(place.s >= 0.7 && place.s <= 1, `${ch} scale ${place.s}`);
+    assert.ok(place.y + 430 * place.s <= capBox.top, `${ch}: scene overlaps captions`);
+  }
+});
+
+test('sfxGain softens only the effects; 1 is the old mix', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-'));
+  const ev = Array.from({ length: 10 }, (_, i) => ({ t: 0.2 + i * 0.1, k: 'tick', p: i / 10 }));
+  const rms = f => { const b = fs.readFileSync(f).subarray(44); let s = 0; for (let i = 0; i < b.length; i += 2) s += b.readInt16LE(i) ** 2; return Math.sqrt(s / (b.length / 2)); };
+  synth(ev, 2.5, path.join(dir, 'a.wav'), 'sfx');
+  synth(ev, 2.5, path.join(dir, 'b.wav'), 'sfx', { sfxGain: 1 });
+  synth(ev, 2.5, path.join(dir, 'c.wav'), 'sfx', { sfxGain: HR.SFX_GAIN });
+  assert.ok(fs.readFileSync(path.join(dir, 'a.wav')).equals(fs.readFileSync(path.join(dir, 'b.wav'))));
+  const ratio = rms(path.join(dir, 'c.wav')) / rms(path.join(dir, 'a.wav'));
+  assert.ok(ratio > 0.5 && ratio < 0.7, `ratio ${ratio}`);
+  assert.throws(() => synth(ev, 1, path.join(dir, 'd.wav'), 'sfx', { sfxGain: 5 }), /sfxGain/);
+});
+
+test('score videos default to the hook look, with an env switch back to classic', () => {
+  const load = env => {
+    const key = require.resolve('../../scripts/social-autopost/config');
+    delete require.cache[key];
+    const old = process.env.SOCIAL_VIDEO_STYLE;
+    if (env === undefined) delete process.env.SOCIAL_VIDEO_STYLE; else process.env.SOCIAL_VIDEO_STYLE = env;
+    try { return require(key).VIDEO.style; } finally { if (old === undefined) delete process.env.SOCIAL_VIDEO_STYLE; else process.env.SOCIAL_VIDEO_STYLE = old; delete require.cache[key]; }
+  };
+  assert.equal(load(undefined), 'hook');
+  assert.equal(load('classic'), 'classic');
+});
