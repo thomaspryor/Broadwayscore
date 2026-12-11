@@ -606,28 +606,9 @@
     "queuedAt": "2026-12-11T05:40:52.252Z"
   },
   {
-    "conditionKey": "cron-health-failed:Rebuild Reviews",
-    "title": "Cron's latest run failed (not yet stale): Rebuild Reviews",
-    "description": "Rebuild Reviews: Latest run failed (last success 1h ago). Not stale yet; fix it before it is.",
-    "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48717849395",
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/48717849395)"
-      }
-    ],
-    "queuedAt": "2026-12-11T05:12:04.356Z"
-  },
-  {
     "conditionKey": "land-preexisting:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its ra#fde783d6bd",
     "title": "Test red on main: plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure]",
-    "description": "tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro9171-build. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48715594917",
+    "description": "tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9173-date-guard. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48715388930",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -646,10 +627,29 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48715594917"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48715388930"
       }
     ],
-    "queuedAt": "2026-12-11T05:17:27.102Z"
+    "queuedAt": "2026-12-11T05:46:21.064Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Rebuild Reviews",
+    "title": "Cron's latest run failed (not yet stale): Rebuild Reviews",
+    "description": "Rebuild Reviews: Latest run failed (last success 1h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48717849395",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/48717849395)"
+      }
+    ],
+    "queuedAt": "2026-12-11T05:12:04.356Z"
   },
   {
     "conditionKey": "land:land/bro-9170-top10",
