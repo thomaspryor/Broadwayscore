@@ -15,6 +15,7 @@
  */
 
 const https = require('https');
+require('./llm-usage-install'); // LLM spend meter: before any client is built (BRO-5043)
 const MODELS = require('./models');
 const { titleMatchesShow } = require('./rss-discovery');
 const { extractArticleText } = require('./recoupment-classify');

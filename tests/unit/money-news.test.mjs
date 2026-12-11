@@ -6,8 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture');
-process.on('exit', useShowsFixture([]));
+const { useShowsFixture: pointShowsAtFixture } = require('../../scripts/lib/shows-json-fixture');
+process.on('exit', pointShowsAtFixture([]));
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests');
 const mn = require('../../scripts/lib/money-news');
 const { scanMoney, writeMoneyFindings } = require('../../scripts/poll-trade-press-rss');
 
@@ -105,8 +106,8 @@ describe('scanMoney (replayed items, headline never names the show)', () => {
 });
 
 describe('writeMoneyFindings', () => {
-  it('writes a pending row, a news-hit trigger and a ledger line; keeps an existing rss-poller row owner', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'money-'));
+  it('writes a pending row, a news-hit trigger and a ledger line; keeps an existing rss-poller row owner', (t) => {
+    const dir = makeTmpDir(t, 'money-');
     const paths = { pending: path.join(dir, 'p.json'), queue: path.join(dir, 'q.json'), ledger: path.join(dir, 'l.json') };
     fs.writeFileSync(paths.pending, JSON.stringify({ shows: { s1: { detectedBy: 'rss-poller', recouped: true, confidence: 'high', sourceHost: 'variety.com' } } }));
     const row = { detectedBy: 'money-news-watch', confidence: 'medium', sourceHost: 'h.com', capitalization: 9e6, sourceDate: '2026-12-10', moneyClaims: [{ field: 'capitalization', value: 9e6, kind: 'fact' }] };

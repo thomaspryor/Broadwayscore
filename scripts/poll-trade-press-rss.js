@@ -45,6 +45,7 @@ const { guardRejectionWarning } = require('./lib/recoupment-production-guard');
 const { pickRecoupmentCandidates, RSS_SCOPE } = require('./lib/recoupment-scan-scope');
 const { hostGate, shouldAlertDeadFeed, deadFeedAlertOpts, untrustedClaimAlertOpts, alertLanded } = require('./lib/commercial-feed-health');
 const { runMain } = require('./lib/run-main');
+const { carryHumanReviewHold } = require('./lib/commercial-apply-gate');
 const { moneyTopicsIn, showsNamedInText, classifyMoneyArticle, buildMoneyPendingRow } = require('./lib/money-news');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 
@@ -262,7 +263,7 @@ async function processFeed(feed, state, candidates, counters) {
  */
 const MONEY_FETCH_CAP = 40; // paid fetches per run for money-topic articles (BRO-9171 review)
 async function scanMoney(fresh, feed, candidates, counters, htmlCache, deps = {}) {
-  const fetch = deps.fetchPage || fetchPage;
+  const getPage = deps.fetchPage || fetchPage;
   const classify = deps.classify || classifyMoneyArticle;
   const out = [];
   for (const item of fresh) {
@@ -274,7 +275,7 @@ async function scanMoney(fresh, feed, candidates, counters, htmlCache, deps = {}
       if ((counters.moneyFetches || 0) >= MONEY_FETCH_CAP) { log('    🛑 money fetch cap hit, skipping unfetched articles'); if (deps.capped) deps.capped.v = true; break; }
       counters.moneyFetches = (counters.moneyFetches || 0) + 1;
       try {
-        const fetched = await fetch(item.link, { timeout: 25_000 });
+        const fetched = await getPage(item.link, { timeout: 25_000 });
         html = typeof fetched === 'string' ? fetched : (fetched?.content || '');
         htmlCache.set(item.link, html);
       } catch (e) { log(`      ✗ money fetch failed: ${e.message}`); continue; }
@@ -307,7 +308,7 @@ function writeMoneyFindings(findings, paths = {}) {
     const merged = existing.detectedBy && existing.detectedBy !== 'money-news-watch'
       ? { ...existing, ...Object.fromEntries(Object.entries(f.row).filter(([k]) => !['detectedBy', 'confidence', 'sourceHost'].includes(k) && existing[k] == null)) }
       : { ...f.row }; // own row: replace whole so fields and provenance stay from one article
-    pending.shows[f.show.slug] = merged;
+    pending.shows[f.show.slug] = carryHumanReviewHold(existing, merged);
   }
   pending.lastUpdated = new Date().toISOString();
   fs.writeFileSync(pendingPath, JSON.stringify(pending, null, 2) + '\n');

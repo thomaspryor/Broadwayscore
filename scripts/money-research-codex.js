@@ -12,6 +12,7 @@ const { spawnSync } = require('child_process');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 const { buildResearchPrompt, parseResearchOutput, buildResearchRow } = require('./lib/money-research');
 const { runMain } = require('./lib/run-main');
+const { carryHumanReviewHold } = require('./lib/commercial-apply-gate');
 require('./lib/cli-help').exitOnHelp(module);
 
 const arg = (k) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
@@ -50,9 +51,9 @@ async function main() {
     console.log(`${slug}: codex exit ${r.status} in ${Math.round((Date.now() - t0) / 1000)}s, ${row ? `${row.moneyClaims.length} fact(s): ${row.moneyClaims.map(c => `${c.field}=${c.value}`).join(', ')}` : 'no sourced facts'}${r.status ? ` ${r.stderr}` : ''}`);
     if (row && !flag('dry-run')) {
       const ex = pending.shows[slug] || {};
-      pending.shows[slug] = ex.detectedBy && ex.detectedBy !== row.detectedBy
+      pending.shows[slug] = carryHumanReviewHold(ex, ex.detectedBy && ex.detectedBy !== row.detectedBy
         ? { ...ex, ...Object.fromEntries(Object.entries(row).filter(([k]) => !['detectedBy', 'confidence', 'sourceHost'].includes(k) && ex[k] == null)) }
-        : { ...ex, ...row };
+        : { ...ex, ...row });
       wrote++;
     }
   }
