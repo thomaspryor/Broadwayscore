@@ -681,5 +681,36 @@
       }
     ],
     "queuedAt": "2026-12-11T05:37:15.156Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9165-restore-show-score-urls",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9165-restore-show-score-urls",
+    "description": "land.yml did not land land/bro-9165-restore-show-score-urls: the unit-tests-node gate went red at 4467fb6fed. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48721200512",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9165-restore-show-score-urls"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "4467fb6fedc6950231a02492f92fb609865e5948"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48721200512"
+      }
+    ],
+    "queuedAt": "2026-12-11T05:39:34.810Z"
   }
 ]
