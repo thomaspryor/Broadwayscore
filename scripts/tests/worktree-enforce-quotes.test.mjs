@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
-import { mkdtempSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +13,13 @@ const HOOK = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '.claude'
 const repo = mkdtempSync(join(tmpdir(), 'wt-enforce-'));
 execFileSync('git', ['init', '-q', repo]);
 mkdirSync(join(repo, 'scripts'));
+// The hook only enforces in a repo that carries it (BRO-9156 retro): give the temp repo the marker.
+mkdirSync(join(repo, '.claude', 'hooks'), { recursive: true });
+copyFileSync(HOOK, join(repo, '.claude', 'hooks', 'worktree-enforce.sh'));
+// A second repo without the hook (like BroadwayScorecard-app, which works on main).
+const other = mkdtempSync(join(tmpdir(), 'wt-other-'));
+execFileSync('git', ['init', '-q', other]);
+mkdirSync(join(other, 'scripts'));
 // A linked worktree, for the "cd <worktree> && <write>" cases (relative target after a cd).
 const gitEnv = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
 execFileSync('git', ['-C', repo, 'commit', '-q', '--allow-empty', '-m', 'init'], { env: gitEnv });
@@ -21,8 +28,8 @@ execFileSync('git', ['-C', repo, 'worktree', 'add', '-q', wt], { env: gitEnv });
 mkdirSync(join(wt, 'scripts'));
 const home = mkdtempSync(join(tmpdir(), 'wt-home-')); // no ~/.claude/hooks copy -> no self-skip
 
-function run(command) {
-  const input = JSON.stringify({ tool_name: 'Bash', tool_input: { command } });
+function run(command, tool = 'Bash') {
+  const input = JSON.stringify(tool === 'Bash' ? { tool_name: 'Bash', tool_input: { command } } : { tool_name: tool, tool_input: { file_path: command } });
   const env = { ...process.env, HOME: home, PLANNING_TIER_MODE: 'off' };
   delete env.WORKTREE_ENFORCE_DISABLE;
   return spawnSyncStdinFile('bash', [HOOK], { input, cwd: repo, env, encoding: 'utf8' }).status;
@@ -62,8 +69,15 @@ const CASES = [
   ['cd . then sed -i in the main checkout', "cd . && sed -i 's/a/b/' scripts/x.js", 2],
   ['cd with an empty quoted path', 'cd "" && echo hi > scripts/x.js', 2],
   ['read-only grep', 'grep -n foo scripts/x.js', 0],
+  // BRO-9156 retro: another repo's main checkout (no hook of its own) is not this rule's business.
+  ['redirect into another repo without the hook', `echo hi > ${other}/scripts/x.js`, 0],
+  ['cd into another repo then sed -i', `cd ${other} && sed -i 's/a/b/' scripts/x.js`, 0],
+  ['other-repo write, then a main-checkout write', `echo a > ${other}/scripts/x.js; echo b > ${repo}/scripts/x.js`, 2],
 ];
 
 for (const [name, cmd, want] of CASES) {
   test(name, () => assert.equal(run(cmd), want));
 }
+test('Edit in another repo without the hook', () => assert.equal(run(join(other, 'scripts', 'x.js'), 'Edit'), 0));
+test('Edit in the main checkout', () => assert.equal(run(join(repo, 'scripts', 'x.js'), 'Edit'), 2));
+

@@ -100,6 +100,10 @@ resolve_and_check() {
   # Already inside a linked worktree (toplevel != the main checkout) -- the
   # rule is satisfied regardless of which repo-relative path is being touched.
   [ "$toplevel" != "$main_root" ] && return
+  # The scope list is this repo's rule. Another repo in a multi-repo session
+  # (e.g. BroadwayScorecard-app, which works on main) is not covered: only
+  # enforce where the target repo itself carries this hook (BRO-9156 retro).
+  [ -f "$toplevel/.claude/hooks/worktree-enforce.sh" ] || return
   REL="${abs#"$toplevel"/}"
   [ "$REL" = "$abs" ] && return   # abs wasn't actually under toplevel -- not this repo
   is_in_scope "$REL" && BLOCK=1
