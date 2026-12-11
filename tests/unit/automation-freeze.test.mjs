@@ -461,3 +461,18 @@ test('automation-freeze.js declares each top-level function once', () => {
   const dup = names.filter((n, i) => names.indexOf(n) !== i);
   assert.deepEqual(dup, []);
 });
+
+// BRO-9188: the freeze workflow runs without `npm ci`; any non-builtin package the freeze scripts require must be installed by the workflow,
+// or the require fails silently into a fallback (js-yaml missing made every catch-up dispatch bare on 2026-12-11).
+test('automation-freeze.yml installs every third-party package the freeze scripts require', () => {
+  const wf = fs.readFileSync('.github/workflows/automation-freeze.yml', 'utf8');
+  const files = ['scripts/automation-freeze.js', 'scripts/lib/automation-freeze.js', 'scripts/lib/cron-fire-rate.js'];
+  const pkgs = new Set();
+  for (const f of files) {
+    for (const m of fs.readFileSync(f, 'utf8').matchAll(/require\(\s*['"]([^'".\/][^'"]*)['"]\s*\)/g)) {
+      const name = m[1].replace(/^node:/, '');
+      if (!require('node:module').builtinModules.includes(name.split('/')[0])) pkgs.add(name);
+    }
+  }
+  for (const p of pkgs) assert.ok(new RegExp(`npm (install|i|ci)[^\\n]*\\b${p}\\b`).test(wf), `automation-freeze.yml must install ${p}`);
+});

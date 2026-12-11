@@ -63,6 +63,11 @@ jobs:
         with:
           node-version: 22
 
+      # scripts/lib/automation-freeze.js parses workflow YAML with js-yaml. Without it the require fails, every
+      # workflow looks like it has no catch_up input, and catch-up dispatches bare (BRO-9188).
+      - name: Install js-yaml
+        run: npm install --no-save --no-package-lock --ignore-scripts js-yaml@4
+
       - name: Apply
         id: apply
         env:
