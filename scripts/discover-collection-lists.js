@@ -82,13 +82,15 @@ function lastName(critic) {
 }
 
 function listIdentity(outlet, critic) {
-  return normalizeTitle(critic);
+  // Outlet and critic: a critic who also writes elsewhere, or two critics who
+  // share a name, are different lists (ship-check, BRO-9163).
+  return `${shortOutlet(outlet)}|${normalizeTitle(critic)}`;
 }
 
 /** Reject what an extractor might invent or garble. Returns a reason or null. */
 function invalidReason(list, pageText) {
   if (!list || typeof list !== 'object') return 'not an object';
-  if (!list.outlet || !list.critic) return 'missing outlet or critic';
+  if (typeof list.outlet !== 'string' || !list.outlet.trim() || typeof list.critic !== 'string' || !list.critic.trim()) return 'missing outlet or critic';
   if (normalizeTitle(list.critic).split(' ').length < 2) return 'critic is not a full name';
   if (/\b(staff|editors?|readers?|critics)\b/i.test(list.critic)) return 'unsigned list';
   // The extractor must not invent attribution: the critic's name has to be on the page it read.
@@ -111,7 +113,7 @@ function shortOutlet(outlet) {
     'the new york times': 'NYT', 'new york times': 'NYT', 'the wall street journal': 'WSJ', 'wall street journal': 'WSJ',
     vulture: 'VULT', 'entertainment weekly': 'EW', 'slant': 'SLNT', 'slant magazine': 'SLNT', 'time out': 'TO', 'time out new york': 'TO',
     'new york post': 'POST', 'the new yorker': 'NYER', 'variety': 'VAR', 'the hollywood reporter': 'THR', 'the washington post': 'WAPO',
-    'washington post': 'WAPO', 'the guardian': 'GUAR', 'new york magazine': 'NYMAG', 'theatermania': 'TMAN', 'broadwayworld': 'BWW',
+    'washington post': 'WAPO', 'the guardian': 'GUAR', 'new york magazine': 'VULT', 'new york mag': 'VULT', 'theatermania': 'TMAN', 'broadwayworld': 'BWW',
     'new york theater': 'NYTH', 'the daily beast': 'BEAST', 'associated press': 'AP', 'the new york sun': 'SUN', 'deadline': 'DEAD',
     'newsday': 'NDAY', 'the stage': 'STAGE', 'observer': 'OBS', 'new york stage review': 'NYSR', 'culture sauce': 'SAUCE',
   };
@@ -145,12 +147,12 @@ function mergeExtracted(collection, extracted, shows, today) {
   const added = [];
   const skipped = [];
   for (const raw of extracted) {
-    if (raw && raw.outlet && raw.critic && have.has(listIdentity(raw.outlet, raw.critic))) continue; // already on the page
-    if (raw && raw.url && !shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && raw.critic && (haveUrls.get(cleanUrl(raw.url)) || new Set()).has(lastName(raw.critic))) continue;
     const why = invalidReason(raw, raw && raw.pageText);
-    if (why) { skipped.push({ outlet: raw && raw.outlet, critic: raw && raw.critic, why }); continue; }
+    if (why) { skipped.push({ outlet: raw && raw.outlet, critic: raw && raw.critic, source: raw && raw.source, why }); continue; }
+    if (have.has(listIdentity(raw.outlet, raw.critic))) continue; // already on the page
+    if (!shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && (haveUrls.get(cleanUrl(raw.url)) || new Set()).has(lastName(raw.critic))) continue;
     const ident = listIdentity(raw.outlet, raw.critic);
-    if (added.length >= MAX_NEW_LISTS_PER_RUN) { skipped.push({ outlet: raw.outlet, critic: raw.critic, why: 'per-run cap' }); continue; }
+    if (added.length >= MAX_NEW_LISTS_PER_RUN) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'per-run cap', retry: true }); continue; }
     let id = `${slugify(shortOutlet(raw.outlet))}-${slugify(raw.critic)}`;
     while (ids.has(id)) id += '-2';
     const seen = new Set();
@@ -163,12 +165,13 @@ function mergeExtracted(collection, extracted, shows, today) {
     }
     // Mostly-unknown shows means a wrong year, a non-NYC list, or a bad read: keep it off the page.
     if (entries.filter(e => e.showId).length / entries.length < MIN_MATCHED_SHOWS) {
-      skipped.push({ outlet: raw.outlet, critic: raw.critic, why: 'most shows not found on the site' });
+      skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'most shows not found on the site' });
       continue;
     }
+    const sameOutlet = collection.lists.concat(added).find(l => shortOutlet(l.outlet) === shortOutlet(raw.outlet));
     const list = {
       id,
-      outlet: raw.outlet.trim(),
+      outlet: sameOutlet ? sameOutlet.outlet : raw.outlet.trim(),
       outletShort: shortOutlet(raw.outlet),
       critic: raw.critic.trim(),
       url: raw.url,
@@ -185,6 +188,20 @@ function mergeExtracted(collection, extracted, shows, today) {
     added.push(list);
   }
   return { collection: { ...collection, lists: [...collection.lists, ...added] }, added, skipped };
+}
+
+/**
+ * Pages whose text to remember as read. A page with a list skipped only for
+ * the per-run cap is read again next run so that list is not lost.
+ */
+function pagesToRemember(readOk, extracted, skipped) {
+  const retry = new Set();
+  for (const s of skipped) {
+    if (!s.retry) continue;
+    const e = extracted.find(x => x.source === s.source && x.critic === s.critic && x.outlet === s.outlet);
+    if (e) retry.add(e.fromPage);
+  }
+  return [...readOk].filter(([url]) => !retry.has(url));
 }
 
 function isActive(collection, today) {
@@ -264,19 +281,23 @@ async function readPage(url) {
   return htmlToText(typeof r === 'string' ? r : (r && (r.content || r.html)) || '');
 }
 
-async function searchCandidates(collection, knownUrls) {
+async function searchCandidates(collection, knownUrls, failures = []) {
   const { serpQuery } = require('./lib/url-discovery');
   const out = [];
+  let ok = 0;
   const dateRange = { dateMin: new Date(Date.now() - 10 * 86400000), dateMax: new Date() };
   for (const q of collection.autoDiscover.searchQueries || []) {
     try {
       const results = await serpQuery(q, { nbResults: 10, dateRange, preferSpeed: false, log: () => {} });
       for (const r of results || []) {
         const u = cleanUrl(r.url || r.link);
-        if (u && !knownUrls.has(u) && isListCandidate(u, r.title, collection.year)) out.push(u);
+        if (u && !knownUrls.has(u) && isListCandidate(u, `${r.title || ''} ${r.snippet || ''}`, collection.year)) out.push(u);
       }
+      ok++;
     } catch (e) { console.warn(`[search] "${q}" failed: ${e.message}`); }
   }
+  const tried = (collection.autoDiscover.searchQueries || []).length;
+  if (tried && !ok) failures.push(`every search query failed (${tried})`);
   return [...new Set(out)];
 }
 
@@ -285,11 +306,17 @@ function cleanUrl(u) {
   try { const x = new URL(u); x.search = ''; x.hash = ''; return x.toString(); } catch { return u; }
 }
 
-/** A search hit worth reading: names the year and reads like a best-of list, not our own site or a forum. */
-function isListCandidate(url, title, year) {
-  const hay = `${url} ${title || ''}`.toLowerCase();
+/**
+ * A search hit worth reading: its title or snippet names the year and reads
+ * like a best-of list (never read from the URL: project rule), and its host
+ * is not our own site, a forum or a social network.
+ */
+function isListCandidate(url, text, year) {
+  let host = '';
+  try { host = new URL(url).hostname.toLowerCase(); } catch { return false; }
+  if (/(^|\.)(broadwayscorecard\.com|reddit\.com|facebook\.com|twitter\.com|x\.com|threads\.net|wikipedia\.org|youtube\.com|tiktok\.com|instagram\.com)$|^forum\./.test(host)) return false;
+  const hay = String(text || '').toLowerCase();
   if (!hay.includes(String(year))) return false;
-  if (/broadwayscorecard\.com|reddit\.com|facebook\.com|twitter\.com|\/\/x\.com|threads\.net|forum\.|wikipedia\.org|youtube\.com|tiktok\.com|instagram\.com/.test(hay)) return false;
   return /\bbest\b|top[ -]?10|top ten/.test(hay);
 }
 
@@ -326,7 +353,7 @@ async function main() {
       const roundups = (auto.roundupUrls || []).map(cleanUrl);
       const known = new Set([...roundups, ...collection.lists.map(l => l.url), ...Object.keys(checked)].map(cleanUrl));
       const urls = [...roundups];
-      if (!argv.includes('--no-search')) urls.push(...await searchCandidates(collection, known));
+      if (!argv.includes('--no-search')) urls.push(...await searchCandidates(collection, known, failures));
       for (const url of urls.slice(0, MAX_PAGES_PER_RUN)) {
         attempted++;
         try { pages.push({ url, text: await readPage(url) }); } catch (e) { failures.push(`fetch ${url}: ${e.message}`); console.warn(`[${slug}] fetch ${url} failed: ${e.message}`); }
@@ -334,6 +361,7 @@ async function main() {
     }
 
     const extracted = [];
+    const readOk = new Map();
     for (const p of pages) {
       if (p.text.length < 300) { failures.push(`${p.url}: page text too short`); console.warn(`[${slug}] ${p.url}: page text too short, skipped`); continue; }
       const h = textHash(p.text);
@@ -342,15 +370,17 @@ async function main() {
         const lists = parseLlmJson(await askLlm(buildPrompt(collection, p.url, p.text)));
         if (!lists) throw new Error('answer was not the JSON asked for');
         console.log(`[${slug}] ${p.url}: ${lists.length} lists found`);
-        for (const l of lists) extracted.push({ ...l, source: cleanUrl(p.url) === cleanUrl(l.url || '') ? 'original' : p.url, pageText: p.text });
-        // A page cut short may hide lists past the cut: read it again next time.
-        if (p.url !== 'file' && p.text.length <= MAX_PAGE_CHARS) { checked[p.url] = h; changed = true; }
+        for (const l of lists) extracted.push({ ...l, source: cleanUrl(p.url) === cleanUrl(l.url || '') ? 'original' : p.url, fromPage: p.url, pageText: p.text });
+        // Reading the same text again finds nothing new (a long page is cut at the
+        // same place every time), so remember it unless a list from it must retry.
+        if (p.url !== 'file') readOk.set(p.url, h);
       } catch (e) { failures.push(`extract ${p.url}: ${e.message}`); console.warn(`[${slug}] extract ${p.url} failed: ${e.message}`); }
     }
 
     shows = shows || loadShows();
     const { collection: merged, added, skipped } = mergeExtracted(collection, extracted, shows, today);
     for (const s of skipped) console.log(`[${slug}] skipped ${s.outlet} / ${s.critic}: ${s.why}`);
+    for (const [url, h] of pagesToRemember(readOk, extracted, skipped)) { checked[url] = h; changed = true; }
     for (const l of added) {
       const matched = l.entries.filter(e => e.showId).length;
       console.log(`[${slug}] NEW ${l.outlet} / ${l.critic}: ${l.entries.length} shows (${matched} matched to our pages)`);
@@ -376,4 +406,4 @@ if (require.main === module) {
   main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
+module.exports = { pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };

@@ -42,3 +42,23 @@ test('every collection is well formed', () => {
     }
   }
 });
+
+test('an unmatched title joins the row of the same title matched elsewhere', () => {
+  const t = tallyCollection([
+    { id: 'a', outlet: 'A', entries: [{ title: 'Death of a Salesman', showId: 'dos-2026' }] },
+    { id: 'b', outlet: 'B', entries: [{ title: 'Death of a Salesman' }] },
+  ]);
+  assert.equal(t.rows.length, 1);
+  assert.equal(t.rows[0].count, 2);
+  assert.equal(t.rows[0].showId, 'dos-2026');
+});
+
+test('tiedAtTop counts the rows sharing the top count', () => {
+  const t = tallyCollection([
+    { id: 'a', outlet: 'A', entries: [{ title: 'X' }, { title: 'Y' }] },
+    { id: 'b', outlet: 'B', entries: [{ title: 'Y' }, { title: 'X' }, { title: 'Z' }] },
+  ]);
+  assert.equal(t.tiedAtTop, 2);
+  assert.equal(tallyCollection([{ id: 'a', outlet: 'A', entries: [{ title: 'X' }] }, { id: 'b', outlet: 'B', entries: [{ title: 'X' }, { title: 'Y' }] }]).tiedAtTop, 1);
+  assert.equal(tallyCollection([]).tiedAtTop, 0);
+});

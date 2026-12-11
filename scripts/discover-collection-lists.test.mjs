@@ -69,16 +69,18 @@ test('the matcher agrees with every hand-checked match in best-of-2026', () => {
 
 test('search hits: best-of pages for the year only', () => {
   const { isListCandidate } = require('./discover-collection-lists.js');
-  assert.equal(isListCandidate('https://ew.com/the-10-best-broadway-shows-of-2026-1', '', 2026), true);
+  assert.equal(isListCandidate('https://ew.com/a', 'The 10 best Broadway shows of 2026', 2026), true);
+  // The URL is never read for the year or "best" (project rule: no metadata from URLs).
+  assert.equal(isListCandidate('https://ew.com/the-10-best-broadway-shows-of-2026-1', '', 2026), false);
   assert.equal(isListCandidate('https://x.com/a', 'Best Theater of 2025', 2026), false);
-  assert.equal(isListCandidate('https://forum.broadwayworld.com/thread/2026--The-Best', '', 2026), false);
-  assert.equal(isListCandidate('https://broadwayscorecard.com/guides/best-broadway-shows-2026', '', 2026), false);
+  assert.equal(isListCandidate('https://forum.broadwayworld.com/thread/1', 'The best of 2026', 2026), false);
+  assert.equal(isListCandidate('https://broadwayscorecard.com/guides/x', 'Best Broadway shows 2026', 2026), false);
 });
 
 test('cleanUrl drops tracking params; social posts are not candidates', () => {
   const { cleanUrl, isListCandidate } = require('./discover-collection-lists.js');
   assert.equal(cleanUrl('https://ew.com/a-2026?srsltid=abc#x'), 'https://ew.com/a-2026');
-  assert.equal(isListCandidate('https://www.facebook.com/x/posts/best-theater-of-2026', '', 2026), false);
+  assert.equal(isListCandidate('https://www.facebook.com/x/posts/1', 'Best theater of 2026', 2026), false);
 });
 
 test('attribution guards: critic must be a named person on the page that was read', () => {
@@ -113,4 +115,21 @@ test('a run that cannot read lists exits 1 instead of reporting "0 new"', async 
   const r = spawnSync(process.execPath, [new URL('./discover-collection-lists.js', import.meta.url).pathname, '--collection=best-of-2026', '--no-search', '--dry-run'], { env, encoding: 'utf8' });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /ANTHROPIC_API_KEY not set/);
+});
+
+test('list identity includes the outlet; junk outlet or critic is skipped, not thrown', () => {
+  const { listIdentity } = require('./discover-collection-lists.js');
+  assert.notEqual(listIdentity('Vulture', 'Jackson McHenry'), listIdentity('The New Yorker', 'Jackson McHenry'));
+  assert.equal(listIdentity('Time Out', 'Adam Feldman'), listIdentity('Time Out New York', 'Adam Feldman'));
+  assert.equal(invalidReason({ outlet: '   ', critic: 'Dan Rubins', url: 'https://s/x', entries: ['a', 'b', 'c'] }, null), 'missing outlet or critic');
+  assert.equal(invalidReason({ outlet: 'Slant', critic: 42, url: 'https://s/x', entries: ['a', 'b', 'c'] }, null), 'missing outlet or critic');
+});
+
+test('a page with a list held back by the per-run cap is read again next run', () => {
+  const { pagesToRemember } = require('./discover-collection-lists.js');
+  const readOk = new Map([['https://a', 'h1'], ['https://b', 'h2']]);
+  const extracted = [{ outlet: 'X', critic: 'Ann Bee', source: 'https://a', fromPage: 'https://a' }];
+  const remembered = pagesToRemember(readOk, extracted, [{ outlet: 'X', critic: 'Ann Bee', source: 'https://a', why: 'per-run cap', retry: true }]);
+  assert.deepEqual(remembered.map(([u]) => u), ['https://b']);
+  assert.equal(pagesToRemember(readOk, extracted, [{ outlet: 'X', critic: 'Ann Bee', source: 'https://a', why: 'unsigned list' }]).length, 2);
 });

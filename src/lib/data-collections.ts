@@ -50,6 +50,8 @@ export interface CollectionTallyRow {
 
 export interface CollectionTally {
   rows: CollectionTallyRow[];
+  /** Rows sharing the top count (1 = a clear No. 1). */
+  tiedAtTop: number;
   listCount: number;
   outletCount: number;
   showCount: number;
@@ -73,6 +75,8 @@ export function getCollectionTally(collection: Collection): CollectionTally {
 
 /** True while the daily job is still looking for new lists for this collection. */
 export function isCollectionStillUpdating(collection: Collection, now = new Date()): boolean {
-  const until = collection.autoDiscover?.activeUntil;
-  return !!until && now.toISOString().slice(0, 10) <= until;
+  const a = collection.autoDiscover;
+  const today = now.toISOString().slice(0, 10);
+  // Same window as the daily job's isActive (scripts/discover-collection-lists.js).
+  return !!a?.activeUntil && today <= a.activeUntil && (!a.activeFrom || today >= a.activeFrom);
 }

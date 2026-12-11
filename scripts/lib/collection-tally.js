@@ -28,10 +28,19 @@ function entryKey(entry) {
  * @returns {{ rows: Array<{key:string, title:string, showId:string|null, count:number, listIds:string[], outlets:string[], bestRank:number|null}>, listCount:number, outletCount:number, showCount:number }}
  */
 function tallyCollection(lists) {
+  // An unmatched entry whose title another list matched to a show joins that
+  // show's row, so one show never splits into two rows (ship-check, BRO-9163).
+  const idByTitle = new Map();
+  for (const list of lists || []) {
+    for (const e of list.entries || []) {
+      if (e.showId && !idByTitle.has(normalizeTitle(e.title))) idByTitle.set(normalizeTitle(e.title), e.showId);
+    }
+  }
   const byKey = new Map();
   for (const list of lists || []) {
     const seenInList = new Set();
-    (list.entries || []).forEach((entry, i) => {
+    (list.entries || []).forEach((raw, i) => {
+      const entry = raw.showId ? raw : { ...raw, showId: idByTitle.get(normalizeTitle(raw.title)) || null };
       const key = entryKey(entry);
       if (seenInList.has(key)) return; // a list naming a show twice counts once
       seenInList.add(key);
@@ -55,7 +64,11 @@ function tallyCollection(lists) {
     || (a.bestRank ?? 99) - (b.bestRank ?? 99)
     || a.title.localeCompare(b.title));
   const outlets = new Set((lists || []).map(l => l.outlet));
-  return { rows, listCount: (lists || []).length, outletCount: outlets.size, showCount: rows.length };
+  // How many rows share the top count: the page says "tied" instead of
+  // crowning whichever row the tiebreak sorted first.
+  const topCount = rows.length ? rows[0].count : 0;
+  const tiedAtTop = rows.filter(r => r.count === topCount).length;
+  return { rows, tiedAtTop, listCount: (lists || []).length, outletCount: outlets.size, showCount: rows.length };
 }
 
 module.exports = { tallyCollection, normalizeTitle, entryKey };
