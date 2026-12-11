@@ -218,6 +218,22 @@ function lastWeekInWindow(weeks, slug, w, notAfter) {
   return { key: k, gross: v.gross, capacity: typeof v.capacity === 'number' ? v.capacity : null };
 }
 
+// BRO-9171: what investors got back, in cents per dollar invested, only when the model's data
+// quality is medium or high (low-quality estimates are not shown). Never a negative number.
+const CONFIDENT_QUALITY = new Set(['medium', 'high']);
+function investorReturn(e) {
+  if (!e || !CONFIDENT_QUALITY.has(e.modelDataQuality)) return null;
+  const mid = midOf(e.modelInvestorMultiple);
+  if (mid == null || !Number.isFinite(mid)) return null;
+  return { cents: Math.max(0, Math.round(mid * 100)), quality: e.modelDataQuality };
+}
+// Broadway season runs June 1 to May 31. The season containing `end`.
+function seasonOf(end) {
+  const [y, m] = end.split('-').map(Number);
+  const startY = m >= 6 ? y : y - 1;
+  return { start: `${startY}-06-01`, label: `${startY}-${String(startY + 1).slice(2)}` };
+}
+
 function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = null }) {
   const bySlug = new Map(shows.filter((s) => s.market === 'broadway').map((s) => [s.slug, s]));
   const isBroadway = (show) => !!show && (show.category || 'broadway') === 'broadway' && show.type !== 'tour';
@@ -227,7 +243,6 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
 
   const recoupments = [];
   const closings = [];
-  const openings = [];
   const costs = [];
   const capitalization = [];
   const unexplainedMoves = [];
@@ -242,13 +257,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     // announced. A recouped:true run still labeled TBD is a data gap, not a loss story: skipped.
     const final = isFinalDesignation(e.designation);
     if (show.status === 'closed' && inWin(show.closingDate) && isBroadway(show) && !e.nonprofitOrg && (final || !e.recouped)) {
-      const lastWeek = lastWeekInWindow(grossesWeeks, slug, w, show.closingDate);
-      closings.push({ slug, title: show.title, closed: show.closingDate, opened: show.openingDate || null, final, designation: final ? e.designation : null, cap: capOf(e), finalWeekGross: lastWeek ? lastWeek.gross : null, url: link(slug) });
-    }
-    if (inWin(show.openingDate) && isBroadway(show) && !e.nonprofitOrg) {
-      const cap = capOf(e);
-      const lastWeek = lastWeekInWindow(grossesWeeks, slug, w);
-      if (cap || lastWeek) openings.push({ slug, title: show.title, opened: show.openingDate, cap, lastWeek, url: link(slug) });
+      closings.push({ slug, title: show.title, closed: show.closingDate, opened: show.openingDate || null, final, designation: final ? e.designation : null, cap: capOf(e), returned: investorReturn(e), url: link(slug) });
     }
     // A newly reported weekly running cost (dated citation in the window).
     const costPub = REPORTED_COST_METHODS.has(e.costMethodology) ? capitalizationPublishedDate(e.weeklyRunningCostSource, w.end) : null;
@@ -313,7 +322,6 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const figures = [...figuresBySlug.values()].sort((a, b) => ((b.cap && b.cap.value) || 0) - ((a.cap && a.cap.value) || 0) || ((b.nut && b.nut.value) || 0) - ((a.nut && a.nut.value) || 0));
   recoupments.sort((a, b) => a.title.localeCompare(b.title));
   closings.sort((a, b) => (b.final - a.final) || a.closed.localeCompare(b.closed));
-  openings.sort((a, b) => a.opened.localeCompare(b.opened));
   const box = boxOffice(grossesWeeks, w, (slug) => (isBroadway(bySlug.get(slug)) ? bySlug.get(slug).title : null));
 
   // Headline stat: how closed Broadway shows with a final label ended up.
@@ -325,34 +333,54 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   }
   const stat = rec + loss >= 20 ? { recouped: rec, total: rec + loss, pct: Math.round((100 * rec) / (rec + loss)) } : null;
 
-  const totals = { recoupments: recoupments.length, closings: closings.length, openings: openings.length, figures: figures.length, moves: moves.length };
+  // Season payback scoreboard: Broadway shows that opened this season, by where they stand.
+  const season = seasonOf(w.end);
+  const board = { season: season.label, recouped: [], lost: [], running: 0, total: 0 };
+  const estimates = [];
+  for (const [slug, e] of Object.entries(commercial)) {
+    const show = bySlug.get(slug);
+    if (!e || !show || !isBroadway(show) || e.nonprofitOrg) continue;
+    if (show.openingDate && show.openingDate >= season.start && show.openingDate <= w.end) {
+      board.total++;
+      if (isRecoupedDesignation(e.designation)) board.recouped.push({ title: show.title, url: link(slug) });
+      else if (isLossDesignation(e.designation)) board.lost.push({ title: show.title, url: link(slug) });
+      else board.running++;
+    }
+    // Running-show estimates: only medium or high data quality, not already recouped.
+    if (show.status === 'open' && !e.recouped && !isFinalDesignation(e.designation) && CONFIDENT_QUALITY.has(e.modelDataQuality)) {
+      const pct = midOf(e.modelRecoupmentPct);
+      if (pct != null) estimates.push({ slug, title: show.title, pct: Math.round(pct), quality: e.modelDataQuality, cap: capOf(e), url: link(slug) });
+    }
+  }
+  estimates.sort((a, b) => b.pct - a.pct);
+  const scoreboard = board.total >= 3 ? board : null;
+  const yoy = box && box.yoyPct != null ? { total: box.total, pct: box.yoyPct, weeks: box.weeks, lastWeek: box.lastWeek } : null;
+
+  const totals = { recoupments: recoupments.length, closings: closings.length, figures: figures.length, moves: moves.length, estimates: estimates.length };
   const sections = {
     recoupments: recoupments.slice(0, MAX_ITEMS),
     closings: closings.slice(0, MAX_ITEMS),
-    openings: openings.slice(0, MAX_ITEMS),
+    estimates: estimates.slice(0, MAX_ITEMS),
     figures: figures.slice(0, MAX_ITEMS),
     moves: moves.slice(0, MAX_ITEMS),
   };
-  const newsCount = Object.values(totals).reduce((n, a) => n + a, 0) + (box ? 1 : 0);
-  return { window: w, sections, totals, boxOffice: box, stat, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
+  const newsCount = (totals.recoupments + totals.closings + totals.figures + totals.moves) + (yoy ? 1 : 0);
+  return { window: w, sections, totals, boxOffice: box, yoy, scoreboard, stat, newsCount, quiet: newsCount === 0, hasBaseline: !!snapshot, undatedCapitalization, unexplainedMoves };
 }
 
-// Subject: the two strongest items, ranked recoupment > box office record > closing >
-// opening > new reported figures. Plain box office is the fallback.
+// Subject: the two strongest items, ranked recoupment > closing > new reported figures. Plain box office is the fallback.
 function buildSubject(issue) {
   const m = issue.window.catchup ? issue.window.label.replace('since ', 'Since ') : issue.window.label;
   if (issue.quiet) return `Money Scorecard, ${m}: a quiet month, nothing new to report`;
-  const { recoupments, closings, openings, figures } = issue.sections;
+  const { recoupments, closings, figures } = issue.sections;
   const t = issue.totals; const box = issue.boxOffice;
   const bits = [];
   if (t.recoupments) bits.push(t.recoupments === 1 ? `${recoupments[0].title} recouped` : `${t.recoupments} recoupments`);
-  if (box && box.topWeek.record) bits.push('a record box office week');
   if (t.closings) {
     const c = closings[0];
     if (t.closings > 1) bits.push(`${t.closings} closings`);
     else bits.push(c.final ? `${c.title} closed as a ${c.designation}` : `${c.title} closed with no recoupment announced`);
   }
-  if (t.openings) bits.push(t.openings === 1 ? `${openings[0].title} opened` : `${t.openings} openings`);
   if (t.figures) bits.push(t.figures === 1 ? `new figures for ${figures[0].title}` : `new figures for ${t.figures} shows`);
   if (!bits.length && box) bits.push(`${usd(box.total)} at the box office`);
   if (!bits.length) bits.push('new money data');

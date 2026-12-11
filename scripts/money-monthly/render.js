@@ -18,7 +18,7 @@ const monthName = (ym) => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return
 
 function intro(issue) {
   const w = issue.window;
-  if (issue.quiet) return `Nothing crossed our bar ${w.catchup ? w.label : `in ${w.label}`}: no new recoupments, closings, openings, reported costs or capitalization figures, no big estimate moves, and no box office weeks on file.`;
+  if (issue.quiet) return `Nothing crossed our bar ${w.catchup ? w.label : `in ${w.label}`}: no new recoupments, closings, filings or reported costs, and no box office weeks on file.`;
   return w.catchup ? `Here is what moved in the money data ${w.label}.` : `Here is what moved in the money data in ${w.label}.`;
 }
 
@@ -30,27 +30,25 @@ const weekEnding = (key) => `the week ending ${esc(dayNoYear(key))}`;
 // "Plus 2 more on the scorecard." when a section was cut at MAX_ITEMS.
 const more = (total, shown) => (total > shown ? `<div style="color:${T.textMuted};font-size:13px;padding-top:8px">Plus ${total - shown} more on the scorecard.</div>` : '');
 
-function boxOfficeSection(b, w) {
-  const span = b.weeks === 1 ? weekEnding(b.lastWeek) : `the ${b.weeks} weeks ending ${esc(dayNoYear(b.firstWeek))} through ${esc(dayNoYear(b.lastWeek))}`;
-  const lines = [];
-  lines.push(`Broadway grossed ${esc(usd(b.total))} across ${span}${b.yoyPct != null ? `, ${signed(b.yoyPct)} the same weeks last year` : ''}.`);
-  const t = b.topWeek;
-  if (b.weeks > 1 || t.record) {
-    lines.push(`The top week was ${weekEnding(t.key)}: ${esc(usd(t.total))} from ${t.shows} shows${t.yoyPct != null ? `, ${signed(t.yoyPct)} a year earlier` : ''}.${t.record ? ` That beats every week at this time of year in our records (${t.comparableYears} earlier years, not adjusted for inflation).` : ''}`);
-  }
-  if (b.pendingWeek) lines.push(`The week ending ${esc(dayNoYear(b.pendingWeek))} is not published yet, so it is not included.`);
-  const body = lines.map((l) => `<div style="color:${T.text};font-size:15px;line-height:1.6;margin-bottom:8px">${l}</div>`).join('');
-  const top = b.topGrossers.length
-    ? `<div style="color:${T.textMuted};font-size:13px;margin:6px 0 2px">Top grossers ${w.catchup ? 'in this period' : `in ${esc(w.label)}`}</div>${b.topGrossers.map((g) => row(g.url, g.title, `${esc(usd(g.gross))} over the ${b.weeks === 1 ? 'week' : `${b.weeks} weeks`}.`)).join('')}`
-    : '';
-  return section('Box office', body + top);
+function yoyLine(y, w) {
+  const span = y.weeks === 1 ? `the week ending ${esc(dayNoYear(y.lastWeek))}` : `${w.catchup ? 'this period' : esc(w.label)}`;
+  return `Broadway grossed ${esc(usd(y.total))} across ${span}, ${signed(y.pct)} the same weeks last year.`;
+}
+
+function scoreboardSection(b) {
+  const line = `Of ${b.total} Broadway shows that opened in the ${esc(b.season)} season, ${b.recouped.length} ${b.recouped.length === 1 ? 'has' : 'have'} recouped, ${b.lost.length} closed without recouping, and ${b.running} ${b.running === 1 ? 'is' : 'are'} still running.`;
+  const names = (arr) => arr.map((x) => `<a href="${esc(x.url)}" style="color:${T.text}">${esc(x.title)}</a>`).join(', ');
+  const rows = [];
+  if (b.recouped.length) rows.push(`<div style="color:${T.textMuted};font-size:14px;line-height:1.5;margin-top:6px">Recouped: ${names(b.recouped)}.</div>`);
+  if (b.lost.length) rows.push(`<div style="color:${T.textMuted};font-size:14px;line-height:1.5;margin-top:6px">Did not recoup: ${names(b.lost)}.</div>`);
+  return section(`${esc(b.season)} season scoreboard`, `<div style="color:${T.text};font-size:15px;line-height:1.6">${line}</div>${rows.join('')}`);
 }
 
 function closingDetail(c) {
   const bits = [c.opened ? `Opened ${esc(fmtDay(c.opened))}, closed ${esc(fmtDay(c.closed))}.` : `Closed ${esc(fmtDay(c.closed))}.`];
   bits.push(c.final ? `Final label: ${sitePill(c.designation)}` : 'No recoupment announced.');
   if (c.cap) bits.push(`Capitalization ${capText(c.cap)}.`);
-  if (c.finalWeekGross) bits.push(`Last week on file grossed ${esc(usd(c.finalWeekGross))}.`);
+  if (c.returned) bits.push(`Our estimate: investors got back about ${c.returned.cents} cents on the dollar (${esc(c.returned.quality)} confidence).`);
   return bits.join(' ');
 }
 
@@ -65,10 +63,9 @@ function figureDetail(f) {
   return bits.join(' ');
 }
 
-function openingDetail(o) {
-  const bits = [`Opened ${esc(dayNoYear(o.opened))}.`];
-  if (o.cap) bits.push(`Capitalization ${capText(o.cap)}.`);
-  if (o.lastWeek) bits.push(`${weekEnding(o.lastWeek.key).replace(/^the/, 'The')}: ${esc(usd(o.lastWeek.gross))}${o.lastWeek.capacity != null ? ` at ${Math.round(o.lastWeek.capacity)}% capacity` : ''}.`);
+function estimateDetail(e) {
+  const bits = [e.pct < 0 ? `Our estimate: it has not started paying investors back (${esc(e.quality)} confidence).` : `Our estimate: ${esc(estimateText(e.pct))} recouped so far (${esc(e.quality)} confidence).`];
+  if (e.cap) bits.push(`Capitalization ${capText(e.cap)}.`);
   return bits.join(' ');
 }
 
@@ -78,21 +75,18 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   if (s.recoupments.length) {
     parts.push(section('Recouped', s.recoupments.map((r) => row(r.url, r.title, `Recouped in ${esc(monthName(r.date))}${r.designation ? `, labeled ${esc(r.designation)}` : ''}.`)).join('') + more(issue.totals.recoupments, s.recoupments.length)));
   }
-  if (issue.boxOffice) parts.push(boxOfficeSection(issue.boxOffice, issue.window));
+  if (issue.scoreboard) parts.push(scoreboardSection(issue.scoreboard));
   if (s.closings.length) {
     parts.push(section('Closed', s.closings.map((c) => row(c.url, c.title, closingDetail(c))).join('') + more(issue.totals.closings, s.closings.length)));
   }
-  if (s.openings.length) {
-    const noCap = s.openings.filter((o) => !o.cap).length;
-    const capNote = noCap ? `<div style="color:${T.textMuted};font-size:13px;padding-top:8px">${noCap === s.openings.length ? 'None of these has' : `${noCap} of these have not`} published a capitalization yet.</div>` : '';
-    parts.push(section('Opened', s.openings.map((o) => row(o.url, o.title, openingDetail(o))).join('') + more(issue.totals.openings, s.openings.length) + capNote));
-  }
   if (s.figures.length) {
-    parts.push(section('New figures', s.figures.map((f) => row(f.url, f.title, figureDetail(f))).join('') + more(issue.totals.figures, s.figures.length)));
+    parts.push(section('New filings and reported figures', s.figures.map((f) => row(f.url, f.title, figureDetail(f))).join('') + more(issue.totals.figures, s.figures.length)));
   }
-  if (s.moves.length) {
-    parts.push(section('Biggest estimate moves', s.moves.map((m) => row(m.url, m.title, `Our recoupment estimate went from ${estimateText(m.from)} to ${estimateText(m.to)} (${m.delta > 0 ? '+' : ''}${m.delta} points)${m.reason === 'box office' ? ', with its cost figures unchanged' : `, on a new ${m.reason} figure`}.`)).join('') + more(issue.totals.moves, s.moves.length)));
+  if (s.estimates.length) {
+    parts.push(section('Running shows, our estimates', s.estimates.map((e) => row(e.url, e.title, estimateDetail(e))).join('') + more(issue.totals.estimates, s.estimates.length)
+      + `<div style="color:${T.textMuted};font-size:13px;padding-top:8px">Only shows where our data quality is medium or high are listed.</div>`));
   }
+  if (issue.yoy) parts.push(section('Box office', `<div style="color:${T.text};font-size:15px;line-height:1.6">${yoyLine(issue.yoy, issue.window)}</div>`));
   if (issue.stat) {
     parts.push(section('One number', `<div style="color:${T.text};font-size:15px;line-height:1.6">Of the ${issue.stat.total} closed Broadway shows with a final money label, ${issue.stat.recouped} recouped (${issue.stat.pct}%).</div>`));
   }

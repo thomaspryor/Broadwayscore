@@ -242,39 +242,35 @@ test('grosses-aggregate: weekTotal sums grosses; one-year lookback is the Sunday
 
 test('box office: weeks ending in the window, YoY, record only after enough comparable years, Broadway titles only', () => {
   const shows = [show({ slug: 'hamilton', title: 'Hamilton' }), show({ slug: 'newbie', title: 'Newbie', openingDate: '2026-11-20' }), show({ slug: 'off-show', title: 'Off', category: 'off-broadway' })];
-  const issue = L.buildIssue({ commercial: { newbie: { designation: 'TBD' } }, shows, snapshot: null, window: NOV, grossesWeeks: grossesFixture() });
+  const gw = grossesFixture(); gw['2025-11-23'] = { hamilton: { gross: 10e6 } }; // second prior-year week so the monthly YoY exists
+  const issue = L.buildIssue({ commercial: { newbie: { designation: 'TBD' } }, shows, snapshot: null, window: NOV, grossesWeeks: gw });
   const b = issue.boxOffice;
   assert.equal(b.weeks, 2);
   assert.equal(b.topWeek.key, '2026-11-29');
   assert.equal(b.topWeek.yoyPct, 4.2); // 50M vs 48M
   assert.equal(b.topWeek.record, true);
   assert.deepEqual(b.topGrossers.map((g) => g.slug), ['hamilton', 'newbie']); // off-Broadway row excluded
-  assert.match(L.buildSubject(issue), /a record box office week/);
+  assert.doesNotMatch(L.buildSubject(issue), /record box office/); // BRO-9171: box office is one YoY line now
   // Too few comparable years: no record claim. Beaten by an earlier year: no record claim.
   assert.equal(L.boxOffice(grossesFixture({ years: 5 }), NOV, () => 'x').topWeek.record, false);
   assert.equal(L.boxOffice(grossesFixture({ lastYear: 60e6 }), NOV, () => 'x').topWeek.record, false);
   assert.equal(L.boxOffice({}, NOV, () => 'x'), null);
   const html = renderHtml(issue);
-  assert.match(html, /beats every week at this time of year in our records \(\d+ earlier years, not adjusted for inflation\)/);
-  assert.match(html, /Newbie[\s\S]*at 97% capacity/);
+  assert.match(html, /Broadway grossed \$[\d.]+M across November, (up|down) \d+\.\d% on the same weeks last year\./);
+  assert.doesNotMatch(html, /Top grossers|at 97% capacity|beats every week/); // no records, no per-show grosses
 });
 
-test('openings: cited capitalization only, "up to" only for a maximum, nonprofit and off-Broadway skipped', () => {
+test('no openings section: opened shows are not listed (BRO-9171), cited-capitalization guard still holds', () => {
   const commercial = {
     sold: { capitalization: 8e6, capitalizationSource: 'SEC Form D (Oct 2, 2025)', capitalizationBasis: 'sold' },
-    max: { capitalization: 9e6, capitalizationSource: 'SEC Form D (Oct 2, 2025)', capitalizationBasis: 'maximum' },
     placeholder: { capitalization: 7e6, capitalizationSource: 'Not publicly disclosed in verified sources checked.' },
-    np: { capitalization: 5e6, capitalizationSource: 'x (Oct 2, 2025)', nonprofitOrg: 'Roundabout' },
-    off: { capitalization: 5e6, capitalizationSource: 'x (Oct 2, 2025)' },
   };
-  const shows = Object.keys(commercial).map((slug) => show({ slug, title: slug, openingDate: '2026-11-10', category: slug === 'off' ? 'off-broadway' : 'broadway' }));
+  const shows = Object.keys(commercial).map((slug) => show({ slug, title: slug, openingDate: '2026-11-10' }));
   const issue = L.buildIssue({ commercial, shows, snapshot: null, window: NOV });
-  assert.deepEqual(issue.sections.openings.map((o) => [o.slug, o.cap && o.cap.upTo]).sort(), [['max', true], ['sold', false]]);
+  assert.equal(issue.sections.openings, undefined);
   assert.equal(L.hasCitedCapitalization(commercial.placeholder), false);
   assert.equal(L.hasCitedCapitalization({ ...commercial.sold, capitalizationSource: 'No public capitalization disclosed' }), false);
-  const html = renderHtml(issue);
-  assert.match(html, /Capitalization up to \$9M/);
-  assert.match(html, /Capitalization \$8M\./);
+  assert.doesNotMatch(renderHtml(issue), />Opened</);
 });
 
 test('TBD closing: listed as no recoupment announced; a recouped show still labeled TBD is skipped', () => {
@@ -287,7 +283,8 @@ test('TBD closing: listed as no recoupment announced; a recouped show still labe
   assert.match(subject, /Two Strangers closed with no recoupment announced/);
   assert.doesNotMatch(subject, /final label/);
   const html = renderHtml(issue);
-  assert.match(html, /No recoupment announced\. Capitalization up to \$8M\. Last week on file grossed \$768K\./);
+  assert.match(html, /No recoupment announced\. Capitalization up to \$8M\./);
+  assert.doesNotMatch(html, /Last week on file grossed/); // no final-week grosses
 });
 
 test('new figures: a revised capitalization and a reported running cost share one row with the estimate move they caused', () => {
@@ -348,7 +345,7 @@ test('money-monthly workflow: baseline comes from data history, never the 7-day 
 
 test('quiet copy names every section the email can carry', () => {
   const html = renderHtml(L.buildIssue({ commercial: {}, shows: [], snapshot: null, window: NOV }));
-  assert.match(html, /no new recoupments, closings, openings, reported costs or capitalization figures/);
+  assert.match(html, /no new recoupments, closings, filings or reported costs/);
   assert.match(html, /no box office weeks on file/);
 });
 
@@ -366,15 +363,16 @@ test('box office: a month ending on Sunday names the week not published yet; YoY
   assert.equal(b.pendingWeek, '2026-05-31');
   assert.equal(L.boxOffice(grossesFixture(), NOV, () => 'x').pendingWeek, null); // Nov 29 is on file
   const issue = L.buildIssue({ commercial: {}, shows: [show({ slug: 'hamilton', title: 'Hamilton' })], snapshot: null, window: MAY, grossesWeeks: { '2026-05-24': { hamilton: { gross: 3e6 } } } });
-  assert.match(renderHtml(issue), /The week ending May 31 is not published yet, so it is not included\./);
+  assert.equal(issue.boxOffice.pendingWeek, '2026-05-31');
   // One surviving prior-year week near two current weeks: no monthly YoY rather than a doubled denominator.
   const w2 = { '2025-11-26': { hamilton: { gross: 1e6 } }, '2026-11-22': { hamilton: { gross: 2e6 } }, '2026-11-29': { hamilton: { gross: 2e6 } } };
   assert.equal(L.boxOffice(w2, NOV, () => 'x').yoyPct, null);
 });
 
 test('flat year on year reads "level with", never "down 0.0%"', () => {
-  const issue = L.buildIssue({ commercial: {}, shows: [show({ slug: 'hamilton', title: 'Hamilton' })], snapshot: null, window: NOV, grossesWeeks: grossesFixture() });
-  issue.boxOffice.yoyPct = 0;
+  const gw = grossesFixture(); gw['2025-11-23'] = { hamilton: { gross: 10e6 } };
+  const issue = L.buildIssue({ commercial: {}, shows: [show({ slug: 'hamilton', title: 'Hamilton' })], snapshot: null, window: NOV, grossesWeeks: gw });
+  issue.yoy.pct = 0;
   const html = renderHtml(issue);
   assert.match(html, /level with the same weeks last year/);
   assert.doesNotMatch(html, /down 0\.0%/);
@@ -388,10 +386,34 @@ test('capitalization date is never read out of a URL (CLAUDE.md rule 3)', () => 
 test('a negative recoupment estimate reads "below zero", never "-3% of capitalization"', () => {
   const issue = L.buildIssue({ commercial: {}, shows: [], snapshot: null, window: W });
   issue.quiet = false;
+  issue.sections.estimates = [{ slug: 'z', title: 'Z', url: 'https://broadwayscorecard.com/show/z', pct: -3, quality: 'medium', cap: null }];
+  issue.totals.estimates = 1;
   issue.sections.figures = [{ slug: 'x', title: 'X', url: 'https://broadwayscorecard.com/show/x', cap: null, nut: null, outlets: [], move: { from: 26, to: -3 } }];
-  issue.sections.moves = [{ slug: 'y', title: 'Y', url: 'https://broadwayscorecard.com/show/y', from: 10, to: -4, delta: -14, reason: 'box office' }];
   const html = renderHtml(issue);
   assert.match(html, /moved from 26% of capitalization to below zero\./);
-  assert.match(html, /went from 10% of capitalization to below zero \(-14 points\)/);
+  assert.match(html, /estimate: it has not started paying investors back \(medium confidence\)/);
   assert.doesNotMatch(html, /-\d+% of capitalization/);
+});
+
+test('BRO-9171 redesign: season scoreboard, investor return at medium/high only, running estimates at medium/high only', () => {
+  const mk = (slug, o) => show({ slug, title: slug, openingDate: '2026-09-15', ...o });
+  const commercial = {
+    won: { designation: 'Recouped', recouped: true, capitalization: 9e6 },
+    lost: { designation: 'Flop', capitalization: 8e6, modelDataQuality: 'high', modelInvestorMultiple: [0.1, 0.3, 0.5] },
+    lostLow: { designation: 'Flop', capitalization: 8e6, modelDataQuality: 'low', modelInvestorMultiple: [0.1, 0.3, 0.5] },
+    runHi: { designation: 'TBD', capitalization: 10e6, modelDataQuality: 'medium', modelRecoupmentPct: [20, 35, 50] },
+    runLow: { designation: 'TBD', capitalization: 10e6, modelDataQuality: 'low', modelRecoupmentPct: [20, 70, 90] },
+  };
+  const shows = [mk('won'), mk('lost', { status: 'closed', closingDate: '2026-11-08' }), mk('lostLow', { status: 'closed', closingDate: '2026-11-09' }), mk('runHi'), mk('runLow')];
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: NOV });
+  assert.equal(issue.scoreboard.season, '2026-27');
+  assert.equal(issue.scoreboard.recouped.length, 1);
+  assert.equal(issue.scoreboard.lost.length, 2);
+  assert.equal(issue.scoreboard.running, 2);
+  assert.deepEqual(issue.sections.estimates.map((e) => e.slug), ['runHi']); // low quality never listed
+  const html = renderHtml(issue);
+  assert.match(html, /investors got back about 30 cents on the dollar \(high confidence\)/);
+  assert.equal((html.match(/investors got back/g) || []).length, 1); // the low-quality closing shows no return
+  assert.match(html, /Our estimate: 35% of capitalization recouped so far \(medium confidence\)/);
+  assert.doesNotMatch(html, /—/);
 });
