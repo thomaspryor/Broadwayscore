@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-11T11:17:20.786Z",
+  "updatedAt": "2026-12-11T11:27:13.910Z",
   "shows": {
     "kevin-off-broadway-2026": {
       "openingDate": "2026-12-05",
@@ -867,6 +867,12 @@
       "openingDate": "2026-12-10",
       "snapshot": [
         {
+          "outletId": "london-box-office",
+          "criticName": "Stuart King",
+          "url": "https://www.londonboxoffice.co.uk/news/post/the-rise-and-fall-of-little-voice-dorfman-national-theatre-review",
+          "scored": true
+        },
+        {
           "outletId": "london-theatre",
           "criticName": "Marianka Swain",
           "url": "https://londontheatre.co.uk/reviews/the-rise-and-fall-of-little-voice-review-national-theatre",
@@ -900,7 +906,14 @@
     },
     "mexodus-regional-2026": {
       "openingDate": "2026-12-10",
-      "snapshot": [],
+      "snapshot": [
+        {
+          "outletId": "wbur",
+          "criticName": "Jacquinn Sinclair",
+          "url": "https://www.wbur.org/news/2026/12/11/hip-hop-musical-mexodus-underground-railroad-american-repertory-theater-review",
+          "scored": true
+        }
+      ],
       "lastAlertAt": null
     },
     "the-little-mermaid-regional-2026": {
@@ -935,7 +948,20 @@
     },
     "a-christmas-carol-regional-2026-olney-theatre-center": {
       "openingDate": "2026-12-08",
-      "snapshot": [],
+      "snapshot": [
+        {
+          "outletId": "broadwayworld",
+          "criticName": "Jake Bridges",
+          "url": "https://www.broadwayworld.com/washington-dc/article/Review-AN-IRISH-CAROL-at-Keegan-Theatre-20261208",
+          "scored": true
+        },
+        {
+          "outletId": "broadwayworld",
+          "criticName": "Peter Rouleau",
+          "url": "https://www.broadwayworld.com/washington-dc/article/Review-A-CHRISTMAS-CAROL-A-HOLIDAY-HAUNTING-at-Olney-Theatre-Center-20261208",
+          "scored": true
+        }
+      ],
       "lastAlertAt": null
     },
     "an-irish-carol-regional-2026": {
@@ -964,7 +990,20 @@
     },
     "tropical-secrets-regional-2026": {
       "openingDate": "2026-12-08",
-      "snapshot": [],
+      "snapshot": [
+        {
+          "outletId": "broadwayworld",
+          "criticName": "Mary Lincer",
+          "url": "https://www.broadwayworld.com/washington-dc/article/Review-TROPICAL-SECRETS-at-Theater-J-20261208",
+          "scored": true
+        },
+        {
+          "outletId": "thegeorgetowndish",
+          "criticName": "Peter Rosenstein",
+          "url": "https://www.thegeorgetowndish.com/articles/tropical-secrets",
+          "scored": true
+        }
+      ],
       "lastAlertAt": null
     }
   }
