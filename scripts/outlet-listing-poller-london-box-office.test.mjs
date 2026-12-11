@@ -87,6 +87,11 @@ test('slugNamesOtherHouse vetoes another production named by its house, keeps ou
   assert.equal(veto(AFRONAUTS, 'the-afronauts-royal-court-theatre-review'), false);
   assert.equal(veto(ADRIANA, 'adriana-mater-london-coliseum-review'), false);
   assert.equal(veto(CIND_PALLADIUM, 'review-cinderella'), false, 'a slug with no house never vetoes');
+  // "Upstairs" is not a house: a Royal Court Upstairs show in the pool must not veto another show's "...-upstairs" slug.
+  const UPSTAIRS = show('x-upstairs-2026', 'X', 'Royal Court Upstairs', 'off-west-end', 'open', '2026-11-01');
+  const GATE = show('y-gate-2026', 'Y', 'Gate Theatre', 'off-west-end', 'open', '2026-11-01');
+  assert.equal(helpers.slugNamesOtherHouse(GATE, 'review-y-upstairs', [...ALL, UPSTAIRS, GATE]), false);
+  assert.equal(helpers.slugNamesOtherHouse(CIND_LYRIC, 'cinderella-sadlers-wells-review', null), false, 'no show list: no veto, no throw');
   // A short shared word ("of") is not our house: Duke of York's must not keep a Sadler's Wells slug (ship-check).
   const ENEMY = show('an-enemy-of-the-people-west-end-2026', 'An Enemy of the People', "Duke of York's Theatre", 'west-end', 'open', '2026-12-01');
   assert.equal(helpers.slugNamesOtherHouse(ENEMY, 'review-an-enemy-of-the-people-sadlers-wells', [...ALL, ENEMY]), true);
@@ -101,7 +106,8 @@ test('poller LBO lookup: Adriana Mater matches on its main title, wrong-house Ci
   assert.equal(findLboRoundupInSitemap(XML, CIND_PALLADIUM, { allShows: ALL }), null);
   assert.equal(findLboRoundupInSitemap(XML, JC_GLOBE, { allShows: ALL }), null);
   // A trailing slash on <loc> must not switch the venue veto off (ship-check).
-  const slashXml = `<urlset><url><loc>${LBO}cinderella-sadlers-wells-review/</loc></url></urlset>`;
+  const slashXml = `<urlset><url><loc>${LBO}cinderella-sadlers-wells-review/</loc></url><url><loc>${LBO}review-cinderella-lyric-hammersmith/</loc></url></urlset>`;
+  assert.equal(findLboRoundupInSitemap(slashXml, CIND_LYRIC, { allShows: ALL }), `${LBO}review-cinderella-lyric-hammersmith`, 'a slashed <loc> is still read');
   assert.equal(findLboRoundupInSitemap(slashXml, CIND_PALLADIUM, { allShows: ALL }), null);
 });
 

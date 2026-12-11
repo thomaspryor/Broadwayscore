@@ -173,7 +173,7 @@ function findLboRoundupInSitemap(sitemapXml, show, opts = {}) {
   const candidates = lboTitleForms(show, allShows).map((title) => (title === show.title ? show : { ...show, title }));
   const { slugNamesOtherHouse } = allShows ? require('./outlet-listing-helpers') : {};
   const reviewUrls = [...sitemapXml.matchAll(/<loc>(https:\/\/www\.londonboxoffice\.co\.uk\/news\/post\/[^<]*review[^<]*)<\/loc>/gi)]
-    .map(m => m[1])
+    .map(m => m[1].replace(/\/+$/, '')) // a trailing slash would leave an empty last segment for every slug check below
     .filter(url => {
       const slug = url.split('/').pop().toLowerCase();
       return slug.includes('review') && !slug.includes('photo') && !slug.includes('cast-announced') && !slug.includes('announces');
@@ -195,7 +195,7 @@ function findLboRoundupInSitemap(sitemapXml, show, opts = {}) {
     // practice (verified against the Death Note roundup slug — 2
     // dropped words: high; 3: medium), so it doesn't risk false
     // positives on an unrelated short show title.
-    if (allShows && slugNamesOtherHouse(show, url.replace(/\/+$/, '').split('/').pop(), allShows)) return false;
+    if (allShows && slugNamesOtherHouse(show, url.split('/').pop(), allShows)) return false;
     const words = slug.split(' ').filter(Boolean);
     for (let drop = 0; drop <= 3 && drop < words.length; drop++) {
       const candidate = words.slice(0, words.length - drop).join(' ');

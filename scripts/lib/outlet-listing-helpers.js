@@ -455,9 +455,11 @@ function headlineNamesOtherHouse(show, headline) {
 // words taken out, names a distinctive word of ANOTHER London house and none of this show's house words. A slug
 // with no house in it (about half of LBO's older ones: "review-annie") never vetoes. Backtest over every live
 // London Box Office file (2026-12-11): 0 of the correct matches vetoed.
-const SLUG_HOUSE_IGNORED = new Set([...AT_KEEP_IGNORED, 'review', 'reviews', 'upstairs', 'downstairs', 'musical', 'opera', 'play', 'ballet', 'national', 'old', 'grand', 'park']);
+// Stemmed too: venueWordsOf and the slug fold both stem ("upstairs" -> "upstair"), so the raw form alone never matches.
+const SLUG_HOUSE_IGNORED = (() => { const raw = [...AT_KEEP_IGNORED, 'review', 'reviews', 'upstairs', 'downstairs', 'musical', 'opera', 'play', 'ballet', 'national', 'old', 'grand', 'park']; return new Set([...raw, ...raw.map(stemWord)]); })();
 const slugHouseWordsCache = new WeakMap();
 function londonHouseWords(allShows) {
+  if (!Array.isArray(allShows)) return new Set(); // no shows, no other house to name (WeakMap keys must be objects)
   if (slugHouseWordsCache.has(allShows)) return slugHouseWordsCache.get(allShows);
   const vc = require('./venue-classification');
   const out = new Set();
