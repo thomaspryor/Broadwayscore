@@ -1,45 +1,5 @@
 [
   {
-    "startedAt": "2026-12-09T13:15:47.317Z",
-    "completedAt": "2026-12-09T13:16:00.760Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "48304396638",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-08T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-09T14:36:28.979Z",
-    "completedAt": "2026-12-09T14:36:28.984Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "48324548202",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-08T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-09T15:30:40.913Z",
     "completedAt": "2026-12-09T15:30:40.961Z",
     "totalReviews": 0,
@@ -441694,6 +441654,46 @@
     },
     "costUsd": 0,
     "runId": "48742514861",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-10T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-11T09:23:51.877Z",
+    "completedAt": "2026-12-11T09:23:54.660Z",
+    "totalReviews": 10,
+    "processed": 0,
+    "skipped": 9,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 5201,
+      "output": 135,
+      "cacheRead": 3807,
+      "cacheWrite": 0,
+      "total": 13635
+    },
+    "costUsd": 0.0074987000000000005,
+    "runId": "48753193601",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-10T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-11T09:28:54.336Z",
+    "completedAt": "2026-12-11T09:28:54.380Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "48753193601",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-10T00:00:00.000Z"
