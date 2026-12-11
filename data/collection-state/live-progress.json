@@ -1,44 +1,21 @@
 {
-  "updatedAt": "2026-12-11T06:02:48.272Z",
-  "processed": 289,
-  "failed": 164,
-  "successRate": "63.8%",
+  "updatedAt": "2026-12-11T06:33:07.290Z",
+  "processed": 358,
+  "failed": 185,
+  "successRate": "65.9%",
   "tierBreakdown": {
-    "playwright": 213,
+    "playwright": 257,
     "amp": 0,
-    "browserbase": 4,
+    "browserbase": 5,
     "directCookies": 0,
-    "scrapingdog": 18,
+    "scrapingdog": 22,
     "scrapingbee": 0,
-    "brightdata": 10,
-    "archiveToday": 18,
-    "archive": 48
+    "brightdata": 11,
+    "archiveToday": 25,
+    "archive": 68
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-11T04:41:38.019Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-11T04:42:31.404Z",
-      "event": "bb-session",
-      "session": "6b63ae66",
-      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
-    },
-    {
-      "t": "2026-12-11T04:43:00.907Z",
-      "event": "bb-session",
-      "session": "18f663ae",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-11T04:43:23.047Z",
-      "event": "bb-session",
-      "session": "0837bd8a",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
     {
       "t": "2026-12-11T04:45:56.331Z",
       "event": "bb-session",
@@ -129,6 +106,29 @@
       "event": "bb-session",
       "session": "4509086c",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-11T06:10:00.844Z",
+      "event": "bb-session",
+      "session": "88ca168c",
+      "url": "https://www.nytimes.com/athletic/steve-sarkisian-texas-oklahoma-arch-manning"
+    },
+    {
+      "t": "2026-12-11T06:10:01.131Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-11T06:19:04.343Z",
+      "event": "bb-session",
+      "session": "ee1c4092",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-11T06:21:39.311Z",
+      "event": "bb-session",
+      "session": "ea2d9548",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
     }
   ]
 }
