@@ -118,3 +118,4 @@
 {"at":"2026-12-10T15:41:38.252Z","identifier":"BRO-9136","gate":"done","mechanism":"force","reason":"VERIFY ran by hand on fresh origin/main worktree b439deab599 (18/18 pass); auto-exec deferred for disk reserve","targetState":"Done"}
 {"at":"2026-12-10T23:36:09.196Z","identifier":"BRO-9122","gate":"done","mechanism":"force","reason":"gate deferred on disk pressure (20 GiB free); acceptance command run by hand on origin/main at 23:36Z, exit 0","targetState":"Done"}
 {"at":"2026-12-11T00:07:08.674Z","identifier":"BRO-9144","gate":"done","mechanism":"force","reason":"VERIFY command re-run on main and passed 7/7; data fix landed earlier by approved-fix workflow","targetState":"Done"}
+{"at":"2026-12-11T00:44:27.341Z","identifier":"BRO-9091","gate":"done","mechanism":"force","reason":"gate could not run acceptance cmd (disk-pressure defer); ran it myself on fresh origin/main detached worktree: PASS exit 0","targetState":"Done"}
