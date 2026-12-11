@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-11T05:01:29.531Z",
-  "scanned": 5145,
+  "updatedAt": "2026-12-11T18:32:35.363Z",
+  "scanned": 5156,
   "showsWithViolations": 508,
-  "totalViolations": 689,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "totalViolations": 688,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "one-day-the-musical-west-end-2026::thestage--dave-fargnoli.json"
+  ],
   "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -302,6 +304,7 @@
     "the-standard-of-living-west-end-2026::plays-to-see--tim-hochstrasser.json",
     "the-standard-of-living-west-end-2026::standard--nick-curtis.json",
     "the-standard-of-living-west-end-2026::theatrecat--unknown.json",
+    "one-day-the-musical-west-end-2026::thestage--dave-fargnoli.json",
     "attention-off-west-end-2026::london-theatre-reviews--ltr.json",
     "attention-off-west-end-2026::thestage--sam-marlowe.json",
     "an-oak-tree-off-west-end-2026::thestage--dave-fargnoli.json",
@@ -708,9 +711,7 @@
     "interview-off-west-end-2025::thestage--dave-fargnoli.json",
     "sons-of-the-prophet-off-broadway-2011::northjerseycom--robert-feldberg.json",
     "sons-of-the-prophet-off-broadway-2011::ny1--roma-torre.json",
-    "sons-of-the-prophet-off-broadway-2011::nydailynews--joe-dziemianowicz.json",
-    "sons-of-the-prophet-off-broadway-2011::village-voice--michael-feingold.json",
-    "wonderful-town-off-broadway-2025::culturesauce--thom-geier.json"
+    "sons-of-the-prophet-off-broadway-2011::nydailynews--joe-dziemianowicz.json"
   ],
   "hits": [
     {
@@ -3909,7 +3910,7 @@
       "showId": "a-view-from-the-bridge-2010",
       "title": "A View From the Bridge",
       "openingDate": "2010-01-24",
-      "message": "hollywood-reporter/Frank Scheck (hollywood-reporter--frank-scheck.json) SHIPPED but fullText never mentions 'A View From the Bridge' (159 chars): http://www.hollywoodreporter.com/hr/film-reviews/a-view-from-the-bridge-theater-review-1004061445.story\n⚠️  abc-news/Michael Kuchwara (abc-news--michael-kuchwara.json) also too short to assess (0 chars): http://abcnews.go.com/Entertainment/wirestory?id=9650555&page=1\n⚠️  guardian/Charles Isherwood (guardian--charles-isherwood.json) also too short to assess (0 chars): https://www.theguardian.com/stage/2010/jan/25/a-view-from-the-bridge-review\n⚠️  newsday/Linda Winer (newsday--linda-winer.json) also too short to assess (0 chars): http://www.newsday.com/entertainment/theater/liev-schreiber-is-amazing-in-a-view-from-the-bridge-1.1722527",
+      "message": "hollywood-reporter/Frank Scheck (hollywood-reporter--frank-scheck.json) SHIPPED but fullText never mentions 'A View From the Bridge' (159 chars): http://www.hollywoodreporter.com/hr/film-reviews/a-view-from-the-bridge-theater-review-1004061445.story\n⚠️  abc-news/Michael Kuchwara (abc-news--michael-kuchwara.json) also too short to assess (0 chars): http://abcnews.go.com/Entertainment/wirestory?id=9650555&page=1\n⚠️  guardian/Charles Isherwood (guardian--charles-isherwood.json) also too short to assess (0 chars): https://www.theguardian.com/stage/2010/jan/25/a-view-from-the-bridge-review",
       "violations": [
         {
           "filename": "hollywood-reporter--frank-scheck.json",
@@ -6821,6 +6822,30 @@
           "outletId": "theatrecat",
           "criticName": "Unknown",
           "haystackLength": 4380,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "one-day-the-musical-west-end-2026",
+      "title": "One Day – The Musical",
+      "openingDate": null,
+      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'One Day – The Musical' (3193 chars): https://thestage.co.uk/reviews/one-day-the-musical-review-garrick-theatre-london-david-nicholls-jamie-muscato-david-grieg",
+      "violations": [
+        {
+          "filename": "thestage--dave-fargnoli.json",
+          "url": "https://thestage.co.uk/reviews/one-day-the-musical-review-garrick-theatre-london-david-nicholls-jamie-muscato-david-grieg",
+          "outletId": "thestage",
+          "criticName": "Dave Fargnoli",
+          "haystackLength": 3193,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "unresolved",
@@ -15709,7 +15734,7 @@
       "showId": "sons-of-the-prophet-off-broadway-2011",
       "title": "Sons of the Prophet",
       "openingDate": "2011-10-20",
-      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.northjersey.com/arts_entertainment/theater/132294538_It_s_just_one_sad_story_after_another.html?page=all\nny1/Roma Torre (ny1--roma-torre.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (214 chars): http://statenisland.ny1.com/content/ny1_living/theater_reviews/149430/ny1-theater-review---sons-of-the-prophet-\nnydailynews/Joe Dziemianowicz (nydailynews--joe-dziemianowicz.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.nydailynews.com/entertainment/arts/2011/10/21/2011-10-21_sons_of_the_prophet_review_santino_fontana_delivers_heartstirring_portrayal_of_t.html\nvillage-voice/Michael Feingold (village-voice--michael-feingold.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.villagevoice.com/2011-10-26/theater/inexplicable-tragic-pain-season-one/",
+      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.northjersey.com/arts_entertainment/theater/132294538_It_s_just_one_sad_story_after_another.html?page=all\nny1/Roma Torre (ny1--roma-torre.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (214 chars): http://statenisland.ny1.com/content/ny1_living/theater_reviews/149430/ny1-theater-review---sons-of-the-prophet-\nnydailynews/Joe Dziemianowicz (nydailynews--joe-dziemianowicz.json) SHIPPED but fullText never mentions 'Sons of the Prophet' (303 chars): http://www.nydailynews.com/entertainment/arts/2011/10/21/2011-10-21_sons_of_the_prophet_review_santino_fontana_delivers_heartstirring_portrayal_of_t.html",
       "violations": [
         {
           "filename": "northjerseycom--robert-feldberg.json",
@@ -15758,56 +15783,16 @@
             "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
-        },
-        {
-          "filename": "village-voice--michael-feingold.json",
-          "url": "http://www.villagevoice.com/2011-10-26/theater/inexplicable-tragic-pain-season-one/",
-          "outletId": "village-voice",
-          "criticName": "Michael Feingold",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "wonderful-town-off-broadway-2025",
-      "title": "Wonderful Town",
-      "openingDate": "2025-04-30",
-      "message": "culturesauce/Thom Geier (culturesauce--thom-geier.json) SHIPPED but fullText never mentions 'Wonderful Town' (501 chars): https://culturesauce.com/2025/05/01/wonderful-town-encores-2025-off-broadway-review/",
-      "violations": [
-        {
-          "filename": "culturesauce--thom-geier.json",
-          "url": "https://culturesauce.com/2025/05/01/wonderful-town-encores-2025-off-broadway-review/",
-          "outletId": "culturesauce",
-          "criticName": "Thom Geier",
-          "haystackLength": 501,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
         }
       ]
     }
   ],
   "triage": {
-    "total": 689,
+    "total": 688,
     "counts": {
-      "excerpt": 118,
+      "excerpt": 116,
       "wrong-production": 9,
-      "unresolved": 529,
+      "unresolved": 530,
       "truncated": 33
     },
     "outletPlans": [
@@ -16853,25 +16838,6 @@
         "candidates": [
           {
             "file": "follies-2011/chicagotribune--chris-jones.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        ]
-      },
-      {
-        "outletId": "culturesauce",
-        "total": 1,
-        "counts": {
-          "excerpt": 1
-        },
-        "requiresArticleReview": true,
-        "candidates": [
-          {
-            "file": "wonderful-town-off-broadway-2025/culturesauce--thom-geier.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -20931,9 +20897,9 @@
       },
       {
         "outletId": "thestage",
-        "total": 118,
+        "total": 119,
         "counts": {
-          "unresolved": 110,
+          "unresolved": 111,
           "truncated": 3,
           "excerpt": 5
         },
@@ -21454,6 +21420,15 @@
           },
           {
             "file": "once-pitlochry-festival-regional-2026/thestage--arusa-qureshi.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "one-day-the-musical-west-end-2026/thestage--dave-fargnoli.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -22630,10 +22605,10 @@
       },
       {
         "outletId": "village-voice",
-        "total": 3,
+        "total": 2,
         "counts": {
           "unresolved": 1,
-          "excerpt": 2
+          "excerpt": 1
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -22653,15 +22628,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "sons-of-the-prophet-off-broadway-2011/village-voice--michael-feingold.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         ]

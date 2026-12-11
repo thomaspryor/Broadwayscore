@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-11T05:02:26.246Z",
-  "scanned": 5145,
-  "showsWithViolations": 194,
-  "totalViolations": 214,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-11T18:33:33.919Z",
+  "scanned": 5156,
+  "showsWithViolations": 195,
+  "totalViolations": 215,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "home-im-darling-regional-2026::https://www.chicagotheatrereview.com/2026/12/nostalgia-versus-reality/"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -229,6 +231,7 @@
     "motherfreakinghood-regional-2023::https://www.chicagotheatrereview.com/2023/05/from-baby-phase-to-empty-nest/",
     "purpose-lajolla-regional-2026::https://www.sandiegoreader.com/news/2026/may/21/theater-review-empurposeem-at-la-jolla-playhouse/",
     "les-miserables-regional-2026::https://morristheatredc.com/reviews/les-miz-olney",
+    "home-im-darling-regional-2026::https://www.chicagotheatrereview.com/2026/12/nostalgia-versus-reality/",
     "wendy-and-peter-pan-off-west-end-2025::https://www.telegraph.co.uk/theatre/what-to-see/toby-stephens-brings-a-dastardly-relish-to-hook/"
   ],
   "hits": [
@@ -3263,6 +3266,21 @@
           "criticName": "Drew Morris",
           "url": "https://morristheatredc.com/reviews/les-miz-olney",
           "urlSlug": "reviews les-miz-olney",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "home-im-darling-regional-2026",
+      "title": "Home, I'm Darling",
+      "openingDate": "2026-11-22",
+      "message": "Review URL for chicago-theatre-review/Colin Douglas does not mention show slug (checked: home-im-darling-regional-2026, home-im-darling, home-i-m-darling, home-im-darling-regional, home, darling, homedarling, homeimdarling): https://www.chicagotheatrereview.com/2026/12/nostalgia-versus-reality/",
+      "violations": [
+        {
+          "outletId": "chicago-theatre-review",
+          "criticName": "Colin Douglas",
+          "url": "https://www.chicagotheatrereview.com/2026/12/nostalgia-versus-reality/",
+          "urlSlug": "2026 12 nostalgia-versus-reality",
           "namesOtherShow": null
         }
       ]

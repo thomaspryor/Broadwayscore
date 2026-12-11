@@ -1,43 +1,20 @@
 {
-  "updatedAt": "2026-12-11T05:00:48.481Z",
-  "scanned": 5145,
-  "showsWithViolations": 1,
-  "totalViolations": 1,
+  "updatedAt": "2026-12-11T18:31:53.863Z",
+  "scanned": 5156,
+  "showsWithViolations": 0,
+  "totalViolations": 0,
   "newSinceLastRun": 0,
   "handled": {
     "not-shipped": 72,
-    "temporal-override-low-confidence": 1024,
+    "temporal-override-low-confidence": 1025,
     "duplicate-not-shipped": 67,
     "rebuild-skip-audit": 31,
     "manual-clear-reason": 12,
     "self-healed": 75,
-    "prior-run-or-tour-leg": 53
+    "prior-run-or-tour-leg": 53,
+    "rebuild-declined:own-cast-evidence": 1
   },
   "newViolationKeys": [],
-  "violationKeys": [
-    "the-boy-who-harnessed-the-wind-west-end-2026::camdennewjournal--lucy-popescu.json"
-  ],
-  "hits": [
-    {
-      "showId": "the-boy-who-harnessed-the-wind-west-end-2026",
-      "title": "The Boy Who Harnessed the Wind",
-      "openingDate": "2026-05-14",
-      "message": "camdennewjournal/Lucy Popescu (camdennewjournal--lucy-popescu.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a genuine review of 'The Boy Who Harnessed the Wind' (critic evaluates cast, direction, music, and staging with  — https://www.camdennewjournal.co.uk/article/review-the-boy-who-harnessed-the-wind-at-sohoplace",
-      "violations": [
-        {
-          "filename": "camdennewjournal--lucy-popescu.json",
-          "url": "https://www.camdennewjournal.co.uk/article/review-the-boy-who-harnessed-the-wind-at-sohoplace",
-          "outletId": "camdennewjournal",
-          "criticName": "Lucy Popescu",
-          "matchedBy": "url",
-          "cvConfidence": "high",
-          "cvReasoning": "This is a genuine review of 'The Boy Who Harnessed the Wind' (critic evaluates cast, direction, music, and staging with ",
-          "cvIssues": [
-            "Review does not name the West End venue (Soho Place). No theater name appears in the scraped text.",
-            "Review publish date is Friday, 22nd May, but expected West End opening is 2026-05-14 (Thursday). The review was published 8 days after opening, which is plausible for a West End review, but the absence of any venue attribution is a critical red flag."
-          ]
-        }
-      ]
-    }
-  ]
+  "violationKeys": [],
+  "hits": []
 }
