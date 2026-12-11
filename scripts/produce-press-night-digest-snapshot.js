@@ -70,7 +70,20 @@ function loadInputs(night) {
     if (!allReviews) { const r = readJson(path.join(REPO, 'data', 'reviews.json'), []); allReviews = Array.isArray(r) ? r : (r.reviews || []); }
     return evaluateBroadcastReadiness(allReviews.filter((x) => x.showId === id), market);
   };
-  return { records, shows, sentShows, redditDrafts, readNumbers: (id) => readShowNumbers(id, showsDir), readReadiness };
+  // BRO-9217: the tracker's own "is a draft owed" answer (roundup coverage, transfer runs), read lazily.
+  let owedReader = null;
+  const readOwed = (id) => {
+    if (!owedReader) {
+      if (!allReviews) { const r = readJson(path.join(REPO, 'data', 'reviews.json'), []); allReviews = Array.isArray(r) ? r : (r.reviews || []); }
+      const ns = readJson(path.join(REPO, 'data', 'newsletter-state.json'), null);
+      owedReader = require('./lib/missed-broadcasts').draftOwedReader({
+        shows, sentShows, reviews: allReviews, now: Date.now(),
+        newsletterIssues: ns && Array.isArray(ns.issues) ? ns.issues : [],
+      });
+    }
+    return owedReader(id);
+  };
+  return { records, shows, sentShows, redditDrafts, readNumbers: (id) => readShowNumbers(id, showsDir), readReadiness, readOwed };
 }
 
 /** Snapshot shape for the renderer: the lines plus counts. Names only, no ids (the owner reads it). */

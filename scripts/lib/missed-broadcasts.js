@@ -569,7 +569,26 @@ function skipReasonForRecord(record) {
   }
 }
 
+/**
+ * BRO-9217: the one "is an opening-night draft owed for this show" answer, for callers that grade a draft
+ * (the press-night morning grade). The grade used to re-derive it (floor, readiness, Reddit, then roundup
+ * coverage and transfer runs) and each gap filed another "Opening night miss" card. Reads
+ * findMissedBroadcasts with no age window, so it can never disagree with the tracker that pages the owner.
+ * @returns {(showId: string) => {owed: boolean, reason: string}}
+ */
+function draftOwedReader({ shows, sentShows, reviews, now, newsletterIssues = [] }) {
+  const missed = findMissedBroadcasts({ shows, sentShows, reviews, now, newsletterIssues, minAgeDays: -1, maxReportAgeDays: 36500 });
+  const byId = new Map(missed.map((m) => [m.id, m]));
+  return (showId) => {
+    const m = byId.get(showId);
+    if (!m) return { owed: false, reason: 'the tracker owes no draft for this show (below the readiness gate, a transfer under the floor, or already handled)' };
+    if (m.state === 'covered-by-roundup') return { owed: false, reason: 'covered by the weekly round-up' };
+    return { owed: true, reason: m.readiness };
+  };
+}
+
 module.exports = {
+  draftOwedReader,
   skipReasonForRecord,
   STALE_DRAFT_MAX_ALERT_AGE_DAYS,
   summarizeMissedForHealth,

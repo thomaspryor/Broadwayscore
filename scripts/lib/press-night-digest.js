@@ -164,9 +164,11 @@ function outletName(i) {
  * @param {function} p.readNumbers   showId -> {score, reviewCount} as the site shows them, or null
  * @param {function} [p.readReadiness] (showId, market) -> {ready} from broadcast-readiness.js on the show's scored reviews
  *   (West End 12 / Broadway 10 AND an aggregator); absent, the review count alone stands in for it
+ * @param {function} [p.readOwed]     (showId) -> {owed, reason} from missed-broadcasts draftOwedReader (BRO-9217): the
+ *   tracker's own "is a draft owed" answer, so the grade never files a card the tracker would not page for
  * @param {number} p.nowMs
  */
-function gradeEmails({ show, sentShows = {}, redditDraft = null, readNumbers, readReadiness = null, nowMs }) {
+function gradeEmails({ show, sentShows = {}, redditDraft = null, readNumbers, readReadiness = null, readOwed = null, nowMs }) {
   const out = [];
   const market = show.category || show.market;
   const id = show.id;
@@ -213,7 +215,11 @@ function gradeEmails({ show, sentShows = {}, redditDraft = null, readNumbers, re
       // Broadway also needs an aggregator row (broadcast-readiness.js), which a bare count cannot see.
       const ready = readReadiness ? readReadiness(id, market) : null;
       if (ready ? ready.ready !== true : have < floor) out.push({ kind: 'broadcast', status: 'pending', text: `no opening-night email draft yet (${ready && have >= floor ? `the workflow's readiness check says: ${ready.reason}` : `the site has ${have} of the ${floor} reviews a draft needs`})` });
-      else out.push({ kind: 'broadcast', status: 'miss', text: 'no opening-night email draft', files });
+      else {
+        const owed = readOwed ? readOwed(id) : null;
+        if (owed && owed.owed === false) out.push({ kind: 'broadcast', status: 'ok', text: `no opening-night email draft owed (${owed.reason})` });
+        else out.push({ kind: 'broadcast', status: 'miss', text: 'no opening-night email draft', files });
+      }
     }
   }
 
@@ -337,7 +343,7 @@ function buildShowLine({ title, reviews, emails = [] }) {
  * @param {{showId, rec}[]} p.records
  * @param {object[]} p.shows          shows.json rows
  */
-function buildSection({ night, records, shows, sentShows = {}, redditDrafts = {}, readNumbers, readReadiness = null, nowMs }) {
+function buildSection({ night, records, shows, sentShows = {}, redditDrafts = {}, readNumbers, readReadiness = null, readOwed = null, nowMs }) {
   const byId = new Map(shows.map((s) => [s.id, s]));
   const seen = new Set();
   const entries = [];
@@ -346,7 +352,7 @@ function buildSection({ night, records, shows, sentShows = {}, redditDrafts = {}
     seen.add(showId);
     const show = byId.get(showId) || { id: showId, title: showId, category: rec && rec.market, openingDate: night };
     const reviews = gradeReviews(rec, nowMs, { show, night });
-    const emails = gradeEmails({ show, sentShows, redditDraft: redditDrafts[showId] || null, readNumbers, readReadiness, nowMs });
+    const emails = gradeEmails({ show, sentShows, redditDraft: redditDrafts[showId] || null, readNumbers, readReadiness, readOwed, nowMs });
     const { verdict, line, misses } = buildShowLine({ title: show.title || showId, reviews, emails });
     entries.push({ showId, night, title: show.title || showId, verdict, line, misses });
   };
