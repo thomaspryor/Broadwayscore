@@ -145,6 +145,8 @@ function buildFixedFollowupEmail(o) {
   const mailto = r.email ? buildMailtoLink(r.email, o.reply.subject, o.reply.text) : null;
   const draftLine = !r.email
     ? 'No reader email on file, so there is nothing to reply to.'
+    : o.draft && o.draft.alreadyReplied
+      ? `You already wrote to ${r.email} after this report came in, so no draft was made. The suggested wording is below in case you want to follow up.`
     : o.draft && o.draft.ok
       ? `A reply to ${r.email} is waiting in your Gmail Drafts. Nothing has been sent. Read it, edit if you like, and press Send.`
       : `Could not put the reply in your Gmail Drafts (${(o.draft && o.draft.reason) || 'unknown'}). Use the button below instead. Nothing has been sent.`;
@@ -157,7 +159,7 @@ ${note ? `<p style="margin:14px 0 4px;font-weight:700;">What changed</p><div sty
 <p style="margin:18px 0 4px;font-weight:700;">Reply to the reader</p>
 <p style="margin:0 0 6px;color:#444;">${escapeHtml(draftLine)}</p>
 ${r.email ? `<div style="padding:10px 14px;border-left:3px solid #ddd;white-space:pre-wrap;font-size:14px;color:#333;">${escapeHtml(o.reply.text)}</div>` : ''}
-${mailto && !(o.draft && o.draft.ok) ? `<p style="margin:12px 0 0;"><a href="${escapeHtml(mailto)}" style="display:inline-block;padding:10px 16px;background:#444;color:#fff;border-radius:6px;text-decoration:none;">Open reply as email</a></p>` : ''}
+${mailto && !(o.draft && (o.draft.ok || o.draft.alreadyReplied)) ? `<p style="margin:12px 0 0;"><a href="${escapeHtml(mailto)}" style="display:inline-block;padding:10px 16px;background:#444;color:#fff;border-radius:6px;text-decoration:none;">Open reply as email</a></p>` : ''}
 <p style="margin:22px 0 0;font-size:12px;color:#999;">Issue <a href="https://github.com/thomaspryor/Broadwayscore/issues/${escapeHtml(String(o.issueNumber))}" style="color:#999;">#${escapeHtml(String(o.issueNumber))}</a>.</p>
 </body></html>`;
 
@@ -166,7 +168,7 @@ ${mailto && !(o.draft && o.draft.ok) ? `<p style="margin:12px 0 0;"><a href="${e
     note ? `What changed:\n${note}\n` : '',
     draftLine,
     r.email ? `\n${o.reply.text}` : '',
-    mailto && !(o.draft && o.draft.ok) ? `\nOpen as email: ${mailto}` : '',
+    mailto && !(o.draft && (o.draft.ok || o.draft.alreadyReplied)) ? `\nOpen as email: ${mailto}` : '',
   ].filter((l) => l !== '').join('\n');
 
   return { html, text, status };

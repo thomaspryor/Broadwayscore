@@ -103,5 +103,22 @@ const G = require('./gmail-draft.js');
   const badToken = async () => ({ ok: false, status: 400, json: async () => ({ error: 'invalid_grant' }) });
   assert.deepStrictEqual(await G.createGmailDraft({ to: 'pat@example.com', subject: 's', text: 't', env, fetchImpl: badToken }), { ok: false, reason: 'gmail-token-invalid_grant' });
   assert.strictEqual((await G.createGmailDraft({ to: 'pat@example.com', subject: 's', text: 't', env: { ...env, GMAIL_DRAFTS_DISABLED: '1' }, fetchImpl: fakeFetch })).reason, 'disabled');
+  // owner already wrote to this reader since the report: no draft at all
+  const made = [];
+  const repliedFetch = async (url, init) => {
+    if (url === G.TOKEN_URL) return { ok: true, status: 200, json: async () => ({ access_token: 'tok' }) };
+    if (url.startsWith(`${G.MESSAGES_URL}?`)) {
+      assert.match(decodeURIComponent(url), /in:sent to:pat@example\.com after:1765414800/);
+      return { ok: true, status: 200, json: async () => ({ messages: [{ id: 'm1' }] }) };
+    }
+    made.push(url); return { ok: true, status: 200, json: async () => ({ id: 'x' }) };
+  };
+  assert.deepStrictEqual(await G.createGmailDraft({ to: 'pat@example.com', subject: 's', text: 't', repliedSinceIso: '2025-12-11T01:00:00Z', env, fetchImpl: repliedFetch }), { ok: false, reason: 'already-replied', alreadyReplied: true });
+  assert.strictEqual(made.length, 0, 'no draft lookup or create after a sent reply');
+  const notReplied = async (url, init) => (url.startsWith(`${G.MESSAGES_URL}?`) ? { ok: true, status: 200, json: async () => ({ resultSizeEstimate: 0 }) } : repliedFetch(url, init));
+  assert.strictEqual((await G.createGmailDraft({ to: 'pat@example.com', subject: 's', text: 't', repliedSinceIso: '2025-12-11T01:00:00Z', env, fetchImpl: notReplied })).ok, true);
+  m = FF.buildFixedFollowupEmail({ issueNumber: 1, reader, fixNote: note, live: true, reply, draft: { ok: false, reason: 'already-replied', alreadyReplied: true } });
+  assert.match(m.html, /You already wrote to pat@example\.com/);
+  assert.doesNotMatch(m.html, /Open reply as email|Could not put/);
   console.log('fixed-followup OK');
 })().catch((e) => { console.error(e); process.exit(1); });
