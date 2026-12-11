@@ -34,7 +34,9 @@ async function main() {
   const prio = arg('priority', 'low');
   // --via=proxy (BRO-8949): every scan through the paid proxy, not the shared direct slot; pair with SB_CREDIT_BUDGET and a
   // higher --concurrency (one scan per host at a time either way).
-  const fetchText = arg('via', 'direct') === 'proxy'
+  const via = arg('via', 'direct');
+  if (!['direct', 'proxy'].includes(via)) { console.error(`wayback-prefix-lane: --via must be direct or proxy, got ${via}`); return 1; }
+  const fetchText = via === 'proxy'
     ? WQ.proxyLaneFetchText((u, o) => require('./lib/scraper').fetchWithScrapingBee(u, o))
     : (u, o = {}) => baseFetch(u, { ...o, priority: prio });
   const verbose = process.argv.includes('--verbose');

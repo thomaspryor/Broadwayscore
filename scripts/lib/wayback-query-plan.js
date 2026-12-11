@@ -484,18 +484,23 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
  */
 function proxyLaneFetchText(fetchViaProxy) {
   return async (url) => {
+    // A proxy-side failure says nothing about the query: an outage (rateLimited, never waitTooLong), so it does not count
+    // toward parking the query and the lane's consecutive-failure stop still ends a run of them (review 2026-12-11).
+    const outage = (msg) => { const e = new Error(msg); e.rateLimited = true; return e; };
     let skipped = null;
     let got;
     try {
       got = await fetchViaProxy(url, { renderJs: false, fallbackFrom: 'wayback-prefix-lane', onSkip: (w) => { skipped = w; } });
-    } catch (e) { throw new Error(`proxy error: ${String((e && e.message) || e).slice(0, 120)}`); }
+    } catch (e) { throw outage(`proxy error: ${String((e && e.message) || e).slice(0, 120)}`); }
     if (skipped) { const e = new Error(`proxy skipped (${skipped})`); e.rateLimited = true; e.waitTooLong = true; throw e; }
-    // fetchWithScrapingBee logs a failed request (timeout, HTTP error) and resolves null: one failed query, not a lane stop.
-    if (!got) throw new Error('proxy request failed');
+    // fetchWithScrapingBee logs a failed request (timeout, HTTP error) and resolves null.
+    if (!got) throw outage('proxy request failed');
     const body = typeof got.content === 'string' ? got.content : '';
-    if (got.status != null && got.status !== 200) throw new Error(`proxy answered HTTP ${got.status}`);
+    if (got.status != null && got.status !== 200) throw outage(`proxy answered HTTP ${got.status}`);
     if (AC.classifyArchiveResponse(200, body)) throw AC.authRequiredError(url);
-    if (/^\s*</.test(body)) throw new Error('proxy returned an HTML page, not a CDX answer');
+    // Only CDX rows ("<url> <timestamp> ...") or an empty body are an answer; anything else (an error page) is not cached.
+    const first = body.split('\n').find((l) => l.trim());
+    if (first != null && !/^\S+\s+\d{4,14}(\s|$)/.test(first.trim())) throw outage(`proxy body is not CDX rows: ${first.trim().slice(0, 60)}`);
     return body;
   };
 }

@@ -315,11 +315,13 @@ test('proxyLaneFetchText: empty answer is "no captures", a skip stops the lane, 
   assert.equal(skip.rateLimited, true); assert.equal(skip.waitTooLong, true);
   // live 2026-12-11: fetchWithScrapingBee resolves null on its own 45s timeout (no onSkip): a failed query, never a lane stop
   const timedOut = await WQ.proxyLaneFetchText(async () => null)(q).catch((e) => e);
-  assert.equal(timedOut.rateLimited, undefined); assert.equal(timedOut.waitTooLong, undefined); assert.equal(timedOut.status, undefined);
+  assert.equal(timedOut.rateLimited, true, 'a proxy-side failure is an outage, never counted toward parking'); assert.equal(timedOut.waitTooLong, undefined); assert.equal(timedOut.status, undefined);
   const e403 = await WQ.proxyLaneFetchText(async () => { const e = new Error('ScrapingBee HTTP 403: key'); e.statusCode = 403; throw e; })(q).catch((e) => e);
-  assert.equal(e403.status, undefined); assert.equal(e403.rateLimited, undefined);
+  assert.equal(e403.status, undefined); assert.equal(e403.waitTooLong, undefined);
   const html = await WQ.proxyLaneFetchText(async () => ({ content: '<html>Temporarily Offline</html>' }))(q).catch((e) => e);
-  assert.match(html.message, /HTML page/); assert.equal(html.status, undefined);
+  assert.match(html.message, /not CDX rows/); assert.equal(html.status, undefined);
+  const txt = await WQ.proxyLaneFetchText(async () => ({ content: 'Service Unavailable, try again later' }))(q).catch((e) => e);
+  assert.match(txt.message, /not CDX rows/);
 });
 
 test('drainPrefixQueue via the proxy: answers cache, a proxy 403 never marks the host refused, a proxy skip stops the lane', async () => {
@@ -333,6 +335,7 @@ test('drainPrefixQueue via the proxy: answers cache, a proxy 403 never marks the
     return { content: '' };
   }) });
   assert.equal(st.ok, 1); assert.equal(st.refused, 0); assert.equal(st.failed, 2); assert.equal(st.stopped, null);
+  assert.ok(WQ.listQueue({ dir }).every((x) => !x.attempts && !Object.values(x.tries || {}).some(Boolean)), 'proxy failures never count toward parking');
   assert.equal(WQ.readPrefixCache(a1, { dir }).status, 'ok');
   assert.equal(WQ.refusedHosts({ dir }).has('nytimes.com'), false);
   const st2 = await WQ.drainPrefixQueue({ dir, hostConcurrency: 1, fetchText: WQ.proxyLaneFetchText(async (u, o) => { o.onSkip('sb-credits-low'); return null; }) });
