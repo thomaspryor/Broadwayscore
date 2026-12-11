@@ -196,6 +196,29 @@ function buildCriticsIndexFeed() {
   return { index: buildMobileCriticIndex(getAllCritics()), files: new Map() };
 }
 
+/** Cast changes (BRO-9116 Round 2): the /cast-changes page. One file, index.json. Exported for tests. */
+function buildCastChangesFeed({ generatedAt = new Date().toISOString() } = {}) {
+  const { buildCastChangesMobile } = require('../src/lib/mobile-cast-changes.ts');
+  const { getCastChanges, getCastChangesLastUpdated, getAllCastChangeShowIds } = require('../src/lib/data-cast.ts');
+  const { getBroadwayShows } = require('../src/lib/data-core.ts');
+  const { versionedImagePath } = require('./lib/versioned-image-path');
+  const { collectionRow } = require('../src/lib/mobile-collections.ts');
+  const byId = new Map(getBroadwayShows().map((s) => [s.id, s]));
+  const items = [];
+  for (const id of getAllCastChangeShowIds()) {
+    const show = byId.get(id);
+    const data = show && getCastChanges(id);
+    if (data && Array.isArray(data.upcoming)) items.push({ show, events: data.upcoming });
+  }
+  const index = buildCastChangesMobile({
+    generatedAt,
+    lastUpdated: getCastChangesLastUpdated() || null,
+    items,
+    rowOf: (show, note, i) => collectionRow(show, note, versionedImagePath, i),
+  });
+  return { index, files: new Map() };
+}
+
 /**
  * Replaces <dir> with index.json plus one <key>.json per file; returns the largest file's sizes.
  * Writes a staging directory first and swaps it in only when every file is written, so a
@@ -253,7 +276,7 @@ function main() {
         console.log(`[mobile-collections] ${name}: ${counts}; ${raw} B raw, ${gzip} B gzip -9`);
       }
     }),
-    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed], ['people-index', buildPeopleIndexFeed], ['awards', buildAwardsFeed], ['critics-index', buildCriticsIndexFeed]].map(([dir, build]) => runGroup(dir, () => {
+    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed], ['people-index', buildPeopleIndexFeed], ['awards', buildAwardsFeed], ['critics-index', buildCriticsIndexFeed], ['cast-changes', buildCastChangesFeed]].map(([dir, build]) => runGroup(dir, () => {
       const r = writeFeedDir(path.join(OUT_DIR, dir), build());
       console.log(`[mobile-collections] ${dir}/: index + ${r.count} files; index ${r.index.raw} B raw, ${r.index.gzip} B gzip; `
         + `largest ${r.largest.name} ${r.largest.raw} B raw, ${r.largest.gzip} B gzip -9`);
@@ -262,7 +285,7 @@ function main() {
   if (ok.includes(false)) process.exit(1);
 }
 
-module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, buildPeopleIndexFeed, buildAwardsFeed, buildCriticsIndexFeed, writeFeedDir, sizes };
+module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, buildPeopleIndexFeed, buildAwardsFeed, buildCriticsIndexFeed, buildCastChangesFeed, writeFeedDir, sizes };
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {
