@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7156-c",
   "planId": "dbf85aa6-0088-4bef-99d6-7e856896926d",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-11T19:23:53.155Z",
   "submitter": {
     "name": null,
@@ -84,5 +84,44 @@
         "description": "shows.json: be-good-with-paulette-off-broadway-2027.type"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-11T19:34:14.978Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for lifeview-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for standing-on-the-corner-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for the-secret-diary-of-mrs-santa-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for tenderly-the-life-times-of-nat-king-cole-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for olga-koch-fat-tom-cruise-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for foriegner-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for be-good-with-paulette-off-broadway-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
