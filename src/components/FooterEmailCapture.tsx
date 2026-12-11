@@ -19,10 +19,10 @@ export default function FooterEmailCapture({ inputId = 'footer-email' }: { input
 
   if (isSubscribed || status === 'success' || status === 'already_subscribed') {
     return (
-      <div className="py-4">
-        {/* Left-aligned like the account box beside it in the footer (BRO-4946).
-            Inline check so it stays next to the text when the line wraps on phones. */}
-        <p className="text-sm text-emerald-400">
+      <div className="py-4 text-center">
+        {/* Centered like every footer band (BRO-9181). Inline check so it
+            stays next to the text when the line wraps on phones. */}
+        <p className="text-sm text-status-open">
           <svg className="inline-block w-4 h-4 mr-1.5 -mt-0.5 align-middle" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
@@ -33,10 +33,10 @@ export default function FooterEmailCapture({ inputId = 'footer-email' }: { input
   }
 
   return (
-    <div className="py-4">
+    <div className="py-4 text-center">
       <p className="text-sm font-semibold text-white mb-1">{EMAIL_LIST_COPY.heading(market)}</p>
       <p className="text-xs text-fg-muted mb-3">{EMAIL_LIST_COPY.promise(market)}</p>
-      <form onSubmit={handleSubmit} className="flex gap-2">
+      <form onSubmit={handleSubmit} className="flex gap-2 max-w-sm mx-auto">
         <label htmlFor={inputId} className="sr-only">Email address</label>
         <input
           id={inputId}
