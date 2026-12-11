@@ -21,8 +21,10 @@ import { selectYearBestLists, audienceWithoutReddit, BEST_OF_RULES } from '../..
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
 const YEAR = 2026;
-export const AS_OF = 'December 11, 2026';
-const AS_OF_ISO = '2026-12-11';
+// The cutoff follows the build date (the site rebuilds at least every 3h) and stops at Dec 31,
+// so shows that open later in the year join the lists without a manual edit.
+const AS_OF_ISO = [new Date().toISOString().slice(0, 10), `${YEAR}-12-31`].sort()[0];
+export const AS_OF = new Date(`${AS_OF_ISO}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 export type BestOfMarket = 'broadway' | 'off-broadway';
 export const MARKETS: Record<BestOfMarket, { label: string; path: string; getShows: () => ReturnType<typeof getBroadwayShows> }> = {
@@ -201,7 +203,8 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
             Includes shows that opened through {AS_OF}. Scores update as new reviews and ratings come in.{' '}
             {stillToOpen === 0
               ? <>No other {label} shows open before the end of the year.</>
-              : <>{stillToOpen} more {label} {stillToOpen === 1 ? 'show opens' : 'shows open'} before the end of the year; we&apos;ll update these lists in January.</>}
+              : <>{stillToOpen} more {label} {stillToOpen === 1 ? 'show opens' : 'shows open'} before the end of the year and will join these lists once they open.</>}
+            {' '}See also <Link href={`/collections/best-of-${YEAR}`} className="text-brand hover:underline">critics&apos; own year-end lists, tallied</Link>.
           </p>
           <nav className="flex flex-nowrap gap-1.5 sm:gap-2 mt-4 text-sm overflow-x-auto">
             <a href="#critics" className={pill}>Critics</a>

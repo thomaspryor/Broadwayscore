@@ -11,6 +11,8 @@ import { BASE_URL, generateBreadcrumbSchema } from '@/lib/seo';
 import { formatShowDate } from '@/lib/date-utils';
 import { getOutletLogoUrl, getOutletConfig } from '@/config/outlet-logos';
 
+const OWN_BEST_OF_YEARS = [2026];
+
 export function generateStaticParams() {
   return getAllCollections().map(c => ({ slug: c.slug }));
 }
@@ -84,6 +86,8 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
   const lastAdded = lists.map(l => l.addedAt).filter(Boolean).sort().pop();
   const year = Number(slug.match(/(\d{4})/)?.[1]) || undefined;
   const anyRanked = lists.some(l => l.ranked);
+  // Years with Broadway Scorecard's own Best of list (src/app/best-of-<year>).
+  const ownBestOf = year && OWN_BEST_OF_YEARS.includes(year) ? `/best-of-${year}` : null;
 
   // Competition rank by points: tied points share a number.
   const maxPoints = Math.max(1, ...tally.rows.map(r => r.points));
@@ -283,6 +287,11 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
               Critic Score is our score from every review we track, not from these lists.
               {year ? ` ${year} Rank places a show by its Critic Score among every show of the same kind (Broadway or Off-Broadway) that opened in calendar ${year} and has a score. "#3 of 34 BW" means third of 34 Broadway openings; "Off BW" is Off-Broadway. Tied scores share a number.` : ''}
             </p>
+            {ownBestOf && (
+              <p>
+                Want our own picks? <Link href={ownBestOf} className="text-brand hover:underline">Broadway Scorecard&rsquo;s Best of {year}</Link> ranks the year by Critic Score and audience ratings.
+              </p>
+            )}
           </div>
         </div>
       </main>
