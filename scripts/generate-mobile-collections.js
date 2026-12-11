@@ -126,6 +126,32 @@ function buildToursFeed({ generatedAt = new Date().toISOString(), today = new Da
   });
 }
 
+/** Profitability feed (BRO-9116 Round 2): the /biz dashboard's show lists. One file, index.json. Exported for tests. */
+function buildBizFeed({ generatedAt = new Date().toISOString() } = {}) {
+  const { buildBizMobile } = require('../src/lib/mobile-biz.ts');
+  const c = require('../src/lib/data-commercial.ts');
+  const { getAllShows } = require('../src/lib/data-core.ts');
+  const { getGrossesWeekEnding } = require('../src/lib/data-grosses.ts');
+  const { formatDataDate } = require('../src/lib/biz-format.ts');
+  const { versionedImagePath } = require('./lib/versioned-image-path');
+  const { collectionRow } = require('../src/lib/mobile-collections.ts');
+  const bySlug = new Map(getAllShows().map((s) => [s.slug, s]));
+  const week = getGrossesWeekEnding();
+  const index = buildBizMobile({
+    generatedAt,
+    headline: c.getCommercialHeadlineStats(),
+    freshness: week ? `Box office through week ending ${formatDataDate(week) || week}` : null,
+    recouped: c.getRecentRecoupments(24),
+    approaching: c.getShowsApproachingRecoupment(),
+    closingWatch: c.getClosingWatch(),
+    atRisk: c.getShowsAtRisk(),
+    allOpen: c.getAllOpenShowsWithCommercial(),
+    showOf: (slug) => bySlug.get(slug) || null,
+    rowOf: (show, note, i) => collectionRow(show, note, versionedImagePath, i),
+  });
+  return { index, files: new Map() };
+}
+
 /**
  * Replaces <dir> with index.json plus one <key>.json per file; returns the largest file's sizes.
  * Writes a staging directory first and swaps it in only when every file is written, so a
@@ -183,7 +209,7 @@ function main() {
         console.log(`[mobile-collections] ${name}: ${counts}; ${raw} B raw, ${gzip} B gzip -9`);
       }
     }),
-    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed]].map(([dir, build]) => runGroup(dir, () => {
+    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed]].map(([dir, build]) => runGroup(dir, () => {
       const r = writeFeedDir(path.join(OUT_DIR, dir), build());
       console.log(`[mobile-collections] ${dir}/: index + ${r.count} files; index ${r.index.raw} B raw, ${r.index.gzip} B gzip; `
         + `largest ${r.largest.name} ${r.largest.raw} B raw, ${r.largest.gzip} B gzip -9`);
@@ -192,7 +218,7 @@ function main() {
   if (ok.includes(false)) process.exit(1);
 }
 
-module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, writeFeedDir, sizes };
+module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, writeFeedDir, sizes };
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {

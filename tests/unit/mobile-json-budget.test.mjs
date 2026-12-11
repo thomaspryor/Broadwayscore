@@ -51,6 +51,7 @@ function fixtureDir({ bigList = false, dropList = false, dropGoldIndex = false }
   };
   w('box-office-mobile.json', { v: 1 });
   w('audience-buzz-mobile.json', { v: 1 });
+  w('biz/index.json', { v: 1, sections: [] });
   w('browse/index.json', { v: 1, lists: [{ slug: 'small' }, { slug: 'big' }] });
   w('browse/small.json', { v: 1, rows: [] });
   // Random hex barely compresses, so 80 KB of it is well over 30 KB gzipped.
@@ -67,7 +68,7 @@ function fixtureDir({ bigList = false, dropList = false, dropGoldIndex = false }
 test('collect: one screen per list and per gold type, each = index + its file', () => {
   const dir = fixtureDir();
   const screens = collectMobileScreens(dir);
-  assert.deepEqual(screens.map((s) => s.screen), ['box-office', 'audience-buzz', 'collection:small', 'collection:big', 'gold:critical-gold', 'theater:b-majestic', 'tour-city:boston-ma']);
+  assert.deepEqual(screens.map((s) => s.screen), ['box-office', 'audience-buzz', 'biz', 'collection:small', 'collection:big', 'gold:critical-gold', 'theater:b-majestic', 'tour-city:boston-ma']);
   const big = screens.find((s) => s.screen === 'collection:big');
   assert.equal(big.files.length, 2);
   const indexGz = zlib.gzipSync(fs.readFileSync(path.join(dir, 'browse/index.json')), { level: 9 }).length;

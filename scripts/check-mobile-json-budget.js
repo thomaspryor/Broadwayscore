@@ -82,6 +82,7 @@ function collectMobileScreens(dataDir) {
   const screens = [
     { screen: 'box-office', files: [file(path.join(dataDir, 'box-office-mobile.json'))] },
     { screen: 'audience-buzz', files: [file(path.join(dataDir, 'audience-buzz-mobile.json'))] },
+    { screen: 'biz', files: [file(path.join(dataDir, 'biz', 'index.json'))] }, // BRO-9116 Round 2
   ];
   const feeds = [
     { dir: 'browse', key: 'lists', id: 'slug', screen: 'collection' },
