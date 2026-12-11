@@ -475,5 +475,31 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
   return stats;
 }
 
+/**
+ * BRO-8949 (owner 2026-12-11: no waiting on small quotas): a lane fetchText that asks each prefix scan through the paid
+ * proxy (fetchViaProxy = scraper.js fetchWithScrapingBee: 1 credit, no JS; its credit guards, breaker and spend ledger
+ * apply) instead of this Mac's shared Wayback slot (~6 scans/h under the sweep). An empty body is a real "no captures"
+ * answer. A skip (budget, breaker, credits) stops the lane like a shared backoff; an HTML page or a proxy error is a
+ * plain failure carrying no .status, so a proxy-side 403 can never mark the host as refusing prefix scans.
+ */
+function proxyLaneFetchText(fetchViaProxy) {
+  return async (url) => {
+    let skipped = null;
+    let got;
+    try {
+      got = await fetchViaProxy(url, { renderJs: false, fallbackFrom: 'wayback-prefix-lane', onSkip: (w) => { skipped = w; } });
+    } catch (e) { throw new Error(`proxy error: ${String((e && e.message) || e).slice(0, 120)}`); }
+    if (skipped) { const e = new Error(`proxy skipped (${skipped})`); e.rateLimited = true; e.waitTooLong = true; throw e; }
+    // fetchWithScrapingBee logs a failed request (timeout, HTTP error) and resolves null: one failed query, not a lane stop.
+    if (!got) throw new Error('proxy request failed');
+    const body = typeof got.content === 'string' ? got.content : '';
+    if (got.status != null && got.status !== 200) throw new Error(`proxy answered HTTP ${got.status}`);
+    if (AC.classifyArchiveResponse(200, body)) throw AC.authRequiredError(url);
+    if (/^\s*</.test(body)) throw new Error('proxy returned an HTML page, not a CDX answer');
+    return body;
+  };
+}
+
 module.exports = {
+  proxyLaneFetchText,
   EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, LANE_MAX_CONSECUTIVE_503, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, migrateQueue, waitingOf, membersOf, memberQueries, mergedQuery, memberBody, groupKeyOf, mergeKeyOf, headQueries, isOverBroadPrefix, listQueue, pendingCalls, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };

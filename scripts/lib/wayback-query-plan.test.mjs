@@ -302,3 +302,40 @@ test('BRO-8880: the lane stops after LANE_MAX_CONSECUTIVE_503 prefix-scan 503s i
   assert.equal(st2.stopped, null);
   assert.equal(k, 20);
 });
+
+// BRO-8949 (owner 2026-12-11: no waiting on small quotas): the lane can ask its prefix scans through the paid proxy.
+test('proxyLaneFetchText: empty answer is "no captures", a skip stops the lane, a proxy error never carries a host status', async () => {
+  const q = WQ.boundPrefixQuery('https://web.archive.org/cdx/search/cdx?url=variety.com/x/2018/&matchType=prefix', { from: '2018', to: '2019' });
+  const seen = [];
+  const ok = WQ.proxyLaneFetchText(async (u, o) => { seen.push([u, o.renderJs]); return { content: 'https://variety.com/x/2018/r 20180301000000 200\n' }; });
+  assert.match(await ok(q), /variety\.com\/x\/2018\/r/);
+  assert.deepEqual(seen, [[q, false]]);
+  assert.equal(await WQ.proxyLaneFetchText(async () => ({ content: '' }))(q), '');
+  const skip = await WQ.proxyLaneFetchText(async (u, o) => { o.onSkip('sb-breaker'); return null; })(q).catch((e) => e);
+  assert.equal(skip.rateLimited, true); assert.equal(skip.waitTooLong, true);
+  // live 2026-12-11: fetchWithScrapingBee resolves null on its own 45s timeout (no onSkip): a failed query, never a lane stop
+  const timedOut = await WQ.proxyLaneFetchText(async () => null)(q).catch((e) => e);
+  assert.equal(timedOut.rateLimited, undefined); assert.equal(timedOut.waitTooLong, undefined); assert.equal(timedOut.status, undefined);
+  const e403 = await WQ.proxyLaneFetchText(async () => { const e = new Error('ScrapingBee HTTP 403: key'); e.statusCode = 403; throw e; })(q).catch((e) => e);
+  assert.equal(e403.status, undefined); assert.equal(e403.rateLimited, undefined);
+  const html = await WQ.proxyLaneFetchText(async () => ({ content: '<html>Temporarily Offline</html>' }))(q).catch((e) => e);
+  assert.match(html.message, /HTML page/); assert.equal(html.status, undefined);
+});
+
+test('drainPrefixQueue via the proxy: answers cache, a proxy 403 never marks the host refused, a proxy skip stops the lane', async () => {
+  const dir = freshLane();
+  const q = (host, p) => WQ.boundPrefixQuery(`https://web.archive.org/cdx/search/cdx?url=${host}/${p}/2018/&matchType=prefix`, { from: '2018', to: '2019' });
+  const a1 = q('variety.com', 'a'); const b1 = q('nytimes.com', 'a'); const c1 = q('theatermania.com', 'a');
+  for (const x of [a1, b1, c1]) WQ.enqueuePrefix(x, {}, { dir });
+  const st = await WQ.drainPrefixQueue({ dir, hostConcurrency: 2, fetchText: WQ.proxyLaneFetchText(async (u) => {
+    if (u === b1) { const e = new Error('ScrapingBee HTTP 403'); e.statusCode = 403; throw e; }
+    if (u === c1) return null; // the proxy's own timeout
+    return { content: '' };
+  }) });
+  assert.equal(st.ok, 1); assert.equal(st.refused, 0); assert.equal(st.failed, 2); assert.equal(st.stopped, null);
+  assert.equal(WQ.readPrefixCache(a1, { dir }).status, 'ok');
+  assert.equal(WQ.refusedHosts({ dir }).has('nytimes.com'), false);
+  const st2 = await WQ.drainPrefixQueue({ dir, hostConcurrency: 1, fetchText: WQ.proxyLaneFetchText(async (u, o) => { o.onSkip('sb-credits-low'); return null; }) });
+  assert.equal(st2.stopped, 'backoff_exceeds_budget');
+  assert.equal(WQ.listQueue({ dir }).length, 2, 'unanswered queries stay queued');
+});

@@ -6,7 +6,7 @@
  * at a time, 120s timeout, through the shared archive limiter with IA auth, and caches each answer for every
  * review under that prefix. Failed queries stay queued for the next pass.
  *
- *   node --env-file=.env scripts/wayback-prefix-lane.js [--budget-min=30] [--concurrency=3] [--status] [--migrate [--dry-run]] [--priority=low|normal]
+ *   node --env-file=.env scripts/wayback-prefix-lane.js [--budget-min=30] [--concurrency=3]  [--via=direct|proxy] [--status] [--migrate [--dry-run]] [--priority=low|normal]
  * Run by gap-recovery-nightly.js after the driver; safe to run by hand any time (one file per prefix, atomic).
  */
 const WQ = require('./lib/wayback-query-plan');
@@ -32,7 +32,11 @@ async function main() {
   const baseFetch = defaultDeps().fetchText;
   // --priority=normal: run in a gap where no sweep driver holds the archive (BRO-8866); default stays low.
   const prio = arg('priority', 'low');
-  const fetchText = (u, o = {}) => baseFetch(u, { ...o, priority: prio });
+  // --via=proxy (BRO-8949): every scan through the paid proxy, not the shared direct slot; pair with SB_CREDIT_BUDGET and a
+  // higher --concurrency (one scan per host at a time either way).
+  const fetchText = arg('via', 'direct') === 'proxy'
+    ? WQ.proxyLaneFetchText((u, o) => require('./lib/scraper').fetchWithScrapingBee(u, o))
+    : (u, o = {}) => baseFetch(u, { ...o, priority: prio });
   const verbose = process.argv.includes('--verbose');
   const stats = await WQ.drainPrefixQueue({ fetchText, dir, budgetMs, hostConcurrency: Number(arg('concurrency', '3')), log: verbose ? (m) => console.log(`  ${m}`) : () => {} });
   console.log(`wayback-prefix-lane: ran ${stats.ran}, cached ${stats.ok} (answering ${stats.answeredQueries || 0} review queries), host-refused ${stats.refused}, failed ${stats.failed} (dropped ${stats.dropped}), unblocked ${stats.unblocked} review(s), ${stats.left} left${stats.stopped ? `; stopped: ${stats.stopped}` : ''}`);
