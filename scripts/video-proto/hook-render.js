@@ -51,8 +51,7 @@ function alignWords(script, heard, tempo = TEMPO) {
     if (hit) continue;
     let best = null; // resync: the nearest pair of equal words ahead
     for (let di = 0; di <= 4 && !best; di++) for (let dj = 0; dj <= 4; dj++) if ((di || dj) && S[i + di] && S[i + di] === H[j + dj]) { best = [di, dj]; break; }
-    if (!best) break;
-    i += best[0]; j += best[1];
+    if (best) { i += best[0]; j += best[1]; } else { i++; j++; } // no match nearby: leave this word to the gap filler, keep aligning the rest
   }
   // words left without a time share the gap between their timed neighbours
   const lastEnd = heard.length ? heard[heard.length - 1].end : 0;
@@ -89,7 +88,7 @@ function timeline({ words, score, question, nQuotes, hasAud, gold }) {
   const land = words[k].a, qT = words[kq].a, dur = words[words.length - 1].b + TAIL;
   const cnt = Math.min(3, Math.max(0.7, land - 0.05)), s2 = cnt + 1.6; // lands as the score is said, after a long title too
   const audT = hasAud ? +(s2 + (qT - s2) * 0.66).toFixed(2) : qT;
-  const n = Math.max(1, nQuotes), gap = (audT - s2 - 1.0) / n, qs = Array.from({ length: nQuotes }, (_, i) => +(s2 + 0.5 + i * gap).toFixed(2));
+  const n = Math.max(1, nQuotes), gap = Math.max(0.4, (audT - s2 - 1.0) / n), qs = Array.from({ length: nQuotes }, (_, i) => +(s2 + 0.5 + i * gap).toFixed(2));
   const ev = [];
   for (let i = 0; i < 14; i++) ev.push({ t: i * cnt / 14, k: 'tick', p: i / 14 });
   ev.push({ t: cnt, k: gold ? 'chime' : 'pop' });
@@ -198,7 +197,8 @@ function sceneData(plan, words) {
   });
   const aud = plan.grade ? audienceGradeOf(p) : null;
   if (plan.grade && (!aud || aud.grade !== plan.grade)) throw new Error(`${plan.key}: the audience grade changed since the script was written`);
-  const question = (String(plan.prompt).replace(/\[[a-z ]+\]/gi, ' ').trim().match(/[^.!?]+\?["'”’)]*$/) || [''])[0].trim();
+  const plain = plan.title.replace(/[.!?]/g, ''), spoken = String(plan.prompt).replace(/\[[a-z ]+\]/gi, ' ').trim().split(plan.title).join(plain);
+  const question = (spoken.match(/[^.!?]+\?["'”’)]*$/) || [''])[0].trim().split(plain).join(plan.title); // a title's own ! or ? is not the question's end
   const { T, ev } = timeline({ words, score: plan.score, question, nQuotes: quotes.length, hasAud: !!aud, gold });
   return { title: plan.title, brand: plan.brand || 'Broadway', domain: plan.brand === 'West End' ? 'westendscorecard.com' : 'broadwayscorecard.com', score: plan.score, label: plan.label, chip: plan.chip,
     color: TIER_COLOR[tier], cls: TIER_CLASS[tier], gold, c: plan.counts, quotes, aud, question, T, ev, chunks: chunksOf(words), poster: 'file://' + poster,

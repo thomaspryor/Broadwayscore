@@ -26,6 +26,9 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 const gradeArticle = g => (/^[AEF]/.test(g) ? 'an' : 'a'); // "an A-minus", "an F", "a B"
 const article = w => (/^one\b/i.test(w) ? 'a' : /^[aeiou]/i.test(w) ? 'an' : 'a'); // "a one hundred", "an eighty"
 const sentencesOf = t => String(t).replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [];
+// A title's own . ! ? ("Oh, Mary!", "Mrs. Doubtfire") is not a sentence end: checks run on the script with it removed.
+const plainTitle = t => String(t).replace(/[.!?]/g, '');
+const maskTitle = (s, title) => String(s).split(title).join(plainTitle(title));
 const wordCount = t => String(t).trim().split(/\s+/).filter(Boolean).length;
 const hasAud = p => p && p.au && Number.isFinite(p.au.score) && totalAudienceReviews(p.au) >= MIN_AUDIENCE_REVIEWS;
 
@@ -57,14 +60,14 @@ function hookFacts(show, ctx, now) {
 function checkDraft(d, H, title) {
   const problems = [];
   if (!d || typeof d.script !== 'string' || typeof d.chip !== 'string' || typeof d.caption !== 'string') return ['the reply was not {"lead", "script", "chip", "caption"}'];
-  const s = d.script.replace(/\s+/g, ' ').trim(), sents = sentencesOf(s), first = sents[0] || '';
-  const op = opener(title, H.score);
+  const s = d.script.replace(/\s+/g, ' ').trim(), ms = maskTitle(s, title), sents = sentencesOf(ms), first = sents[0] || '';
+  const op = opener(plainTitle(title), H.score);
   if (!first.includes(op)) problems.push(`the first sentence must say "${op}" word for word`);
   if (!first.includes(H.label)) problems.push(`the first sentence must say the label "${H.label}" right after the score`);
   const n = wordCount(s);
   if (n < MIN_WORDS || n > MAX_WORDS) problems.push(`the script is ${n} words; it must be ${MIN_WORDS} to ${MAX_WORDS}`);
-  if (!/\?$/.test(s)) problems.push('the script must end on one open question');
-  if ((s.match(/\?/g) || []).length !== 1) problems.push('the script must have exactly one question, at the end');
+  if (!/\?$/.test(ms)) problems.push('the script must end on one open question');
+  if ((ms.match(/\?/g) || []).length !== 1) problems.push('the script must have exactly one question, at the end');
   const body = s.split(title).join(' ');
   const digits = (body.match(/\d+/g) || []).filter(x => !(x.length === 4 && H.pool.numbers.has(x)));
   if (digits.length) problems.push(`spell every number as words in the script (found ${digits.join(', ')}); only a year may be digits`);
@@ -90,7 +93,7 @@ function checkDraft(d, H, title) {
   }
   if ([s, d.caption, d.chip].some(x => x.includes(`${title} (`))) problems.push(`write the title alone, "${title}", never with the market in brackets after it`);
   if (d.caption.length > 320) problems.push(`caption is ${d.caption.length} characters; at most 320`);
-  if (/[?]/.test(d.caption)) problems.push('caption must not ask a question (the closing question is added after it)');
+  if (/[?]/.test(maskTitle(d.caption, title))) problems.push('caption must not ask a question (the closing question is added after it)');
   return problems;
 }
 
@@ -202,7 +205,7 @@ async function writeHook(H, title, deps = {}) {
 
 /** The plan render reads. quotes: three pull quotes (critic's own words, verbatim), picked like the classic reveal. */
 function buildPlan(show, H, draft, quotes, domain) {
-  const script = draft.script.replace(/\s+/g, ' ').trim(), question = sentencesOf(script).pop().trim();
+  const script = draft.script.replace(/\s+/g, ' ').trim(), question = sentencesOf(maskTitle(script, show.title)).pop().trim().split(plainTitle(show.title)).join(show.title);
   const market = marketOf(show);
   const caption = `${draft.caption.trim()} Every review is at ${domain}\n\n${question}\n\n${hashtags(show)}`;
   return {
@@ -233,7 +236,7 @@ async function pickQuotes(pub, cache) {
   return Promise.all(picks.map(async r => ({ o: r.o, say: sayOutlet(r.o), s: Math.round(r.s), t: r.t, against: !!r.against, q: r.q, ex: await excerpt(r.q, cache) })));
 }
 
-module.exports = { opener, article, gradeArticle, recheck, hookFacts, checkDraft, writerPrompt, checkerPrompt, templateDraft, writeHook, buildPlan, pickQuotes, sentencesOf, MIN_WORDS, MAX_WORDS };
+module.exports = { maskTitle, plainTitle, opener, article, gradeArticle, recheck, hookFacts, checkDraft, writerPrompt, checkerPrompt, templateDraft, writeHook, buildPlan, pickQuotes, sentencesOf, MIN_WORDS, MAX_WORDS };
 
 if (require.main === module) (async () => {
   const [id, rawOut, name = 'reveal'] = process.argv.slice(2);
@@ -258,13 +261,14 @@ if (require.main === module) (async () => {
     if (t < AI_TRIES && !aiOff) { draft = await writeHook(H, show.title, { log, feedback: issues && issues.map(i => `copy review: ${i}`) }); if (draft.writer === 'template') aiOff = true; }
     if (!draft || draft.writer === 'template') { if (t < AI_TRIES && !aiOff) continue; draft = { ...templateDraft(H, show.title, t), writer: 'template' }; }
     P = buildPlan(show, H, draft, quotes, domain);
-    const frame = checkFraming(P)[0]; if (frame) throw new Error('script check: ' + frame);
+    const frame = checkFraming(P)[0];
+    if (frame) { log(`framing rejected: ${frame}`); issues = [frame]; P.review = { pass: false, issues }; continue; }
     console.error(`copy review (${P.writer}):`);
     const before = { prompt: P.prompt, caption: P.caption };
     P.review = await require('./copyreview.js').review(P, log);
     if (P.review.pass && (P.prompt !== before.prompt || P.caption !== before.caption)) {
       // the copy review rewrote the words after the fact check: check the final words again, in code and against the facts
-      const problems = await recheck(P, H, show.title, { log });
+      const problems = [...checkFraming(P), ...await recheck(P, H, show.title, { log })];
       if (problems.length) { log(`rewrite rejected: ${problems.join(' | ')}`); P.review = { ...P.review, pass: false, issues: problems }; }
     }
     issues = P.review.pass ? null : P.review.issues;

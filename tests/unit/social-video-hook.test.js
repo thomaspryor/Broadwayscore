@@ -178,3 +178,32 @@ test('recheck runs the code rules and the fact check on rewritten words, and fai
   const rewritten = await HP.recheck({ ...P, prompt: P.prompt.replace('eight of nine', 'seven of nine') }, H, 'Downstate', { checker: async () => ({ supported: true, problems: [] }) });
   assert.ok(rewritten.some(p => /not in the facts: 7/.test(p)), rewritten.join('; '));
 });
+
+test('titles with their own ! or . or ? pass the sentence checks and keep the closing question whole', () => {
+  for (const title of ['Oh, Mary!', 'Mrs. Doubtfire', "Who's Afraid of Virginia Woolf?"]) {
+    const d = { ...good, script: good.script.replace('Downstate', title), caption: good.caption.replace('Downstate', title) };
+    assert.deepEqual(HP.checkDraft(d, H, title), [], title);
+    const q = { ...d, script: d.script.replace('Would you go knowing the subject first?', `Would you go to ${title} knowing the subject first?`) };
+    assert.deepEqual(HP.checkDraft(q, H, title), [], `${title} in the question`);
+    const plan = HP.buildPlan({ id: 'x-2026', title, category: 'broadway' }, H, q, [], 'broadwayscorecard.com');
+    assert.equal(plan.question, `Would you go to ${title} knowing the subject first?`);
+  }
+  // a real second question is still caught
+  const two = { ...good, script: good.script.replace('Critical Gold,', 'Critical Gold? Yes,') };
+  assert.ok(HP.checkDraft(two, H, 'Downstate').some(p => /exactly one question/.test(p)));
+});
+
+test('quote cards stay in order when the middle of the video is short', () => {
+  const words = HR.alignWords('Downstate scored an eighty-seven, Critical Gold. Would you go?', heard, 1);
+  const { T } = HR.timeline({ words, score: 87, question: 'Would you go?', nQuotes: 3, hasAud: true, gold: true });
+  for (let i = 1; i < T.qs.length; i++) assert.ok(T.qs[i] > T.qs[i - 1], JSON.stringify(T.qs));
+});
+
+test('alignWords keeps aligning after a garbled stretch the transcript got wrong', () => {
+  const h = [['Downstate', 0, 0.5], ['scored', 0.5, 0.8], ['an', 0.8, 0.9], ['87,', 0.9, 1.5], ['Critical', 1.6, 2.0], ['Gold.', 2.0, 2.4],
+    ['blah', 2.5, 2.6], ['blah', 2.6, 2.7], ['blah', 2.7, 2.8], ['blah', 2.8, 2.9], ['blah', 2.9, 3.0], ['blah', 3.0, 3.1],
+    ['and', 4.0, 4.2], ['audiences', 4.2, 4.8], ['loved', 4.8, 5.2], ['it.', 5.2, 5.5], ['Would', 6.0, 6.2], ['you', 6.2, 6.3], ['go?', 6.3, 6.8]].map(([word, start, end]) => ({ word, start, end }));
+  const w = HR.alignWords('Downstate scored an eighty-seven, Critical Gold. Eight of nine top critics raved, and audiences loved it. Would you go?', h, 1);
+  assert.equal(w.find(x => x.w === 'audiences').a, 4.2);
+  assert.equal(w.find(x => x.w === 'Would').a, 6.0);
+});
