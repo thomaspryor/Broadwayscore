@@ -3722,13 +3722,13 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-11T20:49:43.809Z",
+      "lastSeen": "2026-12-11T23:08:31.944Z",
       "lastNotifiedAt": "2026-12-11T09:24:55.431Z",
       "lastSurfacedAt": "2026-12-08T21:30:35.476Z",
       "notifyCount": 76,
       "cardId": null,
       "linearIdentifier": "BRO-4515",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4503,13 +4503,13 @@
       "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
       "firstSeen": "2026-09-20T21:49:42.154Z",
       "incidentOpenedAt": "2026-11-21T02:41:52.371Z",
-      "lastSeen": "2026-12-11T20:49:43.777Z",
+      "lastSeen": "2026-12-11T23:08:31.915Z",
       "lastNotifiedAt": "2026-12-11T09:24:55.162Z",
       "lastSurfacedAt": "2026-12-06T13:25:02.930Z",
       "notifyCount": 71,
       "cardId": null,
       "linearIdentifier": "BRO-4795",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "test-yml:red:Data Validation:4d6399a6": {
       "status": "resolved",
@@ -4920,13 +4920,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-11T20:49:43.743Z",
+      "lastSeen": "2026-12-11T23:08:31.872Z",
       "lastNotifiedAt": "2026-12-11T09:24:54.990Z",
       "lastSurfacedAt": "2026-12-11T09:24:54.990Z",
       "notifyCount": 48,
       "cardId": null,
       "linearIdentifier": "BRO-5563",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6685,13 +6685,13 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-12-09T18:07:27.312Z",
-      "lastSeen": "2026-12-11T20:49:43.678Z",
+      "lastSeen": "2026-12-11T23:08:31.803Z",
       "lastNotifiedAt": "2026-12-11T09:24:54.682Z",
       "lastSurfacedAt": "2026-12-08T21:30:29.945Z",
       "notifyCount": 64,
       "cardId": null,
       "linearIdentifier": "BRO-6754",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -44302,13 +44302,13 @@
       "title": "2 review publishDates are one day late (UTC truncation)",
       "firstSeen": "2026-11-15T22:03:46.531Z",
       "incidentOpenedAt": "2026-12-09T18:07:42.466Z",
-      "lastSeen": "2026-12-11T20:49:55.868Z",
+      "lastSeen": "2026-12-11T23:08:43.130Z",
       "lastNotifiedAt": "2026-12-11T09:25:10.324Z",
       "lastSurfacedAt": null,
       "notifyCount": 25,
       "cardId": null,
       "linearIdentifier": "BRO-7565",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "uk-show-score-audience:on-us-shows": {
       "status": "resolved",
