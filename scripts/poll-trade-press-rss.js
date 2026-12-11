@@ -260,6 +260,7 @@ async function processFeed(feed, state, candidates, counters) {
  * classified (max 2 per article), and a verdict with an exact-production fact
  * at medium+ confidence becomes a finding. Injectable fetch and LLM for tests.
  */
+const MONEY_FETCH_CAP = 40; // paid fetches per run for money-topic articles (BRO-9171 review)
 async function scanMoney(fresh, feed, candidates, counters, htmlCache, deps = {}) {
   const fetch = deps.fetchPage || fetchPage;
   const classify = deps.classify || classifyMoneyArticle;
@@ -270,6 +271,8 @@ async function scanMoney(fresh, feed, candidates, counters, htmlCache, deps = {}
     if (counters.llmCalls >= LLM_CALL_CAP) { log(`    🛑 LLM call cap hit — money pass stops`); if (deps.capped) deps.capped.v = true; break; }
     let html = htmlCache.get(item.link);
     if (html === undefined) {
+      if ((counters.moneyFetches || 0) >= MONEY_FETCH_CAP) { log('    🛑 money fetch cap hit, skipping unfetched articles'); if (deps.capped) deps.capped.v = true; break; }
+      counters.moneyFetches = (counters.moneyFetches || 0) + 1;
       try {
         const fetched = await fetch(item.link, { timeout: 25_000 });
         html = typeof fetched === 'string' ? fetched : (fetched?.content || '');

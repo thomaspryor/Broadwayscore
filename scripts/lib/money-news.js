@@ -15,6 +15,7 @@
  */
 
 const https = require('https');
+const MODELS = require('./models');
 const { titleMatchesShow } = require('./rss-discovery');
 const { extractArticleText } = require('./recoupment-classify');
 
@@ -117,7 +118,7 @@ Respond with one JSON object:
 If there is no such fact, return {"claims": [], "productionMatch": "unclear", "confidence": "low", "articleDate": null}.`;
 }
 
-function callOpenAI(prompt, apiKey, model = 'gpt-4o-mini') {
+function callOpenAI(prompt, apiKey, model = MODELS.GPT4O) {
   return new Promise((resolve, reject) => {
     const body = JSON.stringify({
       model, temperature: 0, max_tokens: 700,

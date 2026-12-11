@@ -27,7 +27,7 @@ function runCodex(prompt, timeoutMs) {
     { encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
   let text = '';
   try { text = fs.readFileSync(out, 'utf8'); fs.unlinkSync(out); } catch { /* no output */ }
-  return { status: r.status, text, stderr: (r.stderr || '').slice(-300) };
+  return { status: r.status, text, stderr: ((r.error && r.error.message) || r.stderr || '').slice(-300) };
 }
 
 async function main() {

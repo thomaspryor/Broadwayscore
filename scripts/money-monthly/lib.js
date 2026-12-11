@@ -344,7 +344,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
       board.total++;
       if (isRecoupedDesignation(e.designation)) board.recouped.push({ title: show.title, url: link(slug) });
       else if (isLossDesignation(e.designation)) board.lost.push({ title: show.title, url: link(slug) });
-      else board.running++;
+      else if (show.status === 'open' || show.status === 'previews') board.running++;
     }
     // Running-show estimates: only medium or high data quality, not already recouped.
     if (show.status === 'open' && !e.recouped && !isFinalDesignation(e.designation) && CONFIDENT_QUALITY.has(e.modelDataQuality)) {
