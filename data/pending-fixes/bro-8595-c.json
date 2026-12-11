@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8595-c",
   "planId": "074723b1-e633-4bc5-a7df-f4ad7b62201a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-11T06:32:09.037Z",
   "submitter": {
     "name": null,
@@ -210,5 +210,119 @@
         "description": "Site-named twin: same url and identical text as the-globe-and-mail--kelly-nestruck.json; the page JSON-LD author is J. Kelly Nestruck. reviews.json currently credits this file (critic null, 67); after this the Nestruck file (68) carries it."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-11T07:14:07.696Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "art-1998/one-minute-critic--one-minute-critic.json duplicateOf: null -> \"one-minute-critic--matthew-wexler.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "art-2025/one-minute-critic--one-minute-critic.json duplicateOf: null -> \"one-minute-critic--matthew-wexler.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beautiful-little-fool-off-west-end-2026/broadwayworld--aliya-al-hussain.json duplicateOf: null -> \"broadwayworld--aliya-al-hassan.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "betrayal-2019/observer--jesse-green.json duplicateOf: null -> \"observer--david-cote.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bigfoot-off-broadway-2026/nytg--caroline-cao.json duplicateTextOf: \"nytg--andy-lefkowitz.json\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bigfoot-off-broadway-2026/nytg--andy-lefkowitz.json duplicateOf: null -> \"nytg--caroline-cao.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "burn-this-2019/deadline--greg-evans.json duplicateTextOf: \"deadline--leah-greenblatt.json\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "burn-this-2019/deadline--leah-greenblatt.json duplicateOf: null -> \"deadline--greg-evans.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "children-of-a-lesser-god-2018/amny--mark-shenton.json duplicateOf: null -> \"amny--matt-windman.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "death-of-a-salesman-2022/vulture--jonathan-mandell.json duplicateOf: null -> \"nyt-theater--jonathan-mandell.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "death-of-a-salesman-2026/vulture--rob-weinert-kendt.json duplicateOf: null -> \"vulture--sara-holdren.json\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted doubt-2005/thewrap--jd-knapp.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "flying-over-sunset-2021/deadline--rex-reed.json duplicateOf: null -> \"deadline--greg-evans.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-west-end-2021/standard--alice-saville.json duplicateOf: null -> \"standard--nick-curtis.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "here-lies-love-2023/variety--peter-marks.json duplicateOf: null -> \"variety--naveen-kumar.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "holiday-inn-the-new-irving-berlin-musical-2016/hollywood-reporter--david-rooney.json duplicateOf: null -> \"hollywood-reporter--frank-scheck.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "kpop-2022/nyt-theater--jonathan-mandell.json duplicateTextOf: \"nyt-theater--adam-feldman.json\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "kpop-2022/nyt-theater--adam-feldman.json duplicateOf: null -> \"nyt-theater--jonathan-mandell.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "latin-history-for-morons-2017/stage-left--william-wolf.json duplicateOf: null -> \"stage-left--robert-russo.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "operation-mincemeat-2025/timeout--holly-williams.json duplicateOf: null -> \"timeout--adam-feldman.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "paddington-the-musical-west-end-2025/city-am--steve-dinneen.json duplicateOf: null -> \"city-am--adam-bloodworth.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "paradise-square-2022/the-globe-and-mail--the-globe-and-mail.json duplicateOf: null -> \"the-globe-and-mail--kelly-nestruck.json\""
+    }
+  ],
+  "executedIn": "ci"
 }
