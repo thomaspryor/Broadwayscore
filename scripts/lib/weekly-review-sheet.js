@@ -120,6 +120,7 @@ function diffShows(baseline, current, opts = {}) {
     updated.push({ show, row });
   }
 
+  // Intentionally NOT isBroadwayCategory: the helper also matches off-broadway, and this sort puts strict Broadway first.
   const typeOrder = (e) => (e.show.category === 'broadway' ? 0 : 1);
   const byTitle = (a, b) => String(a.show.title).localeCompare(String(b.show.title));
   added.sort((a, b) => typeOrder(a) - typeOrder(b) || byTitle(a, b));
