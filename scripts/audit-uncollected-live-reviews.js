@@ -44,7 +44,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { assessShow, findAgedStubs, DEFAULT_MAX_AGE_HOURS, AGED_STUB_MAX_AGE_HOURS } = require('./lib/uncollected-strand');
+const { assessShow, findAgedStubs, loadSiteReviewCounts, DEFAULT_MAX_AGE_HOURS, AGED_STUB_MAX_AGE_HOURS } = require('./lib/uncollected-strand');
 const { listShowDirs } = require('./lib/list-show-dirs');
 
 const args = process.argv.slice(2);
@@ -89,16 +89,22 @@ async function main() {
   // directory at all simply has nothing discovered, which is not a strand.
   const haveDirs = new Set(listShowDirs(REVIEW_TEXTS_DIR));
   const nowMs = Date.now();
+  // BRO-9180: "on site" = reviews.json, not files on disk. null => disk-only rule.
+  const siteCounts = loadSiteReviewCounts(path.join('data', 'reviews.json'));
 
   const findings = [];
   const agedStubs = [];
+  const diskNotOnSite = [];
   for (const show of shows) {
     if (!haveDirs.has(show.id)) continue;
     const files = readShowFiles(show.id);
     const aged = findAgedStubs(files, { nowMs });
     if (aged.length) agedStubs.push({ showId: show.id, status: show.status, stubs: aged });
-    const result = assessShow(show, files, { nowMs, maxAgeHours });
+    const result = assessShow(show, files, {
+      nowMs, maxAgeHours, siteCount: siteCounts ? (siteCounts.get(show.id) || 0) : undefined,
+    });
     if (!result) continue;
+    if (result.diskNotOnSite) diskNotOnSite.push({ showId: show.id, usable: result.usable });
     if (result.stranded.length > 0 || result.totalBlackout) findings.push(result);
   }
 
@@ -122,6 +128,8 @@ async function main() {
     agedStubFiles,
     agedStubShows: agedStubs.length,
     agedStubs,
+    siteCountsLoaded: !!siteCounts,
+    diskNotOnSiteShows: diskNotOnSite,
     findings,
   };
 
@@ -140,6 +148,8 @@ async function main() {
       if (f.stranded.length > 10) console.log(`      … ${f.stranded.length - 10} more`);
     }
     if (!findings.length) console.log('  ✅ none');
+    console.log(`\nOpened live shows with collected text on disk but NO critic reviews on site (advisory): ${diskNotOnSite.length}`);
+    for (const d of diskNotOnSite.slice(0, 10)) console.log(`      ${d.showId} (${d.usable} usable on disk)`);
     console.log(`\nAged stubs (URL, never fetched, >${AGED_STUB_MAX_AGE_HOURS}h, any show status; advisory)`);
     console.log(`  shows affected: ${agedStubs.length}   files: ${agedStubFiles}`);
     for (const s of agedStubs.slice(0, 10)) console.log(`      ${s.showId} (${s.status}): ${s.stubs.length}`);

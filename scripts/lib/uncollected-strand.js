@@ -265,7 +265,7 @@ function addDays(ymd, n) {
  * @returns {{showId: string, title: string, status: string, stranded: Array, usable: number, discovered: number, totalBlackout: boolean}|null}
  *          null when the show is not live (out of scope).
  */
-function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS } = {}) {
+function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS, siteCount } = {}) {
   if (!show || !LIVE_STATUSES.has(show.status)) return null;
 
   const stranded = [];
@@ -300,6 +300,15 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS } 
     }
   }
 
+  // BRO-9180: the alarm title says "ZERO critic reviews on site" but `usable`
+  // counts files on DISK. Ground truth for "on site" is reviews.json (what the
+  // site renders). `siteCount` (optional, from loadSiteReviewCounts) lets the
+  // audit (a) refuse to page a blackout while the site already shows critics
+  // and (b) surface the opposite gap: text on disk, nothing on site.
+  const siteKnown = Number.isFinite(siteCount);
+  const opened = hasOpened(show, openedDates, today);
+  const siteHasCritics = siteKnown && siteCount > 0;
+
   return {
     showId: show.id,
     title: show.title || show.id,
@@ -307,6 +316,9 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS } 
     stranded,
     usable,
     discovered,
+    siteCount: siteKnown ? siteCount : null,
+    // Advisory (CLAUDE.md section 19): opened show, text collected, yet the site renders no critics.
+    diskNotOnSite: siteKnown && siteCount === 0 && usable > 0 && opened,
     // The catastrophic shape: a live show the site shows no critics for at all,
     // while we hold its review URLs on disk. Threshold 2, not 3 — an
     // Off-Broadway show can have its whole press slate be two outlets, and a
@@ -323,7 +335,7 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS } 
     //     over-correction shipped briefly the same day and hid a real blackout.
     // A monitor that cries wolf on unopened shows gets ignored; a monitor that
     // never fires is worse. Both are the failure that produced this incident.
-    totalBlackout: usable === 0 && discovered >= 2 && hasOpened(show, openedDates, today),
+    totalBlackout: usable === 0 && discovered >= 2 && opened && !siteHasCritics,
   };
 }
 
@@ -361,6 +373,27 @@ function findAgedStubs(files, { nowMs, maxAgeHours = AGED_STUB_MAX_AGE_HOURS } =
 }
 
 /**
+ * showId -> number of critic reviews the site renders (rows in reviews.json).
+ * Returns null when the file is missing/unreadable so callers fall back to the
+ * disk-only rule instead of treating "unknown" as zero.
+ *
+ * @param {string} reviewsJsonPath
+ * @returns {Map<string, number>|null}
+ */
+function loadSiteReviewCounts(reviewsJsonPath) {
+  try {
+    const raw = JSON.parse(require('fs').readFileSync(reviewsJsonPath, 'utf8'));
+    const rows = Array.isArray(raw) ? raw : raw.reviews;
+    if (!Array.isArray(rows) || rows.length < 1000) return null; // truncated/stub file: do not trust
+    const m = new Map();
+    for (const r of rows) if (r && r.showId) m.set(r.showId, (m.get(r.showId) || 0) + 1);
+    return m;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Open `uncollected-blackout:<id>` ledger keys whose show is no longer in the
  * current blackout set. Nothing else ever resolves these (BRO-5077: 14 sat
  * open forever, so every card's "condition absent" acceptance check could
@@ -378,6 +411,7 @@ function staleBlackoutKeys(conditions, blackoutShowIds) {
 }
 
 module.exports = {
+  loadSiteReviewCounts,
   findAgedStubs,
   AGED_STUB_MAX_AGE_HOURS,
   staleBlackoutKeys,
