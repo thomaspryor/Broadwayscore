@@ -754,5 +754,211 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-11T05:57:37.112Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:collect-outlet-reviews",
+    "title": "collect-outlet-reviews has stopped updating (3 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-12-08, 3 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 28 productive day(s) / 30 item(s) between 2026-11-09 and 2026-12-08.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-08"
+      },
+      {
+        "name": "Silent for",
+        "value": "3 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-11T06:05:24.255Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:promote-we-aggregator",
+    "title": "promote-we-aggregator has stopped updating (5 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-12-06, 5 days ago. It has never before gone quiet for more than 3 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 5d, from 21 productive day(s) / 21 item(s) between 2026-11-07 and 2026-12-06.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-06"
+      },
+      {
+        "name": "Silent for",
+        "value": "5 days (threshold 5)"
+      }
+    ],
+    "queuedAt": "2026-12-11T06:05:24.364Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:discover-tour-stop-reviews",
+    "title": "discover-tour-stop-reviews has stopped updating (3 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-12-08, 3 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 29 productive day(s) / 29 item(s) between 2026-11-09 and 2026-12-08.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-08"
+      },
+      {
+        "name": "Silent for",
+        "value": "3 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-11T06:05:24.387Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:evidence-review-catchup",
+    "title": "evidence-review-catchup has stopped updating (3 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-12-08, 3 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 17 productive day(s) / 36 item(s) between 2026-11-09 and 2026-12-08.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-08"
+      },
+      {
+        "name": "Silent for",
+        "value": "3 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-11T06:05:24.638Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:weekly-growth-brief.yml",
+    "title": "weekly-growth-brief.yml is running 25% of the time it should",
+    "description": "In the last 14 days GitHub started 1 scheduled runs of weekly-growth-brief.yml where its cron (30 15 * * 1, 30 18 * * 1) calls for 4. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "1 / 4 (25%)"
+      }
+    ],
+    "queuedAt": "2026-12-11T06:06:34.011Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:collect-talkinbroadway-index.yml",
+    "title": "collect-talkinbroadway-index.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 10 scheduled runs of collect-talkinbroadway-index.yml where its cron (17 15 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "10 / 14 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-11T06:06:34.191Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:historical-backfill.yml",
+    "title": "historical-backfill.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 20 scheduled runs of historical-backfill.yml where its cron (37 6 * * *, 17 7 * * *) calls for 28. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "20 / 28 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-11T06:06:34.230Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:poll-loureviews.yml",
+    "title": "poll-loureviews.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 10 scheduled runs of poll-loureviews.yml where its cron (0 7 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "10 / 14 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-11T06:06:34.269Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:promote-we-aggregator.yml",
+    "title": "promote-we-aggregator.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 10 scheduled runs of promote-we-aggregator.yml where its cron (30 14 * * *) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "10 / 14 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-11T06:06:34.303Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:scrape-new-aggregators.yml",
+    "title": "scrape-new-aggregators.yml is running 71% of the time it should",
+    "description": "In the last 14 days GitHub started 10 scheduled runs of scrape-new-aggregators.yml where its cron (0 14 * * 1-6, 0 14 * * 0) calls for 14. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "10 / 14 (71%)"
+      }
+    ],
+    "queuedAt": "2026-12-11T06:06:34.340Z"
   }
 ]

@@ -14676,7 +14676,7 @@
       "resolvedAt": "2026-10-10T18:20:59.411Z"
     },
     "arm-yield:workflow:collect-we-ob-reviews": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Collect WE/OB Reviews has stopped updating (3 days)",
       "firstSeen": "2026-10-10T17:24:32.977Z",
@@ -14686,7 +14686,8 @@
       "lastSurfacedAt": "2026-12-10T03:24:09.844Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-11T06:05:24.764Z"
     },
     "land:land/bro-4985-box-office-data": {
       "status": "resolved",
@@ -50289,19 +50290,17 @@
       "resolvedAt": "2026-12-03T15:13:12.737Z"
     },
     "arm-yield:workflow:promote-we-aggregator": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "promote-we-aggregator has stopped updating (5 days)",
       "firstSeen": "2026-11-24T00:07:52.253Z",
-      "incidentOpenedAt": "2026-11-29T20:45:39.648Z",
-      "lastSeen": "2026-12-02T11:03:48.166Z",
-      "lastNotifiedAt": "2026-11-29T20:45:39.648Z",
-      "lastSurfacedAt": "2026-11-29T20:45:39.648Z",
-      "notifyCount": 2,
+      "incidentOpenedAt": "2026-12-11T06:05:24.363Z",
+      "lastSeen": "2026-12-11T06:05:24.363Z",
+      "lastNotifiedAt": "2026-12-11T06:05:24.363Z",
+      "lastSurfacedAt": "2026-12-11T06:05:24.363Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-03T15:13:13.017Z"
+      "linearIdentifier": null
     },
     "arm-yield:workflow:discover-opera-shows": {
       "status": "resolved",
@@ -54378,18 +54377,17 @@
       "resolvedAt": "2026-12-03T15:13:12.583Z"
     },
     "arm-yield:workflow:discover-tour-stop-reviews": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "discover-tour-stop-reviews has stopped updating (3 days)",
       "firstSeen": "2026-12-02T11:03:48.191Z",
-      "incidentOpenedAt": "2026-12-02T11:03:48.191Z",
-      "lastSeen": "2026-12-02T11:03:48.191Z",
-      "lastNotifiedAt": "2026-12-02T11:03:48.191Z",
-      "lastSurfacedAt": "2026-12-02T11:03:48.191Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2026-12-11T06:05:24.386Z",
+      "lastSeen": "2026-12-11T06:05:24.386Z",
+      "lastNotifiedAt": "2026-12-11T06:05:24.386Z",
+      "lastSurfacedAt": "2026-12-11T06:05:24.386Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-03T15:13:13.120Z"
+      "linearIdentifier": null
     },
     "arm-yield:workflow:audit-aggregator-gap": {
       "status": "resolved",
@@ -56853,10 +56851,10 @@
       "title": "weekly-growth-brief.yml is running 25% of the time it should",
       "firstSeen": "2026-12-08T02:23:29.891Z",
       "incidentOpenedAt": "2026-12-08T02:23:29.891Z",
-      "lastSeen": "2026-12-10T03:25:31.584Z",
-      "lastNotifiedAt": "2026-12-10T03:25:31.584Z",
-      "lastSurfacedAt": "2026-12-10T03:25:31.584Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-11T06:06:34.008Z",
+      "lastNotifiedAt": "2026-12-11T06:06:34.008Z",
+      "lastSurfacedAt": "2026-12-11T06:06:34.008Z",
+      "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null
     },
@@ -58189,12 +58187,13 @@
       "title": "poll-loureviews has stopped updating (3 days)",
       "firstSeen": "2026-12-10T03:24:09.876Z",
       "incidentOpenedAt": "2026-12-10T03:24:09.876Z",
-      "lastSeen": "2026-12-10T03:24:09.876Z",
+      "lastSeen": "2026-12-11T06:05:24.285Z",
       "lastNotifiedAt": "2026-12-10T03:24:09.876Z",
       "lastSurfacedAt": "2026-12-10T03:24:09.876Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "arm-yield:workflow:historical-backfill": {
       "status": "open",
@@ -58202,12 +58201,13 @@
       "title": "historical-backfill has stopped updating (3 days)",
       "firstSeen": "2026-12-10T03:24:09.902Z",
       "incidentOpenedAt": "2026-12-10T03:24:09.902Z",
-      "lastSeen": "2026-12-10T03:24:09.902Z",
+      "lastSeen": "2026-12-11T06:05:24.539Z",
       "lastNotifiedAt": "2026-12-10T03:24:09.902Z",
       "lastSurfacedAt": "2026-12-10T03:24:09.902Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "arm-yield:workflow:audit-reverse-discovery": {
       "status": "open",
@@ -58215,12 +58215,13 @@
       "title": "audit-reverse-discovery has stopped updating (3 days)",
       "firstSeen": "2026-12-10T03:24:09.925Z",
       "incidentOpenedAt": "2026-12-10T03:24:09.925Z",
-      "lastSeen": "2026-12-10T03:24:09.925Z",
+      "lastSeen": "2026-12-11T06:05:24.562Z",
       "lastNotifiedAt": "2026-12-10T03:24:09.925Z",
       "lastSurfacedAt": "2026-12-10T03:24:09.925Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bd-reserve": {
       "status": "resolved",
@@ -58766,6 +58767,97 @@
       "lastSeen": "2026-12-11T05:57:37.111Z",
       "lastNotifiedAt": "2026-12-11T05:57:37.111Z",
       "lastSurfacedAt": "2026-12-11T05:57:37.111Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "arm-yield:workflow:collect-outlet-reviews": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "collect-outlet-reviews has stopped updating (3 days)",
+      "firstSeen": "2026-12-11T06:05:24.251Z",
+      "incidentOpenedAt": "2026-12-11T06:05:24.251Z",
+      "lastSeen": "2026-12-11T06:05:24.251Z",
+      "lastNotifiedAt": "2026-12-11T06:05:24.251Z",
+      "lastSurfacedAt": "2026-12-11T06:05:24.251Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "arm-yield:workflow:evidence-review-catchup": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "evidence-review-catchup has stopped updating (3 days)",
+      "firstSeen": "2026-12-11T06:05:24.637Z",
+      "incidentOpenedAt": "2026-12-11T06:05:24.637Z",
+      "lastSeen": "2026-12-11T06:05:24.637Z",
+      "lastNotifiedAt": "2026-12-11T06:05:24.637Z",
+      "lastSurfacedAt": "2026-12-11T06:05:24.637Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-fire-rate:collect-talkinbroadway-index.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "collect-talkinbroadway-index.yml is running 71% of the time it should",
+      "firstSeen": "2026-12-11T06:06:34.190Z",
+      "incidentOpenedAt": "2026-12-11T06:06:34.190Z",
+      "lastSeen": "2026-12-11T06:06:34.190Z",
+      "lastNotifiedAt": "2026-12-11T06:06:34.190Z",
+      "lastSurfacedAt": "2026-12-11T06:06:34.190Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-fire-rate:historical-backfill.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "historical-backfill.yml is running 71% of the time it should",
+      "firstSeen": "2026-12-11T06:06:34.229Z",
+      "incidentOpenedAt": "2026-12-11T06:06:34.229Z",
+      "lastSeen": "2026-12-11T06:06:34.229Z",
+      "lastNotifiedAt": "2026-12-11T06:06:34.229Z",
+      "lastSurfacedAt": "2026-12-11T06:06:34.229Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-fire-rate:poll-loureviews.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "poll-loureviews.yml is running 71% of the time it should",
+      "firstSeen": "2026-12-11T06:06:34.268Z",
+      "incidentOpenedAt": "2026-12-11T06:06:34.268Z",
+      "lastSeen": "2026-12-11T06:06:34.268Z",
+      "lastNotifiedAt": "2026-12-11T06:06:34.268Z",
+      "lastSurfacedAt": "2026-12-11T06:06:34.268Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-fire-rate:promote-we-aggregator.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "promote-we-aggregator.yml is running 71% of the time it should",
+      "firstSeen": "2026-12-11T06:06:34.302Z",
+      "incidentOpenedAt": "2026-12-11T06:06:34.302Z",
+      "lastSeen": "2026-12-11T06:06:34.302Z",
+      "lastNotifiedAt": "2026-12-11T06:06:34.302Z",
+      "lastSurfacedAt": "2026-12-11T06:06:34.302Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-fire-rate:scrape-new-aggregators.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "scrape-new-aggregators.yml is running 71% of the time it should",
+      "firstSeen": "2026-12-11T06:06:34.339Z",
+      "incidentOpenedAt": "2026-12-11T06:06:34.339Z",
+      "lastSeen": "2026-12-11T06:06:34.339Z",
+      "lastNotifiedAt": "2026-12-11T06:06:34.339Z",
+      "lastSurfacedAt": "2026-12-11T06:06:34.339Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
