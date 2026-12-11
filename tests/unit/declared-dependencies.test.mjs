@@ -44,6 +44,7 @@ const FIXTURE_FILES = new Set([
   'scripts/audit-missing-deps.test.mjs',
   'scripts/lib/unbounded-fetch-guard.test.mjs',
   'scripts/audit-run-budget-coverage.test.mjs',
+  'scripts/lib/visual-approval-once.test.mjs', // BRO-9220: telemetry import fixtures are source text, not imports
   'tests/unit/perf-lazy-loading.test.ts',
 ]);
 
