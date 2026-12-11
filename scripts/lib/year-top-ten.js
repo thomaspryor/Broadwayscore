@@ -1,36 +1,65 @@
 /**
- * Calendar-year Top 10 selection (BRO-9170). Pure: no fs, no data loading.
+ * Calendar-year "Best of" lists (BRO-9170). Pure: no fs, no data loading.
  *
- * Eligibility (stated on /top-10-of-2026, shared with the best-of-2026 tally
- * so both pages agree): a Broadway production whose opening date falls in the
- * calendar year, and whose Critic Score the site displays (the review minimum
- * from scripts/lib/min-reviews.js, applied by the caller via `displaysScore`).
- * Ranked by the rounded Critic Score; ties share a rank.
+ * Three Top 5s for one calendar year of Broadway openings (owner decision
+ * 2026-12-11): Critics (canonical Critic Score), Audiences (audience score
+ * with Reddit removed for every show, so stale Reddit numbers don't favor
+ * some shows) and Overall (half critic, half audience).
+ *
+ * Eligibility (stated on /best-of-2026): a Broadway production that opened in
+ * the calendar year, on or before today. Critics list needs the Critic Score
+ * the site displays (caller's `criticOk`, which applies min-reviews.js).
+ * Audiences list needs `audienceMinReviews` non-Reddit audience ratings (the
+ * ranked-list bar in src/config/audience-grade.json). Overall needs both.
+ * Ranked by the unrounded score, so near-ties are broken by the decimals;
+ * exact ties fall back to title order.
  */
+const { calculateCombinedScore } = require('./audience-weighting');
+
+const EXCLUDED_AUDIENCE_SOURCES = new Set(['reddit']);
+
 function openedInYear(openingDate, year) {
   return typeof openingDate === 'string' && openingDate.startsWith(String(year) + '-');
 }
 
-function isEligibleForYearTopTen(show, year, displaysScore) {
-  if (!show || show.category !== 'broadway') return false;
-  if (!openedInYear(show.openingDate, year)) return false;
-  if (typeof show.score !== 'number') return false;
-  return displaysScore(show) === true;
+/** Audience score and rating count with Reddit and suppressed sources removed. */
+function audienceWithoutReddit(sources, showInfo) {
+  const clean = {};
+  let count = 0;
+  for (const [key, data] of Object.entries(sources || {})) {
+    if (!data || data.suppressed || EXCLUDED_AUDIENCE_SOURCES.has(key)) continue;
+    clean[key] = data;
+  }
+  const { score } = calculateCombinedScore(clean, showInfo || {});
+  for (const data of Object.values(clean)) if (typeof data.reviewCount === 'number') count += data.reviewCount;
+  return { score: typeof score === 'number' ? score : null, count };
 }
 
-function selectYearTopTen(shows, year, displaysScore, limit = 10, today = new Date().toISOString().slice(0, 10)) {
-  // Rank by the rounded score the site displays; ties share a rank (competition
-  // ranking: 1, 1, 3). Agrees with getCalendarYearRank in data-collections.ts
-  // (BRO-9163). Every show whose rank is within `limit` is kept, so a tie at the
-  // cut line keeps all tied shows.
-  const pool = shows
-    .filter(s => isEligibleForYearTopTen(s, year, displaysScore) && s.openingDate <= today)
-    .sort((a, b) => Math.round(b.score) - Math.round(a.score) || b.score - a.score || String(a.title).localeCompare(String(b.title)));
-  const ranked = pool.map(s => ({
-    ...s,
-    rank: 1 + pool.filter(o => Math.round(o.score) > Math.round(s.score)).length,
-  }));
-  return ranked.filter(s => s.rank <= limit).map(s => ({ ...s, tied: ranked.some(o => o !== s && o.rank === s.rank) }));
+function rankBy(pool, key, limit) {
+  return [...pool]
+    .sort((a, b) => b[key] - a[key] || String(a.title).localeCompare(String(b.title)))
+    .slice(0, limit)
+    .map((s, i) => ({ ...s, rank: i + 1 }));
 }
 
-module.exports = { openedInYear, isEligibleForYearTopTen, selectYearTopTen };
+/**
+ * rows: [{ id, title, category, openingDate, criticScore, audienceScore, audienceCount, ... }]
+ * Returns { critics, audiences, overall }, each ranked 1..limit.
+ */
+function selectYearBestLists(rows, year, opts = {}) {
+  const { criticOk = () => true, audienceMinReviews = 15, limit = 5, today = new Date().toISOString().slice(0, 10) } = opts;
+  const base = rows.filter(r => r && r.category === 'broadway' && openedInYear(r.openingDate, year) && r.openingDate <= today);
+  const withCritic = base.filter(r => typeof r.criticScore === 'number' && criticOk(r) === true);
+  const withAudience = base.filter(r => typeof r.audienceScore === 'number' && (r.audienceCount || 0) >= audienceMinReviews);
+  const audienceIds = new Set(withAudience.map(r => r.id));
+  const both = withCritic
+    .filter(r => audienceIds.has(r.id))
+    .map(r => ({ ...r, overallScore: (r.criticScore + r.audienceScore) / 2 }));
+  return {
+    critics: rankBy(withCritic, 'criticScore', limit),
+    audiences: rankBy(withAudience, 'audienceScore', limit),
+    overall: rankBy(both, 'overallScore', limit),
+  };
+}
+
+module.exports = { openedInYear, audienceWithoutReddit, selectYearBestLists, EXCLUDED_AUDIENCE_SOURCES };
