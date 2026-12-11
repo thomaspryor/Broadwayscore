@@ -78,6 +78,7 @@ Import: `import { ComponentName } from '@/components/show-cards'`
 |-----------|---------|
 | `ScoreBadge` | Score display badge with tier colors and crown. Sizes: `xs` (fixed 40px at every breakpoint, for dense list rows such as the Stats drill-down; crown uses the `mini` size), `sm` (44px, 68px at lg), `md` (56px, 68px at lg), `lg` (64/80px). Never hand-roll a `.score-badge` chip; use `xs` |
 | `ScoreBreakdownBar` | Horizontal bar showing rave/positive/mixed/negative distribution |
+| `AudienceGradeTile` | Compact square audience letter-grade tile (`small` = 40px); A+ uses `audience-top-grade`. Used on Best of year pages |
 | `ShowListCard` | Primary card for show listings (image + score + metadata) |
 | `MiniShowCard` | Compact card for shelves and grids |
 | `AddShowCard` | Diary/watchlist add action with shared card styling, icon and label in grid or list layout; opens, reveals and focuses the header search |

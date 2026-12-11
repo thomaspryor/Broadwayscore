@@ -26,3 +26,4 @@ export { default as WindowedShowCardList } from './WindowedShowCardList';
 export type { WindowedShowCardListProps } from './WindowedShowCardList';
 export { AddShowCard } from './AddShowCard';
 export { ShowMoreButton } from './ShowMoreButton';
+export { AudienceGradeTile } from './AudienceGradeTile';
