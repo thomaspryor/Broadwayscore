@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-11T09:35:39.305Z",
+  "generatedAt": "2026-12-11T10:21:09.174Z",
   "date": "2026-12-11",
   "logFile": "/home/runner/work/Broadwayscore/Broadwayscore/data/audit/stage-latency.jsonl",
-  "entryCount": 199866,
+  "entryCount": 199997,
   "shows": [
     {
       "showId": "hay-fever-west-end-2026",
@@ -3152,21 +3152,6 @@
       "slowest_reviews": []
     },
     {
-      "showId": "all-out-2025",
-      "reviewCount": 1,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
       "showId": "into-the-woods-off-west-end-2025",
       "reviewCount": 49,
       "median_e2e_ms": null,
@@ -3759,7 +3744,7 @@
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 9926809,
-        "scored-to-rebuilt": 1272127,
+        "scored-to-rebuilt": 3083628,
         "rebuilt-to-deployed": 364524232
       },
       "reviews_over_15min": 0,
@@ -8272,13 +8257,13 @@
     },
     {
       "showId": "the-fantasticks-2026",
-      "reviewCount": 35,
+      "reviewCount": 36,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
-        "scored-to-rebuilt": null,
+        "scored-to-rebuilt": 4895155,
         "rebuilt-to-deployed": null
       },
       "reviews_over_15min": 0,
@@ -8958,16 +8943,16 @@
     },
     {
       "showId": "monument-west-end-2026",
-      "reviewCount": 9,
-      "median_e2e_ms": 77089820,
+      "reviewCount": 10,
+      "median_e2e_ms": 73929050,
       "p90_e2e_ms": 115495297,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
-        "collected-to-scored": 198441,
-        "scored-to-rebuilt": 609746,
+        "collected-to-scored": 190734,
+        "scored-to-rebuilt": 609544,
         "rebuilt-to-deployed": 72438156
       },
-      "reviews_over_15min": 6,
+      "reviews_over_15min": 7,
       "reviews_over_60min": 6,
       "slowest_reviews": [
         {
@@ -9719,13 +9704,13 @@
     },
     {
       "showId": "one-day-the-musical-west-end-2026",
-      "reviewCount": 4,
+      "reviewCount": 5,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 13385870,
-        "scored-to-rebuilt": null,
+        "scored-to-rebuilt": 4895132,
         "rebuilt-to-deployed": null
       },
       "reviews_over_15min": 0,
@@ -9779,13 +9764,13 @@
     },
     {
       "showId": "engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026",
-      "reviewCount": 7,
+      "reviewCount": 8,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 9768545,
-        "scored-to-rebuilt": null,
+        "scored-to-rebuilt": 4895156,
         "rebuilt-to-deployed": null
       },
       "reviews_over_15min": 0,
@@ -9794,13 +9779,13 @@
     },
     {
       "showId": "romeo-and-juliet-time-enough-for-love-regional-2026",
-      "reviewCount": 6,
+      "reviewCount": 7,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 9500682,
-        "scored-to-rebuilt": null,
+        "scored-to-rebuilt": 4895154,
         "rebuilt-to-deployed": null
       },
       "reviews_over_15min": 0,
@@ -9914,7 +9899,7 @@
     },
     {
       "showId": "the-great-gatsby-west-end-2025",
-      "reviewCount": 1,
+      "reviewCount": 27,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
@@ -9959,7 +9944,7 @@
     },
     {
       "showId": "redwood-2025",
-      "reviewCount": 41,
+      "reviewCount": 40,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
@@ -9989,13 +9974,13 @@
     },
     {
       "showId": "oklahoma-2019",
-      "reviewCount": 1,
+      "reviewCount": 46,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
-        "scored-to-rebuilt": null,
+        "scored-to-rebuilt": 4895123,
         "rebuilt-to-deployed": null
       },
       "reviews_over_15min": 0,
@@ -10004,13 +9989,13 @@
     },
     {
       "showId": "samson-et-dalila-off-broadway-2018",
-      "reviewCount": 1,
+      "reviewCount": 11,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": null,
-        "scored-to-rebuilt": null,
+        "scored-to-rebuilt": 4895122,
         "rebuilt-to-deployed": null
       },
       "reviews_over_15min": 0,
@@ -10020,6 +10005,21 @@
     {
       "showId": "the-life-1997",
       "reviewCount": 1,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": 4895111,
+        "rebuilt-to-deployed": null
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
+      "showId": "hanukkah-spectacular-regional-2026",
+      "reviewCount": 6,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
