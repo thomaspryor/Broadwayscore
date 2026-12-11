@@ -647,3 +647,19 @@ test('verify-cookie-login: browser targets use classifySavedCookies; fetch targe
     assert.ok(!(COOKIE_PROBES[t.outlet].altUrls || []).length, `${t.outlet}: altUrls rotation needs the browser path; make it browserOnly`);
   }
 });
+
+// A CI-unverifiable outlet's Layer 3 is a warn, never a pass, so asking CI to
+// confirm it always "failed": nytimes paged the Mac every 6h with "CI health
+// check still failing" while logged in (Dec 2026). ciConfirm must agree with
+// check-cookie-health.
+test('ciConfirm is only set for outlets check-cookie-health can live-verify', () => {
+  const { CRITICAL_OUTLETS } = require('../../scripts/check-cookie-health.js');
+  const bad = [];
+  for (const [key, cfg] of Object.entries(renew.RENEW_OUTLETS)) {
+    if (!cfg.ciConfirm) continue;
+    const health = CRITICAL_OUTLETS[cfg.fileKey] || CRITICAL_OUTLETS[key];
+    if (!health) bad.push(`${key}: no Layer 3 entry`);
+    else if (health.ciLiveUnverifiable || health.ciLiveUnverifiableBrowser) bad.push(`${key}: CI-unverifiable`);
+  }
+  assert.deepEqual(bad, []);
+});

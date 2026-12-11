@@ -153,9 +153,14 @@ async function alertOwner({ outlet, kind, needsHuman, title, description, url })
     console.log(`[alert dry-run] ${needsHuman ? 'NEEDS-HUMAN EMAIL' : `digest:${kind}`} ${outlet}: ${title}`);
     return;
   }
-  try {
-    execFileSync('osascript', ['-e', `display notification ${JSON.stringify(description.slice(0, 180))} with title ${JSON.stringify(title)}`], { stdio: 'ignore' });
-  } catch { /* not on a GUI session */ }
+  // Desktop banner only when the owner must act (a login). Digest-level
+  // events stay out of Notification Center: an osascript banner is credited
+  // to Script Editor, and clicking it opens an empty file browser.
+  if (needsHuman) {
+    try {
+      execFileSync('osascript', ['-e', `display notification ${JSON.stringify(description.slice(0, 180))} with title ${JSON.stringify(`Broadway Scorecard: ${title}`)}`], { stdio: 'ignore' });
+    } catch { /* not on a GUI session */ }
+  }
   try {
     const { routeAlert } = require('./lib/owner-alert-router');
     await routeAlert({
@@ -550,7 +555,7 @@ async function main() {
 
   // Confirm in CI the outlets its live check can see.
   if (confirmable.length) {
-    const c = await confirmViaHealthCheck(confirmable).catch((e) => ({ result: {}, url: null, error: e.message }));
+    const c = await confirmViaHealthCheck(confirmable).catch((e) => ({ result: {}, url: null, error: `${e.message.split('\n')[0]}${e.stderr ? `: ${String(e.stderr).trim().split('\n').pop()}` : ''}` }));
     for (const o of confirmable) {
       if (c.result[o]) continue;
       results[o] = { code: 4, summary: `${results[o].summary}; CI health check did not confirm${c.timeout ? ' (timed out)' : c.error ? ` (${c.error.split('\n')[0]})` : ''}` };
