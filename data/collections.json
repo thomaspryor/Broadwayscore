@@ -44,7 +44,7 @@
           "critic": "Helen Shaw",
           "url": "https://www.nytimes.com/2026/12/09/theater/best-theater-of-2026.html",
           "publishedDate": "2026-12-09",
-          "ranked": true,
+          "ranked": false,
           "source": "broadwayworld-roundup",
           "addedAt": "2026-12-11",
           "entries": [
@@ -88,7 +88,8 @@
               "title": "Much Ado About Nothing",
               "showId": "much-ado-about-nothing-2026"
             }
-          ]
+          ],
+          "rankingNote": "Unnumbered; the article lists its picks chronologically."
         },
         {
           "id": "wsj-charles-isherwood",
@@ -97,7 +98,7 @@
           "critic": "Charles Isherwood",
           "url": "https://www.wsj.com/articles/the-best-theater-of-2026-classics-conflicts-and-controversy-8942bd2c",
           "publishedDate": null,
-          "ranked": true,
+          "ranked": false,
           "source": "broadwayworld-roundup",
           "addedAt": "2026-12-11",
           "entries": [
@@ -137,7 +138,8 @@
               "title": "Much Ado About Nothing",
               "showId": "much-ado-about-nothing-2026"
             }
-          ]
+          ],
+          "rankingNote": "Unnumbered list."
         },
         {
           "id": "vulture-sara-holdren",
@@ -146,7 +148,7 @@
           "critic": "Sara Holdren",
           "url": "https://www.vulture.com/article/best-plays-musicals-theater-2026.html",
           "publishedDate": null,
-          "ranked": false,
+          "ranked": true,
           "source": "broadwayworld-roundup",
           "addedAt": "2026-12-11",
           "entries": [
@@ -190,7 +192,8 @@
               "title": "Mother Russia",
               "showId": "mother-russia-off-broadway-2026"
             }
-          ]
+          ],
+          "rankingNote": "Numbered 1 to 10."
         },
         {
           "id": "vulture-jackson-mchenry",
@@ -199,7 +202,7 @@
           "critic": "Jackson McHenry",
           "url": "https://www.vulture.com/article/best-plays-musicals-theater-2026.html",
           "publishedDate": null,
-          "ranked": false,
+          "ranked": true,
           "source": "broadwayworld-roundup",
           "addedAt": "2026-12-11",
           "entries": [
@@ -243,7 +246,8 @@
               "title": "The Wild Party",
               "showId": "encores-the-wild-party-off-broadway-2026"
             }
-          ]
+          ],
+          "rankingNote": "Numbered 1 to 10."
         },
         {
           "id": "ew-dalton-ross",
@@ -252,7 +256,7 @@
           "critic": "Dalton Ross",
           "url": "https://ew.com/the-10-best-broadway-shows-of-2026-12280060",
           "publishedDate": null,
-          "ranked": false,
+          "ranked": true,
           "source": "broadwayworld-roundup",
           "addedAt": "2026-12-11",
           "entries": [
@@ -291,8 +295,13 @@
             {
               "title": "The Rocky Horror Show",
               "showId": "the-rocky-horror-show-2026"
+            },
+            {
+              "title": "860",
+              "showId": null
             }
-          ]
+          ],
+          "rankingNote": "Numbered, counting down from 10 to 1; stored here as No. 1 first."
         },
         {
           "id": "newyorktheater-jonathan-mandell",
@@ -341,7 +350,8 @@
               "title": "Touch",
               "showId": "touch-off-broadway-2026"
             }
-          ]
+          ],
+          "rankingNote": "Unnumbered list."
         }
       ]
     }

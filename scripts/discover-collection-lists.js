@@ -177,6 +177,7 @@ function mergeExtracted(collection, extracted, shows, today) {
       url: raw.url,
       publishedDate: /^\d{4}-\d{2}-\d{2}$/.test(raw.publishedDate || '') ? raw.publishedDate : null,
       ranked: raw.ranked === true,
+      rankingNote: raw.ranked === true ? 'Read automatically as numbered; check before trusting.' : 'Read automatically as unnumbered.',
       source: raw.source || 'auto-discovery',
       addedAt: today,
       autoAdded: true,
@@ -233,7 +234,7 @@ Rules:
 - One entry per critic. If a publication has two critics with separate lists, report two lists.
 - "entries": the show titles exactly as named, in the page's order. Leave out honorable mentions and "worst" picks.
 - "url": the link to the critic's original article if the page gives one, else the page URL.
-- "ranked": true only if the list is numbered.
+- "ranked": true only if the article prints a number or place for each pick. A list that says it is chronological, alphabetical or "in no particular order" is not ranked, even if the picks appear in a sequence. For a countdown (10 down to 1), set ranked true and give entries in order from No. 1.
 - "publishedDate": YYYY-MM-DD if stated, else null.
 - Report only what the page says. Do not add shows from memory.
 

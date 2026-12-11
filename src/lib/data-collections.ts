@@ -21,6 +21,8 @@ export interface CollectionList {
   url: string;
   publishedDate: string | null;
   ranked: boolean;
+  /** What the ranked flag rests on, e.g. "Numbered 1 to 10." */
+  rankingNote?: string;
   source?: string;
   addedAt?: string;
   /** Found and added by the daily discover-collection-lists job. */

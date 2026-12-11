@@ -24,9 +24,12 @@ test('normalizeTitle folds punctuation, accents and a leading The', () => {
   assert.equal(normalizeTitle('Joe Turner’s Come and Gone'), normalizeTitle("Joe Turner's Come & Gone"));
 });
 
-test('best-of-2026: Death of a Salesman leads the real data', () => {
+test('best-of-2026: points and list counts on the real data', () => {
   const t = tallyCollection(data.collections['best-of-2026'].lists);
-  assert.equal(t.rows[0].showId, 'death-of-a-salesman-2026');
+  const mostLists = Math.max(...t.rows.map(r => r.count));
+  assert.equal(t.rows.find(r => r.count === mostLists).showId, 'death-of-a-salesman-2026', 'Salesman is on the most lists');
+  // With the verified ranked flags, Moth Days (Holdren No. 1, McHenry No. 3) tops the points.
+  assert.match(t.rows[0].title, /Moth Days/);
 });
 
 test('every collection is well formed', () => {
@@ -39,6 +42,10 @@ test('every collection is well formed', () => {
       assert.ok(!ids.has(l.id), `duplicate list id ${l.id}`);
       ids.add(l.id);
       assert.ok(l.entries.length > 0, `${l.id} has entries`);
+      // Ranked flags were once backwards for 4 of 6 lists (NYT is chronological, Vulture/EW are numbered).
+      // Every list must say what the ranked flag rests on.
+      assert.equal(typeof l.ranked, 'boolean', `${l.id} ranked is a boolean`);
+      assert.ok(typeof l.rankingNote === 'string' && l.rankingNote.length > 5, `${l.id} needs a rankingNote saying why it is or is not ranked`);
     }
   }
 });
