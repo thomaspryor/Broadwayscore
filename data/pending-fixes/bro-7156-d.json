@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7156-d",
   "planId": "43afff40-0a5b-4a46-a8f1-dd73e62956bb",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-11T19:36:44.629Z",
   "submitter": {
     "name": null,
@@ -104,5 +104,54 @@
         "description": "shows.json: terror-is-the-order-of-the-day-off-broadway-2027.type"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-11T19:54:54.275Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for jimi-darkness-alcoholic-superhero-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for untold-stories-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for big-stuff-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for nuovo-orizzonte-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for lara-ricote-inkling-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for tom-cashman-npc-nearly-proficient-comedian-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for frankie-mcnair-huge-ass-mindset-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for home-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for terror-is-the-order-of-the-day-off-broadway-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
