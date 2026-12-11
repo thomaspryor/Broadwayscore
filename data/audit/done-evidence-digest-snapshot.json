@@ -1,7 +1,12 @@
 {
-  "generatedAt": "2026-12-11T04:49:52.295Z",
-  "bannerText": "205/231 Done(14d) verified on main · 8 FAILED · 0 vacuous · 12 stuck-but-done · 5 mis-armed, needs re-arming (BRO-9053, BRO-9005, BRO-7946, +2 more)",
+  "generatedAt": "2026-12-11T18:21:42.199Z",
+  "bannerText": "176/201 Done(14d) verified on main · 8 FAILED · 1 vacuous · 16 stuck-but-done · 7 mis-armed, needs re-arming (BRO-9059, BRO-9053, BRO-7946, +4 more)",
   "items": [
+    {
+      "title": "FAILED BRO-9094 — CV.wrongProduction audit: kris-hallett hit needs a code change (left over from BRO-9038..9042)",
+      "detail": "<checkout>/scripts/lib/list-show-dirs.js:46 throw e; ^ Error: ENOENT: no such file or directory, scandir '<checkout>/data/review-texts' at Object.readdirSync (node:fs:1590:26) at …",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9094/cvwrongproduction-audit-kris-hallett-hit-needs-a-code-change-left-over"
+    },
     {
       "title": "FAILED BRO-9055 — Orphan productions: research the 7 Broadway/Off-Broadway pending clusters",
       "detail": "FAIL: 1/1 cluster(s) not yet researched: ...",
@@ -9,18 +14,23 @@
     },
     {
       "title": "FAILED BRO-8987 — BSC Daily: Landing blocked: scripts-lib-tests red",
-      "detail": "[check-alert-condition-absent] FAIL: \"land:land/bro-8920\" still firing — open, last fired 2026-12-07T19:37:08.994Z (81.2h ago, within 168h)",
+      "detail": "[check-alert-condition-absent] FAIL: \"land:land/bro-8920\" still firing — open, last fired 2026-12-07T19:37:08.994Z (94.8h ago, within 168h)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8987/bsc-daily-landing-blocked-scripts-lib-tests-red"
     },
     {
-      "title": "FAILED BRO-8969 — P1: ~1 in 5 background jobs never land (31 stranded, 11 failed, 13 timed out; 137 never started for disk) and nothing resumes them",
-      "detail": "No dispatch ledger at /home/runner/work/Broadwayscore/Broadwayscore/data/audit/dispatch-ledger.jsonl — it is gitignored and per-machine, written only where dispatches actually lau…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8969/p1-1-in-5-background-jobs-never-land-31-stranded-11-failed-13-timed"
+      "title": "FAILED BRO-8710 — US local reviews: backfill missing publishDate (BRO-8455 item 9)",
+      "detail": "FAIL around-the-town-chicago: 604 scored local reviews, 4 missing publishDate, 0 invalid publishDate PASS talkinbroadway: 83 scored local reviews, 0 missing publishDate, 0 invalid…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8710/us-local-reviews-backfill-missing-publishdate-bro-8455-item-9"
     },
     {
       "title": "FAILED BRO-8706 — BSC Daily: Quality: expected critics missing",
-      "detail": "[check-health-row-absent] FAIL: \"Quality: expected critics missing\" still listed in the 2026-12-11T04:38:09.321Z health snapshot",
+      "detail": "[check-health-row-absent] FAIL: \"Quality: expected critics missing\" still listed in the 2026-12-11T18:13:37.599Z health snapshot",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8706/bsc-daily-quality-expected-critics-missing"
+    },
+    {
+      "title": "FAILED BRO-8524 — Clear the 6 remaining slow-market FAIL rows (dracula, grace-pervades, memoirs, fear-of-13, christmas-carol, purple-rain)",
+      "detail": "FAIL cinderella-lyric-hammersmith-off-west-end-2026: 20 live, 0 cited not live, 1 automated exclusion(s) to re-verif | gap audit generated 2026-12-11T17:58:20.269Z STALE the-lost-…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8524/clear-the-6-remaining-slow-market-fail-rows-dracula-grace-pervades"
     },
     {
       "title": "FAILED BRO-8465 — commercial-pending-moulin-rouge — recoupment claim needs review",
@@ -28,20 +38,10 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8465/commercial-pending-moulin-rouge-recoupment-claim-needs-review"
     },
     {
-      "title": "FAILED BRO-8415 — Australia: add the major productions now playing (Sydney, Melbourne, Brisbane)",
-      "detail": "PASS mrs-doubtfire-regional-2026: 9 scored reviews FAIL beetlejuice-regional-2026: scored reviews 0 < 5 FAIL the-lion-king-regional-2026: scored reviews 4 < 5",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8415/australia-add-the-major-productions-now-playing-sydney-melbourne"
-    },
-    {
       "title": "FAILED BRO-7207 — Same-critic outlet pairs: 51 show/critic pairs counted at two outlets",
-      "detail": "[check-alert-condition-absent] FAIL: \"syndicated-critic-pairs:unexplained\" still firing — open, last fired 2026-12-11T04:42:11.163Z (0.2h ago, within 168h)",
+      "detail": "[check-alert-condition-absent] FAIL: \"syndicated-critic-pairs:unexplained\" still firing — open, last fired 2026-12-11T18:16:44.756Z (0.1h ago, within 168h)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-7207/same-critic-outlet-pairs-51-showcritic-pairs-counted-at-two-outlets"
-    },
-    {
-      "title": "FAILED BRO-7156 — Type the last 6 untyped off-broadway venue stubs before previews",
-      "detail": "❌ ERROR: 1 off-broadway shows missing required fields (title/category/status, or a type once past the announced / upcomi | ❌ FAILED: 1 error(s), 9 warning(s) | === Market Expansio…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7156/type-the-last-6-untyped-off-broadway-venue-stubs-before-previews"
     }
   ],
-  "moreCount": 12
+  "moreCount": 17
 }
