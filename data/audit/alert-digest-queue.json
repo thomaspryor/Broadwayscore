@@ -608,7 +608,7 @@
   {
     "conditionKey": "land-preexisting:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its ra#fde783d6bd",
     "title": "Test red on main: plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure]",
-    "description": "tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9173-date-guard. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48715388930",
+    "description": "tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9177-textonly. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/48715294030",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -627,10 +627,10 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48715388930"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48715294030"
       }
     ],
-    "queuedAt": "2026-12-11T05:46:21.064Z"
+    "queuedAt": "2026-12-11T05:46:34.474Z"
   },
   {
     "conditionKey": "cron-health-failed:Rebuild Reviews",
