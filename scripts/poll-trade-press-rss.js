@@ -318,7 +318,7 @@ function writeMoneyFindings(findings, paths = {}) {
   const now = new Date().toISOString();
   for (const f of findings) {
     if (seen.has(`${f.show.slug}|${f.url}`)) continue;
-    ledger.entries.push({ slug: f.show.slug, url: f.url, host: f.host, topics: f.topics, fields: f.row.moneyClaims.map(c => c.field), sourceDate: f.row.sourceDate || (f.publishedAt || '').slice(0, 10) || null, detectedAt: now, onSiteAt: null });
+    ledger.entries.push({ slug: f.show.slug, url: f.url, host: f.host, topics: f.topics, fields: Object.fromEntries(f.row.moneyClaims.map(c => [c.field, c.value])), sourceDate: f.row.sourceDate || (f.publishedAt || '').slice(0, 10) || null, detectedAt: now, onSiteAt: null });
   }
   fs.writeFileSync(ledgerPath, JSON.stringify(ledger, null, 2) + '\n');
 }
