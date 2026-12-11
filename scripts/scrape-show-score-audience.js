@@ -24,7 +24,7 @@ process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
 const { findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill } = require('./lib/showscore-gap-detector');
 const { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
-const { buildNewestProductionIndex, newestSiblingOf } = require('./lib/show-score-newest-production');
+const { buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest } = require('./lib/show-score-newest-production');
 const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
 const { servesUkPageForUsShow, allowsUkShowScorePage, isUkPageForShow, pageRatingOf, storedRatingMatchesPage } = require('./lib/show-score-canonical');
 const { removeSourceWithTombstone } = require('./lib/reconcile-audience-buzz');
@@ -466,11 +466,16 @@ async function discoverShowScoreUrl(show) {
   let newestUrl = null;
   if (!isMostRecentProduction(show)) {
     newestUrl = getNewestProductionUrl(show);
-    if (!newestUrl) {
+    const newest = newestSiblingOf(show, newestProductionIndex);
+    if (!newestUrl && mayDiscoverBeforeNewest(show, newest)) {
+      // BRO-9224: the newest is Off-Broadway, so it can never own this Broadway page.
+      console.log(`  Older production — newest (${newest.id}) is Off-Broadway with no page yet; looking for own Broadway page`);
+    } else if (!newestUrl) {
       console.log(`  SKIP discovery: ${show.id} — newest production not yet discovered`);
       return null;
+    } else {
+      console.log(`  Older production — looking for own page (newest uses: ${newestUrl})`);
     }
-    console.log(`  Older production — looking for own page (newest uses: ${newestUrl})`);
   }
 
   // BRO-9165: Show Score's own search first. It finds retitled pages slug

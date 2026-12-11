@@ -65,4 +65,21 @@ function newestSiblingOf(show, index) {
   return newest;
 }
 
-module.exports = { titleBase, canOwnShowScorePage, buildNewestProductionIndex, newestSiblingOf };
+/**
+ * BRO-9224: may an older production look for its own Show Score page before
+ * the newest production has a cached one? Normally no: discovery needs the
+ * newest's URL so it can be sure it found a DIFFERENT page. But a Broadway
+ * production can only ever match a /broadway-shows/ page (search, slug guesses
+ * and isValidShowScorePage all refuse other sections), so a newer OFF-Broadway
+ * production cannot share its page. Matilda The Musical (Broadway 2013) was
+ * blocked forever by a 2026 Theatre Row run that has no cached page.
+ * Only that direction: an older Off-Broadway show's guesses are not fenced off
+ * from Broadway pages the same way, so it keeps waiting.
+ */
+function mayDiscoverBeforeNewest(show, newest) {
+  if (!show || !newest || newest.id === show.id) return false;
+  return show.category === 'broadway' && newest.category === 'off-broadway'
+    && isNycPageOwner(show) && isNycPageOwner(newest);
+}
+
+module.exports = { titleBase, canOwnShowScorePage, buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest };
