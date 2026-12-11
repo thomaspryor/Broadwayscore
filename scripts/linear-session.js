@@ -76,6 +76,7 @@ const USAGE = `Usage:
   report --status=paused|blocked|in-review that says the owner must decide is REFUSED (exit 6, nothing posted)
   unless the summary or the card carries a real "DECISION NEEDED:" block (BRO-6402).
 
+  report --status=paused|blocked on a Done or Canceled card is REFUSED (exit 11, nothing posted) unless --reopen=<why> is passed.
   report --status=paused|blocked that hands a step to "the next session/worker" without naming a block
   (owner decision, missing key or access, Mac-only hands, a RECHECK-AFTER wait on a named event,
   budget/spend) is flagged (BRO-6635): advisory now, PAUSE_GUARD_MODE=block refuses (exit 7).
@@ -111,7 +112,7 @@ const USAGE = `Usage:
 // Flags each command reads (BRO-8506), checked in main() before any call.
 const LINEAR_SESSION_FLAGS = {
   claim: ['issue', 'title', 'description', 'priority', 'project', 'new-anyway', 'verify-already-passes', 'worker-model', 'force'],
-  report: ['issue', 'status', 'summary', 'key-files', 'verification', 'force', 'since'],
+  report: ['issue', 'status', 'summary', 'key-files', 'verification', 'force', 'since', 'reopen'],
   ping: [],
 };
 
@@ -326,6 +327,15 @@ async function cmdReport(args, deps = {}) {
 
   const issue = await linear.getIssue(args.issue);
   if (!issue) throw new Error(`No Linear issue found for "${args.issue}"`);
+
+  // A paused/blocked report must not reopen a card another session already closed. Runs for machine
+  // callers too (dispatch-watchdog): they skip the exit and get a refusal result instead.
+  const closed = require('./lib/closed-card-report-guard').checkClosedCardReport({ status: args.status, issue, reopen: args.reopen });
+  if (closed.refuse) {
+    console.error(`\n❌ REFUSED (closed-card) — ${issue.identifier}: nothing was posted.\n\n${closed.reason}\n`);
+    if (deps.skipOwnerQuestionGuard) return { refused: 'closed-card', issue: issue.identifier };
+    process.exit(11);
+  }
 
   // BRO-3869: re-check the issue this call JUST fetched (no extra round
   // trip) against when this session last knew its state, BEFORE the outcome
