@@ -688,7 +688,7 @@ export default function MyShowsClient() {
           </section>
         )}
         <div className={`text-center max-w-sm mx-auto ${deviceSavedShows.length > 0 ? 'pt-8 pb-12' : 'py-12'}`}>
-          <div className="text-5xl mb-4">🎭</div>
+          <TicketBadge className="mb-4" />
           <h3 className="text-lg font-bold text-white mb-1">Track your Broadway journey</h3>
           <p className="text-sm text-gray-400 mb-6">Free account · sign in with one tap</p>
           <div className="text-left space-y-2.5 mb-7 mx-auto max-w-xs">
@@ -955,7 +955,7 @@ export default function MyShowsClient() {
             !isMockMode && (reviewsError || watchlistError) ? (
               <LoadError onRetry={() => { getAllReviews(); getWatchlist(true); }} />
             ) : <EmptyState
-              icon="🎭"
+              icon={<TicketBadge />}
               title="No shows here yet"
               description="Rate a show you’ve seen and it lands here."
               ctaLabel="Browse Shows"
@@ -2005,6 +2005,18 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
+/** Round ticket icon used in place of the theater masks emoji, which the owner has banned site-wide. */
+function TicketBadge({ className = '' }: { className?: string }) {
+  return (
+    <span className={`w-14 h-14 rounded-full bg-surface-overlay text-brand inline-flex items-center justify-center ${className}`} aria-hidden="true">
+      {/* Same ticket outline the site uses on the lottery/rush pages and the show page. */}
+      <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+      </svg>
+    </span>
+  );
+}
+
 function EmptyState({
   icon,
   title,
@@ -2012,7 +2024,7 @@ function EmptyState({
   ctaLabel,
   ctaHref,
 }: {
-  icon: string;
+  icon: ReactNode;
   title: string;
   description: string;
   ctaLabel: string;
