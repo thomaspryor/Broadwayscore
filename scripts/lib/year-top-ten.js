@@ -47,7 +47,6 @@ function rankBy(pool, key, limit) {
     .sort((a, b) => b[key] - a[key] || String(a.title).localeCompare(String(b.title)))
     .slice(0, limit)
     // Exact ties (same unrounded score) share a rank; title order only fixes the display order.
-    .map((s, i, arr) => ({ ...s, rank: i + 1 }))
     .map((s, i, arr) => {
       let j = i;
       while (j > 0 && arr[j - 1][key] === s[key]) j--;
@@ -94,4 +93,4 @@ const BEST_OF_RULES = {
   'off-broadway': { category: 'off-broadway', types: ['play', 'musical'], criticMinReviews: 10, audienceMinReviews: 100 },
 };
 
-module.exports = { bestOfCutoffIso, openedInYear, audienceWithoutReddit, selectYearBestLists, EXCLUDED_AUDIENCE_SOURCES, BEST_OF_RULES };
+module.exports = { rankBy, bestOfCutoffIso, openedInYear, audienceWithoutReddit, selectYearBestLists, EXCLUDED_AUDIENCE_SOURCES, BEST_OF_RULES };

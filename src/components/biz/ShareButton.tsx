@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Share button for the Profitability Scorecard pages (BRO-6149). Phones get the native
+ * Share button for the Profitability Scorecard and Best of pages (BRO-6149). Pass `label` when several sit on one page, so each has its own accessible name. Phones get the native
  * share sheet; desktop copies the link and says so on the button itself (no
  * ToastProvider needed, it is only mounted when user accounts are on). The
  * shared URL is always the public one (SITE_URL), never the demo origin.
@@ -12,7 +12,7 @@ import { SITE_URL } from '@/lib/site-url';
 
 type Status = 'idle' | 'copied' | 'failed';
 
-export default function ShareButton({ path, title, className = '' }: { path: string; title: string; className?: string }) {
+export default function ShareButton({ path, title, className = '', label }: { path: string; title: string; className?: string; label?: string }) {
   const [status, setStatus] = useState<Status>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const url = `${SITE_URL}${path}`;
@@ -30,7 +30,7 @@ export default function ShareButton({ path, title, className = '' }: { path: str
 
   return (
     <div className={`inline-flex flex-col items-start ${className}`}>
-      <button type="button" onClick={onClick} className="btn-secondary h-11 gap-2 whitespace-nowrap" data-testid="biz-share">
+      <button type="button" onClick={onClick} className="btn-secondary h-11 gap-2 whitespace-nowrap" data-testid="biz-share" aria-label={label}>
         {status === 'copied' ? (
           <svg className="w-4 h-4 text-status-open" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />

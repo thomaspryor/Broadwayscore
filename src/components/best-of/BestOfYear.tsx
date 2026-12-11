@@ -144,7 +144,7 @@ function ListSection({ id, heading, blurb, entries, mode, market }: { id: string
     <section id={id} className="mb-10 scroll-mt-20">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-1">
         <h2 className="text-2xl font-bold text-white">{heading}</h2>
-        <ShareButton path={listPath(market, mode)} title={listShareTitle(market, mode)} />
+        <ShareButton path={listPath(market, mode)} title={listShareTitle(market, mode)} label={`Share ${listShareTitle(market, mode)}`} />
       </div>
       <p className="text-sm text-gray-400 mb-4">{blurb}</p>
       <div className="space-y-3">
@@ -251,7 +251,7 @@ export function BestOfYear({ market, only }: { market: BestOfMarket; only?: Best
             {label} shows that opened January 1 to {AS_OF}
             {stillToOpen > 0 && <> ({stillToOpen} more {stillToOpen === 1 ? 'opens' : 'open'} before year end)</>}.
             Critics list: {criticMin}+ reviews. Audience list: {rules.audienceMinReviews}+ ratings, Reddit excluded. Overall: both.
-            Ties are broken by the exact score before rounding. Scores update as reviews come in.
+            Ties are broken by the exact score before rounding; shows with exactly equal scores share a rank. Scores update as reviews come in.
           </p>
           <p>
             <Link href="/methodology" className="text-brand underline underline-offset-2">How scores work</Link>

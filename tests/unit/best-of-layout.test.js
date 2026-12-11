@@ -41,3 +41,25 @@ test('every list heading carries the year and has a share button and its own rou
   }
   assert.ok(/best-of-2026\$\{market\}\/\$\{list\}/.test(sitemap), 'sitemap lists the per-list routes');
 });
+
+test('rankBy: exact ties share a rank, then the next rank skips (1,1,3)', () => {
+  const { rankBy } = require('../../scripts/lib/year-top-ten');
+  const pool = [
+    { id: 'c', title: 'C', s: 85 },
+    { id: 'b', title: 'B', s: 90 },
+    { id: 'a', title: 'A', s: 90 },
+    { id: 'd', title: 'D', s: 80.5 },
+  ];
+  const out = rankBy(pool, 's', 5);
+  assert.deepStrictEqual(out.map(r => [r.id, r.rank]), [['a', 1], ['b', 1], ['c', 3], ['d', 4]]);
+  // Unrounded scores that round alike are NOT ties.
+  const near = rankBy([{ id: 'x', title: 'X', s: 90.2 }, { id: 'y', title: 'Y', s: 89.6 }], 's', 5);
+  assert.deepStrictEqual(near.map(r => r.rank), [1, 2]);
+});
+
+test('OG card: per-list routes pass their mode, the hub passes none', () => {
+  const og = fs.readFileSync(path.join(__dirname, '../../src/components/best-of/bestOfOgImage.tsx'), 'utf8');
+  assert.match(og, /mode\?: BestOfMode/);
+  assert.doesNotMatch(og, /mode: BestOfMode = 'overall'/);
+  assert.match(og, /listMode === 'audiences' \? null : getScoreTier/);
+});

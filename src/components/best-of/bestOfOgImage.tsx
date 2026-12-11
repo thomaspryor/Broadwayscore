@@ -32,10 +32,11 @@ async function thumbDataUri(imagePath: string | null): Promise<string | null> {
 }
 
 /** mode picks which list the card shows; without it the card is the hub's Overall Top 5. */
-export async function renderBestOfOgImage(market: BestOfMarket, mode: BestOfMode = 'overall'): Promise<Response> {
+export async function renderBestOfOgImage(market: BestOfMarket, mode?: BestOfMode): Promise<Response> {
   const lists = getBestOfLists(market);
-  const overall = lists[mode];
-  const scoreOf = (e: (typeof overall)[number]) => Math.round((mode === 'critics' ? e.criticScore : mode === 'audiences' ? e.audienceScore : e.overallScore) as number);
+  const listMode: BestOfMode = mode ?? 'overall';
+  const overall = lists[listMode];
+  const scoreOf = (e: (typeof overall)[number]) => Math.round((listMode === 'critics' ? e.criticScore : listMode === 'audiences' ? e.audienceScore : e.overallScore) as number);
   const thumbs = await Promise.all(overall.map(e => thumbDataUri(e.thumbnail)));
   const fontOption = await interFontOption([600, 800]);
   const label = MARKETS[market].label;
@@ -47,17 +48,18 @@ export async function renderBestOfOgImage(market: BestOfMarket, mode: BestOfMode
             <div style={{ display: 'flex', fontSize: 30, fontWeight: 600, color: '#9ca3af' }}>{label}</div>
             <div style={{ display: 'flex', fontSize: 84, fontWeight: 800, lineHeight: 1.0, letterSpacing: '-0.03em', marginTop: 8 }}>Best of</div>
             <div style={{ display: 'flex', fontSize: 84, fontWeight: 800, lineHeight: 1.0, letterSpacing: '-0.03em', color: '#d4a84b' }}>2026</div>
-            <div style={{ display: 'flex', fontSize: 26, fontWeight: 600, color: '#d1d5db', marginTop: 24, lineHeight: 1.3 }}>{mode === 'overall' ? 'Critics, audiences and the overall Top 5' : MODES[mode].tagline}</div>
+            <div style={{ display: 'flex', fontSize: 26, fontWeight: 600, color: '#d1d5db', marginTop: 24, lineHeight: 1.3 }}>{mode ? MODES[mode].tagline : 'Critics, audiences and the overall Top 5'}</div>
           </div>
           <div style={{ display: 'flex', fontSize: 30, fontWeight: 800 }}>
             <span style={{ color: '#d4a84b' }}>Broadway</span><span>Scorecard</span>
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center' }}>
-          <div style={{ display: 'flex', fontSize: 20, fontWeight: 600, color: '#9ca3af', letterSpacing: '0.08em', marginBottom: 12 }}>{(mode === 'overall' ? MODES.overall.heading : listHeading(mode)).toUpperCase()}</div>
+          <div style={{ display: 'flex', fontSize: 20, fontWeight: 600, color: '#9ca3af', letterSpacing: '0.08em', marginBottom: 12 }}>{(mode ? listHeading(mode) : MODES.overall.heading).toUpperCase()}</div>
           {overall.map((e, i) => {
             const n = scoreOf(e);
-            const tier = getScoreTier(n, market);
+            // Critic tiers only color critic and overall numbers; audience scores render as grades on the site, so stay neutral.
+            const tier = listMode === 'audiences' ? null : getScoreTier(n, market);
             return (
               <div key={e.id} style={{ display: 'flex', alignItems: 'center', background: 'rgba(255,255,255,0.05)', borderRadius: 16, padding: '8px 16px', marginBottom: i < overall.length - 1 ? 10 : 0 }}>
                 <div style={{ display: 'flex', width: 36, fontSize: 30, fontWeight: 800, color: '#d4a84b' }}>{e.rank}</div>
