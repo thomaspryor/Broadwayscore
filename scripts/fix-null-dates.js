@@ -113,7 +113,7 @@ for (const show of shows) {
     let source = 'extracted-from-url';
 
     // Fallback: archive.org timestamp
-    if (!extractedDate && data.archiveOrgTimestamp) {
+    if (!extractedDate && data.archiveOrgTimestamp && require('./lib/archive-date-guard').archiveDateUsable(data)) {
       extractedDate = extractDateFromArchiveTimestamp(data.archiveOrgTimestamp);
       source = 'extracted-from-archive-timestamp';
     }
