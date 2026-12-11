@@ -7,4 +7,5 @@ assert(archiveCapturesReviewPage({ url: 'http://www.theasy.com/a.php', archiveOr
 assert(!archiveCapturesReviewPage({ url: review }), 'no archive url');
 assert(!archiveCapturesReviewPage({ url: 'http://www.theasy.com/a.php?id=5', archiveOrgUrl: 'http://web.archive.org/web/2017/http://www.theasy.com/a.php?id=9' }), 'different query id must be rejected');
 assert(archiveCapturesReviewPage({ url: 'https://x.com/r?utm_source=a', archiveOrgUrl: 'http://web.archive.org/web/2020/https:/x.com/r' }), 'tracking param and collapsed slash normalised');
+assert(archiveCapturesReviewPage({ url: 'https://x.com/r?utm_source=a&id=5&page=2', archiveOrgUrl: 'http://web.archive.org/web/2020/https://X.com:443/r?id=5&page=2' }), 'param after tracking param, host case, :443');
 console.log('archive-date-guard: ok');

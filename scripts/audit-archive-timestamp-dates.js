@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { archiveCapturesReviewPage } = require('./lib/archive-date-guard');
 const dirArg = process.argv.find(a => a.startsWith('--dir='));
-const base = dirArg ? dirArg.split('=')[1] : path.join(__dirname, '..', 'data', 'review-texts');
+const base = dirArg ? dirArg.slice('--dir='.length) : path.join(__dirname, '..', 'data', 'review-texts');
 const baselineFile = path.join(__dirname, 'archive-timestamp-date-baseline.json');
 const baseline = new Set(fs.existsSync(baselineFile) ? JSON.parse(fs.readFileSync(baselineFile, 'utf8')) : []);
 const bad = [];
@@ -19,7 +19,7 @@ if (fs.existsSync(base)) for (const d of fs.readdirSync(base)) {
   for (const f of fs.readdirSync(dp)) {
     if (!f.endsWith('.json')) continue;
     let j; try { j = JSON.parse(fs.readFileSync(path.join(dp, f), 'utf8')); } catch { continue; }
-    if (j.dateSource === 'extracted-from-archive-timestamp' && !archiveCapturesReviewPage(j)) bad.push(`${d}/${f}`);
+    if (j && j.dateSource === 'extracted-from-archive-timestamp' && !archiveCapturesReviewPage(j)) bad.push(`${d}/${f}`);
   }
 }
 const fresh = bad.filter(b => !baseline.has(b));
