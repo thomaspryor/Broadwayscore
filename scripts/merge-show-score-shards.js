@@ -60,7 +60,9 @@ function hasOwnShowScorePage(showId, urlStore) {
   if (!newest) return true;
   const myUrl = urlStore[showId];
   const newestUrl = urlStore[newest.id];
-  return myUrl && newestUrl && myUrl !== newestUrl;
+  // Same rule as processShow in scrape-show-score-audience.js: an older
+  // production with its own URL keeps it unless that URL is the newest's page.
+  return !!myUrl && (!newestUrl || myUrl !== newestUrl);
 }
 
 function main() {
