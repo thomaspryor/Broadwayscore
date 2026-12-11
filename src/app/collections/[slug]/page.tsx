@@ -183,7 +183,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             </div>
                             <div className="min-w-0">
                               {show ? (
-                                <Link href={`/show/${show.slug}`} className="text-[13px] sm:text-base font-bold leading-snug text-white hover:text-brand transition-colors line-clamp-2 break-words">{row.title}</Link>
+                                <Link href={`/show/${show.slug}`} className="flex items-center text-[13px] sm:text-base font-bold leading-snug text-white hover:text-brand transition-colors"><span className="line-clamp-2 break-words">{row.title}</span></Link>
                               ) : (
                                 <span className="text-[13px] sm:text-base font-bold leading-snug text-white line-clamp-2 break-words">{row.title}</span>
                               )}
