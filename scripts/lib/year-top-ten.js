@@ -18,7 +18,7 @@
  * lists with plays and musicals only and higher floors (BEST_OF_RULES), since
  * a 3-review floor let tiny-sample shows and Met Opera runs top the lists.
  */
-const { calculateCombinedScore } = require('./audience-weighting');
+const { calculateCombinedScore, isSourceActive } = require('./audience-weighting');
 
 const EXCLUDED_AUDIENCE_SOURCES = new Set(['reddit']);
 
@@ -35,7 +35,10 @@ function audienceWithoutReddit(sources, showInfo) {
     clean[key] = data;
   }
   const { score } = calculateCombinedScore(clean, showInfo || {});
-  for (const data of Object.values(clean)) if (typeof data.reviewCount === 'number') count += data.reviewCount;
+  // Count only sources the scorer actually used, so the minimum guards the score's real sample.
+  for (const [key, data] of Object.entries(clean)) {
+    if (isSourceActive(key, data, showInfo || {})) count += data.reviewCount;
+  }
   return { score: typeof score === 'number' ? score : null, count };
 }
 

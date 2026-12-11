@@ -7,12 +7,13 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getBroadwayShows, getOffBroadwayShows } from '@/lib/data-core';
-import { getAudienceBuzz, getAudienceGrade } from '@/lib/data-audience';
+import { getAudienceBuzz } from '@/lib/data-audience';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { getMarketMinReviews } from '@/lib/market-utils';
 import { ScoreBadge, getScoreTier } from '@/components/show-cards/ScoreBadge';
 import { FormatPill, ProductionPill } from '@/components/show-cards/ShowPills';
+import { AudienceGradeTile } from '@/components/show-cards/AudienceGradeTile';
 import { RankBadge, formatGoldListDate } from '@/components/gold-list/GoldListCards';
 import Breadcrumb from '@/components/Breadcrumb';
 import { generateBreadcrumbSchema, generateItemListSchema } from '@/lib/seo';
@@ -81,22 +82,8 @@ export function bestOfMetadata(market: BestOfMarket): Metadata {
 
 const labelClass = 'text-[9px] font-semibold uppercase tracking-wide text-gray-400';
 
-function AudienceTile({ score, small }: { score: number | null; small?: boolean }) {
-  const g = getAudienceGrade(score);
-  const isAplus = g.grade === 'A+';
-  return (
-    <div
-      className={`${small ? 'w-10 h-10 text-base' : 'w-11 h-11 text-lg'} rounded-lg flex items-center justify-center font-bold shadow-sm ${isAplus ? 'audience-top-grade' : ''}`}
-      style={isAplus ? undefined : { backgroundColor: g.color, color: g.textColor }}
-      title={g.tooltip}
-    >
-      {g.grade}
-    </div>
-  );
-}
-
 function ScoreColumn({ entry, mode, market }: { entry: Ranked; mode: 'critics' | 'audiences' | 'overall'; market: BestOfMarket }) {
-  const overallTier = mode === 'overall' && entry.overallScore != null ? getScoreTier(entry.overallScore, market) : null;
+  const overallTier = mode === 'overall' && entry.overallScore != null ? getScoreTier(Math.round(entry.overallScore), market) : null;
   return (
     <div className="flex flex-col items-center gap-1 flex-shrink-0">
       {mode === 'overall' && entry.overallScore != null && (
@@ -117,7 +104,7 @@ function ScoreColumn({ entry, mode, market }: { entry: Ranked; mode: 'critics' |
         {mode !== 'critics' && (
           <div className="flex flex-col items-center gap-1">
             <span className={labelClass}>Audience</span>
-            <AudienceTile score={entry.audienceScore} small={mode === 'overall'} />
+            <AudienceGradeTile score={entry.audienceScore} small={mode === 'overall'} />
           </div>
         )}
       </div>
@@ -182,7 +169,7 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
     overall.map(e => ({
       name: e.title,
       url: `${BASE_URL}/show/${e.slug}`,
-      image: e.thumbnail ? `${BASE_URL}${e.thumbnail}` : undefined,
+      image: e.thumbnail ? (e.thumbnail.startsWith('http') ? e.thumbnail : `${BASE_URL}${e.thumbnail}`) : undefined,
       venue: e.venue,
       startDate: e.openingDate || undefined,
       endDate: e.closingDate || undefined,
@@ -205,10 +192,10 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
           <p className="text-gray-300 leading-relaxed">
             The {label} plays and musicals that opened in {YEAR}, ranked three ways: what critics loved, what audiences loved,
             and an overall Top 5 that counts both equally.
-            {onAll.length > 0 && <> {onAll.map(o => o.title).join(' and ')} made all three lists.</>}
+            {onAll.length > 0 && <> {new Intl.ListFormat('en', { type: 'conjunction' }).format(onAll.map(o => o.title))} {onAll.length === 1 ? 'is the only show on' : 'made'} all three lists.</>}
           </p>
           <p className="text-xs text-fg-muted mt-2">
-            Scores as of {AS_OF}.{' '}
+            Includes shows that opened through {AS_OF}. Scores update as new reviews and ratings come in.{' '}
             {stillToOpen === 0
               ? <>No other {label} shows open before the end of the year.</>
               : <>{stillToOpen} more {label} {stillToOpen === 1 ? 'show opens' : 'shows open'} before the end of the year; we&apos;ll update these lists in January.</>}
@@ -228,7 +215,7 @@ export function BestOfYear({ market }: { market: BestOfMarket }) {
         <footer className="text-sm text-fg-muted border-t border-white/5 pt-6 space-y-2">
           <p>
             <strong className="text-gray-400">Who is eligible:</strong> {label} plays and musicals that opened between
-            January 1 and December 31, {YEAR} (the calendar year, not the Tony season). Revivals and new works both count.
+            January 1 and {AS_OF} (calendar {YEAR}, not the Tony season). Revivals and new works both count.
             The critics list needs at least {criticMin} scored reviews; the audience list needs at least {rules.audienceMinReviews} audience ratings; the overall list needs both.
           </p>
           <p>

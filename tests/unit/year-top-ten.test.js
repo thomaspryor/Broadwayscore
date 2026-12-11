@@ -63,3 +63,13 @@ test('off-Broadway rules: plays and musicals only, higher floors', () => {
   assert.deepStrictEqual(r.audiences.map(x => x.id), ['real']);
   assert.deepStrictEqual(r.overall.map(x => x.id), ['real']);
 });
+
+test('audienceWithoutReddit counts only sources that fed the score', () => {
+  const r = audienceWithoutReddit({
+    showScore: { score: 80, reviewCount: 10 },
+    mezzanine: { score: null, reviewCount: 200 },
+    madeUpSite: { score: 90, reviewCount: 500 },
+  }, { category: 'broadway', openingDate: '2026-03-01' });
+  assert.strictEqual(r.score, 80);
+  assert.strictEqual(r.count, 10);
+});
