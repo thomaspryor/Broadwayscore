@@ -368,9 +368,7 @@ if [ "$_CURRENT" = 1 ] && [ -n "$_SFA" ] && jq -e --arg g "$UI_FILES_GATED" '(.u
   _AFTER_ARG="--after=$_SFA"
 fi
 # <<< BRO-8156 scope reuse
-# BRO-9220: a yes that followed this session's screenshots of THIS diff counts although it predates the verdict (one ask per change).
-_SHOT_ARGS=(); [ "$_CURRENT" = 1 ] && [ "${VISUAL_ONE_ASK_DISABLED:-}" != 1 ] && _SHOT_ARGS=(--ui-files="$(printf '%s' "$UI_FILES_GATED" | paste -sd, -)" --cwd="$SESSION_ROOT")
-APPROVAL_RESULT=$(node "$SCAN" --query=approval-of "$VERDICT_HASH" --transcript="$transcript" "$_AFTER_ARG" ${_SHOT_ARGS[@]+"${_SHOT_ARGS[@]}"} 2>/dev/null)  # BRO-7295: yes must be newer than the verdict
+_SHOT_ARGS=(); [ "$_CURRENT" = 1 ] && [ "${VISUAL_ONE_ASK_DISABLED:-}" != 1 ] && _SHOT_ARGS=(--ui-files="$(printf '%s' "$UI_FILES_GATED" | paste -sd, -)" --cwd="$SESSION_ROOT"); APPROVAL_RESULT=$(node "$SCAN" --query=approval-of "$VERDICT_HASH" --transcript="$transcript" "$_AFTER_ARG" ${_SHOT_ARGS[@]+"${_SHOT_ARGS[@]}"} 2>/dev/null)  # BRO-7295: yes must be newer than the verdict; BRO-9220: a yes after this session's screenshots of THIS diff counts
 APPROVED=$(echo "$APPROVAL_RESULT" | jq -r '.approved // false' 2>/dev/null)
 
 if [ "$APPROVED" != "true" ]; then
