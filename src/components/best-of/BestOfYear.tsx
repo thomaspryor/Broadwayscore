@@ -87,7 +87,7 @@ export const bestOfCanonical = (market: BestOfMarket, mode?: BestOfMode) => `${B
 export function bestOfMetadata(market: BestOfMarket, mode?: BestOfMode): Metadata {
   const title = mode ? `${listShareTitle(market, mode)} | Broadway Scorecard` : titleFor(market);
   const description = mode
-    ? `${MODES[mode].tagline}: the top 5 ${MARKETS[market].label} shows that opened in ${YEAR}. ${MODES[mode].blurb}`
+    ? `${MODES[mode].tagline}: the top 5 shows that opened in ${YEAR} on ${MARKETS[market].label}. ${MODES[mode].blurb}`
     : descriptionFor(market);
   const url = bestOfCanonical(market, mode);
   return {
