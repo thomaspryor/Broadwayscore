@@ -151,8 +151,13 @@ const MAX_ENRICH = 40;
 async function enrichForOwnerMarkers(issues, graphql, { now = new Date(), idleAfterMs = IDLE_AFTER_MS } = {}) {
   const todo = (issues || []).filter((i) => isRealInReview(i)
     && idleMs(i, now) !== null && idleMs(i, now) >= idleAfterMs);
+  // Read cards whose classification is unknown first. Already-marked cards
+  // still need their question and chat, but cannot crowd technical cards out
+  // of the capped reads and make those cards appear to need the owner.
+  const unmarked = todo.filter((i) => !hasOwnerMarker(i));
+  const marked = todo.filter((i) => hasOwnerMarker(i));
   let n = 0;
-  for (const issue of todo) {
+  for (const issue of [...unmarked, ...marked]) {
     if (n++ >= MAX_ENRICH) { issue.ownerMarkerUnknown = true; continue; }
     try {
       const data = await graphql(OWNER_MARKER_QUERY, { id: issue.identifier });

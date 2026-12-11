@@ -391,6 +391,24 @@ test('RULE21: review rows carry the actual ask and its chat after enrichment', a
   assert.equal(row.identifier, 'BRO-9014');
 });
 
+test('enrichment reserves the capped reads for unmarked idle cards first', async () => {
+  const marked = Array.from({ length: 40 }, (_, i) => issue({
+    identifier: `BRO-M${i}`, labels: { nodes: [{ name: 'awaiting-owner' }] },
+  }));
+  const technical = Array.from({ length: 3 }, (_, i) => issue({ identifier: `BRO-T${i}` }));
+  const issues = [...marked, ...technical];
+  const reads = [];
+  await enrichForOwnerMarkers(issues, async (_q, { id }) => {
+    reads.push(id);
+    return { issue: { description: 'Technical work complete', comments: { nodes: [] } } };
+  }, { now: NOW });
+  assert.equal(reads.length, 40);
+  assert.deepEqual(reads.slice(0, 3), technical.map((i) => i.identifier));
+  assert.equal(countTechnicalInReview(issues, { now: NOW }), 3);
+  assert.ok(technical.every((i) => !i.ownerMarkerUnknown));
+  assert.equal(issues.length, 43);
+});
+
 test('RULE21: description, inline report and missing ask produce usable review rows', () => {
   const rows = buildInReviewRows([
     issue({ identifier: 'BRO-10', description: '## DECISION NEEDED\n\nApprove the launch?' }),
