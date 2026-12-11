@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: checks every real list entry in data/collections.json matches a show in data/shows.json (BRO-9163).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

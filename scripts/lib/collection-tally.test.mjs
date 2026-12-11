@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: checks the tally of the real data/collections.json, which the daily discovery job grows (BRO-9163).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -30,8 +31,9 @@ test('best-of-2026: points and list counts on the real data', () => {
   assert.equal(t.rows.find(r => r.count === mostLists).showId, 'death-of-a-salesman-2026', 'Salesman is on the most lists');
   // Data-independent: the top row has the most points, and points never rise down the table.
   for (let i = 1; i < t.rows.length; i++) assert.ok(t.rows[i - 1].points >= t.rows[i].points, t.rows[i].title);
-  // Moth Days (Holdren No. 1, McHenry No. 3, Shaw unranked) = 10 + 8 + 5.5.
-  assert.equal(t.rows.find(r => /Moth Days/.test(r.title)).points, 23.5);
+  // Moth Days (Holdren No. 1, McHenry No. 3, Shaw unranked) = 10 + 8 + 5.5 at least;
+  // existing lists are never rewritten, so new lists can only add points.
+  assert.ok(t.rows.find(r => /Moth Days/.test(r.title)).points >= 23.5);
 });
 
 test('every collection is well formed', () => {
