@@ -101,9 +101,10 @@ function buildTheatersFeed({ generatedAt = new Date().toISOString() } = {}) {
     if (!slug || !fs.existsSync(path.join(ROOT, 'public', 'images', 'theaters', `${slug}.jpg`))) return null;
     return versionedImagePath(`/images/theaters/${slug}.jpg`);
   };
+  const { collectionRow } = require('../src/lib/mobile-collections.ts');
   return buildTheatersMobile({
     generatedAt,
-    imagePath: versionedImagePath,
+    rowOf: (show, note, i) => collectionRow(show, note, versionedImagePath, i),
     theaterPhoto: photo,
     groups: [
       { group: 'broadway', theaters: getAllTheaters() },
@@ -118,7 +119,11 @@ function buildToursFeed({ generatedAt = new Date().toISOString(), today = new Da
   const { buildToursMobile } = require('../src/lib/mobile-places.ts');
   const { getTourCities } = require('../src/lib/data-tour-cities.ts');
   const { versionedImagePath } = require('./lib/versioned-image-path');
-  return buildToursMobile({ generatedAt, today, imagePath: versionedImagePath, cities: [...getTourCities(today).values()] });
+  const { collectionRow } = require('../src/lib/mobile-collections.ts');
+  return buildToursMobile({
+    generatedAt, today, cities: [...getTourCities(today).values()],
+    rowOf: (show, note, i) => collectionRow(show, note, versionedImagePath, i),
+  });
 }
 
 /**

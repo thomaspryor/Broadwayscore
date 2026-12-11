@@ -14,7 +14,13 @@
  */
 
 import { formatShowDate } from './date-utils';
-import { collectionRow, type CollectionRow, type RowShow } from './mobile-collections';
+import type { CollectionRow, RowShow } from './mobile-collections';
+
+/**
+ * Builds one row (the generator passes mobile-collections' collectionRow). Taken
+ * as input so this module imports no data loaders and its test stays on fixtures.
+ */
+export type PlaceRowOf = (show: RowShow, note: string | null, index: number) => CollectionRow;
 
 export const PLACES_MOBILE_VERSION = 1;
 
@@ -83,6 +89,7 @@ export interface TheaterLike {
 }
 
 const GROUP_PREFIX: Record<TheaterGroup, string> = { broadway: 'b', 'off-broadway': 'ob', 'west-end': 'we' };
+const GROUP_MARKET: Record<TheaterGroup, PlaceMarket> = { broadway: 'nyc', 'off-broadway': 'nyc', 'west-end': 'london' };
 const GROUP_PATH: Record<TheaterGroup, string> = { broadway: '/theater', 'off-broadway': '/off-broadway/theater', 'west-end': '/west-end/theater' };
 
 export const theaterKey = (group: TheaterGroup, slug: string): string => `${GROUP_PREFIX[group]}-${slug}`;
@@ -118,7 +125,7 @@ export function theaterRowOrder(shows: readonly RowShow[]): RowShow[] {
 export interface TheatersInput {
   generatedAt: string;
   groups: ReadonlyArray<{ group: TheaterGroup; theaters: readonly TheaterLike[] }>;
-  imagePath?: (p: string) => string;
+  rowOf: PlaceRowOf;
   /** Broadway exterior photos live at /images/theaters/<slug>.jpg; the loader says which exist. */
   theaterPhoto?: (group: TheaterGroup, t: TheaterLike) => string | null;
 }
@@ -127,12 +134,12 @@ export function buildTheatersMobile(input: TheatersInput): PlacesBuild {
   const files = new Map<string, PlaceFile>();
   const places: PlaceIndexEntry[] = [];
   for (const { group, theaters } of input.groups) {
-    const market: PlaceMarket = group === 'west-end' ? 'london' : 'nyc';
+    const market = GROUP_MARKET[group];
     for (const t of theaters) {
       const key = theaterKey(group, t.slug);
       if (files.has(key)) throw new Error(`duplicate theater key ${key}`);
       const ordered = theaterRowOrder(t.allShows);
-      const rows = ordered.map((s, i) => collectionRow(s, theaterRowNote(s), input.imagePath, i));
+      const rows = ordered.map((s, i) => input.rowOf(s, theaterRowNote(s), i));
       const now = ordered.find(s => s.status === 'open' || s.status === 'previews');
       const img = input.theaterPhoto ? input.theaterPhoto(group, t) : null;
       files.set(key, {
@@ -204,7 +211,7 @@ export interface ToursInput {
   cities: readonly TourCityLike[];
   /** YYYY-MM-DD: stops that ended before it are left out of the file (the web lists them as "recently played"). */
   today: string;
-  imagePath?: (p: string) => string;
+  rowOf: PlaceRowOf;
 }
 
 export function buildToursMobile(input: ToursInput): PlacesBuild {
@@ -215,7 +222,7 @@ export function buildToursMobile(input: ToursInput): PlacesBuild {
       .filter(s => !s.end || s.end >= input.today)
       .slice()
       .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
-    const rows = coming.map((s, i) => collectionRow(s.show, tourStopNote(s), input.imagePath, i));
+    const rows = coming.map((s, i) => input.rowOf(s.show, tourStopNote(s), i));
     files.set(c.slug, {
       v: PLACES_MOBILE_VERSION,
       generatedAt: input.generatedAt,

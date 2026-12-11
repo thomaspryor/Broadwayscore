@@ -8,9 +8,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   buildTheatersMobile, buildToursMobile, theaterRowNote, theaterRowOrder, stopDates, tourStopNote, theaterKey, theaterPath,
-  PLACES_MOBILE_VERSION, type TheaterLike,
+  PLACES_MOBILE_VERSION, type TheaterLike, type PlaceRowOf,
 } from '../../src/lib/mobile-places';
 import type { RowShow } from '../../src/lib/mobile-collections';
+
+// The real row builder (mobile-collections' collectionRow) reads site data, so
+// the builders take it as input; this stand-in keeps id, title and note.
+const rowOf: PlaceRowOf = (s, note) => [s.id, s.title, null, null, note];
 
 const show = (id: string, o: Partial<RowShow> = {}): RowShow => ({ id, title: id.toUpperCase(), status: 'closed', ...o } as RowShow);
 const GEN = '2026-12-11T00:00:00.000Z';
@@ -39,6 +43,7 @@ test('buildTheatersMobile: one file per house per group, header, index sorted A-
   const t = (name: string, slug: string, shows: RowShow[], extra: Partial<TheaterLike> = {}): TheaterLike => ({ name, slug, allShows: shows, ...extra });
   const b = buildTheatersMobile({
     generatedAt: GEN,
+    rowOf,
     theaterPhoto: (g, th) => (g === 'broadway' && th.images?.exterior ? `/images/theaters/${th.slug}.jpg` : null),
     groups: [
       { group: 'broadway', theaters: [t('Majestic Theatre', 'majestic-theatre', [show('phantom', { openingDate: '1988-01-26', closingDate: '2023-04-16' }), show('purple', { status: 'open' })], { address: '245 W 44th St', capacity: 1645, yearBuilt: 1927, images: { exterior: 'x', attribution: 'Wikimedia' } })] },
@@ -78,6 +83,7 @@ test('stopDates: one day, same month, across months, across years; no time-zone 
 test('buildToursMobile: past stops dropped, date order, busiest city first', () => {
   const b = buildToursMobile({
     generatedAt: GEN,
+    rowOf,
     today: '2026-12-11',
     cities: [
       { slug: 'boston-ma', city: 'Boston, MA', upcomingListed: 1, stops: [
