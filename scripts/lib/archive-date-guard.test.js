@@ -5,4 +5,6 @@ assert(!archiveCapturesReviewPage({ url: review, archiveOrgUrl: 'http://web.arch
 assert(archiveCapturesReviewPage({ url: review, archiveOrgUrl: 'http://web.archive.org/web/20260311003846/https://www.theatermania.com/news/review-x_1/' }), 'same-page capture accepted');
 assert(archiveCapturesReviewPage({ url: 'http://www.theasy.com/a.php', archiveOrgUrl: 'http://web.archive.org/web/2017/http://www.theasy.com:80/a.php' }), 'port/www normalised');
 assert(!archiveCapturesReviewPage({ url: review }), 'no archive url');
+assert(!archiveCapturesReviewPage({ url: 'http://www.theasy.com/a.php?id=5', archiveOrgUrl: 'http://web.archive.org/web/2017/http://www.theasy.com/a.php?id=9' }), 'different query id must be rejected');
+assert(archiveCapturesReviewPage({ url: 'https://x.com/r?utm_source=a', archiveOrgUrl: 'http://web.archive.org/web/2020/https:/x.com/r' }), 'tracking param and collapsed slash normalised');
 console.log('archive-date-guard: ok');

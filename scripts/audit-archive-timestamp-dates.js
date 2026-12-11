@@ -11,6 +11,7 @@ const base = dirArg ? dirArg.split('=')[1] : path.join(__dirname, '..', 'data', 
 const baselineFile = path.join(__dirname, 'archive-timestamp-date-baseline.json');
 const baseline = new Set(fs.existsSync(baselineFile) ? JSON.parse(fs.readFileSync(baselineFile, 'utf8')) : []);
 const bad = [];
+if (!fs.existsSync(base)) { console.log('WARN: review texts not present at ' + base + '; audit scanned nothing (run where core data exists)'); }
 if (fs.existsSync(base)) for (const d of fs.readdirSync(base)) {
   const dp = path.join(base, d);
   let st; try { st = fs.statSync(dp); } catch { continue; }

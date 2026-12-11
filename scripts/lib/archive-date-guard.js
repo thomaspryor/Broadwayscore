@@ -7,11 +7,14 @@
 function stripArchive(u) {
   return String(u || '')
     .replace(/^https?:\/\/web\.archive\.org\/web\/\d+\w*\//, '')
+    .replace(/^(https?):\/(?!\/)/, '$1://')
     .replace(/^https?:\/\/(www\.)?/, '')
     .replace(/:80(\/|$)/, '$1')
-    .replace(/[?#].*$/, '')
-    .replace(/\/+$/, '')
-    .toLowerCase();
+    .replace(/#.*$/, '')
+    // keep identity-bearing query params (?id=5 vs ?id=9 are different pages); drop tracking only
+    .replace(/([?&])(utm_[a-z]+|fbclid|gclid)=[^&]*/g, '$1')
+    .replace(/[?&]+$/, '')
+    .replace(/\/+$/, '');
 }
 
 function archiveCapturesReviewPage(data) {
