@@ -16,6 +16,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+require('./lib/cli-help').exitOnHelp(module);
 const {
   HEADER, DEFAULT_MAX_UPDATES, diffShows, assertSaneBaseline, parseSince, scrubSecrets,
 } = require('./lib/weekly-review-sheet');
