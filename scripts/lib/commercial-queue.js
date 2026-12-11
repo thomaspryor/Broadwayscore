@@ -133,6 +133,29 @@ function filterMonthAfterOpeningShows(shows, commercial, todayStr) {
 }
 
 /**
+ * Running Broadway shows not researched for 90+ days (BRO-9171 quarterly trigger), oldest first, capped so one
+ * day never queues the whole board. Never-researched shows rank first. Recouped and nonprofit shows are skipped:
+ * nothing money-side is left to find for them.
+ */
+function filterQuarterlyRunningShows(shows, commercial, todayStr, { maxAgeDays = 90, cap = 10 } = {}) {
+  const commShows = (commercial && commercial.shows) || {};
+  const day = 86400000;
+  const today = Date.parse(todayStr);
+  return shows
+    .filter((s) => s && isCommercialScope(s) && s.status === 'open')
+    .map((s) => {
+      const slug = s.slug || s.id;
+      const entry = commShows[slug] || commShows[s.id];
+      const last = entry && Date.parse(entry.lastResearchedAt || '');
+      return { slug, entry, age: last ? (today - last) / day : Infinity };
+    })
+    .filter((r) => r.age >= maxAgeDays && !(r.entry && (r.entry.recouped === true || r.entry.nonprofitOrg)))
+    .sort((a, b) => b.age - a.age)
+    .slice(0, cap)
+    .map((r) => r.slug);
+}
+
+/**
  * Broadway shows that closed within the last week and are still TBD or
  * uncovered in commercial.json.
  * @param {object[]} shows
@@ -304,6 +327,7 @@ function staleClosuresNeedingResearch(shows, commShows, nowMs = Date.now()) {
 module.exports = {
   filterFirstPreviewShows,
   filterMonthAfterOpeningShows,
+  filterQuarterlyRunningShows,
   COMMERCIAL_RESEARCH_FLOOR,
   staleClosuresNeedingResearch,
   weeksRun,

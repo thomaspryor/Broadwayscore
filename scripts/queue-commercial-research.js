@@ -22,6 +22,7 @@ const {
   filterPreOpeningShows,
   filterFirstPreviewShows,
   filterMonthAfterOpeningShows,
+  filterQuarterlyRunningShows,
   filterClosingTbdShows,
   addToQueue,
 } = require('./lib/commercial-queue');
@@ -93,6 +94,12 @@ function main() {
     trigger = 'month-after-opening';
     if (slugs.length === 0) { console.log('No shows one month past opening'); return 0; }
     console.log(`Queued ${slugs.length} month-after-opening shows: ${slugs.join(', ')}`);
+  } else if (flags['quarterly'] !== undefined) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    slugs = filterQuarterlyRunningShows(shows, commercial, todayStr);
+    trigger = 'quarterly';
+    if (slugs.length === 0) { console.log('No running shows due a quarterly money check'); return 0; }
+    console.log(`Queued ${slugs.length} quarterly shows: ${slugs.join(', ')}`);
   } else if (flags['closing'] !== undefined) {
     const weekAgo = new Date();
     weekAgo.setUTCDate(weekAgo.getUTCDate() - 7);
@@ -107,7 +114,7 @@ function main() {
     }
     console.log(`Queued ${slugs.length} closing TBD shows: ${slugs.join(', ')}`);
   } else {
-    console.error('Usage: --new-slugs=a,b,c | --pre-opening | --first-preview | --month-after-opening | --closing [--dry-run]');
+    console.error('Usage: --new-slugs=a,b,c | --pre-opening | --first-preview | --month-after-opening | --quarterly | --closing [--dry-run]');
     return 2;
   }
 
