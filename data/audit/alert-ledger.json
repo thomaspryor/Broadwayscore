@@ -46494,26 +46494,23 @@
       "resolvedAt": "2026-11-19T13:02:34.319Z"
     },
     "workflow-alert:bundle-size-red-on-main": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Bundle Size Check is red on main",
       "firstSeen": "2026-11-19T11:59:56.789Z",
-      "incidentOpenedAt": "2026-12-10T06:36:14.991Z",
-      "lastSeen": "2026-12-10T07:40:31.404Z",
-      "lastNotifiedAt": "2026-12-10T06:36:14.991Z",
+      "incidentOpenedAt": "2026-12-11T08:04:49.765Z",
+      "lastSeen": "2026-12-11T08:04:49.765Z",
+      "lastNotifiedAt": "2026-12-11T08:04:49.765Z",
       "lastSurfacedAt": null,
-      "notifyCount": 8,
+      "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-9120",
       "dispatch": {
-        "requestedAt": "2026-12-10T06:36:14.991Z",
+        "requestedAt": "2026-12-11T08:04:49.765Z",
         "mode": "dispatch-at-filing",
-        "runId": "48487956920",
-        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48487956920"
-      },
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-10T10:55:27.170Z",
-      "resolveReason": "clear in latest run"
+        "runId": "48740579088",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48740579088"
+      }
     },
     "opening-night-remediation-exhausted-empty-cast:the-snowman-off-west-end-2026": {
       "status": "resolved",
