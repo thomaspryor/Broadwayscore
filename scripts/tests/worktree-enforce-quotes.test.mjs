@@ -4,20 +4,21 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
-import { mkdtempSync, mkdirSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, copyFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HOOK = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '.claude', 'hooks', 'worktree-enforce.sh');
-const repo = mkdtempSync(join(tmpdir(), 'wt-enforce-'));
+// realpath: macOS tmpdir is a symlink, and the hook compares against git's physical toplevel.
+const repo = realpathSync(mkdtempSync(join(tmpdir(), 'wt-enforce-')));
 execFileSync('git', ['init', '-q', repo]);
 mkdirSync(join(repo, 'scripts'));
 // The hook only enforces in a repo that carries it (BRO-9156 retro): give the temp repo the marker.
 mkdirSync(join(repo, '.claude', 'hooks'), { recursive: true });
 copyFileSync(HOOK, join(repo, '.claude', 'hooks', 'worktree-enforce.sh'));
 // A second repo without the hook (like BroadwayScorecard-app, which works on main).
-const other = mkdtempSync(join(tmpdir(), 'wt-other-'));
+const other = realpathSync(mkdtempSync(join(tmpdir(), 'wt-other-')));
 execFileSync('git', ['init', '-q', other]);
 mkdirSync(join(other, 'scripts'));
 // A linked worktree, for the "cd <worktree> && <write>" cases (relative target after a cd).

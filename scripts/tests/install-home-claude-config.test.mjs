@@ -108,14 +108,16 @@ test('tool hooks skip work in another repo (the app keeps its main-only workflow
   const { target, other } = makeTarget('t-scope');
   assert.equal(run(['--target', target]).status, 0);
   const s = JSON.parse(fs.readFileSync(path.join(target, '.claude', 'settings.json'), 'utf8'));
-  // BRO-9156: the hook itself now skips a repo that does not carry it (project-settings path);
-  // the runner skips it too (home path). Both layers are checked.
+  // Give the other repo a copy of the hook so the hook alone WOULD block there (BRO-9156 skips a
+  // repo without it): the runner's own repo scoping is then the only thing that can skip it.
+  fs.mkdirSync(path.join(other, '.claude', 'hooks'), { recursive: true });
+  fs.copyFileSync(path.join(REPO_ROOT, '.claude', 'hooks', 'worktree-enforce.sh'), path.join(other, '.claude', 'hooks', 'worktree-enforce.sh'));
   const direct = spawnSyncStdinFile('bash', [path.join(REPO_ROOT, '.claude', 'hooks', 'worktree-enforce.sh')], {
     cwd: other, encoding: 'utf8',
     input: JSON.stringify({ tool_name: 'Write', tool_input: { file_path: path.join(other, 'scripts', 'x.js') } }),
     env: { ...process.env, HOME: fakeHome },
   });
-  assert.equal(direct.status, 0, `the hook itself skips another repo; stderr: ${direct.stderr}`);
+  assert.equal(direct.status, 2, 'control: the hook itself would block this edit');
   const viaRunner = runGenerated(s, 'PreToolUse', 'worktree-enforce.sh',
     { tool_name: 'Write', tool_input: { file_path: path.join(other, 'scripts', 'x.js') } }, target);
   assert.equal(viaRunner.status, 0, `skipped for another repo; stderr: ${viaRunner.stderr}`);
