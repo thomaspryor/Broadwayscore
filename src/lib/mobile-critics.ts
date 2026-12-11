@@ -218,6 +218,22 @@ export function buildMobileOutletIndex(outlets: Readonly<Record<string, MobileOu
   return { v: OUTLET_INDEX_SCHEMA_VERSION, total: rows.reduce((s, r) => s + r[3], 0), o: rows };
 }
 
+/** Critics index row (BRO-9116 Round 2): [slug, name, primary outlet, reviews, average]. */
+export type MobileCriticIndexRow = [string, string, string | null, number, number | null];
+export interface MobileCriticIndex { v: number; total: number; c: MobileCriticIndexRow[] }
+export const CRITIC_INDEX_SCHEMA_VERSION = 1;
+/** Critics with fewer reviews stay off the index (their reviews still link their page). */
+export const CRITIC_INDEX_MIN_REVIEWS = 3;
+
+/** The app's critics index: the /critics page's list, most reviews first, name breaks ties. */
+export function buildMobileCriticIndex(critics: ReadonlyArray<{ slug: string; name: string; primaryOutlet?: string | null; reviewCount: number; avgScore?: number | null }>): MobileCriticIndex {
+  const rows = critics
+    .filter(c => c.reviewCount >= CRITIC_INDEX_MIN_REVIEWS)
+    .map(c => [c.slug, c.name, c.primaryOutlet || null, c.reviewCount, c.avgScore == null ? null : Math.round(c.avgScore)] as MobileCriticIndexRow)
+    .sort((a, b) => (b[3] - a[3]) || a[1].localeCompare(b[1]));
+  return { v: CRITIC_INDEX_SCHEMA_VERSION, total: rows.length, c: rows };
+}
+
 export interface MobileCriticFeeds {
   /** bucket → { "v":1, "critics": { slug: MobileCritic } } */
   criticShards: Record<string, { v: number; critics: Record<string, MobileCritic> }>;

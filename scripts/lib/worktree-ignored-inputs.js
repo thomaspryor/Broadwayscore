@@ -95,6 +95,7 @@ const PREBUILD_OUTPUTS = {
   'public/data/biz/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 2
   'public/data/people-index/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 2
   'public/data/awards/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 2
+  'public/data/critics-index/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 2
   'public/data/stats-shows.json': 'scripts/generate-stats-shows.js',
   // Overwritten whole from the TRACKED data/show-schedules*.json; nothing else writes them.
   'public/data/show-schedules.json': 'scripts/generate-show-schedules-mobile.js',

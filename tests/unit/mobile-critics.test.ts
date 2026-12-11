@@ -11,6 +11,7 @@ import {
   buildMobileCritic, buildMobileOutlet, buildMobileCriticFeeds, rowDate, rowScore, newestFirst, meanScore,
   isAppOutletId, showIdsBySlug, OUTLET_ROW_CAP, CRITIC_OUTLETS_MAX,
   buildMobileOutletIndex, OUTLET_INDEX_ID, OUTLET_INDEX_SCHEMA_VERSION,
+  buildMobileCriticIndex, CRITIC_INDEX_MIN_REVIEWS,
 } from '../../src/lib/mobile-critics';
 import { mobileBucket } from '../../src/lib/mobile-bucket';
 import { computeStats } from '../../src/lib/profile-stats';
@@ -317,4 +318,12 @@ test('buildMobileCriticFeeds: an outlet slugged "index" gets no file, so it cann
   const feeds = buildMobileCriticFeeds([], [{ slug: OUTLET_INDEX_ID, name: 'Index', tier: 3, reviews: [], reviewCount: 0 } as unknown as OutletProfile], new Map());
   assert.equal(feeds.outlets[OUTLET_INDEX_ID], undefined);
   assert.deepEqual(feeds.skippedOutlets, [OUTLET_INDEX_ID]);
+});
+
+test('buildMobileCriticIndex: drops thin critics, most reviews first, name breaks ties, average rounded (BRO-9116 Round 2)', () => {
+  const c = (slug: string, reviewCount: number, avgScore: number | null = 70.4, primaryOutlet = 'Outlet') => ({ slug, name: slug.toUpperCase(), primaryOutlet, reviewCount, avgScore });
+  const idx = buildMobileCriticIndex([c('b', 10), c('a', 10, null, ''), c('thin', CRITIC_INDEX_MIN_REVIEWS - 1), c('z', 50, 81.6)]);
+  assert.equal(idx.v, 1);
+  assert.equal(idx.total, 3);
+  assert.deepEqual(idx.c, [['z', 'Z', 'Outlet', 50, 82], ['a', 'A', null, 10, null], ['b', 'B', 'Outlet', 10, 70]]);
 });

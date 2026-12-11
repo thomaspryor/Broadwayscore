@@ -189,6 +189,13 @@ function buildAwardsFeed({ generatedAt = new Date().toISOString() } = {}) {
   return { index, files: new Map() };
 }
 
+/** Critics index (BRO-9116 Round 2): the /critics page's list. One file, index.json. Exported for tests. */
+function buildCriticsIndexFeed() {
+  const { buildMobileCriticIndex } = require('../src/lib/mobile-critics.ts');
+  const { getAllCritics } = require('../src/lib/data-reviews.ts');
+  return { index: buildMobileCriticIndex(getAllCritics()), files: new Map() };
+}
+
 /**
  * Replaces <dir> with index.json plus one <key>.json per file; returns the largest file's sizes.
  * Writes a staging directory first and swaps it in only when every file is written, so a
@@ -246,7 +253,7 @@ function main() {
         console.log(`[mobile-collections] ${name}: ${counts}; ${raw} B raw, ${gzip} B gzip -9`);
       }
     }),
-    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed], ['people-index', buildPeopleIndexFeed], ['awards', buildAwardsFeed]].map(([dir, build]) => runGroup(dir, () => {
+    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed], ['people-index', buildPeopleIndexFeed], ['awards', buildAwardsFeed], ['critics-index', buildCriticsIndexFeed]].map(([dir, build]) => runGroup(dir, () => {
       const r = writeFeedDir(path.join(OUT_DIR, dir), build());
       console.log(`[mobile-collections] ${dir}/: index + ${r.count} files; index ${r.index.raw} B raw, ${r.index.gzip} B gzip; `
         + `largest ${r.largest.name} ${r.largest.raw} B raw, ${r.largest.gzip} B gzip -9`);
@@ -255,7 +262,7 @@ function main() {
   if (ok.includes(false)) process.exit(1);
 }
 
-module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, buildPeopleIndexFeed, buildAwardsFeed, writeFeedDir, sizes };
+module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, buildPeopleIndexFeed, buildAwardsFeed, buildCriticsIndexFeed, writeFeedDir, sizes };
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {

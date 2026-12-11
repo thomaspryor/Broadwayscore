@@ -84,6 +84,7 @@ function collectMobileScreens(dataDir) {
     { screen: 'audience-buzz', files: [file(path.join(dataDir, 'audience-buzz-mobile.json'))] },
     { screen: 'biz', files: [file(path.join(dataDir, 'biz', 'index.json'))] }, // BRO-9116 Round 2
     { screen: 'awards', files: [file(path.join(dataDir, 'awards', 'index.json'))] }, // BRO-9116 Round 2
+    { screen: 'critics-index', files: [file(path.join(dataDir, 'critics-index', 'index.json'))] }, // BRO-9116 Round 2
   ];
   const feeds = [
     { dir: 'browse', key: 'lists', id: 'slug', screen: 'collection' },
