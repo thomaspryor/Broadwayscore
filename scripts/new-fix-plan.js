@@ -28,7 +28,7 @@ const { MAX_PLAN_ACTIONS } = require('./lib/pending-fix-limits');
 const { preflight, pickReviewTextsTree, pickCoreDataDir } = require('./lib/preflight-review-fix-plan');
 const { isReviewTextsCheckout } = require('./lib/review-texts-dir');
 const { refreshDataClone } = require('./lib/data-clone-refresh');
-const { reviewCloneVerdict } = require('./lib/review-clone-refresh-policy');
+const { reviewCloneVerdict, touchesCoreData } = require('./lib/review-clone-refresh-policy');
 
 const ROOT = path.join(__dirname, '..');
 const PLAN_DIR = path.join(ROOT, 'data', 'pending-fixes');
@@ -250,7 +250,8 @@ function main(argv) {
   // wrote null for posters that had landed an hour earlier. Bring it current
   // first; a dirty or diverged clone is refused rather than read.
   const ownData = path.join(ROOT, 'data');
-  if (path.resolve(coreDataDir) !== path.resolve(ownData) && fs.existsSync(path.join(coreDataDir, '.git'))) {
+  // BRO-8595: only a plan that touches core data depends on that clone (touchesCoreData).
+  if (touchesCoreData(raw) && path.resolve(coreDataDir) !== path.resolve(ownData) && fs.existsSync(path.join(coreDataDir, '.git'))) {
     const fresh = refreshDataClone(ROOT, { dataRepo: coreDataDir, memoize: false });
     if (fresh.status === 'unsafe') { console.error(`REFUSED core data clone ${coreDataDir} is behind origin and cannot be fast-forwarded: ${fresh.detail}`); return 1; }
     if (fresh.status === 'unknown') console.error(`warning: could not check ${coreDataDir} against origin (${fresh.detail}); oldValues may be stale`);

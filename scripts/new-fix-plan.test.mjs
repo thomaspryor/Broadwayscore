@@ -193,3 +193,12 @@ test('reviewCloneVerdict: unknown distrusts null, unsafe refuses only plans that
   assert.deepEqual(reviewCloneVerdict({ status: 'unsafe', actions: dataOnly, force: false }), { refuse: false, unverified: false });
   for (const status of ['current', 'fast-forwarded', 'skipped']) assert.deepEqual(reviewCloneVerdict({ status, actions: reads, force: false }), { refuse: false, unverified: false });
 });
+
+// BRO-8595: a review-texts-only plan must not depend on the core data clone (a dirty shows.json there refused it).
+test('touchesCoreData: review-only plans skip the core clone check, any other action needs it', () => {
+  const { touchesCoreData } = require('./lib/review-clone-refresh-policy.js');
+  assert.equal(touchesCoreData([{ type: 'review-field-edit', file: 'a/x.json', field: 'duplicateOf', newValue: 'y.json' }, { type: 'review-file-op', operation: 'delete', sourcePath: 'a/z.json' }]), false);
+  assert.equal(touchesCoreData([{ type: 'review-field-edit', file: 'a/x.json', field: 'duplicateOf', newValue: 'y.json' }, { type: 'data-edit', file: 'shows.json', showId: 'a', field: 'venue', newValue: 'V' }]), true);
+  for (const type of ['add-commercial-entry', 'retire-show', 'drop-orphan-key', 'retitle-show', 'add-show', 'ingest-html-handoff']) assert.equal(touchesCoreData([{ type }]), true, type);
+  assert.equal(touchesCoreData([]), false);
+});

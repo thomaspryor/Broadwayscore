@@ -15,4 +15,7 @@ function reviewCloneVerdict({ status, actions, force }) {
   if (status === 'unknown') return { refuse: false, unverified: readsOldValue(actions) && !force };
   return { refuse: false, unverified: false };
 }
-module.exports = { reviewCloneVerdict, touchesReviews, readsOldValue };
+// BRO-8595: the mirror case. A review-texts-only plan never reads core data (shows.json etc.), so another
+// session's uncommitted shows.json edit in the core clone must not refuse it. Any other action type may.
+const touchesCoreData = (actions) => (actions || []).some((x) => x && x.type !== 'review-field-edit' && x.type !== 'review-file-op');
+module.exports = { reviewCloneVerdict, touchesReviews, readsOldValue, touchesCoreData };
