@@ -27,7 +27,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const fold = s => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
 
 /** Lowercase letters and digits only; a number becomes its spoken words ("87" -> "eightyseven"). */
-const key = t => { const s = String(t).toLowerCase().replace(/[’']/g, ''); const d = s.replace(/[^a-z0-9]/g, ''); return /^\d{1,2}$/.test(d) ? W(+d).replace(/[^a-z]/g, '') : d; };
+const key = t => { const s = String(t).toLowerCase().replace(/[’']/g, ''); const d = s.replace(/[^a-z0-9]/g, ''); return /^\d{1,3}$/.test(d) && +d <= 100 ? W(+d).replace(/[^a-z]/g, '') : d; };
 
 /**
  * Times for each word of the script, from the transcription of the voice. The script keeps its own spelling and
@@ -79,12 +79,15 @@ function chunksOf(words) {
  * question card lands with the question. Pure.
  */
 function timeline({ words, score, question, nQuotes, hasAud, gold }) {
-  const sk = key(W(score)), k = words.findIndex(w => key(w.w) === sk);
+  // the spoken score can span tokens ("one hundred"): match one to three words joined
+  const sk = key(W(score));
+  let k = -1, kn = 1;
+  for (let i = 0; i < words.length && k < 0; i++) for (let n = 1; n <= 3; n++) if (words.slice(i, i + n).map(w => key(w.w)).join('') === sk) { k = i; kn = n; break; }
   if (k < 0) throw new Error(`the voice never says the score (${W(score)})`);
   const qn = String(question).trim().split(/\s+/).length, kq = words.length - qn;
-  if (kq <= k) throw new Error('cannot find the closing question in the voice');
+  if (kq < k + kn) throw new Error('cannot find the closing question in the voice');
   const land = words[k].a, qT = words[kq].a, dur = words[words.length - 1].b + TAIL;
-  const cnt = Math.min(1.1, Math.max(0.7, land - 0.05)), s2 = cnt + 1.6;
+  const cnt = Math.min(3, Math.max(0.7, land - 0.05)), s2 = cnt + 1.6; // lands as the score is said, after a long title too
   const audT = hasAud ? +(s2 + (qT - s2) * 0.66).toFixed(2) : qT;
   const n = Math.max(1, nQuotes), gap = (audT - s2 - 1.0) / n, qs = Array.from({ length: nQuotes }, (_, i) => +(s2 + 0.5 + i * gap).toFixed(2));
   const ev = [];
@@ -210,6 +213,7 @@ function placement(channel) {
 }
 
 async function render(outDir, name, channel) {
+  outDir = path.resolve(outDir);
   const planFile = path.join(outDir, name + '.plan.json'), plan = JSON.parse(fs.readFileSync(planFile, 'utf8'));
   if (plan.style !== 'hook') throw new Error(`${planFile} is not a hook plan`);
   if (!plan.review || !plan.review.pass || plan.review.of !== reviewHash(plan)) throw new Error(`${name}: copy has not passed the two-model review`);
@@ -228,26 +232,32 @@ async function render(outDir, name, channel) {
     '-map', '[a]', '-t', T.dur.toFixed(2), '-c:a', 'aac', '-b:a', '160k', mix]);
   const { chromium } = require('playwright');
   const exe = process.env.RENDER_CHROMIUM || undefined; // same switch as render.js
+  let ff = null;
   const br = await chromium.launch(exe ? { executablePath: exe } : {});
   try {
     const pg = await br.newPage({ viewport: { width: SZ.STAGE_W, height: SZ.STAGE_H }, deviceScaleFactor: SZ.OUT_W / SZ.STAGE_W });
     await pg.goto('file://' + html); await pg.waitForTimeout(400);
     const mp4 = path.join(outDir, `hook-${channel}.mp4`), nF = Math.ceil(T.dur * FPS);
-    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', mix,
+    ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', mix,
       '-map', '0:v', '-map', '1:a', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '22', '-preset', 'veryfast', '-c:a', 'copy', '-t', T.dur.toFixed(2), '-movflags', '+faststart', mp4], { stdio: ['pipe', 'inherit', 'inherit'] });
-    const done = new Promise((res, rej) => { ff.on('close', c => (c ? rej(new Error('ffmpeg exited ' + c)) : res())); ff.on('error', rej); });
+    let ffDead = null;
+    const done = new Promise((res, rej) => { ff.on('close', c => { ffDead = c ? new Error('ffmpeg exited ' + c) : null; return c ? rej(ffDead) : res(); }); ff.on('error', e => { ffDead = e; rej(e); }); });
+    done.catch(() => {}); // awaited below; an early exit is reported from the frame loop
+    ff.stdin.on('error', e => { ffDead = ffDead || e; });
     const stills = { [Math.round((T.land + 0.9) * FPS)]: 'hook', [Math.round(((T.qs[T.qs.length - 1] || T.s2) + 0.6) * FPS)]: 'quotes', [Math.round((T.audT + 1.6) * FPS)]: 'audience', [nF - 8]: 'end' };
     for (let i = 0; i < nF; i++) {
       await pg.evaluate(t => window.update(t), i / FPS);
       const buf = await pg.screenshot({ type: 'jpeg', quality: 90 });
-      if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+      if (ffDead) throw new Error(`ffmpeg stopped at frame ${i}: ${ffDead.message}`);
+      if (!ff.stdin.write(buf)) await new Promise(r => { ff.stdin.once('drain', r); ff.once('close', r); });
       if (stills[i]) fs.writeFileSync(path.join(work, `${stills[i]}.jpg`), buf);
     }
     ff.stdin.end(); await done;
+    if (ffDead) throw ffDead;
     // the frame a thumbnail should use: the score has landed and the chip is in
     fs.writeFileSync(path.join(outDir, `hook-${channel}.json`), JSON.stringify({ thumbnailOffsetMs: Math.round((T.land + 0.9) * 1000), seconds: +T.dur.toFixed(2), timeline: T }, null, 1));
     return { mp4, seconds: T.dur };
-  } finally { await br.close(); }
+  } finally { if (ff && ff.exitCode === null && ff.signalCode === null) ff.kill('SIGKILL'); await br.close(); }
 }
 
 module.exports = { alignWords, chunksOf, timeline, quoteShown, placement, sceneData, render, SFX_GAIN, BED_GAIN };

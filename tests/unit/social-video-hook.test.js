@@ -131,3 +131,50 @@ test('score videos default to the hook look, with an env switch back to classic'
   assert.equal(load(undefined), 'hook');
   assert.equal(load('classic'), 'classic');
 });
+
+// ship-check findings (BRO-9117 review): each fails with its fix reverted
+test('a score of 100 is found when spoken as two words or heard as digits, and takes "a"', () => {
+  assert.equal(HP.opener('Hamilton', 100), 'Hamilton scored a one hundred');
+  const h2 = [['Hamilton', 0, 0.5], ['scored', 0.5, 0.8], ['a', 0.8, 0.9], ['100,', 0.9, 1.6], ['Critical', 1.7, 2.1], ['Gold.', 2.1, 2.5], ['Why', 3, 3.2], ['not?', 3.2, 3.6]]
+    .map(([word, start, end]) => ({ word, start, end }));
+  const words = HR.alignWords('Hamilton scored a one hundred, Critical Gold. Why not?', h2, 1);
+  const { T } = HR.timeline({ words, score: 100, question: 'Why not?', nQuotes: 0, hasAud: false, gold: true });
+  assert.ok(T.land >= 0.85 && T.land < 1, `land ${T.land}`);
+  assert.equal(T.audT, T.qT);
+});
+
+test('the count lands when a long title finally reaches the score', () => {
+  const h3 = [['Harry', 0, 0.3], ['Potter', 0.3, 0.7], ['and', 0.7, 0.8], ['the', 0.8, 0.9], ['Cursed', 0.9, 1.3], ['Child', 1.3, 1.7], ['scored', 1.7, 2.0], ['an', 2.0, 2.1], ['eighty-one,', 2.1, 2.7], ['Why?', 4, 4.4]]
+    .map(([word, start, end]) => ({ word, start, end }));
+  const words = HR.alignWords('Harry Potter and the Cursed Child scored an eighty-one, Why?', h3, 1);
+  assert.ok(Math.abs(HR.timeline({ words, score: 81, question: 'Why?', nQuotes: 0, hasAud: false, gold: false }).T.land - 2.05) < 1e-9);
+});
+
+test('checkDraft wants the title in the caption and the real audience grade everywhere', () => {
+  const p1 = HP.checkDraft({ ...good, caption: 'A Critic Score of 87, Critical Gold, with 8 of 9 top-tier critics raving.' }, H, 'Downstate');
+  assert.ok(p1.some(p => /caption must name the show/.test(p)), p1.join('; '));
+  const p2 = HP.checkDraft({ ...good, script: good.script.replace('an A-minus', 'a B-plus') }, H, 'Downstate');
+  assert.ok(p2.some(p => /audience grade B-plus/.test(p)), p2.join('; '));
+  const p3 = HP.checkDraft(good, { ...H, grade: null }, 'Downstate');
+  assert.ok(p3.some(p => /no audience grade yet/.test(p)), p3.join('; '));
+});
+
+test('template copy says reviews were negative, never "zero critics liked it", and "an F"', () => {
+  const h = { ...H, score: 22, label: 'Critical Miss', grade: 'F', rc: 12, counts: { rave: 0, positive: 0, mixed: 3, negative: 9 }, pool: { numbers: new Set(['22', '12', '3', '9']) } };
+  const d = HP.templateDraft(h, 'Flop', 0);
+  assert.doesNotMatch(d.script, /zero/i);
+  assert.match(d.script, /None of its twelve critics gave it a positive review\. Audiences give it an F\./);
+  assert.match(d.caption, /an F\./);
+  assert.deepEqual(HP.checkDraft(d, h, 'Flop').filter(p => !/words; it must be/.test(p)), []);
+});
+
+test('recheck runs the code rules and the fact check on rewritten words, and fails closed', async () => {
+  const P = { lead: 'x', writer: 'ai', chip: good.chip, prompt: `[excited] ${good.script}`, caption: `${good.caption} Every review is at broadwayscorecard.com\n\nWould you go knowing the subject first?` };
+  assert.deepEqual(await HP.recheck(P, H, 'Downstate', { checker: async () => ({ supported: true, problems: [] }) }), []);
+  const bad = await HP.recheck(P, H, 'Downstate', { checker: async () => ({ supported: false, problems: ['London scored lower, not higher'] }) });
+  assert.deepEqual(bad, ['fact check: London scored lower, not higher']);
+  const down = await HP.recheck(P, H, 'Downstate', { checker: async () => { throw new Error('HTTP 503'); } });
+  assert.match(down[0], /could not run/);
+  const rewritten = await HP.recheck({ ...P, prompt: P.prompt.replace('eight of nine', 'seven of nine') }, H, 'Downstate', { checker: async () => ({ supported: true, problems: [] }) });
+  assert.ok(rewritten.some(p => /not in the facts: 7/.test(p)), rewritten.join('; '));
+});

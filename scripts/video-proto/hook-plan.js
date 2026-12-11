@@ -19,11 +19,12 @@ const { W, pickReviews, excerpt, sayOutlet, hashtags, gradeSaid } = require('./v
 const { lint } = require('./copyreview.js');
 const { checkFraming } = require('./script-rules.js');
 
-const MIN_WORDS = 30, MAX_WORDS = 52; // about 15 to 20 seconds at the voice's pace
+const MIN_WORDS = 30, MAX_WORDS = 44; // about 15 to 20 seconds at the voice's pace (50 words ran 22.7 s, 45 ran 17.8 s)
 const CHIP_MAX = 34;
 const MAX_TRIES = 3;
 const cap = s => s[0].toUpperCase() + s.slice(1);
-const article = w => (/^[aeiou]/i.test(w) ? 'an' : 'a');
+const gradeArticle = g => (/^[AEF]/.test(g) ? 'an' : 'a'); // "an A-minus", "an F", "a B"
+const article = w => (/^one\b/i.test(w) ? 'a' : /^[aeiou]/i.test(w) ? 'an' : 'a'); // "a one hundred", "an eighty"
 const sentencesOf = t => String(t).replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) || [];
 const wordCount = t => String(t).trim().split(/\s+/).filter(Boolean).length;
 const hasAud = p => p && p.au && Number.isFinite(p.au.score) && totalAudienceReviews(p.au) >= MIN_AUDIENCE_REVIEWS;
@@ -80,6 +81,13 @@ function checkDraft(d, H, title) {
   if (!/Critic Score/.test(d.caption)) problems.push('caption must say "Critic Score"');
   // the posting lane's duplicate guard finds an earlier post by the title and the score in digits
   if (!new RegExp(`(^|\\D)${H.score}(\\D|$)`).test(d.caption)) problems.push(`caption must give the Critic Score in digits (${H.score})`);
+  if (!d.caption.includes(title)) problems.push(`caption must name the show as "${title}"`);
+  // a grade said anywhere must be the show's own audience grade
+  const said = H.grade ? gradeSaid(H.grade) : null;
+  for (const [f, x] of [['script', s], ['caption', d.caption], ['chip', d.chip]]) {
+    const grades = [...x.matchAll(/\b(?:an?|grade(?: of)?|audiences?(?: give it| gave it)?)\s+([A-F](?:-(?:plus|minus)|[+-])?)(?=[\s.,;:!?]|$)/g)].map(m => m[1]);
+    for (const g of grades) if (!said || gradeSaid(g) !== said) problems.push(`${f} says the audience grade ${g}; ${said ? `the grade is ${said}` : 'this show has no audience grade yet'}`);
+  }
   if ([s, d.caption, d.chip].some(x => x.includes(`${title} (`))) problems.push(`write the title alone, "${title}", never with the market in brackets after it`);
   if (d.caption.length > 320) problems.push(`caption is ${d.caption.length} characters; at most 320`);
   if (/[?]/.test(d.caption)) problems.push('caption must not ask a question (the closing question is added after it)');
@@ -161,14 +169,15 @@ const TEMPLATE_ASKS = ['Does {s} match what you saw?', 'Is {s} too high or too l
 /** The fallback: a fixed script from the same facts. Every number comes straight from the pool, so no model checks it. variant picks the question. */
 function templateDraft(H, title, variant = 0) {
   const c = H.counts, neg = c.negative, pos = c.rave + c.positive;
-  const tallyLine = neg === 0 ? `${cap(W(H.rc))} critics reviewed it, and none of them disliked it.`
-    : c.rave && neg ? `${cap(W(c.rave))} ${c.rave === 1 ? 'critic' : 'critics'} loved it, while ${W(neg)} did not.`
-      : `${cap(W(pos))} critics liked it, and ${W(neg)} did not.`;
+  const tallyLine = neg === 0 ? `${cap(W(H.rc))} critics reviewed it, and none of the reviews was negative.`
+    : pos === 0 ? `None of its ${W(H.rc)} critics gave it a positive review.`
+      : c.rave ? `${cap(W(c.rave))} ${c.rave === 1 ? 'critic' : 'critics'} raved, while ${W(neg)} ${neg === 1 ? 'review was' : 'reviews were'} negative.`
+        : `${cap(W(pos))} ${pos === 1 ? 'review was' : 'reviews were'} positive, and ${W(neg)} negative.`;
   const said = H.grade ? gradeSaid(H.grade) : null;
-  const audLine = said ? ` Audiences give it ${article(said)} ${said}.` : '';
+  const audLine = said ? ` Audiences give it ${gradeArticle(said)} ${said}.` : '';
   const ask = TEMPLATE_ASKS[variant % TEMPLATE_ASKS.length].replace('{s}', W(H.score));
   const script = `${opener(title, H.score)}, ${H.label}. ${tallyLine}${audLine} ${ask}`;
-  const caption = `${title} has a Critic Score of ${H.score}, ${H.label}, from ${H.rc} critics' reviews.${H.grade ? ` Audiences give it ${article(H.grade)} ${H.grade}.` : ''}`;
+  const caption = `${title} has a Critic Score of ${H.score}, ${H.label}, from ${H.rc} critics' reviews.${H.grade ? ` Audiences give it ${gradeArticle(H.grade)} ${H.grade}.` : ''}`;
   return { lead: 'template', script, chip: `${H.rc} critics' reviews`, caption };
 }
 
@@ -201,8 +210,21 @@ function buildPlan(show, H, draft, quotes, domain) {
     score: H.score, tierId: H.tierId, label: H.label, grade: H.grade, counts: H.counts, rc: H.rc, chip: draft.chip.trim(), lead: draft.lead, writer: draft.writer,
     london: H.london, quotes, question, caption, prompt: `[excited] ${script}`,
     // copyreview may polish wording but must keep these, in order
-    keep: { prompt: [opener(show.title, H.score), H.label, question.split(/\s+/).slice(0, 2).join(' ')], caption: [`${H.score}`, H.label, question] },
+    keep: { prompt: [opener(show.title, H.score), H.label, question.split(/\s+/).slice(0, 2).join(' ')], caption: [show.title, `${H.score}`, H.label, question] },
   };
+}
+
+/**
+ * The final words after a copy-review rewrite: the same code rules (a template may stay short), then the blind fact check.
+ * Returns problems; a fact checker that cannot answer is a problem too, so a rewrite is never shipped unchecked.
+ */
+async function recheck(P, H, title, deps = {}) {
+  const checker = deps.checker || geminiChecker;
+  const d = { lead: P.lead, chip: P.chip, script: String(P.prompt).replace(/\[[a-z ]+\]/gi, ' ').trim(), caption: String(P.caption).split(/ (?:See )?[Ee]very review is at /)[0].trim() };
+  const problems = checkDraft(d, H, title).filter(p => !(P.writer === 'template' && /words; it must be/.test(p)));
+  if (problems.length) return problems;
+  try { const v = await checker(checkerPrompt(H, d)); if (!v.supported || v.problems.length) return v.problems.length ? v.problems.map(p => `fact check: ${p}`) : ['fact check: unsupported']; } catch (e) { return [`fact check could not run: ${e.message}`]; }
+  return [];
 }
 
 async function pickQuotes(pub, cache) {
@@ -211,12 +233,13 @@ async function pickQuotes(pub, cache) {
   return Promise.all(picks.map(async r => ({ o: r.o, say: sayOutlet(r.o), s: Math.round(r.s), t: r.t, against: !!r.against, q: r.q, ex: await excerpt(r.q, cache) })));
 }
 
-module.exports = { opener, hookFacts, checkDraft, writerPrompt, checkerPrompt, templateDraft, writeHook, buildPlan, pickQuotes, sentencesOf, MIN_WORDS, MAX_WORDS };
+module.exports = { opener, article, gradeArticle, recheck, hookFacts, checkDraft, writerPrompt, checkerPrompt, templateDraft, writeHook, buildPlan, pickQuotes, sentencesOf, MIN_WORDS, MAX_WORDS };
 
 if (require.main === module) (async () => {
-  const [id, outDir, name = 'reveal'] = process.argv.slice(2);
-  if (!id || !outDir) throw new Error('usage: node hook-plan.js <show-id> <outDir> [name]');
+  const [id, rawOut, name = 'reveal'] = process.argv.slice(2);
+  if (!id || !rawOut) throw new Error('usage: node hook-plan.js <show-id> <outDir> [name]');
   if (!process.env.OPENAI_API_KEY || !process.env.GEMINI_API_KEY) throw new Error('hook-plan needs OPENAI_API_KEY and GEMINI_API_KEY');
+  const outDir = path.resolve(rawOut); // before the chdir below
   process.chdir(path.resolve(__dirname, '..', '..'));
   const ctx = require('../social-autopost/run.js').loadContext();
   const show = ctx.shows.find(s => s.id === id);
@@ -237,7 +260,13 @@ if (require.main === module) (async () => {
     P = buildPlan(show, H, draft, quotes, domain);
     const frame = checkFraming(P)[0]; if (frame) throw new Error('script check: ' + frame);
     console.error(`copy review (${P.writer}):`);
+    const before = { prompt: P.prompt, caption: P.caption };
     P.review = await require('./copyreview.js').review(P, log);
+    if (P.review.pass && (P.prompt !== before.prompt || P.caption !== before.caption)) {
+      // the copy review rewrote the words after the fact check: check the final words again, in code and against the facts
+      const problems = await recheck(P, H, show.title, { log });
+      if (problems.length) { log(`rewrite rejected: ${problems.join(' | ')}`); P.review = { ...P.review, pass: false, issues: problems }; }
+    }
     issues = P.review.pass ? null : P.review.issues;
   }
   { const why = require('./copyreview.js').keepsFacts(P, 'prompt', P.prompt, P.prompt); if (why) throw new Error('script check: ' + why); }

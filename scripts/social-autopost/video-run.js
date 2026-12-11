@@ -195,7 +195,7 @@ async function main() {
   const live = (flag('live') || selfTest) && !flag('dry-run');
   if (process.env.SOCIAL_VIDEO_DISABLED === 'true' && !flag('cancel-queued')) { log('disabled by SOCIAL_VIDEO_DISABLED'); return; }
   if (live && !process.env.BUFFER_API_KEY) throw new Error('--live needs BUFFER_API_KEY (refusing to run without it)');
-  const outDir = arg('out') || path.join(require('os').tmpdir(), 'social-video');
+  const outDir = path.resolve(arg('out') || path.join(require('os').tmpdir(), 'social-video')); // children run in scripts/video-proto
   const { loadContext } = require('./run.js');
   const ctx = loadContext();
   const ledger = loadLedger();
@@ -212,7 +212,7 @@ async function main() {
     writeLedger(ledger); log(`cancelled ${n} queued post(s)`); return;
   }
 
-  if (process.env.BUFFER_API_KEY && !flag('dry-run') && !flag('check')) { const n = await verifySent(ledger, now); if (n) writeLedger(ledger); }
+  if (process.env.BUFFER_API_KEY && !flag('dry-run') && !flag('check') && !flag('render')) { const n = await verifySent(ledger, now); if (n) writeLedger(ledger); }
   if (flag('verify')) { if (!process.env.BUFFER_API_KEY) throw new Error('--verify needs BUFFER_API_KEY'); return; }
 
   const days = arg('report-days');
