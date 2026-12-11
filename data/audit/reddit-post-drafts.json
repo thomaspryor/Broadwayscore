@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "skipped",
-    "postedDetectionFailingSince": "2026-12-11T14:50:12.011Z",
+    "postedDetection": "ok",
+    "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-11T16:59:14.697Z"
+    "lastRun": "2026-12-11T18:05:44.599Z"
   },
   "drafts": {
     "fish-off-broadway-2026": {
@@ -4160,14 +4160,11 @@
       "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Monument+at+the+Royal+Court.+83%2F100+from+12+critics%2C+with+just+one+mixed+review+in+the+pile&text=I+found+12+reviews%3A+6+raves%2C+5+positive%2C+1+mixed%2C+zero+negative.+It+opened+at+the+Royal+Court+on+December+9th.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fmonument-west-end%0A%0AAnya+Ryan+at+London+Theatre+called+it+%22a+nimble%2C+thrilling+night+at+the+theatre%22.+Arifa+Akbar+at+The+Guardian+wrote+%22It%E2%80%99s+a+captivating+piece+of+writing+with+scintillating+performances.%22+The+one+mixed+review+comes+from+Sam+Marlowe+at+The+Stage%2C+who+wrote+%22Dramatically%2C+the+piece%E2%80%99s+concept+doesn%E2%80%99t+quite+come+off.%22%0A%0AA+lot+of+the+reviews+talk+about+the+village+hall+staging+and+the+way+the+audience+gets+pulled+in%2C+which+sounds+like+it%27s+either+going+to+be+your+thing+or+really+not.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+keen+to.+Anyone+caught+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
-      "emailedAt": "2026-12-11T05:10:00.352Z",
-      "reminderAt": "2026-12-11T05:10:00.352Z",
-      "emailedScore": 82,
-      "emailedReviewCount": 9,
-      "updateCount": 1,
-      "refreshedAt": "2026-12-11T16:59:14.697Z",
-      "previousScore": 82,
-      "previousReviewCount": 9
+      "emailedAt": "2026-12-11T18:12:23.828Z",
+      "reminderAt": "2026-12-11T18:12:23.828Z",
+      "emailedScore": 83,
+      "emailedReviewCount": 12,
+      "updateCount": 2
     },
     "maria-stuarda-off-broadway-2026": {
       "showId": "maria-stuarda-off-broadway-2026",
@@ -4205,34 +4202,33 @@
       "showTitle": "The Rise and Fall of Little Voice",
       "market": "west-end",
       "subreddit": "TheWestEnd",
-      "score": 82,
-      "reviewCount": 9,
+      "score": 83,
+      "reviewCount": 10,
       "url": "https://westendscorecard.com/show/the-rise-and-fall-of-little-voice-west-end",
       "notability": 55,
       "createdAt": "2026-12-11T13:52:22.449Z",
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for The Rise and Fall of Little Voice at the Dorfman. 82/100 from 9 critics, and even the mixed review says Mills makes it sing",
-      "body": "It opened at the Dorfman on December 10, and I found 9 reviews: 4 raves, 4 positive, 1 mixed, zero negative. Audiences are at a B (across Mezzanine and Show Score), so a notch under the critics.\n\nhttps://westendscorecard.com/show/the-rise-and-fall-of-little-voice-west-end\n\nMarianka Swain at London Theatre wrote \"It will make you want to sing for joy.\" Meanwhile Stuart King at London Box Office called it \"a comic gem.\" The mixed one is Sam Marlowe at The Stage, who called it \"a roaring, ramshackle play\" but also said \"Mills makes it sing.\" Most of the praise lands on Francesca Mills. Which I GET.\n\nI haven't seen this one yet, and I'm pretty keen. Anyone seen it?",
-      "why": "It leads with the score plus a hook that even the lone mixed review praises Francesca Mills, then lets two short rave quotes carry it, in Tom's casual first-person voice with an honest 'haven't seen it, keen' close.",
-      "expectedPushback": "Only 9 reviews and a B from audiences isn't exactly a landslide, so why the exclamation-free hype over a number?",
-      "suggestedReply": "Fair, 9 is a small pile and I'm not trying to hype a number. I just read the reviews and the quotes were fun, so I figured I'd share them.",
+      "title": "Reviews are in for The Rise and Fall of Little Voice. 83/100 from 10 critics, and not a single negative",
+      "body": "I found 10 reviews: 5 raves, 4 positive, 1 mixed, zero negative. It's the revival at the Dorfman, and audiences are at a B (across Mezzanine and Show Score), so a notch under the critics.\n\nhttps://westendscorecard.com/show/the-rise-and-fall-of-little-voice-west-end\n\nMarianka Swain at London Theatre wrote \"It will make you want to sing for joy.\" Stuart King at London Box Office called it \"a comic gem.\" Sam Marlowe at The Stage was the coolest of the bunch, calling it a \"roaring, ramshackle play\" but saying \"Mills makes it sing.\"\n\nFrancesca Mills gets a lot of the praise, and it sounds like the energy of the whole production wins most people over.\n\nI haven't seen this one yet, and I really want to. Anyone seen it?",
+      "why": "Leads with the show, the score and the no-negatives hook, then lets three short critic quotes (including the coolest review) carry the post and ends with a real question.",
+      "expectedPushback": "Ten reviews isn't much of a sample, and National Theatre revivals always get warm notices from the same critics.",
+      "suggestedReply": "Fair, ten is a small pile, and I'd rather people read the reviews than trust the number. Mostly I'm just curious how it lands for people who've actually seen it.",
       "personalLines": [
-        "I haven't seen this one yet, and I'm pretty keen.",
-        "I haven't seen it yet, but the reviews have me curious.",
-        "I haven't seen this one yet and I'm still undecided, but I'll be watching what people say."
+        "I haven't seen this one yet, and I really want to.",
+        "Still undecided on this one, but the reviews are nudging me toward yes.",
+        "Not sure it's for me, but I'm curious what people who've seen it think."
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+The+Rise+and+Fall+of+Little+Voice+at+the+Dorfman.+82%2F100+from+9+critics%2C+and+even+the+mixed+review+says+Mills+makes+it+sing&text=It+opened+at+the+Dorfman+on+December+10%2C+and+I+found+9+reviews%3A+4+raves%2C+4+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+a+B+%28across+Mezzanine+and+Show+Score%29%2C+so+a+notch+under+the+critics.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-rise-and-fall-of-little-voice-west-end%0A%0AMarianka+Swain+at+London+Theatre+wrote+%22It+will+make+you+want+to+sing+for+joy.%22+Meanwhile+Stuart+King+at+London+Box+Office+called+it+%22a+comic+gem.%22+The+mixed+one+is+Sam+Marlowe+at+The+Stage%2C+who+called+it+%22a+roaring%2C+ramshackle+play%22+but+also+said+%22Mills+makes+it+sing.%22+Most+of+the+praise+lands+on+Francesca+Mills.+Which+I+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+keen.+Anyone+seen+it%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+The+Rise+and+Fall+of+Little+Voice+at+the+Dorfman.+82%2F100+from+9+critics%2C+and+even+the+mixed+review+says+Mills+makes+it+sing&text=It+opened+at+the+Dorfman+on+December+10%2C+and+I+found+9+reviews%3A+4+raves%2C+4+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+a+B+%28across+Mezzanine+and+Show+Score%29%2C+so+a+notch+under+the+critics.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-rise-and-fall-of-little-voice-west-end%0A%0AMarianka+Swain+at+London+Theatre+wrote+%22It+will+make+you+want+to+sing+for+joy.%22+Meanwhile+Stuart+King+at+London+Box+Office+called+it+%22a+comic+gem.%22+The+mixed+one+is+Sam+Marlowe+at+The+Stage%2C+who+called+it+%22a+roaring%2C+ramshackle+play%22+but+also+said+%22Mills+makes+it+sing.%22+Most+of+the+praise+lands+on+Francesca+Mills.+Which+I+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+keen.+Anyone+seen+it%3F",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+The+Rise+and+Fall+of+Little+Voice.+83%2F100+from+10+critics%2C+and+not+a+single+negative&text=I+found+10+reviews%3A+5+raves%2C+4+positive%2C+1+mixed%2C+zero+negative.+It%27s+the+revival+at+the+Dorfman%2C+and+audiences+are+at+a+B+%28across+Mezzanine+and+Show+Score%29%2C+so+a+notch+under+the+critics.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-rise-and-fall-of-little-voice-west-end%0A%0AMarianka+Swain+at+London+Theatre+wrote+%22It+will+make+you+want+to+sing+for+joy.%22+Stuart+King+at+London+Box+Office+called+it+%22a+comic+gem.%22+Sam+Marlowe+at+The+Stage+was+the+coolest+of+the+bunch%2C+calling+it+a+%22roaring%2C+ramshackle+play%22+but+saying+%22Mills+makes+it+sing.%22%0A%0AFrancesca+Mills+gets+a+lot+of+the+praise%2C+and+it+sounds+like+the+energy+of+the+whole+production+wins+most+people+over.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+really+want+to.+Anyone+seen+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+The+Rise+and+Fall+of+Little+Voice.+83%2F100+from+10+critics%2C+and+not+a+single+negative&text=I+found+10+reviews%3A+5+raves%2C+4+positive%2C+1+mixed%2C+zero+negative.+It%27s+the+revival+at+the+Dorfman%2C+and+audiences+are+at+a+B+%28across+Mezzanine+and+Show+Score%29%2C+so+a+notch+under+the+critics.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-rise-and-fall-of-little-voice-west-end%0A%0AMarianka+Swain+at+London+Theatre+wrote+%22It+will+make+you+want+to+sing+for+joy.%22+Stuart+King+at+London+Box+Office+called+it+%22a+comic+gem.%22+Sam+Marlowe+at+The+Stage+was+the+coolest+of+the+bunch%2C+calling+it+a+%22roaring%2C+ramshackle+play%22+but+saying+%22Mills+makes+it+sing.%22%0A%0AFrancesca+Mills+gets+a+lot+of+the+praise%2C+and+it+sounds+like+the+energy+of+the+whole+production+wins+most+people+over.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I+really+want+to.+Anyone+seen+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
-      "emailedAt": "2026-12-11T13:56:31.963Z",
-      "emailedScore": 82,
-      "emailedReviewCount": 8,
-      "refreshedAt": "2026-12-11T16:59:01.865Z",
-      "previousScore": 82,
-      "previousReviewCount": 8
+      "emailedAt": "2026-12-11T18:12:18.647Z",
+      "emailedScore": 83,
+      "emailedReviewCount": 10,
+      "reminderAt": "2026-12-11T18:12:18.647Z",
+      "updateCount": 1
     }
   }
 }
