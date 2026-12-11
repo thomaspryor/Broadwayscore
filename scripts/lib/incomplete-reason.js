@@ -33,10 +33,6 @@ function parseVerifyTs(v) {
 }
 
 /**
- * True when review.manuallyVerified is set AND the newest manual timestamp is at
- * or after textFetchedAt (a missing textFetchedAt counts as older). BRO-2890.
- */
-/**
  * True when the review's stored text was fetched AFTER the failed-fetch entry's last failure, so that failure
  * describes an older attempt, not the text on file (BRO-9091). Missing or unparseable timestamps return false
  * (keep the failure), so a ledger entry is only ignored on positive evidence.
@@ -48,6 +44,10 @@ function failureSupersededByFetch(review, failedFetchEntry) {
   return !Number.isNaN(fetched) && !Number.isNaN(failed) && fetched > failed;
 }
 
+/**
+ * True when review.manuallyVerified is set AND the newest manual timestamp is at
+ * or after textFetchedAt (a missing textFetchedAt counts as older). BRO-2890.
+ */
 function isManuallyVerifiedAfterFetch(review) {
   if (!review || review.manuallyVerified !== true) return false;
   const stamps = MANUAL_VERIFY_TS_FIELDS.map(f => parseVerifyTs(review[f])).filter(t => !Number.isNaN(t));
