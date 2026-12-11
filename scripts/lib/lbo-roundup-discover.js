@@ -40,6 +40,8 @@ async function discoverLboRoundupHtml(show, opts = {}) {
   const dataDir = opts.dataDir || DEFAULT_DATA_DIR;
   const fetchPage = opts.fetchPage || require('./scraper').fetchPage;
   const log = opts.log || console.log;
+  let allShowsMemo; // BRO-9179: read shows.json at most once per call
+  const allShows = () => (allShowsMemo !== undefined ? allShowsMemo : (allShowsMemo = opts.allShows || loadAllShows(dataDir)));
   // opts.stats (optional, mutated): { fetchErrors } — see tr-roundup-discover.
   const stats = opts.stats || {};
   stats.fetchErrors = 0;
@@ -83,7 +85,7 @@ async function discoverLboRoundupHtml(show, opts = {}) {
         sitemapXml = smResult?.content || null;
       } catch (e) { stats.fetchErrors++; /* sitemap fetch failed, continue */ }
       if (sitemapXml) {
-        const match = findLboRoundupInSitemap(sitemapXml, show, { allShows: opts.allShows || loadAllShows(dataDir) });
+        const match = findLboRoundupInSitemap(sitemapXml, show, { allShows: allShows() });
         if (match) {
           log(`    Sitemap match: ${match}`);
           try {
@@ -102,7 +104,7 @@ async function discoverLboRoundupHtml(show, opts = {}) {
   // poisoned cache entries (archive source) and against any URL/sitemap
   // mismatch we may have missed (curated/sitemap sources).
   if (lboHtml) {
-    const validation = validateRoundupPageTitle(lboHtml, show.title);
+    const validation = validateLboPageTitle(lboHtml, show, allShows());
     if (!validation.ok) {
       log(`  LBO: skipping (${validation.reason}) — page title "${(validation.pageTitle || '').substring(0, 60)}" doesn't match "${show.title}"`);
       if (lboHtmlSource === 'archive' && fs.existsSync(lboArchivePath)) {
@@ -140,17 +142,35 @@ function loadAllShows(dataDir = DEFAULT_DATA_DIR) {
  * show shares it, and (b) a slug that names ANOTHER London house is not this show's review ("cinderella-sadlers-
  * wells-review" is not the London Palladium Cinderella). Without it both checks are skipped (old behaviour).
  */
+/**
+ * BRO-9179: the titles LBO may use for a show: its own, plus its main title when the show title carries a company
+ * suffix ("Adriana Mater - English National Opera" -> "Adriana Mater") that no other show shares. Discovery and the
+ * fetched page's <title> check must use the SAME forms, or a URL found by the main title is rejected on fetch.
+ */
+function lboTitleForms(show, allShows) {
+  const out = [show.title];
+  if (!Array.isArray(allShows)) return out;
+  const { mainTitleSplit, mainTitleIsUnique } = require('./show-names');
+  const split = mainTitleSplit(show.title);
+  if (split && split.main && mainTitleIsUnique(show.title, split.main, allShows.map((s) => s && s.title).filter(Boolean))) out.push(split.main);
+  return out;
+}
+
+/** validateRoundupPageTitle against every lboTitleForms title; the first ok result, else the full-title result. */
+function validateLboPageTitle(html, show, allShows) {
+  let first = null;
+  for (const title of lboTitleForms(show, allShows)) {
+    const v = validateRoundupPageTitle(html, title);
+    if (v.ok) return v;
+    if (!first) first = v;
+  }
+  return first;
+}
+
 function findLboRoundupInSitemap(sitemapXml, show, opts = {}) {
   if (!sitemapXml || !show) return null;
   const allShows = Array.isArray(opts.allShows) ? opts.allShows : null;
-  const candidates = [show];
-  if (allShows) {
-    const { mainTitleSplit, mainTitleIsUnique } = require('./show-names');
-    const split = mainTitleSplit(show.title);
-    if (split && mainTitleIsUnique(show.title, split.main, allShows.map((s) => s && s.title).filter(Boolean))) {
-      candidates.push({ ...show, title: split.main });
-    }
-  }
+  const candidates = lboTitleForms(show, allShows).map((title) => (title === show.title ? show : { ...show, title }));
   const { slugNamesOtherHouse } = allShows ? require('./outlet-listing-helpers') : {};
   const reviewUrls = [...sitemapXml.matchAll(/<loc>(https:\/\/www\.londonboxoffice\.co\.uk\/news\/post\/[^<]*review[^<]*)<\/loc>/gi)]
     .map(m => m[1])
@@ -175,7 +195,7 @@ function findLboRoundupInSitemap(sitemapXml, show, opts = {}) {
     // practice (verified against the Death Note roundup slug — 2
     // dropped words: high; 3: medium), so it doesn't risk false
     // positives on an unrelated short show title.
-    if (allShows && slugNamesOtherHouse(show, url.split('/').pop(), allShows)) return false;
+    if (allShows && slugNamesOtherHouse(show, url.replace(/\/+$/, '').split('/').pop(), allShows)) return false;
     const words = slug.split(' ').filter(Boolean);
     for (let drop = 0; drop <= 3 && drop < words.length; drop++) {
       const candidate = words.slice(0, words.length - drop).join(' ');
@@ -198,4 +218,4 @@ function findLboRoundupInSitemap(sitemapXml, show, opts = {}) {
     || findHighConfidence(reviewUrls.filter((u) => !isRoundupSlug(u))) || null;
 }
 
-module.exports = { discoverLboRoundupHtml, findLboRoundupInSitemap, loadAllShows };
+module.exports = { discoverLboRoundupHtml, findLboRoundupInSitemap, loadAllShows, lboTitleForms, validateLboPageTitle };

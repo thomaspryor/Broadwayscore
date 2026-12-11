@@ -228,6 +228,9 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-9179: LBO's news sitemap lists every article with a lastmod (~5k URLs, ~1MB). Only individual byline
   // reviews are taken ("<show>-<venue>-review" or "review-<show>-<venue>"); review-round-up pages quote other
   // outlets and stay with scrape-london-box-office-roundups.js. Exported for the class guard.
+  // No pageConfirmAll: LBO's lastmod is its publish time (every one of the 45 review items since 2026-09-01 is the
+  // current production, 2026-12-11), a bulk re-touch is already caught by bulkTouchedLastmod, and the page check
+  // does not confirm LBO's Royal Court pages (dry run: Monument and The Afronauts both dropped).
   'london-box-office': { strategy: 'sitemap', urlTemplate: () => 'https://www.londonboxoffice.co.uk/news-sitemap.xml', urlFilter: LBO_INDIVIDUAL_REVIEW_URL_FILTER, slugNamesVenue: true },
   vulture:             { strategy: 'sitemap', urlTemplate: year => `https://www.vulture.com/sitemaps/sitemap-${year}.xml`, urlFilter: /theater-review|-reviewed\.|broadway[^/]*review/i },
 

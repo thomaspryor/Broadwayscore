@@ -18,7 +18,7 @@ process.on('exit', useShowsFixture([])); // tests pass their own shows; never th
 const poller = require('./outlet-listing-poller.js');
 const helpers = require('./lib/outlet-listing-helpers');
 const { selectWindowOutlets } = require('./lib/outlet-opening-window');
-const { findLboRoundupInSitemap } = require('./lib/lbo-roundup-discover');
+const { findLboRoundupInSitemap, validateLboPageTitle } = require('./lib/lbo-roundup-discover');
 
 const XML = fs.readFileSync(new URL('./fixtures/lbo-news-sitemap-2026-12-11.xml', import.meta.url), 'utf8');
 const LBO = 'https://www.londonboxoffice.co.uk/news/post/';
@@ -40,6 +40,8 @@ test('london-box-office is not skipped and reads its news sitemap', () => {
   assert.equal(c.strategy, 'sitemap');
   assert.equal(c.urlTemplate(2026), 'https://www.londonboxoffice.co.uk/news-sitemap.xml');
   assert.equal(c.slugNamesVenue, true);
+  // Not page-confirm-all: the page check drops LBO's Monument and Afronauts reviews (see the config comment).
+  assert.ok(!c.pageConfirmAll);
 });
 
 test('the hourly opening-window run selects london-box-office for a West End opening', () => {
@@ -85,6 +87,10 @@ test('slugNamesOtherHouse vetoes another production named by its house, keeps ou
   assert.equal(veto(AFRONAUTS, 'the-afronauts-royal-court-theatre-review'), false);
   assert.equal(veto(ADRIANA, 'adriana-mater-london-coliseum-review'), false);
   assert.equal(veto(CIND_PALLADIUM, 'review-cinderella'), false, 'a slug with no house never vetoes');
+  // A short shared word ("of") is not our house: Duke of York's must not keep a Sadler's Wells slug (ship-check).
+  const ENEMY = show('an-enemy-of-the-people-west-end-2026', 'An Enemy of the People', "Duke of York's Theatre", 'west-end', 'open', '2026-12-01');
+  assert.equal(helpers.slugNamesOtherHouse(ENEMY, 'review-an-enemy-of-the-people-sadlers-wells', [...ALL, ENEMY]), true);
+  assert.equal(helpers.slugNamesOtherHouse(ENEMY, 'review-an-enemy-of-the-people-duke-of-yorks', [...ALL, ENEMY]), false);
 });
 
 test('poller LBO lookup: Adriana Mater matches on its main title, wrong-house Cinderellas do not', () => {
@@ -94,6 +100,16 @@ test('poller LBO lookup: Adriana Mater matches on its main title, wrong-house Ci
   assert.equal(findLboRoundupInSitemap(XML, CIND_LYRIC, { allShows: ALL }), `${LBO}review-cinderella-lyric-hammersmith`);
   assert.equal(findLboRoundupInSitemap(XML, CIND_PALLADIUM, { allShows: ALL }), null);
   assert.equal(findLboRoundupInSitemap(XML, JC_GLOBE, { allShows: ALL }), null);
+  // A trailing slash on <loc> must not switch the venue veto off (ship-check).
+  const slashXml = `<urlset><url><loc>${LBO}cinderella-sadlers-wells-review/</loc></url></urlset>`;
+  assert.equal(findLboRoundupInSitemap(slashXml, CIND_PALLADIUM, { allShows: ALL }), null);
+});
+
+test('the fetched page <title> is checked with the same title forms discovery used (Adriana Mater)', () => {
+  const html = '<html><head><title>Review: Adriana Mater at the London Coliseum</title></head><body></body></html>';
+  assert.equal(validateLboPageTitle(html, ADRIANA, ALL).ok, true);
+  const other = '<html><head><title>Review: Monument at the Royal Court</title></head></html>';
+  assert.equal(validateLboPageTitle(other, ADRIANA, ALL).ok, false);
 });
 
 test('LBO scraper SERP picker skips a byline review of another house (cousin of the sitemap path)', () => {

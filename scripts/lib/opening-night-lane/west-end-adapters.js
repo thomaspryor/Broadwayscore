@@ -217,12 +217,12 @@ function lboRoundupAdapter() {
   return {
     name: 'lbo-roundup', kind: 'aggregator', phase: 'cheap', fetchTimeoutMs: 45000,
     async discover({ show, fetchText }) {
-      const { findLboRoundupInSitemap, loadAllShows } = require('../lbo-roundup-discover');
-      const url = findLboRoundupInSitemap(await fetchText(LBO_SITEMAP), show, { allShows: loadAllShows() }); // BRO-9179
+      const { findLboRoundupInSitemap, loadAllShows, validateLboPageTitle } = require('../lbo-roundup-discover');
+      const allShows = loadAllShows(); // BRO-9179: same title forms for discovery and the page check
+      const url = findLboRoundupInSitemap(await fetchText(LBO_SITEMAP), show, { allShows });
       if (!url) return [];
       const html = await fetchText(url);
-      const { validateRoundupPageTitle } = require('../show-matching');
-      if (!validateRoundupPageTitle(html, show.title).ok || !datedNear(html, show)) return [];
+      if (!validateLboPageTitle(html, show, allShows).ok || !datedNear(html, show)) return [];
       // BRO-3121: a page the run dates cannot vouch for is another production's.
       const prod = require('../aggregator-page-production').checkAggregatorPageProduction({ html, show });
       if (prod.outOfRun) return [];

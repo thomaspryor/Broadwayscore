@@ -475,7 +475,8 @@ function slugNamesOtherHouse(show, urlSlug, allShows) {
   const words = fold(String(urlSlug).split('/').filter(Boolean).pop());
   const mine = venueWordsOf(show);
   // Our own house anywhere in the slug keeps it, title included ("Pinocchio (Globe)" / pinocchio-shakespeares-globe-review).
-  if (words.some((w) => mine.has(w) && !SLUG_HOUSE_IGNORED.has(w))) return false;
+  // Same floor as the other-house words: a shared "of" (Duke of York's / Sadler's... of...) proves nothing (ship-check).
+  if (words.some((w) => w.length >= 4 && mine.has(w) && !SLUG_HOUSE_IGNORED.has(w))) return false;
   const rest = words.filter((w) => !titleWords.has(w));
   const houses = londonHouseWords(allShows);
   return rest.some((w) => houses.has(w) && !mine.has(w));
