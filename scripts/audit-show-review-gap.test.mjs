@@ -1497,7 +1497,7 @@ test('BRO-9124: a roundup another show holds live is skipped AND named in the Su
   const { here, owner, skipped, summary } = runContestedRoundupAudit({ ownerHoldsAll: true });
   assert.equal(skipped.length, 1, 'auditShow skipped the contested roundup');
   assert.equal(skipped[0].ownerShowId, owner.id);
-  assert.match(summary, /\| 1 roundup\(s\) skipped as another show's/);
+  assert.match(summary, /\| 1 roundup\(s\) on file skipped as another show's/);
   assert.ok(summary.includes(`${here.id} → ${owner.id}`), `summary names both shows: ${summary}`);
 });
 
@@ -1512,7 +1512,7 @@ test('BRO-9124: Summary segment counts every skip, groups by show pair, caps the
   assert.equal(otherShowArticlesSummary([]), '');
   assert.equal(otherShowArticlesSummary([{ showId: 'a' }, null]), '');
   const two = otherShowArticlesSummary([{ showId: 'a', otherShowArticles: [{ ownerShowId: 'b' }, { ownerShowId: 'b' }] }]);
-  assert.equal(two, " | 2 roundup(s) skipped as another show's, not counted above: a → b (2)");
+  assert.equal(two, " | 2 roundup(s) on file skipped as another show's, not counted above: a → b (2)");
   const many = otherShowArticlesSummary([1, 2, 3, 4, 5, 6, 7].map(n => ({ showId: `s${n}`, otherShowArticles: [{ ownerShowId: 'o' }] })));
   assert.match(many, /^ \| 7 roundup\(s\)/);
   assert.match(many, /, \+2 more$/);
@@ -1521,5 +1521,5 @@ test('BRO-9124: Summary segment counts every skip, groups by show pair, caps the
 test('BRO-9124: the run Summary line carries the skipped-roundup segment', () => {
   const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'audit-show-review-gap.js'), 'utf8');
   const line = src.split('\n').find(l => l.includes('console.log(`Summary: '));
-  assert.ok(line && line.includes('${otherShowArticlesSummary(reportedResults)}'), 'Summary line must append otherShowArticlesSummary(reportedResults)');
+  assert.ok(line && line.includes('${otherShowArticlesSummary(liveReportedResults)}'), 'Summary line must append otherShowArticlesSummary(liveReportedResults) (live on-file rows, BRO-5349)');
 });

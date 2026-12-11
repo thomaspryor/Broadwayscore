@@ -77,7 +77,7 @@ function otherShowArticlesSummary(results) {
   if (!total) return '';
   const listed = [...pairs].slice(0, MAX_LISTED_SKIPS).map(([k, n]) => (n > 1 ? `${k} (${n})` : k));
   const more = pairs.size > MAX_LISTED_SKIPS ? `, +${pairs.size - MAX_LISTED_SKIPS} more` : '';
-  return ` | ${total} roundup(s) skipped as another show's, not counted above: ${listed.join(', ')}${more}`;
+  return ` | ${total} roundup(s) on file skipped as another show's, not counted above: ${listed.join(', ')}${more}`;
 }
 
 module.exports = { miscitationOwner, articleMiscitationOwner, normTitle, otherShowArticlesSummary };
