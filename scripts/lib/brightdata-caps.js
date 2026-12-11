@@ -108,6 +108,12 @@ const DEFAULT_EXEMPT_SCRIPTS = Object.freeze([
   // save it, and unlike gather-reviews.js it has no bulk mode — the whole
   // script is opening-night work, so a basename exemption is exactly right.
   'watch-aggregator-urls.js',
+  // Nightly StubHub priceFrom refresh (update-show-status.yml, ~33 requests,
+  // --time-budget-min=4). GitHub fires that workflow 8-15h after its 08:00 UTC
+  // cron, by which time the bulk breaker has usually tripped, so 4 of 6 nights
+  // fetched nothing and priceFrom went stale (BRO-9143). The script is
+  // time-budgeted and tiny, so it is exempt like the opening-night callers.
+  'enrich-stubhub-prices.js',
 ]);
 
 /** GITHUB_WORKFLOW values that make every step of the run exempt. */

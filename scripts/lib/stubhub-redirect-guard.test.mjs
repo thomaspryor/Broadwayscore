@@ -235,3 +235,10 @@ test('a West End page with no GBP price drops the stored price; a Broadway page 
   const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
   assert.match(src, /const clearable = clearsStoredPrice\(show\.market, reason\)/);
 });
+
+// BRO-9143: GitHub fires the nightly refresh after the Bright Data bulk breaker
+// usually trips; the refresh must be an exempt caller or it fetches nothing.
+test('BRO-9143: the StubHub refresh is a breaker-exempt Bright Data caller', () => {
+  const caps = require('./brightdata-caps');
+  assert.equal(caps.isExemptCaller('enrich-stubhub-prices.js', caps.resolveExemptScripts({})), true);
+});
