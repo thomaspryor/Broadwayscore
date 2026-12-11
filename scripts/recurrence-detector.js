@@ -675,7 +675,7 @@ async function sample(cards, now, { grade = gradeDiff, diffFor, file = SAMPLE_FI
   }
   if (grade === gradeDiff && !process.env.OPENAI_API_KEY) { console.warn('[recurrence] sample: OPENAI_API_KEY not set; no sample this week'); return null; }
   const week = cards.filter((c) => rc.isDone(c) && c.completedAt && now - Date.parse(c.completedAt) <= 7 * DAY
-    && rcc.isFixCard({ title: c.title }) && !rc.expectedRepeatReason(c.title, c.description));
+    && rcc.isFixCard({ title: c.title }) && !rc.isSelfTestCard(c) && !rc.expectedRepeatReason(c.title, c.description));
   const order = rcc.seededPick(week.map((c) => c.identifier), week.length, new Date(now).toISOString().slice(0, 10));
   const items = [];
   let noDiff = 0;

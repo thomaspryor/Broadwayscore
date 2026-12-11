@@ -358,6 +358,12 @@ function mergeByFiles(classes, filesById, { pinned = new Set() } = {}) {
  * cls: {key, instances, inWindow, firstSeen, lastSeen, reopens, expected,
  *       recurring, reasons, rootCause, subtypes}
  */
+// BRO-9216: the plan-health live-API test files cards titled "LIVE-API TEST (ignore, auto-closes): ..." and
+// closes them itself. Their class key matched the real card's, so 4 test cards plus 1 real one read as
+// "5 cards in 30 days" and filed a root-cause card for a problem that had come up once.
+const SELF_TEST_TITLE_RE = /^\s*LIVE-API TEST \(ignore, auto-closes\)/i;
+const isSelfTestCard = (card) => SELF_TEST_TITLE_RE.test(String((card && card.title) || ''));
+
 function detectClasses(cards, ledger, opts = {}) {
   const now = opts.now != null ? opts.now : Date.now();
   const windowDays = opts.windowDays || 30;
@@ -369,6 +375,7 @@ function detectClasses(cards, ledger, opts = {}) {
 
   for (const card of cards) {
     if (!card || !card.title || ms(card.createdAt) > now) continue;
+    if (isSelfTestCard(card)) continue; // a test card is never a case, nor a root card
     byId.set(card.identifier, card);
     const marker = rootCauseMarker(card.description);
     if (marker) {
@@ -531,7 +538,7 @@ function workKind(card, classes, ledgerCards = new Set(), comments = null) {
 
 /** Share of Done work in [from,to) that was root-cause or system work. */
 function rootCauseShare(cards, classes, { from, to, ledgerCards, commentsById = {} } = {}) {
-  const done = cards.filter((c) => isDone(c) && c.completedAt && ms(c.completedAt) >= from && ms(c.completedAt) < to && !expectedRepeatReason(c.title, c.description));
+  const done = cards.filter((c) => isDone(c) && c.completedAt && ms(c.completedAt) >= from && ms(c.completedAt) < to && !isSelfTestCard(c) && !expectedRepeatReason(c.title, c.description));
   const counts = { 'root-cause': 0, system: 0, instance: 0 };
   for (const c of done) counts[workKind(c, classes, ledgerCards, commentsById[c.identifier])]++;
   const total = done.length;
@@ -730,6 +737,7 @@ function missClasses(misses, cards = [], opts = {}) {
 }
 
 module.exports = {
+  isSelfTestCard,
   ALL_MARKETS,
   ALL_MARKETS_WINDOW_DAYS,
   MISS_KEY_RE,
