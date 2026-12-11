@@ -131,11 +131,13 @@ async function fetchMoneySignupTrend(now = Date.now()) {
   for (let from = 0; from < 200000; from += 1000) {
     const batch = await supabaseGet(`/rest/v1/money_scorecard_signups?select=created_at&created_at=gte.${encodeURIComponent(since)}&order=created_at,email`, { range: `${from}-${from + 999}` });
     rows.push(...batch);
-    if (batch.length < 1000) break;
+    if (batch.length < 1000) {
+      const cut = now - 7 * 86400000;
+      const last7 = rows.filter((r) => Date.parse(r.created_at) >= cut).length;
+      return { src: 'money_scorecard_email', last7, prior28: rows.length - last7 };
+    }
   }
-  const cut = now - 7 * 86400000;
-  const last7 = rows.filter((r) => Date.parse(r.created_at) >= cut).length;
-  return { src: 'money_scorecard_email', last7, prior28: rows.length - last7 };
+  throw new Error('money_scorecard_signups: too many rows');
 }
 
 async function collectPostHog() {
@@ -218,7 +220,7 @@ async function main() {
   }
 
   const data = m.buildDashboardData({ accounts, ph });
-  if (!SIMULATE && !moneyTrend) data.failed.push('moneySignups');
+  if (!moneyTrend) data.failed.push('moneySignups');
   data.alerts = firing.map(({ key, title, description }) => ({ key, title, description }));
   if (accounts) {
     fs.writeFileSync(path.join(OUT, 'account-dashboard.json'), JSON.stringify(data, null, 2) + '\n');
@@ -230,7 +232,7 @@ async function main() {
   const summary = [
     '## Accounts',
     ...lines.map((l) => `- ${l}`),
-    data.failed.length ? `\nPostHog queries that failed this run: ${data.failed.join(', ')}` : '',
+    data.failed.length ? `\nQueries that failed this run: ${data.failed.join(', ')}` : '',
     firing.length ? `\n**Alerts firing:** ${firing.map((a) => a.title).join('; ')}` : '\nNo alerts firing.',
   ].join('\n');
   console.log(summary);

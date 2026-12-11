@@ -437,7 +437,7 @@ test('evaluateSourceDropAlerts: a removed prompt (last7 = 0) fires; it clears on
   const agedOut = m.evaluateSourceDropAlerts([{ src: 'watchlist_saved', last7: 0, prior28: 8 }])[0];
   assert.equal(agedOut.firing, false, 'baseline now under the floor');
   assert.equal(agedOut.resolvable, false, 'still at zero: an aged-out baseline is not a recovery');
-  assert.match(gone.title, /Profitability Scorecard email sign-up/);
+  assert.match(gone.title, /Profitability Scorecard sign-ups/);
   const half = m.evaluateSourceDropAlerts([{ src: 'menu', last7: 6, prior28: 40 }])[0];
   assert.equal(half.firing, false);
   assert.equal(half.resolvable, false, 'between half and three quarters: neither fires nor clears');

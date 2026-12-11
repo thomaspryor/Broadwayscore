@@ -125,7 +125,7 @@ const SOURCE_LABELS = {
   watchlist_saved: 'Saving to the watchlist',
   watchlist_toast: 'Watchlist saved note',
   predict_the_score: 'Predict the Score',
-  money_scorecard_email: 'Profitability Scorecard email sign-up',
+  money_scorecard_email: 'Profitability Scorecard sign-ups',
   unknown: 'Unknown',
 };
 
@@ -642,7 +642,7 @@ function evaluateAlerts(health) {
  * One alert per sign-up source whose last 7 days fell below half its own weekly
  * average over the 28 days before (BRO-9174). rows = sourceTrend query rows; null
  * (query failed) = no alerts either way. A source that disappears entirely (prompt
- * removed) shows up as last7 = 0 and fires; it clears once its old baseline ages out.
+ * removed) shows up as last7 = 0 and fires; it clears only when sign-ups come back.
  */
 function evaluateSourceDropAlerts(rows) {
   if (!rows) return [];
