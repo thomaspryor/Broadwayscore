@@ -114,6 +114,7 @@ const SITE_DATA_FILES = [
   'data/buzz.json',
   'data/cast-changes.json',
   'data/city-hubs.json', // BRO-6833: city-hub registry drives menu/footer/stats
+  'data/collections.json', // BRO-9163: /collections pages
   'data/curated-historical-shows.json',
   'data/fantasy-league.json',
   'data/fantasy-scores.json',
