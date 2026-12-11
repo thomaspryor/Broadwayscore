@@ -108,3 +108,26 @@ test('applyIncompleteReason keeps a collector reason a manual verification prese
   applyIncompleteReason(d, null);
   assert.equal(d.incompleteReason, 'non_review');
 });
+
+// BRO-9091: a url_content_mismatch logged BEFORE a later successful fetch must not re-stamp a complete review.
+// Real case: maria-stuarda-off-broadway-2026/bachtrack--susan-stempleski.json (failed 15:36, fetched 22:22).
+const mismatch = { failureReason: 'url_content_mismatch', lastFailedAt: '2026-12-09T15:36:54.255Z',
+  mismatchReason: 'show mentioned 0× (below 1 threshold for 1049-char text, titleMatch=true)' };
+const healed = { contentTier: 'complete', url: 'https://bachtrack.com/review-maria-stuarda',
+  fetchMethod: 'url-ingest', textFetchedAt: '2026-12-09T22:22:10.572Z' };
+
+test('mismatch older than the stored text does not stamp a complete review (BRO-9091)', () => {
+  assert.equal(classifyIncompleteReason({ ...healed }, mismatch), null);
+});
+
+test('mismatch newer than the stored text still surfaces on a complete review (CDN misroute)', () => {
+  const r = classifyIncompleteReason({ ...healed, textFetchedAt: '2026-12-08T10:00:00Z' }, mismatch);
+  assert.equal(r.incompleteReason, 'url_content_mismatch');
+});
+
+test('missing timestamps keep the mismatch (ignore a ledger entry only on positive evidence)', () => {
+  const { textFetchedAt, ...noFetch } = healed;
+  assert.equal(classifyIncompleteReason(noFetch, mismatch).incompleteReason, 'url_content_mismatch');
+  const { lastFailedAt, ...noFail } = mismatch;
+  assert.equal(classifyIncompleteReason({ ...healed }, noFail).incompleteReason, 'url_content_mismatch');
+});

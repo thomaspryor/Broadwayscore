@@ -36,6 +36,18 @@ function parseVerifyTs(v) {
  * True when review.manuallyVerified is set AND the newest manual timestamp is at
  * or after textFetchedAt (a missing textFetchedAt counts as older). BRO-2890.
  */
+/**
+ * True when the review's stored text was fetched AFTER the failed-fetch entry's last failure, so that failure
+ * describes an older attempt, not the text on file (BRO-9091). Missing or unparseable timestamps return false
+ * (keep the failure), so a ledger entry is only ignored on positive evidence.
+ */
+function failureSupersededByFetch(review, failedFetchEntry) {
+  if (!review || !failedFetchEntry) return false;
+  const fetched = Date.parse(review.textFetchedAt || '');
+  const failed = Date.parse(failedFetchEntry.lastFailedAt || '');
+  return !Number.isNaN(fetched) && !Number.isNaN(failed) && fetched > failed;
+}
+
 function isManuallyVerifiedAfterFetch(review) {
   if (!review || review.manuallyVerified !== true) return false;
   const stamps = MANUAL_VERIFY_TS_FIELDS.map(f => parseVerifyTs(review[f])).filter(t => !Number.isNaN(t));
@@ -69,7 +81,12 @@ function classifyIncompleteReason(review, failedFetchEntry) {
   const tier = review.contentTier;
   // url_content_mismatch can occur even on previously-complete reviews (CDN misroutes, content swaps).
   // Always surface it regardless of contentTier so Browserbase escalation fires on next run.
-  if (tier === 'complete' && failedFetchEntry?.failureReason !== 'url_content_mismatch') return null;
+  // BRO-9091: but only when that mismatch is NEWER than the stored text. Writers that heal a file outside the
+  // collector (ingest-review-from-url, gap recovery, subscriber sessions) leave its failed-fetches.json entry
+  // behind, so a mismatch logged before a later successful fetch re-stamped every rebuild on a complete, scored
+  // review (Maria Stuarda Bachtrack: failed 15:36, fetched 22:22, re-stamped 22:27; 649 such files corpus-wide).
+  if (tier === 'complete' && (failedFetchEntry?.failureReason !== 'url_content_mismatch'
+    || failureSupersededByFetch(review, failedFetchEntry))) return null;
 
   const hasUrl = !!review.url;
   // A failed fetch never sets fetchMethod/textFetchedAt but does stamp a retry
@@ -290,6 +307,7 @@ function applyIncompleteReason(review, failedFetchEntry) {
 
 module.exports = {
   isManuallyVerifiedAfterFetch,
+  failureSupersededByFetch,
   classifyIncompleteReason,
   applyIncompleteReason,
   KNOWN_PAYWALL_DOMAINS,
