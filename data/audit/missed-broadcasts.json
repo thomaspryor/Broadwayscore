@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-11T05:03:07.754Z",
-  "missedCount": 10,
-  "alertableCount": 0,
+  "generatedAt": "2026-12-11T18:33:53.969Z",
+  "missedCount": 11,
+  "alertableCount": 1,
   "agedOutCount": 10,
   "missed": [
     {
@@ -127,12 +127,25 @@
       "category": "west-end",
       "openingDate": "2026-11-30",
       "daysSinceOpening": 11,
-      "scoredReviews": 33,
-      "readiness": "33 scored reviews (West End — no aggregator gate)",
+      "scoredReviews": 34,
+      "readiness": "34 scored reviews (West End — no aggregator gate)",
       "state": "draft-stuck",
       "alertable": false,
       "alertStage": null,
       "draftUrl": "https://resend.com/broadcasts/b16d7ba3-721b-46d5-8dea-38cef0367ae7"
+    },
+    {
+      "id": "monument-west-end-2026",
+      "title": "Monument",
+      "category": "west-end",
+      "openingDate": "2026-12-09",
+      "daysSinceOpening": 2,
+      "scoredReviews": 13,
+      "readiness": "13 scored reviews (West End — no aggregator gate)",
+      "state": "draft-stuck",
+      "alertable": true,
+      "alertStage": "24h",
+      "draftUrl": "https://resend.com/broadcasts/02f181da-78f6-4b22-9528-69f8205074b7"
     }
   ],
   "staleDrafts": [
@@ -146,7 +159,7 @@
         "the-balusters-2026"
       ],
       "draftCreatedAt": "2026-04-22T14:06:25.171Z",
-      "ageDays": 232,
+      "ageDays": 233,
       "draftUrl": "https://resend.com/broadcasts/321113f6-d5bf-466d-ada6-566e3a2a546e"
     },
     {
@@ -159,7 +172,7 @@
         "the-jungle-book-west-end-2026"
       ],
       "draftCreatedAt": "2026-12-01T13:03:32.867Z",
-      "ageDays": 9,
+      "ageDays": 10,
       "draftUrl": "https://resend.com/broadcasts/b16d7ba3-721b-46d5-8dea-38cef0367ae7"
     }
   ]
