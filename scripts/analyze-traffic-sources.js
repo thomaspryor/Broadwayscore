@@ -34,6 +34,7 @@
  * Default out dir: traffic-analysis/ (gitignored scratch, uploaded as a CI artifact).
  */
 
+require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 
