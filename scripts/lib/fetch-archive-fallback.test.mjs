@@ -60,7 +60,7 @@ async function withRefusingArchive(fn) {
   Object.assign(process.env, { ARCHIVE_RATE_DIR: dir, ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP: '5', ARCHIVE_PROXY_DAILY_CAP: '5', ARCHIVE_RATE_WAYBACK_GAP_MS: '0', ARCHIVE_RATE_BACKOFF_BASE_MS: '1', ARCHIVE_RATE_BACKOFF_MAX_MS: '1' });
   globalThis.fetch = async () => new Response('Too Many Requests', { status: 429 });
   // every test injects fetchViaProxy: a unit test never pays a live proxy call
-  try { return await fn(dir); } finally { globalThis.fetch = real; for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k]; Object.assign(process.env, saved); }
+  try { return await fn(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); globalThis.fetch = real; for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k]; Object.assign(process.env, saved); }
 }
 
 test('a refused snapshot read is answered through the snapshot proxy lane (own cap file)', async () => {
