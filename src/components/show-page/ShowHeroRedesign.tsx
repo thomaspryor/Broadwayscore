@@ -43,13 +43,13 @@ import {
   ScoreBreakdownBar,
   FormatPill,
   ProductionPill,
-  StatusBadge,
   ReviewsSyncingBadge,
   CategoryBadge,
   OffOffBroadwayPill,
   getScoreTier,
 } from '@/components/show-cards';
 import MiniStars from '@/components/user/Stars';
+import HeroPillRow from './HeroPillRow';
 import { StarTile, TapToRateRow, LocalRatingNote, RateItButton, WantToSeeButton } from '@/components/user/RateActions';
 import { getMobileStarRowState } from '@/lib/mobile-star-row';
 import WatchlistPlanCard, { PlanRow, DateTile } from '@/components/user/WatchlistPlanCard';
@@ -655,13 +655,12 @@ function Inner({
           </div>
         </div>
         <div className={`flex-1 min-w-0 space-y-1.5`}>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <HeroPillRow status={show.status}>
             <FormatPill type={show.type} />
             {show.isRevival && <ProductionPill isRevival />}
             {show.limitedRun && <LimitedRunBadge />}
             {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOperaShow(show)} />}
-            <StatusBadge status={show.status} />
-          </div>
+          </HeroPillRow>
           <h1 className="text-2xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">
             {show.title}
             {/* A tour shares its Broadway parent's title and poster; say which one
