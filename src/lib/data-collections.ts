@@ -7,6 +7,7 @@ import collectionsData from '../../data/collections.json';
 import { tallyCollection } from '../../scripts/lib/collection-tally';
 import { getAllShows, getShowById } from './data-core';
 import { reviewsRemainingForScore } from '@/config/score-buckets';
+import { scoreGateArg } from '@/config/scoring';
 
 export interface CollectionEntry {
   title: string;
@@ -115,7 +116,7 @@ export function getCalendarYearRank(showId: string, year: number, today = new Da
     pool = getAllShows()
       .filter(s => s.category === show.category && s.openingDate?.startsWith(String(year)) && s.openingDate <= today)
       .filter(s => s.criticScore?.score != null
-        && reviewsRemainingForScore(s.criticScore.reviewCount ?? 0, s.category, (s.criticScore.tier1Count ?? 0) + (s.criticScore.tier2Count ?? 0)) === 0)
+        && reviewsRemainingForScore(s.criticScore.reviewCount ?? 0, s.category, (s.criticScore.tier1Count ?? 0) + (s.criticScore.tier2Count ?? 0), scoreGateArg(s)) === 0)
       .map(s => ({ id: s.id, score: Math.round(s.criticScore!.score as number) }));
     yearPools.set(key, pool);
   }

@@ -87,7 +87,7 @@ jobs:
           ARGS=""
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           if [ "${{ inputs.no_search }}" = "true" ]; then ARGS="$ARGS --no-search"; fi
-          node scripts/discover-collection-lists.js $ARGS 2>&1 | tee /tmp/discover.log
+          node scripts/discover-collection-lists.js --time-budget-min=15 $ARGS 2>&1 | tee /tmp/discover.log
 
       - name: Summary
         if: always() && steps.window.outputs.active == 'true'

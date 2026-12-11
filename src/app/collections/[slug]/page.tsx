@@ -179,9 +179,9 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             </div>
                             <div className="min-w-0">
                               {show ? (
-                                <Link href={`/show/${show.slug}`} className="block text-[13px] sm:text-base font-bold leading-snug text-white hover:text-brand transition-colors line-clamp-2">{row.title}</Link>
+                                <Link href={`/show/${show.slug}`} className="text-[13px] sm:text-base font-bold leading-snug text-white hover:text-brand transition-colors line-clamp-2 break-words">{row.title}</Link>
                               ) : (
-                                <span className="block text-[13px] sm:text-base font-bold leading-snug text-white line-clamp-2">{row.title}</span>
+                                <span className="text-[13px] sm:text-base font-bold leading-snug text-white line-clamp-2 break-words">{row.title}</span>
                               )}
                             </div>
                           </div>
@@ -205,7 +205,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             <td key={l.id} className="px-1.5 py-1.5 sm:py-2 text-center">
                               {named ? (
                                 rank != null ? (
-                                  <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded bg-brand px-1 text-xs font-extrabold tabular-nums text-gray-900" title={`No. ${rank} on ${l.critic}'s list`}>{rank}</span>
+                                  <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded bg-cta px-1 text-xs font-extrabold tabular-nums text-white text-shadow-cta" title={`No. ${rank} on ${l.critic}'s list`}>{rank}</span>
                                 ) : (
                                   <span className="inline-block h-2.5 w-2.5 rounded-full bg-brand" title={`On ${l.critic}'s list`} aria-label={`On ${l.critic}'s list`} />
                                 )

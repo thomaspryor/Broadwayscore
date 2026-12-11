@@ -27,6 +27,13 @@ const path = require('path');
 const https = require('https');
 const { normalizeTitle } = require('./lib/collection-tally');
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
+// Stop starting new pages/LLM reads before the 25-min job timeout. One page
+// worst case is a fetchPage() chain (~2.5 min) plus one LLM read (~1 min), so
+// an item only starts with 4 min left. Default 15 min leaves room for npm ci,
+// Playwright setup and the push.
+const RUN_BUDGET_MIN = parseTimeBudgetMin(process.argv.slice(2)) || 15;
+const MIN_REMAINING_MS_TO_START = 4 * 60 * 1000;
 
 const ROOT = path.resolve(__dirname, '..');
 const COLLECTIONS_PATH = path.join(ROOT, 'data', 'collections.json');
@@ -328,6 +335,7 @@ function loadShows() {
 }
 
 async function main() {
+  const budget = createRunBudget(RUN_BUDGET_MIN);
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) {
     console.log('Usage: node scripts/discover-collection-lists.js [--dry-run] [--no-search] [--collection=<slug>]\nFinds new year-end lists for active collections and adds them to data/collections.json.');
@@ -361,6 +369,7 @@ async function main() {
       const urls = [...roundups];
       if (!argv.includes('--no-search')) urls.push(...await searchCandidates(collection, known, failures));
       for (const url of urls.slice(0, MAX_PAGES_PER_RUN)) {
+        if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) { console.warn(`[${slug}] run budget used up; remaining pages wait for the next run`); break; }
         attempted++;
         try { pages.push({ url, text: await readPage(url) }); } catch (e) { failures.push(`fetch ${url}: ${e.message}`); console.warn(`[${slug}] fetch ${url} failed: ${e.message}`); }
       }
@@ -369,6 +378,7 @@ async function main() {
     const extracted = [];
     const readOk = new Map();
     for (const p of pages) {
+      if (!budget.canStartItem(MIN_REMAINING_MS_TO_START)) { console.warn(`[${slug}] run budget used up before reading ${p.url}; it is read next run`); break; }
       if (p.text.length < 300) { failures.push(`${p.url}: page text too short`); console.warn(`[${slug}] ${p.url}: page text too short, skipped`); continue; }
       const h = textHash(p.text);
       if (checked[p.url] === h) { console.log(`[${slug}] ${p.url}: unchanged since last read`); continue; }
