@@ -91,19 +91,15 @@ resolve_and_check() {
   # --path-format=absolute (git >=2.31) sidesteps git-common-dir's relative-
   # vs-absolute ambiguity: it's relative ("`.git`") when the repo IS its own
   # common dir (main checkout), but absolute for a linked worktree. A first
-  # draft branched on leading "/" to tell those apart and got it wrong for
-  # the main-checkout case (dirname of a bare ".git" resolves against the
-  # wrong cwd) -- caught by this hook's own test suite before shipping.
+  # draft branched on leading "/" and got the main-checkout case wrong
+  # (caught by this hook's own test suite before shipping).
   common_dir=$(git -C "$toplevel" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return
   main_root=$(dirname -- "$common_dir")
   [ -z "$main_root" ] && return
   # Already inside a linked worktree (toplevel != the main checkout) -- the
   # rule is satisfied regardless of which repo-relative path is being touched.
   [ "$toplevel" != "$main_root" ] && return
-  # The scope list is this repo's rule. Another repo in a multi-repo session
-  # (e.g. BroadwayScorecard-app, which works on main) is not covered: only
-  # enforce where the target repo itself carries this hook (BRO-9156 retro).
-  [ -f "$toplevel/.claude/hooks/worktree-enforce.sh" ] || return
+  [ -f "$toplevel/.claude/hooks/worktree-enforce.sh" ] || return  # BRO-9156: only a repo carrying this rule (the app repo works on main)
   REL="${abs#"$toplevel"/}"
   [ "$REL" = "$abs" ] && return   # abs wasn't actually under toplevel -- not this repo
   is_in_scope "$REL" && BLOCK=1
