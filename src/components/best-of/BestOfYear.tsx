@@ -66,14 +66,16 @@ export function getBestOfLists(market: BestOfMarket) {
   return { ...lists, rules, stillToOpen };
 }
 
+export const bestOfCanonical = (market: BestOfMarket) => `${BASE_URL}${MARKETS[market].path}`;
+
+/** Title, description and share tags. Each page adds its own alternates.canonical (seo-canonical-self.test.mjs reads the page file). */
 export function bestOfMetadata(market: BestOfMarket): Metadata {
   const title = titleFor(market);
   const description = descriptionFor(market);
-  const url = `${BASE_URL}${MARKETS[market].path}`;
+  const url = bestOfCanonical(market);
   return {
     title,
     description,
-    alternates: { canonical: url },
     // Share image comes from the route's opengraph-image.tsx (renderBestOfOgImage).
     openGraph: { title, description, url, type: 'article' },
     twitter: { card: 'summary_large_image', title, description },
@@ -131,7 +133,7 @@ function ListSection({ id, heading, blurb, entries, mode, market }: { id: string
               {entry.thumbnail ? (
                 <img src={getOptimizedImageUrl(entry.thumbnail, 'thumbnail')} alt={`${entry.title} ${entry.type || 'show'}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" width={80} height={80} loading="eager" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center"><span className="text-2xl">🎭</span></div>
+                <div className="w-full h-full flex items-center justify-center"><span className="text-2xl font-bold text-gray-500" aria-hidden="true">{entry.title.charAt(0)}</span></div>
               )}
             </div>
             <div className="flex-1 min-w-0">
