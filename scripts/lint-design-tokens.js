@@ -62,12 +62,15 @@ const RULES = [
   },
   {
     id: 'clamped-link',
+    wholeFile: true,
     // On phones globals.css gives every <a> a 44px minimum height. A link that is itself
     // line-clamped keeps its text at the top of that box, so a one-line title sits high in
     // its row (owner screenshot of /collections/best-of-2026, 2026-12-11). Put line-clamp on
-    // an inner <span>, and center it (flex items-center) or use tap-compact on the link.
-    pattern: /<(?:Link|a)\b[^>]*\bclassName=[^>]*\bline-clamp-\d/g,
-    fix: 'Move line-clamp-N to an inner <span>; give the link "flex items-center" (keeps the 44px tap area) or "tap-compact relative block".',
+    // an inner <span> and center it (flex items-center) on the link.
+    // Matched against the whole file: an opening <Link>/<a> tag may span lines and carry
+    // attributes like onClick={() => ...} before className (ship-check review).
+    pattern: /<(?:Link|a)\b(?:[^>"'`{}]|"[^"]*"|'[^']*'|`[^`]*`|\{(?:[^{}]|\{[^{}]*\})*\})*?\bclassName=(?:"[^"]*?|'[^']*?|\{(?:[^{}]|\{[^{}]*\})*?)\bline-clamp-\d/g,
+    fix: 'Move line-clamp-N to an inner <span>, and give the link "flex items-center" so the text centres in its 44px phone tap box.',
   },
 ];
 
@@ -101,10 +104,21 @@ function lintFile(file) {
   const violations = [];
   const text = fs.readFileSync(file, 'utf8');
   const lines = text.split('\n');
+  for (const rule of RULES.filter((r) => r.wholeFile)) {
+    rule.pattern.lastIndex = 0;
+    let m;
+    while ((m = rule.pattern.exec(text)) !== null) {
+      const lineNo = text.slice(0, m.index).split('\n').length;
+      const exempt = parseExemption(lines[lineNo - 1]);
+      if (exempt && exempt.has(rule.id)) continue;
+      violations.push({ file, lineNo, match: m[0].replace(/\s+/g, ' ').slice(0, 120), rule });
+    }
+  }
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const exempt = parseExemption(line);
     for (const rule of RULES) {
+      if (rule.wholeFile) continue;
       if (exempt && exempt.has(rule.id)) continue;
       if (rule.advisory && ADVISORY_SKIP.has(path.relative(path.join(SRC_DIR, '..'), file).split(path.sep).join('/'))) continue;
       rule.pattern.lastIndex = 0;
