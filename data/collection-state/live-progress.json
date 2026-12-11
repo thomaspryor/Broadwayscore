@@ -1,19 +1,54 @@
 {
-  "updatedAt": "2026-12-11T10:45:06.043Z",
-  "processed": 1,
-  "failed": 2,
-  "successRate": "33.3%",
+  "updatedAt": "2026-12-11T10:45:31.903Z",
+  "processed": 20,
+  "failed": 5,
+  "successRate": "80.0%",
   "tierBreakdown": {
-    "playwright": 1,
-    "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "playwright": 10,
+    "amp": 1,
+    "browserbase": 3,
+    "directCookies": 1,
+    "scrapingdog": 2,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 3,
+    "archiveToday": 2,
+    "archive": 3
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 4,
+  "recentActivity": [
+    {
+      "t": "2026-12-11T10:36:42.104Z",
+      "event": "bb-session",
+      "session": "ecd8c27e",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/joe-turners-come-and-gone"
+    },
+    {
+      "t": "2026-12-11T10:36:42.944Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-11T10:38:51.178Z",
+      "event": "bb-session",
+      "session": "3d74b959",
+      "url": "https://www.wsj.com/articles/12-collector-worthy-cars-that-best-exemplify-the-gl"
+    },
+    {
+      "t": "2026-12-11T10:38:52.104Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-11T10:41:14.345Z",
+      "event": "bb-session",
+      "session": "a4904d70",
+      "url": "https://www.theglobeandmail.com/arts/richard-chamberlain-to-tour-with-on-golden-"
+    },
+    {
+      "t": "2026-12-11T10:41:24.087Z",
+      "event": "bb-session",
+      "session": "09a5e356",
+      "url": "https://www.theglobeandmail.com/arts/richard-chamberlain-to-tour-with-on-golden-"
+    }
+  ]
 }
