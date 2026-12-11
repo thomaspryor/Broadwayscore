@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: only reads the site poster; never writes show art (BRO-7390 coverage test)
 /**
  * Automatic TikTok + YouTube Shorts (BRO-7414). One video per qualifying show event, at most one per network per New
  * York day, posted through Buffer and read back until Buffer says sent.

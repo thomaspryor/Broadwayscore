@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: only reads the site poster; never writes show art (BRO-7390 coverage test)
 // Hook-first score video (BRO-9117; the owner approved this look on 2026-12-11: "They're pretty good ... good to go").
 // The Critic Score counts up from 0 and lands as the voice says it, the tier label slams in in its tier color, a fact
 // chip slides in, then the critics' split fills a bar and three pull quotes pop in one at a time, critics and
