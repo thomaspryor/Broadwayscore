@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import { ImageResponse } from 'next/og';
 import { interFontOption } from '@/lib/og-fonts';
 import { NextRequest } from 'next/server';
@@ -159,7 +161,7 @@ async function generateShowOG(
                   border: '1px solid rgba(255, 255, 255, 0.1)',
                 }}
               >
-                🎭
+                <TicketOutline />
               </div>
             )}
           </div>

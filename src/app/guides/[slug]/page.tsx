@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import { notFound } from 'next/navigation';
 import { getTierMarket } from '@/lib/market-utils';
 import Link from 'next/link';
@@ -348,7 +350,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
                         loading="lazy"
                         fallback={
                           <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                            <span className="text-3xl text-fg-muted">🎭</span>
+                            <span className="text-3xl text-fg-muted"><TicketOutline /></span>
                           </div>
                         }
                       />
@@ -529,7 +531,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
         ) : (
           /* Empty State */
           <div className="card p-6 sm:p-8 text-center">
-            <div className="text-3xl sm:text-4xl mb-4">🎭</div>
+            <div className="text-3xl sm:text-4xl mb-4"><TicketOutline /></div>
             <h2 className="text-lg sm:text-xl font-bold text-white mb-2">No Shows Right Now</h2>
             <p className="text-gray-400 text-sm sm:text-base mb-6">
               There are no shows matching this guide at the moment. This page updates automatically. Check back soon!

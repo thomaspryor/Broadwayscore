@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows, getAllBrowseSlugs, getBrowseList } from '@/lib/data-core';
@@ -258,7 +260,7 @@ export default function RankingsPage() {
               title="Best Plays"
               description="Top-rated dramatic productions"
               showCount={getShowCount('best-broadway-plays')}
-              icon={<span className="text-lg">🎭</span>}
+              icon={<span className="text-lg"><TicketOutline /></span>}
             />
             <RankingCard
               href="/browse/best-broadway-comedies"

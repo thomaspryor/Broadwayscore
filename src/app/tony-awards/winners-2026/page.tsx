@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { generateBreadcrumbSchema, BASE_URL, TONY_OG_IMAGE } from '@/lib/seo';
@@ -83,7 +85,7 @@ function WinnerRow({
           />
         </Link>
       ) : (
-        <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center flex-shrink-0 text-sm" aria-hidden="true">🎭</div>
+        <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center flex-shrink-0 text-sm" aria-hidden="true"><TicketOutline /></div>
       )}
 
       <div className="flex-1 min-w-0">

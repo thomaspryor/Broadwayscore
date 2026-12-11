@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { diaryDetailText } from '@/lib/review-showtime';
 import Link from 'next/link';
@@ -244,7 +246,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
             sources={[show.posterUrl]}
             alt={show.title}
             sizes="(min-width: 640px) 128px, 96px"
-            fallback={<div className="w-full h-full flex items-center justify-center text-fg-muted text-3xl">🎭</div>}
+            fallback={<div className="w-full h-full flex items-center justify-center text-fg-muted text-3xl"><TicketOutline /></div>}
             className="w-full h-full object-cover"
           />
         </div>

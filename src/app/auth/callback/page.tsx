@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { useEffect, useState } from 'react';
 import { getSupabaseClient } from '@/lib/supabase';
 import { getReturnUrl, clearReturnUrl } from '@/lib/deferred-auth';
@@ -151,7 +153,7 @@ export default function AuthCallbackPage() {
     retryUrl.searchParams.set('signin', '1');
     return (
       <div className="max-w-sm mx-auto px-4 pt-20 text-center">
-        <div className="text-4xl mb-4">🎭</div>
+        <div className="text-4xl mb-4"><TicketOutline /></div>
         <h1 className="text-xl font-bold text-white mb-2">Sign-in couldn’t finish</h1>
         <p className="text-sm text-gray-400 mb-6">
           We couldn’t finish signing you in. Check your connection and try again.

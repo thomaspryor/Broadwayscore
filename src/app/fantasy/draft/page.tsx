@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import FantasyShowPicker from '@/components/fantasy/FantasyShowPicker';
@@ -193,7 +195,7 @@ function FantasyDraftInner() {
     return (
       <div className="min-h-screen bg-surface text-white">
         <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-          <div className="text-6xl mb-6">🎭</div>
+          <div className="text-6xl mb-6"><TicketOutline /></div>
           <h1 className="text-3xl font-bold mb-4">{submitted.practice ? 'Practice team saved' : <>You&apos;re In!</>}</h1>
           {submitted.practice && (
             <p className="text-score-tepid mb-4">

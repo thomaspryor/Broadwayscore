@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 /**
  * /lists/[listType]/[season] — Gold List season page
  * Shows ranked list of qualifying shows for a specific list type and season
@@ -187,7 +189,7 @@ export default async function GoldListSeasonPage(props: { params: Promise<{ list
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <span className="text-2xl">🎭</span>
+                      <span className="text-2xl"><TicketOutline /></span>
                     </div>
                   )}
                 </div>
@@ -241,7 +243,7 @@ export default async function GoldListSeasonPage(props: { params: Promise<{ list
           </div>
         ) : (
           <div className="card p-6 sm:p-8 text-center">
-            <div className="text-3xl sm:text-4xl mb-4">🎭</div>
+            <div className="text-3xl sm:text-4xl mb-4"><TicketOutline /></div>
             <h2 className="text-lg sm:text-xl font-bold text-white mb-2">No Shows Qualify</h2>
             <p className="text-gray-400 text-sm sm:text-base">
               {listType === 'hot-ticket-gold'

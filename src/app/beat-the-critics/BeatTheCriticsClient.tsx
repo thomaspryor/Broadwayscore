@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import Link from 'next/link';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { BeatTheCriticsData, BeatTheCriticsCategoryData, ActorNominee } from './page';
@@ -785,7 +787,7 @@ export function BeatTheCriticsClient({ data }: { data: BeatTheCriticsData }) {
         {/* Email / Submission — FIRST, above the fold */}
         {emailSubmitted ? (
           <div className="w-full max-w-[380px] px-4 py-3 rounded-2xl bg-green-500/[0.06] border border-green-500/15 text-center animate-fade-up flex items-center gap-3">
-            <div className="text-2xl shrink-0">🎭</div>
+            <div className="text-2xl shrink-0"><TicketOutline /></div>
             <div className="text-left">
               <h3 className="text-sm font-bold text-green-400">You&apos;re entered!</h3>
               <p className="text-xs text-gray-400 mt-0.5">After the June 8 ceremony, we&apos;ll email you your results.</p>

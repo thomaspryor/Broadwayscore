@@ -21,7 +21,7 @@ export function escapeText(value: string): string {
 /**
  * Fold a content line to 75 OCTETS per RFC 5545 §3.1.
  *
- * Octets, not characters: the 🎭 in every SUMMARY is four UTF-8 bytes, and a
+ * Octets, not characters: a non-ASCII character in a SUMMARY can occupy multiple UTF-8 bytes, and a
  * naive character-count fold produces lines that are legal by length but split
  * a multi-byte sequence, which renders as a replacement glyph in the event
  * title. Continuation lines start with a single space.
@@ -151,7 +151,7 @@ export function buildIcs(ev: PerformanceEvent, opts: BuildIcsOptions): string {
     lines.push(`DTEND;VALUE=DATE:${icsDate(next.date)}`);
   }
 
-  lines.push(`SUMMARY:${escapeText(`🎭 ${ev.title}`)}`);
+  lines.push(`SUMMARY:${escapeText(ev.title)}`);
   if (ev.location) lines.push(`LOCATION:${escapeText(ev.location)}`);
 
   const description: string[] = [];

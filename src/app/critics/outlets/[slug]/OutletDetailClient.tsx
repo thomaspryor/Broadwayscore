@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import type { OutletProfile, ProfileReview } from '@/lib/data-types';
@@ -38,7 +40,7 @@ function ReviewCard({ review, showYear, loading = 'lazy' }: { review: ProfileRev
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-xl">🎭</span>
+            <span className="text-xl"><TicketOutline /></span>
           </div>
         )}
       </Link>

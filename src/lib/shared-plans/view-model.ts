@@ -54,8 +54,7 @@ export function buildSharedPlansView(
     booked: selected.booked.map(({ show, date, curtainTime }) => {
       // Timed at the owner's curtain when they set one (owner reversed the
       // date-only rule 2026-11-01: a friend's all-day calendar entry was a
-      // user complaint); all-day only when no time was picked. The calendar
-      // module adds the 🎭 prefix itself; the owner goes in as a companion.
+      // user complaint); all-day only when no time was picked. The owner goes in as a companion.
       const ev = buildPlannedShowEvent(show.calendar, { planned_date: date, curtain_time: curtainTime }, {
         allDay: true, companions: [payload.name],
       });

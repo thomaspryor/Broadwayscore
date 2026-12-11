@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { useState, useMemo } from 'react';
 import { getTierMarket } from '@/lib/market-utils';
 import Link from 'next/link';
@@ -42,7 +44,7 @@ function ShowCard({ show, loading = 'lazy', tonyInfo }: { show: ActorProfile['sh
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-xl">🎭</span>
+            <span className="text-xl"><TicketOutline /></span>
           </div>
         )}
       </div>

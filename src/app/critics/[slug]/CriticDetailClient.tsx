@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { positivityPhrase, volumePhrase, compareToConsensus, againstTheCrowd, signedGap, type ShowConsensus } from '@/lib/critic-standing';
@@ -61,7 +63,7 @@ function ReviewCard({ review, showYear, loading = 'lazy', consensus, onFlag }: {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-xl">🎭</span>
+            <span className="text-xl"><TicketOutline /></span>
           </div>
         )}
       </Link>

@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
@@ -159,7 +161,7 @@ function ShowCastCard({ showWithCast, index }: { showWithCast: ShowWithCast; ind
             className="w-full h-full object-cover"
             fallback={
               <div className="w-full h-full flex items-center justify-center text-fg-muted">
-                <span className="text-lg">🎭</span>
+                <span className="text-lg"><TicketOutline /></span>
               </div>
             }
           />

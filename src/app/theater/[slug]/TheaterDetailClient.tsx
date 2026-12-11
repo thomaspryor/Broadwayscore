@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -129,7 +131,7 @@ export default function TheaterDetailClient({ shows }: { shows: TheaterShow[] })
                 {show.images?.thumbnail ? (
                   <img src={getOptimizedImageUrl(show.images.thumbnail, 'thumbnail')} alt={show.title} className="w-full h-full object-cover" loading="lazy" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center"><span className="text-lg sm:text-xl">🎭</span></div>
+                  <div className="w-full h-full flex items-center justify-center"><span className="text-lg sm:text-xl"><TicketOutline /></span></div>
                 )}
               </div>
               <div className="flex-1 min-w-0">

@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import Link from 'next/link';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { ScoreBadge, AwardScoreBadge } from '@/components/show-cards';
@@ -306,7 +308,7 @@ function MajorNomineeRow({ show, winProbability, rank, ceremonyDate, hideMarketO
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-2xl">🎭</div>
+          <div className="w-full h-full flex items-center justify-center text-2xl"><TicketOutline /></div>
         )}
       </div>
       <div className="flex-1 min-w-0 max-w-[100px] sm:max-w-none">
@@ -387,7 +389,7 @@ function PerformerRow({ show, hideMarketOdds = false }: { show: TonyCategory['sh
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-sm">🎭</div>
+          <div className="w-full h-full flex items-center justify-center text-sm"><TicketOutline /></div>
         )}
       </Link>
       <div className="flex-1 min-w-0 max-w-[80px] sm:max-w-none">
@@ -452,7 +454,7 @@ function CraftRow({ show, ceremonyDate, hideMarketOdds = false }: { show: TonyCa
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-sm">🎭</div>
+          <div className="w-full h-full flex items-center justify-center text-sm"><TicketOutline /></div>
         )}
       </Link>
       <div className="flex-1 min-w-0 max-w-[90px] sm:max-w-none">

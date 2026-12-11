@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import type { VideoCreatorProfile, VideoCreatorReview } from '@/lib/data-video-critics';
@@ -98,7 +100,7 @@ function ReviewCard({ review, showYear, loading = 'lazy' }: { review: VideoCreat
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-xl">🎭</span>
+            <span className="text-xl"><TicketOutline /></span>
           </div>
         )}
       </Link>

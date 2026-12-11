@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -611,7 +613,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                         {rc.predicted.thumbnailPath ? (
                           <img src={getOptimizedImageUrl(rc.predicted.thumbnailPath, 'thumbnail')} alt={rc.predicted.title} className="w-full h-full object-cover" width={40} height={40} />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-sm">🎭</div>
+                          <div className="w-full h-full flex items-center justify-center text-sm"><TicketOutline /></div>
                         )}
                       </div>
                       <div className="flex-1 min-w-0">

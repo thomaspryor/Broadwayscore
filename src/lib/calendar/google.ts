@@ -14,7 +14,7 @@ import { hasVTimezone, utcToWallTime, wallTimeToUtc } from './timezone';
 export function buildGoogleCalendarUrl(ev: PerformanceEvent): string {
   const params = new URLSearchParams({
     action: 'TEMPLATE',
-    text: `🎭 ${ev.title}`,
+    text: ev.title,
   });
 
   if (ev.time) {

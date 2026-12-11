@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
@@ -611,7 +613,7 @@ export default function CheapBroadwayTicketsGuide() {
                         loading="lazy"
                         fallback={
                           <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                            <span className="text-2xl text-fg-muted">🎭</span>
+                            <span className="text-2xl text-fg-muted"><TicketOutline /></span>
                           </div>
                         }
                       />

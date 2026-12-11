@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { useState, useEffect } from 'react';
 import { getTierMarket } from '@/lib/market-utils';
 import Link from 'next/link';
@@ -248,7 +250,7 @@ export default function SharedListClient({ slug }: { slug: string }) {
         {/* List items */}
         {items.length === 0 ? (
           <div className="text-center py-16">
-            <div className="text-4xl mb-3">🎭</div>
+            <div className="text-4xl mb-3"><TicketOutline /></div>
             <p className="text-sm text-gray-400">This list is empty.</p>
           </div>
         ) : (
@@ -322,7 +324,7 @@ function SharedListItem({
         {posterSrc ? (
           <img src={posterSrc} alt={title} className="w-full h-full object-cover" loading="lazy" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-fg-muted text-lg">🎭</div>
+          <div className="w-full h-full flex items-center justify-center text-fg-muted text-lg"><TicketOutline /></div>
         )}
       </div>
 

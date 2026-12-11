@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -201,7 +203,7 @@ export function SortableAwardScoreTable({ data, initialRenderLimit }: SortableAw
                             height={56}
                             loading="lazy"
                             fallback={
-                              <div className="w-full h-full flex items-center justify-center text-fg-muted text-lg">🎭</div>
+                              <div className="w-full h-full flex items-center justify-center text-fg-muted text-lg"><TicketOutline /></div>
                             }
                           />
                         </div>

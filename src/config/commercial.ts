@@ -165,7 +165,7 @@ export const DESIGNATIONS: DesignationConfig[] = [
     description: 'Nonprofit production (LCT, Roundabout, etc.)',
     sortOrder: 12,
     showInLegend: true,
-    icon: '🎭',
+    icon: '▣',
     bgClass: 'bg-blue-500/15',
     borderClass: 'border-blue-500/25',
   },

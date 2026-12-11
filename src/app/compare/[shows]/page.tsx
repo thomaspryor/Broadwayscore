@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import { notFound } from 'next/navigation';
 import { foldVenueName } from '@/lib/venue-fold';
 import Link from 'next/link';
@@ -369,7 +371,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
                         ]}
                         alt={show.title}
                         className="w-full h-full object-cover"
-                        fallback={<div className="w-full h-full flex items-center justify-center bg-surface-overlay"><span className="text-2xl text-fg-muted">🎭</span></div>}
+                        fallback={<div className="w-full h-full flex items-center justify-center bg-surface-overlay"><span className="text-2xl text-fg-muted"><TicketOutline /></span></div>}
                       />
                     </div>
                     <h2 className="font-bold text-white text-sm sm:text-base hover:text-brand transition-colors mb-1.5">

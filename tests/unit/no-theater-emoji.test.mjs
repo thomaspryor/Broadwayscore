@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 const MASKS = '\u{1F3AD}';
 // Lower this as the remaining uses are replaced. Never raise it.
-const BASELINE = 72;
+const BASELINE = 0;
 const CLEAN_FILES = ['src/app/my-shows/MyShowsClient.tsx'];
 
 function walk(dir, out = []) {

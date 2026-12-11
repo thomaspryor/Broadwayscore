@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 import type { MouseEvent, KeyboardEvent } from 'react';
@@ -486,7 +488,7 @@ const ShowListCard = memo(function ShowListCard({
         className={`absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300${isCompact ? '' : ' will-change-transform'}`}
         fallback={
           <div className="w-full h-full flex flex-col items-center justify-center text-fg-muted px-2" aria-hidden="true">
-            <div className="text-2xl mb-0.5">🎭</div>
+            <div className="text-2xl mb-0.5"><TicketOutline /></div>
             {(show.status === 'previews' || show.status === 'upcoming') && (
               <div className="text-xs text-fg-muted text-center font-medium leading-tight">Images<br/>soon</div>
             )}

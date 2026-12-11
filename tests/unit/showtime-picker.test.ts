@@ -151,16 +151,16 @@ test('buildPlannedShowEvent allDay: no curtain time gives an all-day event (Shar
   assert.equal('companions' in buildPlannedShowEvent(SHOW, { planned_date: '2026-10-18', curtain_time: null }, { allDay: true })!, false);
 });
 
-test('all-day Shared Plans event: one 🎭 in the title, companion in the description, VALUE=DATE in the .ics', () => {
+test('all-day Shared Plans event: show title, companion in the description, VALUE=DATE in the .ics', () => {
   const ev = buildPlannedShowEvent(SHOW, { planned_date: '2026-10-18', curtain_time: null }, { allDay: true, companions: ['Tom'] })!;
   const ics = buildIcs(ev, { generatedAt: Date.UTC(2026, 9, 1) });
   const summary = ics.split('\r\n').find(l => l.startsWith('SUMMARY:'))!;
-  assert.equal(summary, 'SUMMARY:🎭 Wicked');
+  assert.equal(summary, 'SUMMARY:Wicked');
   assert.match(ics, /DTSTART;VALUE=DATE:20261018/);
   assert.match(ics, /DTEND;VALUE=DATE:20261019/);
   assert.match(ics.replace(/\r\n /g, ''), /Tom/);
   const google = new URL(buildGoogleCalendarUrl(ev));
-  assert.equal(google.searchParams.get('text'), '🎭 Wicked');
+  assert.equal(google.searchParams.get('text'), 'Wicked');
   assert.match(google.searchParams.get('dates') ?? '', /^20261018\/20261019$/);
 });
 

@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { marketAlternates, BASE_URL, fitMetaDescription } from '@/lib/seo';
@@ -379,7 +381,7 @@ export default function MethodologyPage() {
 
             <div className="bg-surface-overlay rounded-lg p-4 border border-white/5">
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-purple-400">🎭</span>
+                <span className="text-purple-400"><TicketOutline /></span>
                 <span className="text-white font-medium">Mezzanine</span>
               </div>
               <p className="text-gray-300 text-sm">

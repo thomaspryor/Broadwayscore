@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { useState, useCallback, useMemo, useRef } from 'react';
 import type Fuse from 'fuse.js';
 import { supabaseRestInsert, supabaseRestUpdate } from '@/lib/supabase-rest';
@@ -759,7 +761,7 @@ export default function ImportShows({
               {offers('show-score') && (
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-lg">🎭</span>
+                  <span className="text-lg"><TicketOutline /></span>
                   <span className="text-sm font-bold text-white">Show Score</span>
                 </div>
                 <p className="text-xs text-fg-muted mb-2">

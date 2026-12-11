@@ -13,7 +13,7 @@ export interface ImportSourceInfo {
 }
 
 export const IMPORT_SOURCES: readonly ImportSourceInfo[] = [
-  { id: 'show-score', name: 'Show Score', icon: '🎭', hint: 'Paste your public profile link. No password needed.' },
+  { id: 'show-score', name: 'Show Score', icon: '▣', hint: 'Paste your public profile link. No password needed.' },
   { id: 'mezzanine', name: 'Mezzanine', icon: '📱', hint: 'Upload the JSON file from Settings → Export Data.' },
   { id: 'theatr', name: 'Theatr', icon: '📸', hint: 'Upload screenshots of your Theatr diary.' },
 ];

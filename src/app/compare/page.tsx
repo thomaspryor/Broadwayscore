@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { COMPARISON_PAIRS, COMPARISON_CATEGORIES } from '@/config/comparisons';
@@ -44,7 +46,7 @@ function ComparisonCard({ showA, showB, slug }: {
             className="w-full h-full object-cover"
             fallback={
               <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                <span className="text-2xl text-fg-muted">🎭</span>
+                <span className="text-2xl text-fg-muted"><TicketOutline /></span>
               </div>
             }
           />
@@ -63,7 +65,7 @@ function ComparisonCard({ showA, showB, slug }: {
             className="w-full h-full object-cover"
             fallback={
               <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                <span className="text-2xl text-fg-muted">🎭</span>
+                <span className="text-2xl text-fg-muted"><TicketOutline /></span>
               </div>
             }
           />

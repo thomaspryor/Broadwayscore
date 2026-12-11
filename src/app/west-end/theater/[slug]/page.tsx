@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import { getClosingExtensionCount } from '@/lib/closing-label';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -217,7 +219,7 @@ export default async function LondonTheaterPage(props: { params: Promise<{ slug:
                       loading="eager"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center"><span className="text-xl">🎭</span></div>
+                    <div className="w-full h-full flex items-center justify-center"><span className="text-xl"><TicketOutline /></span></div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">

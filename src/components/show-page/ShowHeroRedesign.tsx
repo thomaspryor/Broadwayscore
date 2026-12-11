@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 /**
  * ShowHeroRedesign — Broadway Radar–inspired show-page hero block (mobile-first).
  *
@@ -650,7 +652,7 @@ function Inner({
                 className="w-full h-full object-cover"
                 fallback={
                   <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                    <span className="text-4xl text-fg-muted">🎭</span>
+                    <span className="text-4xl text-fg-muted"><TicketOutline /></span>
                   </div>
                 }
               />

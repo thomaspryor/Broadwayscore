@@ -1,5 +1,7 @@
 'use client';
 
+import TicketOutline from '@/components/TicketOutline';
+
 import { useState, useMemo, useEffect, startTransition, type ReactNode } from 'react';
 import { audienceSortScore } from '@/lib/audience-grade-utils';
 import { SCORE_TIERS, ToggleBar, ScoreToggle, ShowListCard } from '@/components/show-cards';
@@ -374,7 +376,7 @@ export default function BrowseListClient({
         </div>
       ) : (
         <div className="card p-6 sm:p-8 text-center">
-          <div className="text-3xl sm:text-4xl mb-4">🎭</div>
+          <div className="text-3xl sm:text-4xl mb-4"><TicketOutline /></div>
           <h2 className="text-lg sm:text-xl font-bold text-white mb-2">No Shows Match</h2>
           <p className="text-gray-400 text-sm sm:text-base">
             Try adjusting your filters to see more shows.

@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import Link from 'next/link';
 import ShowImage from '@/components/ShowImage';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -105,7 +107,7 @@ export default function TrendingShowCard({ rank, pulse, show }: TrendingShowCard
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               fallback={
                 <div className="w-full h-full flex items-center justify-center text-fg-muted" aria-hidden="true">
-                  <span className="text-xl">🎭</span>
+                  <span className="text-xl"><TicketOutline /></span>
                 </div>
               }
             />

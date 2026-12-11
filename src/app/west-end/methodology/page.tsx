@@ -138,7 +138,7 @@ const AUDIENCE_SOURCES: Array<{ icon: string; iconClass: string; name: string; d
   { icon: '🎟️', iconClass: 'text-sky-400', name: 'SeatPlan', desc: 'A London ticket and seating site where theatregoers rate shows.' },
   { icon: '★', iconClass: 'text-yellow-400', name: 'London Box Office', desc: 'Star ratings from theatregoers on the London Box Office ticket site.' },
   { icon: '⭐', iconClass: 'text-blue-400', name: 'London Theatre Direct', desc: 'Star ratings from theatregoers on the London Theatre Direct ticket site.' },
-  { icon: '🎭', iconClass: 'text-purple-400', name: 'Mezzanine', desc: 'A theatre fan app with star ratings and written reviews.' },
+  { icon: '▣', iconClass: 'text-purple-400', name: 'Mezzanine', desc: 'A theatre fan app with star ratings and written reviews.' },
   { icon: '★', iconClass: 'text-amber-300', name: 'Show Score', desc: 'A review site where theatregoers rate shows.' },
   { icon: '💬', iconClass: 'text-orange-400', name: 'Reddit (r/TheWestEnd)', desc: 'What people say after seeing a show. We only count people who actually went, so boycotts, opinions about the source material, and secondhand takes are left out. We wait until there are at least 50 comments from the last three years.' },
 ];

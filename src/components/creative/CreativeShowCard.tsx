@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import Link from 'next/link';
 import type { ShowTonyInfo } from '@/lib/data-tony-noms';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -51,7 +53,7 @@ export function CreativeShowCard({
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-xl">🎭</span>
+            <span className="text-xl"><TicketOutline /></span>
           </div>
         )}
       </div>

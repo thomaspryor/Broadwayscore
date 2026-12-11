@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getWestEndShows } from '@/lib/data-core';
@@ -110,7 +112,7 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-fg-muted">
-            <div className="text-3xl">🎭</div>
+            <div className="text-3xl"><TicketOutline /></div>
           </div>
         )}
         <div className="absolute bottom-1.5 right-1.5 sm:hidden">

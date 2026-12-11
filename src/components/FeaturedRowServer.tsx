@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 /**
  * Server-rendered featured row for LCP optimization.
  * Renders the "Best Recent Shows" shelf as static HTML so the LCP image
@@ -77,7 +79,7 @@ function ServerMiniShowCard({ show, priority, eager, caption }: { show: ServerSh
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center text-fg-muted px-2" aria-hidden="true">
-              <div className="text-2xl mb-1">🎭</div>
+              <div className="text-2xl mb-1"><TicketOutline /></div>
             </div>
           )}
         </div>

@@ -1,3 +1,5 @@
+
+import TicketOutline from '@/components/TicketOutline';
 import { notFound } from 'next/navigation';
 import { foldVenueName } from '@/lib/venue-fold';
 import { noCriticReviewsExpected } from '@/lib/review-expectation';
@@ -657,7 +659,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                   className="w-full h-full object-cover"
                   fallback={
                     <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                      <span className="text-4xl text-fg-muted">🎭</span>
+                      <span className="text-4xl text-fg-muted"><TicketOutline /></span>
                     </div>
                   }
                 />
