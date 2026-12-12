@@ -62,9 +62,12 @@ jobs:
           # BRO-9253: a page that misses a threshold after 3 runs gets up to 3
           # more before it alerts. Perf on a shared runner is noisy: the same
           # page scored 75, 61, 71 in three runs one hour apart with no code
-          # change. A real regression stays low across all 6. The step deadline
-          # keeps the job far from its timeout (a cancelled job never alerts).
-          STEP_DEADLINE=$((SECONDS + 900))
+          # change. A real regression stays low across all 6.
+          # Budget: a normal run takes ~12s (whole step ~140s). Past the 10-min
+          # deadline every URL still gets exactly one run, so the worst case on
+          # a hung site is ~600 + 100 + 3 x (60 preflight + 100) = ~1180s, well
+          # under timeout-minutes (a cancelled job skips the alert step).
+          STEP_DEADLINE=$((SECONDS + 600))
           meets() { [ "$BEST_PERF" -ge "$T_PERF" ] && [ "$BEST_A11Y" -ge "$T_A11Y" ] && [ "$BEST_BP" -ge "$T_BP" ] && [ "$BEST_SEO" -ge "$T_SEO" ]; }
 
           for url in "${URLS[@]}"; do
@@ -84,14 +87,24 @@ jobs:
             BEST_PERF=0; BEST_A11Y=0; BEST_BP=0; BEST_SEO=0
             ATTEMPTS=0
             for i in 1 2 3 4 5 6; do
+              if [ "$i" -gt 1 ] && [ "$SECONDS" -ge "$STEP_DEADLINE" ]; then
+                echo "  step time budget used: stopping after $((i - 1)) run(s)"
+                break
+              fi
               if [ "$i" -gt 3 ]; then
-                if meets || [ "$HTTP_CODE" != "200" ] || [ "$SECONDS" -ge "$STEP_DEADLINE" ]; then break; fi
+                if meets || [ "$HTTP_CODE" != "200" ]; then break; fi
                 echo "  below threshold after $((i - 1)) runs, confirmation run $i"
               fi
               ATTEMPTS=$i
-              OUTPUT=$(timeout 120 lighthouse "$url" \
+              # -k: SIGKILL if lighthouse ignores TERM. A failed or timed-out run
+              # scores 0/0/0/0; log why so an all-zero row is not read as a 500.
+              OUTPUT=$(timeout -k 10 90 lighthouse "$url" \
                 --chrome-flags="--headless --no-sandbox" \
-                --output=json --quiet 2>/dev/null || echo '{}')
+                --output=json --quiet 2>/dev/null) || {
+                LH_RC=$?
+                if [ "$LH_RC" = "124" ] || [ "$LH_RC" = "137" ]; then echo "  run $i: lighthouse timed out after 90s"; else echo "  run $i: lighthouse exited $LH_RC"; fi
+                OUTPUT='{}'
+              }
               PERF=$(echo "$OUTPUT" | node -e "const d=require('fs').readFileSync('/dev/stdin','utf8');try{const j=JSON.parse(d);console.log(Math.round((j.categories?.performance?.score||0)*100))}catch{console.log(0)}")
               A11Y=$(echo "$OUTPUT" | node -e "const d=require('fs').readFileSync('/dev/stdin','utf8');try{const j=JSON.parse(d);console.log(Math.round((j.categories?.accessibility?.score||0)*100))}catch{console.log(0)}")
               BP=$(echo "$OUTPUT" | node -e "const d=require('fs').readFileSync('/dev/stdin','utf8');try{const j=JSON.parse(d);console.log(Math.round((j.categories?.['best-practices']?.score||0)*100))}catch{console.log(0)}")
