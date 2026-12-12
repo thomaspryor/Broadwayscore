@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T09:21:09.492Z",
+  "generatedAt": "2026-12-12T10:51:35.601Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -189,12 +189,60 @@
   "feedsChecked": 101,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
+      "outletId": "theater-pizzazz",
+      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
+    },
+    {
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "this-week-in-new-york",
+      "error": "HTTP 403 for https://twi-ny.com/feed/"
+    },
+    {
+      "outletId": "london-unattached",
+      "error": "HTTP 401 for https://www.london-unattached.com/feed/"
+    },
+    {
       "outletId": "sierz-co-uk",
       "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+    },
+    {
+      "outletId": "musical-theatre-review",
+      "error": "HTTP 401 for https://musicaltheatrereview.com/feed/"
+    },
+    {
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "Timeout fetching https://fringereview.co.uk/feed/"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
+    },
+    {
+      "outletId": "lighting-and-sound-america",
+      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
     },
     {
       "outletId": "times-square-chronicles",
@@ -205,9 +253,9 @@
       "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1114,
+  "itemsScanned": 1039,
   "matchedGaps": 7,
-  "possibleGaps": 7,
+  "possibleGaps": 8,
   "gaps": [
     {
       "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
@@ -316,6 +364,15 @@
       "url": "https://stageandcinema.com/2026/12/08/alice-in-wonderland-panto-presidio-review/",
       "headline": "Theater Review: ALICE IN WONDERLAND (Panto in the Presidio / San Francisco)",
       "publishDate": "2026-12-08"
+    },
+    {
+      "showId": "hole-off-broadway-2026",
+      "title": "Hole!",
+      "level": "possible",
+      "outletId": "the-recs",
+      "url": "https://therecs.co.uk/hole-playwrights-horizons/",
+      "headline": "Hole! – Playwrights Horizons ★★★★★",
+      "publishDate": "2026-12-12"
     },
     {
       "showId": "rent-san-regional-2026",
