@@ -108,3 +108,17 @@ test('awards-scoring.ts stays data-free (it ships in client bundles)', () => {
   const pure = readFileSync(new URL('../../scripts/lib/grammy-awards.js', import.meta.url), 'utf8');
   assert.ok(!/require\([^)]*\.json/.test(pure), 'grammy-awards.js must not load data');
 });
+
+test('app detail hash sees Grammy edits: the generator merges Grammy into its awards map', () => {
+  const { mergeGrammyIntoShows } = require('../../scripts/lib/grammy-source.js');
+  const merged = mergeGrammyIntoShows({ 'hamilton-2015': { tony: { wins: ['Best Musical'] } }, 'x-show': { tony: {} } });
+  assert.deepEqual(merged['hamilton-2015'].tony, { wins: ['Best Musical'] });
+  assert.ok(merged['hamilton-2015'].grammy.wins.length >= 1);
+  assert.equal(merged['x-show'].grammy, undefined);
+  // A show with only a Grammy nomination still gets an entry, so its hash moves.
+  assert.ok(mergeGrammyIntoShows({})['the-king-and-i-2015'].grammy);
+  const gen = readFileSync(new URL('../../scripts/generate-mobile-show-details.js', import.meta.url), 'utf8');
+  assert.match(gen, /awardsShows = mergeGrammyIntoShows\(awardsShows\)/);
+  const hash = readFileSync(new URL('../../scripts/lib/mobile-detail-hash.js', import.meta.url), 'utf8');
+  assert.match(hash, /ctx\.awardsShows\[show\.id\]/, 'hash must keep reading the merged awards map');
+});

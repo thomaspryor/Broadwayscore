@@ -391,7 +391,11 @@ const { mobileShowtimes, mobileLotteryRush, mobileOtherAwards } = require('./lib
 // web's getShowAwards (BRO-9260). computeSiteAwardScore merges it too.
 // Lives in the public repo, not the core-data dir.
 const { withGrammy } = require('./lib/grammy-awards');
-const { grammyNodeFor } = require('./lib/grammy-source');
+const { grammyNodeFor, mergeGrammyIntoShows } = require('./lib/grammy-source');
+// Merged into the map itself so the per-show detail hash
+// (scripts/lib/mobile-detail-hash.js hashes awardsShows[id]) changes when
+// only the Grammy file does, and the app refetches that show's detail.
+awardsShows = mergeGrammyIntoShows(awardsShows);
 
 // Marquee-first sublabel, e.g. "Won Best Musical + 10 more".
 function awardSublabel(entry) {
