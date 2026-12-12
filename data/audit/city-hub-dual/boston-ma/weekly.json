@@ -1,0 +1,93 @@
+{
+ "city": "boston-ma",
+ "week": "2026-W49",
+ "today": "2026-12-01",
+ "findings": 7,
+ "byClass": {
+  "1": 0,
+  "2": 0,
+  "3": 7,
+  "4": 0,
+  "6": 0
+ },
+ "newFindings": 4,
+ "newByClass": {
+  "1": 0,
+  "2": 0,
+  "3": 4,
+  "4": 0,
+  "6": 0
+ },
+ "provenance": 0,
+ "newProvenance": 0,
+ "plan": null,
+ "card": "BRO-8644",
+ "findingKeys": [
+  "review:1972-regional-2026|https://themusicaltheatrereport.com/2026/11/08/1972-wanted-and-more|ben west:non-review:roundup",
+  "review:1972-regional-2026|https://www.wbur.org/news/2026/11/06/women-who-fought-back-take-center-stage-in-the-wash-1972-and-the-getaway-driver|jacquinn sinclair:non-review:roundup",
+  "review:a-streetcar-named-desire-regional-2026|https://parterre.com/2026/11/14/the-trolley-problem|harry rose:wrong-production",
+  "review:frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/27/frozen-becomes-alive-with-dance-at-the-ruth-review|:wrong-production",
+  "review:in-old-age-regional-2026|https://www.theatermirror.net/two-couples-each-on-the-verge-of-connection-take-different-paths-in-in-old-age-and-frankie-johnny-in-the-clair-de-lune|shelley a sackett:non-review:roundup",
+  "show:buyer-and-cellar-hub-regional-2026:venue",
+  "show:rhinoceros-starring-paul-giamatti-and-john-turturro-regional-2026:venue"
+ ],
+ "fresh": [
+  {
+   "key": "show:buyer-and-cellar-hub-regional-2026:venue",
+   "cls": 3,
+   "kind": "show",
+   "id": "buyer-and-cellar-hub-regional-2026",
+   "label": "Buyer and Cellar",
+   "code": "venue",
+   "detail": "ours \"Hub Theatre Company of Boston, Boston, MA\" / page \"Club Café\"",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  },
+  {
+   "key": "review:1972-regional-2026|https://www.wbur.org/news/2026/11/06/women-who-fought-back-take-center-stage-in-the-wash-1972-and-the-getaway-driver|jacquinn sinclair:non-review:roundup",
+   "cls": 3,
+   "kind": "review",
+   "id": "1972-regional-2026|https://www.wbur.org/news/2026/11/06/women-who-fought-back-take-center-stage-in-the-wash-1972-and-the-getaway-driver|jacquinn sinclair",
+   "label": "1972 | WBUR / Jacquinn Sinclair",
+   "code": "non-review:roundup",
+   "detail": "This article is a theater roundup reviewing three different productions, including '1972' at the American Repertory Theater.",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  },
+  {
+   "key": "review:frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/27/frozen-becomes-alive-with-dance-at-the-ruth-review|:wrong-production",
+   "cls": 3,
+   "kind": "review",
+   "id": "frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/27/frozen-becomes-alive-with-dance-at-the-ruth-review|",
+   "label": "Frozen | Rachel Reviews Theatre / null",
+   "code": "wrong-production",
+   "detail": "In the case of the production of Frozen at The Ruth Theater they have elevated it with a world of dance I won't soon forget.",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  },
+  {
+   "key": "review:in-old-age-regional-2026|https://www.theatermirror.net/two-couples-each-on-the-verge-of-connection-take-different-paths-in-in-old-age-and-frankie-johnny-in-the-clair-de-lune|shelley a sackett:non-review:roundup",
+   "cls": 3,
+   "kind": "review",
+   "id": "in-old-age-regional-2026|https://www.theatermirror.net/two-couples-each-on-the-verge-of-connection-take-different-paths-in-in-old-age-and-frankie-johnny-in-the-clair-de-lune|shelley a sackett",
+   "label": "In Old Age | The Theater Mirror / Shelley A. Sackett",
+   "code": "non-review:roundup",
+   "detail": "This is a roundup review covering both productions, highly praising 'In Old Age'.",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  }
+ ],
+ "provenanceRows": []
+}

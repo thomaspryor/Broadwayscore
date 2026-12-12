@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-7565-g-c",
+  "planId": "a2c586c8-4360-4396-9325-4e380de54b78",
+  "status": "applied",
+  "createdAt": "2026-11-30T03:54:12.466Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct 88 Stage and Cinema ingest-urls publishDates one day late (permalink date, BRO-7565) (part 3 of 4)",
+    "steps": [
+      "never-better-regional-2024/stageandcinema--emma-s-rund.json: publishDate",
+      "oak-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "othello-regional-2026/stageandcinema--lisa-troshinsky.json: publishDate",
+      "out-here-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "pippin-regional-2026/stageandcinema--barbara-papendorp.json: publishDate",
+      "pot-girls-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "prodigal-son-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "rabbits-in-their-pockets-regional-2025/stageandcinema--tony-frankel.json: publishDate",
+      "relentless-regional-2022/stageandcinema--stephen-best.json: publishDate",
+      "rhinoceros-starring-paul-giamatti-and-john-turturro-regional-2026/stageandcinema--emily-brenner.json: publishDate",
+      "scaramouche-a-musical-in-two-acts-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "stonewalls-bust-regional-2026/stageandcinema--lisa-troshinsky.json: publishDate",
+      "strange-cargo-the-doom-of-the-demeter-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "superior-donuts-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "the-birth-of-the-pill-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "the-book-of-will-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "the-color-purple-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "the-dance-of-death-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "the-dog-show-come-sit-stay-off-broadway-2026/stageandcinema--rob-lester.json: publishDate",
+      "the-half-god-of-rainfall-off-broadway-2023/stageandcinema--lynne-weiss.json: publishDate",
+      "the-house-that-will-not-stand-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "the-long-christmas-dinner-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "the-lord-of-the-rings-a-musical-tale-regional-2024/stageandcinema--emma-s-rund.json: publishDate",
+      "the-official-biography-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "the-seagull-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "never-better-regional-2024/stageandcinema--emma-s-rund.json",
+        "field": "publishDate",
+        "oldValue": "2024-09-23",
+        "newValue": "2024-09-22",
+        "description": "never-better-regional-2024/stageandcinema--emma-s-rund.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oak-regional-2025/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2025-10-17",
+        "newValue": "2025-10-16",
+        "description": "oak-regional-2025/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-regional-2026/stageandcinema--lisa-troshinsky.json",
+        "field": "publishDate",
+        "oldValue": "2026-05-30",
+        "newValue": "2026-05-29",
+        "description": "othello-regional-2026/stageandcinema--lisa-troshinsky.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "out-here-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-05-03",
+        "newValue": "2026-05-02",
+        "description": "out-here-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pippin-regional-2026/stageandcinema--barbara-papendorp.json",
+        "field": "publishDate",
+        "oldValue": "2026-05-23",
+        "newValue": "2026-05-22",
+        "description": "pippin-regional-2026/stageandcinema--barbara-papendorp.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pot-girls-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-03-04",
+        "newValue": "2026-03-03",
+        "description": "pot-girls-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prodigal-son-regional-2025/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2025-10-17",
+        "newValue": "2025-10-16",
+        "description": "prodigal-son-regional-2025/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rabbits-in-their-pockets-regional-2025/stageandcinema--tony-frankel.json",
+        "field": "publishDate",
+        "oldValue": "2025-09-18",
+        "newValue": "2025-09-17",
+        "description": "rabbits-in-their-pockets-regional-2025/stageandcinema--tony-frankel.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "relentless-regional-2022/stageandcinema--stephen-best.json",
+        "field": "publishDate",
+        "oldValue": "2022-01-31",
+        "newValue": "2022-01-30",
+        "description": "relentless-regional-2022/stageandcinema--stephen-best.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rhinoceros-starring-paul-giamatti-and-john-turturro-regional-2026/stageandcinema--emily-brenner.json",
+        "field": "publishDate",
+        "oldValue": "2026-08-23",
+        "newValue": "2026-08-22",
+        "description": "rhinoceros-starring-paul-giamatti-and-john-turturro-regional-2026/stageandcinema--emily-brenner.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "scaramouche-a-musical-in-two-acts-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-05-19",
+        "newValue": "2026-05-18",
+        "description": "scaramouche-a-musical-in-two-acts-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "stonewalls-bust-regional-2026/stageandcinema--lisa-troshinsky.json",
+        "field": "publishDate",
+        "oldValue": "2026-10-15",
+        "newValue": "2026-10-14",
+        "description": "stonewalls-bust-regional-2026/stageandcinema--lisa-troshinsky.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "strange-cargo-the-doom-of-the-demeter-regional-2025/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2025-10-26",
+        "newValue": "2025-10-25",
+        "description": "strange-cargo-the-doom-of-the-demeter-regional-2025/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "superior-donuts-regional-2025/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2025-11-14",
+        "newValue": "2025-11-13",
+        "description": "superior-donuts-regional-2025/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-birth-of-the-pill-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-09-18",
+        "newValue": "2026-09-17",
+        "description": "the-birth-of-the-pill-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-book-of-will-regional-2025/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2025-09-22",
+        "newValue": "2025-09-21",
+        "description": "the-book-of-will-regional-2025/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-color-purple-regional-2025/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2025-07-02",
+        "newValue": "2025-07-01",
+        "description": "the-color-purple-regional-2025/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-dance-of-death-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-02-11",
+        "newValue": "2026-02-10",
+        "description": "the-dance-of-death-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-dog-show-come-sit-stay-off-broadway-2026/stageandcinema--rob-lester.json",
+        "field": "publishDate",
+        "oldValue": "2026-10-29",
+        "newValue": "2026-10-28",
+        "description": "the-dog-show-come-sit-stay-off-broadway-2026/stageandcinema--rob-lester.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-half-god-of-rainfall-off-broadway-2023/stageandcinema--lynne-weiss.json",
+        "field": "publishDate",
+        "oldValue": "2023-09-13",
+        "newValue": "2023-09-12",
+        "description": "the-half-god-of-rainfall-off-broadway-2023/stageandcinema--lynne-weiss.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-house-that-will-not-stand-regional-2025/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2025-11-09",
+        "newValue": "2025-11-08",
+        "description": "the-house-that-will-not-stand-regional-2025/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-long-christmas-dinner-regional-2025/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2025-12-08",
+        "newValue": "2025-12-07",
+        "description": "the-long-christmas-dinner-regional-2025/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lord-of-the-rings-a-musical-tale-regional-2024/stageandcinema--emma-s-rund.json",
+        "field": "publishDate",
+        "oldValue": "2024-07-31",
+        "newValue": "2024-07-30",
+        "description": "the-lord-of-the-rings-a-musical-tale-regional-2024/stageandcinema--emma-s-rund.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-official-biography-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-04-08",
+        "newValue": "2026-04-07",
+        "description": "the-official-biography-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-seagull-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-02-22",
+        "newValue": "2026-02-21",
+        "description": "the-seagull-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      }
+    ]
+  },
+  "executedAt": "2026-11-30T05:07:34.278Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "never-better-regional-2024/stageandcinema--emma-s-rund.json publishDate: \"2024-09-23\" -> \"2024-09-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oak-regional-2025/stageandcinema--cj-fernandes.json publishDate: \"2025-10-17\" -> \"2025-10-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-regional-2026/stageandcinema--lisa-troshinsky.json publishDate: \"2026-05-30\" -> \"2026-05-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "out-here-regional-2026/stageandcinema--cj-fernandes.json publishDate: \"2026-05-03\" -> \"2026-05-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pippin-regional-2026/stageandcinema--barbara-papendorp.json publishDate: \"2026-05-23\" -> \"2026-05-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pot-girls-regional-2026/stageandcinema--cj-fernandes.json publishDate: \"2026-03-04\" -> \"2026-03-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prodigal-son-regional-2025/stageandcinema--cj-fernandes.json publishDate: \"2025-10-17\" -> \"2025-10-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rabbits-in-their-pockets-regional-2025/stageandcinema--tony-frankel.json publishDate: \"2025-09-18\" -> \"2025-09-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "relentless-regional-2022/stageandcinema--stephen-best.json publishDate: \"2022-01-31\" -> \"2022-01-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rhinoceros-starring-paul-giamatti-and-john-turturro-regional-2026/stageandcinema--emily-brenner.json publishDate: \"2026-08-23\" -> \"2026-08-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "scaramouche-a-musical-in-two-acts-regional-2026/stageandcinema--cj-fernandes.json publishDate: \"2026-05-19\" -> \"2026-05-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stonewalls-bust-regional-2026/stageandcinema--lisa-troshinsky.json publishDate: \"2026-10-15\" -> \"2026-10-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "strange-cargo-the-doom-of-the-demeter-regional-2025/stageandcinema--cj-fernandes.json publishDate: \"2025-10-26\" -> \"2025-10-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "superior-donuts-regional-2025/stageandcinema--cj-fernandes.json publishDate: \"2025-11-14\" -> \"2025-11-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-birth-of-the-pill-regional-2026/stageandcinema--cj-fernandes.json publishDate: \"2026-09-18\" -> \"2026-09-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-book-of-will-regional-2025/stageandcinema--cj-fernandes.json publishDate: \"2025-09-22\" -> \"2025-09-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-color-purple-regional-2025/stageandcinema--cj-fernandes.json publishDate: \"2025-07-02\" -> \"2025-07-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dance-of-death-regional-2026/stageandcinema--cj-fernandes.json publishDate: \"2026-02-11\" -> \"2026-02-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dog-show-come-sit-stay-off-broadway-2026/stageandcinema--rob-lester.json publishDate: \"2026-10-29\" -> \"2026-10-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-half-god-of-rainfall-off-broadway-2023/stageandcinema--lynne-weiss.json publishDate: \"2023-09-13\" -> \"2023-09-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-house-that-will-not-stand-regional-2025/stageandcinema--cj-fernandes.json publishDate: \"2025-11-09\" -> \"2025-11-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-long-christmas-dinner-regional-2025/stageandcinema--cj-fernandes.json publishDate: \"2025-12-08\" -> \"2025-12-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lord-of-the-rings-a-musical-tale-regional-2024/stageandcinema--emma-s-rund.json publishDate: \"2024-07-31\" -> \"2024-07-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-official-biography-regional-2026/stageandcinema--cj-fernandes.json publishDate: \"2026-04-08\" -> \"2026-04-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-seagull-regional-2026/stageandcinema--cj-fernandes.json publishDate: \"2026-02-22\" -> \"2026-02-21\""
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,79 @@
+{
+  "issueNumber": "bro-9125",
+  "planId": "c978cb1c-bda2-44c0-ae91-bead30238c13",
+  "status": "applied",
+  "createdAt": "2026-12-10T11:54:02.942Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Opening-night audit 2026-12-10: Imitation of Life opening date (opened Wed 2026-12-09 per NYSR x2 + embargo) and three pull quotes that were not standalone verdict lines",
+    "steps": [
+      "shows.json: imitation-of-life-off-broadway-2026.openingDate",
+      "imitation-of-life-off-broadway-2026/thewrap--robert-hofler.json: llmPullQuote",
+      "imitation-of-life-off-broadway-2026/nysr--frank-scheck.json: llmPullQuote",
+      "imitation-of-life-off-broadway-2026/nysr--michael-sommers.json: llmPullQuote"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "imitation-of-life-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": "2026-12-03",
+        "newValue": "2026-12-09",
+        "description": "shows.json: imitation-of-life-off-broadway-2026.openingDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "imitation-of-life-off-broadway-2026/thewrap--robert-hofler.json",
+        "field": "llmPullQuote",
+        "oldValue": "There’s not a more gorgeous song that, sung in this context, slaps you in the face.",
+        "newValue": "They’ve taken “Imitation of Life” and blown it apart to magnificent effect.",
+        "description": "imitation-of-life-off-broadway-2026/thewrap--robert-hofler.json: llmPullQuote"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "imitation-of-life-off-broadway-2026/nysr--frank-scheck.json",
+        "field": "llmPullQuote",
+        "oldValue": "Or it would be, anyway, if Nottage’s book weren’t so unfocused with so many extraneous characters and situations that it loses momentum, especially in the second act.",
+        "newValue": "There’s much to recommend about the show, particularly the dynamic performance by Adrienne Warren in the lead role, but it shouldn’t be such heavy lifting.",
+        "description": "imitation-of-life-off-broadway-2026/nysr--frank-scheck.json: llmPullQuote"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "imitation-of-life-off-broadway-2026/nysr--michael-sommers.json",
+        "field": "llmPullQuote",
+        "oldValue": "Opening Wednesday in a problematic world premiere under the auspices of The Shed, National Black Theatre, and a pack of commercial producers, Imitation of Life is a dud that proves more earnest than entertaining.",
+        "newValue": "Imitation of Life is a dud that proves more earnest than entertaining.",
+        "description": "imitation-of-life-off-broadway-2026/nysr--michael-sommers.json: llmPullQuote"
+      }
+    ]
+  },
+  "executedAt": "2026-12-10T12:03:25.812Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for imitation-of-life-off-broadway-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "imitation-of-life-off-broadway-2026/thewrap--robert-hofler.json llmPullQuote: \"There’s not a more gorgeous song that, sung in this context, slaps you in the face.\" -> \"They’ve taken “Imitation of Life” and blown it apart to magnificent effect.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "imitation-of-life-off-broadway-2026/nysr--frank-scheck.json llmPullQuote: \"Or it would be, anyway, if Nottage’s book weren’t so unfocused with so many extraneous characters and situations that it loses momentum, especially in the second act.\" -> \"There’s much to recommend about the show, particularly the dynamic performance by Adrienne Warren in the lead role, but it shouldn’t be such heavy lifting.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "imitation-of-life-off-broadway-2026/nysr--michael-sommers.json llmPullQuote: \"Opening Wednesday in a problematic world premiere under the auspices of The Shed, National Black Theatre, and a pack of commercial producers, Imitation of Life is a dud that proves more earnest than entertaining.\" -> \"Imitation of Life is a dud that proves more earnest than entertaining.\""
+    }
+  ],
+  "executedIn": "ci"
+}

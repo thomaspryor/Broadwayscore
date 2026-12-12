@@ -1,0 +1,52 @@
+{
+  "issueNumber": "bro-8622-2",
+  "planId": "02cc2e4e-4844-483a-8cbc-a4d4c9a946cb",
+  "status": "applied",
+  "createdAt": "2026-12-02T22:54:46.843Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8622: Richard II (Orange Tree 2027) is a new production, the 2025 same-title show was a different Bridge Theatre production; Little Shop Biograph (Chicago regional) review 'revival' mentions refer to the NYC revival. Mark both revivalVerifiedNot.",
+    "steps": [
+      "shows.json: richard-ii-off-west-end-2026.revivalVerifiedNot",
+      "shows.json: little-shop-of-horrors-biograph-regional-2026.revivalVerifiedNot"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "richard-ii-off-west-end-2026",
+        "field": "revivalVerifiedNot",
+        "oldValue": null,
+        "newValue": true,
+        "description": "shows.json: richard-ii-off-west-end-2026.revivalVerifiedNot"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "little-shop-of-horrors-biograph-regional-2026",
+        "field": "revivalVerifiedNot",
+        "oldValue": null,
+        "newValue": true,
+        "description": "shows.json: little-shop-of-horrors-biograph-regional-2026.revivalVerifiedNot"
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T23:16:08.379Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: revivalVerifiedNot updated for richard-ii-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: revivalVerifiedNot updated for little-shop-of-horrors-biograph-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

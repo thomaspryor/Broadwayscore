@@ -1,0 +1,52 @@
+{
+  "issueNumber": "bro-8524-g",
+  "planId": "fcd10567-07cc-4609-9472-d7413e1c9152",
+  "status": "applied",
+  "createdAt": "2026-11-30T06:40:38.461Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8524: clear Broadway BWW roundup URL copied onto same-titled London shows (its-a-wonderful-life-off-west-end-2026, girls-off-west-end-2026)",
+    "steps": [
+      "shows.json: its-a-wonderful-life-off-west-end-2026.bwwRoundupUrl",
+      "shows.json: girls-off-west-end-2026.bwwRoundupUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "its-a-wonderful-life-off-west-end-2026",
+        "field": "bwwRoundupUrl",
+        "oldValue": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123",
+        "newValue": null,
+        "description": "shows.json: its-a-wonderful-life-off-west-end-2026.bwwRoundupUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "girls-off-west-end-2026",
+        "field": "bwwRoundupUrl",
+        "oldValue": "https://www.broadwayworld.com/article/Review-Roundup-TWO-GIRLS-at-the-Cherry-Lane-Theatre-20261023",
+        "newValue": null,
+        "description": "shows.json: girls-off-west-end-2026.bwwRoundupUrl"
+      }
+    ]
+  },
+  "executedAt": "2026-11-30T07:30:21.703Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: bwwRoundupUrl updated for its-a-wonderful-life-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: bwwRoundupUrl updated for girls-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
+}
